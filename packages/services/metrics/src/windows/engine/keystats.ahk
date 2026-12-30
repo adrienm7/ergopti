@@ -1022,6 +1022,8 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include privacy/vault_keeper.ahk
 #Include ../adapters/transfer_files.ahk
 #Include transfer/transfer.ahk
+#Include ../../settings/engine/backup/backup_file.ahk
+#Include ../../settings/engine/backup/backup_job.ahk
 #Include transfer/backup.ahk
 #Include journal/sql.ahk
 

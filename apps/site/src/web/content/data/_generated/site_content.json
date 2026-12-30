@@ -12534,6 +12534,148 @@
 			}
 		},
 		{
+			"name": "backup",
+			"package_name": "@ergopti/backup",
+			"kind": "package",
+			"group": "services",
+			"parent": null,
+			"dir": "packages/services/backup",
+			"description": "Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "A web page has no folder of the program to save or to bring back."
+				}
+			},
+			"entry": "packages/services/backup/src/common/backup_job.lua",
+			"test": "npm run test:format-versions",
+			"where": [
+				{
+					"task": "Change a constant of the backup file",
+					"path": "catalog/common/backup.json"
+				},
+				{
+					"task": "Change the format of the backup file",
+					"path": "src/common/backup_file.lua"
+				},
+				{
+					"task": "Change what is saved and restored on macOS and Linux",
+					"path": "src/common/backup_job.lua"
+				},
+				{
+					"task": "Change what is saved and restored on Windows",
+					"path": "src/windows/backup_job.ahk"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/backup",
+				"summary": "Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "One file takes what a person made and what the program learned to a new computer,\nfrom Windows, macOS or Linux to any of the three. The module owns the file's format\nand the order of the work. The settings themselves are copied and put back by the\nupdater's configuration backup, the learned words are joined by the dictionary, and\nthe statistics travel through the steps of the metrics package."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "- `src/common/backup_job.lua` (macOS and Linux): `new(ports)` gives `save`, `open` and\n  `restore`. `src/windows/backup_job.ahk` gives `Backup_Save`, `Backup_Open` and\n  `Backup_Restore`.\n- `src/common/backup_file.lua` and `src/windows/backup_file.ahk`: the header alone. The\n  format and its reasons are written at the top of the first one.\n\nThe password chosen for a file and the recovery code of the statistics each open it.\nNobody can open it without one of them."
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/common/backup.json` holds the constants of the format: they are already on\npeople's disks, so a change of one needs a new version. `npm run gen` projects them into\n`_generated/backup_data.lua` and into the Windows driver."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "The same cases run on the three computers, through the real shell, tar and openssl on\nmacOS and Linux, and through CNG and tar on Windows. All of them open the file of\n`apps/ergoptia/src/common/tests/corpus/backup/backup_vectors.json`.\n\n- `tests/linux/` and `tests/macos/` run the shared contract\n  `apps/ergoptia/src/common/tests/lua/backup/backup_job_contract.lua`.\n- `tests/windows/` holds the Windows cases."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to save something new: add it to the folder `gather` fills in\n  `src/common/backup_job.lua` and `_Backup_Gather` in `src/windows/backup_job.ahk`, bring\n  it back in both restores, then add it to the shared vector."
+					}
+				],
+				"examples": []
+			},
+			"translations": {
+				"fr": {
+					"description": "Sauvegarde les réglages, les raccourcis de texte, les dispositions, les mots appris et les statistiques dans un seul fichier chiffré, et les restaure sur un autre ordinateur.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Un seul fichier emporte vers un nouvel ordinateur ce qu’une personne a fait et ce que le programme a appris. Il va\nde Windows, macOS ou Linux vers n’importe lequel des trois. Le module possède le format du fichier et l’ordre du\ntravail. Les réglages eux-mêmes sont copiés et remis par la sauvegarde de configuration des mises à jour.\nLes mots appris sont réunis par le dictionnaire, et les statistiques voyagent par les étapes du paquet des statistiques."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "- `src/common/backup_job.lua` (macOS et Linux) : `new(ports)` donne `save`, `open` et `restore`.\n  `src/windows/backup_job.ahk` donne `Backup_Save`, `Backup_Open` et `Backup_Restore`.\n- `src/common/backup_file.lua` et `src/windows/backup_file.ahk` : l’en-tête seul. Le format et ses raisons sont\n  écrits en haut du premier.\n\nLe mot de passe choisi pour un fichier et le code de secours des statistiques l’ouvrent chacun. Sans l’un des\ndeux, personne ne peut l’ouvrir."
+						},
+						{
+							"heading": "Données",
+							"markdown": "`catalog/common/backup.json` contient les constantes du format. Elles sont déjà sur les disques des\ngens, donc en changer une demande une nouvelle version. `npm run gen` les projette dans `_generated/backup_data.lua` et dans le\npilote Windows."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les mêmes cas tournent sur les trois ordinateurs, avec le vrai shell, tar et openssl sous macOS et Linux, et avec\nCNG et tar sous Windows. Tous ouvrent le fichier de\n`apps/ergoptia/src/common/tests/corpus/backup/backup_vectors.json`.\n\n- `tests/linux/` et `tests/macos/` exécutent le contrat partagé\n  `apps/ergoptia/src/common/tests/lua/backup/backup_job_contract.lua`.\n- `tests/windows/` contient les cas de Windows."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Comment sauvegarder quelque chose de nouveau : l’ajouter au dossier que `gather` remplit dans\n  `src/common/backup_job.lua` et `_Backup_Gather` dans `src/windows/backup_job.ahk`, le remettre dans les deux\n  restaurations, puis l’ajouter au vecteur partagé."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created."
+					]
+				}
+			],
+			"api": {
+				"style": "lua",
+				"items": [
+					{
+						"name": "new",
+						"kind": "function",
+						"signature": "new(ports)",
+						"description": "Builds one driver's backup jobs.\n  cipher = { digest, random, aes_encrypt, aes_decrypt }: the ports of vault_keyring.lua,\n  old_openssl = boolean: whether this system may have an openssl without PBKDF2,\n  system = string, app_version = string, now = function() -> string: UTC, ISO 8601,\n  make_folder = function(path) -> boolean,\n  save_settings = function(folder) -> boolean, reason: copies them into a new folder,\n  restore_settings = function(folder, system) -> boolean, reason: from the system that made them,\n  words_ready = function() -> boolean, words = function() -> string|nil, reason: \"\" when none,\n  bring_words = function(text) -> table|nil, reason }",
+						"params": [
+							{
+								"name": "ports",
+								"type": "table",
+								"optional": false,
+								"description": "The ports of transfer_job.lua (its `log` included), and {"
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "jobs { save, open, restore }"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/backup/src/common/backup_job.lua"
+					}
+				]
+			}
+		},
+		{
 			"name": "clipboard",
 			"package_name": "@ergopti/clipboard",
 			"kind": "package",
@@ -53113,9 +53255,9 @@
 		],
 		"tests": {
 			"js_checks": 1472,
-			"windows_ahk_files": 3890,
-			"macos_lua_files": 5635,
-			"linux_lua_files": 3392,
+			"windows_ahk_files": 3891,
+			"macos_lua_files": 5636,
+			"linux_lua_files": 3393,
 			"shared_lua_files": 4
 		}
 	},

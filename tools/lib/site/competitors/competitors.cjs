@@ -75,6 +75,7 @@ const INTERNAL_MODULES = Object.freeze({
 	format: 'The internal layout file format; the layouts and editor modules compare.',
 	generator: 'The build step that emits driver layout files; the layouts module compares.',
 	clipboard: 'The clipboard access the functions of the app share; nothing to choose instead.',
+	backup: 'The file a backup of the application is made of; nothing to choose instead.',
 	i18n: 'The internal translation tables of every surface; nothing to choose instead.',
 	'ergopti-core':
 		'The one internal implementation of the engines every system calls; the modules that use it compare.',

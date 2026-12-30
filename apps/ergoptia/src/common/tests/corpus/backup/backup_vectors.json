@@ -1,0 +1,60 @@
+{
+	"_description": "A backup file of three computers' format (common/settings/engine/backup/backup_file.lua), made by Python's hashlib and hmac, tar, gzip and the openssl command, with the vault of keystats/vault_vectors.json. Each computer opens it with the password and with the recovery code and finds the contents below. The password's rounds are few here: the file says how many.",
+	"file_base64": "ZXJnb3B0aS1iYWNrdXAtdjEKcGFzc3dvcmQ6MDAxMTIyMzM0NDU1NjY3NzoxMDAwOmVyZ29wdGktZW5jLXYyOjEwY2UxMWJkMGYwN2Q1M2U6MTAxMDEwMTAxMDEwMTAxMDEwMTAxMDEwMTAxMDEwMTA6WHVYNnJic0srMVBlbTlHbFpHbDl6Rkl2ZmFISitJVnR0NkdtR0ZhQy90bmJpL09jY25Qc2JEQkJ5SXhGVk9XOE9TcnZraWJvQjEvM3Jubkx2TmlRa0xLeit2T096am16cit2cjhJYkpDTk09OjRlNjdmODJjODEyNTQ1ODljODBkOGM4ZWM1Njg1NjZmZmVkYTZkYjdkY2ZiYTM0YWRhY2Y4NTA4MTRlYjRlYmIKdmF1bHQ6ZXJnb3B0aS1lbmMtdjI6NTY0NmZlNWU3MWQ2YjhhOToyMDIwMjAyMDIwMjAyMDIwMjAyMDIwMjAyMDIwMjAyMDo3UEh1RXdtZ1Q0NDhGU3ZiZFlyd2JVbmxGUG4xWVh1Sm93L3ZiSDNSZFlQMDZVd3hiOFE1OGtNUCtqTnd4TmJvOUpDQVAxYVgrUHBqa3JlTmYvQ0xUdVJubVBvbC9YVWNQSG1RWjNBVW5hOD06MjhlZDBlYmQ1YzNjZWU5YTZlOTQ1OTA0ZmE3OWI4NDAzNmE0ZjFjMTQwNWZkMTE5YTMxZDlhZmYwZWVjZGI1NAplcmdvcHRpLXZhdWx0LXYxCmZvbGRlcjo1NjQ2ZmU1ZTcxZDZiOGE5CnJlY292ZXJ5OjBlNDZkOTVhMDgyODAzZmIxZGYyNDNlZmU4Nzc5Y2QyOjIwNDg6ZXJnb3B0aS1lbmMtdjI6MDBiMzQzZmM2NTAwMDlkZTo0MTdlZGJiMDY3OTY5NzQyMjdkZGNiM2Y5MjBjMGExZDpxWEt2enFLVVRMdjlMOXRIdll2bm9lZ0t4VmRLTXZCWlh6YXJ3d2twM3VQN3R5Smo1MTBWNFdzc0ZTQ0w3am1HTm9YdjdhZ2RpRDRwMjhLRU9KbTIrWDBEZkRxV1B6SW9RSU5OU2x5bDhpUT06MmQ1ZDdmMWIwYjMxMTIyYmFmNGI0NDMzYWE4YzU1YjA3ZjE2M2U4OTg0ZGVlNTEzMGU2MWQ3YWY3Zjk4MzIzYgpmb3JtZXI6Y2JkZTNlMGE0YTdhMmNlMjplcmdvcHRpLWVuYy12MjoyMmFhZmM2OGE2YTY1ZjE5OmNlMjU2YmFmNjY4Njg0OWM1NmZiZjM0YTczNjUyZmZiOlZ1YTlXZHZYSVNMMG0zTFVxUDdENWhiZW1zcmlYeUVoaXpmOWJxaDFjMkVqdWw3WW5EdThxUnV1bUNkNEExbWs5VkxydkNua3ZpRENjaEhsbVYzNU0wYk1OajNLa2grSkFodFZvTHlsejhnPTplZTdmOTU5YWI5NWJhNTk4MTU0NDEzZjNmZGMwYjY3ZDhlNWQxODc4ZmE4Y2QwYjFhZjcxMmQxM2I0YjY4OTA1Cm5vdGU6ZXJnb3B0aS1lbmMtdjI6MmM2NmVmMDM5ZGFiMDE2YzozMDMwMzAzMDMwMzAzMDMwMzAzMDMwMzAzMDMwMzAzMDpaaUNrUUtaOWUrRzByZTdYYTI5SVM4dGY5d1FSWmNEdlRSWThHNjgyUHhONGhrYWlmNityY1JtVXFXZGVORFF3MVNydmxmb0hTeFBBYit5Q3U2QWFYaloyUTFyVEVsWGR3cmVPSDljOVg0N1BJQjZvNjArSC9GMFVZV0JYNVNGdm4yVmladmdzRjdTa1FTZnpYb0VWTnNJNUJUa2k0UTIyQmU0cmhqUVZIU0ZEQzkvMnFiYUkva01DU0p5QStOVjVNSFdvN3dZZVVFY1BOdERZOWYvZ2F2VFlaZDVhTUd3Y0UycHg0MWJJcFFQQldmeGEzMVUveHZWOWJ0Q0dxbCtMSTVpZG94dDVwaFc5SzZZcHdyTjhIMlRxNW5hUFYyS1dWNGlTN3k3UTJ6WkU5YnZ4ejdURENZS0NSVUs2ZTBiSVdGVVd1YWd3a25yUUtCRk9TdTdsc3F4Z0JDS1BKMnV1SHhGdlNaRmlSaFV0VWNZSFNmOEFpazZIbitSck9XUS9sbldPaGZaTDBOM3M1cnBWZEFKa2l0eUhYQndsc1JmWlZnVUQxSlBNd1U4ZXY4dDQ4em82NmZFZHFibS9Od3lYUVI2YWwvcklISjZNQ0xhNEwrcE4vejlKRzRsTmE2QUlnTGVkc1ZIYUlvaz06ZDBmNWMzZWNmMGQ2YWI0N2E5NjZiY2JmYmVjMjg3OTc1YWFhYTJiNWMxN2ZhMjVlMTkxZjNlMGJmOWM4ZjVhNgoKU2FsdGVkX1+Imaq7zN3u/xmQ1C4joRt1NaF/igtfSYrdY2oRvrRwtiWT4B5ArdyihL6eaXWjuxWR6rJXIU4FFVb//OlKlXYEgmCAzoev8O1WzvRGxvwboxl9Kv7HERtdIjqibNAcRs93GDSYmpYkoJ9nCNz2n7ZPF2OLdWr9qQCrIirlbUnaODACHYTC9f1K3tCFQuWooD43NwXrLVEtG6dqgFSvpR05Nnxzw9qP49KSQF6BREl6LpyfJ50um2Z3q+3PSsmbyXcqgpsuT1hHmksvDyzs4kvXx6l5AsHOvQhevtz2fYYWmHgBmAmeS7KKmJNboTpUJmD9PNQpboagfZ/D+3N8f0DdfnZt1ZJ03NAwW3mnxXjsLBRc4gQO5tVDxzs8Dx4IQCFUq7c6GlOhPgycq10Fz08fZLkTyDny2sfPPByDK2qyoQKZL9D1fCHR002y5d1UeCuKrioU7A/CqivpuLx7yb632FAms6Dy+etAheHXTVAzOVurq2f+uGN2x1tBP/3U+em1IbPIsyCg3xLVN8F3qiKntGMqpKXyaVli/VBX/Ly/nQW2Ro5qRYWV",
+	"password": "l'été, \"$HOME\" 100 %",
+	"recovery_code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+	"note": {
+		"password": "156fd5250ca831129859a5ce5f69e3ee22f030c231f3c24c77a5e9a203c34ab6",
+		"sha256": "b3145afb36964cfb341e69b0743160f5217ba6fd28ea1c8a22f8485ffdda3473",
+		"bytes": 432,
+		"system": "linux",
+		"made_at": "2026-12-30T17:00:00Z",
+		"app_version": "2.0.0",
+		"computers": 1,
+		"words_bytes": 40,
+		"folder_key": "3d23ad1340194ea4015c7df4c8178b3982d3eafe937866407f5cf22b9beb1ea8"
+	},
+	"folder_key": "3d23ad1340194ea4015c7df4c8178b3982d3eafe937866407f5cf22b9beb1ea8",
+	"words": "# learned words, version 1\nergoptique\t4\n",
+	"settings_file": "config/config.toml",
+	"settings": "[a]\nb = \"é\"\n",
+	"device": "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a",
+	"data_sql": "-- ledger\nBEGIN TRANSACTION;\nCOMMIT;\n",
+	"refused": [
+		{
+			"name": "another file",
+			"head": "SQLite format 3",
+			"reason": "not-a-backup"
+		},
+		{
+			"name": "a later version",
+			"head": "ergopti-backup-v2\nanything\n\n",
+			"reason": "newer"
+		},
+		{
+			"name": "a header cut",
+			"head": "ergopti-backup-v1\npassword:0011223344556677:1000:ergopti-enc-v2:10ce11bd0f07d53e:10101010101010101010101010101010:XuX6rbsK+1Pem9GlZGl9zFIvfaHJ+IVtt6GmGFaC/tnbi/OccnPsbDBByIxFVOW8OSrvkiboB1/3rnnLvNiQkLKz+vOOzjmzr+vr8IbJCNM=:4e67f82c81254589c80d8c8ec568566ffeda6db7dcfba34adacf850814eb4ebb\nvault:ergopt",
+			"reason": "damaged"
+		},
+		{
+			"name": "a header nobody can open",
+			"head": "ergopti-backup-v1\nnote:x\n\n",
+			"reason": "damaged"
+		},
+		{
+			"name": "too many rounds",
+			"head": "ergopti-backup-v1\npassword:0011223344556677:10000001:x\nnote:x\n\n",
+			"reason": "damaged"
+		},
+		{
+			"name": "a vault key without its vault",
+			"head": "ergopti-backup-v1\nvault:x\nnote:x\n\n",
+			"reason": "damaged"
+		},
+		{
+			"name": "a line of another version",
+			"head": "ergopti-backup-v1\npassword:0011223344556677:4:x\nother:x\nnote:x\n\n",
+			"reason": "damaged"
+		}
+	]
+}

@@ -274,6 +274,11 @@
 			"version": 1
 		},
 		{
+			"id": "backup-file",
+			"files": ["{backup.package}/catalog/common/backup.json"],
+			"version": 1
+		},
+		{
 			"id": "clipboard-history",
 			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
 			"version": 1,

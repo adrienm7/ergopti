@@ -193,7 +193,7 @@ _KL_Transfer_Refuse(Reason) {
 ; ================================
 ; ================================
 
-; The steps the backup file (backup/engine/backup_job.ahk) has in common with this one.
+; The steps the backup file (settings/engine/backup/backup_job.ahk) has in common with this one.
 
 ; Copies the ledgers of every computer into the folder to archive.
 ; @returns {Integer} The number of computers.

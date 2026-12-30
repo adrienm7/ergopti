@@ -928,8 +928,8 @@ global TEST_MODULE_GROUPS := [
 	["config-scope-global", "^unit/settings/engine/scope/test_(global_config_scope|restore_recommended_no_confirm|menus|shortcuts)\.ahk$|^unit/test_config_scope_manifest\.ahk$"],
 	; Per-feature configuration scope: hotstrings, tap-hold, personal files.
 	["config-scope-features", "^unit/settings/engine/scope/"],
-	; Configuration storage, TOML and the updater.
-	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/updater/engine/|^unit/updater/|^unit/test_updater\.ahk$"],
+	; Configuration storage, TOML, the updater and the backup file.
+	["config-updater", "^unit/settings/engine/|^unit/core/text/toml/|^unit/updater/engine/|^unit/updater/|^unit/backup/|^unit/test_updater\.ahk$"],
 	; Hotstrings (with their keyboard layout expander), dynamic hotstrings, the
 	; dictionary layer and shortcuts.
 	["hotstrings-shortcuts", "^unit/(hotstrings|dictionary|shortcuts/engine(?!/take_note/))/"],

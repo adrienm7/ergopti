@@ -200,6 +200,13 @@
 				"managed Ollama uninstall: refuses a link below the managed root (oll-11)": "reparse-points"
 			}
 		},
+		"unit/backup/engine": {
+			"test_backup_job.ahk": {
+				"backup file: the file of another system opens with the password and with the code": "host-programs",
+				"backup file: what is saved here comes back with either secret": "host-programs",
+				"backup file: without a vault the password is enough, and each refusal has its reason": "host-programs"
+			}
+		},
 		"unit/core/fs/sqlite": {
 			"test_readonly_clone.ahk": {
 				"SQLite readonly clone: 16 KiB unreadable pages reject the candidate (sqlite-readonly-clone-large-pages)": "file-locks",

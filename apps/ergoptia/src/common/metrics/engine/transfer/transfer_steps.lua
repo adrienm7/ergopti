@@ -4,7 +4,7 @@
 --- MODULE: Sealed Archive Steps (Shared)
 --- DESCRIPTION:
 --- The steps the statistics transfer (transfer_job.lua) and the backup file
---- (backup/engine/backup_job.lua) share on macOS and Linux: a folder becomes one
+--- (settings/engine/backup/backup_job.lua) share on macOS and Linux: a folder becomes one
 --- compressed and encrypted payload, comes back whole or not at all, and the
 --- statistics of other computers join this one's.
 ---

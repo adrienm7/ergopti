@@ -242,6 +242,7 @@
 		"layout-optimot": "One layout, as a file.",
 		"ergopti-core": "The engine of the other features, for every system.",
 		"clipboard": "Lends the clipboard to the other features.",
+		"backup": "The file a backup is made of, for the menu that will offer it.",
 		"site": "The website itself.",
 		"video": "The film and the clips of the project."
 	},

@@ -1,0 +1,22 @@
+--- tests/unit/backup/engine/test_backup_job.lua
+
+--- ==============================================================================
+--- MODULE: Backup Job Contract (macOS)
+--- DESCRIPTION:
+--- Runs the shared backup contract with this driver's own AES. The
+--- other Lua driver runs the same cases.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Json = require("core.text.engine.json")
+
+local handle = assert(io.open(helpers.shared("tests/corpus/backup/backup_vectors.json"), "rb"))
+local vectors = assert(Json.decode(handle:read("*a")), "the backup vectors must decode")
+handle:close()
+
+require("tests.lua.backup.backup_job_contract").register(helpers, {
+	aes = require("core.crypto.aes_cbc"), json = Json, vectors = vectors,
+	random = require("core.crypto.engine.random_source").bytes,
+	decode_base64 = require("core.crypto.aes_cbc").decode_base64,
+})
+require("tests.lua.backup.backup_file_contract").register(helpers, vectors)

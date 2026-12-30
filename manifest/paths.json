@@ -84,6 +84,7 @@
 		"dictionary.package": "{packages}/features/dictionary",
 		"apps.package": "{packages}/features/apps",
 		"clipboard.package": "{packages}/services/clipboard",
+		"backup.package": "{packages}/services/backup",
 		"workflows": "{packages}/features/workflows",
 		"actions": "{packages}/features/actions",
 		"gestures": "{packages}/features/gestures",
@@ -784,6 +785,19 @@
 		{
 			"to": "{ergoptia.linux}/apps/strings.lua",
 			"from": ["{apps.package}/src/linux/strings.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/settings/engine/backup",
+			"from": ["{backup.package}/src/common"]
+		},
+		{
+			"to": "{ergoptia.shared}/settings/engine/backup/backup_data.lua",
+			"from": ["{backup.package}/_generated/backup_data.lua"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/settings/engine/backup",
+			"from": ["{backup.package}/src/windows"]
 		},
 		{
 			"to": "{ergoptia.windows}/clipboard",

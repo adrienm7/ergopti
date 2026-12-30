@@ -132,6 +132,7 @@ return {
 	"tests.unit.metrics.engine.storage.test_reader_rules",
 	"tests.unit.metrics.engine.storage.test_studio_snapshot_refusals",
 	"tests.unit.metrics.engine.storage.test_transfer_rules",
+	"tests.unit.backup.engine.test_backup_job",
 	"tests.unit.metrics.settings.test_connectivity_probes",
 	"tests.unit.metrics.settings.test_preferences_contract",
 	"tests.unit.metrics.settings.test_scope_log",

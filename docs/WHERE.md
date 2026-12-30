@@ -84,6 +84,16 @@ App Cloner and Encryptor, and the way the application lists, chooses, opens and 
 - Change App Cloner or Encryptor on Windows: [`packages/features/apps/src/windows`](../packages/features/apps/src/windows)
 - Change App Cloner or Encryptor on Linux: [`packages/features/apps/src/linux`](../packages/features/apps/src/linux)
 
+### backup
+
+Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer. (package, `@ergopti/backup`)
+
+- The module: [`packages/services/backup`](../packages/services/backup)
+- Change a constant of the backup file: [`packages/services/backup/catalog/common/backup.json`](../packages/services/backup/catalog/common/backup.json)
+- Change the format of the backup file: [`packages/services/backup/src/common/backup_file.lua`](../packages/services/backup/src/common/backup_file.lua)
+- Change what is saved and restored on macOS and Linux: [`packages/services/backup/src/common/backup_job.lua`](../packages/services/backup/src/common/backup_job.lua)
+- Change what is saved and restored on Windows: [`packages/services/backup/src/windows/backup_job.ahk`](../packages/services/backup/src/windows/backup_job.ahk)
+
 ### clipboard
 
 Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. (package, `@ergopti/clipboard`)

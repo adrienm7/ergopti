@@ -6,7 +6,7 @@
 	</defs>
 	<rect width="1490" height="924" fill="#ffffff"/>
 	<text x="30" y="34" font-size="18" font-weight="600" fill="#1f2328">Module dependencies</text>
-	<text x="30" y="56" font-size="12" fill="#59636e">35 modules, 19 edges; an arrow points from a module to the module it imports.</text>
+	<text x="30" y="56" font-size="12" fill="#59636e">36 modules, 19 edges; an arrow points from a module to the module it imports.</text>
 	<text x="30" y="84" font-size="13" font-weight="600" fill="#59636e">apps</text>
 	<text x="280" y="84" font-size="13" font-weight="600" fill="#59636e">analysis</text>
 	<text x="530" y="84" font-size="13" font-weight="600" fill="#59636e">core</text>
@@ -18,7 +18,8 @@
 	<g><rect x="1280" y="96" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="118" font-size="13" fill="#1f2328">ai</text></g>
 	<g><rect x="280" y="96" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="290" y="118" font-size="13" fill="#1f2328">analyzer</text></g>
 	<g><rect x="780" y="192" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="214" font-size="13" fill="#1f2328">apps</text></g>
-	<g><rect x="1280" y="144" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="166" font-size="13" fill="#1f2328">clipboard</text></g>
+	<g><rect x="1280" y="144" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="166" font-size="13" fill="#1f2328">backup</text></g>
+	<g><rect x="1280" y="192" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="214" font-size="13" fill="#1f2328">clipboard</text></g>
 	<g><rect x="280" y="144" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="290" y="166" font-size="13" fill="#1f2328">corpus</text></g>
 	<g><rect x="780" y="240" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="262" font-size="13" fill="#1f2328">dictionary</text></g>
 	<g><rect x="1030" y="96" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1040" y="118" font-size="13" fill="#1f2328">editor</text></g>
@@ -32,20 +33,20 @@
 	<g><rect x="780" y="432" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="454" font-size="13" fill="#1f2328">hotstrings</text></g>
 	<g><rect x="780" y="480" width="180" height="34" rx="6" fill="#fff8c5" stroke="#1f2328" stroke-width="1"/><text x="790" y="502" font-size="13" fill="#1f2328">hotstrings-catalog</text></g>
 	<g><rect x="780" y="528" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="550" font-size="13" fill="#1f2328">hotstrings-web</text></g>
-	<g><rect x="1280" y="192" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="214" font-size="13" fill="#1f2328">i18n</text></g>
+	<g><rect x="1280" y="240" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="262" font-size="13" fill="#1f2328">i18n</text></g>
 	<g><rect x="780" y="576" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="598" font-size="13" fill="#1f2328">keyboard</text></g>
 	<g><rect x="780" y="624" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="646" font-size="13" fill="#1f2328">keyboard-web</text></g>
 	<g><rect x="1030" y="240" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1040" y="262" font-size="13" fill="#1f2328">keyviz</text></g>
 	<g><rect x="30" y="144" width="180" height="34" rx="6" fill="#ddf4ff" stroke="#1f2328" stroke-width="1"/><text x="40" y="166" font-size="13" fill="#1f2328">lab</text></g>
 	<g><rect x="1030" y="288" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1040" y="310" font-size="13" fill="#1f2328">layout-optimot</text></g>
 	<g><rect x="1030" y="336" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1040" y="358" font-size="13" fill="#1f2328">layouts</text></g>
-	<g><rect x="1280" y="240" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="262" font-size="13" fill="#1f2328">metrics</text></g>
+	<g><rect x="1280" y="288" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="310" font-size="13" fill="#1f2328">metrics</text></g>
 	<g><rect x="280" y="192" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="290" y="214" font-size="13" fill="#1f2328">optimizer</text></g>
 	<g><rect x="780" y="672" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="694" font-size="13" fill="#1f2328">shortcuts</text></g>
 	<g><rect x="30" y="192" width="180" height="34" rx="6" fill="#ddf4ff" stroke="#1f2328" stroke-width="1"/><text x="40" y="214" font-size="13" fill="#1f2328">site</text></g>
 	<g><rect x="780" y="720" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="742" font-size="13" fill="#1f2328">tap-hold</text></g>
 	<g><rect x="780" y="768" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="790" font-size="13" fill="#1f2328">touch-keyboard</text></g>
-	<g><rect x="1280" y="288" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="310" font-size="13" fill="#1f2328">updater</text></g>
+	<g><rect x="1280" y="336" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="1290" y="358" font-size="13" fill="#1f2328">updater</text></g>
 	<g><rect x="30" y="240" width="180" height="34" rx="6" fill="#ddf4ff" stroke="#1f2328" stroke-width="1"/><text x="40" y="262" font-size="13" fill="#1f2328">video</text></g>
 	<g><rect x="780" y="816" width="180" height="34" rx="6" fill="#dafbe1" stroke="#1f2328" stroke-width="1"/><text x="790" y="838" font-size="13" fill="#1f2328">workflows</text></g>
 	<path d="M960,305 C1000,305 1000,449 960,449" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>emulator -&gt; hotstrings (packages/features/emulator/src/web/demo/demo.js: @ergopti/hotstrings/web)</title></path>
@@ -58,7 +59,7 @@
 	<path d="M960,449 C1000,449 1000,545 960,545" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>hotstrings -&gt; hotstrings-web (packages/features/hotstrings/package.json: @ergopti/hotstrings-web)</title></path>
 	<path d="M1210,305 C1250,305 1250,353 1210,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layout-optimot -&gt; layouts (packages/layout/layout-optimot/package.json: @ergopti/layouts)</title></path>
 	<path d="M1210,353 C1250,353 1250,257 1210,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layouts -&gt; keyviz (packages/layout/layouts/package.json: @ergopti/keyviz)</title></path>
-	<path d="M1280,257 C1245,257 1245,257 1210,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>metrics -&gt; keyviz (packages/services/metrics/tests/web/unit/recorder.test.js: ../../../../../layout/keyviz/src/common/index.js)</title></path>
+	<path d="M1280,305 C1245,305 1245,257 1210,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>metrics -&gt; keyviz (packages/services/metrics/tests/web/unit/recorder.test.js: ../../../../../layout/keyviz/src/common/index.js)</title></path>
 	<path d="M460,209 C500,209 500,113 460,113" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>optimizer -&gt; analyzer (packages/analysis/optimizer/package.json: @ergopti/analyzer)</title></path>
 	<path d="M210,209 C495,209 495,305 780,305" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; emulator (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/emulator)</title></path>
 	<path d="M210,209 C495,209 495,449 780,449" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; hotstrings (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/hotstrings/web)</title></path>

@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"name": "backup",
+	"kind": "package",
+	"description": "Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer.",
+	"entry": "src/common/backup_job.lua",
+	"test": "npm run test:format-versions",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A web page has no folder of the program to save or to bring back."
+	},
+	"where": [
+		{ "task": "Change a constant of the backup file", "path": "catalog/common/backup.json" },
+		{ "task": "Change the format of the backup file", "path": "src/common/backup_file.lua" },
+		{
+			"task": "Change what is saved and restored on macOS and Linux",
+			"path": "src/common/backup_job.lua"
+		},
+		{ "task": "Change what is saved and restored on Windows", "path": "src/windows/backup_job.ahk" }
+	]
+}

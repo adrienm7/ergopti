@@ -2057,6 +2057,27 @@
 				"description": ["string"]
 			}
 		},
+		"backup-file": {
+			"version": 1,
+			"shape": {
+				"_description": ["string"],
+				"archive": ["table"],
+				"archive.max_words_bytes": ["number"],
+				"archive.settings": ["string"],
+				"archive.words": ["string"],
+				"file": ["table"],
+				"file.extension": ["string"],
+				"file.family": ["string"],
+				"file.max_header_bytes": ["number"],
+				"file.version": ["number"],
+				"password": ["table"],
+				"password.context": ["string"],
+				"password.iterations": ["number"],
+				"password.max_iterations": ["number"],
+				"password.salt_bytes": ["number"],
+				"password.shortest": ["number"]
+			}
+		},
 		"clipboard-history": {
 			"version": 1,
 			"shape": {
