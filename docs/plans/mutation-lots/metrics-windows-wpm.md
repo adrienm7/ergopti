@@ -69,6 +69,10 @@ Killed over all but the equivalent and the invalid ones; a mutant that never end
 killed. Final runs of 30 December, with every listed equivalent judged again: none is stale,
 and `broad-equivalents.cjs` lists nothing of this configuration.
 
+Each kept kill was then run again alone in a fresh process with the repaired tool
+(`669597c3c7`, `--prove-kept`): of 3936, 3932 held and 4 of `hotpath_profiler.ahk` fell.
+These four were judged again and are killed. The 30 mutants that never end are not part of it.
+
 | File                                                      | Score    | Killed | Equivalent | Survived | First run |
 | --------------------------------------------------------- | -------- | ------ | ---------- | -------- | --------- |
 | `{ergoptia.windows}/metrics/ui/menu/actions.ahk`          | 100.00 % | 349    | 38         | 0        | 98.28 %   |
