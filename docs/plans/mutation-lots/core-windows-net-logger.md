@@ -34,43 +34,53 @@ One file at a time, reports outside the checkout:
 
 ## Measured
 
-First pass over the list of the repaired lister, the listed equivalents not run again: one check of
-all of them comes last. A mutant that runs out of time counts as killed.
+30 December, 100 % of the mutants that run, every file over the list of the repaired lister. A mutant
+that runs out of time counts as killed.
 
-| File                          | Mutants | Killed | Equivalent | Left                                                                                                      |
-| ----------------------------- | ------- | ------ | ---------- | --------------------------------------------------------------------------------------------------------- |
-| `crypto.ahk`                  | 993     | 968    | 25         | nothing                                                                                                   |
-| `timer_scheduler.ahk`         | 606     | 574    | 30         | two mutants do not run                                                                                    |
-| `boot_clock.ahk`              | 329     | 316    | 13         | nothing                                                                                                   |
-| `i18n.ahk`                    | 206     | 197    | 9          | nothing                                                                                                   |
-| `locale.ahk`                  | 427     | 407    | 19         | line 257: its new test is red on it by hand, to be run                                                    |
-| `product_names.ahk`           | 17      | 14     | 3          | nothing                                                                                                   |
-| `config.ahk`                  | 40      | 39     | 1          | nothing                                                                                                   |
-| `reload_timing.ahk`           | 66      | 66     | 0          | nothing                                                                                                   |
-| `failure_host.ahk`            | 504     | 478    | 26         | nothing                                                                                                   |
-| `info.ahk`                    | 351     | 335    | 16         | nothing                                                                                                   |
-| `adapters/proxy_override.ahk` | 298     | 279    | 18         | line 179: its new test is red on it by hand, to be run                                                    |
-| `wifi_probe.ahk`              | 101     | 100    | 1          | nothing                                                                                                   |
-| `external_url_policy.ahk`     | 22      | 21     | 1          | nothing                                                                                                   |
-| `network/proxy_override.ahk`  | 184     | 179    | 4          | line 184: its new test is red on it by hand, to be run                                                    |
-| `perf_budget.ahk`             | 28      | 28     | 0          | nothing                                                                                                   |
-| `tick_count.ahk`              | 93      | 93     | 0          | nothing                                                                                                   |
-| `wall_clock.ahk`              | 162     | 141    | 21         | nothing                                                                                                   |
-| `file_read_activity.ahk`      | 79      | 73     | 5          | one mutant does not run                                                                                   |
-| `boot_profiler.ahk`           | 320     | 300    | 20         | nothing                                                                                                   |
-| `logger.ahk`                  | 1841    | 1716   | 116        | lines 51, 125, 146, 148, 171, 223 and 1895: their new tests are red on them by hand, to be run            |
-| `http_client.ahk`             | 2519    | 2400   | 112        | three mutants do not run; lines 302, 303, 305 and 697: their new tests are red on them by hand, to be run |
+| File                          | Mutants | Killed | Equivalent | Left                     |
+| ----------------------------- | ------- | ------ | ---------- | ------------------------ |
+| `crypto.ahk`                  | 993     | 968    | 25         | nothing                  |
+| `timer_scheduler.ahk`         | 606     | 574    | 30         | two mutants do not run   |
+| `boot_clock.ahk`              | 329     | 316    | 13         | nothing                  |
+| `i18n.ahk`                    | 206     | 197    | 9          | nothing                  |
+| `locale.ahk`                  | 427     | 410    | 17         | nothing                  |
+| `product_names.ahk`           | 17      | 14     | 3          | nothing                  |
+| `config.ahk`                  | 40      | 39     | 1          | nothing                  |
+| `reload_timing.ahk`           | 66      | 66     | 0          | nothing                  |
+| `failure_host.ahk`            | 504     | 478    | 26         | nothing                  |
+| `info.ahk`                    | 351     | 336    | 15         | nothing                  |
+| `adapters/proxy_override.ahk` | 298     | 280    | 18         | nothing                  |
+| `wifi_probe.ahk`              | 101     | 100    | 1          | nothing                  |
+| `external_url_policy.ahk`     | 22      | 21     | 1          | nothing                  |
+| `network/proxy_override.ahk`  | 184     | 180    | 4          | nothing                  |
+| `perf_budget.ahk`             | 28      | 28     | 0          | nothing                  |
+| `tick_count.ahk`              | 93      | 93     | 0          | nothing                  |
+| `wall_clock.ahk`              | 162     | 141    | 21         | nothing                  |
+| `file_read_activity.ahk`      | 79      | 73     | 5          | one mutant does not run  |
+| `boot_profiler.ahk`           | 320     | 302    | 18         | nothing                  |
+| `logger.ahk`                  | 1841    | 1727   | 114        | nothing                  |
+| `http_client.ahk`             | 2519    | 2404   | 112        | three mutants do not run |
+| All                           | 9186    | 8747   | 433        | six mutants do not run   |
 
-## Under way on 30 December
+Each mutant met the full list of tests, or for `http_client.ahk` and part of `logger.ahk` a list
+narrowed to the tests of its folder: a kill there is a kill. The listed equivalents were judged
+again: those of `i18n.ahk` over the full list, those of every other file **only over the tests of
+its own folder** (for `wall_clock.ahk`, `file_read_activity.ahk` and `boot_profiler.ahk`, also the
+tests elsewhere that kill their mutants). Over the full list the three equivalents of
+`product_names.ahk` alone did not end in 77 minutes. This check withdrew seven equivalents that a
+test kills.
 
-Not proven yet, nothing here counts as done:
-
-- The run of the new tests over their mutants, file by file.
-- The check of every listed equivalent. For `http_client.ahk`, `logger.ahk` and `locale.ahk` it runs
-  first over the tests of their own folder only.
+`wall_clock.ahk` still ends with one stale equivalent, `CachedSecondKey := SecondKey` removed. It
+stays listed: see the next section.
 
 ## Seen, not repaired
 
+- `tools/mutation/ahk-batch.cjs` can believe a false kill. It holds that no value left in memory can
+  make a test fail with a mutant, pass without it and fail again. A remembered value seems to do
+  so here (read in the code, not traced): each run without the mutant leaves the key of the last minute, and the mutant, which no longer writes the
+  key, then takes that minute for the one it kept. Alone in its process this mutant passes the 291
+  tests of `core/logger`, three times out of three. Other kills of mutants that stop writing a
+  remembered value may be false in the same way; none was looked for.
 - `logger.ahk`: a repeat streak that opens between the reading of the clock and the closing of the
   due streaks (a hotkey logging inside a flush or another line) has a start after that reading. Its
   age then wraps to 49 days, and it closes at once. At worst one repeated line is written once more.

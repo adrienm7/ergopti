@@ -1235,13 +1235,6 @@
 			"reason": "Windows writes every byte of this buffer before anything reads it."
 		},
 		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "StartedMs := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Read only while a menu waits, and entering it has written this value."
-		},
-		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "if !DirExist(Dir)",
 			"original": "!DirExist(Dir)",
