@@ -34,18 +34,18 @@ function glob(files) {
 const URLS = { query: '?url', import: 'default' };
 // Written by path id, which Vite resolves through the aliases of vite.config.js.
 const PATTERNS = {
-	kbdedit_exe: ['~layouts.windows_installers/*.exe', URLS],
-	kbdedit_kbe: ['~layouts.windows_installers/*.kbe', URLS],
-	macos_keylayout: ['~layouts.macos_bundles/zipped_bundles/*.zip', URLS],
-	autohotkey: ['~ergoptia.windows/*.ahk', URLS],
-	autohotkey_exe: ['~ergoptia.windows/compiled/*.exe', URLS],
-	kla_iso: ['~layouts.web/kla_iso/*.json'],
-	kla_iso_plus: ['~layouts.web/kla_iso/*+.json'],
-	kla_ergodox: ['~layouts.web/kla_ergodox/*.json'],
-	kalamine_1dk: ['~layouts.kalamine/1dk/*.toml'],
-	kalamine_analyse: ['~layouts.kalamine/standard/*_analyse.toml'],
-	kalamine_standard: ['~layouts.kalamine/standard/*.toml', URLS],
-	anything_else: ['~layouts.web/kla_ergodox/*.json']
+	kbdedit_exe: ['{layouts.windows_installers}/*.exe', URLS],
+	kbdedit_kbe: ['{layouts.windows_installers}/*.kbe', URLS],
+	macos_keylayout: ['{layouts.macos_bundles}/zipped_bundles/*.zip', URLS],
+	autohotkey: ['{ergoptia.windows}/*.ahk', URLS],
+	autohotkey_exe: ['{ergoptia.windows}/compiled/*.exe', URLS],
+	kla_iso: ['{layouts.web}/kla_iso/*.json'],
+	kla_iso_plus: ['{layouts.web}/kla_iso/*+.json'],
+	kla_ergodox: ['{layouts.web}/kla_ergodox/*.json'],
+	kalamine_1dk: ['{layouts.kalamine}/1dk/*.toml'],
+	kalamine_analyse: ['{layouts.kalamine}/standard/*_analyse.toml'],
+	kalamine_standard: ['{layouts.kalamine}/standard/*.toml', URLS],
+	anything_else: ['{layouts.web}/kla_ergodox/*.json']
 };
 
 test('each name lists its own folder', () => {
@@ -62,7 +62,7 @@ test('every pattern starts with an id the site build resolves to a folder', () =
 		assert.equal(alias.length, 1, pattern);
 		const folder = path.dirname(pattern.replace(alias[0].find, alias[0].replacement));
 		assert.ok(folder.startsWith(repoPaths.REPO_ROOT.replaceAll('\\', '/')), folder);
-		assert.ok(!folder.includes('~'), folder);
+		assert.ok(!folder.includes('{'), folder);
 	}
 });
 

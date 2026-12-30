@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2275,
-		"total": 10673,
-		"app": 10108,
+		"files": 2272,
+		"total": 10617,
+		"app": 10052,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -2157,9 +2157,6 @@
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
 			"app": 1
 		},
@@ -2691,9 +2688,6 @@
 		},
 		"apps/site/src/web/lib/js/frameTheme.js": {
 			"lab": 1
-		},
-		"apps/site/src/web/lib/js/getVersions.js": {
-			"app": 2
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
 			"app": 6,
@@ -3446,9 +3440,6 @@
 		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
-		},
-		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
-			"app": 26
 		},
 		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"app": 2
@@ -4986,7 +4977,7 @@
 			"app": 6
 		},
 		"tools/test/fixtures/managed_native_publication.py": {
-			"app": 28
+			"app": 4
 		},
 		"tools/test/fixtures/managed_ollama_foreground_ports.lua": {
 			"app": 6
@@ -5098,7 +5089,7 @@
 			"app": 2
 		},
 		"tools/test/macos_managed_ollama_publication_test.py": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/macos_managed_ollama_pull_caller_test.py": {
 			"app": 1
@@ -6537,7 +6528,7 @@
 			"app": 4
 		},
 		"tools/test/test-repo-path-literals.cjs": {
-			"app": 7
+			"app": 6
 		},
 		"tools/test/test-repo-url-single-source.cjs": {
 			"app": 28
@@ -6705,7 +6696,7 @@
 			"app": 1
 		},
 		"tools/test/test-structure-windows-tool-paths.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/test-stubs-intercept-something.cjs": {
 			"app": 1
