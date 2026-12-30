@@ -32,7 +32,9 @@ local _dir = nil
 -- pins the first database path it opens ("Cannot switch SQLite stores before
 -- explicitly closing the current store"), so a directory per case would leave
 -- every later case without a database. Removing it between cases is not an
--- option either, because a flush in flight keeps completing against it.
+-- option either, because a flush in flight keeps completing against it. The
+-- device identities alone are removed: a case on a new store leaves a UUID there,
+-- which named this computer to every later case that expects "linux-<host>".
 local FIXTURE_DIRECTORY = "keystats_fixture"
 
 --- Quotes one argument for a POSIX shell.
@@ -95,7 +97,12 @@ function M.run(body)
 		if XDG_VARIABLES[name] then return nil end
 		return getenv(name)
 	end
-	local ok, failure = xpcall(body, debug.traceback)
+	local ok, failure = xpcall(function()
+		local identities = require("settings.engine.paths").config("metrics/by_device")
+		assert(identities:sub(1, #own + 1) == own .. "/", "the identities are outside the case's home: " .. identities)
+		assert(os.execute("rm -rf " .. quote(identities)), "the identities of an earlier case could not be removed")
+		body()
+	end, debug.traceback)
 	os.getenv = getenv
 	_dir = nil
 	local after = snapshot(outer_home)
