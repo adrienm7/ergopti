@@ -38,7 +38,6 @@ function normalize(text) {
 	return String(text ?? '')
 		.normalize('NFC')
 		.toLowerCase()
-		.replace(/[   ]/g, ' ')
 		.replace(/[|¦:;,.!?'"’‘`«»“”\-‐–—·_()[\]{}\\^~/*+=<>…]/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim();
@@ -105,7 +104,7 @@ const LANDMARK_ROLES = Object.freeze([
  * @returns {RegExp|null}
  */
 function symbolTolerantPattern(name) {
-	const text = String(name ?? '')
+	const text = String(name)
 		.normalize('NFC')
 		.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')
 		.replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
@@ -121,20 +120,19 @@ function symbolTolerantPattern(name) {
 	if (words.length === 0) return null;
 	let body = words[0];
 	for (let index = 1; index < words.length; index++) body += joins[index - 1] + words[index];
-	return new RegExp('(?:^|\\s)' + body + '(?=\\s|$)', 'u');
+	return new RegExp('(?:^|\\s)' + body + '(?=\\s|$)');
 }
 
 /**
  * Whether a phrase holds a name: the whole normalized name, or its first
  * NAME_PREFIX_CHARACTERS characters cut at a word, each also as the readers
- * say its symbols and word joins (symbolTolerantPattern).
+ * say its symbols and word joins (symbolTolerantPattern). An empty name is in any phrase.
  * @param {string} phrase - Already normalized.
  * @param {string} name
  * @returns {boolean}
  */
 function holdsName(phrase, name) {
 	const wanted = normalize(name);
-	if (wanted === '') return true;
 	if (phrase.includes(wanted)) return true;
 	const held = (text) => {
 		const pattern = symbolTolerantPattern(text);
@@ -143,11 +141,11 @@ function holdsName(phrase, name) {
 	if (held(name)) return true;
 	if (wanted.length <= NAME_PREFIX_CHARACTERS) return false;
 	const cut = wanted.slice(0, NAME_PREFIX_CHARACTERS).replace(/\s+\S*$/, '');
-	if (cut.length > 0 && phrase.includes(cut)) return true;
+	if (phrase.includes(cut)) return true;
 	const rawCut = String(name)
 		.slice(0, NAME_PREFIX_CHARACTERS)
 		.replace(/\s+\S*$/, '');
-	return rawCut.length > 0 && held(rawCut);
+	return held(rawCut);
 }
 
 /**
@@ -179,7 +177,7 @@ function voiceOverHeadingMismatch(spoken, heading) {
 	const reason = headingMismatch(spoken, heading);
 	if (reason === null) return null;
 	const depth = new RegExp('(?<!heading )\\blevel ' + (heading.level - 1) + '\\b', 'g');
-	const phrase = normalize(normalize(spoken).replace(depth, ' '));
+	const phrase = normalize(normalize(spoken).replace(depth, ''));
 	const cut = /^heading level (\d) (.+) \d+ more items\b/.exec(phrase);
 	if (cut && Number(cut[1]) === heading.level && normalize(heading.name).startsWith(cut[2] + ' '))
 		return null;
@@ -245,7 +243,7 @@ function controlMismatch(spoken, control) {
 	// page moves the focus to) is read by its content, which its snapshot
 	// does not name: nothing to compare.
 	if (!ROLE_WORDS[control.role] && !normalize(control.name)) return null;
-	if (!control.name || !normalize(control.name)) return 'the control has no accessible name';
+	if (!normalize(control.name)) return 'the control has no accessible name';
 	// A name of symbols alone (« ↺ ») is said as the symbol's own name
 	// (« anticlockwise open circle arrow »), not as what the control does.
 	if (!/[\p{L}\p{N}]/u.test(control.name)) return 'its name « ' + control.name + ' » has no word';
@@ -253,15 +251,15 @@ function controlMismatch(spoken, control) {
 	const words = ROLE_WORDS[control.role];
 	if (words && !words.test(phrase)) return 'no role word for ' + control.role;
 	if (control.checked === true) {
-		const saidUnchecked = /\b(not checked|unchecked)\b/.test(phrase);
-		const saidChecked = /\bchecked\b/.test(phrase.replace(/\b(not checked|unchecked)\b/g, ''));
-		if (saidUnchecked || !(saidChecked || /\b(on|selected)\b/.test(phrase)))
-			return 'not said checked';
+		const saidUnchecked = /\b(not checked|unchecked|not selected)\b/.test(phrase);
+		if (saidUnchecked || !/\b(checked|on|selected)\b/.test(phrase)) return 'not said checked';
 	}
 	if (control.checked === false && !/\b(not checked|unchecked|off|not selected)\b/.test(phrase))
 		return 'not said unchecked';
-	if (control.pressed === true && !/\b(pressed|selected|on)\b/.test(phrase))
-		return 'not said pressed';
+	if (control.pressed === true) {
+		const saidReleased = /\bnot (pressed|selected)\b/.test(phrase);
+		if (saidReleased || !/\b(pressed|selected|on)\b/.test(phrase)) return 'not said pressed';
+	}
 	if (control.expanded === true && !/\bexpanded\b/.test(phrase)) return 'not said expanded';
 	if (control.expanded === false && !/\bcollapsed\b/.test(phrase)) return 'not said collapsed';
 	if (control.disabled === true && !/\b(unavailable|dimmed|disabled|grayed|greyed)\b/.test(phrase))
@@ -306,17 +304,16 @@ function subsequenceProblems(phrases, expected, mismatch, describe, { nested = f
  * What a phrase still says after the shortest beginning that announces an item.
  * NVDA says a landmark and the one that starts inside it in one move (« content info
  * landmark, Site map, navigation landmark »), and its next move is past both.
- * @param {string} phrase
+ * @param {string} phrase One that announces the item, whole.
  * @param {object} item
  * @param {function(string, object): (string|null)} mismatch
  * @returns {string}
  */
 function afterItem(phrase, item, mismatch) {
 	const parts = phrase.split(',');
-	for (let count = 1; count <= parts.length; count++)
-		if (mismatch(parts.slice(0, count).join(','), item) === null)
-			return parts.slice(count).join(',');
-	return '';
+	let count = 1;
+	while (mismatch(parts.slice(0, count).join(','), item) !== null) count++;
+	return parts.slice(count).join(',');
 }
 
 /**
@@ -326,7 +323,7 @@ function afterItem(phrase, item, mismatch) {
  * @param {string} [reader] - The reader's name: VoiceOver words a heading's parts its own way.
  * @returns {string[]}
  */
-function headingProblems(phrases, headings, reader = '') {
+function headingProblems(phrases, headings, reader) {
 	return subsequenceProblems(
 		phrases,
 		headings,
@@ -342,7 +339,7 @@ function headingProblems(phrases, headings, reader = '') {
  * @param {string} [reader] - The reader's name: Orca words a region its own way.
  * @returns {string[]}
  */
-function landmarkProblems(phrases, landmarks, reader = '') {
+function landmarkProblems(phrases, landmarks, reader) {
 	return subsequenceProblems(
 		phrases,
 		landmarks.filter((landmark) => LANDMARK_ROLES.includes(landmark.role)),
@@ -361,7 +358,6 @@ function landmarkProblems(phrases, landmarks, reader = '') {
 function liveRegionProblems(spoken, texts) {
 	const phrase = normalize(spoken);
 	return texts
-		.filter((text) => normalize(text) !== '')
 		.filter((text) => !holdsName(phrase, text))
 		.map((text) => 'live region not said: « ' + text.slice(0, 80) + ' »');
 }
@@ -390,11 +386,11 @@ function liveRegionAppearedProblems(texts) {
  *   expanded?: boolean, disabled?: boolean, level?: number}|null}
  */
 function parseSnapshotLine(snapshot) {
-	const line = String(snapshot || '').split('\n')[0];
+	const line = String(snapshot).split('\n')[0];
 	const match = /^\s*- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?((?: \[[^\]]+\])*)/.exec(line);
 	if (!match) return null;
 	const control = { role: match[1], name: (match[2] || '').replace(/\\(.)/g, '$1') };
-	for (const [, state] of (match[3] || '').matchAll(/\[([^\]]+)\]/g)) {
+	for (const [, state] of match[3].matchAll(/\[([^\]]+)\]/g)) {
 		const [key, value] = state.split('=');
 		if (key === 'checked') control.checked = value === 'mixed' ? 'mixed' : value !== 'false';
 		else if (key === 'pressed') control.pressed = value !== 'false';
@@ -415,7 +411,7 @@ function parseSnapshotLine(snapshot) {
 function outlineOfSnapshot(snapshot) {
 	const headings = [];
 	const landmarks = [];
-	for (const line of String(snapshot || '').split('\n')) {
+	for (const line of String(snapshot).split('\n')) {
 		const item = parseSnapshotLine(line);
 		if (!item) continue;
 		if (item.role === 'heading' && item.level)
