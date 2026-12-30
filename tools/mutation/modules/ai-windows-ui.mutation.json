@@ -2856,22 +2856,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Deleting a profile, acquire: LLM_Menu_CommitMutation only asks HasMethod(AcquireFn, \"Call\"), false for 1 as for 0: the lifecycle bundle is acquired.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Deleting a profile, settle: LLM_Menu_CommitMutation only asks HasMethod(SettleFn, \"Call\"), false for 1 as for 0: the pending full save is settled.",
-			"occurrence": 4
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
 			"source": "SeenIds[Id] := true",
 			"original": "true",
 			"replacement": "false",
