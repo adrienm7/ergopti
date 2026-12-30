@@ -2329,6 +2329,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-lib-locale-set.cjs"],
 			"repro": "npm run test:lib-locale-set"
+		},
+		{
+			"id": "american-english-command",
+			"ordinal": 1328,
+			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
+			"cmd": "node",
+			"args": ["tools/test/test-american-english-command.cjs"],
+			"repro": "npm run test:american-english-command"
 		}
 	]
 }

@@ -5,6 +5,8 @@
 			"lane": "node",
 			"mutate": ["{tools}/lint/*.cjs", "{tools}/lint/*.js"],
 			"tests": [
+				"{tools.test}/test-american-english.cjs",
+				"{tools.test}/test-american-english-command.cjs",
 				"{tools.test}/test-gui-title-audit.cjs",
 				"{tools.test}/test-no-hardcoded-ui-strings.cjs",
 				"{tools.test}/test-audit-translations-scope.cjs",
@@ -133,13 +135,6 @@
 			"replacement": "1025",
 			"occurrence": 2,
 			"reason": "The second of the two factors of 1024 in the ceiling of one answer of Git on the mounts: 256 MiB in one answer would be needed to tell one ceiling from the other."
-		},
-		{
-			"file": "{tools}/lint/check-mount-edits.cjs",
-			"source": "const blobs = changed.length ? blobMap(git(root, ['ls-files', '-s', '-z']), 1) : null;",
-			"original": "changed.length",
-			"replacement": "true",
-			"reason": "Only skips reading the index when no mount file changed: the mismatches are the same."
 		},
 		{
 			"file": "{tools}/lint/hex-colours.cjs",
@@ -439,13 +434,6 @@
 			"reason": "past the last character there is no statement separator to split on"
 		},
 		{
-			"file": "{tools}/audit/keystats-sql-census.cjs",
-			"source": "lines.push(`| \\`${rs[0].family}\\` | ${ds} | ${exact} | ${sites} |`);",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
-		},
-		{
 			"file": "{tools}/audit/product-name-occurrences.cjs",
 			"source": "nl !== -1 && nl < m.index;",
 			"original": "<",
@@ -637,6 +625,42 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A folder of the table holds at least one entry, so the largest count is one or more either way."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "if (!mayHoldBritish(readable)) return [];",
+			"original": "!mayHoldBritish(readable)",
+			"replacement": "false",
+			"reason": "Only skips the search of a text that holds none of the listed words: the search finds none either."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "No listed text starts again one character after itself, so nothing is stepped over."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "if (options.write) fs.writeFileSync(target, americanized(text, found), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "return 0;",
+			"original": "0",
+			"replacement": "undefined",
+			"reason": "The exit code of the process: undefined is the success it starts with."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "worst = Math.max(worst, status ?? 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every caller only asks whether the status is zero."
 		}
 	]
 }

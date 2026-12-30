@@ -65,6 +65,21 @@ try {
 	assert.equal(read('other/A.java'), MESSY);
 	assert.equal(checkChanged('app/src/A.java', 'other/A.java'), 0);
 
+	// A formatter that a signal ends has no status, and has checked nothing.
+	const dying = at('dying.cjs');
+	fs.writeFileSync(
+		dying,
+		"if (/prettier-java/.test(process.argv[1])) process.kill(process.pid, 'SIGKILL');"
+	);
+	const options = process.env.NODE_OPTIONS;
+	process.env.NODE_OPTIONS = `${options ?? ''} --require ${JSON.stringify(dying)}`;
+	try {
+		assert.equal(checkChanged('app/src/A.java'), 1, 'A killed formatter is no success');
+	} finally {
+		if (options === undefined) delete process.env.NODE_OPTIONS;
+		else process.env.NODE_OPTIONS = options;
+	}
+
 	write('app/src/A.java', MESSY);
 	assert.equal(format.main(['--staged'], { root }), 1, 'A partly staged Java file is refused');
 	assert.equal(read('app/src/A.java'), MESSY, 'and is not rewritten');
