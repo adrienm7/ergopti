@@ -1626,6 +1626,180 @@
 			"original": "detached",
 			"replacement": "false",
 			"reason": "A registration that was never armed holds no file, and the revoker asks it for nothing else."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let path = candidate, path.hasPrefix(\"/\"), !path.hasSuffix(\"/\"), !path.contains(\"\\0\"), !path.contains(\"\\n\"),",
+			"original": "!path.contains(\"\\0\")",
+			"replacement": "true",
+			"reason": "A name cut at a zero byte is asked for twice, once as a folder and once, the rest of the second name being cut too, as a plain file: one of the two refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let path = candidate, path.hasPrefix(\"/\"), !path.hasSuffix(\"/\"), !path.contains(\"\\0\"), !path.contains(\"\\n\"),",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "A name cut at a zero byte is asked for twice, once as a folder and once, the rest of the second name being cut too, as a plain file: one of the two refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK,",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and only a signal that is already ending this process can interrupt a try that does not wait."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK,",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and only a signal that is already ending this process can interrupt a try that does not wait."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "if lockError != EINTR { usleep(lockRetryMicroseconds) }",
+			"original": "lockError != EINTR",
+			"replacement": "true",
+			"reason": "The only change is a pause of one millisecond before the next try after an interruption, and only a signal that is already ending this process can cause one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let data = line.data(using: .utf8) else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every string converts to UTF-8, so this line is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "let holdsNamedFile = heldKnown && namedKnown",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "When only one look fails, its record stays all zero and cannot match the other's file number, and when both fail the result is false either way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "!launcherPath.isEmpty,",
+			"original": "!launcherPath.isEmpty",
+			"replacement": "true",
+			"reason": "An empty path has no identity: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard let path, !path.isEmpty else { return nil }",
+			"original": "!path.isEmpty",
+			"replacement": "true",
+			"reason": "lstat on an empty path fails with ENOENT in the next guard: nil as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "result < 0",
+			"replacement": "true",
+			"reason": "The error is read only when no file was opened."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two only differ for the number zero, a file that opened, and the error is read only when none was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The two only differ for the number zero, a file that opened, and the error is read only when none was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "return (result, result < 0 ? errno : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The error is read only when no file was opened, and this is its value when one was."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "ProcessInfo.processInfo.systemUptime < deadline",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "It asks whether the clock is before the deadline: one more try at the very instant is the only change."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "private var hsExitMonitorGeneration: UInt64 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A number that only tells one watch from the next, whatever it starts from."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "if Date() >= deadline {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "It asks whether the clock reached the deadline: one more look at the very instant is the only change."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "guard quitHandshakePending else { return }",
+			"original": "quitHandshakePending",
+			"replacement": "true",
+			"reason": "Its two callers ask the same just before, on the same thread."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_DEVICE\")",
+			"original": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_DEVICE\")",
+			"replacement": "",
+			"reason": "The next lines write this same name in the same dictionary."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_DEVICE\")",
+			"original": "\"ERGOPTI_LAUNCHER_DEVICE\"",
+			"replacement": "\"\"",
+			"reason": "The next lines write the name in the same dictionary, and an inherited variable with an empty name, which no program looks up, is all that could be removed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_INODE\")",
+			"original": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_INODE\")",
+			"replacement": "",
+			"reason": "The next lines write this same name in the same dictionary."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "env.removeValue(forKey: \"ERGOPTI_LAUNCHER_INODE\")",
+			"original": "\"ERGOPTI_LAUNCHER_INODE\"",
+			"replacement": "\"\"",
+			"reason": "The next lines write the name in the same dictionary, and an inherited variable with an empty name, which no program looks up, is all that could be removed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "hsExitMonitorGeneration &+= 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A number that only tells one watch from the next, whatever its step."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "hsExitMonitorGeneration &+= 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A number that only tells one watch from the next, whatever its step."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/main.swift",
+			"source": "hsBootstrapReady = false",
+			"original": "hsBootstrapReady = false",
+			"replacement": "",
+			"reason": "The engine was not ready here: when it was, this same exit returned just above."
 		}
 	]
 }
