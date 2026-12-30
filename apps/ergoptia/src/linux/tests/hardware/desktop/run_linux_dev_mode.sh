@@ -2,7 +2,7 @@
 # apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh
 #
 # Developer mode with the package installed, through the real
-# tools/dev/run-app/run-linux-dev.sh and the real daemon it starts:
+# {tools}/dev/run-app/run-linux-dev.sh and the real daemon it starts:
 #   1. an installed ergoptia.service is active under a REAL systemd
 #      user manager, and the developer run stops it;
 #   2. the tray appears (sni_host.py plays the panel's StatusNotifierWatcher);
@@ -25,6 +25,7 @@
 set -u
 DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
 REPO="$(cd "${DRIVER}/../../../.." && pwd -P)"
+. "${REPO}/manifest/_generated/paths.env" || exit 2
 SELF="${DRIVER}/tests/hardware/desktop/run_linux_dev_mode.sh"
 UNIT=ergoptia.service
 PY=python3.12
@@ -156,7 +157,7 @@ RELOAD_LABEL="$("${PY}" -c 'import json, sys; print(json.load(open(sys.argv[1]))
 echo "developer run with the package installed"
 check "the installed unit is active before the run" "systemctl --user is-active --quiet ${UNIT}"
 panel first --expect-label "${RELOAD_LABEL}"
-LD_PRELOAD="${S}/evdev_fifo_shim.so" setsid bash "${REPO}/tools/dev/run-app/run-linux-dev.sh" --no-grab \
+LD_PRELOAD="${S}/evdev_fifo_shim.so" setsid bash "${REPO}/${P_TOOLS}/dev/run-app/run-linux-dev.sh" --no-grab \
 	< /dev/null > "${S}/dev.log" 2>&1 &
 check "the developer run stopped the installed unit" "wait_for 20 '! systemctl --user is-active --quiet ${UNIT}'"
 check "the run said it stops the unit" "grep -q 'Stopping the installed ${UNIT}' '${S}/dev.log'"
@@ -165,7 +166,7 @@ FIRST="$(daemon_pid)"
 check "the daemon runs (pid ${FIRST})" "[ -n '${FIRST}' ]"
 
 echo "second developer run"
-LD_PRELOAD="${S}/evdev_fifo_shim.so" bash "${REPO}/tools/dev/run-app/run-linux-dev.sh" --no-grab \
+LD_PRELOAD="${S}/evdev_fifo_shim.so" bash "${REPO}/${P_TOOLS}/dev/run-app/run-linux-dev.sh" --no-grab \
 	< /dev/null > "${S}/second.log" 2>&1
 SECOND_STATUS=$?
 # A tray start that finds the lock held is expected (autostart racing the unit) and exits 0.

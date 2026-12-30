@@ -55,6 +55,7 @@ finish() {
 trap finish EXIT
 DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
 REPO="$(cd "${DRIVER}/../../../.." && pwd -P)" || exit 2
+. "${REPO}/manifest/_generated/paths.env" || exit 2
 for tool in luajit curl sha256sum; do
 	command -v "${tool}" >/dev/null 2>&1 || { CAUSE_STATUS=$?; echo "ENVIRONMENT: ${tool} is missing" >&2; exit 2; }
 done
@@ -69,7 +70,7 @@ mkdir -p "${WORK}/home/.cache" "${WORK}/unpacked"
 
 # An old release: the updater compares versions, so any published one is newer.
 PHASE=build
-ERGOPTI_BUILD_VERSION=0.0.0-dev.1 bash "${REPO}/tools/build/build-linux-driver.sh" --skip-smoke \
+ERGOPTI_BUILD_VERSION=0.0.0-dev.1 bash "${REPO}/${P_TOOLS_BUILD}/build-linux-driver.sh" --skip-smoke \
 	> "${WORK}/build.log" 2>&1 || { CAUSE_STATUS=$?; tail -20 "${WORK}/build.log"; echo "FAIL the build failed"; exit 1; }
 (cd -- "${REPO}/build/linux" && tar -czf - linux _shared bin install.sh) > "${WORK}/old.tar.gz" \
 	|| { CAUSE_STATUS=$?; echo "FAIL the release archive could not be created"; exit 1; }

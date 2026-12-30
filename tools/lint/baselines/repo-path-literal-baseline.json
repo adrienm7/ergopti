@@ -1,12 +1,12 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2108,
-		"total": 9225,
-		"slash": 7468,
-		"rooted": 413,
-		"hop": 869,
-		"piecewise": 440,
+		"files": 2098,
+		"total": 9179,
+		"slash": 7438,
+		"rooted": 404,
+		"hop": 863,
+		"piecewise": 439,
 		"backslash": 35
 	},
 	"files": {
@@ -550,10 +550,6 @@
 		"apps/ergoptia/src/linux/tests/hardware/desktop/lib/session.sh": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh": {
-			"rooted": 2,
-			"slash": 1
-		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_window_toggle.lua": {
 			"slash": 1
 		},
@@ -566,9 +562,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/hardware/layouts/phys_reinstall_guest.sh": {
 			"rooted": 2
-		},
-		"apps/ergoptia/src/linux/tests/hardware/layouts/run_phys_vm.sh": {
-			"slash": 5
 		},
 		"apps/ergoptia/src/linux/tests/hardware/layouts/run_source_live.lua": {
 			"slash": 1
@@ -606,9 +599,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/hardware/updater/run_live.lua": {
 			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/updater/run_updater_live.sh": {
-			"rooted": 1
 		},
 		"apps/ergoptia/src/linux/tests/meta/architecture/test_caps_word_auto_off_single_source.lua": {
 			"slash": 1
@@ -3193,10 +3183,6 @@
 			"hop": 1,
 			"slash": 1
 		},
-		"tools/control/request_driver_reload.ps1": {
-			"hop": 2,
-			"slash": 1
-		},
 		"tools/control/request_driver_reload.sh": {
 			"slash": 2
 		},
@@ -3287,10 +3273,6 @@
 		},
 		"tools/dev/field-report/field-report-tidy.py": {
 			"slash": 1
-		},
-		"tools/dev/field-report/field-todo-summary.py": {
-			"hop": 1,
-			"slash": 18
 		},
 		"tools/dev/field-report/machine/linux-field-diagnostics.sh": {
 			"slash": 3
@@ -4010,9 +3992,6 @@
 		"tools/test/fixtures/macos-stage-source.cjs": {
 			"slash": 1
 		},
-		"tools/test/fixtures/managed_ollama_foreground_ports.lua": {
-			"rooted": 6
-		},
 		"tools/test/fixtures/native-input-source-command-step.txt": {
 			"slash": 5
 		},
@@ -4057,9 +4036,6 @@
 		"tools/test/generated-linux-native-artifacts.cjs": {
 			"rooted": 2,
 			"slash": 5
-		},
-		"tools/test/install-ci-kana-layout.ps1": {
-			"hop": 1
 		},
 		"tools/test/lib/ahk-local-same-as-global.cjs": {
 			"slash": 3
@@ -6866,9 +6842,6 @@
 		"tools/test/test-user-action-vectors-shared.cjs": {
 			"hop": 1
 		},
-		"tools/test/test-utf8-compat.lua": {
-			"slash": 5
-		},
 		"tools/test/test-value-schema.cjs": {
 			"hop": 1,
 			"piecewise": 1
@@ -7104,13 +7077,6 @@
 		"tools/test/test_keyboard_geometry_xctest_receipt.py": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/test_managed_remote_retirement.ps1": {
-			"hop": 1
-		},
-		"tools/test/test_ollama_acquisition_owner.ps1": {
-			"hop": 1,
-			"piecewise": 1
 		},
 		"tools/test/test_screen_vision_matcher_replay.ps1": {
 			"backslash": 2,

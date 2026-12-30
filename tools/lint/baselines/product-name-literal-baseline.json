@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2269,
-		"total": 10611,
-		"app": 10046,
+		"files": 2266,
+		"total": 10593,
+		"app": 10028,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -4387,9 +4387,6 @@
 		"tools/codegen/settings/codegen-platform-parity.cjs": {
 			"app": 2
 		},
-		"tools/control/request_driver_reload.ps1": {
-			"app": 2
-		},
 		"tools/dev/ahk/bench-ahk-parse.cjs": {
 			"app": 2
 		},
@@ -4433,7 +4430,7 @@
 			"app": 1
 		},
 		"tools/dev/field-report/field-todo-summary.py": {
-			"app": 8
+			"app": 1
 		},
 		"tools/dev/field-report/machine/linux-field-run.sh": {
 			"app": 6
@@ -4974,7 +4971,7 @@
 			"app": 4
 		},
 		"tools/test/fixtures/managed_ollama_foreground_ports.lua": {
-			"app": 6
+			"app": 1
 		},
 		"tools/test/fixtures/native-http-receiving/go.mod": {
 			"app": 1
@@ -6781,7 +6778,7 @@
 			"app": 1
 		},
 		"tools/test/test-utf8-compat.lua": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-verify-change-ahk-registration.cjs": {
 			"app": 1
@@ -6931,12 +6928,6 @@
 		},
 		"tools/test/test_keyboard_geometry_xctest_receipt.py": {
 			"app": 4
-		},
-		"tools/test/test_managed_remote_retirement.ps1": {
-			"app": 1
-		},
-		"tools/test/test_ollama_acquisition_owner.ps1": {
-			"app": 1
 		},
 		"tools/test/test_screen_vision_matcher_replay.ps1": {
 			"app": 2

@@ -26,6 +26,7 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const { readSpelled, spelled } = require('./lib/spelled-paths.cjs');
 // The app's shared Lua tree and Linux driver, from manifest/paths.json.
 const SHARED_DIR = repoPaths.abs('ergoptia.shared');
@@ -1136,6 +1137,7 @@ end
 	const runner = path.join(runnerFixture, runnerRelative);
 	fs.mkdirSync(path.dirname(runner), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, runnerRelative), runner);
+	plantPaths(runnerFixture);
 	fs.mkdirSync(path.join(runnerFixture, 'bin'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'tools/build'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/linux'), { recursive: true });

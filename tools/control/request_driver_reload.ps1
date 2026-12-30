@@ -10,7 +10,7 @@ window message (the Diagnostics control endpoint). The driver hands the request
 to its own reload owner, which keeps the pause and the configuration hand-off.
 This script never starts a driver, never ends one and never retries: a reload
 that stays "requested" past the timeout has an unknown outcome. The declaration
-is apps/ergoptia/src/common/diagnostics/data/control/driver_control.json.
+is {ergoptia.shared}/diagnostics/data/control/driver_control.json.
 
 Exit codes: 0 completed, 1 refused, 2 still requested at the timeout, 3 no
 reachable driver.
@@ -25,7 +25,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if ([IntPtr]::Size -ne 8) { throw 'The driver control requires the Windows x64 host.' }
 
-$shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\src\common'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
+$shared = Get-RepoPath -Id 'ergoptia.shared'
 $spec = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $shared 'diagnostics\data\control\driver_control.json') | ConvertFrom-Json
 $appDirs = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $shared 'core\fs\data\paths\app_dirs.toml')
 # The [app] table names the manifest/products.json field holding the folder.
@@ -33,7 +34,7 @@ if ($appDirs -notmatch '(?m)^\[app\]\r?\n(?:(?!\[)[^\n]*\n)*?folder_name_field =
 	throw 'The application folder name field is not declared.'
 }
 $folderField = $Matches[1]
-$products = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot '..\..\manifest\products.json') | ConvertFrom-Json
+$products = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Get-RepoRoot) 'manifest/products.json') | ConvertFrom-Json
 $appFolder = $products.products.app.current.$folderField
 if (-not $appFolder) { throw "manifest/products.json names no app.$folderField." }
 $base = [Environment]::GetEnvironmentVariable($spec.folders.windows.base)

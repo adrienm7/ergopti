@@ -206,7 +206,8 @@ public sealed class KanaInstallerJob : IDisposable {
 }
 '@
 
-$layoutDirectory = Join-Path $PSScriptRoot '../../packages/layout/layouts/catalog/platforms/windows'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
+$layoutDirectory = Get-RepoPath -Id 'layouts.windows_installers'
 $installer = Get-ChildItem -LiteralPath $layoutDirectory -Filter 'Ergopti_v*.exe' |
 	Where-Object { $_.BaseName -match '^Ergopti_v\d+\.\d+\.\d+$' } |
 	Sort-Object { [version]($_.BaseName -replace '^Ergopti_v', '') } -Descending |
