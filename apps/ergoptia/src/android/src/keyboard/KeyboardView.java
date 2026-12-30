@@ -2865,7 +2865,7 @@ final class KeyboardView extends View {
 	void stop() {
 		release(false);
 		// Asked only on the page of the signs: a field that closes makes no object for it.
-		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) turn();
+		if (sym) for (Finger f : fingers.values()) if (f.signs) turn();
 		swept = Float.NaN;
 		group.clear();
 		for (Finger f : fingers.values()) hand.removeCallbacks(f.hold);
@@ -3376,7 +3376,7 @@ final class KeyboardView extends View {
 	/** A finger slides from ?123: the signs show at once, and the one it lifts from is written. */
 	private void signs(Finger f, float x, float y) {
 		if (!f.signs) {
-			if (f.done || sym || padded() || fingers.size() > 1 || !prefs().getBoolean(SIGN_SLIDE, true)) return;
+			if (sym || padded() || fingers.size() > 1 || !prefs().getBoolean(SIGN_SLIDE, true)) return;
 			RectF r = new RectF();
 			box(f.key, r);
 			if (r.contains(x, y)) return;
