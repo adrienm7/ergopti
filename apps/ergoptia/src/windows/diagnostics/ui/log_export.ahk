@@ -35,6 +35,13 @@
 ; ===============================
 ; ===============================
 
+; Whether a listed file is one of its own, not a link to another place.
+; @param Attributes {String} Attribute letters, as A_LoopFileAttrib gives them.
+; @returns {Boolean}
+_LogExport_IsRegular(Attributes) {
+	return !InStr(Attributes, "L")
+}
+
 ; Names of the regular files directly in Dir (no folder, no reparse point).
 ; @param Dir {String} Folder with its trailing backslash; absent lists nothing.
 ; @returns {Array}
@@ -43,7 +50,7 @@ _LogExport_RegularFiles(Dir) {
 	if !DirExist(Dir)
 		return Names
 	loop files, Dir . "*", "F" {
-		if !InStr(A_LoopFileAttrib, "L")
+		if _LogExport_IsRegular(A_LoopFileAttrib)
 			Names.Push(A_LoopFileName)
 	}
 	return Names
