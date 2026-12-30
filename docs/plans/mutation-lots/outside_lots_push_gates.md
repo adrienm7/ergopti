@@ -4,6 +4,13 @@ What decides whether a push is green: 27 files of part D of `outside_lots_web_to
 session). Branch `mutation/outside_lots_push_gates`, configuration `outside_lots_push_gates.mutation.json`.
 Tests: Node, in `tools/test/push_gates/`. Rules: [README.md](README.md).
 
+## Left out on purpose
+
+The general part of the selection moves into a package of its own (`optitest`), so six files are not measured here:
+`verify-change.cjs`, `lib/check-scans.cjs`, `lib/gate-evidence.cjs`, `lib/carried-evidence.cjs`, `lib/job-slots.cjs` and
+`lib/change-verdict.cjs`. Their bugs are fixed and their tests are in the folder, but nothing says each of their mutants
+is killed. The configuration names the 21 other files.
+
 ## How it is measured
 
 The configuration names the tests of the folder and the eight direct ones that end within two seconds. The 145 checks
