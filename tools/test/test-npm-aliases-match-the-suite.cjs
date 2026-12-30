@@ -67,6 +67,10 @@ const NOT_SUITE_ENTRIES = new Set([
 	path.posix.join(repoPaths.rel('tools.test'), 'stress-tests.cjs'),
 	// Searches under Wine for minutes, on demand; its own test is test-find-order-culprit.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'find-order-culprit.cjs'),
+	// Gates of verify-change that take minutes: the build and the walk of the site, and the
+	// move of every root. The Common jobs and the drill's workflow run the same checks.
+	path.posix.join(repoPaths.rel('tools.test'), 'run-site-gate.cjs'),
+	path.posix.join(repoPaths.rel('tools.test'), 'run-rename-drill.cjs'),
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full
 	// Python suites: verify-change's xkb-python gate and linux-layout.yml run
 	// them; the JS suite stays free of a Python dependency.
@@ -206,6 +210,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium chooses, presses and changes keys in the keyboards editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
 	path.posix.join(repoPaths.rel('tools.test'), 'browser', 'keyboards-editor.playwright.cjs'),
+	// Real Chromium searches, moves and picks in the emoji picker; the shared UI
+	// browser lane of Core / js runs it as its own step.
+	repoPaths.rel('tools.test', 'browser', 'emoji-picker.playwright.cjs'),
 	// Real Chromium drives the field report window's progress, end of run and
 	// actions; the shared UI browser lane of Core / js runs it as its own step.
 	'tools/test/browser/field-report-window.playwright.cjs',

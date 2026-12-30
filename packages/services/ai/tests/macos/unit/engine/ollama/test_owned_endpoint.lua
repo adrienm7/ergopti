@@ -1,12 +1,12 @@
 --- tests/unit/ai/engine/ollama/test_owned_endpoint.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's own Ollama runtime and port
+--- MODULE: The app's own Ollama runtime and port
 --- DESCRIPTION:
 --- Issue #104: a user's own Ollama on the stock port was selected, and the pull
 --- through it failed with 412 because it was older than the model needed.
---- Ergopti always uses its own pinned Ollama (maintainer decision): the
---- resolver never returns a user's installation, and Ergopti's daemon listens
+--- The app always uses its own pinned Ollama (maintainer decision): the
+--- resolver never returns a user's installation, and the app's daemon listens
 --- on its own port (defaults.json llm_ollama_owned_port), never the stock one
 --- the user's Ollama keeps. A former override of the stock port is dropped
 --- once and logged (ollama-owned-runtime).
@@ -52,7 +52,7 @@ local function scoped(fn)
 	end
 end
 
-helpers.describe("Ergopti's own Ollama (ollama-owned-runtime)", function()
+helpers.describe("The app's own Ollama (ollama-owned-runtime)", function()
 	helpers.it("listens on its own shared port, never the stock one", scoped(function()
 		local endpoint, _, _, defaults = endpoint_with({})
 		helpers.assert_true(defaults.llm_ollama_owned_port ~= defaults.llm_ollama_port,
@@ -95,7 +95,7 @@ helpers.describe("Ergopti's own Ollama (ollama-owned-runtime)", function()
 		local path, reason, source = Binary.resolve()
 		helpers.assert_eq(path, nil, "the user's Ollama must not be selected")
 		helpers.assert_eq(source, nil)
-		helpers.assert_contains(reason, "Ergopti's own Ollama")
+		helpers.assert_contains(reason, "The app's own Ollama")
 		helpers.assert_nil(Binary.find_user_installation, "a user's Ollama is not even named")
 	end))
 end)

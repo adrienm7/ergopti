@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default.",
 	"pages": {
 		"typing": [
 			{
@@ -96,8 +96,7 @@
 						"default": 28,
 						"min": 15,
 						"max": 50,
-						"step": 1,
-						"platforms": ["android"]
+						"step": 1
 					},
 					{
 						"type": "switch",
@@ -105,6 +104,22 @@
 						"label": "Glisser sur Espace",
 						"help": "Déplace le curseur",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "glideFar",
+						"label": "Glisser plus loin sur Espace",
+						"help": "Vers le haut ou le bas, le curseur change de ligne. Plus le doigt va vite, plus il avance. Après Maj, le texte est sélectionné",
+						"default": true,
+						"platforms": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "signSlide",
+						"label": "Glisser de ?123 à un signe",
+						"help": "Écrit le signe où le doigt se lève, puis les lettres reviennent",
+						"default": true,
+						"platforms": ["android"]
 					}
 				]
 			},
@@ -125,8 +140,7 @@
 						"default": 900,
 						"min": 200,
 						"max": 3000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					},
 					{
 						"type": "slider",
@@ -137,15 +151,13 @@
 						"default": 250,
 						"min": 80,
 						"max": 1000,
-						"step": 10,
-						"platforms": ["android"]
+						"step": 10
 					},
 					{
 						"type": "switch",
 						"id": "morseSound",
 						"label": "Son du point et du trait",
-						"default": false,
-						"platforms": ["android"]
+						"default": false
 					}
 				]
 			},
@@ -158,6 +170,15 @@
 				},
 				"rows": [
 					{
+						"type": "choice",
+						"id": "brailleCode",
+						"label": "Code",
+						"help": "En abrégé, le mot se lit au fur et à mesure et se fixe avec l’espace",
+						"choices": "choices.brailleCode",
+						"default": "fr",
+						"platforms": ["android"]
+					},
+					{
 						"type": "slider",
 						"id": "braillePause",
 						"label": "Attente des autres points",
@@ -166,8 +187,7 @@
 						"default": 0,
 						"min": 0,
 						"max": 3000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					}
 				]
 			},
@@ -189,8 +209,7 @@
 						"default": 600,
 						"min": 200,
 						"max": 3000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					}
 				]
 			},
@@ -208,8 +227,7 @@
 						"id": "loopSpace",
 						"label": "Lever le doigt écrit une espace",
 						"help": "Après au moins une lettre, quand le doigt est revenu dans le cercle",
-						"default": false,
-						"platforms": ["android"]
+						"default": false
 					},
 					{
 						"type": "slider",
@@ -220,8 +238,7 @@
 						"default": 30,
 						"min": 20,
 						"max": 45,
-						"step": 1,
-						"platforms": ["android"]
+						"step": 1
 					}
 				]
 			},
@@ -242,8 +259,7 @@
 						"default": 1000,
 						"min": 300,
 						"max": 5000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					}
 				]
 			},
@@ -1294,6 +1310,32 @@
 						"help": "Pour les corrections et les mots proposés",
 						"choices": "choices.wordsBold",
 						"default": "normal"
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_fr",
+						"label": "Corriger en français",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_fr",
+							"default": true,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_en",
+						"label": "Corriger en anglais",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_en",
+							"default": true,
+							"in": [true]
+						},
+						"byCode": ["android"]
 					}
 				]
 			},
@@ -1835,6 +1877,23 @@
 						"min": 40,
 						"max": 100,
 						"step": 5
+					},
+					{
+						"type": "slider",
+						"id": "apartOpen",
+						"label": "Marges des touches du milieu",
+						"help": "Sur un écran large, clavier coupé",
+						"min": 0,
+						"max": 150,
+						"step": 1,
+						"default": 4,
+						"follows": "space",
+						"when": {
+							"id": "center",
+							"default": "",
+							"notIn": [""]
+						},
+						"byCode": ["android"]
 					}
 				]
 			},
@@ -1997,7 +2056,7 @@
 					{
 						"type": "switch",
 						"id": "openApart",
-						"label": "Tailles à part, écran déplié",
+						"label": "Tailles à part, écran déplié ou tablette",
 						"default": false,
 						"redraws": true
 					},
@@ -2138,6 +2197,21 @@
 							"id": "openApart",
 							"in": [true]
 						}
+					},
+					{
+						"type": "slider",
+						"id": "apart_openOpen",
+						"label": "Marges des touches du milieu, écran déplié ou tablette",
+						"min": 0,
+						"max": 150,
+						"step": 1,
+						"default": 4,
+						"follows": "apartOpen",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						},
+						"byCode": ["android"]
 					}
 				]
 			}
@@ -2168,6 +2242,15 @@
 					{
 						"type": "slot",
 						"slot": "nightTheme"
+					},
+					{
+						"type": "choice",
+						"id": "themeNight",
+						"label": "Thème de nuit",
+						"choices": ["look.themes", "themes.ready"],
+						"first": "Le même que le jour",
+						"default": "",
+						"byCode": ["android"]
 					}
 				]
 			},
@@ -2295,6 +2378,19 @@
 					{
 						"type": "slot",
 						"slot": "ownColors"
+					},
+					{
+						"type": "color",
+						"id": "cTop",
+						"label": "Haut du fond",
+						"help": "Le fond va de cette couleur, au-dessus des touches, à l’autre, en dessous",
+						"default": "",
+						"when": {
+							"id": "theme",
+							"default": "petrol",
+							"in": ["custom"]
+						},
+						"byCode": ["android"]
 					}
 				]
 			},
@@ -2465,6 +2561,69 @@
 				]
 			},
 			{
+				"title": "Raccourcis vers une action",
+				"help": "Ctrl ou Alt avec une touche, deux modificateurs appuyés puis relâchés ensemble, plusieurs appuis rapides ou des touches l’une après l’autre, comme Ctrl + K puis S : chacun peut faire une action du clavier. L’application ne reçoit plus ce raccourci.",
+				"when": {
+					"id": "physical",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "shortcuts",
+						"label": "Activer",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "slot",
+						"slot": "shortcuts",
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "sequences",
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "sequencesTap",
+						"more": true,
+						"label": "Entre deux appuis rapides, au plus",
+						"unit": " ms",
+						"default": 300,
+						"min": 200,
+						"max": 500,
+						"step": 50,
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "sequencesNext",
+						"more": true,
+						"label": "Attendre la touche suivante",
+						"unit": " ms",
+						"default": 1500,
+						"min": 1000,
+						"max": 5000,
+						"step": 500,
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
 				"title": "Touches à deux rôles",
 				"help": "Tapée, la touche fait une chose ; maintenue, une autre : Verr. Maj écrit Entrée, ou sert de Ctrl. Mêmes règles que l’application d’ordinateur.",
 				"when": {
@@ -2514,42 +2673,6 @@
 							"id": "roles",
 							"in": [true]
 						}
-					}
-				]
-			},
-			{
-				"title": "Doubles appuis et séquences",
-				"help": "Une action se lance en appuyant plusieurs fois vite sur une touche, ou sur des touches l’une après l’autre, comme Ctrl + K puis S. Mêmes règles que l’application d’ordinateur.",
-				"when": {
-					"id": "physical",
-					"in": [true]
-				},
-				"rows": [
-					{
-						"type": "slot",
-						"slot": "sequences"
-					},
-					{
-						"type": "slider",
-						"id": "sequencesTap",
-						"more": true,
-						"label": "Entre deux appuis rapides, au plus",
-						"unit": " ms",
-						"default": 300,
-						"min": 200,
-						"max": 500,
-						"step": 50
-					},
-					{
-						"type": "slider",
-						"id": "sequencesNext",
-						"more": true,
-						"label": "Attendre la touche suivante",
-						"unit": " ms",
-						"default": 1500,
-						"min": 1000,
-						"max": 5000,
-						"step": 500
 					}
 				]
 			},
@@ -2647,6 +2770,56 @@
 					{
 						"type": "slot",
 						"slot": "system"
+					}
+				]
+			}
+		],
+		"stats": [
+			{
+				"title": "Compter la frappe",
+				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "stats",
+						"label": "Compter les touches et la vitesse",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "statsBar",
+						"label": "Vitesse dans la barre",
+						"help": "Mots par minute des dernières secondes",
+						"default": false,
+						"when": {
+							"id": "stats",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Ce qui a été tapé",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "stats"
+					}
+				]
+			}
+		],
+		"home": [
+			{
+				"title": "Cette application",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "allSettings",
+						"label": "Toujours tous les réglages",
+						"help": "Sinon, chaque page montre les plus utiles, puis « Plus de réglages »",
+						"default": false,
+						"byCode": ["android"]
 					}
 				]
 			}

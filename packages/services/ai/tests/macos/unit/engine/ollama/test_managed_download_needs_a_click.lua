@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: The Managed Ollama Archive Is Downloaded On A Click Only
 --- DESCRIPTION:
---- Ergopti's own Ollama is a 157 MB download. These cases drive the real
+--- The app's own Ollama is a 157 MB download. These cases drive the real
 --- selection router and the real checker with the runtime missing, and watch the
 --- one seam every download passes: managed_ollama_bootstrap.prepare().
 ---
@@ -35,7 +35,7 @@ local BUTTON_CALLERS = {
 	["require(\"ai.ui.menu.runtime_install_offer\").install_ollama("] = 1,
 }
 
---- Runs one case over a Mac without Ergopti's Ollama.
+--- Runs one case over a Mac without the app's Ollama.
 --- @param answer function What the offer's dialog returns, or raises.
 --- @param drive function fn(offer, checker, record)
 --- @return table record { downloads, dialogs, notices, tasks }

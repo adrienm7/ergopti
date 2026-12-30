@@ -2,8 +2,6 @@ package keyboard;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
-import android.widget.EditText;
-import android.widget.LinearLayout;
 import ergopti.workflows.Fields;
 import ergopti.workflows.Model;
 import ergopti.workflows.Runner;
@@ -33,11 +31,12 @@ final class WorkflowsPage {
 	/** What an answer does; org.json asks for the exception, which no key written here can raise. */
 	private abstract static class Then {
 
-		abstract void got(String s) throws JSONException;
+		/** What is wrong with the answer, or null once it was taken. */
+		abstract String got(String s) throws JSONException;
 
-		final void take(String s) {
+		final String take(String s) {
 			try {
-				got(s);
+				return got(s);
 			} catch (JSONException e) {
 				throw new IllegalStateException(e);
 			}
@@ -89,7 +88,7 @@ final class WorkflowsPage {
 				"",
 				new Act() {
 					void run() {
-						open(w.optString(Fields.ID));
+						page.workflow(w.optString(Fields.ID));
 					}
 				}
 			);
@@ -99,11 +98,7 @@ final class WorkflowsPage {
 			true,
 			new Act() {
 				void run() {
-					try {
-						add();
-					} catch (JSONException e) {
-						throw new IllegalStateException(e);
-					}
+					ActionPick.make(ui, all, null);
 				}
 			}
 		);
@@ -113,33 +108,17 @@ final class WorkflowsPage {
 		return n == 1 ? Shared.Workflows.ONE : Shared.Workflows.MANY.replace("{n}", String.valueOf(n));
 	}
 
-	private void open(String id) {
-		page.suite = id;
-		page.show(Reglages.WORKFLOWS);
+	/** Keeps what changed; why the rules refuse it, or null. */
+	private String save() {
+		String wrong = Workflows.kept(page, all);
+		if (wrong == null) page.show(Reglages.WORKFLOWS);
+		return wrong;
 	}
 
-	private void add() throws JSONException {
-		int n = 1;
-		while (Workflows.find(all, "wf_" + n) != null) n++;
-		JSONObject w = new JSONObject()
-			.put(Fields.ID, "wf_" + n)
-			.put(Fields.NAME, Shared.Workflows.NAMED.replace("{n}", String.valueOf(n)))
-			.put(Fields.ORIGIN, "local")
-			.put(Fields.STEPS, new JSONArray());
-		all.put(w);
-		page.suite = "wf_" + n;
-		save();
-	}
-
-	/** Keeps what changed, or says why the rules refuse it: the page is then drawn as it was. */
-	private void save() {
-		try {
-			Workflows.save(page, all);
-		} catch (Model.Refusal e) {
-			ui.say(why(e));
-		} catch (JSONException e) {
-			throw new IllegalStateException(e);
-		}
+	/** Says why nothing changed: the page is then drawn as it was. */
+	private void told(String wrong) {
+		if (wrong == null) return;
+		ui.say(wrong);
 		page.show(Reglages.WORKFLOWS);
 	}
 
@@ -147,19 +126,21 @@ final class WorkflowsPage {
 
 	private void one(final JSONObject w) throws JSONException {
 		ui.link(
-			Shared.Workflows.NAME,
+			Shared.Texts.WORKFLOWS_NAME,
 			"",
 			w.getString(Fields.NAME),
 			new Act() {
 				void run() {
 					write(
-						Shared.Workflows.NAME,
+						Shared.Texts.WORKFLOWS_NAME,
 						w.optString(Fields.NAME),
 						false,
 						new Then() {
-							void got(String s) throws JSONException {
-								w.put(Fields.NAME, s);
-								save();
+							String got(String s) throws JSONException {
+								String wrong = Workflows.wrongName(s);
+								if (wrong != null) return wrong;
+								w.put(Fields.NAME, s.trim());
+								return save();
 							}
 						}
 					);
@@ -169,15 +150,16 @@ final class WorkflowsPage {
 		JSONArray steps = w.getJSONArray(Fields.STEPS);
 		if (steps.length() == 0) ui.note(Shared.Workflows.NONE);
 		lines(steps, "");
-		adds(Shared.Workflows.ADD_STEP, steps, true);
+		adds(Shared.Texts.WORKFLOWS_ADD_STEP, steps, true);
+		ui.note(Shared.Texts.WORKFLOWS_WAITS);
 		ui.button(
-			Shared.Workflows.DELETE,
+			Shared.Texts.WORKFLOWS_DELETE,
 			false,
 			new Act() {
 				void run() {
 					remove(all, w);
 					page.suite = null;
-					save();
+					told(save());
 				}
 			}
 		);
@@ -236,10 +218,11 @@ final class WorkflowsPage {
 		if (kind.equals("send_keys")) return combo(s.getString(Fields.COMBO));
 		if (kind.equals("clipboard_get")) return s.getString(Fields.INTO);
 		if (kind.equals("set_variable")) return s.getString(Fields.NAME) + " : " + s.getString(Fields.VALUE);
-		if (kind.equals("open")) return s.getString(Fields.VALUE);
-		if (kind.equals("run_action")) return s.has(Fields.PARAMETER)
-			? Workflows.name(page, Workflows.RUN + s.getString(Fields.PARAMETER))
-			: Gestes.name(page, s.getString(Fields.ACTION));
+		if (kind.equals("open")) return Needs.name(page, Workflows.opened(s));
+		if (kind.equals("run_action")) {
+			String action = Workflows.action(s);
+			return Gestes.takes(action) ? Gestes.name(page, action) : action;
+		}
 		if (!kind.equals("if")) return s.getString(Fields.TEXT);
 		JSONObject c = s.getJSONObject(Fields.CONDITION);
 		String type = Workflows.named(
@@ -284,7 +267,7 @@ final class WorkflowsPage {
 			ids,
 			names,
 			new Then() {
-				void got(String what) throws JSONException {
+				String got(String what) throws JSONException {
 					if (what.equals("edit")) fill(kind, s, null);
 					else if (what.equals("inside")) kind(s.getJSONArray(s.has(Fields.THEN) ? Fields.THEN : Fields.STEPS));
 					else if (what.equals(Fields.ELSE)) {
@@ -298,8 +281,9 @@ final class WorkflowsPage {
 							steps.put(to, s);
 							steps.put(at, other);
 						}
-						save();
+						return save();
 					}
+					return null;
 				}
 			}
 		);
@@ -311,14 +295,13 @@ final class WorkflowsPage {
 	}
 
 	private void pick(String title, final List<String> ids, List<String> names, final Then then) {
-		ui.pick(
+		ActionPick.list(
+			ui,
 			title,
 			names.toArray(new String[0]),
-			-1,
-			new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface d, int i) {
-					d.dismiss();
-					then.take(ids.get(i));
+			new ActionPick.Item() {
+				void chosen(int i) {
+					told(then.take(ids.get(i)));
 				}
 			}
 		);
@@ -328,38 +311,48 @@ final class WorkflowsPage {
 		pick(title, Arrays.asList(ids), Arrays.asList(names), then);
 	}
 
-	/** Asks for a text; nothing changes until it is kept. */
+	/** The window that asks for a text. */
+	private AlertDialog window;
+
+	/** Asks for a text; a wrong one is said and nothing changes. */
 	private void write(String title, String was, boolean lines, final Then then) {
-		LinearLayout v = new LinearLayout(page);
-		v.setOrientation(LinearLayout.VERTICAL);
-		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
-		ui.begin(v);
-		final EditText t = ui.field(title, lines);
-		t.setText(was);
-		if (lines) ui.note(Shared.Workflows.HINT);
-		new AlertDialog.Builder(page)
-			.setTitle(title)
-			.setView(v)
-			.setNegativeButton("Annuler", null)
-			.setPositiveButton(
-				"Enregistrer",
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int w) {
-						then.take(t.getText().toString());
-					}
+		write(title, title, was, lines, false, then);
+	}
+
+	private void write(String title, String hint, String was, boolean lines, boolean number, final Then then) {
+		window = ActionPick.write(
+			ui,
+			title,
+			hint,
+			was,
+			lines,
+			number,
+			new ActionPick.Written() {
+				String wrong(String text) {
+					String wrong = then.take(text);
+					// What was tried stays in the steps held here: once the window closes, the page reads them again.
+					if (wrong != null) window.setOnDismissListener(
+						new DialogInterface.OnDismissListener() {
+							public void onDismiss(DialogInterface d) {
+								page.show(Reglages.WORKFLOWS);
+							}
+						}
+					);
+					return wrong;
 				}
-			)
-			.show();
+			}
+		);
 	}
 
 	private void kind(final JSONArray into) {
 		pick(
-			Shared.Workflows.ADD_STEP,
+			Shared.Texts.WORKFLOWS_ADD_STEP,
 			Shared.Workflows.KINDS_ID,
 			Shared.Workflows.KINDS_NAME,
 			new Then() {
-				void got(String kind) throws JSONException {
+				String got(String kind) throws JSONException {
 					fill(kind, new JSONObject().put(Fields.KIND, kind), into);
+					return null;
 				}
 			}
 		);
@@ -394,27 +387,53 @@ final class WorkflowsPage {
 		else if (kind.equals("repeat")) {
 			if (!s.has(Fields.STEPS)) s.put(Fields.STEPS, new JSONArray());
 			number(Shared.Workflows.COUNT, Shared.Workflows.REPEATS, Shared.Workflows.TIMES, Fields.COUNT, s, into);
-		} else if (kind.equals("open")) {
-			s.put(Fields.TARGET, "url");
-			text(Shared.Workflows.ADDRESS, Fields.VALUE, false, s, into);
-		} else if (kind.equals("clipboard_get")) text(Shared.Workflows.INTO, Fields.INTO, false, s, into);
+		} else if (kind.equals("open")) pick(
+			name(kind),
+			new String[] { Needs.APP, Needs.LINK },
+			new String[] { Shared.Texts.ACTIONS_APP, Shared.Texts.ACTIONS_LINK },
+			new Then() {
+				String got(String what) throws JSONException {
+					String now = s.has(Fields.TARGET) ? Workflows.opened(s) : "";
+					ActionPick.need(ui, what, Needs.id(now).equals(what) ? Needs.given(now) : "", becomes(s, into));
+					return null;
+				}
+			}
+		);
+		else if (kind.equals("clipboard_get")) text(Shared.Workflows.INTO, Fields.INTO, false, s, into);
 		else if (kind.equals("set_variable")) write(
 			Shared.Workflows.VARIABLE_NAME,
 			s.optString(Fields.NAME),
 			false,
 			new Then() {
-				void got(String name) throws JSONException {
+				String got(String name) throws JSONException {
 					s.put(Fields.NAME, name.trim());
 					text(Shared.Workflows.VALUE, Fields.VALUE, true, s, into);
+					return null;
 				}
 			}
 		);
 		else text(name(kind), Fields.TEXT, true, s, into);
 	}
 
-	private void keep(JSONObject s, JSONArray into) {
-		if (into != null) into.put(s);
-		save();
+	/** Keeps a step; why the rules refuse it, or null. */
+	private String keep(JSONObject s, JSONArray into) {
+		// A second try after a wrong answer: it is there already.
+		if (into != null && (into.length() == 0 || into.opt(into.length() - 1) != s)) into.put(s);
+		return save();
+	}
+
+	/** Makes of a step what does the action chosen. */
+	private ActionPick.Chosen becomes(final JSONObject s, final JSONArray into) {
+		return new ActionPick.Chosen() {
+			void chosen(String action) {
+				try {
+					Workflows.becomes(s, action);
+				} catch (JSONException e) {
+					throw new IllegalStateException(e);
+				}
+				told(keep(s, into));
+			}
+		};
 	}
 
 	private void text(String title, final String field, final boolean lines, final JSONObject s, final JSONArray into) {
@@ -423,9 +442,9 @@ final class WorkflowsPage {
 			s.optString(field),
 			lines,
 			new Then() {
-				void got(String t) throws JSONException {
+				String got(String t) throws JSONException {
 					s.put(field, lines ? t : t.trim());
-					keep(s, into);
+					return keep(s, into);
 				}
 			}
 		);
@@ -442,45 +461,61 @@ final class WorkflowsPage {
 		List<String> ids = new ArrayList<String>(),
 			names = new ArrayList<String>();
 		for (int v : values) offer(ids, names, String.valueOf(v), name.replace("{n}", String.valueOf(v)));
+		if (field.equals(Fields.DURATION)) offer(ids, names, "", Shared.Workflows.OTHER);
 		pick(
 			title,
 			ids,
 			names,
 			new Then() {
-				void got(String v) throws JSONException {
+				String got(String v) throws JSONException {
+					if (v.isEmpty()) {
+						lasts(s, into);
+						return null;
+					}
 					s.put(field, Integer.parseInt(v));
-					keep(s, into);
+					return keep(s, into);
 				}
 			}
 		);
 	}
 
-	/** The actions of the keyboard, then the other workflows. */
-	private void action(final JSONObject s, final JSONArray into) {
+	/** Asks for a time that is not in the list. */
+	private void lasts(final JSONObject s, final JSONArray into) {
+		write(
+			name("wait"),
+			Shared.Texts.WORKFLOWS_DURATION,
+			s.optString(Fields.DURATION),
+			false,
+			true,
+			new Then() {
+				String got(String t) throws JSONException {
+					if (
+						!t.matches("[0-9]{1,9}") || Integer.parseInt(t) > Shared.Workflows.WAIT_MAX_MS
+					) return Shared.Workflows.RANGE.replace("{most}", String.valueOf(Shared.Workflows.WAIT_MAX_MS));
+					s.put(Fields.DURATION, Integer.parseInt(t));
+					return keep(s, into);
+				}
+			}
+		);
+	}
+
+	/** The actions of the keyboard, with what some of them need. */
+	private void action(final JSONObject s, final JSONArray into) throws JSONException {
 		List<String> ids = new ArrayList<String>(),
 			names = new ArrayList<String>();
-		for (int i = 0; i < Gestes.IDS.length; i++) if (Workflows.actions().contains(Gestes.IDS[i])) offer(
+		for (int i = 0; i < Gestes.IDS.length; i++) if (!Gestes.IDS[i].equals(Gestes.NONE)) offer(
 			ids,
 			names,
 			Gestes.IDS[i],
 			Gestes.NAMES[i]
 		);
-		for (int i = 0; i < all.length(); i++) {
-			String id = all.optJSONObject(i).optString(Fields.ID);
-			if (!id.equals(page.suite)) offer(ids, names, Workflows.RUN + id, Workflows.name(page, Workflows.RUN + id));
-		}
-		pick(
+		ActionPick.open(
+			ui,
 			name("run_action"),
-			ids,
-			names,
-			new Then() {
-				void got(String a) throws JSONException {
-					s.remove(Fields.PARAMETER);
-					if (Workflows.is(a)) s.put(Fields.PARAMETER, a.substring(Workflows.RUN.length()));
-					s.put(Fields.ACTION, Workflows.is(a) ? Workflows.RUN.substring(0, Workflows.RUN.length() - 1) : a);
-					keep(s, into);
-				}
-			}
+			ids.toArray(new String[0]),
+			names.toArray(new String[0]),
+			s.has(Fields.ACTION) ? Workflows.action(s) : "",
+			becomes(s, into)
 		);
 	}
 
@@ -490,18 +525,19 @@ final class WorkflowsPage {
 			Shared.Workflows.UNDER_ID,
 			Shared.Workflows.UNDER_NAME,
 			new Then() {
-				void got(final String under) {
+				String got(final String under) {
 					pick(
 						Workflows.named(Shared.Workflows.UNDER_ID, Shared.Workflows.UNDER_NAME, under),
 						Shared.Workflows.KEYS_ID,
 						Shared.Workflows.KEYS_NAME,
 						new Then() {
-							void got(String key) throws JSONException {
+							String got(String key) throws JSONException {
 								s.put(Fields.COMBO, under + PLUS + key);
-								keep(s, into);
+								return keep(s, into);
 							}
 						}
 					);
+					return null;
 				}
 			}
 		);
@@ -515,19 +551,20 @@ final class WorkflowsPage {
 			Shared.Workflows.CONDITIONS_ID,
 			Shared.Workflows.CONDITIONS_NAME,
 			new Then() {
-				void got(String type) throws JSONException {
+				String got(String type) throws JSONException {
 					JSONObject c = new JSONObject().put(Fields.TYPE, type);
 					if (type.equals("app_front")) app(c, s, into);
 					else source(c, s, into);
+					return null;
 				}
 			}
 		);
 	}
 
-	private void keep(JSONObject condition, JSONObject s, JSONArray into) throws JSONException {
+	private String keep(JSONObject condition, JSONObject s, JSONArray into) throws JSONException {
 		s.put(Fields.CONDITION, condition);
 		if (!s.has(Fields.THEN)) s.put(Fields.THEN, new JSONArray());
-		keep(s, into);
+		return keep(s, into);
 	}
 
 	private void app(final JSONObject c, final JSONObject s, final JSONArray into) {
@@ -543,8 +580,8 @@ final class WorkflowsPage {
 			ids,
 			names,
 			new Then() {
-				void got(String a) throws JSONException {
-					keep(c.put(Fields.APP, a), s, into);
+				String got(String a) throws JSONException {
+					return keep(c.put(Fields.APP, a), s, into);
 				}
 			}
 		);
@@ -556,19 +593,21 @@ final class WorkflowsPage {
 			Shared.Workflows.SOURCES_ID,
 			Shared.Workflows.SOURCES_NAME,
 			new Then() {
-				void got(String source) throws JSONException {
+				String got(String source) throws JSONException {
 					c.put(Fields.SOURCE, source);
 					if (source.equals("variable")) write(
 						Shared.Workflows.VARIABLE_NAME,
 						"",
 						false,
 						new Then() {
-							void got(String v) throws JSONException {
+							String got(String v) throws JSONException {
 								compare(c.put(Fields.VARIABLE, v.trim()), s, into);
+								return null;
 							}
 						}
 					);
 					else compare(c, s, into);
+					return null;
 				}
 			}
 		);
@@ -580,19 +619,20 @@ final class WorkflowsPage {
 			Shared.Workflows.OPS_ID,
 			Shared.Workflows.OPS_NAME,
 			new Then() {
-				void got(String op) throws JSONException {
+				String got(String op) throws JSONException {
 					c.put(Fields.OP, op);
-					if (op.equals("empty")) keep(c, s, into);
-					else write(
+					if (op.equals("empty")) return keep(c, s, into);
+					write(
 						Shared.Workflows.VALUE,
 						"",
 						true,
 						new Then() {
-							void got(String v) throws JSONException {
-								keep(c.put(Fields.VALUE, v), s, into);
+							String got(String v) throws JSONException {
+								return keep(c.put(Fields.VALUE, v), s, into);
 							}
 						}
 					);
+					return null;
 				}
 			}
 		);

@@ -38,7 +38,7 @@ final class BackupPage {
 	static final int SAVE = 5,
 		RESTORE = 6;
 	/** The lines of a preview before « … et n autres ». */
-	private static final int SHOWN = 12;
+	private static final int SHOWN = Shared.Tuning.BACKUP_SHOWN;
 	private final Ui ui;
 	private final UndoBar undo;
 	private final Host host;
@@ -71,7 +71,7 @@ final class BackupPage {
 	}
 
 	void draw() {
-		ui.card("Profils", "Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas.");
+		ui.card("Profils", Shared.Texts.BACKUP_PROFILES);
 		for (final String[] p : Profiles.ALL)
 			ui.link(
 				p[1],
@@ -86,7 +86,7 @@ final class BackupPage {
 		if (before(ui.a).exists()) {
 			ui.card("Retour en arrière");
 			ui.link(
-				"Revenir aux réglages d’avant",
+				Shared.Texts.BACKUP_BACK,
 				"Ceux d’avant le dernier profil, import ou retour à l’origine",
 				"",
 				new Act() {
@@ -134,7 +134,7 @@ final class BackupPage {
 		);
 		ui.card("Origine");
 		ui.link(
-			"Tout remettre d’origine",
+			Shared.Texts.BACKUP_RESET,
 			"",
 			"",
 			new Act() {
@@ -153,7 +153,7 @@ final class BackupPage {
 	private void profile(final String[] p) {
 		final Map<String, Object> after = Profiles.over(ui.prefs.getAll(), p);
 		show(
-			"Profil « " + p[1] + " »",
+			Shared.Texts.BACKUP_PROFILE.replace("{name}", p[1]),
 			after,
 			null,
 			0,
@@ -179,7 +179,7 @@ final class BackupPage {
 			words[0].setMinHeight(ui.px(Ui.TARGET));
 		}
 		show(
-			"Importer ces réglages",
+			Shared.Texts.BACKUP_READ_TITLE,
 			plan.after,
 			words[0],
 			plan.left,
@@ -216,12 +216,14 @@ final class BackupPage {
 		l.setPadding(ui.px(16), ui.px(12), ui.px(16), 0);
 		picture(l, after);
 		List<String> changes = Changes.between(ui.prefs.getAll(), after);
-		StringBuilder b = new StringBuilder(
-			changes.isEmpty() ? "Rien ne change : ces réglages sont déjà ceux du clavier." : ""
-		);
+		StringBuilder b = new StringBuilder(changes.isEmpty() ? Shared.Texts.BACKUP_SAME : "");
 		for (int i = 0; i < Math.min(SHOWN, changes.size()); i++) b.append(i == 0 ? "" : "\n").append(changes.get(i));
 		int rest = changes.size() - SHOWN;
-		if (rest > 0) b.append(rest == 1 ? "\n… et 1 autre" : "\n… et " + rest + " autres");
+		if (rest > 0) b.append(
+			rest == 1
+				? "\n" + Shared.Texts.BACKUP_ONE_MORE
+				: "\n" + Shared.Texts.BACKUP_MORE.replace("{count}", String.valueOf(rest))
+		);
 		TextView t = ui.text(b.toString(), 15, ui.ink, false);
 		t.setLineSpacing(ui.px(5), 1);
 		t.setPadding(ui.px(4), ui.px(14), ui.px(4), ui.px(8));
@@ -305,7 +307,7 @@ final class BackupPage {
 					relearn();
 				}
 			},
-			"Réglages d’avant remis"
+			Shared.Texts.BACKUP_BACK_DONE
 		);
 	}
 
@@ -334,7 +336,7 @@ final class BackupPage {
 									Fond.file(ui.a).delete();
 								}
 							},
-							"Réglages d’origine remis"
+							Shared.Texts.BACKUP_RESET_DONE
 						);
 					}
 				}

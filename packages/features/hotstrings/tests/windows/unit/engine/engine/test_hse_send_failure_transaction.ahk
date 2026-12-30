@@ -1393,7 +1393,6 @@ _HNR_DeadkeyPreparesAndCommits() {
 	_Body() {
 		global HSE_Buffer, _AHK04_SendCalls
 		State := Map("Requests", [])
-		_LSCResetFrom([" ", "ê", "x"])
 		_AHK04_SetSendVerdict(true)
 		Owner := _HNR_Dispatch(State, _Prepare, " êx", "êx")
 		AssertTrue(Owner is Map, "the actual deadkey helper must prepare the owned replacement")

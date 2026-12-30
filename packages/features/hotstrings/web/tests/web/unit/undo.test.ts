@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_UNDO_WINDOW_MS, ExpansionUndo } from '../../../src/web/index.js';
 
 describe('ExpansionUndo', () => {
-	it('defaults to Ergopti window of 500 ms and refuses an invalid window', () => {
+	it('defaults to the app window of 500 ms and refuses an invalid window', () => {
 		expect(DEFAULT_UNDO_WINDOW_MS).toBe(500);
 		for (const bad of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
 			expect(() => new ExpansionUndo(bad)).toThrow(RangeError);

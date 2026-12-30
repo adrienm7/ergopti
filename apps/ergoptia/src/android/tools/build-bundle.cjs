@@ -23,8 +23,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { manifest, name: productName } = require('#products');
-const { OUT, VERSION, VERSION_NAME, releaseKey, run } = require('./build-apk.cjs');
+const { VERSION, VERSION_NAME, releaseKey } = require('./build-apk.cjs');
+const { TEST_APKS, bundletool } = require('./bundletool.cjs');
 const libraries = require('./libraries.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const BUNDLE = `${productName('app', 'asset_stem')}-android.aab`;
 const FOLDER = path.join(OUT, 'bundle');
@@ -32,25 +34,6 @@ const FOLDER = path.join(OUT, 'bundle');
 const UNSIGNED = path.join(FOLDER, 'unsigned.aab');
 /** The aapt2 of Google, taken out of its library. */
 const AAPT2 = path.join(FOLDER, 'aapt2');
-/** The APKs a store would make of the test build. */
-const TEST_APKS = 'test.apks';
-
-/** Runs bundletool. */
-function bundletool(args) {
-	run('java', [
-		...['-cp', libraries.files('bundle').concat(shared()).join(path.delimiter)],
-		...['com.android.tools.build.bundletool.BundleToolMain', ...args]
-	]);
-}
-
-/** The library bundletool needs that the tests have locked already. */
-function shared() {
-	const files = libraries
-		.files('test')
-		.filter((file) => /^javax\.inject-/.test(path.basename(file)));
-	if (files.length !== 1) throw new Error('libraries.json: javax.inject was expected once');
-	return files;
-}
 
 /**
  * The numbers of the resources by their names.
@@ -172,4 +155,4 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ BUNDLE, TEST_APKS, bundletool, numbers, testApks });
+module.exports = Object.freeze({ BUNDLE, numbers, testApks });

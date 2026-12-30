@@ -1,6 +1,6 @@
 # gestures/adapters/precision_touchpad_registry.toml
 #
-# The Windows Precision Touchpad registry values Ergopti writes so that each
+# The Windows Precision Touchpad registry values the app writes so that each
 # gesture slot sends Ctrl + Win + Shift + F1..F10 without a manual trip through
 # Settings > Bluetooth & devices > Touchpad > Advanced gestures.
 #

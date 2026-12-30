@@ -12,6 +12,8 @@ public struct Key: Sendable {
 	public var y: Float
 	public var width: Float
 	public var height: Float = 1
+	/// What is left empty before it: a touch there does nothing.
+	public var freed: Float = 0
 
 	init(kind: KeyKind, code: String?, text: String?, x: Float, y: Float, width: Float) {
 		(self.kind, self.code, self.text) = (kind, code, text)
@@ -24,6 +26,21 @@ public struct Key: Sendable {
 
 /// Where every key goes, as the Android keyboard places them.
 public struct Board: Sendable {
+	/// Two keys this near each other, in keys, stand side by side.
+	private static let touching = Float(Tuning.Board.touching)
+
+	/// Leaves this much of a key empty before each Backspace that has a key at its left, never more than half of it.
+	mutating func free(_ gap: Float) {
+		if gap <= 0 { return }
+		for (at, back) in keys.enumerated() where back.kind == .back {
+			guard keys.contains(where: { $0.y == back.y && abs($0.x + $0.width - back.x) < Board.touching }) else { continue }
+			let freed = min(gap, back.width / 2)
+			keys[at].freed = freed
+			keys[at].x += freed
+			keys[at].width -= freed
+		}
+	}
+
 	/// What becomes of the rightmost column of letters, ^ and ¨ on many layouts.
 	public enum LastColumn: String, CaseIterable, Sendable {
 		case show, hide, third
@@ -108,17 +125,17 @@ public struct Board: Sendable {
 		codes("_ = < > [ ] { } \\ |"),
 		codes("~ ° ^ ` $ £ § · – —")
 	]
-	private static let signWidth: Float = 11
+	private static let signWidth = Float(Tuning.Board.signWidth)
 	private static let signsRow = "even,page,emoji,space,word,back,enter"
 	/// The columns of the left hand.
-	private static let hand = 5
+	private static let hand = Tuning.Board.hand
 	/// The columns before those that only some layouts use.
-	private static let core = 10
+	private static let core = Tuning.Board.core
 	/// Space is at least this many keys wide, and a key at most this many units, so that Space takes what is left.
-	private static let leastSpace: Float = 2
-	private static let mostSame: Float = 1.3
+	private static let leastSpace = Float(Tuning.Board.leastSpace)
+	private static let mostSame = Float(Tuning.Board.mostSame)
 	/// The widest key of the row of letters that found no other place.
-	private static let mostExtra: Float = 2
+	private static let mostExtra = Float(Tuning.Board.mostExtra)
 
 	private static func codes(_ text: String) -> [String] { text.split(separator: " ").map(String.init) }
 
@@ -131,6 +148,17 @@ public struct Board: Sendable {
 
 	private mutating func putLetter(_ code: String, _ x: Float, _ width: Float) {
 		put(.character, x, width, code: code)
+	}
+
+	// ======= Big keys =======
+
+	/// A board of big keys, which places its own.
+	/// - Parameter gap: The columns between the two hands.
+	static func big(_ big: BigBoard, gap: Float, isMirrored: Bool, needsGlobe: Bool) -> Board {
+		var board = Board()
+		board.keys = big.keys(gap: gap, isMirrored: isMirrored, needsGlobe: needsGlobe)
+		(board.width, board.height) = (big.columns + (big.isHalved ? gap : 0), big.rows)
+		return board
 	}
 
 	// ======= Letters only =======
@@ -432,6 +460,25 @@ public struct Board: Sendable {
 		return board
 	}
 
+	/// Puts the keys that a field asks for at both sides of Space, or of the two that a split keyboard has.
+	/// - Parameter first: What the one at the left writes.
+	mutating func putFieldKeys(_ first: String) {
+		let spaces = keys.indices.filter { keys[$0].kind == .space && keys[$0].width >= FieldKeys.least }.sorted { keys[$0].x < keys[$1].x }
+		guard let left = spaces.first, let right = spaces.last else { return }
+		let before = min(FieldKeys.width, keys[left].width * FieldKeys.share)
+		let after = min(FieldKeys.width, keys[right].width * FieldKeys.share)
+		func beside(_ space: Key, _ text: String, x: Float, width: Float) -> Key {
+			var key = Key(kind: .text, code: nil, text: text, x: x, y: space.y, width: width)
+			key.height = space.height
+			return key
+		}
+		let start = beside(keys[left], first, x: keys[left].x, width: before)
+		keys[left].x += before
+		keys[left].width -= before
+		keys[right].width -= after
+		keys += [start, beside(keys[right], FieldKeys.end, x: keys[right].x + keys[right].width, width: after)]
+	}
+
 	/// What stands beside the digits of a field of numbers: the tools at one side, what erases at the other.
 	public enum PadSides: String, CaseIterable, Sendable {
 		case left, right, none
@@ -450,7 +497,7 @@ public struct Board: Sendable {
 	}
 
 	/// The width of a digit, for one of a key beside it.
-	private static let padDigit: Float = 1.5
+	private static let padDigit = Float(Tuning.Board.padDigit)
 	/// The tools from top to bottom. iOS lets no keyboard select everything, which Android puts there.
 	private static let padTools: [KeyKind] = [.page, .clips, .paste, .undo]
 
@@ -510,7 +557,7 @@ public struct Board: Sendable {
 	static func centerWidth(_ text: String) -> Float { centerRows(text).map(\.width).max() ?? 0 }
 
 	/// The least width between the hands worth a key.
-	private static let leastCenter: Float = 0.5
+	private static let leastCenter = Float(Tuning.Board.leastCenter)
 
 	/// Puts the user's keys between the hands, each row in the middle of the space its neighbors leave.
 	private mutating func putCenter(_ text: String, margin: Float) {

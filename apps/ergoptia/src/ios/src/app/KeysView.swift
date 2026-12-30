@@ -15,7 +15,9 @@ struct KeysView: View {
 		let plain = try? Store.layout(layout)
 		let keys = model.settings.ownKeys(layout)
 		List {
-			if let whole = plain?.changed(keys) {
+			if let board = plain?.big {
+				BigKeysGuide(board: board)
+			} else if let whole = plain?.changed(keys) {
 				ForEach(Array(Board.rows.enumerated()), id: \.offset) { _, codes in
 					Section {
 						ForEach(codes.filter { whole.rows[$0] != nil }, id: \.self) { code in
@@ -36,7 +38,7 @@ struct KeysView: View {
 					}
 				}
 				if !keys.isEmpty {
-					Button("Remettre toutes les touches d’origine", role: .destructive) { model.settings.forgetKeys(of: layout) }
+					Button(Texts.Keys.reset, role: .destructive) { model.settings.forgetKeys(of: layout) }
 				}
 			}
 		}
@@ -46,9 +48,24 @@ struct KeysView: View {
 	}
 }
 
+/// How each text is written on a board of big keys: these have no rows, and nothing to change.
+private struct BigKeysGuide: View {
+	let board: BigBoard
+
+	var body: some View {
+		if board.guide.isEmpty {
+			Text("Les grandes touches de ce clavier montrent toutes leurs lettres et ne se changent pas.").foregroundStyle(Color.beside)
+		} else {
+			ForEach(Array(board.guide.enumerated()), id: \.offset) { _, line in
+				LabeledContent(line.text, value: line.how)
+			}
+		}
+	}
+}
+
 /// What one key writes, alone and with what is held.
 private struct KeyView: View {
-	private static let levels = ["Seule", "Avec Majuscule", "Avec AltGr", "Avec AltGr et Majuscule"]
+	private static let levels = ["Seule", "Avec Majuscule", "Avec AltGr", Texts.Keys.altgrShift]
 
 	let layout, code, name: String
 	/// What it writes now, level by level.
@@ -73,7 +90,7 @@ private struct KeyView: View {
 				} header: {
 					Text(KeyView.levels[level]).aroundRows()
 				} footer: {
-					if isDead(level) { Text("Laissée vide, la touche morte reste.").aroundRows() }
+					if isDead(level) { Text(Texts.Keys.dead).aroundRows() }
 				}
 			}
 			Button("Enregistrer") {
@@ -83,7 +100,7 @@ private struct KeyView: View {
 			}
 			.accessibilityIdentifier("key-save")
 			if model.settings.ownKeys(layout)[code] != nil {
-				Button("Remettre la touche d’origine", role: .destructive) {
+				Button(Texts.Keys.resetOne, role: .destructive) {
 					model.settings.change(code, of: layout, to: nil)
 					dismiss()
 				}

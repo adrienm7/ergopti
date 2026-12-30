@@ -124,16 +124,37 @@ public class StrikesTest extends Fingers {
 		return all;
 	}
 
+	/** Those of one side win over those of either, and none counts while a shortcut waits for its next key. */
 	@Test
 	public void twoModifiersLetGoTogetherRun() throws Exception {
-		strikes("release-left_ctrl-left_shift", "found");
-		down("left_ctrl", "left_shift");
-		up("left_ctrl", "left_shift");
-		Assert.assertEquals("found", text());
+		strikes("seq-primary_k-s", "saved");
+		Store.prefs(k)
+			.edit()
+			.putString(Shortcuts.setting("left_ctrl+left_shift", ""), SAID + "left")
+			.putString(Shortcuts.setting("ctrl+shift", ""), SAID + "any")
+			.commit();
+		String[][] pairs = {
+			{ "left_ctrl", "left_shift", "left" },
+			{ "left_shift", "left_ctrl", "left" },
+			{ "left_ctrl", "right_shift", "any" },
+			{ "right_ctrl", "left_shift", "any" },
+			{ "left_ctrl", "left_alt", "" },
+		};
+		for (String[] pair : pairs) {
+			down(pair[0], pair[1]);
+			up(pair[0], pair[1]);
+			Assert.assertEquals(pair[0] + pair[1], pair[2], text());
+		}
 		down("left_ctrl", "left_shift");
 		tap("KeyC");
 		up("left_ctrl", "left_shift");
 		Assert.assertEquals("", text());
+		chord("left_ctrl", "KeyK");
+		down("left_ctrl", "left_shift");
+		up("left_ctrl", "left_shift");
+		Assert.assertEquals("", text());
+		tap("KeyS");
+		Assert.assertEquals("saved", text());
 	}
 
 	/** A key with two roles keeps its own taps, and another field forgets what was struck in the last one. */
@@ -161,7 +182,7 @@ public class StrikesTest extends Fingers {
 		strikes("seq-primary_k-primary_j", "closed");
 		Store.prefs(k)
 			.edit()
-			.putString(Strikes.ONCE + "primary_j", SAID + "joined")
+			.putString(Shortcuts.setting("ctrl", "KeyJ"), SAID + "joined")
 			.commit();
 		down("left_ctrl");
 		event(KeyEvent.ACTION_DOWN, "KeyJ", 0);
@@ -199,8 +220,7 @@ public class StrikesTest extends Fingers {
 		a.show(Reglages.PHYSICAL);
 		settle();
 		View all = a.getWindow().getDecorView();
-		Assert.assertNotNull(says(all, Shared.Sequences.EMPTY));
-		press(all, Shared.Sequences.ADD);
+		press(all, Shared.Strikes.ADD);
 		choose("Des touches l’une après l’autre");
 		choose("Ctrl + …");
 		choose("K");
@@ -209,44 +229,37 @@ public class StrikesTest extends Fingers {
 		choose("Tout sélectionner");
 		Assert.assertEquals("all", Store.prefs(k).getString("sequence_seq-primary_k-s", ""));
 		Assert.assertNotNull(says(all, "Ctrl + K, S"));
-		press(all, Shared.Sequences.ADD);
+		press(all, Shared.Strikes.ADD);
 		choose("2 appuis rapides");
 		choose("Maj");
 		choose("Copier");
 		Assert.assertNotNull(says(all, "Maj, 2 appuis"));
-		press(all, Shared.Sequences.ADD);
-		choose(Shared.Sequences.KIND_RELEASE);
-		choose("Ctrl gauche + Maj gauche");
+		press(all, Shared.Texts.SHORTCUTS_ADD);
+		choose("Ctrl gauche et Majuscule gauche ensemble");
 		choose("Coller");
-		Assert.assertNotNull(says(all, "Ctrl gauche + Maj gauche, relâchées ensemble"));
-		press(all, Shared.Sequences.ADD);
-		choose(Shared.Strikes.ONCE);
-		choose("Alt + …");
+		Assert.assertNotNull(says(all, "Ctrl gauche et Majuscule gauche ensemble"));
+		press(all, Shared.Texts.SHORTCUTS_ADD);
+		choose("Alt + une touche");
 		choose("Entrée");
 		choose("Annuler");
-		Assert.assertEquals("undo", Store.prefs(k).getString("shortcut_alt_enter", ""));
+		Assert.assertEquals("undo", Store.prefs(k).getString(Shortcuts.setting("alt", "enter"), ""));
 		Assert.assertNotNull(says(all, "Alt + Entrée"));
 		// A key that runs at once starts nothing longer, and the other way round.
-		press(all, Shared.Sequences.ADD);
+		press(all, Shared.Strikes.ADD);
 		choose("3 appuis rapides");
 		choose("Alt + …");
 		choose("Entrée");
 		Assert.assertEquals("Alt + Entrée a déjà son propre raccourci clavier.", ShadowToast.getTextOfLatestToast());
-		press(all, Shared.Sequences.ADD);
-		choose(Shared.Strikes.ONCE);
-		choose("Ctrl + …");
+		press(all, Shared.Texts.SHORTCUTS_ADD);
+		choose("Ctrl + une touche");
 		choose("K");
 		Assert.assertEquals(
 			"Il entre en conflit avec Ctrl + K, S : les deux commencent pareil.",
 			ShadowToast.getTextOfLatestToast()
 		);
-		press(all, Shared.Sequences.ADD);
-		choose(Shared.Strikes.ONCE);
-		choose("Alt + …");
-		choose("Entrée");
-		Assert.assertEquals("Alt + Entrée a déjà une action.", ShadowToast.getTextOfLatestToast());
+		Assert.assertFalse(Store.prefs(k).contains(Shortcuts.setting("ctrl", "KeyK")));
 		// What starts as another one does is refused, and says which.
-		press(all, Shared.Sequences.ADD);
+		press(all, Shared.Strikes.ADD);
 		choose("2 appuis rapides");
 		choose("Ctrl + …");
 		choose("K");
@@ -254,7 +267,7 @@ public class StrikesTest extends Fingers {
 			"Il entre en conflit avec Ctrl + K, S : les deux commencent pareil.",
 			ShadowToast.getTextOfLatestToast()
 		);
-		press(all, Shared.Sequences.ADD);
+		press(all, Shared.Strikes.ADD);
 		choose("2 appuis rapides");
 		choose("Maj");
 		Assert.assertEquals("Maj, 2 appuis a déjà une action.", ShadowToast.getTextOfLatestToast());
@@ -262,9 +275,43 @@ public class StrikesTest extends Fingers {
 		List<String> before = Strikes.triggers(Store.prefs(k));
 		says(all, "Maj, 2 appuis");
 		row(all, "Maj, 2 appuis");
-		choose(Shared.Strikes.REMOVE);
+		choose(Shared.Texts.SHORTCUTS_REMOVE);
 		Assert.assertNull(says(all, "Maj, 2 appuis"));
 		Assert.assertEquals(before.size() - 1, Strikes.triggers(Store.prefs(k)).size());
+	}
+
+	/** A key no shortcut can name is written as ever: an accent, a dead key, a sign under AltGr, a space. */
+	@Test
+	public void theKeysThatNameNothingAreWritten() throws Exception {
+		strikes("double-shift", "two", "seq-primary_k-space", "spaced");
+		tap("Digit2", "space");
+		Assert.assertEquals("é ", text());
+		tap("BracketLeft", "KeyE");
+		Assert.assertEquals("ê", text());
+		down("alt_gr");
+		tap("KeyE");
+		up("alt_gr");
+		Assert.assertEquals("€", text());
+		// Shift held down repeats: that is no second press.
+		event(KeyEvent.ACTION_DOWN, "left_shift", 0);
+		event(KeyEvent.ACTION_DOWN, "left_shift", 1);
+		up("left_shift");
+		pass(Shared.Defaults.SEQUENCES_TAP);
+		Assert.assertEquals("", text());
+		chord("left_ctrl", "KeyK");
+		tap("space");
+		Assert.assertEquals("spaced", text());
+	}
+
+	/** One switch for all of them: off, every key is the application's again. */
+	@Test
+	public void theSwitchStopsThemAll() throws Exception {
+		strikes("double-primary_c", "copied");
+		Store.prefs(k).edit().putBoolean(Shortcuts.ON, false).commit();
+		down("left_ctrl");
+		tap("KeyC", "KeyC");
+		up("left_ctrl");
+		Assert.assertEquals("", text());
 	}
 
 	@Test
@@ -274,7 +321,7 @@ public class StrikesTest extends Fingers {
 		Reglages a = page();
 		a.show(Reglages.PHYSICAL);
 		settle();
-		press(a.getWindow().getDecorView(), Shared.Sequences.ADD);
+		press(a.getWindow().getDecorView(), Shared.Strikes.ADD);
 		choose("2 appuis rapides");
 		choose("Alt");
 		Assert.assertEquals(Shared.Sequences.CLAIMED, ShadowToast.getTextOfLatestToast());

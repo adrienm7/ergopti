@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
@@ -187,6 +188,36 @@ test('--rewrite-literals reaches every text outside history', (t) => {
 	assert.equal(repo.read('notes.txt'), 'pkg/core/app stays here\n');
 	assert.equal(repo.read('history/log.md'), String(FILES['history/log.md']));
 	assert.equal(repo.has('gen/out.txt'), false, '--no-gen runs no generator');
+});
+
+test('the digest that pins a rewritten file follows it, and no other', (t) => {
+	const digest = (text) => createHash('sha256').update(text).digest('hex');
+	const files = { ...FILES, 'other.txt': 'x\n' };
+	const pins = (page) => json({ page: digest(page), other: digest(files['other.txt']) });
+	files['review.json'] = pins(files['web/x.js']);
+	const repo = world(t, { files });
+	const run = repo.run(SCRIPT, [...MOVE, '--apply', '--no-gen']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.equal(repo.read('review.json'), pins(repo.read('web/x.js')));
+	assert.ok(repo.status().includes('M  review.json'));
+});
+
+test('a frozen copy inside the moved folder stays, with every path that names it', (t) => {
+	const copy = 'old/app/frozen/kit';
+	const manifest = MANIFEST();
+	manifest.remote_contracts = { app: { frozen: [copy] }, 'app.ui': { frozen: ['old/app/ui'] } };
+	const files = {
+		...FILES,
+		[`${copy}/run.sh`]: 'cd old/app\n',
+		'install.txt': `fetch ${copy}/run.sh, then old/app/main.js\n`
+	};
+	const repo = world(t, { files, manifest });
+	const run = repo.run(SCRIPT, [...MOVE, '--apply', '--rewrite-literals', '--no-gen']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.equal(repo.read(`${copy}/run.sh`), 'cd old/app\n', 'the copy keeps its bytes');
+	assert.equal(repo.has('pkg/core/app/frozen/kit'), false, 'and leaves no second one');
+	assert.equal(repo.read('install.txt'), `fetch ${copy}/run.sh, then pkg/core/app/main.js\n`);
+	assert.equal(repo.has('old/app/ui'), false, 'a contract still living at its frozen path moves');
 });
 
 test('--allow-remote-break builds no mirror', (t) => {

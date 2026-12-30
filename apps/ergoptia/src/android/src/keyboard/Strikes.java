@@ -13,9 +13,9 @@ import ergopti.taphold.TapHoldData;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 
 /** The shortcuts a physical keyboard strikes several times or in a row: what is stored, what a key is in one, their names. */
@@ -23,30 +23,19 @@ final class Strikes {
 
 	/** What begins the setting of each: the trigger follows, and its action is the value. */
 	static final String KEY = "sequence_";
-	/** What begins the setting of a key struck once under modifiers: its step follows. */
-	static final String ONCE = "shortcut_";
 	private static final String TIMES = "sequences";
 
 	private Strikes() {}
 
 	static boolean isKey(String key) {
-		return key.startsWith(KEY) || key.startsWith(ONCE) || key.startsWith(TIMES);
+		return key.startsWith(KEY) || key.startsWith(TIMES) || key.startsWith(Shortcuts.KEY) || key.equals(Shortcuts.ON);
 	}
 
 	/** The triggers that have an action. */
 	static List<String> triggers(SharedPreferences p) {
-		return set(p, KEY);
-	}
-
-	/** The keys struck once under modifiers that have an action. */
-	static List<String> once(SharedPreferences p) {
-		return set(p, ONCE);
-	}
-
-	private static List<String> set(SharedPreferences p, String start) {
 		List<String> all = new ArrayList<String>();
 		for (String k : new TreeSet<String>(p.getAll().keySet()))
-			if (k.startsWith(start) && !p.getString(k, Gestes.NONE).equals(Gestes.NONE)) all.add(k.substring(start.length()));
+			if (k.startsWith(KEY) && !p.getString(k, Gestes.NONE).equals(Gestes.NONE)) all.add(k.substring(KEY.length()));
 		return all;
 	}
 
@@ -57,13 +46,14 @@ final class Strikes {
 	}
 
 	/** The shortcuts at work, or null when there is none. */
-	static Session session(SharedPreferences p, Session.Host host) {
+	static Session session(Context c, Session.Host host) {
+		SharedPreferences p = Store.prefs(c);
 		List<Shortcut> all = shortcuts(p);
-		if (all.isEmpty()) return null;
+		if (all.isEmpty() || !Shortcuts.on(p)) return null;
 		Sequences engine = new Sequences(
 			all,
 			"",
-			new HashSet<String>(once(p)),
+			Shortcuts.steps(c),
 			p.getInt("sequencesTap", Shared.Defaults.SEQUENCES_TAP),
 			p.getInt("sequencesNext", Shared.Defaults.SEQUENCES_NEXT),
 			false
@@ -72,10 +62,10 @@ final class Strikes {
 	}
 
 	/** Why this trigger cannot stand beside those stored, or null. */
-	static String refused(SharedPreferences p, String trigger) {
-		List<Shortcut> all = shortcuts(p);
+	static String refused(Context c, String trigger) {
+		List<Shortcut> all = shortcuts(Store.prefs(c));
 		all.add(new Shortcut(trigger, Gestes.TAP, false, Shortcut.Scope.ALL));
-		for (Shortcut.Problem x : problems(all, once(p)))
+		for (Shortcut.Problem x : problems(all, Shortcuts.steps(c)))
 			if (x.trigger.equals(trigger)) switch (x.why) {
 				case SLOT_TAKEN:
 					return Shared.Sequences.TAKEN.replace("{other}", step(x.other));
@@ -87,16 +77,16 @@ final class Strikes {
 		return null;
 	}
 
-	/** Why this key struck once cannot stand beside the shortcuts stored, or null. */
-	static String refusedOnce(SharedPreferences p, String step) {
-		if (once(p).contains(step)) return Shared.Sequences.DUPLICATE.replace("{other}", step(step));
-		List<Shortcut.Problem> all = problems(shortcuts(p), Collections.singletonList(step));
+	/** Why a key struck once, whose step this is, cannot stand beside the shortcuts stored, or null. */
+	static String refusedOnce(Context c, String step) {
+		if (step == null) return null;
+		List<Shortcut.Problem> all = problems(shortcuts(Store.prefs(c)), Collections.singleton(step));
 		return all.isEmpty() ? null : Shared.Sequences.OVERLAP.replace("{other}", named(all.get(0).trigger));
 	}
 
-	private static List<Shortcut.Problem> problems(List<Shortcut> all, List<String> once) {
+	private static List<Shortcut.Problem> problems(List<Shortcut> all, Set<String> once) {
 		List<Shortcut.Problem> problems = new ArrayList<Shortcut.Problem>();
-		Shortcut.check(all, "", new HashSet<String>(once), problems);
+		Shortcut.check(all, "", once, problems);
 		return problems;
 	}
 
@@ -190,23 +180,9 @@ final class Strikes {
 	/** A trigger, as the settings name it. */
 	static String named(String trigger) {
 		Trigger t = Trigger.parse(trigger);
-		switch (t.kind) {
-			case TAPS:
-				return Shared.Sequences.TIMES.replace("{keys}", path(t.steps)).replace("{n}", String.valueOf(t.count));
-			case RELEASE:
-				return Shared.Sequences.TOGETHER.replace("{keys}", released(t.steps));
-			default:
-				return path(t.steps);
-		}
-	}
-
-	static String released(List<String> keys) {
-		StringBuilder b = new StringBuilder();
-		for (String k : keys)
-			b.append(b.length() == 0 ? "" : " + ").append(
-				named(Shared.Sequences.RELEASED_ID, Shared.Sequences.RELEASED_NAME, k)
-			);
-		return b.toString();
+		return t.kind == Trigger.Kind.TAPS
+			? Shared.Sequences.TIMES.replace("{keys}", path(t.steps)).replace("{n}", String.valueOf(t.count))
+			: path(t.steps);
 	}
 
 	/** What a screen reader says while a shortcut waits for its next key. */

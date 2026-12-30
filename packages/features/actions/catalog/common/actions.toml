@@ -1296,7 +1296,7 @@ platform = "all"
 requires_linux = ["session:x11", "tool:xdotool", "tool:xprop", "tool:gdbus", "file_manager:folder"]
 
 # --- UI / Fenêtres de l'app ---
-# Every row of this group TOGGLES one Ergopti web-view window, so a single
+# Every row of this group TOGGLES one app web-view window, so a single
 # shortcut both shows and dismisses it (maintainer decision 2026-10-27):
 #   - closed or hidden            -> open it and give it the focus;
 #   - open but behind a window    -> bring it to the front (never close it:
@@ -1464,6 +1464,12 @@ emit_ahk = "#."
 [sg_actions.hotstring_palette]
 # The quick search over the hotstrings (common/ui/hotstring_palette), which
 # types the chosen one where the user was typing.
+platform = "all"
+
+[sg_actions.emoji_picker]
+# Ergopti's own emoji picker (common/ui/emoji_picker), the same on the three
+# systems, which types the emoji picked where the user was typing.
+# open_emoji_picker opens the system's.
 platform = "all"
 
 [sg_actions.take_note]
@@ -2340,6 +2346,7 @@ items = [
     "pick_color",
     "open_emoji_picker",
     "hotstring_palette",
+    "emoji_picker",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",

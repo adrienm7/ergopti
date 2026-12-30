@@ -361,9 +361,9 @@ helpers.describe("HS-010 Ollama download shared slot", function()
 		end)
 	end)
 
-	-- {ergoptia.docs}/design/proxy-auth-relay.md: the daemon Ergopti started runs without its
+	-- {ergoptia.docs}/design/proxy-auth-relay.md: the daemon the app started runs without its
 	-- proxy after a refused sign-in, so the pull is refused with the relay's message.
-	helpers.it("(proxy-auth-relay) a refused sign-in refuses the pull of Ergopti's daemon only", function()
+	helpers.it("(proxy-auth-relay) a refused sign-in refuses the pull of the app's daemon only", function()
 		local saved = package.loaded["ai.engine.api.proxy_relay_receipt"]
 		package.loaded["ai.engine.api.proxy_relay_receipt"] = {
 			pull_refusal = function() return "network.relay.sign_in_rejected", "sign_in_rejected" end,
@@ -387,7 +387,7 @@ helpers.describe("HS-010 Ollama download shared slot", function()
 
 	-- Issue #100: a Mac with a PAC proxy setting never got its model, because the
 	-- admission refused the pull before asking the user's own Ollama.app to
-	-- fetch. That daemon is not Ergopti's child: it downloads with its own
+	-- fetch. That daemon is not the app's child: it downloads with its own
 	-- network settings, which the CLI's environment cannot change
 	-- (ollama-foreign-daemon-pull).
 	for _, source in ipairs({ "app", "user_app", "homebrew", "managed", "path" }) do

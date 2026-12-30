@@ -18,7 +18,7 @@
 --- 3. The failure is the owned repair's own result (prediction_engine records
 ---    it through note_repair); the next successful repair clears it.
 --- 4. An Ollama the user installed (on PATH, or a daemon on the stock port)
----    never counts: Ergopti runs only its own pinned Ollama, so the group stays
+---    never counts: the app runs only its own pinned Ollama, so the group stays
 ---    greyed until that one is installed, as on macOS and Windows.
 --- ==============================================================================
 
@@ -101,7 +101,7 @@ local function managed_status()
 	return ok and type(verdict) == "table" and type(verdict.status) == "string" and verdict.status or "unavailable"
 end
 
---- Whether Ergopti's own Ollama is installed: the Ollama menu greys its rows
+--- Whether the app's own Ollama is installed: the Ollama menu grays its rows
 --- by it (llm_ollama_runtime_rows).
 --- @param status function|nil Reads the managed status (tests).
 --- @return boolean installed

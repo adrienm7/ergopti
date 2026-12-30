@@ -15,11 +15,11 @@ final class Scan {
 	static final String ID = "scan";
 	/** How long each row and each key stays lit. */
 	static final String STEP = "scanStep";
-	static final int STEP_USUAL = 1000;
+	static final int STEP_USUAL = Shared.Tuning.SCAN_STEP_USUAL;
 	/** A row whose keys went by so many times was chosen by mistake. */
-	private static final int TURNS = 2;
+	private static final int TURNS = Shared.Tuning.SCAN_TURNS;
 	/** The light rests after the rows went by this many times: a phone put down spends nothing. A press wakes it. */
-	private static final int REST = 5;
+	private static final int REST = Shared.Tuning.SCAN_REST;
 
 	/** What is lit and what a press does. */
 	interface Host {

@@ -531,13 +531,22 @@ public class KeysTest extends Fingers {
 		Assert.assertEquals("A", text());
 	}
 
+	/** What a page offers can be kept, once what it needs is given; and is refused without it. */
+	private static void keeps(String setting, String action) {
+		if (Needs.asks(action)) {
+			Assert.assertFalse(action, Known.takes(setting, action));
+			action = Needs.of(action, action.equals(Needs.WRAP) ? "(" : "ergopti.fr");
+		}
+		Assert.assertTrue(action, Known.takes(setting, action));
+	}
+
 	@Test
 	public void whatIsOfferedCanBeKept() {
 		Assert.assertEquals(Roles.KEYS.length, Roles.KEY_NAMES.length);
 		Assert.assertEquals(Roles.TAPS.length, Roles.TAP_NAMES.length);
 		Assert.assertEquals(Roles.HOLDS.length, Roles.HOLD_NAMES.length);
 		for (String id : Roles.KEYS) {
-			for (String tap : Roles.TAPS) Assert.assertTrue(tap, Known.takes(Roles.tapKey(id), tap));
+			for (String tap : Roles.TAPS) keeps(Roles.tapKey(id), tap);
 			for (String hold : Roles.HOLDS) Assert.assertTrue(hold, Known.takes(Roles.holdKey(id), hold));
 			Assert.assertTrue(id, Known.takes(Roles.tapKey(id), Roles.advised(id, false)));
 			Assert.assertTrue(id, Known.takes(Roles.holdKey(id), Roles.advised(id, true)));
@@ -675,7 +684,7 @@ public class KeysTest extends Fingers {
 		Assert.assertEquals("Ctrl + Maj + →", Navigation.said("KeyP"));
 		for (String key : Navigation.keys()) {
 			Assert.assertFalse(key, Navigation.said(key).isEmpty());
-			for (String v : Navigation.VALUES) Assert.assertTrue(v, Known.takes(Navigation.KEY + key, v));
+			for (String v : Navigation.VALUES) keeps(Navigation.KEY + key, v);
 		}
 		Assert.assertFalse(Known.takes(Navigation.KEY + "KeyK", "fly"));
 	}

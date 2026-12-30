@@ -24,14 +24,16 @@
 	"type": "commonjs",
 	"main": "catalog/common/emoji/list.txt",
 	"files": [
+		"src/common",
 		"src/node",
 		"catalog/common",
 		"!catalog/common/boards",
-		"!catalog/common/settings/en.json",
-		"!catalog/common/{braille,chords,dictation,drawn,loops,morse,pen,practice,strikes}.json",
+		"!catalog/common/settings/{en,profiles}.json",
+		"!catalog/common/{braille*,caps_word,chords,dates,dictation,drawn,gestures,loops,mail,morse,pen,practice,statistics,strikes,texts,tuning,typing}.json",
 		"types",
 		"README.md",
 		"CHANGELOG.md",
+		"!catalog/common/emoji/names",
 		"!catalog/common/emoji/styles*"
 	],
 	"sideEffects": false,

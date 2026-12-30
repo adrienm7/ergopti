@@ -5,7 +5,7 @@
  * MODULE: Managed PyObjC Pins And Installer
  * DESCRIPTION:
  * Pins apps/ergoptia/src/macos/ai/engine/managed-pyobjc.json, the wheels
- * the App Cloner helpers need in Ergopti's managed Python, and runs
+ * the App Cloner helpers need in the app's managed Python, and runs
  * ensure-managed-pyobjc.sh against fake bootstrap, download and uv ports: the
  * wheels are fetched with their pinned digest and size, installed offline and
  * without dependencies into the managed interpreter, and the import check

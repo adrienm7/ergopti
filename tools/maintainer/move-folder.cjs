@@ -8,8 +8,10 @@
  * plan section 1.7): `git mv` of the folder, the manifest value updated (the
  * old path recorded in `former`, so the path ratchet refuses its return), the
  * literal holders (docs) rewritten, every ../ chain that crosses a moved
- * boundary re-pointed, every generator re-run, and exactly the touched paths
- * staged. It commits nothing. Dry run by default.
+ * boundary re-pointed, the digests that pin a rewritten file carried along
+ * (digest-follow.cjs), every generator re-run, and exactly the touched paths
+ * staged. A copy that installed clients fetch from a frozen path inside the moved
+ * folder stays there. It commits nothing. Dry run by default.
  *
  * USAGE:
  *   node tools/maintainer/move-folder.cjs --id <root-or-anchor> --to <path> [--contents] [--apply]
@@ -41,6 +43,8 @@ const {
 	renameCountedFiles
 } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { followDigests } = require('../lib/digest-follow.cjs');
+const { outsideHistory, rewriteJoined } = require('../lib/modules/moved-text.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MANIFEST_ABS = path.join(ROOT, repoPaths.MANIFEST_REL);
@@ -270,51 +274,6 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 	);
 }
 
-// A line that pins a past path (a historical hash pin, the old side of an
-// inverse table) must keep naming it. Its marker is the line's whole trailing
-// comment (#, //, -- or ;), so prose that quotes the marker is no marker.
-const HISTORY_MARK = /(?:#|\/\/|--|;)\s*move-folder: history(-begin|-end)?\s*$/;
-
-/**
- * Applies a rewrite to every part of a file outside its history markers: a
- * marked line, and every line from a begin marker to its end marker, stay
- * exactly as written.
- * @param {string} text File content.
- * @param {(part: string) => string} rewrite The path rewrite.
- * @param {string} file Its path, for the refusal of an unbalanced block.
- * @returns {string}
- */
-function outsideHistory(text, rewrite, file) {
-	const lines = text.split('\n');
-	if (!lines.some((line) => HISTORY_MARK.test(line))) return rewrite(text);
-	const out = [];
-	let pending = [];
-	let open = 0;
-	const flush = () => {
-		if (pending.length) out.push(rewrite(pending.join('\n')));
-		pending = [];
-	};
-	for (const [index, line] of lines.entries()) {
-		const mark = HISTORY_MARK.exec(line);
-		const kind = mark ? mark[1] || 'line' : null;
-		if (kind === '-begin') {
-			if (open) throw new Error(`${file}:${index + 1}: a history block opens inside another.`);
-			open = index + 1;
-		} else if (kind === '-end') {
-			if (!open) throw new Error(`${file}:${index + 1}: a history block closes without opening.`);
-			open = 0;
-		} else if (!open && !kind) {
-			pending.push(line);
-			continue;
-		}
-		flush();
-		out.push(line);
-	}
-	if (open) throw new Error(`${file}:${open}: a history block is never closed.`);
-	flush();
-	return out.join('\n');
-}
-
 /**
  * The tracked files that still sit under a former path of the manifest: a
  * branch merged after a move can add a file under the old folder, which Git
@@ -357,6 +316,24 @@ function git(args, options = {}) {
 }
 
 /**
+ * The frozen copies of remote contracts a move would carry off: installed clients
+ * fetch them where they are. The folder a contract lives in now is no copy.
+ * @param {object} manifest The parsed paths manifest.
+ * @param {{from: string, to: string}[]} moves Physical moves.
+ * @param {Set<string>} known Tracked files and folders.
+ * @returns {{from: string, to: string}[]} One move of each to where it is.
+ */
+function stayingCopies(manifest, moves, known) {
+	const ids = repoPaths.resolveIds(manifest);
+	return Object.entries(manifest.remote_contracts || {}).flatMap(([id, { frozen }]) =>
+		frozen
+			.filter((at) => known.has(at) && mapPath(at, moves) !== at)
+			.filter((at) => ids[id] !== at && !ids[id].startsWith(`${at}/`))
+			.map((at) => ({ from: at, to: at }))
+	);
+}
+
+/**
  * Refuses a plan that would stop half way: every move is checked against what the
  * earlier ones leave, before the first one runs.
  * @param {{from: string, to: string}[]} moves Physical moves, in order.
@@ -392,19 +369,28 @@ function main() {
 	console.log(opts.apply ? 'Moving:' : 'Dry run (add --apply to act):');
 	for (const r of renames)
 		console.log(`  ${r.id}: ${r.from} -> ${r.to}${r.contents ? ' (contents)' : ''}`);
-	const rewrites = [];
+	const staying = stayingCopies(manifest, moves, known);
+	const isStaying = (file) => staying.some(({ from }) => file.startsWith(`${from}/`));
+	const mapping = [...staying, ...moves];
+	const originals = new Map();
+	const texts = new Map();
 	for (const f of tracked) {
 		if (f === repoPaths.MANIFEST_REL || history.some((re) => re.test(f))) continue;
 		const text = readText(f);
 		if (text === null) continue;
-		const newFile = mapPath(f, moves);
+		originals.set(f, text);
+		if (isStaying(f)) continue;
+		const newFile = mapPath(f, mapping);
 		let out = text;
 		if (opts.rewriteLiterals || holders.some((re) => re.test(f)))
-			out = outsideHistory(out, (part) => rewritePaths(part, moves), f);
+			out = outsideHistory(out, (part) => rewritePaths(part, mapping), f);
+		if (opts.rewriteLiterals) out = outsideHistory(out, (part) => rewriteJoined(part, mapping), f);
 		if (out.includes('..'))
-			out = outsideHistory(out, (part) => fixRelative(part, f, newFile, moves, exists), f);
-		if (out !== text) rewrites.push({ file: newFile, text: out });
+			out = outsideHistory(out, (part) => fixRelative(part, f, newFile, mapping, exists), f);
+		if (out !== text) texts.set(f, out);
 	}
+	followDigests(texts, originals);
+	const rewrites = [...texts].map(([f, text]) => ({ file: mapPath(f, mapping), text }));
 	console.log(`Folder moves: ${moves.map((m) => `${m.from} -> ${m.to}`).join(', ')}`);
 	console.log(`Files rewritten: ${rewrites.length}`);
 	for (const r of rewrites.slice(0, 40)) console.log(`  ${r.file}`);
@@ -421,6 +407,10 @@ function main() {
 		fs.mkdirSync(path.dirname(path.join(ROOT, m.to)), { recursive: true });
 		git(['mv', '--', m.from, m.to]);
 	}
+	for (const { from } of staying) {
+		fs.mkdirSync(path.dirname(path.join(ROOT, from)), { recursive: true });
+		git(['mv', '--', mapPath(from, moves), from]);
+	}
 	fs.writeFileSync(MANIFEST_ABS, `${JSON.stringify(next, null, '\t')}\n`);
 	for (const r of rewrites) fs.writeFileSync(path.join(ROOT, r.file), r.text);
 	// The ratchets key their counts by file: a moved file keeps its counts.
@@ -428,7 +418,7 @@ function main() {
 		const abs = path.join(ROOT, rel);
 		if (!fs.existsSync(abs)) continue;
 		const body = JSON.parse(fs.readFileSync(abs, 'utf8'));
-		if (!renameCountedFiles(body, (file) => mapPath(file, moves))) continue;
+		if (!renameCountedFiles(body, (file) => mapPath(file, mapping))) continue;
 		fs.writeFileSync(abs, `${JSON.stringify(body, null, '\t')}\n`);
 		rewrites.push({ file: rel });
 	}
@@ -494,6 +484,5 @@ module.exports = {
 	mapPath,
 	rewritePaths,
 	fixRelative,
-	outsideHistory,
 	strayUnderFormer
 };

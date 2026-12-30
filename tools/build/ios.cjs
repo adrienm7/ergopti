@@ -10,6 +10,8 @@
  * USAGE:
  *   node {tools.build}/ios.cjs prepare            writes the resources, and on a Mac the project
  *   node {tools.build}/ios.cjs unit               writes the resources, runs the tests that need no screen
+ *   node {tools.build}/ios.cjs ipa [variant]      builds the app for a device, for anyone to sign (Mac only)
+ *   node {tools.build}/ios.cjs check-ipa <file>   says what is wrong with such a package
  *   node {tools.build}/ios.cjs simulator [type]…  builds the app and types with it (Mac only)
  * ==============================================================================
  */
@@ -43,5 +45,10 @@ if (command === 'prepare' && args.length === 0) {
 	const checked = ['-Xswiftc', '-assert-config', '-Xswiftc', 'Debug'];
 	const optimized = ['-c', 'release', '-Xswiftc', '-enable-testing', ...checked];
 	run('swift', ['test', '--package-path', APP, '--scratch-path', scratch, ...optimized]);
-} else if (command === 'simulator') tool('run-simulator.mjs', args);
-else throw new Error('usage: ios.cjs prepare | unit | simulator [device type]…');
+} else if (command === 'ipa' && args.length <= 1) tool('make-ipa.mjs', args);
+else if (command === 'check-ipa' && args.length === 1) tool('check-ipa.mjs', args);
+else if (command === 'simulator') tool('run-simulator.mjs', args);
+else
+	throw new Error(
+		'usage: ios.cjs prepare | unit | ipa [variant] | check-ipa <file> | simulator [device type]…'
+	);

@@ -30,6 +30,14 @@ const WRAPS_DATA = {
 	]
 };
 
+/** The two numbers a real tool packs the names of the emojis with: another width would read them wrong. */
+const TUNING = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/tuning.json'),
+		'utf8'
+	)
+);
+
 const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
@@ -41,6 +49,8 @@ const SHARED = {
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
+	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
+	texts: { stats: { empty: 'Rien' } },
 	mail: { most: 1 },
 	chords: { least: 2 },
 	drawn: { elision: 20 },
@@ -49,7 +59,9 @@ const SHARED = {
 	dates: { on: true },
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
-	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
+	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
+	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
+	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {

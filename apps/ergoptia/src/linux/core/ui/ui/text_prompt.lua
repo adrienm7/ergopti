@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Text Prompt Dialog (Linux)
 --- DESCRIPTION:
---- Asks the user for one line of text in Ergopti's own entry dialog. The tray's prompts and
+--- Asks the user for one line of text in the app's own entry dialog. The tray's prompts and
 --- the AI agent's command dialog (llm_agent_command) share it.
 ---
 --- FEATURES & RATIONALE:
@@ -12,7 +12,7 @@
 --- 2. No prompt blocks the daemon's event loop: the loop watches the dialog's
 ---    child and keeps reading the grabbed keyboard, so the dialog is typed in
 ---    like any other window, with the emulation and the hotstrings (maintainer
----    decision of 2026-11-25: Ergopti's own fields type like any other).
+---    decision of 2026-11-25: the app's own fields type like any other).
 --- 3. M.run and M.await let a sequence of prompts (the model selector page's
 ---    API entry: address, key, model) read like straight-line code: M.await
 ---    suspends the sequence's coroutine until its dialog answers.

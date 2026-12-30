@@ -19,6 +19,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowToast;
 
 /** The workflows under the fingers: what each step does on the phone, what stops one, and the page that makes them. */
 public class WorkflowsTest extends Fingers {
@@ -45,7 +46,7 @@ public class WorkflowsTest extends Fingers {
 	}
 
 	private void run(int n) {
-		k.act(Workflows.RUN + "wf_" + n);
+		k.act(Needs.of(Needs.WORKFLOW, "wf_" + n));
 	}
 
 	private String said() {
@@ -101,11 +102,11 @@ public class WorkflowsTest extends Fingers {
 	}
 
 	@Test
-	public void aSiteOpensAndNoOtherAddress() throws Exception {
+	public void aSiteOpensAndNoFile() throws Exception {
 		workflows(
 			"[{'kind':'open','target_kind':'url','value':'example.org'}]",
 			"[{'kind':'open','target_kind':'url','value':'https://{{c}}'}]",
-			"[{'kind':'open','target_kind':'url','value':'tel://123'}]"
+			"[{'kind':'open','target_kind':'url','value':'file:///sdcard/a'}]"
 		);
 		while (Shadows.shadowOf(k).getNextStartedActivity() != null);
 		run(1);
@@ -115,7 +116,7 @@ public class WorkflowsTest extends Fingers {
 		run(3);
 		pass(SHORT);
 		Assert.assertNull(Shadows.shadowOf(k).getNextStartedActivity());
-		Assert.assertTrue(said(), said().startsWith("« Trois » s’est arrêtée à l’étape 1 : "));
+		Assert.assertTrue(said(), said().startsWith("« Trois » s’est arrêté à l’étape 1 : "));
 	}
 
 	// ----- What stops it -----
@@ -130,7 +131,7 @@ public class WorkflowsTest extends Fingers {
 		run(1);
 		Assert.assertTrue(said(), said().contains(Shared.Workflows.BUSY));
 		v.tips.get(0).run();
-		Assert.assertEquals("« Un » est arrêtée.", said());
+		Assert.assertEquals("« Un » est arrêté.", said());
 		pass(6000);
 		Assert.assertEquals("a", text());
 		run(1);
@@ -174,14 +175,14 @@ public class WorkflowsTest extends Fingers {
 		run(1);
 		pass(SHORT);
 		Assert.assertEquals("", text());
-		Assert.assertEquals("« Un » s’est arrêtée à l’étape 2 › 1 : Un téléphone n’a pas de souris.", said());
+		Assert.assertEquals("« Un » s’est arrêté à l’étape 2 › 1 : Un téléphone n’a pas de souris.", said());
 		// Through another one it starts, and stops at that step without harm.
 		run(2);
 		pass(SHORT);
 		Assert.assertEquals("ba", text());
-		Assert.assertTrue(said(), said().startsWith("« Un » s’est arrêtée à l’étape 2"));
+		Assert.assertTrue(said(), said().startsWith("« Un » s’est arrêté à l’étape 2"));
 		run(3);
-		Assert.assertEquals(Shared.Workflows.MISSING, said());
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_GONE, said());
 	}
 
 	/** A setting that no rule accepts gives no workflow and no crash. */
@@ -190,7 +191,7 @@ public class WorkflowsTest extends Fingers {
 		workflows();
 		Store.prefs(k).edit().putString(Workflows.KEY, "{'schema_version':1,'workflows':[{}]}").commit();
 		run(1);
-		Assert.assertEquals(Shared.Workflows.MISSING, said());
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_GONE, said());
 		Reglages a = page();
 		a.show(Reglages.WORKFLOWS);
 		settle();
@@ -248,23 +249,28 @@ public class WorkflowsTest extends Fingers {
 		View all = a.getWindow().getDecorView();
 		Assert.assertNotNull(says(all, Shared.Workflows.ABOUT));
 		press(all, Shared.Workflows.ADD);
-		row(all, Shared.Workflows.NAME);
+		// A name the rules refuse leaves its window open, and says why.
+		answer(" ");
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_NAME, ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals(0, Workflows.all(k).length());
+		answer("Adresse");
+		row(all, Shared.Texts.WORKFLOWS_NAME);
 		answer("Signature");
-		press(all, Shared.Workflows.ADD_STEP);
+		press(all, Shared.Texts.WORKFLOWS_ADD_STEP);
 		choose(step("repeat"));
 		choose("3 fois");
 		row(all, "1 · " + step("repeat"));
 		choose(Shared.Workflows.INSIDE);
 		choose(step("type_text"));
 		answer("x");
-		press(all, Shared.Workflows.ADD_STEP);
+		press(all, Shared.Texts.WORKFLOWS_ADD_STEP);
 		choose(step("wait"));
 		choose("500 ms");
 		row(all, "2 · " + step("wait"));
 		choose(Shared.Workflows.UP);
 		Assert.assertNotNull(says(all, "1 · " + step("wait")));
 		Assert.assertNotNull(says(all, "2 › 1 · " + step("type_text")));
-		press(all, Shared.Workflows.ADD_STEP);
+		press(all, Shared.Texts.WORKFLOWS_ADD_STEP);
 		choose(step("if"));
 		choose(Shared.Workflows.CONDITIONS_NAME[1]);
 		choose(Shared.Workflows.SOURCES_NAME[0]);
@@ -298,19 +304,17 @@ public class WorkflowsTest extends Fingers {
 		a.show(Reglages.GESTURES);
 		settle();
 		row(all, Gestes.MOVE_NAMES[1]);
-		choose("Suite : Signature");
-		Assert.assertEquals(
-			Workflows.RUN + "wf_1",
-			Store.prefs(k).getString(Gestes.key(Gestes.ALONE, Gestes.MOVES[1]), "")
-		);
-		Assert.assertNotNull(says(all, "Suite : Signature"));
+		choose(Shared.Texts.ACTIONS_WORKFLOW);
+		choose("Signature");
+		Assert.assertEquals("workflow=wf_1", Store.prefs(k).getString(Gestes.key(Gestes.ALONE, Gestes.MOVES[1]), ""));
+		Assert.assertNotNull(says(all, "Workflow : Signature"));
 		a.show(Reglages.WORKFLOWS);
 		settle();
 		row(all, "Signature");
 		row(all, "1 · " + step("wait"));
 		choose(Shared.Workflows.REMOVE_STEP);
 		Assert.assertEquals(2, Workflows.all(k).getJSONObject(0).getJSONArray("steps").length());
-		press(all, Shared.Workflows.DELETE);
+		press(all, Shared.Texts.WORKFLOWS_DELETE);
 		Assert.assertEquals(0, Workflows.all(k).length());
 	}
 
@@ -323,10 +327,14 @@ public class WorkflowsTest extends Fingers {
 		settle();
 		View all = a.getWindow().getDecorView();
 		row(all, "Un");
-		press(all, Shared.Workflows.ADD_STEP);
+		press(all, Shared.Texts.WORKFLOWS_ADD_STEP);
 		choose(step("clipboard_get"));
 		answer("pas un nom !");
-		Assert.assertNotNull(org.robolectric.shadows.ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals("nom invalide (lettres, chiffres et _ uniquement)", ShadowToast.getTextOfLatestToast());
+		AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+		Assert.assertTrue(d.isShowing());
+		d.dismiss();
+		settle();
 		Assert.assertEquals(0, Workflows.all(k).getJSONObject(0).getJSONArray("steps").length());
 		Assert.assertNotNull(says(all, Shared.Workflows.NONE));
 	}

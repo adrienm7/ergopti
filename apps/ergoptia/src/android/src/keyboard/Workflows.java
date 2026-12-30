@@ -1,11 +1,8 @@
 package keyboard;
 
-import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Handler;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -15,8 +12,11 @@ import ergopti.workflows.Model;
 import ergopti.workflows.Run;
 import ergopti.workflows.Runner;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import org.json.JSONArray;
@@ -24,16 +24,19 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * The workflows of the user: the file every system reads, kept in one setting, and what the phone does for each step. An
- * action « run_workflow=its identity » runs one. None runs in a password field, and entering one stops it.
+ * The workflows of the user: the file every system reads, kept in one setting, and what the phone does for each step.
+ * None runs in a password field; entering one stops it, and so does hiding the keyboard.
  */
 final class Workflows implements Runner.Host {
 
 	/** The setting that holds them, as the file of the computers. */
 	static final String KEY = "workflows";
-	/** The action that runs one, then « = » and its identity. */
-	static final String RUN = "run_workflow=";
-	private static final String HTTPS = "https://";
+	/** The action of a step that runs another one, as every system writes it. */
+	private static final String RUN = "run_workflow";
+	private static final String LOCAL = "local",
+		TYPES = "type_text",
+		OPENS = "open",
+		URL = "url";
 	private static volatile JSONObject rules;
 
 	private final Clavier k;
@@ -67,7 +70,7 @@ final class Workflows implements Runner.Host {
 	// ----- The file -----
 
 	static boolean is(String action) {
-		return action.startsWith(RUN);
+		return Needs.id(action).equals(Needs.WORKFLOW) && Needs.given(action) != null;
 	}
 
 	/** Every workflow, checked: what the rules refuse is no list. */
@@ -75,8 +78,73 @@ final class Workflows implements Runner.Host {
 		String text = Store.prefs(c).getString(KEY, "");
 		if (text.isEmpty()) return new JSONArray();
 		JSONObject file = new JSONObject(text);
+		JSONArray all = file.optJSONArray(Fields.WORKFLOWS);
+		// The first version of the phone did not say that they were made on it.
+		for (int i = 0; all != null && i < all.length(); i++) {
+			JSONObject w = all.optJSONObject(i);
+			if (w != null && !w.has(Fields.ORIGIN)) w.put(Fields.ORIGIN, LOCAL);
+		}
 		check(c, file);
 		return file.getJSONArray(Fields.WORKFLOWS);
+	}
+
+	/**
+	 * Whether a stored text is a list of workflows. A wrong one inside it is not lost for that: its page says what is wrong,
+	 * and nothing runs until it is right.
+	 */
+	static boolean reads(String stored) {
+		try {
+			return (
+				stored.isEmpty() ||
+				new JSONObject(stored).getJSONArray(Fields.WORKFLOWS).length() <= Shared.Workflows.WORKFLOWS_MAX
+			);
+		} catch (JSONException e) {
+			return false;
+		}
+	}
+
+	/** How many there are, in words. */
+	static String told(Context c) {
+		int n = usable(c).length();
+		return n == 0
+			? ""
+			: n == 1
+				? Shared.Workflows.ONE_MADE
+				: Shared.Workflows.MANY_MADE.replace("{n}", String.valueOf(n));
+	}
+
+	/** Why a workflow cannot have this name, or null. */
+	static String wrongName(String name) {
+		String n = name.trim();
+		if (n.isEmpty()) return Shared.Texts.WORKFLOWS_NEEDS_NAME;
+		return n.getBytes(StandardCharsets.UTF_8).length > Shared.Workflows.NAME_BYTES
+			? Shared.Texts.WORKFLOWS_LONG_NAME
+			: null;
+	}
+
+	/** Makes one without any step. */
+	static JSONObject added(JSONArray all, String name) throws JSONException {
+		int n = 1;
+		while (find(all, "wf_" + n) != null) n++;
+		JSONObject w = new JSONObject()
+			.put(Fields.ID, "wf_" + n)
+			.put(Fields.NAME, name.trim())
+			.put(Fields.ORIGIN, LOCAL)
+			.put(Fields.STEPS, new JSONArray());
+		all.put(w);
+		return w;
+	}
+
+	/** Keeps them; why the rules refuse them, or null. */
+	static String kept(Context c, JSONArray all) {
+		try {
+			save(c, all);
+			return null;
+		} catch (Model.Refusal e) {
+			return named(Shared.Workflows.REFUSALS_ID, Shared.Workflows.REFUSALS_NAME, e.reason);
+		} catch (JSONException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/** The same, or none when the file is at fault, which the page of the workflows says. */
@@ -108,18 +176,54 @@ final class Workflows implements Runner.Host {
 		return null;
 	}
 
-	/** What an action that runs one is called. */
-	static String name(Context c, String action) {
-		JSONObject w = find(usable(c), action.substring(RUN.length()));
-		return w == null ? Shared.Workflows.MISSING : Shared.Workflows.ACTION.replace("{name}", w.optString(Fields.NAME));
+	/** What the action that runs this one is called. */
+	static String name(Context c, String id) {
+		JSONObject w = find(usable(c), id);
+		return w == null
+			? Shared.Texts.WORKFLOWS_GONE
+			: Shared.Workflows.ACTION.replace("{name}", w.optString(Fields.NAME));
 	}
 
 	/** What a step may run here: the actions of the keyboard, and another workflow. */
 	static Set<String> actions() {
 		Set<String> all = new HashSet<String>(Arrays.asList(Gestes.IDS));
-		all.removeAll(Arrays.asList(Gestes.NONE, Bottom.TEXT));
-		all.add(RUN.substring(0, RUN.length() - 1));
+		all.removeAll(Arrays.asList(Gestes.NONE, Bottom.TEXT, Needs.WORKFLOW));
+		all.add(RUN);
 		return all;
+	}
+
+	/** The action a step runs, as the keyboard stores it. */
+	static String action(JSONObject step) throws JSONException {
+		String id = step.getString(Fields.ACTION);
+		return step.has(Fields.PARAMETER)
+			? Needs.of(id.equals(RUN) ? Needs.WORKFLOW : id, step.getString(Fields.PARAMETER))
+			: id;
+	}
+
+	/** Makes of a step what does this action: every system has a kind of its own for a text, an application and a link. */
+	static void becomes(JSONObject step, String action) throws JSONException {
+		List<String> old = new ArrayList<String>();
+		for (Iterator<String> i = step.keys(); i.hasNext(); ) old.add(i.next());
+		for (String key : old) step.remove(key);
+		String id = Needs.id(action),
+			given = Needs.given(action);
+		if (id.equals(Bottom.TEXT)) step.put(Fields.KIND, TYPES).put(Fields.TEXT, given);
+		else if (id.equals(Needs.APP) || id.equals(Needs.LINK)) step
+			.put(Fields.KIND, OPENS)
+			.put(Fields.TARGET, id.equals(Needs.APP) ? Needs.APP : URL)
+			.put(Fields.VALUE, given);
+		else {
+			step.put(Fields.KIND, "run_action").put(Fields.ACTION, id.equals(Needs.WORKFLOW) ? RUN : id);
+			if (given != null) step.put(Fields.PARAMETER, given);
+		}
+	}
+
+	/** What a step opens, as an action. */
+	static String opened(JSONObject step) throws JSONException {
+		return Needs.of(
+			step.getString(Fields.TARGET).equals(Needs.APP) ? Needs.APP : Needs.LINK,
+			step.getString(Fields.VALUE)
+		);
 	}
 
 	static String named(String[] ids, String[] names, String id) {
@@ -137,7 +241,7 @@ final class Workflows implements Runner.Host {
 
 	// ----- A run -----
 
-	void start(String action, boolean secret) {
+	void start(String id, boolean secret) {
 		if (secret) {
 			k.said(Shared.Workflows.SECRET);
 			return;
@@ -147,9 +251,9 @@ final class Workflows implements Runner.Host {
 			return;
 		}
 		try {
-			JSONObject w = find(action.substring(RUN.length()));
+			JSONObject w = find(id);
 			if (w == null) {
-				k.said(Shared.Workflows.MISSING);
+				k.said(Shared.Texts.WORKFLOWS_GONE);
 				return;
 			}
 			String[] m = Runner.missing(w.getJSONArray(Fields.STEPS), "", rules(k), actions());
@@ -249,29 +353,18 @@ final class Workflows implements Runner.Host {
 			board().setPrimaryClip(ClipData.newPlainText("", step.getString(Fields.TEXT)));
 			return true;
 		}
-		if (kind.equals("open")) return opened(step.getString(Fields.VALUE));
+		if (kind.equals(OPENS)) return Needs.takes(opened(step)) && Actions.open(k, opened(step));
 		// The rest is for the field, which may have closed.
 		if (k.getCurrentInputConnection() == null) return false;
 		if (kind.equals("send_keys")) return struck(Combo.of(step.getString(Fields.COMBO), words()));
-		k.act(kind.equals("type_text") ? Bottom.TEXT + "=" + step.getString(Fields.TEXT) : step.getString(Fields.ACTION));
+		String action = kind.equals(TYPES) ? Needs.of(Bottom.TEXT, step.getString(Fields.TEXT)) : action(step);
+		if (!Gestes.takes(action)) return false;
+		k.act(action);
 		return true;
 	}
 
 	private JSONObject words() throws JSONException {
 		return rules(k).getJSONObject("catalogue").getJSONObject("vocabulary");
-	}
-
-	/** Only a site: any other address could act on an application without a word. */
-	private boolean opened(String address) {
-		String a = address.trim();
-		if (a.indexOf("://") < 0) a = HTTPS + a;
-		if (!a.startsWith(HTTPS) && !a.startsWith("http://")) return false;
-		try {
-			k.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(a)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-			return true;
-		} catch (ActivityNotFoundException e) {
-			return false;
-		}
 	}
 
 	private boolean struck(Combo c) {

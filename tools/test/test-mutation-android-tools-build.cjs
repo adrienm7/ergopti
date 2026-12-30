@@ -253,12 +253,14 @@ fs.chmodSync(at('bin', 'javac'), 0o755);
 // ==================================
 
 const script = `const build = require(${JSON.stringify(toolSource('build-apk.cjs'))});
-build.run('aapt', ['one']);
-build.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
-build.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
-const { run, releaseKey, testKey, ...values } = build;
+const runner = require(${JSON.stringify(toolSource('run-tool.cjs'))});
+runner.run('aapt', ['one']);
+runner.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
+runner.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
+const { releaseKey, testKey, ...values } = build;
+const { run, ...folders } = runner;
 if (typeof releaseKey !== 'function' || typeof testKey !== 'function') throw new Error('no key');
-console.log(JSON.stringify({ ...values, frozen: Object.isFrozen(build) }));`;
+console.log(JSON.stringify({ ...values, ...folders, frozen: Object.isFrozen(build) && Object.isFrozen(runner) }));`;
 fs.rmSync(at('calls.log'), { force: true });
 const required = box.node(['-e', script], {
 	PATH: at('bin'),
@@ -268,6 +270,7 @@ const required = box.node(['-e', script], {
 assert.equal(required.status, 0, required.stderr);
 assert.deepEqual(JSON.parse(required.stdout), {
 	APK,
+	ANDROID: inApp,
 	OUT,
 	UBUNTU_SDK: '/usr/lib/android-sdk',
 	TEST_APK: 'test.apk',
@@ -335,5 +338,31 @@ fs.writeFileSync(path.join(to, 'Old.class'), light);
 lighten(from, to);
 assert.deepEqual(fs.readdirSync(to, { recursive: true }).sort(), ['a', path.join('a', 'B.class')]);
 assert.deepEqual(fs.readFileSync(path.join(to, 'a', 'B.class')), light);
+
+// What a list holds, what a method may throw, and a constant the compiler wrote where it is read.
+const names = ['Signature', 'Exceptions', 'ConstantValue', 'Code', 'kept'].map(text);
+const field = (flags, attributes) => Buffer.concat([u2(flags), u2(5), u2(5), counted(attributes)]);
+const members = (fields, methods) =>
+	Buffer.concat([
+		...[Buffer.from('cafebabe00000034', 'hex'), u2(7), ...names, Buffer.from([7, 0, 5])],
+		...[u2(33), u2(6), u2(6), counted([]), counted(fields), counted(methods), counted([])]
+	]);
+const [FINAL, STATIC_FINAL] = [0x10, 0x18];
+const value = attribute(3, [0, 5]);
+const code = attribute(4, [1, 2, 3]);
+assert.deepEqual(
+	lightened(
+		members(
+			[
+				field(STATIC_FINAL, [value]),
+				field(FINAL, [value]),
+				field(STATIC_FINAL, [attribute(1, [0, 5])])
+			],
+			[field(1, [code, attribute(2, [0, 1, 0, 6]), attribute(1, [0, 5])])]
+		)
+	),
+	members([field(FINAL, [value]), field(STATIC_FINAL, [])], [field(1, [code])]),
+	'a constant goes whole; a field an instance holds and a value computed at the start stay'
+);
 
 console.log('android tools build commands: ok');

@@ -30,8 +30,9 @@
  *    length by its count.
  * 2. Dead keys of the standard accents compose by Unicode normalisation (the
  *    accent's combining mark after the letter, NFC), the same table XKB's
- *    Compose and Kalamine's built-in dead keys hold for those accents; any
- *    other dead key keeps only the compositions its file states.
+ *    Compose and Kalamine's built-in dead keys hold for those accents; an XKB
+ *    file adds what X11 composes otherwise (X11_ACCENTS); any other dead key
+ *    keeps only the compositions its file states.
  * 3. Every refusal and loss has a stable code that refusalMessage and
  *    lossMessage turn into a locale key, so the Studio and the Comparer word
  *    them the same way in every language.
@@ -58,6 +59,7 @@ var LAYOUT_FORMATS = (function () {
 	const LAYERS = 4;
 	const NONE = null;
 	const MAX_CODE_POINT = 0x10ffff;
+	const NO_BREAK_SPACE = '\u00a0';
 	// A UTF-16 code unit as a KLC writes it.
 	const HEX4 = /^[0-9a-fA-F]{4}$/;
 	// KbdEdit's .kbe header, read from the samples it exports
@@ -192,6 +194,14 @@ var LAYOUT_FORMATS = (function () {
 	const ALTGR_LABEL = 'AltGr';
 	// The modifier name of a source's AltGr levels when it also declares levels of its own.
 	const ALTGR_MODIFIER = 'altgr';
+	// The keys of a one-line layout (three rows of 10), read as its three rows.
+	const ROWS_LINE = 30;
+	// Rows of a 3-row character block (DOF, cmini, plain text), by column.
+	const ROW_CODES = [
+		'KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight',
+		'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash',
+		'KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash'
+	].map((row) => row.split(' '));
 	// XKB and Kalamine key names of the keys a layout defines.
 	const XKB_KEYS = (() => {
 		const out = { TLDE: 'Backquote', BKSL: 'Backslash', LSGT: 'IntlBackslash', SPCE: 'Space' };
@@ -203,100 +213,15 @@ var LAYOUT_FORMATS = (function () {
 			KPPT: 'NumpadComma',
 			I129: 'NumpadComma'
 		});
-		const rows = [
-			[
-				'AE',
-				[
-					'Digit1',
-					'Digit2',
-					'Digit3',
-					'Digit4',
-					'Digit5',
-					'Digit6',
-					'Digit7',
-					'Digit8',
-					'Digit9',
-					'Digit0',
-					'Minus',
-					'Equal'
-				]
-			],
-			[
-				'AD',
-				[
-					'KeyQ',
-					'KeyW',
-					'KeyE',
-					'KeyR',
-					'KeyT',
-					'KeyY',
-					'KeyU',
-					'KeyI',
-					'KeyO',
-					'KeyP',
-					'BracketLeft',
-					'BracketRight'
-				]
-			],
-			[
-				'AC',
-				[
-					'KeyA',
-					'KeyS',
-					'KeyD',
-					'KeyF',
-					'KeyG',
-					'KeyH',
-					'KeyJ',
-					'KeyK',
-					'KeyL',
-					'Semicolon',
-					'Quote',
-					'Backslash'
-				]
-			],
-			['AB', ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash']]
-		];
-		for (const [prefix, codes] of rows)
+		const digits = Array.from('1234567890', (digit) => `Digit${digit}`);
+		const rows = { AE: [...digits, 'Minus', 'Equal'] };
+		[rows.AD, rows.AC, rows.AB] = ROW_CODES;
+		for (const [prefix, codes] of Object.entries(rows))
 			codes.forEach((code, i) => {
 				out[`${prefix}${String(i + 1).padStart(2, '0')}`] = code;
 			});
 		return out;
 	})();
-	// The keys of a one-line layout (three rows of 10), read as its three rows.
-	const ROWS_LINE = 30;
-	// Rows of a 3-row character block (DOF, cmini, plain text), by column.
-	const ROW_CODES = [
-		[
-			'KeyQ',
-			'KeyW',
-			'KeyE',
-			'KeyR',
-			'KeyT',
-			'KeyY',
-			'KeyU',
-			'KeyI',
-			'KeyO',
-			'KeyP',
-			'BracketLeft',
-			'BracketRight'
-		],
-		[
-			'KeyA',
-			'KeyS',
-			'KeyD',
-			'KeyF',
-			'KeyG',
-			'KeyH',
-			'KeyJ',
-			'KeyK',
-			'KeyL',
-			'Semicolon',
-			'Quote',
-			'Backslash'
-		],
-		['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash']
-	];
 	// The boards of libdof (src/keyboard.rs, PhysicalKeyboard from FormFactor):
 	// each row's keys from the left, null for a key without a character (Tab,
 	// Caps, Shift, Enter, Backspace, the modifiers, ortho thumbs), the default
@@ -731,6 +656,37 @@ var LAYOUT_FORMATS = (function () {
 		cedilla: '¸',
 		ogonek: '˛'
 	};
+	// What X11 composes for an XKB dead key beyond the letter with its mark
+	// (libX11's nls/en_US.UTF-8/Compose.pre, dead_<name> with one key): `from` and
+	// `to` pair characters one by one, `alone` is what the space types, and `carried`
+	// lists the bases that keep the combining mark because no single character exists.
+	// layout_formats.read_xkb.test.cjs checks it against the whole table.
+	const X11_CARRIED = 'ɛƐɩƖɔƆǝƎʋƲʊƱ';
+	const X11_ACCENTS = {
+		grave: { from: 'Vv', to: 'Ǜǜ', carried: `${X11_CARRIED}MmŊŋАОРУаору` },
+		acute: { from: 'Vv', to: 'Ǘǘ', carried: `${X11_CARRIED}JjŊŋАЕИОРУЫЭЮЯаеиоруыэюя`, alone: "'" },
+		circumflex: {
+			from: '0123456789+-−=().ÁáÀàÃãÉéÈèẼẽÓóÒòÕõ一二三四上中下甲乙丙丁天地人',
+			to: '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾·ẤấẦầẪẫẾếỀềỄễỐốỒồỖỗ㆒㆓㆔㆕㆖㆗㆘㆙㆚㆛㆜㆝㆞㆟',
+			carried: `${X11_CARRIED}АЕИОРУаеиору`
+		},
+		tilde: { from: 'ÓóÖöÚúαηιυω=<>', to: 'ṌṍṎṏṸṹᾶῆῖῦῶ≃≲≳', carried: 'ɛƐɔƆǝƎ' },
+		macron: { from: 'VvÉéÈèÓóÒò', to: 'ǕǖḖḗḔḕṒṓṐṑ', carried: `${X11_CARRIED}АЕОРаеор` },
+		breve: { from: 'ÁáÀàÃã', to: 'ẮắẰằẴẵ' },
+		abovedot: { from: 'ijLl', to: 'ıȷĿŀ' },
+		diaeresis: { from: "'´ÍíÚúÙù", to: '\u0344\u0344ḮḯǗǘǛǜ', alone: '"' },
+		abovering: { from: 'Áá', to: 'Ǻǻ', alone: '°' },
+		caron: { from: '0123456789+-=()ǲVv', to: '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ǅǙǚ', carried: X11_CARRIED },
+		doublegrave: { carried: 'АЕИОРУаеиору' },
+		invertedbreve: { carried: 'АЕИОРУаеиору' },
+		belowdot: { from: '+-=', to: '⨥⨪⩦', alone: '\u0323' },
+		belowcomma: { alone: ',' }
+	};
+	// The four layers' levels in an XKB key type that orders them another way:
+	// Ergopti's own (xkb_types.txt) counts Caps Lock, Caps Lock with Shift and the
+	// shortcuts as levels 2, 4 and 5.
+	const XKB_LAYER_LEVELS = [0, 1, 2, 3];
+	const XKB_TYPE_LEVELS = { ERGOPTI_SEVEN_LEVEL: [0, 2, 5, 6] };
 	// Kalamine's dead-key characters (its data/dead_keys.yaml ids) → names.
 	const KALAMINE_DEAD = {
 		'**': 'odk',
@@ -1149,6 +1105,50 @@ var LAYOUT_FORMATS = (function () {
 		return rules;
 	}
 
+	/** The character an XKB keysym types; undefined for a name of no known one. */
+	function xkbCharacter(sym) {
+		const unicode = /^U([0-9A-Fa-f]{4,6})$/.exec(sym);
+		const point = unicode ? parseInt(unicode[1], 16) : -1;
+		if (point >= 0 && point <= MAX_CODE_POINT) return String.fromCodePoint(point);
+		return KEYSYMS[sym] ?? accentedKeysym(sym) ?? (Array.from(sym).length === 1 ? sym : undefined);
+	}
+
+	/**
+	 * Fills an XKB accent's compositions with what X11 types: its own table
+	 * (X11_ACCENTS) first, then the letter with its mark (composeAccent).
+	 */
+	function composeX11Accent(layout, state, accent) {
+		const rules = layout.dead[state] || (layout.dead[state] = {});
+		const mark = ACCENTS[accent];
+		const {
+			from = '',
+			to = '',
+			carried = '',
+			alone = ACCENT_ALONE[accent]
+		} = X11_ACCENTS[accent] || {};
+		const results = Array.from(to);
+		const composed = new Map(Array.from(from, (char, at) => [char, results[at]]));
+		for (const char of carried) composed.set(char, char + mark);
+		// A no-break space types the accent's own mark, for every accent the space types alone.
+		if (alone) composed.set(NO_BREAK_SPACE, mark);
+		for (const cell of Object.values(layout.rows).flat())
+			if (composed.has(cell)) rules[cell] = composed.get(cell);
+		if (alone) rules[' '] = alone;
+		return composeAccent(layout, state, accent);
+	}
+
+	/**
+	 * The levels of an XKB key's four layers, by its key type: the statement's
+	 * own, else the block's default (`key.type`), else the levels in order.
+	 * @param {string} body - The text between the key statement's braces.
+	 * @param {string|null} blockType - The type the block gives its keys.
+	 * @returns {number[]} The level index of each layer.
+	 */
+	function xkbLayerLevels(body, blockType) {
+		const own = /\btype\s*(?:\[[^\]]*\])?\s*=\s*"([^"]+)"/i.exec(body);
+		return XKB_TYPE_LEVELS[own ? own[1] : blockType] || XKB_LAYER_LEVELS;
+	}
+
 	/**
 	 * The level list of an XKB key statement: the first bracket that is a
 	 * list of keysyms (bare, or `symbols[Group1] =`), never an index such as
@@ -1178,13 +1178,18 @@ var LAYOUT_FORMATS = (function () {
 		return Array.from(composed).length === 1 ? composed : undefined;
 	}
 
-	/** Completes the standard accents once every key is known. */
-	function finishAccents(result, accents) {
+	/**
+	 * Completes the standard accents once every key is known.
+	 * @param {object} result - The layout being built.
+	 * @param {Array<[string, string]>} accents - [dead state, accent name].
+	 * @param {Function} compose - composeAccent, or the format's own.
+	 */
+	function finishAccents(result, accents, compose = composeAccent) {
 		for (const [state, accent] of accents) {
 			const stated = result.layout.dead[state] && Object.keys(result.layout.dead[state]).length > 0;
 			if (!ACCENTS[accent] && !stated)
 				result.unmapped.push({ what: 'dead_key_rules', detail: accent });
-			composeAccent(result.layout, state, accent);
+			compose(result.layout, state, accent);
 		}
 	}
 
@@ -1555,6 +1560,7 @@ var LAYOUT_FORMATS = (function () {
 		const name = nameMatch ? nameMatch[1] : block[1];
 		const result = start('xkb', slug(block[1]), name);
 		const accents = new Map();
+		const blockType = /\bkey\.type\s*(?:\[[^\]]*\])?\s*=\s*"([^"]+)"/i.exec(block[2]);
 		for (const include of block[2].matchAll(/include\s+"([^"]+)"/g))
 			result.unmapped.push({ what: 'include', detail: include[1] });
 		for (const key of block[2].matchAll(/key\s+<([A-Z0-9]+)>\s*\{([^}]*)\}/g)) {
@@ -1565,10 +1571,9 @@ var LAYOUT_FORMATS = (function () {
 				result.unmapped.push({ what: 'key', detail: key[1] });
 				continue;
 			}
-			levels
-				.split(',')
-				.map((s) => s.trim())
-				.slice(0, LAYERS)
+			const syms = levels.split(',').map((s) => s.trim());
+			xkbLayerLevels(key[2], blockType && blockType[1])
+				.map((level) => syms[level] || '')
 				.forEach((sym, layer) => {
 					if (sym === '' || sym === 'NoSymbol' || sym === 'VoidSymbol') return;
 					if (sym.startsWith('dead_')) {
@@ -1577,18 +1582,13 @@ var LAYOUT_FORMATS = (function () {
 						put(result, code, layer, { dead: accent });
 						return;
 					}
-					const unicode = /^U([0-9A-Fa-f]{4,6})$/.exec(sym);
-					const point = unicode ? parseInt(unicode[1], 16) : -1;
-					let char =
-						point >= 0 && point <= MAX_CODE_POINT ? String.fromCodePoint(point) : KEYSYMS[sym];
-					if (char === undefined) char = accentedKeysym(sym);
-					if (char === undefined && Array.from(sym).length === 1) char = sym;
+					const char = xkbCharacter(sym);
 					if (char === undefined)
 						result.unmapped.push({ what: 'keysym', detail: `${key[1]}:${sym}` });
 					else put(result, code, layer, char);
 				});
 		}
-		finishAccents(result, Array.from(accents));
+		finishAccents(result, Array.from(accents), composeX11Accent);
 		return result;
 	}
 
@@ -1608,10 +1608,13 @@ var LAYOUT_FORMATS = (function () {
 		const states = [];
 		let section = '';
 		let deadChar = null;
+		// « %% » cells wait for their LIGATURE row: « virtual key, column » → [key, layer].
+		const waiting = new Map();
 		const deadName = (hex) => `dead_${hex.toLowerCase()}`;
 		const klcCell = (value) => {
 			if (value === '-1' || value === '%%') return NONE;
-			const dead = value.endsWith('@');
+			// A lone « @ » is the character itself.
+			const dead = value.length > 1 && value.endsWith('@');
 			const raw = dead ? value.slice(0, -1) : value;
 			const char = /^[0-9a-fA-F]{4}$/.test(raw) ? String.fromCharCode(parseInt(raw, 16)) : raw;
 			return dead ? { dead: deadName(char.charCodeAt(0).toString(16).padStart(4, '0')) } : char;
@@ -1650,6 +1653,7 @@ var LAYOUT_FORMATS = (function () {
 				words.slice(3, 3 + states.length).forEach((value, column) => {
 					const layer = LAYER_OF_STATE[states[column]];
 					if (layer === undefined) return;
+					if (value === '%%') waiting.set(`${words[1]} ${column}`, [code, layer]);
 					const cell = klcCell(value);
 					if (cell !== NONE) put(result, code, layer, cell);
 				});
@@ -1662,8 +1666,14 @@ var LAYOUT_FORMATS = (function () {
 				result.layout.dead[deadChar][typed] = chained
 					? { dead: deadName(made) }
 					: String.fromCharCode(parseInt(made, 16));
-			} else if (section === 'LIGATURE')
-				result.unmapped.push({ what: 'ligature', detail: words[0] });
+			} else if (section === 'LIGATURE') {
+				// The units after the column; the raw line's comment is already gone.
+				const units = words.slice(2);
+				const place = waiting.get(`${words[0]} ${words[1]}`);
+				if (!place || units.length === 0 || !units.every((unit) => HEX4.test(unit)))
+					result.unmapped.push({ what: 'ligature', detail: words[0] });
+				else put(result, ...place, String.fromCharCode(...units.map((unit) => parseInt(unit, 16))));
+			}
 		}
 		if (states.length === 0) fail('format_invalid', 'SHIFTSTATE');
 		return result;

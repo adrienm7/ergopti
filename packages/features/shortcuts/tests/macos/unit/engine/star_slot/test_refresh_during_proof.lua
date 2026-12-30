@@ -7,7 +7,7 @@
 --- that proof and accepts: the proof's settlement starts the new one, once.
 ---
 --- ROOT CAUSE ENCODED: a bulk edit that settles at once (Restore recommended
---- while Ergopti's own remapping runtime is not admitted) retargeted the editor
+--- while the app's own remapping runtime is not admitted) retargeted the editor
 --- shortcut twice in a row. The second refresh reported the first proof's
 --- pending cancel as cleanup debt, so the boot logged an ERROR and the E2E
 --- world opened its error path.

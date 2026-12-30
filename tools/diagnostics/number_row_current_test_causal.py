@@ -11,7 +11,7 @@ from types import ModuleType
 
 OWNER_PATH = "tools/diagnostics/number_row_current_test_causal.py"
 NETWORK_PATH = "tools/diagnostics/number_row_current_network_causal.py"
-NETWORK_SHA = "29bb6080edc4b28004fd55b5156c932bc71860ac2af38ec865fd85562be09b7f"
+NETWORK_SHA = "9148ed2d255726ea6bedc864fe687ab335377243e20f1eceea6659ea2be2ea9a"
 TEST_PATH = (
     "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
 )

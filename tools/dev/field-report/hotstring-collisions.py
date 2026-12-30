@@ -14,7 +14,10 @@ and a personal trigger without a bundled twin is not named at all.
 import argparse
 import pathlib
 import sys
-import tomllib
+
+# Beside this script, wherever it was loaded from.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import field_toml  # noqa: E402
 
 # The entry fields that decide matching and precedence; never the output.
 FLAGS = (
@@ -36,8 +39,7 @@ def entries(path):
     Yields:
         The section name, the trigger and its inline table.
     """
-    with path.open("rb") as handle:
-        document = tomllib.load(handle)
+    document = field_toml.load(path)
     for section, tables in document.items():
         if section.startswith("_") or not isinstance(tables, list):
             continue
@@ -86,7 +88,7 @@ def main():
     # The parser's message quotes the file's own names, which the report must not carry.
     try:
         personal = list(entries(arguments.personal))
-    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+    except (field_toml.TOMLDecodeError, UnicodeDecodeError):
         print(f"{arguments.personal.name} is not valid TOML: nothing was compared", file=sys.stderr)
         return 1
     collisions = 0

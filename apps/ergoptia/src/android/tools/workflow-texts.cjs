@@ -70,12 +70,15 @@ function texts() {
 	// The signs a step names by themselves, the shortcuts by a word.
 	const { key_signs: signs } = readJson('shortcuts', 'catalog/common/shortcut_sequences.json');
 	const editor = (key) => text(`workflows.editor.${key}`);
+	const { timings } = rules();
 	return {
+		workflowsMax: catalogue.limits.workflows_max,
+		nameBytes: catalogue.limits.name_bytes,
+		waitMaxMs: timings.wait_max_ms,
 		...own.texts,
 		up: editor('move_up'),
 		down: editor('move_down'),
 		removeStep: editor('remove_step'),
-		addStep: editor('add_step'),
 		delete: editor('delete'),
 		hint: editor('placeholder_hint'),
 		yes: text('workflows.field.then'),

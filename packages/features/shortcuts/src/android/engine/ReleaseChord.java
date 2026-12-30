@@ -44,8 +44,19 @@ public final class ReleaseChord {
 		if (since == null) return null;
 		if (now - since > mostMs) clean = false;
 		if (!down.isEmpty() || !clean || count != 2) return null;
+		return pair();
+	}
+
+	private List<String> pair() {
 		for (List<String> pair : pairs) if (pressed.containsAll(pair)) return pair;
 		return null;
+	}
+
+	/** Whether the two keys of a pair are down with nothing else, so that letting them go now completes it. */
+	public boolean waits(long now) {
+		if (!clean || count != 2 || down.size() != 2) return false;
+		for (long since : down.values()) if (now - since > mostMs) return false;
+		return pair() != null;
 	}
 
 	/** Any other key went down. */

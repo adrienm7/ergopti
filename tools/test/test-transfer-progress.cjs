@@ -10,7 +10,7 @@
  * ROOT CAUSE ENCODED:
  * The download window only drew what each host had already worded: Linux sent
  * update(p, null, null, null, null), so its app update and model pull showed a
- * bare percentage, and the installs (Karabiner-Elements, Ergopti's Python, the
+ * bare percentage, and the installs (Karabiner-Elements, the app's Python, the
  * Linux Ollama runtime) had no live counter at all. Every host now sends raw
  * byte counts and this one page module words them.
  *

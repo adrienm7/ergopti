@@ -52,13 +52,9 @@ function sequences() {
 		waiting: text('shortcut_sequences.waiting'),
 		hint: text('shortcut_sequences.hint_line'),
 		more: text('shortcut_sequences.group_unnamed'),
-		empty: editor('list_empty'),
 		times: editor('times'),
-		together: editor('released'),
-		add: editor('add_title'),
 		kindTaps: editor('kind.taps'),
 		kindSequence: editor('kind.sequence'),
-		kindRelease: editor('kind.release'),
 		step: editor('step'),
 		claimed: editor('claimed_all'),
 		duplicate: editor('problem.duplicate'),
@@ -77,8 +73,7 @@ function sequences() {
 		keys: keys.map(({ id, key_name: name, label }) => ({
 			id,
 			name: name ? named(name) : (grammar.key_signs[id] ?? label)
-		})),
-		released: grammar.release_keys.map((id) => ({ id, name: named(id) }))
+		}))
 	};
 }
 

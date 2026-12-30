@@ -113,12 +113,18 @@ function keep(name) {
 	return state;
 }
 
+/** Keeps the screen as it is when a check fails, and what Android then believes of the keyboard. */
+function keepRed(name) {
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-red-input.txt`), shell('dumpsys', 'input_method'));
+}
+
 const openField = () => openPage('Field');
 
 /** What the keyboard's window holds, after asking for the keyboard while it is not there. */
-function shown() {
+function shown(page = 'FIELD') {
 	const state = look();
-	if (!state) ask('FIELD', 'show');
+	if (!state) ask(page, 'show');
 	return state;
 }
 
@@ -142,17 +148,25 @@ function turnRemade(api) {
 	const name = `${api}-remade`;
 	const problems = [];
 	const [upright, side] = TURNS;
+	let askedAgain = 0;
 	try {
 		for (let i = 1; i <= TURNINGS; i++) {
 			const when = `at turn ${i} of ${TURNINGS}`;
 			openPage('Remade');
 			turnTo(api, upright);
 			until(`The keyboard of the page made anew, ${when}`, () => {
-				const state = look();
-				if (!state) ask('REMADE', 'show');
+				const state = shown('REMADE');
 				return state && upright.turned(state.screen);
 			});
 			sleep(SETTLE_MS);
+			// Android 16 once took back at once the keyboard asked for while the page was being made: it was gone before
+			// the turn, which proves nothing then
+			if (!look()) {
+				askedAgain++;
+				until(`The keyboard of the page made anew, once settled, ${when}`, () => shown('REMADE'));
+				sleep(SETTLE_MS);
+				if (!look()) throw new Error(`the page made anew does not keep its keyboard, ${when}`);
+			}
 			turnTo(api, side);
 			// Nothing asks for it here: the page had its keyboard, so it has it again
 			until(`The keyboard once turned, ${when}`, () => {
@@ -168,10 +182,10 @@ function turnRemade(api) {
 		}
 	} catch (error) {
 		problems.push(error.message);
-		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+		keepRed(name);
 	}
 	turnTo(api, upright);
-	return { name, problems };
+	return { name, problems, ...(askedAgain && { askedAgain }) };
 }
 
 /** Types a sentence with a mistake; what is wrong when the keyboard leaves it. */
@@ -192,7 +206,10 @@ function correct(api) {
 	}
 }
 
-/** Leaves for another keyboard and comes back, so that Android makes the window anew the way the screen is now. */
+/**
+ * Leaves for another keyboard and comes back, so that Android makes the window anew the way the screen is now.
+ * @returns {boolean} Whether Android took the keyboard back once, so that it was asked for again.
+ */
 function chooseAgain() {
 	const other = Phone.keyboards().find((id) => /latin/i.test(id));
 	if (!other) throw new Error(`no other keyboard among ${Phone.keyboards()}`);
@@ -201,12 +218,18 @@ function chooseAgain() {
 	// Android forgets the choice of a keyboard while it is still starting the one before
 	sleep(SETTLE_MS);
 	openField();
-	until('The keyboard chosen again', () => {
+	const chosen = 'The keyboard chosen again';
+	until(chosen, () => {
 		const state = shown();
 		if (!state) shell('ime', 'set', SERVICE);
 		return state;
 	});
 	sleep(SETTLE_MS);
+	// Android 14 once brought the keyboard and took it back at once: the request to show it had crossed the change
+	if (look()) return false;
+	until(`${chosen}, once settled`, shown);
+	sleep(SETTLE_MS);
+	return true;
 }
 
 /** Opens the keyboard again and again, and keeps the picture of the first time something is wrong. */
@@ -302,16 +325,16 @@ function measure(api, mode, turn) {
 			['reopened', ' once opened again', reopen],
 			['chosen', ' once chosen again', chooseAgain]
 		]) {
-			act();
+			const askedAgain = act();
 			const again = keep(`${name}-${way}`);
-			row[way] = figures(again);
+			row[way] = { ...figures(again), ...(askedAgain && { askedAgain }) };
 			problems.push(...placed(again, when));
 		}
 		if (turn.name === 'side') problems.push(...openOften(name));
 		problems.push(...float(name));
 	} catch (error) {
 		problems.push(error.message);
-		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+		keepRed(name);
 	}
 	fs.writeFileSync(path.join(SYSTEMS, `${name}-windows.txt`), shell('dumpsys', 'window'));
 	return row;

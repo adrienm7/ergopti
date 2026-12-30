@@ -1,5 +1,5 @@
 {
-	"_comment": "The Android keyboard reads this file: which steps of steps.json a phone does and why the others do not run there, then what its settings alone say of workflows. steps, conditions and opens name every kind, condition and target_kind of steps.json: an empty text is « it runs », any other names one of the reasons. A file made on a computer stays readable, but a workflow with one such step is refused before it starts, so that nothing runs by halves. run_action takes the actions of the phone keyboard (gestures.json); « action » is the reason of any other one. waits (milliseconds) and repeats are the choices the settings offer. Every other word is that of the window of the computers, in the locales. iOS runs none of it yet.",
+	"_comment": "The Android keyboard reads this file: which steps of steps.json a phone does and why the others do not run there, then what its settings alone say of workflows. steps, conditions and opens name every kind, condition and target_kind of steps.json: an empty text is « it runs », any other names one of the reasons. A file made on a computer stays readable, but a workflow with one such step is refused before it starts, so that nothing runs by halves. run_action takes the actions of the phone keyboard (gestures.json); « action » is the reason of any other one. An application is opened by its Android identity. waits (milliseconds) and repeats are the choices the settings offer. Every other word is that of the window of the computers, in the locales. iOS runs none of it yet.",
 	"steps": {
 		"send_keys": "",
 		"type_text": "",
@@ -28,7 +28,7 @@
 		"matches": ""
 	},
 	"opens": {
-		"app": "focus",
+		"app": "",
 		"url": "",
 		"file": "file"
 	},
@@ -42,14 +42,16 @@
 		"action": "Cette action est celle des ordinateurs."
 	},
 	"texts": {
-		"title": "Suites d’actions",
+		"title": "Workflows",
 		"summary": "Plusieurs étapes en un seul geste",
-		"about": "Une suite enchaîne plusieurs étapes par un seul geste ou un seul raccourci : écrire, attendre, copier, répéter.",
-		"use": "Pour la lancer : la choisir à la fin de la liste des actions d’un geste, d’une touche ou d’un raccourci.",
-		"action": "Suite : {name}",
-		"add": "Nouvelle suite",
-		"named": "Suite {n}",
-		"name": "Nom de la suite",
+		"about": "Un workflow enchaîne plusieurs étapes par un seul geste, une seule touche ou un seul raccourci : écrire, attendre, copier, ouvrir, répéter.",
+		"use": "Pour en lancer un : le choisir dans la liste des actions d’un geste, d’une touche ou d’un raccourci.",
+		"mine": "Mes workflows",
+		"oneMade": "1 workflow",
+		"manyMade": "{n} workflows",
+		"action": "Workflow : {name}",
+		"which": "Workflow à lancer",
+		"add": "Nouveau workflow",
 		"one": "1 étape",
 		"many": "{n} étapes",
 		"none": "Aucune étape pour l’instant.",
@@ -58,14 +60,14 @@
 		"otherwise": "Ajouter une étape au « Sinon »",
 		"times": "{n} fois",
 		"millis": "{n} ms",
-		"address": "Adresse du site",
+		"other": "Autre durée…",
+		"range": "De 0 à {most} millisecondes",
 		"apps": "Les applications où le clavier a servi apparaîtront ici.",
 		"running": "Arrêter « {name} »",
-		"failed": "« {name} » s’est arrêtée à l’étape {step} : {reason}",
-		"aborted": "« {name} » est arrêtée.",
-		"missing": "Cette suite n’existe plus.",
-		"busy": "Une suite est déjà en cours.",
-		"secret": "Les suites sont coupées dans les mots de passe."
+		"failed": "« {name} » s’est arrêté à l’étape {step} : {reason}",
+		"aborted": "« {name} » est arrêté.",
+		"busy": "Un workflow est déjà en cours.",
+		"secret": "Les workflows sont coupés dans les mots de passe."
 	},
 	"waits": [250, 500, 1000, 2000, 5000, 10000],
 	"repeats": [2, 3, 5, 10, 20, 50, 100]

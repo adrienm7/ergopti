@@ -308,6 +308,11 @@
 			"version": 1
 		},
 		{
+			"id": "dictionary-limits",
+			"files": ["{dictionary.package}/catalog/common/limits.json"],
+			"version": 1
+		},
+		{
 			"id": "dictionary-context-rules",
 			"files": ["{dictionary.package}/catalog/languages/context.toml"],
 			"version": 2,
@@ -665,7 +670,15 @@
 		},
 		{
 			"id": "touch-keyboard-braille",
-			"files": ["{packages}/features/touch-keyboard/catalog/common/braille.json"],
+			"files": [
+				"{packages}/features/touch-keyboard/catalog/common/braille.json",
+				"{packages}/features/touch-keyboard/catalog/common/braille_en.json"
+			],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-braille-contracted",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/braille_*_contracted.json"],
 			"version": 1
 		},
 		{
@@ -753,8 +766,22 @@
 		{
 			"id": "touch-keyboard-settings-pages",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/pages.json"],
-			"version": 1,
+			"version": 2,
+			"migrations": {
+				"2": "choices of a row may be a list of names of choices.json, whose choices follow each other, beside one name. default of when may be a boolean, for a setting that is a switch, beside a text. A file of version 1 has one name and texts alone."
+			},
 			"data_keys": ["pages"]
+		},
+		{
+			"id": "touch-keyboard-settings-profiles",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/profiles.json"],
+			"version": 1,
+			"data_keys": ["profiles"]
+		},
+		{
+			"id": "touch-keyboard-statistics",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/statistics.json"],
+			"version": 1
 		},
 		{
 			"id": "touch-keyboard-strikes",
@@ -764,6 +791,16 @@
 		{
 			"id": "touch-keyboard-themes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/themes.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-tuning",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/tuning.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-texts",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/texts.json"],
 			"version": 1
 		},
 		{

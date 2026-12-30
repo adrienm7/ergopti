@@ -24,22 +24,22 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | --- | --- | --- | --- | --- | --- |
 | [Des centaines de dispositions](#phone-layouts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Oui |
-| [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Non |
-| [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Non |
-| [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Non |
-| [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Non |
+| [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Oui |
+| [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Oui |
+| [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Oui |
+| [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Oui |
 | [Un pavé numérique](#number-pad) | Non | Non | Non | Oui | Oui |
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
 | [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Pas encore |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Non |
-| [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Non |
-| [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Non |
-| [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Pas encore |
-| [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Pas encore |
-| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Pas encore |
+| [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Oui |
+| [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Oui |
+| [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Oui |
+| [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Oui |
+| [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Oui |
+| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Oui |
 | [Une couche tant que la touche est maintenue](#layer-while-held) | Non | Non | Non | Oui | Oui |
 | [Vibration et son](#key-feedback) | Non | Non | Non | Oui | Oui |
 
@@ -76,7 +76,6 @@ Peu de touches, deux à trois fois plus larges que d’habitude : un appui écri
 Par exemple : Choisir « Neuf touches » dans les dispositions : un appui par lettre, et le mot est trouvé.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Longueur d’un glissé
 
@@ -89,7 +88,6 @@ Une ou deux touches écrivent en morse, et la barre montre la lettre qui se form
 Par exemple : Un point, un trait, puis un silence : « a » s’écrit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Silence qui termine une lettre · Un appui devient un trait après · Son du point et du trait
 
@@ -97,25 +95,23 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.
 
-Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».
+Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
-Réglages : Attente des autres points
+Réglages : Code · Attente des autres points
 
 <a id="one-button"></a>
 
 ### Écrire avec un seul bouton
 
-Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit. Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.
+Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit. Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.
 
 Par exemple : La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Durée de chaque étape
 
@@ -157,7 +153,7 @@ Réglages : Apprendre où se posent les doigts
 
 ### Glisser sur une touche
 
-Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.
+Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes. Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.
 
 Par exemple : Glisser vers la gauche sur Espace : le curseur recule.
 
@@ -165,7 +161,7 @@ Active au départ.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Glisser sur une touche · Glisser sur Espace
+Réglages : Glisser sur une touche · Glisser sur Espace · Glisser plus loin sur Espace · Glisser de ?123 à un signe
 
 <a id="erase-by-words"></a>
 
@@ -174,9 +170,8 @@ Réglages : Glisser sur une touche · Glisser sur Espace
 Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas. Revenir vers la droite rend les mots. La vitesse se règle.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Sur iOS, seul le glissé le fait.
 
-Réglages : Vitesse quand elle reste appuyée · Mots entiers après un moment · Glisser depuis Effacer · Glisser sur Effacer
+Réglages : Vitesse quand elle reste appuyée · Mots entiers après un moment · Glisser depuis Effacer
 
 <a id="phone-gestures"></a>
 
@@ -197,7 +192,6 @@ Un doigt dessine une lettre à la fois, en grand, et la lettre s’écrit. Tout 
 Par exemple : Dessiner un « m » dans la zone, lever le doigt : « m » s’écrit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Fin d’une lettre
 
@@ -208,7 +202,6 @@ Réglages : Fin d’une lettre
 Sur un écran ouvert, un ou plusieurs doigts pressés ensemble écrivent une lettre. Un doigt écrit les huit lettres les plus fréquentes, deux ou trois ensemble écrivent les autres. Un accord est une lettre, jamais un mot entier.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 <a id="finger-loops"></a>
 
@@ -217,7 +210,6 @@ Sur un écran ouvert, un ou plusieurs doigts pressés ensemble écrivent une let
 Le doigt quitte un cercle, tourne autour et revient : une lettre s’écrit. Un mot entier peut s’écrire sans lever le doigt. C’est l’une des dispositions. La taille du cercle se règle, et lever le doigt peut écrire l’espace.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Lever le doigt écrit une espace · Taille du cercle
 
@@ -246,6 +238,7 @@ Sur chaque touche, jusqu’à huit signes ou textes courts peuvent remplacer ceu
 La touche Entrée montre si elle envoie, recherche ou passe au champ suivant. Là où elle envoie, un appui long va plutôt à la ligne.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée.
 
 Réglages : Entrée montre ce qu’elle fait
 
@@ -279,7 +272,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Des abréviations personnelles](#personal-hotstrings) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Abréviations sur le téléphone](#phone-hotstrings) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Mots proposés](#word-suggestions) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des emojis avec leur recherche](#emojis) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
+| [Des emojis avec leur recherche](#emojis) | Oui | Oui | Oui | Oui | Oui |
 | [Ce qui a été copié](#clipboard-history) | Non | Non | Non | Oui | Oui |
 | [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Pas encore |
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
@@ -349,7 +342,7 @@ Réglages : Nombre de suggestions · Remplir la barre · Espace après une sugge
 
 ### Des emojis avec leur recherche
 
-Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.
+Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
 
 Par exemple : « chat » propose aussi 🐱.
 
@@ -359,12 +352,12 @@ Réglages : Proposer l’emoji du mot · Emojis toujours visibles
 
 ### Ce qui a été copié
 
-Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
+Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
 
 Active au départ.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
-- iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller.
+- iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
 
 Réglages : Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
 
@@ -622,7 +615,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Fautes courantes en anglais](#english-corrections) | Oui | Oui | Oui | Oui | Oui |
 | [Typographie](#typography) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des mots et des applications laissés tels quels](#hotstring-exceptions) | Oui | Oui | Oui | Oui | Pas encore |
-| [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Pas encore |
+| [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Oui |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
@@ -630,8 +623,8 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [La fin de la phrase](#sentence-end) | Non | Non | Non | Oui | Oui |
 | [Les mots d’avant](#earlier-words) | Non | Non | Non | Oui | Oui |
 | [Les mots qui sonnent pareil](#sound-alike-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Aucun gros mot de lui-même](#coarse-words) | Non | Non | Non | Oui | Pas encore |
-| [L’orthographe d’un pays](#words-of-a-country) | Non | Non | Non | Oui | Pas encore |
+| [Aucun gros mot de lui-même](#coarse-words) | Non | Non | Non | Oui | Oui |
+| [L’orthographe d’un pays](#words-of-a-country) | Non | Non | Non | Oui | Oui |
 
 <a id="offline-dictionary"></a>
 
@@ -657,16 +650,16 @@ Par exemple : etait devient « était », et coeur devient « cœur ».
 
 ### Correction pendant la frappe
 
-Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.
+Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.
 
-Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider.
+Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.
 
 Active au départ.
 
 - Android : En sept langues.
 - iOS : En français et en anglais seulement.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais
 
 <a id="brand-capitals"></a>
 
@@ -804,6 +797,7 @@ Réglages : Masquer les gros mots
 Les mots écrits par le clavier suivent le pays : « colour » ou « color », « Strasse » ou « Straße ». Elle suit d’abord le téléphone, et se choisit pour l’anglais, le français et l’allemand. Ce qui est tapé reste comme il est.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : L’anglais et le français seulement.
 
 Réglages : Anglais · Français · Allemand
 
@@ -992,7 +986,7 @@ Réglages : Adresse de l’assistant en ligne · Moteur de recherche · Adresse 
 
 ### Plusieurs étapes en un seul geste
 
-Écrire, attendre, copier, ouvrir un site, répéter : les étapes s’enchaînent par un geste, une touche ou un raccourci. Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.
+Écrire, attendre, copier, ouvrir une application, répéter : les étapes s’enchaînent par un geste ou une touche. Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.
 
 Par exemple : Un glissé sur une touche écrit un bonjour, le nom copié et une signature.
 
@@ -1098,20 +1092,18 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
-| [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
-| [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Pas encore | Pas encore |
-| [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
+| [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 
 <a id="typing-statistics"></a>
 
 ### Statistiques de frappe
 
-La vitesse, les erreurs et la fatigue des doigts sont mesurées, sur l’ordinateur seulement. Des tableaux montrent chaque jour, chaque application et chaque doigt, et les touches économisées par les abréviations. C’est coupé au départ.
+La vitesse et les erreurs sont mesurées, sur l’appareil seulement. Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est activé au départ sur le téléphone, où les réglages le coupent, et coupé au départ sur l’ordinateur.
 
-Coupée au départ.
-
-Réglages : Statistiques de frappe
+Réglages : Statistiques de frappe · Compter les touches et la vitesse
 
 <a id="screen-time"></a>
 
@@ -1125,9 +1117,7 @@ Un second tableau montre où passent les heures de la journée. Par application,
 
 ### Les moments privés laissés de côté
 
-Les mots de passe, la navigation privée et les authentifications du système ne sont pas mesurés. Toute application peut rejoindre la liste. Une option chiffre le texte tapé sur le disque.
-
-Active au départ.
+Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
 
@@ -1135,11 +1125,9 @@ Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · 
 
 ### La vitesse pendant la frappe
 
-Une petite fenêtre flottante, ou la barre des menus, montre les mots par minute. Sa place, sa taille et ses couleurs se choisissent.
+Une petite fenêtre flottante, la barre des menus ou la barre du clavier de téléphone montre les mots par minute. Sur l’ordinateur, sa place, sa taille et ses couleurs se choisissent.
 
-Coupée au départ.
-
-Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de saisie · Inclure le graphe temps réel · Mots par minute (MPM) dans la barre des menus · Couleur par source de saisie
+Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de saisie · Inclure le graphe temps réel · Mots par minute (MPM) dans la barre des menus · Couleur par source de saisie · Vitesse dans la barre
 
 ## Dispositions
 
@@ -1208,7 +1196,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Taille et marges](#keyboard-size) | Non | Non | Non | Oui | Oui |
 | [Des lettres à hauteur des pouces](#letters-near-thumbs) | Non | Non | Non | Oui | Oui |
 | [Un téléphone couché](#screen-on-its-side) | Non | Non | Non | Oui | Oui |
-| [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Pas encore |
+| [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Oui |
 | [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
@@ -1221,7 +1209,7 @@ Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les 
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu · Marges des touches du milieu, écran couché
+Réglages : Marges des touches du milieu · Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu, écran couché
 
 <a id="real-keyboard"></a>
 
@@ -1249,7 +1237,7 @@ Réglages : Format · Rangée des chiffres · À côté du 0 · Dernière colonn
 
 ### Une main, ou une petite fenêtre
 
-Le clavier se range d’un côté, ou flotte dans une fenêtre. La fenêtre se place où l’on veut, et sa largeur se règle.
+Le clavier se range d’un côté, ou flotte dans une fenêtre. La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Sur iOS, la fenêtre flottante est celle de l’iPad.
@@ -1318,8 +1306,9 @@ Réglages : Tailles à part, écran couché · Hauteur des touches · Largeur du
 L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres. Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Sur un iPad.
 
-Réglages : Tailles à part, écran déplié · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre
+Réglages : Tailles à part, écran déplié ou tablette · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre · Marges des touches du milieu, écran déplié ou tablette
 
 <a id="phone-home-row"></a>
 
@@ -1335,13 +1324,13 @@ Réglages : Activer · Pour une seule touche, dans la couche de navigation · Or
 
 ### Des raccourcis personnels, sur téléphone aussi
 
-Sur un vrai clavier relié au téléphone, Ctrl et une touche, un double appui ou une suite de touches lancent une action. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.
+Sur un vrai clavier, Ctrl ou Alt et une touche, un double appui ou une suite de touches lancent une action. L’action ouvre une application, écrit un texte, lance un workflow. Deux modificateurs appuyés puis relâchés ensemble comptent aussi. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.
 
 Par exemple : Ctrl + K, puis S : tout est sélectionné.
 
 - iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
 
-Réglages : Entre deux appuis rapides, au plus · Attendre la touche suivante
+Réglages : Activer · Entre deux appuis rapides, au plus · Attendre la touche suivante
 
 <a id="phone-two-role-keys"></a>
 
@@ -1371,13 +1360,13 @@ Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
 
 <a id="emoji-style"></a>
 
 ### Le style des emojis
 
-Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
+Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.
@@ -1406,7 +1395,7 @@ Réglages : Touche étoile · Quand elle luit · Lenteur de la lueur · Force de
 
 ### La barre du haut
 
-Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
+Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.
 
 Active au départ.
 
@@ -1449,7 +1438,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | [Codes et mots de passe dans la barre](#password-offers) | Non | Non | Non | Oui | Impossible |
 | [Des réglages pour un lecteur d’écran](#spoken-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Sous une autre forme |
 | [Une copie des réglages](#phone-backup) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mises à jour après accord](#updates) | Oui | Oui | Oui | Pas encore | Non |
 | [Ses fenêtres depuis n’importe quelle touche](#own-windows) | Oui | Oui | Oui | Non | Non |
 | [Le comportement de l’application](#app-behavior) | Oui | Oui | Oui | Non | Non |
@@ -1534,6 +1523,8 @@ Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. L
 
 Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe. Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.
 
+Réglages : Toujours tous les réglages
+
 <a id="updates"></a>
 
 ### Des mises à jour après accord
@@ -1576,7 +1567,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)
@@ -1585,7 +1576,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

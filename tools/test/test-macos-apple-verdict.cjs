@@ -273,6 +273,7 @@ async function verdict(
 					env: {
 						...process.env,
 						ERGOPTI_DEV_RELEASE_RELEASE: 'false',
+						MACOS_STAGE_COMPLETE: 'false',
 						GITHUB_SHA: real.source_sha,
 						GITHUB_RUN_ID: real.run_id,
 						GITHUB_EVENT_NAME: real.event_name,

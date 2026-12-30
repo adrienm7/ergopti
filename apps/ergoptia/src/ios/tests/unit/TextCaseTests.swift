@@ -13,8 +13,8 @@ final class TextCaseTests: XCTestCase {
 
 	private static func cased(_ field: String, _ text: String) -> String {
 		switch field {
-		case "upper": return Casing.upper(text)
-		case "lower": return Casing.lower(text)
+		case "upper": return Casing.capitals(text)
+		case "lower": return Casing.small(text)
 		default: return Casing.next(text)
 		}
 	}

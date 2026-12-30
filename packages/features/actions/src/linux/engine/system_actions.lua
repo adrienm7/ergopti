@@ -21,7 +21,7 @@
 ---    runner (gestures/engine/background_commands.lua) still logs a command
 ---    that fails, with its exit status.
 --- 3. A catalogue action with `confirm = true` gets its question from
----    confirmed_command(): Ergopti's own dialog (core/ui/ui/native_dialog.lua) in the
+---    confirmed_command(): the app's own dialog (core/ui/ui/native_dialog.lua) in the
 ---    same background shell, chained to the command with &&, so Cancel (or a
 ---    dialog that cannot open) runs nothing. The window an action targets (TARGETS) is read before the
 ---    question, so a confirmed force quit kills the application the user acted
@@ -383,9 +383,8 @@ M.HANDLERS = {
 		Logger.error(LOG, "clear_notifications: none of %s is installed; this desktop's notifications"
 			.. " cannot be cleared by a command.", table.concat(M.NOTIFICATION_CLIENTS, ", "))
 	end,
-	hotstring_palette = function()
-		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
-	end,
+	hotstring_palette = function() return require("core.ui.ui.webview_manager").open_app("hotstring_palette") end,
+	emoji_picker = function() return require("core.ui.ui.webview_manager").open_app("emoji_picker") end,
 	pick_color = function(deps)
 		local session = (os.getenv("WAYLAND_DISPLAY") or "") ~= "" and "wayland" or "x11"
 		local candidates = M.COLOR_PICKERS[session]

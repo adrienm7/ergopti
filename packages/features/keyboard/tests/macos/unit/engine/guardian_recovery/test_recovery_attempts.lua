@@ -95,7 +95,7 @@ helpers.describe("the recovery series of a lost lease", function()
 		end)
 	end)
 
-	helpers.it("ends without an error when Ergopti's own Karabiner is not admitted", function()
+	helpers.it("ends without an error when the app's own Karabiner is not admitted", function()
 		with_lost_lease({}, function(calls, probe, attempts)
 			probe.fire()
 			attempts[1].answer(false, "owned-runtime-not-admitted")

@@ -48,12 +48,7 @@ final class Known {
 		},
 		ACTION = new Rule() {
 			boolean takes(Object v) {
-				return (
-					v instanceof String &&
-					(Arrays.asList(Gestes.IDS).contains(v) ||
-						((String) v).startsWith(Bottom.TEXT + "=") ||
-						Workflows.is((String) v))
-				);
+				return v instanceof String && Gestes.takes((String) v);
 			}
 		},
 		ENGINE = new Rule() {
@@ -86,6 +81,11 @@ final class Known {
 				if (!(v instanceof String)) return false;
 				for (String s : ((String) v).split(";")) if (!s.isEmpty() && s.split(" ").length != 2) return false;
 				return true;
+			}
+		},
+		WORKFLOWS = new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && Workflows.reads((String) v);
 			}
 		},
 		TURNED = new Rule() {
@@ -137,6 +137,16 @@ final class Known {
 		return new Rule() {
 			boolean takes(Object v) {
 				return v instanceof String && l.contains(v);
+			}
+		};
+	}
+
+	/** One of these, or an action with what it needs. */
+	private static Rule or(String... values) {
+		final Rule one = one(values);
+		return new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && (Needs.takes((String) v) || (one.takes(v) && !Needs.asks((String) v)));
 			}
 		};
 	}
@@ -221,6 +231,7 @@ final class Known {
 		put(TONED, EmojiUses.TONES);
 		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
+		put(WORKFLOWS, Workflows.KEY);
 		put(one("", "image", "gif", "video"), "back");
 		put(one(both(Palette.THEMES, Palette.READY)), "theme");
 		put(one(with(both(Palette.THEMES, Palette.READY), "")), Palette.NIGHT);
@@ -248,16 +259,15 @@ final class Known {
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
 		BEGINNINGS.put(Turns.KEY, TURNED);
-		put(TEXT, Workflows.KEY);
 		BEGINNINGS.put(Held.KEYS, NAMED);
-		put(one(Roles.TAPS), names(false));
+		put(or(Roles.TAPS), names(false));
 		put(one(Roles.HOLDS), names(true));
 		for (String id : Roles.KEYS)
 			for (int press : Roles.PRESSES) {
-				put(one(Roles.TAPS_AGAIN), Roles.againKey(id, press, false));
+				put(or(Roles.TAPS_AGAIN), Roles.againKey(id, press, false));
 				put(one(Roles.HOLDS_AGAIN), Roles.againKey(id, press, true));
 			}
-		for (String key : Navigation.keys()) put(one(with(Navigation.VALUES, Navigation.ADVISED)), Navigation.KEY + key);
+		for (String key : Navigation.keys()) put(or(with(Navigation.VALUES, Navigation.ADVISED)), Navigation.KEY + key);
 		BEGINNINGS.put(Keyboards.KEY, TEXT);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put(Practice.DONE, number(0, Shared.Practice.STAGES_ID.length));
@@ -269,7 +279,6 @@ final class Known {
 		BEGINNINGS.put(Web.KEY, TEXT);
 		BEGINNINGS.put("gesture_", ACTION);
 		BEGINNINGS.put(Strikes.KEY, ACTION);
-		BEGINNINGS.put(Strikes.ONCE, ACTION);
 		BEGINNINGS.put("on_", ACTION);
 	}
 
@@ -305,6 +314,7 @@ final class Known {
 			for (Map.Entry<String, Rule> e : ENDS.entrySet()) if (name.endsWith(e.getKey())) return e.getValue();
 			return null;
 		}
+		if (name.startsWith(Shortcuts.KEY)) return Shortcuts.isKey(name) ? ACTION : null;
 		for (Map.Entry<String, Rule> b : BEGINNINGS.entrySet()) if (name.startsWith(b.getKey())) return b.getValue();
 		return null;
 	}

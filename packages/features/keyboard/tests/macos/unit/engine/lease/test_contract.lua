@@ -110,7 +110,7 @@ helpers.describe("Karabiner lease contract: exact variable names", function()
 			"ke_held_Right-Command",
 		}) do
 			helpers.assert_true(not Contract.is_runtime_logical_name(name),
-				name .. " must stay outside Ergopti runtime ownership")
+				name .. " must stay outside the app's runtime ownership")
 			local scoped, err = Contract.runtime_variable_name(name, TOKEN)
 			helpers.assert_nil(scoped)
 			helpers.assert_true(type(err) == "string" and err ~= "")

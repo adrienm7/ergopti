@@ -4,7 +4,7 @@
 --- MODULE: Whether The Karabiner Rules Are In Force
 --- DESCRIPTION:
 --- The tray names the script chords with the key that runs them now: the right
---- Option key while Ergopti's Karabiner rules are in force (the physical right
+--- Option key while the app's Karabiner rules are in force (the physical right
 --- Command key acts as it), the physical right Command key otherwise.
 ---
 --- ROOT CAUSE ENCODED: the tray named « Option droit + Entrée » whatever the
@@ -30,7 +30,7 @@ helpers.describe("Karabiner rules in force (tray chord key)", function()
 		end)
 	end)
 
-	helpers.it("are not in force with « Ergopti uses Karabiner » off", function()
+	helpers.it("are not in force with « The app uses Karabiner » off", function()
 		with_remap({ enabled = false, initial_phase = "active" }, function(remap)
 			helpers.assert_true(remap.get_enabled() == false)
 			helpers.assert_true(remap.rules_in_force() == false)

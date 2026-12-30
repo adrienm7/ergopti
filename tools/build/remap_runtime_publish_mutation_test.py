@@ -88,10 +88,10 @@ class Declarations(Base):
         )["github"]
         self.assertEqual(SUBJECT.DEFAULT_REPOSITORY, products["owner"] + "/" + products["repo"])
         self.assertEqual(SUBJECT.GITHUB_HOST, "github.com")
-        self.assertEqual(SUBJECT.RUNTIME_REVISION, 11)
-        self.assertEqual(SUBJECT.RUNTIME_VERSION, ("16.3.0-" + SLUG + ".11"))
+        self.assertEqual(SUBJECT.RUNTIME_REVISION, 12)
+        self.assertEqual(SUBJECT.RUNTIME_VERSION, ("16.3.0-" + SLUG + ".12"))
         self.assertEqual(
-            SUBJECT.file_name(), (APP + "-Remap-Runtime-16.3.0-" + SLUG + ".11.tar.gz")
+            SUBJECT.file_name(), (APP + "-Remap-Runtime-16.3.0-" + SLUG + ".12.tar.gz")
         )
         self.assertEqual(SUBJECT.RELEASE_TAG_PREFIX, "remap-runtime-v")
         self.assertEqual((SUBJECT.TOP, SUBJECT.PRODUCTS), (TOP, OWNED))

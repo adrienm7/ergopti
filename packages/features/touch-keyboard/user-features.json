@@ -63,10 +63,9 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
+			"picture": "big",
 			"text": {
 				"en": {
 					"name": "Keyboards of big keys",
@@ -105,10 +104,9 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
+			"picture": "morse",
 			"text": {
 				"en": {
 					"name": "Morse code",
@@ -134,7 +132,7 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["braillePause"]
+				"phone": ["brailleCode", "braillePause"]
 			},
 			"systems": {
 				"windows": {
@@ -147,24 +145,31 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
+			"picture": "braille",
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
-					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
-					"keywords": ["braille", "six dots", "perkins", "accessibility"]
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
+					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
+					"keywords": [
+						"braille",
+						"six dots",
+						"perkins",
+						"accessibility",
+						"contracted",
+						"grade 2",
+						"UEB"
+					]
 				},
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
-					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
-					"keywords": ["braille", "six points", "perkins", "accessibilité"]
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
+					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
+					"keywords": ["braille", "six points", "perkins", "accessibilité", "abrégé", "intégral"]
 				}
 			}
 		},
@@ -189,10 +194,9 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
+			"picture": "pen",
 			"text": {
 				"en": {
 					"name": "Letters drawn with a finger",
@@ -231,22 +235,21 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
+			"picture": "button",
 			"text": {
 				"en": {
 					"name": "Writing with one button",
 					"summary": "The rows, then the keys, light up in turn: a single press chooses.",
-					"details": "The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
+					"details": "The button is all the keys on the screen, or on Android a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
 					"example": "The row lights up: press. The key lights up: press again, and the letter is written.",
 					"keywords": ["switch", "scanning", "one button", "accessibility"]
 				},
 				"fr": {
 					"name": "Écrire avec un seul bouton",
 					"summary": "Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.",
-					"details": "Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
+					"details": "Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
 					"example": "La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.",
 					"keywords": ["contacteur", "balayage", "un seul bouton", "accessibilité"]
 				}
@@ -270,9 +273,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -310,9 +311,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -702,7 +701,9 @@
 					"correctSend",
 					"trustSlow",
 					"languageCue",
-					"wordsWhole"
+					"wordsWhole",
+					"wordsFix_fr",
+					"wordsFix_en"
 				],
 				"ios": ["word_fr", "word_en"]
 			},
@@ -734,15 +735,15 @@
 				"en": {
 					"name": "Correction as you type",
 					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
-					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
-					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide.",
+					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.",
+					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.",
 					"keywords": ["autocorrect", "spelling", "typo", "accents", "languages"]
 				},
 				"fr": {
 					"name": "Correction pendant la frappe",
 					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
-					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
-					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider.",
+					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.",
 					"keywords": ["correction", "orthographe", "faute de frappe", "accents", "langues"]
 				}
 			}
@@ -804,7 +805,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -951,7 +952,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -989,7 +990,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "English and French only.",
+						"fr": "L’anglais et le français seulement."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -1260,34 +1267,29 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"covers": {
 				"phone": ["emojiTips", "emojiStays"]
 			},
 			"systems": {
-				"windows": {
-					"see": "system-actions"
-				},
-				"macos": {
-					"see": "system-actions"
-				},
-				"linux": {
-					"see": "system-actions"
-				}
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
 			},
 			"text": {
 				"en": {
 					"name": "Emojis with their search",
 					"summary": "Every emoji is there, found by a word and ranked by use.",
-					"details": "The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.",
+					"details": "The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.",
 					"example": "“chat” also offers 🐱.",
 					"keywords": ["emoji", "smiley", "search"]
 				},
 				"fr": {
 					"name": "Des emojis avec leur recherche",
 					"summary": "Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.",
-					"details": "La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.",
+					"details": "La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.",
 					"example": "« chat » propose aussi 🐱.",
 					"keywords": ["emoji", "smiley", "recherche"]
 				}
@@ -1335,8 +1337,8 @@
 				},
 				"ios": {
 					"note": {
-						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.",
-						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller."
+						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.",
+						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas."
 					}
 				}
 			},
@@ -1345,13 +1347,13 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The pinned ones can be put in order, and one with a name is offered when that name is typed. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
 					"keywords": ["clipboard", "copy", "paste", "history"]
 				},
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
 					"keywords": ["presse-papiers", "copier", "coller", "historique"]
 				}
 			}
@@ -1641,7 +1643,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -1740,8 +1742,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["slot:between", "slot:betweenFlat"],
-				"ios": ["split", "split_gap", "split_row", "center", "apartOpen", "apart_flatOpen"]
+				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
+				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1805,13 +1807,13 @@
 				"en": {
 					"name": "One hand, or a small window",
 					"summary": "The keyboard moves to one side, or floats in a window.",
-					"details": "The window goes where you put it, and its width can be set.",
+					"details": "The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.",
 					"keywords": ["one-handed", "floating", "window"]
 				},
 				"fr": {
 					"name": "Une main, ou une petite fenêtre",
 					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
-					"details": "La fenêtre se place où l’on veut, et sa largeur se règle.",
+					"details": "La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.",
 					"keywords": ["une main", "flottant", "fenêtre"]
 				}
 			}
@@ -1957,7 +1959,8 @@
 					"space_open",
 					"lines_open",
 					"barHeight_open",
-					"slot:resetUnfolded"
+					"slot:resetUnfolded",
+					"apart_openOpen"
 				]
 			},
 			"systems": {
@@ -1971,7 +1974,13 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "On an iPad.",
+						"fr": "Sur un iPad."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2009,7 +2018,9 @@
 					"appColor",
 					"slot:readyThemes",
 					"slot:nightTheme",
-					"slot:shareTheme"
+					"slot:shareTheme",
+					"themeNight",
+					"cTop"
 				],
 				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
 			},
@@ -2068,13 +2079,13 @@
 			"text": {
 				"en": {
 					"name": "The style of the emojis",
-					"summary": "The keyboard draws the emojis as the phone does, in another free style, or with a font of your own.",
+					"summary": "The keyboard draws the emojis as the phone does, in one of {n:emoji_styles} other free styles, or with a font of your own.",
 					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
 					"keywords": ["emoji", "style", "font", "noto"]
 				},
 				"fr": {
 					"name": "Le style des emojis",
-					"summary": "Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle.",
+					"summary": "Le clavier dessine les emojis comme le téléphone, dans un des {n:emoji_styles} autres styles libres, ou avec une police personnelle.",
 					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
 					"keywords": ["emoji", "style", "police", "noto"]
 				}
@@ -2204,13 +2215,13 @@
 				"en": {
 					"name": "The top bar",
 					"summary": "Its buttons can be chosen, moved or hidden.",
-					"details": "The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.",
+					"details": "The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.",
 					"keywords": ["toolbar", "buttons", "bar"]
 				},
 				"fr": {
 					"name": "La barre du haut",
 					"summary": "Ses boutons se choisissent, se déplacent ou se cachent.",
-					"details": "Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.",
+					"details": "Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.",
 					"keywords": ["barre", "boutons", "outils"]
 				}
 			}
@@ -2297,7 +2308,7 @@
 			},
 			"switch": ["glide"],
 			"covers": {
-				"phone": ["swipe", "glide"]
+				"phone": ["swipe", "glide", "glideFar", "signSlide"]
 			},
 			"systems": {
 				"windows": {
@@ -2314,14 +2325,14 @@
 				"en": {
 					"name": "Slides on a key",
 					"summary": "Sliding on Space moves the cursor, and sliding on a letter gives its other signs.",
-					"details": "Each direction of a finger that starts on a letter can also run an action you choose.",
+					"details": "On Space, up or down changes line, a fast finger goes further, and Shift first selects the text. Sliding from ?123 to a sign writes it, then the letters come back. Each direction of a finger that starts on a letter can also run an action you choose.",
 					"example": "Slide left on Space: the cursor goes back.",
 					"keywords": ["cursor", "slide", "space bar"]
 				},
 				"fr": {
 					"name": "Glisser sur une touche",
 					"summary": "Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.",
-					"details": "Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
+					"details": "Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
 					"example": "Glisser vers la gauche sur Espace : le curseur recule.",
 					"keywords": ["curseur", "glisser", "espace"]
 				}
@@ -2335,8 +2346,7 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"phone": ["backSpeed", "backWords", "backSlide"],
-				"ios": ["slideBack"]
+				"phone": ["backSpeed", "backWords", "backSlide"]
 			},
 			"systems": {
 				"windows": {
@@ -2349,13 +2359,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"state": "done",
-					"note": {
-						"en": "On iOS, only the slide does it.",
-						"fr": "Sur iOS, seul le glissé le fait."
-					}
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2390,7 +2394,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2405,6 +2409,9 @@
 					"details": "Une page montre ce que donne chaque touche. Les signes les plus choisis peuvent passer en premier : c’est coupé au départ, car des places qui changent ralentissent la main.",
 					"keywords": ["appui long", "accents", "signes"]
 				}
+			},
+			"covers": {
+				"ios": ["slot:held"]
 			}
 		},
 		{
@@ -2428,7 +2435,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "A long press writes no new line: the application decides what Enter does.",
+						"fr": "L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2709,7 +2722,7 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"phone": ["sequencesTap", "sequencesNext", "slot:sequences"]
+				"phone": ["shortcuts", "slot:shortcuts", "sequencesTap", "sequencesNext", "slot:sequences"]
 			},
 			"systems": {
 				"windows": {
@@ -2729,15 +2742,15 @@
 			"text": {
 				"en": {
 					"name": "Shortcuts of your own, on a phone too",
-					"summary": "On a real keyboard plugged into the phone, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
-					"details": "While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
+					"summary": "On a real keyboard, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
+					"details": "It opens an application, writes a text, runs a workflow. Two modifiers pressed and released together count too. While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
 					"example": "Ctrl + K, then S: everything is selected.",
 					"keywords": ["shortcuts", "sequence", "double tap", "bluetooth"]
 				},
 				"fr": {
 					"name": "Des raccourcis personnels, sur téléphone aussi",
-					"summary": "Sur un vrai clavier relié au téléphone, Ctrl et une touche, un double appui ou une suite de touches lancent une action.",
-					"details": "Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
+					"summary": "Sur un vrai clavier, Ctrl ou Alt et une touche, un double appui ou une suite de touches lancent une action.",
+					"details": "L’action ouvre une application, écrit un texte, lance un workflow. Deux modificateurs appuyés puis relâchés ensemble comptent aussi. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
 					"example": "Ctrl + K, puis S : tout est sélectionné.",
 					"keywords": ["raccourcis", "séquence", "double appui", "bluetooth"]
 				}
@@ -2768,17 +2781,17 @@
 			"text": {
 				"en": {
 					"name": "Several steps in one gesture",
-					"summary": "Write, wait, copy, open a site, repeat: the steps follow one another from a gesture, a key or a shortcut.",
+					"summary": "Write, wait, copy, open an application, repeat: the steps follow one another from a gesture, a key or a shortcut.",
 					"details": "The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.",
 					"example": "One slide on a key writes a greeting, the copied name and a signature.",
 					"keywords": ["automation", "macro", "steps", "workflow"]
 				},
 				"fr": {
 					"name": "Plusieurs étapes en un seul geste",
-					"summary": "Écrire, attendre, copier, ouvrir un site, répéter : les étapes s’enchaînent par un geste, une touche ou un raccourci.",
+					"summary": "Écrire, attendre, copier, ouvrir une application, répéter : les étapes s’enchaînent par un geste ou une touche.",
 					"details": "Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.",
 					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
-					"keywords": ["automatisation", "macro", "étapes", "suite"]
+					"keywords": ["automatisation", "macro", "étapes", "workflow"]
 				}
 			}
 		},
@@ -3027,7 +3040,7 @@
 					"see": "own-windows"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -3042,6 +3055,9 @@
 					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.",
 					"keywords": ["recherche", "réglages", "profils", "annuler"]
 				}
+			},
+			"covers": {
+				"phone": ["allSettings"]
 			}
 		}
 	]

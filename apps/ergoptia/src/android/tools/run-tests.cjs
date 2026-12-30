@@ -36,13 +36,19 @@ const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
-const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
 const DICTIONARY = repoPaths.abs('dictionary.package');
+/** The classes that draw the pictures of the site. */
+const PICTURES = Object.freeze(
+	fs
+		.readdirSync(path.join(ANDROID, 'tests', 'pictures'))
+		.map((file) => path.join('tests', 'pictures', file))
+);
 const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
 /** Tells a test where the build wrote the files of the languages. */
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
@@ -396,6 +402,8 @@ async function main() {
 		...['-nowarn', '-encoding', 'UTF-8', '-d', TESTS],
 		...['-classpath', classpath(needed, api, CLASSES)],
 		...suites.map((file) => path.join('tests', 'unit', file)),
+		// Never run here: compiled, so that the pictures of the site follow the source they draw.
+		...PICTURES,
 		REPLAY
 	]);
 	const records = await runSuites(
@@ -424,6 +432,7 @@ if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
 	CLASSES,
+	PICTURES,
 	WORDS,
 	asJar,
 	beside,

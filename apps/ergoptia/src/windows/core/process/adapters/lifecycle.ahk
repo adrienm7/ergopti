@@ -621,7 +621,7 @@ PLC_CreateGuid(Guid, ResultType := "Int") {
 _DiagSnapshot_ResidentNativeReads(Rows) {
 	global _VendorDir, _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerModule, _LLM_NavEventOwnerPort
 	global _LLM_NavEventOwnerStarting, _LLM_NavEventOwnerStopping, _LLM_NavEventOwnerQuarantined
-	global _LLM_TerminalOutputRecords, _LLM_TerminalOutputUnknown, _HSE_TerminalOwner, _HSE_TerminalReplayPending
+	global _HSE_TerminalOwner, _HSE_TerminalReplayPending
 	global _LLM_NavEventOwnerStopPending, _LLM_NavEventOwnerStartRollbackPending, _LLM_NavEventOwnerStartCancelled
 	global _LLM_NavEventOwnerLifecycleQuiesced, _LLM_NavEventOwnerShutdownFenced, _LLM_NavEventOwnerDrainActive
 	if !_LLM_NavEventOwnerStarted || !_LLM_NavEventOwnerModule || _LLM_NavEventOwnerStarting
@@ -646,12 +646,6 @@ _DiagSnapshot_ResidentNativeReads(Rows) {
 	Row["values"]["can_stop"] := Status == 0 ? CanStop : -1
 	if Status != 0
 		Row["errors"] := [Map("native_status", Status)]
-	Row["values"]["record_count"] := _LLM_TerminalOutputRecords.Count
-	Row["values"]["pending_count"] := 0, Row["values"]["unknown_count"] := IsObject(_LLM_TerminalOutputUnknown) ? 1 : 0
-	for _, Record in _LLM_TerminalOutputRecords {
-		Row["values"]["pending_count"] += Record["pending"] ? 1 : 0
-		Row["values"]["unknown_count"] += Record["unknown"] ? 1 : 0
-	}
 	Token := 0
 	if _HSE_TerminalOwner is Map && !(_HSE_TerminalOwner.Get("Port", 0) is Map)
 		Token := _HSE_TerminalOwner.Get("Id", 0)

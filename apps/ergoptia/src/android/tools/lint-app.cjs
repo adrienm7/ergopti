@@ -24,7 +24,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
-const { OUT, UBUNTU_SDK, run } = require('./build-apk.cjs');
+const { UBUNTU_SDK } = require('./build-apk.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const LEFT = path.join(ANDROID, 'tests', 'lint.json');

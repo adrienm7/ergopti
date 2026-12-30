@@ -40,6 +40,7 @@ local function load_fixture(keystats)
 		sec = function(_, key)
 			return key == "clipboard_restore_ms" and 0.15 or 0.08
 		end,
+		count = function() return 1 end,
 	}
 	if keystats then package.loaded["metrics.engine"] = keystats end
 

@@ -10,8 +10,8 @@
 ; deferred crash report (SetTimer) and tray toast — exactly the modal/lock-up
 ; the handler exists to prevent.
 ;
-; The bug is acknowledged by the codebase itself: test_uia_wrap_suppress_latch
-; notes "a Send can fail on a hook conflict / foreground-window race" and
+; The bug is known to the codebase itself: the tests of the prefix watcher
+; replay a refused send (hook conflict or foreground-window race) and
 ; space.ahk guards every SendInput with try for this reason. The SendEvent in
 ; the error handler was the one bare OS call on the unlock path.
 ;

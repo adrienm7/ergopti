@@ -37,6 +37,14 @@ TestFeatureStateBootMissingSections() {
 }
 Test("Feature-state startup: absent optional sections keep defaults (feature-state-boot-missing)", TestFeatureStateBootMissingSections)
 
+; Personal and dynamic hotstrings have no switch of their own: they follow the one
+; of all hotstrings.
+TestFeatureStateBootGroupsFollowTheMaster() {
+	_FeatureStateBootRun("neutral")
+}
+Test("feature-state startup: hotstrings without a switch follow the master (feature-state-boot-followers)",
+	TestFeatureStateBootGroupsFollowTheMaster)
+
 TestFeatureStateBootUsesManifestMagicKeyDefault() {
 	_FeatureStateBootRun("manifest_defaults")
 }

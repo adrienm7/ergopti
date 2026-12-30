@@ -57,10 +57,13 @@ const INPUTS = Object.freeze(
 		'{tools.build}/android.cjs',
 		'{tools.build}/site-library-ranking.cjs',
 		// What the phone must read of a drawn letter comes from them.
+		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
+		'{tools.codegen}/touch-keyboard/braille-words.cjs',
 		'{tools.codegen}/touch-keyboard/pen-net.cjs',
 		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',
+		'{tools.lib}/app-logo.cjs',
 		'{tools.lib}/platform-stages.cjs',
 		'{tools.lib}/product/products.cjs',
 		// The words of each language it publishes, the same bytes the computers download.
@@ -72,8 +75,15 @@ const INPUTS = Object.freeze(
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
+		'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',
+		// The statistics count as the computers do: the same cases, and the times below.
+		'{ergoptia.shared}/tests/corpus/keystats/',
 		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+		'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
+		// The times of the statistics, how long a workflow may wait, and what one may hold.
+		'{ergoptia.shared}/core/timing/data/constants.toml',
+		'{workflows}/catalog/common/steps.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',

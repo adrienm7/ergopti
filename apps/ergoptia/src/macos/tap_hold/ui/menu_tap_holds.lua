@@ -1034,7 +1034,7 @@ end
 
 --- Leads a greyed group of rows with the reason they are unavailable.
 --- @param rows table Cached rows, shared with later builds and never mutated.
---- @param enabled boolean « Ergopti uses Karabiner ».
+--- @param enabled boolean « The app uses Karabiner ».
 --- @return table rows The cached rows when on, or a fresh list led by the hint.
 local function with_karabiner_off_hint(rows, enabled)
 	if enabled then return rows end
@@ -1135,12 +1135,12 @@ local function legacy_rules_rows(karabiner)
 	})
 end
 
---- The row that tells the user Ergopti closed their own Karabiner-Elements
+--- The row that tells the user the app closed their own Karabiner-Elements
 --- while it runs and gives it back on pause or quit (ADR 011, the maintainer's
 --- rule of 2026-10-31). Windows and Linux have no Karabiner, as the provider
 --- row's `platform_reason.remap_engine_is_per_driver` says.
 --- @param karabiner table Remap facade.
---- @return table rows Empty unless Ergopti holds the user's Karabiner closed.
+--- @return table rows Empty unless the app holds the user's Karabiner closed.
 local function user_karabiner_closed_rows(karabiner)
 	if type(karabiner.user_karabiner_closed) ~= "function" then return {} end
 	local ok, closed = pcall(karabiner.user_karabiner_closed)
@@ -1148,8 +1148,8 @@ local function user_karabiner_closed_rows(karabiner)
 	return ManifestMenu.template_rows("tap_hold_user_karabiner_closed_rows", {}) or {}
 end
 
---- The consent row of Ergopti's own Karabiner runtime (ADR 011): while it is
---- ticked, Ergopti closes the user's own Karabiner-Elements while it runs and
+--- The consent row of the app's own Karabiner runtime (ADR 011): while it is
+--- ticked, the app closes the user's own Karabiner-Elements while it runs and
 --- gives it back when paused or quit. It exists only on a boot that runs the
 --- owned runtime.
 --- @param karabiner table Remap facade.
@@ -1169,7 +1169,7 @@ local function close_other_karabiner_rows(karabiner, update_menu)
 	}, { close_other_karabiner = function() return consent end }) or {}
 end
 
---- Why Ergopti's own runtime cannot run, for the blocks the user can act on.
+--- Why the app's own runtime cannot run, for the blocks the user can act on.
 --- Only one VirtualHIDDevice version can be active on a Mac, so a user
 --- Karabiner with another driver version blocks it (ADR 011), and a driver
 --- macOS has not approved blocks it until it is allowed in System Settings.
@@ -1367,7 +1367,7 @@ end
 --- never touches the remap engine itself, which the driver keeps running on
 --- its own: off only stops generating the per-key rules, like a pause.
 ---
---- While Ergopti's own runtime is missing (a block its title shows red), the
+--- While the app's own runtime is missing (a block its title shows red), the
 --- manifest's `requires = ["remap_runtime"]` greys every row but the fix this
 --- menu offers (install it, repair its service, update its driver), through
 --- the shared renderer; the parent row is unticked here, since nothing set
@@ -1414,7 +1414,7 @@ function M.build(ctx)
 		["tap_hold_lone_tap"] = function()
 			return { build_lone_tap_item(karabiner, update_menu) }
 		end,
-		-- With « Ergopti uses Karabiner » off the key rows are greyed: nothing
+		-- With « The app uses Karabiner » off the key rows are grayed: nothing
 		-- can deploy them. Say why right above the first of them, at the top of
 		-- the left hand; the chord rows, under Shortcuts, get the same hint
 		-- (M.build_key_combinations). The cached trees are shared, so the hint
@@ -1544,7 +1544,7 @@ function M.build_key_combinations(ctx)
 		["combo_timings"] = function()
 			return { build_simultaneous_threshold_item(karabiner, update_menu) }
 		end,
-		-- Greyed with « Ergopti uses Karabiner » off, and led by the reason. One
+		-- Grayed with « The app uses Karabiner » off, and led by the reason. One
 		-- list per hand of the key held first; the manifest separates them.
 		["key_combination_rows_left"] = function()
 			local _, chords = build_picker_trees(karabiner, update_menu, enabled)

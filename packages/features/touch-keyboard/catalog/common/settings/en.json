@@ -27,6 +27,14 @@
 			"label": "Slide on Space",
 			"help": "Moves the cursor"
 		},
+		"glideFar": {
+			"label": "Slide further on Space",
+			"help": "Up or down, the cursor changes line. The faster the finger, the further it goes. After Shift, the text is selected"
+		},
+		"signSlide": {
+			"label": "Slide from ?123 to a sign",
+			"help": "Writes the sign where the finger lifts, then the letters come back"
+		},
 		"reach": {
 			"label": "Help with aiming"
 		},
@@ -406,6 +414,10 @@
 		"theme": {
 			"label": "Theme"
 		},
+		"themeNight": {
+			"label": "Night theme",
+			"help": "Worn while iOS is dark"
+		},
 		"style": {
 			"label": "Style of the command keys"
 		},
@@ -428,6 +440,10 @@
 		},
 		"morseSound": {
 			"label": "Sound of the dot and the dash"
+		},
+		"brailleCode": {
+			"label": "Code",
+			"help": "With contractions, the word is read as it comes and is settled by the space"
 		},
 		"braillePause": {
 			"label": "Wait for the other dots",
@@ -667,7 +683,8 @@
 			"help": "When the finger leaves the key. Stopped in power saving and when Android removes the animations"
 		},
 		"openApart": {
-			"label": "Sizes of their own, open screen"
+			"label": "Sizes of their own, open screen or tablet",
+			"help": "On an iPad, upright or on its side. What is not chosen follows the other sizes"
 		},
 		"height_open": {
 			"label": "Height of the keys"
@@ -773,6 +790,9 @@
 		"apart_flatOpen": {
 			"label": "Margins of the middle keys, screen on its side"
 		},
+		"apart_openOpen": {
+			"label": "Margins of the middle keys, open screen or tablet"
+		},
 		"stand": {
 			"label": "One hand",
 			"help": "A strip beside the keys changes side or gives the full width back. The floating keyboard is that of the iPad: pinch the keyboard with two fingers"
@@ -817,6 +837,10 @@
 		"cBack": {
 			"label": "Background"
 		},
+		"cTop": {
+			"label": "Top of the background",
+			"help": "The background goes from this color, above the keys, to the other one, below"
+		},
 		"cKey": {
 			"label": "Keys"
 		},
@@ -829,9 +853,13 @@
 		"cEnter": {
 			"label": "Enter"
 		},
-		"slideBack": {
-			"label": "Slide on Backspace",
-			"help": "To the left, erases one word after another; back to the right gives them back"
+		"wordsFix_fr": {
+			"label": "Correct in French",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_en": {
+			"label": "Correct in English",
+			"help": "Off, corrections are only offered"
 		},
 		"layersLocked": {
 			"label": "Also change the keys while Shift is locked",
@@ -852,6 +880,9 @@
 		"physicalShortcuts": {
 			"label": "Ctrl and Alt shortcuts",
 			"help": "Sent to the application with the letter Android gives to the key, or that of our layout."
+		},
+		"shortcuts": {
+			"label": "Shortcuts to an action"
 		},
 		"roles": {
 			"label": "Two-role keys"
@@ -886,6 +917,17 @@
 		},
 		"homeOpposite": {
 			"label": "Only for the other hand"
+		},
+		"allSettings": {
+			"label": "Always every setting",
+			"help": "Otherwise each page shows the most useful ones, then “More settings”"
+		},
+		"stats": {
+			"label": "Count the keys and the speed"
+		},
+		"statsBar": {
+			"label": "Speed in the bar",
+			"help": "Words per minute of the last seconds"
 		}
 	}
 }

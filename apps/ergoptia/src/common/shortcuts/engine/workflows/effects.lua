@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Turns each effect of the shared interpreter into one call of the driver's
 --- OS ports, for the macOS and Linux drivers: keys, text, waits, opening and
---- focusing, the clipboard, the mouse, Ergopti actions, notifications, shell
+--- focusing, the clipboard, the mouse, the app's actions, notifications, shell
 --- commands and the screen steps. The runner hands
 --- its effects to perform(); cancel() stops the pending one.
 ---
