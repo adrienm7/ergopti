@@ -713,9 +713,6 @@
 		"apps/ergoptia/src/linux/tray/adapters/menu.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
 			"slash": 1
 		},
@@ -1282,9 +1279,6 @@
 		},
 		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
 			"slash": 1
-		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
-			"slash": 3
 		},
 		"apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1": {
 			"slash": 1
@@ -2405,11 +2399,17 @@
 		"packages/services/updater/src/linux/engine/version.lua": {
 			"slash": 1
 		},
+		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
+			"slash": 1
+		},
 		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
 			"slash": 1
 		},
 		"packages/services/updater/src/windows/engine/core.ahk": {
 			"slash": 1
+		},
+		"packages/services/updater/src/windows/ui/changelog/init.ahk": {
+			"slash": 3
 		},
 		"packages/services/updater/tests/common/unit/asset_signature_vectors.json": {
 			"slash": 1

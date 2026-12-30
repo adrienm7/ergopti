@@ -108,7 +108,7 @@ local function retire_session(expected)
 	if owned ~= nil then owned.retire() end
 end
 
---- Releases the exact callback only after native acknowledgement.
+--- Releases the exact callback only after native acknowledgment.
 --- @param controller userdata|table|nil Exact callback owner to release.
 --- @return boolean released A refused controller remains cleanup-only.
 local function release_controller(controller)

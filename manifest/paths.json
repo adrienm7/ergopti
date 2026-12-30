@@ -1499,6 +1499,18 @@
 		{
 			"to": "{ergoptia.windows}/ai/ui",
 			"from": ["{ai.package}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/updater/ui",
+			"from": ["{updater.package}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/updater/ui",
+			"from": ["{updater.package}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/updater/ui",
+			"from": ["{updater.package}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],

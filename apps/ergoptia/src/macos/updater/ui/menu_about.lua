@@ -320,7 +320,7 @@ function M.build(ctx, actions)
 		end
 	else
 		-- A local version has no installation to update, so it checks for
-		-- nothing. The two rows are still drawn, greyed with the reason: left
+		-- nothing. The two rows are still drawn, grayed with the reason: left
 		-- out, nobody could tell whether the automatic update exists.
 		local state = type(ctx) == "table" and type(ctx.state) == "table" and ctx.state or {}
 		local seconds = require("updater.engine.auto_check").stored_interval(state)
@@ -359,7 +359,7 @@ function M.build(ctx, actions)
 		["uninstall"] = type(actions) == "table" and actions.uninstall or nil,
 	}
 	-- A local version run from source has nothing to uninstall: the row stays,
-	-- greyed, and says why (the manifest's disabled_reason_key).
+	-- grayed, and says why (the manifest's disabled_reason_key).
 	local getters = {}
 	for key, getter in pairs(type(render_ctx.state_getters) == "table" and render_ctx.state_getters or {}) do
 		getters[key] = getter
