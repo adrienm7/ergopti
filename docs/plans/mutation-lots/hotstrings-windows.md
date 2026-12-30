@@ -28,8 +28,10 @@ The mutants the tool did not list before 29 December, then every broad equivalen
 - **Of the 30 survivors of 28 December, 8 are now killed:** `builder.ahk` 443 and 444 (six, by the repaired tool),
   `dispatch.ahk` 1064 and `magic_key_rules.ahk` 95. The 22 others keep the reason given below. Three are in the matcher's
   character callback, `inputhook.ahk` 1640 and 1641 (1639 and 1640 then), and were judged again: they resist.
-- **Never measured:** `typed_sum.ahk` and `magic_key_space.ahk` (899 mutants) came to `dev` on 27 December; only their 19
-  missed statements were judged.
+- **Two files nobody had measured**, on `dev` since 27 December: `magic_key_space.ahk` (284 mutants, 271 killed, 13 equivalent) and `typed_sum.ahk`
+  (615: 539 killed or stopped for their time, 74 equivalent, 2 invalid, none left). The second had 177 survivors;
+  `test_typed_sum_edges` holds its edges to the answers of the shared Lua rules. A second reader refuted 4 of the 78 reasons first
+  given: they have a test. The new entries are not judged again with `--check-equivalents`: each mutant met every test and survived.
 
 ## Finished (28 December, 22:21 Paris)
 

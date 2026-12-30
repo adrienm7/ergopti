@@ -7023,6 +7023,559 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "in_else of the text itself: {else} is refused on its kind, « root », before in_else is read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Plus() => Map(\"+\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Minus() => Map(\"-\", true, \"−\", true, \"–\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Minus() => Map(\"-\", true, \"−\", true, \"–\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Minus() => Map(\"-\", true, \"−\", true, \"–\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Times() => Map(\"*\", true, \"×\", true, \"x\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Times() => Map(\"*\", true, \"×\", true, \"x\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Times() => Map(\"*\", true, \"×\", true, \"x\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Divide() => Map(\"/\", true, \"÷\", true, \":\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Divide() => Map(\"/\", true, \"÷\", true, \":\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Divide() => Map(\"/\", true, \"÷\", true, \":\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a sign is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Parts() => Map(\".\", true, \",\", true, \"(\", true, \")\", true, \"%\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Parts() => Map(\".\", true, \",\", true, \"(\", true, \")\", true, \"%\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Parts() => Map(\".\", true, \",\", true, \"(\", true, \")\", true, \"%\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Parts() => Map(\".\", true, \",\", true, \"(\", true, \")\", true, \"%\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Parts() => Map(\".\", true, \",\", true, \"(\", true, \")\", true, \"%\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Openers() => Map(\":\", true, \",\", true, \".\", true, \")\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Openers() => Map(\":\", true, \",\", true, \".\", true, \")\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Openers() => Map(\":\", true, \",\", true, \".\", true, \")\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Openers() => Map(\":\", true, \",\", true, \".\", true, \")\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The set is only asked with Has: the value beside a character is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "static Spaces := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is an object, which is all the next line asks before it makes the set."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces := Map(\" \", true, \"`t\", true, Chr(0xA0), true, Chr(0x1680), true, Chr(0x2028), true, Chr(0x2029), true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces := Map(\" \", true, \"`t\", true, Chr(0xA0), true, Chr(0x1680), true, Chr(0x2028), true, Chr(0x2029), true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces := Map(\" \", true, \"`t\", true, Chr(0xA0), true, Chr(0x1680), true, Chr(0x2028), true, Chr(0x2029), true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces := Map(\" \", true, \"`t\", true, Chr(0xA0), true, Chr(0x1680), true, Chr(0x2028), true, Chr(0x2029), true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces := Map(\" \", true, \"`t\", true, Chr(0xA0), true, Chr(0x1680), true, Chr(0x2028), true, Chr(0x2029), true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces := Map(\" \", true, \"`t\", true, Chr(0xA0), true, Chr(0x1680), true, Chr(0x2028), true, Chr(0x2029), true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Chr(0x202F), true, Chr(0x205F), true, Chr(0x3000), true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Chr(0x202F), true, Chr(0x205F), true, Chr(0x3000), true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Chr(0x202F), true, Chr(0x205F), true, Chr(0x3000), true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Spaces[Chr(0x2000 + A_Index - 1)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The set is only asked with Has: the value beside a space is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "_TypedSum_Is(Set, Char) => Char != \"\" && Set.Has(Char)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No set holds the empty text, so Has answers no for it too."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Abs(Value) >= 1e38)",
+			"original": "1e38",
+			"replacement": "1e+38",
+			"reason": "The same number, written another way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if Code < 0x80",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "U+0080 is no letter in the first range test, and no letter in the Latin-1 one either."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if Code < 0x80",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "U+0080 is no letter in the first range test, and no letter in the Latin-1 one either."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Code >= 0x2000 && Code <= 0x2FFF) || (Code >= 0x3000 && Code <= 0x303F) || Code <= 0xBF",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "The one character that changes sides, U+2000 or U+3000, is a space: the test above already answered for it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Code >= 0x2000 && Code <= 0x2FFF) || (Code >= 0x3000 && Code <= 0x303F) || Code <= 0xBF",
+			"original": "0x2000",
+			"replacement": "8193",
+			"reason": "The one character that changes sides, U+2000 or U+3000, is a space: the test above already answered for it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Code >= 0x2000 && Code <= 0x2FFF) || (Code >= 0x3000 && Code <= 0x303F) || Code <= 0xBF",
+			"original": "0x2FFF",
+			"replacement": "12288",
+			"reason": "The one character that changes sides, U+2000 or U+3000, is a space: the test above already answered for it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Code >= 0x2000 && Code <= 0x2FFF) || (Code >= 0x3000 && Code <= 0x303F) || Code <= 0xBF",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "The one character that changes sides, U+2000 or U+3000, is a space: the test above already answered for it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Code >= 0x2000 && Code <= 0x2FFF) || (Code >= 0x3000 && Code <= 0x303F) || Code <= 0xBF",
+			"original": "0x3000",
+			"replacement": "12289",
+			"reason": "The one character that changes sides, U+2000 or U+3000, is a space: the test above already answered for it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Units := (Code >= 0xD800 && Code <= 0xDBFF && Index < StrLen(Text)) ? 2 : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A lone half at the end of the text: two units are asked there, and SubStr gives the only one left."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, 1, 1) == \".\")",
+			"original": "(SubStr(Digits, 1, 1) == \".\")",
+			"replacement": "(true)",
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, 1, 1) == \".\")",
+			"original": "(SubStr(Digits, 1, 1) == \".\")",
+			"replacement": "(false)",
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, 1, 1) == \".\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, 1, 1) == \".\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, 1, 1) == \".\")",
+			"original": "==",
+			"replacement": "!==",
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, 1, 1) == \".\")",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Digits := \"0\" . Digits",
+			"original": "Digits := \"0\" . Digits",
+			"replacement": "",
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Digits := \"0\" . Digits",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "A leading « 0 » changes no number: Float reads « .5 » as « 0.5 »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, -1) == \".\")",
+			"original": "(SubStr(Digits, -1) == \".\")",
+			"replacement": "(false)",
+			"reason": "Float reads « 5. » as « 5.0 », so the final « 0 » added or not gives the same number."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, -1) == \".\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "Float reads « 5. » as « 5.0 », so the final « 0 » added or not gives the same number."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, -1) == \".\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Float reads « 5. » as « 5.0 », so the final « 0 » added or not gives the same number."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (SubStr(Digits, -1) == \".\")",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "Float reads « 5. » as « 5.0 », so the final « 0 » added or not gives the same number."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Digits .= \"0\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "Float reads « 5. » as « 5.0 », so the final « 0 » added or not gives the same number."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Value == 0)",
+			"original": "(Value == 0)",
+			"replacement": "(false)",
+			"reason": "Without the early answer a zero is written « 0.00000000000 », whose zeros and point are then taken away: « 0 » again."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Negative := Value < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Zero has already been answered, so no value here is equal to 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "else if (Point >= StrLen(Digits))",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "With as many digits as the whole part, the text gets a final point that the cleaning below takes away."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "while First <= Last && _TypedSum_IsTrimmed(Chars[First])",
+			"original": "First <= Last && _TypedSum_IsTrimmed(Chars[First])",
+			"replacement": "(false)",
+			"reason": "A control or a space before the sum is no part of it and no letter, so the walk back stops or skips it all the same; a text of blanks loses its last one to the next loop."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "while First <= Last && _TypedSum_IsTrimmed(Chars[First])",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A control or a space before the sum is no part of it and no letter, so the walk back stops or skips it all the same; a text of blanks loses its last one to the next loop."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "while Last >= First && _TypedSum_IsTrimmed(Chars[Last])",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "After the first loop the character at First is no blank, so with Last equal to First both forms stop there."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Last < First || Chars[Last] != \"=\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A text of the one character « = » has nothing before it: no sum is worked out, and the answer is empty."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "while From <= Finish {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A last character alone before « = » makes no sum, skipped or not."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Apart := From + 1 <= Finish && _TypedSum_Is(Spaces, Chars[From + 1])",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The three forms differ only for a dash with at most one character between it and « = », which makes no sum."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Apart := From + 1 <= Finish && _TypedSum_Is(Spaces, Chars[From + 1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The three forms differ only for a dash with at most one character between it and « = », which makes no sum."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Apart := From + 1 <= Finish && _TypedSum_Is(Spaces, Chars[From + 1])",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The three forms differ only for a dash with at most one character between it and « = », which makes no sum."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
+			"original": "(Value != Value || Abs(Value) > 1.7976931348623157e308)",
+			"replacement": "(false)",
+			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
+			"original": "1.7976931348623157e308",
+			"replacement": "1.7976931348623157e+308",
+			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 6,
+			"reason": "Every number and every step is held under 1e38, so this answer is never given."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "while Equals > 0 && Chars[Equals] != \"=\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A result exists, so the text holds its « = » after at least two characters: the walk stops there first."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "while Equals > 0 && Chars[Equals] != \"=\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A result exists, so the text holds its « = » after at least two characters: the walk stops there first."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Space := Equals > 1 ? Chars[Equals - 1] : \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A result exists, so at least two characters stand before « = »: the character before it is always read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Space := Equals > 1 ? Chars[Equals - 1] : \"\"",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A result exists, so at least two characters stand before « = »: the character before it is always read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
+			"source": "Space := Equals > 1 ? Chars[Equals - 1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A result exists, so at least two characters stand before « = »: the character before it is always read."
 		}
 	]
 }
