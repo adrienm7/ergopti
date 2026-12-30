@@ -151,8 +151,11 @@ is `git show e20edbf92b:TODO.md`, before the 2026-10-31 shrink
 `git show 7f80d3d141:TODO.md`). The hardware checks live only in
 `TODO-tests-macos.md`, `TODO-tests-windows.md` and `TODO-tests-linux.md`, one
 line per check naming the field-run step or hand action and the commits it
-confirms; `TODO.md` keeps the feature sections, "Remaining code work", "CI
-acceptance" and "Maintainer decisions pending". Commit ids written before
+confirms; phone trials and other hands-on tasks are in `TODO-local.md`.
+`TODO.md` keeps what is in progress, the themes of "Remaining code work" (one
+session each, with the folders it owns), "Mutation and coverage", "After 2.0",
+"Maintainer decisions pending" and "Maintainer's own tasks" (the form before
+the 2026-12-29 pass is `git show 97e6c51dca:TODO.md`). Commit ids written before
 2026-11-16 in older documents may name the pre-rewrite dev history (git
 filter-repo replaced the « Claude » identities that day); find the commit by
 its subject on the current `dev` when an id no longer resolves.

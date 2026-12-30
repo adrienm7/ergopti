@@ -177,13 +177,12 @@ public class Pictures extends Bench {
 	/** The bar alone, once a letter comes from a Bluetooth keyboard: B, O, N by their places. */
 	private void physical(String look) throws Exception {
 		typed("");
-		java.lang.reflect.Field places = Clavier.class.getDeclaredField("SCAN");
-		places.setAccessible(true);
-		String[] scan = (String[]) places.get(null);
 		Layout l = (Layout) g("layout");
+		// Every place a scan code of Linux can name.
 		for (String letter : new String[] { "b", "o", "n" })
-			for (int i = 1; i < scan.length; i++) {
-				if (scan[i] == null || !letter.equals(l.at(scan[i], 0))) continue;
+			for (int i = 1; i < Places.CODES; i++) {
+				String place = Places.name(i);
+				if (place == null || !letter.equals(l.at(place, 0))) continue;
 				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));
 				break;
 			}

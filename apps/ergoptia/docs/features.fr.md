@@ -666,7 +666,7 @@ Active au départ.
 - Android : En sept langues.
 - iOS : En français et en anglais seulement.
 
-Réglages : Fautes de frappe et accents · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais
 
 <a id="brand-capitals"></a>
 
@@ -1382,7 +1382,7 @@ Réglages : Touche étoile · Quand elle luit · Lenteur de la lueur · Force de
 
 ### La barre du haut
 
-Ses boutons se choisissent, se déplacent ou se cachent. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
+Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
 
 Active au départ.
 

@@ -214,6 +214,10 @@
 			"label": "Typing mistakes and accents",
 			"help": "Backspace right after gives back what was typed"
 		},
+		"grammar": {
+			"label": "Grammar and verb forms",
+			"help": "In French, “tu a fait” becomes “tu as fait” at the next word; never in a question"
+		},
 		"wordsBold": {
 			"label": "Boldness",
 			"help": "For the corrections and the suggested words"
