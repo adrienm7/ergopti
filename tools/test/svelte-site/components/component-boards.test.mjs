@@ -81,10 +81,7 @@ async function pressedBoard() {
 			['s1_grave', 'false', 'Dead “`”', '`']
 		]
 	);
-	assert.equal(
-		byAttribute(html, 'fieldset', 'class', 'board-keys').attributes['aria-label'],
-		t('board.press')
-	);
+	assert.equal(only(html, 'legend').text, t('board.press'));
 	assert.equal(only(html, 'p').attributes.role, 'status');
 }
 
