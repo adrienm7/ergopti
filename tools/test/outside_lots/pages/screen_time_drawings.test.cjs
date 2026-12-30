@@ -788,3 +788,44 @@ test('two periods are compared figure by figure', () => {
 	assert.equal(read(elements.get('compare-window').textContent), 'ui_apps.empty_comparator');
 	assert.deepEqual(table('compare-rows').rows, [['ui_apps.empty_comparator']]);
 });
+
+test('a card drawn again keeps its values open, one without any stays closed', () => {
+	const { context, elements } = open('card');
+	const card = elements.get('card');
+	const asked = [];
+	let details = { open: true };
+	card.querySelector = (selector) => (asked.push(selector), details);
+	context.drawCard('card', () => ((details = { open: false }), 'new'));
+	assert.equal(details.open, true);
+	assert.deepEqual([...new Set(asked)], ['details']);
+	context.drawCard('card', () => ((details = { open: false }), 'new'));
+	details.open = false;
+	context.drawCard('card', () => ((details = { open: false }), 'new'));
+	assert.equal(details.open, false, 'what the reader closed stays closed');
+});
+
+test('four parts are named, a fifth too when it is the last one', () => {
+	const { context } = open();
+	const names = (count) =>
+		plain(
+			context.gatherParts(
+				Object.fromEntries([...'abcdefgh'].slice(0, count).map((name, index) => [name, 9 - index]))
+			).names
+		).map(read);
+	assert.deepEqual(names(4), ['a', 'b', 'c', 'd']);
+	assert.deepEqual(names(5), ['a', 'b', 'c', 'd', 'e']);
+	assert.deepEqual(names(6), ['a', 'b', 'c', 'd', 'ui_apps.others']);
+});
+
+test('one day alone draws nothing day by day', () => {
+	const { context, html } = open('daily_trio_chart', 'daily_bounds_chart');
+	const day = { chars: 1, time_ms: 1, active_ms: 1, first_min: 1, last_min: 2 };
+	context.renderDailyTrajectories(rich({ by_date: { '2026-03-01': day } }));
+	assert.deepEqual([html('daily_trio_chart'), html('daily_bounds_chart')], ['', '']);
+});
+
+test('a millisecond is a time, and a map says it', () => {
+	const { context } = open();
+	assert.equal(read(context.mapCount('time', 1)), read(context.formatDuration(1)));
+	assert.equal(context.mapCount('time', 0), '0');
+});
