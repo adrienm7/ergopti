@@ -41,7 +41,10 @@ public class Bench {
 	private static final int WARM = 6,
 		ROUNDS = 6,
 		SHOWS = 60,
-		COLD = 5;
+		COLD = 5,
+		TURNS = 3;
+	/** The share of a memory by which its turns may differ. */
+	private static final double UNSTEADY = .01;
 	private static final long LOAD_MS = 30000;
 	private static final double MILLION = 1e6;
 	/** Ordinary French, with a mistake, a capital, a hotstring beginning and a word of the other language. */
@@ -529,20 +532,53 @@ public class Bench {
 		}
 	}
 
-	/** What stays in memory for the words and for the hotstrings. */
+	/** Something the keyboard holds, made anew at each turn. */
+	private interface Held {
+		Object make() throws Exception;
+	}
+
+	/**
+	 * What something keeps in memory: what Java takes back once it is dropped. What was there before says less: remains of
+	 * the keyboards made earlier leave in the meantime, and the same code cost 20 KB more or less.
+	 */
+	private void kept(String name, Held held) throws Exception {
+		long least = Long.MAX_VALUE,
+			most = 0;
+		for (int i = 0; i < TURNS; i++) {
+			Object[] one = { held.make() };
+			long with = used();
+			if (one[0] == null) throw new IllegalStateException(name + ": nothing was made");
+			one[0] = null;
+			long bytes = with - used();
+			least = Math.min(least, bytes);
+			most = Math.max(most, bytes);
+			add(name, "B", bytes);
+		}
+		// A budget held by such a measure would pass or fail by chance.
+		if (most - least > most * UNSTEADY) throw new IllegalStateException(
+			name + ": the measure is not steady, from " + least + " to " + most + " bytes"
+		);
+	}
+
+	/** What stays in memory for the learned words, for the dictionaries and for the hotstrings. */
 	private void memory() throws Exception {
-		java.util.concurrent.Future<Learned> learned = Learned.reading(service);
-		Store.waited(learned);
-		used();
-		long before = used();
-		final Predictor[] p = { new Predictor(service) };
-		p[0].load(learned, () -> {});
-		while (!p[0].ready()) Thread.sleep(5);
-		add("memory: dictionaries", "B", used() - before);
-		before = used();
-		Hotstrings[] h = { Store.hotstrings(service) };
-		add("memory: hotstrings", "B", used() - before);
-		if (p[0] == null || h[0] == null) throw new IllegalStateException();
+		kept("memory: learned words", () -> {
+			Learned l = Store.waited(Learned.reading(service));
+			// The dictionaries ask for them, and some of what answers stays.
+			l.memory();
+			return l;
+		});
+		final java.util.concurrent.Future<Learned> learned = Learned.reading(service);
+		Store.waited(learned).memory();
+		kept("memory: dictionaries", () -> {
+			Predictor p = new Predictor(service);
+			p.load(learned, () -> {});
+			while (!p.ready()) Thread.sleep(5);
+			// The thread that read them holds what it read until it ends.
+			for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+			return p;
+		});
+		kept("memory: hotstrings", () -> Store.hotstrings(service));
 	}
 
 	private void print() throws Exception {
