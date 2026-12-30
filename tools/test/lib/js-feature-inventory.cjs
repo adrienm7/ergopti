@@ -28,7 +28,8 @@ const HOST_PREREQUISITES = Object.freeze([
 	'python3',
 	'sqlite3',
 	'symlink',
-	'xmllint'
+	'xmllint',
+	'zsh'
 ]);
 
 function requireInventory(condition, message) {
