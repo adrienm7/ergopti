@@ -125,10 +125,12 @@ others: 22 files, « Tests that fail beside themselves » in `docs/plans/mutatio
 `origin/mutation/diagnostics-menu-lua-fin`. Judge again, without a cache, the mutants those tests reach: `only_doubtful.cjs`
 of this branch keeps just them (`ERGOPTI_ONLY=<list of the 22> node -r <outside>/only_doubtful.cjs tools/mutation/run.cjs …`).
 
-## `--prove-kept` says « 0 kept kill(s) to prove » (30 December)
+## The tool to use from now on: `95df8d3d6c` (31 December)
 
-One changed row of a table in a Windows test file can void the state of every kept kill. Do not let the run judge everything
-again: use `prove_kept_today.cjs` of this branch (its header gives the command) until the tool is repaired.
+`mutation/tools-maintainer-mutation-fin`, merge it before your next Windows run. One changed row of a table in a Windows test file no
+longer voids the kept kills, kept verdicts stay valid, and `--prove-kept` stops and names the statement when no kept kill holds.
+Kills a new row has ALREADY voided: copy `.mutation-cache`, take the row out, run with `--prove-kept` until « kept kill(s) to prove »,
+stop, put the row back, run again; or use `prove_kept_today.cjs` of this branch (its header gives the command).
 
 ## Two unstable Windows tests that give false kills (30 December)
 
