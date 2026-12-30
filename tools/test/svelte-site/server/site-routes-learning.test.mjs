@@ -198,7 +198,6 @@ test('a pair has its page in every language, described for search engines', asyn
 				path: '/compare/a-vs-b',
 				title: 'T',
 				description: 'D',
-				modified: 'day',
 				jsonld: [
 					{
 						trail: [

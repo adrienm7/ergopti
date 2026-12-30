@@ -332,7 +332,6 @@ export function pairPage(lang, address) {
 	const ids = layouts.map((layout) => layout.metrics);
 	return {
 		path: `${ROUTES.compare}/${address}`,
-		reviewed: pair.reviewed,
 		words,
 		facts: factRows(pair, layouts, words, language),
 		layouts: layouts.map((layout) => ({
