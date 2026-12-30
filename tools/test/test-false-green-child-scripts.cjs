@@ -16,11 +16,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, 'find-false-greens.cjs'), 'utf8');
-const entry = 'process.exit(main());';
-assert.ok(source.trimEnd().endsWith(entry), 'isolate the scanner before its CLI entry');
+const SCANNER = require.resolve('./find-false-greens.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'false-green-child-'));
 const write = (name, text) => {
@@ -32,11 +29,11 @@ const write = (name, text) => {
 
 /** The findings of one test file, the scan looking only at the files of `root`. */
 const scan = (file, text) => {
-	const context = { require, __dirname, tree: path.join(root, 'tests') };
-	vm.createContext(context);
-	vm.runInContext(source.slice(0, source.lastIndexOf(entry)), context);
-	vm.runInContext("TREES.splice(0, TREES.length, { dir: tree, ext: '.ahk' });", context);
-	return context.findDeadTests(file, text, '.ahk').map((finding) => finding.text);
+	// The scanner keeps the suite's functions once read: each scan starts from a new one.
+	delete require.cache[SCANNER];
+	const { TREES, findDeadTests } = require(SCANNER);
+	TREES.splice(0, TREES.length, { dir: path.join(root, 'tests'), ext: '.ahk' });
+	return findDeadTests(file, text, '.ahk').map((finding) => finding.text);
 };
 
 try {

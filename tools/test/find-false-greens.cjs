@@ -1351,7 +1351,9 @@ function scan() {
 		'pcall-swallow': []
 	};
 	for (const tree of TREES) {
-		for (const file of testSources(tree.dir, tree.ext)) {
+		const files = testSources(tree.dir, tree.ext);
+		if (files.length === 0) throw new Error(`no test of ${tree.name} in ${rel(tree.dir)}`);
+		for (const file of files) {
 			const src = fs.readFileSync(file, 'utf8');
 			findings.tautology.push(...findTautologies(file, src, tree.ext));
 			findings['dead-test'].push(...findDeadTests(file, src, tree.ext));
@@ -1370,21 +1372,34 @@ function scan() {
 	return findings;
 }
 
+/**
+ * Reads the recorded counts. Without one of them the ratchet compares nothing, so a
+ * missing or damaged baseline is refused and never taken for an absent limit.
+ * @returns {Record<string, number>} The count each pattern may reach.
+ */
 function readBaseline() {
-	if (!fs.existsSync(BASELINE_PATH)) return null;
-	try {
-		return JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
-	} catch (e) {
-		console.error(`find-false-greens: baseline is unreadable (${e.message}) — treating as absent.`);
-		return null;
-	}
+	const recorded = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+	for (const key of Object.keys(PATTERNS))
+		if (!Number.isSafeInteger(recorded?.[key]) || recorded[key] < 0)
+			throw new Error(`${rel(BASELINE_PATH)} holds no count of ${key}`);
+	return recorded;
 }
 
-function main() {
-	const args = process.argv.slice(2);
-	const verbose = args.includes('--list');
-	const update = args.includes('--update-baseline');
-	const only = (args.find((a) => a.startsWith('--pattern=')) || '').replace('--pattern=', '');
+/** Reads the command line, refusing what it does not know: a typo would judge nothing. */
+function parseArguments(args) {
+	const options = { verbose: false, update: false, only: null };
+	for (const argument of args) {
+		const pattern = /^--pattern=(.*)$/.exec(argument)?.[1];
+		if (argument === '--list') options.verbose = true;
+		else if (argument === '--update-baseline') options.update = true;
+		else if (Object.hasOwn(PATTERNS, pattern ?? '')) options.only = pattern;
+		else throw new Error(`unknown argument ${argument}`);
+	}
+	return options;
+}
+
+function main(args = process.argv.slice(2)) {
+	const { verbose, update, only } = parseArguments(args);
 
 	const findings = scan();
 	const counts = Object.fromEntries(Object.entries(findings).map(([k, v]) => [k, v.length]));
@@ -1403,13 +1418,12 @@ function main() {
 	for (const [key, label] of Object.entries(PATTERNS)) {
 		if (only && only !== key) continue;
 		const list = findings[key];
-		const max = baseline ? baseline[key] : null;
-		const over = max !== null && max !== undefined && list.length > max;
+		const max = baseline[key];
+		const over = list.length > max;
 		if (over) regressions += list.length - max;
 
-		const budget = max === null || max === undefined ? '(no baseline)' : `baseline ${max}`;
 		console.log(
-			`  ${over ? 'OVER  ' : 'ok    '} ${String(list.length).padStart(4)}  ${key.padEnd(16)} ${budget}`
+			`  ${over ? 'OVER  ' : 'ok    '} ${String(list.length).padStart(4)}  ${key.padEnd(16)} baseline ${max}`
 		);
 		console.log(`         ${label}`);
 
@@ -1429,12 +1443,6 @@ function main() {
 	console.log('   - a harness that stubs the very function the test claims to verify');
 	console.log('   - a source-grep pinning the current SPELLING of the code, not the invariant\n');
 
-	if (!baseline) {
-		console.log(
-			'No baseline recorded. Run with --update-baseline to freeze these counts as the ceiling.'
-		);
-		return 0;
-	}
 	if (regressions > 0) {
 		console.error(
 			`find-false-greens: ${regressions} new occurrence(s) above baseline — the ratchet only turns down.`
@@ -1454,4 +1462,22 @@ function main() {
 	return 0;
 }
 
-process.exit(main());
+module.exports = {
+	TREES,
+	ahkAllFunctionBlocks,
+	ahkContinuationLines,
+	ahkEnclosingFunction,
+	ahkFunctionBlocks,
+	findBareTryAssertions,
+	findCorpusSkips,
+	findDeadTests,
+	findMessageWitnesses,
+	findPcallOnly,
+	findPcallSwallowedAssertions,
+	findTautologies,
+	findUnflooredScans,
+	findVacuousAbsence,
+	main
+};
+
+if (require.main === module) process.exit(main());

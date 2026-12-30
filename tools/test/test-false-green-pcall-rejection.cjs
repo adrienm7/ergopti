@@ -4,17 +4,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, 'find-false-greens.cjs'), 'utf8');
-const entry = 'process.exit(main());';
-assert.ok(source.trimEnd().endsWith(entry), 'isolate the scanner before its CLI entry');
-const context = { require, __dirname };
-vm.createContext(context);
-vm.runInContext(source.slice(0, source.lastIndexOf(entry)), context);
-const scan = context.findPcallOnly;
+const Finder = require('./find-false-greens.cjs');
+const scan = Finder.findPcallOnly;
 assert.equal(typeof scan, 'function');
 const fixture = path.join(__dirname, 'synthetic-pcall.lua');
 
@@ -115,7 +108,7 @@ for (const literal of [
 		'}',
 		'Test("live", Live)'
 	].join('\n');
-	const blocks = context.ahkFunctionBlocks(live);
+	const blocks = Finder.ahkFunctionBlocks(live);
 	assert.equal(blocks.length, 1);
 	assert.equal(
 		blocks[0].end,
@@ -124,14 +117,14 @@ for (const literal of [
 	);
 	assert.ok(blocks[0].text.includes('AssertEqual(Vector.Expected, 1)'));
 	assert.ok(
-		context.ahkAllFunctionBlocks(live).get('Live').text.includes('AssertEqual(Vector.Expected, 1)')
+		Finder.ahkAllFunctionBlocks(live).get('Live').text.includes('AssertEqual(Vector.Expected, 1)')
 	);
-	assert.equal(context.ahkEnclosingFunction(live)[2], 'Live');
-	assert.equal(context.ahkEnclosingFunction(live)[4], null);
-	assert.equal(context.findDeadTests(ahkFixture, live, '.ahk').length, 0);
+	assert.equal(Finder.ahkEnclosingFunction(live)[2], 'Live');
+	assert.equal(Finder.ahkEnclosingFunction(live)[4], null);
+	assert.equal(Finder.findDeadTests(ahkFixture, live, '.ahk').length, 0);
 	const dead = ['Empty() {', `    Vector := ${literal}`, '}', 'Test("empty", Empty)'].join('\n');
 	assert.equal(
-		context.findDeadTests(ahkFixture, dead, '.ahk').length,
+		Finder.findDeadTests(ahkFixture, dead, '.ahk').length,
 		1,
 		'real non-asserting tests remain dead'
 	);
@@ -147,20 +140,19 @@ for (const literal of [
 		'Register()'
 	].join('\n');
 	assert.ok(
-		context
-			.ahkAllFunctionBlocks(nested)
+		Finder.ahkAllFunctionBlocks(nested)
 			.get('Nested')
 			.text.includes('AssertEqual(Vector.Expected, 1)')
 	);
-	assert.equal(context.ahkEnclosingFunction(nested)[4], 'Nested');
-	assert.equal(context.ahkEnclosingFunction(nested)[6], 'Register');
+	assert.equal(Finder.ahkEnclosingFunction(nested)[4], 'Nested');
+	assert.equal(Finder.ahkEnclosingFunction(nested)[6], 'Register');
 	assert.equal(
-		context.findDeadTests(ahkFixture, nested, '.ahk').length,
+		Finder.findDeadTests(ahkFixture, nested, '.ahk').length,
 		0,
 		'a genuinely reached nested registration stays live'
 	);
 	assert.equal(
-		context.findDeadTests(ahkFixture, nested.replace('\nRegister()', ''), '.ahk').length,
+		Finder.findDeadTests(ahkFixture, nested.replace('\nRegister()', ''), '.ahk').length,
 		1,
 		'an unreached nested registration remains dead'
 	);
@@ -168,7 +160,7 @@ for (const literal of [
 		.replace('Register() {', 'Register(Name) {')
 		.replace('\nRegister()', '\nRegister("updates")');
 	assert.equal(
-		context.findDeadTests(ahkFixture, withArgument, '.ahk').length,
+		Finder.findDeadTests(ahkFixture, withArgument, '.ahk').length,
 		0,
 		'a registration helper called at top level with an argument is reached'
 	);
@@ -194,13 +186,13 @@ const childHarness = [
 	'Test("parent", Parent)'
 ].join('\n');
 assert.deepEqual(
-	Array.from(context.ahkContinuationLines(childHarness.split('\n'))),
+	Array.from(Finder.ahkContinuationLines(childHarness.split('\n'))),
 	childHarness.split('\n').map((_, i) => i >= 3 && i <= 7)
 );
-assert.equal(context.ahkEnclosingFunction(childHarness)[6], 'Script');
-assert.equal(context.ahkEnclosingFunction(childHarness)[12], 'Parent');
+assert.equal(Finder.ahkEnclosingFunction(childHarness)[6], 'Script');
+assert.equal(Finder.ahkEnclosingFunction(childHarness)[12], 'Parent');
 assert.equal(
-	context.findDeadTests(ahkFixture, childHarness, '.ahk').length,
+	Finder.findDeadTests(ahkFixture, childHarness, '.ahk').length,
 	0,
 	'a child script registration in continuation data is not a dead registration here'
 );
@@ -209,7 +201,7 @@ const unreached = childHarness.replace(
 	'\tTest("unreached", Parent)\n\treturn Harness\n}'
 );
 assert.deepEqual(
-	Array.from(context.findDeadTests(ahkFixture, unreached, '.ahk'), (finding) => finding.line),
+	Array.from(Finder.findDeadTests(ahkFixture, unreached, '.ahk'), (finding) => finding.line),
 	[10],
 	'a real registration after the continuation section remains dead'
 );
@@ -217,7 +209,7 @@ assert.deepEqual(
 // seeded violation judges the throw by the message alone and must be reported;
 // each control carries an explicit caught state or a never-empty message.
 const witness = (body) =>
-	context.findMessageWitnesses(ahkFixture, ['Case() {', ...body, '}'].join('\n'));
+	Finder.findMessageWitnesses(ahkFixture, ['Case() {', ...body, '}'].join('\n'));
 for (const [body, reason] of [
 	[
 		['\tX := ""', '\ttry F()', '\tcatch as E', '\t\tX := E.Message', '\tAssertEqual("", X)'],
@@ -332,7 +324,7 @@ for (const [body, reason] of [
 // an assertion in its body cannot fail. Each seeded violation must be reported;
 // each control has a handler or asserts nothing in the guarded body.
 const bareTry = (body) =>
-	context.findBareTryAssertions(ahkFixture, ['Case() {', ...body, '}'].join('\n'));
+	Finder.findBareTryAssertions(ahkFixture, ['Case() {', ...body, '}'].join('\n'));
 for (const [body, reason] of [
 	[['\ttry {', '\t\tAssertEqual(1, F())', '\t}', '\tCleanup()'], 'braced body, cleanup after it'],
 	[['\ttry', '\t{', '\t\tAssertTrue(F())', '\t}'], 'brace on its own line'],
@@ -381,7 +373,7 @@ for (const [body, reason] of [
 // reads, swallows the error a failed assertion raises.
 const luaFixture = path.join(__dirname, 'synthetic-swallow.lua');
 const swallow = (body) =>
-	context.findPcallSwallowedAssertions(luaFixture, `helpers.it("case", function()\n${body}\nend)`);
+	Finder.findPcallSwallowedAssertions(luaFixture, `helpers.it("case", function()\n${body}\nend)`);
 for (const [body, reason] of [
 	['  pcall(function() helpers.assert_eq(1, f()) end)', 'statement pcall'],
 	['  xpcall(function()\n    assert(f())\n  end, debug.traceback)', 'statement xpcall'],
