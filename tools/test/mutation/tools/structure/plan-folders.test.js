@@ -228,6 +228,18 @@ table(test, open, [
 		'a = r .. "/mm/x.json"\nb = linux_root .. "/mm"',
 		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)'
 	],
+	[
+		'a folder of the driver read before is still a guess',
+		'~/linux/still/x.lua',
+		'a = r .. "/oo/a.lua"\nb = r .. "/oo"',
+		'path: /oo/a.lua => ~/linux/nn/deep/a.lua (root; ~/linux/oo/a.lua)'
+	],
+	[
+		'a tool’s other base is not the shared one',
+		'{tools}/zz/x.cjs',
+		"a = SHARED + '/mm/x.json';\nb = r + '/mm';",
+		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)'
+	],
 	['the old shared root is left to its own rule', '{tools}/zz/x.py', 'x = SHARED / "/lua"']
 ]);
 

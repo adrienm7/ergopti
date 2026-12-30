@@ -105,7 +105,8 @@ fs.statSync = (file, options) => {
 /**
  * Loads the plan over an index.
  * @param {Record<string, string>} files The tracked files, by repository path;
- *   a null text is a file Git lists and the disk no longer has.
+ *   a null text is a file Git lists and the disk no longer has, an undefined one a
+ *   file of the vocabulary below this world does not have.
  * @param {object} [tables] Entries of the migration's tables, and the functions
  *   of its rules (mapPath, pinnedModules) a test answers itself.
  * @returns {object} The exports of plan.cjs.
@@ -113,7 +114,8 @@ fs.statSync = (file, options) => {
 function openPlan(files, tables = {}) {
 	for (const [name, rule] of Object.entries(RULES)) Rules[name] = tables[name] || rule;
 	const named = Object.entries(files).map(([file, text]) => [long(file), text]);
-	current = { ...VOCABULARY, ...Object.fromEntries(named) };
+	const index = { ...VOCABULARY, ...Object.fromEntries(named) };
+	current = Object.fromEntries(Object.entries(index).filter(([, text]) => text !== undefined));
 	for (const name of EDIT_TABLES) Edits[name] = tables[name] || [];
 	for (const name of RULE_TABLES) Rules[name] = tables[name] || [];
 	delete load.cache[PLAN];

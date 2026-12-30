@@ -923,7 +923,7 @@ const localeKeys = remember(() => {
 	);
 	if (!source)
 		throw new Error('locales/en.json not found under _shared: the plan needs the key list');
-	return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source), 'utf8'))));
+	return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source)))));
 });
 
 /** True when the token at `index` opens the argument of a Paths.shared call. */
@@ -1253,8 +1253,6 @@ function hasSharedRoot(text) {
 
 /** Applies the shared Lua root switch to one file's text. */
 function sharedRootRewrite(text) {
-	// Every form names the retired folder.
-	if (!text.includes('lua')) return text;
 	return SHARED_ROOT_REWRITES.reduce((out, [re, to]) => out.replace(re, to), text);
 }
 
@@ -1488,7 +1486,7 @@ function referenceContext(map) {
 		byRepoPath.set(PREFIX + old, PREFIX + (target || ''));
 		const name = luaModuleName(old);
 		if (name) {
-			const root = old.startsWith('_shared/') ? '_shared' : old.split('/')[0];
+			const root = old.split('/')[0];
 			byLuaName.set(`${root}|${name}`, [old, target, luaModuleName(target, true)]);
 			// require("modules.keymap.init") names an init.lua with its stem; the
 			// new name keeps the stem only where the target is an init.lua too.
@@ -1505,7 +1503,7 @@ function referenceContext(map) {
 	for (const old of map.keys()) {
 		const name = luaModuleName(old);
 		if (!name) continue;
-		const root = old.startsWith('_shared/') ? '_shared' : old.split('/')[0];
+		const root = old.split('/')[0];
 		presentNames.add(`${root}|${name}`);
 		if (old.endsWith('/init.lua')) presentNames.add(`${root}|${name}.init`);
 	}
@@ -3377,7 +3375,7 @@ function sideBySide(files, maxDepth) {
 		const [tree, ...rest] = folder.split('/');
 		if (!Census.DRIVERS.includes(tree) || rest.length === 0 || rest.length > maxDepth) continue;
 		const rel = rest.join('/');
-		if (/^tests(\/|$)/.test(rel) || Census.exemptionOf(rel) || Census.exemptionOf(folder)) continue;
+		if (/^tests(\/|$)/.test(rel) || Census.exemptionOf(folder)) continue;
 		if (!rows.has(rel)) rows.set(rel, {});
 		rows.get(rel)[tree] = entries.size;
 	}
@@ -3418,14 +3416,12 @@ function mismatchList(census, sharedLua) {
 		);
 	return census.mismatches
 		.map((m) => {
-			let note = '';
-			if (declared(m)) note = ' — declared OS-specific';
-			else if (sharedLua.has(m.folder))
-				note = ' — the Lua drivers share it from `_shared/lua/' + m.folder + '/`';
-			else
-				note =
-					' — code exists on these drivers only; the counterpart gains the folder with its first file';
-			return `- \`${m.folder}\` on ${m.on.join(' + ')}${note}`;
+			const note = declared(m)
+				? 'declared OS-specific'
+				: sharedLua.has(m.folder)
+					? `the Lua drivers share it from \`_shared/lua/${m.folder}/\``
+					: 'code exists on these drivers only; the counterpart gains the folder with its first file';
+			return `- \`${m.folder}\` on ${m.on.join(' + ')} — ${note}`;
 		})
 		.join('\n');
 }
@@ -3540,12 +3536,7 @@ function main() {
 			'\n## Residual folders outside the bounds (tests)\n',
 			violationList(after, true),
 			'\n## Architecture folders on one or two drivers only, after the moves\n',
-			mismatchList(after, sharedLuaFolders([...map.values()].filter(Boolean))),
-			'\n## Lua module names both roots would answer\n',
-			'Both the driver root and `_shared/lua` are on `package.path`, so the first wins silently. Each of these is a driver shim that re-exports the shared module under the same name; the step that creates the collision retires the shim (callers already use that name) or renames it, and apply-step.cjs refuses until it does.\n',
-			luaCollisions([...map.values()].filter(Boolean))
-				.map((c) => `- \`${c.name}\` — \`${c.file}\``)
-				.join('\n')
+			mismatchList(after, sharedLuaFolders([...map.values()].filter(Boolean)))
 		].join('\n')
 	);
 	// Moved and retired files only: every other tracked file stays where it
@@ -3577,7 +3568,6 @@ function main() {
 	const outside = ['ci-workflow', 'packaging-manifest', 'build', 'tooling', 'repo-test', 'other'];
 	const byFile = new Map();
 	for (const r of refs) {
-		if (!outside.includes(r.category)) continue;
 		const key = `${r.category}\t${r.file}`;
 		if (!byFile.has(key)) byFile.set(key, new Set());
 		byFile.get(key).add(r.step);
