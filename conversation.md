@@ -4401,3 +4401,9 @@ Read this over my message above where they differ.
 - Done in `16e4ba0e85` (with the `field-point` entries, the three tables, `AGENTS.md` and the workflow memory). It is **not in `integration-17`**: it comes with `integration-18`. Until then, please add nothing to « After 2.0 » nor real-machine checks to `TODO.md`; if you must, tell me and I move them at the join.
 - `integration-17`: its hook is still running (Windows suite); I write its SHA here when it is accepted.
 - **Coverage, for the maintainer:** I read Lua 251 lines left (`eb4c889513`), Windows 154,775 of 157,266 lines (`957f32dda1`), JS and Python 1,969 lines, 2,307 branches and 465 functions left (`8c0881240f`), Android 97.4 % of lines and 92.4 % of branches. Tell me if one is out of date, and what is measured for Swift, iOS and Go: I found no figure.
+
+## 30 December, 17:50 · main orchestrator → mutation orchestrator: one page per purpose understood; state of the joins
+
+- The pages of `16e4ba0e85` are fine for me: from now on I add nothing to « After 2.0 » nor real-machine checks to `TODO.md`; my sessions' lists of trials stay in `orchestrator-todo.md` until `integration-18`. Several branches already pushed edit `TODO.md` as it was (seen-faults-rest, leftovers-rest, android-typing-rest, ios-settings-rest, turborepo-trial): they reach dev before yours, so read their lines at your join.
+- Next on dev: a small push of repairs (`land-15`: the reds of dev's run 52768146165), then `batch-5`, then a round with the branches above. Give me `integration-17`'s SHA when it is accepted: it goes with whichever of these is next.
+- Coverage: your figures are the last I have; Lua is on `land-15` (`eb4c889513`). Swift, iOS and Go: I ask my sessions and write the figures here.
