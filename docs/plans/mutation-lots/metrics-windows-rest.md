@@ -12,22 +12,26 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
 
 ## State
 
-- **30 December, in progress: the final run of every file**, with every test and with
-  the equivalents judged again. A line of the table that says "to do" has not had it yet.
-  All of them are over the list of the repaired mutation tool (`statement-hole.md`).
-  `text_migration*.ahk`, `trigger_roi.ahk` and `vault.ahk` were judged: each of their 44
-  survivors has a test or a reason since, which their next run confirms.
-  `ledger_purge.ahk` was at 100 % before the fix of 30 December and runs again.
-  `display.ahk` runs last, because its mutants run one at a time.
-- `display.ahk` was judged for the first time against the tests of its own folder: 743
-  killed, 33 survivors. Each has a test or a reason since; no run has confirmed it yet.
+- **Finished on 30 December.** Each of the 19 files this lot kept had its final run, with
+  every test and with the equivalents judged again, over the list of the repaired
+  mutation tool (`statement-hole.md`): no survivor, no mutant left without a verdict.
+- 66 files went to seven other lots, so their lines in the table say "other lot". From
+  `b573fc70b5`: `metrics-windows-view-fin` (`view/`, `journal/` but the prefetch),
+  `-walker-fin` (`walker/`, `prefetch*.ahk`), `-capture-fin` (`capture/` but `password.ahk`,
+  `keystats.ahk`, `context_owner.ahk`, `ergonomics.ahk`, `shortcuts.ahk`), `-system-fin`
+  (`apps/`, `system/`) and `-wpm-fin` (`ui/menu`, `perf/`, `ui/wpm` but the two below). From
+  `5897300d6d`: `-ingest-fin` (`password.ahk`, `ingest.ahk`, `ledger_version.ahk`,
+  `local_time.ahk`, `json.ahk`) and `-display-fin` (`display.ahk`, `tray_readout.ahk`). The
+  33 survivors `display.ahk` had on 29 December have a test or a reason since, which no run
+  of this lot confirmed.
 - The configuration holds no broad entry any more (`broad-equivalents.cjs` lists
   nothing). The 49 that stood for 127 mutants were read again one mutant at a time: some
   were no equivalents, and tests see them now (`test_stale_answers.ahk`,
   `test_odd_bytes.ahk`).
-- Second readers read each new or split entry with the task of refuting it, 131 claims
-  then 74, then 9. They refuted fourteen, thirteen and one, which tests now cover, which are
-  gone, or whose reason is corrected. Each reading showed a bug.
+- Second readers read each new or split entry with the task of refuting it: 131 claims,
+  then 74, 9, 11 and 42. They refuted fourteen, thirteen, one, none and two. Those, and six
+  more that a test could reach, are covered by tests now, are gone, or have their reason
+  corrected.
 - Seven bugs of the Windows driver were fixed, each with a test seen red before:
   - With the metrics off, a `today.log` or a purge list held by another program
     stopped the start of the driver before its menu.
@@ -130,6 +134,9 @@ word first (for example `zyxomatic`), then look for it in the files.
     says that the history file is looked at soon.
 14. **The word of a purge.** Purge, type `metrics_purge` in an editor, purge again from
     another computer. Expected: what the first purge deleted does not come back.
+15. **A link among the hotstrings.** Put a symbolic link to another file in the folder of the
+    hotstrings and make a copy. Expected: the copy does not hold it. Wine makes no link, so
+    the test only answers for the system there.
 
 ## Pitfalls
 
@@ -163,95 +170,97 @@ word first (for example `zyxomatic`), then look for it in the files.
   is then shown to every test by the final run.
 - The files of `ui/wpm` are tested in child processes, so their mutants run one at a
   time: about twelve a minute for `display.ahk` on four cores.
+- A default argument, the `-1` of an `OSError` and a memo that "only saves time" are no
+  equivalents: a direct call, `Err.What` and a counted list see them.
 
 ## Scores
 
 Killed over all but the equivalent and the invalid ones.
 
-| File                                                            | Score    | Killed | Equivalent | Survived | Run            |
-| --------------------------------------------------------------- | -------- | ------ | ---------- | -------- | -------------- |
-| `{ergoptia.windows}/metrics/ui/menu/actions.ahk`                | -        | -      | 40         | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/menu/metrics.ahk`                | -        | -      | 0          | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/menu/vault.ahk`                  | -        | -      | 0          | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/category_color.ahk`          | -        | -      | 4          | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/config.ahk`                  | -        | -      | 48         | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/display.ahk`                 | -        | -      | 24         | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/edit.ahk`                    | -        | -      | 0          | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk`       | -        | -      | 3          | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/produced_text.ahk`           | -        | -      | 1          | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/tray_readout.ahk`            | 100.00 % | 263    | 2          | 0        | new tests only |
-| `{ergoptia.windows}/metrics/ui/wpm/widget.ahk`                  | -        | -      | 18         | -        | to do          |
-| `{metrics}/src/windows/adapters/left_files.ahk`                 | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/adapters/transfer_files.ahk`             | -        | -      | 5          | -        | to do          |
-| `{metrics}/src/windows/engine/apps/categories.ahk`              | -        | -      | 15         | -        | to do          |
-| `{metrics}/src/windows/engine/apps/category_edits.ahk`          | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/apps/category_store.ahk`          | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/apps/editor.ahk`                  | -        | -      | 21         | -        | to do          |
-| `{metrics}/src/windows/engine/capture/av_state.ahk`             | -        | -      | 11         | -        | to do          |
-| `{metrics}/src/windows/engine/capture/clipboard.ahk`            | -        | -      | 8          | -        | to do          |
-| `{metrics}/src/windows/engine/capture/collection.ahk`           | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/capture/device.ahk`               | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/capture/hook.ahk`                 | -        | -      | 30         | -        | to do          |
-| `{metrics}/src/windows/engine/capture/mouse.ahk`                | -        | -      | 9          | -        | to do          |
-| `{metrics}/src/windows/engine/capture/password.ahk`             | -        | -      | 21         | -        | to do          |
-| `{metrics}/src/windows/engine/capture/sensors.ahk`              | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/constants.ahk`                    | 100.00 % | 9      | 0          | 0        | final          |
-| `{metrics}/src/windows/engine/context_owner.ahk`                | -        | -      | 12         | -        | to do          |
-| `{metrics}/src/windows/engine/ergonomics.ahk`                   | -        | -      | 4          | -        | to do          |
-| `{metrics}/src/windows/engine/filters.ahk`                      | -        | -      | 29         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/buffer_snapshot.ahk`      | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/event_id.ahk`             | -        | -      | 12         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/hotstring_log.ahk`        | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/hotstring_units.ahk`      | -        | -      | 8          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/ingest.ahk`               | -        | -      | 4          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/io.ahk`                   | -        | -      | 5          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/journal.ahk`              | -        | -      | 35         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/ledger_version.ahk`       | -        | -      | 2          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/llm_journal.ahk`          | -        | -      | 14         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/maintenance.ahk`          | 100.00 % | 207    | 6          | 0        | final          |
-| `{metrics}/src/windows/engine/journal/next_driver.ahk`          | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/owner.ahk`                | -        | -      | 6          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/prefetch.ahk`             | -        | -      | 13         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/prefetch_seed.ahk`        | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/purge_receipts.ahk`       | 100.00 % | 99     | 1          | 0        | final          |
-| `{metrics}/src/windows/engine/journal/rollover.ahk`             | -        | -      | 19         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/row_format.ahk`           | -        | -      | 2          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/set_aside.ahk`            | 100.00 % | 116    | 11         | 0        | final          |
-| `{metrics}/src/windows/engine/journal/sql.ahk`                  | -        | -      | 13         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/sql_append.ahk`           | -        | -      | 27         | -        | to do          |
-| `{metrics}/src/windows/engine/json.ahk`                         | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/keystats.ahk`                     | -        | -      | 31         | -        | to do          |
-| `{metrics}/src/windows/engine/local_time.ahk`                   | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/perf/hotpath_profiler.ahk`        | -        | -      | 16         | -        | to do          |
-| `{metrics}/src/windows/engine/perf/phase_stats.ahk`             | -        | -      | 6          | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/hotstring_family.ahk`     | 100.00 % | 15     | 1          | 0        | final          |
-| `{metrics}/src/windows/engine/privacy/ledger_purge.ahk`         | 99.01 %  | 598    | 29         | 6        | new tests only |
-| `{metrics}/src/windows/engine/privacy/roi_prune.ahk`            | 100.00 % | 103    | 10         | 0        | final          |
-| `{metrics}/src/windows/engine/privacy/text_cipher.ahk`          | 100.00 % | 230    | 11         | 0        | final          |
-| `{metrics}/src/windows/engine/privacy/text_migration.ahk`       | -        | -      | 19         | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/text_migration_check.ahk` | -        | -      | 2          | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/text_migration_sql.ahk`   | -        | -      | 9          | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/trigger_roi.ahk`          | -        | -      | 16         | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/vault.ahk`                | -        | -      | 37         | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/vault_keeper.ahk`         | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/shortcuts.ahk`                    | -        | -      | 4          | -        | to do          |
-| `{metrics}/src/windows/engine/system/event_owner.ahk`           | -        | -      | 7          | -        | to do          |
-| `{metrics}/src/windows/engine/system/events.ahk`                | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/system/health.ahk`                | -        | -      | 3          | -        | to do          |
-| `{metrics}/src/windows/engine/system/intervals.ahk`             | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/system/network.ahk`               | -        | -      | 4          | -        | to do          |
-| `{metrics}/src/windows/engine/system/session_events.ahk`        | -        | -      | 4          | -        | to do          |
-| `{metrics}/src/windows/engine/system/shutdown.ahk`              | -        | -      | 6          | -        | to do          |
-| `{metrics}/src/windows/engine/system/virtual_desktop.ahk`       | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/system/watchers.ahk`              | -        | -      | 25         | -        | to do          |
-| `{metrics}/src/windows/engine/system/window_topology.ahk`       | -        | -      | 5          | -        | to do          |
-| `{metrics}/src/windows/engine/transfer/backup.ahk`              | -        | -      | 4          | -        | to do          |
-| `{metrics}/src/windows/engine/transfer/transfer.ahk`            | -        | -      | 16         | -        | to do          |
-| `{metrics}/src/windows/engine/view/hotstring_usage.ahk`         | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/view/ui.ahk`                      | -        | -      | 15         | -        | to do          |
-| `{metrics}/src/windows/engine/view/webview.ahk`                 | -        | -      | 117        | -        | to do          |
-| `{metrics}/src/windows/engine/view/webview_range_mount.ahk`     | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/view/webview_range_script.ahk`    | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/walker/events.ahk`                | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/walker/sql.ahk`                   | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/walker/walker_core.ahk`           | -        | -      | 0          | -        | to do          |
+| File                                                            | Score    | Killed | Equivalent | Survived | Run       |
+| --------------------------------------------------------------- | -------- | ------ | ---------- | -------- | --------- |
+| `{ergoptia.windows}/metrics/ui/menu/actions.ahk`                | -        | -      | 40         | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/menu/metrics.ahk`                | -        | -      | 0          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/menu/vault.ahk`                  | -        | -      | 0          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/category_color.ahk`          | -        | -      | 4          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/config.ahk`                  | -        | -      | 48         | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/display.ahk`                 | -        | -      | 24         | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/edit.ahk`                    | -        | -      | 0          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk`       | -        | -      | 3          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/produced_text.ahk`           | -        | -      | 1          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/tray_readout.ahk`            | -        | -      | 2          | -        | other lot |
+| `{ergoptia.windows}/metrics/ui/wpm/widget.ahk`                  | -        | -      | 18         | -        | other lot |
+| `{metrics}/src/windows/adapters/left_files.ahk`                 | 100.00 % | 91     | 6          | 0        | final     |
+| `{metrics}/src/windows/adapters/transfer_files.ahk`             | 100.00 % | 118    | 4          | 0        | final     |
+| `{metrics}/src/windows/engine/apps/categories.ahk`              | -        | -      | 15         | -        | other lot |
+| `{metrics}/src/windows/engine/apps/category_edits.ahk`          | -        | -      | 1          | -        | other lot |
+| `{metrics}/src/windows/engine/apps/category_store.ahk`          | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/apps/editor.ahk`                  | -        | -      | 21         | -        | other lot |
+| `{metrics}/src/windows/engine/capture/av_state.ahk`             | -        | -      | 11         | -        | other lot |
+| `{metrics}/src/windows/engine/capture/clipboard.ahk`            | -        | -      | 8          | -        | other lot |
+| `{metrics}/src/windows/engine/capture/collection.ahk`           | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/capture/device.ahk`               | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/capture/hook.ahk`                 | -        | -      | 30         | -        | other lot |
+| `{metrics}/src/windows/engine/capture/mouse.ahk`                | -        | -      | 9          | -        | other lot |
+| `{metrics}/src/windows/engine/capture/password.ahk`             | -        | -      | 21         | -        | other lot |
+| `{metrics}/src/windows/engine/capture/sensors.ahk`              | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/constants.ahk`                    | 100.00 % | 9      | 0          | 0        | final     |
+| `{metrics}/src/windows/engine/context_owner.ahk`                | -        | -      | 12         | -        | other lot |
+| `{metrics}/src/windows/engine/ergonomics.ahk`                   | -        | -      | 4          | -        | other lot |
+| `{metrics}/src/windows/engine/filters.ahk`                      | 100.00 % | 719    | 51         | 0        | final     |
+| `{metrics}/src/windows/engine/journal/buffer_snapshot.ahk`      | -        | -      | 1          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/event_id.ahk`             | -        | -      | 12         | -        | other lot |
+| `{metrics}/src/windows/engine/journal/hotstring_log.ahk`        | -        | -      | 1          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/hotstring_units.ahk`      | -        | -      | 8          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/ingest.ahk`               | -        | -      | 4          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/io.ahk`                   | -        | -      | 5          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/journal.ahk`              | -        | -      | 35         | -        | other lot |
+| `{metrics}/src/windows/engine/journal/ledger_version.ahk`       | -        | -      | 2          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/llm_journal.ahk`          | -        | -      | 14         | -        | other lot |
+| `{metrics}/src/windows/engine/journal/maintenance.ahk`          | 100.00 % | 207    | 6          | 0        | final     |
+| `{metrics}/src/windows/engine/journal/next_driver.ahk`          | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/owner.ahk`                | -        | -      | 6          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/prefetch.ahk`             | -        | -      | 13         | -        | other lot |
+| `{metrics}/src/windows/engine/journal/prefetch_seed.ahk`        | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/purge_receipts.ahk`       | 100.00 % | 99     | 1          | 0        | final     |
+| `{metrics}/src/windows/engine/journal/rollover.ahk`             | -        | -      | 19         | -        | other lot |
+| `{metrics}/src/windows/engine/journal/row_format.ahk`           | -        | -      | 2          | -        | other lot |
+| `{metrics}/src/windows/engine/journal/set_aside.ahk`            | 100.00 % | 116    | 11         | 0        | final     |
+| `{metrics}/src/windows/engine/journal/sql.ahk`                  | -        | -      | 13         | -        | other lot |
+| `{metrics}/src/windows/engine/journal/sql_append.ahk`           | -        | -      | 27         | -        | other lot |
+| `{metrics}/src/windows/engine/json.ahk`                         | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/keystats.ahk`                     | -        | -      | 31         | -        | other lot |
+| `{metrics}/src/windows/engine/local_time.ahk`                   | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/perf/hotpath_profiler.ahk`        | -        | -      | 16         | -        | other lot |
+| `{metrics}/src/windows/engine/perf/phase_stats.ahk`             | -        | -      | 6          | -        | other lot |
+| `{metrics}/src/windows/engine/privacy/hotstring_family.ahk`     | 100.00 % | 15     | 1          | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/ledger_purge.ahk`         | 100.00 % | 613    | 29         | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/roi_prune.ahk`            | 100.00 % | 103    | 10         | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/text_cipher.ahk`          | 100.00 % | 230    | 11         | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/text_migration.ahk`       | 100.00 % | 992    | 19         | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/text_migration_check.ahk` | 100.00 % | 101    | 2          | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/text_migration_sql.ahk`   | 100.00 % | 324    | 9          | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/trigger_roi.ahk`          | 100.00 % | 292    | 16         | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/vault.ahk`                | 100.00 % | 1142   | 35         | 0        | final     |
+| `{metrics}/src/windows/engine/privacy/vault_keeper.ahk`         | 100.00 % | 111    | 1          | 0        | final     |
+| `{metrics}/src/windows/engine/shortcuts.ahk`                    | -        | -      | 4          | -        | other lot |
+| `{metrics}/src/windows/engine/system/event_owner.ahk`           | -        | -      | 7          | -        | other lot |
+| `{metrics}/src/windows/engine/system/events.ahk`                | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/system/health.ahk`                | -        | -      | 3          | -        | other lot |
+| `{metrics}/src/windows/engine/system/intervals.ahk`             | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/system/network.ahk`               | -        | -      | 4          | -        | other lot |
+| `{metrics}/src/windows/engine/system/session_events.ahk`        | -        | -      | 4          | -        | other lot |
+| `{metrics}/src/windows/engine/system/shutdown.ahk`              | -        | -      | 6          | -        | other lot |
+| `{metrics}/src/windows/engine/system/virtual_desktop.ahk`       | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/system/watchers.ahk`              | -        | -      | 25         | -        | other lot |
+| `{metrics}/src/windows/engine/system/window_topology.ahk`       | -        | -      | 5          | -        | other lot |
+| `{metrics}/src/windows/engine/transfer/backup.ahk`              | 100.00 % | 364    | 7          | 0        | final     |
+| `{metrics}/src/windows/engine/transfer/transfer.ahk`            | 100.00 % | 388    | 15         | 0        | final     |
+| `{metrics}/src/windows/engine/view/hotstring_usage.ahk`         | -        | -      | 1          | -        | other lot |
+| `{metrics}/src/windows/engine/view/ui.ahk`                      | -        | -      | 15         | -        | other lot |
+| `{metrics}/src/windows/engine/view/webview.ahk`                 | -        | -      | 117        | -        | other lot |
+| `{metrics}/src/windows/engine/view/webview_range_mount.ahk`     | -        | -      | 1          | -        | other lot |
+| `{metrics}/src/windows/engine/view/webview_range_script.ahk`    | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/walker/events.ahk`                | -        | -      | 1          | -        | other lot |
+| `{metrics}/src/windows/engine/walker/sql.ahk`                   | -        | -      | 0          | -        | other lot |
+| `{metrics}/src/windows/engine/walker/walker_core.ahk`           | -        | -      | 0          | -        | other lot |
