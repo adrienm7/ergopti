@@ -19,6 +19,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 const Loader = require('../../lib/hotstrings/hotstring-import.cjs');
+const { requireScripts } = require('./declared_scripts.cjs');
 const APP = require('../../lib/product/products.cjs').name('app', 'display');
 const { makeDocument, outline } = require('./mutation-import-wizard-dom.cjs');
 
@@ -32,7 +33,9 @@ function wizardScripts() {
 	const html = fs.readFileSync(path.join(UI, 'hotstring_editor', 'index.html'), 'utf8');
 	const found = [...html.matchAll(/<script src="\.\.\/(hotstring_import\/wizard[^"]*)"/g)];
 	assert.ok(found.length > 1, 'the editor page declares the dialog scripts');
-	return found.map((match) => match[1]);
+	const scripts = found.map((match) => match[1]);
+	requireScripts([...Loader.scripts(), ...scripts], ['plan/names.js', 'wizard/page.js']);
+	return scripts;
 }
 
 /** A text of the English locale as the editor resolves it. */

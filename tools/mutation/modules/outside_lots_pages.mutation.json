@@ -28,6 +28,7 @@
 			],
 			"tests": [
 				"{tools.test}/test-*{import,palette,remap,home-row,keyboard-map,keyboards-use,studio-try,metrics,wpm}*.cjs",
+				"{tools.test}/test-hotstrings-web-catalogue.cjs",
 				"{tools.test}/ui-pages/{pages,fixes}/{metrics,hotstring_palette,import_}*.test.cjs",
 				"{tools.test}/web-layout-editor-mutation/*{home?row,keyboard?map,layout?try}*.cjs",
 				"{packages}/features/{dictionary,hotstrings,tap-hold,keyboard-web}/tests/**",
@@ -98,7 +99,7 @@
 			"source": "const CAPACITY = 64; // system-api: the core's C interface writes at most this many bytes (lib.rs)",
 			"original": "64",
 			"replacement": "65",
-			"reason": "the core never writes over 24 signs and a minus (LONGEST in lib.rs): one more byte of room is never used"
+			"reason": "the core never writes over 24 bytes (LONGEST in lib.rs): one more byte of room is never used"
 		},
 		{
 			"file": "{packages}/core/ergopti-core/src/web/index.mjs",
@@ -176,7 +177,7 @@
 			"original": "100",
 			"replacement": "101",
 			"occurrence": 1,
-			"reason": "the errors of a day are a count, never negative: the accuracy is 100 at most without this ceiling"
+			"reason": "in a history the recorders wrote, errors are a count, never negative: the accuracy is 100 at most without this ceiling"
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
@@ -200,7 +201,7 @@
 			"original": "100",
 			"replacement": "101",
 			"occurrence": 1,
-			"reason": "the hourly charts: the errors of an hour are a count, never negative, so its accuracy is 100 at most without this ceiling"
+			"reason": "the hourly charts: in a history the recorders wrote, keys and errors are counts, never negative, so the accuracy is 100 at most without this ceiling"
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
@@ -208,7 +209,7 @@
 			"original": "100",
 			"replacement": "101",
 			"occurrence": 2,
-			"reason": "the charts of five minutes: the errors of a slot are a count, never negative, so its accuracy is 100 at most without this ceiling"
+			"reason": "the charts of five minutes: in a history the recorders wrote, keys and errors are counts, never negative, so the accuracy is 100 at most without this ceiling"
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
@@ -229,14 +230,14 @@
 			"source": "title: answer_text('rhythm', { hour: name(best.hour), next: name((best.hour + 1) % 24) }),",
 			"original": "24",
 			"replacement": "25",
-			"reason": "only 23 + 1 differs: hour 24 is midnight of the next day, written as hour 0 is"
+			"reason": "the hours are 0 to 23 (data.js builds them), so only 23 + 1 differs: hour 24 is midnight of the next day, written as hour 0 is"
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
 			"source": "day.chars > 0 ? (day[`${source}_chars`] / day.chars) * 100 : null",
 			"original": "day.chars > 0",
 			"replacement": "true",
-			"reason": "a share of no character is no finite number, and answer_days() leaves those out as it does null"
+			"reason": "the characters of a day are a count, never negative, and a share of 0 is no finite number: answer_days() leaves it out as it does null"
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
@@ -261,29 +262,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
-			"source": "totals[app] = (totals[app] || 0) + ms;",
-			"original": "0",
-			"replacement": "1",
-			"reason": "every total is one millisecond more: gatherParts() only ranks them, and their order is the same"
-		},
-		{
-			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
-			"source": "if (lead) leaders[lead[0]] = (leaders[lead[0]] || 0) + lead[1];",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "every total is one more: they only rank the types, and their order is the same"
-		},
-		{
-			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
-			"source": "if (column === 0) marks += map_label(0, y + HIGH - 6, label);",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "the label of a row is written once either way, at the same place: only its turn among the marks, which do not overlap, changes"
-		},
-		{
-			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
 			"source": "cell('app-name-cell', '').innerHTML =",
 			"original": "''",
 			"replacement": "'mutated'",
@@ -301,7 +279,7 @@
 			"source": "pairs.forEach((pair) => totals.set(pair[end], (totals.get(pair[end]) || 0) + pair.count));",
 			"original": "0",
 			"replacement": "1",
-			"reason": "every total is one more: they only rank the applications of a side, and their order is the same"
+			"reason": "the counts are whole numbers, so one more on each total keeps every order and every tie, and the totals only rank the applications of a side"
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",

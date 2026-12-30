@@ -17,6 +17,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const Loader = require('../../lib/hotstrings/hotstring-import.cjs');
+const { requireScripts } = require('./declared_scripts.cjs');
+
+requireScripts(Loader.scripts(), [
+	...['readers/files.js', 'readers/html.js', 'plan/names.js'],
+	'remap_import/core/settings.js'
+]);
 
 const { Import, Remap, catalog } = Loader.loadAll();
 

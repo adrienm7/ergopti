@@ -18,11 +18,16 @@ const path = require('node:path');
 const vm = require('node:vm');
 const Dom = require('./listbox-page-dom.cjs');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
+const { requireScripts } = require('./declared_scripts.cjs');
 
 const shared = require('../../lib/repo-paths.cjs').abs('ergoptia.shared');
 const PAGE = path.join(shared, 'ui/hotstring_palette');
 const HTML = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
 const PAGE_SCRIPTS = [...HTML.matchAll(/<script src="([a-z_/]+\.js)"/g)].map((m) => m[1]);
+requireScripts(PAGE_SCRIPTS, [
+	...['search/history.js', 'search/text.js', 'search.js'],
+	...['page/choice.js', 'page/view.js']
+]);
 const STRINGS = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.join(shared, 'core/i18n/data/locales/en.json'), 'utf8'))
 );
