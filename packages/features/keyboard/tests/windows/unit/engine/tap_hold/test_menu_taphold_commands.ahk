@@ -39,13 +39,13 @@ _THME_AssertWritesThenFollows(Seams, Command, Writer, Written, Followed, Unsaved
 	_THME_Record(Seams, Writer, Calls, "write", false)
 	AssertEqual(0, _THME_Unsaved.Length, "a written change says nothing")
 	AssertEqual(false, Command.Call())
-	AssertEqual("the tap-hold " . Unsaved, _THME_Joined(_THME_Unsaved), "a refused write is told")
+	AssertEqual("tap_hold." . Unsaved, _THME_Joined(_THME_Unsaved), "a refused write is told")
 	AssertEqual(Written, _THME_Joined(Calls), "a refused write follows nothing")
 }
 
 _THME_DisableKeyBody(Seams, Lines, TargetPath) {
 	_THME_AssertWritesThenFollows(Seams, _TH_MakeDisableFn("tab"), WriteTapHoldNative,
-		"write(tab)", "follow(key_disable, tab)", "clear of key 'tab'")
+		"write(tab)", "follow(key_disable, tab)", "clear:tab")
 	_THMG_AssertLogged(Lines, "INFO|TapHoldMenu|Menu disable action requested for key 'tab' (pid=" . DriverPid . ").")
 }
 Test("tap-hold menu: « nothing » empties the key, then follows", () => _THME_In(_THME_DisableKeyBody))
@@ -62,7 +62,7 @@ _THME_ApplyTapBody(Seams, Lines, TargetPath) {
 	Asked := []
 	_THME_Record(Seams, GestureEnsureActionParameter, Asked, "ask", true)
 	_THME_AssertWritesThenFollows(Seams, _TH_ApplyTap.Bind("caps_lock", "copy"), WriteTapHoldTap,
-		"write(caps_lock, copy)", "follow(tap_set, caps_lock)", "tap of key 'caps_lock'")
+		"write(caps_lock, copy)", "follow(tap_set, caps_lock)", "tap:caps_lock")
 	AssertEqual("ask(" . GestureBindingId("tap_hold", "caps_lock") . ", copy)", Asked[1], "the action's parameter first")
 	Applied := "INFO|TapHoldMenu|ApplyTap key='{1}' current='{2}' -> '{3}' (pid=" . DriverPid . ")."
 	_THMG_AssertLogged(Lines, Format(Applied, "caps_lock", "escape", "copy"))
@@ -92,7 +92,7 @@ _THME_ApplyDanceBody(Seams, Lines, TargetPath) {
 	_THME_Record(Seams, WriteTapDanceSlot, Calls, "write", false)
 	AssertEqual(false, _TH_ApplyDanceSlot("tab", "tap_action_2", "copy"))
 	AssertEqual("write(tab, tap_action_2, copy)", _THME_Joined(Calls), "a refused slot follows nothing")
-	AssertEqual("the tap-hold tap dance of key 'tab'", _THME_Joined(_THME_Unsaved), "and is told")
+	AssertEqual("tap_hold.tap_dance:tab", _THME_Joined(_THME_Unsaved), "and is told")
 }
 Test("tap-hold menu: a dance slot is filled, emptied or refused", () => _THME_In(_THME_ApplyDanceBody))
 

@@ -69,7 +69,7 @@ _THME_AssertPromptSteps(Command, Key, Asked, Saved, Followed, Lines, Errors, Uns
 	AssertEqual(0, _THME_Unsaved.Length, "nothing asked, or a written change, says nothing")
 	for Setter in [0, "1", 2] {
 		AssertEqual(false, Run(_THME_Typed("250"), Setter))
-		AssertEqual("the tap-hold " . Unsaved, _THME_Unsaved.Pop(), "a refused write is told")
+		AssertEqual("tap_hold." . Unsaved, _THME_Unsaved.Pop(), "a refused write is told")
 		AssertEqual(Asked . "; " . Saved, _THME_Joined(Calls), "a refused write follows nothing")
 	}
 	for Reload in [0, "1", 2]
@@ -79,7 +79,7 @@ _THME_AssertPromptSteps(Command, Key, Asked, Saved, Followed, Lines, Errors, Uns
 		AssertEqual(false, Run(Ports*))
 		AssertEqual("ERROR|TapHoldMenu|" . Errors[Index], Lines[-1])
 	}
-	AssertEqual("the tap-hold " . Unsaved, _THME_Joined(_THME_Unsaved), "a write that throws is told, once")
+	AssertEqual("tap_hold." . Unsaved, _THME_Joined(_THME_Unsaved), "a write that throws is told, once")
 }
 
 ; Fails unless Command refuses 1 in place of each of its Count adapters.
@@ -114,7 +114,7 @@ _THME_GlobalPromptBody(Seams, Lines, TargetPath) {
 		Asked := "ask(" . Prompt . ", " . _THME_Text("menu.tapholds.tap_hold_dialog_title") . ", w340 h160, 900)"
 		_THME_AssertPromptSteps(_TH_PromptGlobalDelay, "tap_hold.time_activation_seconds", Asked, "save(0.25)",
 			"follow(global_delay_set, )", Lines, ["The global delay prompt was refused: boom.",
-			"The global delay could not be saved: boom.", "Reload after the global delay failed: boom."], "global delay")
+			"The global delay could not be saved: boom.", "Reload after the global delay failed: boom."], "global_delay")
 		Calls := []
 		_THME_Record(Seams, Ui_InputBox, Calls, "ask", _THME_Typed("250"))
 		_THME_Record(Seams, WriteTapHoldGlobalDuration, Calls, "save")
@@ -148,7 +148,7 @@ _THME_ResetDelayBody(Seams, Lines, TargetPath) {
 	for Setter in [0, "1", 2] {
 		AssertEqual(false, Run(Setter))
 		AssertEqual("reset(tab)", _THME_Joined(Calls))
-		AssertEqual("the tap-hold delay reset of key 'tab'", _THME_Unsaved.Pop(), "a refused reset is told")
+		AssertEqual("tap_hold.delay_reset:tab", _THME_Unsaved.Pop(), "a refused reset is told")
 	}
 	for Reload in [0, "1", 2]
 		AssertEqual(false, Run(1, Reload))
@@ -187,7 +187,7 @@ _THME_KeyPromptBody(Seams, Lines, TargetPath) {
 	Followed := "follow(delay_set, caps_lock)"
 	_THME_AssertPromptSteps(_TH_PromptKeyDelay.Bind("caps_lock"), "tap_hold.keys.*.time_activation_seconds", Asked,
 		"save(caps_lock, 0.25, Map)", Followed, Lines, ["The per-key delay prompt was refused: boom.",
-		"The per-key delay could not be saved: boom.", "Reload after the per-key delay failed: boom."], "delay of key 'caps_lock'")
+		"The per-key delay could not be saved: boom.", "Reload after the per-key delay failed: boom."], "delay:caps_lock")
 	Calls := []
 	_THME_Record(Seams, Ui_InputBox, Calls, "ask", _THME_Typed("250"))
 	_THME_Record(Seams, WriteTapHoldDuration, Calls, "save")
@@ -228,7 +228,7 @@ _THME_KeyPromptSourceBody(Seams, Lines, TargetPath) {
 	AssertEqual(false, _TH_PromptKeyDelay("caps_lock"))
 	AssertEqual(1, Calls.Length, "the box opened, and nothing was written after it")
 	AssertEqual("WARNING|TapHoldMenu|The per-key delay source changed while its prompt was open.", Lines[-1])
-	AssertEqual("the tap-hold delay of key 'caps_lock'", _THME_Joined(_THME_Unsaved), "the typed delay is not dropped without a word")
+	AssertEqual("tap_hold.delay:caps_lock", _THME_Joined(_THME_Unsaved), "the typed delay is not dropped without a word")
 }
 ; What Body answers, or the message of what it throws.
 _THME_Outcome(Body) {
