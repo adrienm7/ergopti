@@ -76,6 +76,23 @@ assert.equal(
 	'skip',
 	'a case the host could not run is not a pass'
 );
+assert.deepEqual(
+	batches
+		.joinResults(
+			`core\t${root}unit\\a.ahk\tinner\ncore\t${root}unit\\a.ahk\touter`,
+			[
+				'not ok 1 - inner — expected 1',
+				'not ok 2 - outer — the child wrote:',
+				'ok 1 - its own test'
+			].join('\n')
+		)
+		.map(({ status, detail }) => [status, detail]),
+	[
+		['fail', '— expected 1'],
+		['fail', '— the child wrote:']
+	],
+	'a result quoted in a failure message is not the result of the test with that ordinal'
+);
 
 const batch = ['unit/a.ahk', 'unit/b.ahk', 'unit/c.ahk'];
 const crash = { tests: joined, empty: false, status: 5, stopped: null, output: 'boom' };
