@@ -19,7 +19,8 @@ const spaced = (text) => text.replace(/[\u00a0\u202f]/g, ' ');
 const upTo = (count) => Array.from({ length: count }, (_, at) => at);
 const MINUTE = 60000;
 const HOUR = 60 * MINUTE;
-const U = 'ui_apps.';
+// Joined: a prefix written whole would read as a use of every text under it.
+const U = ['ui_apps', ''].join('.');
 /** The texts that take values; every other key reads as itself. */
 const TEXTS = {
 	[`${U}boxplot_tip`]: '{n} / {q1} / {med} / {q3}',

@@ -21,8 +21,9 @@ const { readAnswers } = require('../support/metrics_answers_page.cjs');
 const { createSuite } = require('../support/mutation-suite.cjs');
 
 const { test, run } = createSuite('metrics-typing-answers');
-const U = 'ui_typing.';
-const A = 'ui_typing.answer.';
+// Joined: a prefix written whole would read as a use of every text under it.
+const U = ['ui_typing', ''].join('.');
+const A = ['ui_typing', 'answer', ''].join('.');
 
 /** The typing page over a state; ask(view) reads a whole answer. */
 function typing(state = {}) {

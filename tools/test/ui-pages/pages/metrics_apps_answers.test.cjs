@@ -21,8 +21,9 @@ const { readAnswers } = require('../support/metrics_answers_page.cjs');
 const { createSuite } = require('../support/mutation-suite.cjs');
 
 const { test, run } = createSuite('metrics-apps-answers');
-const U = 'ui_apps.';
-const A = 'ui_apps.answer.';
+// Joined: a prefix written whole would read as a use of every text under it.
+const U = ['ui_apps', ''].join('.');
+const A = ['ui_apps', 'answer', ''].join('.');
 const MINUTE = 60000;
 const HOUR = 60 * MINUTE;
 

@@ -11,6 +11,7 @@ import HotstringEditor from '../../../src/web/HotstringEditor.svelte';
 import { emptyDraft } from '../../../src/web/editor_model.js';
 import { serializeHotstrings } from '../../../src/web/toml.js';
 import type { Hotstring } from '../../../src/web/types.js';
+import { chooseFile } from './choose_file.js';
 
 const of = (trigger: string): Hotstring => ({ ...emptyDraft(), trigger, output: `${trigger}!` });
 let app: Record<string, unknown> | null = null;
@@ -48,14 +49,7 @@ function open(triggers = ['one', 'two', 'three']) {
 		)!.firstElementChild as HTMLInputElement;
 		box.checked = replace;
 		box.dispatchEvent(new Event('change', { bubbles: true }));
-		const input = target.querySelector('input[type=file]') as HTMLInputElement;
-		const file = new File([text], 'h.toml');
-		// jsdom's File has no text(); every browser has it.
-		Object.defineProperty(file, 'text', { value: async () => text });
-		Object.defineProperty(input, 'files', { value: [file], configurable: true });
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await new Promise((resolve) => setTimeout(resolve, 0));
-		flushSync();
+		await chooseFile(target, text);
 	};
 	const saved = () =>
 		Object.fromEntries(
