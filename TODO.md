@@ -507,6 +507,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
+  - [ ] **Then mutation again:** a file outside every lot or changed for the coverage gets its verdict
+        (`run.cjs --file=<glob>`), and a listed equivalent on a line no test ran is judged again with the new test.
+  - [ ] **The phones are in no mutation lot** (30 December): Java of Android and Swift of the iPhone; `run.cjs` reads
+        neither. To decide with the maintainer: before 2.0 or after.
 
 ## Maintainer decisions pending
 
