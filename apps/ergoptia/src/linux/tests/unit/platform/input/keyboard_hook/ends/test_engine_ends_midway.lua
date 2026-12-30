@@ -53,6 +53,24 @@ helpers.describe("keyboard hook: an engine taken out as it answers", function()
 		end)
 	end)
 
+	helpers.it("leaves the key it was reading to the hand", function()
+		for _, custody in ipairs({ true, false }) do
+			for _, rows in ipairs({ { { code = S, value = 1, holder = "h" } }, false }) do
+				local session
+				local engine = Engines.new({ process = function()
+					session.hook.set_remapper(nil)
+					return rows or nil, "launch", "binding"
+				end }, { has_combinations = false, take_custody = custody and function() return {} end or nil })
+				local taps = 0
+				Dispatch.session({ engine = engine, on_tap = function() taps = taps + 1 end }, function(s)
+					session = s
+					s.type({ A, 1 }, { A, 0 })
+					assert_eq({ s.wire, taps, s.hook.isRunning() }, { { "30:1", "30:0" }, 0, true })
+				end)
+			end
+		end
+	end)
+
 	helpers.it("asks no more for a keymap it was about to select", function()
 		Dispatch.session(nil, function(s)
 			local asked = 0

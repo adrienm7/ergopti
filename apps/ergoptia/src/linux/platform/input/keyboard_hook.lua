@@ -2572,8 +2572,11 @@ local function _dispatch_event(ev, source)
 			Perf.count("taphold.processed")
 			_buffer_dispatch = previous_buffer
 			if not called then error(rows,0) end
-			out,tap,binding,frame=rows,requested,selected,owned_frame
-			if _remapper.take_custody then custody = _remapper:take_custody() end
+			-- An engine taken out as it answered has let everything go: its answer goes with it.
+			if _remapper == original_engine then
+				out,tap,binding,frame=rows,requested,selected,owned_frame
+				if original_engine.take_custody then custody = original_engine:take_custody() end
+			end
 		end
 		local consuming = _armed_input
 		if consuming and _input_ports.input_owner_state(consuming.issuer) == "consumed" then consuming.consumed = true end
