@@ -236,16 +236,16 @@ test('a receipt naming a file the step removed stops it, another holder does not
 });
 
 const upper = (source) => sha256(source.toUpperCase());
-const entry = { file: 'holder', source: 'src', derive: upper };
+const entry = { file: 'holder', source: 'origin', derive: upper };
 
 test('a derived pin is computed again from its source', (t) => {
-	const repo = plant(t, { src: 'a\n', holder: `${upper('a\n')} ${upper('a\n')}\n`, b: 'b\n' });
+	const repo = plant(t, { origin: 'a\n', holder: `${upper('a\n')} ${upper('a\n')}\n`, b: 'b\n' });
 	const derivedBefore = deriveAll({ root: repo.root, entries: [entry], pinned: true });
 	assert.deepEqual(derivedBefore, { holder: upper('a\n') });
 	const run = (more) => repin({ root: repo.root, derived: [entry], derivedBefore, ...more });
 	assert.deepEqual(run(), [], 'an unchanged source changes nothing');
 	repo.move('holder', 'x/holder');
-	repo.write('src', 'c\n');
+	repo.write('origin', 'c\n');
 	const moves = new Map([['holder', 'x/holder']]);
 	assert.equal(run({ moves, write: false }).length, 1);
 	assert.equal(repo.read('x/holder'), `${upper('a\n')} ${upper('a\n')}\n`);
@@ -261,9 +261,9 @@ test('a derived pin is computed again from its source', (t) => {
 });
 
 test('one holder may pin a file and a derived value', (t) => {
-	const repo = plant(t, { src: 'a\n', holder: `${upper('a\n')} ${sha256('a\n')}\n` });
+	const repo = plant(t, { origin: 'a\n', holder: `${upper('a\n')} ${sha256('a\n')}\n` });
 	const derivedBefore = deriveAll({ root: repo.root, entries: [entry] });
-	repo.write('src', 'c\n');
+	repo.write('origin', 'c\n');
 	assert.deepEqual(repin({ root: repo.root, derived: [entry], derivedBefore }), [
 		{
 			file: 'holder',
@@ -276,17 +276,17 @@ test('one holder may pin a file and a derived value', (t) => {
 });
 
 test('a derivation gets the source, the holder, a loader and the source path', (t) => {
-	const repo = plant(t, { src: 's\n', holder: 'h\n', 'lib/x.cjs': 'module.exports = 7;\n' });
+	const repo = plant(t, { origin: 's\n', holder: 'h\n', 'lib/x.cjs': 'module.exports = 7;\n' });
 	let given;
 	const derive = (source, holder, lib, sourcePath) => {
 		given = [source, holder, lib('lib/x.cjs'), sourcePath];
 		return 'h';
 	};
 	deriveAll({ root: repo.root, entries: [{ ...entry, derive }], pinned: true });
-	assert.deepEqual(given, ['s\n', 'h\n', 7, repo.at('src')]);
+	assert.deepEqual(given, ['s\n', 'h\n', 7, repo.at('origin')]);
 	assert.throws(
 		() => deriveAll({ root: repo.root, entries: [{ ...entry, derive: () => null }] }),
-		/holder cannot be derived from src/
+		/holder cannot be derived from origin/
 	);
 	const wrong = { root: repo.root, entries: [{ ...entry, derive: () => 'z' }] };
 	assert.deepEqual(deriveAll(wrong), { holder: 'z' });
@@ -296,11 +296,12 @@ test('a derivation gets the source, the holder, a loader and the source path', (
 test('a file an earlier step moved is found through the committed move map', (t) => {
 	const map = repoPaths.rel('docs', 'design', 'structure-plan', 'move-map.tsv');
 	const repo = plant(t, {
-		[map]: 'old\tnew\tstep\nw/src\tx/src\tS01\nw/holder\tx/holder\tS02\nw/lost\tx/lost\tS03\n',
-		'x/src': 'a\n',
+		[map]:
+			'old\tnew\tstep\nw/origin\tx/origin\tS01\nw/holder\tx/holder\tS02\nw/lost\tx/lost\tS03\n',
+		'x/origin': 'a\n',
 		'y/holder': `${upper('a\n')}\n`
 	});
-	const entries = [{ ...entry, source: 'w/src', file: 'w/holder' }];
+	const entries = [{ ...entry, source: 'w/origin', file: 'w/holder' }];
 	// The step under way moved the holder once more.
 	const moves = new Map([['x/holder', 'y/holder']]);
 	assert.deepEqual(deriveAll({ root: repo.root, entries, moves, pinned: true }), {
@@ -308,7 +309,7 @@ test('a file an earlier step moved is found through the committed move map', (t)
 	});
 	for (const source of ['w/lost', 'w/never'])
 		assert.throws(
-			() => deriveAll({ root: repo.root, entries: [{ ...entry, source, file: 'x/src' }] }),
+			() => deriveAll({ root: repo.root, entries: [{ ...entry, source, file: 'x/origin' }] }),
 			new RegExp(`derived pin names a missing file ${source}$`)
 		);
 });
@@ -332,17 +333,17 @@ test('a file moved as it was changes no pin and asks for no requalification', (t
 });
 
 test('without the values recorded before the step, no derived pin is touched', (t) => {
-	const repo = plant(t, { src: 'a\n', holder: `${upper('a\n')}\n` });
-	repo.write('src', 'c\n');
+	const repo = plant(t, { origin: 'a\n', holder: `${upper('a\n')}\n` });
+	repo.write('origin', 'c\n');
 	assert.deepEqual(repin({ root: repo.root, derived: [entry], requalify: [] }), []);
 	assert.equal(repo.read('holder'), `${upper('a\n')}\n`);
 });
 
 test('a pin of a file that holds a derived pin follows it too', (t) => {
 	const holder = `${upper('a\n')}\n`;
-	const repo = plant(t, { src: 'a\n', holder, pin: `${sha256(holder)}\n` });
+	const repo = plant(t, { origin: 'a\n', holder, pin: `${sha256(holder)}\n` });
 	const derivedBefore = deriveAll({ root: repo.root, entries: [entry] });
-	repo.write('src', 'c\n');
+	repo.write('origin', 'c\n');
 	repin({ root: repo.root, derived: [entry], derivedBefore });
 	assert.equal(repo.read('pin'), `${sha256(`${upper('c\n')}\n`)}\n`);
 });
