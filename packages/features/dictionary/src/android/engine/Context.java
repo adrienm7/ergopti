@@ -31,11 +31,18 @@ public final class Context {
 	private final int cut;
 	private final String opening;
 
+	/** The signs that a capital goes through, as Shift does: quotes, brackets and what opens a Spanish sentence. */
+	private static final String CROSSED = "\"'’‘“”„‚‹›«»()[]{}¿¡";
+
+	/** Whether the next word takes a capital. */
+	private final boolean capital;
+
 	public Context(String first, String second, String typed) {
-		this("", first, second, typed, Collections.<String>emptyList(), 0, second);
+		this("", first, second, typed, Collections.<String>emptyList(), 0, second, false);
 	}
 
-	private Context(String third, String first, String second, String typed, List<String> earlier, int cut, String opening) {
+	private Context(String third, String first, String second, String typed, List<String> earlier, int cut, String opening,
+			boolean capital) {
 		this.third = third;
 		this.first = first;
 		this.second = second;
@@ -43,6 +50,7 @@ public final class Context {
 		this.earlier = earlier;
 		this.cut = cut;
 		this.opening = opening;
+		this.capital = capital;
 	}
 
 	/**
@@ -75,6 +83,7 @@ public final class Context {
 		String previous = START;
 		String opening = START;
 		int first = 0;
+		boolean capital = true;
 		int i = 0;
 		while (i < before.length()) {
 			char c = before.charAt(i);
@@ -90,9 +99,11 @@ public final class Context {
 					older = previous;
 					previous = head + Letters.APOSTROPHE;
 					earlier.add(previous);
+					capital = false;
 					word = word.substring(mark + 1);
 				}
-				if (end == before.length()) return at(oldest, older, previous, word, earlier, first, opening);
+				if (end == before.length()) return at(oldest, older, previous, word, earlier, first, opening, capital);
+				capital = false;
 				if (word.isEmpty()) continue;
 				String lower = letters.toLower(word);
 				oldest = older;
@@ -117,15 +128,42 @@ public final class Context {
 				opening = previous;
 				first = earlier.size();
 			}
+			capital = isCapitalAfter(before, i, shortened, capital);
 			i++;
 		}
-		return at(oldest, older, previous, "", earlier, first, opening);
+		return at(oldest, older, previous, "", earlier, first, opening, capital);
 	}
 
 	private static Context at(String oldest, String older, String previous, String typed, List<String> earlier, int cut,
-			String opening) {
+			String opening, boolean capital) {
 		String first = known(older, previous);
-		return new Context(first.isEmpty() ? "" : known(oldest, first), first, previous, typed, earlier, cut, opening);
+		return new Context(first.isEmpty() ? "" : known(oldest, first), first, previous, typed, earlier, cut, opening, capital);
+	}
+
+	/**
+	 * Whether a word takes a capital after the sign at a place, as Shift does: what « : », « ; » or dots leave open goes on
+	 * in small letters although it is ranked as a start, and a French quote after « : » opens a sentence.
+	 *
+	 * @param was Whether it did before that sign, which spaces and the signs of CROSSED leave as it was.
+	 */
+	private static boolean isCapitalAfter(String before, int at, String[] shortened, boolean was) {
+		char c = before.charAt(at);
+		if (c == '.') return !before.startsWith("...", Math.max(0, at - 2)) && !isShortened(before, at, shortened);
+		if ("!?\n".indexOf(c) >= 0) return true;
+		if (c == '«') return was || followsColon(before, at);
+		return was && (isSpace(c) || CROSSED.indexOf(c) >= 0);
+	}
+
+	/** Whether « : » stands before a sign; asked only where no capital is due, so that something other than a space does. */
+	private static boolean followsColon(String before, int at) {
+		int i = at - 1;
+		while (isSpace(before.charAt(i))) i--;
+		return before.charAt(i) == ':';
+	}
+
+	/** Whether it is a space, those that do not break included. */
+	private static boolean isSpace(char c) {
+		return Character.isWhitespace(c) || c == '\u00a0' || c == '\u202f';
 	}
 
 	/** Whether the dot at a place only shortens what stands before it. */
@@ -149,17 +187,22 @@ public final class Context {
 
 	/** The same place in the text with other letters typed. */
 	Context typing(String letters) {
-		return new Context(third, first, second, letters, earlier, cut, opening);
+		return new Context(third, first, second, letters, earlier, cut, opening, capital);
 	}
 
 	/** The context of the previous word, for another one in its place; what stood further away is forgotten. */
 	Context ofPrevious() {
 		String previous = first.isEmpty() ? BREAK : first;
-		return new Context("", third, previous, "", Collections.<String>emptyList(), 0, previous);
+		return new Context("", third, previous, "", Collections.<String>emptyList(), 0, previous, false);
 	}
 
 	/** Whether the next word starts a sentence. */
 	public boolean startsSentence() {
 		return second.equals(START);
+	}
+
+	/** Whether the next word takes a capital: not each start does, « : » and « … » are followed by small letters. */
+	public boolean takesCapital() {
+		return capital;
 	}
 }

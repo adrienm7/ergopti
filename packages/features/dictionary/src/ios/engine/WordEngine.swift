@@ -497,7 +497,7 @@ public final class WordEngine {
 		}
 		offerLearned(places, learnedAfter, typed, &offers)
 		offers.remove(typed)
-		if typed.isEmpty, context.startsSentence { shape = .title }
+		if typed.isEmpty, context.takesCapital { shape = .title }
 		let likely = offers.ranked().prefix { $0.score >= offeredScore[strength]! }
 		return likely.lazy.filter { self.isOffered($0.shown, typed: context.typed) }.prefix(count).map {
 			Suggestion(text: WordEngine.text(letters.write($0.shown, shape)), score: $0.score)
@@ -989,7 +989,7 @@ public final class WordEngine {
 			guard let whole = shorthands[vocabulary.language]?[typed],
 				languages.count < 2 || behind(vocabulary, context) <= 0
 			else { continue }
-			let written = shape != .lower || context.startsSentence ? letters.write(whole, .title) : whole
+			let written = shape != .lower || context.takesCapital ? letters.write(whole, .title) : whole
 			return written == context.typed ? nil : Correction(text: WordEngine.text(written), kind: .edit)
 		}
 		return nil
@@ -1123,7 +1123,7 @@ public final class WordEngine {
 			best.score - max(0, meant ?? 0) >= marginSign[strength], !contest.isClose(marginSign[strength])
 		else { return nil }
 		let isShifted = plain != sign && !WordEngine.isApostrophe(sign)
-		let isCapital = at == 0 && (isShifted || context(text[..<start]).startsSentence)
+		let isCapital = at == 0 && (isShifted || context(text[..<start]).takesCapital)
 		return Correction(text: WordEngine.text(isCapital ? letters.write(best.shown, .title) : best.shown), kind: kind)
 	}
 

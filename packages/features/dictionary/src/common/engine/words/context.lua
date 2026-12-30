@@ -92,8 +92,14 @@ end
 
 local SENTENCE_ENDS = unit_set(".!?…:;\n")
 local BREAKS = unit_set(",()«»\"“”–—")
+--- What a word takes a capital after, as Shift does, and the signs that the capital goes through.
+local CAPITAL_AFTER = unit_set("!?\n")
+local CROSSED = unit_set("\"'’‘“”„‚‹›«»()[]{}¿¡")
 local DOT = 0x2E
 local ELLIPSIS = 0x2026
+local COLON = 0x3A
+local FRENCH_QUOTE = 0xAB
+local NO_BREAK = { [0xA0] = true, [0x202F] = true }
 
 
 
@@ -112,10 +118,11 @@ local ELLIPSIS = 0x2026
 --- @param earlier table|nil The words of the text before, in lower case, the last one last.
 --- @param cut integer|nil How many of these stand before the current stretch of words.
 --- @param opening string|nil The mark that opened that stretch.
+--- @param capital boolean|nil Whether the next word takes a capital; no by default.
 --- @return table
-function M.new(third, first, second, typed, earlier, cut, opening)
+function M.new(third, first, second, typed, earlier, cut, opening, capital)
 	return setmetatable({ third = third, first = first, second = second, typed = typed, earlier = earlier or {},
-		cut = cut or 0, opening = opening or second }, Context)
+		cut = cut or 0, opening = opening or second, capital = capital or false }, Context)
 end
 
 --- The older word counts only beside a real previous word.
@@ -127,7 +134,7 @@ end
 local function at(read, typed)
 	local first = known(read.older, read.previous)
 	return M.new(first == "" and "" or known(read.oldest, first), first, read.previous, typed, read.earlier, read.cut,
-		read.opening)
+		read.opening, read.capital)
 end
 
 local function lower_unit(unit)
@@ -175,6 +182,7 @@ local function read_word(units, i, read, elisions, letters)
 		if not head or not contains(elisions, head) then break end
 		read.oldest, read.older, read.previous = read.older, read.previous, head .. APOSTROPHE
 		read.earlier[#read.earlier + 1] = read.previous
+		read.capital = false
 		word = word:sub(mark + #APOSTROPHE)
 		mark = word:find(APOSTROPHE, 1, true)
 	end
@@ -184,6 +192,28 @@ end
 --- Opens a stretch of words after a mark.
 local function open_after(read, mark)
 	read.opening, read.cut = mark, #read.earlier
+end
+
+local function is_space(unit)
+	return M.is_whitespace(unit) or NO_BREAK[unit] or false
+end
+
+--- Whether the sign before a place (from 0), spaces aside, is a colon.
+local function follows_colon(units, at)
+	while at > 0 and is_space(units[at]) do at = at - 1 end
+	return units[at] == COLON
+end
+
+--- Whether a word takes a capital after the sign at a place (from 0). Spaces and the signs of CROSSED
+--- change nothing; a French quote after « : » opens a sentence.
+local function is_capital_after(units, i, read, shortened)
+	local c = units[i + 1]
+	if c == DOT then
+		return not (i >= 2 and units[i] == DOT and units[i - 1] == DOT) and not is_shortened(units, i, shortened)
+	end
+	if CAPITAL_AFTER[c] then return true end
+	if c == FRENCH_QUOTE then return read.capital or follows_colon(units, i) end
+	return read.capital and (is_space(c) or CROSSED[c] or false)
 end
 
 --- Reads a sign: the end of a sentence, or what cuts it.
@@ -212,13 +242,16 @@ end
 function M.of(before, elisions, shortened, letters)
 	local units = Text.units(before)
 	local length = #units
-	local read = { earlier = {}, oldest = "", older = "", previous = M.START, opening = M.START, cut = 0 }
+	local read = {
+		earlier = {}, oldest = "", older = "", previous = M.START, opening = M.START, cut = 0, capital = true
+	}
 	local i = 0
 	while i < length do
 		if is_letter(units[i + 1]) then
 			local stop, word = read_word(units, i, read, elisions, letters)
 			i = stop
 			if stop == length then return at(read, word) end
+			read.capital = false
 			if word ~= "" then
 				local lower = letters:to_lower(word)
 				read.oldest, read.older, read.previous = read.older, read.previous, lower or M.BREAK
@@ -226,6 +259,7 @@ function M.of(before, elisions, shortened, letters)
 			end
 		else
 			read_sign(units, i, read, shortened)
+			read.capital = is_capital_after(units, i, read, shortened)
 			i = i + 1
 		end
 	end
@@ -243,7 +277,8 @@ end
 
 --- The same place in the text with other letters typed.
 function Context:typing(letters)
-	return M.new(self.third, self.first, self.second, letters, self.earlier, self.cut, self.opening)
+	return M.new(self.third, self.first, self.second, letters, self.earlier, self.cut, self.opening,
+		self.capital)
 end
 
 --- A word before the typed one, 0 for the previous one: START or BREAK where the stretch of words begins, « » beyond it.
@@ -268,6 +303,11 @@ end
 --- Whether the next word starts a sentence.
 function Context:starts_sentence()
 	return self.second == M.START
+end
+
+--- Whether the next word takes a capital: not each start does, « : » and « … » are followed by small letters.
+function Context:takes_capital()
+	return self.capital
 end
 
 --- A key that tells two places apart for what the words before say.
