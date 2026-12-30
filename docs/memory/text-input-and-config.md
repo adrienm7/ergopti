@@ -789,7 +789,10 @@ to `typography.cases.json`. A driver asks it after the hotstrings, the repeat ke
 and the dictionary, and sends its edit as an ordinary hotstring result. Two traps:
 the hotstring buffer forgets text while the caret stays (three seconds' pause, a
 final hotstring, Enter), so every such reset calls the layer's `hold`, and every
-caret move its `forget`; and a no-break space counts as a letter for the matchers,
+caret move its `forget`, said where the driver's buffer is emptied (`_HSE_ForgetText`,
+`typed_word_owner.lua`, `engine:reset`) and where an option keeps the word open. An
+empty buffer alone does not tell a moved caret from an erased letter, so Backspace says
+when it emptied the buffer (`typography_pause.cases.json`). And a no-break space counts as a letter for the matchers,
 so after `«` and its space the buffer restarts at a word start (`opens_word`). The
 settings leaf is `active`, because Windows reads a section with an `enabled` leaf
 as one alpha feature. A rule change goes to the three engines with a vector. The marks

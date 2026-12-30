@@ -1,0 +1,139 @@
+{
+	"_comment": "What typography while typing still knows once a pause made the hotstrings forget the text and Backspace emptied what was typed since (design page typography.md). Replayed through the key callbacks of the Windows, macOS and Linux drivers. `keys` is typed one character at a time in an empty text, French, every kind on. Six characters are commands: ⏸ a pause longer than hotstrings.idle_reset_seconds, ⌫ Backspace, ⌖ a click, ← an arrow key, ⧉ another window takes the focus, ⌘ a shortcut that types nothing. The last four move the caret to a text nobody read; `screen` leaves them out and shows what was typed. `arrow_resets_word` false keeps the word open across an arrow. `hotstrings` are the entries of the case, which fire on their last character, inside a word too.",
+	"cases": [
+		{
+			"id": "apostrophe",
+			"keys": "l⏸a⌫'",
+			"screen": "l’"
+		},
+		{
+			"id": "apostrophe_after_several_erased",
+			"keys": "l⏸ab⌫⌫'",
+			"screen": "l’"
+		},
+		{
+			"id": "apostrophe_after_two_corrections",
+			"keys": "l⏸a⌫b⌫'",
+			"screen": "l’"
+		},
+		{
+			"id": "apostrophe_after_two_pauses",
+			"keys": "l⏸a⌫⏸'",
+			"screen": "l’"
+		},
+		{
+			"id": "apostrophe_once_the_letter_before_the_pause_is_erased",
+			"keys": "l⏸a⌫⌫'",
+			"screen": "'"
+		},
+		{
+			"id": "closing_quote",
+			"keys": "dit \"mot⏸a⌫\"",
+			"screen": "dit «\u00a0mot\u00a0»"
+		},
+		{
+			"id": "opening_quote",
+			"keys": "dit ⏸a⌫\"mot\"",
+			"screen": "dit «\u00a0mot\u00a0»"
+		},
+		{
+			"id": "closing_quote_after_the_opening_one_alone",
+			"keys": "dit \"a⌫mot\"",
+			"screen": "dit «\u00a0mot\u00a0»"
+		},
+		{
+			"id": "space_typed_before_the_pause",
+			"keys": "Non ⏸a⌫?",
+			"screen": "Non\u202f?"
+		},
+		{
+			"id": "space_missing_before_the_sign",
+			"keys": "Non⏸a⌫?",
+			"screen": "Non\u202f?"
+		},
+		{
+			"id": "ellipsis",
+			"keys": "Et..⏸a⌫.",
+			"screen": "Et…"
+		},
+		{
+			"id": "click_after_the_correction",
+			"keys": "l⏸a⌫⌖'",
+			"screen": "l'"
+		},
+		{
+			"id": "click_after_the_pause",
+			"keys": "l⏸⌖'",
+			"screen": "l'"
+		},
+		{
+			"id": "arrow_after_the_correction",
+			"keys": "l⏸a⌫←'",
+			"screen": "l'"
+		},
+		{
+			"id": "arrow_after_the_pause",
+			"keys": "l⏸←'",
+			"screen": "l'"
+		},
+		{
+			"id": "window_after_the_correction",
+			"keys": "l⏸a⌫⧉'",
+			"screen": "l'"
+		},
+		{
+			"id": "window_after_the_pause",
+			"keys": "l⏸⧉'",
+			"screen": "l'"
+		},
+		{
+			"id": "shortcut_after_the_correction",
+			"keys": "l⏸a⌫⌘'",
+			"screen": "l'"
+		},
+		{
+			"id": "shortcut_after_the_pause",
+			"keys": "l⏸⌘'",
+			"screen": "l'"
+		},
+		{
+			"id": "arrow_that_leaves_the_word_open",
+			"keys": "l⏸a⌫←'",
+			"screen": "l'",
+			"arrow_resets_word": false
+		},
+		{
+			"id": "hotstring_without_a_pause",
+			"keys": "zq",
+			"screen": "ZQ",
+			"hotstrings": [
+				{
+					"trigger": "zq",
+					"replacement": "ZQ"
+				}
+			]
+		},
+		{
+			"id": "hotstring_across_a_pause",
+			"keys": "z⏸q",
+			"screen": "zq",
+			"hotstrings": [
+				{
+					"trigger": "zq",
+					"replacement": "ZQ"
+				}
+			]
+		},
+		{
+			"id": "hotstring_across_a_pause_and_a_correction",
+			"keys": "z⏸a⌫q",
+			"screen": "zq",
+			"hotstrings": [
+				{
+					"trigger": "zq",
+					"replacement": "ZQ"
+				}
+			]
+		}
+	]
+}

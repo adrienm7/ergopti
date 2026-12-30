@@ -7,6 +7,8 @@
 - First version on npm: the web adapter and the catalog it reads, by family, with the license of each
   section that was built from data of others.
 
+- Typography while typing still knows the text from before a pause once Backspace erased what
+  was typed since, and forgets it at every caret move (`tests/common/unit/typography_pause.cases.json`).
 - `matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded,
   and what the next character does to it, on `tests/common/unit/automatic_space_vectors.json`.
 - `matcher/sentence_language.lua`: a rule kept out because a word of another

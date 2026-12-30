@@ -5545,6 +5545,7 @@
 					"date": null,
 					"entries": [
 						"First version on npm: the web adapter and the catalog it reads, by family, with the license of each section that was built from data of others.",
+						"Typography while typing still knows the text from before a pause once Backspace erased what was typed since, and forgets it at every caret move (`tests/common/unit/typography_pause.cases.json`).",
 						"`matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded, and what the next character does to it, on `tests/common/unit/automatic_space_vectors.json`.",
 						"`matcher/sentence_language.lua`: a rule kept out because a word of another language fires it (`même`, kept out for English) fires again where the words before it show that the sentence is not in that language.",
 						"Typography while typing follows the rules of each of the 21 interface languages.",
@@ -53050,9 +53051,9 @@
 		],
 		"tests": {
 			"js_checks": 1469,
-			"windows_ahk_files": 3908,
-			"macos_lua_files": 5468,
-			"linux_lua_files": 3363,
+			"windows_ahk_files": 3909,
+			"macos_lua_files": 5469,
+			"linux_lua_files": 3364,
 			"shared_lua_files": 4
 		}
 	},

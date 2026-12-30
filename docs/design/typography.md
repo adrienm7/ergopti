@@ -205,7 +205,11 @@ with the 256 characters full:
 The hotstring buffer is emptied after three seconds without typing. The layer
 keeps the text the pause forgot, so `"` typed after a pause still closes its
 quotation; it does the same after a hotstring that ends its word, and after
-Enter. A click, an arrow or a change of field forgets it.
+Enter. Backspace keeps it too when it erases all that was typed since: `l`, a
+pause, `a`, Backspace, then `'` gives `l’`. A click, an arrow, a shortcut or a
+change of window or field forgets it, whatever the word options say. The hotstrings
+themselves never read this text, so none fires across a pause. The three computers
+replay `typography_pause.cases.json` for this.
 
 ## Proof
 

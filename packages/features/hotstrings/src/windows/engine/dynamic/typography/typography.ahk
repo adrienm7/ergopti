@@ -121,8 +121,12 @@ Typography_Erased(Engine, Count) {
  * @param {Object} Engine
  * @param {String} Char The character the driver took from its own text, "" when that
  *   text was already empty and the kept one ends on screen.
+ * @param {Boolean} LeftEmpty Whether that emptied the driver's text: the caret is
+ *   back where the kept text ends, which still precedes it.
  */
-Typography_Backspaced(Engine, Char) {
+Typography_Backspaced(Engine, Char, LeftEmpty := false) {
+	if Char != "" && LeftEmpty
+		Engine.HeldIsFresh := true
 	Engine.Provisional := 0, Engine.Last := 0
 	if Char == "" {
 		Char := SubStr(Engine.Held, -1)

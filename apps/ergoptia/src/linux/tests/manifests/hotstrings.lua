@@ -83,6 +83,7 @@ return {
 	"tests.unit.hotstrings.engine.dynamic.test_user_code_binding",
 	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_result",
 	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_owner",
+	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_pause",
 	"tests.unit.hotstrings.engine.dynamic.test_prefix_mappings",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_init",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_trigger",

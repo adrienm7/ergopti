@@ -13,7 +13,8 @@
  * 2. A sign converted from a typed space stays provisional: the next
  *    character confirms it or gives the typed text back.
  * 3. `hold` keeps the text a buffer reset forgets while the caret stays where
- *    it is (a pause in typing), so a quote still finds its opening one.
+ *    it is (a pause in typing), so a quote still finds its opening one. It stays
+ *    kept when Backspace empties the buffer again; a caret that moves calls `forget`.
  */
 
 import { isCode } from './typography_code.js';
@@ -118,8 +119,11 @@ export class TypographyEngine {
 	 * Records that Backspace erased one character before the caret.
 	 * @param char The character the caller removed from its own text, null when
 	 * that text was already empty and the held text ends on screen.
+	 * @param leftEmpty Whether that emptied the caller's text: the caret is back
+	 * where the held text ends, which still precedes it.
 	 */
-	erased(char: string | null): void {
+	erased(char: string | null, leftEmpty = false): void {
+		if (char !== null && leftEmpty) this.heldIsFresh = true;
 		this.state.provisional = null;
 		this.last = null;
 		let gone = char;

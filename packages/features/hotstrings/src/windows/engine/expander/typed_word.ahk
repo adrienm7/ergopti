@@ -180,12 +180,13 @@ TypedWord_Start(Watch) {
 ; Says what emptying the buffer means for the word, just before it is emptied.
 ; @param {String} Caret As for TypedWordMemory; "new_line" when Enter goes on in the
 ;   same text, "word_deleted" for Ctrl+Backspace, "gone" when the buffer no
-;   longer reads what is on screen.
+;   longer reads what is on screen, "undone" when an undo gives it the line back next,
+;   "rebound" when the field the caret is in is only found again.
 TypedWord_Leave(Caret) {
 	global _TypedWordMemory, TypedWordTick, TypedWordField, TypedWordConfirmed, TypedWordWithheld
 	if (TypedWordField == "off")
 		return
-	if (Caret == "gone") {
+	if (Caret == "gone" || Caret == "undone") {
 		_TypedWordMemory.Leave("", true, "unsure", 0)
 	} else {
 		Text := _TypedWord_PublicText(&Cut)
@@ -194,7 +195,7 @@ TypedWord_Leave(Caret) {
 		else if (Caret == "new_line")
 			_TypedWordMemory.Leave(Text . "`n", Cut, "here", TypedWordTick)
 		else
-			_TypedWordMemory.Leave(Text, Cut, Caret, TypedWordTick)
+			_TypedWordMemory.Leave(Text, Cut, Caret == "rebound" ? "unsure" : Caret, TypedWordTick)
 	}
 	TypedWordConfirmed := "", TypedWordWithheld := false
 	; An unread field is asked again with the next run of keys.
