@@ -15,17 +15,18 @@
 const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
-const { createRequire } = require('node:module');
+const Module = require('node:module');
 const path = require('node:path');
 const { REPO_ROOT, rel } = require('../../../../lib/repo-paths.cjs');
 const { TREES_REL } = require('../../../../lib/paths.cjs');
 
 // While a module hook is set (a mutation run), the require of a file an ES module
 // imports has no cache to load the plan again from.
-const load = createRequire(__filename);
+const load = Module.createRequire(__filename);
 const Edits = load('../../../../audit/structure/edits.cjs');
 const Rules = load('../../../../audit/structure/rules.cjs');
 const PLAN = load.resolve('../../../../audit/structure/plan.cjs');
+const FORMAT = load.resolve('../../../../lint/format.cjs');
 const CENSUS = load.resolve('../../../../audit/structure/census.cjs');
 
 /** The repository path of a tree-relative one. */
@@ -113,6 +114,53 @@ function openPlan(files, tables = {}) {
 	return load(PLAN);
 }
 
+/**
+ * Runs the plan as the command it is, over an index.
+ * @param {Record<string, string>} files The tracked files, by repository path.
+ * @param {string[]} args Its arguments.
+ * @param {object} [tables] As for openPlan.
+ * @returns {{printed: string[], written: Record<string, string>, formatted: string[]}}
+ */
+function runPlan(files, args, tables) {
+	openPlan(files, tables);
+	delete load.cache[PLAN];
+	const seen = { printed: [], written: {}, formatted: [] };
+	const folders = new Set();
+	const kept = {
+		argv: process.argv,
+		main: process.mainModule,
+		log: console.log,
+		write: process.stdout.write,
+		mkdir: fs.mkdirSync,
+		save: fs.writeFileSync,
+		format: load.cache[FORMAT]
+	};
+	const named = (file) => path.relative(REPO_ROOT, file).split(path.sep).join('/');
+	process.argv = [process.execPath, PLAN, ...args];
+	console.log = (line) => seen.printed.push(line);
+	process.stdout.write = (text) => seen.printed.push(text);
+	fs.mkdirSync = (folder, options) => options.recursive && folders.add(folder);
+	fs.writeFileSync = (file, text, encoding) => {
+		assert.ok(folders.has(path.dirname(file)), `the folder of ${file} exists`);
+		assert.equal(encoding, 'utf8');
+		seen.written[named(file)] = text;
+	};
+	load.cache[FORMAT] = { exports: { prettierWrite: (list) => seen.formatted.push(...list) } };
+	try {
+		Module._load(PLAN, null, true);
+	} finally {
+		process.argv = kept.argv;
+		process.mainModule = kept.main;
+		console.log = kept.log;
+		process.stdout.write = kept.write;
+		fs.mkdirSync = kept.mkdir;
+		fs.writeFileSync = kept.save;
+		if (kept.format) load.cache[FORMAT] = kept.format;
+		else delete load.cache[FORMAT];
+	}
+	return seen;
+}
+
 // In a table, the folder of the four trees is written « ~/ ».
 const TREES = at('');
 const long = (text) => text.replaceAll('~/', TREES);
@@ -166,4 +214,4 @@ function table(test, open, cases) {
 		});
 }
 
-module.exports = { at, openPlan, planWorld, table };
+module.exports = { at, openPlan, planWorld, runPlan, table };

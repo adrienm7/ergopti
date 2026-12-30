@@ -873,15 +873,46 @@ function ownClimbs(text, selfOld, selfTarget) {
 	return out;
 }
 
-let CONFIG_KEYS = null;
+/**
+ * Keeps the last answer of `read`: each token of a file asks the same question of
+ * the same text.
+ */
+function remember(read) {
+	// Equal to nothing, so the first question is always read.
+	let asked = NaN;
+	let answer;
+	return (question) => {
+		if (question !== asked) {
+			answer = read(question);
+			asked = question;
+		}
+		return answer;
+	};
+}
+
+/** True when an offset is in a span; no token starts on either end of one. */
+const within = (index, { from, to }) => Math.min(Math.max(index, from), to) === index;
+
+/** The offset of the bracket that closes the one at `at`; none when it stays open. */
+function closingBracket(text, at) {
+	const open = text[at];
+	const brackets = new RegExp(open === '[' ? /[[\]]/g : /[{}]/g);
+	brackets.lastIndex = at;
+	let depth = 0;
+	for (const { 0: bracket, index } of text.matchAll(brackets)) {
+		if (bracket === open) depth += 1;
+		else if (--depth === 0) return index;
+	}
+	return undefined;
+}
+
 /**
  * The configuration keys, from the generated config_keys.lua wherever the plan
  * has put it: a key such as "llm.app_profile_overrides" can spell a module
  * name, and a stored setting must keep its key.
  * @returns {Set<string>}
  */
-function configKeys() {
-	if (CONFIG_KEYS) return CONFIG_KEYS;
+const configKeys = remember(() => {
 	// The generator names its output (and the steps rewrite that name with the
 	// move): the key list is found wherever the plan has put it, renamed or not.
 	const generator = fs.readFileSync(
@@ -893,24 +924,19 @@ function configKeys() {
 		throw new Error(
 			`codegen-config-keys.cjs names no Lua output the index holds (${output}): the plan needs the key list`
 		);
-	CONFIG_KEYS = new Set();
-	for (const m of fs.readFileSync(path.join(ROOT, output), 'utf8').matchAll(/=\s*"([^"]+)"/g))
-		CONFIG_KEYS.add(m[1]);
-	return CONFIG_KEYS;
-}
+	const keys = fs.readFileSync(path.join(ROOT, output), 'utf8').matchAll(/=\s*"([^"]+)"/g);
+	return new Set([...keys].map((m) => m[1]));
+});
 
-let LOCALE_KEYS = null;
 /** The keys of the English locale, wherever the plan has put it. */
-function localeKeys() {
-	if (LOCALE_KEYS) return LOCALE_KEYS;
+const localeKeys = remember(() => {
 	const source = [...EXISTING].find((f) =>
 		new RegExp(`^${PREFIX}_shared/(.+/)?locales/en\\.json$`).test(f)
 	);
 	if (!source)
 		throw new Error('locales/en.json not found under _shared: the plan needs the key list');
-	LOCALE_KEYS = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source), 'utf8'))));
-	return LOCALE_KEYS;
-}
+	return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source), 'utf8'))));
+});
 
 /** True when the token at `index` opens the argument of a Paths.shared call. */
 function isSharedArgument(text, index) {
@@ -932,42 +958,29 @@ function isSharedArgument(text, index) {
 	if (named && new RegExp(`\\b\\w*[sS]hared\\w*\\(\\s*${named[1]}\\s*[,)]`).test(text)) return true;
 	// const SOURCES = ['data/x.json', …] … SOURCES.map((s) => sharedRel(s)):
 	// the elements of a list the file hands to a shared helper.
-	if (sharedLists(text).some(([from, to]) => index > from && index < to)) return true;
+	if (sharedLists(text).some((list) => within(index, list))) return true;
 	// paths.shared = function(path) if path == "modules/hotstrings" …: the
 	// argument a stand-in of a shared resolver is compared with.
-	if (
-		sharedStandIns(text).some((sc) => index > sc.from && index < sc.to && sc.compare.test(before))
-	)
-		return true;
+	if (sharedStandIns(text).some((sc) => within(index, sc) && sc.compare.test(before))) return true;
 	// read('lua/test/format.lua', SHARED): the base comes after the path.
 	if (/^[^"'`\n]*["'`]\s*,\s*\w*SHARED\w*\s*\)/.test(text.slice(index, index + 200))) return true;
-	return (
-		/\b\w*[sS]hared(?!_llm)\w*\(\s*["'`]$/.test(before) &&
-		!/shared_llm_path\(\s*["'`]$/.test(before)
-	);
+	return /\b\w*[sS]hared(?!_llm)\w*\(\s*["'`]$/.test(before);
 }
 
-let standInText = null;
-let standIns = [];
 /**
  * The stand-ins a test assigns to a shared resolver (paths.shared =
  * function(path) … end), each with the lines its parameter is compared in.
  * @returns {Array<{from: number, to: number, compare: RegExp}>}
  */
-function sharedStandIns(text) {
-	if (text === standInText) return standIns;
-	standIns = [];
-	for (const m of text.matchAll(
-		/\b[\w.]*[sS]hared(?!_llm)\w*\s*=\s*function\s*\(\s*([A-Za-z_]\w*)/g
-	))
-		standIns.push({
+const sharedStandIns = remember((text) =>
+	[...text.matchAll(/\b[\w.]*[sS]hared(?!_llm)\w*\s*=\s*function\s*\(\s*([A-Za-z_]\w*)/g)].map(
+		(m) => ({
 			from: m.index,
 			to: m.index + 1500,
 			compare: new RegExp(`\\b${m[1]}\\s*[=~!]==?\\s*["'\`]$`)
-		});
-	standInText = text;
-	return standIns;
-}
+		})
+	)
+);
 
 /**
  * The tables a require stand-in answers from (function environment.require(name)
@@ -986,26 +999,16 @@ function standInTables(text) {
 	return [...tables];
 }
 
-let tailIndex = null;
-let tailIndexSize = -1;
+// The files of the index by name; read again when it grows (a test adds fakes).
+const filesByName = remember(() => Map.groupBy(EXISTING, (p) => path.posix.basename(p)));
+
 /**
  * The repository files whose path ends with `/<tail>`.
  * @returns {string[]}
  */
 function filesEndingWith(tail) {
-	// Rebuilt when the index of existing paths changes (a test adds fakes).
-	if (tailIndex === null || tailIndexSize !== EXISTING.size) {
-		tailIndexSize = EXISTING.size;
-		tailIndex = new Map();
-		for (const p of EXISTING) {
-			const base = p.slice(p.lastIndexOf('/') + 1);
-			if (!/\.[A-Za-z0-9]+$/.test(base)) continue;
-			if (!tailIndex.has(base)) tailIndex.set(base, []);
-			tailIndex.get(base).push(p);
-		}
-	}
-	const name = tail.slice(tail.lastIndexOf('/') + 1);
-	return (tailIndex.get(name) || []).filter((p) => p.endsWith(`/${tail}`));
+	const named = filesByName(EXISTING.size).get(path.posix.basename(tail)) || [];
+	return named.filter((p) => p.endsWith(`/${tail}`));
 }
 
 /**
@@ -1033,17 +1036,14 @@ function foreignBaseBefore(text, index) {
 	return !!base && /driver|windows|macos|linux|\bwin\b|_WIN|WIN_/i.test(base[1] || base[2]);
 }
 
-let listText = null;
-let listRanges = [];
 /**
  * The array constants of a file whose elements it hands, one by one, to a
  * shared helper: `SOURCES.map((s) => sharedRel(s))`, `for (const [name,
  * file] of TABLES) … shared(file)`. Their literals are relative to _shared.
- * @returns {Array<[number, number]>} The offsets each array literal spans.
+ * @returns {{from: number, to: number}[]} The offsets each array literal spans.
  */
-function sharedLists(text) {
-	if (text === listText) return listRanges;
-	listRanges = [];
+const sharedLists = remember((text) => {
+	const lists = [];
 	for (const m of text.matchAll(/\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*\[/g)) {
 		const name = m[1];
 		const uses = [
@@ -1061,27 +1061,16 @@ function sharedLists(text) {
 			(u[1].match(/[A-Za-z_]\w*/g) || []).some((param) => handsToShared(u[2], param))
 		);
 		if (!handed) continue;
-		// The array runs to its matching bracket.
-		let depth = 0;
-		let end = -1;
-		for (let i = m.index + m[0].length - 1; i < text.length; i++) {
-			if (text[i] === '[') depth++;
-			else if (text[i] === ']' && --depth === 0) {
-				end = i;
-				break;
-			}
-		}
-		if (end > 0) listRanges.push([m.index + m[0].length - 1, end]);
+		const from = text.indexOf('[', m.index);
+		lists.push({ from, to: closingBracket(text, from) });
 	}
 	// for (const rel of ['modules/features/manifest.toml', …]) … resolve(sharedDir, rel)
-	for (const m of text.matchAll(/\bfor\s*\(\s*const\s+([A-Za-z_]\w*)\s+of\s+\[([^\]]*)\]\s*\)/g)) {
-		const body = text.slice(m.index + m[0].length, m.index + m[0].length + 400);
-		if (handsToShared(body, m[1]))
-			listRanges.push([m.index + m[0].indexOf('['), m.index + m[0].lastIndexOf(']')]);
-	}
-	listText = text;
-	return listRanges;
-}
+	for (const m of text.matchAll(
+		/\bfor\s*\(\s*const\s+([A-Za-z_]\w*)\s+of\s+\[[^\]]*\]\s*\)(?=([^]{0,400}))/g
+	))
+		if (handsToShared(m[2], m[1])) lists.push({ from: m.index, to: m.index + m[0].length });
+	return lists;
+});
 
 /** True when `code` hands `name` to a shared helper or joins it onto a shared base. */
 function handsToShared(code, name) {
@@ -1101,6 +1090,9 @@ const NODE_MODULES = new Set([
 		? fs.readdirSync(path.join(ROOT, 'node_modules'))
 		: [])
 ]);
+
+/** The pattern of a file that has none of what is looked for. */
+const NOTHING = /(?!)/;
 
 /** A one-line Lua string literal; group 2 is its content. */
 const LUA_SHORT_STRING = /(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g;
@@ -1132,42 +1124,29 @@ const MODULE_LOAD_BEFORE =
 function isModuleLoadSite(text, index) {
 	const before = text.slice(Math.max(0, index - 80), index);
 	if (MODULE_LOAD_BEFORE.test(before)) return true;
-	const alias = loadedAliases(text);
-	if (alias !== null && alias.test(before)) return true;
+	if (loadedAliases(text).test(before)) return true;
 	if (keyedByModuleName(text, index, before)) return true;
-	const wrappers = requireWrappers(text);
-	if (wrappers !== null && wrappers.test(before)) return true;
+	if (requireWrappers(text).test(before)) return true;
 	return comparesModuleName(text, index, before);
 }
 
-let wrapperText = null;
-let wrapperPattern = null;
 /**
  * The local functions of a file that hand their only parameter to require
  * (local function collision_dependency(name) local loaded, owner =
  * pcall(require, name) … end): a call of one loads its argument.
- * @returns {RegExp|null} The code before a quoted argument of such a call.
+ * @returns {RegExp} The code before a quoted argument of such a call.
  */
-function requireWrappers(text) {
-	if (text !== wrapperText) {
-		const names = [];
-		for (const m of text.matchAll(
-			/\blocal\s+function\s+([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*)\s*\)([^\n]*\n){0,4}/g
-		)) {
-			const body = m[0].slice(m[0].indexOf(')') + 1);
-			const param = m[2];
-			if (
-				new RegExp(`\\b(?:pcall\\s*\\(\\s*require\\s*,|require\\s*\\()\\s*${param}\\s*\\)`).test(
-					body
-				)
-			)
-				names.push(m[1]);
-		}
-		wrapperPattern = names.length > 0 ? new RegExp(`\\b(?:${names.join('|')})\\s*\\(\\s*$`) : null;
-		wrapperText = text;
-	}
-	return wrapperPattern;
-}
+const requireWrappers = remember((text) => {
+	const names = [];
+	for (const m of text.matchAll(
+		/\blocal\s+function\s+([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*)\s*\)((?:[^\n]*\n){0,4})/g
+	))
+		if (
+			new RegExp(`\\b(?:pcall\\s*\\(\\s*require\\s*,|require\\s*\\()\\s*${m[2]}\\s*\\)`).test(m[3])
+		)
+			names.push(m[1]);
+	return names.length ? new RegExp(`\\b(?:${names.join('|')})\\s*\\(\\s*$`) : NOTHING;
+});
 
 /**
  * A key of a table keyed by module names, the require stand-ins of a test
@@ -1182,59 +1161,49 @@ function keyedByModuleName(text, index, before) {
 	return /\[\s*(["'])[a-z_]\w*(?:\.[a-z_]\w*)+\1\s*\]\s*=/.test(around);
 }
 
-let scopeText = null;
-let scopes = [];
 /**
  * A comparison with a variable that holds a module name: the parameter of a
  * require stand-in (require = function(name) … name == "number_policy") or
  * the key of a walk of package.loaded (for key in pairs(package.loaded) …
  * key ~= "logger"). Each holds within the next lines after it is bound.
  */
+const nameScopes = remember((text) => {
+	const scopes = [];
+	const add = (pattern, length) => {
+		for (const m of text.matchAll(pattern))
+			scopes.push({ name: m[1], from: m.index, to: m.index + length });
+	};
+	add(/\brequire\s*=\s*function\s*\(\s*(\w+)/g, 1500);
+	add(/\bfor\s+(\w+)[^\n]*?\bin\s+(?:next\s*,|i?pairs\s*\()\s*package\.loaded\b/g, 800);
+	return scopes;
+});
+
+/** True when the quoted text at `index` is compared with a variable of nameScopes. */
 function comparesModuleName(text, index, before) {
-	if (text !== scopeText) {
-		scopes = [];
-		for (const m of text.matchAll(/\brequire\s*=\s*function\s*\(\s*(\w+)/g))
-			scopes.push({ name: m[1], from: m.index, to: m.index + 1500 });
-		for (const m of text.matchAll(
-			/\bfor\s+(\w+)[^\n]*?\bin\s+(?:next\s*,|i?pairs\s*\()\s*package\.loaded\b/g
-		))
-			scopes.push({ name: m[1], from: m.index, to: m.index + 800 });
-		scopeText = text;
-	}
-	for (const sc of scopes) {
-		if (index < sc.from || index > sc.to) continue;
-		if (new RegExp(`\\b${sc.name}\\s*[=~]=\\s*$`).test(before)) return true;
-	}
-	return false;
+	return nameScopes(text).some(
+		(sc) => within(index, sc) && new RegExp(`\\b${sc.name}\\s*[=~]=\\s*$`).test(before)
+	);
 }
 
-let aliasText = null;
-let aliasPattern = null;
 /**
  * The names a file gives package.loaded (local Modules = package.loaded;
  * local cache, saved = package.loaded, {}): rawget(Modules, "x") and
  * cache["x"] are load sites like package.loaded["x"].
- * @returns {RegExp|null} The pattern of text just before such a key.
+ * @returns {RegExp} The pattern of text just before such a key.
  */
-function loadedAliases(text) {
-	if (text === aliasText) return aliasPattern;
-	const names = new Set();
+const loadedAliases = remember((text) => {
+	const names = [];
 	for (const m of text.matchAll(/\blocal\s+([\w\s,]+?)\s*=\s*([^\n]+)/g)) {
-		const vars = m[1].split(',').map((v) => v.trim());
 		const values = m[2].split(',').map((v) => v.trim());
-		vars.forEach((v, i) => {
-			if (/^package\.loaded\b/.test(values[i] || '') && /^\w+$/.test(v)) names.add(v);
+		m[1].split(',').forEach((v, i) => {
+			if (/^package\.loaded\b/.test(values[i])) names.push(v.trim());
 		});
 	}
-	aliasText = text;
-	aliasPattern =
-		names.size === 0
-			? null
-			: new RegExp(
-					`(?:\\brawget\\s*\\(\\s*(?:${[...names].join('|')})\\s*,|\\b(?:${[...names].join('|')})\\s*\\[)\\s*$`
-				);
-	return aliasPattern;
-}
+	const any = `(?:${names.join('|')})`;
+	return names.length
+		? new RegExp(`(?:\\brawget\\s*\\(\\s*${any}\\s*,|\\b${any}\\s*\\[)\\s*$`)
+		: NOTHING;
+});
 
 // ──────────────────────────────────────────────────────────────────────────────
 // The shared Lua root switch
@@ -1723,19 +1692,12 @@ function scanFile(file, text, ctx) {
 	const keyedBlocks = [];
 	if (!inTree && /\.(c?js|mjs)$/.test(file))
 		for (const m of text.matchAll(/\b(macos|linux|windows)\s*:\s*([{[])/g)) {
-			const close = m[2] === '{' ? '}' : ']';
-			let depth = 0;
-			for (let i = m.index + m[0].length - 1; i < text.length; i++) {
-				if (text[i] === m[2]) depth++;
-				else if (text[i] === close && --depth === 0) {
-					keyedBlocks.push({ driver: m[1], from: m.index, to: i });
-					break;
-				}
-			}
+			const from = m.index + m[0].length - 1;
+			keyedBlocks.push({ driver: m[1], from, to: closingBracket(text, from) });
 		}
 	const toolDriverOf = (token, index = -1) => {
 		if (inTree) return null;
-		const keyed = keyedBlocks.filter((b) => index > b.from && index < b.to);
+		const keyed = keyedBlocks.filter((b) => within(index, b));
 		if (keyed.length > 0) return keyed[keyed.length - 1].driver;
 		if (namesWindows && /\.(?:ahk|ps1)$/.test(token)) return 'windows';
 		if (namedDrivers.length === 1) return namedDrivers[0];
@@ -2036,7 +1998,7 @@ function scanFile(file, text, ctx) {
 		for (const m of text.matchAll(
 			/\b_DriverDirs?Concat\((\s*"[\w./-]+"(?:\s*(?:,\s*)?"[\w./-]+")*\s*(?:,\s*)?)\)/g
 		)) {
-			dirScans.push([m.index, m.index + m[0].length]);
+			dirScans.push({ from: m.index, to: m.index + m[0].length });
 			const folders = [...m[1].matchAll(/"([\w./-]+)"/g)].map((a) => a[1].replace(/\/+$/, ''));
 			const reads = [];
 			let changed = false;
@@ -2074,7 +2036,7 @@ function scanFile(file, text, ctx) {
 		const raw = m[0].replace(/[\\/]$/, '');
 		if (/\.[A-Za-z0-9]+$/.test(raw) || !/[A-Za-z]/.test(raw)) continue;
 		// A folder scan's arguments are the rule above's.
-		if (dirScans.some(([a, b]) => m.index >= a && m.index < b)) continue;
+		if (dirScans.some((scan) => within(m.index, scan))) continue;
 		// ${DRIVER_REL}/modules/llm: a base named for a driver keeps the folder
 		// the driver's own, whatever the file reads from _shared elsewhere.
 		const foreign = foreignBaseBefore(text, m.index);
@@ -2990,11 +2952,8 @@ function scanFile(file, text, ctx) {
 				new RegExp(
 					`(?:package\\.(?:loaded|preload)\\s*\\[|\\brequire\\s*\\(|\\brawget\\s*\\(\\s*package\\.loaded\\s*,)\\s*${loopVar}\\s*[\\])]`
 				).test(after);
-			if (
-				names.length < (helper || loop ? 1 : 2) ||
-				!(helper || loop || names.some((n) => n.includes('.') && known(n) && !configKeys().has(n)))
-			)
-				continue;
+			const dotted = names.some((n) => n.includes('.') && known(n) && !configKeys().has(n));
+			if (!helper && !loop && !dotted) continue;
 			const words = names.filter((n) => !n.includes('.') && lookup(n) && lookup(n)[2]);
 			if (words.length === 0) continue;
 			// Inside a list of module names, a name that is also a config key
@@ -3013,9 +2972,6 @@ function scanFile(file, text, ctx) {
 			// is a key everywhere but at a load site, like a one-word name.
 			const loadOnly = !m[1].includes('.') || configKeys().has(m[1]);
 			if (loadOnly && !isModuleLoadSite(text, m.index)) continue;
-			// require "json" in a file that writes Ruby and never names Lua is a
-			// Ruby load (a Homebrew probe written by a Python tool).
-			if (loadOnly && !file.endsWith('.lua') && rubyNotLua(text)) continue;
 			for (const r of roots) {
 				const hit = byLuaName.get(`${r}|${m[1]}`);
 				if (hit) {
@@ -3895,6 +3851,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+	remember,
 	foldSingletons,
 	committedSteps,
 	SPLIT,
