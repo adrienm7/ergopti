@@ -19,8 +19,8 @@
  *   Web UIs (JavaScript): alert, confirm, prompt, assignments to textContent,
  *     innerText, placeholder and title, setAttribute of a visible attribute,
  *     the title, placeholder, aria-label and alt attributes of HTML built in
- *     strings, what Chart.js tooltip callbacks return, and, in the metrics
- *     pages' scripts, the text between the tags of HTML built in strings.
+ *     strings, the names of Chart.js datasets and what its tooltip callbacks
+ *     return, and, in the metrics pages' scripts, the text between the tags of HTML built in strings.
  *   Web pages (HTML): the title, placeholder, aria-label and alt attributes
  *     and the text of every element. i18n.js fills data-i18n, data-i18n-title
  *     and data-i18n-placeholder, so a page writes the key and no text. The
@@ -687,6 +687,14 @@ function scanJs(source, markupText = false) {
 				findings.push({ sink: 'html text', text: match[1], line: node.loc.start.line });
 		}
 	});
+	// The name of a Chart.js dataset, which its legend and its tooltips show.
+	walkJs(program, (node) => {
+		if (node.type !== 'Property' || propertyName(node) !== 'datasets') return;
+		walkJs(node.value, (inner) => {
+			if (inner.type === 'Property' && propertyName(inner) === 'label')
+				record('chart dataset', inner.value);
+		});
+	});
 	// Chart.js draws what its tooltip callbacks return as plain text.
 	walkJs(program, (node) => {
 		if (node.type !== 'Property' || propertyName(node) !== 'callbacks') return;
@@ -938,7 +946,7 @@ function selfTest() {
 			'\tlabel: (ctx) => `Pr\\u00E9cision\\u00A0: ${ctx.parsed.y}\\u00A0%`,',
 			"\tfooter: (ctx) => { if (!ctx) return ''; return 'Acceptées : ' + ctx; },",
 			"\tafterLabel: (ctx) => _t('k').replace('{value}', ctx.parsed.y)",
-			'} } } } });',
+			"} } } }, data: { datasets: [{ label: 'Pr\\u00E9cision (%)' }, { label: _t('k') }] } });",
 			'html += `<td title="${_t(\'k\')}">Paire</td><td>${n}</td><td>SFBs &nbsp;{n}</td>`;'
 		].join('\n'),
 		true
@@ -947,6 +955,7 @@ function selfTest() {
 		chart.map((finding) => [finding.sink, finding.text]),
 		[
 			['html text', 'Paire'],
+			['chart dataset', 'Précision (%)'],
 			['chart label', 'Précision : '],
 			['chart footer', 'Acceptées : ']
 		],
