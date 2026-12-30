@@ -19,21 +19,37 @@ one mutant, judged once.
 
 ## State on 30 December: finished
 
-The latest run of each part, with `--check-equivalents`, over the list of the repaired
-tool (`mutation/tools-maintainer-mutation-fin`, the statements it used to leave out
-included). The parts were judged one after the other up to `7492b8d349`; no source
-changed after its part was judged:
+The latest verdict of each mutant, with `--check-equivalents`, over the list of the repaired
+tool (the statements it used to leave out included):
 
 | Part                           | Mutants | Killed | Timeout | Equivalent | Do not load | Survive | Reached by no Lua test |
 | ------------------------------ | ------- | ------ | ------- | ---------- | ----------- | ------- | ---------------------- |
-| Everything but the word engine | 37265   | 36657  | 42      | 560        | 6           | 0       | 0                      |
+| Everything but the word engine | 37229   | 36643  | 38      | 542        | 6           | 0       | 0                      |
 | The word engine (next section) | 6476    | 168    | 0       | 0          | 0           | 543     | 5765                   |
-| Whole lot, 157 files           | 43741   | 36825  | 42      | 560        | 6           | 543     | 5765                   |
+| Whole lot, 157 files           | 43705   | 36811  | 38      | 542        | 6           | 543     | 5765                   |
+
+The verdicts come from two measures:
+
+1. **The full measure**, part after part up to `7492b8d349`, with the tool of
+   `mutation/tools-maintainer-mutation-fin` as it was and a temporary folder for each
+   worker set by hand. It gives every verdict that the second one did not judge.
+2. **The second measure**, at `a930ce93fc`, with the tool that gives each run its own
+   temporary folder and replays every kill (`8dbb0e5f16`). It judged again:
+   - every mutant of the six files whose source or tests changed since the first one:
+     `migrate.lua`, `unused_keys.lua`, `program_binding_transaction.lua`, `picker.lua`,
+     `onboarding/ui/init.lua` and `factory_reset_journal.lua` (7222 mutants);
+   - the 840 mutants whose recorded killer was one of the 22 test files that shared a
+     scratch name, or that a time limit had closed: 809 killed, 31 timeouts, no false kill.
+
+The second measure found five survivors in `migrate.lua`: the repair of the record scanner
+had taken away the only document that reached two guards. Two new tests reach them
+through the disagreements listed under "Product work left", and kill the five on both
+lanes; these five were judged by hand, against the boot tests, after the measure.
 
 - Outside `_shared/dictionary/engine/words` the score is 100 %: each mutant is killed
   by a test or listed as equivalent with a reason of its own. `packed.lua`, the one
   file of `words` that stays in Lua, is in the first row.
-- Each of the 560 equivalent entries names one mutant (`broad-equivalents.cjs` prints
+- Each of the 542 equivalent entries names one mutant (`broad-equivalents.cjs` prints
   nothing), a second reader tried to refute every entry added or split, and no test
   of the two suites kills one.
 - The generated data tables and the Encryptor are not in these figures.
@@ -71,12 +87,12 @@ of `inflate.lua`; every mutant of the other files is open.
 - A Windows AHK run can leave `.ergopti_native_retirement_child_*.ahk` in
   `apps/ergoptia/src/windows/tests`; `check-scans` then fails. Delete them.
 - The verdict cache is not pushed.
-- **The workers of the tool share one `/tmp`.** A test that names its scratch file from
-  the clock, or with a fixed name, loses it to the same test in another worker; the
-  failure counts as a kill, and a survivor stays hidden. Two were found this way.
-  Every part whose tests could collide was judged again with a `TMPDIR` for each
-  worker, set by a preload outside the repository; the tool should do it itself in `launch()` of `tools/mutation/lua-lane.cjs`. The tests of
-  this lot now ask `tests.lua.core.scratch_path` for their names.
+- **A scratch file named from the clock, or with a fixed name,** is lost to the same test
+  in another worker, and the failure counts as a kill. The tool now gives each run its
+  own temporary folder and replays every kill; the tests of this lot ask
+  `tests.lua.core.scratch_path` for their names.
+- A repair can take the last input away from a guard elsewhere: judge again the files
+  that read the repaired one, not the repaired file alone.
 - A sort compares an element with itself: `<` turned into `<=` in a comparator is
   never equivalent on the ground that two keys never match.
 
@@ -86,3 +102,9 @@ of `inflate.lua`; every mutant of the other files is open.
   is told, and no other language downloads before the next start.
 - A folder of words emptied but not removable keeps its former name in
   `paths.toml` until a later start, on the three systems.
+- `record_scanner.lua` (macOS, Linux) and the TOML decoder still read two texts apart.
+  After `[["a"]]`, a quoted array header, the scanner takes a record of `[a.b]` for one it
+  can rewrite, though the decoder holds it inside the array. After `x = a[`, a bare value
+  with an open bracket, it waits for the bracket to close and files the later keys under
+  the wrong section. Once both are repaired, the two tests above lose their document:
+  judge `migrate.lua` again.
