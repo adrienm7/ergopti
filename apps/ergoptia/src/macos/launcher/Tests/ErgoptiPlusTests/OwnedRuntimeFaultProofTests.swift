@@ -90,6 +90,29 @@ final class OwnedRuntimeFaultProofTests: XCTestCase {
 		try desk.remove()
 	}
 
+	/// A stage says that it is over only when it closed everything, also after its place was lost for one moment.
+	func testAStageThatIsOverHoldsNoFile() throws {
+		try VHIDReportStageSystem.run { room, system in
+			for lost in [false, true] {
+				try VHIDReportStageBench.with { bench in
+					let (stage, retirement) = try bench.held(), file = bench.file("Info.plist"), numbers = bench.holders(file)
+					let place = VHIDReportStageBench.state(bench.support).st_ino
+					system.removed = { name in
+						if lost && name == "Info.plist" { system.look = { _, value in if value.st_ino == place { value.st_ino += 1 } } }
+					}
+					let first = stage.retire(after: retirement)
+					system.usual()
+					room.equal(first, !lost, "lost: \(lost), the first try")
+					room.check(!bench.exists(file), "lost: \(lost), the file went")
+					let over = stage.retire(after: retirement)
+					let open = numbers.filter { fcntl($0, F_GETFD) >= 0 }
+					room.check(!numbers.isEmpty, "lost: \(lost), it was held")
+					room.check(!over || open.isEmpty, "lost: \(lost), it says that it is over and still holds \(open)")
+				}
+			}
+		}
+	}
+
 	/// Whether this process is gone, or only waits to be collected, within some seconds.
 	private func ends(_ child: pid_t) -> Bool {
 		let limit = Date(timeIntervalSinceNow: 5)
