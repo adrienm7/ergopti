@@ -80,7 +80,8 @@ function parseArgs(argv) {
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
 	if (!opts.map === !opts.range) throw new Error('Give either --map or --range.');
-	if (opts.range && !/^[^.]\S*\.\.[^.]\S*$/.test(opts.range))
+	const ends = opts.range?.split('..');
+	if (ends && (ends.length !== 2 || !ends.every((end) => /^[^.\s]\S*$/.test(end))))
 		throw new Error('--range is <base>..<tip>.');
 	return opts;
 }
