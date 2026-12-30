@@ -4,6 +4,7 @@ package ergopti.dictionary;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,7 +44,8 @@ final class Conjugations {
 		Slot(String text) {
 			none = text.equals(NONE);
 			written = !none && text.charAt(0) != TOLD;
-			forms = none ? new ArrayList<String>() : Arrays.asList((written ? text : text.substring(1)).split(EITHER));
+			String[] named = none ? new String[0] : (written ? text : text.substring(1)).split(EITHER);
+			forms = named.length == 1 ? Collections.singletonList(named[0]) : Arrays.asList(named);
 		}
 	}
 
@@ -58,16 +60,18 @@ final class Conjugations {
 		final String lemma;
 		final List<String> stems;
 		/** One list for each mood, the second one empty when the line has none. */
-		final List<List<Slot>> moods = new ArrayList<List<Slot>>();
+		final List<List<Slot>> moods;
 
-		Line(String text, boolean isEndings, int persons) {
+		/** @param known The slots read so far: many persons share their form, held once in memory. */
+		Line(String text, boolean isEndings, int persons, Map<String, Slot> known) {
 			String[] parts = text.split(MOODS);
 			String[] first = parts[0].split(" ");
 			boolean isStem = isEndings && first[0].charAt(0) == STEM;
 			lemma = isEndings && !isStem && !first[0].equals(NONE) ? first[0] : null;
 			stems = isStem ? Arrays.asList(first[0].substring(1).split(EITHER)) : null;
-			moods.add(slots(first, isEndings ? 1 : 0, text, persons));
-			moods.add(parts.length > 1 ? slots(parts[1].split(" "), 0, text, persons) : new ArrayList<Slot>());
+			List<Slot> own = slots(first, isEndings ? 1 : 0, text, persons, known);
+			List<Slot> second = parts.length > 1 ? slots(parts[1].split(" "), 0, text, persons, known) : Collections.<Slot>emptyList();
+			moods = Arrays.asList(own, second);
 		}
 
 		/** Adds every form, after what stands before the ending. */
@@ -77,11 +81,15 @@ final class Conjugations {
 			}
 		}
 
-		private static List<Slot> slots(String[] forms, int first, String text, int persons) {
-			List<Slot> slots = new ArrayList<Slot>();
-			for (int i = first; i < forms.length; i++) slots.add(new Slot(forms[i]));
-			if (slots.size() != persons) throw new IllegalArgumentException("conjugation « " + text + " »: one form for each of " + persons + " persons");
-			return slots;
+		private static List<Slot> slots(String[] forms, int first, String text, int persons, Map<String, Slot> known) {
+			Slot[] slots = new Slot[forms.length - first];
+			for (int i = 0; i < slots.length; i++) {
+				String form = forms[first + i];
+				if (!known.containsKey(form)) known.put(form, new Slot(form));
+				slots[i] = known.get(form);
+			}
+			if (slots.length != persons) throw new IllegalArgumentException("conjugation « " + text + " »: one form for each of " + persons + " persons");
+			return Arrays.asList(slots);
 		}
 	}
 
@@ -111,15 +119,22 @@ final class Conjugations {
 				String[] two = pair.split(" ");
 				elided.put(two[0], two[1]);
 			}
-			for (String line : rules.texts(prefix + "verbs")) keep(new Line(line, false, persons.size()));
-			for (String line : rules.texts(prefix + "endings")) endings.add(new Line(line, true, persons.size()));
+			Map<String, Slot> known = new HashMap<String, Slot>();
+			for (String line : rules.texts(prefix + "verbs")) keep(new Line(line, false, persons.size(), known));
+			for (String line : rules.texts(prefix + "endings")) endings.add(new Line(line, true, persons.size(), known));
 		}
 
 		private void keep(Line line) {
 			for (List<Slot> mood : line.moods) for (Slot slot : mood) for (String form : slot.forms) {
 				List<Line> held = verbs.get(form);
-				if (held == null) verbs.put(form, held = new ArrayList<Line>());
-				if (!held.contains(line)) held.add(line);
+				if (held == null) {
+					// Nearly every form belongs to one verb: a list that can grow would weigh more than the form.
+					verbs.put(form, Collections.singletonList(line));
+				} else if (!held.contains(line)) {
+					List<Line> more = new ArrayList<Line>(held);
+					more.add(line);
+					verbs.put(form, more);
+				}
 			}
 		}
 
