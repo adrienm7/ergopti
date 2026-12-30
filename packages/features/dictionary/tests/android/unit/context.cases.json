@@ -4380,6 +4380,46 @@
 			"before": "io è",
 			"next": "lui",
 			"answer": ["edit", "e"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I don’t know",
+			"next": "what",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "another things",
+			"next": "that",
+			"answer": ["edit", "thing"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he doesn’t knows",
+			"next": "what",
+			"answer": ["edit", "know"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "it doesn’t matters",
+			"next": "to",
+			"answer": ["edit", "matter"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "she can plays",
+			"next": "the",
+			"answer": ["edit", "play"]
 		}
 	],
 	"join": [

@@ -433,8 +433,11 @@ conjugation_endings = ["* ?y ?y ies ?y ?y", "~s|sh|ch|x|z|o ?- ?- es ?- ?-", "* 
 conjugation_kept = ["as", "so", "us", "if", "at", "in", "can", "could", "will", "would", "shall", "should", "may", "might", "must", "ought", "need", "dare", "better", "used", "and", "or", "but", "too", "alone", "himself", "herself", "itself", "who", "which", "that", "beat", "bet", "burst", "cast", "cost", "cut", "fit", "hit", "hurt", "let", "put", "quit", "read", "set", "shed", "shut", "split", "spread", "thrust"]
 conjugation_inverted = []
 conjugation_moods_after = []
-agreed_endings = ["s", "-"]
-agreed_by = ["these those many several", "a an every each"]
+agreed_endings = ["s", "-", "a b c e f g h i k l m n o p r t u v w x y z ss"]
+agreed_by = ["these those many several", "a an every each another", "don’t doesn’t didn’t can can’t could couldn’t will won’t would wouldn’t should shouldn’t must may might"]
+# After a helping verb the verb is bare: « he doesn’t likes », « she didn’t
+# wanted », « he doesn’t has ». Numbers are left out: « a three-day event ».
+agreed_forms = ["- s es", "- ed", "- d", "y ies", "y ied", "p pped", "t tted", "n nned", "g gged", "ve s", "y id"]
 sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
 
