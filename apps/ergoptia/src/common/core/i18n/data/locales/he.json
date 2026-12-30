@@ -4177,6 +4177,7 @@
 	"mlx.launcher_failed": "הפעלת MLX נכשלה",
 	"mlx.launcher_failed_body": "ה-launcher נכשל (קוד %d).",
 	"mlx.model_deleted": "נמחק (MLX)",
+	"mlx.model_delete_failed": "מחיקת MLX נכשלה",
 	"mlx.model_incompatible": "המודל %s אינו תואם ל-mlx-lm. אנא בחר מודל אחר.",
 	"mlx.model_incompatible_title": "מודל MLX לא תואם",
 	"mlx.model_installed": "מודל MLX הותקן",
