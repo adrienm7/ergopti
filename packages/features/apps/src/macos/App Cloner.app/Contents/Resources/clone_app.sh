@@ -408,7 +408,9 @@ R_INT=$(( 16#${COLOR_HEX:1:2} ))
 G_INT=$(( 16#${COLOR_HEX:3:2} ))
 B_INT=$(( 16#${COLOR_HEX:5:2} ))
 
-python3 - "$BASE_PNG" "$TINTED_PNG" "$R_INT" "$G_INT" "$B_INT" "$ICON_MODE" <<'TINTEOF'
+# A picture these rows cannot read (a palette, 16 bits per color) is kept as
+# it is below, never a reason to refuse the clone.
+python3 - "$BASE_PNG" "$TINTED_PNG" "$R_INT" "$G_INT" "$B_INT" "$ICON_MODE" <<'TINTEOF' || true
 import sys, colorsys, struct, zlib
 
 src, dst = sys.argv[1], sys.argv[2]
