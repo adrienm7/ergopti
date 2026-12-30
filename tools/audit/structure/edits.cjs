@@ -20,6 +20,9 @@
 
 'use strict';
 
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 const { expand } = require('../../lib/repo-paths.cjs');
 const { readTables } = require('./migration.cjs');
 
@@ -70,6 +73,77 @@ const MODULE_NAME_FILES = located(Tables.moduleNameFiles);
 // delegation builds, '<module>.<method>': the module part follows the module.
 const MODULE_MEMBER_FILES = located(Tables.moduleMemberFiles);
 
+const sha256 = (content) => crypto.createHash('sha256').update(content).digest('hex');
+
+/** The menu producer as its counterexamples pin it: with its former section row. */
+function menuProducerPin(raw, holder, lib) {
+	const source = lib('tools/lib/drivers/config-key-tokens.cjs').expandConfigKeys(raw);
+	const row = holder.match(/const ORIGINAL_SECTION_ROW = `([^`]*)`;/)[1];
+	const start = source.indexOf('\n\t\t\t\tlocal ready = group_enabled');
+	const end = '\n\t\t\t\ttarget[#target + 1] = row';
+	const last = source.indexOf(end, start);
+	if (start < 0 || last < 0) return null;
+	return sha256(source.slice(0, start) + row + source.slice(last + end.length));
+}
+
+/**
+ * The identity of the relay sources, as the relay builder computes it: the Go
+ * version, then each source of the module by sorted relative path and SHA-256.
+ */
+function relaySourcesPin(_goMod, holder, _lib, goModPath) {
+	const folder = path.dirname(goModPath);
+	const sources = ['proxyrelay', 'cmd/ergopti-proxy-relay'].flatMap((directory) =>
+		fs
+			.readdirSync(path.join(folder, directory))
+			.filter((name) => name.endsWith('.go') && !name.endsWith('_test.go'))
+			.map((name) => `${directory}/${name}`)
+	);
+	const lines = ['go.mod', ...sources]
+		.sort()
+		.map((source) => `${source}\n${sha256(fs.readFileSync(path.join(folder, source)))}\n`);
+	return sha256(`${JSON.parse(holder).go_version}\n${lines.join('')}`);
+}
+
+/**
+ * The identity of the navigation owner's sources and recipe, as the builder's
+ * Get-SourceRecipeFingerprint computes it: each fingerprint file by repository
+ * path and canonical-LF SHA-256, then the recipe.
+ */
+function navigationOwnerPin(builder, holder, _lib, builderPath) {
+	const root = path.resolve(path.dirname(builderPath), '..', '..');
+	const posix = (file) => path.relative(root, file).split(path.sep).join('/');
+	const folder = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
+	if (!folder) return null;
+	// Recursive, as the builder's Get-ChildItem -Recurse: a component folder
+	// (tray_icon/) is a build input like the rest.
+	const files = fs
+		.readdirSync(path.join(root, folder[1].replaceAll('\\', '/')), {
+			withFileTypes: true,
+			recursive: true
+		})
+		.filter((d) => d.isFile() && (/\.(c|h|def)$/.test(d.name) || d.name === 'CMakeLists.txt'))
+		.map((d) => posix(path.join(d.parentPath, d.name)))
+		.concat(posix(builderPath))
+		.sort();
+	const { fingerprint_files: listed, build_recipe: recipe } = JSON.parse(holder);
+	// The builder rejects a manifest whose list differs from the tree's.
+	if (JSON.stringify(listed) !== JSON.stringify(files)) return null;
+	const inputs = files.flatMap((file, i) => {
+		const text = fs
+			.readFileSync(path.join(root, file), 'utf8')
+			.replace(/^\uFEFF/, '')
+			.replace(/\r\n?/g, '\n');
+		return [`input[${i}].path=${file}`, `input[${i}].sha256=${sha256(text).toUpperCase()}`];
+	});
+	const lines = [
+		'ergopti-nav-owner-source-recipe-v1',
+		...inputs,
+		`recipe.executable=${recipe.executable}`,
+		...recipe.arguments.map((argument, i) => `recipe.argument[${i}]=${argument}`)
+	];
+	return sha256(`${lines.join('\n')}\n`).toUpperCase();
+}
+
 // Pins of a value derived from a file rather than of its bytes. repin.cjs
 // re-derives each one: the derivation must reproduce the pin from the
 // pre-step bytes, or the step stops, so an entry cannot fall behind its test.
@@ -80,105 +154,28 @@ const DERIVED_PINS = [
 	{
 		file: 'tools/test/fixtures/personal-section-owner-counterexamples.cjs',
 		source: 'apps/ergoptia/src/macos/ui/menu/menu_hotstrings_custom.lua',
-		why:
-			'it pins the producer, read through the config-key source view, with its ' +
-			'section row restored to ORIGINAL_SECTION_ROW',
-		derive(raw, holder, lib) {
-			const { expandConfigKeys } = lib('tools/lib/drivers/config-key-tokens.cjs');
-			const source = expandConfigKeys(raw);
-			const row = holder.match(/const ORIGINAL_SECTION_ROW = `([^`]*)`;/)[1];
-			const start = '\n\t\t\t\tlocal ready = group_enabled';
-			const end = '\n\t\t\t\ttarget[#target + 1] = row';
-			const at = source.indexOf(start);
-			const last = source.indexOf(end, at);
-			if (at < 0 || last < 0) return null;
-			const original = source.slice(0, at) + row + source.slice(last + end.length);
-			return require('node:crypto').createHash('sha256').update(original).digest('hex');
-		}
+		// It pins the producer, read through the config-key source view, with its
+		// section row restored to ORIGINAL_SECTION_ROW.
+		derive: menuProducerPin
 	},
 	{
-		// The Windows proxy relay manifest pins its sources: the Go pin, then
-		// each source of the module by sorted relative path and SHA-256, as the
-		// relay builder computes it. A step that rewrites only their comments,
-		// the module path kept (apply-step.cjs GO_MODULE_PATH), builds the same
-		// binary (checked with the pinned Go on S01), so the pin follows them.
+		// source_fingerprint is the identity of the relay sources the committed
+		// binary was built from. A step that rewrites only their comments, the
+		// module path kept (apply-step.cjs GO_MODULE_PATH), builds the same binary
+		// (checked with the pinned Go on S01), so the pin follows them.
 		file: 'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
 		source: 'apps/ergoptia/src/_shared/go/native_http/go.mod',
-		why: 'source_fingerprint is the identity of the relay sources the committed binary was built from',
-		derive(_goMod, holder, _lib, goModPath) {
-			const fs = require('node:fs');
-			const path = require('node:path');
-			const crypto = require('node:crypto');
-			const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
-			const module = path.dirname(goModPath);
-			const sources = ['go.mod'];
-			for (const directory of ['proxyrelay', 'cmd/ergopti-proxy-relay'])
-				for (const name of fs.readdirSync(path.join(module, directory)))
-					if (name.endsWith('.go') && !name.endsWith('_test.go'))
-						sources.push(`${directory}/${name}`);
-			let identity = `${JSON.parse(holder).go_version}\n`;
-			for (const relative of sources.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)))
-				identity += `${relative}\n${sha(fs.readFileSync(path.join(module, relative)))}\n`;
-			return sha(Buffer.from(identity, 'utf8'));
-		}
+		derive: relaySourcesPin
 	},
 	{
-		// The navigation owner manifest pins its sources and recipe as the
-		// builder's Get-SourceRecipeFingerprint computes them: each fingerprint
-		// file by repository path and canonical-LF SHA-256, then the recipe. A
-		// step moves the sources and rewrites only their comments and the
-		// builder's paths; no __FILE__ and no debug record reach the /Brepro
-		// DLL, and every Windows CI lane recompiles and tests the moved sources.
+		// source_fingerprint_sha256 is the identity of the sources and recipe the
+		// tracked DLL was built from. A step moves the sources and rewrites only
+		// their comments and the builder's paths; no __FILE__ and no debug record
+		// reach the /Brepro DLL, and every Windows CI lane recompiles and tests the
+		// moved sources.
 		file: 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json',
 		source: 'tools/build/build_windows_nav_owner.ps1',
-		why: 'source_fingerprint_sha256 is the identity of the sources and recipe the tracked DLL was built from',
-		derive(builder, holder, _lib, builderPath) {
-			const fs = require('node:fs');
-			const path = require('node:path');
-			const crypto = require('node:crypto');
-			const root = path.resolve(path.dirname(builderPath), '..', '..');
-			const own = path.relative(root, builderPath).split(path.sep).join('/');
-			const dir = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
-			if (!dir) return null;
-			const sourceDir = dir[1].split('\\').join('/');
-			// Recursive, as the builder's Get-ChildItem -Recurse: a component folder
-			// (tray_icon/) is a build input like the rest.
-			const files = fs
-				.readdirSync(path.join(root, sourceDir), { withFileTypes: true, recursive: true })
-				.filter((d) => d.isFile() && (/\.(c|h|def)$/.test(d.name) || d.name === 'CMakeLists.txt'))
-				.map((d) =>
-					path.posix.join(
-						sourceDir,
-						path
-							.relative(path.join(root, sourceDir), path.join(d.parentPath, d.name))
-							.split(path.sep)
-							.join('/')
-					)
-				)
-				.concat(own)
-				.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-			const manifest = JSON.parse(holder);
-			// The builder rejects a manifest whose list differs from the tree's.
-			if (JSON.stringify(manifest.fingerprint_files) !== JSON.stringify(files)) return null;
-			const lines = ['ergopti-nav-owner-source-recipe-v1'];
-			files.forEach((f, i) => {
-				const text = fs
-					.readFileSync(path.join(root, f), 'utf8')
-					.replace(/^\uFEFF/, '')
-					.replace(/\r\n?/g, '\n');
-				lines.push(`input[${i}].path=${f}`);
-				lines.push(
-					`input[${i}].sha256=${crypto.createHash('sha256').update(text, 'utf8').digest('hex').toUpperCase()}`
-				);
-			});
-			lines.push(`recipe.executable=${manifest.build_recipe.executable}`);
-			manifest.build_recipe.arguments.forEach((a, i) => lines.push(`recipe.argument[${i}]=${a}`));
-			return crypto
-				.createHash('sha256')
-				.update(`${lines.join('\n')}\n`, 'utf8')
-				.digest('hex')
-				.toUpperCase();
-		}
+		derive: navigationOwnerPin
 	}
 ];
 
