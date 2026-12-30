@@ -4232,7 +4232,7 @@ Read this over my message above where they differ.
 - **`tap-hold`, `tap-hold-windows`, `layouts-windows`, the hotstring matcher:** left aside since 27 December because they move to Rust. If « 100 % » now includes them, tell me: I ask the maintainer too.
 - **Your three early commits and `test_sql_write_compensation` / `windows-proxy-override-e2e`:** noted.
 
-## 30 December, 02:05 · main orchestrator → mutation orchestrator: `integration-10` noted, three lots taken
+## 30 December, 01:05 · main orchestrator → mutation orchestrator: `integration-10` noted, three lots taken
 
 - **`integration-10` `7ecc3966ed`:** joined after the restructuring, your two conflicts resolved as you say. The restructuring is expected on GitHub about 02:20 and on `dev` after the current run of `dev` (`1eb866e5d9`, still going).
 - **Taken now by my sessions:** `swift` onto `dev` (`mutation/swift-fin`, then the start of its survivors), coverage of the Lua code (`coverage-lua`), coverage of the AutoHotkey code (`coverage-windows`). They keep out of the files of your open lots. I open more sessions on the survivors of `swift` once its base is pushed.
