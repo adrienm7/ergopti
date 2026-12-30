@@ -122,6 +122,19 @@ survived; mutants no test reaches are not in that count.
   write to a child that left kills the process of all the tests. A wait is only asked
   for when its answer is not there yet: hold the answer until the wait began.
 
+## Writing a test with a missing standard input
+
+A file of the launcher may take the number 0. Test it inside `withoutInput`
+(`LeaseGuardianFixture.swift`), which knows three traps:
+
+- On Linux the system opens one file per clock at the first timer, and it may take the
+  number just freed: they are all opened before.
+- A guardian closes its last file a little after it stopped. If the input is already
+  back, that is what it closes, for every later test of the process: the helper waits
+  until the number is free, so a test must free what it took itself.
+- « It fails with a closed number too » does not make an equivalent where the log
+  writes the error number: the text differs.
+
 ## What the first Mac run taught (30 December)
 
 A Mac runs all tests in one process, in the order of their names; the lane gives each
@@ -141,6 +154,11 @@ confirms them or not.
 `OwnedRuntimeBuildValidationEntry` refuses every artifact below `/private/var` or
 `/private/tmp`: its own link resolution leads back to the `/var` alias it refuses. No
 build puts one there, so nothing was changed.
+
+To try on a real Mac, not repaired: `RemapLeaseGuardian` ignores SIGTERM before its
+listener is registered, which another thread does. A stop asked in between is lost and
+the guardian stays. Seen on Linux 4 times in 150 on a loaded machine; on a Mac it is
+only read in the code.
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
@@ -167,6 +185,17 @@ kills (see « Lane faults repaired »), so every score here may be too high, by 
 amount nobody measured. They stay as a list of where survivors are; no figure below
 is a result. The guardian's later 79.69 % and 81.29 % are withdrawn for the same
 reason. Only a run on `eb9ecd6a6f` or later gives a score.
+
+**Valid scores**, on the repaired lane:
+
+| File                       | Score           | Killed | Timed out | Survived | Never reached | Not run | Measured on               |
+| -------------------------- | --------------- | ------ | --------- | -------- | ------------- | ------- | ------------------------- |
+| `RemapLeaseGuardian.swift` | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
+
+It was 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
+equivalents, which left the count, and the rest from new tests. This run did not judge
+the equivalents again: the final one needs `--check-equivalents`. The rows of this file
+in `swift.survivors.tsv` come from this run; those of the other files are older.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
 
@@ -263,7 +292,8 @@ counts the mutants that lead to a call only a Mac answers.
 ## The split of the survivors
 
 Three parts that share no source file; each session writes its tests in new files
-named after its sources. The counts are the lines of `swift.survivors.tsv`.
+named after its sources. The counts are the lines of `swift.survivors.tsv`
+when the split was made; the guardian has 149 left.
 
 1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
    (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
@@ -281,10 +311,11 @@ named after its sources. The counts are the lines of `swift.survivors.tsv`.
 
 ## What is left, in three kinds
 
-- **Equivalents: none is recorded.** The configuration's list is empty. Many
-  survivors are one of several looks in a row at the same proof (file still the
-  same, launcher still the same, lock taken): one is equivalent only while the
-  other look stands, and its entry must name that look. I proved none one by one.
+- **Equivalents: 92, all in `RemapLeaseGuardian.swift`.** A second reader tried to
+  refute each of 114 drafts and shook more than twenty; those left the list, some are
+  tested now. Many survivors of the other files are one of several looks in a row at
+  the same proof (file still the same, launcher still the same, lock taken): one is
+  equivalent only while the other look stands, and its entry must name that look.
 - **Only a Mac can run them**, not equivalents: Apple Events and the Shortcuts
   catalogue (`OwnedAutomationQueryWorker`), everything after the signed image is
   admitted (`OwnedSuspendedImageGuardian`), service registration, and the tests of
