@@ -269,13 +269,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
-			"source": "Blend := Buffer(4, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every byte of this buffer is written before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -331,7 +324,7 @@
 			"source": "global _LLM_TerminalOutputUnknown := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Every reader asks whether this is an object, and neither number is one."
+			"reason": "Every read that can see this value only asks whether it is an object, and neither number is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
@@ -799,7 +792,7 @@
 			"source": "global _TooltipLastAnnouncementTick := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The tick is read only when the text is the one said last. That one starts empty, an empty text has left before, and saying a text sets both."
+			"reason": "The tick is read only when the text is the one said last. That one starts empty, an empty text has left before, and saying a text sets the text then the tick."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
@@ -1354,13 +1347,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "Read only for a context without a name, which _TooltipCurrentUiaContext never gives; the two texts then differ only for a process of the mutant's own word that failed to answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
-			"source": "global _TooltipPositionRefinement := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every read asks IsObject or « is TooltipPreviewPositionRequest »: 0 and 1 both mean that no refinement runs."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_receipt.ahk",
@@ -1977,13 +1963,6 @@
 			"replacement": "\"\"",
 			"occurrence": 5,
 			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
-			"source": "global _TooltipBorderGdiCleanupDebt := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The debt is only read through « is Map »: 0 and 1 both mean that no receipt is owed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/measure_gdi_ownership.ahk",
@@ -2846,7 +2825,7 @@
 			"source": "global _MagicKeyEditorGui := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Only this file reads it, to ask whether it is an object or the window at hand: neither text is one."
+			"reason": "The driver reads it only in this file, to ask whether it is an object or the window at hand: neither text is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/engine/caret_geometry.ahk",
