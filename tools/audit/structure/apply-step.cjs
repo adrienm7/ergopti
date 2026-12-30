@@ -575,22 +575,23 @@ function platformMarkers(step) {
 	}));
 }
 
-/**
- * Writes the step's README markers into the tree; refuses one whose source is
- * missing or whose target already exists.
- * @returns {string[]} The repository paths written.
- */
-function writePlatformMarkers(step) {
-	const written = [];
-	for (const { file, source } of platformMarkers(step)) {
-		const target = path.join(ROOT, PREFIX, file);
+/** Refuses the step whose marker has no authored source, or would replace a file. */
+function checkPlatformMarkers(markers) {
+	for (const { file, source } of markers) {
 		if (!fs.existsSync(source)) throw new Error(`platform marker source missing: ${source}`);
-		if (fs.existsSync(target)) throw new Error(`platform marker would overwrite ${PREFIX}${file}`);
+		if (fs.existsSync(path.join(ROOT, PREFIX, file)))
+			throw new Error(`platform marker would overwrite ${PREFIX}${file}`);
+	}
+}
+
+/** Writes README markers into the tree; returns the repository paths written. */
+function writePlatformMarkers(markers) {
+	return markers.map(({ file, source }) => {
+		const target = path.join(ROOT, PREFIX, file);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.copyFileSync(source, target);
-		written.push(`${PREFIX}${file}`);
-	}
-	return written;
+		return `${PREFIX}${file}`;
+	});
 }
 
 /**
@@ -774,6 +775,9 @@ function main() {
 				refusedRows.map((row) => `${row.file}: ${row.old} ${row.new}`).join('\n  ')
 		);
 
+	const markers = platformMarkers(step);
+	checkPlatformMarkers(markers);
+
 	// References first, in the files' current locations; then the moves.
 	const rewritten = new Map();
 	for (const [file, rows] of edits) {
@@ -814,7 +818,7 @@ function main() {
 		git('mv', '--', oldRepo, newRepo);
 	}
 	for (const r of retiredRepo) git('rm', '-q', '--', r);
-	const markers = writePlatformMarkers(step);
+	const written = writePlatformMarkers(markers);
 	pruneEmptyFolders([...movedRepo.keys(), ...retiredRepo]);
 	// The follow-ups (repin.cjs) pair each moved file with its new path from
 	// this list rather than from Git's similarity guess.
@@ -828,7 +832,7 @@ function main() {
 			...new Set([
 				...[...edits.keys()].map((f) => movedRepo.get(f) || f),
 				...movedRepo.values(),
-				...markers
+				...written
 			])
 		]
 	);

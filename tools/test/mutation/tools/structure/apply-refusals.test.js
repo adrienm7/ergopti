@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { at, plantDrivers } from '../lib/structure-drivers.cjs';
+import { STRUCTURE } from '../lib/structure-tree.cjs';
 
 /** Expects a step to be refused with nothing changed. */
 function refused(repo, args, message, phase = '2') {
@@ -138,4 +139,17 @@ test('the check names the first five changed files a step would touch', (t) => {
 	const [, listed] = run.stderr.match(/6 touched file\(s\) have local changes: (.+)/);
 	assert.equal(listed.split(', ').length, 5);
 	assert.doesNotMatch(listed, /stray/);
+});
+
+test('a marker the step cannot write is refused before anything moves', (t) => {
+	const files = ['metadata.json', 'b.js'].map((name) => at(`linux/desktop_focus/gnome/${name}`));
+	const moved = Object.fromEntries(files.map((file) => [file, '{}\n']));
+	const marker = 'macos/platform/desktop_focus/README.md';
+	const taken = plantDrivers(t, { ...moved, [at(marker)]: 'mine\n' });
+	const overwrite = new RegExp(`platform marker would overwrite ${at(marker)}`);
+	refused(taken, ['platform', '--apply'], overwrite);
+	const lost = plantDrivers(t, moved);
+	lost.git('rm', '-q', `${STRUCTURE}/markers/${marker}`);
+	lost.commit('lost');
+	refused(lost, ['platform', '--apply'], /platform marker source missing: .*macos.*README\.md/);
 });
