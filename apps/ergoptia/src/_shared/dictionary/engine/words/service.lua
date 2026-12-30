@@ -12,8 +12,11 @@
 ---    how many characters it erases; with the word before it when that word
 ---    is a verb the new one shows to disagree with its subject (« tu a fait »
 ---    is « tu as fait »), as the phone judges it again;
---- 2. while a word is typed or after a space, the words to offer;
+--- 2. while a word is typed or after a space, the words to offer, and what the
+---    word could be corrected to;
 --- 3. what a finished word teaches, and that the user took a correction back.
+--- A word glued to a sign of code, a site, a file or the start of an address
+--- keeps its letters, and so does a letter the user erased twice at one place.
 --- A language loads in slices: the caller gives the function that lets typing
 --- go on between two of them (a coroutine's yield), so typing never waits.
 --- ==============================================================================
@@ -33,6 +36,26 @@ Service.__index = Service
 
 --- How much of the text before the cursor the engine reads: its last words.
 local BEFORE_MOST = 120
+--- What ends a word to correct, and what it tells of the sentence, as on the phone (Clavier.java ENDS, told()): nothing
+--- for a space, that it ends for a closing sign or Enter, that it is only cut for the others. An apostrophe joins the
+--- word to the next one, and any other sign makes a code or an address of it.
+local ENDS = { [" "] = false, ["\194\160"] = false, ["\226\128\175"] = false, ["\t"] = Context.START,
+	["\n"] = Context.START, ["\r"] = Context.START, [";"] = Context.START, ["!"] = Context.START, ["?"] = Context.START,
+	["…"] = Context.START, [","] = Context.BREAK, [")"] = Context.BREAK, ["»"] = Context.BREAK, ['"'] = Context.BREAK }
+--- The signs that may go on with a site, a file or an address: the word before one waits for what follows it.
+local WAITING_END = "[.:]+$"
+--- What may stand before a word to correct since the last space: the word glued to anything else is part of a code.
+local LEADS = { ["'"] = true, ["’"] = true, ["-"] = true, ["("] = true, ["«"] = true, ["“"] = true, ['"'] = true,
+	["\194\160"] = true, ["\226\128\175"] = true }
+--- What no word written since the last space holds: a path, an address, a name of code.
+local CODE = "[/\\@_]"
+--- What parts two words: a white space, or a space that never breaks a line, as French has beside its signs.
+local SPACES = { "%s", "\194\160", "\226\128\175" }
+local LAST_CHARACTER = "[%z\1-\127\194-\244][\128-\191]*$"
+--- How many times a letter must be erased at one place before what is typed there is meant.
+local INSISTS = 2
+--- The letters from which a word being typed is worth judging, as on the phone: a shorter one waits for its end.
+local SHORTEST_OFFERED = 3
 
 --- @param opts table { charset = text of charset.txt, rules = text of context.toml, keys = Keys, saved = text of
 ---   UserWords:save() or nil, min_times = integer or nil }
@@ -40,7 +63,8 @@ local BEFORE_MOST = 120
 function M.new(opts)
 	assert(type(opts.charset) == "string" and type(opts.rules) == "string", "words service: charset and rules")
 	assert(type(opts.keys) == "table", "words service: the keys of the layout in use")
-	local self = setmetatable({ languages = {}, offered = {}, typed = {}, keys = opts.keys, grammar = true }, Service)
+	local self = setmetatable({ languages = {}, offered = {}, typed = {}, keys = opts.keys, grammar = true,
+		coarse = {}, erased_from = nil, erasures = 0 }, Service)
 	self.letters = Letters.new(opts.charset)
 	self.rules = Rules.new(opts.rules)
 	self.user = UserWords.new(self.letters, self.rules)
@@ -92,6 +116,18 @@ function Service:set_grammar(on)
 	if self.engine then self.engine:set_grammar(on) end
 end
 
+--- The coarse words that no suggestion nor correction writes (Engine:set_coarse): none unless the user hides them.
+--- @param lists table Language → its words.
+function Service:set_coarse(lists)
+	self.coarse = lists
+	if self.engine then self.engine:set_coarse(lists) end
+end
+
+--- How many times a word is typed before it is offered; the user's choice.
+function Service:set_learn_times(times)
+	self.user:set_min_times(times)
+end
+
 --- The engine of the languages in use, or nil while one of them is not loaded.
 function Service:engine_now()
 	if self.engine then return self.engine end
@@ -111,6 +147,7 @@ function Service:engine_now()
 	if #offered == 0 then return nil end
 	self.engine = Engine.new(self.letters, self.rules, offered, guards, self.keys, self.user)
 	self.engine:set_grammar(self.grammar)
+	self.engine:set_coarse(self.coarse)
 	return self.engine
 end
 
@@ -127,16 +164,54 @@ function Service:context_of(before)
 	return Context.of(tail(before), self.rules:elisions(first), self.rules:shortened(first), self.letters)
 end
 
+--- What stands since the last space.
+local function token_of(before)
+	local start = 0
+	for _, space in ipairs(SPACES) do
+		local at = before:match("^.*()" .. space)
+		if at then start = math.max(start, at + (space == "%s" and 0 or #space - 1)) end
+	end
+	return before:sub(start + 1)
+end
+
+--- Whether what stands since the last space is, or holds, more than words: a path, an address, a site, a file. A lone
+--- sign glued to letters may still be a letter missed (Engine:mend), so it alone tells nothing here.
+local function is_code(token)
+	return token:find(CODE) ~= nil or token:find("://", 1, true) ~= nil or token:find("^[Ww][Ww][Ww]%.") ~= nil
+end
+
+--- Whether the word that ends the text is glued to what makes a part of a code of it: « abc123tres », « site.fr ».
+local function is_glued(token, typed)
+	local head = token:sub(1, #token - #typed)
+	if head == "" then return false end
+	return LEADS[head:match(LAST_CHARACTER)] == nil or head:find("[.:]") ~= nil
+end
+
+--- A letter was erased from the text before the cursor: one erased twice at the same place, then typed again, is meant.
+--- @param before string The text before the cursor, that letter included.
+function Service:erased(before)
+	self.erasures = before == self.erased_from and self.erasures + 1 or 1
+	self.erased_from = before
+end
+
+--- Whether the word that ends the text holds a letter the user erased and typed again, the same each time.
+local function insisted(self, before, typed)
+	local from = self.erased_from
+	return self.erasures >= INSISTS and #from > #before - #typed and before:sub(1, #from) == from
+end
+
 --- What the word that ends the text alone becomes, or nil.
-local function corrected(self, engine, before, context, strength)
+--- @param told string|nil What the end of the word tells (Context.START, Context.BREAK).
+local function corrected(self, engine, before, context, strength, told)
 	local token = before:match("[^%s]+$") or ""
-	local mended = engine:mend(before, nil, strength, nil)
+	local mended = engine:mend(before, told, strength, nil)
 	if mended then return { text = mended.text, erase = Text.length(token), kind = mended.kind, word = token } end
-	local made = engine:correct(context, nil, nil, strength, nil, {})
+	if is_glued(token_of(before), context.typed) then return nil end
+	local made = engine:correct(context, told, nil, strength, nil, {})
 	if made then
 		return { text = made.text, erase = Text.length(context.typed), kind = made.kind, word = context.typed }
 	end
-	local joined = engine:join(context, nil, strength)
+	local joined = engine:join(context, told, strength)
 	if joined then
 		local both = before:match("([^%s]+%s[^%s]+)$")
 		if both then return { text = joined.text, erase = Text.length(both), kind = joined.kind, word = both } end
@@ -164,18 +239,59 @@ local function agreed_before(self, engine, before, context, made, strength)
 	return { text = agreed.text .. " " .. last, erase = Text.length(both), kind = agreed.kind, word = both }
 end
 
---- What replaces the word that ends the text, now that an end of word follows it, or nil.
+--- What stands before the cursor as its last word is judged: the text up to it, the waiting signs after it (« . »,
+--- « : »), and what its end tells; nil when nothing ends it yet.
+local function finished(before, ended_by)
+	local told = ENDS[ended_by]
+	if told == nil then return nil end
+	local signs = before:match(WAITING_END) or ""
+	if signs ~= "" then told = Context.START end
+	return before:sub(1, #before - #signs), signs, told or nil
+end
+
+--- What replaces the word that ends the text, now that an end of word follows it, or nil. A dot or a colon may go on
+--- with a site, a file or an address: the word before it is judged at the space or the line that follows.
 --- @param before string The text before the cursor, without the end of word just typed.
 --- @param strength string quiet, normal or eager.
+--- @param ended_by string|nil That end of word; a space when absent. « \n » for Enter and for a shortcut that sends,
+---   « \t » for Tab.
 --- @return table|nil { text, erase = characters before the cursor it takes the place of, kind, word = what was typed }
-function Service:correct(before, strength)
+function Service:correct(before, strength, ended_by)
 	local engine = self:engine_now()
 	if not engine then return nil end
-	before = tail(before)
-	local context = self:context_of(before)
-	if context.typed == "" then return nil end
-	local made = corrected(self, engine, before, context, strength)
-	return agreed_before(self, engine, before, context, made, strength) or made
+	local word_text, signs, told = finished(before, ended_by or " ")
+	if not word_text or is_code(token_of(before)) then return nil end
+	local text = tail(word_text)
+	local context = self:context_of(text)
+	if context.typed == "" or insisted(self, word_text, context.typed) then return nil end
+	-- « bonjou. »: the sign may stand for a letter missed.
+	local missed = signs ~= "" and engine:mend(text .. signs, told, strength, nil)
+	if missed then
+		local stood = (text .. signs):match("[^%s]+$")
+		return { text = missed.text, erase = Text.length(stood), kind = missed.kind, word = stood }
+	end
+	local made = corrected(self, engine, text, context, strength, told)
+	made = agreed_before(self, engine, text, context, made, strength) or made
+	if made == nil or signs == "" then return made end
+	return { text = made.text .. signs, erase = made.erase + #signs, kind = made.kind, word = made.word .. signs }
+end
+
+--- What the word being typed could be corrected to, to offer it: never a shorter word than one it may still become.
+--- @return table|nil { text, erase, kind, word } as correct() gives it.
+function Service:offer(before, strength)
+	local engine = self:engine_now()
+	if not engine or is_code(token_of(before)) then return nil end
+	local typed = self:context_of(before).typed
+	if Text.length(typed) < SHORTEST_OFFERED or insisted(self, before, typed) then return nil end
+	local text = tail(before)
+	local context = self:context_of(text)
+	local made = corrected(self, engine, text, context, strength, nil)
+	if made == nil or Text.length(made.text) >= Text.length(typed) then return made end
+	local plain = self.letters:fold(self.letters:to_lower(typed))
+	for _, other in ipairs(engine:suggest(context, strength)) do
+		if self.letters:fold(self.letters:to_lower(other.text)):sub(1, #plain) == plain then return nil end
+	end
+	return made
 end
 
 --- The words to offer at the cursor: the endings of the word typed, or the next word after a space.
@@ -188,15 +304,38 @@ function Service:suggest(before, strength, count)
 	return texts
 end
 
---- Learns the word that ends the text: to call at an end of word, never in a private field.
-function Service:learn(before)
-	local context = self:context_of(before)
-	if context.typed ~= "" then self.user:learn(context, context.typed) end
+--- The words the user often types after the one that ends the text, the most typed first; none but after one space.
+--- @return table The texts.
+function Service:next_words(before, count)
+	local engine = self:engine_now()
+	if not engine or not before:find("[^%s] $") then return {} end
+	local previous = self:context_of(before).second
+	local texts = {}
+	if previous == Context.START or previous == Context.BREAK or previous == "" then return texts end
+	for _, word in ipairs(self.user:followers(previous)) do
+		if #texts == count then break end
+		if engine:is_offered(word, "") then texts[#texts + 1] = engine:shown(word) end
+	end
+	return texts
+end
+
+--- Learns the word that ends the text: to call at an end of word, never in a private field. A word that a dot or a
+--- colon follows waits as in correct(), and a part of a code teaches nothing.
+--- @param ended_by string|nil That end of word; a space when absent.
+--- @return boolean learned
+function Service:learn(before, ended_by)
+	local text = finished(before, ended_by or " ")
+	if not text then return false end
+	local token = token_of(text)
+	local context = self:context_of(text)
+	if context.typed == "" or is_code(token) or is_glued(token, context.typed) then return false end
+	self.user:learn(context, context.typed)
+	return true
 end
 
 --- The user took back a correction: the word typed is a word from now on.
 function Service:keep(word)
-	self.user:keep(word)
+	self.user:keep((word:gsub(WAITING_END, "")))
 end
 
 --- Forgets one learned word, or every one.

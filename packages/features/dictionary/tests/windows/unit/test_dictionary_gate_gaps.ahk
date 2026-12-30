@@ -11,7 +11,7 @@
 
 #Requires AutoHotkey v2.0
 
-; Runs Body with a loaded French layer in front of App, both switches on.
+; Runs Body with a loaded French layer in front of App, corrections and completions on.
 _DCG_With(Body, App := "winword.exe") {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 	global UI_LLM_HINT_ACCEPT_KEY, HSE_Undoable, _PrefixContentGeneration, _PrefixInputContextGeneration
@@ -110,9 +110,11 @@ TestDictionaryGate_CorrectionStaysOut() {
 	Check() {
 		global _DictionaryLayer, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 		Silent(Why) => AssertEqual("", _DCG_Correct("tres "), Why)
-		_DictionaryLayer.Autocorrect := false
-		Silent("the switch is off")
-		_DictionaryLayer.Autocorrect := true
+		_DictionaryLayer.Choices.Correct := "off"
+		Silent("mistakes are left alone")
+		_DictionaryLayer.Choices.Correct := "offer"
+		Silent("a correction only offered is not typed")
+		_DictionaryLayer.Choices.Correct := "auto"
 		Suspend(true)
 		try
 			Silent("the driver is paused")
@@ -223,9 +225,9 @@ TestDictionaryGate_CompletionStaysOut() {
 	Check() {
 		global _DictionaryLayer, HSE_PrivateAncestry
 		Silent(Why) => AssertEqual("", _DCG_Offer("bonj"), Why)
-		_DictionaryLayer.Completion := false
+		_DictionaryLayer.Choices.Completion := false
 		Silent("the switch is off")
-		_DictionaryLayer.Completion := true
+		_DictionaryLayer.Choices.Completion := true
 		Suspend(true)
 		try
 			Silent("the driver is paused")

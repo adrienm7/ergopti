@@ -15,6 +15,7 @@ local helpers = require("tests.helpers")
 local KeymapWorld = require("tests.support.keymap_world")
 
 local LAYER = "dictionary.engine.dictionary_layer"
+local KEYCODE_RETURN = 36
 local KEYCODE_TAB = 48
 local KEYCODE_BACKSPACE = 51
 local HOTSTRING_OUTPUT = "HOTSTRING_WON"
@@ -62,7 +63,7 @@ Layer.init({
 		end,
 	},
 })
-Layer.configure({ autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = {} })
+Layer.configure({ correct = "auto", completion = true, languages = { "fr" }, disabled_apps = {} })
 Layer.mark_ready()
 for _, fn in ipairs(_pending) do fn() end
 assert(Layer.is_loaded(), "the dictionaries must load for this suite")
@@ -114,9 +115,9 @@ helpers.describe("dictionary layer through the keymap (macOS)", function()
 		end)
 	end)
 
-	helpers.it("leaves a word an apostrophe, Return or Tab ends alone", function()
+	helpers.it("leaves a word an apostrophe ends alone", function()
 		with_world(false, function(w)
-			for _, ending in ipairs({ "'", "\u{2019}", "\r", "\t" }) do
+			for _, ending in ipairs({ "'", "\u{2019}" }) do
 				w.type("tres")
 				w.press(ending)
 				w.press(" ")
@@ -124,6 +125,67 @@ helpers.describe("dictionary layer through the keymap (macOS)", function()
 			for _, out in ipairs(w.effects.emitted) do
 				helpers.assert_true(out.variant ~= "dictionary", "no correction after " .. out.text)
 			end
+		end)
+	end)
+
+	helpers.it("corrects the last word before Return, Tab and the shortcut that sends", function()
+		for _, case in ipairs({ { "\r", KEYCODE_RETURN, nil, "très\r" }, { "\r", KEYCODE_RETURN, { shift = true }, "très\r" },
+			{ "\r", KEYCODE_RETURN, { cmd = true }, "très\r" }, { "\r", KEYCODE_RETURN, { ctrl = true }, "très\r" },
+			{ "\t", KEYCODE_TAB, nil, "très\t" } }) do
+			with_world(false, function(w)
+				w.type("tres")
+				-- A completion on screen keeps Tab for itself.
+				w.effects.engine.visible = false
+				helpers.assert_eq(w.press(case[1], case[2], case[3]), true, "the key is held back and replayed")
+				helpers.assert_eq(#w.effects.emitted, 1)
+				helpers.assert_eq(w.effects.emitted[1], { text = case[4], deletes = 4, variant = "dictionary" })
+			end)
+		end
+	end)
+
+	helpers.it("sends the word as typed when asked to leave it before Return", function()
+		Layer.configure({ correct = "auto", correct_send = false, completion = true, languages = { "fr" },
+			disabled_apps = {} })
+		local ok, err = pcall(with_world, false, function(w)
+			for _, flags in ipairs({ {}, { cmd = true } }) do
+				w.type("tres")
+				helpers.assert_eq(w.press("\r", KEYCODE_RETURN, flags), false)
+			end
+			helpers.assert_eq(#w.effects.emitted, 0)
+		end)
+		Layer.configure({ correct = "auto", completion = true, languages = { "fr" }, disabled_apps = {} })
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("gives the word back after Return, and never Return", function()
+		with_world(false, function(w)
+			w.type("tres")
+			w.press("\r", KEYCODE_RETURN)
+			helpers.assert_eq(w.press("\b", KEYCODE_BACKSPACE), true)
+			helpers.assert_eq(w.effects.emitted[2].text, "tres")
+			helpers.assert_eq(w.effects.emitted[2].deletes, 5)
+		end)
+	end)
+
+	helpers.it("takes nothing back after Tab nor after the shortcut that sends", function()
+		for _, case in ipairs({ { "\t", KEYCODE_TAB }, { "\r", KEYCODE_RETURN, { cmd = true } } }) do
+			with_world(false, function(w)
+				w.type("tres")
+				w.effects.engine.visible = false
+				w.press(case[1], case[2], case[3])
+				helpers.assert_eq(w.press("\b", KEYCODE_BACKSPACE), false)
+				helpers.assert_eq(#w.effects.emitted, 1)
+			end)
+		end
+	end)
+
+	helpers.it("sends a trigger as typed", function()
+		with_world(false, function(w)
+			w.keymap.add("tres", HOTSTRING_OUTPUT, { auto_expand = false })
+			w.keymap.sort_mappings()
+			w.type("tres")
+			helpers.assert_eq(w.press("\r", KEYCODE_RETURN, { cmd = true }), false)
+			helpers.assert_eq(#w.effects.emitted, 0)
 		end)
 	end)
 

@@ -19,7 +19,7 @@ local Dictionary = require("dictionary.engine")
 local function layer_with(languages)
 	local queued = {}
 	local state = { typed = {}, loads = {},
-		settings = { autocorrect = true, completion = true, languages = languages, disabled_apps = {} } }
+		settings = { correct = "auto", completion = true, languages = languages, disabled_apps = {} } }
 	function state.run_turns()
 		local turns = queued
 		queued = {}
@@ -51,6 +51,7 @@ local function layer_with(languages)
 		},
 		translate = function(key) return key end,
 		capture_text_owner = unused, blocks_text = unused, inject = unused, record_completion = unused,
+		caret_steps = function() error("no Backspace is counted here") end,
 		engine = {}, dry_run = false,
 		words = require("tests.lua.dictionary.words_double").silent(),
 	})

@@ -1857,18 +1857,69 @@ description_key = "menu.hotstrings.personal.test"
 
 # The offline, deterministic dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md),
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
-# always win. Both switches start off (maintainer request of 2026-12-06). The
+# always win. The correction and the completion start off (maintainer request of
+# 2026-12-06), and the other rows only refine them. The
 # engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
 # windows/dictionary/engine/dictionary.ahk, held together by
 # _shared/tests/corpus/dictionary/dictionary_vectors.json.
+# What a mistake becomes: « auto » corrects it at the end of the word, « offer »
+# shows the correction while the word is typed (Tab takes it), « off » leaves it.
+# The ids and their meanings are the phone's (touch-keyboard settings `correct`,
+# `grammar`, `correctSend`, `wordsBold`, `wordsMild`, `learnTimes`, `learnNext`):
+# test-word-settings-single-source.cjs holds the two lists together,
+# but for the default of this one, off on the computers.
 [[features.hotstrings.dictionary]]
-id = "autocorrect"
+id = "correct"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "off"
+recommended = "off"
+family = "setting"
+type = "enum"
+enum_values = ["auto", "offer", "off"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.dictionary.correct"
+
+[[features.hotstrings.dictionary]]
+id = "grammar"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.grammar"
+
+# Enter, Tab, and the shortcut that sends (Enter with Ctrl or Command) end the
+# last word too: it is corrected before the key reaches the application.
+[[features.hotstrings.dictionary]]
+id = "correct_send"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.correct_send"
+
+[[features.hotstrings.dictionary]]
+id = "words_bold"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "normal"
+recommended = "normal"
+family = "setting"
+type = "enum"
+enum_values = ["quiet", "normal", "eager"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.dictionary.words_bold"
+
+# No suggestion nor correction writes a coarse word (never_suggested.txt of each
+# language); typed in full, it stays as it is.
+[[features.hotstrings.dictionary]]
+id = "words_mild"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = false
 recommended = false
-family = "feature"
+family = "setting"
 type = "boolean"
-description_key = "menu.hotstrings.dictionary.autocorrect"
+description_key = "menu.hotstrings.dictionary.words_mild"
 
 [[features.hotstrings.dictionary]]
 id = "completion"
@@ -1892,6 +1943,28 @@ recommended = true
 family = "setting"
 type = "boolean"
 description_key = "menu.hotstrings.dictionary.learn"
+
+# How many times a word no dictionary knows is typed before it is offered.
+[[features.hotstrings.dictionary]]
+id = "learn_times"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = 2
+recommended = 2
+family = "setting"
+type = "number"
+preset_values = [1, 2, 3, 5]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.dictionary.learn_times"
+
+# After a space, the word the user most often types after the last one.
+[[features.hotstrings.dictionary]]
+id = "learn_next"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.learn_next"
 
 # The languages whose words the layer may produce, one per shipped dictionary
 # (_shared/dictionary/data/dictionaries/sources.json). The words of every

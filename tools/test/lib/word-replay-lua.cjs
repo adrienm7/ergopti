@@ -302,7 +302,25 @@ function shippedSteps(packedName) {
 		{ ask: 'keyboard\tazerty\tword_keyboards.json', answer: 'ok' },
 		{ ask: 'correct\tnormal\tjevsuis', answer: 'ok\tje suis\t7\tsplit\tjevsuis' },
 		{ ask: 'keyboard\tnone-such\tword_keyboards.json', answer: 'ok' },
-		{ ask: 'correct\tnormal\tjevsuis', answer: 'none' }
+		{ ask: 'correct\tnormal\tjevsuis', answer: 'none' },
+		// The system's own layout, from what its keys type: « v » beside the space bar again.
+		{ ask: 'typed-keys\tword_keyboards.json\tKeyV=v\tSpace= ', answer: 'ok' },
+		{ ask: 'correct\tnormal\tjevsuis', answer: 'ok\tje suis\t7\tsplit\tjevsuis' },
+		{ ask: 'typed-keys\tword_keyboards.json\tv', answer: 'refused\ta key that is no key: v' },
+		// The coarse words that nothing writes when the user hides them; typed, they stay, a letter held too long too.
+		{ ask: 'correct\tnormal\toh putian', answer: 'ok\tputain\t6\tedit\tputian' },
+		{ ask: 'coarse\ton\tcoarse_words.json', answer: 'ok' },
+		{ ask: 'correct\tnormal\toh putian', answer: 'none' },
+		{ ask: 'correct\tnormal\toh putain', answer: 'none' },
+		{ ask: 'correct\tnormal\toh puttain', answer: 'ok\tputain\t7\tedit\tputtain' },
+		...['xputain', 'putaxin', 'putainx', 'ppputai', 'putainnx', 'puutainx'].map((typed) => ({
+			ask: `correct\tnormal\toh ${typed}`,
+			answer: 'none'
+		})),
+		{ ask: 'offer\tnormal\toh putian', answer: 'none' },
+		{ ask: 'suggest\tnormal\t3\toh putai', answer: 'ok' },
+		{ ask: 'coarse\toff', answer: 'ok' },
+		{ ask: 'suggest\tnormal\t3\toh putai', answer: 'ok\tputain' }
 	];
 }
 

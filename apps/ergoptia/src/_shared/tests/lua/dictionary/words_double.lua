@@ -22,8 +22,12 @@ function M.silent()
 		follow = function() end,
 		release = function() end,
 		refresh_keys = function() end,
+		configure = function() end,
 		correct = unasked("correct"),
+		offer = unasked("offer a correction"),
 		best_ending = unasked("finish a word"),
+		next_word = unasked("offer the word that follows"),
+		erased = unasked("follow a letter erased"),
 		learn = unasked("learn"),
 		keep = unasked("keep"),
 	}

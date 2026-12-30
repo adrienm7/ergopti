@@ -3,7 +3,8 @@
 ; ==============================================================================
 ; MODULE: Dictionary Menu Rows
 ; DESCRIPTION:
-; The data of the `hotstring_dictionary_languages` list row of
+; The choices of the dictionary group (_shared/menu/data/menu.toml), and the
+; data of the `hotstring_dictionary_languages` list row of
 ; _shared/menu/data/menu.toml, the rows macOS and Linux draw from
 ; _shared/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
 ; checkbox per shipped dictionary, the languages that wait for their words, then « Désactiver dans <application> » for
@@ -11,7 +12,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure data: the menu renderer materialises the rows, the writes go through
-;    the layer's single write path (DictionaryLayer_WriteList).
+;    the layer's single write path (DictionaryLayer_WriteSetting).
 ; 2. Every action is bound through a helper: a fat arrow made inside a loop
 ;    would share the loop variable.
 ; 3. The application is the one a hotstring last fired in, as « Je tape aussi
@@ -63,13 +64,13 @@ DictionaryMenuRows(Available := unset, Languages := unset, App := unset, Disable
 	if !IsSet(Available)
 		Available := Dictionary_AvailableLanguages(_SharedDir . "\dictionary\data")
 	if !IsSet(Languages)
-		Languages := _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)
+		Languages := DictionaryChoices_Value(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)
 	if !IsSet(App)
 		App := LanguageConflicts_LastApp()
 	if !IsSet(DisabledApps)
-		DisabledApps := _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS)
+		DisabledApps := DictionaryChoices_Value(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS)
 	if !HasMethod(WriteFn, "Call")
-		WriteFn := DictionaryLayer_WriteList
+		WriteFn := DictionaryLayer_WriteSetting
 	if !IsSet(Waiting)
 		Waiting := DictionaryLayer_WordsWaiting()
 	Write(Path, Value) => (*) => WriteFn.Call(Path, Value)
@@ -92,4 +93,40 @@ DictionaryMenuRows(Available := unset, Languages := unset, App := unset, Disable
 			"action", Write(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS, DictionaryMenuToggled(DisabledApps, App))))
 	}
 	return Rows
+}
+
+/**
+ * The setting behind each choice row of the group, by the id of the row.
+ * @returns {Map}
+ */
+_DictionaryMenuChoicePaths() {
+	return Map(
+		MenuCommand.DICTIONARY_CORRECT, ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT,
+		MenuCommand.DICTIONARY_LEARN_TIMES, ConfigKey.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
+		MenuCommand.DICTIONARY_WORDS_BOLD, ConfigKey.HOTSTRINGS_DICTIONARY_WORDS_BOLD)
+}
+
+/**
+ * What the choice rows call with the value chosen, by the id of the row.
+ * @param {Func} WriteFn Port: WriteFn(Path, Value) persists one setting.
+ * @returns {Map}
+ */
+DictionaryMenuCommands(WriteFn := DictionaryLayer_WriteSetting) {
+	Write(Path) => (Value, *) => WriteFn.Call(Path, Value)
+	Commands := Map()
+	for Id, Path in _DictionaryMenuChoicePaths()
+		Commands[Id] := Write(Path)
+	return Commands
+}
+
+/**
+ * What the choice rows read, by the path of the setting.
+ * @returns {Map}
+ */
+DictionaryMenuGetters() {
+	Read(Path) => () => DictionaryChoices_Value(Path)
+	Getters := Map()
+	for _, Path in _DictionaryMenuChoicePaths()
+		Getters[Path] := Read(Path)
+	return Getters
 }

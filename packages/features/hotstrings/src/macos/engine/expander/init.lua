@@ -1549,6 +1549,7 @@ local _tc_complex_mult = 1
 local _tc_window_mode  = false
 -- Whether the space of a magic-key expansion is right before the character.
 local _tc_after_space  = false
+local _tc_flags        = nil -- The modifiers held with it: a held-back Shift+Return is pressed again as such.
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1567,6 +1568,9 @@ local function mapping_fires(m)
 	local allowed = CoreState.mapping_delay_remaining(m, _tc_dt, _tc_complex_mult)
 	return allowed
 end
+
+local LastWord = require("dictionary.engine.last_word").new({ state = CoreState, registry = Registry,
+	expander = Expander, bridge = LLMBridge, layer = DictionaryLayer })
 
 --- The typed path's delay gate, asked of a mapping once it won: an expired
 --- winner fires nothing, and no shorter or lower rule fires in its place, as on
@@ -1661,17 +1665,9 @@ local function run_trigger_checks()
 	end
 
 	-- The dictionary layer comes last: only an end character no hotstring took,
-	-- not even an expired one, and never under a hotstring preview the user
-	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
-	if reason == nil and not cased_magic and not _tc_window_mode and not QuietTyping.is_on()
-		and Registry.is_terminator(chars) and not star_validated
-		and not LLMBridge.is_hotstring_preview_visible() then
-		local correction = DictionaryLayer.correction_for(
-			CoreState.buffer:sub(1, #CoreState.buffer - #chars), CoreState.start_is_word_boundary, chars)
-		if correction and Expander.try_dictionary_correction(correction, chars, _tc_char_len) then
-			return true
-		end
-	end
+	-- not even an expired one ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
+	if reason == nil and not cased_magic and not _tc_window_mode and not star_validated
+		and LastWord.after_character(chars, _tc_char_len, _tc_flags) then return true end
 
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
 	return TypographyLayer.is_on()
@@ -2094,6 +2090,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		Reminder.caret_moved()
 		-- The application's own undo brings an erased text back: the user keeps it.
 		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
+		local sent = (keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER) and not window_mode
+			and not suppress_triggers and LastWord.before_sending(flags)
 		local resets = CoreState.shortcut_resets_word == true
 		if from_tap_hold then resets = CoreState.tap_hold_resets_word == true end
 		if keyCode == Keycodes.BACKSPACE or UNOBSERVED_JUMP_KEYCODES[keyCode] then
@@ -2103,7 +2101,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		end
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
-		return false
+		return sent
 	end
 
 	-- 6. Handle Backspace.
@@ -2125,6 +2123,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		end
 		if #CoreState.buffer > 0 then
 			local before = CoreState.buffer
+			if not window_mode then DictionaryLayer.erased(before) end
 			-- macOS Backspace deletes a composed character, not just its last scalar.
 			local ok, offset = pcall(ComposedText.last_start, CoreState.buffer)
 			if ok and offset then
@@ -2276,6 +2275,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	end
 	_tc_dt           = dt
 	_tc_window_mode  = window_mode
+	_tc_flags        = flags
 	_tc_after_space  = MagicKeySpace.precedes(undo, keyCode, flags)
 	_tc_complex_mult = complex_mult
 	-- The same two values for the cascade's further steps (expander.lua).

@@ -106,16 +106,18 @@ Test("word files: the words of an earlier version stay until the new ones are in
 ; A words owner over a host this test answers: Trial.Asked lists the requests not answered yet, as lines.
 _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 	Run(Dir) {
-		Trial := { Dir: Dir, Asked: [], Hears: [], Closed: 0, Started: 0, Downloads: [], Laters: [], Changes: 0, Layout: "azerty", Fail: 0,
+		Trial := { Dir: Dir, OnWait: (*) => 0, Asked: [], Hears: [], Closed: 0, Started: 0, Downloads: [], Laters: [],
+			Changes: 0, Layout: "azerty", System: 0, Fail: 0,
 			French: _WDT_Offer("fr", "les mots"), English: _WDT_Offer("en", "the words") }
 		Ask(Self, Fields, OnAnswer) => (Trial.Asked.Push(_WDT_Fields(Fields)), Trial.Hears.Push(OnAnswer))
 		Start(Folders, OnFailed) {
 			Trial.Started += 1, Trial.Fail := OnFailed, Trial.Folders := Folders
-			return { Ask: Ask, Close: (*) => (Trial.Closed += 1, Trial.Asked := [], Trial.Hears := []) }
+			return { Ask: Ask, AnswerWithin: (Self, WaitMs, IsAnswered) => Trial.OnWait.Call(WaitMs), Close: (*) => (Trial.Closed += 1, Trial.Asked := [], Trial.Hears := []) }
 		}
 		Trial.Owner := WordsOwner({ SharedDir: "shared", DataDir: "data",
 			DataFiles: ParseTomlFile(_DT_DataDir() . "\constants.toml")["words.files"], WordsDir: Dir . "\words",
-			Version: Version, KeyboardFn: () => Trial.Layout,
+			Version: Version, KeyboardFn: () => { Id: Trial.Layout, Hkl: Trial.System },
+			KeysFn: (Hkl) => Map("KeyA", Hkl == 7 ? "q" : "a", "KeyS", "s"),
 			HostFn: Start,
 			FetchFn: (Url, Path, Bytes, OnDone) => Trial.Downloads.Push({ Path: Path, OnDone: OnDone }),
 			LaterFn: (Fn) => Trial.Laters.Push(Fn), ChangedFn: () => (Trial.Changes += 1) })
@@ -282,17 +284,23 @@ TestWords_LearnsUntilTheHostEnds() {
 	Check(Trial) {
 		_WDT_Ready(Trial)
 		Made := [], Left := []
-		Judge(Before) => Trial.Owner.Correct(Before, "normal", (Correction) => Made.Push(Correction), () => Left.Push(Before))
+		Judge(Before) => Trial.Owner.Correct(Before, "normal", " ", (Correction) => Made.Push(Correction),
+			() => Left.Push(Before))
 		Judge("il est tres")
-		_WDT_Answer(Trial, "correct|normal|il est tres", "ok", ["très", "4", "accent"])
+		_WDT_Answer(Trial, "correct|normal|il est tres| ", "ok", ["très", "4", "accent"])
 		AssertEqual("très 4 accent", Made[1].Text . " " . Made[1].Erase . " " . Made[1].Kind)
 		AssertEqual(0, Left.Length, "a word corrected is not left as typed")
 		Judge("mot")
-		_WDT_Answer(Trial, "correct|normal|mot", "none")
+		_WDT_Answer(Trial, "correct|normal|mot| ", "none")
 		AssertEqual("mot", _WDT_Lines(Left), "the caller is told that the word stays")
 		AssertEqual(1, Made.Length, "and nothing is corrected")
-		Trial.Owner.Learn("mot")
-		_WDT_Answer(Trial, "learn|mot")
+		Learned := 0
+		Trial.Owner.Learn("mot", " ", () => Learned += 1)
+		_WDT_Answer(Trial, "learn|mot| ")
+		AssertEqual(1, Learned, "the caller is told what the engine learned")
+		Trial.Owner.Learn("www.mot", ".", () => Learned += 1)
+		_WDT_Answer(Trial, "learn|www.mot|.", "none")
+		AssertEqual(1, Learned, "never a part of an address")
 		Trial.Owner.Keep("tres")
 		_WDT_Answer(Trial, "keep|tres")
 		Trial.Owner.Forget("tres")
@@ -303,7 +311,7 @@ TestWords_LearnsUntilTheHostEnds() {
 		Trial.Layout := "bepo"
 		Judge("mot")
 		_WDT_Answer(Trial, "keyboard|bepo|word_keyboards.json")
-		_WDT_Answer(Trial, "correct|normal|mot", "none")
+		_WDT_Answer(Trial, "correct|normal|mot| ", "none")
 		Trial.Owner.Release()
 		AssertEqual(1, Trial.Closed, "the layer turned off ends the host at once")
 		AssertFalse(Trial.Owner.IsReady())
@@ -316,6 +324,96 @@ TestWords_LearnsUntilTheHostEnds() {
 }
 Test("words: what typing taught lasts until the host ends, and is forgotten when asked (windows-words)",
 	TestWords_LearnsUntilTheHostEnds)
+
+TestWords_FollowsTheKeyboard() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Trial.Layout := "", Trial.System := 7
+		Trial.Owner.Correct("mot", "normal", " ", (*) => 0, () => 0)
+		_WDT_Answer(Trial, "typed-keys|word_keyboards.json|Space= |KeyA=q|KeyS=s")
+		_WDT_Answer(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
+		Trial.Owner.Correct("mot", "normal", " ", (*) => 0, () => 0)
+		_WDT_Answer(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
+		Trial.System := 8
+		Trial.Owner.Correct("mot", "normal", " ", (*) => 0, () => 0)
+		_WDT_Answer(Trial, "typed-keys|word_keyboards.json|Space= |KeyA=a|KeyS=s")
+		_WDT_Answer(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
+		AssertEqual(0, Trial.Asked.Length)
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: without a layout of the driver, the keys of the system's own are told, once (words-computers-menus)",
+	TestWords_FollowsTheKeyboard)
+
+TestWords_FollowsTheChoices() {
+	Choices := { Grammar: false, WordsMild: true, LearnTimes: 3 }
+	Tell(Trial) {
+		_WDT_Answer(Trial, "grammar|off")
+		_WDT_Answer(Trial, "coarse|on|coarse_words.json")
+		_WDT_Answer(Trial, "times|3")
+	}
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Trial.Owner.Configure(Choices)
+		Tell(Trial)
+		AssertEqual(0, Trial.Asked.Length)
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+	Before(Trial) {
+		Trial.Owner.Configure(Choices)
+		AssertEqual(0, Trial.Asked.Length, "no host is asked yet")
+		Trial.Owner.Follow(["fr"], [[]])
+		_WDT_Answer(Trial, "open|||charset.txt|context.toml")
+		Tell(Trial)
+		_WDT_Answer(Trial, "keyboard|azerty|word_keyboards.json")
+	}
+	_WDT_Owner(Before, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: the engine holds the user's choices, from its start and after a change (words-computers-menus)",
+	TestWords_FollowsTheChoices)
+
+TestWords_AHeldKeyWaits() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Waits := []
+		Trial.OnWait := (Ms) => (Waits.Push(Ms), _WDT_Answer(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"]))
+		Left := 0, OnLeft := () => Left += 1
+		Made := Trial.Owner.CorrectNow("tres", "normal", "`n", 80, OnLeft)
+		AssertEqual("très 4 accent", Made.Text . " " . Made.Erase . " " . Made.Kind)
+		AssertEqual("80", _DT_Text(Waits), "the wait is the caller's")
+		Trial.OnWait := (*) => _WDT_Answer(Trial, "correct|normal|mot|`n", "none")
+		AssertEqual(0, Trial.Owner.CorrectNow("mot", "normal", "`n", 80, OnLeft), "nothing to correct")
+		AssertEqual(1, Left, "the caller is told that the word stays")
+		Trial.OnWait := (*) => 0
+		AssertEqual(0, Trial.Owner.CorrectNow("tres", "normal", "`n", 80, OnLeft), "no answer in time: the key goes alone")
+		_WDT_Answer(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"])
+		AssertEqual(0, Trial.Asked.Length, "an answer that comes later changes nothing")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: a held key waits for its correction, no longer than it is told (words-computers-menus)",
+	TestWords_AHeldKeyWaits)
+
+TestWords_OffersAndNextWords() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Heard := []
+		Trial.Owner.Offer("tres", "normal", (Made) => Heard.Push(IsObject(Made) ? Made.Text : "none"))
+		_WDT_Answer(Trial, "offer|normal|tres", "ok", ["très", "4", "accent"])
+		Trial.Owner.Offer("mot", "normal", (Made) => Heard.Push(IsObject(Made) ? Made.Text : "none"))
+		_WDT_Answer(Trial, "offer|normal|mot", "none")
+		Trial.Owner.Next("bonne ", (Word) => Heard.Push(Word))
+		_WDT_Answer(Trial, "next|1|bonne ", "ok", ["journée"])
+		Trial.Owner.Next("bonne ", (Word) => Heard.Push(Word == "" ? "none" : Word))
+		_WDT_Answer(Trial, "next|1|bonne ", "none")
+		AssertEqual("très,none,journée,none", _DT_Text(Heard))
+		Trial.Owner.Erased("tre")
+		_WDT_Answer(Trial, "erased|tre")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: offers, next words and erased letters cross to the engine (words-computers-menus)",
+	TestWords_OffersAndNextWords)
 
 TestWords_AHostThatStops() {
 	Check(Trial) {
@@ -363,8 +461,8 @@ TestWords_ARefusalNeverLogsTheText() {
 		_WDT_Ready(Trial)
 		Left := []
 		Refuse() {
-			Trial.Owner.Correct("secret", "normal", (*) => 0, () => Left.Push("secret"))
-			_WDT_Answer(Trial, "correct|normal|secret", "refused", ["bad text: secret"])
+			Trial.Owner.Correct("secret", "normal", " ", (*) => 0, () => Left.Push("secret"))
+			_WDT_Answer(Trial, "correct|normal|secret| ", "refused", ["bad text: secret"])
 		}
 		Log := _DCL_Log(Refuse)
 		AssertContains(Log, "refused « correct »")

@@ -49,6 +49,23 @@ local CASES = {
 		Owner.forget_all()
 		helpers.assert_eq(heard, { { "wibbly", true }, { "zorblax", false }, { "every word", false } })
 	end },
+	{ "offers a word typed as often as the user asks", function()
+		Computer.start({ times = 3 })
+		Computer.twice("zorblax")
+		helpers.assert_eq({ Owner.ending("zorb"), Owner.owns("zorblax") }, { nil, false }, "chosen before the start")
+		Owner.set_times(2)
+		helpers.assert_eq(Owner.ending("zorb"), "zorblax", "a change applies to the words already typed")
+	end },
+	{ "never offers a word the user hides, and still owns it", function()
+		Computer.start()
+		Computer.twice("zorblax")
+		helpers.assert_eq({ Owner.ending("zorb"), Owner.next_word("my ") }, { "zorblax", "zorblax" })
+		Owner.hide({ zorblax = true })
+		helpers.assert_eq({ Owner.ending("zorb"), Owner.next_word("my ") }, {})
+		helpers.assert_eq(Owner.owns("zorblax"), true)
+		Computer.twice("zorbium")
+		helpers.assert_eq(Owner.ending("zorb"), "zorbium", "the next one is offered")
+	end },
 }
 
 helpers.describe("learned words while typing", function()

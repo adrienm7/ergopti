@@ -987,6 +987,7 @@
 		"test:dictionaries": "node ./tools/test/test-dictionaries.cjs",
 		"test:word-context": "node ./tools/test/test-word-context.cjs",
 		"test:word-engine-host": "node ./tools/test/test-word-engine-host.cjs",
+		"test:word-settings-single-source": "node ./tools/test/test-word-settings-single-source.cjs",
 		"test:windows-words-host-identity": "node ./tools/test/test-windows-words-host-identity.cjs",
 		"test:word-grammar": "node ./tools/test/test-word-grammar.cjs",
 		"test:menu-titles-single-key": "node ./tools/test/test-menu-titles-single-key.cjs",

@@ -30,6 +30,10 @@ global LEARNED_WORDS_SENTENCE_ENDS := ".!?…`n`r"
 ; The owner once LearnedWords_Init ran, 0 before.
 global _LearnedWords := 0
 
+; What the user chose: how many times a word is typed before it is offered, 0 for constants.toml's, and the words never
+; offered, in lower case.
+global _LearnedWordsChosen := { Times: 0, Hidden: Map() }
+
 ; Told what the user forgets: the word, "" for every one. 0 for nobody.
 global _LearnedWordsForgotten := 0
 
@@ -50,12 +54,12 @@ global _LearnedWordsForgotten := 0
  *   Remove() → Boolean, Later(Callback, DelayMs) }
  */
 LearnedWords_Init(Ports) {
-	global _LearnedWords
+	global _LearnedWords, _LearnedWordsChosen
 	if IsObject(_LearnedWords)
 		throw Error("The learned words are already initialized.")
 	Table := Ports.Limits
-	Limits := { Times: Table["times"], Shortest: Table["shortest"], Longest: Table["longest"],
-		MostWords: Table["most_words"], MostPairs: Table["most_pairs"], MostAddresses: Table["most_addresses"] }
+	Limits := { Times: _LearnedWordsChosen.Times ? _LearnedWordsChosen.Times : Table["times"],
+		Shortest: Table["shortest"], Longest: Table["longest"], MostWords: Table["most_words"], MostPairs: Table["most_pairs"], MostAddresses: Table["most_addresses"] }
 	LoggerStart("Dictionary", "Learned words loading…")
 	Text := Ports.Read.Call(&Status)
 	Memory := Status == "ok" ? Learned_Load(Ports.Letters, Text) : 0
@@ -69,6 +73,18 @@ LearnedWords_Init(Ports) {
 	Owner.Unreadable := true
 	LoggerError("Dictionary", "The learned words kept could not be read ({1}): the file stays, nothing is written over it.",
 		Status == "ok" ? "damaged" : Status)
+}
+
+/**
+ * Applies the choices of the user, before LearnedWords_Init too.
+ * @param {Integer} Times How many times a word is typed before it is offered.
+ * @param {Map} Hidden The words never offered though the user typed them, in lower case.
+ */
+LearnedWords_Choose(Times, Hidden) {
+	global _LearnedWords, _LearnedWordsChosen
+	_LearnedWordsChosen := { Times: Times, Hidden: Hidden }
+	if IsObject(_LearnedWords)
+		_LearnedWords.Limits.Times := Times
 }
 
 /**
@@ -238,14 +254,37 @@ LearnedWords_Ending(Typed, Constants) {
 	global _LearnedWords
 	if !IsObject(_LearnedWords)
 		return ""
-	Found := Learned_Starting(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Typed, 1)
-	if !Found.Length
-		return ""
-	Best := Found[1], Rules := Constants["completion"]
-	if StrLen(Typed) < Rules["min_prefix_length"] || StrLen(Best) < StrLen(Typed) + Rules["min_extra_letters"]
+	Best := _LearnedWords_FirstShown(Learned_Starting, Typed), Rules := Constants["completion"]
+	if Best == "" || StrLen(Typed) < Rules["min_prefix_length"] || StrLen(Best) < StrLen(Typed) + Rules["min_extra_letters"]
 		return ""
 	return { Output: Best, Suffix: SubStr(Best, 1, StrLen(Typed)) == Typed ? SubStr(Best, StrLen(Typed) + 1) : "",
 		Category: Constants["ledger"]["category"], Section: Constants["ledger"]["completion_section"] }
+}
+
+/**
+ * The word typed most often after the one a text ends with, one space aside.
+ * @param {String} Text What is before the cursor.
+ * @param {Map} Constants constants.toml: its [ledger].
+ * @returns {Object|String} As LearnedWords_Ending.
+ */
+LearnedWords_Next(Text, Constants) {
+	global _LearnedWords
+	if !IsObject(_LearnedWords)
+		return ""
+	Before := LearnedWords_ContextOf(Text, &StartsSentence)
+	Best := Before == "" ? "" : _LearnedWords_FirstShown(Learned_Following, Before)
+	return Best == "" ? "" : { Output: Best, Suffix: Best, Category: Constants["ledger"]["category"],
+		Section: Constants["ledger"]["completion_section"] }
+}
+
+; The first word a list of learned.ahk gives for a text that may be shown, "" for none.
+_LearnedWords_FirstShown(ListFn, Text) {
+	global _LearnedWords, _LearnedWordsChosen
+	Most := _LearnedWordsChosen.Hidden.Count ? _LearnedWords.Limits.MostWords : 1
+	for Word in ListFn.Call(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Text, Most)
+		if !_LearnedWordsChosen.Hidden.Has(StrLower(Word))
+			return Word
+	return ""
 }
 
 /** Every word learned, the most typed first: objects { Word, Times }. */
@@ -284,8 +323,8 @@ LearnedWords_WindowTeaches() {
 
 /** Forgets every state (tests). */
 LearnedWords_Shutdown() {
-	global _LearnedWords, _LearnedWordsForgotten
-	_LearnedWords := 0, _LearnedWordsForgotten := 0
+	global _LearnedWords, _LearnedWordsForgotten, _LearnedWordsChosen
+	_LearnedWords := 0, _LearnedWordsForgotten := 0, _LearnedWordsChosen := { Times: 0, Hidden: Map() }
 }
 
 /**

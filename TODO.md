@@ -162,8 +162,6 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): check the computers' rows of `phone_features` for correction
-      by language, a letter erased twice and « Masquer les gros mots » once their branches are joined.
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
@@ -245,16 +243,8 @@ never predicted.
 Theme 7. The three ask the new engine once the words of every language written are there; until then the shipped
 dictionaries answer.
 
-- [ ] **Menus of the three:** the rows of the phone with their ids and defaults: correct (auto, offer, off),
-      `wordsBold`, `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
-      « Masquer les gros mots » (off), and the switch of the grammar.
-- [ ] **Enter, Tab or the shortcut that sends corrects the last word,** and the Backspace that follows gives it back.
-      A letter erased twice at the same place is trusted as typed; a site, a file or the start of an address keeps its
-      letters (check).
-- [ ] **Neighbor keys:** macOS gives none (`keyboard` returns nothing in `word_downloads.lua`): map the active input
-      source to `word_keyboards.json`. Linux knows only the layout it emulates: map the system layout too.
-- [ ] **Words of the statistics in the completion** (`keyboard-metrics-words`), when the statistics lots of the
-      mutation campaign are on `dev`.
+- [ ] **Words of the statistics in the completion:** wait for `mutation/metrics-*`, then port the last commits of
+      `keyboard-metrics-words` to `words/user_words.lua` and add its request to the Windows host.
 - [ ] **Retire the old engine** (`_shared/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
       the word files and the new engine answers on the three.
 

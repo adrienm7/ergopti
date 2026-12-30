@@ -586,7 +586,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	}
 
 	local group_builders = {
-		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
+		-- « Dictionnaire »: its switches, its choices and its list row (dictionary/menu_rows.lua)
 		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
 		["hotstrings_typography"] = function()
 			return require("hotstrings.ui.menu.typography_rows").group(ctx, ManifestMenu)

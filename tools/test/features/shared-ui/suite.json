@@ -1828,7 +1828,7 @@
 		},
 		{
 			"id": "js-clipboard-history-rules",
-			"ordinal": 1464,
+			"ordinal": 1465,
 			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-rules.cjs"],
@@ -1836,7 +1836,7 @@
 		},
 		{
 			"id": "js-clipboard-history-page",
-			"ordinal": 1465,
+			"ordinal": 1466,
 			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],

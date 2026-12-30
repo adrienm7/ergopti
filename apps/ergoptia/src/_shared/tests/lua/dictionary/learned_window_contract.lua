@@ -34,10 +34,11 @@ end
 return function(system)
 	--- Runs body(host, window) with the window's collaborators recorded.
 	local function with_window(body)
-		local host = { path = "/home/me/words.txt", written = true, settings = { autocorrect = false, completion = true, learn = true } }
+		local host = { path = "/home/me/words.txt", written = true, settings = { correct = "off", completion = true, learn = true } }
 		local modules, saved = doubles(host), {}
 		for name, module in pairs(system.doubles(host)) do modules[name] = module end
-		modules["dictionary.engine.learned_page"], modules[WINDOW] = false, false
+		-- Loaded again, so that none keeps a double after its case.
+		for _, name in ipairs({ "dictionary.engine.learned_page", "dictionary.engine.choices", WINDOW }) do modules[name] = false end
 		for name, module in pairs(modules) do
 			saved[name] = package.loaded[name] or false
 			package.loaded[name] = module or nil

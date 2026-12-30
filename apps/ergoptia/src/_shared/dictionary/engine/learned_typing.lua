@@ -17,9 +17,9 @@ local Learned = require("dictionary.engine.learned_owner")
 --- @param word string The letters typed.
 --- @param output string The whole word.
 --- @param ledger table constants.toml [ledger].
---- @return table completion { word, output, erase, suffix, category, section, accept_label_key }
+--- @return table completion { typed, output, erase, suffix, category, section, accept_label_key }
 function M.completion(word, output, ledger)
-	return { word = word, output = output, erase = #Charset.chars(word),
+	return { typed = word, output = output, erase = #Charset.chars(word),
 		suffix = output:sub(1, #word) == word and output:sub(#word + 1) or nil,
 		category = ledger.category, section = ledger.completion_section, accept_label_key = ledger.accept_label_key }
 end

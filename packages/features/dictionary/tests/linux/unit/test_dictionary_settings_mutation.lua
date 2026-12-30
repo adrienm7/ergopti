@@ -24,11 +24,18 @@ local MANIFEST = "menu.engine.manifest_reader"
 require(SETTINGS)
 
 local HEADER = "[hotstrings.dictionary]\n"
-local DEFAULTS = { autocorrect = false, completion = false, learn = true, languages = { "fr" }, disabled_apps = {} }
-local PATHS = {
-	autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion", learn = "hotstrings.dictionary.learn",
-	languages = "hotstrings.dictionary.languages", disabled_apps = "hotstrings.dictionary.disabled_apps",
-}
+local DEFAULTS = { correct = "off", correct_send = true, grammar = true, completion = false, learn = true, learn_times = 2,
+	learn_next = true, words_bold = "normal", words_mild = false, languages = { "fr" }, disabled_apps = {} }
+local PATHS = {}
+for name in pairs(DEFAULTS) do PATHS[name] = "hotstrings.dictionary." .. name end
+
+--- The defaults with some leaves replaced.
+local function settings_with(changes)
+	local settings = {}
+	for name, value in pairs(DEFAULTS) do settings[name] = value end
+	for name, value in pairs(changes) do settings[name] = value end
+	return settings
+end
 
 
 
@@ -112,34 +119,34 @@ local function read_cases()
 
 	helpers.it("dictionary settings refresh reads the file, sorts its lists and says what is in force", function()
 		with_settings({ config = HEADER
-			.. 'autocorrect = true\ncompletion = true\nlearn = false\nlanguages = ["fr", "en"]\ndisabled_apps = ["zed", "Gimp"]\n' },
+			.. 'correct = "auto"\nwords_bold = "eager"\nlearn_times = 5\ncompletion = true\nlearn = false\nlanguages = ["fr", "en"]\ndisabled_apps = ["zed", "Gimp"]\n' },
 		function(Settings, lines)
 			helpers.assert_eq(Settings.refresh(), true)
-			helpers.assert_eq(Settings.current(), { autocorrect = true, completion = true, learn = false, languages = { "en", "fr" },
-				disabled_apps = { "Gimp", "zed" } })
-			helpers.assert_eq(lines, { "debug dictionary.settings Dictionary settings: autocorrect=true completion=true "
-				.. "learn=false languages=en,fr disabled_apps=2." })
+			helpers.assert_eq(Settings.current(), settings_with({ correct = "auto", words_bold = "eager", learn_times = 5,
+				completion = true, learn = false, languages = { "en", "fr" }, disabled_apps = { "Gimp", "zed" } }))
+			helpers.assert_eq(lines, { "debug dictionary.settings Dictionary settings: correct=auto completion=true "
+				.. "languages=en,fr disabled_apps=2." })
 		end)
 	end)
 
 	helpers.it("dictionary settings are read once until a refresh", function()
 		local reads = 0
-		with_settings({ config = HEADER .. "autocorrect = true\n" }, function(Settings, _, writer)
+		with_settings({ config = HEADER .. "correct = 'auto'\n" }, function(Settings, _, writer)
 			local real = getmetatable(writer).__index
 			writer.read_classified = function(...) reads = reads + 1; return real.read_classified(...) end
 			local first = Settings.current()
 			helpers.assert_true(rawequal(Settings.current(), first))
 			helpers.assert_eq(reads, 1)
 			write_config(HEADER .. "completion = true\n")
-			helpers.assert_eq(Settings.current().autocorrect, true, "a changed file waits for a refresh")
+			helpers.assert_eq(Settings.current().correct, "auto", "a changed file waits for a refresh")
 			helpers.assert_eq(Settings.refresh(), true)
-			helpers.assert_eq(Settings.current().autocorrect, false)
+			helpers.assert_eq(Settings.current().correct, "off")
 			helpers.assert_eq(Settings.current().completion, true)
 			helpers.assert_eq(reads, 2)
 			Settings._reset_for_tests()
 			Settings.current()
 			helpers.assert_eq(reads, 3, "a reset forgets the cache")
-			local adopted = { autocorrect = true }
+			local adopted = { correct = "auto" }
 			Settings._adopt_for_tests(adopted)
 			helpers.assert_true(rawequal(Settings.current(), adopted))
 			helpers.assert_eq(reads, 3)
@@ -151,7 +158,9 @@ end
 local function read_shape_cases()
 	helpers.it("dictionary settings refuse a value of the wrong shape and report it once", function()
 		local cases = {
-			{ "autocorrect", '"yes"' }, { "completion", "1" }, { "learn", "1" }, { "languages", '"fr"' }, { "languages", '["en", ""]' },
+			{ "correct", '"yes"' }, { "correct", "true" }, { "correct_send", "1" }, { "words_bold", '"loud"' },
+			{ "learn_times", "0" }, { "learn_times", "11" }, { "learn_times", "2.5" }, { "learn_times", '"2"' },
+			{ "grammar", '"on"' }, { "words_mild", "0" }, { "learn_next", "[]" }, { "learn", "1" }, { "completion", "1" }, { "languages", '"fr"' }, { "languages", '["en", ""]' },
 			{ "languages", "[1]" }, { "languages", '["en", 2]' }, { "disabled_apps", "true" },
 			{ "disabled_apps", '{ gimp = "x" }' },
 		}
@@ -180,18 +189,21 @@ local function read_shape_cases()
 	end)
 
 	helpers.it("dictionary settings keep a stored false over a default that is on", function()
-		with_settings({ config = HEADER .. "autocorrect = false\n", manifest = {
+		with_settings({ config = HEADER .. "grammar = false\n", manifest = {
 			default_for = function(path) if path == PATHS.languages or path == PATHS.disabled_apps then return {} end; return true end,
 		} }, function(Settings)
-			helpers.assert_eq(Settings.current(), { autocorrect = false, completion = true, learn = true, languages = {}, disabled_apps = {} })
+			helpers.assert_eq(Settings.current().grammar, false)
+			helpers.assert_eq(Settings.current().completion, true)
+			helpers.assert_eq(Settings.current().languages, {})
 		end)
 	end)
 
 	helpers.it("dictionary settings mark exactly the stored leaves they keep", function()
 		with_settings({}, function(Settings)
-			helpers.assert_eq(marks_of(Settings, HEADER .. "autocorrect = false\ncompletion = true\nlanguages = []\n"
-				.. 'disabled_apps = ["gimp"]\nunknown = 1\n'), { "hotstrings/dictionary/autocorrect",
-				"hotstrings/dictionary/completion", "hotstrings/dictionary/disabled_apps", "hotstrings/dictionary/languages" })
+			helpers.assert_eq(marks_of(Settings, HEADER .. "correct = 'offer'\ncompletion = true\nlanguages = []\nlearn_times = 3\n"
+				.. 'disabled_apps = ["gimp"]\nunknown = 1\n'), { "hotstrings/dictionary/completion",
+				"hotstrings/dictionary/correct", "hotstrings/dictionary/disabled_apps", "hotstrings/dictionary/languages",
+				"hotstrings/dictionary/learn_times" })
 			helpers.assert_eq(marks_of(Settings, HEADER .. "completion = true\n"), { "hotstrings/dictionary/completion" })
 			helpers.assert_eq(marks_of(Settings, ""), {})
 		end)
@@ -231,7 +243,7 @@ helpers.describe("dictionary settings over an unreadable file", function()
 			reads = reads + 1
 			return nil, "error", "permission denied"
 		end } }, function(Settings, lines)
-			local off = { autocorrect = false, completion = false, learn = false, languages = {}, disabled_apps = {} }
+			local off = settings_with({ languages = {} })
 			helpers.assert_eq(Settings.current(), off, "no language either: the defaults are not in force")
 			helpers.assert_eq(#lines, 2)
 			helpers.assert_contains(lines[1], "error dictionary.settings Dictionary configuration refresh refused: ")
@@ -277,12 +289,12 @@ local function write_cases()
 						"unknown dictionary setting " .. name)
 				end
 				for _, case in ipairs({
-					{ "autocorrect", "true", "boolean" }, { "completion", nil, "boolean" }, { "languages", "fr", "table" },
-					{ "languages", { "fr", "" }, "table" }, { "disabled_apps", { 1 }, "table" },
-					{ "disabled_apps", { gimp = "gimp" }, "table" },
+					{ "correct", true }, { "correct", "yes" }, { "completion", nil }, { "learn_times", 0 },
+					{ "languages", "fr" }, { "languages", { "fr", "" } }, { "disabled_apps", { 1 } },
+					{ "disabled_apps", { gimp = "gimp" } },
 				}) do
 					helpers.assert_eq(Recorder.refusal_at_caller(function() Settings.set(case[1], case[2]) end),
-						"dictionary setting " .. case[1] .. " needs a " .. case[3])
+						"dictionary setting " .. case[1] .. " refuses this value")
 				end
 				helpers.assert_eq(writes, 0)
 			end)
@@ -315,12 +327,12 @@ local function write_cases()
 		with_settings({}, function(Settings, _, writer)
 			local real, source = getmetatable(writer).__index, nil
 			writer.batch_write = function(...) source = select(4, ...); return real.batch_write(...) end
-			helpers.assert_eq(Settings.set("autocorrect", true), true)
+			helpers.assert_eq(Settings.set("correct", "auto"), true)
 			helpers.assert_eq(source, { status = "absent" })
-			helpers.assert_eq(Decode(read_config()), { hotstrings = { dictionary = { autocorrect = true } } })
-			helpers.assert_eq(Settings.set("autocorrect", false), true)
-			helpers.assert_eq(Settings.current().autocorrect, false)
-			helpers.assert_true(not read_config():find("autocorrect", 1, true), "a default is stored as an absence")
+			helpers.assert_eq(Decode(read_config()), { hotstrings = { dictionary = { correct = "auto" } } })
+			helpers.assert_eq(Settings.set("correct", "off"), true)
+			helpers.assert_eq(Settings.current().correct, "off")
+			helpers.assert_true(not read_config():find("correct", 1, true), "a default is stored as an absence")
 		end)
 	end)
 end

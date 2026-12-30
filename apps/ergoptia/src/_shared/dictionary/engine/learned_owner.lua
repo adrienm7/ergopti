@@ -42,8 +42,19 @@ local _ports, _letters, _limits = nil, nil, nil
 local _memory = nil
 local _state = M.LOADING
 local _listener = nil
+-- What the user chose: how many times a word is typed before it is offered, nil for constants.toml's, and the words
+-- never offered, a set in lower case.
+local _times, _hidden = nil, {}
 -- The write that waits for the end of the typing, and whether one is due.
 local _writing, _unsaved = nil, false
+
+--- What a word may be, with the user's own number of times.
+local function apply_times()
+	if _ports == nil then return end
+	_limits = {}
+	for name, value in pairs(_ports.limits) do _limits[name] = value end
+	if _times ~= nil then _limits.times = _times end
+end
 
 --- @param ports table { letters = charset.lua's, limits = constants.toml [learned],
 ---   day() -> integer, file = learned_file.lua's, after(seconds, fn) -> handle, cancel(handle),
@@ -57,7 +68,8 @@ function M.init(ports)
 		if type(ports.limits[name]) ~= "number" then error("the learned words need the limit " .. name, 2) end
 	end
 	Logger.start(LOG, "Learned words loading…")
-	_ports, _letters, _limits = ports, ports.letters, ports.limits
+	_ports, _letters = ports, ports.letters
+	apply_times()
 	ports.file:load(function(state, text)
 		local memory = state == File.READ and Learned.load(_letters, text) or nil
 		_memory = memory or Learned.create()
@@ -70,6 +82,20 @@ function M.init(ports)
 				state == File.READ and "damaged" or tostring(text))
 		end
 	end)
+end
+
+--- How many times a word is typed before it is offered; the user's choice. Before init() too.
+--- @param times integer
+function M.set_times(times)
+	if type(times) ~= "number" then error("the learned words need how many times a word is typed", 2) end
+	_times = times
+	apply_times()
+end
+
+--- The words never offered, though the user typed them: the coarse ones, when the user hides them.
+--- @param words table Set of lower-case words.
+function M.hide(words)
+	_hidden = words
 end
 
 --- Whether init() ran.
@@ -202,11 +228,30 @@ function M.owns(word)
 	return _memory ~= nil and Learned.owns(_memory, _limits, _letters, word)
 end
 
+--- The first word a list gives that may be shown.
+--- @param list function (most) -> words, best first.
+local function first_shown(list)
+	if next(_hidden) == nil then return list(1)[1] end
+	for _, word in ipairs(list(_limits.most_words)) do
+		if not _hidden[table.concat(Charset.lower_chars(_letters, Charset.chars(word)))] then return word end
+	end
+	return nil
+end
+
 --- The word typed most often that begins with what is typed, or nil.
 --- @param typed string
 --- @return string|nil
 function M.ending(typed)
-	return _memory and Learned.starting(_memory, _limits, _letters, typed, 1)[1] or nil
+	return _memory and first_shown(function(most) return Learned.starting(_memory, _limits, _letters, typed, most) end) or nil
+end
+
+--- The word typed most often after the one a text ends with, one space aside, or nil.
+--- @param text string What is before the cursor.
+--- @return string|nil
+function M.next_word(text)
+	local before = _memory and M.context_of(text) or ""
+	if before == "" then return nil end
+	return first_shown(function(most) return Learned.following(_memory, _limits, _letters, before, most) end)
 end
 
 --- Every word learned, the most typed first.
@@ -222,7 +267,7 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _letters, _limits, _memory, _listener, _writing = nil, nil, nil, nil, nil, nil
-	_state, _unsaved = M.LOADING, false
+	_state, _unsaved, _times, _hidden = M.LOADING, false, nil, {}
 end
 
 return M

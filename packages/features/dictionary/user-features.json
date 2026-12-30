@@ -8,12 +8,18 @@
 			"since": {
 				"computers": "1.1.5"
 			},
-			"switch": ["hotstrings.dictionary.autocorrect"],
+			"switch": ["hotstrings.dictionary.correct"],
 			"covers": {
 				"settings": [
-					"hotstrings.dictionary.autocorrect",
+					"hotstrings.dictionary.correct",
+					"hotstrings.dictionary.correct_send",
+					"hotstrings.dictionary.grammar",
 					"hotstrings.dictionary.completion",
 					"hotstrings.dictionary.learn",
+					"hotstrings.dictionary.learn_times",
+					"hotstrings.dictionary.learn_next",
+					"hotstrings.dictionary.words_bold",
+					"hotstrings.dictionary.words_mild",
 					"hotstrings.dictionary.languages",
 					"hotstrings.dictionary.disabled_apps"
 				]

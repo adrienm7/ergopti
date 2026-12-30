@@ -159,9 +159,15 @@ two disagree in either direction.
 | `hotstrings.personal.email_shortcuts`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal.professional_vocabulary`                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal.test`                                    | —               | `evdev`, `uinput`                      | —                    |
-| `hotstrings.dictionary.autocorrect`                           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.correct`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.grammar`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.correct_send`                          | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.words_bold`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.words_mild`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.learn`                                 | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.learn_times`                           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.learn_next`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typography.active`                                | —               | `evdev`, `uinput`                      | —                    |

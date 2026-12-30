@@ -67,11 +67,11 @@ Test("dictionary answers: the first accented word of a file is found (dictionary
 TestDictionaryAnswers_AppRemoved() {
 	Check(Dir) {
 		global _DictionaryLayer, Features
-		Features := _DCL_Features(true, true, ["fr"], ["Notepad.exe"])
+		Features := _DCL_Features("auto", true, ["fr"], ["Notepad.exe"])
 		DictionaryLayer_Init(Dir)
 		DictionaryLayer_Sync()
 		AssertTrue(_DictionaryLayer.DisabledApps.Has("notepad.exe"))
-		Features := _DCL_Features(true, true, ["fr"], [])
+		Features := _DCL_Features("auto", true, ["fr"], [])
 		DictionaryLayer_Sync()
 		AssertEqual(0, _DictionaryLayer.DisabledApps.Count, "an application removed from the list is served again")
 	}

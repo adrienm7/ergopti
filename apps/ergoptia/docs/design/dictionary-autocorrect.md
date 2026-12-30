@@ -69,8 +69,8 @@ engine never waits for it.
 Asked only at a word end (an end character the hotstring engine did not
 consume), for the letters typed since the word started. An apostrophe (`'`,
 `’`) is not a word end for the layer (`jusqu'` would be « corrected »), nor
-are Enter and Tab, which submit or move the focus before the driver could
-correct anything.
+are Enter and Tab once typed: they submit or move the focus, so the word is
+corrected before the key arrives (see Settings and menu).
 
 1. Refuse a word with a character outside the charset (digit, apostrophe,
    emoji), a mixed case (`iPhone`), fewer than 3 letters, or a word that exists
@@ -132,15 +132,57 @@ nor accepts an AI offer. Accepting erases the typed prefix only when its accents
 - Never inside a word the driver did not see start (unknown word start, a
   buffer reset mid-word), never on a word longer than the buffer.
 - Undo is the hotstring Backspace undo: one Backspace right after the
-  correction restores the typed word and its end character.
+  correction restores the typed word and its end character, except an Enter.
 
 ## Settings and menu
 
-Manifest section `hotstrings.dictionary`: `autocorrect` and `completion`
-(features, default off), `learn` (setting, default on), `languages` (setting, enum of the shipped languages),
-`disabled_apps` (setting, per application identity as the other per-app
-lists). Tray: Hotstrings › « Dictionnaire » with the three switches, a check
-per language and « Désactiver dans <application> » for the window in front.
+Manifest section `hotstrings.dictionary`, whose rows and defaults are the phone's
+except the first, off until the maintainer decides otherwise:
+
+| Leaf            | Row                                            | Default  |
+| --------------- | ---------------------------------------------- | -------- |
+| `correct`       | typed (`auto`), only offered (`offer`), `off`  | `off`    |
+| `correct_send`  | the last word, before Enter, Tab or a shortcut | on       |
+| `grammar`       | agreements, once the next word is known        | on       |
+| `completion`    | the end of the word, in the bubble             | off      |
+| `learn`         | the words typed often, on this computer alone  | on       |
+| `learn_times`   | uses before a word is offered: 1, 2, 3 or 5    | 2        |
+| `learn_next`    | the word that usually follows, after a space   | on       |
+| `words_bold`    | how sure a correction must be                  | `normal` |
+| `words_mild`    | no coarse word is offered or typed             | off      |
+| `languages`     | a check per shipped language                   | `["fr"]` |
+| `disabled_apps` | « Désactiver dans <application> »              | none     |
+
+The ids of the rows, what they write and what they show come from one place per
+language: `src/common/engine/menu_rows.lua` for macOS and Linux,
+`dictionary/menu_rows.ahk` for Windows. Migration 33 turns the former
+`autocorrect` switch into `correct` (`auto` or `off`). What the choices mean is in
+`src/common/engine/choices.lua` and its twin `src/windows/engine/choices.ahk`.
+Turning `learn` off stops the learning at once and keeps the words learned; what the
+user typed often comes before the other words, and `words_mild` hides its coarse ones too.
+
+### Before Enter, Tab and the shortcuts that send
+
+Nothing can be erased once a line is sent, so the key waits for the correction:
+
+- The driver holds the key back only when `correct_send` is on, a word is being
+  ended, no trigger, preview nor completion wants the key, and the application
+  and the field allow it. Everywhere else the key keeps its native path.
+- macOS and Linux ask the engine at once. Windows asks its host and waits at most
+  `[adapters] word_host_send_wait_ms`; without an answer the key goes alone.
+- Backspace right after Enter gives the word back as it was typed, never the
+  Enter: typing it again could send the text. After Tab or a shortcut the field is
+  another one, so nothing is given back.
+
+### What a text says about itself
+
+- A letter erased twice at the same place then typed again is meant: the engine
+  no longer corrects that word there.
+- The start of an address, a site or a path (`/`, `\`, `@`, `_`) keeps its letters.
+- Mistakes are weighed by the neighbors of the keys in use: the layout the driver
+  types when it is listed in `word_keyboards.json`, else what each key of the
+  system's own layout types now. A layout of the driver that is not listed gives no
+  neighbor rather than a guess.
 
 ## Cross-driver sharing
 
@@ -173,7 +215,8 @@ replaces the Lua, Java and Swift ones later.
 - **Where it runs.** In the driver's own Lua on macOS and Linux. On Windows in
   `words_host.exe` (`platform/script_native/words_host.c`, Lua 5.4.6), started by
   `words_host.ahk` and asked on a named pipe with one line per request.
-- **When a correction is typed.** At the end character on macOS and Linux. On
+- **When a correction is typed.** At the end character on macOS and Linux, and
+  before Enter, Tab or a sending shortcut on the three. On
   Windows on a later turn, only if nothing was typed since and the field is the
   same, so the key itself never waits for the engine.
 - **Learning.** A word left as typed is learned while `hotstrings.dictionary.learn`
@@ -225,6 +268,10 @@ laptop, so read them as upper bounds. Budget: `[logger] hotpath_slow_ms = 5`.
 A correction runs once per word end. Long French words with two languages
 selected reach 6.7 ms on Windows here; each driver logs a slow call under
 its own hot-path segment.
+
+The engine of the words in context looks for two mistakes in one word in about
+2 ms at the 99th percentile in Lua 5.4, 0.7 ms at the median; its figures are in
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md).
 
 ## Known limits
 

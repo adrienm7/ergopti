@@ -323,7 +323,7 @@ function M.run(options)
 			return { current = function() record("typing.settings"); return {} end }
 		elseif name == "hotstrings.engine.expander.reminder" or name == "dictionary.engine.daemon_start" then
 			-- Their work is deferred past this slice.
-			return { start = noop }
+			return { start = noop, before_key = noop, take_back = noop }
 		elseif name == "clipboard.engine.history_owner" then
 			-- Its own lifecycle: tests/unit/clipboard/engine/test_history_owner.lua.
 			return { start = function() record("clipboard.history") end, stop = noop, session_left = noop }

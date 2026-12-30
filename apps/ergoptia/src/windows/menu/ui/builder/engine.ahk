@@ -499,10 +499,9 @@ _HS_TryLiveToggleV2(V2Path) {
 	global Features
 	if V2Path == ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
 		return _HS_ToggleProgrammableHotstrings(V2Path)
-	; The dictionary switches are no hotstring section: they load or release the
-	; dictionaries (dictionary/engine/layer.ahk), live.
-	if V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT || V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
-			|| V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_LEARN
+	; The dictionary switches are no hotstring section: the layer applies them
+	; (dictionary/engine/layer.ahk), live.
+	if InStr(V2Path, ConfigKey.HOTSTRINGS_DICTIONARY . ".", true) == 1
 		return DictionaryLayer_ToggleFeature(V2Path)
 	; Nor are the typography ones (hotstrings/engine/dynamic/typography/layer.ahk).
 	if InStr(V2Path, ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".", true) == 1

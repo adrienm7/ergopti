@@ -463,8 +463,8 @@ _MI_StageHotstrings() {
 
 	_HotGroupBuilders := Map(
 		"hotstrings_params", (*) => MenuRenderer_Build("hotstrings_params_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, _HotParamCommands, _HotParamGetters),
-		; The dictionary layer: its two switches are feature rows, its languages a list.
-		"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
+		; The dictionary layer: its switches are feature rows, its choices commands, its languages a list.
+		"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, DictionaryMenuCommands(), DictionaryMenuGetters()),
 		"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
 	)
 	BootProfile_Mark("MENU/initMenu: pre-hotstrings render")

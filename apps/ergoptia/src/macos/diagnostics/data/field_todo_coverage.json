@@ -1327,6 +1327,12 @@
 			"not_testable": "Runs for many minutes over installed runtimes and models behind its own consent dialog, which the field run does not start. The sweep is unit-tested (test_benchmark)."
 		},
 		{
+			"id": "words_before_sending",
+			"title": "The last word corrected before Enter, Tab or the shortcut that sends",
+			"checks": [],
+			"not_testable": "A person types in real applications and reads what they received, and the log withholds typed text; the order of the correction and of the key, the undo and the fields left alone are unit-tested (test_last_word, test_dictionary_words_in_context)."
+		},
+		{
 			"id": "typography_while_typing",
 			"title": "Typography while typing in real applications",
 			"checks": [],

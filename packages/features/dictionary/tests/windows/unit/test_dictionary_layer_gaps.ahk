@@ -39,8 +39,9 @@ _DCL_Typed(Languages := [], Apps := Map()) {
 	return Map("languages", Languages, "apps", Apps, "disabled", [], "disabled_set", Map())
 }
 
-_DCL_Features(Autocorrect := true, Completion := true, Languages := ["fr"], Disabled := []) {
-	return Map("hotstrings", Map("dictionary", Map("autocorrect", Autocorrect, "completion", Completion, "learn", true,
+_DCL_Features(Correct := "auto", Completion := true, Languages := ["fr"], Disabled := []) {
+	return Map("hotstrings", Map("dictionary", Map("correct", Correct, "correct_send", true, "grammar", true,
+		"completion", Completion, "learn", true, "learn_times", 2, "learn_next", true, "words_bold", "normal", "words_mild", false,
 		"languages", Languages, "disabled_apps", Disabled)))
 }
 
@@ -101,7 +102,8 @@ TestDictionaryLayerSettings_Init() {
 		Layer := _DictionaryLayer
 		AssertEqual(Dir, Layer.DataDir)
 		AssertEqual("en, fr", _DictionaryLayer_Join(Layer.Available))
-		AssertTrue(Layer.Engine == 0 && Layer.Job == 0 && !Layer.Autocorrect && !Layer.Completion, "nothing is loaded")
+		AssertTrue(Layer.Engine == 0 && Layer.Job == 0 && Layer.Words == 0, "nothing is loaded")
+		AssertTrue(Layer.Choices.Correct == "auto" && Layer.Choices.Completion, "the settings are read at once")
 		AssertTrue(Layer.Excluded.Call("cmd.exe") ? true : false)
 		AssertEqual(3, Layer.Constants["correction"]["min_word_length"])
 		DictionaryLayer_Shutdown()
@@ -116,12 +118,12 @@ Test("dictionary layer: it starts empty over the folder it is given (dictionary-
 TestDictionaryLayerSettings_Load() {
 	Check(Dir) {
 		global _DictionaryLayer, Features
-		Features := _DCL_Features(true, false, ["fr"], ["WinWord.EXE"])
+		Features := _DCL_Features("auto", false, ["fr"], ["WinWord.EXE"])
 		DictionaryLayer_Init(Dir)
 		_DictionaryLayer.Offer := {}
 		DictionaryLayer_Sync()
 		Layer := _DictionaryLayer
-		AssertTrue(Layer.Autocorrect && !Layer.Completion)
+		AssertTrue(Layer.Choices.Correct == "auto" && !Layer.Choices.Completion)
 		AssertTrue(Layer.DisabledApps.Has("winword.exe") && Layer.DisabledApps.Count == 1)
 		AssertEqual(0, Layer.Offer, "a change of settings retires the offer")
 		AssertEqual("fr", _DictionaryLayer_Join(Layer.Job.Languages))
@@ -147,7 +149,7 @@ Test("dictionary layer: the settings load the chosen dictionary once (dictionary
 TestDictionaryLayerSettings_ReloadAndRelease() {
 	Check(Dir) {
 		global _DictionaryLayer, Features, _LC_Settings
-		Features := _DCL_Features(false, true, [])
+		Features := _DCL_Features("off", true, [])
 		DictionaryLayer_Init(Dir)
 		DictionaryLayer_Sync()
 		Layer := _DictionaryLayer
@@ -160,16 +162,16 @@ TestDictionaryLayerSettings_ReloadAndRelease() {
 		AssertEqual(3, _DCL_Load())
 		AssertEqual("en, fr", _DictionaryLayer_Join(Layer.Loaded))
 		Generation := Layer.Generation
-		Features := _DCL_Features(false, false)
+		Features := _DCL_Features("off", false)
 		DictionaryLayer_Sync()
 		AssertTrue(Layer.Engine == 0 && Layer.Job == 0 && Layer.Loaded.Length == 0, "both off release everything")
 		AssertEqual(Generation + 1, Layer.Generation)
 		DictionaryLayer_Sync()
 		AssertEqual(Generation + 1, Layer.Generation, "nothing left to release")
-		Features := _DCL_Features(true, false)
+		Features := _DCL_Features("auto", false)
 		DictionaryLayer_Sync()
 		Pending := Layer.Generation
-		Features := _DCL_Features(false, false)
+		Features := _DCL_Features("off", false)
 		DictionaryLayer_Sync()
 		AssertTrue(Layer.Job == 0 && Layer.Generation == Pending + 1, "a running load is dropped too")
 	}
@@ -224,19 +226,17 @@ Test("dictionary layer: the boot start creates and syncs it, or logs why not (di
 TestDictionaryLayerSettings_Shapes() {
 	Check(Dir) {
 		global Features
-		Read(Path) => _DictionaryLayer_Join(_DictionaryLayer_List(Path))
+		Read(Path) => _DictionaryLayer_Join(DictionaryChoices_Value(Path))
 		for Value in ["en", [""], ["en", 3], Map()] {
-			Features := _DCL_Features(true, true, Value, Value)
+			Features := _DCL_Features("auto", true, Value, Value)
 			Log := _DCL_Log(() => AssertEqual("fr", Read(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)))
-			AssertContains(Log, "is not a list of names — read as its default.")
+			AssertContains(Log, "holds a value it does not admit — read as its default.")
 			AssertEqual("", Read(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS))
 		}
-		Features := _DCL_Features(true, true, ["en", "fr"])
+		Features := _DCL_Features("auto", true, ["en", "fr"])
 		AssertEqual("en, fr", Read(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES))
-		AssertTrue(_DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT) == true)
 		Features := Map()
 		AssertThrows(() => Read(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES), "a missing setting is refused")
-		AssertTrue(_DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT) == false)
 	}
 	_DCL_With(Check)
 }
@@ -269,28 +269,27 @@ _DCL_WithWrites(Dir, Body) {
 TestDictionaryLayerSettings_Toggle() {
 	Check(Dir) {
 		global _DictionaryLayer, Features, _TrayRootRequestedGeneration
-		Path := ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT
+		Path := ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
 		Toggle() {
 			global _DictionaryLayer, Features, _TrayRootRequestedGeneration
-			Features := _DCL_Features(false, false)
+			Features := _DCL_Features("off", false)
 			DictionaryLayer_Init(Dir)
 			Redraws := _TrayRootRequestedGeneration
 			Result := DictionaryLayer_ToggleFeature(Path)
 			AssertTrue(Result.handled && Result.ok)
-			AssertTrue(Features["hotstrings"]["dictionary"]["autocorrect"] == true)
-			AssertFalse(Features["hotstrings"]["dictionary"]["completion"] ? true : false)
-			AssertContains(FileRead(Dir . "\config.toml", "UTF-8"), "autocorrect = true")
-			AssertTrue(_DictionaryLayer.Autocorrect && IsObject(_DictionaryLayer.Job), "applied at once")
+			AssertTrue(Features["hotstrings"]["dictionary"]["completion"] == true)
+			AssertEqual("off", Features["hotstrings"]["dictionary"]["correct"], "the other settings stay")
+			AssertContains(FileRead(Dir . "\config.toml", "UTF-8"), "completion = true")
+			AssertTrue(_DictionaryLayer.Choices.Completion && IsObject(_DictionaryLayer.Job), "applied at once")
 			AssertEqual(Redraws + 1, _TrayRootRequestedGeneration, "the menu is redrawn")
 			AssertTrue(DictionaryLayer_ToggleFeature(Path).ok)
-			AssertFalse(Features["hotstrings"]["dictionary"]["autocorrect"] ? true : false)
-			AssertTrue(!_DictionaryLayer.Autocorrect && _DictionaryLayer.Job == 0)
-			AssertTrue(_DictionaryLayer.Learn && DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN).ok)
-			AssertFalse(_DictionaryLayer.Learn, "the learning switch applies at once too")
+			AssertFalse(Features["hotstrings"]["dictionary"]["completion"] ? true : false)
+			AssertTrue(!_DictionaryLayer.Choices.Completion && _DictionaryLayer.Job == 0)
+			AssertTrue(_DictionaryLayer.Choices.Learn && DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN).ok)
+			AssertFalse(_DictionaryLayer.Choices.Learn, "the learning switch applies at once too")
 			Features := Map()
 			Redraws := _TrayRootRequestedGeneration
-			Result := DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION)
-			AssertTrue(Result.handled && !Result.ok, "a refused write is reported")
+			AssertThrows(() => DictionaryLayer_ToggleFeature(Path), "a switch nobody saved is not guessed")
 			AssertEqual(Redraws, _TrayRootRequestedGeneration)
 		}
 		_DCL_WithWrites(Dir, Toggle)
@@ -319,29 +318,36 @@ TestDictionaryLayerSettings_PausedToggle() {
 Test("dictionary layer: a switch is refused while paused (dictionary-autocorrect)",
 	TestDictionaryLayerSettings_PausedToggle)
 
-TestDictionaryLayerSettings_WriteList() {
+TestDictionaryLayerSettings_Write() {
 	Check(Dir) {
 		Path := ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES
 		Write() {
 			global _DictionaryLayer, Features, _TrayRootRequestedGeneration
 			Redraws := _TrayRootRequestedGeneration
-			Log := _DCL_Log(() => AssertTrue(DictionaryLayer_WriteList(Path, ["en"])))
+			Log := _DCL_Log(() => AssertTrue(DictionaryLayer_WriteSetting(Path, ["en"])))
 			AssertContains(Log, "The dictionary layer is not running; the setting applies at the next start.")
 			AssertEqual("en", _DictionaryLayer_Join(Features["hotstrings"]["dictionary"]["languages"]))
 			AssertEqual(Redraws + 1, _TrayRootRequestedGeneration)
 			DictionaryLayer_Init(Dir)
-			AssertTrue(DictionaryLayer_WriteList(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS, ["a.exe"]))
+			AssertTrue(DictionaryLayer_WriteSetting(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS, ["a.exe"]))
 			AssertTrue(_DictionaryLayer.DisabledApps.Has("a.exe"), "a running layer takes it at once")
+			AssertTrue(DictionaryLayer_WriteSetting(ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT, "offer"))
+			AssertEqual("offer", _DictionaryLayer.Choices.Correct, "a choice too")
+			AssertTrue(DictionaryLayer_WriteSetting(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN_TIMES, 3))
+			AssertEqual(3, _DictionaryLayer.Choices.LearnTimes)
 			Features := Map()
 			Redraws := _TrayRootRequestedGeneration
-			AssertFalse(DictionaryLayer_WriteList(Path, ["fr"]), "a refused write is reported")
+			AssertFalse(DictionaryLayer_WriteSetting(Path, ["fr"]), "a refused write is reported")
 			AssertEqual(Redraws, _TrayRootRequestedGeneration)
 		}
 		_DCL_WithWrites(Dir, Write)
-		AssertThrows(() => DictionaryLayer_WriteList(ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION, []),
-			"a switch is not a list")
+		for Row in [[ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION, []], [ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT, "always"],
+				[ConfigKey.HOTSTRINGS_DICTIONARY_LEARN_TIMES, 0], [ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".enabled", true]] {
+			Refused := Row
+			AssertThrows(() => DictionaryLayer_WriteSetting(Refused*), Refused[1] . " refuses this value here")
+		}
 	}
 	_DCL_With(Check)
 }
-Test("dictionary layer: a list row writes and applies the list (dictionary-autocorrect)",
-	TestDictionaryLayerSettings_WriteList)
+Test("dictionary layer: a row writes and applies its setting (dictionary-autocorrect)",
+	TestDictionaryLayerSettings_Write)

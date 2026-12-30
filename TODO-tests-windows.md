@@ -327,6 +327,14 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] <!-- field-point: words_before_sending --> **The last word corrected before it is sent (words-computers-menus,
+      2026-12-30):** Hotstrings › Dictionary: correction « automatic », « before sending » on, the words of the
+      language downloaded. (1) In Word, Notepad, Edge and a chat (Teams or Discord), type `je sius` then Enter: the
+      line sent or left reads « je suis », once, with no letter lost. (2) The same with Tab in a form and with
+      Ctrl+Enter in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
+      typed again. (4) In a password field, in Windows Terminal and in a code editor: Enter leaves the text as typed.
+      (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
       "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line

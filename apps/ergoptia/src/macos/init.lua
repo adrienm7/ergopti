@@ -2469,13 +2469,7 @@ end
 -- complete (mark_ready below), on a timer turn of their own.
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 DictionaryLayer.init(require("dictionary.engine.layer_ports").production())
-if keymap.set_dictionary_settings({
-	autocorrect = boot_saved_prefs.dictionary_autocorrect,
-	completion = boot_saved_prefs.dictionary_completion,
-	learn = boot_saved_prefs.dictionary_learn,
-	languages = boot_saved_prefs.dictionary_languages,
-	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
-}) ~= true then
+if keymap.set_dictionary_settings(DictionaryLayer.of_state(boot_saved_prefs)) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end
 -- Typography reads its rules now only when its switch is on; a refusal leaves it off.

@@ -29,8 +29,12 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Service = require("dictionary.engine.words.service")
 local Keys = require("dictionary.engine.words.data.keys")
+local Learned = require("dictionary.engine.learned_owner")
 
 local LOG = "dictionary.words"
+
+--- The W3C code of the space bar, whose letter no layout says.
+local SPACE_CODE = "Space"
 
 local _ports = nil
 local _service = nil
@@ -43,38 +47,60 @@ local _offered, _typed = {}, {}
 -- What the menu was last told the languages wait for: nothing at first, so a layer off at the start redraws nothing.
 local NOTHING_WAITS = "|"
 local _told = NOTHING_WAITS
--- The keys of each layout (word_keyboards.json), and the layout whose keys the engine weighs mistakes by.
+-- The board and the keys of each layout Ergopti types (word_keyboards.json), and what names the keys the engine weighs
+-- mistakes by: the layout Ergopti types, else what the keys of the system's own layout type.
 local _keyboards = nil
 local _keyboard = nil
+-- The coarse words of each language (coarse_words.json), which nothing writes when the user hides them.
+local _coarse = nil
 
---- The keys of the layout in use: none for a layout whose keys are not known, so no key is taken for a neighbor.
-local function keys_now(ports)
-	_keyboard = ports.keyboard()
-	return Keys.of_rows(_keyboard and _keyboards[_keyboard] or {})
+--- What names the keys in use, and how to draw them.
+local function keyboard_now(ports)
+	local id = ports.keyboard()
+	if id ~= nil and _keyboards.layouts[id] then
+		return id, function() return Keys.of_rows(_keyboards.layouts[id]) end
+	end
+	local typed, named = {}, {}
+	for _, key in ipairs(_keyboards.board) do
+		local code = key[1]
+		-- A layout of Ergopti whose keys are not listed types over the system's: its letters are not the ones read.
+		local letter = code == SPACE_CODE and " " or (id == nil and ports.key_text(code) or nil)
+		typed[code] = letter
+		named[#named + 1] = letter or ""
+	end
+	return table.concat(named, "\0"), function() return Keys.of_board(_keyboards.board, typed) end
 end
 
---- Follows the layout in use, after a change of the settings.
+--- Follows the layout in use: after a change of the settings, and at each end of word, since the system's own layout
+--- changes without a word of it on every desktop.
 function M.refresh_keys()
-	if _ports == nil or _ports.keyboard() == _keyboard then return end
-	_service:set_keys(keys_now(_ports))
-	Logger.info(LOG, "Keys of the layout %s weighed.", tostring(_keyboard))
+	if _ports == nil then return end
+	local named, draw = keyboard_now(_ports)
+	if named == _keyboard then return end
+	_keyboard = named
+	_service:set_keys(draw())
+	Logger.info(LOG, "The keys of the layout in use changed: weighed again.")
 end
 
 --- @param ports table { shared_dir = "<_shared>/dictionary/data", read(path) -> text|nil,
 ---   decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
 ---   files(arrived) -> word_files object, changed() told when the languages that wait for their words change,
----   keyboard() -> the id of the layout in use, nil when it is not known }
+---   keyboard() -> the id of the layout Ergopti types, nil when it types none,
+---   key_text(code) -> the character a key of the system's layout types without a modifier, by its W3C code, or nil }
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
-	for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "changed" }) do
+	for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed" }) do
 		if type(ports[name]) ~= "function" then error("the words owner needs the " .. name .. " port", 2) end
 	end
 	Logger.start(LOG, "Words in context initializing…")
 	local function must(name)
 		return assert(ports.read(ports.shared_dir .. "/" .. name), "the dictionary data has no " .. name)
 	end
-	_keyboards = ports.decode_json(must("word_keyboards.json")).layouts
-	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = keys_now(ports) })
+	_keyboards = ports.decode_json(must("word_keyboards.json"))
+	_coarse = ports.decode_json(must("coarse_words.json")).languages
+	local draw
+	_keyboard, draw = keyboard_now(ports)
+	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = draw() })
 	_ports = ports
 	_files = ports.files(function(code) M.arrived(code) end)
 	Logger.success(LOG, "Words in context initialized.")
@@ -232,15 +258,50 @@ function M.best_ending(word, before, strength)
 end
 
 --- What replaces the word that ends the text before the cursor, now that an end of word follows it, or nil.
+--- @param ended_by string That end of word (service.lua correct()).
 --- @return table|nil { text, erase, kind, word }
-function M.correct(before, strength)
-	return _service:correct(before, strength)
+function M.correct(before, strength, ended_by)
+	M.refresh_keys()
+	return _service:correct(before, strength, ended_by)
+end
+
+--- What the word being typed could be corrected to, when the user only wants it offered.
+--- @return table|nil { text, erase, kind, word }
+function M.offer(before, strength)
+	return _service:offer(before, strength)
+end
+
+--- The word the user most often types after the one the text ends with, after a space, or nil.
+function M.next_word(before)
+	return _service:next_words(before, 1)[1]
+end
+
+--- A letter is erased from the text before the cursor, which still holds it.
+function M.erased(before)
+	_service:erased(before)
+end
+
+--- Applies the choices of the user that the engine itself holds.
+--- @param choices table { grammar = boolean, words_mild = whether the coarse words are never written,
+---   learn_times = how many times a word is typed before it is offered }
+function M.configure(choices)
+	_service:set_grammar(choices.grammar)
+	local coarse = choices.words_mild and _coarse or {}
+	_service:set_coarse(coarse)
+	local hidden = {}
+	for _, words in pairs(coarse) do
+		for _, word in ipairs(words) do hidden[word] = true end
+	end
+	Learned.hide(hidden)
+	_service:set_learn_times(choices.learn_times)
 end
 
 --- Learns the word that ends the text: at an end of word, never in a private field. What the
 --- typing taught this engine lasts until the driver stops; the words kept are learned_owner.lua's.
-function M.learn(before)
-	_service:learn(before)
+--- @param ended_by string That end of word.
+--- @return boolean learned False when the text teaches nothing (service.lua learn()).
+function M.learn(before, ended_by)
+	return _service:learn(before, ended_by)
 end
 
 --- The user took back a correction: the word typed is a word from now on.
@@ -257,7 +318,7 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _service, _files, _loaded, _loading, _offered, _typed = nil, nil, nil, {}, nil, {}, {}
-	_keyboards, _keyboard, _told = nil, nil, NOTHING_WAITS
+	_keyboards, _keyboard, _coarse, _told = nil, nil, nil, NOTHING_WAITS
 end
 
 return M

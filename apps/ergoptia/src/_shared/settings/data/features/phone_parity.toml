@@ -257,6 +257,10 @@ ios = { status = "partial", evidence = "ios/app/HotstringsView.swift#hotstrings 
 android = { status = "have", evidence = "android/Predictor.java#shared dictionary engine" }
 ios = { status = "have", evidence = "ios/core/WordService.swift#WordService" }
 
+[rules."hotstrings.dictionary.words_mild"]
+android = { status = "have", evidence = "android/Predictor.java#wordsMild" }
+ios = { status = "could", reason = "The word service of the iOS keyboard has no list of coarse words yet." }
+
 [rules."hotstrings.dictionary.disabled_apps"]
 android = { status = "have", evidence = "android/PerApp.java#aids" }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
@@ -1391,7 +1395,7 @@ linux = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.
 title = "The spelling of a country"
 android = { status = "have", evidence = "android/Region.java#How one country writes a language" }
 ios = { status = "could", reason = "The suggestions and corrections could take the spelling of the country chosen." }
-windows = { status = "could", reason = "The words in context, which know both spellings, are not on Windows yet." }
+windows = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
 macos = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
 linux = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
 
@@ -1399,17 +1403,17 @@ linux = { status = "partial", evidence = "computers/dictionary/engine/words/engi
 title = "A letter erased and typed again is meant"
 android = { status = "have", evidence = "android/Clavier.java#private boolean insisted(" }
 ios = { status = "could", reason = "The typist sees each Backspace: it could count the letters erased at one place." }
-windows = { status = "could", reason = "The dictionary sees each Backspace: it could count the letters erased at one place." }
-macos = { status = "could", reason = "The dictionary sees each Backspace: it could count the letters erased at one place." }
-linux = { status = "could", reason = "The dictionary sees each Backspace: it could count the letters erased at one place." }
+windows = { status = "have", evidence = "computers/dictionary/engine/words/service.lua#function Service:erased" }
+macos = { status = "have", evidence = "computers/dictionary/engine/words/service.lua#function Service:erased" }
+linux = { status = "have", evidence = "computers/dictionary/engine/words/service.lua#function Service:erased" }
 
 [phone_features."words.no_coarse_word"]
 title = "No coarse word by itself"
 android = { status = "have", evidence = "android/Predictor.java#Whether coarse words are neither offered nor written by a correction" }
 ios = { status = "could", reason = "The words Android leaves out could be left out of the bar too, by a setting." }
-windows = { status = "could", reason = "The words Android leaves out could be left out by the dictionary too, by a setting." }
-macos = { status = "could", reason = "The words Android leaves out could be left out by the dictionary too, by a setting." }
-linux = { status = "could", reason = "The words Android leaves out could be left out by the dictionary too, by a setting." }
+windows = { status = "have", evidence = "computers/dictionary/engine/menu_rows.lua#words_mild" }
+macos = { status = "have", evidence = "computers/dictionary/engine/menu_rows.lua#words_mild" }
+linux = { status = "have", evidence = "computers/dictionary/engine/menu_rows.lua#words_mild" }
 
 [phone_features."words.sentence_capital"]
 title = "A capital at the start of a sentence"

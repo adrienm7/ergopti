@@ -10,12 +10,13 @@
 
 local M = {}
 
+local Choices = require("dictionary.engine.choices")
 local Logger = require("core.logger.engine.shim")
 local Owner = require("dictionary.engine.learned_owner")
 local Session = require("dictionary.engine.learned_session")
 
 --- @param window table core/ui/ui/session_window.
---- @param host table { write = function(path, text) -> boolean, settings = function() -> { autocorrect, completion, learn },
+--- @param host table { write = function(path, text) -> boolean, settings = function() -> the leaves of hotstrings.dictionary,
 ---   choose = function(title, name, on_path(path|nil)) asks for a file }
 --- @return function open() -> boolean opened, or the open window brought forward
 function M.opener(window, host)
@@ -26,11 +27,7 @@ function M.opener(window, host)
 			done(host.write(path, text) == true and Session.SAVED or Session.FAILED)
 		end)
 	end
-	-- A word typed is learned while its own switch is on, and the correction or the completion.
-	local function learning()
-		local settings = host.settings()
-		return settings.learn and (settings.autocorrect or settings.completion)
-	end
+	local function learning() return Choices.learns(host.settings()) end
 	return function()
 		if not Owner.is_initialized() then
 			Logger.warn(Session.APP_ID, "The learned words are not started yet: their window stays closed.")

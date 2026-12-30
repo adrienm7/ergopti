@@ -657,6 +657,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/dictionary/data/coarse_words.json",
+			"from": ["{dictionary.package}/_generated/common/data/coarse_words.json"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/dictionary/engine/words/data/unicode_classes.lua",
 			"from": ["{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua"],
 			"generated": true

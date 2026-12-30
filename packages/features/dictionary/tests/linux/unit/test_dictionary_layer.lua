@@ -40,7 +40,7 @@ end
 local function layer_with(overrides)
 	overrides = overrides or {}
 	local state = { deferred = {}, loads = {}, injected = {}, applied = {}, resets = 0, typed = {},
-		settings = { autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = { "Gimp" } } }
+		settings = { correct = "auto", completion = true, learn_times = 2, languages = { "fr" }, disabled_apps = { "Gimp" } } }
 	for key, value in pairs(overrides.settings or {}) do state.settings[key] = value end
 	state.overlay = {
 		show = function(candidates) state.shown = candidates; return true end,
@@ -81,6 +81,7 @@ local function layer_with(overrides)
 		record_completion = function(typed, output, erase)
 			state.ledger = { typed = typed, output = output, erase = erase }
 		end,
+		caret_steps = function() error("no Backspace is counted here") end,
 		dry_run = overrides.dry_run == true,
 		words = require("tests.lua.dictionary.words_double").silent(),
 	}
@@ -129,7 +130,7 @@ helpers.describe("dictionary layer lifecycle", function()
 	end)
 
 	helpers.it("dictionary layer loads only while a switch is on, on a later loop turn", function()
-		local layer, state = layer_with({ settings = { autocorrect = false, completion = false } })
+		local layer, state = layer_with({ settings = { correct = "off", completion = false } })
 		helpers.assert_eq(layer.apply_settings("boot"), "off")
 		helpers.assert_eq(#state.deferred, 0, "nothing is scheduled while both switches are off")
 		state.settings.completion = true
@@ -150,7 +151,7 @@ helpers.describe("dictionary layer lifecycle", function()
 		helpers.assert_true(layer.on_config_changed("typed languages"))
 		run_turns(state)
 		helpers.assert_eq(state.loads, { "fr", "en,fr" }, "a typed language with a dictionary is a guard to load")
-		state.settings.autocorrect, state.settings.completion = false, false
+		state.settings.correct, state.settings.completion = "off", false
 		helpers.assert_eq(layer.apply_settings("menu"), "off")
 		helpers.assert_eq(layer.is_ready(), false, "both switches off release the dictionaries")
 		layer._reset_for_tests()
@@ -159,7 +160,7 @@ helpers.describe("dictionary layer lifecycle", function()
 	helpers.it("dictionary layer drops a load a newer request replaced", function()
 		local layer, state = layer_with()
 		layer.apply_settings("first")
-		state.settings.autocorrect, state.settings.completion = false, false
+		state.settings.correct, state.settings.completion = "off", false
 		layer.apply_settings("off")
 		run_turns(state)
 		helpers.assert_eq(#state.loads, 0, "a released layer never loads the stale request")
@@ -206,7 +207,7 @@ helpers.describe("dictionary layer correction", function()
 		Quiet.toggle()
 		helpers.assert_eq(quiet, "quiet_typing")
 		helpers.assert_eq(layer.correction(correction_ctx("tres ")).replacement, "très", "and the correction is back")
-		state.settings.autocorrect = false
+		state.settings.correct = "off"
 		helpers.assert_eq(select(2, layer.correction(correction_ctx("tres "))), "off")
 		layer._reset_for_tests()
 	end)

@@ -30,7 +30,7 @@ _DMRG_SettingsInForce() {
 	Check(Dir) {
 		Click() {
 			global Features
-			Features := _DCL_Features(true, true, ["fr"], ["a.exe", "winword.exe"])
+			Features := _DCL_Features("auto", true, ["fr"], ["a.exe", "winword.exe"])
 			Rows := DictionaryMenuRows(["en", "fr"], , "winword.exe")
 			AssertTrue(Rows[2]["checked"], "the saved disabled application is shown checked")
 			Rows[2]["action"].Call()

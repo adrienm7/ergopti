@@ -20,6 +20,7 @@ local letters = Charset.load(Data.ROOT .. "/dictionary/data/charset.txt", Data.r
 
 --- A computer: its disk, its key store and its timers. The cipher is a stand-in that shows whether the
 --- text went through it; each system's own is tested with the ports.
+--- @param state table|nil What the disk holds and refuses; `times`, the choice of the user made before the start.
 function M.start(state)
 	state = state or {}
 	state.timers, state.random = {}, state.random or 0
@@ -60,6 +61,7 @@ function M.start(state)
 		decrypt = function(_, _, payload) return Codec.from_hex(payload:sub(1, -3):lower()) end,
 	})
 	Owner._reset_for_tests()
+	if state.times then Owner.set_times(state.times) end
 	Owner.init({
 		letters = letters, limits = M.CONSTANTS.learned, file = file,
 		day = function() return M.VECTORS.day end,

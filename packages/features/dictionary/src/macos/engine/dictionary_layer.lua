@@ -12,9 +12,9 @@
 --- bridge shows a completion in the prediction tooltip (ai/engine/bridge.lua).
 ---
 --- FEATURES & RATIONALE:
---- 1. Never on the boot path: the dictionaries load only when autocorrect or
----    completion is on, on a timer turn of their own once the driver reported
----    ready (M.mark_ready), and are released when both are off.
+--- 1. Never on the boot path: the dictionaries load only when a mistake or a
+---    completion needs them, on a timer turn of their own once the driver
+---    reported ready (M.mark_ready), and are released when nothing does.
 --- 2. Every shipped dictionary is loaded: the typed languages of « Je tape
 ---    aussi en » (per application) guard a word too, and they change without
 ---    this module being told.
@@ -29,16 +29,19 @@
 ---    answers once the words of every language written are here, from the text
 ---    before the cursor; it learns the words it leaves, and keeps a word whose
 ---    correction Backspace took back. The shipped dictionaries answer until then.
+--- 6. Return and Tab wait for their correction: the keymap holds the key back and
+---    presses it once the word is corrected, as it does for a hotstring.
 --- ==============================================================================
 
+local Choices = require("dictionary.engine.choices")
 local Dictionary = require("dictionary.engine")
 local Codec = require("core.text.engine.toml_codec.codec")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
-local ConfigKeys = require("settings.engine.keys")
 local Learned = require("dictionary.engine.learned_owner")
 local LearnedTyping = require("dictionary.engine.learned_typing")
-local Manifest = require("menu.engine.manifest_reader")
+local MenuState = require("dictionary.engine.menu_state")
+local Settings = require("dictionary.engine.dictionary_settings")
 local Logger = require("core.logger.engine.logger")
 
 local M = {}
@@ -46,19 +49,8 @@ local M = {}
 local LOG = "dictionary.layer"
 local PLATFORM = "macos"
 
---- The setting paths of the layer.
-M.SETTING = {
-	autocorrect = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_AUTOCORRECT,
-	completion = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
-	learn = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN,
-	languages = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
-	disabled_apps = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
-}
-
--- End characters that never finish a correctable word, as on Windows: an
--- apostrophe continues it (« jusqu' » is no misspelling of « jusque »), and
--- Return or Tab are keys the application acts on, not a word end to rewrite.
-local NOT_A_WORD_END = { ["'"] = true, ["\u{2019}"] = true, ["\r"] = true, ["\n"] = true, ["\t"] = true }
+--- The setting paths of the layer, their menu-state fields and what a menu state holds of them (menu_state.lua).
+M.SETTING, M.field, M.of_state = Choices.PATH, MenuState.field, MenuState.of_state
 
 
 
@@ -78,66 +70,20 @@ local _excluded = nil      -- Matcher of the shipped exclusions.
 local _load_handle = nil   -- The pending load timer.
 local _watcher = nil       -- The application watcher, while loaded.
 local _front = { known = false, bundle_id = nil, name = nil }
-local _constants = nil     -- constants.toml, once loaded: the strength and ledger sections of the word engine.
+local _constants = nil     -- constants.toml, once loaded: the ledger section names what is typed.
 local _words = nil         -- The word engine shared with the phones, once started on the load turn.
-
---- The manifest default of one setting.
-local function default_of(key)
-	return Manifest.default_for(M.SETTING[key])
-end
-
---- Checks a list of strings and returns it as a set too.
---- @return table list, table set
-local function string_list(value, label)
-	if type(value) ~= "table" then error("dictionary settings: " .. label .. " must be a list", 3) end
-	local list, set = {}, {}
-	for index, item in ipairs(value) do
-		if type(item) ~= "string" or item == "" then
-			error(string.format("dictionary settings: %s[%d] is not a non-empty string", label, index), 3)
-		end
-		list[#list + 1] = item
-		set[item] = true
-	end
-	return list, set
-end
-
---- Normalises published settings, the manifest default standing for an absent value.
---- @param raw table { autocorrect, completion, learn, languages, disabled_apps }
---- @return table
-local function normalised(raw)
-	if type(raw) ~= "table" then error("dictionary settings must be a table", 2) end
-	local out = {}
-	for _, key in ipairs({ "autocorrect", "completion", "learn" }) do
-		local value = raw[key]
-		if value == nil then value = default_of(key) end
-		if type(value) ~= "boolean" then error("dictionary settings: " .. key .. " must be a boolean", 2) end
-		out[key] = value
-	end
-	local languages = raw.languages
-	if languages == nil then languages = default_of("languages") end
-	out.languages = string_list(languages, "languages")
-	local apps = raw.disabled_apps
-	if apps == nil then apps = default_of(ConfigKeys.LEAF.DISABLED_APPS) end
-	out.disabled_apps, out.disabled_set = string_list(apps, ConfigKeys.LEAF.DISABLED_APPS)
-	return out
-end
 
 --- The settings in force.
 local function settings()
-	if _settings == nil then _settings = normalised({}) end
+	if _settings == nil then _settings = Settings.normalized({}) end
 	return _settings
 end
 
 --- Whether a feature of the layer is on.
 local function wanted()
-	local s = settings()
-	return s.autocorrect or s.completion
+	return Choices.needs_words(settings())
 end
 
---- Whether the words typed are learned: while a feature of the layer that uses them is on, as on the phone.
-local function learning()
-	return settings().learn and wanted()
-end
 
 
 
@@ -212,6 +158,7 @@ local function follow_words()
 			return
 		end
 	end
+	_words.configure(Choices.engine_choices(settings()))
 	local typed = LanguageFilter.settings()
 	local lists = { typed.languages }
 	for _, list in pairs(typed.apps or {}) do lists[#lists + 1] = list end
@@ -311,12 +258,13 @@ function M.mark_ready()
 end
 
 --- Publishes the hotstrings.dictionary settings: loads, keeps or releases.
---- @param raw table { autocorrect, completion, learn, languages, disabled_apps }; nil fields are the defaults.
+--- @param raw table One value by key of M.SETTING; nil fields are the defaults.
 --- @return boolean committed
 function M.configure(raw)
-	_settings = normalised(raw)
-	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, learn %s, languages %s, %d disabled application(s).",
-		tostring(_settings.autocorrect), tostring(_settings.completion), tostring(_settings.learn),
+	_settings = Settings.normalized(raw)
+	Learned.set_times(_settings.learn_times)
+	Logger.debug(LOG, "Settings: correct %s, completion %s, languages %s, %d disabled application(s).",
+		_settings.correct, tostring(_settings.completion),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps)
 	if wanted() then
 		schedule_load()
@@ -338,11 +286,11 @@ function M.publish(raw)
 end
 
 --- The settings in force (menu rows).
---- @return table { autocorrect, completion, learn, languages, disabled_apps }
+--- @return table One value by key of M.SETTING.
 function M.settings()
-	local s = settings()
-	return { autocorrect = s.autocorrect, completion = s.completion, learn = s.learn,
-		languages = s.languages, disabled_apps = s.disabled_apps }
+	local leaves = {}
+	for key in pairs(M.SETTING) do leaves[key] = settings()[key] end
+	return leaves
 end
 
 --- The languages with a shipped dictionary (menu rows).
@@ -400,35 +348,19 @@ end
 
 --- What the word engine shared with the phones answers for the text before the end character: its correction, else the
 --- word is learned, unless `hotstrings.dictionary.learn` is off.
-local function words_correction(before)
-	local s = settings()
-	local made = s.autocorrect and _words.correct(before, _constants.words.strength) or nil
-	if made == nil then
-		if learning() and _deps.learnable() then _words.learn(before) end
-		return nil, s.autocorrect and "no_correction" or "off"
-	end
-	return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
-		section = _constants.ledger.correction_section, words = true }
-end
-
---- The correction of a word, or nil and why it stays: the user's own words always do.
-local function correction_of(before, word)
+--- What a word becomes, by the engine that answers, or nil and why it stays: the user's own words always do.
+local function correction_of(before, word, end_chars)
 	if Learned.owns(word) then return nil, "learned" end
-	if _words ~= nil and _words.is_ready() then return words_correction(before) end
-	if not settings().autocorrect then return nil, "off" end
+	if _words ~= nil and _words.is_ready() then
+		local made = _words.correct(before, settings().words_bold, end_chars)
+		if not made then return nil, "no_correction" end
+		return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
+			section = _constants.ledger.correction_section }
+	end
 	local result, reason = _engine:correct(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language,
 		section = result.section }
-end
-
---- Why an end character starts no judgment of the word before it, or nil.
---- @param end_chars string
---- @return string|nil
-local function no_word_to_judge(end_chars)
-	if NOT_A_WORD_END[end_chars] then return "not_a_word_end" end
-	if _engine == nil then return "not_loaded" end
-	return not (settings().autocorrect or learning()) and "off" or nil
 end
 
 --- The correction of the word that ends `before` (the buffer without the end
@@ -438,23 +370,25 @@ end
 --- @param end_chars string The end character typed.
 --- @return table|nil, string|nil { word, output, erase, kind, language }
 function M.correction_for(before, start_is_word_boundary, end_chars)
-	local refusal = no_word_to_judge(end_chars)
-	if refusal then return nil, refusal end
-	local word, reason, result = nil, front_refusal(), nil
-	if reason == nil then
-		word = M.trailing_word(_engine.charset, before, start_is_word_boundary)
-		if word ~= nil then result, reason = correction_of(before, word) else reason = "no_word" end
-	end
-	if result ~= nil then return result end
+	if _engine == nil then return nil, "not_loaded" end
+	local silent = front_refusal()
+	if silent then return nil, silent end
+	local refusal = Choices.correction_refusal(settings(), end_chars)
+	local words = _words ~= nil and _words.is_ready() and _words or nil
+	local word = M.trailing_word(_engine.charset, words and Choices.judged(before) or before, start_is_word_boundary)
+	if word == nil then return nil, "no_word" end
+	local made
+	if not refusal then made, refusal = correction_of(before, word, end_chars) end
+	if made then return made end
 	-- A word nothing corrects teaches, in an ordinary field alone.
-	if word ~= nil and learning() and _deps.learnable() then LearnedTyping.left(before, word, "") end
-	return nil, settings().autocorrect and reason or "off"
+	if Choices.learns(settings()) and _deps.learnable() then Choices.teach(settings(), words, before, word, end_chars) end
+	return nil, refusal
 end
 
 --- A correction taken back by Backspace: the word typed is one of the user's own from now on.
 --- @param word string The word the correction had replaced.
 function M.undone(word)
-	if _deps.learnable() then Learned.keep(word) end
+	if _deps.learnable() then Learned.keep(Choices.judged(word)) end
 	if _words ~= nil and _words.is_ready() then _words.keep(word) end
 end
 
@@ -464,10 +398,16 @@ function M.forgotten(word)
 	if _words ~= nil then _words.forget(word) end
 end
 
+--- A letter is about to leave the text before the cursor, erased by the user: one erased twice and typed again is meant.
+--- @param before string That text, the letter included.
+function M.erased(before)
+	if _words ~= nil and _words.is_ready() then _words.erased(before) end
+end
+
 --- Whether a completion may be asked for now (cheap, eventtap-safe).
 --- @return boolean
 function M.completion_wanted()
-	return _engine ~= nil and settings().completion
+	return _engine ~= nil and Choices.offers(settings())
 end
 
 --- The completion of the word that ends `buffer`, or nil and why there is none.
@@ -479,14 +419,18 @@ function M.completion_for(buffer, start_is_word_boundary)
 	local refusal = front_refusal()
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_engine.charset, buffer, start_is_word_boundary)
-	if word == nil then return nil, "no_word" end
-	local own = LearnedTyping.ending(word, _constants)
-	if own then return own end
-	if _words ~= nil and _words.is_ready() then
-		local best = _words.best_ending(word, buffer, _constants.words.strength)
-		if best == nil then return nil, "no_completion" end
-		return LearnedTyping.completion(word, best, _constants.ledger)
+	local with_words = _words ~= nil and _words.is_ready()
+	-- After a space, only the word that usually follows is offered.
+	if word == nil and not (with_words and buffer:sub(-1) == " ") then return nil, "no_word" end
+	if with_words then
+		local offer = Choices.offer(_words, settings(), word, buffer, _constants)
+		if offer == nil then return nil, "no_completion" end
+		return { word = offer.typed, output = offer.output, erase = offer.erase, suffix = offer.suffix,
+			section = offer.section }
 	end
+	if not settings().completion then return nil, "off" end
+	local own = LearnedTyping.ending(word, _constants)
+	if own then return { word = own.typed, output = own.output, erase = own.erase, suffix = own.suffix, section = own.section } end
 	local result, reason = _engine:complete(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, suffix = result.suffix,

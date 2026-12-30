@@ -171,6 +171,23 @@ _HKD_Claims() {
 }
 Test("watcher key: an end key belongs to the hotstring it completes (watcher-end-key)", _HKD_Claims)
 
+_HKD_ClaimsSendChord() {
+	Asked := "", Corrects := true
+	Body() {
+		global _PrefixEndKeyClaim, _PrefixSendChordProbe
+		_PrefixEndKeyClaim := 0, _PrefixSendChordProbe := _PrefixClaimSendChord
+		AssertExact("1|13", HotstringSendChordClaim() . "|" . _PrefixEndKeyClaim, "the press waits for the correction")
+		AssertExact("`n", Asked, "the shortcut ends the word as Enter does")
+		_PrefixEndKeyClaim := 0, Corrects := false
+		AssertExact("0|0", HotstringSendChordClaim() . "|" . _PrefixEndKeyClaim, "nothing to correct")
+		Corrects := true
+		_HWX_Set("_PrefixSendChordProbe")
+		AssertExact("0|0", HotstringSendChordClaim() . "|" . _PrefixEndKeyClaim, "nothing is taken before the driver is ready")
+	}
+	_HWX_Scene([[DictionaryLayer_HoldsEndKey, (Char) => (Asked := Char, Corrects)]], Body)
+}
+Test("watcher key: a shortcut that sends waits for the correction of the last word (watcher-end-key)", _HKD_ClaimsSendChord)
+
 _HKD_Sends() {
 	Calls := [], World := {}
 	Send(This, Spec, EndChar, &Effect, Args*) {
@@ -209,6 +226,46 @@ _HKD_Sends() {
 		[_HSE_QueueFireLog, _HUI_Note(Calls, "journal")]], Body, Map("HSE_LastEndChar", "x"))
 }
 Test("watcher key: the end key is sent after the hotstring it completes (watcher-end-key)", _HKD_Sends)
+
+_HKD_CorrectsBefore() {
+	Calls := [], World := {}
+	Send(This, Spec, EndChar, &Effect, Args*) {
+		global HSE_Undoable
+		Calls.Push("send:" . Spec.Trigger . "|" . EndChar), Effect := "effect"
+		if World.Fired
+			HSE_Undoable := { Trigger: Spec.Trigger, Restored: "" }
+		return World.Fired
+	}
+	Ask(Char, Typed, Given := {}) {
+		global HSE_Undoable, HSE_LastEndChar
+		World := { Holds: true, Field: true, Fired: 1, Spec: { Trigger: "sius" } }
+		for Name, Value in Given.OwnProps()
+			World.DefineProp(Name, { Value: Value })
+		HSE_Undoable := "", HSE_LastEndChar := "x"
+		Answer := _PrefixCorrectBeforeKey(Char, Typed)
+		return Answer . " " . _HWX_Take(Calls) . " end=" . HSE_LastEndChar
+			. " back=" . (IsObject(HSE_Undoable) ? HSE_Undoable.Restored : "none")
+	}
+	Body() {
+		HSE_DispatchMatch.DefineProp("Call", { Call: Send })
+		try {
+			Sent := "1 cancel: feed:`n|1 send:sius|`n", Kept := " journal:0 after:effect"
+			AssertExact(Sent . Kept . " end=`n back=sius", Ask("`n", "`n"), "Backspace gives the word back, never Enter again")
+			AssertExact("1 cancel: feed:`t|1 send:sius|`t" . Kept . " leaves:0|1|0|elsewhere end=`t back=none", Ask("`t", "`t"), "Tab leaves the field")
+			AssertExact("1 cancel: send:sius|" . Kept . " leaves:0|1|0|elsewhere end= back=none", Ask("`n", ""), "a shortcut types no character")
+			AssertExact(Sent . " end=`n back=", Ask("`n", "`n", { Fired: Map("Pending", 1) }), "sent later: its owner publishes the effect")
+			AssertExact("0" . SubStr(Sent, 2) . " unfeed:1|1 end=`n back=none", Ask("`n", "`n", { Fired: 0 }), "refused: the key goes on, and is typed once")
+			AssertExact("0 cancel: send:sius| end= back=none", Ask("`n", "", { Fired: 0 }), "refused before a shortcut: nothing was typed")
+			for Given in [{ Holds: false }, { Field: false }, { Spec: "" }]
+				AssertExact("0  end=x back=none", Ask("`n", "`n", Given), "nothing to correct, or not here")
+		} finally HSE_DispatchMatch.DeleteProp("Call")
+	}
+	_HWX_Scene([[DictionaryLayer_HoldsEndKey, (Char) => World.Holds], [DictionaryLayer_EndKeySpec, (Char) => World.Spec],
+		[_PrefixEnsureInputContext, () => World.Field], [_PrefixCancelRender, _HUI_Note(Calls, "cancel")], [HSE_FeedChar, _HUI_Note(Calls, "feed")],
+		[HSE_FeedBackspace, _HUI_Note(Calls, "unfeed")], [_PrefixJournalFire, (Spec, Late) => Calls.Push("journal:" . Late)],
+		[_PrefixCommitPostFireEffect, _HUI_Note(Calls, "after")], [_PrefixInvalidateInputContext, _HUI_Note(Calls, "leaves")]], Body)
+}
+Test("watcher key: the word is corrected before the key that ends it leaves (watcher-end-key)", _HKD_CorrectsBefore)
 
 _HKD_Taps() {
 	global GESTURE_ACTIONS

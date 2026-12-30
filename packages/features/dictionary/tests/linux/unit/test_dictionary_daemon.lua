@@ -65,7 +65,7 @@ local function daemon(options)
 			end }, { __index = Dictionary }),
 			decode_toml = require("core.text.engine.toml_codec.codec").decode,
 			settings = { current = function()
-				return { autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = {} }
+				return { correct = "auto", completion = true, learn_times = 2, languages = { "fr" }, disabled_apps = {} }
 			end, refresh = function() return true end },
 			typed_languages = function() return {} end,
 			typed_language_lists = function() return {} end,
@@ -76,6 +76,7 @@ local function daemon(options)
 			blocks_text = function() return state.blocked end,
 			inject = function(erase, text, target) return injector.inject(erase, text, false, nil, target) end,
 			record_completion = function() end,
+			caret_steps = function() error("no Backspace is counted here") end,
 			engine = engine, dry_run = false,
 			words = options.words or require("tests.lua.dictionary.words_double").silent(),
 		})
@@ -174,7 +175,7 @@ helpers.describe("word engine shared with the phones in the daemon callbacks", f
 			if before == "je sius" then return { text = "suis", erase = 4, kind = "edit", word = "sius" } end
 			return nil
 		end
-		words.learn = function() end
+		words.learn = function() return true end
 		words.best_ending = function() return nil end
 		words.keep = function(word) kept[#kept + 1] = word end
 		local world = daemon({ words = words })

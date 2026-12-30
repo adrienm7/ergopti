@@ -4,10 +4,9 @@
 --- MODULE: Dictionary Menu Rows (macOS)
 --- DESCRIPTION:
 --- The data of the hotstrings menu's « Dictionnaire » group
---- (_shared/menu/data/menu.toml hotstrings_dictionary_group): the feature switches
---- hotstrings.dictionary.autocorrect, .completion and .learn, and the list row
---- hotstring_dictionary_languages, whose rows _shared/dictionary/engine/menu_rows.lua
---- builds. A change is saved, then published to the layer through the keymap
+--- (_shared/menu/data/menu.toml hotstrings_dictionary_group): its switches, its
+--- choices, and the list row hotstring_dictionary_languages, which
+--- _shared/dictionary/engine/menu_rows.lua builds. A change is saved, then published to the layer through the keymap
 --- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
 --- ==============================================================================
 
@@ -22,31 +21,13 @@ local M = {}
 
 local LOG = "dictionary.menu_rows"
 
--- Menu-state field of each setting (settings/engine/preferences/preferences.lua).
-local FIELD = {
-	autocorrect = "dictionary_autocorrect",
-	completion = "dictionary_completion",
-	learn = "dictionary_learn",
-	languages = "dictionary_languages",
-	disabled_apps = "dictionary_disabled_apps",
-}
-
---- The settings as the menu state holds them (nil: the manifest default).
-local function published(state)
-	return {
-		autocorrect = state[FIELD.autocorrect], completion = state[FIELD.completion],
-		learn = state[FIELD.learn],
-		languages = state[FIELD.languages], disabled_apps = state[FIELD.disabled_apps],
-	}
-end
-
 --- Saves one setting and publishes them all to the layer.
 --- @param ctx table Menu context (state, save_prefs, keymap, updateMenu).
---- @param key string autocorrect, completion, learn, languages or disabled_apps.
+--- @param key string A key of DictionaryLayer.SETTING.
 --- @param value any The new value.
 --- @return boolean committed
 local function commit(ctx, key, value)
-	local field = FIELD[key]
+	local field = DictionaryLayer.field(key)
 	local previous = ctx.state[field]
 	ctx.state[field] = value
 	if ctx.save_prefs() ~= true then
@@ -54,7 +35,7 @@ local function commit(ctx, key, value)
 		Logger.error(LOG, "hotstrings.dictionary.%s was not saved.", key)
 		return false
 	end
-	if ctx.keymap.set_dictionary_settings(published(ctx.state)) ~= true then
+	if ctx.keymap.set_dictionary_settings(DictionaryLayer.of_state(ctx.state)) ~= true then
 		Logger.error(LOG, "hotstrings.dictionary.%s was saved but not applied.", key)
 		return false
 	end
@@ -63,15 +44,20 @@ local function commit(ctx, key, value)
 	return true
 end
 
---- The renderer's feature rows of the group, by setting path.
+--- Gives the group's switches and choices their data.
+--- @param render_ctx table The renderer's context, filled in place.
 --- @param ctx table Menu context.
---- @return table path -> function returning one row
-function M.feature_rows(ctx)
-	return SharedRows.feature_rows({
+local function fill(render_ctx, ctx)
+	for _, field in ipairs({ "feature_rows", "commands", "state_getters" }) do
+		local own = {}
+		for key, value in pairs(ctx[field] or {}) do own[key] = value end
+		render_ctx[field] = own
+	end
+	SharedRows.build(render_ctx, {
 		t = i18n.get,
 		paths = DictionaryLayer.SETTING,
-		checked = function(key) return DictionaryLayer.settings()[key] end,
-		toggle = function(key, value) return commit(ctx, key, value) end,
+		value = function(key) return DictionaryLayer.settings()[key] end,
+		set = function(key, value) return commit(ctx, key, value) end,
 	})
 end
 
@@ -104,7 +90,7 @@ end
 function M.group(ctx, ManifestMenu)
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end
-	render_ctx.feature_rows = M.feature_rows(ctx)
+	fill(render_ctx, ctx)
 	local rendered = ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, render_ctx, {
 		["hotstring_dictionary_languages"] = function() return M.languages(ctx) end,
 	})

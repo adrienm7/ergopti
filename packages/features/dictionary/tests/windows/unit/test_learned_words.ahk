@@ -49,15 +49,15 @@ class _LWT_Computer {
 
 ; Runs Body(Computer) with the owner started over that computer, and restores it.
 _LWT_With(Body, Computer := unset) {
-	global _LearnedWords, _LearnedWordsForgotten
-	Saved := _LearnedWords, SavedListener := _LearnedWordsForgotten
+	global _LearnedWords, _LearnedWordsForgotten, _LearnedWordsChosen
+	Saved := _LearnedWords, SavedListener := _LearnedWordsForgotten, SavedChoices := _LearnedWordsChosen
 	if !IsSet(Computer)
 		Computer := _LWT_Computer()
-	_LearnedWords := 0, _LearnedWordsForgotten := 0
+	_LearnedWords := 0, _LearnedWordsForgotten := 0, _LearnedWordsChosen := { Times: 0, Hidden: Map() }
 	try {
 		LearnedWords_Init(Computer.Ports())
 		Body.Call(Computer)
-	} finally _LearnedWords := Saved, _LearnedWordsForgotten := SavedListener
+	} finally _LearnedWords := Saved, _LearnedWordsForgotten := SavedListener, _LearnedWordsChosen := SavedChoices
 }
 
 _LWT_Words() {
@@ -204,7 +204,7 @@ Test("learned words: the file is sealed for this account", TestLearnedWords_File
 
 ; Types in a window that may teach, or not.
 _LWT_InLayer(Teaches, Body) {
-	_LWT_With((*) => _DLT_With(() => (_DictionaryLayer.TeachesFn := () => Teaches, _DictionaryLayer.Learn := true, Body.Call())))
+	_LWT_With((*) => _DLT_With(() => (_DictionaryLayer.TeachesFn := () => Teaches, _DictionaryLayer.Choices.Learn := true, Body.Call())))
 }
 
 TestLearnedWords_LayerTeaches() {
@@ -216,11 +216,11 @@ TestLearnedWords_LayerTeaches() {
 		_DLT_Type("zorblax zorblax "),
 		AssertEqual("", _LWT_Words(), "a private window teaches nothing")))
 	_LWT_InLayer(true, () => (
-		_DictionaryLayer.Autocorrect := false,
+		_DictionaryLayer.Choices.Correct := "off",
 		_DLT_Type("zorblax zorblax "),
 		AssertEqual("zorblax:2", _LWT_Words(), "learned for the completions alone")))
 	_LWT_InLayer(true, () => (
-		_DictionaryLayer.Learn := false,
+		_DictionaryLayer.Choices.Learn := false,
 		_DLT_Type("zorblax zorblax "),
 		AssertEqual("", _LWT_Words(), "nothing is learned once its switch is off"),
 		AssertFalse(DictionaryLayer_IsLearning(), "and the page says so")))

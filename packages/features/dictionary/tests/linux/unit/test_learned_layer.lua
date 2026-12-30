@@ -45,7 +45,7 @@ helpers.describe("dictionary layer (Linux) and the words typed often", function(
 	end)
 
 	helpers.it("learns for the completions alone too, and nothing once both switches are off", function()
-		local layer, state, owner = loaded(function(s) s.settings.autocorrect = false end)
+		local layer, state, owner = loaded(function(s) s.settings.correct = "off" end)
 		helpers.assert_eq(Dictionary.results(finish(layer, "my zorblax ")), { n = 2, nil, "off" })
 		finish(layer, "my zorblax ")
 		helpers.assert_eq(#owner.list(), 1)

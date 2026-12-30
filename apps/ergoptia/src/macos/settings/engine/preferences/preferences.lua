@@ -124,9 +124,15 @@ local KEY_MAP = {
 	hotstrings_personal_only_apps        = { sec = "hotstrings", key = LEAF.PERSONAL_ONLY_APPS        },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
-	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
+	dictionary_correct                   = { sec = "hotstrings", path = "dictionary", key = LEAF.CORRECT      },
+	dictionary_correct_send              = { sec = "hotstrings", path = "dictionary", key = LEAF.CORRECT_SEND },
+	dictionary_grammar                   = { sec = "hotstrings", path = "dictionary", key = LEAF.GRAMMAR      },
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
 	dictionary_learn                     = { sec = "hotstrings", path = "dictionary", key = "learn"            },
+	dictionary_learn_times               = { sec = "hotstrings", path = "dictionary", key = LEAF.LEARN_TIMES  },
+	dictionary_learn_next                = { sec = "hotstrings", path = "dictionary", key = LEAF.LEARN_NEXT   },
+	dictionary_words_bold                = { sec = "hotstrings", path = "dictionary", key = LEAF.WORDS_BOLD   },
+	dictionary_words_mild                = { sec = "hotstrings", path = "dictionary", key = LEAF.WORDS_MILD   },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
 	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).

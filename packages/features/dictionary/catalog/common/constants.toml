@@ -89,13 +89,6 @@ key_reference_file = "learned_words.key"
 # The name the export offers.
 export_file = "learned-words.txt"
 
-[words]
-# How much the word engine the computers share with the phones dares, for its
-# corrections and the words it offers: quiet, normal or eager, the choices of
-# the phone's « Audace » (touch-keyboard settings wordsBold), whose default
-# this is: test-word-engine-host.cjs keeps them equal.
-strength = "normal"
-
 # The files of this folder the Windows driver names to the word engine host, by
 # what they hold (dictionary/engine/words.ahk).
 [words.files]
@@ -103,3 +96,4 @@ charset = "charset.txt"
 rules = "context.toml"
 keyboards = "word_keyboards.json"
 downloads = "word_downloads.json"
+coarse = "coarse_words.json"

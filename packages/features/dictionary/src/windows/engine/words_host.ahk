@@ -11,7 +11,9 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Typing never waits: a request is queued and written without blocking, and
-;    its answer is read from a timer that runs only while one is awaited.
+;    its answer is read from a timer that runs only while one is awaited. A key
+;    held back for its correction is the one exception (AnswerWithin), and it
+;    waits a few milliseconds at most.
 ; 2. Nobody listens: the pipe has a name drawn for this process, the host answers
 ;    this process alone, and the server's process id is the one this client
 ;    started, so another program can neither answer in its place nor read a word.
@@ -80,6 +82,21 @@ class WordsHost {
 				this._Write()
 			this._Arm()
 		} finally Critical(PreviousCritical)
+	}
+
+	/**
+	 * Waits for an answer without leaving the key that needs it, a few milliseconds at most.
+	 * @param {Integer} WaitMs How long at most.
+	 * @param {Func} IsAnswered () → whether that answer came.
+	 */
+	AnswerWithin(WaitMs, IsAnswered) {
+		Started := A_TickCount
+		loop {
+			this._Poll()
+			if this.Closed || IsAnswered.Call() || A_TickCount - Started >= WaitMs
+				return
+			DllCall("Kernel32\Sleep", "UInt", 1)
+		}
 	}
 
 	/** Ends the host; what was still asked gets no answer. */
