@@ -656,10 +656,6 @@
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
 				"why": "shipped"
-			},
-			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
-				"why": "shipped"
 			}
 		],
 		"Worn.java": [
