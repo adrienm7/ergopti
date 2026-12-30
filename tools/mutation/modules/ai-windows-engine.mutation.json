@@ -9204,6 +9204,13 @@
 			"reason": "a waiting job that is not promoted owns no place in the queue, and a tick of a job without its place returns before it does anything"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if this.Models.Records.Get(Id, 0) == NativeRecord && !this._CancelExact(NativeRecord)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a request already let go; it is compared with a captured request, always a Map, which equals neither number"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
 			"source": "\"ticket\", Current, \"settle\", Settle, \"request\", 0,",
 			"original": "0",
