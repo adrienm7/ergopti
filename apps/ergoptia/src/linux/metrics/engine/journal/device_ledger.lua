@@ -21,6 +21,7 @@ local InputActivity = require("core.events.input_activity")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local Ledger = require("metrics.engine.ledger")
+local Queries = require("metrics.engine.queries")
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local TextMigration = require("metrics.engine.privacy.text_migration")
 local Timings = require("core.timing.engine.timings")
@@ -100,11 +101,9 @@ function M.resolve(hostname, metrics_dir)
 				.. require("metrics.engine.journal.sqlite_command").escape_literal(id) .. "';")
 			return rows ~= nil and rows[1] ~= nil and rows[1] ~= "0"
 		end,
-		-- The first one: rows are never moved from one device to another
 		recorded_id = function(signature)
-			local rows = _store.query_rows("SELECT device_id FROM devices WHERE os='linux' AND host_signature='"
-				.. require("metrics.engine.journal.sqlite_command").escape_literal(signature)
-				.. "' ORDER BY created_at, device_id LIMIT 1;")
+			local rows = _store.query_rows(Queries.render("devices.recorded_for_host", "cli_json",
+				{ os = "linux", host_signature = signature }))
 			return rows and rows[1]
 		end,
 		random_bytes = function(count)

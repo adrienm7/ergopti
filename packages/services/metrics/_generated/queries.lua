@@ -532,6 +532,27 @@ local QUERIES = {
 			},
 		},
 	},
+	["devices.recorded_for_host"] = {
+		params = { "os", "host_signature" },
+		slots = { { "os", "s", false }, { "host_signature", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT device_id FROM devices WHERE os=",
+				{ slot = "os", kind = "s", nullable = false },
+				" AND host_signature=",
+				{ slot = "host_signature", kind = "s", nullable = false },
+				" ORDER BY created_at, device_id LIMIT 1;",
+			},
+			cli_json = {
+				"SELECT device_id FROM devices WHERE os=",
+				{ slot = "os", kind = "s", nullable = false },
+				" AND host_signature=",
+				{ slot = "host_signature", kind = "s", nullable = false },
+				" ORDER BY created_at, device_id LIMIT 1;",
+			},
+		},
+	},
 	["devices.import_watermark"] = {
 		params = { "size", "digest", "updated_at", "device_id" },
 		slots = { { "size", "i", false }, { "digest", "s", false }, { "updated_at", "s", false }, { "device_id", "s", false } },
