@@ -12,15 +12,15 @@ seven configurations.
 
 Each is the whole configuration with `--check-equivalents`, as a normal user on Linux.
 
-| Configuration    | Mutants | State on 29 December 2026                                                         |
-| ---------------- | ------: | --------------------------------------------------------------------------------- |
-| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run         |
-| `linux-install`  |   1,984 | 100 %; two entries whose line is gone were dropped since: to run once more        |
-| `keyviz`         |   7,202 | 99.94 %, four survivors in `mount.js`, killed by tests since: to run once more    |
-| `keyboard-linux` |   7,936 | 100 %; three entries the tests now kill were dropped since: to run once more      |
-| `keyboard-lua`   |  37,556 | under way: the Linux lane is judged, the macOS lane is not                        |
-| `menu`           |  22,279 | under way: not measured since the split, only the entries' own mutants were tried |
-| `diagnostics`    | ~30,800 | under way: not measured since the split, only the entries' own mutants were tried |
+| Configuration    | Mutants | State on 30 December 2026                                                      |
+| ---------------- | ------: | ------------------------------------------------------------------------------ |
+| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run      |
+| `linux-install`  |   1,984 | 100 %; two entries whose line is gone were dropped since: to run once more     |
+| `keyviz`         |   7,202 | 99.94 %, four survivors in `mount.js`, killed by tests since: to run once more |
+| `keyboard-linux` |   7,936 | 100 %; three entries the tests now kill were dropped since: to run once more   |
+| `keyboard-lua`   |  37,556 | under way: the Linux lane is judged, the macOS lane is not                     |
+| `menu`           |  22,371 | 99.99 %, two survivors, one killed and one judged since: to run once more      |
+| `diagnostics`    |  30,936 | under way on the repaired tool's list: 212 left for the whole test list        |
 
 ## Bug fixed
 
