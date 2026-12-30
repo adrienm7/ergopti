@@ -14,8 +14,8 @@
 ---    watch calls it every second, so it never observes the system.
 --- 2. Exhaustive Mapping: every state and every stable reason of the app's own
 ---    runtime (keyboard/adapters/runtime/owner.lua, runtime_vhid.lua) has an
----    explicit colour below, and a test holds the tables to those enums, so a
----    new reason cannot fall to a guessed colour.
+---    explicit color below, and a test holds the tables to those enums, so a
+---    new reason cannot fall to a guessed color.
 --- 3. Order Of Checks: what keeps every rule from applying comes first (the
 ---    Karabiner integration off, rules an older release left), then the engine
 ---    this boot runs: the app's own runtime, or the shared Karabiner-Elements
@@ -25,8 +25,8 @@
 ---    warning dot, never the red one of the block the install resolves.
 --- 5. One Verdict For The Menu: the `remap_runtime` capability probe the
 ---    shared renderer reads (menu/engine/capabilities.lua) answers from the
----    same tables, so every row greyed for a missing engine matches a red
----    title, and a block that only waits on the user greys nothing.
+---    same tables, so every row grayed for a missing engine matches a red
+---    title, and a block that only waits on the user grays nothing.
 --- ==============================================================================
 
 local M = {}
@@ -40,7 +40,7 @@ local LOG = "tap_hold.ui.tap_holds_status"
 local ready, warming, unreachable = "ready", "warming", "unreachable"
 
 --- The app's own runtime, by owner state (runtime_owner.lua STATE). A blocked
---- runtime (`unavailable`, `failed`) takes its colour from its reason.
+--- runtime (`unavailable`, `failed`) takes its color from its reason.
 M.OWNED_STATES = {
 	ready = ready,
 	uninitialized = warming,
@@ -58,7 +58,7 @@ M.OWNED_STATES = {
 --- runtime_vhid.lua reasons). A warning while the user is only asked to wait
 --- or to finish what is already offered: the driver waits for its approval in
 --- System Settings, or the user's own Karabiner runs while the consent to close
---- it is unticked. Red for every block that keeps the tap-holds off until
+--- it is unchecked. Red for every block that keeps the tap-holds off until
 --- something is installed, repaired, downloaded or fixed.
 M.OWNED_REASONS = {
 	other_karabiner_running = warming,
@@ -147,7 +147,7 @@ function M.read(karabiner, tap_holds_on, paused)
 	local owned_known = owned_present and type(owned) == "table"
 	if tap_holds_on ~= true then
 		-- A runtime that is not there or failed is red even with the switch off
-		-- (maintainer, 2026-11-24): the install gate greys that switch, so the
+		-- (maintainer, 2026-11-24): the install gate grays that switch, so the
 		-- title is the one place that still says the tap-holds cannot run.
 		if owned_known and M.OWNED_STATES[owned.state] == false and owned_status(owned) == unreachable then
 			return unreachable
@@ -169,7 +169,7 @@ end
 
 --- Whether the app's own runtime can remap now, for the `remap_runtime`
 --- capability: false only while its owner reports a block the title shows red
---- (maintainer, 2026-12-20: every feature that needs it is greyed then). A
+--- (maintainer, 2026-12-20: every feature that needs it is grayed then). A
 --- block that waits on the user (approval, consent) is not a missing engine:
 --- the rows that resolve it must stay live.
 --- @param karabiner table|nil Remap facade.

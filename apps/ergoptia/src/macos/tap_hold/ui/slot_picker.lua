@@ -105,7 +105,7 @@ local function every_tap(karabiner)
 	local own, own_ids = slot_picker_items(karabiner, "tap")
 	local EveryAction, gestures = require("shortcuts.engine.actions.every_action"), require("gestures.engine")
 	local offered = require("layouts.ui.menu.keyboard_slots").build_action_items(gestures)
-	-- Greys the actions whose requirement is absent (the AI switched off).
+	-- Grays the actions whose requirement is absent (the AI switched off).
 	require("shortcuts.ui.menu.utils").picker_parameter_fields(gestures, offered)
 	EveryAction.grey_valued(offered, gestures.get_action_parameter_spec, I18n.get)
 	local listed = {}

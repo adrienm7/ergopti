@@ -1626,10 +1626,6 @@
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/linux/tests/e2e/daemon_keys_child.lua": {
 			"complex_function": 1,
 			"duplicate_block": 3,
@@ -3934,15 +3930,6 @@
 		},
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1,
-			"long_file": 12,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/tap_hold/ui/tap_holds_status.lua": {
-			"dead_export": 2
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {
 			"complex_function": 2,
@@ -9167,8 +9154,21 @@
 			"import_cycle": 1,
 			"long_file": 5
 		},
+		"packages/features/tap-hold/src/linux/ui/menu_tap_holds.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
 		"packages/features/tap-hold/src/macos/engine/file.lua": {
 			"complex_function": 1
+		},
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
+			"complex_function": 1,
+			"duplicate_block": 1,
+			"long_file": 12,
+			"long_function": 2
+		},
+		"packages/features/tap-hold/src/macos/ui/tap_holds_status.lua": {
+			"dead_export": 2
 		},
 		"packages/features/workflows/src/common/engine/editor_host.lua": {
 			"long_function": 1

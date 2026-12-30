@@ -631,9 +631,6 @@
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
-			"lab": 2
-		},
 		"apps/ergoptia/src/linux/tests/distro/e2e_install.sh": {
 			"app": 3
 		},
@@ -1480,10 +1477,6 @@
 		},
 		"apps/ergoptia/src/macos/settings/engine/paths.lua": {
 			"app": 1
-		},
-		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
-			"app": 2,
-			"lab": 1
 		},
 		"apps/ergoptia/src/macos/tests/bench/bench_boot_stages.lua": {
 			"app": 1
@@ -3197,6 +3190,13 @@
 		},
 		"packages/features/tap-hold/src/linux/engine/writer.lua": {
 			"app": 1
+		},
+		"packages/features/tap-hold/src/linux/ui/menu_tap_holds.lua": {
+			"lab": 2
+		},
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
+			"app": 2,
+			"lab": 1
 		},
 		"packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/linux_written.toml": {
 			"app": 1
