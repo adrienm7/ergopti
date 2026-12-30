@@ -19,7 +19,8 @@ func named(_ names: [String]) -> [Target.Dependency] { names.map { Target.Depend
 
 // Typed one by one: a single literal of this size exceeds the type checker's time limit.
 var targets: [Target] = []
-targets.append(.target(name: "CDarwinShim", path: "shims/CDarwinShim"))
+// Optimized: a test hashes half a gibibyte through it.
+targets.append(.target(name: "CDarwinShim", path: "shims/CDarwinShim", cSettings: [.unsafeFlags(["-O2"])]))
 targets.append(.target(name: "CNeedsMac", path: "shims/CNeedsMac"))
 targets.append(.target(name: "IOKit", dependencies: ["CNeedsMac"], path: "shims/IOKit"))
 targets.append(.target(name: "CPOSIXCompatibility", dependencies: ["CNeedsMac", "CDarwinShim"], path: "CPOSIXCompatibility",
