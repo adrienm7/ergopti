@@ -170,7 +170,9 @@ helpers.describe("menu builder: a withdrawn declaration stops the build where it
 			end)
 		end
 	end)
+end)
 
+helpers.describe("menu builder: a declaration withdrawn before or after its rows", function()
 	helpers.it("reads no declaration once an owner loaded for the rows replaced the renderer", function()
 		local OWNER = "menu.ui.builder.accessibility_rows"
 		helpers.with_stub_scope({ OWNER }, function()

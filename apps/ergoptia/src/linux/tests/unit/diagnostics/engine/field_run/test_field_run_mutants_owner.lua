@@ -75,24 +75,24 @@ helpers.describe("field run start behaviour", function()
 	end)
 end)
 
-helpers.describe("field run native port edges", function()
-	--- Starts a session on the daemon's ports, with libuv calls replaced.
-	local function with_ports(replaced, body)
-		local module = Logged.load()
-		temporary(function(root)
-			local uv = setmetatable({}, { __index = require("luv") })
-			local session
-			Doubles.with({ luv = uv }, nil, function()
-				session = assert(module.start({ pid = 1, spec = World.shipped(), folder = root .. "/run" }))
-			end)
-			for name, value in pairs(replaced) do uv[name] = value end
-			local ok, err = pcall(body, session.ports, root)
-			for name in pairs(replaced) do uv[name] = nil end
-			session:stop()
-			if not ok then error(err, 0) end
+--- Starts a session on the daemon's ports, with libuv calls replaced.
+local function with_ports(replaced, body)
+	local module = Logged.load()
+	temporary(function(root)
+		local uv = setmetatable({}, { __index = require("luv") })
+		local session
+		Doubles.with({ luv = uv }, nil, function()
+			session = assert(module.start({ pid = 1, spec = World.shipped(), folder = root .. "/run" }))
 		end)
-	end
+		for name, value in pairs(replaced) do uv[name] = value end
+		local ok, err = pcall(body, session.ports, root)
+		for name in pairs(replaced) do uv[name] = nil end
+		session:stop()
+		if not ok then error(err, 0) end
+	end)
+end
 
+helpers.describe("field run native port edges", function()
 	helpers.it("arms a one-shot timer with no delay for a past deadline", function()
 		local armed
 		with_ports({ new_timer = function()
@@ -125,6 +125,30 @@ helpers.describe("field run native port edges", function()
 		end)
 	end)
 
+	helpers.it("writes through a staging file", function()
+		with_ports({}, function(ports, root)
+			local path = root .. "/doc.json"
+			assert(require("luv").fs_mkdir(path .. ".tmp", 448))
+			helpers.assert_eq(ports.write(path, "text"), false)
+			helpers.assert_eq(ports.exists(path), false)
+		end)
+	end)
+
+	helpers.it("reads the configuration the settings owner names", function()
+		with_ports({}, function(ports, root)
+			local config = root .. "/named.toml"
+			ports.write(config, "a = 1")
+			Doubles.with({ ["settings.engine.paths"] = { config = function(name)
+				helpers.assert_eq(name, "config.toml")
+				return config
+			end } }, nil, function()
+				helpers.assert_eq(ports.config_bytes(), "a = 1")
+			end)
+		end)
+	end)
+end)
+
+helpers.describe("field run native port handles", function()
 	helpers.it("closes the folder watch it could not start, and the one it is told to", function()
 		local calls = {}
 		local function called(name) return function() calls[#calls + 1] = name end end
@@ -162,27 +186,5 @@ helpers.describe("field run native port edges", function()
 				real_time = 450
 				helpers.assert_eq(ports.now_ms(), 450)
 			end)
-	end)
-
-	helpers.it("writes through a staging file", function()
-		with_ports({}, function(ports, root)
-			local path = root .. "/doc.json"
-			assert(require("luv").fs_mkdir(path .. ".tmp", 448))
-			helpers.assert_eq(ports.write(path, "text"), false)
-			helpers.assert_eq(ports.exists(path), false)
-		end)
-	end)
-
-	helpers.it("reads the configuration the settings owner names", function()
-		with_ports({}, function(ports, root)
-			local config = root .. "/named.toml"
-			ports.write(config, "a = 1")
-			Doubles.with({ ["settings.engine.paths"] = { config = function(name)
-				helpers.assert_eq(name, "config.toml")
-				return config
-			end } }, nil, function()
-				helpers.assert_eq(ports.config_bytes(), "a = 1")
-			end)
-		end)
 	end)
 end)
