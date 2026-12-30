@@ -56,6 +56,19 @@ for name, answer in pairs({
 	end)
 end
 
+World.it("stops a timer that came back unarmed with the scheduler that gave it", BASE, function(w)
+	local after = w.scheduler.after
+	local first = count_cancels(w, function(_, _, count) return count > 1 end)
+	w.scheduler.after = function() return { armed = false } end
+	w.engine.on_char(" ", WORD, EDITOR)
+	helpers.assert_eq(#first, 1, "the refused stop is owed")
+	w.scheduler.after = after
+	local second = count_cancels(w)
+	w.engine.on_char(" ", WORD, EDITOR)
+	helpers.assert_eq(first, { first[1], first[1] })
+	helpers.assert_eq(#second, 0)
+end)
+
 World.it("sends nothing from a timer that fires while it is being armed", BASE, function(w)
 	local handles = count_cancels(w)
 	local after = w.scheduler.after
