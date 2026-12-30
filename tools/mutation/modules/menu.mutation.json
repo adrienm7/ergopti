@@ -2128,6 +2128,62 @@
 			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
 		},
 		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(format) ~= \"string\" or type(values) ~= \"table\" or getmetatable(values) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The four callers in this file hand over a table they have just built, without a metatable, so both sides of this operator are false."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if not current or current_source ~= source or #current ~= #policy or current_target ~= target then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "The target is the last row and the only one marked so: another length or another target puts a different row at some place of the policy, which the loop below refuses with the same answer."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "and item.caption_getter ~= \"\" and type(item.id) == \"string\" and item.id ~= \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The empty id of an inert label: the check above has already refused it; only an id equal to the mutation sentinel differs."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "and item.caption_getter ~= \"\" and type(item.id) == \"string\" and item.id ~= \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The empty id of a section header: the check above has already refused it; only an id equal to the mutation sentinel differs."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A list with an index out of place whose count still equals its highest index lacks a row at some place, and the loop below refuses that absent row with the same answer."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 8,
+			"reason": "The operator between the two checks of the text key: each caller has already refused a missing or empty key, except beside a native caption, which the first check here refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The empty text key: each caller has already refused it, except beside a native caption, which the first check here refuses; only a key equal to the mutation sentinel differs."
+		},
+		{
 			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
 			"source": "if type(text) ~= \"string\" or #text == 0 or #text > M.max_ref_bytes() or text:find(\"%c\") then",
 			"original": "0",
