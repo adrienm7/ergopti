@@ -8223,6 +8223,13 @@
 			"original": "start_clock(candidate)",
 			"replacement": "do end",
 			"reason": "Starting the clock needs both the end of the identity task and the accepted return of its start, and whichever comes last starts it itself unless a stop was asked: a completion before that is too early to start it, one after it finds the identity refused or the session stopping, and a refused start starts no clock at all."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if _modifier_context_pending then discard_roi_word(); return end",
+			"original": "discard_roi_word()",
+			"replacement": "do end",
+			"reason": "The flag is raised and cleared only around a settlement whose first act is to drop the word, and while it is up no key can reach or read the word, its context or its generation: dropping it again changes nothing."
 		}
 	]
 }
