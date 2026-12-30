@@ -95,6 +95,7 @@ async function run() {
 		if (options === undefined) delete process.env.NODE_OPTIONS;
 		else process.env.NODE_OPTIONS = options;
 	}
+	fs.rmSync(dying);
 	await wholeTree();
 
 	write('app/src/A.java', MESSY);
