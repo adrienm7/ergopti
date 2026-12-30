@@ -16,6 +16,8 @@ own font moves the text at each emoji.
 
 from __future__ import annotations
 
+import contextlib
+import io
 from pathlib import Path
 import runpy
 import sys
@@ -132,8 +134,16 @@ class EmojiFontTables(unittest.TestCase):
             {"CBDT": SimpleNamespace(strikeData=[cases.glyphs(toned=self.picture(b"t"))])},
         )
         out = self.drawn()
-        self.run_as("extract", out, self.sequences("1f44b-1f3fb"), "a.ttf")
+        names = self.sequences("1f44b-1f3fb")
+        self.owner.extract(str(out), names, "a.ttf")
+        self.assertEqual((out / "1f44b-1f3fb.png").read_bytes(), self.picture(b"t"))
+        (out / "1f44b-1f3fb.png").unlink()
+        self.run_as("extract", out, names, "a.ttf")
         self.assertEqual([file.name for file in out.iterdir()], ["1f44b-1f3fb.png"])
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            self.owner.coverage(names, "a.ttf")
+        self.assertEqual(said.getvalue(), "1\n", "both signs are one drawing")
         made = self.folder / "made.ttf"
         self.run_as("assemble", out, made, "A style", "A license")
         self.assertEqual(made.read_text(encoding="utf8"), "saved")

@@ -30,6 +30,7 @@ function probe(t, { main = true, first = false } = {}) {
 		'<manifest package="{application_id}.probe" android:targetPackage="{application_id}"/>';
 	box.plant(`${device}/AndroidManifest.xml`, text);
 	for (const name of ['Probe.java', 'Field.java', 'notes.md']) box.plant(`${device}/${name}`);
+	box.plant('out/test.apk', 'the keyboard');
 	if (!first) box.plant('out/probe/classes/Old.class', 'old');
 	const calls = [];
 	const seen = {};
@@ -75,6 +76,7 @@ test('the probe is the package of its own sources, and names the keyboard it ent
 			'<manifest package="org.example.clavier.probe" android:targetPackage="org.example.clavier"/>'
 		);
 		assert.equal(box.read('out/probe.apk'), 'resources and class');
+		assert.equal(box.read('out/test.apk'), 'the keyboard', 'the build beside it stays');
 		assert.equal(exports.PROBE_APK, 'probe.apk');
 		assert.deepEqual(said.out, ['probe.apk, test.apk and test.apks, signed with one key']);
 	}
