@@ -1634,6 +1634,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_dispatcher_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_twin_captions_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_retirement_boundaries.ahk
+#Include unit/menu/engine/test_menu_engine_failures_behaviour.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
