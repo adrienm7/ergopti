@@ -539,6 +539,11 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         finds (`wall_clock.ahk`, `CachedSecondKey := SecondKey`). Repair `ahk-batch.cjs`, judge those kills again.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
   - [ ] **On a real Windows:** a request with `SetAllowWhileSuspended` during a pause, to its end.
+  - [ ] **Metrics, macOS and the shared `purge_schema.sql`:** a purge row whose `utc` is a text but no time is compared as it is,
+        and a letter could erase everything (read in the code). Ignore such a row, as Windows does since c0792f900c.
+  - [ ] **Metrics, Windows:** the callers of `KLWV_IsCurrent` must survive a window closed after their look; an open quote left in
+        `data.sql` by a cut write must be repaired or isolated when `state.json` is lost.
+  - [ ] **Metrics, on a real Windows:** the 15 checks of the [page](docs/plans/mutation-lots/metrics-windows-rest.md).
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
