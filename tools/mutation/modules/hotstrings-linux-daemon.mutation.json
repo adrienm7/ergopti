@@ -4,7 +4,11 @@
 		{
 			"lane": "linux",
 			"mutate": ["{ergoptia.linux}/ergopti_hotstrings.lua"],
-			"tests": ["{ergoptia.linux}/tests/unit/core/lifecycle/**/*.lua"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/lifecycle/**/*.lua",
+				"{hotstrings}/tests/linux/unit/engine/expander/test_daemon_typed_sum.lua",
+				"{hotstrings}/tests/linux/unit/engine/expander/test_magic_key_space.lua"
+			]
 		}
 	],
 	"equivalents": [
