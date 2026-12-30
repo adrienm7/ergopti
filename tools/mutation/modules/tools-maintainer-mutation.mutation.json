@@ -131,6 +131,7 @@
 				"{tools}/mutation/ahk-syntax.cjs",
 				"{tools}/mutation/ahk-tree.cjs",
 				"{tools}/mutation/ahk-weave.cjs",
+				"{tools}/mutation/blind-sources.cjs",
 				"{tools}/mutation/broad-equivalents.cjs",
 				"{tools}/mutation/shell-lane.cjs",
 				"{tools}/mutation/shell-mutants.cjs"
