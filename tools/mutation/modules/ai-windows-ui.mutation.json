@@ -5718,6 +5718,13 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "First is only asked whether it is a Map, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "return ConfigTransitionResultIs(Result, \"snapshot\") ? Result[\"snapshot\"] : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every one of the three callers first asks whether the snapshot is a Map, which neither value is: an unread file is refused either way, before any content is looked at."
 		}
 	]
 }
