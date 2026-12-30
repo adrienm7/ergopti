@@ -1,0 +1,49 @@
+// tools/test/push_gates/verdict_identity.test.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Identity Of A Pushed Patch Tests
+ * DESCRIPTION:
+ * A passing pre-push verdict is reused for the same patches only. These hold what
+ * once made another patch pass for the verified one: a change of blanks, which
+ * moves a Python line into another block, and a merge that holds more than its
+ * two sides.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const Verdict = require('../push-verdict.cjs');
+const { privateRepository } = require('./helpers/private_repository.cjs');
+
+const GATES = ['format', 'js'];
+/** What a push of this range runs when `GATES` passed on the recorded one. */
+const decision = (repo, base, head) => Verdict.plan(repo.root, base, head, () => GATES).decision;
+
+/** A verified branch, then the same branch merged with a dev that moved. */
+function mergedBranch(t, resolve) {
+	const repo = privateRepository(t);
+	const base = repo.commit({ 'a.txt': 'a\n', 'b.txt': 'b\n' });
+	repo.git('switch', '--quiet', '-c', 'work');
+	const verified = repo.commit({ 'a.txt': 'patched\n' });
+	Verdict.record(repo.root, base, verified, GATES);
+	repo.git('switch', '--quiet', 'dev');
+	const dev = repo.commit({ 'b.txt': 'moved\n' });
+	repo.git('switch', '--quiet', 'work');
+	repo.git('merge', '--quiet', '--no-commit', '--no-ff', dev);
+	resolve(repo);
+	return { repo, dev, head: repo.commit({}) };
+}
+
+test('a merge that applied cleanly keeps the verdict of its patches', (t) => {
+	const { repo, dev, head } = mergedBranch(t, () => {});
+	assert.equal(decision(repo, dev, head), 'reuse');
+});
+
+test('what a merge adds of its own is verified', (t) => {
+	const { repo, dev, head } = mergedBranch(t, (own) => own.write({ 'c.txt': 'never verified\n' }));
+	assert.equal(decision(repo, dev, head), 'full');
+	assert.deepEqual(Verdict.patchIdentity(repo.root, dev, head).files, ['a.txt', 'c.txt']);
+});

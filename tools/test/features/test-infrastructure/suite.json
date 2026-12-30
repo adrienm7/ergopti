@@ -2331,6 +2331,15 @@
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "push-gates",
+			"ordinal": 1472,
+			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
+			"cmd": "node",
+			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
+			"repro": "npm run test:push-gates",
+			"requires": ["symlink"]
 		}
 	]
 }

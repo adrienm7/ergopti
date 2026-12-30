@@ -94,8 +94,10 @@ function filesBetween(cwd, from, to) {
 }
 
 /**
- * The stable patch-ids of a range's non-merge commits, as git patch-id lists
- * them, the patch written to a file in between.
+ * The stable patch-ids of a range's commits, as git patch-id lists
+ * them, the patch written to a file in between. A merge counts for what it holds that
+ * merging its parents does not give (--remerge-diff), so one that applied cleanly adds
+ * nothing.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
@@ -111,7 +113,7 @@ function rangePatchIds(cwd, base, head, most) {
 			[
 				'log',
 				'-p',
-				'--no-merges',
+				'--remerge-diff',
 				'--no-color',
 				'--no-ext-diff',
 				'--output=' + file,
@@ -138,7 +140,7 @@ function rangePatchIds(cwd, base, head, most) {
 
 /**
  * The patch identity of a pushed range: the sorted stable patch-ids of its
- * non-merge commits, the hash that keys the verdict, and the files they touch.
+ * commits (rangePatchIds), the hash that keys the verdict, and the files they touch.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
@@ -157,7 +159,7 @@ function patchIdentity(cwd, base, head, most = GIT_OUTPUT_MOST) {
 		...new Set(
 			git(cwd, [
 				'log',
-				'--no-merges',
+				'--remerge-diff',
 				'--name-only',
 				'--no-renames',
 				'--format=',
