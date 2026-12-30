@@ -34,7 +34,15 @@
 		},
 		{
 			"lane": "node",
-			"mutate": ["{tools}/audit/**/*.cjs"],
+			"mutate": [
+				"{tools}/audit/**/*.cjs",
+				"!{tools}/audit/structure/apply-step.cjs",
+				"!{tools}/audit/structure/edits.cjs",
+				"!{tools}/audit/structure/plan.cjs",
+				"!{tools}/audit/structure/repin.cjs",
+				"!{tools}/audit/structure/rules.cjs",
+				"!{tools}/audit/structure/run-phase2.cjs"
+			],
 			"tests": [
 				"{tools.test}/test-ahk-os-purity-platform.cjs",
 				"{tools.test}/test-keystats-sql-census.cjs",

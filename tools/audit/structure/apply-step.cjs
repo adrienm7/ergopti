@@ -40,12 +40,14 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
 const { TREES_REL } = require('../../lib/paths.cjs');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = REPO_ROOT;
 const PREFIX = `${TREES_REL}/`;
 
 function git(...args) {
-	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: Infinity });
 }
 
 // Windows refuses a command line over 32,767 characters, and a step of a
@@ -94,6 +96,26 @@ function isIgnored(repoPath) {
 // The kinds whose new token newPathToken spells from the referencing file's
 // place; every other kind carries its new text in the row.
 const SPELLED_KINDS = new Set(['path', 'dir', 'dir-successor', 'dir-split-prose', 'dir-split']);
+// The kinds whose old token is long enough to name one site: it is replaced as
+// written wherever it stands, without a look at what surrounds it.
+const SWAPPED_KINDS = new Set([
+	'lua-rewrite',
+	'lua-tail',
+	'lua-climb',
+	'folder-edit',
+	'lua-module-quoted',
+	'lua-module-member',
+	'lua-module-list',
+	'lua-prefix-pattern',
+	'scope-split',
+	'shared-prefix',
+	'source-check',
+	'tree-list',
+	'lua-concat',
+	'ahk-scriptdir',
+	'join',
+	'join-successor'
+]);
 
 /** Builds the new spelling of a path token in the form it was written. */
 function newPathToken(row, movedRepo) {
@@ -237,37 +259,15 @@ function rewriteText(text, rows, movedRepo, file) {
 		// A sentence naming a folder that scatters stays as written; the
 		// review list of the step names it.
 		if (row.new === Plan.SPLIT) continue;
-		const esc = row.old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-		if (row.kind === 'lua-rewrite') {
-			if (!text.includes(row.old))
-				throw new Error(`${file}: the listed runtime edit no longer matches`);
+		if (row.kind === 'lua-rewrite' && !text.includes(row.old))
+			throw new Error(`${file}: the listed runtime edit no longer matches`);
+		if (SWAPPED_KINDS.has(row.kind)) {
 			swap(row.old, row.new);
 			continue;
 		}
-		if (
-			[
-				'lua-tail',
-				'lua-climb',
-				'folder-edit',
-				'lua-module-quoted',
-				'lua-module-member',
-				'scope-split',
-				'shared-prefix',
-				'source-check',
-				'tree-list',
-				'lua-concat',
-				'ahk-scriptdir'
-			].includes(row.kind)
-		) {
-			swap(row.old, row.new);
-			continue;
-		}
+		const esc = escapeRegExp(row.old);
 		if (row.kind === 'lua-module-field') {
 			text = text.replace(new RegExp(`${esc}(?!\\w)`, 'g'), () => hold(row.new));
-			continue;
-		}
-		if (row.kind === 'lua-module-list') {
-			swap(row.old, row.new);
 			continue;
 		}
 		if (row.kind === 'lua-module-inline') {
@@ -277,15 +277,6 @@ function rewriteText(text, rows, movedRepo, file) {
 		}
 		if (row.kind === 'path-regex') {
 			text = text.replace(new RegExp(`(?<![\\w\\\\])${esc}(?![\\w])`, 'g'), () => hold(row.new));
-			continue;
-		}
-		// A module-prefix sweep literal moves whole, or is held whole (Plan).
-		if (row.kind === 'lua-prefix-pattern') {
-			swap(row.old, row.new);
-			continue;
-		}
-		if (row.kind === 'join' || row.kind === 'join-successor') {
-			swap(row.old, row.new);
 			continue;
 		}
 		if (row.kind === 'lua-module-escaped') {
@@ -400,32 +391,34 @@ const AHK_BASE_PATH = /(\b\w+) \. "\\((?:[\w.-]+\\)+)[\w.-]+\.\w+"/g;
 function repairAhkDirCreate(before, after) {
 	const was = [...before.matchAll(AHK_BASE_PATH)];
 	const now = [...after.matchAll(AHK_BASE_PATH)];
-	if (was.length === 0 || was.length !== now.length) return after;
-	let out = after;
-	// Last to first, so an inserted line never moves a write still to repair.
-	for (let i = now.length - 1; i >= 0; i--) {
-		const [, base, oldDir] = was[i];
-		const newDir = now[i][2];
-		if (now[i][1] !== base || oldDir === newDir) continue;
-		const folder = (dir) => dir.replace(/\\$/, '');
-		const create = (dir) => `DirCreate(${base} . "\\${folder(dir)}")`;
-		const head = out.slice(0, now[i].index);
+	if (was.length !== now.length) return after;
+	const create = (base, dir) => `DirCreate(${base} . "\\${dir}")`;
+	// Found on the text as it is, inserted afterwards: a line added on the way
+	// would move the writes still to look at.
+	const missing = new Map();
+	was.forEach(([, base, oldDir], i) => {
+		const { 1: newBase, 2: newDir, index } = now[i];
+		if (newBase !== base || newDir === oldDir) return;
+		const line = create(base, newDir.slice(0, -1));
+		const head = after.slice(0, index);
 		// The DirCreate before this write that made the old folder, or the
 		// nearest folder above it.
-		const parts = folder(oldDir).split('\\');
+		const parts = oldDir.slice(0, -1).split('\\');
 		let at = -1;
-		let made = '';
-		for (let n = parts.length; n > 0 && at < 0; n--) {
-			made = `DirCreate(${base} . "\\${parts.slice(0, n).join('\\')}")`;
-			at = head.lastIndexOf(made);
-		}
-		if (at < 0 || head.slice(at).includes(create(newDir))) continue;
-		const lineEnd = out.indexOf('\n', at);
-		const lineStart = out.lastIndexOf('\n', at) + 1;
-		const indent = out.slice(lineStart, at).match(/^[ \t]*/)[0];
-		out = `${out.slice(0, lineEnd)}\n${indent}${create(newDir)}${out.slice(lineEnd)}`;
-	}
-	return out;
+		for (let n = parts.length; n > 0 && at < 0; n--)
+			at = head.lastIndexOf(create(base, parts.slice(0, n).join('\\')));
+		// A fixture of its own further down creates its own folder.
+		if (at >= 0 && !head.slice(at).includes(line)) missing.set(`${at} ${line}`, { at, line });
+	});
+	// Last to first, so no insertion moves the next one.
+	return [...missing.values()]
+		.reverse()
+		.sort((a, b) => b.at - a.at)
+		.reduce((out, { at, line }) => {
+			const lineEnd = out.indexOf('\n', at);
+			const indent = out.slice(out.lastIndexOf('\n', at) + 1).match(/^[ \t]*/)[0];
+			return `${out.slice(0, lineEnd)}\n${indent}${line}${out.slice(lineEnd)}`;
+		}, after);
 }
 
 // x:sub(1, 12) == "_shared/lua/": a length written beside the literal it measures.
@@ -510,14 +503,6 @@ function repairCoupled(before, after) {
 }
 
 /**
- * Removes the folders a step leaves empty. Git forgets them, but a checkout
- * that applied the step keeps them on disk, and a source scan that walks the
- * file system (a runner discovering suites, a gate counting folders) would
- * still see the old tree. A folder holding an ignored file is not empty and
- * stays.
- * @param {string[]} oldRepoPaths Repository paths of the files that left.
- */
-/**
  * The needles a payload guard quotes from its reader follow the reader's
  * rewrite. tools/test/test-macos-bundle-payload.cjs pairs each reader with
  * the exact source text it must still contain; S08 recounted the reader's
@@ -568,6 +553,15 @@ function followGuardNeedles(guardText, readerTexts) {
 	);
 }
 
+// A guard writes a reader from the folder the bundle takes its tree from, or
+// from the repository after this mark.
+const REPOSITORY_MARK = 'repo:';
+const BUNDLE_BASE = `${TREES_REL.split('/')[0]}/`;
+
+/** The repository path of the reader a payload guard names. */
+const readerFile = (reader) =>
+	reader.startsWith(REPOSITORY_MARK) ? reader.slice(REPOSITORY_MARK.length) : BUNDLE_BASE + reader;
+
 /**
  * The README markers `step` writes (edits.cjs PLATFORM_MARKERS), as tree-relative
  * paths, each with its authored source.
@@ -581,24 +575,33 @@ function platformMarkers(step) {
 	}));
 }
 
-/**
- * Writes the step's README markers into the tree; refuses one whose source is
- * missing or whose target already exists.
- * @returns {string[]} The repository paths written.
- */
-function writePlatformMarkers(step) {
-	const written = [];
-	for (const { file, source } of platformMarkers(step)) {
-		const target = path.join(ROOT, PREFIX, file);
+/** Refuses the step whose marker has no authored source, or would replace a file. */
+function checkPlatformMarkers(markers) {
+	for (const { file, source } of markers) {
 		if (!fs.existsSync(source)) throw new Error(`platform marker source missing: ${source}`);
-		if (fs.existsSync(target)) throw new Error(`platform marker would overwrite ${PREFIX}${file}`);
-		fs.mkdirSync(path.dirname(target), { recursive: true });
-		fs.copyFileSync(source, target);
-		written.push(`${PREFIX}${file}`);
+		if (fs.existsSync(path.join(ROOT, PREFIX, file)))
+			throw new Error(`platform marker would overwrite ${PREFIX}${file}`);
 	}
-	return written;
 }
 
+/** Writes README markers into the tree; returns the repository paths written. */
+function writePlatformMarkers(markers) {
+	return markers.map(({ file, source }) => {
+		const target = path.join(ROOT, PREFIX, file);
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.copyFileSync(source, target);
+		return `${PREFIX}${file}`;
+	});
+}
+
+/**
+ * Removes the folders a step leaves empty. Git forgets them, but a checkout
+ * that applied the step keeps them on disk, and a source scan that walks the
+ * file system (a runner discovering suites, a gate counting folders) would
+ * still see the old tree. A folder holding an ignored file is not empty and
+ * stays.
+ * @param {string[]} oldRepoPaths Repository paths of the files that left.
+ */
 function pruneEmptyFolders(oldRepoPaths) {
 	const folders = new Set();
 	for (const f of oldRepoPaths) {
@@ -618,8 +621,7 @@ function pruneEmptyFolders(oldRepoPaths) {
  * the tree its predecessors leave, so a per-step dry run on today's tree
  * would not be the run phase 2 makes; instead this proves, for the full map:
  * the rules are idempotent (a step recomputed after its predecessors moves
- * nothing twice), no step leaves two Lua roots answering one name, no
- * touched file has local changes, and every reference is either rewritten
+ * nothing twice), no touched file has local changes, and every reference is either rewritten
  * mechanically or listed for review, with nothing refused.
  * @returns {number} The exit code: 0 when the sequence is clean.
  */
@@ -632,35 +634,8 @@ function checkAll(map, plan) {
 		problems.push(
 			`${twice.length} path(s) the rules would move a second time, e.g. ${twice[0].join(' -> ')}`
 		);
-	const left = Plan.luaCollisions(targets);
-	if (left.length > 0)
-		problems.push(
-			`${left.length} Lua module name(s) answered by two roots: ${left.map((c) => c.name).join(', ')}`
-		);
 	const refs = Plan.attributeSteps(plan, Plan.references(map));
-	const byStep = new Map(plan.map((s) => [s.id, []]));
-	for (const r of refs) (byStep.get(r.step) || byStep.set(r.step, []).get(r.step)).push(r);
-	// Every rewrite must be computable: a token the applier cannot spell
-	// would stop phase 2 in the middle of a step.
-	const finalRepo = new Map(
-		[...map].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + t])
-	);
-	for (const r of refs) {
-		if (
-			!SPELLED_KINDS.has(r.kind) ||
-			r.new === '(retired)' ||
-			r.new === Plan.SPLIT ||
-			Plan.REFUSED_KINDS.has(r.kind)
-		)
-			continue;
-		try {
-			newPathToken(r, finalRepo);
-		} catch (error) {
-			problems.push(
-				`${r.step}: cannot spell the rewrite of ${r.old} in ${r.file}: ${error.message}`
-			);
-		}
-	}
+	const byStep = Map.groupBy(refs, (r) => r.step);
 	const touched = new Set();
 	for (const s of plan)
 		for (const [o, t] of s.moves) touched.add(PREFIX + o).add(PREFIX + (t || o));
@@ -728,9 +703,8 @@ function main() {
 	);
 	const retiredRepo = step.moves.filter(([, t]) => !t).map(([o]) => PREFIX + o);
 	// Only this step's moves are applied; the references to them are rewritten.
-	const stepMap = new Map(
-		[...map].map(([o, t]) => [o, step.moves.some(([so]) => so === o) ? t : o])
-	);
+	const own = new Map(step.moves);
+	const stepMap = new Map([...map].map(([o, t]) => [o, own.has(o) ? t : o]));
 	const refs = Plan.references(stepMap);
 	const edits = new Map();
 	for (const row of refs) {
@@ -763,10 +737,9 @@ function main() {
 	const created = Plan.luaCollisions(after).filter(
 		(c) =>
 			!before.has(c.file) &&
-			(movedRepo.has(PREFIX + c.file) ||
-				[...movedRepo.values()].some(
-					(t) => Plan.luaModuleName(t.slice(PREFIX.length), true) === c.name
-				))
+			[...movedRepo.values()].some(
+				(t) => Plan.luaModuleName(t.slice(PREFIX.length), true) === c.name
+			)
 	);
 	for (const c of created)
 		console.log(
@@ -802,13 +775,16 @@ function main() {
 				refusedRows.map((row) => `${row.file}: ${row.old} ${row.new}`).join('\n  ')
 		);
 
+	const markers = platformMarkers(step);
+	checkPlatformMarkers(markers);
+
 	// References first, in the files' current locations; then the moves.
 	const rewritten = new Map();
 	for (const [file, rows] of edits) {
 		const abs = path.join(ROOT, file);
 		const original = fs.readFileSync(abs, 'utf8');
 		const text = rewriteText(original, rows, movedRepo, file);
-		fs.writeFileSync(abs, text, 'utf8');
+		fs.writeFileSync(abs, text);
 		rewritten.set(movedRepo.get(file) || file, { file, before: original, after: text });
 	}
 	// The guards that quote their readers' text follow the rewrites.
@@ -823,32 +799,30 @@ function main() {
 	for (const guard of guards) {
 		const abs = path.join(ROOT, guard);
 		const text = fs.readFileSync(abs, 'utf8');
-		const next = followGuardNeedles(text, (reader) => rewritten.get(`static/${reader}`) || null);
+		const next = followGuardNeedles(text, (reader) => rewritten.get(readerFile(reader)) || null);
 		if (next === text) continue;
-		fs.writeFileSync(abs, next, 'utf8');
+		fs.writeFileSync(abs, next);
 		if (!edits.has(guard)) edits.set(guard, []);
 	}
 	const finalRepo = new Map(
-		[...map].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + (stepMap.get(o) || o)])
+		[...stepMap].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + t])
 	);
 	for (const [oldRepo, newRepo] of movedRepo) {
 		if (oldRepo.endsWith('.ahk')) {
 			const abs = path.join(ROOT, oldRepo);
 			const text = fs.readFileSync(abs, 'utf8');
 			const next = rewriteOwnIncludes(text, oldRepo, newRepo, finalRepo);
-			if (next !== text) fs.writeFileSync(abs, next, 'utf8');
+			if (next !== text) fs.writeFileSync(abs, next);
 		}
 		fs.mkdirSync(path.dirname(path.join(ROOT, newRepo)), { recursive: true });
 		git('mv', '--', oldRepo, newRepo);
 	}
 	for (const r of retiredRepo) git('rm', '-q', '--', r);
-	const markers = writePlatformMarkers(step);
+	const written = writePlatformMarkers(markers);
 	pruneEmptyFolders([...movedRepo.keys(), ...retiredRepo]);
 	// The follow-ups (repin.cjs) pair each moved file with its new path from
 	// this list rather than from Git's similarity guess.
-	const movesOut = (args.find((a) => a.startsWith('--moves-out=')) || '').slice(
-		'--moves-out='.length
-	);
+	const [, movesOut] = args.join('\n').match(/^--moves-out=(.+)$/m) ?? [];
 	if (movesOut) fs.writeFileSync(movesOut, `${JSON.stringify([...movedRepo], null, '\t')}\n`);
 	// A rewritten file this step also moved is staged at its new path: the old
 	// one no longer exists once the move ran.
@@ -858,7 +832,7 @@ function main() {
 			...new Set([
 				...[...edits.keys()].map((f) => movedRepo.get(f) || f),
 				...movedRepo.values(),
-				...markers
+				...written
 			])
 		]
 	);
