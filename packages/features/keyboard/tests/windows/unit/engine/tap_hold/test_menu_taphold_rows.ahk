@@ -28,7 +28,9 @@ _THME_In(Body) {
 		_TXM_WithSeams((Seams, Lines) => _THME_InBody(Body, Seams, Lines, TargetPath)))
 }
 _THME_InBody(Body, Seams, Lines, TargetPath) {
+	global _THME_Unsaved := []
 	Seams.Stub(LoggerDebug, _TXM_LogTo.Bind(Lines, "DEBUG"))
+	Seams.Stub(ConfigReportPersistenceFailure, (Change, *) => (_THME_Unsaved.Push(Change), false))
 	Body.Call(Seams, Lines, TargetPath)
 }
 

@@ -284,6 +284,13 @@ _TH_KeyRows(Hand) {
 	return Rows
 }
 
+; Tells the user that a change of tap_hold.toml was not saved, with the message a
+; refused write of config.toml shows (ConfigCommitUpdates): the menu keeps the
+; former value, and without a word the click seemed to do nothing.
+; @param Change {String} What was asked, for the log.
+; @returns {Boolean} False, the refused command's answer.
+_TH_Unsaved(Change) => ConfigReportPersistenceFailure("the tap-hold " . Change)
+
 ; ---- Global tap-hold actions --------------------------------------------------
 
 ; Reset all configured keys back to factory defaults by deleting the user
@@ -329,7 +336,7 @@ _TH_ResetTapHoldConfig(DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0) {
 	if !(OwnerToken is Object) {
 		try LoggerError("TapHoldMenu",
 			"Cannot reset tap-holds: another configuration transaction is in progress.")
-		return false
+		return _TH_Unsaved("reset")
 	}
 	try LoggerInfo("TapHoldMenu",
 		"Resetting all tap-hold overrides from defaults (script='{1}', pid={2}).",
@@ -378,7 +385,7 @@ _TH_ResetTapHoldConfig(DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0) {
 				"Authorization before deleting '{1}' was refused. Reset was not applied.",
 				BoundPath)
 		}
-		return false
+		return _TH_Unsaved("reset")
 	}
 	if !Deleted {
 		if (DeleteError != "") {
@@ -390,7 +397,7 @@ _TH_ResetTapHoldConfig(DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0) {
 				"Could not delete '{1}': the delete adapter refused it. Reload was not requested.",
 				BoundPath)
 		}
-		return false
+		return _TH_Unsaved("reset")
 	}
 	Reloaded := false
 	ReloadError := ""
@@ -426,7 +433,7 @@ _TH_DisableAll(*) {
 	}
 	try LoggerInfo("TapHoldMenu", "Disabling all tap-hold mappings (script='{1}', pid={2}).", A_ScriptName, DriverPid)
 	if !_TH_WriteTapHoldDisabled()
-		return false
+		return _TH_Unsaved("clear")
 	return _TH_FollowTapHoldMenu("disable_all", "")
 }
 
@@ -446,7 +453,7 @@ class _TH_DisableFnObj {
 		}
 		try LoggerInfo("TapHoldMenu", "Menu disable action requested for key '{1}' (pid={2}).", this.KeyId, DriverPid)
 		if !WriteTapHoldNative(this.KeyId)
-			return false
+			return _TH_Unsaved("clear of key '" . this.KeyId . "'")
 		return _TH_FollowTapHoldMenu("key_disable", this.KeyId)
 	}
 }
@@ -487,7 +494,7 @@ class _TH_DancePickerFnObj {
 ; Writes one tap-dance slot and follows it live.
 _TH_ApplyDanceSlot(KeyId, Field, ActionId) {
 	if !WriteTapDanceSlot(KeyId, Field, ActionId == "none" ? "" : ActionId)
-		return false
+		return _TH_Unsaved("tap dance of key '" . KeyId . "'")
 	return _TH_FollowTapHoldMenu("tap_set", KeyId)
 }
 
@@ -571,7 +578,7 @@ _TH_CommitHoldPick(KeyId, SetHoldFn, PickId) {
 		KeyId, HoldOpt["kind"], HoldOpt["id"], DriverPid)
 	Written := HasMethod(SetHoldFn, "Call") ? SetHoldFn.Call(KeyId, HoldOpt, _ConfigDir)
 		: TapHoldSetHold(KeyId, HoldOpt, _ConfigDir)
-	return ((Written is Integer) && Written == 1) ? 1 : false
+	return ((Written is Integer) && Written == 1) ? 1 : _TH_Unsaved("hold of key '" . KeyId . "'")
 }
 
 ; Follow live once the hold picker has closed on a written hold.
@@ -724,10 +731,10 @@ _TH_PromptGlobalDelay(PromptFn := 0, SetterFn := 0, ReloadFn := 0) {
 		: WriteTapHoldGlobalDuration(Seconds)
 	catch as Err {
 		try LoggerError("TapHoldMenu", "The global delay could not be saved: {1}.", Err.Message)
-		return false
+		Published := false
 	}
 	if !(Published is Integer) || Published != 1
-		return false
+		return _TH_Unsaved("global delay")
 	try Reloaded := HasMethod(ReloadFn, "Call") ? ReloadFn.Call("global_delay_set", "")
 		: _TH_FollowTapHoldMenu("global_delay_set", "")
 	catch as Err {
@@ -759,10 +766,10 @@ _TH_ResetKeyDelay(KeyId, SetterFn := 0, ReloadFn := 0) {
 		: WriteTapHoldDurationReset(KeyId)
 	catch as Err {
 		try LoggerError("TapHoldMenu", "The per-key delay could not be reset: {1}.", Err.Message)
-		return false
+		Published := false
 	}
 	if !(Published is Integer) || Published != 1
-		return false
+		return _TH_Unsaved("delay reset of key '" . KeyId . "'")
 	try Reloaded := HasMethod(ReloadFn, "Call") ? ReloadFn.Call("delay_reset", KeyId)
 		: _TH_FollowTapHoldMenu("delay_reset", KeyId)
 	catch as Err {
@@ -833,16 +840,16 @@ _TH_PromptKeyDelay(KeyId, PromptFn := 0, SetterFn := 0, ReloadFn := 0, ResetFn :
 	}
 	if !_TH_DurationSourceMatches(SourceWitness, _TH_TapHoldConfigPath()) {
 		try LoggerWarn("TapHoldMenu", "The per-key delay source changed while its prompt was open.")
-		return false
+		return _TH_Unsaved("delay of key '" . KeyId . "'")
 	}
 	try Published := HasMethod(SetterFn, "Call") ? SetterFn.Call(KeyId, Seconds, SourceWitness)
 		: WriteTapHoldDuration(KeyId, Seconds, 0, 0, 0, 0, SourceWitness)
 	catch as Err {
 		try LoggerError("TapHoldMenu", "The per-key delay could not be saved: {1}.", Err.Message)
-		return false
+		Published := false
 	}
 	if !(Published is Integer) || Published != 1
-		return false
+		return _TH_Unsaved("delay of key '" . KeyId . "'")
 	; A persistence callback cannot acknowledge a different key or parent and
 	; then send Reload to that successor configuration.
 	if !_TH_DurationReceiptMatches(SourceWitness, _TH_TapHoldConfigPath(), KeyId, Seconds)
@@ -873,7 +880,7 @@ _TH_ApplyTap(KeyId, ActionId) {
 	if !GestureEnsureActionParameter(GestureBindingId("tap_hold", KeyId), ActionId)
 		return false
 	if !WriteTapHoldTap(KeyId, ActionId)
-		return false
+		return _TH_Unsaved("tap of key '" . KeyId . "'")
 	return _TH_FollowTapHoldMenu("tap_set", KeyId)
 }
 
