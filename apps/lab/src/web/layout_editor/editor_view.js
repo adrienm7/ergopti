@@ -18,6 +18,28 @@
 const LayoutEditorView = (function () {
 	'use strict';
 
+	// The fields a button of their panel applies: nothing else keeps what is typed there.
+	const APPLIED_FIELDS = [
+		'le-layer-id',
+		'le-magic-after',
+		'le-magic-types',
+		'le-magic-fallback',
+		'le-key-name',
+		'le-virtual-key',
+		'le-tap-text',
+		'le-threshold',
+		'le-win-flags',
+		'le-nls-function',
+		'le-mod-id',
+		'le-mod-keys',
+		'le-dead-id',
+		'le-dead-terminator',
+		'le-rule-input',
+		'le-rule-output'
+	]
+		.map((id) => `#${id}`)
+		.join(',');
+
 	/**
 	 * The usual level a layer of the document holds, or undefined. Matched by id:
 	 * the model hands out a fresh copy of its layers on every call.
@@ -61,20 +83,52 @@ const LayoutEditorView = (function () {
 
 	/**
 	 * What one mounted editor keeps over its redraws.
-	 * @returns {{keyDraft: Function, fillSelects: Function}}
+	 * @returns {{keyDraft: Function, fillSelects: Function, holdTyped: Function, giveTyped: Function}}
 	 */
 	function create() {
 		// The key editor last drawn: what it edits and how to read its fields.
 		let drawn = null;
 		const fill = { source: null, level: null };
+		// The applied fields: what they were drawn with, and what was typed over it.
+		const typed = { of: [], drawn: new Map(), held: new Map() };
+
+		/**
+		 * Holds what is typed in the panels' fields before a redraw replaces them.
+		 * @param {Element} root - The editor.
+		 */
+		function holdTyped(root) {
+			for (const field of root.querySelectorAll(APPLIED_FIELDS)) {
+				// A field its panel added since: what it started with is not known.
+				if (!typed.drawn.has(field.id)) continue;
+				if (field.value === typed.drawn.get(field.id)) typed.held.delete(field.id);
+				else typed.held.set(field.id, field.value);
+			}
+		}
+
+		/**
+		 * Gives the redrawn fields what was typed in them.
+		 * @param {Element} root - The editor.
+		 * @param {Array<*>} of - Document and what is chosen in it: a change of one
+		 *   means the text was applied, or belongs to something else.
+		 */
+		function giveTyped(root, of) {
+			if (!of.every((part, index) => part === typed.of[index])) typed.held.clear();
+			typed.of = of;
+			typed.drawn.clear();
+			for (const field of root.querySelectorAll(APPLIED_FIELDS)) {
+				typed.drawn.set(field.id, field.value);
+				if (typed.held.has(field.id)) field.value = typed.held.get(field.id);
+			}
+		}
 
 		/**
 		 * The draft of a key editor about to be drawn.
 		 * @param {Array<*>} of - Document, key, layer and platform edited: another
 		 *   one starts from its own mapping.
 		 * @returns {{kind: (string|undefined), keep: Function}} The kind left
-		 *   chosen, and keep(kindNow, area, fields), to call once the fields are
-		 *   drawn: it gives them back what they held.
+		 *   chosen, keep(kindNow, area, fields), to call once the fields are
+		 *   drawn: it gives them back what they held, and follow(next), which
+		 *   returns the next document and lets the draft go on in it.
 		 */
 		function keyDraft(of) {
 			const same = drawn && drawn.of.every((part, index) => part === of[index]);
@@ -97,6 +151,10 @@ const LayoutEditorView = (function () {
 						});
 					const values = () => controls().map((c) => (c.type === 'checkbox' ? c.checked : c.value));
 					drawn = { of, read: () => ({ kind: kindNow(), values: values() }) };
+				},
+				follow(next) {
+					drawn.of = [next, ...of.slice(1)];
+					return next;
 				}
 			};
 		}
@@ -124,7 +182,7 @@ const LayoutEditorView = (function () {
 			];
 		}
 
-		return { keyDraft, fillSelects };
+		return { keyDraft, fillSelects, holdTyped, giveTyped };
 	}
 
 	return { create, levelOf, ruleInput, typedMapping };

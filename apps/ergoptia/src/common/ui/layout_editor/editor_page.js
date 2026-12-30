@@ -3536,7 +3536,8 @@ var LayoutEditorPage = (function () {
 							text: tl('magic.table_add'),
 							onclick: () =>
 								apply(
-									(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
+									// The table is made for the key being edited: its panel goes on with it.
+									(d) => draft.follow(LayoutEditorModel.addMagicTable(d, magicTable.value.trim())),
 									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
 								)
 						}),
@@ -5931,7 +5932,9 @@ var LayoutEditorPage = (function () {
 				stickers()
 			];
 			// A section a state hides is null: it must not reach the page as text.
+			view.holdTyped(root);
 			root.replaceChildren(...parts.filter(Boolean));
+			view.giveTyped(root, [doc(), state.selected, state.layer, state.platform, state.deadKey]);
 			placeScoreChip();
 			root.dispatchEvent(new CustomEvent('layout-editor:rendered', { detail: { doc: doc() } }));
 			if (analysisPanel) analysisPanel.update(doc(), lineage());
