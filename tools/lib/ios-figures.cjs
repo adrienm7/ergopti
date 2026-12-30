@@ -11,7 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. A figure that is missing is an error: a log that changed its words would
  *    otherwise pass for a keyboard that is fast.
- * 2. A median and the slowest, never a mean: one opening on a busy Mac would hide
+ * 2. The openings and the memory come from openings without the UI tests: those load
+ *    the accessibility of iOS into the keyboard, and it held 25 to 45 MB more.
+ * 3. A median and the slowest, never a mean: one opening on a busy Mac would hide
  *    the others.
  * ==============================================================================
  */
@@ -33,13 +35,11 @@ const middle = (numbers) =>
 const megabytes = (kilobytes) => Number((kilobytes / KILOBYTES).toFixed(1));
 
 /**
- * Reads the figures of a log.
+ * Reads what a log says over each ground.
  * @param {string} log What the keyboard wrote, in order.
- * @returns {Record<string, object>} For each ground: the openings, the times of a key and of a drawing in
- *   milliseconds, and the memory at rest and at most in megabytes.
- * @throws When the log lacks one of them.
+ * @returns {Record<string, Record<string, Array>>} For each ground, every number of each kind.
  */
-function figuresOf(log) {
+function readLog(log) {
 	const seen = Object.fromEntries(
 		GROUNDS.map((ground) => [
 			ground,
@@ -71,13 +71,26 @@ function figuresOf(log) {
 		else if (pace && ground && seen[ground][pace[1]])
 			seen[ground][pace[1]].push(pace.slice(2).map(Number));
 	}
+	return seen;
+}
+
+/**
+ * Gives the figures of two logs.
+ * @param {string} opened The log of a keyboard that was only opened, without the UI tests.
+ * @param {string} typed The log of a keyboard that a UI test typed with.
+ * @returns {Record<string, object>} For each ground: the openings, the times of a key and of a drawing in
+ *   milliseconds, and the memory at rest, after the last opening and at most in megabytes.
+ * @throws When the logs lack one of them.
+ */
+function figuresOf(opened, typed) {
+	const [alone, tested] = [readLog(opened), readLog(typed)];
 	return Object.fromEntries(
 		GROUNDS.map((name) => {
-			const all = seen[name];
+			const all = { ...alone[name], key: tested[name].key, drawing: tested[name].drawing };
 			const missing = Object.keys(all).filter((kind) => all[kind].length === 0);
 			if (missing.length > 0)
 				throw new Error(`no figure over a ${name} for: ${missing.join(', ')}`);
-			const opened = (times) => ({
+			const inAll = (times) => ({
 				median: middle(times),
 				slowest: Math.max(...times),
 				times: times.length
@@ -90,11 +103,15 @@ function figuresOf(log) {
 			return [
 				name,
 				{
-					first: opened(all.first),
-					again: opened(all.again),
+					first: inAll(all.first),
+					again: inAll(all.again),
 					key: paced(all.key),
 					drawing: paced(all.drawing),
-					memory: { rest: megabytes(middle(all.rest)), most: megabytes(Math.max(...all.most)) }
+					memory: {
+						rest: megabytes(middle(all.rest)),
+						last: megabytes(all.rest.at(-1)),
+						most: megabytes(Math.max(...all.most))
+					}
 				}
 			];
 		})
@@ -114,6 +131,7 @@ function tableOf(figures) {
 		['Key to letter and offers', ({ key }) => said(key)],
 		['Drawing', ({ drawing }) => said(drawing)],
 		['Memory, open and at rest', ({ memory }) => `${memory.rest} MB`],
+		['Memory, at rest after the last opening', ({ memory }) => `${memory.last} MB`],
 		['Memory, at most', ({ memory }) => `${memory.most} MB`]
 	];
 	return [
