@@ -214,7 +214,11 @@ const languages = box.at(APP, 'out', 'languages');
 checkWords(languages, '.gz', 'none');
 assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
-assert.equal(asset('words/context.toml'), 'weight = 1\n');
+assert.equal(
+	asset('words/context.toml'),
+	'weight = 1\nsign = "#"\n',
+	'the comments of the rules stay out of the package'
+);
 for (const [language, folder] of LANGUAGES)
 	assert.equal(asset(`words/never_${language}.txt`), `coarse in ${folder}\n`);
 
