@@ -45,7 +45,8 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const phrases = require('./phrases.cjs');
-const { openReader, focusedControl } = require('./readers.cjs');
+const { focusedControl } = require('./dry-reader.cjs');
+const { openReader } = require('./readers.cjs');
 const {
 	APP_FOLDER,
 	APP_SERVE_ROOT,

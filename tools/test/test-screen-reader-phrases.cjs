@@ -16,7 +16,7 @@
 
 const assert = require('node:assert/strict');
 const sr = require('./screen-reader/phrases.cjs');
-const { DRY_ROLE_SPEECH } = require('./screen-reader/readers.cjs');
+const { DRY_ROLE_SPEECH } = require('./screen-reader/dry-reader.cjs');
 
 let checks = 0;
 const check = (condition, label) => {
