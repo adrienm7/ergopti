@@ -4,6 +4,7 @@
 'use strict';
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -24,7 +25,7 @@ const Planner = require('./verify-change.cjs');
 const Evidence = require('./linux-updater-archive-evidence.cjs');
 const Controls = require('./run-linux-archive-source-controls.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+const read = (name) => readSpelled(path.join(ROOT, name));
 const aliases = JSON.parse(read('package.json')).scripts;
 const inventory = loadInventory(ROOT);
 const coverage = JSON.parse(read('.github/linux-ci-coverage.json'));

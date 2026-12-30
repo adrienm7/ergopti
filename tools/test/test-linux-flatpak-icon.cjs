@@ -16,6 +16,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { parse } = require('yaml');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-icon-'));
@@ -69,7 +70,7 @@ try {
 	// repository the runtime updater follows is the source browser.
 	assert.equal(
 		metainfo.match(/<url type="homepage">([^<]+)<\/url>/)?.[1],
-		`https://${fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim()}`
+		`https://${readSpelled(path.join(ROOT, 'CNAME')).trim()}`
 	);
 	assert.equal(
 		metainfo.match(/<url type="vcs-browser">([^<]+)<\/url>/)?.[1],

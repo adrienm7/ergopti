@@ -3,6 +3,7 @@
 'use strict';
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -188,15 +189,12 @@ function verify(subject) {
 	);
 }
 const subject = {
-	workflow: fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8'),
-	c: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_property_cookie.c'), 'utf8'),
-	header: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_property_types.h'), 'utf8'),
-	family: fs.readFileSync(path.join(ROOT, HARDWARE + 'core/native_fixture_family.py'), 'utf8'),
-	runner: fs.readFileSync(
-		path.join(ROOT, HARDWARE + 'layouts/run_xi2_property_cookies.py'),
-		'utf8'
-	),
-	display: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_property_display.py'), 'utf8'),
+	workflow: readSpelled(path.join(ROOT, '.github/workflows/ci-linux.yml')),
+	c: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_property_cookie.c')),
+	header: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_property_types.h')),
+	family: readSpelled(path.join(ROOT, HARDWARE + 'core/native_fixture_family.py')),
+	runner: readSpelled(path.join(ROOT, HARDWARE + 'layouts/run_xi2_property_cookies.py')),
+	display: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_property_display.py')),
 	suite: loadInventory(ROOT)
 };
 verify(subject);
@@ -435,12 +433,9 @@ function verifyLuaJitEnrollment(value) {
 }
 const luaJitSubject = {
 	workflow: subject.workflow,
-	luaRunner: fs.readFileSync(
-		path.join(ROOT, HARDWARE + 'layouts/run_xi2_luajit_diagnostic.py'),
-		'utf8'
-	),
-	receiver: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_luajit_receiver.lua'), 'utf8'),
-	witness: fs.readFileSync(path.join(ROOT, HARDWARE + 'layouts/xi2_luajit_abi.c'), 'utf8')
+	luaRunner: readSpelled(path.join(ROOT, HARDWARE + 'layouts/run_xi2_luajit_diagnostic.py')),
+	receiver: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_luajit_receiver.lua')),
+	witness: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_luajit_abi.c'))
 };
 verifyLuaJitEnrollment(luaJitSubject);
 const luaJitMutations = [

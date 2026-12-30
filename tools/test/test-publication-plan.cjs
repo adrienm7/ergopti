@@ -12,6 +12,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const { create, receive, read, main, FIELDS } = require('../ci/release/publication-plan.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const env = {
 	GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -429,7 +430,7 @@ function validateWorkflow(workflow) {
 		);
 }
 const readWorkflow = (file) =>
-	YAML.parse(fs.readFileSync(path.resolve(__dirname, '../../.github/workflows', file), 'utf8'));
+	YAML.parse(readSpelled(path.resolve(__dirname, '../../.github/workflows', file)));
 const workflow = { root: readWorkflow('ci.yml'), release: readWorkflow('ci-release.yml') };
 validateWorkflow(workflow);
 checks++;

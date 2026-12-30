@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const Runner = require('../audit/structure/run-phase2.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const RUNNER = path.join(__dirname, '..', 'audit', 'structure', 'run-phase2.cjs');
 
@@ -64,7 +65,7 @@ function run() {
 		"'--allow-rise'",
 		"'--fail-on-violations'"
 	];
-	const source = require('node:fs').readFileSync(RUNNER, 'utf8');
+	const source = readSpelled(RUNNER);
 	let at = 0;
 	for (const marker of order) {
 		const next = source.indexOf(marker, at);
@@ -151,9 +152,8 @@ function run() {
 		/git\('add', '--', \.\.\.(?!batch\))/,
 		'the runner stages in batches'
 	);
-	const applySource = require('node:fs').readFileSync(
-		path.join(__dirname, '..', 'audit', 'structure', 'apply-step.cjs'),
-		'utf8'
+	const applySource = readSpelled(
+		path.join(__dirname, '..', 'audit', 'structure', 'apply-step.cjs')
 	);
 	assert.doesNotMatch(
 		applySource,
@@ -189,10 +189,7 @@ function run() {
 		source,
 		/'tools\/test\/test-shared-literal-inventory\.cjs', '--update-baseline', '--allow-rise'/
 	);
-	const inventoryGate = fsx.readFileSync(
-		path.join(__dirname, 'test-shared-literal-inventory.cjs'),
-		'utf8'
-	);
+	const inventoryGate = readSpelled(path.join(__dirname, 'test-shared-literal-inventory.cjs'));
 	assert.match(inventoryGate, /process\.env\.ERGOPTI_STRUCTURE_PHASE === '2'/);
 	// On a tree S01 already rearranged, the next step is still S02: its commit
 	// named it S01, its rank among the steps left.

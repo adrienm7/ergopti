@@ -30,6 +30,7 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -45,7 +46,7 @@ const APPIMAGE_ASSET = 'Ergoptia-x86_64.AppImage';
 let passed = 0;
 
 function read(relative) {
-	return fs.readFileSync(path.join(ROOT, relative), 'utf8');
+	return readSpelled(path.join(ROOT, relative));
 }
 
 // readelf --version-info --wide of the v1.0.1 luajit, reduced to its needs.

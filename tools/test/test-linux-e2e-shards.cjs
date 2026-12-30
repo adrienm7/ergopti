@@ -24,11 +24,12 @@ const pipeline = require('./ci-pipeline.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX_BOX = '.github/workflows/ci-linux.yml';
 const JOB = 'e2e-linux';
-const WORKFLOW = fs.readFileSync(path.join(ROOT, LINUX_BOX), 'utf8');
+const WORKFLOW = readSpelled(path.join(ROOT, LINUX_BOX));
 const MANIFEST = JSON.parse(
 	fs.readFileSync(path.join(ROOT, '.github/linux-ci-coverage.json'), 'utf8')
 );

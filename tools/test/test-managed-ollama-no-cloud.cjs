@@ -27,10 +27,11 @@ const os = require('node:os');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 const { execFileSync } = require('node:child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DECLARATION = repoPaths.rel('ai', 'data/managed_ollama_environment.json');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 let checks = 0;
 
 function check(name, run) {

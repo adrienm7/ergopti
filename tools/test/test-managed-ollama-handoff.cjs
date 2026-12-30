@@ -28,6 +28,7 @@ const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
 const { checkRetriedUploads, checkToolchainPaths } = require('./lib/ollama-upload-checks.cjs');
 const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
 const { roleLot } = require('../ci/verdicts/macos-stage-roles.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const { CONTRACT, sha256, producerTree } = require('./fixtures/ollama-producer-tree.cjs');
 
@@ -479,7 +480,7 @@ for (const [label, jobs, artifacts, pattern] of [
 // The workflow uploads and names exactly what the receiver waits for
 // ─────────────────────────────────────────────────
 const workflow = YAML.parse(
-	fs.readFileSync(path.join(ROOT, `${repoPaths.rel('github.workflows')}/ci-macos.yml`), 'utf8')
+	readSpelled(path.join(ROOT, `${repoPaths.rel('github.workflows')}/ci-macos.yml`))
 );
 const e2e = workflow.jobs['e2e-hs'];
 const producerJob = workflow.jobs['e2e-ollama-build'];
@@ -521,10 +522,7 @@ const producerSteps = producerJob.steps.filter((step) =>
 assert.ok(producerSteps.length >= 4, 'the build job runs the clean build');
 assert.equal(producerSteps[0].uses, `./${repoPaths.rel('github')}/actions/build-managed-ollama`);
 const producerAction = YAML.parse(
-	fs.readFileSync(
-		path.resolve(__dirname, '../../.github/actions/build-managed-ollama/action.yml'),
-		'utf8'
-	)
+	readSpelled(path.resolve(__dirname, '../../.github/actions/build-managed-ollama/action.yml'))
 ).runs.steps;
 assert.ok(
 	![...producerSteps, ...producerAction].some(

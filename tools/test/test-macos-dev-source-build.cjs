@@ -20,6 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD = path.join(ROOT, 'tools/build/build_macos_app.sh');
@@ -104,7 +105,7 @@ try {
 	});
 
 	check('the build orders the plist key before signing and skips the archive producer', () => {
-		const source = fs.readFileSync(BUILD, 'utf8');
+		const source = readSpelled(BUILD);
 		const main = source.slice(source.indexOf('\nmain() {\n'));
 		const recorded = main.indexOf('record_dev_source_root');
 		const signed = main.indexOf('\tcodesign_app\n');
@@ -145,7 +146,7 @@ try {
 			assert.match(unknown.stderr, /must be universal or native, not 'arm64'/);
 		});
 		check('a native launcher build keeps only the host slice and says so', () => {
-			const source = fs.readFileSync(BUILD, 'utf8');
+			const source = readSpelled(BUILD);
 			const start = source.indexOf('\nselect_launcher_archs() {\n');
 			const body = source.slice(start + 1, source.indexOf('\n}\n', start + 1) + 2);
 			const main = source.slice(source.indexOf('\nmain() {\n'));

@@ -42,9 +42,10 @@ const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel) => readSpelled(path.join(ROOT, rel));
 
 const CONVERTER_DIR = repoPaths.rel('ergopti.linux.xkb_generation');
 const BUILD = 'tools/build/build-linux-driver.sh';

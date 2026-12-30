@@ -25,6 +25,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'build_macos_app.sh');
@@ -40,7 +41,7 @@ const expect = (condition, message) => {
 };
 
 // 1. The plist generator declares the region and the helper's array
-const script = fs.readFileSync(BUILD_SCRIPT, 'utf8');
+const script = readSpelled(BUILD_SCRIPT);
 const start = script.indexOf('generate_info_plist() {');
 const end = script.indexOf('\n}\n', start);
 expect(start !== -1 && end !== -1, 'build_macos_app.sh has no generate_info_plist function');

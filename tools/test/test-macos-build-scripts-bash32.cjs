@@ -18,6 +18,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY = 'tools/build/build_macos_app.sh';
@@ -34,7 +35,7 @@ function codeLines(text) {
 
 /** The build script and the tools/build scripts it starts. */
 function macosBuildScripts() {
-	const entry = fs.readFileSync(path.join(ROOT, ENTRY), 'utf8');
+	const entry = readSpelled(path.join(ROOT, ENTRY));
 	const named = [...entry.matchAll(/tools\/build\/[A-Za-z0-9_.-]+\.sh/g)].map((m) => m[0]);
 	return [...new Set([ENTRY, ...named])].sort();
 }
@@ -54,7 +55,7 @@ const scripts = macosBuildScripts();
 assert.ok(scripts.length >= 2, 'the macOS build names the scripts it starts');
 const offenders = [];
 for (const script of scripts) {
-	const text = fs.readFileSync(path.join(ROOT, script), 'utf8');
+	const text = readSpelled(path.join(ROOT, script));
 	for (const { line, number } of codeLines(text))
 		if (CD_WITH_E.test(line)) offenders.push(`${script}:${number}: ${line.trim()}`);
 }

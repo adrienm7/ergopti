@@ -9,6 +9,7 @@ const YAML = require('yaml');
 const roles = require('../ci/verdicts/macos-stage-roles.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 let controls = 0;
 function check(name, body) {
 	body();
@@ -19,7 +20,7 @@ const { admitted, complete, context, host, needsOf } = require('./fixtures/macos
 const completed = complete();
 check('exact six visible jobs with only their declared predecessor edges', () => {
 	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
+		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
 	);
 	const jobs = [
 		'test-hs',
@@ -222,7 +223,7 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		/Closed stage/
 	);
 	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
+		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
 	);
 	assert.equal(
 		workflow.jobs['e2e-hs'].if,
@@ -305,7 +306,7 @@ function checkManagedNativeSplit(workflow) {
 }
 check('the Intel managed native role splits XCTest from runtime without dropping a step', () => {
 	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
+		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
 	);
 	checkManagedNativeSplit(workflow);
 	const sdk = 'Qualify actual SDK accepted-owner and deadline XCTest controls';
@@ -1208,9 +1209,8 @@ function assertLiteralIntegration(source) {
 	return job;
 }
 
-const literalUnitSource = fs.readFileSync(
-	path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-	'utf8'
+const literalUnitSource = readSpelled(
+	path.resolve(__dirname, '../../.github/workflows/ci-macos.yml')
 );
 check('actual Unit source is the group matrix and retains its exact custody', () => {
 	assertLiteralUnit(literalUnitSource);
@@ -1884,7 +1884,7 @@ check(
 		// A single Apple silicon lot would leave macOS 15 without a launch.
 		assert.throws(() => roles.appleLaunches(['upgraded']), /macOS 15 and a macOS 26 lot/);
 		const workflow = YAML.parse(
-			fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
+			readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
 		);
 		checkLaunchLotLoop(workflow);
 		const loopName = 'Install, launch and judge every scenario of the lot';
@@ -1938,7 +1938,7 @@ check('macOS cells name their version from one host table and refuse another', (
 	}
 	const build = roles.plan('build', context)[0];
 	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
+		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
 	);
 	const packaging = workflow.jobs['package-macos'];
 	assert.equal(packaging['runs-on'], build.runner);
@@ -1955,10 +1955,7 @@ check('macOS cells name their version from one host table and refuse another', (
 		),
 		'the repeated Swift run names its macOS'
 	);
-	const source = fs.readFileSync(
-		path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-		'utf8'
-	);
+	const source = readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'));
 	assert.match(
 		source,
 		/deliberate cross-version coverage, not duplicated work; do not deduplicate\n# it\./
@@ -2007,7 +2004,7 @@ function withCompositeSteps(steps) {
 	return steps.flatMap((step) => {
 		if (!/^\.\/\.github\//.test(step.uses ?? '')) return [step];
 		const action = YAML.parse(
-			fs.readFileSync(path.resolve(__dirname, '../..', step.uses, 'action.yml'), 'utf8')
+			readSpelled(path.resolve(__dirname, '../..', step.uses, 'action.yml'))
 		);
 		assert.equal(action.runs?.using, 'composite', step.uses + ' must be a composite action');
 		assert.ok(action.runs.steps.length > 0, step.uses + ' must run steps');
@@ -2043,10 +2040,7 @@ function buildTestProblems(workflow) {
 check(
 	`Build only builds, ${repoPaths.rel('packages')} and signs; the launcher cell owns the build-host tests`,
 	() => {
-		const text = fs.readFileSync(
-			path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-			'utf8'
-		);
+		const text = readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'));
 		const workflow = YAML.parse(text);
 		workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
 		assert.ok(

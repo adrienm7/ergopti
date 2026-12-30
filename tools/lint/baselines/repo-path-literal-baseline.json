@@ -2,9 +2,9 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2109,
-		"total": 9245,
+		"total": 9233,
 		"slash": 7470,
-		"rooted": 425,
+		"rooted": 413,
 		"hop": 871,
 		"piecewise": 441,
 		"backslash": 38
@@ -519,7 +519,7 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/distro/e2e_install.sh": {
-			"rooted": 2
+			"rooted": 1
 		},
 		"apps/ergoptia/src/linux/tests/distro/run_in_docker.sh": {
 			"slash": 1
@@ -561,11 +561,11 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh": {
-			"rooted": 5,
+			"rooted": 4,
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/layouts/phys_reinstall_guest.sh": {
-			"rooted": 3
+			"rooted": 2
 		},
 		"apps/ergoptia/src/linux/tests/hardware/layouts/run_phys_vm.sh": {
 			"slash": 5
@@ -602,7 +602,6 @@
 			"rooted": 2
 		},
 		"apps/ergoptia/src/linux/tests/hardware/run_x11_reapply_live.sh": {
-			"rooted": 1,
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/updater/run_live.lua": {
@@ -2545,7 +2544,7 @@
 		},
 		"tools/build/build-linux-flatpak.sh": {
 			"hop": 1,
-			"rooted": 6,
+			"rooted": 5,
 			"slash": 9
 		},
 		"tools/build/build-linux-native-output.sh": {
@@ -2573,7 +2572,7 @@
 		},
 		"tools/build/build_macos_app.sh": {
 			"hop": 1,
-			"rooted": 37,
+			"rooted": 33,
 			"slash": 14
 		},
 		"tools/build/build_static_bundle.py": {
@@ -3245,12 +3244,12 @@
 		},
 		"tools/dev/field-report/collect-linux-field-report.sh": {
 			"hop": 1,
-			"rooted": 16,
+			"rooted": 15,
 			"slash": 18
 		},
 		"tools/dev/field-report/collect-macos-field-report.sh": {
 			"hop": 1,
-			"rooted": 27,
+			"rooted": 26,
 			"slash": 21
 		},
 		"tools/dev/field-report/collect-windows-field-report.ps1": {
@@ -5824,8 +5823,7 @@
 		},
 		"tools/test/test-macos-app-icon-shape.cjs": {
 			"hop": 1,
-			"piecewise": 1,
-			"rooted": 1
+			"piecewise": 1
 		},
 		"tools/test/test-macos-build-scripts-bash32.cjs": {
 			"hop": 1,

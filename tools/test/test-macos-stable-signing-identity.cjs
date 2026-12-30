@@ -42,12 +42,12 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
-const NETWORK_RETRY = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh'),
-	'utf8'
+const BUILD = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
+const NETWORK_RETRY = readSpelled(
+	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh')
 );
 const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
@@ -670,7 +670,7 @@ for (const rel of [
 	'.github/workflows/ci.yml',
 	'.github/workflows/ci-release.yml'
 ]) {
-	const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+	const text = readSpelled(path.join(ROOT, rel));
 	check(
 		!/codesign[^\n]*--sign -/.test(text),
 		`${rel} must not sign ad hoc; build_macos_app.sh owns the signature`
@@ -821,9 +821,8 @@ check(
 
 // The SDK diagnostic must enter only after the existing helper signature and
 // signed build receipt admission; its metadata never admits business success.
-const queryObserver = fs.readFileSync(
-	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py'),
-	'utf8'
+const queryObserver = readSpelled(
+	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py')
 );
 const diagnosticLoad = queryObserver.indexOf(
 	'permission_query = load_permission_query(root, args.source_sha, hashes)'

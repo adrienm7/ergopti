@@ -5,6 +5,7 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -24,7 +25,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { run } = require('./run-linux-network-runtime.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+const read = (name) => readSpelled(path.join(ROOT, name));
 const aliases = JSON.parse(read('package.json')).scripts;
 assert.equal(
 	aliases['test:linux-network-runtime'],

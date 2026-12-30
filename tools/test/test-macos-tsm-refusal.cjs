@@ -35,6 +35,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OWNER = path.join(ROOT, 'tools/diagnostics/macos_tsm_refusal.py');
@@ -406,7 +407,7 @@ try {
 
 	// Both steps that select native input sources bracket their cohort with the
 	// agent snapshot and write this receipt beside their transcript.
-	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8');
+	const workflow = readSpelled(path.join(ROOT, '.github/workflows/ci-macos.yml'));
 	for (const [step, transcript, evidence] of [
 		['Qualify actual selected number-row Carbon XCTest controls', '"$transcript"', '$evidence'],
 		[

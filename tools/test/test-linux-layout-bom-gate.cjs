@@ -21,13 +21,14 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const REL = '.github/workflows/linux-layout.yml';
 const CORPUS = 'apps/ergoptia/src/common/tests/corpus/tap_hold_shared_file';
 const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
 const job = pipeline
-	.jobsOfText(fs.readFileSync(path.join(pipeline.ROOT, REL), 'utf8'), REL)
+	.jobsOfText(readSpelled(path.join(pipeline.ROOT, REL)), REL)
 	.find((candidate) => candidate.id === 'hygiene');
 assert.ok(job, `${REL} has no hygiene job`);
 const script = pipeline.runOf(

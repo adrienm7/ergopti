@@ -32,9 +32,10 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const build = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+const build = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
 
 const REQUIRED_ARCHS = ['arm64', 'x86_64'];
 const errors = [];

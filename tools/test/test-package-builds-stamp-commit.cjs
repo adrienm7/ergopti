@@ -52,6 +52,7 @@
 const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS_WORKFLOW_REL = '.github/workflows/ci-windows.yml';
@@ -111,7 +112,7 @@ function indentOf(line) {
 
 /** Reads a repository file as text. */
 function read(rel) {
-	return fs.readFileSync(path.join(ROOT, rel), 'utf8');
+	return readSpelled(path.join(ROOT, rel));
 }
 
 // ================================

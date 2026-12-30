@@ -7,8 +7,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const build = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+const build = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
 const sign = build.match(/^codesign_native_runtime\(\) \{[\s\S]*?^\}/m)[0];
 const copied = sign.indexOf('automation_query_ci_publisher.py" copied');
 const nested = sign.indexOf('sign_code --identifier "$BUNDLE_ID.automation-query"');
@@ -36,9 +37,8 @@ assert(
 	build.includes('cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"'),
 	'nested helper comes from same compiler product'
 );
-const native = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua'),
-	'utf8'
+const native = readSpelled(
+	path.join(ROOT, 'apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua')
 );
 assert(native.includes('"ErgoptiAutomationQuery"'), 'runtime resolves fixed bundle sibling');
 assert(
@@ -49,9 +49,8 @@ assert(
 	native.includes('current_helper.token == captured_helper.token'),
 	'runtime rechecks nested helper before data publication'
 );
-const observer = fs.readFileSync(
-	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py'),
-	'utf8'
+const observer = readSpelled(
+	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py')
 );
 assert(
 	observer.includes('app / "Contents/MacOS/ErgoptiAutomationQuery"'),

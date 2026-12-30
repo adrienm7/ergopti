@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { rel } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const root = path.resolve(__dirname, '../..');
 const PACKAGER = path.join(root, 'tools/build/build-linux-flatpak.sh');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));
@@ -56,7 +57,7 @@ try {
 	// packager's own names, then run the real step, which a stale product name in
 	// its list would fail.
 	{
-		const packager = fs.readFileSync(PACKAGER, 'utf8');
+		const packager = readSpelled(PACKAGER);
 		const manifestName = /^MANIFEST_FILE="\$FLATPAK_DIR\/([^"/]+)"$/m.exec(packager);
 		const commandName = /^command: (\S+)$/m.exec(packager);
 		const wrapperName = /^cat > "\$PAYLOAD_DIR\/bin\/([^"/]+)"/m.exec(packager);
@@ -86,7 +87,7 @@ try {
 		assert.equal(checked.status, 0, `${checked.stdout}${checked.stderr}`);
 	}
 	// Replay the real publication tail with a producer that fails after writing.
-	const script = fs.readFileSync(PACKAGER, 'utf8');
+	const script = readSpelled(PACKAGER);
 	const start = script.indexOf('echo "Building the Flatpak..."');
 	const end = script.indexOf('\nbundle_size=', start);
 	assert.ok(start >= 0 && end > start);

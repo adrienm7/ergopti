@@ -43,6 +43,7 @@
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const products = require('../lib/product/products.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const { fillCatalogue } = products;
 
 const fs = require('fs');
@@ -143,7 +144,7 @@ const CHANGELOG_MD = [
 
 /** Returns the `run: |` script of the release-body step, dedented. */
 function releaseBodyScript() {
-	const lines = fs.readFileSync(WORKFLOW, 'utf8').replace(/\r\n?/g, '\n').split('\n');
+	const lines = readSpelled(WORKFLOW).replace(/\r\n?/g, '\n').split('\n');
 	const nameAt = lines.findIndex((line) => line.trim() === `- name: ${BODY_STEP}`);
 	if (nameAt === -1) throw new Error(`the publication action has no "${BODY_STEP}" step`);
 	const stepIndent = lines[nameAt].indexOf('-');
