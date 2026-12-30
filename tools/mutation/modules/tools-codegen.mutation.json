@@ -3496,6 +3496,13 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
+			"source": ").join('\\n');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "The generator knows one optional library, so no separator is written between two."
+		},
+		{
 			"file": "{tools.codegen}/repository/gen-architecture-svg.cjs",
 			"source": "const right = b.x >= a.x;",
 			"original": ">=",
