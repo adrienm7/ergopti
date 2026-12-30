@@ -7,6 +7,7 @@ Covers: Deadlines, Capture, Handoff.
 import contextlib
 import os
 import shutil
+import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -325,6 +326,9 @@ class Inventory(Clocked):
 
 
 class Reading(Clocked):
+    @unittest.skipIf(
+        sys.version_info < (3, 13), "the standard library tells a loop of links another way"
+    )
     def test_a_member_turned_into_a_link_loop_while_read_is_an_unsafe_path(self):
         cli = self.stage / SOURCES["cli"]
         real = os.read

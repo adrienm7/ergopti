@@ -29,7 +29,7 @@ interface Corpus {
 
 const corpus = JSON.parse(
 	readFileSync(
-		repositoryPath('ergoptia.shared', 'tests/corpus/hotstrings/typography_vectors.json'),
+		repositoryPath('ergoptia.shared', 'tests/corpus/hotstrings/typography.cases.json'),
 		'utf8'
 	)
 ) as Corpus;
@@ -79,6 +79,25 @@ describe('the engine', () => {
 		expect(engine.typed('"', '', true)?.insert).toBe(`«${NBSP}`);
 		engine.undone('another text');
 		expect(engine.typed("'", 'l', true)?.insert).toBe('’');
+	});
+
+	it('keeps the held text once Backspace erased what was typed since', () => {
+		const engine = new TypographyEngine(DATA, DEFAULTS);
+		engine.hold('l');
+		engine.typed('a', '', true);
+		engine.erased('a', true);
+		expect(engine.typed("'", '', true)?.insert).toBe('’');
+	});
+
+	it.each([
+		['a letter is left', 'b', false],
+		['the text was already empty', null, true]
+	])('says nothing of the caret when %s', (_name, erased, leftEmpty) => {
+		const engine = new TypographyEngine(DATA, DEFAULTS);
+		engine.hold('ml');
+		engine.typed('a', '', true);
+		engine.erased(erased, leftEmpty);
+		expect(engine.typed("'", '', true)).toBeNull();
 	});
 
 	it('forgets a held text once another reset emptied the buffer', () => {

@@ -66,7 +66,7 @@ behavior; the prototype of section 3 held each one with a vector.
    2026 by the most useful behavior, to be reviewed by the maintainer: type it
    back, since it is the French space, and look past it before « ? » and « ! »
    too. Not applied to the current copies; the core applies it, and
-   `end_character_vectors.json` then states the screen (`cd :` for `ab :`).
+   `end_character.cases.json` then states the screen (`cd :` for `ab :`).
 6. **The rolling buffer.** 256 scalars in the shared Lua engine, 500 on macOS.
    One value for all systems, to be chosen by the maintainer.
 7. **The phones' dates and CapsWord.** `Dates.java` (td★, dt★, date★ from a
@@ -119,10 +119,10 @@ max_arrows})` returning an expansion (erase in scalars and UTF-16 units,
   returned when it does not fit; no call panics on input. A test pinned the
   header's constants and record layouts to the Rust ones.
 
-All of these vector files passed through it: `vectors.json` (82 and 9),
+All of these vector files passed through it: `matcher.cases.json` (82 and 9),
 `end_character`, `collision_priority` (83), `final_result` (its 216-case
 matrix too), `cascade` (17), `time_gate` (20), `expired_winner`, `idle_reset`,
-`repeat_key` (19), `backspace_restore` (15), `typography_vectors.json` (91,
+`repeat_key` (19), `backspace_restore` (15), `typography.cases.json` (91,
 the neutral and correct texts, the 21 languages' examples), every group of
 `caps_word/auto_off_vectors.json` (145 events among them), and the phone
 oracle's 192,000 cases.
@@ -149,7 +149,7 @@ extension is commonly stopped near 60 MB in all). The static libraries for
 1. The crate's place and its gates (module template, paths manifest, the
    repository-path ratchet), owned by the shared-core plan.
 2. The module of section 3, with the vectors above, then the output templates
-   (`template_vectors.json`, 91 parse and 310 render vectors: the dates of
+   (`template.cases.json`, 91 parse and 310 render vectors: the dates of
    td★, dt★ and date★ among them), `magic_key`, `automatic_space`,
    `typed_word`, `caret_word`, the preview's candidates, the language
    conflicts and the sentence language.

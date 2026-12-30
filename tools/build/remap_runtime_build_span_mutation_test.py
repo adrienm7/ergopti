@@ -340,6 +340,20 @@ class Differences(Case):
         self.assertIn("data", [row[5] for row in rows])
         self.assertIn("size", [row[5] for row in rows])
 
+    def test_a_replaced_product_is_refused_the_same_without_a_journal(self):
+        root = self.base / "root"
+        put(root / "image", b"first", 0o755)
+        held = BUILD.product_snapshot(root / "image", root)
+        (root / "image").write_bytes(b"second")
+        with contextlib.redirect_stderr(io.StringIO()) as screen:
+            self.refused(
+                "source_identity",
+                lambda: BUILD.current_product(held, root),
+                "Native product changed across a foreign phase",
+            )
+        self.assertIn("retained product changed: image (", screen.getvalue())
+        self.assertFalse((self.owner / "owned-compilation-boundaries.jsonl").exists())
+
     def test_another_refusal_of_a_held_product_reports_no_change(self):
         root = self.base / "root"
         put(root / "image", b"first", 0o755)

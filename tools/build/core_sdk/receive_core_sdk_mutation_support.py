@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -18,7 +19,16 @@ from mutation_support import CORE_SDK, HERE
 CORE = HERE / "core_sdk"
 
 
-SPEC = importlib.util.spec_from_file_location("receive_sdk", CORE / "receive_core_sdk.py")
+# The owner refuses a source whose links or times change while it works, and another
+# test may link the whole checkout at that moment: these two files are ours alone.
+OWNED = tempfile.TemporaryDirectory()
+for NAME in ("receive_core_sdk.py", "operational_core_source.py"):
+    shutil.copy(CORE / NAME, OWNED.name)
+
+
+SPEC = importlib.util.spec_from_file_location(
+    "receive_sdk", Path(OWNED.name).resolve() / "receive_core_sdk.py"
+)
 
 
 RECEIVE = importlib.util.module_from_spec(SPEC)

@@ -52,6 +52,19 @@ local function key_text()
 		end)
 	end
 
+	helpers.it("gives the library a buffer that holds the size it announces", function()
+		Native.with_keymap(function(capture, state)
+			local sizes = {}
+			state.override.xkb_state_key_get_utf8 = function(real, xkb, keycode, buffer, size)
+				sizes[#sizes + 1] = size
+				helpers.assert_true(require("ffi").sizeof(buffer) >= size)
+				return real.xkb_state_key_get_utf8(xkb, keycode, buffer, size)
+			end
+			helpers.assert_eq(#capture.peek_text(CODE.long), 180)
+			helpers.assert_eq(sizes, { 64, 181 })
+		end, { euros = 60, letters = 0 })
+	end)
+
 	helpers.it("returns no text when the library refuses to write it", function()
 		Native.with_keymap(function(capture, state)
 			for _, answers in ipairs({ { -1 }, { 0 }, { 70, 0 }, { 70, -1 } }) do
@@ -130,6 +143,22 @@ local function dead_keys()
 end
 
 helpers.describe("xkb_capture native: dead keys", dead_keys)
+
+helpers.describe("xkb_capture native: a key without a symbol", function()
+	-- A user's Compose file may start a sequence on any keysym, but not on none.
+	helpers.it("gives Compose no keysym", function()
+		Native.with_keymap(function(capture, state)
+			local fed = {}
+			state.override.xkb_compose_state_feed = function(real, compose, sym)
+				fed[#fed + 1] = tonumber(sym)
+				return real.xkb_compose_state_feed(compose, sym)
+			end
+			tap(capture, CODE.beyond - 1)
+			tap(capture, CODE.a)
+			helpers.assert_eq(fed, { 0, 0x61 })
+		end)
+	end)
+end)
 
 
 

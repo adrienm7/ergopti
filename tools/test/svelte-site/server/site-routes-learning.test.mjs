@@ -36,9 +36,14 @@ test('each reading address lists and loads its own folder', async () => {
 });
 
 test('a layout’s page adds its measures to the contents only when it has some', async () => {
-	for (const [tables, contents] of [
-		[[], ['a']],
-		[['t'], ['a', { id: 'measures', text: 'fr:learn.layouts.measures.title' }]]
+	const measures = (language) => ({
+		id: 'measures',
+		text: `${language}:learn.layouts.measures.title`
+	});
+	for (const [lang, tables, contents] of [
+		['fr', [], ['a']],
+		['fr', ['t'], ['a', measures('fr')]],
+		[undefined, ['t'], ['a', measures('en')]]
 	]) {
 		const { load, entries } = await loadRoute(`${PAGES}/learn/layouts/[slug]/+page.server.js`, {
 			'#lib/server/reading.server.js': {
@@ -54,8 +59,8 @@ test('a layout’s page adds its measures to the contents only when it has some'
 			}
 		});
 		assert.deepEqual(entries(), ['layouts']);
-		assert.deepEqual(load({ params: { lang: 'fr', slug: 's' } }), {
-			page: { contents, lang: 'fr', folder: 'layouts', slug: 's' },
+		assert.deepEqual(load({ params: { lang, slug: 's' } }), {
+			page: { contents, lang, folder: 'layouts', slug: 's' },
 			head: 'head',
 			tables,
 			board: 'board of s'

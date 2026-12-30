@@ -54,6 +54,15 @@ function checkBudgets() {
 	];
 	assert.deepEqual(Bench.over(rows(1100, 3), budgets), []);
 	assert.equal(Bench.over(rows(1101, 3), budgets).length, 1, 'more than the slack');
+	const [said] = Bench.over([{ name: 'memory', unit: 'B', median: 204800 }], {
+		slack: 10,
+		most: { memory: 102400 }
+	});
+	assert.match(
+		said,
+		/for 112\.6 KiB at most|for 110(?:\.0)? KiB at most/,
+		'the limit that is held, with its slack'
+	);
 	assert.equal(Bench.over(rows(1000, 4), budgets).length, 1, 'one question more');
 	assert.equal(Bench.over(rows(1000, 3).slice(1), budgets).length, 1, 'nothing measured it');
 	assert.deepEqual(Bench.tightened(rows(1050, 2), budgets).most, { memory: 1000, questions: 2 });
@@ -356,9 +365,11 @@ function checkCoverage() {
 	]);
 	checkFloor(csv);
 	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
-	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
-	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
-	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), engine])
+	const watched = /OURS =\s*'([^']+)'/.exec(runner)[1].split(':');
+	const engines = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].map((id) =>
+		repoPaths.abs(id, 'src', 'android', 'engine')
+	);
+	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), ...engines])
 		for (const file of fs.readdirSync(folder)) {
 			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
 			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);

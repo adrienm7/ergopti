@@ -1,5 +1,6 @@
 package keyboard;
 
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -22,7 +23,9 @@ final class Extras {
 
 	// ----- Lists -----
 
-	private static final Pattern ITEM = Pattern.compile("^\\s*(?:([-–—•*])|\\d+[.)])\\s+(.*)$");
+	private static final Pattern ITEM = Pattern.compile(
+		"^\\s*(?:([" + Pattern.quote(String.join("", Shared.Typing.LIST_SIGNS)) + "])|\\d+[.)])\\s+(.*)$"
+	);
 
 	/**
 	 * Whether a new item of a list starts with a capital, as the one before does; null when this is no new item, or the
@@ -69,9 +72,9 @@ final class Extras {
 		if (key.equals(" ")) return n > 0 && before.charAt(n - 1) == '«' ? NO_BREAK : 0;
 		if (!apart.contains(key)) return 0;
 		if (n < 2 || before.charAt(n - 1) != ' ' || Character.isWhitespace(before.charAt(n - 2))) return 0;
-		return key.equals(":") || key.equals("»")
+		return Arrays.asList(Shared.Typing.TIED_SIGNS).contains(key)
 			? NO_BREAK
-			: key.equals("?") || key.equals("!") || key.equals(";")
+			: Arrays.asList(Shared.Typing.NARROW_SIGNS).contains(key)
 				? NARROW
 				: 0;
 	}
@@ -79,8 +82,8 @@ final class Extras {
 	// ----- Pace -----
 
 	/** Whoever spells a word means each letter of it: from this many letters, this far apart on average. */
-	private static final int SPELLED = 3,
-		APART_MS = 900;
+	private static final int SPELLED = Shared.Typing.SPELLED_LETTERS,
+		APART_MS = Shared.Typing.SPELLED_APART_MS;
 
 	/** Whether the last `letters` keys, whose times are given, were typed as one spells a word. */
 	static boolean spelled(long[] times, int count, int letters) {

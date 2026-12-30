@@ -21,11 +21,15 @@
 	},
 	"identifier_pattern": "^[A-Za-z_][A-Za-z0-9_]{0,31}$",
 	"workflow_id_pattern": "^[A-Za-z0-9_-]{1,64}$",
+	"action_pattern": "^[a-z][a-z0-9_]{0,63}$",
+	"menu_item_pattern": "^[a-z][a-z0-9_]*/[A-Za-z0-9_][A-Za-z0-9_.]*(?:@[\\w.%/-]+)?$",
+	"png_base64_pattern": "^[A-Za-z0-9+/]+={0,2}$",
 	"png_base64_prefix": "iVBORw0KGgo",
 	"placeholder": {
 		"open": "{{",
 		"close": "}}"
 	},
+	"branches": ["then", "else", "steps"],
 	"origins": ["local", "import"],
 	"workflow_keys": ["id", "name", "origin", "steps", "images"],
 	"common_step_keys": ["kind", "note"],

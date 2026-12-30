@@ -39,15 +39,28 @@ function processFile(pid, name) {
 	}
 }
 
+/**
+ * The environment of a process, or null as above. Between dropping its parent's memory
+ * and receiving its own, a program that starts shows an empty environment and an empty
+ * command line: read then, one that had just been born was taken for nobody's, and
+ * outlived its run. A program started with no environment still has a command line, and
+ * a thread of the kernel has no program file.
+ */
+function environmentOf(pid) {
+	const isStarting = () => processFile(pid, 'cmdline') === '' && fs.existsSync(`/proc/${pid}/exe`);
+	let environment = processFile(pid, 'environ');
+	while (environment === '' && isStarting()) environment = processFile(pid, 'environ');
+	// It may have been received between the two looks.
+	return environment === '' ? processFile(pid, 'environ') : environment;
+}
+
 /** Whether a program of a desktop outlived the run that started it. */
 function leftBehind(desktop) {
 	const prefix = `WINEPREFIX=${desktop.env.WINEPREFIX}\0`;
 	return fs
 		.readdirSync('/proc')
 		.some(
-			(pid) =>
-				processFile(pid, 'environ')?.includes(prefix) &&
-				!WINE_SERVICES.test(processFile(pid, 'comm'))
+			(pid) => environmentOf(pid)?.includes(prefix) && !WINE_SERVICES.test(processFile(pid, 'comm'))
 		);
 }
 

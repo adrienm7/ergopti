@@ -1,6 +1,6 @@
 --- common/tests/lua/hotstrings/opportunity_contract.lua
 
---- Every vector of common/tests/corpus/hotstrings/opportunity_vectors.json,
+--- Every vector of common/tests/corpus/hotstrings/opportunity.cases.json,
 --- then the reminder's own rules (matcher/reminder.lua): when it speaks, when
 --- it erases, and how long a trigger stays silent. Windows replays the vectors
 --- through its own port.
@@ -140,6 +140,12 @@ local function answer_cases(helpers, entries, index)
 		helpers.assert_eq(found.typed .. found.tail, "rendez-vous. ")
 	end)
 
+	helpers.it("closing marks with no text before them are no missed hotstring", function()
+		for _, marks in ipairs({ '" ', ") ", '!" ' }) do
+			helpers.assert_eq(Opportunity.find(index, marks, #marks, true), nil, marks)
+		end
+	end)
+
 	helpers.it("of two triggers equal in length and priority, the first registered is taught", function()
 		local function entry(trigger, seq)
 			return { trigger = trigger, output = "bonjour", mode = "fold", priority = 0, seq = seq }
@@ -174,7 +180,7 @@ return function(helpers)
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")
 	local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
 
-	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/opportunity_vectors.json", "rb"))
+	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/opportunity.cases.json", "rb"))
 	local document = assert(Json.decode(handle:read("*a")))
 	handle:close()
 	assert(#document.cases > 0, "the vector corpus must not be empty")

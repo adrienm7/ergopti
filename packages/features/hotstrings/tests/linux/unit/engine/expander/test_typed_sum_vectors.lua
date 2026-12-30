@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Typed Sum Vectors (Linux)
 --- DESCRIPTION:
---- Replays every shared case of typed_sum_vectors.json through the shared rule the
+--- Replays every shared case of typed_sum.cases.json through the shared rule the
 --- daemon calls (hotstrings/engine/matcher/typed_sum.lua) under the Linux runtime, LuaJIT
 --- in CI: the macOS expander, the AutoHotkey port and the phone keyboards replay
 --- the same file.
@@ -16,7 +16,7 @@ local TypedSum = require("hotstrings.engine.matcher.typed_sum")
 
 --- The shared corpus, decoded.
 local function corpus()
-	local handle = assert(io.open(Paths.shared("tests/corpus/hotstrings/typed_sum_vectors.json"), "rb"))
+	local handle = assert(io.open(Paths.shared("tests/corpus/hotstrings/typed_sum.cases.json"), "rb"))
 	local text = handle:read("*a")
 	handle:close()
 	return Json.decode(text)
@@ -45,3 +45,5 @@ helpers.describe("typed sums: the shared cases (linux)", function()
 		end)
 	end
 end)
+
+require("tests.lua.phone_sums_contract").run(helpers, helpers.driver_root())

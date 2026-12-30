@@ -28,7 +28,7 @@ _SYE_With(Body) {
 	_HUI_With([[_PrefixCommitBackspace, Note("back", "B")], [_PrefixFinishBackspace, Note("back done")],
 		[_PrefixCommitInputContext, Note("forget", "C")], [_PrefixFinishInputContext, Note("forget done")],
 		[_PrefixInvalidateInputContext, Note("new word")], [_PrefixRevokeIncompleteFragments, Note("drop half")],
-		[_PrefixHasIncompleteFragment, (*) => State.Half], [HotstringReminder_CaretMoved, Note("caret")],
+		[_PrefixHasIncompleteFragment, (*) => State.Half], [HotstringReminder_CaretMoved, Note("caret")], [TypographyLayer_Forget, Note("typography")],
 		[TapHoldOwnsShortcut, (*) => State.TapHold], [LLM_Bridge_OnUnknownEdit, Note("ai")],
 		[HSE_WordResetFlagCurrent, (Key) => (Calls.Push("ask " . Key), State.Reset)],
 		[LoggerDebug, (Tag, Text, Values*) => Calls.Push(Tag . ": " . Format(Text, Values*))]], () => Body.Call(Calls, State))
@@ -62,7 +62,7 @@ _SYE_Keys() {
 		State.TapHold := true
 		Moved("^{v}", "0,1,unset,unsure", "ask tap_hold_resets_word | ")
 		State.TapHold := false, State.Reset := false
-		AssertExact("ask arrow_resets_word | send! | " . Log . "payload '{Left}': hotstrings.arrow_resets_word is off — the word stays open.", Send("{Left}"))
+		AssertExact("ask arrow_resets_word | typography()! | send! | " . Log . "payload '{Left}': hotstrings.arrow_resets_word is off — the word stays open.", Send("{Left}"))
 		State.Half := true
 		Moved("{Left}", "0,0,unset,unsure", "ask arrow_resets_word | ", false)
 	}
@@ -78,7 +78,7 @@ _SYE_Failures() {
 		}
 		Forgot := "forget(0,0,unset,gone)! | ai(Synthetic {1}) | forget done(C) | HotstringBuffers: Synthetic payload '{1}' moved the caret — both buffers reset."
 		State.Reset := false
-		for Payload, Before in Map("{BackSpace}", "back()! | ", "{Left}", "ask arrow_resets_word | ") {
+		for Payload, Before in Map("{BackSpace}", "back()! | ", "{Left}", "ask arrow_resets_word | typography()! | ") {
 			AssertExact("Error: no window", _EXP_Answer(HS_RunSyntheticInputTransaction.Bind(Payload, Fails)))
 			AssertExact(Before . Format(Forgot, Payload), _SYE_Told(Calls))
 			AssertExact(0, HS_RunSyntheticInputTransaction(Payload, () => 0))
@@ -111,7 +111,7 @@ _SYE_Events() {
 		AssertExact("drop half() | ask shortcut_resets_word | new word(7,1,1) | HotstringBuffers: Ctrl+A: new word (hotstrings.shortcut_resets_word).", _SYE_Told(Calls), "the field is empty")
 		State.Reset := false
 		AssertTrue(HS_ApplyEventWordReset("arrow_resets_word", "Left") == false)
-		AssertExact("drop half() | ask arrow_resets_word | caret() | HotstringBuffers: Left: hotstrings.arrow_resets_word is off — the word stays open.", _SYE_Told(Calls))
+		AssertExact("drop half() | ask arrow_resets_word | caret() | typography() | HotstringBuffers: Left: hotstrings.arrow_resets_word is off — the word stays open.", _SYE_Told(Calls))
 	}
 	try _SYE_With(Body)
 	finally _PrefixFocusedControlToken := Saved

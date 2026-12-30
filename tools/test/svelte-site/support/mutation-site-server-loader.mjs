@@ -17,7 +17,7 @@
 import { registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import repoPaths from '../../../lib/repo-paths.cjs';
-import { loadAsset, resolveOutside } from './site-vite-imports.mjs';
+import { loadAsset, resolveOutside, withGlob } from './site-vite-imports.mjs';
 
 const SERVER_FOLDER = `/${repoPaths.rel('site.lib')}/server/`;
 const SCHEME = 'site-fake:';
@@ -63,11 +63,8 @@ registerHooks({
 		const parsed = new URL(url);
 		const instance = parsed.searchParams.get('instance');
 		if (!parsed.pathname.includes(SERVER_FOLDER) || instance === null) return result;
-		const source = String(result.source).replaceAll(
-			'import.meta.glob(',
-			`globalThis.__siteFakes.get('${instance}').glob(`
-		);
-		return { ...result, source };
+		const glob = `globalThis.__siteFakes.get('${instance}').glob`;
+		return { ...result, source: withGlob(result.source, glob) };
 	}
 });
 

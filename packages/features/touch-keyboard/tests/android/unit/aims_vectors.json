@@ -1,0 +1,93 @@
+{
+	"_comment": "Where the areas of the keys go once the fingers are known, on every phone keyboard. touches: how far from the middle of a key it was touched, in keys and in rows, and how many times. areas: how far each key then moves, to a hundredth.",
+	"cases": [
+		{
+			"name": "too few touches move nothing",
+			"touches": [
+				{
+					"code": "KeyF",
+					"dx": 0.3,
+					"dy": 0.2,
+					"times": 199
+				}
+			],
+			"areas": {
+				"KeyF": [0, 0],
+				"KeyD": [0, 0]
+			}
+		},
+		{
+			"name": "the keyboard follows its habit, a key its own",
+			"touches": [
+				{
+					"code": "KeyF",
+					"dx": 0.2,
+					"dy": 0.1,
+					"times": 150
+				},
+				{
+					"code": "KeyD",
+					"dx": -0.1,
+					"dy": 0,
+					"times": 50
+				}
+			],
+			"areas": {
+				"KeyF": [0.1812, 0.0938],
+				"KeyD": [0.0125, 0.0375],
+				"KeyJ": [0.125, 0.075]
+			}
+		},
+		{
+			"name": "no area goes too far",
+			"touches": [
+				{
+					"code": "KeyF",
+					"dx": 0.6,
+					"dy": -0.7,
+					"times": 200
+				}
+			],
+			"areas": {
+				"KeyF": [0.3, -0.3],
+				"KeyD": [0.3, -0.3]
+			}
+		},
+		{
+			"name": "what falls further says nothing",
+			"touches": [
+				{
+					"code": "KeyF",
+					"dx": 1.2,
+					"dy": 0,
+					"times": 300
+				}
+			],
+			"areas": {
+				"KeyF": [0, 0]
+			}
+		},
+		{
+			"name": "a new habit replaces an old one",
+			"touches": [
+				{
+					"code": "KeyF",
+					"dx": 0,
+					"dy": 0,
+					"times": 200
+				},
+				{
+					"code": "KeyF",
+					"dx": 0.2,
+					"dy": 0,
+					"times": 200
+				}
+			],
+			"areas": {
+				"KeyF": [0.1266, 0.0],
+				"KeyD": [0.1266, 0.0],
+				"KeyJ": [0.1266, 0.0]
+			}
+		}
+	]
+}

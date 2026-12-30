@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Missed Hotstring Opportunity Corpus (hotstring-reminder)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/opportunity_vectors.json, the cases
+; Replays common/tests/corpus/hotstrings/opportunity.cases.json, the cases
 ; macOS and Linux replay through the shared matcher, through the AutoHotkey
 ; port: which trigger a text typed by hand could have been typed with, and how
 ; much of the line it covers. The index is built one entry at a time and in one
@@ -14,7 +14,7 @@
 
 _CHO_Corpus() {
 	static Corpus := JsonParse(FileRead(A_ScriptDir
-		. "\..\..\common\tests\corpus\hotstrings\opportunity_vectors.json", "UTF-8"))
+		. "\..\..\common\tests\corpus\hotstrings\opportunity.cases.json", "UTF-8"))
 	return Corpus
 }
 

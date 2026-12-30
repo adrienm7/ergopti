@@ -175,8 +175,7 @@
 						"label": "Code",
 						"help": "En abrégé, le mot se lit au fur et à mesure et se fixe avec l’espace",
 						"choices": "choices.brailleCode",
-						"default": "fr",
-						"platforms": ["android"]
+						"default": "fr"
 					},
 					{
 						"type": "slider",
@@ -2562,7 +2561,7 @@
 			},
 			{
 				"title": "Raccourcis vers une action",
-				"help": "Ctrl ou Alt avec une touche, ou deux modificateurs appuyés puis relâchés ensemble, font une action du clavier. L’application ne reçoit plus ce raccourci.",
+				"help": "Ctrl ou Alt avec une touche, deux modificateurs appuyés puis relâchés ensemble, plusieurs appuis rapides ou des touches l’une après l’autre, comme Ctrl + K puis S : chacun peut faire une action du clavier. L’application ne reçoit plus ce raccourci.",
 				"when": {
 					"id": "physical",
 					"in": [true]
@@ -2578,6 +2577,44 @@
 					{
 						"type": "slot",
 						"slot": "shortcuts",
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "sequences",
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "sequencesTap",
+						"more": true,
+						"label": "Entre deux appuis rapides, au plus",
+						"unit": " ms",
+						"default": 300,
+						"min": 200,
+						"max": 500,
+						"step": 50,
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "sequencesNext",
+						"more": true,
+						"label": "Attendre la touche suivante",
+						"unit": " ms",
+						"default": 1500,
+						"min": 1000,
+						"max": 5000,
+						"step": 500,
 						"when": {
 							"id": "shortcuts",
 							"in": [true]

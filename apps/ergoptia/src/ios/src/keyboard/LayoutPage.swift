@@ -77,7 +77,7 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	}
 
 	override var foundHeight: CGFloat { LayoutPage.foundRows * PageView.target }
-	override var leastHeight: CGFloat { UIScreen.main.bounds.height * LayoutPage.tall }
+	override var leastHeight: CGFloat { screen.height * LayoutPage.tall }
 
 	private func dress(_ button: UIButton, _ symbol: String, id: String, _ menu: Menu) {
 		var configuration = UIButton.Configuration.plain()

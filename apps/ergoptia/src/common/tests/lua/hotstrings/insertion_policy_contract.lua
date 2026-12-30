@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Insertion Policy Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/insertion_policy_vectors.json through
+--- Replays common/tests/corpus/hotstrings/insertion_policy.cases.json through
 --- `hotstrings.engine.matcher.insertion_policy` and the shipped data on macOS and
 --- Linux: every vector of the three systems, so a rule that only another driver
 --- reads still fails here. The driver's own suites tie its output path to the plan.
@@ -35,12 +35,12 @@ end
 
 --- @param helpers table Driver test helpers.
 return function(helpers)
-	local corpus = shared_json("tests/corpus/hotstrings/insertion_policy_vectors.json")
+	local corpus = shared_json("tests/corpus/hotstrings/insertion_policy.cases.json")
 	local vocabulary = shared_json("shortcuts/data/actions/send_keys.json")
 	local Policy = require("hotstrings.engine.matcher.insertion_policy")
 	local SendInput = require("platform.input.send_input")
 	assert(#corpus.vectors == VECTOR_COUNT,
-		"insertion_policy_vectors.json holds " .. #corpus.vectors .. " vectors, the contract expects " .. VECTOR_COUNT)
+		"insertion_policy.cases.json holds " .. #corpus.vectors .. " vectors, the contract expects " .. VECTOR_COUNT)
 
 	helpers.describe("shared insertion policy vectors", function()
 		for _, vector in ipairs(corpus.vectors) do

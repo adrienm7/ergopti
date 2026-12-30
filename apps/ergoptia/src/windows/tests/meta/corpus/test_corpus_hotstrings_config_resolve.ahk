@@ -4,13 +4,13 @@
 ; MODULE: Hotstrings Config Resolve Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the shared cross-driver corpus from
-; common/tests/corpus/hotstrings/config_resolve_vectors.json and validates
+; common/tests/corpus/hotstrings/config_resolve.cases.json and validates
 ; the AHK resolution cascade (HotstringsResolve,
 ; hotstrings/engine/catalogue/catalogue.ahk) against it — proving
 ; delay/color/show_tooltip/priority precedence (user_section > user_category >
 ; toml_section > toml_category) matches the macOS driver bit for bit.
 ; The base expansion delay and the offsets of it are covered by the second
-; corpus, base_delay_vectors.json (section 4 below).
+; corpus, base_delay.cases.json (section 4 below).
 ;
 ; Reuses the _HCfgTestReset / _HCfgTestSeedToml fixture helpers from
 ; unit/hotstrings/engine/catalogue/test_config.ahk (must load before this file — see run_all.ahk).
@@ -31,7 +31,7 @@
 ; ============================================
 
 _CorpusHCfg_Parse() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\config_resolve_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\config_resolve.cases.json"
 	if !FileExist(Path) {
 		return ""
 	}
@@ -155,7 +155,7 @@ Test("hotstrings config resolve corpus — HotstringsResolve matches every vecto
 ; ============================================
 
 _CorpusBaseDelay_Parse() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\base_delay_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\base_delay.cases.json"
 	Assert(FileExist(Path), "the base delay corpus must exist")
 	return JsonParse(FileRead(Path, "UTF-8"))
 }

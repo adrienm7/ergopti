@@ -121,6 +121,12 @@ class HookDispatcher {
 	; counted under one blank name, which left the per-keystroke cost unattributed.
 	static _subscriber_names := Map()
 
+	; "<event or tracker>:<message>" → tick of the last report of that fault, for the
+	; subscribers and for the tap-hold trackers.
+	; Cap: .Count >= 256 triggers .Clear() before each .Has(sig) de-dup.
+	static _err_cache := Map()
+	static _track_err_cache := Map()
+
 	; Live InputHook instance, or false when not yet started / after Stop().
 	; Using false (not unset) so `_ih is InputHook` never throws on first boot
 	; or after a Stop()/Start() cycle — `unset` makes the property unreadable
@@ -244,7 +250,6 @@ class HookDispatcher {
 	; @param event_type {String} The event type to dispatch.
 	; @param args* Variadic — forwarded as-is to each subscriber.
 	static Dispatch(event_type, args*) {
-		static _err_cache := Map()  ; Cap: .Count >= 256 triggers .Clear() before each .Has(sig) de-dup
 		; Native Suspend only disarms hotkeys/hotstrings — this InputHook fan-out
 		; keeps firing while paused, driving the LLM bridge and keystats. Gate the
 		; whole shared pipeline here so « pause = tout éteint » in one place.
@@ -272,6 +277,7 @@ class HookDispatcher {
 			try {
 				cb(args*)
 			} catch as e {
+				_err_cache := HookDispatcher._err_cache
 				sig := event_type . ":" . e.Message
 				now := A_TickCount
 				if (_err_cache.Count >= 256)
@@ -312,7 +318,7 @@ class HookDispatcher {
 	; (§5.3: never swallow without at minimum a log). Throttle by signature exactly like
 	; Dispatch's _err_cache: one warning per fault signature per 60 s.
 	static _TrackFault(Label, e) {
-		static _track_err_cache := Map()
+		_track_err_cache := HookDispatcher._track_err_cache
 		sig := Label . ":" . e.Message
 		now := A_TickCount
 		if (_track_err_cache.Count >= 256)
@@ -555,9 +561,7 @@ class HookDispatcher {
 		; live; without this guard a retry would create a SECOND InputHook racing
 		; the first for the key stream — the multi-hook contention this module
 		; exists to prevent.
-		if HookDispatcher._ih is InputHook {
-			ih := HookDispatcher._ih
-		} else {
+		if !(HookDispatcher._ih is InputHook) {
 			; Construction/configuration/.Start() is guarded — symmetric with the
 			; safe-hotkey-wrapper pattern used for the mouse hotkeys below. Contested
 			; low-level hook creation (RDP, another AHK/accessibility tool,
@@ -734,6 +738,8 @@ class HookDispatcher {
 		; fan-out table. Without this a Stop()/Start() cycle would inherit the
 		; previous (possibly stale) subscribers and double-fire every event.
 		HookDispatcher._subscribers := Map()
+		; Their names too: a kept one would name the cost of a later, unnamed subscriber.
+		HookDispatcher._subscriber_names := Map()
 
 		HookDispatcher._started := false
 		LoggerSuccess("HookDispatcher", "Unified hook dispatcher stopped.")

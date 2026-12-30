@@ -83,6 +83,15 @@ function commitMove({ root, write, commit }) {
 	return moved;
 }
 
+/** Commits an image, then an edit of its copy only, whose commit is returned. */
+function commitImage({ root, write, commit }) {
+	write('pkg/catalog/icon.png', 'a\0');
+	writeMounts(root, MOUNTS);
+	commit('an image');
+	write('app/data/icon.png', 'b\0');
+	return commit('edit its copy');
+}
+
 withScratchRepository((repository) => {
 	const { root, git, write, remove } = repository;
 	commitMove(repository);
@@ -237,6 +246,42 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 		rangeMismatches(root, `${moved}..${orphan}`).map((found) => [found.commit, found.file]),
 		[[orphan, 'app/engine/core.lua']]
 	);
+});
+
+// Two copies of one added line are two lines to carry over, and a deleted copy is lost
+// even when the same commit edits the package file.
+withScratchRepository((repository) => {
+	const { root, write, remove, commit } = repository;
+	const pair = ['app/engine/core.lua', 'pkg/src/common/core.lua'];
+	commitMove(repository);
+	write('app/engine/core.lua', 'one\ntwice\ntwice\n');
+	const edited = commit('add a line twice, in the copy only');
+	const range = `${edited}^..HEAD`;
+	write('pkg/src/common/core.lua', 'one\ntwice\n');
+	writeMounts(root, MOUNTS);
+	commit('carry over one of them');
+	assert.deepEqual(files(rangeMismatches(root, range)), [pair]);
+	write('pkg/src/common/core.lua', 'one\n');
+	writeMounts(root, MOUNTS);
+	commit('and back');
+	write('pkg/src/common/core.lua', 'one\ntwice\ntwice\n');
+	writeMounts(root, MOUNTS);
+	commit('carry over both');
+	assert.deepEqual(rangeMismatches(root, range), []);
+
+	// A file that is no text has no line to compare: any edit of its package file carries it.
+	const image = commitImage(repository);
+	assert.deepEqual(files(rangeMismatches(root, `${image}^..HEAD`)), [
+		['app/data/icon.png', 'pkg/catalog/icon.png']
+	]);
+	write('pkg/catalog/icon.png', 'b\0');
+	commit('carry the image over');
+	assert.deepEqual(rangeMismatches(root, `${image}^..HEAD`), []);
+
+	remove('app/engine/core.lua');
+	write('pkg/src/common/core.lua', 'three\n');
+	const deleted = commit('delete the copy, edit the package file');
+	assert.deepEqual(files(rangeMismatches(root, `${deleted}^..HEAD`)), [pair]);
 });
 
 // A refused command line, and git's own words when it fails.

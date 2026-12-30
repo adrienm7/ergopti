@@ -30,27 +30,6 @@ const WRAPS_DATA = {
 	]
 };
 
-const STEPS = 'workflows/catalog/common/steps.json';
-const STEPS_DATA = {
-	schema_version: 1,
-	limits: { workflows_max: 2, steps_max: 3, name_bytes: 4 }
-};
-// The times of the statistics and of the workflows are those of the computers.
-const TIMING = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
-const TIMING_DATA = `[workflows]
-wait_max_ms = 5
-
-[keystats]
-think_pause_ms = 5
-wpm_window_ms = 6
-wpm_min_duration_ms = 7
-wpm_idle_reset_ms = 8
-wpm_chars_per_word = 9
-
-[hotstrings]
-shifted_signs_per_trigger = 10
-`;
-
 /** The two numbers a real tool packs the names of the emojis with: another width would read them wrong. */
 const TUNING = JSON.parse(
 	fs.readFileSync(
@@ -74,6 +53,8 @@ const SHARED = {
 	texts: { stats: { empty: 'Rien' } },
 	mail: { most: 1 },
 	chords: { least: 2 },
+	drawn: { elision: 20 },
+	strikes: { kind: 'Which one' },
 	loops: { letters: ['a'] },
 	dates: { on: true },
 	caps_word: { ends: [' '] },
@@ -100,6 +81,22 @@ const PAGES = {
 };
 
 /**
+ * What the texts of the shortcuts and of the workflows are made of, as it is: their rules hold these files to one
+ * another, so stand-ins would only repeat them.
+ */
+const REAL = [
+	['shortcuts', 'catalog/common/shortcut_sequences.json'],
+	['workflows', 'catalog/common/steps.json'],
+	['workflows', 'catalog/common/phone.json'],
+	['actions', 'catalog/common/send_keys.json'],
+	['actions', 'catalog/common/modifier_chords.json'],
+	['actions', 'catalog/common/slot_roles.json'],
+	['i18n.package', 'locales/fr.json'],
+	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
+	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
+];
+
+/**
  * Plants every shared data file of the sandbox.
  * @param {Function} plant The sandbox's writer.
  * @param {object[]} families The hotstring families offered, each {id, on}.
@@ -111,8 +108,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
-	json(STEPS, STEPS_DATA);
-	plant(TIMING, TIMING_DATA);
+	for (const [id, file] of REAL)
+		plant(`${id}/${file}`, fs.readFileSync(repoPaths.abs(id, file), 'utf8'));
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

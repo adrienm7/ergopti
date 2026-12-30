@@ -87,6 +87,10 @@ assert.throws(
 		),
 	/both land on p\/code\/common\/a\.lua/
 );
+assert.throws(
+	() => assignFiles([...SPLIT, { from: 'app/win', to: 'code/other' }], 'p', TRACKED),
+	/app\/win\/f\/engine\/x\.ahk: taken by two move rules/
+);
 
 assert.deepEqual(mountsOf(SPLIT, 'f'), [
 	{ to: 'app/common/f/data', from: ['{f}/catalog/common', '{f}/code/windows/data'] },
@@ -207,6 +211,12 @@ for (const kept of [
 ])
 	assert.equal(prose(kept), kept, 'only whole moved paths are rewritten');
 
+// A file from outside the app has no short form.
+assert.equal(
+	rewriteProse('`lib/a.lua` and `a.lua`', [{ from: 'lib/a.lua', to: 'pkg/a.lua' }], [], 'app'),
+	'`pkg/a.lua` and `a.lua`'
+);
+
 const moved = new Map(files.map(({ from, to }) => [from, to]));
 assert.equal(
 	repointQuoted('["app/win/f/engine/x.ahk", "app/win/f/engine/x.ahk2"]', moved),
@@ -230,6 +240,16 @@ assert.deepEqual(rekey(baseline, moved), {
 	note: 'n',
 	files: { 'app/z': 1, 'pkg/f/code/windows/data/b.ahk': { slash: 2 } }
 });
+assert.deepEqual(
+	Object.keys(rekey({ 'app/win/f/engine/x.ahk': 1, 'bin/a': 2, zed: 3 }, moved)),
+	['bin/a', 'pkg/f/code/windows/engine/x.ahk', 'zed'],
+	'a sorted table stays sorted'
+);
+assert.deepEqual(
+	Object.keys(rekey({ z: 1, 'app/common/f/data/b.ahk': 2, a: 3 }, moved)),
+	['z', 'pkg/f/code/windows/data/b.ahk', 'a'],
+	'a table in no order keeps its own'
+);
 assert.equal(rekey({ files: { 'app/z': 1 } }, moved), null);
 assert.equal(rekey({ budget: 3 }, moved), null);
 assert.deepEqual(

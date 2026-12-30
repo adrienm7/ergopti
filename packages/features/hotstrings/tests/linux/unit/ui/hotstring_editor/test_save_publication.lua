@@ -152,6 +152,16 @@ helpers.describe("hotstring editor save the writer cannot account for", function
 		end)
 	end)
 
+	helpers.it("keeps the comments and the layout the user wrote in the file", function()
+		World.with(function(w)
+			w.put(World.SOURCE:gsub("%[english%]", "# My own note\n[english]"))
+			opened(w)
+			helpers.assert_eq(w.save(), { saved = true })
+			helpers.assert_true(w.read():find("# My own note", 1, true) ~= nil, w.read())
+			helpers.assert_true(w.read():find('"abc"', 1, true) ~= nil, w.read())
+		end)
+	end)
+
 	helpers.it("saves again over its own bytes, keeping the rows' identities", function()
 		World.with(function(w)
 			opened(w)

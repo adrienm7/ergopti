@@ -6,7 +6,7 @@
 ; Types the result of a sum right after its « = » (hotstrings.typed_sums_enabled):
 ; « 12 + 30 = » becomes « 12 + 30 = 42 », « 12+30= » becomes « 12+30=42 ». The rule
 ; is a port of common/hotstrings/engine/matcher/typed_sum.lua, held to the same vectors,
-; common/tests/corpus/hotstrings/typed_sum_vectors.json.
+; common/tests/corpus/hotstrings/typed_sum.cases.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Numbers, + − × ÷ and their look-alikes, parentheses and percents, in their

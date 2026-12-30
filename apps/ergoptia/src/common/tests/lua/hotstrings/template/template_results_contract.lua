@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Template Results Contract
 --- DESCRIPTION:
---- Replays template_results_vectors.json through the shared Lua engine for the macOS and
+--- Replays template_results.cases.json through the shared Lua engine for the macOS and
 --- Linux suites: which entries with several results load, what a draw takes after
 --- the last one, and what the list shows of a result before it is chosen.
 --- ==============================================================================
@@ -12,7 +12,7 @@ local M = {}
 
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
---- @param corpus_path string Absolute path of template_results_vectors.json.
+--- @param corpus_path string Absolute path of template_results.cases.json.
 --- @param registry_path string Absolute path of template_variables.json.
 --- @param driver string The driver's name, for the case titles.
 function M.register(helpers, corpus_path, registry_path, driver)

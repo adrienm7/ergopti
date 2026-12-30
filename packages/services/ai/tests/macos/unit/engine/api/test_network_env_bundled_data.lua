@@ -101,6 +101,25 @@ helpers.describe("network environment bundled data", function()
 		end
 	end)
 
+	helpers.it("answers why a folder stands where a data file should be, and logs no path itself", function()
+		with_bundle({}, function(env, root)
+			local folder = root .. "/.." .. DATA
+			for _, name in ipairs({ "route_origins.json", "proxy_auth_relay.json" }) do
+				assert(os.execute("mkdir -p '" .. folder .. name .. "'"))
+			end
+			local Logger = require("core.logger.engine.logger")
+			local log, errors = Logger.error, 0
+			Logger.error = function() errors = errors + 1 end
+			local ok, err = pcall(function()
+				refusal("the shared route inventory is unreadable", env.route_origins("uv"))
+				refusal("the relay contract is unreadable", env.proxy_auth_relay())
+			end)
+			Logger.error = log
+			if not ok then error(err, 0) end
+			helpers.assert_eq(errors, 0, "the caller words the refusal")
+		end)
+	end)
+
 	helpers.it("takes only a positive number as the lookup budget", function()
 		for _, case in ipairs({ { "0.5", 0.5 }, { "7", 7 }, { "0" }, { "-1" }, { '"20"' }, { "null" } }) do
 			with_bundle({ ["route_origins.json"] = '{"route_lookup_budget_seconds":' .. case[1] .. "}" }, function(env)

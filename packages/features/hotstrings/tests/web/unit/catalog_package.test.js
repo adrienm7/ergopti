@@ -16,9 +16,9 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCatalog } from '../../../src/node/catalog.js';
-import { readCatalogueFile } from './repo.js';
+import { readCatalogueFile, repoPaths } from './repo.js';
 
 const { parse } = createRequire(import.meta.url)('smol-toml');
 const PACKAGE = fileURLToPath(new URL('../../../', import.meta.url));
@@ -151,4 +151,30 @@ test('an output that presses a key is refused, never given as text', (t) => {
 		const entry = `"k" = { output = "${output}", is_word = true, auto_expand = true, is_case_sensitive = false }`;
 		assert.throws(() => plant(t, entry).readSection('words.here'), /words\.here presses a key/);
 	}
+});
+
+/** Lays the catalog out as the packer does: its files, then those its package.json includes. */
+function install(t) {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'installed-catalog-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const source = path.join(PACKAGE, 'catalog');
+	fs.cpSync(source, root, { recursive: true });
+	const { include } = readJson(source, 'package.json').publishConfig;
+	for (const [target, owned] of Object.entries(include)) {
+		const [, id, rest] = /^\{([^}]+)\}\/(.+)$/.exec(owned) ?? [];
+		const from = id ? repoPaths.abs(id, ...rest.split('/')) : path.join(source, owned);
+		fs.mkdirSync(path.dirname(path.join(root, target)), { recursive: true });
+		fs.copyFileSync(from, path.join(root, target));
+	}
+	const { exports } = readJson(source, 'package.json').publishConfig;
+	return import(pathToFileURL(path.join(root, exports['.'].default)).href);
+}
+
+test('the installed entry reads the files beside it as the repository does', async (t) => {
+	const installed = await install(t);
+	assert.deepEqual(installed.listSections(), catalog.listSections());
+	assert.deepEqual(installed.listSections('fr'), catalog.listSections('fr'));
+	const [{ id }] = catalog.listSections('fr');
+	assert.deepEqual(installed.readSection(id), catalog.readSection(id));
+	assert.throws(() => installed.readSection('nothing'), /unknown section « nothing »/);
 });

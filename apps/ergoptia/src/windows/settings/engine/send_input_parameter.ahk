@@ -278,7 +278,7 @@ _SendKeysReadOutputGroup(Inner, &Text, &Entry, &Count) {
 }
 
 ; Parses a hotstring output into what it types and what it presses. The grammar is
-; the rule of common/tests/corpus/hotstrings/output_token_vectors.json; the macOS
+; the rule of common/tests/corpus/hotstrings/output_token.cases.json; the macOS
 ; and Linux drivers replay the same vectors against common/platform/input.
 ; @param {String} Value The output as the TOML holds it.
 ; @returns {Map} "tokens", an ordered Array of Map("kind", "text", "value", ...)

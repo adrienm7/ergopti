@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.expander_world")
+local Ledger = require("tests.support.hotstrings.worlds.expander_ledger_world")
 local Fixture = require("tests.support.template_fixture")
 
 --- A world where « ab » fired while a longer hotstring was still possible.
@@ -67,6 +68,20 @@ helpers.describe("a longer hotstring over a shorter one", function()
 				helpers.assert_eq(w.erased[#w.erased], erased, tostring(ignored))
 			end)
 		end
+	end)
+end)
+
+helpers.describe("a protected word whose letters come back", function()
+	helpers.it("forgets the context the prediction read before them", function()
+		Ledger.with(function(w)
+			w.add("ab", "X", { auto_expand = true })
+			w.add("abc", "abc", { auto_expand = true, final_result = true })
+			helpers.assert_eq(w.type("ab"), true)
+			local before = Ledger.count(w, "context_reset")
+			helpers.assert_eq(w.type("c"), true)
+			helpers.assert_eq(w.typed[#w.typed], "abc")
+			helpers.assert_eq(Ledger.count(w, "context_reset"), before + 1)
+		end)
 	end)
 end)
 

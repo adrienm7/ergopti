@@ -248,3 +248,23 @@ _WIN_SupersededAcquisition() {
 }
 Test("window info: a superseded acquisition is released and not cached (window-info-process)",
 	_WIN_WithCache.Bind(_WIN_SupersededAcquisition))
+
+; While one process is read, a reset and the reading of another process both end.
+_WIN_OvertakenAcquisition() {
+	Closed := []
+	Acquire(ProcessId) {
+		if (ProcessId == 4300) {
+			_WIResetFocusProcessCache()
+			AssertEqual("app4200.exe", _WIReadProcessIdentityCached(4200).name)
+		}
+		return { name: "app" . ProcessId . ".exe", process_id: ProcessId, process_handle: ProcessId + 5000 }
+	}
+	WIFocusProcessCache.acquire_fn := Acquire
+	WIFocusProcessCache.close_fn := (Handle) => (Closed.Push(Handle), true)
+	AssertFalse(_WIReadProcessIdentityCached(4300), "an older reading never replaces a newer one")
+	AssertEqual(4200, WIFocusProcessCache.process_id)
+	AssertEqual(1, Closed.Length)
+	AssertEqual(9300, Closed[1])
+}
+Test("window info: a reading overtaken by another is refused (window-info-process)",
+	_WIN_WithCache.Bind(_WIN_OvertakenAcquisition))

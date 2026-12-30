@@ -56,7 +56,8 @@ function selfCheck() {
 			'a = p.getBoolean("caps", false);',
 			'b = p.getInt("space", KeyboardView.SPACE);',
 			'c = p.getBoolean("caps", Shared.Defaults.CAPS);',
-			'd = p.getBoolean("other", true);'
+			'd = p.getBoolean("other", true);',
+			'e = p.getBoolean("caps", true);'
 		].join('\n'),
 		'Fixture.java',
 		defaults
@@ -73,8 +74,14 @@ function selfCheck() {
 	);
 	assert.deepEqual(found.values, [
 		['caps', 'false'],
-		['other', 'true']
+		['other', 'true'],
+		['caps', 'true']
 	]);
+	assert.deepEqual(
+		found.literal.map(({ line }) => line),
+		[1, 5],
+		'a literal that agrees is a copy all the same'
+	);
 }
 
 /** Copies per file, by its path below the Android sources: literals and hand constants together. */

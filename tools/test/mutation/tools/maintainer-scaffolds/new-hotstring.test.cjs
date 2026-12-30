@@ -46,7 +46,7 @@ const line = (flags) =>
 
 test('a pack is named by language and file', () => {
 	assert.match(PACK, /features\/hotstrings\/catalog\/languages\/french\/magic_key\.toml$/);
-	assert.match(VECTORS, /hotstrings\/tests\/common\/unit\/catalogue_regression_vectors\.json$/);
+	assert.match(VECTORS, /hotstrings\/tests\/common\/unit\/catalogue_regression\.cases\.json$/);
 	for (const bad of ['french', 'French/a', 'fr/a/b', '../x', 'x french/a', 'french/a.toml', ''])
 		assert.throws(() => hotstring.packPath(bad), {
 			message: `pack « ${bad} »: write <language>/<file>, such as french/magickey`
@@ -149,6 +149,7 @@ test('a vectors file whose list cannot be found or extended is refused', () => {
 	at('{"vectors":[{"id":"a"}]}', 'the end of the vectors list was not found');
 	// Without the marker, a text ending in « } » must still not be cut.
 	at('{"vectors":[{"id":"a"}],"x":{}}', 'the end of the vectors list was not found');
+	at('{"vectors":[{"id":"a"}]}\n', 'the end of the vectors list was not found');
 	at('{\n\t"vectors": [\n\t]\n}\n', 'the end of the vectors list was not found');
 	const other = '{\n\t"vectors": [],\n\t"other": [\n\t\t{}\n\t]\n}\n';
 	at(other, 'the vector was not appended to the vectors list');

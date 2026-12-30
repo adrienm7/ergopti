@@ -38,6 +38,18 @@ helpers.describe("odd answers of the system (macOS)", function()
 		end)
 	end)
 
+	helpers.it("end a query whose helper answered before its start and exited during it", function()
+		NativeFixture.with(function(f)
+			local handle, outcome = f.revalidate()
+			f.tasks[1].emit("Q1 REFUSED 5\n", "")
+			helpers.assert_eq(outcome.calls, 0, "the process has not ended yet")
+			f.on_start = function(task) task.settle() end
+			handle.start()
+			helpers.assert_eq({ outcome.calls, outcome.success, handle.isSettled() }, { 1, false, true })
+			helpers.assert_eq(f.native.available(), true, "the next query is not held back")
+		end)
+	end)
+
 	helpers.it("forget who waited for a query that ended", function()
 		NativeFixture.with(function(f)
 			f.wires.WIRE = f.packet()

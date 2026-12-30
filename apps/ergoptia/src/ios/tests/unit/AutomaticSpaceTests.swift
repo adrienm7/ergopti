@@ -14,7 +14,7 @@ final class AutomaticSpaceTests: XCTestCase {
 
 	/// The cases, each with what it does not say itself.
 	private func cases() throws -> [[String: Any]] {
-		let corpus = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("automatic_space_vectors.json")) as? [String: Any])
+		let corpus = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("automatic_space.cases.json")) as? [String: Any])
 		let defaults = try XCTUnwrap(corpus["defaults"] as? [String: Any])
 		return try XCTUnwrap(corpus["vectors"] as? [[String: Any]]).map { defaults.merging($0) { $1 } }
 	}
@@ -27,7 +27,7 @@ final class AutomaticSpaceTests: XCTestCase {
 				hotstring.trigger + Hotstrings.magic, hotstring.output, [.wordStart, .immediate], priority: Hotstrings.ownPriority)
 		}
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(),
+			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(),
 			words: try Fixtures.words(offered: [isFrench ? "fr" : "en"]), target: field)
 		typist.options.correction = .off
 		return typist

@@ -11,7 +11,7 @@ final class Selected {
 
 	static final String ON = "selected";
 	/** A longer text is left alone: it would be read again at each move of the selection. */
-	private static final int LONGEST = 5000;
+	private static final int LONGEST = Shared.Typing.SELECTION_LONGEST;
 	/** How much of the text the bar recalls, beside the way out. */
 	private static final int SHOWN = 16;
 	private static final char NO_BREAK = '\u00a0';
@@ -82,12 +82,20 @@ final class Selected {
 		String next = Words.recased(s);
 		if (!next.equals(s)) change(
 			l,
-			next.equals(Words.small(s)) ? "abc" : next.equals(Words.capitals(s)) ? "ABC" : "Abc",
+			next.equals(Words.small(s))
+				? Shared.Typing.SELECTION_SMALL
+				: next.equals(Words.capitals(s))
+					? Shared.Typing.SELECTION_CAPITALS
+					: Shared.Typing.SELECTION_TITLED,
 			next
 		);
-		change(l, quoted(s).length() < s.length() ? "Sans « »" : "« »", quoted(s));
-		if (!tidy(s).equals(s)) change(l, "Espaces", tidy(s));
-		if (!bare(s).equals(s)) change(l, "é → e", bare(s));
+		change(
+			l,
+			quoted(s).length() < s.length() ? Shared.Typing.SELECTION_UNQUOTED : Shared.Typing.SELECTION_QUOTED,
+			quoted(s)
+		);
+		if (!tidy(s).equals(s)) change(l, Shared.Typing.SELECTION_SPACES, tidy(s));
+		if (!bare(s).equals(s)) change(l, Shared.Typing.SELECTION_ACCENTS, bare(s));
 		return true;
 	}
 

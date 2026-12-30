@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4065,
-		"total": 17430,
-		"complex_function": 2992,
-		"dead_export": 378,
+		"total": 17425,
+		"complex_function": 2991,
+		"dead_export": 376,
 		"long_function": 4862,
 		"duplicate_block": 3284,
-		"long_file": 5607,
+		"long_file": 5605,
 		"import_cycle": 307
 	},
 	"files": {
@@ -3402,7 +3402,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua": {
-			"complex_function": 12,
+			"complex_function": 11,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 23,
@@ -4129,7 +4129,7 @@
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/shortcuts.lua": {
 			"complex_function": 5,
 			"duplicate_block": 2,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
@@ -4143,7 +4143,6 @@
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 2
@@ -8740,7 +8739,7 @@
 		"packages/features/shortcuts/src/macos/engine/bindings.lua": {
 			"complex_function": 4,
 			"import_cycle": 1,
-			"long_file": 7,
+			"long_file": 6,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/macos/engine/init.lua": {
@@ -12762,7 +12761,6 @@
 		},
 		"tools/audit/structure/repin.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/audit/structure/rules.cjs": {

@@ -32,6 +32,7 @@ const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
+const { lighten } = require('./class-files.cjs');
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
@@ -39,9 +40,12 @@ const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const SOURCES = path.join('src', 'keyboard');
-/** The engines of the packages: the words and the tap-hold keys, each with its generated part. */
-const ENGINES = ['dictionary.package', 'tap_hold.package'].flatMap((id) =>
-	['src', '_generated'].map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
+/** The engines of the packages: the words, the tap-hold keys and the shortcuts, each with its generated part. */
+const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].flatMap((id) =>
+	['src', '_generated']
+		.map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
+		// An engine whose tables are read, not written.
+		.filter((folder) => fs.existsSync(folder))
 );
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
@@ -211,13 +215,16 @@ function main() {
 		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
-		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
+		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8'],
+		// The last Java that dalvik-exchange reads.
+		...['--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
 		...sources
 	]);
 	refuseLambdas(path.join(OUT, 'classes'));
+	lighten(path.join(OUT, 'classes'), path.join(OUT, 'light'));
 	run('dalvik-exchange', [
-		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
+		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/light']
 	]);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
 	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.

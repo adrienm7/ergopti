@@ -2100,10 +2100,10 @@ final class KeyboardView extends View {
 				if (full && !e.behind) continue;
 				float pic = e.picture == null ? 0 : (high - 2 * over) * PICTURE_WIDE;
 				if (e.icon != null) pic = tall;
-				// Only the hotstring that the star key writes right now wears its colors and its sign; what Space will write, those
-				// of Enter and the sign of Space. What was typed is only recalled when the user asks for it.
-				boolean magic = e.starred();
-				boolean named = magic || e.sure,
+				// Only what the star key writes right now wears its colors and its sign; what Space will write, those of Enter
+				// and the sign of Space. What was typed is only recalled when the user asks for it.
+				boolean magic = e.byStar();
+				boolean named = magic || e.bySpace(),
 					recalled = e.left != null && prefs().getBoolean("tipInput", Shared.Defaults.TIP_INPUT),
 					signed = named && !(magic && recalled);
 				int starFill = star.bare ? colors.special : star.fill,
@@ -2155,7 +2155,21 @@ final class KeyboardView extends View {
 					at += number;
 				}
 				if (!from.isEmpty()) text(c, from, at + fw / 2, r.centerY(), TIP_TEXT * dp, sw, ink, false);
-				text(c, s, at + fw + lw / 2, r.centerY(), TIP_TEXT * dp, sw, ink, false);
+				// The end that the key adds is gray, beside the letters typed.
+				int stands = Math.min(e.stands, s.length());
+				String added = s.substring(stands);
+				float aw = added.isEmpty() ? 0 : tipWidth(added);
+				text(c, s.substring(0, stands), at + fw + (lw - aw) / 2, r.centerY(), TIP_TEXT * dp, sw, ink, false);
+				if (aw > 0) text(
+					c,
+					added,
+					at + fw + lw - aw / 2,
+					r.centerY(),
+					TIP_TEXT * dp,
+					sw,
+					Palette.added(ink, back),
+					false
+				);
 				pills.add(r);
 				RectF touch = made(boxesMade, tipBoxes.size());
 				touch.set(r.left - across / 2, top, r.right + across / 2, bottom);
@@ -2356,12 +2370,12 @@ final class KeyboardView extends View {
 			p.setColor(fill);
 			c.drawRoundRect(r, corner, corner, p);
 			c.restore();
-			p.setColor(Palette.mix(fill, ink, .35f));
+			p.setColor(Palette.mix(fill, ink, Shared.Tuning.PALETTE_EDGE_OFFER));
 			c.drawRect(r.left + side - dp, r.top, r.left + side, r.bottom, p);
 		} else if (cap) {
 			RectF k = new RectF(x - side / 2, r.centerY() - side / 2, x + side / 2, r.centerY() + side / 2);
 			float round = Math.min(corner, side / 4);
-			p.setColor(Palette.mix(fill, Palette.BLACK, .45f));
+			p.setColor(Palette.mix(fill, Palette.BLACK, Shared.Tuning.PALETTE_SHADOW_OFFER));
 			c.drawRoundRect(new RectF(k.left, k.top + dp, k.right, k.bottom + dp), round, round, p);
 			p.setColor(
 				light ? Palette.mix(fill, Palette.ink(fill) == Palette.WHITE ? Palette.BLACK : Palette.WHITE, .4f) : fill
@@ -2390,7 +2404,8 @@ final class KeyboardView extends View {
 	/** What a suggestion is and what writes it, for a screen reader. */
 	private static String spoken(Tip t) {
 		if (t.left != null) return "Hotstring : " + t.label + (t.starred() ? ", touche " + t.left : "");
-		return (t.sure ? "Correction, avec Espace : " : "Suggestion : ") + t.label;
+		String kind = t.sure ? "Correction" : "Suggestion";
+		return kind + (t.bySpace() ? ", avec Espace : " : " : ") + t.label + (t.byStar() ? ", touche " + t.taker : "");
 	}
 
 	private void drawPick(Canvas c, Finger f) {

@@ -25,10 +25,10 @@ _HWG_Erased() {
 	Body() {
 		global HSE_Buffer
 		_PrefixCommitBackspace()
-		AssertExact("erased:", _HWX_Take(Calls), "one character before what the driver knows")
+		AssertExact("erased:|1", _HWX_Take(Calls), "one character before what the driver knows")
 		HSE_Buffer := "ab"
 		_PrefixCommitBackspace()
-		AssertExact("erased:b", _HWX_Take(Calls), "or the last one of the text")
+		AssertExact("erased:b|0", _HWX_Take(Calls), "or the last one of the text")
 	}
 	_HWX_Scene([[_PrefixRestoreIdleForgottenWord, (*) => 0], [HSE_FeedBackspace, (*) => 0], [HotstringReminder_Backspaced, (*) => 0],
 		[TypographyLayer_Backspaced, _HUI_Note(Calls, "erased")]], Body)

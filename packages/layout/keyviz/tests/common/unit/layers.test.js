@@ -116,6 +116,7 @@ test('a page offers several overlays, each selected by its own id', () => {
 test('a layer state draws as view options and round-trips through a string', () => {
 	assert.equal(layerStateOptions({ layer: 'option', deadKey: null }).single, 'option');
 	assert.equal(layerStateOptions({ layer: 'base', deadKey: null }).single, 'base');
+	assert.equal(layerStateOptions({ layer: '', deadKey: null }).single, '', 'no layer is made up');
 	assert.deepEqual(layerStateOptions({ layer: 'all', deadKey: 'circumflex' }).slots, [
 		'base',
 		'shift'

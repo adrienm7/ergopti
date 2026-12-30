@@ -61,7 +61,7 @@ extension AppModel {
 
 	/// Reads them again: the keyboard may have closed since, for instance over the field that tries it.
 	func readStatistics() {
-		do { counted = try Store.sharedStatistics() } catch { problem = "Statistiques non lues : \(error.localizedDescription)" }
+		counted = Store.sharedStatistics()
 	}
 
 	/// Erases what the keyboard gave the app now, and asks it to erase its own file when it opens.

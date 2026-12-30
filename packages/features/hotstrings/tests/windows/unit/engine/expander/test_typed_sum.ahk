@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The result typed after the « = » of a sum (hotstrings/engine/expander/
 ; typed_sum.ahk): the port replays every shared vector
-; (typed_sum_vectors.json), which macOS, Linux and the phone keyboards replay too,
+; (typed_sum.cases.json), which macOS, Linux and the phone keyboards replay too,
 ; then the setting drives the watcher's real character callback and the
 ; hotstring dispatcher on a small screen that applies every recorded burst.
 ; ==============================================================================
@@ -126,7 +126,7 @@ _TypedSumTyped(Text, Options := Map()) {
 
 TestTypedSum_SharedVectors() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum.cases.json", "UTF-8"))
 	Replayed := 0, Sums := 0
 	for Vector in Corpus["vectors"] {
 		Comma := Vector.Get("decimal_comma", Corpus["defaults"]["decimal_comma"]) ? true : false
@@ -146,6 +146,22 @@ TestTypedSum_SharedVectors() {
 	Assert(Sums > 0 && Sums < Replayed, "the vectors hold sums and texts that are none")
 }
 Test("(typed-sum) the port answers every shared vector", TestTypedSum_SharedVectors)
+
+; The sums the phone keyboards answer: the table names the decimal sign.
+TestTypedSum_PhoneVectors() {
+	Corpus := JsonParse(FileRead(RepoPaths.Abs("packages")
+		. "\core\ergopti-core\tests\common\unit\sum_vectors.json", "UTF-8"))
+	CommaOf := Map(",", true, ".", false)
+	Sums := 0
+	for Vector in Corpus["vectors"] {
+		; A null `expected` is an object: no sum.
+		Expected := IsObject(Vector["expected"]) ? "" : Vector["expected"]
+		Sums += Expected == "" ? 0 : 1
+		AssertEqual(Expected, TypedSum_Of(Vector["text"], CommaOf[Vector["separator"]]), Vector["text"])
+	}
+	Assert(Sums > 0 && Sums < Corpus["vectors"].Length, "the table holds sums and texts that are none")
+}
+Test("(typed-sum) the port answers every sum of the phones", TestTypedSum_PhoneVectors)
 
 TestTypedSum_Refusals() {
 	Threw := false

@@ -326,6 +326,11 @@ final class Palette {
 		return r;
 	}
 
+	/** What a key would add to the letters typed, on an offer: gray beside them, and read as well as any text. */
+	static int added(int ink, int back) {
+		return readable(mix(ink, back, Shared.Tuning.PALETTE_GRAY_OFFER), back, TEXT);
+	}
+
 	static int clear(int color, int alpha) {
 		return (color & 0xffffff) | (alpha << 24);
 	}

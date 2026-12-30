@@ -4,7 +4,7 @@
  * The magic key's display rule in the hotstring editor follows the shared one
  * (common/hotstrings/data/magic_key.json): the editor's format is the shared
  * format and it replays the display vectors of
- * common/tests/corpus/hotstrings/magic_key_vectors.json that name no locale
+ * common/tests/corpus/hotstrings/magic_key.cases.json that name no locale
  * key. Every literal marker key the data lists is a locale key whose English
  * text writes the real ★, so the list cannot keep a key that left or changed.
  * The Lua and AutoHotkey twins replay the same vectors in their driver suites.
@@ -28,7 +28,7 @@ const data = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'hotstrings/data/magic_key.json'), 'utf8')
 );
 const corpus = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'tests/corpus/hotstrings/magic_key_vectors.json'), 'utf8')
+	fs.readFileSync(path.join(SHARED, 'tests/corpus/hotstrings/magic_key.cases.json'), 'utf8')
 );
 const en = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.join(SHARED, 'core/i18n/data/locales/en.json'), 'utf8'))

@@ -33,7 +33,6 @@ const HISTORY_MARK = /(?:#|\/\/|--|;)\s*move-folder: history(-begin|-end)?\s*$/;
  */
 function outsideHistory(text, rewrite, file) {
 	const lines = text.split('\n');
-	if (!lines.some((line) => HISTORY_MARK.test(line))) return rewrite(text);
 	const out = [];
 	let pending = [];
 	let open = 0;

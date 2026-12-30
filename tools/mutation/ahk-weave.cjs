@@ -39,7 +39,7 @@ const hasComma = (tokens, first, last) => expressionEnd(tokens, first) < last;
 /**
  * Reads the statements of a function body and collects the places a mutant can be woven.
  * A function is only read once its last brace is found: inside it every bracket is
- * closed, and a token follows all but an arrow function that ends the file.
+ * closed, and a token follows each statement.
  */
 class Reader {
 	constructor(tokens, definitions) {
@@ -122,7 +122,13 @@ class Reader {
 	/** Reads one function; returns the index after it. */
 	definition({ body, end, arrow }) {
 		const first = this.tokens.findIndex((token) => token.start >= body);
-		if (arrow) this.value(first);
+		// A line starting with a comma may follow it: a hotkey, for one.
+		if (arrow)
+			this.add(
+				'expression',
+				first,
+				this.tokens.findIndex((token) => token.end === end)
+			);
 		else for (let index = first; this.tokens[index].end < end; ) index = this.statement(index);
 		return this.tokens.findIndex((token) => token.start >= end);
 	}

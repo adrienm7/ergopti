@@ -97,12 +97,12 @@ Test("backspace undo: what an expansion replaced is remembered (undo-and-bursts)
 ; ===========================
 
 _HUB_Undoes() {
-	Back := " / word back / context 1|gone / last none / ai unsure / bubble ab / last x / last   / last a / last b / info 2"
+	Back := " / word back / context 1|undone / last none / ai unsure / bubble ab / last x / last   / last a / last b / info 2"
 	Sends := "suppress 1 / mark hotstring|0 / SendFinalResult|{BackSpace 2}{Text}ab|0 / later -60 / later -60"
 	Seen := _HUB_Try(_HTO_Desk(), 1200)
 	AssertTrue(Seen == "1 «x ab|1|0|» " . Sends . Back, "the first Backspace took one letter already: " . Seen)
 	Seen := _HUB_Try(_HTO_Desk(), 1500, "Typed", "o", "Restored", "", "BoundaryBefore", false)
-	AssertTrue(Seen == "1 «x |0|0|» word back / context 1|gone / last none / ai unsure / bubble  / last x / last   / info 0", "nothing to send: " . Seen)
+	AssertTrue(Seen == "1 «x |0|0|» word back / context 1|undone / last none / ai unsure / bubble  / last x / last   / info 0", "nothing to send: " . Seen)
 	Seen := _HUB_Try(_HTO_Desk(), 1000, "Typed", "o")
 	AssertTrue(InStr(Seen, "SendFinalResult|{Text}ab|0") > 0, Seen)
 	Seen := _HUB_Try(_HTO_Desk(), 1000, "Restored", "")
@@ -153,7 +153,7 @@ _HUB_Owned() {
 	Delay := TimingsGet("debounce", "terminal_hotstring_key_delay_ms")
 	Desk := _HTO_Desk(), Desk.Exe := "WindowsTerminal.exe", Desk.Scheduler := (Run, Wait) => (Desk.Calls.Push("wait " . Wait), Run.Call(), true)
 	Seen := _HUB_Try(Desk, 1000, "Route", "terminal")
-	AssertTrue(Seen == "1 «x ab|1|0|» suppress 1 / mark hotstring|0 / word back / context 1|gone / last none / ai unsure / hold / wait " . Delay
+	AssertTrue(Seen == "1 «x ab|1|0|» suppress 1 / mark hotstring|0 / word back / context 1|undone / last none / ai unsure / hold / wait " . Delay
 		. " / SendTerminalResult|{BackSpace}{BackSpace}{Text}ab|0 open / bubble ab / last x / last   / last a / last b / info 2 / suppress 0 / clear 44 / release 1", "in a terminal: " . Seen)
 	Desk := _HTO_Desk(), Desk.Exe := "WindowsTerminal.exe", Desk.Hold := false
 	Seen := _HUB_Try(Desk, 1000, "Route", "terminal")

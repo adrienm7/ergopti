@@ -102,7 +102,7 @@ async function followsMutatedGlobs() {
 	const { code } = compileFile(path.join(SITE, 'lib', 'x.js'), '', { client: false, source: glob });
 	const target = path.join(SITE, 'lib', 'js', 'tryLink.js');
 	const body = code
-		.replace(/^import \* as (\w+) from .*$/m, 'const $1 = tryLink;')
+		.replace(/^import \* as (\w+) from "[^"]*";/, 'const $1 = tryLink;')
 		.replace('export const files =', 'return');
 	assert.ok(code.includes(JSON.stringify(target)));
 	const filesUnder = (active) =>

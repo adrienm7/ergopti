@@ -257,9 +257,12 @@ function checkTurnsOfTheComparison() {
 	);
 	for (const [deed, { good, tried }] of Object.entries(counts))
 		assert.deepEqual([good, tried], [Compared.TIMES, Compared.TIMES], deed);
-	const stuck = onAFakePhone('stays');
-	assert.notEqual(stuck.status, 0, 'a phone that does not turn proves nothing');
-	assert.match(stuck.stderr, /The screen side never came/);
+	const stuck = JSON.parse(onAFakePhone('stays').stdout).counts;
+	assert.deepEqual(
+		Compared.untried(stuck),
+		Object.keys(counts),
+		'a phone that does not turn proves nothing'
+	);
 	const none = { good: 0, tried: 0 };
 	assert.deepEqual(Compared.untried({ a: none, b: { good: 0, tried: 1 } }), ['a']);
 }

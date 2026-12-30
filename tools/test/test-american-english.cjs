@@ -53,6 +53,21 @@ const PLANTED = {
 	'a.yml': ['# The artefacts of the job.', '# The artifacts of the job.'],
 	'a.css': ['/* The grey of the page. */', '/* The gray of the page. */'],
 	'a.svelte': ['<!-- The colour of it. -->', '<!-- The color of it. -->'],
+	'b.svelte': [
+		'<p>x</p>\n<script>\n// The colour of it.\n</script>\n',
+		'<p>x</p>\n<script>\n// The color of it.\n</script>\n'
+	],
+	'c.svelte': [
+		'<script lang="ts">\nlet a: string; // The colour of it.\n</script>\n<b>',
+		'<script lang="ts">\nlet a: string; // The color of it.\n</script>\n<b>'
+	],
+	'd.html': [
+		'<style>\n/* The grey of the page. */\n</style>\n<b>',
+		'<style>\n/* The gray of the page. */\n</style>\n<b>'
+	],
+	// A template, and a script no module could hold.
+	'c.js': ['f(`The colour of ${key} is not read`);', 'f(`The color of ${key} is not read`);'],
+	'd.js': ['with (a) b(); // The colour of it.', 'with (a) b(); // The color of it.'],
 	'.gitignore': ['# The artefacts of a build.', '# The artifacts of a build.']
 };
 for (const [file, [british, american]] of Object.entries(PLANTED)) {
@@ -96,11 +111,18 @@ assert.equal(
 	'The page analyzes\nagain, up to the period.'
 );
 
+assert.equal(
+	corrected('a.md', 'A Defence-in-depth of the site.'),
+	'A Defense-in-depth of the site.',
+	'a phrase without a blank'
+);
+
 // What is not an English sentence stays: a name, a state, a key, a path, an
 // address, another language, a quotation in another language, a typed word.
 const KEPT = {
 	'a.md': JOINED(
 		'The `colour` of a key, its card_colour, nav.colour and --colour: see Colour().',
+		'The reColour of a key is a name.',
 		'It is in the a/lint/colours.cjs file and at https://a.test/colour of the site.',
 		'The {licence} of it is filled in.',
 		'The label « Analyse » and the text "analyse le rapport" are on the screen.',
@@ -119,6 +141,8 @@ const KEPT = {
 		'It concludes: "insufficient evidence from randomised\ncontrolled trials was found", in 2012.',
 	'a/learn/fr/b.md': '## Quelle touche utiliser ?',
 	'README.fr.md': '## Licence',
+	'b.js': '// La licence du catalogue des couleurs de la page.',
+	'a.xyz': 'The colour of a kind of file with no known comment.',
 	'a/locales/no.json': '{ "k": "Kontroller ruten for modeller" }',
 	'a/locales/en.json': '{ "k": "leave words such as “theatre” unchanged" }'
 };

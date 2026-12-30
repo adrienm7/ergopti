@@ -41,11 +41,11 @@ const INVENTORY = `{
 const preload = path.join(root, '.git', 'preload.cjs');
 const askedFile = path.join(root, '.git', 'asked');
 
-/** The planted checkout in place of the real one, for a spawned command. */
-function writePreload() {
+/** A checkout in place of the real one, for a spawned command. */
+function writePreload(at = root) {
 	const real = (name) => JSON.stringify(require.resolve(name));
 	const patched = preloadPatch([
-		[require.resolve('../lib/repo-paths.cjs'), `{ REPO_ROOT: ${JSON.stringify(root)} }`],
+		[require.resolve('../lib/repo-paths.cjs'), `{ REPO_ROOT: ${JSON.stringify(at)} }`],
 		[require.resolve('./lib/js-feature-inventory.cjs'), INVENTORY]
 	]);
 	fs.writeFileSync(
@@ -185,6 +185,78 @@ function branchRun() {
 	assert.equal(unknown.stdout, '');
 }
 
+/** « ci » on a branch that took its base in, and was taken in by it: from the closest place. */
+function twiceForkedRun() {
+	const start = git('rev-parse', 'HEAD');
+	const side = (name, count) => {
+		git('checkout', '-q', '--detach', start);
+		for (let index = 0; index < count; index += 1)
+			write(`${APP}/linux/${name}/part_${index}.lua`, `-- ${name} ${index}\n`);
+		commit(name);
+		return git('rev-parse', 'HEAD');
+	};
+	const join = (first, second) => {
+		git('checkout', '-q', '--detach', first);
+		git('merge', '-q', '--no-edit', second);
+		return git('rev-parse', 'HEAD');
+	};
+	// Each side is the larger one in turn, as Git may print either base first.
+	for (const [turn, sizes] of [
+		['once', [6, 1]],
+		['again', [1, 6]]
+	]) {
+		const sides = sizes.map((count, index) => side(`${turn}_${index}`, count));
+		git('update-ref', 'refs/remotes/origin/batch', join(sides[0], sides[1]));
+		join(sides[1], sides[0]);
+		write(`${APP}/linux/feature/init.lua`, `-- ${turn}\n`);
+		commit(turn);
+		fs.rmSync(askedFile, { force: true });
+		const run = cli(['ci'], {
+			...LANES_ON,
+			CI_EVENT: 'workflow_dispatch',
+			CI_REF: 'refs/heads/work',
+			CI_SCOPE: 'changed',
+			CI_BASE_BRANCH: 'batch'
+		});
+		assert.equal(run.status, 0, run.stderr);
+		const nearest = sides[sizes.indexOf(Math.max(...sizes))];
+		assert.ok(fs.readFileSync(askedFile, 'utf8').includes(`diff ${nearest}..HEAD\n`), turn);
+	}
+}
+
+/** « ci » in a clone without old file contents, as CI fetches: one download for all of them. */
+function partialCloneRun() {
+	const before = git('rev-parse', 'HEAD');
+	const changed = [0, 1, 2, 3].map((index) => `${APP}/linux/feature/old_${index}.lua`);
+	for (const file of changed) write(file, `-- ${file}, before\n`);
+	commit('files to change');
+	const base = git('rev-parse', 'HEAD');
+	assert.notEqual(base, before);
+	for (const file of changed) write(file, `-- ${file}, after\n`);
+	commit('all of them changed');
+	git('config', 'uploadpack.allowFilter', 'true');
+	git('config', 'uploadpack.allowAnySHA1InWant', 'true');
+	git('checkout', '-q', '-B', 'partial');
+	const clone = path.join(root, '.git', 'partial');
+	git('clone', '-q', '--filter=blob:none', '-b', 'partial', `file://${root}`, clone);
+	const inClone = (...args) => git('-C', clone, ...args);
+	const downloads = () =>
+		fs.readdirSync(path.join(clone, '.git/objects/pack')).filter((name) => name.endsWith('.pack'))
+			.length;
+	const cloned = downloads();
+	writePreload(clone);
+	const run = cli(['ci'], {
+		...LANES_ON,
+		CI_EVENT: 'pull_request',
+		CI_REF: 'refs/pull/1/merge',
+		CI_PR_BASE: base
+	});
+	assert.equal(run.status, 0, run.stderr);
+	for (const file of changed)
+		assert.match(inClone('diff', '-U0', `${base}..HEAD`, '--', file), /, before\n/);
+	assert.equal(downloads(), cloned + 1, 'the old files come in one request');
+}
+
 try {
 	const base = plantCheckout();
 	writePreload();
@@ -192,6 +264,8 @@ try {
 	pushRun();
 	pullRequestRun();
 	branchRun();
+	twiceForkedRun();
+	partialCloneRun();
 } finally {
 	remove();
 }

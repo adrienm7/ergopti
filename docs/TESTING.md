@@ -108,6 +108,16 @@ failure means:
 `… (Mutation tests)`, with mutation on `main` only. These lots run independently
 of the `test:js` feature lots; the release waits for all of them.
 
+**Python tests**: `node tools/test/run-python-tests.cjs [build|diagnostics|rest]`
+runs every tracked one that needs only this repository, and names the others with
+their reason. The `test:js` suite starts the three groups on Linux. Three packages
+of others are needed (`--packages` prints their pins, from `uv.lock`): without them
+a computer names the files that did not run, and CI fails.
+
+**Coverage**: `npm run coverage` measures which JavaScript, TypeScript, Svelte and
+Python lines, functions and branches the checks execute
+([how, and what it does not see](../apps/ergoptia/docs/testing/coverage.md)).
+
 **Not bundled at all**: `python tools/format_toml.py --hotstrings --all --check`
 (hotstring TOML sorting/formatting) is its own lot,
 `Common / Unit tests (Hotstring TOML formatting)`.
@@ -196,6 +206,26 @@ tools/test/run-linux-distro-unit.sh alpine integration
 ```
 
 ---
+
+## Lua coverage
+
+```bash
+npm run coverage:lua -- --report=/tmp/lua.json          # every Lua test; 33 min on four cores
+npm run coverage:lua -- --driver=linux --tests=/tmp/files.txt --file=typed_sum   # a few tests
+```
+
+`tools/coverage/lua/run.cjs` runs both Lua suites, their end-to-end corpora and
+the JS checks that start shipped Lua, under a line hook, and says which lines and
+functions of the macOS, Linux and shared code none of them runs. A shared line
+counts as run when the tests of either driver run it. Two files hold what is
+known:
+
+- `tools/coverage/lua/ledger.json`: how many lines and functions of each file no
+  test runs. `--check` refuses one more; `--shrink` writes what a new test won.
+- `tools/coverage/lua/reasons.json`: why a block stays unrun. A reason closes
+  nothing: its lines stay counted. `--check` refuses one whose line now runs.
+
+A complete CI run measures it in the job « Lua coverage ».
 
 ## Regression-test discipline
 

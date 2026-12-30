@@ -23,6 +23,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
+const { sequences } = require('./sequence-texts.cjs');
+const { texts: workflows } = require('./workflow-texts.cjs');
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
@@ -110,8 +112,7 @@ const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
-/** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
-const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
+/** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
@@ -124,19 +125,6 @@ function wrapSymbols() {
 		pairs: groups.flatMap((group) =>
 			group.pairs.map(({ left, right }) => ({ left, right, group: name(group) }))
 		)
-	};
-}
-
-/** What the phone keeps of the model of a workflow. */
-function workflowModel() {
-	const { schema_version, limits } = readJson(STEPS);
-	const { workflows } = parse(fs.readFileSync(TIMING, 'utf8'));
-	return {
-		schema_version,
-		workflows_max: limits.workflows_max,
-		steps_max: limits.steps_max,
-		name_bytes: limits.name_bytes,
-		wait_max_ms: workflows.wait_max_ms
 	};
 }
 
@@ -269,6 +257,8 @@ function sharedClass() {
 		'emoji',
 		'mail',
 		'gestures',
+		'strikes',
+		'drawn',
 		'dictation'
 	].map((name) => touch(`${name}.json`));
 	return javaClass(
@@ -276,7 +266,8 @@ function sharedClass() {
 		{
 			Settings: settingsTable(settingsPages()),
 			Statistics: statistics(),
-			Workflows: workflowModel(),
+			Workflows: workflows(),
+			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages()),
 			Tuning: tuning(),

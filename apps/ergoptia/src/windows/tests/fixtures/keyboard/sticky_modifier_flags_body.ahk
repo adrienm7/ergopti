@@ -21,6 +21,8 @@ _SSM_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
 }
+; The child types no text, so it keeps none for the typography rules.
+TypographyLayer_Forget() => 0
 LoggerError(Args*) {
 	global _SSM
 	_SSM.Errors.Push(Args)

@@ -288,6 +288,12 @@ describe('case rules', () => {
 		expect(sharp.match('ASS', ' ')).toBeNull();
 	});
 
+	it('takes for a Title form what is both the Title and the UPPER form of signs alone', () => {
+		const matcher = new HotstringMatcher([hs(',.', 'some text', { expand: 'immediate' })]);
+		expect(matcher.match('\u202f:', '.')?.insert).toBe('Some text');
+		expect(matcher.match('\u202f:\u202f', ':')?.insert).toBe('SOME TEXT');
+	});
+
 	it('accepts a trigger typed in another case than the trigger itself', () => {
 		const matcher = new HotstringMatcher([hs('BTW', 'by the way')]);
 		expect(matcher.match('btw', ' ')?.insert).toBe('by the way ');

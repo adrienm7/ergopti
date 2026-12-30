@@ -225,14 +225,15 @@ Test("managed flow edges: a poll logs no save that was not held", _NBF_With.Bind
 
 _MFE_TickEnded() {
 	global _LLM_Deps_State, _LLM_Deps_Checking
-	for Name in ["Cancelled", "Failed"] {
+	; A failed flow is ended by _Fail, once the failure is told (failure-poll-race).
+	for Name, Ends in Map("Cancelled", true, "Failed", false) {
 		Rig := _NBF_Rig()
 		try {
 			Rig.Launch()
 			Rig.Flow.%Name% := true, _LLM_Deps_State := "checking"
 			Rig.Flow._Tick()
-			AssertTrue(Rig.Flow.Cancelled, Name)
-			AssertEqual(1, Rig.Runtime.Stops, Name . ": its runtime is stopped")
+			AssertEqual(Ends, Rig.Flow.Cancelled, Name)
+			AssertEqual(Ends ? 1 : 0, Rig.Runtime.Stops, Name . ": its runtime is stopped by whoever ends it")
 			AssertEqual("checking", _LLM_Deps_State, Name . ": an ended flow is not a declined one")
 			AssertEqual(true, _LLM_Deps_Checking)
 		} finally Rig.Close()

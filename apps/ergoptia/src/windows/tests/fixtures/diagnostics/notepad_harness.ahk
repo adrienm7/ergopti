@@ -13,6 +13,7 @@
 #Include %A_LineFile%\..\notepad_fake_editor.ahk
 #Include %A_LineFile%\..\notepad_fake_driver.ahk
 #Include %A_LineFile%\..\notepad_harness_cases.ahk
+#Include %A_LineFile%\..\notepad_harness_edges.ahk
 
 Say(Line) => FileAppend(Line . "`n", "*", "UTF-8-RAW")
 
@@ -35,6 +36,7 @@ HarnessStart() {
 		case "port": PortCases()
 		case "wait-debt": WaitDebtCase()
 		case "caller": CallerCases()
+		case "edges": EdgeCases()
 		case "fatal":
 			try throw ValueError("broken on purpose")
 			catch as Failure

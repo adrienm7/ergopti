@@ -68,6 +68,12 @@ assert.deepEqual(
 );
 assert.throws(() => parseMap('kit/**.cjs\tset/\n'), /last segment/);
 
+// A file at the new place that the * row does not name was never at the old one.
+assert.deepEqual(
+	[...planSplit(rows, [...tracked, 'kit/box/lists/y-list.json', 'kit/box/lists/notes.md']).places],
+	[...places, ['kit/box/y-list.json', 'kit/box/lists/y-list.json']]
+);
+
 // Every spelling of a moved file, from a file that stays.
 const patterns = rootedPatterns(places, ids);
 const context = { places, patterns, exists: folders(tracked) };
@@ -102,6 +108,8 @@ for (const same of [
 	'kit/box/b.cjs',
 	'other/kit/box/a.cjs',
 	'kit/box/a.cjs.bak',
+	'/^node kit\\/box\\/b\\.cjs$/',
+	'. "$here\\kit\\box\\b.cjs"',
 	"rel('kit.boxes', 'a.cjs')",
 	'https://example.org/kit/box/a.cjs',
 	'kit/box/a.cjs // move-folder: history'
@@ -147,6 +155,18 @@ assert.equal(
 	'os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))'
 );
 assert.equal(moved(`$PSScriptRoot '${UP}\\${UP}'`, 'p.ps1'), `$PSScriptRoot '${UP}\\${UP}\\${UP}'`);
+assert.equal(moved(`$PSScriptRoot '${UP}\\gone'`, 'p.ps1'), `$PSScriptRoot '${UP}\\gone'`);
+// A file that goes into the folder it names reaches it as its own.
+const inside = { ...context, exists: folders([...tracked, 'kit/box/one/c.cjs']) };
+assert.equal(
+	rewriteFile("list('./one/')", 'kit/box/a.cjs', 'kit/box/one/a.cjs', inside),
+	"list('./')"
+);
+// A Python file that goes up counts one folder less.
+assert.equal(
+	rewriteFile('Path(__file__).parent.parent.parent', 'kit/box/deep/p.py', 'kit/box/p.py', context),
+	'Path(__file__).parent.parent'
+);
 // Another module's file, or a program held in a string, is not counted from here.
 for (const same of [
 	`Path(owner.__file__)${above(2)}`,

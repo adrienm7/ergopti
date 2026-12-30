@@ -218,6 +218,13 @@ test('counts without line breaks carry no break or scorer table', () => {
 	assert.equal(Object.hasOwn(tables, 'analysers'), false);
 });
 
+test('a text the engine finds no word in declares no words', () => {
+	const engine = { ...fakeEngine(false), wordsFromText: () => null };
+	const { tables } = codegen({ files: FILES }).countCorpus(engine, fakeScores(), corpus());
+	assert.equal(Object.hasOwn(tables, 'words'), false);
+	assert.equal(tables.chars.c, 3);
+});
+
 test('a word list and a count table are counted by their own readers', () => {
 	const api = codegen({
 		files: { ...FILES, [abs('fr/t.json')]: JSON.stringify(countTable()) }
@@ -402,7 +409,7 @@ test('a corpus file rebuilds its tables and spells no scanned word', () => {
 	};
 	const source = api.corpusSource('fr_x', table, { licence: 'CC0', attribution: 'Someone' });
 	assert.match(source, /License of these tables: CC0\. Attribution: Someone\./);
-	assert.ok(source.endsWith('};\n'));
+	assert.ok(source.endsWith('});\n'));
 	assert.doesNotMatch(source, /\buac\b|powershell|DllCall/i);
 	assert.deepEqual(evaluate(source), { fr_x: table });
 });

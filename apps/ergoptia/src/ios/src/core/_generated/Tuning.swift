@@ -15,6 +15,11 @@ public enum Tuning {
 		public static let most: Double = 0.4
 	}
 
+	public enum Aims {
+		public static let most: Double = 0.3
+		public static let far: Int = 1
+	}
+
 	public enum Backup {
 		public static let shown: Int = 12
 	}
@@ -331,6 +336,7 @@ public enum Tuning {
 		public static let edgeLighter: Double = 0.12
 		public static let edgeDarker: Double = 0.18
 		public static let edgeOffer: Double = 0.35
+		public static let grayOffer: Double = 0.4
 		public static let shadowOffer: Double = 0.45
 		public static let swellLight: Double = 0.5
 		public static let swellDark: Double = 0.22

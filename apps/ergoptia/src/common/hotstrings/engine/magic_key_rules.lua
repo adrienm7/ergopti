@@ -17,7 +17,7 @@
 ---
 --- Windows mirrors both rules in common/hotstrings/data/magic_key.ahk and the
 --- hotstring editor in common/ui/hotstring_editor/script.js; all three replay
---- common/tests/corpus/hotstrings/magic_key_vectors.json.
+--- common/tests/corpus/hotstrings/magic_key.cases.json.
 --- ==============================================================================
 
 local M = {}

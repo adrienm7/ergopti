@@ -431,6 +431,26 @@ assert.deepEqual(
 assert.deepEqual(extracting(`${probeTests}/test_extracts.ahk`), [], 'a test defines no source');
 assert.deepEqual(extracting(probeSource.replace('.ahk', '.lua')), [], 'another language');
 
+// A CI plan asks for the readers of the same files once for each of its parts: 15,679 times in
+// 75 s on 2026-12-30. The second answer reads nothing.
+const toolingFile = 'probe/tooling.toml';
+const toolingTest = `${APP}/linux/tests/unit/platform/test_reads_tooling.lua`;
+const toolingFiles = { [toolingFile]: '', [toolingTest]: 'read("probe/tooling.toml")\n' };
+let toolingReads = 0;
+const toolingReaders = new DriverTestReaders({
+	trackedFiles: () => Object.keys(toolingFiles),
+	readTracked: (file) => ((toolingReads += 1), toolingFiles[file] ?? ''),
+	basenameCounts: () => new Map()
+});
+const toolingAnswer = toolingReaders.testsOfTooling(toolingFile);
+assert.deepEqual(new Map(toolingAnswer).get('linux'), [toolingTest]);
+const readsOfOne = toolingReads;
+assert.ok(readsOfOne > 0);
+assert.deepEqual(toolingReaders.testsOfTooling(toolingFile), toolingAnswer);
+assert.deepEqual(toolingReaders.testsReading('linux', toolingFile), [toolingTest]);
+assert.equal(toolingReads, readsOfOne, 'an answer is kept');
+assert.deepEqual(new Map(toolingReaders.testsOfTooling('probe/other.toml')).get('linux'), []);
+
 if (failures.length > 0) {
 	console.error(`verify-change feature map: ${failures.length} problem(s):`);
 	for (const failure of failures.slice(0, 50)) console.error(`  - ${failure}`);

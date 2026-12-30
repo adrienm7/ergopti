@@ -72,7 +72,7 @@ const INPUTS = Object.freeze(
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
-		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
+		'{packages}/features/hotstrings/tests/common/unit/automatic_space.cases.json',
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
 		'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',
@@ -95,6 +95,22 @@ const INPUTS = Object.freeze(
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
 		'{packages}/features/touch-keyboard/catalog/common/',
+		// The shortcuts struck in a row: their engine, its cases, and the words of the window of the computers.
+		'{shortcuts}/_generated/android/engine/',
+		'{shortcuts}/catalog/common/shortcut_sequences.json',
+		'{actions}/catalog/common/modifier_chords.json',
+		'{actions}/catalog/common/slot_roles.json',
+		'{shortcuts}/src/android/engine/',
+		'{shortcuts}/tests/common/unit/shortcuts/',
+		'{packages}/features/keyboard/tests/common/unit/keyboard/multi_tap_vectors.json',
+		'{workflows}/catalog/common/',
+		'{workflows}/src/android/engine/',
+		'{workflows}/tests/common/unit/',
+		'{actions}/catalog/common/send_keys.json',
+		'{ergoptia.shared}/tests/corpus/action_parameters/send_input_vectors.json',
+		'{i18n.package}/locales/fr.json',
+		'{ergoptia.shared}/core/timing/data/constants.toml',
+		'{ergoptia.shared}/layouts/data/keycodes/key_names.json',
 		'{tap_hold.package}/_generated/',
 		'{tap_hold.package}/src/android/engine/',
 		'{tap_hold.package}/src/web/',
@@ -103,7 +119,8 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
 		'{tap_hold.package}/tests/web/unit/engine_cases.js',
 		'{tap_hold.package}/tests/web/unit/fixture.js',
-		'{packages}/features/touch-keyboard/tests/android/unit/'
+		'{packages}/features/touch-keyboard/tests/android/unit/',
+		'{packages}/features/touch-keyboard/tests/common/unit/'
 	].map(expand)
 );
 

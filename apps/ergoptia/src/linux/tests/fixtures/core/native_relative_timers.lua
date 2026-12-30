@@ -7,6 +7,7 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
+local OwnChild = require("tests.support.core.own_child")
 local uv = require("luv")
 local Scheduler = require("core.events.timer_scheduler")
 local Process = require("core.process.adapters.runner")
@@ -90,7 +91,7 @@ for _, in_callback in ipairs({ false, true }) do
 			"valid 40 ms child lost its newly armed 500 ms deadline: " .. tostring(results[1].error))
 		assert(results[1].stdout == "done" and results[1].stderr == "warning", "native streams lost output")
 		assert(duration >= 25)
-		assert(pid and not uv.fs_stat("/proc/" .. pid), "completed native child was not reaped")
+		assert(pid and OwnChild.reaped(pid), "completed native child was not reaped")
 	end)
 end
 
@@ -110,7 +111,7 @@ check("new deadline waits, kills a signal-resistant child and reaps it once", fu
 	assert(duration >= 80, "100 ms deadline expired relative to stale loop time: " .. duration)
 	assert(cpu_ms < 80, "waiting for the native deadline busy-spun")
 	assert(#results == 1 and results[1].exit_code == -1 and results[1].error:find("did not finish", 1, true))
-	assert(pid and not uv.fs_stat("/proc/" .. pid), "deadline child was not reaped")
+	assert(pid and OwnChild.reaped(pid), "deadline child was not reaped")
 end)
 
 check("delayed native timers remain individually and collectively cancellable", function()

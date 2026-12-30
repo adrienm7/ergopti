@@ -4,7 +4,7 @@
 --- MODULE: Shipped Hotstring Family Samples
 --- DESCRIPTION:
 --- Resolves common/tests/corpus/hotstrings/family_samples.json into vectors
---- of the hotstrings/vectors.json shape, reading each sample's entry from the
+--- of the hotstrings/matcher.cases.json shape, reading each sample's entry from the
 --- SHIPPED file through toml_codec.reader, the parser both Lua drivers load
 --- their hotstring packs with. The E2E harnesses replay the result exactly as
 --- they replay the engine corpus, so a renamed, removed or re-flagged shipped
@@ -21,7 +21,7 @@ local M = {}
 --- ship without the data pin this corpus exists for.
 M.MIN_SAMPLES_PER_FAMILY = 2
 
--- The per-entry flags the harnesses register, as vectors.json names them.
+-- The per-entry flags the harnesses register, as matcher.cases.json names them.
 local FLAGS = { "is_word", "auto_expand", "is_case_sensitive", "is_case_sensitive_strict", "final_result" }
 
 --- Reads one file whole, failing with its path.
@@ -53,7 +53,7 @@ end
 
 --- Loads the samples and resolves each one against its shipped file.
 --- @param app_root string Absolute path of the app folder, which holds common/.
---- @return table vectors In corpus order, each shaped like a vectors.json vector.
+--- @return table vectors In corpus order, each shaped like a matcher.cases.json vector.
 function M.load(app_root)
 	assert(type(app_root) == "string" and app_root ~= "", "the app folder is required")
 	local shared = app_root .. "/common"

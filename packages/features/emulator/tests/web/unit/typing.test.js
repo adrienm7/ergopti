@@ -339,6 +339,19 @@ test('a no-break space inside a correction opens nothing', () => {
 // ======= 6/ Backspace =======
 // ============================
 
+test('Backspace tells the typography rules what it took and whether it emptied the buffer', () => {
+	const rules = typography({ q: { erase: 'q', insert: 'a😀', undoable: false } });
+	const k = keyboard({ typography: rules });
+	k.type('q');
+	for (let count = 0; count < 3; count += 1) k.press('Backspace');
+	assert.deepEqual(rules.engine.erasures, [
+		['😀', false],
+		['a', true],
+		[null, true]
+	]);
+	assert.equal(k.emulator.buffer, '');
+});
+
 test('Backspace erases a character, of the buffer too', () => {
 	const seen = recorder();
 	const k = keyboard({ recorder: seen });

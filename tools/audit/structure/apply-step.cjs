@@ -39,7 +39,7 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
-const { TREES_REL } = require('../../lib/paths.cjs');
+const { APP_REL, TREES_REL } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const PREFIX = `${TREES_REL}/`;
@@ -569,6 +569,16 @@ function followGuardNeedles(guardText, readerTexts) {
 }
 
 /**
+ * The repository path of a reader a payload guard names: `repo:` and that path,
+ * or the path from the folder that holds the app.
+ */
+function readerPath(reader) {
+	return reader.startsWith('repo:')
+		? reader.slice('repo:'.length)
+		: path.posix.join(path.posix.dirname(APP_REL), reader);
+}
+
+/**
  * The README markers `step` writes (edits.cjs PLATFORM_MARKERS), as tree-relative
  * paths, each with its authored source.
  * @returns {{file: string, source: string}[]}
@@ -823,7 +833,7 @@ function main() {
 	for (const guard of guards) {
 		const abs = path.join(ROOT, guard);
 		const text = fs.readFileSync(abs, 'utf8');
-		const next = followGuardNeedles(text, (reader) => rewritten.get(`static/${reader}`) || null);
+		const next = followGuardNeedles(text, (reader) => rewritten.get(readerPath(reader)) || null);
 		if (next === text) continue;
 		fs.writeFileSync(abs, next, 'utf8');
 		if (!edits.has(guard)) edits.set(guard, []);

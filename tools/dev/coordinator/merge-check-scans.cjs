@@ -258,8 +258,8 @@ function close(since) {
 	if (isWaiting(record)) {
 		const from = since || commitOf(record.left);
 		const branch = {
-			addedModules: Modules.createAddedModules(from),
-			beside: Modules.addedBeside(from)
+			addedModules: Modules.createAddedModules([from]),
+			beside: Modules.addedBeside([from])
 		};
 		const settled = settle(record, loadInventory(ROOT).checks, branch);
 		fs.writeFileSync(Scans.RECORD, Recorder.recordText(settled));

@@ -1,5 +1,6 @@
 """The release plan, the reused commit, the source hooks and the output path."""
 
+import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -184,6 +185,9 @@ class SourceOutputs(WorldCase):
         private = [path for path in seen if path.name == Path(HOOK).name][-1]
         self.assertTrue(private.parents[1].name.startswith("managed-ollama-catalogue-"))
 
+    @unittest.skipIf(
+        sys.version_info < (3, 13), "the standard library tells a loop of links another way"
+    )
     def test_a_go_that_links_to_itself_is_an_operating_system_failure(self):
         loop = self.tmp / "go"
         loop.symlink_to(loop)

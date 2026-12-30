@@ -38,6 +38,15 @@ Watched(*) {
 	return 1
 }
 
+; Played first, before any reset gives these globals a value of its own: what an ended
+; reload leaves is compared with what the driver started with.
+JustStarted() {
+	Holder := _ReloadTerminalHandoff
+	Play.prepare()
+	return "held by " . Holder . ", first record " . Reload.Record["id"]
+}
+Story.One("a driver that has just started", JustStarted)
+
 for Row in [["accepted", "invoke watch claim commit finish"], ["finished from the claim", "invoke watch claim finish"], ["commit refused", "invoke watch claim commit finish", Map("commit1", 0)], ["finished from the claim, commit refused", "invoke claim finish", Map("commit1", 0)], ["never probed", "invoke next next", Map("alive1", Error("no access"), "alive2", Error("no access"))], ["slow to end", "invoke refuse next next", Map("alive2", 1, "alive3", 1)], ["closed twice", "invoke close refuse close close next next"], ["closed badly twice", "invoke refuse close close", Map("close1", 0)], ["the notice", "prepare notice"], ["cancelled", "prepare watch cancel"], ["refused", "invoke watch refuse next"], ["never launched", "invoke", Map("launch1", (*) => (Watched(), 0))], ["watched from its launch", "invoke", Map("launch1", (*) => (Watched(), Map("pid", 77)))]]
 	Story.One(Row[1], Steps.Bind(Row[2]), Row.Length > 2 ? Row[3] : 0)
 Said(Name, Change) => Map(Name, () => Elsewhere(Change))

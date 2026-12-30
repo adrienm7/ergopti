@@ -12,11 +12,12 @@
  * USAGE:
  *   node stress-tests.cjs --suite=linux|macos|windows|js
  *       [--rounds=N] [--seed=N] [--conditions=cpu,no-ipv6] [--per-round=N]
- *       [--files=<list>] [--report=<json>]
+ *       [--files=<list>] [--report=<json>] [--part=<k>/<n>]
  *
  * --files holds one test file per line, relative to the driver (below
  * windows/tests/ for Windows), or one check id per line for js. The same seed
- * replays the same rounds. --conditions=none keeps only the order.
+ * replays the same rounds. --conditions=none keeps only the order. --part gives the
+ * Windows suite to n machines: its files outgrew the time of one (2026-12-30).
  * Exit: 0 every test gave one answer and it was green, 1 otherwise, 2 usage.
  * ==============================================================================
  */
@@ -34,8 +35,9 @@ const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { checksFromJournals } = require('./lib/change-verdict.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
+const { allFiles } = require('./run-ahk-wine-suite.cjs');
 const { availableConditions, openConditions } = require('./lib/stress-conditions.cjs');
-const { groupFiles, judgeRounds, planRounds } = require('./lib/stress-plan.cjs');
+const { groupFiles, judgeRounds, partOf, planRounds } = require('./lib/stress-plan.cjs');
 
 const SUITES = ['linux', 'macos', 'windows', 'js'];
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
@@ -47,9 +49,21 @@ const GROUP_LIMIT_SECONDS = 900;
 // A whole Windows suite under Wine and under load; the round names what it left out.
 const WINDOWS_BUDGET_S = 7200;
 
+/** Reads --part=<k>/<n>. */
+function parsePart(value) {
+	const [index, count] = (/^[1-9]\d*\/[1-9]\d*$/.exec(value)?.[0] ?? '').split('/').map(Number);
+	if (!count || index > count) throw new Error(`there is no part ${value}`);
+	return { index, count };
+}
+
+/** Refuses a part where every file would run all the same. */
+function requireWindowsPart({ part, suite }) {
+	if (part && suite !== 'windows') throw new Error('--part is for the Windows suite');
+}
+
 /** Parses the command line. */
 function parseArguments(argv) {
-	const options = { ...DEFAULTS, seed: null, suite: null, files: null, report: null };
+	const options = { ...DEFAULTS, seed: null, suite: null, files: null, report: null, part: null };
 	for (const argument of argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		const key = name.replace(/^--/, '');
@@ -57,11 +71,13 @@ function parseArguments(argv) {
 		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value || ''))
 			options[key] = Number(value);
 		else if (['files', 'report'].includes(key) && value) options[key] = path.resolve(value);
+		else if (key === 'part') options.part = parsePart(value);
 		else if (key === 'conditions' && value)
 			options.conditions = value === 'none' ? [] : value.split(',');
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
 	if (!options.suite) throw new Error(`--suite is one of ${SUITES.join(', ')}`);
+	requireWindowsPart(options);
 	// The seed is printed, so a run nobody seeded can still be replayed.
 	if (options.seed === null) options.seed = 1 + (Date.now() % 2147483646);
 	return options;
@@ -138,10 +154,16 @@ function detailOf(output, name) {
 /** One round of the Windows suite under Wine. */
 async function windowsRound(options, plan, host, folder) {
 	const report = path.join(folder, `windows-${plan.round}.json`);
+	let list = options.files;
+	if (options.part) {
+		const files = list ? readList(list) : allFiles(path.join(REPO_ROOT, APP_ROOT, 'windows'));
+		list = path.join(folder, 'part.txt');
+		fs.writeFileSync(list, partOf(files, options.part, options.seed).join('\n'));
+	}
 	await runTool(
 		'run-ahk-wine-suite.cjs',
 		[
-			options.files ? `--files=${options.files}` : '--all',
+			list ? `--files=${list}` : '--all',
 			`--shuffle=${plan.seed}`,
 			`--budget=${WINDOWS_BUDGET_S}`,
 			`--report=${report}`
@@ -199,7 +221,10 @@ async function main(argv) {
 	if (missing.length > 0) throw new Error(`This host cannot give: ${missing.join(', ')}.`);
 	if (!options.conditions && cannot.length > 0)
 		console.log(`Not exercised, this host cannot give: ${cannot.join(', ')}`);
-	console.log(`Stress of ${options.suite}: ${options.rounds} rounds, --seed=${options.seed}`);
+	const part = options.part ? `, --part=${options.part.index}/${options.part.count}` : '';
+	console.log(
+		`Stress of ${options.suite}: ${options.rounds} rounds, --seed=${options.seed}${part}`
+	);
 	const plans = planRounds({
 		seed: options.seed,
 		rounds: options.rounds,

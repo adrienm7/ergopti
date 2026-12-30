@@ -46,7 +46,7 @@
 			},
 			"systems": {
 				"android": {
-					"reason": "phone_actions"
+					"see": "phone-physical-shortcuts"
 				},
 				"ios": {
 					"reason": "phone_actions"
@@ -91,7 +91,7 @@
 			},
 			"systems": {
 				"android": {
-					"reason": "phone_actions"
+					"see": "phone-physical-shortcuts"
 				},
 				"ios": {
 					"reason": "phone_actions"

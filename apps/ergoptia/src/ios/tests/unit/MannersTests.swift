@@ -12,7 +12,7 @@ final class MannersTests: XCTestCase {
 	private func typist(offered: Set<String> = ["fr"]) throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), words: try Fixtures.words(offered: offered), target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(offered: offered), target: field)
 	}
 
 	private func write(_ text: String, _ typist: Typist) { for scalar in text.unicodeScalars { typist.type(String(scalar)) } }
@@ -212,7 +212,7 @@ final class MannersTests: XCTestCase {
 		XCTAssertEqual(words.spacing(of: "je crois que oui "), .french)
 		XCTAssertEqual(words.spacing(of: "I think they know "), .none)
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: words, target: field)
+			layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: words, target: field)
 		for (text, expected) in [("I think they", "I think they know!"), ("je crois que", "je crois que know !")] {
 			field.before = text + " "
 			typist.startField()
