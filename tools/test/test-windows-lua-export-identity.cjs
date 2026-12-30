@@ -13,12 +13,12 @@
 
 'use strict';
 
-const { HOST_SOURCE } = require('../build/build-lua-export-host.cjs');
+const { COMMITTED_SOURCES } = require('../build/build-lua-export-host.cjs');
 const { checkLuaHost } = require('./lib/lua-host-identity.cjs');
 
 checkLuaHost({
 	name: 'ergopti_lua_export',
-	source: HOST_SOURCE,
+	source: COMMITTED_SOURCES.export,
 	title: 'Windows Lua export host',
 	absent: 'the editor keeps fengari'
 });

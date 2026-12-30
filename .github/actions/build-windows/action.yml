@@ -115,16 +115,16 @@ runs:
       shell: pwsh
       run: ./tools/build/build_windows_network_pac.ps1 -Publish
 
-    # The layout editor window's export step host (windows/platform/script_native/ergopti_lua_export.c)
-    # and the words host (words_host.c, which answers the shared word cases here)
+    # The Lua host (windows/platform/script_native/lua_host.c), which answers here
+    # the shared word cases and exports a layout as the site does, is
     # built from the pinned Lua archive and self-tested; not published into the
     # bundle: its executable and identity are retained for review and committed
     # through the same path as the PAC evaluator's.
-    - name: Build and self-test the Lua hosts
+    - name: Build and self-test the Lua host
       shell: pwsh
       run: ./tools/build/build_windows_lua_export.ps1
 
-    - name: Retain the Lua hosts and their source identities
+    - name: Retain the Lua host and its source identity
       uses: actions/upload-artifact@v4
       with:
         name: windows-lua-export-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

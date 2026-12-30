@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Holds what a driver asks the words service (host.lua) to its record
  * (word_host_vectors.json), on Lua 5.4 and LuaJIT as macOS and Linux run it,
- * and holds a built words host (words_host.c, beside the export host of the
+ * and holds a built Lua host (lua_host.c, which also runs the export of the
  * layout editor: the shipped executable on Windows, its gcc build elsewhere)
  * to the same requests and to the shared cases of the word engines
  * (context.cases.json): every recorded case goes through the host's replay
@@ -45,7 +45,7 @@ const WINDOWS = repoPaths.abs('ergoptia.windows');
 const BUILT =
 	process.platform === 'win32'
 		? [
-				path.join(WINDOWS, 'build', 'native', 'lua_export', 'words_host.exe'),
+				path.join(WINDOWS, 'build', 'native', 'lua_export', 'lua_host.exe'),
 				path.join(WINDOWS, 'vendor', 'words_host.exe')
 			]
 		: [];

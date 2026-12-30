@@ -9,7 +9,10 @@ The compiled code that the AutoHotkey driver and its PowerShell workers load:
   so that no script compiles code at run time;
 - `ergopti_network_pac*`: reads a company's automatic proxy file;
 - `ergopti_screen_vision_*.cs`: captures the screen and finds an image in it;
-- `ergopti_lua_export*`: runs the shared Lua exporter for the layout editor.
+- `lua_host*`: the shared Lua of the driver in one program, whose first argument
+  names the use: `words`, the word engine, or `export`, a step of the layout
+  editor's export. `ergopti_lua_export*` and `words_host.c` are the two programs
+  it replaces, kept until its executable is committed.
 
 Only the build reads these sources. What it makes is placed under `vendor/`, where
 the driver loads it.

@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2275,
-		"total": 10672,
-		"app": 10107,
+		"total": 10670,
+		"app": 10105,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -4017,7 +4017,7 @@
 			"app": 1
 		},
 		"tools/build/build-lua-export-host.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"app": 1
@@ -6882,7 +6882,7 @@
 			"app": 2
 		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-windows-managed-bootstrap.cjs": {
 			"app": 1
