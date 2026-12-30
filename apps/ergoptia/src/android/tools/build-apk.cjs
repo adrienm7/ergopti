@@ -41,8 +41,8 @@ const wordFiles = require('./word-files.cjs');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The engines of the packages: the words and the tap-hold keys, each with its generated part. */
-const ENGINES = ['dictionary.package', 'tap_hold.package'].flatMap((id) =>
+/** The engines of the packages: the words, the tap-hold keys and the shortcuts, each with its generated part. */
+const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts'].flatMap((id) =>
 	['src', '_generated'].map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
 );
 /** Where Ubuntu puts its Android platform. */

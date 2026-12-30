@@ -862,6 +862,12 @@
 		"rolesOnce": {
 			"label": "Shift for one letter, during"
 		},
+		"sequencesTap": {
+			"label": "Between two quick presses, at most"
+		},
+		"sequencesNext": {
+			"label": "Wait for the next key"
+		},
 		"home": {
 			"label": "Letters as modifiers"
 		},

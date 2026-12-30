@@ -2105,6 +2105,13 @@ public class Clavier
 		read = null;
 	}
 
+	/** What may follow in a shortcut of the physical keyboard changed; `said`, for a screen reader, is empty once none may. */
+	void follows(String said) {
+		tips();
+		view.invalidate();
+		if (!said.isEmpty()) view.announceForAccessibility(said);
+	}
+
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
@@ -2113,6 +2120,7 @@ public class Clavier
 			selected.ask(l);
 			return;
 		}
+		if (physical.offers(l)) return;
 		if (!notice.isEmpty()) {
 			l.add(
 				new Tip("", notice, null) {

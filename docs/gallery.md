@@ -62,7 +62,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**One key, two jobs**](../apps/ergoptia/docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | In another form | No              |
 | [**Move and arrange windows**](../apps/ergoptia/docs/features.md#window-actions)<br>A key or a gesture puts a window to one side, in a corner or on the other screen.              | Yes             | Yes             | Yes             | Not possible    | Not possible    |
 | [**Touchpad gestures**](../apps/ergoptia/docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
-| [**Shortcuts of your own**](../apps/ergoptia/docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**Shortcuts of your own**](../apps/ergoptia/docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | In another form | Not possible    |
 | [**AI that finishes the sentence**](../apps/ergoptia/docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 | [**Typing statistics**](../apps/ergoptia/docs/features.md#typing-statistics)<br>Speed, mistakes and tired fingers are measured, on the computer only.                              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 | [**Any layout, without installing it**](../apps/ergoptia/docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
@@ -71,7 +71,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Themes and colors**](../apps/ergoptia/docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](../apps/ergoptia/docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 132 features](../apps/ergoptia/docs/features.md), system by system.
+[All 133 features](../apps/ergoptia/docs/features.md), system by system.
 
 <!-- features:end -->
 

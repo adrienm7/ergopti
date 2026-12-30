@@ -22,6 +22,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
+const { sequences } = require('./sequence-texts.cjs');
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
@@ -205,11 +206,13 @@ function sharedClass() {
 		'emoji',
 		'mail',
 		'gestures',
+		'strikes',
 		'dictation'
 	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages()),
 		WrapSymbols: wrapSymbols(),
+		Sequences: sequences(),
 		Defaults: defaultsTable(settingsPages())
 	});
 }

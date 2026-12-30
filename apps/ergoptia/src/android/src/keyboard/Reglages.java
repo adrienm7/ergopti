@@ -1792,27 +1792,32 @@ public final class Reglages
 	}
 
 	/** A line that chooses one of the actions, or a text of the user's own. */
-	private void action(final String title, String shown, final String[] names, final String now, final String key) {
+	void action(final String title, String shown, final String[] names, final String now, final String key) {
 		ui.link(
 			title,
 			"",
 			shown,
 			new Act() {
 				void run() {
-					ui.pick(
-						title,
-						names,
-						now.startsWith(Bottom.TEXT + "=") ? Gestes.IDS.length - 1 : Arrays.asList(Gestes.IDS).indexOf(now),
-						new DialogInterface.OnClickListener() {
-							public void onClick(DialogInterface d, int i) {
-								d.dismiss();
-								if (!Gestes.IDS[i].equals(Bottom.TEXT)) {
-									prefs.edit().putString(key, Gestes.IDS[i]).apply();
-									show(page);
-								} else written(key, now);
-							}
-						}
-					);
+					chooseAction(title, names, now, key);
+				}
+			}
+		);
+	}
+
+	/** The list of the actions, or the text of the user's own, for one setting. */
+	void chooseAction(String title, String[] names, final String now, final String key) {
+		ui.pick(
+			title,
+			names,
+			now.startsWith(Bottom.TEXT + "=") ? Gestes.IDS.length - 1 : Arrays.asList(Gestes.IDS).indexOf(now),
+			new DialogInterface.OnClickListener() {
+				public void onClick(DialogInterface d, int i) {
+					d.dismiss();
+					if (!Gestes.IDS[i].equals(Bottom.TEXT)) {
+						prefs.edit().putString(key, Gestes.IDS[i]).apply();
+						show(page);
+					} else written(key, now);
 				}
 			}
 		);
@@ -2047,6 +2052,7 @@ public final class Reglages
 		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
 		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
 		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
+		else if (slot.equals("sequences")) new StrikesPage(this, ui).rows();
 		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
 	}

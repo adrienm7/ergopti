@@ -7940,6 +7940,10 @@
 					"available": true,
 					"reason": null
 				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": false,
 					"reason": "A browser page only hears the keys typed in it, so it holds no shortcut for the whole computer."
@@ -7951,6 +7955,10 @@
 				{
 					"task": "Change how a shortcut sequence is recognized",
 					"path": "src/common/engine/sequences/engine.lua"
+				},
+				{
+					"task": "Change a shortcut of a physical keyboard on Android",
+					"path": "src/android/engine/Session.java"
 				},
 				{
 					"task": "Change the anti-sleep presets",

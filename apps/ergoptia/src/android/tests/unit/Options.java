@@ -224,8 +224,11 @@ public abstract class Options extends Bench {
 			tried++;
 			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
 			settle(a);
-			if (dialog() != null && dialog() != d) dialog().dismiss();
-			kept.add(new HashMap<>(p.getAll()));
+			if (dialog() != null && dialog() != d) {
+				// This line asks another question: what tells it from the others is what it asks.
+				kept.add(words(dialog().getWindow().getDecorView()));
+				dialog().dismiss();
+			} else kept.add(new HashMap<>(p.getAll()));
 			works(where + " / line " + i);
 		}
 		// Two lines that keep the same thing are one too many; the first may be what was there.

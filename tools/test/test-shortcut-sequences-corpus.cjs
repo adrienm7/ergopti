@@ -26,6 +26,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('#paths');
 
 const { shared } = require('../lib/paths.cjs');
 
@@ -200,6 +201,27 @@ check('the timing defaults are one value in the manifest and the timing registry
 		);
 		assert(row, `the manifest declares shortcuts.sequence_settings.${leaf}`);
 		assert.strictEqual(row[1], timing[1], `${leaf}: manifest default and timing registry differ`);
+	}
+	// The phone keyboard has a setting of its own for each delay.
+	const pages = JSON.stringify(
+		JSON.parse(
+			fs.readFileSync(
+				repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/settings/pages.json'),
+				'utf8'
+			)
+		)
+	);
+	for (const [id, leaf] of [
+		['sequencesTap', 'double_tap_window_ms'],
+		['sequencesNext', 'next_key_timeout_ms']
+	]) {
+		const row = pages.match(new RegExp(`\\{[^{}]*"id":"${id}"[^{}]*\\}`));
+		assert(row, `pages.json declares ${id}`);
+		assert.strictEqual(
+			JSON.parse(row[0]).default,
+			Number(section.match(new RegExp(`^${leaf} = (\\d+)$`, 'm'))[1]),
+			`${id}: the default of the phone and the timing registry differ`
+		);
 	}
 });
 

@@ -65,7 +65,7 @@ android = { status = "have", evidence = "android/Store.java#\"layout\"" }
 ios = { status = "have", evidence = "ios/app/LayoutsView.swift#LayoutsView" }
 
 [rules."category_enabled.shortcuts"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "partial", evidence = "android/Strikes.java#ONCE = \"shortcut_\"", reason = "Each shortcut of a physical keyboard is added and removed by itself; there is no switch for all of them." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."category_enabled.tap_holds"]
@@ -73,7 +73,7 @@ android = { status = "have", evidence = "android/Roles.java#ON = \"roles\"" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."category_enabled.key_combinations"]
-android = { status = "could", reason = "Our keyboard hears the modifiers of a physical keyboard, but no action is bound to two of them yet." }
+android = { status = "partial", evidence = "android/StrikesPage.java#KIND_RELEASE", reason = "Two modifiers pressed then released together run an action; two other keys do not." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 # ----- Hotstrings -----
@@ -321,11 +321,11 @@ ios = { status = "could", reason = "Once the statistics are counted: iOS already
 # What iOS lets such a keyboard reach is in {ergoptia.docs}/research/ios-keyboard.md, part 6, with its sources.
 
 [rules."shortcuts"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "partial", evidence = "android/Strikes.java#ONCE = \"shortcut_\"", reason = "On a physical keyboard, Ctrl or Alt with a key runs an action the user chose; none is bound at first." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.enabled"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "partial", evidence = "android/Strikes.java#ONCE = \"shortcut_\"", reason = "Each shortcut of a physical keyboard is added and removed by itself; there is no switch for all of them." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.keyboard.meta_a"]
@@ -478,11 +478,11 @@ android = { status = "could", reason = "The bar could wrap the selection in pare
 ios = { status = "cannot", reason = "A keyboard extension cannot select text to wrap a line." }
 
 [rules."shortcuts.sequence_settings"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "partial", evidence = "android/Strikes.java#\"sequencesTap\"", reason = "The two delays are settings, and the next keys are always shown; there is no leader key." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."mod_combos"]
-android = { status = "could", reason = "Our keyboard hears the modifiers of a physical keyboard, but no action is bound to two of them yet." }
+android = { status = "partial", evidence = "android/StrikesPage.java#KIND_RELEASE", reason = "Two modifiers pressed then released together run an action; two other keys do not." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."tap_holds"]

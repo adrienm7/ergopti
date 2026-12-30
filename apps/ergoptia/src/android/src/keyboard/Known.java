@@ -264,6 +264,8 @@ final class Known {
 		BEGINNINGS.put("gif_", YES);
 		BEGINNINGS.put(Web.KEY, TEXT);
 		BEGINNINGS.put("gesture_", ACTION);
+		BEGINNINGS.put(Strikes.KEY, ACTION);
+		BEGINNINGS.put(Strikes.ONCE, ACTION);
 		BEGINNINGS.put("on_", ACTION);
 	}
 

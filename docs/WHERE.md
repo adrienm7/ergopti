@@ -309,6 +309,7 @@ Runs an action from the keys the user chose: single shortcuts, double taps and s
 
 - The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
 - Change how a shortcut sequence is recognized: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change a shortcut of a physical keyboard on Android: [`packages/features/shortcuts/src/android/engine/Session.java`](../packages/features/shortcuts/src/android/engine/Session.java)
 - Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
 - Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
 - Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)

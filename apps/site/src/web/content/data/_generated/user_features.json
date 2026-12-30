@@ -9178,12 +9178,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-physical-shortcuts",
 					"note": null
 				},
 				"ios": {
@@ -9803,12 +9800,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-physical-shortcuts",
 					"note": null
 				},
 				"ios": {
@@ -13506,6 +13500,113 @@
 			}
 		},
 		{
+			"id": "phone-physical-shortcuts",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS never gives the keys of a computer keyboard to an added keyboard.",
+						"fr": "iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "sequencesTap",
+					"name": {
+						"en": "Between two quick presses, at most",
+						"fr": "Entre deux appuis rapides, au plus"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sequencesNext",
+					"name": {
+						"en": "Wait for the next key",
+						"fr": "Attendre la touche suivante"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Shortcuts of your own, on a phone too",
+					"summary": "On a real keyboard plugged into the phone, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
+					"details": "While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
+					"example": "Ctrl + K, then S: everything is selected.",
+					"keywords": [
+						"shortcuts",
+						"sequence",
+						"double tap",
+						"bluetooth"
+					]
+				},
+				"fr": {
+					"name": "Des raccourcis personnels, sur téléphone aussi",
+					"summary": "Sur un vrai clavier relié au téléphone, Ctrl et une touche, un double appui ou une suite de touches lancent une action.",
+					"details": "Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
+					"example": "Ctrl + K, puis S : tout est sélectionné.",
+					"keywords": [
+						"raccourcis",
+						"séquence",
+						"double appui",
+						"bluetooth"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-two-role-keys",
 			"module": "packages/features/touch-keyboard",
 			"category": "hands",
@@ -16143,6 +16244,7 @@
 						"words-of-a-country",
 						"unfolded-screen",
 						"phone-home-row",
+						"phone-physical-shortcuts",
 						"phone-two-role-keys",
 						"spoken-keys",
 						"phone-settings-search"

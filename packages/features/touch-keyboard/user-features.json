@@ -2702,6 +2702,48 @@
 			}
 		},
 		{
+			"id": "phone-physical-shortcuts",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["sequencesTap", "sequencesNext", "slot:sequences"]
+			},
+			"systems": {
+				"windows": {
+					"see": "shortcut-sequences"
+				},
+				"macos": {
+					"see": "shortcut-sequences"
+				},
+				"linux": {
+					"see": "shortcut-sequences"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_real_keyboard"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Shortcuts of your own, on a phone too",
+					"summary": "On a real keyboard plugged into the phone, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
+					"details": "While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
+					"example": "Ctrl + K, then S: everything is selected.",
+					"keywords": ["shortcuts", "sequence", "double tap", "bluetooth"]
+				},
+				"fr": {
+					"name": "Des raccourcis personnels, sur téléphone aussi",
+					"summary": "Sur un vrai clavier relié au téléphone, Ctrl et une touche, un double appui ou une suite de touches lancent une action.",
+					"details": "Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
+					"example": "Ctrl + K, puis S : tout est sélectionné.",
+					"keywords": ["raccourcis", "séquence", "double appui", "bluetooth"]
+				}
+			}
+		},
+		{
 			"id": "phone-two-role-keys",
 			"category": "hands",
 			"importance": 3,

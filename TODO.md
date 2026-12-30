@@ -149,7 +149,6 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Several pictures chosen together** in the history of copies: `ClipPage.choose` takes texts only.
 - [ ] **Dates in words beyond French and English** (`parts` of `clipboard.json`, five languages).
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **Physical keyboard:** actions on Ctrl or Alt with a key, and on two modifiers together, as on the computers.
 - [ ] **Actions with a parameter:** open an application or a link, run a workflow, wrap in parentheses, select a line,
       Page Up and Down, Ctrl F, moves by paragraph.
 - [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
