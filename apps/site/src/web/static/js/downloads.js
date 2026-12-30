@@ -14,7 +14,8 @@
  *    prereleases included, where the page names them: the development site
  *    does, the site itself offers stable files alone. When none has it, its
  *    button says so and leads nowhere.
- * 3. When GitHub does not answer (offline, blocked, too many requests), each
+ * 3. A second choice, « pending », stays unseen until its file is found.
+ * 4. When GitHub does not answer (offline, blocked, too many requests), each
  *    button keeps the working link the page came with, without a size.
  * ==============================================================================
  */
@@ -58,6 +59,7 @@ function withdraw(button) {
 /** Lead a button to its file, with its size. */
 function give(button, file) {
 	if (button.dataset.found) button.textContent = button.dataset.found;
+	delete button.dataset.pending;
 	button.href = file.browser_download_url;
 	const size = document.createElement('span');
 	size.className = 'size';
@@ -72,7 +74,7 @@ async function search(buttons) {
 	for (const button of buttons) {
 		const file = releases.map(({ assets }) => fileOf(button, assets)).find(Boolean);
 		if (file) give(button, file);
-		else withdraw(button);
+		else if (button.dataset.missing) withdraw(button);
 	}
 }
 

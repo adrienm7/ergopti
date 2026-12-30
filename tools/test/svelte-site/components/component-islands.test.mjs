@@ -269,7 +269,11 @@ async function downloads() {
 	for (const name of ['data-releases', 'data-found', 'data-missing'])
 		assert.equal(file.attributes[name], undefined, name);
 	optionalFile(byAttribute(android.inner, 'a', 'class', 'button'), page, '/all', 'a.apk');
-	assert.deepEqual(hrefs(android.inner), ['/all', '/download/android']);
+	assert.deepEqual(hrefs(android.inner), ['/all', '/all', '/download/android']);
+	const second = byAttribute(android.inner, 'a', 'data-pending', '');
+	assert.equal(second.attributes['data-files'], 'a-offline.apk');
+	assert.equal(second.attributes['data-missing'], undefined);
+	assert.equal(second.text, t('app.download.offline'));
 	assert.deepEqual(hrefs(windows.inner), ['/w.exe', '/download/windows']);
 	assert.equal(elements(windows.inner, 'span').length, 0);
 	assert.equal(elements(windows.inner, 'details').length, 0);
@@ -341,12 +345,12 @@ async function fileSteps() {
 		file: { id: 'android', href: '/r', files: ['a.apk'], optional: true, stage: 'alpha' },
 		steps: []
 	});
-	optionalFile(only(optional.html, 'a'), optional, '/r', 'a.apk');
+	optionalFile(elements(optional.html, 'a')[0], optional, '/r', 'a.apk');
 	const stable = await rendered('en', 'FileSteps', {
 		file: { id: 'android', href: '/r', files: ['a.apk', 'b.apk'], optional: true },
 		steps: []
 	});
-	const kept = only(stable.html, 'a');
+	const kept = elements(stable.html, 'a')[0];
 	assert.equal(kept.attributes['data-files'], 'a.apk b.apk');
 	assert.equal(
 		kept.attributes['data-found'],

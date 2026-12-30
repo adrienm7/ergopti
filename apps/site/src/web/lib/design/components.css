@@ -904,9 +904,15 @@
 		text-align: center;
 	}
 
+	/* A file looked for keeps its place, so that nothing moves when it is found. */
+	[data-pending] {
+		visibility: hidden;
+	}
+
 	.size {
 		font-size: var(--text-small);
 		font-weight: 400;
+		white-space: nowrap;
 	}
 
 	.platforms summary {

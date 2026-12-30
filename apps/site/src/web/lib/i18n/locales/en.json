@@ -383,6 +383,7 @@
 				"action": "Choose your distribution",
 				"note": "For Intel and AMD processors, on X11 and Wayland."
 			},
+			"offline": "With every language",
 			"android": {
 				"detail": "A touch keyboard, in an APK file.",
 				"action": "Download for Android{stage}",

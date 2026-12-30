@@ -383,6 +383,7 @@
 				"action": "Choisir une distribution",
 				"note": "Pour les processeurs Intel et AMD, sur X11 et Wayland."
 			},
+			"offline": "Avec toutes les langues",
 			"android": {
 				"detail": "Un clavier tactile, dans un fichier APK.",
 				"action": "Télécharger pour Android{stage}",
