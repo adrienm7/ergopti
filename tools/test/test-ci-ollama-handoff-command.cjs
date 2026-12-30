@@ -433,11 +433,22 @@ function aCellWithoutItsToolchainIsNamed() {
 	});
 	assert.equal(done.status, 1, done.stdout);
 	assert.match(done.stderr, /ERGOPTI_OLLAMA_ASSET not set: the toolchain step of this cell/);
-	assert.deepEqual(
-		done.calls.map(([kind, url]) => [kind, /\/jobs\?/.test(url)]),
-		[['fetch', true]],
-		'nothing is downloaded'
-	);
+	// It asks for the cells of its own run, and downloads nothing.
+	const listing = '/repos/o/r/actions/runs/42/jobs?filter=latest&per_page=50&page=1';
+	assert.deepEqual(done.calls, [['fetch', 'https://api.invalid' + listing]]);
+	// The step that failed in the cell of its own processor is the one named.
+	const qualifier = { status: 'completed', conclusion: 'failure', run_attempt: 2 };
+	const cell = (architecture, name) => ({
+		...qualifier,
+		id: architecture,
+		name: `x / ${Handoff.qualifierJobSuffix(architecture)}`,
+		steps: [{ name, conclusion: 'failure' }]
+	});
+	const named = command(['receive', directory], {
+		listings: [{ jobs: [cell('arm64', 'the other'), cell('amd64', 'the upload')] }],
+		env
+	});
+	assert.match(named.stderr, /The first step that failed is « the upload »/);
 }
 
 process.exitCode = 1;
