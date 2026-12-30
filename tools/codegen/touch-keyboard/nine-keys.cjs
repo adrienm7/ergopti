@@ -34,7 +34,7 @@ function spellings(words) {
 	const all = new Map();
 	for (const [word, weight] of words) {
 		const text = plain(word);
-		if (/^[a-z]+$/.test(text)) all.set(text, (all.get(text) ?? 0) + weight);
+		if (/^[a-z]+$/.test(text)) all.set(text, weight + (all.get(text) ?? 0));
 	}
 	const total = [...all.values()].reduce((sum, weight) => sum + weight, 0);
 	return [...all].map(([text, weight]) => [text, weight / total]);
@@ -84,7 +84,7 @@ function alphabetical(keys, languages) {
 	const groupsOf = (borders) =>
 		[0, ...borders].map((from, i) => LETTERS.slice(from, borders[i] ?? LETTERS.length));
 	const judge = (borders) =>
-		read.reduce((sum, words) => sum + found(groupsOf(borders), words, 1), 0);
+		read.map((words) => found(groupsOf(borders), words, 1)).reduce((sum, share) => sum + share);
 	const valid = (borders) =>
 		borders.every((border, i) => border > (borders[i - 1] ?? 0) && border < LETTERS.length);
 	let borders = Array.from({ length: keys - 1 }, (_, i) =>

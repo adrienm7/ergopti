@@ -335,7 +335,7 @@ function fileOf(id, { name, hint, languages, design }, keys, all) {
 		...(guess ? { guess } : {}),
 		...(way ? { way } : {}),
 		keys: design.keys.map((key, i) => {
-			const { numbers, slides: _, ...place } = key;
+			const { numbers, ...place } = key;
 			if (key.does || key.signal) return place;
 			if (key.tap) return key;
 			const { tap, ...slides } = keys.get(i) ?? {};
