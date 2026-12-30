@@ -28,7 +28,7 @@ const { assertSilentImport } = require('./lib/silent-import.cjs');
 const SCRIPT = require.resolve('../ci/verdicts/macos-stage-roles.cjs');
 const printed = execFileSync(
 	'python3',
-	[`${rel('tools')}/diagnostics/macos_launch_gate.py`, '--print-matrix', 'ci'],
+	[`${rel('tools')}/diagnostics/macos/launch/macos_launch_gate.py`, '--print-matrix', 'ci'],
 	{ cwd: REPO_ROOT, encoding: 'utf8' }
 );
 const real = { ...context, scenarios: JSON.parse(printed.trim().slice('scenarios='.length)) };
@@ -142,7 +142,7 @@ function thePlanWritesEveryJobsLots() {
 	// A release launches the scenarios of its own profile, which the build hands over.
 	const profile = execFileSync(
 		'python3',
-		[`${rel('tools')}/diagnostics/macos_launch_gate.py`, '--print-matrix', 'release'],
+		[`${rel('tools')}/diagnostics/macos/launch/macos_launch_gate.py`, '--print-matrix', 'release'],
 		{ cwd: REPO_ROOT, encoding: 'utf8' }
 	);
 	const launched = command(['plan', 'testbuild'], {

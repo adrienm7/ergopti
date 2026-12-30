@@ -75,9 +75,9 @@ def expected_auth_outputs():
         "hs274-raw-capture.hpp": b"|orec",
     }
     for name in REAL["STREAM_HEADERS"]:
-        expected[(SRC + "/share/") + name] = dependency((DIAGNOSTICS_REL + "/") + name) + owned.get(
-            name, b""
-        )
+        expected[(SRC + "/share/") + name] = dependency(
+            (DIAGNOSTICS_REL + "/hs274/native/") + name
+        ) + owned.get(name, b"")
     return expected
 
 

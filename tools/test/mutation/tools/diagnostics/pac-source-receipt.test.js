@@ -22,8 +22,8 @@ const { pac, CLASS, METHODS, PASSING, judge } = require('./lib/pac-source.cjs');
 const EXTRA = [
 	rel('ergoptia.shared', 'core', 'network', 'data', 'proxy_policy.json'),
 	rel('ergoptia.macos', 'tests', 'support', 'core', 'native_pac_source_fixture.py'),
-	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
-	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs')
+	rel('tools', 'diagnostics', 'macos/xctest/native_pac_source_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/swift_xctest_evidence.cjs')
 ];
 const SOURCE_FILE = `${r.TESTS}/${CLASS}.swift`;
 const EPOCH = { candidate: r.CANDIDATE, run_id: '9', run_attempt: '1', architecture: 'amd64' };
@@ -242,7 +242,7 @@ test('main defaults to the checkout that holds the reader', (t) => {
 test('the command line hands its arguments to main and exits with the verdict', () => {
 	const probe = require.resolve('./lib/git-probe.cjs');
 	const result = h.cli(
-		'native_pac_source_evidence.cjs',
+		'macos/xctest/native_pac_source_evidence.cjs',
 		['begin', r.CANDIDATE, '1', '1', 'amd64', 'never'],
 		{ preload: [probe] }
 	);

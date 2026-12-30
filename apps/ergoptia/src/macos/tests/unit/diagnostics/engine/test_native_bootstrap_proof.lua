@@ -8,7 +8,7 @@ local SourceFile = require("tests.support.source_file")
 
 local NONCE = "0123456789abcdef0123456789abcdef"
 local KEY = "__ergopti_native_bootstrap"
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs_native_bootstrap.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos/hammerspoon/hs_native_bootstrap.lua")
 local IDENTITY = { processID = 7001, executablePath = "/private/Hammerspoon",
 	bundleID = "org.hammerspoon.Hammerspoon", version = "1.1.1" }
 

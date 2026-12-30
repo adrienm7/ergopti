@@ -95,11 +95,11 @@ for (const file of [
 
 assert.equal(GATE_COMMANDS['macos-tooltip-canvas'].npm, 'test:macos-tooltip-canvas');
 for (const file of [
-	'tools/diagnostics/macos_tooltip_canvas.py',
-	'tools/diagnostics/macos_tooltip_canvas.lua',
-	'tools/diagnostics/macos_tooltip_canvas_observer.py',
-	'tools/diagnostics/macos_tooltip_canvas_test.py',
-	'tools/diagnostics/macos_owned_process.py',
+	'tools/diagnostics/macos/windows/macos_tooltip_canvas.py',
+	'tools/diagnostics/macos/windows/macos_tooltip_canvas.lua',
+	'tools/diagnostics/macos/windows/macos_tooltip_canvas_observer.py',
+	'tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_test.py',
+	'tools/diagnostics/macos/processes/macos_owned_process.py',
 	'tools/test/run-macos-tooltip-canvas-tests.cjs',
 	// The metrics apps page probe pins this page's script census: adding
 	// theme_tokens.js to it skipped these controls and failed only on macOS CI.

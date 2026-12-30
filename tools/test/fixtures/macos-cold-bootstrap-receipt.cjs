@@ -83,11 +83,11 @@ function coldBootstrapRecord() {
 			},
 			sources,
 			diagnostics: {
-				'tools/diagnostics/macos_cold_bootstrap.lua': hash(
-					'tools/diagnostics/macos_cold_bootstrap.lua'
+				'tools/diagnostics/macos/launch/macos_cold_bootstrap.lua': hash(
+					'tools/diagnostics/macos/launch/macos_cold_bootstrap.lua'
 				),
-				'tools/diagnostics/macos_cold_bootstrap.py': hash(
-					'tools/diagnostics/macos_cold_bootstrap.py'
+				'tools/diagnostics/macos/launch/macos_cold_bootstrap.py': hash(
+					'tools/diagnostics/macos/launch/macos_cold_bootstrap.py'
 				)
 			},
 			fingerprint: sources['macos/pyproject.toml'] + ':' + sources['macos/uv.lock'],

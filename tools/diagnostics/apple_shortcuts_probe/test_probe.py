@@ -254,7 +254,9 @@ class ObservationPriorityControls(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        path = subject.Path(__file__).resolve().parents[1] / "macos_owned_process.py"
+        path = (
+            subject.Path(__file__).resolve().parents[1] / "macos/processes/macos_owned_process.py"
+        )
         spec = subject.importlib.util.spec_from_file_location("shortcuts_priority_owner", path)
         cls.native_owner = subject.importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.native_owner)

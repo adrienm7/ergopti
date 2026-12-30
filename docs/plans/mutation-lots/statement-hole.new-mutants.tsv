@@ -5348,15 +5348,15 @@ tools-dev-bench	{tools}/bench/linux-trigger-recognition.lua	64	statement	collect
 tools-dev-bench	{tools.lib}/layouts/layout_export_host_step.lua	39	statement	on_done({})	do end	
 tools-dev-bench	{tools}/bench/macos-metrics/init.lua	23	assignment	errors[#errors + 1] = "production reader/writer reported an error"	do end	
 tools-dev-bench	{tools}/bench/macos-metrics/init.lua	28	statement	error("unexpected text-cipher use in aggregate benchmark")	do end	
-tools-diagnostics-rest	{tools}/diagnostics/hs274-context-probe.lua	32	statement	probe.stop()	do end	
-tools-diagnostics-rest	{tools}/diagnostics/hs274-context-probe.lua	32	statement	on_complete()	do end	
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	16	statement	assert(file:write(text))	do end	
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	84	statement	body()	do end	
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	102	statement	guarded(function() if closed then closed() end end)	do end	
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	120	statement	collectgarbage("collect")	do end	1
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	123	statement	collectgarbage("collect")	do end	3
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	225	statement	console_check()	do end	
-tools-diagnostics-rest	{tools}/diagnostics/macos_webview_binding.lua	249	statement	finish("native binding deadline exceeded")	do end	
+tools-diagnostics-rest	{tools}/diagnostics/hs274/target/hs274-context-probe.lua	32	statement	probe.stop()	do end	
+tools-diagnostics-rest	{tools}/diagnostics/hs274/target/hs274-context-probe.lua	32	statement	on_complete()	do end	
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	16	statement	assert(file:write(text))	do end	
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	84	statement	body()	do end	
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	102	statement	guarded(function() if closed then closed() end end)	do end	
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	120	statement	collectgarbage("collect")	do end	1
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	123	statement	collectgarbage("collect")	do end	3
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	225	statement	console_check()	do end	
+tools-diagnostics-rest	{tools}/diagnostics/macos/windows/macos_webview_binding.lua	249	statement	finish("native binding deadline exceeded")	do end	
 tools-diagnostics-rest	{tools}/diagnostics/native_hs_program_providers/fixture.lua	10	assignment	logs = logs + 1	do end	
 tools-diagnostics-rest	{tools}/diagnostics/native_hs_program_providers/fixture.lua	80	statement	check(values[choice.label] == nil)	do end	
 tools-diagnostics-rest	{tools}/diagnostics/native_hs_program_providers/fixture.lua	165	statement	case("actual_native_runtime", function() check(_VERSION == "Lua 5.4") check(debug.getinfo(native_fs.	do end	

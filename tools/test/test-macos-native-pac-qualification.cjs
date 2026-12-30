@@ -8,8 +8,8 @@ module.exports = function run({ workflow, admitNativePacSelector, PAC_FILTER, PA
 	const os = require('node:os');
 	const path = require('node:path');
 	const { spawnSync } = require('node:child_process');
-	const reader = require('../diagnostics/managed_http_pac_xctest_evidence.cjs');
-	const full = require('../diagnostics/swift_xctest_evidence.cjs');
+	const reader = require('../diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs');
+	const full = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const repository = path.resolve(__dirname, '../..');
 	const classes = ['ManagedHTTPWorkerTests', 'ManagedHTTPWireTests', 'ManagedHTTPWPADWireTests'];
 	const counts = [12, 1, 1];
@@ -369,7 +369,10 @@ module.exports = function run({ workflow, admitNativePacSelector, PAC_FILTER, PA
 	try {
 		const transcript = path.join(temporary, 'transcript.log'),
 			verdict = path.join(temporary, 'verdict.json');
-		const script = path.resolve(__dirname, '../diagnostics/managed_http_pac_xctest_evidence.cjs');
+		const script = path.resolve(
+			__dirname,
+			'../diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs'
+		);
 		fs.writeFileSync(transcript, valid);
 		for (const [label, swift, tee, expected] of [
 			['CLI-success', '0', '0', 0],

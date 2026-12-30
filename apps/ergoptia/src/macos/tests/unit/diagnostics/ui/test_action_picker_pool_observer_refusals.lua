@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
-local Observer = assert(dofile(repo .. "/" .. ids.tools .. "/diagnostics/macos_action_picker_pool_observer.lua"))
+local Observer = assert(dofile(repo .. "/" .. ids.tools .. "/diagnostics/macos/windows/macos_action_picker_pool_observer.lua"))
 
 local MODULES = { "core.text.engine.json", "core.ui.adapters.webview_result", "core.lifecycle.engine.compat.utf8" }
 

@@ -10,7 +10,7 @@
 
 const h = require('./harness.cjs');
 const { PAC_SOURCE: METHODS } = require('./scopes.cjs');
-const pac = h.fresh('native_pac_source_evidence.cjs');
+const pac = h.fresh('macos/xctest/native_pac_source_evidence.cjs');
 
 const CLASS = 'ManagedPACSourceTests';
 const NAMES = METHODS.map((m) => h.caseName(CLASS, m));

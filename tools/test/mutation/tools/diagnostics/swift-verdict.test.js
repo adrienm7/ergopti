@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { MODULE } = require('./lib/harness.cjs');
 const { TOOLS, fresh, run, text, caseName } = require('./lib/harness.cjs');
 
-const swift = fresh('swift_xctest_evidence.cjs');
+const swift = fresh('macos/xctest/swift_xctest_evidence.cjs');
 
 const PASSING = () => run({ S: ['testA', 'testB'] }, { root: 'All tests' });
 const INCOMPLETE = {

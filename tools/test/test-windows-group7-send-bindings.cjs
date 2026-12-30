@@ -20,7 +20,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 
-const PROBE = `${rel('tools')}/diagnostics/run-windows-group7-send.ps1`;
+const PROBE = `${rel('tools')}/diagnostics/windows/run-windows-group7-send.ps1`;
 const NATIVE = `${rel('ergoptia.windows')}/platform/native`;
 const SCRIPT = `
 $ErrorActionPreference = 'Stop'

@@ -21,10 +21,10 @@ const { spawnSync } = require('node:child_process');
 const ROOT = fs.realpathSync(path.resolve(__dirname, '../..'));
 const DIRECTORY = 'tools/diagnostics/apple_shortcuts_installed_target';
 const FILES = {
-	'collect_installed_target.py': '9e44dcfae877bb8987b7d96513a3daeaaeae3d1e7380014efd0c0065952447c2',
+	'collect_installed_target.py': '0d496e64d9fac50e77b047cfed7e4e380e68529071f688348e96452cef116b9e',
 	'installed_target_reader.py': 'd55059b1591d1d370c4dd4c11a7a6be806ebc2e123c2f03c44377d9c7d4751a5',
 	'test_collector_source_binding.py':
-		'9290c8666a3cfe120ec25026764785a32892d5324058c463c45c919039cc012b',
+		'8436b06c3f496272e1b39fae32daa6b6b0cb4ce1a6da9de0a7740c9f77b486a7',
 	'resolve_installed_target.swift':
 		'8a6c93b202dbfd38d8c404b5f55ae60f63ecacc82b7c240f6d9fcaffcef4fc92',
 	'test_installed_target_reader.py':
@@ -33,10 +33,10 @@ const FILES = {
 	'portable_cases.json': 'f6f4f3a6bc475d353fa351dfdf288c4e2f267f5b6cb28f5227ef6efcdc19182b'
 };
 const DEPENDENCIES = {
-	'tools/diagnostics/macos_owned_process.py':
-		'9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98',
+	'tools/diagnostics/macos/processes/macos_owned_process.py':
+		'fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b',
 	'tools/diagnostics/apple_shortcuts_probe/run_probe.py':
-		'b79ad910c43e23003908bb0cc2151fff7532f6df8154ab849b8aa80ef3f1342e'
+		'9ead7a28542f9ef415ea3a5b34d457e0a884cd57e3e0b931ab1b61586b0555d1'
 };
 // These names/order come from the original independently frozen corpus (19+15)
 // and the two folder controls added since.

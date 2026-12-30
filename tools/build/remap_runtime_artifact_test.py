@@ -497,7 +497,7 @@ class ActualBuilderCustodyControls(unittest.TestCase):
             "tools/build/remap_runtime_source.py",
             "tools/build/remap_runtime_vhd.hpp",
             "tools/build/remap_runtime_vhd_transport.py",
-            "tools/diagnostics/hs274_native_build.py",
+            "tools/diagnostics/hs274/session/hs274_native_build.py",
         ):
             source = MODULE_PATH.resolve().parents[2] / relative
             destination = self.repository / relative

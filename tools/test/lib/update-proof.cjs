@@ -23,7 +23,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { reportNotExecuted } = require('./host-capabilities.cjs');
 
-const DIAGNOSTICS = repoPaths.abs('tools', 'diagnostics');
+const DIAGNOSTICS = repoPaths.abs('tools', 'diagnostics', 'updates');
 
 /**
  * Reads a proof's script.

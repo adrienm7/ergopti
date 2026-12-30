@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
-const { record } = h.fresh('tis_evidence_transport.cjs');
+const { record } = h.fresh('macos/xctest/tis_evidence_transport.cjs');
 
 const PREFIX = 'TIS_TEST_EVIDENCE ';
 const REFUSED = { name: 'Error', message: 'TIS diagnostic transport refused' };

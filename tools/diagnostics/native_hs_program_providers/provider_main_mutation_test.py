@@ -41,8 +41,10 @@ class Command(unittest.TestCase):
             previous = signal.getsignal(number)
             self.addCleanup(signal.signal, number, previous)
         self.root = self.base / "source"
-        (self.root / rel("tools", "diagnostics")).mkdir(parents=True)
-        (self.root / rel("tools", "diagnostics/macos_owned_process.py")).write_text(OWNER)
+        (self.root / rel("tools", "diagnostics/macos/processes")).mkdir(parents=True)
+        (self.root / rel("tools", "diagnostics/macos/processes/macos_owned_process.py")).write_text(
+            OWNER
+        )
         self.calls = []
         self.preference = [(b"v", b"", 0), (b"v", b"", 0)]
         self.drift = {}

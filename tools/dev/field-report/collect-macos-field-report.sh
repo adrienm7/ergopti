@@ -993,7 +993,7 @@ step system_bash field_system_bash
 # ======= 4/ Input-source probe =============
 # ===========================================
 
-probe_src="tools/diagnostics/macos_tis_register_probe.swift"
+probe_src="tools/diagnostics/macos/text-input/macos_tis_register_probe.swift"
 # A unique binary per run: a failed build must never leave an older probe to run.
 probe_bin="/tmp/ep_tis_probe_${stamp}"
 if [ -f "${probe_src}" ]; then

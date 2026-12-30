@@ -528,7 +528,9 @@ class ProductionBackendErrorControls(unittest.TestCase):
 
     def test_loaded_backend_copies_contribute_their_error_class(self):
         names = BUILD.PRODUCTION_BACKEND_MODULES
-        source = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
+        source = (
+            Path(__file__).resolve().parents[1] / "diagnostics/hs274/session/hs274_native_build.py"
+        )
         copies = {}
         for name in names:
             spec = importlib.util.spec_from_file_location(name, source)

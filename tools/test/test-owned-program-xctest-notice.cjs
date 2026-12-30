@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { judge, main } = require(
-	process.env.ERGOPTI_XCTEST_NOTICE_HELPER || '../diagnostics/owned_program_xctest_notice.cjs'
+	process.env.ERGOPTI_XCTEST_NOTICE_HELPER ||
+		'../diagnostics/macos/xctest/owned_program_xctest_notice.cjs'
 );
-const collector = require('../diagnostics/swift_xctest_evidence.cjs');
+const collector = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 const fixture = path.join(__dirname, 'fixtures/owned-program-xctest');
 const transcript = fs.readFileSync(path.join(fixture, 'complete.xctest.txt'), 'utf8');
 const golden = JSON.parse(fs.readFileSync(path.join(fixture, 'complete.json'), 'utf8'));

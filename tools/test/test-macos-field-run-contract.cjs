@@ -42,6 +42,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
+const TIS_PROBE = 'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift';
 const SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
 const SPEC_PATH = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
 const CHECKS_PATH = 'apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua';
@@ -406,7 +407,7 @@ function runCollector(paths, onStart, { push = true } = {}) {
  * @returns {string} The file the stand-in records its invocations in.
  */
 function addProbe(paths, withMarker) {
-	const source = path.join(paths.clone, 'tools/diagnostics/macos_tis_register_probe.swift');
+	const source = path.join(paths.clone, TIS_PROBE);
 	fs.mkdirSync(path.dirname(source), { recursive: true });
 	fs.writeFileSync(source, '// probe\n');
 	const log = path.join(paths.home, 'probe.log');
@@ -952,10 +953,7 @@ runChecks(
 		check(
 			'the input-source probe answers every question it declares, without the v4 defects',
 			() => {
-				const probe = fs.readFileSync(
-					path.join(ROOT, 'tools/diagnostics/macos_tis_register_probe.swift'),
-					'utf8'
-				);
+				const probe = fs.readFileSync(path.join(ROOT, TIS_PROBE), 'utf8');
 				for (const question of [
 					'P0',
 					'P1',

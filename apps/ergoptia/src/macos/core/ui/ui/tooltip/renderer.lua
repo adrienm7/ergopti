@@ -33,7 +33,7 @@ local CORNER_RADIUS = Config.layout.corner_radius
 -- hs.canvas reads a colour's components in the calibrated (Generic RGB) space,
 -- whose gamma is 1.8, where Windows and Linux draw the shared colours as sRGB
 -- (gamma 2.2): the same tint shows lighter on macOS. Measured on the canvas's
--- pixels (tools/diagnostics/macos_tooltip_canvas.lua), the chip's glyph in a
+-- pixels (tools/diagnostics/macos/windows/macos_tooltip_canvas.lua), the chip's glyph in a
 -- yellow or green tint read 5.8:1 to 6.9:1 on its chip instead of the 7.36:1 or
 -- more it reads on Linux.
 local CALIBRATED_GAMMA = 1.8

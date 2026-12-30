@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
-const swift = h.fresh('swift_xctest_evidence.cjs');
+const swift = h.fresh('macos/xctest/swift_xctest_evidence.cjs');
 
 const BREW = h.caseName(
 	'HomebrewArchiveAcceptanceTests',

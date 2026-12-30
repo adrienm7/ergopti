@@ -28,7 +28,7 @@ const {
 	EXTRA,
 	checkout
 } = require('./lib/lease-checkout.cjs');
-const lease = h.fresh('lease_silence_xctest_evidence.cjs');
+const lease = h.fresh('macos/xctest/lease_silence_xctest_evidence.cjs');
 
 const PASSING = () => h.run({ KarabinerLeaseWorkerTests: [METHOD] }, { seconds: '17.752' });
 
@@ -303,7 +303,7 @@ test('the command line hands its arguments to main over its own checkout', (t) =
 			"Object.defineProperty(process, 'arch', { value: 'arm64' });\n"
 	);
 	const result = h.cli(
-		'lease_silence_xctest_evidence.cjs',
+		'macos/xctest/lease_silence_xctest_evidence.cjs',
 		['begin', r.CANDIDATE, '7', '2', 'arm64', 'never'],
 		{
 			preload: [probe, host],

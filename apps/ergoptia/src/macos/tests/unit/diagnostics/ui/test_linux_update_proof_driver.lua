@@ -5,7 +5,7 @@
 local helpers = require("tests.helpers")
 local SourceFile = require("tests.support.source_file")
 
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/linux_update_proof.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/updates/linux_update_proof.lua")
 local TAG = "v9.9.9"
 local EXIT = {}
 

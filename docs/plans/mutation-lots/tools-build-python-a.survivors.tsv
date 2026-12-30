@@ -2498,11 +2498,11 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_build.py	2244	uncovered	assignment	self.distribution_module = _load(\n            "fixed_test_only_runtime_distribution", Path(repository) / held.path, held.data\n        )	pass
 {tools.build}/remap_runtime_build.py	2245	uncovered	string	"fixed_test_only_runtime_distribution"	""
 {tools.build}/remap_runtime_build.py	2245	uncovered	arithmetic	/	*
-{tools.build}/remap_runtime_build.py	2247	uncovered	assignment	self.captured_providers = tuple(\n            _ordinary(Path(repository) / relative, Path(repository), BASE.MAX_INPUT_BYTES)\n            for relative in (\n                "{tools.build}/remap_runtime_build.py",\n                "{tools.build}/remap_runtime_source.py",\n                "{tools}/diagnostics/hs274_native_build.py",\n            )\n        )	pass
+{tools.build}/remap_runtime_build.py	2247	uncovered	assignment	self.captured_providers = tuple(\n            _ordinary(Path(repository) / relative, Path(repository), BASE.MAX_INPUT_BYTES)\n            for relative in (\n                "{tools.build}/remap_runtime_build.py",\n                "{tools.build}/remap_runtime_source.py",\n                "{tools}/diagnostics/hs274/session/hs274_native_build.py",\n            )\n        )	pass
 {tools.build}/remap_runtime_build.py	2248	uncovered	arithmetic	/	*
 {tools.build}/remap_runtime_build.py	2250	uncovered	string	"{tools.build}/remap_runtime_build.py"	""
 {tools.build}/remap_runtime_build.py	2251	uncovered	string	"{tools.build}/remap_runtime_source.py"	""
-{tools.build}/remap_runtime_build.py	2252	uncovered	string	"{tools}/diagnostics/hs274_native_build.py"	""
+{tools.build}/remap_runtime_build.py	2252	uncovered	string	"{tools}/diagnostics/hs274/session/hs274_native_build.py"	""
 {tools.build}/remap_runtime_build.py	2255	uncovered	statement	self.current(deadline)	pass
 {tools.build}/remap_runtime_build.py	2258	uncovered	statement	super().current(deadline)	pass
 {tools.build}/remap_runtime_build.py	2259	uncovered	condition	self.distribution_source is not None	True
@@ -4476,7 +4476,7 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_source.py	441	survived	number	1024	1025
 {tools.build}/remap_runtime_source.py	441	survived	number	1024	1025
 {tools.build}/remap_runtime_source.py	461	survived	string	"fixed_owned_source_provider"	""
-{tools.build}/remap_runtime_source.py	463	survived	statement	load_fixed("hs274_raw_patch", by_path["{tools}/diagnostics/hs274_raw_patch.py"])	pass
+{tools.build}/remap_runtime_source.py	463	survived	statement	load_fixed("hs274_raw_patch", by_path["{tools}/diagnostics/hs274/native/hs274_raw_patch.py"])	pass
 {tools.build}/remap_runtime_source.py	463	survived	string	"hs274_raw_patch"	""
 {tools.build}/remap_runtime_source.py	464	survived	string	"fixed_owned_producer"	""
 {tools.build}/remap_runtime_source.py	466	survived	string	"fixed_owned_source_stream"	""
@@ -4507,7 +4507,7 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_source.py	733	survived	string	"Complete following projection or conserved auth bytes differ"	""
 {tools.build}/remap_runtime_source.py	748	survived	string	"fixed_owned_source_provider"	""
 {tools.build}/remap_runtime_source.py	802	survived	statement	revalidate_owned_source(projection, absolute_deadline)	pass
-{tools.build}/remap_runtime_source.py	807	survived	string	"187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"	""
+{tools.build}/remap_runtime_source.py	807	survived	string	"54ab2ce2b532eb620ed06885523de904a6af820355814e9057f0c70badab59a9"	""
 {tools.build}/remap_runtime_source.py	813	survived	number	8	9
 {tools.build}/remap_runtime_source.py	813	survived	number	1024	1025
 {tools.build}/remap_runtime_source.py	813	survived	number	1024	1025
