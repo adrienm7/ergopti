@@ -56,7 +56,7 @@ helpers.describe("_shared/updater/engine/version_core.lua", function()
 	end)
 
 	helpers.it("replays the shared comparison vectors", function()
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/updater/data/version_vectors.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/updater/data/version_vectors.json", "rb"))
 		local raw = file:read("*a"); assert(file:close())
 		local vectors = assert(require("core.text.engine.json").decode(raw)).vectors
 		for _, row in ipairs(vectors) do

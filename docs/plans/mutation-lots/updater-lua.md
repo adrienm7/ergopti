@@ -8,7 +8,7 @@ changes no source, test or list entry.
 ## Scope, lanes, configuration
 
 - `packages/services/updater/src/{common,linux,macos}` and what
-  `apps/ergoptia/src/{_shared,linux,macos}/updater` hold that is not a generated
+  `apps/ergoptia/src/{common,linux,macos}/updater` hold that is not a generated
   mount of the package.
 - Lanes `linux`, `macos` and `node` of
   `tools/mutation/modules/updater-lua.mutation.json`. Every entry of its list names

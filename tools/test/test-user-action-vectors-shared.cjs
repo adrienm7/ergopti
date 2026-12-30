@@ -5,14 +5,14 @@
  * MODULE: Shared User-Action Parameter Corpus Gate
  * DESCRIPTION:
  * Checks the corpus of the run_command, open_path and run_apple_shortcut
- * parameters, _shared/tests/corpus/action_parameters/user_action_vectors.json,
+ * parameters, common/tests/corpus/action_parameters/user_action_vectors.json,
  * against a reference implementation of its documented rule, checks that the
  * macOS and Linux suites replay it, and that no driver claims one of the three
  * actions in actions.toml without a suite that replays it.
  *
  * WHY:
  * The rule is implemented once for both Lua drivers
- * (_shared/shortcuts/engine/actions/user_action_parameter.lua); Windows is pending
+ * (common/shortcuts/engine/actions/user_action_parameter.lua); Windows is pending
  * ({ergoptia.docs}/tooling/windows-pc-agent-handoff.md). A corpus that disagrees with its
  * own rule, or that a suite stops replaying, pins nothing, and a platform
  * claimed before its replay exists is a binding the picker offers untested.
@@ -29,13 +29,13 @@ const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath(
-	'_shared',
+	'common',
 	'tests',
 	'corpus',
 	'action_parameters',
 	'user_action_vectors.json'
 );
-const ACTIONS = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const ACTIONS = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 
 const errors = [];
 let checks = 0;

@@ -213,11 +213,11 @@ class ActionPicker(SchemaContract, unittest.TestCase):
         SRC + "macos/core/ui/ui/webview_close_owner.lua",
         SRC + "macos/core/events/timer_scheduler.lua",
         SRC + "macos/core/timing/engine/deferred_work.lua",
-        SRC + "_shared/apps/engine/program_provider_picker.lua",
-        SRC + "_shared/ui/action_picker/index.html",
-        SRC + "_shared/ui/action_picker/script.js",
-        SRC + "_shared/ui/action_picker/style.css",
-        SRC + "_shared/ui/host_bridge.js",
+        SRC + "common/apps/engine/program_provider_picker.lua",
+        SRC + "common/ui/action_picker/index.html",
+        SRC + "common/ui/action_picker/script.js",
+        SRC + "common/ui/action_picker/style.css",
+        SRC + "common/ui/host_bridge.js",
     )
 
 

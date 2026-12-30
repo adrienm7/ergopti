@@ -53,7 +53,7 @@ const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
 const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 		'utf8'
 	)
 );

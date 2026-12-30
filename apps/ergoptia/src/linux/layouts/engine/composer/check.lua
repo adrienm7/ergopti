@@ -4,7 +4,7 @@
 --- MODULE: Layout Composer Check (Linux)
 --- DESCRIPTION:
 --- The Linux side of the Debug menu's « Test the composed layout »: wires the
---- shared steps (_shared/layouts/engine/composer/check_core.lua) to this driver's layout
+--- shared steps (common/layouts/engine/composer/check_core.lua) to this driver's layout
 --- registry and the shipped check composition. The composed layout goes through
 --- the same XKB conversion and installer as any layout, and is removed again; a
 --- user's own composition is only read.

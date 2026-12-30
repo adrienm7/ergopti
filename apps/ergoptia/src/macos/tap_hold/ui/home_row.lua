@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Home Row Window (macOS)
 --- DESCRIPTION:
---- Presents the shared window of the home row modifiers (_shared/ui/home_row) and
---- binds it to the shared session (_shared/tap_hold/engine/home_row_editor.lua):
+--- Presents the shared window of the home row modifiers (common/ui/home_row) and
+--- binds it to the shared session (common/tap_hold/engine/home_row_editor.lua):
 --- this host writes tap_hold.toml through the remap facade, whose commit deploys
 --- the rules.
 ---

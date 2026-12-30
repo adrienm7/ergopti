@@ -1,10 +1,10 @@
---- _shared/hotstrings/engine/catalogue/shared_defaults.lua
+--- common/hotstrings/engine/catalogue/shared_defaults.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Shared Defaults
 --- DESCRIPTION:
 --- Reads the defaults every hotstring category falls back to out of
---- _shared/hotstrings/data/catalogue/defaults.toml once it is parsed: the
+--- common/hotstrings/data/catalogue/defaults.toml once it is parsed: the
 --- colours, the glyph bounds and the default glyphs, plus the expansion
 --- delay of the feature manifest.
 ---

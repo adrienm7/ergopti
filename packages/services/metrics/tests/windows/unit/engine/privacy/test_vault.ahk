@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Metrics Vault Tests (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keystats/vault_vectors.json, computed by an
+; Replays common/tests/corpus/keystats/vault_vectors.json, computed by an
 ; independent implementation, on the Windows mirror of the vault codec (the
 ; macOS and Linux suites replay it on vault_codec.lua), then drives the
 ; keyring through real CNG and DPAPI in a temporary folder: creation shows a
@@ -22,7 +22,7 @@
 ; ==========================================
 
 _KLV_Vectors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\vault_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\keystats\vault_vectors.json"
 	return JsonParse(FileRead(Path, "UTF-8"))
 }
 

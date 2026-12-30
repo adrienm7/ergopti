@@ -33,7 +33,7 @@ _THR_With(Text, Body) {
 		_HomeRowPressKey, _HomeRowReleaseKey]
 	World := Map("now", 1000, "log", "", "held", Map())
 	Log := (Text) => World["log"] .= (World["log"] == "" ? "" : " ") . Text
-	Board := ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
+	Board := ParseTomlFile(A_ScriptDir . "\..\..\common\tap_hold\data\home_row.toml")
 	Settings := HomeRowReadSettings(HomeRowSections(TOML_ParseDocument(Text)), Board, "windows", (*) => 0)
 	try {
 		LayerEnabled := false
@@ -198,7 +198,7 @@ Test("home row: off, no key is taken (home-row-off)", _THR_OffTakesNothing)
 
 _THR_EveryWaitingKeyHasItsHotkeys() {
 	Hotkeys := FileRead(A_ScriptDir . "\..\_generated\home_row_hotkeys.ahk", "UTF-8")
-	Source := ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
+	Source := ParseTomlFile(A_ScriptDir . "\..\..\common\tap_hold\data\home_row.toml")
 	for Hand in ["left", "right"]
 		for Code in Source["hands"][Hand] {
 			Sc := _HomeRowScanCode(Code)

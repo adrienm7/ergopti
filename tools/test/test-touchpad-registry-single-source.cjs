@@ -39,7 +39,7 @@ const MENU_MANIFEST = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'menu',
 	'data',
 	'menu_manifest.json'

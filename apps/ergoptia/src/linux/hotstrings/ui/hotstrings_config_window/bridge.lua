@@ -2,7 +2,7 @@
 
 --- ==============================================================================
 --- BRIDGE HANDLER: Hotstrings Config Window
---- Handles JS→Lua messages from _shared/ui/hotstrings_config_window/.
+--- Handles JS→Lua messages from common/ui/hotstrings_config_window/.
 --- Bridge name: "hotstrings_config_bridge"
 --- Every change the page asks for goes through the catalogue owner.
 --- ==============================================================================
@@ -15,7 +15,7 @@ local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local LOG = "bridge.hotstrings_config"
 
--- The page's directory under _shared/ui/, which is both where its HTML is read
+-- The page's directory under common/ui/, which is both where its HTML is read
 -- from and the key eval_js finds a live webview by.
 local APP_NAME = "hotstrings_config_window"
 
@@ -36,7 +36,7 @@ local function window_current(context, manager)
 end
 
 -- The color palette the window offers, generated from
--- _shared/core/ui/data/native_theme.toml like the macOS window's (same colors, same
+-- common/core/ui/data/native_theme.toml like the macOS window's (same colors, same
 -- order). A palette typed here again would be the second source rule 5.2 forbids.
 local COLOR_PRESETS = require("core.ui.engine.native_theme_data").hotstring_palette
 
@@ -157,7 +157,7 @@ end
 
 --- Builds the payload the settings page renders from.
 ---
---- Every key here is one `_shared/ui/hotstrings_config_window/script.js` reads.
+--- Every key here is one `common/ui/hotstrings_config_window/script.js` reads.
 --- It used to return `{ groups = {{ name, enabled }}, mapping_count,
 --- parse_errors, config_dir }` — four keys, not one of which the page destructures.
 --- `render()` walks `state.categories` and `state.presets`, and the group selector

@@ -8,7 +8,7 @@
  * earlier name of the application, or spells a root with another case or a
  * "Plus" form of the name: every app-owned folder takes the application's name
  * (maintainer decision, 2026-12-16), resolved from manifest/products.json
- * through _shared/core/fs/data/paths/app_dirs.toml.
+ * through common/core/fs/data/paths/app_dirs.toml.
  *
  * FEATURES & RATIONALE:
  * 1. Old Spellings: the old names are every former folder name of
@@ -47,13 +47,13 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const OWNERS = new Set([
 	'tools/test/test-macos-config-folder.cjs',
-	'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml',
-	'apps/ergoptia/src/_shared/core/fs/engine/app_dirs.lua',
+	'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml',
+	'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua',
 	'apps/ergoptia/src/windows/_generated/app_dirs.ahk',
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift',
-	'apps/ergoptia/src/_shared/settings/engine/migration/legacy_folder_migration_core.lua',
-	'apps/ergoptia/src/_shared/tests/lua/settings/legacy_folder_migration_contract.lua',
-	'apps/ergoptia/src/_shared/tests/corpus/paths/legacy_folder_migration_vectors.json',
+	'apps/ergoptia/src/common/settings/engine/migration/legacy_folder_migration_core.lua',
+	'apps/ergoptia/src/common/tests/lua/settings/legacy_folder_migration_contract.lua',
+	'apps/ergoptia/src/common/tests/corpus/paths/legacy_folder_migration_vectors.json',
 	'apps/ergoptia/src/macos/core/fs/adapters/legacy_folder_migration.lua',
 	'apps/ergoptia/src/macos/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua',
 	'apps/ergoptia/src/linux/settings/engine/migration/legacy_folder_migration.lua',
@@ -301,7 +301,7 @@ for (const allowed of [
 	`~/.local/state/${data.app.linux_folder_name}/logs`,
 	'${XDG_RUNTIME_DIR}/ergopti-proof',
 	'~/.cache/ergopti_updater_etag_main.txt',
-	'apps/ergoptia/src/_shared',
+	'apps/ergoptia/src/common',
 	'layout = "ergopti_plus"',
 	// Layout-owned and repository paths keep the layout's name.
 	'LIB_DIR="${PREFIX}/lib/ergopti"',
@@ -311,7 +311,7 @@ for (const allowed of [
 	'FORMER_LAUNCHER=/usr/bin/ergopti',
 	'lock = dir .. "/ergopti.lock"',
 	'"$dir/ergopti-boot-ready"',
-	'STATIC_DIR / "ergopti_plus" / "_shared"',
+	'STATIC_DIR / "ergopti_plus" / "common"',
 	'PACKAGE_DIR="$EXTENSIONS_ROOT/ergopti"',
 	'BUILD_IDENTITY_FILE = "share/ergopti/native-build-ids.json"'
 ])

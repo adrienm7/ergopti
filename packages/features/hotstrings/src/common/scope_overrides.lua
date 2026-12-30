@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/scope_overrides.lua
+--- common/hotstrings/engine/scope_overrides.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Scope Override Planner (Shared)

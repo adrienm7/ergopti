@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tone Ladder (AHK)
 ; DESCRIPTION:
-; AutoHotkey port of _shared/ai/engine/prediction/tone.lua: the pure logic behind the
+; AutoHotkey port of common/ai/engine/prediction/tone.lua: the pure logic behind the
 ; "more formal" / "more familiar" actions, which register a selection moves
 ; to, and which text is rewritten into it.
 ;
@@ -23,7 +23,7 @@
 ; AutoHotkey's Trim only strips spaces and tabs. Every quote character is one
 ; UTF-16 code unit, so the unit lengths compare like the Lua byte lengths.
 ;
-; Pinned with the Lua module by _shared/tests/corpus/llm/tone_vectors.json.
+; Pinned with the Lua module by common/tests/corpus/llm/tone_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

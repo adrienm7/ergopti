@@ -9,7 +9,7 @@ ErgoptiPlus. It follows the maintainer decision « One layout editor for every l
 
 ## Modules
 
-All in the editor package, `packages/layout/editor/src/common/layout_editor/` (the pure scripts) and `src/web/layout_editor/` (`workspace.js`, `unicode_names.js`), with the page itself in the Lab app, `apps/lab/src/web/layout_editor/`; classic scripts that run in a page and in a Node `vm`. The app and the site still load them from `_shared/ui/layout_editor/`, a module mount of those folders (restructure plan section 9.12).
+All in the editor package, `packages/layout/editor/src/common/layout_editor/` (the pure scripts) and `src/web/layout_editor/` (`workspace.js`, `unicode_names.js`), with the page itself in the Lab app, `apps/lab/src/web/layout_editor/`; classic scripts that run in a page and in a Node `vm`. The app and the site still load them from `common/ui/layout_editor/`, a module mount of those folders (restructure plan section 9.12).
 
 | File               | Owns                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -145,12 +145,12 @@ host platform; `LayoutSourceIO.emulationTable(doc, "windows")`). Bounds and file
    composer's and `read_local` fails, read `layout_composer\layout_source.keylayout` (what `read_composed` does on
    macOS and Linux) instead of logging « save it again »; and perform `layout_source_emulation.json` for what the
    `.keylayout` cannot hold (tap-holds, layer holds, multi-character outputs): an AHK port of
-   `packages/layout/layouts/src/common/engine/composer/source_emulation.lua`, tested by replaying `_shared/tests/corpus/layouts/source/
+   `packages/layout/layouts/src/common/engine/composer/source_emulation.lua`, tested by replaying `common/tests/corpus/layouts/source/
 emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 5. `windows/layouts/ui/layout_manager/kbd_register.ahk` (new): the elevated helper below, `install <staging dir>` and
    `uninstall <dll>`.
 6. Menu (the row `open_layout_editor` left the layout menu on 2026-11-19: Ergopti Studio's top-level row opens the
-   same window): in `_shared/menu/data/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`
+   same window): in `common/menu/data/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`
    (and the locale key `platform_reason.layout_editor_is_on_the_website_on_windows`); in `windows/menu/ui/builder/menu_init.ahk`
    bind `Commands[MenuCommand.OPEN_LAYOUT_EDITOR] := LayoutManager_OpenEditor` next to `LAYOUT_MANAGER` (line 700).
 
@@ -226,7 +226,7 @@ NSIS installer for distribution ([layout-windows-dll.md](../../generator/docs/la
 
 The editor window is Ergopti Studio. Its « Analyse my typing » button (`keystats_ngrams`) reads the user's own
 character, bigram and trigram counts from the local keystats store so the Studio analyses the layout on what this
-user really types. The contract (schema, families, refusal codes) is `_shared/metrics/data/studio_ngrams.json`.
+user really types. The contract (schema, families, refusal codes) is `common/metrics/data/studio_ngrams.json`.
 
 - Read only and local: macOS opens `db.sqlite` read only, Linux runs `sqlite3 -readonly`, Windows projects the
   journals in a keystats worker (`KLPF_RequestStudio`, mode `studio`) that writes one private stage. Nothing is
@@ -237,7 +237,7 @@ user really types. The contract (schema, families, refusal codes) is `_shared/me
 - Two texts (schema 2, maintainer 2026-11-17): the top-level tables are the keys typed, with hotstring expansions,
   AI completions and other synthetic sources subtracted; the contract's `final_field` (`final`) holds the same
   families and a total with every source counted, the text the user wanted
-  (`_shared/metrics/engine/view/studio_ngrams.lua`, `KLR_BuildStudioNgramsJson`). The Comparer's text modes choose
+  (`common/metrics/engine/view/studio_ngrams.lua`, `KLR_BuildStudioNgramsJson`). The Comparer's text modes choose
   which one each layout types ([layout-analysis.md](../../../analysis/analyzer/docs/layout-analysis.md), « Text modes »). The abbreviation a
   hotstring erased stays counted in the final text: the store keeps per-source counts, not the erasures.
 - Fail fast: an absent store answers `keystats_absent`, a refused or partial read `keystats_unreadable`; the page
@@ -270,7 +270,7 @@ user really types. The contract (schema, families, refusal codes) is `_shared/me
 ## Ergopti Studio: « Éditer » and « Comparer »
 
 The window has two tabs: « Éditer » (the layout editor) and « Comparer » (the layout comparer of
-`_shared/ui/layout_analysis`, the page the site shows at `/studio/comparer`). The tab placement and the way the
+`common/ui/layout_analysis`, the page the site shows at `/studio/comparer`). The tab placement and the way the
 comparer is embedded were decided by the agent, to be reviewed by the maintainer.
 
 - Mounted, not framed: the app's pages forbid frames (`frame-src 'none'`) and macOS and Linux inline every
@@ -390,7 +390,7 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
 input}`, the registries' `source_export_step`, `packages/layout/layouts/src/common/engine/composer/export_step.lua`, answered by
   `luaExportResult`), and the page builds the same files from that result. The Windows host takes the
   same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/platform/script_native/ergopti_lua_export.c`
-  (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `_shared` only),
+  (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `common` only),
   built from the pinned lua.org archive (`ergopti_lua_export.pin.json`) by `tools/build/build_windows_lua_export.ps1`
   and committed in `vendor/` with its identity (`ergopti_lua_export.json`). The AutoHotkey host offers `lua_export`
   only when that executable's SHA-256 matches its identity, stages the input in a private file, runs the step for at

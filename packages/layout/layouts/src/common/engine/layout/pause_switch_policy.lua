@@ -1,11 +1,11 @@
--- _shared/layouts/engine/layout/pause_switch_policy.lua
+-- common/layouts/engine/layout/pause_switch_policy.lua
 -- ============================================================================
 -- MODULE: Pause Switch Policy
 -- DESCRIPTION:
 -- Decides which keyboard layout a pause, a resume, a quit or a start switches
 -- to, from
 -- the three [layout] settings declared in the features manifest. Twin of
--- _shared/settings/data/features/pause_switch_policy.ahk; both replay
+-- common/settings/data/features/pause_switch_policy.ahk; both replay
 -- tests/corpus/layouts/pause_switch_vectors.json. Drivers keep the native
 -- switch (macOS TIS, Linux gsettings or setxkbmap, Windows
 -- WM_INPUTLANGCHANGEREQUEST), the picker and the lifecycle hooks.

@@ -27,7 +27,7 @@ const OUT_MD = repoPaths.rel('ergoptia.docs', 'feature-inventory.md');
 const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', 'behavior-inventory.md');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
-const OUT_HIDDEN_REASONS = 'apps/ergoptia/src/_shared/menu/data/hidden_row_reasons.json';
+const OUT_HIDDEN_REASONS = 'apps/ergoptia/src/common/menu/data/hidden_row_reasons.json';
 
 /**
  * The relative link from a generated Markdown file to a repository file.
@@ -359,7 +359,7 @@ function render(...sources) {
 		'',
 		'This supplementary catalogue covers explicitly reviewed behaviors that need no separate setting or action. It is not an exhaustive product inventory or a native application delivery certificate. A declared behavior may have a documented limitation. Application Undo and automatic Backspace restoration are distinct.',
 		'',
-		'Edit `_shared/settings/data/features/behaviors.json` after reviewing the named owners, then run `npm run codegen:feature-inventory`. Any changed owner file blocks generation until its source receipt is explicitly reviewed; generation never updates review hashes. These conservative whole-file hashes detect source drift, not semantic correctness or an unlisted capability.',
+		'Edit `common/settings/data/features/behaviors.json` after reviewing the named owners, then run `npm run codegen:feature-inventory`. Any changed owner file blocks generation until its source receipt is explicitly reviewed; generation never updates review hashes. These conservative whole-file hashes detect source drift, not semantic correctness or an unlisted capability.',
 		'',
 		'| Behavior | Windows | macOS | Linux |',
 		'| --- | --- | --- | --- |'
@@ -436,27 +436,24 @@ function readSources() {
 	);
 	const actions = toml.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml'),
+			path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/actions.toml'),
 			'utf8'
 		)
 	);
 	const menu = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json'),
+			path.join(ROOT, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'),
 			'utf8'
 		)
 	);
 	const layers = toml.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/data/layer_actions.toml'),
+			path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/layer_actions.toml'),
 			'utf8'
 		)
 	);
 	const tapHolds = toml.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml'),
-			'utf8'
-		)
+		fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/common/tap_hold/data/defaults.toml'), 'utf8')
 	);
 	const model = loadFeatureModel();
 	return [

@@ -5,7 +5,7 @@
  * MODULE: Keyboard Map Model Test
  * DESCRIPTION:
  * « My keyboard » shows what every key does. This test replays the shared
- * corpus through its model (_shared/ui/keyboard_map/model.js): each row becomes
+ * corpus through its model (common/ui/keyboard_map/model.js): each row becomes
  * an entry, in the driver's order, with the physical key of every key id the
  * drivers use, and the entries that hide one another are found, no other. A
  * snapshot that cannot be read whole is refused, naming the row.
@@ -20,7 +20,7 @@ const vm = require('node:vm');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const read = (...parts) => fs.readFileSync(appPath('_shared', ...parts), 'utf8');
+const read = (...parts) => fs.readFileSync(appPath('common', ...parts), 'utf8');
 const model = vm.runInNewContext(`${read('ui', 'keyboard_map', 'model.js')};KeyboardMapModel`);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 

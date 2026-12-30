@@ -12,7 +12,7 @@
  *    composed.canonical.json;
  * 2. every shipped layout (the registry, the macOS bundles and archives):
  *    each layer of the model types what the web composer's reader
- *    (_shared/ui/layout_composer/composer_model.js) resolves on that key, and
+ *    (common/ui/layout_composer/composer_model.js) resolves on that key, and
  *    each dead-key output is the composer's keystroke after that dead key.
  * ==============================================================================
  */

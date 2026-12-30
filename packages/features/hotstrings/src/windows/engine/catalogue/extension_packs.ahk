@@ -12,9 +12,9 @@
 ; category, or some of its sections, and is listed in bound_files instead of
 ; toml_files, so it never becomes an ext: category. Every driver routes those
 ; files into their category through its TOML loader.
-; The Lua scanner (_shared/hotstrings/engine/extensions.lua) applies the same
+; The Lua scanner (common/hotstrings/engine/extensions.lua) applies the same
 ; rules; both replay the extension_binding_vectors.json corpus of
-; _shared/tests/corpus/layouts.
+; common/tests/corpus/layouts.
 ;
 ; HotstringExtensions_ApplyLive makes a running driver use other packs, as its next boot
 ; would, so installing a layout keeps its window open. The switches are the boot's:

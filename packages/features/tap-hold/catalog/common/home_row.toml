@@ -1,9 +1,9 @@
-# _shared/tap_hold/data/home_row.toml
+# common/tap_hold/data/home_row.toml
 # The home row modifiers: which keys may be one, which hand each key is under,
 # the ready-made orders, and the times with their bounds.
 #
 # READ AT RUNTIME BY EVERY DRIVER AND BY THE WINDOW. The user's choices are the
-# [home_row] table of tap_hold.toml (SCHEMA.md); _shared/tap_hold/engine/
+# [home_row] table of tap_hold.toml (SCHEMA.md); common/tap_hold/engine/
 # home_row_settings.lua lays them over this file, windows/tap_hold/engine/
 # home_row_settings.ahk ports it, and home_row.lua beside it is the machine.
 #

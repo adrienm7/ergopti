@@ -53,7 +53,7 @@ M.KINDS = {
 	"permission", "disk_full", "import_failed", "python",
 }
 
--- The network classes, as _shared/core/network/data/managed_network.json names
+-- The network classes, as common/core/network/data/managed_network.json names
 -- them for every driver; their sentence is the contract's message_key.
 M.NETWORK_KINDS = { certificate = true, proxy = true, host_blocked = true, offline = true, network_unknown = true }
 

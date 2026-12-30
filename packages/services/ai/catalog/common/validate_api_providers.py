@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# _shared/ai/data/validate_api_providers.py
-"""Validate _shared/ai/data/api_providers.json (CI-friendly, no AHK/Lua required)."""
+# common/ai/data/validate_api_providers.py
+"""Validate common/ai/data/api_providers.json (CI-friendly, no AHK/Lua required)."""
 
 from __future__ import annotations
 

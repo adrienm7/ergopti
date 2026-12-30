@@ -4,7 +4,7 @@
 --- MODULE: Keystats Aggregation Corpus Consumer (macOS)
 --- DESCRIPTION:
 --- Loads the cross-driver keystats aggregation corpus from
---- _shared/tests/corpus/keystats/aggregation_vectors.json and replays each
+--- common/tests/corpus/keystats/aggregation_vectors.json and replays each
 --- vector through the macOS aggregator (events.lua walk_typing etc.), then
 --- asserts the resulting batch state matches the expected output.
 ---
@@ -687,7 +687,7 @@ end)
 -- Correction sequence corpus
 -- ============================================================================
 
--- _shared/tests/corpus/keystats/correction_sequence_vectors.json is replayed by
+-- common/tests/corpus/keystats/correction_sequence_vectors.json is replayed by
 -- the Windows and Linux walkers too: every Backspace ends a bigram and a trigram
 -- and starts the sequences that follow it, so the three drivers keep one
 -- definition of the n-grams around a correction.

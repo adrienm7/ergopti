@@ -5,7 +5,7 @@
  * MODULE: Timing Registry Liveness Gate
  * DESCRIPTION:
  * Every key of the shared timing registry
- * (_shared/core/timing/data/constants.toml) must have a reader, and every
+ * (common/core/timing/data/constants.toml) must have a reader, and every
  * literal reader call must name a key the registry has.
  *
  * ROOT CAUSE ENCODED:
@@ -62,7 +62,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const REGISTRY_REL = '_shared/core/timing/data/constants.toml';
+const REGISTRY_REL = 'common/core/timing/data/constants.toml';
 
 // Gates that compare a driver copy with `registry.<section>.<key>`.
 const PIN_GATES = ['tools/test/test-logger-scalars-single-source.cjs'];

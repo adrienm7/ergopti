@@ -19,7 +19,7 @@ local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 --- Reads the shared corpus.
 --- @return table corpus
 local function load_corpus()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/final_result_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/final_result_vectors.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/filters.lua
+--- common/hotstrings/engine/template/filters.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Filters

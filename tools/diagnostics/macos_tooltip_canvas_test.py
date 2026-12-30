@@ -689,7 +689,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
         self.output = self.root / "output"
         self.output.mkdir()
         self.source = self.root / "source"
-        for relative in ("macos/init.lua", "_shared/sentinel.lua"):
+        for relative in ("macos/init.lua", "common/sentinel.lua"):
             target = self.source / "apps/ergoptia/src" / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("-- actual source capture model\n")

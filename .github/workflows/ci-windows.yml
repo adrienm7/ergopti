@@ -165,7 +165,7 @@ jobs:
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
             apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/common/core/network/native/**', 'apps/ergoptia/src/common/core/network/data/pac_helpers.js', 'apps/ergoptia/src/common/core/network/data/proxy_policy.json', 'apps/ergoptia/src/common/updater/data/defaults.json', 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         id: native-pac-build
@@ -204,7 +204,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -303,7 +303,7 @@ jobs:
         run: ./tools/test/install-ci-kana-layout.ps1
 
       # The layout matrix also runs the repository's AltGr-based Ergopti build
-      # (class ergopti_altgr of _shared/tests/fixtures/os_layout_classes.json).
+      # (class ergopti_altgr of common/tests/fixtures/os_layout_classes.json).
       - name: Build and install the Ergopti AltGr layout for the layout matrix
         if: matrix.module == 'layout-matrix'
         shell: pwsh
@@ -579,7 +579,7 @@ jobs:
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
             apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/common/core/network/native/**', 'apps/ergoptia/src/common/core/network/data/pac_helpers.js', 'apps/ergoptia/src/common/core/network/data/proxy_policy.json', 'apps/ergoptia/src/common/updater/data/defaults.json', 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
@@ -590,7 +590,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -745,7 +745,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - name: Install the pinned Go toolchain
         if: matrix.lot == 'Native cohorts and contracts'
@@ -860,7 +860,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\common\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -1287,7 +1287,7 @@ jobs:
               Write-Host "---- native startup log bytes; bounded tails never prove readiness ----"
               try {
                   # Resolve the same shared catalogue as the production logger.
-                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads((pathlib.Path(sys.argv[1]).resolve().parents[8]/"manifest"/"products.json").read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\apps\ergoptia\src\_shared\core\fs\data\paths\app_dirs.toml"
+                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads((pathlib.Path(sys.argv[1]).resolve().parents[8]/"manifest"/"products.json").read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\apps\ergoptia\src\common\core\fs\data\paths\app_dirs.toml"
                   if ($LASTEXITCODE -ne 0) { throw "The native log catalogue could not be read (python exit $LASTEXITCODE)." }
                   $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
                   $logsDir = if (-not [string]::IsNullOrEmpty($env:ERGOPTI_STARTUP_SMOKE_DIR)) {

@@ -4,7 +4,7 @@
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
  local driver = root .. '/apps/ergoptia/src/macos'
- package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/apps/ergoptia/src/_shared/?.lua;' .. root .. '/apps/ergoptia/src/_shared/?/init.lua;' .. package.path
+ package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/apps/ergoptia/src/common/?.lua;' .. root .. '/apps/ergoptia/src/common/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
   message.kind = 'request'; assert(io.stdout:write(json.encode(message) .. '\n')); assert(io.stdout:flush())

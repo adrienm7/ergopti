@@ -1,10 +1,10 @@
---- _shared/ai/engine/api/remote_formats.lua
+--- common/ai/engine/api/remote_formats.lua
 
 --- ==============================================================================
 --- MODULE: Remote API Formats Beyond Chat Completions — Shared Lua Implementation
 --- DESCRIPTION:
 --- The request and answer shapes of the provider formats of
---- _shared/ai/data/api_providers.json that are not an OpenAI, Anthropic or
+--- common/ai/data/api_providers.json that are not an OpenAI, Anthropic or
 --- Gemini chat call:
 --- - "backboard": Backboard's assistant/thread API (app.backboard.io). One
 ---   assistant is created once per key; each request is a message on a new
@@ -38,7 +38,7 @@
 ---    does not apply to it, and a tool's item may stand before the message.
 ---
 --- The AutoHotkey port is windows/ai/engine/api/remote_formats.ahk. Both are
---- pinned by _shared/tests/corpus/llm/remote_formats_vectors.json.
+--- pinned by common/tests/corpus/llm/remote_formats_vectors.json.
 --- ==============================================================================
 
 local M = {}

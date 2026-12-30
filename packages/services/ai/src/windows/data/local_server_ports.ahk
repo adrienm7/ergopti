@@ -1,10 +1,10 @@
-﻿; _shared/ai/data/local_server_ports.ahk
+﻿; common/ai/data/local_server_ports.ahk
 
 ; ==============================================================================
 ; MODULE: Local Server Port Discovery Policy
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/ai/engine/local_servers/ports_core.lua, replayed on the
-; same corpus (_shared/tests/corpus/llm/local_server_ports.json). A catalogue
+; The AutoHotkey port of common/ai/engine/local_servers/ports_core.lua, replayed on the
+; same corpus (common/tests/corpus/llm/local_server_ports.json). A catalogue
 ; server is probed only while its process runs, at the port of its command
 ; line, else of its settings file, else one its process listens on, and only
 ; then at the catalogue default, reported as such. Pure: the driver reads the

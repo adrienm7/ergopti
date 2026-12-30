@@ -5,7 +5,7 @@
  * MODULE: Personal Hotstring Editor Trigger Sort
  * DESCRIPTION:
  * The personal hotstring editor sorts a category's entries after an edit and a
- * bulk move (compareTriggers in _shared/ui/hotstring_editor/script.js). It
+ * bulk move (compareTriggers in common/ui/hotstring_editor/script.js). It
  * compared raw code units, so « été » sorted after « zèbre » and « œuvre »
  * after every plain letter. It now sorts as French reads, the order the
  * shipped catalogue keeps through tools/format_toml.py: an accented letter
@@ -23,7 +23,7 @@ const vm = require('node:vm');
 
 const SCRIPT = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/src/_shared/ui/hotstring_editor/entry_form.js'
+	'../../apps/ergoptia/src/common/ui/hotstring_editor/entry_form.js'
 );
 
 const source = fs.readFileSync(SCRIPT, 'utf8');

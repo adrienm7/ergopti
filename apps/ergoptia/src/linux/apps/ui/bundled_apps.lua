@@ -146,7 +146,7 @@ function M.launcher_text(executable, words, deps)
 end
 
 --- The shared-mime-info package declaring the encrypted file type on its
---- extension (_shared/apps/data/encryptor/format.json).
+--- extension (common/apps/data/encryptor/format.json).
 --- @param format table The decoded format.
 --- @return string xml
 function M.mime_package(format)

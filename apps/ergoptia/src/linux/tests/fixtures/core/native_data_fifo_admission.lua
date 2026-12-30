@@ -3,8 +3,8 @@
 local root, mode = assert(arg[1]), assert(arg[2])
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver = assert(source:match("^(.*)/tests/fixtures/core/native_data_fifo_admission%.lua$"))
-package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. driver .. "/../_shared/?.lua;"
-	.. driver .. "/../_shared/?/init.lua;" .. package.path
+package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. driver .. "/../common/?.lua;"
+	.. driver .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()

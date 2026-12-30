@@ -195,7 +195,7 @@ helpers.describe("notification constructor fixture healthy run", function()
 			helpers.assert_true((world.metatable[name] or world.notify[name]) == world.originals[name], name)
 		end
 		local frozen = "/frozen/" .. ids["ergoptia.macos"]:match("^(.*/)")
-		helpers.assert_eq(world.env.package.path, frozen .. "macos/?.lua;" .. frozen .. "_shared/?.lua;kept")
+		helpers.assert_eq(world.env.package.path, frozen .. "macos/?.lua;" .. frozen .. "common/?.lua;kept")
 	end)
 
 	helpers.it("leaves a registration it did not make where it is", function()

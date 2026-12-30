@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local root, mode, value = arg[1], arg[2], arg[3]
-package.path = root .. "/_shared/?.lua;" .. root .. "/linux/?.lua;" .. root .. "/linux/vendor/?.lua;" .. package.path
+package.path = root .. "/common/?.lua;" .. root .. "/linux/?.lua;" .. root .. "/linux/vendor/?.lua;" .. package.path
 
 local Json = require("core.text.engine.json")
 local Formats = require("ai.engine.api.remote_formats")

@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/keep_awake/auto_click_policy.lua
+--- common/shortcuts/engine/keep_awake/auto_click_policy.lua
 
 --- ==============================================================================
 --- MODULE: Auto-Click Policy — Shared Lua Implementation
@@ -25,7 +25,7 @@
 ---
 --- The reasons are a closed vocabulary (M.REASONS) that the drivers log through
 --- the central logger. Pinned by
---- _shared/tests/corpus/keep_awake/auto_click_policy_vectors.json.
+--- common/tests/corpus/keep_awake/auto_click_policy_vectors.json.
 --- ==============================================================================
 
 local M = {}

@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Hot-path Nesting Vectors Replay
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/diagnostics/hotpath_nesting_vectors.json through
+; Replays common/tests/corpus/diagnostics/hotpath_nesting_vectors.json through
 ; the Windows tracker. macOS and Linux replay the same file through
-; _shared/metrics/engine/perf/hotpath_segments.lua new_nesting, so the three drivers judge a
+; common/metrics/engine/perf/hotpath_segments.lua new_nesting, so the three drivers judge a
 ; segment on the same own time and name the same parent (PAR-53). Windows used
 ; to judge the wall clock, which billed a slow child to its parent too.
 ; ==============================================================================

@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: Day Log Attachment Behaviour Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/day_log_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/day_log_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.diagnostics.day_log_behaviour_contract")(helpers, helpers.driver_root() .. "/../_shared")
+require("tests.lua.diagnostics.day_log_behaviour_contract")(helpers, helpers.driver_root() .. "/../common")

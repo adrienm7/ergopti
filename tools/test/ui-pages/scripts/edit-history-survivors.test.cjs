@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio Edit History Invariant Guard
  * DESCRIPTION:
- * The stack of _shared/ui/edit_history.js refuses to read a step outside those
+ * The stack of common/ui/edit_history.js refuses to read a step outside those
  * it keeps. No public call can break that, so the realm's own array methods are
  * sabotaged to put the cursor outside the list, on each side.
  * ==============================================================================

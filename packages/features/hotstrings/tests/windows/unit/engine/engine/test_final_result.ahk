@@ -99,7 +99,7 @@ _HFR_Replay(Rules, Text, MaxArrows) {
 }
 
 _HFR_Corpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\final_result_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\final_result_vectors.json"
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	return JsonParse(FileRead(Path, "UTF-8"))

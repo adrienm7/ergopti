@@ -71,8 +71,8 @@ function lua() {
 		.map((key) => `\t\t${key} = true,`)
 		.join('\n');
 	return (
-		`--- _shared/metrics/engine/journal/row_format_data.lua\n\n--- ${NOTICE}\n` +
-		`--- Source: _shared/metrics/data/ledger_rows.json.\n` +
+		`--- common/metrics/engine/journal/row_format_data.lua\n\n--- ${NOTICE}\n` +
+		`--- Source: common/metrics/data/ledger_rows.json.\n` +
 		`return {\n\tformat_version = ${data.format_version},\n\tledger_version = ${data.ledger_version},\n` +
 		`\tidle_cut_ms = ${data.idle_cut_ms},\n` +
 		`\tmax_events = ${data.max_events},\n` +
@@ -89,7 +89,7 @@ function ahk() {
 		.join(',\n');
 	return (
 		`\uFEFF; windows/_generated/ledger_rows.ahk\n\n; ${NOTICE}\n` +
-		`; Source: _shared/metrics/data/ledger_rows.json.\n\n` +
+		`; Source: common/metrics/data/ledger_rows.json.\n\n` +
 		`global LEDGER_ROW_FORMAT_VERSION := ${data.format_version}\n` +
 		`global LEDGER_VERSION := ${data.ledger_version}\n` +
 		`global LEDGER_ROW_IDLE_CUT_MS := ${data.idle_cut_ms}\n` +

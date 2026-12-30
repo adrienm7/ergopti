@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tap-Hold Namespace Correspondence
  * DESCRIPTION:
- * _shared/tap_hold/data/defaults.toml describes the same physical keys twice, under
+ * common/tap_hold/data/defaults.toml describes the same physical keys twice, under
  * two vocabularies that no code and no test has ever compared:
  *   [tap_hold.keys.*]  read by Windows and Linux, per-key threshold
  *   [hs_tap_hold]      read by macOS, one global threshold
@@ -50,7 +50,7 @@ const path = require('path');
 const TapDanceFields = require('../lib/features/tap-dance-fields.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS = path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml');
+const DEFAULTS = path.join(ROOT, 'apps/ergoptia/src/common/tap_hold/data/defaults.toml');
 
 // The physical-position correspondence. `pc` is the [tap_hold.keys.*] id read by
 // Windows and Linux; `mac` is the [hs_tap_hold] id read by macOS.

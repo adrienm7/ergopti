@@ -4,7 +4,7 @@
 ; MODULE: User Workflows Editor Host (Windows)
 ; DESCRIPTION:
 ; Drives shortcuts/engine/workflows/editor_host.ahk over recording ports, as
-; _shared/tests/lua/workflows/workflow_editor_host_contract.lua drives the
+; common/tests/lua/workflows/workflow_editor_host_contract.lua drives the
 ; shared host on macOS and Linux: the first data the page gets, a save
 ; checked by the model, an import stamped « import » whatever its file says,
 ; an approval bound to the shell digest, a PNG picked by the host, and a test

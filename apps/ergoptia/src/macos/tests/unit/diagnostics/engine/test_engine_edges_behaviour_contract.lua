@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics Engine Edges (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/engine_edges_behaviour_contract.lua.
+--- Runs the shared contract common/tests/lua/diagnostics/engine_edges_behaviour_contract.lua.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

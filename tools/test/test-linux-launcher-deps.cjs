@@ -23,7 +23,7 @@
  *
  * ROOT CAUSE 2 — AN EXPORTED PATH TO A DIRECTORY THAT DOES NOT EXIST.
  * The launcher exported LUA_PATH over `${ERGOPTI_ROOT}/shared/`. The tree is
- * `_shared`, with an underscore, everywhere else — install.sh, the package
+ * `common`, with an underscore, everywhere else — install.sh, the package
  * builder, the repo. It went unnoticed for so long because the daemon rebuilds
  * package.path from its own location before requiring anything, so the broken
  * entry was never the one that resolved a module: the export was decoration that
@@ -68,7 +68,7 @@ const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource
 // The installer sources the shared hosts before its functions; so do the fixtures.
 const IDENTIFIERS_READER = `. ${JSON.stringify(
 	bashPath(
-		path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared', 'core', 'text', 'data', 'identifiers.sh')
+		path.join(ROOT, 'apps', 'ergoptia', 'src', 'common', 'core', 'text', 'data', 'identifiers.sh')
 	)
 )}\n`;
 const LAUNCHER = path.join(DRIVER, 'install', 'ergopti-hotstrings');
@@ -484,7 +484,7 @@ if (/\/usr\/lib\/ergopti/.test(launcherCode))
 		const driver = path.join(clone, 'ergopti_plus', 'linux');
 		for (const rel of ['install', 'stub'])
 			fs.mkdirSync(path.join(driver, rel), { recursive: true });
-		fs.mkdirSync(path.join(clone, 'ergopti_plus', '_shared', 'lua'), { recursive: true });
+		fs.mkdirSync(path.join(clone, 'ergopti_plus', 'common', 'lua'), { recursive: true });
 		const copied = path.join(driver, 'install', 'ergopti-hotstrings');
 		fs.copyFileSync(LAUNCHER, copied);
 		fs.chmodSync(copied, 0o755);

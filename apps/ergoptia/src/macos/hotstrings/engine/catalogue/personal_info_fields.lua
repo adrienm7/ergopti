@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Personal-Info Field Classification (macOS binding)
 --- DESCRIPTION:
---- Reads _shared/hotstrings/data/personal_info/fields.toml — which personal_info fields
+--- Reads common/hotstrings/data/personal_info/fields.toml — which personal_info fields
 --- are secrets, and how much of one may appear on screen — and hands it to the
 --- shared masking function.
 ---
@@ -13,7 +13,7 @@
 ---    produces is the worst kind — a value shown because one driver's private
 ---    list disagreed with the declaration. Linux carries the same module for the
 ---    same reason; the two must not diverge, and the corpus at
----    _shared/hotstrings/data/personal_info/preview_vectors.toml is what measures that.
+---    common/hotstrings/data/personal_info/preview_vectors.toml is what measures that.
 --- 2. Fail-CLOSED, unlike its timings sibling. core/timing/engine/timings.lua raises when the
 ---    registry is unreadable, which is right for a boot-time constant table.
 ---    Here a raise would take down the preview bubble on the keystroke path, and
@@ -74,7 +74,7 @@ local _declaration = nil
 local function declaration()
 	if _declaration then return _declaration end
 
-	-- Guard the PATH first: Paths.shared() returns nil when the _shared/ tree is
+	-- Guard the PATH first: Paths.shared() returns nil when the common/ tree is
 	-- unreachable, and the message below has to be able to name the real cause.
 	local path = Paths.shared(DECLARATION_REL)
 	if type(path) ~= "string" or path == "" then

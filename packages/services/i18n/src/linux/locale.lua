@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Locale (Linux)
 --- DESCRIPTION:
---- Thin wrapper around _shared/core/i18n/engine/core.lua. Injects Linux-specific
+--- Thin wrapper around common/core/i18n/engine/core.lua. Injects Linux-specific
 --- dependencies (vendored JSON decoder, debug.getinfo-based path walker,
 --- logger shim) and re-exports the shared surface. All locale logic lives in
 --- the shared module — this file only wires the platform layer.
@@ -30,11 +30,11 @@ local Core   = require("core.i18n.engine.core")
 local _, json = pcall(require, "core.text.engine.json")
 assert(type(json) == "table" and type(json.decode) == "function", "locale: JSON decoder unavailable")
 
--- Resolves _shared/core/i18n/data/locales/<code>.json through core/fs/engine/paths.lua, the one
+-- Resolves common/core/i18n/data/locales/<code>.json through core/fs/engine/paths.lua, the one
 -- resolver that knows both shipped layouts. This used to cut three levels off
 -- this file's own chunk name, which is right only in the checkout and the
 -- tarball: on the .deb and .rpm (/usr/lib/ergopti/infra/locale.lua) it named
--- /usr/lib/_shared, and from a relative launch ("./infra/locale.lua") it named
+-- /usr/lib/common, and from a relative launch ("./infra/locale.lua") it named
 -- nothing. Either way every lookup returned its raw key, so the tray menu and
 -- every notification read "menu.global.reload" instead of text.
 local function resolve_locale_path(code)

@@ -12,7 +12,7 @@
 #Requires AutoHotkey v2.0
 
 _KLRF_Vectors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\ledger_row_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\keystats\ledger_row_vectors.json"
 	return JsonParse(FileRead(Path, "UTF-8"))
 }
 

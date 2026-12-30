@@ -81,7 +81,7 @@ assert.match(save.uses, /^actions\/cache\/save@/);
 assert.equal(save.with.key, '${{ steps.flatpak-builder-cache.outputs.cache-primary-key }}');
 for (const input of [
 	'tools/build/build-linux-flatpak.sh',
-	'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
+	'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
 	'tools/codegen/network/codegen-linux-native-runtime.cjs'
 ]) {
 	assert.ok(restore.with.key.includes(`'${input}'`), `the module cache key must hash ${input}`);

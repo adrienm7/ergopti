@@ -4,7 +4,7 @@
 ; MODULE: Tooltip Dequeue Contract Test (AHK)
 ; DESCRIPTION:
 ; Validates the AHK stacked-tooltip dequeue logic against the canonical test
-; vectors defined in _shared/tests/corpus/tooltip/dequeue_vectors.json.
+; vectors defined in common/tests/corpus/tooltip/dequeue_vectors.json.
 ; Loads the shared JSON at registration time so the vectors are always in sync
 ; with the cross-driver corpus.
 ;
@@ -27,9 +27,9 @@
 
 _DequeueContract_LoadCorpus() {
 	; A_ScriptDir is the runner's directory (windows/tests/), not this file's.
-	; ..\..\_shared resolves to the app folder's _shared — same convention as all
+	; ..\..\common resolves to the app folder's common — same convention as all
 	; other corpus tests (test_corpus_keystats_aggregation.ahk, etc.).
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\dequeue_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\dequeue_vectors.json"
 	if !FileExist(Path)
 		return ""
 	Raw := FileRead(Path, "UTF-8")
@@ -41,7 +41,7 @@ _DequeueContract_LoadCorpus() {
 
 ; =================================================================
 ; =================================================================
-; ======= 2/ Dequeue Helpers (mirror _shared/core/ui/data/tooltip/dequeue.js) =
+; ======= 2/ Dequeue Helpers (mirror common/core/ui/data/tooltip/dequeue.js) =
 ; =================================================================
 ; =================================================================
 
@@ -211,7 +211,7 @@ _DequeueContract_RegisterAll() {
 	Corpus := _DequeueContract_LoadCorpus()
 	if (Corpus = "") {
 		Test("dequeue contract: corpus file exists", () => AssertTrue(false,
-			"Corpus file not found — _shared/tests/corpus/tooltip/dequeue_vectors.json"))
+			"Corpus file not found — common/tests/corpus/tooltip/dequeue_vectors.json"))
 		return
 	}
 	if !Corpus.Has("vectors") {

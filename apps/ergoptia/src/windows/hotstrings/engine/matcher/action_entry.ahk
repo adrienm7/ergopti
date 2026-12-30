@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Action Entries (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/hotstrings/engine/matcher/action_entry.lua. A
+; The AutoHotkey port of common/hotstrings/engine/matcher/action_entry.lua. A
 ; hotstring entry may run an action (a parameterless built-in, or one of the
 ; user's workflows) instead of, or besides, typing its output:
 ;     ";wf1" = { output = "", action = "run_workflow", workflow = "wf_3f9a" }
@@ -12,7 +12,7 @@
 ; runs: with erase_trigger (the default) the trigger is erased and the output
 ; typed, exactly as a text entry; without it the text stays as typed, end
 ; character included, and only the output is typed after it.
-; _shared/tests/corpus/hotstrings/action_entry_vectors.json pins the rules
+; common/tests/corpus/hotstrings/action_entry_vectors.json pins the rules
 ; the macOS and Linux engines read too.
 ;
 ; FEATURES & RATIONALE:

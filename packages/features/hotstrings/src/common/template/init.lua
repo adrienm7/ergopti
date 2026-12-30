@@ -1,11 +1,11 @@
---- _shared/hotstrings/engine/template/init.lua
+--- common/hotstrings/engine/template/init.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Output Templates
 --- DESCRIPTION:
 --- The shared, pure engine of `template = true` hotstring entries. A driver
 --- builds one engine from the decoded registry
---- (`_shared/hotstrings/data/template_variables.json`), compiles each entry's
+--- (`common/hotstrings/data/template_variables.json`), compiles each entry's
 --- `output` when it loads (a refusal keeps the entry out and is shown once), and
 --- at expansion time resolves the providers the template needs, renders it to
 --- an operation list, executes the operations through its own output path and
@@ -13,8 +13,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One grammar and one registry for macOS, Linux, Windows and the editor:
----    the JavaScript port (_shared/ui/hotstring_template.js) and the AutoHotkey
----    port replay `_shared/tests/corpus/hotstrings/template_vectors.json`.
+---    the JavaScript port (common/ui/hotstring_template.js) and the AutoHotkey
+---    port replay `common/tests/corpus/hotstrings/template_vectors.json`.
 --- 2. Providers are injected; the engine never reads the clipboard, the clock
 ---    or the filesystem, so it is testable without an operating system.
 --- 3. Async providers fit: `requirements` lists what to fetch, the driver

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Programmable Hotstrings (Linux)
 --- DESCRIPTION:
---- Binds the shared programmable-hotstring lifecycle (_shared/
+--- Binds the shared programmable-hotstring lifecycle (common/
 --- hotstrings/engine/dynamic/user_code_driver.lua) to this driver: user callbacks are
 --- deferred through libuv under the daemon-owned source, cursor and lifecycle
 --- receipts. Static previews never evaluate source callbacks.

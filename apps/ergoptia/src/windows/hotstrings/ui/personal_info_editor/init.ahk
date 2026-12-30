@@ -4,7 +4,7 @@
 ; MODULE: Personal Information Editor WebView2 Host
 ; DESCRIPTION:
 ; Renders the personal-information form on Windows via WebView2, loading the
-; shared frontend at _shared/ui/personal_info_editor/ so the AHK and Hammerspoon
+; shared frontend at common/ui/personal_info_editor/ so the AHK and Hammerspoon
 ; drivers show an identical standalone window. It is the only editor: when
 ; WebView2 cannot open, PersonalInformationEditor refuses with the
 ; WebView2-required message (maintainer decision 2026-11-11).

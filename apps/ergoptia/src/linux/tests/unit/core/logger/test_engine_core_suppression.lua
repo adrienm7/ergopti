@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local CORE_PATH = helpers.driver_root() .. "/../_shared/core/logger/engine/init.lua"
+local CORE_PATH = helpers.driver_root() .. "/../common/core/logger/engine/init.lua"
 local ARROW = "\u{2191}"
 
 --- A fresh core whose clock and calendar stamp the test drives.

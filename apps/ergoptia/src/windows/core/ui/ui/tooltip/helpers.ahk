@@ -28,7 +28,7 @@ class TooltipLlmStaleRenderError extends Error {
 ; ============================================================
 ; ============================================================
 
-; Surface lifecycle — canonical phases in _shared/core/ui/data/tooltip/lifecycle.js.
+; Surface lifecycle — canonical phases in common/core/ui/data/tooltip/lifecycle.js.
 ; AHK uses two HWNDs (content + border); PREPARE keeps both hidden until the
 ; border DIB and content controls are ready, then REVEAL shows them together.
 
@@ -208,8 +208,8 @@ _TooltipClampToScreen(X, Y, W, H) {
 }
 
 ; Where the tooltip goes, given an anchor and the frame it must stay inside —
-; the Windows port of _shared/core/ui/engine/tooltip/layout.lua compute_position (macOS),
-; replayed against _shared/tests/corpus/tooltip/layout_vectors.json. Pure: all
+; the Windows port of common/core/ui/engine/tooltip/layout.lua compute_position (macOS),
+; replayed against common/tests/corpus/tooltip/layout_vectors.json. Pure: all
 ; values share one unit system (the caller converts).
 ;   caret     — below-right of the insertion point: x + CaretOffsetX,
 ;               y + h + CaretOffsetY (a centred tooltip hides the typed word).
@@ -974,7 +974,7 @@ _TooltipDequeueRebuild(Items, ExpectedGeneration, ExpectedSurface) {
 ; tint, so it reads as an annotation and not as text the expansion types. One
 ; column for the whole stack, as wide as its widest glyph; no glyph, no column
 ; and no gap. The port of
-; _shared/hotstrings/engine/category_glyph.lua badge_geometry, pinned by the
+; common/hotstrings/engine/category_glyph.lua badge_geometry, pinned by the
 ; same vectors.
 ; @param GlyphW {Number} Widest glyph of the stack, 0 when none is shown.
 ; @param GlyphH {Number} Tallest glyph of the stack.

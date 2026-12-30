@@ -9,7 +9,7 @@
 --- (SUEnableAutomaticChecks is false in the launcher's Info.plist).
 ---
 --- FEATURES & RATIONALE:
---- 1. One schedule on every driver: _shared/updater/engine/schedule.lua decides
+--- 1. One schedule on every driver: common/updater/engine/schedule.lua decides
 ---    from the wall clock and the persisted check record (Storage port, shared
 ---    key), so every menu preset works (Sparkle refuses intervals under an
 ---    hour), a restart mid-interval does not check at boot, and a Mac that was

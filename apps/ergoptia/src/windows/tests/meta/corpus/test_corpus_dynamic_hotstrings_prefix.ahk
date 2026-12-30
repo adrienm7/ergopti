@@ -4,11 +4,11 @@
 ; MODULE: Dynamic Hotstrings Prefix Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the shared cross-driver corpus from
-; _shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json and validates
+; common/tests/corpus/dynamic_hotstrings/prefix_vectors.json and validates
 ; the AHK personal-info prefix counter (CountDynamicSection, menu/engine/helpers.ahk)
 ; against it — proving the AHK reimplementation of the phone/SSN/IBAN threshold
 ; arithmetic still matches the shared Lua reference it was hand-copied from
-; (_shared/hotstrings/engine/dynamic/core.lua:compute_prefix_counts).
+; (common/hotstrings/engine/dynamic/core.lua:compute_prefix_counts).
 ;
 ; The macOS half lives in macos/tests/unit/meta/test_corpus_dynamic_hotstrings_prefix.lua
 ; and calls the shared Lua function directly — this file exists because AHK has
@@ -29,7 +29,7 @@
 
 _CorpusDynHS_Root() {
 	; A_ScriptDir is windows/tests/ — two levels up reaches ergopti_plus/.
-	return A_ScriptDir . "\..\..\_shared\tests\corpus\dynamic_hotstrings\prefix_vectors.json"
+	return A_ScriptDir . "\..\..\common\tests\corpus\dynamic_hotstrings\prefix_vectors.json"
 }
 
 _CorpusDynHS_Parse() {

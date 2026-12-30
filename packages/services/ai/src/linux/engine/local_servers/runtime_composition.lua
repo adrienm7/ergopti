@@ -50,7 +50,7 @@ function M.new(deps)
 	local bootstrap=d.timings.ms('llm','dependency_bootstrap_timeout_ms')
 	local probe_timeout=d.timings.ms('llm','local_server_probe_timeout_ms')
 	local poll=d.timings.ms('ui','ollama_deps_poll_ms')
-	-- The free-space rule of _shared/ai/engine/ollama/install_errors.lua, checked
+	-- The free-space rule of common/ai/engine/ollama/install_errors.lua, checked
 	-- before the download starts: the pinned archive, its unpacked runtime and the
 	-- registry margin (OLL-04, OLL-14).
 	local space=d.free_space

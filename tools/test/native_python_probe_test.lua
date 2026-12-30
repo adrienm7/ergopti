@@ -4,12 +4,12 @@ local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/native_python_probe_test%.lua$"))
 local repository = arg[1] or root
 -- The provider names its folders through the generated app_dirs table.
-package.path = root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/src/common/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
 local Parser = assert(loadfile(repository .. "/apps/ergoptia/src/macos/ai/adapters/python_interpreter.lua"))()
-local locator = assert(loadfile(root .. "/apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_python_locator.lua"))()
+local locator = assert(loadfile(root .. "/apps/ergoptia/src/common/core/lifecycle/engine/core/managed_python_locator.lua"))()
 local cases, assertions = 0, 0
 local function check(value, expected, label)
 	assert(value == expected, label or "private Python receiving assertion"); assertions = assertions + 1

@@ -27,7 +27,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 # The evidence line of a refused step, classified by the driver with
-# _shared/ai/data/ollama_install_errors.json (OLL-05): the closed stage and
+# common/ai/data/ollama_install_errors.json (OLL-05): the closed stage and
 # reason words, then each exception of the chain with its HRESULT and Win32
 # code, which name a full disk or a refused access whatever the Windows
 # language, then the outer message. A .NET call wraps its own exception in a

@@ -31,7 +31,7 @@ DEPENDENCIES = (
     "apps/ergoptia/src/macos/core/timing/engine/deferred_work.lua",
     "apps/ergoptia/src/macos/core/ui/adapters/webview_result.lua",
     "apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua",
-    "apps/ergoptia/src/_shared/core/ui/engine/webview/i18n_seed.lua",
+    "apps/ergoptia/src/common/core/ui/engine/webview/i18n_seed.lua",
     rel("i18n", "data/locales/fr.json"),
 )
 PAGE = rel("lab.ui", "metrics_apps/index.html")

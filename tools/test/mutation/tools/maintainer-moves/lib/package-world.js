@@ -39,7 +39,7 @@ function manifest(extra = {}) {
 		roots: { [repoPaths.APP_ID]: APP, updater: 'updater' },
 		rest: { history: ['history/**'], ...extra }
 	});
-	made.anchors = { 'ergoptia.shared': '{ergoptia}/src/_shared' };
+	made.anchors = { 'ergoptia.shared': '{ergoptia}/src/common' };
 	return made;
 }
 
@@ -81,7 +81,7 @@ function files({ moved = move(), more = {} } = {}) {
 	return {
 		'.prettierrc': '{ "useTabs": true, "singleQuote": true }\n',
 		'.gitignore': 'node_modules/\n*.tmp\n',
-		'.prettierignore': '# Package mounts: copies\n**/_shared/old/\n',
+		'.prettierignore': '# Package mounts: copies\n**/common/old/\n',
 		[FORM]:
 			'body:\n  - attributes:\n      label: Module\n      options:\n        - corpus\n        - zeta\n',
 		'manifest/products.json': json({
@@ -108,7 +108,7 @@ function files({ moved = move(), more = {} } = {}) {
 		}),
 		[`${SHARED}/feature/data/a.json`]: '{ "schema_version": 2 }\n',
 		[`${SHARED}/feature/data/NOTES.md`]:
-			'See [other](../../other.md) and [a](a.json) in `_shared/feature/data/NOTES.md`.\n',
+			'See [other](../../other.md) and [a](a.json) in `common/feature/data/NOTES.md`.\n',
 		[`${SHARED}/other.md`]: 'Other.\n',
 		[`${SHARED}/feature/gen/list_data.lua`]: 'return {}\n',
 		[`${ENGINE}/x.ahk`]: '; engine\n',

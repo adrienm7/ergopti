@@ -18,13 +18,13 @@ local function templates(shared) return shared .. "/?.lua;" .. shared .. "/?/ini
 
 helpers.describe("the shared tree", function()
 	for _, case in ipairs({
-		{ name = "beside an absolute entry", chunk = "@/tree/macos/init.lua", shared = "/tree/_shared" },
+		{ name = "beside an absolute entry", chunk = "@/tree/macos/init.lua", shared = "/tree/common" },
 		{ name = "from the current folder for a relative entry", chunk = "@macos/init.lua",
-			shared = "/cwd/_shared" },
+			shared = "/cwd/common" },
 		{ name = "beside a relative entry when the host has no current folder", chunk = "@tree/macos/init.lua",
-			fs = {}, shared = "tree/_shared" },
+			fs = {}, shared = "tree/common" },
 		{ name = "beside a relative entry when the host has no file system", chunk = "@tree/macos/init.lua",
-			fs = false, shared = "tree/_shared" },
+			fs = false, shared = "tree/common" },
 	}) do
 		helpers.it("is searched first " .. case.name, function()
 			local world = World.boot({ chunk_name = case.chunk, package_path = "/other/?.lua",
@@ -34,7 +34,7 @@ helpers.describe("the shared tree", function()
 	end
 
 	helpers.it("is added once, even under a folder name with magic characters", function()
-		local shared = "/Ergopti-Plus (1.2)/_shared"
+		local shared = "/Ergopti-Plus (1.2)/common"
 		local path = shared .. "/?.lua;/other/?.lua"
 		local world = World.booted({ chunk_name = "@/Ergopti-Plus (1.2)/macos/init.lua", package_path = path })
 		helpers.assert_eq(world.env.package.path, path)

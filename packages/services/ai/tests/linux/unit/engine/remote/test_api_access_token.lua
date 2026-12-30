@@ -110,7 +110,7 @@ end
 --- A Google service-account key file holding the corpus's 2048-bit test key.
 --- @return string key, string pem_body
 local function service_account_key()
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/crypto/rs256_vectors.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/crypto/rs256_vectors.json", "r"))
 	local spec = Json.decode(fh:read("*a")).keys.rsa2048_pkcs8
 	fh:close()
 	local lines = {}

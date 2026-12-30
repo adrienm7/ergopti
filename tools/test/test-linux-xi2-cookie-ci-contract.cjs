@@ -412,7 +412,7 @@ function verifyLuaJitEnrollment(value) {
 		'candidate.is_file() and original.digest(candidate) == CANDIDATE_SHA',
 		'original.family_run(\n        directory,\n        "abi-compile",',
 		'original.family_run(\n        directory,\n        "lua-native",',
-		'apps/ergoptia/src/_shared/core/logger/engine/init.lua',
+		'apps/ergoptia/src/common/core/logger/engine/init.lua',
 		'result["display_pidfd_closed"] is True and result["rescue"] == 0'
 	])
 		assert(value.luaRunner.includes(literal), 'real diagnostic custody: ' + literal);

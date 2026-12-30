@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/source_emulation.lua
+--- common/layouts/engine/composer/source_emulation.lua
 
 --- ==============================================================================
 --- MODULE: Layout Source Emulation (Shared)
@@ -8,12 +8,12 @@
 --- layers they select, key-chord mappings, shortcuts sending another key,
 --- tap-holds, remaps of system keys and the dead keys of an emulated layer.
 --- It reads the emulation table the one source compiler writes
---- (_shared/ui/layout_composer/source_compiler.js, compileEmulation) and runs
+--- (common/ui/layout_composer/source_compiler.js, compileEmulation) and runs
 --- on top of the keylayout emulation (layouts/engine/composer/keylayout_emulation.lua): a press
 --- it leaves alone goes on to that engine or to the OS. macOS and Linux run it;
---- the web emulation (_shared/ui/layout_composer/source_emulation.js) is its
+--- the web emulation (common/ui/layout_composer/source_emulation.js) is its
 --- twin, and all of them replay the same vectors
---- (_shared/tests/corpus/layouts/source/emulation_vectors.json).
+--- (common/tests/corpus/layouts/source/emulation_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. PURE Lua: no driver import, no io, no clock. The caller passes the press
@@ -204,7 +204,7 @@ local CODE_POINT = "[%z\1-\127\194-\244][\128-\191]*"
 --- What a repeat or magic key types after a text: the character `repeat`
 --- places back, or the rule whose context is the longest end of the text,
 --- else the table's fallback; "" when it types nothing. The definition of
---- _shared/tests/corpus/layouts/magic_vectors.json, as the web engine and the
+--- common/tests/corpus/layouts/magic_vectors.json, as the web engine and the
 --- Studio's analysis.
 --- @param magic table Magic table id -> { rules = { { after, types } }, fallback }.
 --- @param mapping table { repeat = 1|2 } or { magic = id }.

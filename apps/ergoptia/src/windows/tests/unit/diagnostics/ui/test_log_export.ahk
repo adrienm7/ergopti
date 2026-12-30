@@ -8,7 +8,7 @@
 ;
 ; ROOT CAUSE ENCODED:
 ; 1. The AutoHotkey port selects, names and scrubs exactly as the shared
-;    vectors (_shared/tests/corpus/logger/log_export_vectors.json) say, which
+;    vectors (common/tests/corpus/logger/log_export_vectors.json) say, which
 ;    the macOS and Linux suites replay through the shared Lua engine.
 ; 2. The action archives only scrubbed copies, lands one archive in the
 ;    Downloads folder, copies its path, reveals it and tells the user; an empty

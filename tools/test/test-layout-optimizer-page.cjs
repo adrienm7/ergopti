@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Optimizer Page Gate
  * DESCRIPTION:
- * _shared/ui/layout_optimizer/index.html is the « Optimiser » tab of Ergopti
+ * common/ui/layout_optimizer/index.html is the « Optimiser » tab of Ergopti
  * Studio. This gate holds its wiring.
  *
  * WHAT IS CHECKED:

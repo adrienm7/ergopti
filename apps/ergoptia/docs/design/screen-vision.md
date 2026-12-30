@@ -168,7 +168,7 @@ Windows, whose rectangle `ScreenVisionCaptureRegion` captures. Pinned by
   (`tools/test/test_screen_vision_matcher_replay.ps1`) and by the Node reference
   `tools/test/test-auto-click-resize-vectors.cjs`.
 - `packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua` and
-  `_shared/core/text/data/text_fold.json`, pinned by
+  `common/core/text/data/text_fold.json`, pinned by
   `packages/features/shortcuts/tests/common/unit/keep_awake/text_target_vectors.json`.
 - `packages/features/shortcuts/catalog/common/ocr_languages.json`: the OCR language of each
   interface locale, per engine.

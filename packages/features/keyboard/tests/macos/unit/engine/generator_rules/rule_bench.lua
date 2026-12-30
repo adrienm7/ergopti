@@ -24,7 +24,7 @@ M.TOKEN = "0123456789abcdef0123456789abcdef"
 M.TAP_MS = 200
 M.MODE_NAME = "ergopti_mode_" .. M.TOKEN
 M.REVOKED_NAME = "ergopti_revoked_" .. M.TOKEN
--- The shortest press that is a tap (_shared/timing: tap_hold.tap_min_duration_ms).
+-- The shortest press that is a tap (common/timing: tap_hold.tap_min_duration_ms).
 local TAP_MIN_MS = 50
 M.ALONE = "basic.to_if_alone_timeout_milliseconds"
 M.HELD = "basic.to_if_held_down_threshold_milliseconds"

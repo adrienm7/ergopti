@@ -87,7 +87,7 @@ const NEVER_RUNTIME = [
 	['feature tables of the contributors', isContributorTable],
 	['shared test corpora', (arc) => arc.startsWith(`${SHARED_REL}/tests/`)],
 	// A Python source or anything under a python folder, wherever the layout
-	// puts it (_shared/python/ today, <feature>/adapters/python/ tomorrow).
+	// puts it (common/python/ today, <feature>/adapters/python/ tomorrow).
 	[
 		'Python driver runtime',
 		(arc) =>

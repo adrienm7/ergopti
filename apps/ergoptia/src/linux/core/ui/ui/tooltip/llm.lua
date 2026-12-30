@@ -70,7 +70,7 @@ end
 --- in front of the selected line, the typed text gray, the corrections green
 --- and the continuation orange on it, every other line gray, and the chord
 --- that inserts each line right-aligned in a muted column
---- (_shared/core/ui/data/tooltip/constants.toml [llm_ui]).
+--- (common/core/ui/data/tooltip/constants.toml [llm_ui]).
 --- @param candidates table Array of { to_type, chunks?, nw?, has_corrections? }.
 --- @param active_index integer
 --- @param meta table { model?, profile?, validation_modifiers?, loading? }

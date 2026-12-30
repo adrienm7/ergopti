@@ -23,7 +23,7 @@
 ; What Body, the lines of [home_row], means: "keys | preset | hand of B | told".
 _THHR_InlineText(Body) {
 	Told := ""
-	Board := ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
+	Board := ParseTomlFile(A_ScriptDir . "\..\..\common\tap_hold\data\home_row.toml")
 	Settings := HomeRowReadSettings(HomeRowSections(TOML_ParseDocument("[home_row]`n" . Body . "`n")), Board, "windows",
 		(Path, Detail) => Told .= Path . ": " . Detail)
 	Keys := ""

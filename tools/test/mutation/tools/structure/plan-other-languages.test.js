@@ -27,7 +27,7 @@ const SRC_PIECES = paths.TREES_REL.split('/')
 	.map((name) => `'${name}'`)
 	.join(', ');
 const PS = '{tools}/zz/x.ps1';
-const BASE = `$shared = Join-Path $PSScriptRoot '..\\..\\${SRC_WIN}\\_shared'\n`;
+const BASE = `$shared = Join-Path $PSScriptRoot '..\\..\\${SRC_WIN}\\common'\n`;
 const LINUX = `$linux = Join-Path $PSScriptRoot '..\\..\\${SRC_WIN}\\linux'\n`;
 const COMBINED = `$Base = [IO.Path]::Combine($RepoRoot, ${SRC_PIECES}, 'linux')\n`;
 
@@ -36,19 +36,19 @@ table(test, open, [
 		'a PowerShell path joined to a base',
 		PS,
 		`${BASE}Join-Path $shared 'mm\\x.json'`,
-		"lua-module-quoted: Join-Path $shared 'mm\\x.json' => Join-Path $shared 'aa\\data\\x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)"
+		"lua-module-quoted: Join-Path $shared 'mm\\x.json' => Join-Path $shared 'aa\\data\\x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
 	],
 	[
 		'the name of a variable has no case',
 		PS,
 		`${BASE}Join-Path $Shared 'mm\\x.json'`,
-		"lua-module-quoted: Join-Path $Shared 'mm\\x.json' => Join-Path $Shared 'aa\\data\\x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)"
+		"lua-module-quoted: Join-Path $Shared 'mm\\x.json' => Join-Path $Shared 'aa\\data\\x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
 	],
 	[
 		'a folder too',
 		PS,
 		`${BASE}Join-Path $shared 'mm'`,
-		"lua-module-quoted: Join-Path $shared 'mm' => Join-Path $shared 'aa\\data' (~/_shared/mm; now ~/_shared/aa/data)"
+		"lua-module-quoted: Join-Path $shared 'mm' => Join-Path $shared 'aa\\data' (~/common/mm; now ~/common/aa/data)"
 	],
 	['a path that stays', PS, `${BASE}Join-Path $shared 'kept\\k.json'`],
 	['an unknown base', PS, "Join-Path $other 'mm\\x.json'"],
@@ -106,16 +106,16 @@ table(test, open, [
 	[
 		'the target moves as well',
 		PY,
-		'p = Path(__file__).absolute().parents[3] / "_shared/mm/x.json"',
-		'path: _shared/mm/x.json => ~/_shared/aa/data/x.json (tree; ~/_shared/mm/x.json)',
-		'lua-module-quoted: Path(__file__).absolute().parents[3] / "_shared/mm/x.json" => Path(__file__).absolute().parents[2] / "_shared/aa/data/x.json" (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)'
+		'p = Path(__file__).absolute().parents[3] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)',
+		'lua-module-quoted: Path(__file__).absolute().parents[3] / "common/mm/x.json" => Path(__file__).absolute().parents[2] / "common/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
 	],
 	[
 		'a target that moves alone',
 		'~/linux/py/none.py',
-		'p = Path(__file__).parents[2] / "_shared/mm/x.json"',
-		'path: _shared/mm/x.json => ~/_shared/aa/data/x.json (tree; ~/_shared/mm/x.json)',
-		'lua-module-quoted: Path(__file__).parents[2] / "_shared/mm/x.json" => Path(__file__).parents[2] / "_shared/aa/data/x.json" (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)'
+		'p = Path(__file__).parents[2] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)',
+		'lua-module-quoted: Path(__file__).parents[2] / "common/mm/x.json" => Path(__file__).parents[2] / "common/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
 	],
 	[
 		'a path that stays, however it is spelled',
@@ -134,15 +134,15 @@ table(test, open, [
 	[
 		'a script known by its first line',
 		'~/linux/py/none',
-		'#!/usr/bin/env python3\np = Path(__file__).parents[2] / "_shared/mm/x.json"',
-		'path: _shared/mm/x.json => ~/_shared/aa/data/x.json (tree; ~/_shared/mm/x.json)',
-		'lua-module-quoted: Path(__file__).parents[2] / "_shared/mm/x.json" => Path(__file__).parents[2] / "_shared/aa/data/x.json" (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)'
+		'#!/usr/bin/env python3\np = Path(__file__).parents[2] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)',
+		'lua-module-quoted: Path(__file__).parents[2] / "common/mm/x.json" => Path(__file__).parents[2] / "common/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
 	],
 	[
 		'no other script',
 		'~/linux/py/none',
-		'#!/bin/sh\np = Path(__file__).parents[2] / "_shared/mm/x.json"',
-		'path: _shared/mm/x.json => ~/_shared/aa/data/x.json (tree; ~/_shared/mm/x.json)'
+		'#!/bin/sh\np = Path(__file__).parents[2] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)'
 	],
 	[
 		'a bare anchor keeps its folder',
@@ -213,26 +213,26 @@ table(test, open, [
 	[
 		'a module of the old shared root in pieces',
 		'{tools}/zz/x.py',
-		'p = ROOT / "_shared" / "lua" / "uu" / "r.lua"',
-		'join: "_shared" / "lua" / "uu" / "r.lua" => "_shared" / "zz" / "engine" / "r.lua" (~/_shared/lua/uu/r.lua; now ~/_shared/zz/engine/r.lua)'
+		'p = ROOT / "common" / "lua" / "uu" / "r.lua"',
+		'join: "common" / "lua" / "uu" / "r.lua" => "common" / "zz" / "engine" / "r.lua" (~/common/lua/uu/r.lua; now ~/common/zz/engine/r.lua)'
 	],
 	[
 		'a folder of it',
 		'{tools}/zz/x.py',
-		'p = ROOT / "_shared" / "lua" / "uu"',
-		'join: "_shared" / "lua" / "uu" => "_shared" / "zz" / "engine" (~/_shared/lua/uu; now ~/_shared/zz/engine)'
+		'p = ROOT / "common" / "lua" / "uu"',
+		'join: "common" / "lua" / "uu" => "common" / "zz" / "engine" (~/common/lua/uu; now ~/common/zz/engine)'
 	],
 	[
 		'a file it never held',
 		'{tools}/zz/x.py',
-		'p = ROOT / "_shared" / "lua" / "none.lua"',
-		'join: "_shared" / "lua" / "none.lua" => "_shared" / "none.lua" (~/_shared/none.lua; now ~/_shared/none.lua)'
+		'p = ROOT / "common" / "lua" / "none.lua"',
+		'join: "common" / "lua" / "none.lua" => "common" / "none.lua" (~/common/none.lua; now ~/common/none.lua)'
 	],
 	[
 		'the root itself',
 		'{tools}/zz/x.py',
-		'p = ROOT / "_shared" / "lua"',
-		'join: "_shared" / "lua" => "_shared" (~/_shared/lua; now ~/_shared)'
+		'p = ROOT / "common" / "lua"',
+		'join: "common" / "lua" => "common" (~/common/lua; now ~/common)'
 	],
 	['a folder of that name elsewhere', '{tools}/zz/x.py', 'p = ROOT / "linux" / "lua" / "none.lua"'],
 	[
@@ -244,8 +244,8 @@ table(test, open, [
 	[
 		'with a wildcard',
 		'{tools}/zz/x.py',
-		'p = ROOT / "_shared" / "lua" / "?.lua"',
-		'join: "_shared" / "lua" / "?.lua" => "_shared" / "?.lua" (~/_shared/?.lua; now ~/_shared/?.lua)'
+		'p = ROOT / "common" / "lua" / "?.lua"',
+		'join: "common" / "lua" / "?.lua" => "common" / "?.lua" (~/common/?.lua; now ~/common/?.lua)'
 	],
 	['no other language', '{tools}/zz/x.txt', 'p = ROOT / "linux" / "oo" / "a.lua"']
 ]);
@@ -268,7 +268,7 @@ table(test, open, [
 	['a retired one', SH, 'sh "$DRIVER/gg/a.lua"'],
 	['one that leaves the driver', SH, 'sh "$DRIVER/away/a.lua"'],
 	['a longer path', SH, 'sh "$DRIVER/oo/b.sh/x"'],
-	['a shared file has no driver', '~/_shared/x.sh', 'sh "$DRIVER/oo/b.sh"'],
+	['a shared file has no driver', '~/common/x.sh', 'sh "$DRIVER/oo/b.sh"'],
 	['another language', '~/linux/still/run.txt', 'sh "$DRIVER/oo/b.sh"'],
 	[
 		'a shell folder on a variable that holds the root',
@@ -397,9 +397,9 @@ table(test, open, [
 	[
 		'nor the old shared root, which would widen',
 		'{docs}/x.md',
-		'"_shared/lua/*.lua"',
-		'shared-root: _shared/lua => _shared (~/_shared/lua)',
-		'dir: _shared/lua => ~/_shared (tree; ~/_shared/lua)'
+		'"common/lua/*.lua"',
+		'shared-root: common/lua => common (~/common/lua)',
+		'dir: common/lua => ~/common (tree; ~/common/lua)'
 	],
 	['nor a glob in the folder part', '{docs}/x.md', '"linux/*/a.lua"']
 ]);

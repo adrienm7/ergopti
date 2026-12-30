@@ -7,7 +7,7 @@
 --- a language's flag and a bundled app's icon, the pictures the Windows and
 --- macOS menus show. The files are generated into the shared tree from their
 --- one source (tools/codegen/menu/codegen-linux-menu-icons.cjs), because every
---- Linux package ships _shared and none ships the site images.
+--- Linux package ships common and none ships the site images.
 ---
 --- Only the path is decided here. The tray adapter reads the file and logs one
 --- it cannot show (tray/adapters/appindicator.lua), and the row is still drawn.
@@ -17,7 +17,7 @@ local M = {}
 
 local Paths = require("core.fs.engine.paths")
 
--- The generated folder below _shared, the generator's OUTPUT_DIR.
+-- The generated folder below common, the generator's OUTPUT_DIR.
 local FOLDER = "menu/data/row_icons/"
 
 --- The flag of a locale.

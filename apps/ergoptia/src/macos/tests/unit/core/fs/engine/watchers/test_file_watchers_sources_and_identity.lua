@@ -124,9 +124,9 @@ helpers.describe("file watcher source filters", function()
 		end)
 	end)
 
-	for _, root in ipairs({ BASE, "/clone/_shared" }) do
+	for _, root in ipairs({ BASE, "/clone/common" }) do
 		helpers.it("admits only Lua sources under " .. root, function()
-			with_world({ shared_source_dir = "/clone/_shared" }, nil, function(world)
+			with_world({ shared_source_dir = "/clone/common" }, nil, function(world)
 				for _, case in ipairs({
 					{ "/x/a.lua", true }, { "/x/tmp/a.lua", true }, { "/x/a.luac", false }, { "/x/alua", false },
 					{ "/x/a.toml", false }, { "/x/a.html", false }, { "/tmp/a.lua", false },

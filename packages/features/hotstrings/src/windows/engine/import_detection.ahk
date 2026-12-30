@@ -6,9 +6,9 @@
 ; Finds which of the applications the app imports from keep their data in
 ; their default folder on this computer: the import dialog and the setup wizard
 ; name them, as a page cannot look at the disk itself. The folders are those of
-; _shared/hotstrings/data/import_sources.json. Mirrors
-; _shared/hotstrings/engine/catalogue/import_detection.lua; both replay
-; _shared/tests/corpus/import_detection/cases.json.
+; common/hotstrings/data/import_sources.json. Mirrors
+; common/hotstrings/engine/catalogue/import_detection.lua; both replay
+; common/tests/corpus/import_detection/cases.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Existence only: FileExist, which matches a last segment ending in * by

@@ -26,7 +26,7 @@ do
 	end
 end
 
--- Inject the _shared root into package.path so that infra/ shims for
+-- Inject the common root into package.path so that infra/ shims for
 -- lib.toml.codec, lib.toml.reader, and lib.toml.writer can resolve their shared modules.
 -- This must run before any require() that pulls in those libs.
 local logger_shared_root
@@ -38,9 +38,9 @@ do
 	-- root is on package.path, so native_path cannot be required yet; macOS has
 	-- no backslash separator, so splitting at slashes alone is the native rule.
 	local _hs_root = _abs:match("^(.*)/[^/]+$") or _abs
-	-- _shared/ lives one level up from the HS driver root (in ergopti_plus/)
+	-- common/ lives one level up from the HS driver root (in ergopti_plus/)
 	local _ergopti_plus = _hs_root:match("^(.*)/[^/]+$") or _hs_root
-	logger_shared_root = _ergopti_plus .. "/_shared"
+	logger_shared_root = _ergopti_plus .. "/common"
 	local _shared       = logger_shared_root .. ""
 	if not package.path:find(_shared, 1, true) then
 		package.path = _shared .. "/?.lua;" .. _shared .. "/?/init.lua;" .. package.path
@@ -597,7 +597,7 @@ Boot.stage("TOML hotstring cache wired")
 -- load ~10x faster. Wired here — before any keymap.load_toml — so the first boot
 -- after a file change re-parses and refreshes the snapshot, every later boot reads
 -- it, and the same-boot delay-reading pass also hits the snapshot. Kept in an
--- adapter so _shared/ stays filesystem-free (the reader sees only a load/store hook).
+-- adapter so common/ stays filesystem-free (the reader sees only a load/store hook).
 --
 -- The snapshots live in the user's Caches folder. They lived under hs.configdir,
 -- which is the signed application bundle once installed: every boot created
@@ -1440,7 +1440,7 @@ Boot.stage("Config schema migration")
 -- migrated file, and a file the wizard creates carries this build's version. A
 -- file this build cannot version (a newer schema, a failed migration) stays
 -- untouched and every write to it is refused for the session
--- (_shared/settings/engine/migration/migrate.lua, docs/adr/009-config-versioning.md).
+-- (common/settings/engine/migration/migrate.lua, docs/adr/009-config-versioning.md).
 do
 	local ConfigMigrate = require("settings.engine.migration.migrate")
 	require("core.text.engine.toml_codec.writer").set_sparse_defaults(
@@ -1460,7 +1460,7 @@ do
 	-- The tap-hold rows of the manifest live in config.toml since its v22 step,
 	-- which moves them out of tap_hold.toml. An old config_karabiner.toml is
 	-- carried over into tap_hold.toml first, so a 1.0.9 configuration moves in
-	-- this one boot (_shared/tap_hold/data/migrations.toml [legacy_imports.hs]).
+	-- this one boot (common/tap_hold/data/migrations.toml [legacy_imports.hs]).
 	local tap_hold_path = config_paths.get("TapHoldConfigPath")
 	-- keyboard/engine/runtime/config.lua reads the rows from the config.toml beside it.
 	local TapHoldFile = require("tap_hold.engine.file")
@@ -1843,7 +1843,7 @@ end
 -- seconds instead of a 45-90 s cold reload. Killing it unconditionally (the old
 -- behaviour) is exactly what made every boot/reload pay a cold start.
 --
--- The MLX port is the single source of truth from api_mlx (_shared/ai/data/mlx_server.json).
+-- The MLX port is the single source of truth from api_mlx (common/ai/data/mlx_server.json).
 -- Decision is spare-all-or-nuke-all: under SO_REUSEPORT the listening PID is
 -- unreliable to single out (bash wrapper vs Python child — see api_mlx.lua), so we
 -- never pick individual PIDs.
@@ -1945,7 +1945,7 @@ Boot.mark("LLM backend bootstrap")
 Boot.stage("TOML discovery + ordering")
 
 local configured_hotstrings_dir = config_paths.get("HotstringsDirPath")
-local bundled_hotstrings_dir    = base_dir .. "../_shared/hotstrings/data/catalogue/"
+local bundled_hotstrings_dir    = base_dir .. "../common/hotstrings/data/catalogue/"
 local hotstrings_dir            = configured_hotstrings_dir
 
 local HOTSTRINGS_EXCLUDED_STEMS = {
@@ -2601,7 +2601,7 @@ Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 
 -- Once per boot, over the final remap facade: every feature the manifest marks
 -- `requires = ["remap_runtime"]` greys while this probe answers false
--- (_shared/menu/engine/capabilities.lua). A facade that failed to load is nil,
+-- (common/menu/engine/capabilities.lua). A facade that failed to load is nil,
 -- which the probe answers as a missing engine.
 require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
 

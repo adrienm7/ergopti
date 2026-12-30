@@ -1,5 +1,5 @@
---- _shared/shortcuts/engine/actions/catalogue_data.lua
---- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.
+--- common/shortcuts/engine/actions/catalogue_data.lua
+--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.
 --- DO NOT EDIT BY HAND — run `npm run codegen:action-catalogue` to refresh.
 
 --- ==============================================================================

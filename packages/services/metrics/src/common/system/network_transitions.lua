@@ -1,4 +1,4 @@
---- _shared/metrics/engine/system/network_transitions.lua
+--- common/metrics/engine/system/network_transitions.lua
 
 --- ==============================================================================
 --- MODULE: Connectivity Transitions

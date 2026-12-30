@@ -7,7 +7,7 @@
  * Generates `@ergopti/editor _generated/layout_editor/klc_generator.js`, the MSKLC
  * generator the repository tool uses (packages/layout/generator/src/common/windows-keyboard-layout.cjs)
  * as a classic script defining `LayoutKlcGenerator`, so the layout editor page
- * writes the same `.klc` the tool writes (_shared/ui/layout_composer/target_export.js
+ * writes the same `.klc` the tool writes (common/ui/layout_composer/target_export.js
  * calls it in both).
  *
  * FEATURES & RATIONALE:

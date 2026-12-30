@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/access_tokens.lua
+--- common/ai/engine/api/access_tokens.lua
 
 --- ==============================================================================
 --- MODULE: Remote Access Tokens

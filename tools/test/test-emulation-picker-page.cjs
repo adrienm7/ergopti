@@ -5,7 +5,7 @@
  * MODULE: Emulation Picker Page Tests
  * DESCRIPTION:
  * Executes the shipped « Layout to emulate › Others… » page
- * (_shared/ui/emulation_picker) with a small DOM and the real host bridge, as
+ * (common/ui/emulation_picker) with a small DOM and the real host bridge, as
  * the three hosts load it (maintainer decision of 2026-11-25): the search
  * ignores case and accents, the arrows and Enter choose from the field, a
  * click chooses a row, Escape clears the search and then cancels, a choice is
@@ -28,7 +28,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const Dom = require('./support/listbox-page-dom.cjs');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/src/_shared');
+const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common');
 const page = path.join(shared, 'ui/emulation_picker');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');

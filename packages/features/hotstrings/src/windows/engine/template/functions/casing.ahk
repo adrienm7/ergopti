@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Letter Case
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/casing.lua: sentence
+; The AutoHotkey reader of common/hotstrings/engine/template/casing.lua: sentence
 ; case, swapped case, the programming cases and the removal of accents.
 ;
 ; FEATURES & RATIONALE:

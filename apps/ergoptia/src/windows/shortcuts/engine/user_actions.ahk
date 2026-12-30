@@ -4,8 +4,8 @@
 ; MODULE: User Actions
 ; DESCRIPTION:
 ; The run_command and open_path actions of Windows: the Windows half of
-; _shared/shortcuts/engine/actions/user_action_parameter.lua and the macOS and Linux user_actions.lua.
-; _shared/tests/corpus/action_parameters/user_action_vectors.json pins the values.
+; common/shortcuts/engine/actions/user_action_parameter.lua and the macOS and Linux user_actions.lua.
+; common/tests/corpus/action_parameters/user_action_vectors.json pins the values.
 ;
 ; FEATURES & RATIONALE:
 ; 1. A command runs through cmd.exe, the shell every Windows has and the one the

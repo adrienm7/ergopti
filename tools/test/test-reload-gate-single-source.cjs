@@ -5,7 +5,7 @@
  * MODULE: Reload Gate Single Source
  * DESCRIPTION:
  * The macOS and Linux drivers hold an automatic reload through the shared
- * `_shared/core/lifecycle/engine/reload/gate.lua`: while Git rewrites the tree
+ * `common/core/lifecycle/engine/reload/gate.lua`: while Git rewrites the tree
  * (index.lock and the multi-step markers) and until a bulk burst settled. The
  * Windows developer source watcher (`core/lifecycle/engine/dev_source.ahk`)
  * cannot run that Lua, so it keeps the same policy in AutoHotkey, its bulk
@@ -30,9 +30,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const GATE = path.join(ROOT, 'apps/ergoptia/src/_shared/core/lifecycle/engine/reload/gate.lua');
+const GATE = path.join(ROOT, 'apps/ergoptia/src/common/core/lifecycle/engine/reload/gate.lua');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows/core/lifecycle/engine/dev_source.ahk');
-const REGISTRY = path.join(ROOT, 'apps/ergoptia/src/_shared/core/timing/data/constants.toml');
+const REGISTRY = path.join(ROOT, 'apps/ergoptia/src/common/core/timing/data/constants.toml');
 
 const errors = [];
 

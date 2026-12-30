@@ -9,7 +9,7 @@
 --- back (Option+Backspace) under Control, a word forward (Option+Forward
 --- Delete) under Control and Shift. The real generator builds the rules and the
 --- Karabiner v16 model replays the shared vectors of
---- _shared/tests/corpus/tap_hold/thumb_backspace_vectors.json. Before it the
+--- common/tests/corpus/tap_hold/thumb_backspace_vectors.json. Before it the
 --- macOS rules sent a bare Backspace under every modifier.
 --- ==============================================================================
 

@@ -5,7 +5,7 @@
  * MODULE: Remote Provider Retirement Guard
  * DESCRIPTION:
  * Pins the announced provider retirements against the shared provider data
- * (_shared/ai/data/api_providers.json), so a later edit cannot bring back
+ * (common/ai/data/api_providers.json), so a later edit cannot bring back
  * a retired endpoint or model as a default.
  *
  * FEATURES & RATIONALE:

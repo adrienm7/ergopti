@@ -2,11 +2,11 @@
 
 --- ==============================================================================
 --- BRIDGE HANDLER: Metrics Apps Dashboard (per-app statistics)
---- Handles JS->Lua messages from _shared/ui/metrics_apps/.
+--- Handles JS->Lua messages from common/ui/metrics_apps/.
 --- Bridge name: "metrics_apps_bridge"
 ---
 --- NOTE: This file replaces the formerly-named metrics_typing_bridge.lua
---- so that the module name matches the _shared/ui/ app directory convention
+--- so that the module name matches the common/ui/ app directory convention
 --- used by webview_manager._load_handler().
 --- ==============================================================================
 

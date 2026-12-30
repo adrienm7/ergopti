@@ -21,7 +21,7 @@
 -- The folder's name in the repository checkout, and in every Linux package,
 -- beside or inside the driver. It cannot live in the shared tree it names.
 local NAMES = {
-	checkout = "_shared",
+	checkout = "common",
 	package = "_shared",
 }
 

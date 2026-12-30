@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Logger Behaviour Corpus Consumer (AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/logger/behaviour_vectors.json against this
-; driver's logger. The sibling corpus (_shared/core/logger/data/test_vectors.json)
+; Replays common/tests/corpus/logger/behaviour_vectors.json against this
+; driver's logger. The sibling corpus (common/core/logger/data/test_vectors.json)
 ; pins the LINE FORMAT; this one pins the parts that decide whether a line exists
 ; at all -- severity filtering (spec section 4) and the ring buffer (section 5).
 ;
@@ -279,7 +279,7 @@ _LogCorpus_AssertRepeatLine(Id, Index, Got, Want) {
 ; ======================================
 
 _LogCorpus_RunAll() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\logger\behaviour_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\logger\behaviour_vectors.json"
 
 	_LogCorpus_FileExists() {
 		AssertTrue(FileExist(CorpusPath) != "", "logger behaviour corpus must exist at: " . CorpusPath)

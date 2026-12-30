@@ -356,7 +356,7 @@ M.BOOT_READY_CAPABILITY = published .. reporter
 --- « FAILED native:<reason> » carries a ManagedBootstrapDownload reason and
 --- « FAILED curl:<n> » a curl status; the worker protocol owns what each proves.
 --- @param stdout string|nil The script's standard output.
---- @return table receipt Fields of _shared/core/network/data/managed_network.json.
+--- @return table receipt Fields of common/core/network/data/managed_network.json.
 function M.failure_receipt(stdout)
 	local fact = type(stdout) == "string" and stdout:match("^FAILED ([%w_:]+)\n$") or nil
 	return WorkerProtocol.fact_receipt(fact)

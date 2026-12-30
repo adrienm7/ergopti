@@ -4,8 +4,8 @@
 --- MODULE: Hotstring Palette Window
 --- DESCRIPTION:
 --- The quick search over the user's hotstrings on macOS: presents the shared
---- page (_shared/ui/hotstring_palette) in an owned WebView and binds it to the
---- shared session (_shared/hotstrings/engine/catalogue/palette_session.lua). A
+--- page (common/ui/hotstring_palette) in an owned WebView and binds it to the
+--- shared session (common/hotstrings/engine/catalogue/palette_session.lua). A
 --- chosen hotstring is typed into the application the user came from, once the
 --- palette closed and that application is frontmost again. New and Edit open
 --- the personal editor on the hotstring; « pause 15 » pauses for that long. The same

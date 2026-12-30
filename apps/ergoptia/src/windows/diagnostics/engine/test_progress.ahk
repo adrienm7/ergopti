@@ -7,8 +7,8 @@
 ; « Test 3/8 — about 6 s left ». The remaining time comes from the same plan
 ; the announcement was made from, one planned duration per step, so the line
 ; and the announcement cannot disagree. The AutoHotkey twin of
-; _shared/diagnostics/engine/test_progress.lua; both replay
-; _shared/tests/corpus/diagnostics/test_progress_vectors.json.
+; common/diagnostics/engine/test_progress.lua; both replay
+; common/tests/corpus/diagnostics/test_progress_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: a plan, the steps done and the time spent in the current step in,

@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Actions (Linux)
 --- DESCRIPTION:
 --- Replays the shared action entry contract
---- (_shared/tests/lua/hotstrings/action_entry_contract.lua) on the Linux
+--- (common/tests/lua/hotstrings/action_entry_contract.lua) on the Linux
 --- runtime, and runs an action entry's action through the Linux runner out of
 --- the key callback.
 --- ==============================================================================

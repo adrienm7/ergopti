@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: AI Agent Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/agent_vectors.json through the shared agent
---- helpers (_shared/ai/engine/agent/agent.lua), which macOS and Linux use and the
+--- Replays common/tests/corpus/llm/agent_vectors.json through the shared agent
+--- helpers (common/ai/engine/agent/agent.lua), which macOS and Linux use and the
 --- AutoHotkey port replays too: the System 1 and System 2 prompts, the triage of
 --- a chat model and of Jev, the local times, the validation of the actions a
 --- model proposes, their labels and the files the connectors hand to the system.
@@ -16,7 +16,7 @@ local helpers = require("tests.helpers")
 
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 local Agent = require("ai.engine.agent.agent")
 local Vision = require("ai.engine.prediction.vision")
 

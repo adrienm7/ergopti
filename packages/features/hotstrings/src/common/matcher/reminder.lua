@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/reminder.lua
+--- common/hotstrings/engine/matcher/reminder.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Reminder (Shared)
