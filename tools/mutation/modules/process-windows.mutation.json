@@ -1174,13 +1174,6 @@
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
 			"source": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
-			"original": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
-			"replacement": "",
-			"reason": "the registry holds the same task, whose reader the lines above already cleared: tried by letting go of a running task"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "_SR_TreeOwnedTasks[task_id][\"OnDone\"] := 0",
 			"original": "\"OnDone\"",
 			"replacement": "\"\"",
 			"reason": "the registry holds the same task, whose reader the lines above already cleared: tried by letting go of a running task"
@@ -1249,20 +1242,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a real child"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "local command_buffer := Buffer(StrPut(CommandLine, \"UTF-16\") * 2, 0)",
-			"original": "2",
-			"replacement": "3",
-			"reason": "a longer room holds the same command line: tried with a real child"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "local command_buffer := Buffer(StrPut(CommandLine, \"UTF-16\") * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the command line and its end fill the room that is read: tried with a real child"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
@@ -1638,14 +1617,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "errors.Push(process_diagnostic)",
-			"original": "errors.Push(process_diagnostic)",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
 			"source": "else if !process_exited",
 			"original": "!process_exited",
 			"replacement": "(true)",
@@ -1662,13 +1633,6 @@
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
 			"source": "else if !process_exited",
 			"original": "!",
-			"replacement": "",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "errors.Push(\"Process HANDLE was not signaled after accounting reached zero.\")",
-			"original": "errors.Push(\"Process HANDLE was not signaled after accounting reached zero.\")",
 			"replacement": "",
 			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
 		},
@@ -2239,6 +2203,70 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a removal replaces it, and a failure is told by its text: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "\"AllowWhileSuspended\", false,",
+			"original": "\"AllowWhileSuspended\"",
+			"replacement": "\"\"",
+			"reason": "both readers take false when the key is missing, and the task writes the key itself once it is let through a pause"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "failed_claim[\"NeverRan\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the mark is asked, never its value: tried with a child that never ran"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "process_exited := _SR_TreeProcessHasExited(process_handle,",
+			"original": "process_exited := _SR_TreeProcessHasExited(process_handle,\n\t\t\t\t\t&process_diagnostic)",
+			"replacement": "",
+			"reason": "a natural end that still holds its process is refused at the top of the teardown, so this branch is never entered: tried with both ends"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "\"Executable\", State[\"Executable\"],",
+			"original": "\"Executable\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "nobody asks the claim for its program's path: the log takes it from the task and the measure from its name"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "Launch := Carrier[\"State\"].Get(\"NativeLaunch\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a launch, 0 and 1 are both none: tried with a task without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "if !(Carrier is Map) || !(Carrier.Get(\"State\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a task, 0 and 1 are refused alike: tried with a capsule without its task"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "|| !(Carrier.Get(\"Claim\", 0) is Map) || Carrier.Get(\"Published\", true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a claim, 0 and 1 are refused alike: tried with a capsule without its claim"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "|| !HasMethod(Carrier.Get(\"AdoptFn\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither 0 nor 1 can be called, both are refused alike: tried with a capsule without its adopter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "Loop Files Folder . \"\\*\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "a file loop without a mode reads the files only, which is what F asks: tried with folders that hold several files"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/system_programs.ahk",

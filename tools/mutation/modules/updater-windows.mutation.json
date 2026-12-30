@@ -1849,6 +1849,13 @@
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_OnSuspendResume(IsSuspended := unset, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only goes to the drawing of the menu, where only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
 			"file": "{updater.package}/src/windows/engine/release_install.ahk",
 			"source": "global _ReleaseInstallTerminal := 0",
 			"original": "0",
