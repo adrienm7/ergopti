@@ -1096,6 +1096,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_array_element_types.ahk
 #Include unit/core/text/toml/test_inline_tables.ahk
 #Include unit/core/text/toml/read_write_rules/test_integer_range.ahk
+#Include unit/core/text/toml/read_write_rules/test_array_owned_tables.ahk
 #Include unit/core/text/toml/read_write_rules/test_broken_lines.ahk
 #Include unit/core/text/toml/test_document_quoted_runs.ahk
 #Include unit/core/text/toml/test_document_simple_members.ahk

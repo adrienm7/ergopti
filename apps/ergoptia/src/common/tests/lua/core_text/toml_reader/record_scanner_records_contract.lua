@@ -139,6 +139,9 @@ local function register_addresses(helpers)
 				{ "[[x]]\n[[a.b]]\n[a.b.c]", false }, { "[[a.b]]\n[[x]]\n[a.b.c]", false },
 				{ "[[a]]\n[ab]", true }, { "[[a.b]]\n[a]", true }, { "[[a.b]]\n[a.c]", true }, { "[[a.b]]\n[c.b]", true },
 				{ "[[a b]]\n[a]", true }, { "[a b]", false },
+				-- The array owns its tables however its name is spelled, blanks included.
+				{ '[["a"]]\n[a.b]', false }, { "[['a']]\n[a]", false }, { '[[a."b"]]\n[a.b.c]', false }, { '[["a.b"]]\n[a.b]', true },
+				{ "[[\fa\v]]\f# note\n[a.b]", false },
 			}) do
 				local records = Scanner.scan_records(case[1] .. "\nk = 1\n").records
 				local record = records[#records]

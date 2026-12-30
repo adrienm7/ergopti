@@ -1,0 +1,54 @@
+{
+	"description": "A table under an array of tables belongs to the latest element of that array, however the array spells its name: a path cannot say which element, so no reader offers its settings as ones that can be rewritten by their path. owned lists the paths the array keeps to itself, rewritable, in order, those a writer may use.",
+	"version": 1,
+	"vectors": [
+		{
+			"id": "a-table-under-an-array-of-quoted-name",
+			"toml": "[[\"a\"]]\n[a.b]\nk = 1\n[free]\nk = 1\n",
+			"owned": ["a.b.k"],
+			"rewritable": ["free.k"]
+		},
+		{
+			"id": "a-table-under-an-array-of-literal-name",
+			"toml": "[['a']]\n[a.b]\nk = 1\n[free]\nk = 1\n",
+			"owned": ["a.b.k"],
+			"rewritable": ["free.k"]
+		},
+		{
+			"id": "a-table-under-an-array-of-plain-name",
+			"toml": "[[a]]\n[a.b]\nk = 1\n[free]\nk = 1\n",
+			"owned": ["a.b.k"],
+			"rewritable": ["free.k"]
+		},
+		{
+			"id": "a-table-under-an-array-one-segment-of-which-is-quoted",
+			"toml": "[[a.\"b\"]]\n[a.b.c]\nk = 1\n[a.free]\nk = 1\n",
+			"owned": ["a.b.c.k"],
+			"rewritable": ["a.free.k"]
+		},
+		{
+			"id": "a-table-under-an-array-whose-name-holds-an-escape",
+			"toml": "[[\"\\u0061\"]]\n[a.b]\nk = 1\n[free]\nk = 1\n",
+			"owned": ["a.b.k"],
+			"rewritable": ["free.k"]
+		},
+		{
+			"id": "a-table-under-an-array-with-spaces-and-a-comment",
+			"toml": "[[ \"a\" ]] # note\n[a.b]\nk = 1\n[free]\nk = 1\n",
+			"owned": ["a.b.k"],
+			"rewritable": ["free.k"]
+		},
+		{
+			"id": "an-array-whose-quoted-name-holds-a-dot-owns-no-plain-path",
+			"toml": "[[\"a.b\"]]\nk = 1\n[a.b]\nk = 1\n",
+			"owned": [],
+			"rewritable": ["a.b.k"]
+		},
+		{
+			"id": "a-table-that-only-starts-like-the-array",
+			"toml": "[[\"a\"]]\n[ab]\nk = 1\n",
+			"owned": [],
+			"rewritable": ["ab.k"]
+		}
+	]
+}

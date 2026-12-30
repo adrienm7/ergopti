@@ -268,6 +268,15 @@ local function parse_header(trimmed)
 	return header
 end
 
+--- The path of an array of tables, read as the decoder reads it: quoted segments
+--- decoded, whatever grammar the headers of the scan are named with.
+--- @param trimmed string The trimmed header line, starting with "[[".
+--- @return table|nil segments
+local function array_path(trimmed)
+	local name = M.without_comment(trimmed):match("^%[%[(.-)%]%]$")
+	return name and KeyPath.parse(trim(name))
+end
+
 --- Whether prefix is a leading run of segments.
 --- @param segments table
 --- @param prefix table
@@ -302,6 +311,10 @@ scan_source = function(source, quoted)
 	local options = quoted and { quoted_headers = true } or nil
 	local lines = split_lines(source)
 	local headers, records = {}, {}
+	-- Anything under an array of tables attaches to its latest element; the
+	-- text alone cannot name that element, so none of it is addressable. The
+	-- array owns it however its name is spelled, quoted segments included.
+	local array_prefixes = {}
 	local current = nil
 	local open = nil
 	local depth, multiline_quote = 0, nil
@@ -319,6 +332,7 @@ scan_source = function(source, quoted)
 				current.section = current.segments and (options and options.quoted_headers
 					and KeyPath.render(current.segments) or table.concat(current.segments, ".")) or nil
 				headers[#headers + 1] = current
+				if current.array then array_prefixes[#array_prefixes + 1] = array_path(trimmed) end
 			elseif trimmed ~= "" and trimmed:sub(1, 1) ~= "#" then
 				-- Without an equals sign there is no value to leave open: the decoder
 				-- passes over such a line, and it must not refuse every later change.
@@ -340,12 +354,6 @@ scan_source = function(source, quoted)
 		return nil, "unterminated TOML assignment"
 	end
 
-	-- Anything under an array of tables attaches to its latest element; the
-	-- text alone cannot name that element, so none of it is addressable.
-	local array_prefixes = {}
-	for _, header in ipairs(headers) do
-		if header.array and header.segments then array_prefixes[#array_prefixes + 1] = header.segments end
-	end
 	for _, record in ipairs(records) do
 		local header = record.header
 		local table_owned = header ~= nil and header.segments ~= nil and not header.array
