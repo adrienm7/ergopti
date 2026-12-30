@@ -144,6 +144,16 @@
 					"to": "return \".{app.current.folder}_\" . Purpose"
 				},
 				{
+					"file": "test_framework.ahk",
+					"from": "Loop Files, Folder . \"\\.ergopti_*_child_*.ahk\"",
+					"to": "Loop Files, Folder . \"\\.{app.current.folder}_*_child_*.ahk\""
+				},
+				{
+					"file": "test_framework.ahk",
+					"from": "\"^\\.ergopti_[a-z_]+_child_",
+					"to": "\"^\\.{app.current.folder}_[a-z_]+_child_"
+				},
+				{
 					"file": "private-runners.cjs",
 					"from": "/^\\.ergopti_[a-z_]+_child_",
 					"to": "/^\\.{app.current.folder}?_[a-z_]+_child_"
@@ -358,6 +368,20 @@
 			"segment": "^ergopti_(?:win_|full_|reg_)?$",
 			"near": "⟦ergopti⟧_(?:%s_%s|win_|full_\"|reg_\"|\" \\.\\. case\\[2\\]|\" \\.\\. tag \\.\\. \"_\")",
 			"why": "The start of the name of a saved screenshot. No code looks for the ones saved before."
+		},
+		{
+			"id": "keep.retired_workers",
+			"class": "app",
+			"defer": "Files that no longer exist, in the history of an incident: they never had another name.",
+			"segment": "^ergopti_(?:curl_attempt|native_proxy)$",
+			"why": "A page tells which worker a past version shipped."
+		},
+		{
+			"id": "keep.source_alias_stranger",
+			"class": "app",
+			"defer": "A stranger with the start of the names the runtime keeps in its folder, which stay as they are.",
+			"segment": "^ergopti-other$",
+			"why": "With another start, the test would no longer show that only two kinds of names are refused."
 		},
 		{
 			"id": "keep.karabiner_marker_named",
