@@ -124,3 +124,8 @@ plays the likeliest tests first by itself. Kills it gave are in doubt only where
 others: 22 files, « Tests that fail beside themselves » in `docs/plans/mutation-lots/diagnostics-menu-lua-fin.md` on
 `origin/mutation/diagnostics-menu-lua-fin`. Judge again, without a cache, the mutants those tests reach: `only_doubtful.cjs`
 of this branch keeps just them (`ERGOPTI_ONLY=<list of the 22> node -r <outside>/only_doubtful.cjs tools/mutation/run.cjs …`).
+
+## `--prove-kept` says « 0 kept kill(s) to prove » (30 December)
+
+One changed row of a table in a Windows test file can void the state of every kept kill. Do not let the run judge everything
+again: use `prove_kept_today.cjs` of this branch (its header gives the command) until the tool is repaired.
