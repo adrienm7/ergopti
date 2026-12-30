@@ -116,9 +116,6 @@ in the shared settings: its rows go in a last commit.
 - [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
 - [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
 - [ ] **First opening after an install:** the window, 51 of 123 ms.
-- [ ] **The end of an offer in gray, with the key that writes it,** as in the bar of iOS (`Tip.parts`, `Tip.writer`):
-      `KeyboardView.java` draws the whole offer in one color. The gray is the shared `palette.grayOffer` of `tuning.json`, and the
-      sizes are those of its `bar`; replay the same cases on both phones.
 - [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
       now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
       demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,

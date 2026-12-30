@@ -347,6 +347,47 @@ public class WordsTest extends Bench {
 		Assert.assertTrue(new Learned(k).banned().isEmpty());
 	}
 
+	private Tip first() {
+		return v.tips.isEmpty() ? null : v.tips.get(0);
+	}
+
+	/** The bar says first what a key will write, once, and how much of it is typed. */
+	private void offers(String key, String word, int stands) throws Exception {
+		Assert.assertEquals(bar(), word, first().label);
+		Assert.assertEquals(key, first().taker);
+		Assert.assertEquals(stands, first().stands);
+		int same = 0;
+		for (Tip t : v.tips) {
+			if (t.label.equals(word)) same++;
+			Assert.assertTrue("one key writes one offer", t == first() || !key.equals(" ") || !t.bySpace());
+		}
+		Assert.assertEquals(bar(), 1, same);
+		lay();
+		shot(fr, "taken_" + (key.equals(" ") ? "space" : "star"));
+	}
+
+	/** What an offer shows of the letters typed, as the other phone shows it (offer_vectors.json). */
+	@Test
+	public void anOfferShowsWhatItsKeyAdds() throws Exception {
+		java.nio.file.Path file = java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "offer_vectors.json");
+		org.json.JSONArray all = new org.json.JSONObject(
+			new String(java.nio.file.Files.readAllBytes(file), "UTF-8")
+		).getJSONArray("cases");
+		Assert.assertTrue(all.length() > 10);
+		for (int i = 0; i < all.length(); i++) {
+			org.json.JSONObject x = all.getJSONObject(i);
+			String word = x.getString("word");
+			int at = Tip.stands(word, x.getString("typed"));
+			Assert.assertEquals(x.getString("stands"), word.substring(0, at));
+			Assert.assertEquals(x.getString("left"), word.substring(at));
+		}
+		for (int ink : new int[] { Palette.WHITE, Palette.BLACK })
+			for (int back : new int[] { 0xff202020, 0xfff0f0f0, 0xff102a60 }) {
+				int read = Palette.readable(ink, back, Palette.TEXT);
+				Assert.assertTrue(Palette.contrast(Palette.added(read, back), back) >= Palette.TEXT);
+			}
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void learned() throws Exception {
@@ -377,10 +418,15 @@ public class WordsTest extends Bench {
 		k.f.e.clear();
 		write("zor★");
 		eq("zorr");
+		k.f.e.clear();
+		write("zor");
+		Assert.assertNull("only a tap writes it", first().taker);
 		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
 		ShadowLooper.idleMainLooper();
 		k.f.e.clear();
-		write("zor★");
+		write("zor");
+		offers("★", "Zorblax", 3);
+		write("★");
 		eq("Zorblax ");
 		k.back();
 		eq("Zorblax");
@@ -389,7 +435,11 @@ public class WordsTest extends Bench {
 		Store.prefs(k).edit().putString(Learned.TAKE, "space").commit();
 		ShadowLooper.idleMainLooper();
 		k.f.e.clear();
-		write("zor vert ");
+		write("zor");
+		offers(" ", "Zorblax", 3);
+		write(" vert");
+		Assert.assertFalse("Space leaves a whole word alone", first() != null && first().bySpace());
+		write(" ");
 		eq("Zorblax vert ");
 		// Codes, passwords and fields without learning teach nothing.
 		k.f.e.clear();

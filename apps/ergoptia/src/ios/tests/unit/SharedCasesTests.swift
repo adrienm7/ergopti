@@ -85,6 +85,21 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
+	private struct Offered: Decodable {
+		struct Case: Decodable { let typed, word, stands, left: String }
+
+		let cases: [Case]
+	}
+
+	func testAnOfferShowsWhatItsKeyAdds() throws {
+		let all = try JSONDecoder().decode(Offered.self, from: cases("offer_vectors")).cases
+		XCTAssertGreaterThan(all.count, 10)
+		for item in all {
+			let parts = Tip.split(item.word, typed: item.typed)
+			XCTAssertEqual([parts.typed, parts.left], [item.stands, item.left], "\(item.typed) → \(item.word)")
+		}
+	}
+
 	private struct Screens: Decodable {
 		struct Case: Decodable {
 			let name: String
