@@ -16,6 +16,9 @@
 --- 3. A copy is seen up to half a second late, when another application may be in
 ---    front: one the history leaves out counts as long as it was in front at this
 ---    look or the one before.
+--- 4. A copy made on another device follows the same rules. It takes a while to
+---    come: the looks go on, and a newer copy takes its place. The application in
+---    front here is not where it was made, so none is named.
 --- ==============================================================================
 
 local M = {}
@@ -45,12 +48,48 @@ Watcher.__index = Watcher
 --- @param ports table { every(seconds, fn) -> handle; cancel(handle); count() ->
 ---   change count|nil; is_own(count) -> boolean; holder() -> who borrows the
 ---   clipboard|nil; front() and describe(front), see history_place.lua;
----   pictures() -> whether pictures are kept; read(pictures) -> content|nil,
----   reason, see history_pasteboard.lua; copied(content, place) }
+---   pictures() -> whether pictures are kept; read(pictures, here) -> content|nil,
+---   reason, format, see history_pasteboard.lua; fetch(count, format, done) ->
+---   cancel, see remote_copy.lua; copied(content, place) }
 --- @return table watcher { start, stop }
 function M.new(ports)
 	Ports.check("watcher", ports)
-	return setmetatable({ ports = ports, timer = nil, last = nil, secure = false }, Watcher)
+	return setmetatable({ ports = ports, timer = nil, last = nil, secure = false, coming = nil }, Watcher)
+end
+
+--- Gives up the copy that another device is sending.
+function Watcher:forget_coming()
+	local coming = self.coming
+	self.coming = nil
+	if coming and coming.cancel then coming.cancel() end
+end
+
+--- Has the copy of another device brought here, then keeps it.
+--- @param count integer Its change count.
+--- @param uti string The format to bring.
+--- @param front table Who is in front, see history_place.lua.
+function Watcher:bring(count, uti, front)
+	local ports = self.ports
+	local place = ports.describe(front)
+	place.app, place.label = "", ""
+	local coming = {}
+	self:forget_coming()
+	self.coming = coming
+	local cancel = ports.fetch(count, uti, function(here)
+		if self.coming ~= coming then return end
+		self.coming = nil
+		-- Another copy since: the next look sees it.
+		if here == nil or here ~= ports.count() then return end
+		self.last = here
+		self:keep(place, ports.read(ports.pictures(), true))
+	end)
+	coming.cancel = cancel
+end
+
+--- Keeps what was read, or says why it was not.
+function Watcher:keep(place, content, reason)
+	if content then return self.ports.copied(content, place) end
+	Logger.debug(LOG, "A copy was not recorded (%s).", reason)
 end
 
 --- Looks at the clipboard once.
@@ -67,14 +106,12 @@ function Watcher:look()
 	end
 	if ports.holder() then return end
 	self.last = count
+	self:forget_coming()
 	-- What is copied in the driver's own windows is never of use elsewhere, and may be a recovery code.
 	if secure or front.own then return end
-	local content, reason = ports.read(ports.pictures())
-	if not content then
-		Logger.debug(LOG, "A copy was not recorded (%s).", reason)
-		return
-	end
-	ports.copied(content, ports.describe(front))
+	local content, reason, uti = ports.read(ports.pictures())
+	if reason == "remote" then return self:bring(count, uti, front) end
+	self:keep(content and ports.describe(front), content, reason)
 end
 
 --- Starts looking; what was copied before is not recorded.
@@ -88,6 +125,7 @@ end
 function Watcher:stop()
 	if self.timer then self.ports.cancel(self.timer) end
 	self.timer = nil
+	self:forget_coming()
 end
 
 return M

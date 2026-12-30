@@ -11,9 +11,8 @@
 ---    never read, not even to be thrown away.
 --- 2. A copied file is not a text: its name is on the pasteboard beside it, and
 ---    its icon as a picture. Only a picture given as PNG is taken with a file.
---- 3. A copy that comes from another device (Universal Clipboard) is left out:
----    reading it waits for the device on the main thread, and this computer
----    cannot tell the application nor the field it was copied in.
+--- 3. A copy that comes from another device (Universal Clipboard) is not read
+---    until it is here: reading it sooner waits for the device on the main thread.
 --- 4. A picture is kept as PNG, whatever the application gave: TIFF, what most
 ---    give, is five to ten times heavier.
 --- ==============================================================================
@@ -22,11 +21,15 @@ local M = {}
 
 local Clipboard = require("clipboard.adapters.clipboard")
 local Logger = require("core.logger.engine.logger")
+local MacosHost = require("core.text.engine.identifiers").macos_host
 
 local LOG = "clipboard.history"
 
 local PICTURE_MIME = "image/png"
 local PNG, TIFF, FILE = "public.png", "public.tiff", "public.file-url"
+local TEXT = MacosHost.pasteboard_text
+-- What macOS adds to a copy made on another device of the user.
+local REMOTE = MacosHost.pasteboard_remote_copy
 -- hs.image gives an encoded picture as a data URL.
 local PNG_URL = "^data:image/png;base64,(.+)$"
 
@@ -44,6 +47,16 @@ local PNG_URL = "^data:image/png;base64,(.+)$"
 --- @return integer|nil count
 function M.count()
 	return (Clipboard._change_count())
+end
+
+--- The format of a copy that the history would read.
+--- @param types table Set of the pasteboard's types.
+--- @param pictures boolean
+--- @return string|nil uti
+local function wanted(types, pictures)
+	if types[TEXT] and not types[FILE] then return TEXT end
+	if not pictures then return nil end
+	return types[PNG] and PNG or types[TIFF] and not types[FILE] and TIFF or nil
 end
 
 --- The bytes of the copied picture, as PNG.
@@ -77,14 +90,20 @@ end
 
 --- Reads the current copy.
 --- @param pictures boolean Whether a picture is wanted.
+--- @param here boolean|nil Whether a copy of another device was brought here.
 --- @return table|nil content { text } or { mime, data }
 --- @return string|nil reason "unreadable", "marked", "remote", "changed" or "nothing".
-function M.read(pictures)
+--- @return string|nil uti With "remote": the format to bring here first.
+function M.read(pictures, here)
 	local before = M.count()
 	local types = Clipboard.types()
 	if before == nil or types == nil then return nil, "unreadable" end
 	if Clipboard.is_marked_private(types) then return nil, "marked" end
-	if types["com.apple.is-remote-clipboard"] then return nil, "remote" end
+	if types[REMOTE] and not here then
+		local uti = wanted(types, pictures)
+		if uti then return nil, "remote", uti end
+		return nil, "nothing"
+	end
 	local content = content_of(types, pictures)
 	-- Another application copied in between: what was read has not the types checked.
 	if M.count() ~= before then return nil, "changed" end

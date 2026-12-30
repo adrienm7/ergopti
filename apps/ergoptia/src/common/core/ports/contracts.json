@@ -814,6 +814,7 @@
 			"regex_too_complex",
 			"region_too_large",
 			"release_failed",
+			"remote",
 			"remove_failed",
 			"rename_failed",
 			"repair_pending",

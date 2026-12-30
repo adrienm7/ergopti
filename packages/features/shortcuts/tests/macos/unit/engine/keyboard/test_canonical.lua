@@ -53,6 +53,7 @@ local function with_subject(source, body)
 	for _, name in ipairs(names) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
 end
+with_subject = require("tests.support.shortcuts.user_slots").only(with_subject)
 
 helpers.describe("canonical keyboard shortcut ownership", function()
 	helpers.it("reads desired assignments behind a stopped master without acquiring native input", function()

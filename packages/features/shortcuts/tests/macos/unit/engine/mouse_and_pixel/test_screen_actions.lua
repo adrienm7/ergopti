@@ -168,6 +168,19 @@ helpers.describe("emoji picker", function()
 		end)
 	end)
 
+	-- The user has Ergopti's own picker on that very chord from a fresh install:
+	-- typed over a live hotkey, it would open that picker and not the system's.
+	helpers.it("lends the chord to macOS before it types it, or types nothing", function()
+		F.with_mouse(function(fx)
+			fx.subject.open_emoji_picker()
+			helpers.assert_eq(fx.loans, { { { "ctrl", "cmd" }, "space", strokes = 0 } })
+			fx.lend_result = false
+			helpers.assert_eq(fx.subject.open_emoji_picker(), false)
+			helpers.assert_eq(#fx.strokes, 1)
+			helpers.assert_true(fx.logged("error", "open_emoji_picker: failed", "held by a hotkey"))
+		end)
+	end)
+
 	for _, case in ipairs({
 		{ name = "is refused", setup = function(fx) fx.stroke_result = false end },
 		{ name = "answers a truthy non-boolean", setup = function(fx) fx.stroke_result = 1 end },

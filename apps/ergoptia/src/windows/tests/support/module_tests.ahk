@@ -1870,6 +1870,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_session_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_unnamed_app.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
+		Names["unit/shortcuts/engine/test_emoji_combination.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
@@ -3945,6 +3946,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_unnamed_app.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_emoji_combination.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk

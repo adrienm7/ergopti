@@ -61,12 +61,13 @@ helpers.describe("ordinary shortcut prefixes (shortcuts-core-1)", function()
 				is_assignable = function(action) return action == "send_text" or action == "none" end,
 			}
 			require("tests.support.layouts.keyboard_config_fixture").install({
-				primary_shift_a="send_text", primary_a="send_text", secondary_shift_a="send_text", secondary_a="send_text",
+				primary_shift_a="send_text", primary_a="send_text", secondary_shift_a="send_text", secondary_a="send_text", primary_secondary_a="send_text",
+				primary_secondary_space="none",
 			})
 			package.loaded["shortcuts.engine.keyboard_shortcuts"] = nil
 			local subject = require("shortcuts.engine.keyboard_shortcuts")
 			helpers.assert_eq(subject.start(), true)
-			helpers.assert_eq(observed, { ["Cmd+Shift+A"]=1, ["Cmd+A"]=1, ["Ctrl+Shift+A"]=1, ["Ctrl+A"]=1 })
+			helpers.assert_eq(observed, { ["Cmd+Shift+A"]=1, ["Cmd+A"]=1, ["Ctrl+Shift+A"]=1, ["Ctrl+A"]=1, ["Cmd+Ctrl+A"]=1 })
 			helpers.assert_eq(subject.get_slot_label("primary_shift_a"), "⌘ ⇧ A")
 			helpers.assert_eq(subject.get_slot_label("secondary_shift_a"), "⌃ ⇧ A",
 				"Ctrl is the glyph of the shared key name table, never a caret")

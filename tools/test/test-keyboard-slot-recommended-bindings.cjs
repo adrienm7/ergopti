@@ -23,6 +23,8 @@ const { stripComments } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 // The ★ key's slots, which open the hotstrings editor by default (2026-11-21).
 const STAR_SLOTS = ['meta_star', 'secondary_star'];
+// The system's own emoji combination, which opens Ergopti's picker by default (2026-12-30).
+const EMOJI_SLOTS = ['meta_period', 'primary_secondary_space'];
 const PREDICTION_SLOTS = { ahk: 'meta_space', hs: 'secondary_space', linux: 'meta_space' };
 const read = (file) => fs.readFileSync(appPath(file), 'utf8').replace(/^\uFEFF/, '');
 
@@ -46,16 +48,18 @@ function validate(input) {
 	);
 	const identities = new Set();
 	for (const entry of slots) {
-		const contextual = STAR_SLOTS.includes(entry.id);
+		const emoji = EMOJI_SLOTS.includes(entry.id);
+		const contextual = STAR_SLOTS.includes(entry.id) || emoji;
+		const initial = emoji ? 'emoji_picker' : contextual ? 'open_hotstrings_editor' : 'none';
 		check(
-			entry.default === (contextual ? 'open_hotstrings_editor' : 'none'),
-			`${contextual ? 'editor' : 'neutral'}: ${entry.id} must use its approved initial action`
+			entry.default === initial,
+			`${emoji ? 'emoji' : contextual ? 'editor' : 'neutral'}: ${entry.id} must use its approved initial action`
 		);
 		check(
 			contextual
 				? entry.active_by_default === true && entry.cleared === 'none'
 				: entry.active_by_default === undefined && entry.cleared === undefined,
-			`editor: only the ★ key slots declare conditional activation and explicit clearing`
+			`${emoji ? 'emoji' : 'editor'}: only the ★ key and emoji slots declare activation and explicit clearing`
 		);
 		check(
 			typeof entry.recommended === 'string' && entry.recommended.length > 0,
@@ -71,7 +75,7 @@ function validate(input) {
 			identities.add(identity);
 			const value = (entry.default_per_platform || {})[platform];
 			check(
-				value === undefined || value === (contextual ? 'open_hotstrings_editor' : 'none'),
+				value === undefined || value === initial,
 				`neutral: ${identity} override must stay none`
 			);
 		}
@@ -86,6 +90,17 @@ function validate(input) {
 		check(
 			editor.length === 1 && editor[0].id === (platform === 'hs' ? 'secondary_star' : 'meta_star'),
 			`editor: ${platform} must recommend only its ★ key slot`
+		);
+		const emoji = slots.filter(
+			(entry) =>
+				entry.platforms.includes(platform) &&
+				((entry.default_per_platform || {})[platform] ?? entry.default) === 'emoji_picker'
+		);
+		check(
+			emoji.length === 1 &&
+				emoji[0].id === (platform === 'hs' ? 'primary_secondary_space' : 'meta_period') &&
+				emoji[0].recommended === 'emoji_picker',
+			`emoji: ${platform} must give Ergopti's picker the system's own combination, and only it`
 		);
 	}
 	check(
@@ -224,6 +239,18 @@ const mutations = [
 		'editor',
 		(copy) => {
 			copy.slots.find((entry) => entry.id === 'secondary_star').default = 'none';
+		}
+	],
+	[
+		'emoji',
+		(copy) => {
+			copy.slots.find((entry) => entry.id === 'meta_period').default = 'none';
+		}
+	],
+	[
+		'emoji',
+		(copy) => {
+			copy.slots.find((entry) => entry.id === 'primary_secondary_space').cleared = undefined;
 		}
 	],
 	[

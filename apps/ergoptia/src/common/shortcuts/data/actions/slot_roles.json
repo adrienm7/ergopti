@@ -38,7 +38,14 @@
 	},
 	"families": {
 		"windows": [["alt"], ["primary"], ["primary", "shift"], ["meta"]],
-		"macos": [["alt"], ["secondary"], ["secondary", "shift"], ["primary"], ["primary", "shift"]],
+		"macos": [
+			["alt"],
+			["secondary"],
+			["secondary", "shift"],
+			["primary"],
+			["primary", "shift"],
+			["primary", "secondary"]
+		],
 		"linux": [
 			["primary"],
 			["meta"],

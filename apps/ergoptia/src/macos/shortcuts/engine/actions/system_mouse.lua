@@ -27,10 +27,14 @@ local MouseControl   = require("shortcuts.adapters.mouse_control")
 local ShellRunner    = require("core.process.adapters.shell_runner")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TimerScheduler = require("core.events.timer_scheduler")
+local HotkeyRegistrar = require("platform.input.hotkey_registrar")
 local PythonInterpreter = require("ai.adapters.python_interpreter")
 local SystemA11y     = require("core.ui.adapters.system_accessibility")
 
 local LOG = "shortcuts.actions.system"
+
+-- The chord macOS gives its Character Viewer (Edit > Emoji & Symbols).
+local CHARACTER_VIEWER_MODS, CHARACTER_VIEWER_KEY = { "ctrl", "cmd" }, "space"
 
 -- The display-mirror Python is resolved per toggle by adapters.python_interpreter:
 -- an absolute path this Mac runs natively, never PATH (it differs between a
@@ -693,14 +697,19 @@ function M.lock_screen(parent)
 end
 
 --- Opens the macOS Character Viewer (emoji picker) via the system shortcut.
---- Mirrors Windows' native Win + . behaviour for cross-platform parity.
+--- Mirrors Windows' native Win + . behavior for cross-platform parity. The
+--- user may have that very chord on another action (Ergopti's own picker, out of
+--- the box): it is lent to macOS for the time it is typed.
 --- @return boolean committed
 function M.open_emoji_picker(parent)
 	local admitted, scope = mouse_action_admission_open("Emoji picker", parent)
 	if not admitted then return false end
 	Logger.start(LOG, "Opening emoji picker…")
 	local ok, result_or_error, current = invoke_mouse_native_boundary(scope, function()
-		return SyntheticInput.emit_key_stroke({"ctrl", "cmd"}, "space", 0)
+		if not HotkeyRegistrar.lend(CHARACTER_VIEWER_MODS, CHARACTER_VIEWER_KEY) then
+			return "its chord is still held by a hotkey"
+		end
+		return SyntheticInput.emit_key_stroke(CHARACTER_VIEWER_MODS, CHARACTER_VIEWER_KEY, 0)
 	end)
 	if ok and result_or_error == true and current then
 		Logger.success(LOG, "Emoji picker triggered.")

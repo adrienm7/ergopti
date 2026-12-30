@@ -787,6 +787,9 @@ script_altgr_escape = "script_quit"
 platform.ahk.meta_star = "open_hotstrings_editor"
 platform.linux.meta_star = "open_hotstrings_editor"
 platform.hs.secondary_star = "open_hotstrings_editor"
+platform.ahk.meta_period = "emoji_picker"
+platform.linux.meta_period = "emoji_picker"
+platform.hs.primary_secondary_space = "emoji_picker"
 
 
 

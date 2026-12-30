@@ -40,6 +40,7 @@ const ADD_KEYS = [
 	'menu.shortcuts.cmd_add',
 	'menu.shortcuts.ctrl_shift_add',
 	'menu.shortcuts.cmd_shift_add',
+	'menu.shortcuts.cmd_ctrl_add',
 	'menu.shortcuts.win_add',
 	'menu.shortcuts.super_add'
 ];

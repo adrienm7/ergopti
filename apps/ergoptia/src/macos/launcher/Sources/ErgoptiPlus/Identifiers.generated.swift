@@ -67,6 +67,8 @@ enum Identifiers {
 		static let dockBundleId = "com.apple.dock"
 		static let systemSettingsBundleId = "com.apple.systempreferences"
 		static let quarantineAttribute = "com.apple.quarantine"
+		static let pasteboardText = "public.utf8-plain-text"
+		static let pasteboardRemoteCopy = "com.apple.is-remote-clipboard"
 		static let leftoverCopyEnv = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
 		static let updateConsentTokenEnv = "ERGOPTI_UPDATE_CONSENT_TOKEN"
 	}

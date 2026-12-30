@@ -25,6 +25,7 @@ return {
 		{ driver = "macos", prefix = "secondary_shift_", roles = { "secondary", "shift" } },
 		{ driver = "macos", prefix = "primary_", roles = { "primary" } },
 		{ driver = "macos", prefix = "primary_shift_", roles = { "primary", "shift" } },
+		{ driver = "macos", prefix = "primary_secondary_", roles = { "primary", "secondary" } },
 		{ driver = "linux", prefix = "primary_", roles = { "primary" } },
 		{ driver = "linux", prefix = "meta_", roles = { "meta" } },
 		{ driver = "linux", prefix = "alt_", roles = { "alt" } },

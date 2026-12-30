@@ -131,6 +131,7 @@ M.SLOT_GROUPS = {
 	{ prefix = "secondary_shift_",  group_key = "menu.shortcuts.ctrl_shift_group", add_key = "menu.shortcuts.ctrl_shift_add" },
 	{ prefix = "primary_",          group_key = "menu.shortcuts.cmd_group",        add_key = "menu.shortcuts.cmd_add" },
 	{ prefix = "primary_shift_",    group_key = "menu.shortcuts.cmd_shift_group",  add_key = "menu.shortcuts.cmd_shift_add" },
+	{ prefix = "primary_secondary_", group_key = "menu.shortcuts.cmd_ctrl_group", add_key = "menu.shortcuts.cmd_ctrl_add" },
 }
 
 --- The names of a modifier group's modifiers (« Cmd + Maj »), the {1} of its

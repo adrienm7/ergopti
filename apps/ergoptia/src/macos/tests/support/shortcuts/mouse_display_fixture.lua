@@ -18,7 +18,7 @@ local MODULES = {
 	"core.process.adapters.shell_runner", "platform.input.synthetic_input",
 	"core.events.timer_scheduler", "ai.adapters.python_interpreter",
 	"core.ui.adapters.system_accessibility", "keyboard.adapters.event_tap_gate",
-	"ai.ui.python_runtime_offer",
+	"ai.ui.python_runtime_offer", "platform.input.hotkey_registrar",
 }
 
 local LOG_LEVELS = { "trace", "debug", "info", "start", "success", "done", "warn", "error" }
@@ -180,6 +180,12 @@ local function install_ports(fx)
 			return answer(fx.stroke_result, "key stroke")
 		end,
 	}
+	package.loaded["platform.input.hotkey_registrar"] = {
+		lend = function(modifiers, key)
+			fx.loans[#fx.loans + 1] = { modifiers, key, strokes = #fx.strokes }
+			return fx.lend_result
+		end,
+	}
 	package.loaded["core.events.timer_scheduler"] = build_timer_scheduler(fx)
 	package.loaded["ai.adapters.python_interpreter"] = {
 		resolve = function() return fx.python, "missing" end,
@@ -258,7 +264,7 @@ end
 local function load_subject()
 	local fx = {
 		logs = {}, tags = {}, notifications = {}, spoken = {}, canvases = {}, taps = {}, timers = {},
-		processes = {}, strokes = {}, moves = {}, offers = {}, locks = 0,
+		processes = {}, strokes = {}, moves = {}, offers = {}, locks = 0, loans = {}, lend_result = true,
 		python = "/opt/native/python3", stroke_result = true, move_result = true,
 		lock_result = nil, cursor = { x = 250.5, y = 320.25 },
 	}

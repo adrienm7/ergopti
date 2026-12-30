@@ -3444,6 +3444,40 @@ family = "feature"
 type = "action"
 description_key = "menu.shortcuts.keyboard.super_space"
 
+# The system's own emoji combination opens Ergopti's picker out of the box
+# (maintainer decision of 2026-12-30, unlike a feature's usual neutral default).
+# "none" lets the keys through, so the system's own panel opens again. Windows
+# opens its panel with Win+; too: that one stays with Windows, since the character
+# « ; » shares its key with « . » on a French keyboard and with « , » on a German
+# one, where Win+, shows the desktop.
+[[features.shortcuts.keyboard]]
+id = "meta_period"
+platforms = ["ahk", "linux"]
+requires = { linux = ["evdev", "uinput"], windows = [] }
+reason_key = "platform_reason.shortcut_settings_are_stored_per_driver"
+default = "emoji_picker"
+recommended = "emoji_picker"
+family = "feature"
+active_by_default = true
+rule_exception = "Maintainer decision of 2026-12-30: Ergopti's emoji picker replaces the one of the system from a fresh install, on the combination the system gives its own; it types nothing, and \"none\" gives the combination back to the system."
+cleared = "none"
+type = "action"
+description_key = "shortcuts.label_ctrl_period"
+
+[[features.shortcuts.keyboard]]
+id = "primary_secondary_space"
+platforms = ["hs"]
+requires = { macos = [] }
+reason_key = "platform_reason.shortcut_settings_are_stored_per_driver"
+default = "emoji_picker"
+recommended = "emoji_picker"
+family = "feature"
+active_by_default = true
+rule_exception = "Maintainer decision of 2026-12-30: Ergopti's emoji picker replaces the one of the system from a fresh install, on the combination the system gives its own; it types nothing, and \"none\" gives the combination back to the system."
+cleared = "none"
+type = "action"
+description_key = "shortcuts.label_ctrl_period"
+
 
 
 # ==============================================

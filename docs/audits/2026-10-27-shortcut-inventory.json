@@ -242,6 +242,18 @@
 		{
 			"driver": "windows",
 			"kind": "keyboard_slot",
+			"config_key": "shortcuts.keyboard.meta_period",
+			"chord": {
+				"modifiers": ["win"],
+				"key": "period"
+			},
+			"action": "emoji_picker",
+			"slot": "meta_period",
+			"note": "The combination of the system's own emoji panel, which opens once the row is deleted."
+		},
+		{
+			"driver": "windows",
+			"kind": "keyboard_slot",
 			"config_key": "shortcuts.keyboard.meta_star",
 			"chord": {
 				"modifiers": ["win"],
@@ -515,6 +527,18 @@
 		{
 			"driver": "macos",
 			"kind": "keyboard_slot",
+			"config_key": "shortcuts.keyboard.primary_secondary_space",
+			"chord": {
+				"modifiers": ["cmd", "ctrl"],
+				"key": "space"
+			},
+			"action": "emoji_picker",
+			"slot": "primary_secondary_space",
+			"note": "The combination of the system's own emoji panel, which opens once the row is deleted."
+		},
+		{
+			"driver": "macos",
+			"kind": "keyboard_slot",
 			"config_key": "shortcuts.keyboard.secondary_star",
 			"chord": {
 				"modifiers": ["ctrl"],
@@ -571,6 +595,18 @@
 			"action": "llm_generate_prediction",
 			"slot": "meta_space",
 			"note": null
+		},
+		{
+			"driver": "linux",
+			"kind": "keyboard_slot",
+			"config_key": "shortcuts.keyboard.meta_period",
+			"chord": {
+				"modifiers": ["super"],
+				"key": "period"
+			},
+			"action": "emoji_picker",
+			"slot": "meta_period",
+			"note": "The combination of the system's own emoji panel, which opens once the row is deleted."
 		},
 		{
 			"driver": "linux",
@@ -639,6 +675,11 @@
 			"driver": "macos",
 			"prefix": "primary_shift_",
 			"modifiers": ["cmd", "shift"]
+		},
+		{
+			"driver": "macos",
+			"prefix": "primary_secondary_",
+			"modifiers": ["cmd", "ctrl"]
 		},
 		{
 			"driver": "linux",

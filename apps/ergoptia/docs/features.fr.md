@@ -342,7 +342,7 @@ Réglages : Nombre de suggestions · Remplir la barre · Espace après une sugge
 
 ### Des emojis avec leur recherche
 
-Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
+Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, le raccourci d’emojis du système les ouvre dans une fenêtre, sauf si sa ligne est supprimée. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
 
 Par exemple : « chat » propose aussi 🐱.
 
@@ -358,7 +358,7 @@ Active au départ.
 
 - iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
 
-Réglages : Garder un historique de ce qui est copié · Garder les copies pendant · Nombre de copies gardées · Texte le plus long gardé · Tous les textes ensemble · Garder les codes reçus pendant · Garder les images copiées · Nombre d’images gardées · Garder les images pendant · Image la plus lourde gardée · Toutes les images ensemble · Coller les liens sans leurs traceurs · Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
+Réglages : Garder un historique de ce qui est copié, ici ou sur un appareil qui partage ce presse-papiers · Garder les copies pendant · Nombre de copies gardées · Texte le plus long gardé · Tous les textes ensemble · Garder les codes reçus pendant · Garder les images copiées · Nombre d’images gardées · Garder les images pendant · Image la plus lourde gardée · Toutes les images ensemble · Coller les liens sans leurs traceurs · Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
 
 <a id="live-hotstrings"></a>
 
