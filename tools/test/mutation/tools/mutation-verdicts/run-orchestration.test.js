@@ -230,6 +230,39 @@ test('the report names no more than ten tests', { skip }, () => {
 	assert.deepEqual(report().survivors[0].tests, tests.slice(0, 10));
 });
 
+test('a kill says which test made it, and the report keeps it', { skip }, () => {
+	const killer = { file: 't.py', test: 'one is one' };
+	shop.scenario({
+		verdicts: { [NUMBER]: { killer }, [EQUALS]: { state: 'survived' } }
+	});
+	const { said } = run();
+	const named = said.split('\n').filter((line) => line.startsWith('KILLED'));
+	assert.deepEqual(named, ['KILLED    a.lua:1 number by t.py « one is one »']);
+	const { killed } = report();
+	assert.deepEqual(
+		killed.map((mutant) => [mutant.replacement, mutant.killer]),
+		[['2', killer]]
+	);
+});
+
+test('an AutoHotkey kill without a test is counted, and judged again when asked', { skip }, () => {
+	const killer = { file: 't.py', test: 'one is one' };
+	const verdicts = { [NUMBER]: { killer }, [EQUALS]: { killer } };
+	const unnamed = /^(\d+) kept AutoHotkey kill\(s\) name no test/m;
+	shop.scenario({ verdicts }, [{ lane: 'windows', mutate: ['a.lua'] }]);
+	assert.equal(run().said.match(unnamed)?.[1], '1');
+	run();
+	assert.equal(keys('judge').length, 3, 'the kept kills stay');
+	run('--rejudge-unnamed');
+	assert.deepEqual(keys('judge').slice(3), [RETURNED]);
+	shop.scenario({ verdicts: { ...verdicts, [RETURNED]: { killer } } }, [
+		{ lane: 'windows', mutate: ['a.lua'] }
+	]);
+	assert.doesNotMatch(run().said, unnamed);
+	shop.scenario();
+	assert.doesNotMatch(run().said, unnamed, 'the other lanes name no test');
+});
+
 test('a budget stops the judging and never passes', { skip }, () => {
 	shop.scenario({ delayMs: 1500, settle: {} });
 	const { status, said } = run('--budget=1');
