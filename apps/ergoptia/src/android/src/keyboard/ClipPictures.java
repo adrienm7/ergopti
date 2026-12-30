@@ -215,7 +215,7 @@ final class ClipPictures {
 			tiny = new File(Clips.pictures(c), NAME + at + PART + PART);
 		try {
 			if (!sure && !picture(u)) return;
-			copy(Captures.open(c.getContentResolver(), u), part, heaviest(), "too heavy");
+			copy(Captures.open(c.getContentResolver(), u), part, heaviest());
 			String end = end(part);
 			Bitmap b = end == null ? null : small(part, SIDE);
 			if (b == null) throw new IOException("no picture");
