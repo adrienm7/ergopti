@@ -45,7 +45,7 @@ const STAMP_NAME = 'ergopti-e2e-release.json';
 const CERTIFICATE_REFUSAL = /x509|certificate/i;
 const CONFIG_MEDIA_TYPE = 'application/vnd.docker.container.image.v1+json';
 const MODEL_MEDIA_TYPE = 'application/vnd.ollama.image.model';
-const BOOTSTRAP_SOURCE = path.join(runtime.LLM, 'ollama_managed_bootstrap.ahk');
+const BOOTSTRAP_SOURCE = path.join(runtime.LLM, 'ollama/managed_bootstrap.ahk');
 const READY_TIMEOUT_MS = 60000;
 const PULL_TIMEOUT_MS = 120000;
 const INFERENCE_TIMEOUT_MS = 120000;
@@ -252,12 +252,22 @@ async function runRealDaemonCases({
 		registry.requests.filter((row) => row.path.startsWith('/storage/')).length;
 	const answerOf = (event) => event.authority === 'registry.ollama.ai:443';
 
-	const registry = await modelRegistry('ergopti-tiny');
-	const openProxy = await startFakeProxy({
-		mode: 'open',
-		upstream: { port: tlsRegistry.port },
-		plainUpstream: { port: registry.port }
-	});
+	// Closed at the end whatever a case did: one left open keeps the command alive.
+	const servers = [];
+	const opened = async (starting) => {
+		const server = await starting;
+		servers.push(server);
+		return server;
+	};
+
+	const registry = await opened(modelRegistry('ergopti-tiny'));
+	const openProxy = await opened(
+		startFakeProxy({
+			mode: 'open',
+			upstream: { port: tlsRegistry.port },
+			plainUpstream: { port: registry.port }
+		})
+	);
 	try {
 		await check('real daemon: a pull through the proxy, then a real inference', async () => {
 			const started = await start(environment(openProxy));
@@ -304,12 +314,14 @@ async function runRealDaemonCases({
 		await check(
 			'real daemon: a digest mismatch is named, retried from clean, and heals',
 			async () => {
-				const broken = await modelRegistry('ergopti-digest', 'digest_mismatch');
-				const proxy = await startFakeProxy({
-					mode: 'open',
-					upstream: { port: tlsRegistry.port },
-					plainUpstream: { port: broken.port }
-				});
+				const broken = await opened(modelRegistry('ergopti-digest', 'digest_mismatch'));
+				const proxy = await opened(
+					startFakeProxy({
+						mode: 'open',
+						upstream: { port: tlsRegistry.port },
+						plainUpstream: { port: broken.port }
+					})
+				);
 				const started = await start(environment(proxy));
 				try {
 					const first = await cliPull(started, 'digest:latest');
@@ -330,19 +342,19 @@ async function runRealDaemonCases({
 					assert.ok(fs.existsSync(blobFile(broken)), 'the layer is stored');
 				} finally {
 					await stop(started.run, started.ready);
-					await proxy.close();
-					await broken.close();
 				}
 			}
 		);
 
 		await check('real daemon: quit during a pull leaves nothing running', async () => {
-			const stalled = await modelRegistry('ergopti-stall', 'stall');
-			const proxy = await startFakeProxy({
-				mode: 'open',
-				upstream: { port: tlsRegistry.port },
-				plainUpstream: { port: stalled.port }
-			});
+			const stalled = await opened(modelRegistry('ergopti-stall', 'stall'));
+			const proxy = await opened(
+				startFakeProxy({
+					mode: 'open',
+					upstream: { port: tlsRegistry.port },
+					plainUpstream: { port: stalled.port }
+				})
+			);
 			const started = await start(environment(proxy));
 			// The real CLI: it may start a daemon of its own when its server disappears.
 			const pending = cliPull(started, 'stall:latest');
@@ -362,15 +374,15 @@ async function runRealDaemonCases({
 				assert.equal(ownedProcesses(profile), '', 'the CLI started no daemon of its own');
 			} finally {
 				await started.run.stop();
-				await proxy.close();
-				await stalled.close();
 			}
 		});
 
 		await signedIn(
 			'real daemon: the signed-in relay carries its TLS to the registry, which it then judges',
 			async () => {
-				const proxy = await startFakeProxy({ mode: 'ntlm', upstream: { port: tlsRegistry.port } });
+				const proxy = await opened(
+					startFakeProxy({ mode: 'ntlm', upstream: { port: tlsRegistry.port } })
+				);
 				const names = tlsRegistry.serverNames.length;
 				const started = await start(environment(proxy, { HTTP_PROXY: '' }), {
 					netOnly: netOnly.good
@@ -395,7 +407,6 @@ async function runRealDaemonCases({
 					);
 				} finally {
 					await stop(started.run, started.ready);
-					await proxy.close();
 				}
 			}
 		);
@@ -403,7 +414,9 @@ async function runRealDaemonCases({
 		await signedIn(
 			'real daemon: a refused relay keeps the daemon up, refuses the pull, inference answers',
 			async () => {
-				const proxy = await startFakeProxy({ mode: 'ntlm', upstream: { port: tlsRegistry.port } });
+				const proxy = await opened(
+					startFakeProxy({ mode: 'ntlm', upstream: { port: tlsRegistry.port } })
+				);
 				const started = await start(environment(proxy, { HTTP_PROXY: '' }), {
 					netOnly: netOnly.wrong
 				});
@@ -418,7 +431,6 @@ async function runRealDaemonCases({
 					await generate(started.run, 'tiny:latest');
 				} finally {
 					await stop(started.run, started.ready);
-					await proxy.close();
 				}
 			}
 		);
@@ -426,7 +438,7 @@ async function runRealDaemonCases({
 		await check(
 			'real daemon: a socks override reaches the registry through the socks proxy',
 			async () => {
-				const socks = await startFakeSocks5Proxy({ upstream: { port: tlsRegistry.port } });
+				const socks = await opened(startFakeSocks5Proxy({ upstream: { port: tlsRegistry.port } }));
 				const names = tlsRegistry.serverNames.length;
 				const started = await start(
 					environment(openProxy, { HTTP_PROXY: '', ERGOPTI_PROXY_OVERRIDE: socks.url })
@@ -441,7 +453,6 @@ async function runRealDaemonCases({
 					assert.ok(tlsRegistry.serverNames.slice(names).includes('registry.ollama.ai'));
 				} finally {
 					await stop(started.run, started.ready);
-					await socks.close();
 				}
 			}
 		);
@@ -450,11 +461,13 @@ async function runRealDaemonCases({
 			'real daemon: an https override makes the daemon judge the proxy certificate',
 			async () => {
 				const identity = selfSignedCertificate('fake-proxy.invalid', 'ecdsa');
-				const secure = await startFakeProxy({
-					mode: 'open',
-					upstream: { port: tlsRegistry.port },
-					identity
-				});
+				const secure = await opened(
+					startFakeProxy({
+						mode: 'open',
+						upstream: { port: tlsRegistry.port },
+						identity
+					})
+				);
 				const started = await start(
 					environment(openProxy, { HTTP_PROXY: '', ERGOPTI_PROXY_OVERRIDE: secure.url })
 				);
@@ -468,13 +481,11 @@ async function runRealDaemonCases({
 					assert.equal(secure.events.length, 0, 'no tunnel opens on a proxy it does not trust');
 				} finally {
 					await stop(started.run, started.ready);
-					await secure.close();
 				}
 			}
 		);
 	} finally {
-		await openProxy.close();
-		await registry.close();
+		for (const server of servers.reverse()) await server.close();
 		profile.dispose();
 	}
 }
