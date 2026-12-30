@@ -3996,12 +3996,10 @@ end
 --- @return boolean settled
 local function _retire_source_transaction(tx, reason)
 	local settled = true
-	-- First, while the daemon's device can still carry the unlock: a CapsLock left
-	-- locked types every later letter in capitals.
-	if tx.authority and _capture_session == tx.session then
-		pcall(_locks.end_word, true, "keyboard capture retired")
-	end
 	if tx.authority then
+		-- First, while the daemon's device can still carry the unlock: a CapsLock left
+		-- locked types every later letter in capitals.
+		pcall(_locks.end_word, true, "keyboard capture retired")
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
 			settled = called and acknowledged == true and settled
