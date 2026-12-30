@@ -105,7 +105,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **grammar-french-2** final 7fa8a0324b (merges ef2051a338), archived, given to computers-joined.
 - [ ] **computers-joined**: second push running (9b748293d1, about 06:00); then the shared-first ratchet (142 counts): moved to shared data by owner, no baseline raised.
 - [ ] **unstable-tests-causes** 0f84181860 pushed (AutoHotkey crash before the first statement understood, cure with windows-repairs); goes on with the Windows stress reds.
-- [ ] **android-speed-systems** 7c44cec70c: keyboard left over the Home screen on Android 16 on its side, real fault, repaired; **its emulator start waits for the maintainer's approval in that session**.
+- [ ] **android-speed-systems** c370550281 (the comparison « 8 of 8 » on its side was measured upright: figures of 34, 35, 36 to take again): keyboard left over the Home screen on Android 16 on its side, real fault, repaired; **its emulator start waits for the maintainer's approval in that session**.
 - [ ] **ios-typing** 31c1bebfa2, run 52673590437.
 - [ ] **windows-repairs**: black-box test of the start fault red 9 of 16 today, green with the cure; verify-change running.
 - [x] **computers-clipboard** follow-up e94fcbd965 (uninstall proven on three systems, pictures given up before the key, Linux row), given to computers-joined; the session stays for its part of the ratchet. TODO.md: drop « uninstall removes the Keychain key », add « Linux: keep the clipboard history's space-used line current without rebuilding the tray menu at each copy ».
