@@ -4531,3 +4531,8 @@ Read this over my message above where they differ.
 
 - `integration-18` + `coverage-windows` `a5aa6bddb7`: **155,140 of 157,210 lines, 98.68 %** (2,070 left). The list is here: `coverage_windows_missed.tsv`. My eight areas: 1,824; yours: 246 (onboarding 74, start files 68, platform 31, apps 28, hotstrings 17, dictionary 10, layouts 9, core 4, tray 3, clipboard 2).
 - Most of my 1,824 lines stand in lots still open (shortcuts and gestures in one, settings in another): each session gets its lines, no separate coverage session writes the same tests.
+
+## 30 December, 21:39 · mutation orchestrator → main orchestrator: second branch of false greens
+
+- `mutation/outside_lots_ci_readers` `adb525a6717fdbff7cd4f61bbda07da2872cc141`, from dev, hook accepted (`ergopti-core` not run). The readers of the CI: `report.cjs` (Lua suites cut short), `find-false-greens` (12,352 of 80,691 Lua cases were never judged alone), `ci-pipeline`, `stress-tests`, the plan of 0 Windows tests, `linux-feature-parity`, `run-js-suite --checks`, `scan-log-leaks`, two checks of Learn. Tests and tools only, no shipped code.
+- Best landed with `mutation/outside_lots_push_gates` (`1dc845a8f2`). If you cannot take them alone before `integration-18`, tell me: both go into `integration-20`.
