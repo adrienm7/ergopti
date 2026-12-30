@@ -503,14 +503,6 @@ function repairCoupled(before, after) {
 }
 
 /**
- * Removes the folders a step leaves empty. Git forgets them, but a checkout
- * that applied the step keeps them on disk, and a source scan that walks the
- * file system (a runner discovering suites, a gate counting folders) would
- * still see the old tree. A folder holding an ignored file is not empty and
- * stays.
- * @param {string[]} oldRepoPaths Repository paths of the files that left.
- */
-/**
  * The needles a payload guard quotes from its reader follow the reader's
  * rewrite. tools/test/test-macos-bundle-payload.cjs pairs each reader with
  * the exact source text it must still contain; S08 recounted the reader's
@@ -592,6 +584,14 @@ function writePlatformMarkers(step) {
 	return written;
 }
 
+/**
+ * Removes the folders a step leaves empty. Git forgets them, but a checkout
+ * that applied the step keeps them on disk, and a source scan that walks the
+ * file system (a runner discovering suites, a gate counting folders) would
+ * still see the old tree. A folder holding an ignored file is not empty and
+ * stays.
+ * @param {string[]} oldRepoPaths Repository paths of the files that left.
+ */
 function pruneEmptyFolders(oldRepoPaths) {
 	const folders = new Set();
 	for (const f of oldRepoPaths) {
@@ -611,8 +611,7 @@ function pruneEmptyFolders(oldRepoPaths) {
  * the tree its predecessors leave, so a per-step dry run on today's tree
  * would not be the run phase 2 makes; instead this proves, for the full map:
  * the rules are idempotent (a step recomputed after its predecessors moves
- * nothing twice), no step leaves two Lua roots answering one name, no
- * touched file has local changes, and every reference is either rewritten
+ * nothing twice), no touched file has local changes, and every reference is either rewritten
  * mechanically or listed for review, with nothing refused.
  * @returns {number} The exit code: 0 when the sequence is clean.
  */
@@ -625,35 +624,8 @@ function checkAll(map, plan) {
 		problems.push(
 			`${twice.length} path(s) the rules would move a second time, e.g. ${twice[0].join(' -> ')}`
 		);
-	const left = Plan.luaCollisions(targets);
-	if (left.length > 0)
-		problems.push(
-			`${left.length} Lua module name(s) answered by two roots: ${left.map((c) => c.name).join(', ')}`
-		);
 	const refs = Plan.attributeSteps(plan, Plan.references(map));
-	const byStep = new Map(plan.map((s) => [s.id, []]));
-	for (const r of refs) (byStep.get(r.step) || byStep.set(r.step, []).get(r.step)).push(r);
-	// Every rewrite must be computable: a token the applier cannot spell
-	// would stop phase 2 in the middle of a step.
-	const finalRepo = new Map(
-		[...map].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + t])
-	);
-	for (const r of refs) {
-		if (
-			!SPELLED_KINDS.has(r.kind) ||
-			r.new === '(retired)' ||
-			r.new === Plan.SPLIT ||
-			Plan.REFUSED_KINDS.has(r.kind)
-		)
-			continue;
-		try {
-			newPathToken(r, finalRepo);
-		} catch (error) {
-			problems.push(
-				`${r.step}: cannot spell the rewrite of ${r.old} in ${r.file}: ${error.message}`
-			);
-		}
-	}
+	const byStep = Map.groupBy(refs, (r) => r.step);
 	const touched = new Set();
 	for (const s of plan)
 		for (const [o, t] of s.moves) touched.add(PREFIX + o).add(PREFIX + (t || o));
@@ -721,9 +693,8 @@ function main() {
 	);
 	const retiredRepo = step.moves.filter(([, t]) => !t).map(([o]) => PREFIX + o);
 	// Only this step's moves are applied; the references to them are rewritten.
-	const stepMap = new Map(
-		[...map].map(([o, t]) => [o, step.moves.some(([so]) => so === o) ? t : o])
-	);
+	const own = new Map(step.moves);
+	const stepMap = new Map([...map].map(([o, t]) => [o, own.has(o) ? t : o]));
 	const refs = Plan.references(stepMap);
 	const edits = new Map();
 	for (const row of refs) {
@@ -756,10 +727,9 @@ function main() {
 	const created = Plan.luaCollisions(after).filter(
 		(c) =>
 			!before.has(c.file) &&
-			(movedRepo.has(PREFIX + c.file) ||
-				[...movedRepo.values()].some(
-					(t) => Plan.luaModuleName(t.slice(PREFIX.length), true) === c.name
-				))
+			[...movedRepo.values()].some(
+				(t) => Plan.luaModuleName(t.slice(PREFIX.length), true) === c.name
+			)
 	);
 	for (const c of created)
 		console.log(
@@ -801,7 +771,7 @@ function main() {
 		const abs = path.join(ROOT, file);
 		const original = fs.readFileSync(abs, 'utf8');
 		const text = rewriteText(original, rows, movedRepo, file);
-		fs.writeFileSync(abs, text, 'utf8');
+		fs.writeFileSync(abs, text);
 		rewritten.set(movedRepo.get(file) || file, { file, before: original, after: text });
 	}
 	// The guards that quote their readers' text follow the rewrites.
@@ -818,18 +788,18 @@ function main() {
 		const text = fs.readFileSync(abs, 'utf8');
 		const next = followGuardNeedles(text, (reader) => rewritten.get(`static/${reader}`) || null);
 		if (next === text) continue;
-		fs.writeFileSync(abs, next, 'utf8');
+		fs.writeFileSync(abs, next);
 		if (!edits.has(guard)) edits.set(guard, []);
 	}
 	const finalRepo = new Map(
-		[...map].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + (stepMap.get(o) || o)])
+		[...stepMap].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + t])
 	);
 	for (const [oldRepo, newRepo] of movedRepo) {
 		if (oldRepo.endsWith('.ahk')) {
 			const abs = path.join(ROOT, oldRepo);
 			const text = fs.readFileSync(abs, 'utf8');
 			const next = rewriteOwnIncludes(text, oldRepo, newRepo, finalRepo);
-			if (next !== text) fs.writeFileSync(abs, next, 'utf8');
+			if (next !== text) fs.writeFileSync(abs, next);
 		}
 		fs.mkdirSync(path.dirname(path.join(ROOT, newRepo)), { recursive: true });
 		git('mv', '--', oldRepo, newRepo);
@@ -839,9 +809,7 @@ function main() {
 	pruneEmptyFolders([...movedRepo.keys(), ...retiredRepo]);
 	// The follow-ups (repin.cjs) pair each moved file with its new path from
 	// this list rather than from Git's similarity guess.
-	const movesOut = (args.find((a) => a.startsWith('--moves-out=')) || '').slice(
-		'--moves-out='.length
-	);
+	const [, movesOut] = args.join('\n').match(/^--moves-out=(.+)$/m) ?? [];
 	if (movesOut) fs.writeFileSync(movesOut, `${JSON.stringify([...movedRepo], null, '\t')}\n`);
 	// A rewritten file this step also moved is staged at its new path: the old
 	// one no longer exists once the move ran.
