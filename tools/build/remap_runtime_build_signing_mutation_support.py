@@ -49,6 +49,8 @@ STAGED = {
 UNSIGNED_IMAGE = fat([unsigned(cpu=X86_64), adhoc()])
 SIGNED_IMAGE = fat([signed(cpu=X86_64), signed()])
 RESOURCES = plistlib.dumps({"files": {}})
+# A property list cut off in the middle: the XML parser refuses it with an error of its own.
+BROKEN_XML_PLIST = b"<?xml version='1.0'?><plist><dict>"
 CORE = PRODUCTS[0][0]
 CORE_PRIMARY = CORE + "/Contents/MacOS/" + PRODUCTS[0][2]
 CORE_PLIST = CORE + "/Contents/Info.plist"

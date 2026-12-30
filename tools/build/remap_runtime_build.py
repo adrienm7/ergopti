@@ -19,6 +19,7 @@ import sys
 import time
 import traceback
 import uuid
+from xml.parsers.expat import ExpatError
 
 BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
 BASE_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
@@ -1122,6 +1123,10 @@ def validate_plist(data, target, *, repository=None, deadline=None):
     )
     try:
         value = plistlib.loads(data)
+    except ExpatError as error:
+        raise BASE.NativeBuildError(
+            "product_identity", "Actual emitted app plist is not well-formed XML"
+        ) from error
     except (ValueError, TypeError, plistlib.InvalidFileException) as error:
         raise BASE.NativeBuildError(
             "product_identity", "Actual emitted app plist is malformed"
@@ -1590,7 +1595,13 @@ class _SigningSink(_PreparationSink):
                             metadata = plistlib.loads(
                                 held[destination + "/Contents/Info.plist"].data
                             )
-                        except (ValueError, TypeError, KeyError, OverflowError) as error:
+                        except (
+                            ValueError,
+                            TypeError,
+                            KeyError,
+                            OverflowError,
+                            ExpatError,
+                        ) as error:
                             raise self.module.ArtifactRefusal("signed_content") from error
                         require(
                             type(metadata) is dict
@@ -1760,7 +1771,7 @@ class _SigningSink(_PreparationSink):
                         elif relative == target_resources:
                             try:
                                 resources = plistlib.loads(observation.data)
-                            except (ValueError, TypeError, OverflowError) as error:
+                            except (ValueError, TypeError, OverflowError, ExpatError) as error:
                                 raise self.module.ArtifactRefusal("signed_inventory") from error
                             require(type(resources) is dict, "signed_inventory")
                         else:

@@ -77,15 +77,16 @@ class Tree(unittest.TestCase):
         broken = self.bundle(
             "Main.app/Contents/X.app", b"<?xml version='1.0'?><plist><integer>x</integer></plist>"
         )
+        torn = self.bundle("Main.app/Contents/XX.app", b"<?xml version='1.0'?><plist><dict>")
         later = self.bundle("Main.app/Contents/Y.app", {})
         problems = BUNDLES.violations(main, main)
         neither = ": declares neither LSUIElement nor LSBackgroundOnly as true"
         self.assertEqual(problems[0], f"{bad}{neither}")
         self.assertEqual(problems[1], f"{array}: Info.plist is not a dictionary")
-        for line, path in zip(problems[2:5], (missing, garbage, broken)):
+        for line, path in zip(problems[2:6], (missing, garbage, broken, torn)):
             self.assertTrue(line.startswith(f"{path}: Info.plist cannot be read ("), line)
-        self.assertEqual(problems[5], f"{later}{neither}")
-        self.assertEqual(len(problems), 6)
+        self.assertEqual(problems[6], f"{later}{neither}")
+        self.assertEqual(len(problems), 7)
         # Without a named main application, it is judged like any helper.
         self.assertEqual(BUNDLES.violations(main)[0], f"{main}{neither}")
 

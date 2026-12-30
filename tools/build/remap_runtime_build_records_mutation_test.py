@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import remap_runtime_build_test as existing
 from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase
-from remap_runtime_build_signing_mutation_support import plist_for
+from remap_runtime_build_signing_mutation_support import BROKEN_XML_PLIST, plist_for
 
 COMPILED = (
     "PASS unsigned actual owned four-target compilation; signing and activation unqualified\n"
@@ -108,6 +108,11 @@ class Plist(OwnedCase):
             "product_identity",
             lambda: self.check(b"not a plist"),
             "Actual emitted app plist is malformed",
+        )
+        self.refused(
+            "product_identity",
+            lambda: self.check(BROKEN_XML_PLIST),
+            "Actual emitted app plist is not well-formed XML",
         )
         for data in (plistlib.dumps(["a"]), plist_for("org.example.other", "x")):
             self.refused(
