@@ -40,6 +40,7 @@ DllCall(Target, Args*) {
 				_LNLB.Names[Address] := Args[4]
 				return Address
 			case "Kernel32\FreeLibrary":
+				_LOCH_Equal("Ptr Int", Args[1] . " " . Args[3], "the types of a release")
 				_LOCH_Note("free " . Args[2])
 				return 1
 		}

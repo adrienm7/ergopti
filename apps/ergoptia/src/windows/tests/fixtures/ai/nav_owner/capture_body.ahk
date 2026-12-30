@@ -90,6 +90,15 @@ _LNKC_Rows() {
 			Issued["source"]["rows"].Delete(99)
 		_LOCH_Equal(1, Issued["current"].Call(), "after " . Name)
 	}
+	; The captured rows count by themselves, whatever the number row still answers.
+	Clean := Map()
+	for Scan, Row in Kept
+		Clean[Scan] := Row.Clone()
+	_LNLB_Row10.Bind := (Factory, Scan) => Clean[Scan]
+	_LOCH_Equal(1, Issued["current"].Call(), "equal rows")
+	Issued["source"]["rows"][2]["criterion"] := "changed"
+	_LOCH_Equal(0, Issued["current"].Call(), "a changed captured row")
+	Issued["source"]["rows"][2]["criterion"] := "row", _LNLB_Row10.Bind := Bind
 	_LNLB_Row10.Factory := _LNKC_Answer.Bind(1)
 	_LOCH_Equal(0, Issued["current"].Call(), "another factory")
 	_LNLB_Row10 := {Mode: () => "native", Factory: 0, Bind: (*) => 0}
@@ -128,6 +137,61 @@ _LNKC_Issuance() {
 }
 _LOCH_Case("issuance", _LNKC_Issuance)
 
+
+
+
+
+; ==================================
+; ==================================
+; ======= 3/ Without library =======
+; ==================================
+; ==================================
+; A controlled table answers the calls while no library is issued.
+_LNKC_Controlled() {
+	global _LLM_NavEventOwnerModule, _LLM_NavEventOwnerExports
+	Table := Map()
+	for Name in ["ErgoptiNav_RegisterTerminalRoutes", "ErgoptiNav_ListTerminalHeldRecipes", "ErgoptiNav_Stop"]
+		Table[Name] := 500 + A_Index, _LNLB.Names[500 + A_Index] := Name
+	_LNLB_With(&_LLM_NavEventOwnerModule, 5, () => _LNLB_With(&_LLM_NavEventOwnerExports, Table, Run))
+	_LNLB.Names := Map(), _LNLB.Answers := Map()
+	Run() {
+		_LNLB_InFrame(0, Body)
+		_LOCH_Equal("ErgoptiNav_RegisterTerminalRoutes | ErgoptiNav_ListTerminalHeldRecipes", _LOCH_Take())
+		_LNLB.Answers["ErgoptiNav_Stop"] := (*) => 3
+		_LNLB_InStop((Scope) => (
+			_LOCH_Equal(0, Scope["requires_native"].Call(), "a controlled table holds no library row"),
+			_LOCH_Equal(3, Scope["native"].Call())))
+		_LOCH_Equal("ErgoptiNav_Stop", _LOCH_Take())
+	}
+	Body(Scope, Frame, Candidate) {
+		_LNLB_Registers(-4)
+		_LOCH_Equal(-4, _LNLB_Register(Scope, Frame, Candidate))
+		_LNLB_Holds(7, 2)
+		Reply := Scope["held"].Call(Buffer(512, 0))
+		_LOCH_Equal("7 2", Reply["status"] . " " . Reply["count"])
+	}
+}
+_LOCH_Case("controlled", _LNKC_Controlled)
+
+; A frame retained before any library was issued, then one loads.
+_LNKC_Early() {
+	global _LLM_NavEventOwnerRuntimeEpoch, _LLM_NavEventOwnerTerminalRouteNextLayout
+	_LNLB_InOpen((Scope, Frame) => _LNLB_Loader("retain_frame", Frame))
+	Accepts := () => _LNLB_InStop((Scope) => (Scope["custom"].Call(), Accepted := Scope["accept"].Call())), Accepted := 0
+	Stale := (Body) => _LNLB_With(&_LLM_NavEventOwnerRuntimeEpoch, _LLM_NavEventOwnerRuntimeEpoch + 1, Body)
+	Stale(Accepts)
+	_LOCH_Equal(1, Accepted, "its own port settles it in any lifetime")
+	_LNLB_Loader(), _LOCH_Take()
+	Accepts()
+	_LOCH_Equal(0, Accepted, "a port no longer answers once a library is issued")
+	Refused := () => _LNLB_InStop((Scope) => _LNLB_Refused("The retained native registration lifetime changed.", Scope["native"]))
+	Stale(Refused)
+	_LNLB_With(&_LLM_NavEventOwnerTerminalRouteNextLayout, 0, Refused)
+	_LOCH_Equal("", _LOCH_Take(), "no refused stop reaches the library")
+	_LNLB_Stopped()
+}
+_LOCH_Case("early", _LNKC_Early)
+
 _LNKC_Custody() {
 	global _LLM_NavEventOwnerRuntimeEpoch, _LLM_NavEventOwnerTerminalRouteOwner, _LLM_NavEventOwnerTerminalRouteRecipes
 	global _LLM_NavEventOwnerTerminalRouteModels, _LLM_NavEventOwnerTerminalRouteGeneration
@@ -161,7 +225,7 @@ _LOCH_Case("custody", _LNKC_Custody)
 
 ; ========================
 ; ========================
-; ======= 3/ Steps =======
+; ======= 4/ Steps =======
 ; ========================
 ; ========================
 global _LNKC_CHANGED := "The original canonical source changed during registration."

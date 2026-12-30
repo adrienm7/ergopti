@@ -1890,18 +1890,679 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "|| Object.Prototype.HasOwnProp.Call(Record.Guard, \"Call\") || !Record.Guard.Call()",
-			"original": "\"Call\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "the guard of a row is bound inside the candidate witness and kept in this function alone: no caller of a step ever holds it to replace its call"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "&& Entry.Exports.Get(Name, 0) == Entry.Address",
 			"original": "0",
 			"replacement": "1",
 			"reason": "an export that left the table is compared with an address the loader returned, and no function of a library lies at 0 or at 1"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static IssuedModule := 0, IssuedExports := 0, OriginalExports := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the export table is only read once a library is issued, and the same statement that issues it writes this table"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static IssuedModule := 0, IssuedExports := 0, OriginalExports := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the private copy of the addresses is read behind the issued module, which is published together with it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static ActiveFrame := 0, RetainedFrame := 0, ActiveStop := 0, Constructing := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "no frame is told by a number: every reader asks whether it is an object or compares it with a frame object"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static ActiveFrame := 0, RetainedFrame := 0, ActiveStop := 0, Constructing := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the retained frame is only asked whether it is an object, or compared with a state object, and a number is neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static ActiveFrame := 0, RetainedFrame := 0, ActiveStop := 0, Constructing := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the active stop is only asked whether it is an object, or compared with the ticket object of a scope"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static NativeRegistrationSerial := 0, NextHistoricalStamp := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the serial of native registrations has no meaning of its own: it is only compared with an earlier copy of itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "static NativeRegistrationSerial := 0, NextHistoricalStamp := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a stamp is an identity: a receipt is only compared with the stamp of its own row, whatever number the first one took"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !OwnersCurrent() || !(IssuedModule is Integer) || IssuedModule <= 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "zero, the only number of a library not issued, is then refused below: no published module is above zero and equal to it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !OwnersCurrent() || !(IssuedModule is Integer) || IssuedModule <= 0",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a library not issued leaves zero here, and no published module can be both above zero and equal to zero"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !OwnersCurrent() || !(IssuedModule is Integer) || IssuedModule <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the issued number is zero or the address of a loaded library, and no library is loaded at address one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(_LLM_NavEventOwnerModule is Integer) || _LLM_NavEventOwnerModule <= 0",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "a published module of zero differs from the issued one, which is above zero here, and the next line refuses it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(_LLM_NavEventOwnerModule is Integer) || _LLM_NavEventOwnerModule <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a published module of one differs from the issued address of a library, and the next line refuses it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Address is Integer) || Address <= 0 || !IssuedExports.Has(Name)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "the loader kept only whole numbers above zero in its private copy, so neither side of this test is ever true"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Address is Integer) || Address <= 0 || !IssuedExports.Has(Name)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "an address of zero stops the loading, so the private copy never holds one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Address is Integer) || Address <= 0 || !IssuedExports.Has(Name)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the private copy holds addresses of functions inside a loaded library, never the number one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& State.Module is Integer && State.Module > 0 && State.Module == IssuedModule",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a genuine frame took the number of the issued library, which is above zero, and the same line asks for that very number"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& State.Module is Integer && State.Module > 0 && State.Module == IssuedModule",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the same line asks for the number of the issued library, and a library is never loaded at address one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return State.Genuine || State.Module > 0 || IssuedModule > 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "a genuine frame exists only once a library is issued, and an issued one stays: the last test of the line answers for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return State.Genuine || State.Module > 0 || IssuedModule > 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a frame with a module took it from the issued library, so the last test of the line is true with it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return State.Genuine || State.Module > 0 || IssuedModule > 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the issued number is zero or the address of a library, which is far above one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !IsObject(State)",
+			"original": "!IsObject(State)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "both callers have already asked whether the retained state is an object before they come here"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 137,
+			"reason": "this answer is for a state that is not an object, and both callers sort that case out before the call"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return State.Module is Integer && State.Module == 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "a frame that needs no receipt was built while no library was issued: its module and its exports are both the number zero"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& State.Exports is Integer && State.Exports == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "without an issued library the frame was built with a module of zero, so the left side is already true"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& State.Exports is Integer && State.Exports == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "without an issued library the frame was built with exports of zero, which is a whole number and is zero"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if State.Genuine",
+			"original": "State.Genuine",
+			"replacement": "(false)",
+			"reason": "the lines after it ask a genuine frame the same: its module above zero, the current exports, the same module and table; the epoch and the counters were asked above"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "return State.Module is Integer && State.Module >= 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "the right side only fails when the exports are withdrawn: a native stop has refused that before, and an acceptance asks for a receipt that refuses it too"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& (State.Module == 0 ? State.Exports is Integer && State.Exports == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "the module of a frame is always zero or an issued one, and what follows is only false for withdrawn exports, which both callers refuse by themselves"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& (State.Module == 0 ? State.Exports is Integer && State.Exports == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "a frame whose module is zero was built with exports of zero in the same expression"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": ": ExportsCurrent() && State.Module == IssuedModule && State.Exports == IssuedExports)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "a frame with a module holds the one issued for this process, so only withdrawn exports differ, and both callers refuse those by themselves"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": ": ExportsCurrent() && State.Module == IssuedModule && State.Exports == IssuedExports)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "the module and the table of such a frame were taken together from the issued library, so only withdrawn exports tell the two apart, and both callers refuse those by themselves"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Route := Snapshot.Get(\"route\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a snapshot without a route gives a number, and the next line refuses whatever is not a plain Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Snapshot.Get(\"status\", -1) != 0 || !PlainMap(Route)",
+			"original": "-",
+			"replacement": "",
+			"reason": "a snapshot without a status is refused because the default is not zero, and one is not zero either"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Snapshot.Get(\"status\", -1) != 0 || !PlainMap(Route)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a snapshot without a status is refused because the default is not zero, which minus two is not either"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Guard := State.CanonicalSource.Get(\"current\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a source without its guard gives a number, and the next line only goes on with a bound function"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "State := {DigitTried: false, DigitCaptured: false, DigitCell: 0, DigitGuard: 0, DigitModeGuard: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the capture writes the digit cell before it copies it into the frame, and every other reader first asks for the captured mark set after that"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "State := {DigitTried: false, DigitCaptured: false, DigitCell: 0, DigitGuard: 0, DigitModeGuard: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the source guard is read after the source is marked captured, and it is written before that mark"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "State := {DigitTried: false, DigitCaptured: false, DigitCell: 0, DigitGuard: 0, DigitModeGuard: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the mode guard is read after the source is marked captured, and the capture writes it before that mark"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "CandidateTried: false, CandidateCell: 0, CandidateGuard: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the candidate cell is only read once the candidate guard is a bound function, and both are written together"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "CandidateTried: false, CandidateCell: 0, CandidateGuard: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the candidate guard is only asked whether it is a bound function, and no number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "CanonicalSource: CanonicalSource, RecordSet: Map(), CommitCell: {Committed: false}, HeldTried: false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "a row enters the registry in the same uninterrupted step that then marks it committed, and nothing reads a row before"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "HeldAuthentic: false, HeldKeep: 0, Pruned: false,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the held rows are only read once the list is authentic, and the list is written in the same statement as that mark"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Genuine: false, Uncertain: false, Completed: false, Raw: \"unobserved\", Operations: 0,",
+			"original": "\"unobserved\"",
+			"replacement": "\"\"",
+			"reason": "the answer of a registration is only used once it is a whole number, and neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Genuine: false, Uncertain: false, Completed: false, Raw: \"unobserved\", Operations: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the operations are written a few lines below, before the frame becomes active and anything can read them"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Registry := HistoricalRows.Has(State.Recipes) ? HistoricalRows[State.Recipes] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a dictionary without a registry gives a number, and the only question asked is whether it is an object"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Recipe := Admission[\"recipe\"], Row := 0, Model := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a route without a layout recipe has no row: the step only asks whether the row is a plain Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Recipe := Admission[\"recipe\"], Row := 0, Model := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a route without a layout recipe has no model: a retirement only asks whether the model is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NextHistoricalStamp += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "stamps only have to differ from one another and grow, and a step of two keeps both"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "State.RecordSet[Id] := {Stamp: NextHistoricalStamp, NativeCustody: false, Admission: Admission, Descriptor: Admission[\"route\"].Clone(),",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the completion writes the custody of each row before the row enters the registry, the only place it is read from"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Layout: Admission[\"layout_id\"], Genuine: false}",
+			"original": "false",
+			"replacement": "true",
+			"reason": "nothing ever reads this mark of a row: its custody is the one that decides"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "State.Mode := \"default\"",
+			"original": "\"default\"",
+			"replacement": "\"\"",
+			"reason": "the mode of a frame is only compared with unselected and with custom, and the empty text is neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeRegistrationSerial += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 1,
+			"reason": "the serial is only compared for a frame that uses its own port, and such a frame can never come through here"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeRegistrationSerial += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the serial is only compared with an earlier copy of itself, and a step of two still differs from it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeRegistrationSerial += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 2,
+			"reason": "the serial only has to differ from the copy a frame took, and going down makes it differ just as well"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "NativeRegistrationSerial += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the serial only has to differ from the copy a frame took, and it differs after a step of two as after one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Record.Genuine := State.Genuine",
+			"original": "Record.Genuine := State.Genuine",
+			"replacement": "",
+			"reason": "nothing ever reads this mark of a row, so leaving it unwritten shows nowhere"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Models[ObjPtr(Record.Model)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the models to keep are only asked whether they have a key, never which value is behind it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !State.Genuine || !(State.Raw is Integer) || State.Raw != 0 || !FrameNativeCurrent(State)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "the held list became authentic for a genuine frame only, and a frame never stops being genuine"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !State.Genuine || !(State.Raw is Integer) || State.Raw != 0 || !FrameNativeCurrent(State)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "the held list became authentic after a registration that answered zero, and that answer is not written again"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "ActiveFrame := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a closed frame leaves a number, and every reader asks whether it is an object or compares it with a frame object"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "State.Operations := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a closed frame is refused by its identity before its operations are looked at, and one releases them as zero does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& State.Frame.Get(\"digit_source\", 0) == Cell",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a frame without its digit source gives a number, and the captured cell it is compared with is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !PlainMap(Candidate) || State.Frame.Get(\"candidate\", 0) != Candidate",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a frame without a candidate gives a number, and the sealed candidate it is compared with is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Object.Prototype.HasOwnProp.Call(Witness, \"Call\") || !Witness.Call()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "an exchanged candidate is still refused by the comparison made after the witness, two lines below"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !SourceCurrent() || State.CandidateCell != Candidate",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "the sealed cell of a frame is written once, and the source is asked again by the last line of the function"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| State.Frame.Get(\"candidate\", 0) != Candidate || State.CandidateGuard != Witness",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "the same comparison was made three lines above, and the witness called in between runs no code of anybody else"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| State.Frame.Get(\"candidate\", 0) != Candidate || State.CandidateGuard != Witness",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a frame that lost its candidate gives a number, which differs from the sealed Map whatever the number is"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| State.Frame.Get(\"candidate\", 0) != Candidate || State.CandidateGuard != Witness",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "the guard of a candidate is written once, and the frame was compared with it before the witness, which runs no foreign code"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Called: false, Raw: \"unobserved\", Genuine: false, Module: 0, Exports: 0,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the only reader asks first for the default mode, and the statement that selects it raises this mark too"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Called: false, Raw: \"unobserved\", Genuine: false, Module: 0, Exports: 0,",
+			"original": "\"unobserved\"",
+			"replacement": "\"\"",
+			"reason": "the answer of a stop is only used once it is a whole number, and neither text is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Called: false, Raw: \"unobserved\", Genuine: false, Module: 0, Exports: 0,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the native stop writes it before it calls the library, and a stop that ends earlier has no whole number as its answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Called: false, Raw: \"unobserved\", Genuine: false, Module: 0, Exports: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the module of a stop is only read for a genuine one, which has taken the issued number by then"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Called: false, Raw: \"unobserved\", Genuine: false, Module: 0, Exports: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the exports of a stop are only read for a genuine one, which has taken the issued table by then"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Operations: 0, State: RetainedFrame}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the operations of a stop are written before the stop becomes active, and nothing reads them earlier"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ticket.Frame := RetainedFrame.Frame, Ticket.Missing := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "without the mark the uncertain frame is still compared with the number zero of the snapshot, and the settlement then writes zero over that same zero"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ticket.Mode := \"custom\"",
+			"original": "\"custom\"",
+			"replacement": "\"\"",
+			"reason": "the mode of a stop is only compared with unselected and with default, and the empty text is neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if Ticket.Missing",
+			"original": "Ticket.Missing",
+			"replacement": "(false)",
+			"reason": "the lines below then ask the same: the snapshot of such a stop is the number zero, and the uncertain frame must equal it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& ExportsCurrent() && Ticket.Module is Integer && Ticket.Module > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a genuine stop took the number of the issued library, which is above zero"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& ExportsCurrent() && Ticket.Module is Integer && Ticket.Module > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a genuine stop took the number of the issued library, and the next line asks for that very number"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if ReceiptCurrent()",
+			"original": "ReceiptCurrent()",
+			"replacement": "(true)",
+			"reason": "an acceptance without a receipt is only possible when no native debt is left, so there is nothing to clear"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !Ticket.Missing",
+			"original": "!Ticket.Missing",
+			"replacement": "(true)",
+			"reason": "a stop that found no uncertain frame was only accepted while that global is zero, so writing zero changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "RetainedFrame := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a settled stop leaves a number, and every reader asks whether the retained frame is an object"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "ActiveStop := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a closed stop leaves a number, and every reader asks for an object or compares it with a ticket"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ticket.Operations := 0, Ticket.Frame := 0, Ticket.State := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a closed stop is refused by its identity before its operations are looked at, and one releases them as zero does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ticket.Operations := 0, Ticket.Frame := 0, Ticket.State := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "nothing reads the frame of a closed stop, and one releases it as zero does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Ticket.Operations := 0, Ticket.Frame := 0, Ticket.State := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "nothing reads the state of a closed stop, and one releases it as zero does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !PlainMap(Payload) || !IsObject(ActiveFrame) || ActiveFrame.Frame != Payload.Get(\"frame\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a request without its frame gives a number, and the active frame it is compared with is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Module is Integer) || Module <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the system gives zero or the address of a library, and it loads none at address one"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Address is Integer) || Address <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the system gives zero or an address inside the loaded library, never the number one"
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",

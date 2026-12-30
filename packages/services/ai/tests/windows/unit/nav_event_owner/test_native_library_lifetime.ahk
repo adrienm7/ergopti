@@ -23,3 +23,14 @@ for _LNLL_Row in [["unloaded", "a library that lacks a part is released"], ["iss
 	["stepped", "a held route steps while its library is the issued one"]]
 	Test("native library lifetime: " . _LNLL_Row[2] . " (nav-owner-library)",
 		_LOCH_Verdict.Bind(_LNLL_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\library_body.ahk"))
+
+for _LNLL_Row in [["first", "a library that loads under a frame is its own"], ["again", "a stopped library frees its numbers"],
+	["spent", "a refused registration spends its numbers"], ["ported", "a port's numbers count while rows may be held"],
+	["lists", "only an acknowledged registration's list retires"], ["once", "a frame admits its rows once"], ["noted", "a layout is its model and its number"],
+	["stamped", "a receipt names its row whole"], ["vouched", "a guard that is made to agree vouches for nothing"],
+	["changed", "a source that changes late leaves a frame uncertain"], ["watched", "a captured layout answers as captured"],
+	["digits", "a frame follows its number row"],
+	["constructing", "nothing starts while a frame is issued"], ["released", "a closed scope keeps nothing"],
+	["foreign", "a stop answers for its own frame"]]
+	Test("native library custody: " . _LNLL_Row[2] . " (nav-owner-custody)",
+		_LOCH_Verdict.Bind(_LNLL_Row[1], "LLM_NavEventOwner_RefreshTerminalRoutes", "nav_owner\custody_body.ahk"))
