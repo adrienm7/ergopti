@@ -72,7 +72,7 @@
 		"weaknesses": [
 			"No form can ask for a value while the text expands.",
 			"No sync service and no shared library for teams: the files have to be copied.",
-			"No version for iPhone or iPad."
+			"No published version for iOS."
 		],
 		"best_for": "French and English typing on several systems, corrections included."
 	},
