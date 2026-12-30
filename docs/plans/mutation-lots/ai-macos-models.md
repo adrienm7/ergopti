@@ -33,6 +33,21 @@ node tools/mutation/run.cjs tools/mutation/modules/<configuration>.mutation.json
   to the committed ones, in a tree with the same sources and the same Lua tests:
   a change to any JSON, TOML or TSV file of the tree throws its verdicts away.
 
+## Last pass (30 December)
+
+Until 29 December the tool did not list the statements that share a line in Lua. Only those
+new mutants were judged here ([statement-hole.md](statement-hole.md)); every other verdict of
+this page is kept. « Killed before » includes the few that ran out of time. No configuration below holds a broad equivalent.
+
+| Configuration       | New | Killed before | Killed by a new test | Equivalent |
+| ------------------- | --- | ------------- | -------------------- | ---------- |
+| `ai-macos-models`   | 14  | 14            | 0                    | 0          |
+| `ai-common-policy`  | 6   | 6             | 0                    | 0          |
+| `ai-common-servers` | 64  | 62            | 2                    | 0          |
+
+The new tests hold, in the archive installer: one refusal of the source just before a step ends
+the installation instead of skipping that step; a cleanup refused at a withdrawal is tried again.
+
 ## Scores of the models
 
 | File                       | Killed | Timeout | Equivalent |

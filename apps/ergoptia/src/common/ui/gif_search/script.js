@@ -135,6 +135,8 @@
 	/** The first frame of a picture, once it is there. */
 	function freeze(picture) {
 		const frame = document.createElement('canvas');
+		// The button names the picture.
+		frame.setAttribute('aria-hidden', 'true');
 		frame.width = picture.naturalWidth;
 		frame.height = picture.naturalHeight;
 		frame.getContext('2d').drawImage(picture, 0, 0);
@@ -181,7 +183,7 @@
 	function draw() {
 		const { name, credit, hint, needs_key: needsKey, ready, rated } = site();
 		$('on').checked = state.on;
-		$('search-area').hidden = !state.on;
+		$('choices').hidden = !state.on;
 		drawSites();
 		$('safe').checked = state.safe;
 		$('safe-choice').hidden = !rated;
@@ -190,7 +192,7 @@
 		$('key-label').textContent = t(TEXT + 'key_label', { site: name });
 		$('key-help').textContent = t(TEXT + 'key_help', { site: name });
 		$('key-forget').textContent = t(TEXT + 'key_forget');
-		$('searching').hidden = !ready;
+		$('searching').hidden = !state.on || !ready;
 		$('words-label').textContent = t(TEXT + 'search', { site: name });
 		$('words').placeholder = hint || '';
 		$('credit').hidden = !state.on;
@@ -287,7 +289,10 @@
 		if (event.key === 'Escape' && !event.isComposing) close();
 	});
 	document.addEventListener('i18n:applied', () => {
-		if (state) draw();
+		if (state) {
+			draw();
+			drawPictures();
+		}
 		if (told) say(...told);
 	});
 	post('ready');

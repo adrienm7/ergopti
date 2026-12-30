@@ -6,10 +6,10 @@
 --- Runs the stories of history_vectors.json through the shared keeping rules and
 --- prints the copies left after each step, for the test of the page's rules
 --- (test-clipboard-history-rules.cjs), which searches among them.
---- Usage: lua clipboard_history_replay.lua <the _shared folder>
+--- Usage: lua clipboard_history_replay.lua <the common folder>
 --- ==============================================================================
 
-local shared = assert(arg[1], "the _shared folder is needed")
+local shared = assert(arg[1], "the common folder is needed")
 package.path = shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 
 local History = require("clipboard.engine.history")

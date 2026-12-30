@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "Purger",
 	"ui_typing.maintenance_purge_title": "Effacer toutes les métriques sur chaque appareil qui synchronise ce dossier de métriques",
 	"ui_typing.maintenance_confirm_export": "Copier toutes les métriques dans le dossier Téléchargements ?",
-	"ui_typing.maintenance_confirm_purge": "Effacer toutes les métriques sur chaque appareil ? Cette action est irréversible.",
+	"ui_typing.maintenance_confirm_purge": "Effacer toutes les métriques sur chaque appareil ? Les fichiers déjà exportés et les copies restées dans un ancien dossier de copie de sécurité ne sont pas effacés. Cette action est irréversible.",
 	"ui_typing.maintenance_confirm": "Confirmer",
 	"ui_typing.maintenance_cancel": "Annuler",
 	"ui_typing.maintenance_pending": "Enregistrement des dernières métriques…",

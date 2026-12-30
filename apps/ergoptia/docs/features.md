@@ -352,7 +352,7 @@ Settings: Emojis of the word · Emojis always visible
 
 ### What was copied before
 
-Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, they can also be edited, shared and put in order, one with a name is offered when that name is typed, and the last screenshot can be offered.
+Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.
 
 On at the start.
 
@@ -438,7 +438,7 @@ Settings: Learn my words · Offer a word after · Also offer the next word · Ac
 
 ### Copied passwords, for one hour
 
-A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
+A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application. In a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
 
 - Windows, macOS, Linux: What is copied in a password field or a private window. What a password manager copies is never kept.
 - iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.

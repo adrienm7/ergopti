@@ -162,8 +162,10 @@ function Confirm-LuaHost {
 
 Confirm-LuaHost 'lua_host' $Fingerprint
 # The host just built answers, in its sandbox, what a driver asks its word engine and the shared word cases as
-# recorded, then exports a layout byte for byte as the site does.
-Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
+# recorded, then exports a layout byte for byte as the site does. It is asked alone: the job that builds the
+# application installs no npm package.
+Invoke-LuaExportBuildCommand 'node' @((Join-Path (Split-Path $PSScriptRoot -Parent) 'test/test-word-engine-host.cjs'),
+	'--host', (Join-Path $BuildRoot 'lua_host.exe'), '--host-alone')
 # The site's converter, which the export is compared with, runs in a plain Lua, and Windows has none: the whole
 # interpreter of the same archive is built for this comparison alone, in a folder nothing is taken from.
 $Reference = Join-Path $BuildRoot 'reference'

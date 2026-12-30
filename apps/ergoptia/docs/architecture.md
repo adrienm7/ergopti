@@ -156,6 +156,7 @@ graph TD
         MACOS_installed_physical_source["InstalledPhysicalSource.lua"]
         MACOS_json_codec["JsonCodec.lua"]
         MACOS_kc_bridge["KcBridge.lua"]
+        MACOS_kept_ledger["KeptLedger.lua"]
         MACOS_keyboard_layout_files["KeyboardLayoutFiles.lua"]
         MACOS_keyboard_source_probe["KeyboardSourceProbe.lua"]
         MACOS_launcher["Launcher.lua"]

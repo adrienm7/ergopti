@@ -67,6 +67,31 @@ end
 
 local clone = TableUtil.deep_copy
 
+--- Puts a row of CapsWord or of the clipboard history where its owner reads it.
+--- @param row table The scope row: its section and key.
+--- @param value any Its new value.
+--- @param desired table The state being prepared.
+--- @return boolean Whether one of the two owns the row.
+local function own_row(row, value, desired)
+	local path = row.section .. "." .. row.key
+	if row.section == "shortcuts.caps_word.pointer" then
+		desired[CapsWordAutoOff.POINTER_KEY][row.key] = value
+	elseif row.section == "shortcuts.caps_word.keys" then
+		desired[CapsWordAutoOff.KEYS_KEY][row.key] = value
+	elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD then
+		local flat = Preferences.flat_key_for(path)
+		assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
+		desired[flat] = value
+	elseif row.section == CLIPBOARD_SECTION then
+		local field = ClipboardHistory.STATE_KEYS[path]
+		assert(field ~= nil, "clipboard scope row has no settings owner: " .. row.key)
+		desired[field] = value
+	else
+		return false
+	end
+	return true
+end
+
 --- Creates an atomic scope without publishing a menu command or acquiring a second store.
 --- ScriptControl's boot-owned eventtap posture is preserved independently of its action gate.
 --- @param options table Real shortcut, parameter, native and preference transaction owners.
@@ -216,22 +241,12 @@ function M.new(options)
 					elseif row.section == require("shortcuts.engine.personal_features").PATH_PREFIX then
 						-- A part's switch is read when it runs: the state is its owner.
 						desired.personal_shortcuts[row.key] = value
-					elseif row.section == "shortcuts.caps_word.pointer" then
-						desired[CapsWordAutoOff.POINTER_KEY][row.key] = value
 					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCE_SETTINGS
 						or row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCES then
 						-- config.toml is the store of these rows: the sequence adapter reads
 						-- them again once the scope has written it.
 						reload_sequences = true
-					elseif row.section == "shortcuts.caps_word.keys" then
-						desired[CapsWordAutoOff.KEYS_KEY][row.key] = value
-					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD then
-						local flat = Preferences.flat_key_for(row.section .. "." .. row.key)
-						assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
-						desired[flat] = value
-					elseif row.section == CLIPBOARD_SECTION then
-						desired[assert(ClipboardHistory.STATE_KEYS[row.section .. "." .. row.key],
-							"clipboard scope row has no settings owner: " .. row.key)] = value
+					elseif own_row(row, value, desired) then -- Held by the state of its owner.
 					else error("shortcut scope has no runtime owner: " .. row.section .. "." .. row.key) end
 				end
 			end

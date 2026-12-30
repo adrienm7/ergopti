@@ -370,7 +370,8 @@ end
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
 	local agreed = self:agreeing(context, next_word, beyond, strength)
-	return self:unless_held(self:is_agreed(context.typed, alone, agreed) and agreed or alone, context.typed)
+	local made = self:is_agreed(context.typed, alone, agreed) and agreed or alone
+	return self:unless_held(made, context.typed)
 end
 
 --- What the words around say of a word, before its verb is made to agree with its subject.

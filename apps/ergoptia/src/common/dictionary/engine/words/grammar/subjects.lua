@@ -27,8 +27,6 @@ local CONSONANT = "+"
 local ENDING = "-"
 --- What noun_subjects calls a noun whose article tells no gender, alone and in the plural.
 local GENDERLESS, GENDERLESS_PLURAL = "@", "@s"
---- The most words one of these names holds.
-local LONGEST = 4
 local PLURALS = { "s", "x" }
 M.PLURALS = PLURALS
 
@@ -94,7 +92,7 @@ end
 --- @param letters table Letters.
 --- @return table
 function M.new(rules, vocabularies, letters)
-	local self = setmetatable({ languages = {}, letters = letters }, Subjects)
+	local self = setmetatable({ languages = {}, letters = letters, longest = rules:number("correction.subject_words") }, Subjects)
 	for _, vocabulary in ipairs(vocabularies) do
 		self.languages[vocabulary.language] = language_of(rules, "languages." .. vocabulary.language .. ".")
 	end
@@ -176,7 +174,7 @@ function Subjects:names(vocabulary, context, at)
 	local name = context:back(at)
 	local names = { name }
 	local i = at + 1
-	while #names < LONGEST do
+	while #names < self.longest do
 		local word = context:back(i)
 		if word == "" then break end
 		if not negations[word] then

@@ -70,6 +70,20 @@ test('globs include, then `!` excludes, and placeholders are expanded', () => {
 	assert.equal(tests('anything'), true, 'a target without tests lets its lane own them all');
 });
 
+test('a plain path is one file, not a nested repository git lists with a slash', () => {
+	const [{ mutate }] = read(config({ targets: [target({ mutate: ['a/b'] })] })).targets;
+	assert.equal(mutate('a/b'), true);
+	assert.equal(mutate('a/b/'), false);
+});
+
+test('a path spelled with an empty or a dot segment still selects its file', () => {
+	const [{ mutate }] = read(
+		config({ targets: [target({ mutate: ['a//b.cjs', 'a/./c.cjs', 'a/d.cjs'] })] })
+	).targets;
+	for (const file of ['a/b.cjs', 'a/c.cjs', 'a/d.cjs']) assert.equal(mutate(file), true, file);
+	assert.equal(mutate('a/e.cjs'), false);
+});
+
 test('a `!` inside a glob is not an exclusion', () => {
 	const [{ mutate }] = read(config({ targets: [target({ mutate: ['a!.cjs'] })] })).targets;
 	assert.equal(mutate('a!.cjs'), true);

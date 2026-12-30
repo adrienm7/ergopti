@@ -31,7 +31,7 @@ local OWNED = {
 	"core.logger.engine.shim", "metrics.engine", "hotstrings.engine.expander.expander",
 	"hotstrings.engine.expander.state", "hotstrings.engine.expander.terminator_replay", "hotstrings.engine.expander.terminators",
 	"hotstrings.engine.expander.utils", "tests.stubs.hs", "core.text.engine.utils_core",
-	"core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.bom", "core.text.engine.toml_codec.key_path",
+	"core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.bom", "core.text.engine.toml_codec.damaged_line", "core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.reader", "core.text.engine.toml_codec.record_scanner",
 }
 

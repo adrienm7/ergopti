@@ -94,7 +94,8 @@ helpers.describe("the page of the GIF search (gif-search)", function()
 	end)
 
 	helpers.it("knows a picture by its first bytes", function()
-		for _, case in ipairs(PICTURES) do helpers.assert_eq(Session.kind_of(case[1]), case[2], case[1]) end
+		local catalog = shared_json("keyboard/data/gif_sites.json")
+		for _, case in ipairs(PICTURES) do helpers.assert_eq(Session.kind_of(case[1], catalog), case[2], case[1]) end
 	end)
 
 	helpers.it("copies the picture taken, and says when it is none or stays away", function()

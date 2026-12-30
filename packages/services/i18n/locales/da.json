@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "Ryd",
 	"ui_typing.maintenance_purge_title": "Slet alle målinger på hver enhed, der synkroniserer denne målingsmappe",
 	"ui_typing.maintenance_confirm_export": "Kopiér alle målinger til mappen Overførsler?",
-	"ui_typing.maintenance_confirm_purge": "Slet alle målinger på hver enhed? Dette kan ikke fortrydes.",
+	"ui_typing.maintenance_confirm_purge": "Slet alle målinger på hver enhed? Filer, du allerede har eksporteret, og kopier i en tidligere mappe til sikkerhedskopien bliver ikke slettet. Dette kan ikke fortrydes.",
 	"ui_typing.maintenance_confirm": "Bekræft",
 	"ui_typing.maintenance_cancel": "Annuller",
 	"ui_typing.maintenance_pending": "Gemmer først de seneste målinger…",

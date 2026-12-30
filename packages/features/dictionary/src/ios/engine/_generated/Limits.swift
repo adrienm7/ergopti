@@ -5,14 +5,6 @@
 
 /// How far the engine of the dictionary reads.
 enum Limits {
-	enum Conjugation {
-		static let reach: Int = 3
-	}
-
-	enum Subject {
-		static let longest: Int = 4
-	}
-
 	enum Score {
 		static let whole: Int = 90
 	}

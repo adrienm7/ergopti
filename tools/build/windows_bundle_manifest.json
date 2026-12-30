@@ -237,10 +237,12 @@
 		"globs": ["**/common/core/i18n/data/locales/*.json"]
 	},
 	"compact": {
-		"why": "Comments were 0.8 MB of the compressed executable and no driver code nor page reads one. A copyright or licence comment stays, and every line keeps its number. Third-party folders ship as published; so do the TOML files a user may meet as their own configuration (hotstrings, layouts, layers, tap-holds, extension packs).",
+		"why": "The one rule of the three computers: the macOS and Linux packages read it too. Comments were 0.8 MB of the compressed executable and no driver code nor page reads one. A copyright or license comment stays, and every line keeps its number. Third-party folders ship as published; so do the TOML files a user may meet as their own configuration (hotstrings, layouts, layers, tap-holds, extension packs).",
 		"globs": [
 			"**/*.js",
 			"**/*.css",
+			"**/*.lua",
+			"**/common/core/i18n/data/locales/*.json",
 			"**/common/core/**/*.toml",
 			"**/common/dictionary/**/*.toml",
 			"**/common/menu/**/*.toml",

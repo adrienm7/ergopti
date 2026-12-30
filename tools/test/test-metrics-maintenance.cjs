@@ -18,6 +18,7 @@
  *    and Windows renders the vector's names and tombstone.
  * 3. The page sends a confirmed request once, applies only the answer of the
  *    request it owns, and redraws from the store after a committed Purge.
+ *    Its question names the files a Purge leaves, in every language.
  * ==============================================================================
  */
 
@@ -253,6 +254,49 @@ check('page-confirmation: nothing is sent before Confirm, and Cancel sends nothi
 	assert.equal(vm.runInContext('confirm_metrics_maintenance()', context), 0);
 	assert.equal(posted.length, 0);
 	assert.equal(vm.runInContext("ask_metrics_maintenance('drop')", context), false);
+});
+
+// What an exported file and a copy are called in the question of each locale.
+const LEFT_BEHIND = {
+	ar: ['تصديرها', 'النسخ'],
+	cs: ['exportované', 'kopie'],
+	da: ['eksporteret', 'kopier'],
+	de: ['exportierte', 'Kopien'],
+	en: ['exported', 'copies'],
+	es: ['exportados', 'copias'],
+	fr: ['exportés', 'copies'],
+	he: ['יוצאו', 'עותקים'],
+	hi: ['निर्यात', 'प्रतियाँ'],
+	it: ['esportati', 'copie'],
+	ja: ['エクスポート', 'コピー'],
+	ko: ['내보낸', '복사본'],
+	nl: ['geëxporteerde', 'kopieën'],
+	no: ['eksportert', 'kopier'],
+	pl: ['wyeksportowane', 'kopie'],
+	pt: ['exportados', 'cópias'],
+	ru: ['экспортированные', 'копии'],
+	sv: ['exporterade', 'kopior'],
+	tr: ['aktarılan', 'kopyalar'],
+	uk: ['експортовані', 'копії'],
+	zh: ['导出', '副本']
+};
+
+check('page-question: a Purge says in every language which files it leaves', () => {
+	const folder = appPath('common', 'core', 'i18n', 'data', 'locales');
+	const locales = fs.readdirSync(folder).filter((name) => name.endsWith('.json'));
+	assert.deepEqual(
+		locales.map((name) => path.basename(name, '.json')).sort(),
+		Object.keys(LEFT_BEHIND)
+	);
+	for (const [locale, words] of Object.entries(LEFT_BEHIND)) {
+		const { context, element } = page();
+		const texts = JSON.parse(fs.readFileSync(path.join(folder, `${locale}.json`), 'utf8'));
+		context._t = (key) => texts[key];
+		vm.runInContext("ask_metrics_maintenance('purge')", context);
+		const question = element('metrics_maintenance_text').textContent;
+		for (const word of words)
+			assert.ok(question.includes(word), `${locale}: ${word} in ${question}`);
+	}
 });
 
 check(

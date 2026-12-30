@@ -30,8 +30,8 @@
 		},
 		{
 			"group": "documentation",
-			"reason": "READMEs and specifications document the repository; no runtime path opens them. The third-party license notice ships with the vendored code it covers.",
-			"patterns": ["**/*.md"],
+			"reason": "READMEs, specifications and configuration examples document the repository; no runtime path opens them. The third-party license notice ships with the vendored code it covers.",
+			"patterns": ["**/*.md", "_shared/settings/data/config_schema/examples/**"],
 			"except": ["**/LICENSES.md"]
 		},
 		{

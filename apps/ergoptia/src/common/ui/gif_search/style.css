@@ -58,16 +58,15 @@ select {
 
 header,
 main,
-main > section {
+.card {
 	display: grid;
 	gap: var(--gs-space);
 	grid-template-columns: minmax(0, 1fr);
 }
 main {
-	margin-block: 1rem;
+	margin-block: var(--gs-space) 1rem;
 }
-main > section,
-main > form {
+.card {
 	background: var(--scale-card);
 	border: var(--gs-line);
 	border-radius: 0.75rem;
@@ -84,6 +83,14 @@ main > form {
 	flex: 1 1 14rem;
 	gap: 0.25rem;
 	max-width: none;
+}
+
+/* The words and their button on one line, under what the field is for. */
+.search {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+.search label {
+	grid-column: 1 / -1;
 }
 
 /* Components */
@@ -108,14 +115,13 @@ main > form {
 }
 .status {
 	font-weight: 600;
-	margin-block: 1rem;
 }
 .pictures {
 	display: grid;
 	gap: var(--gs-space);
 	grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
 	list-style: none;
-	margin: 0 0 1rem;
+	margin: 0;
 	padding: 0;
 }
 .pictures button {

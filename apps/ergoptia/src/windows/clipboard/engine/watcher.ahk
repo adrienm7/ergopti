@@ -22,10 +22,6 @@
 
 #Requires AutoHotkey v2.0
 
-; Readers woken by a change hold the clipboard for some milliseconds, and an
-; application may write it twice in a row.
-global CLIPBOARD_WATCHER_MOST_TRIES := 20
-
 /**
  * Whether the window in front, and the one that owns the clipboard, may be
  * watched, and where the copy was made.
@@ -67,7 +63,8 @@ ClipboardWatch_Label(Hwnd, App) {
 		try Label := AppPicker_FileDescription(WinGetProcessPath("ahk_id " . Hwnd))
 		catch as Err
 			LoggerDebug("ClipboardHistory", "An application has no readable name: {1}.", Err.Message)
-		Labels[App] := Label != "" ? Label : RegExReplace(App, "i)\.exe$")
+		SplitPath(App, , , &Extension, &Stem)
+		Labels[App] := Label != "" ? Label : Extension = "exe" ? Stem : App
 	}
 	return Labels[App]
 }
@@ -128,9 +125,8 @@ class ClipboardWatcher {
 
 	; Tries the read again, for a while.
 	_Again() {
-		global CLIPBOARD_WATCHER_MOST_TRIES
 		this.Tries += 1
-		if this.Tries < CLIPBOARD_WATCHER_MOST_TRIES
+		if this.Tries < TimingsGet("adapters", "clipboard_history_read_attempts")
 			return TimerSetCallback(this.ReadTurn, -TimingsGet("adapters", "clipboard_history_settle_ms"))
 		this.Place := ""
 		LoggerWarn("ClipboardHistory", "A copy was not kept: the clipboard stayed busy.")

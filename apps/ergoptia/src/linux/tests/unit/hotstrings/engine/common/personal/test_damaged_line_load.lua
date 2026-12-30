@@ -21,6 +21,10 @@ local DAMAGED = {
 	{ name = "a text going on after its closing apostrophe",
 		line = "'secretword' = { output = 'it''s', is_word = true }" },
 	{ name = "a trigger written twice", line = '"zzfirst" = { output = "secretword" }' },
+	{ name = "a line cut short after its equals sign", line = '"secretword" =' },
+	{ name = "an equals sign without a name", line = "= secretword =" },
+	{ name = "a text without its quotes", line = '"secretword" = by the way' },
+	{ name = "a line that is no assignment", line = "secretword [" },
 }
 
 local function row(trigger)
@@ -74,6 +78,22 @@ local function triggers(catalogue)
 	return table.concat(out, ",")
 end
 
+--- Runs `body` while the folder `load` writes in stands for the shipped
+--- catalogue. LuaJIT's `os.tmpname` answers under /tmp whatever TMPDIR says.
+local function as_shipped_catalogue(body)
+	local Paths = require("core.fs.engine.paths")
+	local shared, sample = Paths.shared, os.tmpname()
+	os.remove(sample)
+	local shipped = assert(sample:match("^(.*)/[^/]+$"))
+	Paths.shared = function(rel)
+		if rel == "hotstrings/data/catalogue" then return shipped end
+		return shared(rel)
+	end
+	local ok, problem = pcall(body)
+	Paths.shared = shared
+	if not ok then error(problem, 0) end
+end
+
 helpers.describe("personal file at load: a damaged line (personal-damaged-line-load)", function()
 	for _, case in ipairs(DAMAGED) do
 		helpers.it("costs only itself: " .. case.name, function()
@@ -81,7 +101,7 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 			load("personal_hotstrings.toml", content, function(catalogue, path, logged)
 				helpers.assert_eq(catalogue.committed, true, "the startup catalogue is published")
 				helpers.assert_eq(triggers(catalogue), "zzfirst,zzlast")
-				helpers.assert_true(logged:find("line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
+				helpers.assert_true(logged:find("Line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
 				helpers.assert_true(logged:find("secretword", 1, true) == nil, "the text is withheld")
 				helpers.assert_eq(read(path), content, "the file keeps its bytes")
 			end)
@@ -100,6 +120,29 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 		helpers.assert_eq(committed, false, "the same after a basic text refuses the file")
 	end)
 
+	helpers.it("tells no line that TOML accepts, whoever reads it", function()
+		local Reader = require("core.text.engine.toml_codec.reader")
+		for _, line in ipairs({ '"a" = { is_word = true }', '"a" = 5', '"a" = [1, 2]', '"a" = [\n1,\n2]', '"a" = 2026-12-29',
+			'"a" = 2026-12-29 10:20:30', '"a" = 07:32:00', '"a" = +1_000.5e-3', '"a" = 0x1F', '"a" = -inf', '"a" = nan',
+			'"a" = true # note', "# = = =", '[other.table]\na.b = 5\nkey = 5\nlist = [1]' }) do
+			local document, committed = Reader.parse_text(source(line))
+			helpers.assert_eq(committed, true, line)
+			helpers.assert_nil(document.refused_lines, line)
+		end
+	end)
+
+	helpers.it("names a damaged line of the metadata and of a table nobody reads", function()
+		local Reader = require("core.text.engine.toml_codec.reader")
+		for _, header in ipairs({ "[_meta]", "[_meta.sections]", "[_meta.sections.a]", "[_meta.section_delays]", "[other.table]" }) do
+			for _, junk in ipairs({ "broken", "delay =", "= 5", "delay = soon" }) do
+				local document, committed = Reader.parse_text(header .. "\n" .. junk .. "\n[[a]]\n" .. row("zzlast") .. "\n")
+				helpers.assert_eq(committed, true, header .. " " .. junk)
+				helpers.assert_eq(document.refused_lines, { 2 }, header .. " " .. junk)
+				helpers.assert_eq(#document.sections.a.entries, 1)
+			end
+		end
+	end)
+
 	helpers.it("shows the Studio the other hotstrings, and writes nothing", function()
 		local content = source(DAMAGED[2].line)
 		load("personal_hotstrings.toml", content, function(_, path)
@@ -114,18 +157,11 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 	end)
 
 	helpers.it("leaves a shipped file with such a line refused", function()
-		local Paths = require("core.fs.engine.paths")
-		local shared = Paths.shared
-		-- The temporary folder of the file stands for the shipped catalogue.
-		Paths.shared = function(rel)
-			if rel == "hotstrings/data/catalogue" then return (os.getenv("TMPDIR") or "/tmp") end
-			return shared(rel)
-		end
-		local ok, problem = pcall(load, "magickey.toml", source(DAMAGED[1].line), function(catalogue)
-			helpers.assert_eq(catalogue.committed, false)
-			helpers.assert_eq(#catalogue.mappings, 0)
+		as_shipped_catalogue(function()
+			load("magickey.toml", source(DAMAGED[1].line), function(catalogue)
+				helpers.assert_eq(catalogue.committed, false)
+				helpers.assert_eq(#catalogue.mappings, 0)
+			end)
 		end)
-		Paths.shared = shared
-		if not ok then error(problem, 0) end
 	end)
 end)

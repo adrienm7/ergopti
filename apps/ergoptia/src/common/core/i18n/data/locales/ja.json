@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "消去",
 	"ui_typing.maintenance_purge_title": "この指標フォルダを同期しているすべてのデバイスで、すべての指標を削除します",
 	"ui_typing.maintenance_confirm_export": "すべての指標をダウンロードフォルダにコピーしますか？",
-	"ui_typing.maintenance_confirm_purge": "すべてのデバイスですべての指標を削除しますか？元に戻せません。",
+	"ui_typing.maintenance_confirm_purge": "すべてのデバイスですべての指標を削除しますか？エクスポート済みのファイルと、以前の安全用コピーのフォルダーに残っているコピーは削除されません。元に戻せません。",
 	"ui_typing.maintenance_confirm": "確認",
 	"ui_typing.maintenance_cancel": "キャンセル",
 	"ui_typing.maintenance_pending": "最新の指標を先に保存しています…",

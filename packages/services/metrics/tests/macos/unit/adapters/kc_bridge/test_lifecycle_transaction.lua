@@ -107,17 +107,19 @@ helpers.describe("KC bridge watcher transaction", function()
 			new = function(_path, fn) watcher_callback = fn; return watcher end,
 		})
 		local saved_open = io.open
-		-- A ledger longer than one drain window leaves a continuation pending.
+		-- A ledger that grows past one drain window after the start leaves a continuation pending.
+		local lines, line = 0, "U:a\n"
 		io.open = function(_path, mode)
 			if mode == "a" then return { close = function() return true end } end
 			local served = 0
 			return {
-				seek = function() return 0 end,
+				seek = function(_, from) return (from == "end" and lines or from == "cur" and served or 0) * #line end,
+				read = function() return "\n" end,
 				close = function() return true end,
 				lines = function()
 					return function()
+						if served >= lines then return nil end
 						served = served + 1
-						if served > 300 then return nil end
 						return "U:a"
 					end
 				end,
@@ -125,6 +127,7 @@ helpers.describe("KC bridge watcher transaction", function()
 		end
 		local ok, err = pcall(function()
 			helpers.assert_eq(bridge.init({}, nil, {}, {}, function() return false end), true)
+			lines = 300
 			watcher_callback()
 		end)
 		io.open = saved_open

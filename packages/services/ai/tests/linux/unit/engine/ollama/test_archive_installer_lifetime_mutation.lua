@@ -335,3 +335,37 @@ helpers.describe("archive installer reentry", function()
 		helpers.assert_eq(f.operation.result.error, "cancelled")
 	end)
 end)
+
+helpers.describe("archive installer brief withdrawals", function()
+	--- @param refused integer Which answer of the source is the only refusal.
+	local function refusing_once(refused, change)
+		local asked = 0
+		return world(function(w)
+			w.options.authorized = function()
+				asked = asked + 1
+				return asked ~= refused
+			end
+			if change then change(w) end
+		end)
+	end
+
+	helpers.it("ends on one refusal just before a dispatch, instead of skipping that step", function()
+		local f = refusing_once(3)
+		helpers.assert_eq(f.operation.result.error, "install_source_stale")
+		helpers.assert_eq(f.operation:is_settled(), true)
+		helpers.assert_eq(#f.calls, 0)
+	end)
+
+	helpers.it("tries a refused cleanup again when the source is withdrawn before a step", function()
+		local cleanups = 0
+		local f = refusing_once(2, function(w)
+			w.files.cleanup = function()
+				cleanups = cleanups + 1
+				return cleanups > 1
+			end
+		end)
+		helpers.assert_eq(f.operation.result.error, "install_source_stale")
+		helpers.assert_eq(f.operation:is_settled(), true)
+		helpers.assert_eq(f.operation.cleanup_error, nil)
+	end)
+end)

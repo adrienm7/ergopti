@@ -35,7 +35,7 @@ M.PICTURES = "pictures"
 -- Several changes in a row are written once.
 local HISTORY_SAVE_DELAY_SEC = Timings.sec("adapters", "clipboard_history_save_delay_ms")
 -- What is decrypted before the driver breathes, in bytes, and for how long.
-local SLICE_BYTES = 32768
+local SLICE_BYTES = Timings.count("adapters", "clipboard_history_slice")
 local SLICE_PAUSE_SEC = Timings.sec("adapters", "clipboard_history_slice_pause_ms")
 -- A timer never sleeps longer: a computer's clock may be set, or it may sleep.
 local LONGEST_WAIT_SEC = Timings.sec("adapters", "clipboard_history_longest_wait_ms")

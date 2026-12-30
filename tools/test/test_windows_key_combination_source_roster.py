@@ -21,7 +21,6 @@ import types
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import IDS  # noqa: E402  (the generated path projection)
 
-OLD = "55e5aff04af27212c20872ce9d6d28af9278204f3fc2d291956027732452adae"
 OLD = "d1bcf5e58393f17740dcc4a397bf95a0e20f69cceb06ce8c71b8ad476187ec20"
 HELPER = "efbaa95b6570ddb8680d9bc9eeb76d532f0f8173de44ff4b2586987483a98ce7"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"

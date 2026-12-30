@@ -15,7 +15,7 @@ local OWNED = { "tests.support.file_system_transaction_fixture", "core.fs.adapte
 	"metrics.engine.reader.export", "metrics.engine.journal.log_manager", "metrics.engine.journal.rotation",
 	"metrics.engine.journal.sqlite_writer", "core.events.timer_scheduler", "metrics.engine.journal.timestamp", "lfs",
 	"metrics.engine.capture.physical_accounting_mode", "metrics.engine.capture.physical_wire", "metrics.engine.capture.physical_release",
-	"core.text.engine.toml_codec.record_scanner", "core.text.engine.toml_codec.key_path", "diagnostics.engine.operation_reporter", "core.text.engine.toml.reader",
+	"core.text.engine.toml_codec.record_scanner", "core.text.engine.toml_codec.damaged_line", "core.text.engine.toml_codec.key_path", "diagnostics.engine.operation_reporter", "core.text.engine.toml.reader",
 	"core.text.engine.toml_codec.reader", "core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.bom", "core.text.engine.utils_core", "core.lifecycle.engine.compat.utf8" }
 
 local function upvalue(fn, wanted)

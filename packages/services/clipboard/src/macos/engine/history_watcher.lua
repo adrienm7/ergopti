@@ -21,13 +21,12 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Ports = require("clipboard.engine.ports")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "clipboard.history"
 
 local LOOK_SEC = Timings.sec("adapters", "clipboard_history_look_ms")
-
-local PORTS = { "every", "cancel", "count", "is_own", "holder", "front", "describe", "read", "pictures", "copied" }
 
 local Watcher = {}
 Watcher.__index = Watcher
@@ -50,9 +49,7 @@ Watcher.__index = Watcher
 ---   reason, see history_pasteboard.lua; copied(content, place) }
 --- @return table watcher { start, stop }
 function M.new(ports)
-	for _, name in ipairs(PORTS) do
-		if type(ports[name]) ~= "function" then error("The clipboard watcher needs its " .. name .. " port.", 2) end
-	end
+	Ports.check("watcher", ports)
 	return setmetatable({ ports = ports, timer = nil, last = nil, secure = false }, Watcher)
 end
 

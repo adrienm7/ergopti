@@ -2124,6 +2124,19 @@ clipboard_taken_poll_ms = 2
 # AHK: clipboard/engine/watcher.ahk. LX: clipboard/engine/recorder.lua.
 clipboard_history_settle_ms = 60
 
+# Windows: how many times a copy is read again while another program holds the
+# clipboard, and the pixels of a copied bitmap encoded in one turn.
+# AHK: clipboard/engine/watcher.ahk, clipboard/adapters/picture_codec.ahk.
+clipboard_history_read_attempts = 20
+clipboard_history_band_pixels = 500000
+
+# The clipboard history of all three: the bytes in one megabyte of a setting, and
+# how much of its lines is encrypted or opened in one turn (bytes in Lua, characters
+# in AutoHotkey). Neither is a cap. AHK: clipboard/engine/history.ahk, service.ahk.
+# HS and LX: clipboard/engine/settings.lua, service.lua.
+clipboard_history_megabyte = 1048576
+clipboard_history_slice = 32768
+
 # The same history: the pause between two pieces of a copy or of a picture being
 # compressed, encrypted or decrypted, in which the keyboard is read.
 # AHK: clipboard/engine/service.ahk, store.ahk, watcher.ahk. HS and LX:

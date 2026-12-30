@@ -89,6 +89,7 @@ function loadPage(reducedMotion = false) {
 	const byId = (id) => document.getElementById(id);
 	const page = {
 		document,
+		sandbox,
 		timers,
 		byId,
 		take: () => messages.splice(0),
@@ -123,7 +124,12 @@ test('off, the page asks nothing and only offers its switch', () => {
 	const page = loadPage();
 	assert.deepEqual(page.take(), ['ready']);
 	page.receive({ on: false });
-	assert.deepEqual(page.hidden('search-area', 'credit', 'pictures'), [true, true, true]);
+	assert.deepEqual(page.hidden('choices', 'searching', 'credit', 'pictures'), [
+		true,
+		true,
+		true,
+		true
+	]);
 	assert.deepEqual(page.take(), []);
 	page.set('on', 'checked', true);
 	assert.deepEqual(page.take(), [{ session: 's1', action: 'turn', on: true }]);
@@ -239,6 +245,21 @@ test('an answer without a picture says why', () => {
 	assert.equal(page.status(), 'gif_search.key_lost');
 });
 
+test('the names of the pictures follow the texts of the page when these arrive later', () => {
+	const page = loadPage();
+	page.sandbox._i18n_strings = {};
+	page.receive().answer(200, GIPHY_ANSWER);
+	assert.equal(page.buttons()[0].getAttribute('aria-label'), 'gif_search.copy');
+	page.sandbox._i18n_strings = STRINGS;
+	dispatch(page.document, 'i18n:applied');
+	assert.deepEqual(
+		page.buttons().map((button) => button.getAttribute('aria-label')),
+		['copy Cat']
+	);
+	assert.equal(page.status(), 'pictures: 1');
+	assert.deepEqual(page.take(), [], 'nothing is asked again');
+});
+
 test('a state redrawn asks nothing twice; another site or choice asks again', () => {
 	const page = openPage();
 	page.take();
@@ -280,7 +301,7 @@ test('Escape and the button close, and a state of another session changes nothin
 	const page = openPage();
 	page.take();
 	page.tell({ session: 's2', on: false });
-	assert.equal(page.byId('search-area').hidden, false);
+	assert.deepEqual(page.hidden('choices', 'searching'), [false, false]);
 	dispatch(page.document, 'keydown', { key: 'Escape', isComposing: true });
 	dispatch(page.document, 'keydown', { key: 'Escape' });
 	dispatch(page.byId('close'), 'click');

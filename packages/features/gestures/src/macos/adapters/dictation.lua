@@ -27,7 +27,7 @@ local LOG = "gestures.dictation"
 -- What AppKit names the item that starts dictation.
 local ITEM_IDENTIFIER = "startDictation:"
 -- The first menu of a menu bar is the Apple menu, the system's own.
-local FIRST_OWN_MENU = 2
+local FIRST_OWN_MENU = 2 -- system-api: the place AppKit gives the first menu of an application
 
 --- Reads one attribute; an error is an absent answer.
 --- @param element userdata|table

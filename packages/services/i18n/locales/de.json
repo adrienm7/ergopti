@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "Löschen",
 	"ui_typing.maintenance_purge_title": "Alle Metriken auf jedem Gerät löschen, das diesen Metrikordner synchronisiert",
 	"ui_typing.maintenance_confirm_export": "Alle Metriken in den Ordner „Downloads“ kopieren?",
-	"ui_typing.maintenance_confirm_purge": "Alle Metriken auf jedem Gerät löschen? Dies kann nicht rückgängig gemacht werden.",
+	"ui_typing.maintenance_confirm_purge": "Alle Metriken auf jedem Gerät löschen? Bereits exportierte Dateien und Kopien in einem früheren Ordner der Sicherheitskopie werden nicht gelöscht. Dies kann nicht rückgängig gemacht werden.",
 	"ui_typing.maintenance_confirm": "Bestätigen",
 	"ui_typing.maintenance_cancel": "Abbrechen",
 	"ui_typing.maintenance_pending": "Die neuesten Metriken werden zuerst gespeichert…",

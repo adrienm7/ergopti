@@ -112,21 +112,21 @@ function M.new(ports)
 	--- Reads the key.
 	--- @param done function Receives its raw bytes, or nil and why.
 	function keys.get(done)
-		if not require("clipboard.adapters.history_cipher").available() then return done(nil, "no OpenSSL library") end
+		if not require("clipboard.adapters.history_cipher").available() then return done(nil, "cipher_unavailable") end
 		if not has_command(TokenStore.TOOL) then return done(nil, TokenStore.TOOL_MISSING) end
 		probe(PROBE_TIMEOUT_MS, function(state)
-			if state == "locked" then return done(nil, "the keyring is locked") end
+			if state == "locked" then return done(nil, "keyring_locked") end
 			if state == "none" then return done(nil, TokenStore.NO_KEYRING) end
 			run(arguments("lookup"), nil, function(status, output, complaint)
 				if status == 0 then
 					local key = Aes.decode_base64((output:gsub("%s+$", "")))
-					return done(key, not key and "the stored key is unreadable" or nil)
+					return done(key, not key and "key_unreadable" or nil)
 				end
-				if status ~= 1 or complaint ~= "" then return done(nil, "the key store refused") end
+				if status ~= 1 or complaint ~= "" then return done(nil, "key_store_refused") end
 				-- Silent: no such key, or a keyring that will not say it is locked.
 				run(arguments("search"), nil, function(searched, found)
-					if searched ~= 0 then return done(nil, "the key store refused") end
-					if ("\n" .. found):find("\n[/", 1, true) then return done(nil, "the keyring is locked") end
+					if searched ~= 0 then return done(nil, "key_store_refused") end
+					if ("\n" .. found):find("\n[/", 1, true) then return done(nil, "keyring_locked") end
 					done(nil, "absent")
 				end)
 			end)

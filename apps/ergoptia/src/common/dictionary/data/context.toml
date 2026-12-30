@@ -96,6 +96,10 @@ margin_grouped = { quiet = 60, normal = 50, eager = 45 }
 margin_kept = { quiet = 0, normal = 0, eager = 0 }
 # They win over an unlike word that fits this much better.
 homophone_ahead = 8
+# How many words back the subject of a verb is looked for, and the most words the
+# name of a subject holds (« elle_est »).
+subject_reach = 3
+subject_words = 4
 # And over the same word with its accents by this much (« tu mange » is « tu
 # manges », not « mangé »).
 margin_form = { quiet = 32, normal = 24, eager = 18 }

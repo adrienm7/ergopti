@@ -639,7 +639,7 @@ WIGetAll() {
 ; Whether this script shows a menu now: its thread is in Windows' own menu loop.
 ; @return {Boolean}
 WIThreadInMenuMode() {
-	static GUI_INMENUMODE := 0x4
+	static GUI_INMENUMODE := 0x4 ; system-api: a flag of GUITHREADINFO
 	; GUITHREADINFO: its size, then its flags (see WIGetFocusedControlToken).
 	Info := Buffer(8 + 6 * A_PtrSize + 16, 0)
 	NumPut("UInt", Info.Size, Info)

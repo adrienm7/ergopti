@@ -21,7 +21,6 @@
 #Requires AutoHotkey v2.0
 
 ; What is decrypted before the driver breathes, in characters.
-global CLIPBOARD_HISTORY_SLICE_CHARS := 32768
 
 
 
@@ -192,11 +191,11 @@ class ClipboardHistoryService {
 
 	; One slice of the file, and the next one after a pause.
 	_LoadSlice(Run) {
-		global CLIPBOARD_HISTORY_SLICE_CHARS
+		Most := TimingsGet("adapters", "clipboard_history_slice")
 		if Run.generation != this.Generation
 			return
 		Done := 0
-		while Run.at <= Run.lines.Length && Done < CLIPBOARD_HISTORY_SLICE_CHARS {
+		while Run.at <= Run.lines.Length && Done < Most {
 			Line := Run.lines[Run.at]
 			Run.at += 1, Done += StrLen(Line)
 			if Line == ""

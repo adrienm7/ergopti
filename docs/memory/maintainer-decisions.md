@@ -5277,6 +5277,18 @@ on every system, or `phone_parity.toml` says why it cannot.
 
 Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
 
+## The computers have one word engine, learn at first and wait for their words (2026-12-29)
+
+The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
+
+- The older dictionaries of the computers are removed as soon as the Windows word engine host is delivered, without
+  waiting for trials on real machines.
+- While the words of a language download, the computer corrects nothing and the menu says that they are coming.
+- The words typed are learned at first, like on the phone, never those of a password field, with a switch in the menu
+  (`hotstrings.dictionary.learn`).
+
+Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.
+
 ## Shared first: one Rust core, data generated, adapters only (2026-12-27)
 
 The maintainer decided (18:55 to 19:44 Paris): nothing is written twice. A system folder (`src/windows`, `src/macos`,
@@ -5290,15 +5302,3 @@ shared cases; each library's size is measured, then held by a ratchet that only 
 and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
 `shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
 a system folder.
-
-## The computers have one word engine, learn at first and wait for their words (2026-12-29)
-
-The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
-
-- The older dictionaries of the computers are removed as soon as the Windows word engine host is delivered, without
-  waiting for trials on real machines.
-- While the words of a language download, the computer corrects nothing and the menu says that they are coming.
-- The words typed are learned at first, like on the phone, never those of a password field, with a switch in the menu
-  (`hotstrings.dictionary.learn`).
-
-Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.

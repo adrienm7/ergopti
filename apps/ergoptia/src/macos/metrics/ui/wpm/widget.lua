@@ -726,6 +726,12 @@ function M.start(show_graph)
 			update_widget(generation)
 		end)
 	end, debug.traceback)
+	if generation ~= _generation then
+		-- A start ordered from the refusal's own log line runs by now: its timer
+		-- and its generation stay, only this candidate is given back
+		pcall(TimerScheduler.cancel, timer_candidate)
+		return false
+	end
 	if type(timer_candidate) == "table" then _timer = timer_candidate end
 	if not timer_ok or type(timer_candidate) ~= "table" or timer_committed ~= true then
 		_generation = _generation + 1

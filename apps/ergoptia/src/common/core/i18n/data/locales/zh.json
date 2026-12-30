@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "清除",
 	"ui_typing.maintenance_purge_title": "在同步此指标文件夹的每台设备上删除所有指标",
 	"ui_typing.maintenance_confirm_export": "将所有指标复制到“下载”文件夹？",
-	"ui_typing.maintenance_confirm_purge": "在每台设备上删除所有指标？此操作无法撤销。",
+	"ui_typing.maintenance_confirm_purge": "在每台设备上删除所有指标？已导出的文件不会被删除。以前的安全副本文件夹中的副本也会保留。此操作无法撤销。",
 	"ui_typing.maintenance_confirm": "确认",
 	"ui_typing.maintenance_cancel": "取消",
 	"ui_typing.maintenance_pending": "正在先保存最新的指标…",

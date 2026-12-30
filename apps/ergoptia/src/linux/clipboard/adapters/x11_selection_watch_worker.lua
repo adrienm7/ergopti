@@ -20,7 +20,7 @@ local M = {}
 local PARENT_DEATH_SIGNAL, KILL = 1, 9
 -- SetSelectionOwner, SelectionWindowDestroy and SelectionClientClose. The last
 -- two mean that the clipboard is empty, which nothing keeps.
-local OWNER_CHANGES = 1
+local OWNER_CHANGES = 1 -- system-api: XFixesSetSelectionOwnerNotifyMask
 
 local DECLARATIONS = [[
 typedef struct _XDisplay ErgoptiClipDisplay;
@@ -81,7 +81,7 @@ if type(arg) == "table" and type(arg[0]) == "string"
 		return io.stdout:write(line, "\n") ~= nil and io.stdout:flush() ~= nil
 	end
 	local _, detail = pcall(M.run, arg[1], arg[2], tonumber(arg[3]), emit)
-	io.stderr:write("X11 clipboard watch stopped: " .. tostring(detail) .. "\n")
+	io.stderr:write("clipboard watch: " .. tostring(detail) .. "\n")
 	os.exit(1)
 end
 

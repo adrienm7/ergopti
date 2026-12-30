@@ -26,8 +26,6 @@ final class Subjects {
 	/** What noun_subjects calls a noun whose article tells no gender, alone and in the plural. */
 	private static final String GENDERLESS = "@";
 	private static final String GENDERLESS_PLURAL = "@s";
-	/** The most words one of these names holds. */
-	static final int LONGEST = Limits.SUBJECT_LONGEST;
 	private static final List<String> PLURALS = Arrays.asList("s", "x");
 
 	/**
@@ -109,9 +107,12 @@ final class Subjects {
 
 	private final Map<String, Language> languages = new HashMap<String, Language>();
 	private final Letters letters;
+	/** The most words the name of a subject holds. */
+	private final int longest;
 
 	Subjects(Rules rules, Collection<Vocabulary> vocabularies, Letters letters) {
 		this.letters = letters;
+		longest = rules.number("correction.subject_words");
 		for (Vocabulary vocabulary : vocabularies) {
 			languages.put(vocabulary.language, new Language(rules, "languages." + vocabulary.language + "."));
 		}
@@ -168,11 +169,11 @@ final class Subjects {
 	 */
 	String[] names(Vocabulary vocabulary, Context context, int at) {
 		Set<String> negations = languages.get(vocabulary.language).negations;
-		String[] names = new String[LONGEST];
+		String[] names = new String[longest];
 		String name = context.back(at);
 		int found = 0;
 		names[found++] = name;
-		for (int i = at + 1; found < LONGEST; i++) {
+		for (int i = at + 1; found < longest; i++) {
 			String word = context.back(i);
 			if (word.isEmpty()) break;
 			if (negations.contains(word)) continue;

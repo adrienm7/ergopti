@@ -18,13 +18,13 @@
 		<header>
 			<h1 data-i18n="gif_search.title"></h1>
 			<p class="note" data-i18n="gif_search.intro"></p>
+		</header>
+		<main>
 			<p class="choice">
 				<input type="checkbox" id="on" />
 				<label for="on" data-i18n="gif_search.turn_on"></label>
 			</p>
-		</header>
-		<main id="search-area" hidden>
-			<section role="region" aria-labelledby="site-label">
+			<section role="region" id="choices" class="card" aria-labelledby="site-label" hidden>
 				<p class="field">
 					<label id="site-label" for="site" data-i18n="gif_search.site"></label>
 					<select id="site"></select>
@@ -54,13 +54,21 @@
 					<label for="still" data-i18n="gif_search.still"></label>
 				</p>
 			</section>
-			<form id="searching" class="field" role="search" novalidate>
+			<form
+				id="searching"
+				class="card search"
+				role="search"
+				aria-labelledby="words-label"
+				novalidate
+				hidden
+			>
 				<label id="words-label" for="words"></label>
 				<input type="search" id="words" autocomplete="off" spellcheck="false" />
+				<button type="submit" data-i18n="common.search"></button>
 			</form>
+			<p id="status" class="status" role="status" aria-live="polite"></p>
+			<ul id="pictures" class="pictures" hidden></ul>
 		</main>
-		<p id="status" class="status" role="status" aria-live="polite"></p>
-		<ul id="pictures" class="pictures" hidden></ul>
 		<footer class="bar">
 			<button type="button" id="credit" hidden></button>
 			<button type="button" id="close" data-i18n="common.close"></button>

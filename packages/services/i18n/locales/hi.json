@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "साफ़ करें",
 	"ui_typing.maintenance_purge_title": "इस मेट्रिक्स फ़ोल्डर को सिंक करने वाले हर डिवाइस पर सभी मेट्रिक्स मिटाएँ",
 	"ui_typing.maintenance_confirm_export": "सभी मेट्रिक्स डाउनलोड फ़ोल्डर में कॉपी करें?",
-	"ui_typing.maintenance_confirm_purge": "हर डिवाइस पर सभी मेट्रिक्स मिटाएँ? इसे पूर्ववत नहीं किया जा सकता।",
+	"ui_typing.maintenance_confirm_purge": "हर डिवाइस पर सभी मेट्रिक्स मिटाएँ? पहले से निर्यात की गई फ़ाइलें और सुरक्षा प्रति के पुराने फ़ोल्डर में बची प्रतियाँ नहीं मिटाई जातीं। इसे पूर्ववत नहीं किया जा सकता।",
 	"ui_typing.maintenance_confirm": "पुष्टि करें",
 	"ui_typing.maintenance_cancel": "रद्द करें",
 	"ui_typing.maintenance_pending": "पहले नवीनतम मेट्रिक्स सहेजे जा रहे हैं…",

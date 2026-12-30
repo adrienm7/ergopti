@@ -17,13 +17,12 @@
 
 local M = {}
 
+local Ports = require("clipboard.engine.ports")
 local Session = require("clipboard.engine.page_session")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = Session.APP_ID
 local MILLISECONDS = 1000
-
-local PORTS = { "later", "destination", "insert", "copy", "keys", "base64", "close" }
 
 --- Pastes once the window closed and the focus went back.
 --- @param ports table
@@ -95,9 +94,7 @@ end
 --- @return function open Opens the history, or brings forward the window already
 ---   open; returns whether it did.
 function M.opener(ports)
-	for _, name in ipairs(PORTS) do
-		if type(ports[name]) ~= "function" then error("The clipboard history window needs « " .. name .. " ».", 2) end
-	end
+	Ports.check("window", ports)
 	return function()
 		local service, rules, clean = ports.owner.service()
 		if not service then

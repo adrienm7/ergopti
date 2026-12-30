@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "مسح",
 	"ui_typing.maintenance_purge_title": "حذف كل المقاييس على كل جهاز يزامن مجلد المقاييس هذا",
 	"ui_typing.maintenance_confirm_export": "نسخ كل المقاييس إلى مجلد التنزيلات؟",
-	"ui_typing.maintenance_confirm_purge": "حذف كل المقاييس على كل جهاز؟ لا يمكن التراجع عن ذلك.",
+	"ui_typing.maintenance_confirm_purge": "حذف كل المقاييس على كل جهاز؟ لن تُحذف الملفات التي سبق تصديرها ولا النسخ الباقية في مجلد قديم لنسخة الأمان. لا يمكن التراجع عن ذلك.",
 	"ui_typing.maintenance_confirm": "تأكيد",
 	"ui_typing.maintenance_cancel": "إلغاء",
 	"ui_typing.maintenance_pending": "جارٍ حفظ أحدث المقاييس أولًا…",

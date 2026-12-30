@@ -24,7 +24,6 @@ local Logger = require("core.logger.engine.shim")
 local Utils = require("core.text.engine.utils_core")
 
 local LOG = "keyboard.gifs"
-local HTTP_OK = 200
 
 M.APP_ID = "gif_search"
 M.BRIDGE_NAME = "gif_search_bridge"
@@ -47,14 +46,28 @@ Session.__index = Session
 -- ===================================
 -- ===================================
 
+--- Whether a page names one whole address of the scheme.
+--- @param address any
+--- @param scheme string
+--- @return boolean
+local function is_whole_address(address, scheme)
+	return type(address) == "string" and address:sub(1, #scheme) == scheme and address:match("^%S+$", #scheme + 1) ~= nil
+end
+
 --- What a picture is, by its first bytes: a site may answer with a page instead.
 --- @param bytes string
+--- @param catalog table gif_sites.json.
 --- @return string|nil kind "gif", "webp", "png" or "jpeg".
-function M.kind_of(bytes)
-	if bytes:match("^GIF8[79]a") then return "gif" end
-	if bytes:sub(1, 4) == "RIFF" and bytes:sub(9, 12) == "WEBP" then return "webp" end
-	if bytes:sub(1, 8) == "\137PNG\r\n\26\n" then return "png" end
-	return bytes:sub(1, 3) == "\255\216\255" and "jpeg" or nil
+function M.kind_of(bytes, catalog)
+	local start = bytes:sub(1, catalog.picture_start_bytes):gsub(".", function(byte)
+		return string.format("%02x", byte:byte())
+	end)
+	for _, picture in ipairs(catalog.pictures) do
+		for _, known in ipairs(picture.starts) do
+			if start:find(known) then return picture.kind end
+		end
+	end
+	return nil
 end
 
 
@@ -209,7 +222,7 @@ end
 function Session:fetch(purpose, address, done)
 	self.ports.fetch(purpose, address, function(status, body)
 		if self.closed then return end
-		local whole = status == HTTP_OK and type(body) == "string" and #body <= self.ports.catalog.limits.bytes[purpose]
+		local whole = status == self.ports.catalog.answered and type(body) == "string" and #body <= self.ports.catalog.limits.bytes[purpose]
 		done(status, whole and body or "")
 	end)
 end
@@ -225,7 +238,7 @@ function Session:search(site, words, number)
 			return self:tell({ session = self.token, answer = { number = number, status = 0, body = "", key_lost = true } })
 		end
 		self:fetch("search", self:address(site, key, words), function(status, body)
-			if status ~= HTTP_OK then Logger.info(LOG, "%s answered a search with HTTP %d.", site.name, status) end
+			if status ~= self.ports.catalog.answered then Logger.info(LOG, "%s answered a search with HTTP %d.", site.name, status) end
 			self:tell({ session = self.token, answer = { number = number, status = status, body = body } })
 		end)
 	end)
@@ -236,7 +249,7 @@ end
 --- @param number number The page's number for this picture.
 function Session:take(address, number)
 	self:fetch("picture", address, function(status, body)
-		local kind = M.kind_of(body)
+		local kind = M.kind_of(body, self.ports.catalog)
 		local copied = kind ~= nil and self.ports.copy(body, kind)
 		if not copied then Logger.warn(LOG, "A picture did not reach the clipboard (HTTP %d, %s).", status, kind or "no picture") end
 		self:tell({ session = self.token, taken = { number = number, ok = copied } })
@@ -279,7 +292,7 @@ local ACTIONS = {
 		end
 	end,
 	take = function(self, message)
-		if self.choices.on and type(message.address) == "string" and message.address:match("^https://%S+$") then
+		if self.choices.on and is_whole_address(message.address, self.ports.catalog.picture_scheme) then
 			self:take(message.address, message.number)
 		end
 	end,

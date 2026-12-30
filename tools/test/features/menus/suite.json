@@ -204,7 +204,7 @@
 		},
 		{
 			"id": "js-0150",
-			"ordinal": 160,
+			"ordinal": 161,
 			"name": "menu labels single source (shared labels.lua consumed by macOS)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-labels-single-source.cjs"],
@@ -228,7 +228,7 @@
 		},
 		{
 			"id": "js-0275",
-			"ordinal": 288,
+			"ordinal": 289,
 			"name": "dynamic hotstrings menu labels (resolver bridge + locale keys)",
 			"cmd": "node",
 			"args": ["tools/test/test-dynamic-hotstrings-menu-labels.cjs"],
@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "menu-no-duplicate-actions",
-			"ordinal": 694,
+			"ordinal": 695,
 			"name": "every tray action has one place, and Ergopti Studio precedes the layout menu (menu-no-duplicate-actions)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-no-duplicate-actions.cjs"],
@@ -309,7 +309,7 @@
 		},
 		{
 			"id": "menu-settings-help-review",
-			"ordinal": 721,
+			"ordinal": 722,
 			"name": "every tray setting row is reviewed for help text, self-explained or needing help with its reason (WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-settings-help-review.cjs"],

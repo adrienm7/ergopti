@@ -14,6 +14,7 @@
 local M = {}
 
 local Literal = require("core.fs.engine.sqlite.literal")
+local Queries = require("metrics.engine.queries")
 local sqlite3 = require("hs.sqlite3")
 
 --- @return integer count Tables named meta.
@@ -37,6 +38,15 @@ local function holds_nothing(db, code, key)
 		return db:exec("SELECT length(value) FROM meta WHERE key='" .. Literal.escape(key) .. "';") == sqlite3.CORRUPT
 	end
 	return code == sqlite3.ERROR and meta_tables(db) == 0
+end
+
+--- Writes a meta row, created when it is absent.
+--- @param db table An open cache.
+--- @param key string
+--- @param value string
+--- @return boolean stored
+function M.set(db, key, value)
+	return db:exec(Queries.render("meta.set", "native", { key = key, value = value })) == sqlite3.OK
 end
 
 --- Changes a meta row. An absent row is not created.

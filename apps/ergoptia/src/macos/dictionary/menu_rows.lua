@@ -48,7 +48,7 @@ end
 --- @param render_ctx table The renderer's context, filled in place.
 --- @param ctx table Menu context.
 local function fill(render_ctx, ctx)
-	SharedRows.own_tables(render_ctx, ctx)
+	SharedRows.own_parts(render_ctx, ctx)
 	SharedRows.build(render_ctx, {
 		t = i18n.get,
 		paths = DictionaryLayer.SETTING,

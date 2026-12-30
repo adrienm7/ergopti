@@ -15,8 +15,11 @@
 local M = {}
 
 local Keys = require("settings.engine.keys").KEY
+local Timings = require("core.timing.engine.timings")
 
-local MEGABYTE = 1048576
+local MEGABYTE = Timings.count("adapters", "clipboard_history_megabyte")
+-- The most bytes one character takes in UTF-8.
+local LONGEST_CHARACTER = 4
 
 -- What the rules call each setting, and what one unit of the setting weighs.
 local NAMES = {
@@ -49,6 +52,11 @@ function M.read(read)
 	end
 	return read(Keys.CLIPBOARD_HISTORY_ENABLED) == true, settings, read(Keys.CLIPBOARD_CLEAN_LINKS) == true
 end
+
+--- The most bytes a text the user lets in takes.
+--- @param longest integer Its most characters.
+--- @return integer
+function M.text_bytes(longest) return longest * LONGEST_CHARACTER end
 
 --- A whole number with its thousands apart, as the menu's choices write it.
 local function grouped(value)

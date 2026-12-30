@@ -2061,6 +2061,7 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
+				"codeLongest": ["number"],
 				"codeMinutes": ["list"],
 				"codeMinutes[]": ["table"],
 				"codeMinutes[].count": ["number"],
@@ -2091,6 +2092,11 @@
 				"lengths[].name": ["string"],
 				"longest": ["number"],
 				"longestName": ["number"],
+				"meaning": ["table"],
+				"meaning.likeOthers": ["number"],
+				"meaning.never": ["number"],
+				"meaning.nothing": ["number"],
+				"meaning.unlimited": ["number"],
 				"most": ["number"],
 				"parts": ["list"],
 				"partsMost": ["number"],
@@ -2409,12 +2415,8 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
-				"conjugation": ["table"],
-				"conjugation.reach": ["number"],
 				"score": ["table"],
-				"score.whole": ["number"],
-				"subject": ["table"],
-				"subject.longest": ["number"]
+				"score.whole": ["number"]
 			}
 		},
 		"dictionary-context-rules": {
@@ -2565,6 +2567,8 @@
 				"correction.min_score_far_before": ["number"],
 				"correction.min_stem": ["number"],
 				"correction.min_word_length": ["number"],
+				"correction.subject_reach": ["number"],
+				"correction.subject_words": ["number"],
 				"detection": ["table"],
 				"detection.max_cost": ["number"],
 				"detection.unknown": ["number"],
@@ -3090,9 +3094,13 @@
 				"additional_scan_max_depth": ["number"],
 				"backup_infix": ["string"],
 				"component_separator": ["string"],
+				"damaged_lines_log": ["string"],
+				"damaged_lines_told_max": ["number"],
 				"extension": ["string"],
 				"label_separator": ["string"],
 				"namespace": ["string"],
+				"readable_texts_kept": ["number"],
+				"value_pattern": ["string"],
 				"version": ["number"]
 			}
 		},
@@ -3733,6 +3741,7 @@
 		"keyboard-gif-sites": {
 			"version": 1,
 			"shape": {
+				"answered": ["number"],
 				"comment": ["string"],
 				"defaults": ["table"],
 				"defaults.on": ["boolean"],
@@ -3745,6 +3754,13 @@
 				"limits.bytes.search": ["number"],
 				"limits.timeout_ms": ["number"],
 				"picture_name": ["string"],
+				"picture_scheme": ["string"],
+				"picture_start_bytes": ["number"],
+				"pictures": ["list"],
+				"pictures[]": ["table"],
+				"pictures[].kind": ["string"],
+				"pictures[].starts": ["list"],
+				"pictures[].starts[]": ["string"],
 				"sites": ["list"],
 				"sites[]": ["table"],
 				"sites[].credit": ["string"],
@@ -4277,6 +4293,9 @@
 				"backup.retry_seconds": ["number"],
 				"backup.state_file": ["string"],
 				"backup.vault_locked": ["string"],
+				"clipboard": ["table"],
+				"clipboard.encryption_context": ["string"],
+				"clipboard.proof_context": ["string"],
 				"device": ["table"],
 				"device.copy_file": ["string"],
 				"device.entry_id": ["string"],

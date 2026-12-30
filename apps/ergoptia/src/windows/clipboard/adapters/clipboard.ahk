@@ -1200,7 +1200,7 @@ _CB_FormatBytes(Format, Most, Before := 0) {
 ; https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats#cloud-clipboard-and-clipboard-history-formats
 ; @returns {Boolean}
 _CB_IsExcludedFromHistory() {
-	for Name in ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"] {
+	for Name in ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"] { ; system-api: clipboard formats
 		if DllCall("User32\IsClipboardFormatAvailable", "UInt", _CB_FormatNamed(Name), "Int")
 			return true
 	}

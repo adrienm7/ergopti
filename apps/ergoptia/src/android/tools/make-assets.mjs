@@ -302,11 +302,15 @@ function styles() {
 
 /** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
 function rules() {
-	for (const file of ['common/charset.txt', 'languages/context.toml'])
-		fs.copyFileSync(
-			feature('dictionary/catalog', file),
-			path.join(ASSETS, 'words', path.basename(file))
-		);
+	fs.copyFileSync(
+		feature('dictionary/catalog/common/charset.txt'),
+		path.join(ASSETS, 'words', 'charset.txt')
+	);
+	// The comments explain the rules to who writes them: the phone would only carry them.
+	fs.writeFileSync(
+		path.join(ASSETS, 'words', 'context.toml'),
+		read(feature('dictionary/catalog/languages/context.toml')).replace(/^(?:#.*)?\n/gm, '')
+	);
 	for (const [language, name] of Object.entries(publishedWords.LANGUAGES))
 		fs.copyFileSync(
 			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),

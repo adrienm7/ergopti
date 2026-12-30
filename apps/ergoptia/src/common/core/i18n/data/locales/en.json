@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "Purge",
 	"ui_typing.maintenance_purge_title": "Erase every metric on every device that syncs this metrics folder",
 	"ui_typing.maintenance_confirm_export": "Copy every metric into your Downloads folder?",
-	"ui_typing.maintenance_confirm_purge": "Erase every metric on every device? This cannot be undone.",
+	"ui_typing.maintenance_confirm_purge": "Erase every metric on every device? Files already exported and copies left in a former safety copy folder are not erased. This cannot be undone.",
 	"ui_typing.maintenance_confirm": "Confirm",
 	"ui_typing.maintenance_cancel": "Cancel",
 	"ui_typing.maintenance_pending": "Saving the latest metrics first…",

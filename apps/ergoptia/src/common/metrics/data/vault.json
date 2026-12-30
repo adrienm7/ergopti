@@ -1,5 +1,5 @@
 {
-	"_description": "The constants of the metrics vault, of the statistics transfer file and of the statistics copy, for the three drivers. The strings and sizes under envelope, recovery, file and transfer are formats already on disk: a change needs a new version of the format they belong to. Change this file, then run npm run gen.",
+	"_description": "The constants of the metrics vault, of the statistics transfer file and of the statistics copy, for the three drivers, and what the clipboard history of Linux derives its keys with. The strings and sizes under envelope, clipboard, recovery, file and transfer are formats already on disk: a change needs a new version of the format they belong to. Change this file, then run npm run gen.",
 	"envelope": {
 		"marker": "ergopti-enc-v2",
 		"mac_context": "ergopti-vault-mac-v1",
@@ -8,6 +8,10 @@
 		"key_bytes": 32,
 		"iv_bytes": 16,
 		"mac_bytes": 32
+	},
+	"clipboard": {
+		"encryption_context": "ergopti clipboard history encryption",
+		"proof_context": "ergopti clipboard history proof"
 	},
 	"recovery": {
 		"bytes": 20,

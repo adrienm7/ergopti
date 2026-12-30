@@ -271,7 +271,7 @@ ios = { status = "could", reason = "The typography rules of the computer are not
 
 [rules."hotstrings.typography.spaces"]
 android = { status = "have", evidence = "android/Extras.java#The no-break space that French puts between a word and this sign" }
-ios = { status = "partial", evidence = "ios/core/AutomaticSpace.swift#inFrench: Whether French is written", reason = "The space added after a word stays before these signs in French alone; it is not made a no-break one." }
+ios = { status = "partial", evidence = "ios/core/AutomaticSpace.swift#as in France", reason = "The space added after a word stays before these signs in French alone; it is not made a no-break one." }
 
 # ----- AI prediction -----
 
@@ -966,7 +966,7 @@ android = { status = "have", evidence = "android/Clavier.java#private boolean qu
 ios = { status = "could", reason = "A button in the bar that stops corrections, capitals and added spaces." }
 
 [rules."sg_actions.learned_words"]
-android = { status = "have", evidence = "android/WordsPage.java#Chercher un mot appris" }
+android = { status = "have", evidence = "android/WordsPage.java#Shared.Texts.WORDS_SEARCH" }
 ios = { status = "have", evidence = "ios/app/LearnedView.swift#LearnedView" }
 
 [rules."sg_actions.gif_search"]
@@ -1381,7 +1381,7 @@ linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_featur
 [phone_features."words.learned"]
 title = "The page of the learned words"
 computer_path = "sg_actions.learned_words"
-android = { status = "have", evidence = "android/WordsPage.java#Chercher un mot appris" }
+android = { status = "have", evidence = "android/WordsPage.java#Shared.Texts.WORDS_SEARCH" }
 ios = { status = "have", evidence = "ios/app/LearnedView.swift#LearnedView" }
 windows = { status = "have", evidence = "windows/gestures/engine/actions.ahk#learned_words" }
 macos = { status = "have", evidence = "macos/shortcuts/engine/actions/own_features.lua#learned_words" }
@@ -1449,7 +1449,7 @@ linux = { status = "could", reason = "The rules are shared (learned_addresses.lu
 title = "The space before « ? ! : ; » follows the language"
 computer_path = "hotstrings.typography.spaces"
 android = { status = "have", evidence = "android/Extras.java#The no-break space that French puts between a word and this sign" }
-ios = { status = "partial", evidence = "ios/core/AutomaticSpace.swift#inFrench: Whether French is written", reason = "The space added after a word stays before these signs in French alone; it is not made a no-break one." }
+ios = { status = "partial", evidence = "ios/core/AutomaticSpace.swift#as in France", reason = "The space added after a word stays before these signs in French alone; it is not made a no-break one." }
 windows = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
 macos = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
 linux = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
@@ -1553,8 +1553,6 @@ ios = { status = "have", evidence = "ios/core/Glide.swift#final class Glide" }
 windows = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
 macos = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
 linux = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
-
-# ----- What the phones have of their own -----
 
 [phone_features."touch.big_keys"]
 title = "Boards of big keys: a touch, a slide, groups of letters found by the dictionaries"

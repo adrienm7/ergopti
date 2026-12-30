@@ -248,6 +248,17 @@ local function ask(call, ...)
 	return answer[1], answer[2]
 end
 
+helpers.describe("clipboard history cipher: what is already on the disk", function()
+	helpers.it("opens a line an earlier version sealed", function()
+		-- Computed apart from the driver, with the contexts the first version derived its keys with.
+		local sealed = "AAECAwQFBgcICQoLDA0ODzYJys5dXkVMrUfKWcXHzbfD8wNsPEftaWz+eX9JyyUpKrX8id2LOCu+30aM"
+			.. "xrhFtuymdEOdYj6/NJX8l4YMTKs="
+		local key = {}
+		for byte = 0, 31 do key[#key + 1] = string.char(byte) end
+		helpers.assert_eq(Cipher.new(table.concat(key)).open(sealed), "kept since the first version")
+	end)
+end)
+
 helpers.describe("clipboard history key", function()
 	helpers.it("keeps the key in the store, and shows it to nobody on the way", function()
 		in_folder(function(root)

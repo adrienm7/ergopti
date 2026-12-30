@@ -5735,7 +5735,7 @@
 	"ui_typing.maintenance_purge": "Vymazat",
 	"ui_typing.maintenance_purge_title": "Smazat všechny metriky na každém zařízení, které synchronizuje tuto složku metrik",
 	"ui_typing.maintenance_confirm_export": "Zkopírovat všechny metriky do složky Stažené soubory?",
-	"ui_typing.maintenance_confirm_purge": "Smazat všechny metriky na každém zařízení? Tuto akci nelze vrátit.",
+	"ui_typing.maintenance_confirm_purge": "Smazat všechny metriky na každém zařízení? Již exportované soubory a kopie ponechané v dřívější složce bezpečnostní kopie se nesmažou. Tuto akci nelze vrátit.",
 	"ui_typing.maintenance_confirm": "Potvrdit",
 	"ui_typing.maintenance_cancel": "Zrušit",
 	"ui_typing.maintenance_pending": "Nejprve se ukládají nejnovější metriky…",
