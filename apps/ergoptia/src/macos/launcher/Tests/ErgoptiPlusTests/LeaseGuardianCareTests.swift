@@ -250,8 +250,18 @@ final class LeaseGuardianCareTests: XCTestCase {
 		XCTAssertEqual(setrlimit(RLIMIT_NOFILE, &low), 0)
 		var fill: [Int32] = []
 		while case let next = Darwin.open("/dev/null", O_RDONLY | O_CLOEXEC), next >= 0 { fill.append(next) }
-		Darwin.close(fill.removeLast())
-		let status = PosixGuardianLaunchctlRunner(program: "/bin/sh", timeout: 20).exitStatus(arguments: ["-c", "exit 7"])
+		// Another thread may take that one number for an instant, so it is given again.
+		var status: Int32?
+		for _ in 1...5 where status == nil {
+			Darwin.close(fill.removeLast())
+			status = PosixGuardianLaunchctlRunner(program: "/bin/sh", timeout: 20).exitStatus(arguments: ["-c", "exit 7"])
+			var last: Int32 = -1
+			LeaseGuardianFixture.until("the number is taken back") {
+				if last < 0 { last = Darwin.open("/dev/null", O_RDONLY | O_CLOEXEC) }
+				return last >= 0
+			}
+			fill.append(last)
+		}
 		fill.forEach { Darwin.close($0) }
 		XCTAssertEqual(setrlimit(RLIMIT_NOFILE, &limit), 0)
 		XCTAssertEqual(status, 7)

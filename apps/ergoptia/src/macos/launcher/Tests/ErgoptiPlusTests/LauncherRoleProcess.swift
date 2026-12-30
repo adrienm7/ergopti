@@ -22,11 +22,12 @@ final class LauncherRoleProcess {
 	/// - Parameters:
 	///   - arguments: What follows the program's name.
 	///   - name: The program's name when it is not its own path.
+	///   - withoutInput: Starts it with no standard input at all.
 	///   - socket: Gives it a socket at descriptor 3, the one the test then talks through.
 	///   - errors: The file its error output goes to.
 	///   - place: Another copy of the launcher to start, for a role that looks at its own bundle.
 	///   - changes: Variables added to the test's own environment.
-	init(_ arguments: [String], named name: String? = nil, socket: Bool = false, errors: String? = nil, at place: String? = nil,
+	init(_ arguments: [String], named name: String? = nil, withoutInput: Bool = false, socket: Bool = false, errors: String? = nil, at place: String? = nil,
 		 changes: [String: String] = [:]) throws {
 		let program = try place ?? OwnedProgramForwardingTests.launcherExecutable().path
 		var feed: [Int32] = [-1, -1], read: [Int32] = [-1, -1], pair: [Int32] = [-1, -1]
@@ -45,7 +46,8 @@ final class LauncherRoleProcess {
 		var actions: posix_spawn_file_actions_t?, child: pid_t = 0
 		XCTAssertEqual(posix_spawn_file_actions_init(&actions), 0)
 		defer { posix_spawn_file_actions_destroy(&actions); theirs.filter { $0 >= 0 }.forEach { Darwin.close($0) } }
-		XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[0], STDIN_FILENO), 0)
+		XCTAssertEqual(withoutInput ? posix_spawn_file_actions_addclose(&actions, STDIN_FILENO)
+			: posix_spawn_file_actions_adddup2(&actions, theirs[0], STDIN_FILENO), 0)
 		XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[1], STDOUT_FILENO), 0)
 		if socket { XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[2], 3), 0) }
 		if let errors { XCTAssertEqual(posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, errors, O_WRONLY | O_CREAT | O_TRUNC, 0o600), 0) }
