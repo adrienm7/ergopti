@@ -68,6 +68,17 @@ export_file = "learned-words.txt"
 import_most_bytes = 1048576
 usual_times = 5
 
+[statistics_words]
+# The words the typing statistics of this computer counted, offered as endings
+# while the statistics are on (words/data/counted_words.lua). How far back they are
+# read, in days.
+days = 180
+# The reading never delays a key: one day a turn, once nothing was typed for
+# quiet_ms. Then the new days are looked for every refresh_s.
+quiet_ms = 1500
+turn_s = 0.05
+refresh_s = 600
+
 # The files of this folder the Windows driver names to the word engine host, by
 # what they hold (dictionary/engine/words.ahk).
 [words.files]

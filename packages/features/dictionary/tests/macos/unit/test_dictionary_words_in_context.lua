@@ -113,7 +113,7 @@ helpers.describe("what the dictionary layer (macOS) offers and tells the shared 
 	helpers.it("follows the languages of the settings, and lets them go when both switches are off", function()
 		local layer, asked = words_ready({ corrections = {}, endings = {} })
 		layer.configure({ correct = "auto", completion = true, languages = { "fr", "en" } })
-		helpers.assert_eq(asked[1], table.pack("configure", { grammar = true, words_mild = false, learn_times = 2 }))
+		helpers.assert_eq(asked[1], table.pack("configure", { grammar = true, words_mild = false, learn_times = 2, completion = true }))
 		helpers.assert_eq(asked[2][1], "follow")
 		helpers.assert_eq(asked[2][2], { "fr", "en" })
 		layer.configure({ correct = "off", completion = false })

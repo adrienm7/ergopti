@@ -24,6 +24,7 @@ function M.silent()
 		release = function() end,
 		refresh_keys = function() end,
 		configure = function() end,
+		typed = function() end,
 		correct = unasked("correct"),
 		offer = unasked("offer a correction"),
 		best_ending = unasked("finish a word"),

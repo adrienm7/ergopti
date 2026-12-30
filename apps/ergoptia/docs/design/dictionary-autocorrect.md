@@ -120,6 +120,28 @@ the account: the layer never sends them for a correction, offers them first, and
 tells the engine what the user forgets. Nothing typed in a secure field, a private
 window, an excluded application or a private expansion is learned.
 
+### The words of the statistics
+
+While the typing statistics are on and endings are offered, the words they counted
+over the last days are offered too, once written as many times as `learn_times`
+says. They are read one day a turn, after a pause in the typing, and
+`counted_words.lua` keeps them in memory only: no setting, no file. Turning the
+statistics off or erasing some lets every one of them go before the next answer.
+
+A counted word never decides a correction: the statistics count mistakes as they
+are typed. One that reads as a mistake of a known word is never offered, nor is a
+word the user forgot. The statistics already leave out secure fields, private
+windows and excluded applications.
+
+macOS and Linux read them with `statistics_words.lua`, Windows with
+`statistics_words.ahk`, which hands each day to the engine's process. The phones
+keep no count of words apart from what they learn: their engine already offers it.
+
+Over the first four fifths of each held-out text and measured on the rest, the
+letters saved go from 23.1 % to 23.5 % in French and from 19.3 % to 20.0 % in
+English; an answer takes 1.0 ms instead of 0.8 ms (LuaJIT, Linux cloud container,
+2026-12-30).
+
 ## Languages
 
 - `hotstrings.dictionary.languages` (default `["fr"]`): the languages whose words

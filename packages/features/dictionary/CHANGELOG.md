@@ -4,6 +4,9 @@
 
 ## 0.1.0
 
+- While the typing statistics are on, the computers offer the words written often in the last months, without a setting
+  or a file more. A word that looks like a mistake is never offered, and turning the statistics off or erasing them
+  makes every one of them go at once.
 - Windows, macOS and Linux have the choices of the phones: a correction typed, only offered or never, how sure it must
   be, the grammar, how many times a word is written before it is offered, the word that usually follows, and no coarse
   word.

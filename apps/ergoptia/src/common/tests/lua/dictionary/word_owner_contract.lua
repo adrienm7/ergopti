@@ -29,7 +29,11 @@ local FILES = { ["word_keyboards.json"] = KEYBOARDS, ["coarse_words.json"] = { l
 --- @param ports table What the driver answers: keyboard, key_text.
 --- @param body function body(Owner, calls, opened)
 local function with_owner(ports, body)
-	local calls, opened = {}, {}
+	local calls, opened, reading = {}, {}, {}
+	--- What the reading of the statistics is told, in order.
+	local function told(name)
+		return function(_, ...) reading[#reading + 1] = { name, ... } end
+	end
 	local service = setmetatable({}, { __index = function(_, name)
 		return function(_, ...) calls[#calls + 1] = { name, ... }; return {} end
 	end })
@@ -42,9 +46,13 @@ local function with_owner(ports, body)
 		Owner.init({ shared_dir = "shared", changed = function() end,
 			read = function(path) return path:match("[^/]+$") end,
 			decode_json = function(name) return FILES[name] end, defer = function() end, now_ms = function() return 0 end,
-			files = function() return {} end, keyboard = ports.keyboard, key_text = ports.key_text })
+			files = function() return { stop = function() end } end, keyboard = ports.keyboard, key_text = ports.key_text,
+			statistics = function(engine)
+				opened.engine = engine
+				return { follow = told("follow"), check = told("check"), touched = told("touched") }
+			end })
 		for index = #calls, 1, -1 do calls[index] = nil end
-		body(Owner, calls, opened.options)
+		body(Owner, calls, opened.options, reading, opened.engine)
 	end)
 end
 
@@ -107,11 +115,31 @@ end
 local function choice_cases(helpers)
 	helpers.it("tells the engine the choices of the user", function()
 		with_owner({ keyboard = function() return "known" end, key_text = function() end }, function(Owner, calls)
-			Owner.configure({ grammar = false, words_mild = true, learn_times = 5 })
+			Owner.configure({ grammar = false, words_mild = true, learn_times = 5, completion = true })
 			helpers.assert_eq(calls, { { "set_grammar", false }, { "set_coarse", COARSE }, { "set_learn_times", 5 } })
-			Owner.configure({ grammar = true, words_mild = false, learn_times = 2 })
+			Owner.configure({ grammar = true, words_mild = false, learn_times = 2, completion = true })
 			helpers.assert_eq(calls[5], { "set_coarse", {} }, "no word is hidden unless asked")
 		end)
+	end)
+
+	helpers.it("reads the words of the statistics while endings are offered (statistics-words)", function()
+		with_owner({ keyboard = function() return "known" end, key_text = function() end },
+			function(Owner, calls, _, reading, engine)
+				helpers.assert_eq(engine, Owner, "the reading counts in this engine")
+				Owner.configure({ grammar = true, words_mild = false, learn_times = 2, completion = true })
+				Owner.configure({ grammar = true, words_mild = false, learn_times = 2, completion = false })
+				Owner.typed()
+				Owner.best_ending("pe", "je pe", "normal")
+				Owner.release()
+				helpers.assert_eq(reading, { { "follow", true }, { "follow", false }, { "touched" }, { "check" },
+					{ "follow", false } })
+				for index = #calls, 1, -1 do calls[index] = nil end
+				Owner.counted_days({ "2026-12-02" })
+				Owner.count_day("2026-12-02", { { "alpha", 3 } })
+				Owner.forget_counted()
+				helpers.assert_eq(calls, { { "counted_days", { "2026-12-02" } },
+					{ "count_day", "2026-12-02", { { "alpha", 3 } } }, { "forget_counted" } })
+			end)
 	end)
 
 	helpers.it("refuses to start without what a key types", function()

@@ -40,6 +40,17 @@ local function system_key_text(Json, FileSystem)
 	end
 end
 
+--- The words the user types often, counted by the statistics while they are on.
+local function statistics(folder, read, owner)
+	local Keystats = require("metrics.engine.keystats")
+	return require("dictionary.engine.statistics_words").of_driver(folder, read, {
+		is_on = Keystats.is_enabled,
+		days = Keystats.word_days,
+		words_of = Keystats.day_words,
+		erasures = require("metrics.engine.studio_snapshot").erasures,
+	}, require("core.logger.engine.monotonic").now_ms, owner)
+end
+
 --- Starts the word engine shared with the phones: its words, those the user's typing taught, the keys of the layout.
 local function start_words(data_dir, daemon)
 	local Words = require("dictionary.engine.word_owner")
@@ -59,6 +70,7 @@ local function start_words(data_dir, daemon)
 		files = function(arrived)
 			return require("dictionary.engine.word_downloads").files(listed, release, daemon.defer, later, arrived)
 		end,
+		statistics = function(owner) return statistics(data_dir, FileSystem.read, owner) end,
 		-- The layout the daemon emulates, else what the keys of the system's own layout type.
 		keyboard = function()
 			local status = require("layouts.engine.registry.emulation").status()

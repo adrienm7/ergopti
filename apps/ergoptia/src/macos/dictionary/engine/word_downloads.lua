@@ -141,6 +141,7 @@ function M.ports(data_dir)
 			arrived = arrived,
 		})
 	end
+	local function now_ms() return TimerScheduler.now_ns() / 1e6 end
 	return {
 		shared_dir = data_dir,
 		read = FileSystem.read,
@@ -149,7 +150,11 @@ function M.ports(data_dir)
 		changed = function()
 			if _redraw ~= nil then _redraw() end
 		end,
-		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
+		now_ms = now_ms,
+		statistics = function(owner)
+			return require("dictionary.engine.statistics_words").of_driver(data_dir, FileSystem.read,
+				require("metrics.engine.reader.word_reader").source(), now_ms, owner)
+		end,
 		files = files,
 		-- The layout the driver emulates, else what the keys of the input source in use type.
 		keyboard = function()

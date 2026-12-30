@@ -33,7 +33,7 @@
 
 ; The requests about typed text: the reason of a refusal is not logged for them.
 global WORDS_TYPED_REQUESTS := Map("correct", true, "offer", true, "suggest", true, "next", true, "erased", true,
-	"learn", true, "keep", true, "forget", true)
+	"learn", true, "keep", true, "forget", true, "counted-day", true)
 
 ; The key of the board the engine knows by its place, whatever types it.
 global WORDS_SPACE_CODE := "Space"
@@ -233,6 +233,15 @@ class WordsOwner {
 	Next(Before, OnBest) {
 		this._AskThenRest(["next", "1", Before],
 			(Answer) => OnBest.Call(Answer.Kind == "ok" && Answer.Fields.Length ? Answer.Fields[1] : ""))
+	}
+
+	/**
+	 * Tells the engine what the statistics counted (statistics_words.ahk), while it is ready.
+	 * @param {Array} Fields A « counted » request of host.lua.
+	 * @param {Func} OnAnswer ({ Kind, Fields }).
+	 */
+	AskCounted(Fields, OnAnswer) {
+		this._Ask(Fields, OnAnswer)
 	}
 
 	/** A letter is erased from the text before the cursor, which still holds it. */

@@ -620,6 +620,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_learned.ahk"] := true
 		Names["unit/dictionary/test_learned_words.ahk"] := true
 		Names["unit/dictionary/test_learned_words_page.ahk"] := true
+		Names["unit/dictionary/test_statistics_words.ahk"] := true
 		Names["unit/dictionary/test_words.ahk"] := true
 		Names["unit/dictionary/test_words_host.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
@@ -2696,6 +2697,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words_page.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_statistics_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_host.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk

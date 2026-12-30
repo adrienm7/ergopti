@@ -137,7 +137,9 @@ end)
 -- ============================
 
 --- What the settings of the fixture tell the word engine.
-local CONFIGURED = { n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2 } }
+local function configured(completion)
+	return { n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2, completion = completion } }
+end
 
 --- Requests before the start, and the languages followed.
 local function lifecycle_follows()
@@ -165,7 +167,8 @@ local function lifecycle_follows()
 			end)
 			helpers.assert_eq(layer.apply_settings("startup"), "waiting", switch[1])
 			helpers.assert_eq(state.lines, { "info dictionary.layer Dictionary layer on (startup)." })
-			helpers.assert_eq(state.words.calls, { CONFIGURED, { n = 3, "follow", { "fr" }, { { "en" }, { "de" } } } })
+			helpers.assert_eq(state.words.calls, { configured(switch[1] == "completion"),
+				{ n = 3, "follow", { "fr" }, { { "en" }, { "de" } } } })
 			helpers.assert_eq(layer.is_ready(), false)
 			helpers.assert_eq(results(layer.correction(finished("tres "))), { n = 2, nil, "not_loaded" })
 			helpers.assert_eq(#state.words.calls, 2, "an engine without its words is asked nothing")
@@ -216,7 +219,7 @@ local function lifecycle_changes()
 		state.refresh_ok = true
 		helpers.assert_eq(results(layer.on_config_changed("a window")), { n = 1, true })
 		helpers.assert_eq(state.lines, { "info dictionary.layer Dictionary layer on (a window)." })
-		helpers.assert_eq(state.words.calls, { { n = 1, "refresh_keys" }, CONFIGURED, { n = 3, "follow", { "fr" }, {} } })
+		helpers.assert_eq(state.words.calls, { { n = 1, "refresh_keys" }, configured(true), { n = 3, "follow", { "fr" }, {} } })
 	end)
 
 	helpers.it("dictionary layer keeps its whole state to itself", function()

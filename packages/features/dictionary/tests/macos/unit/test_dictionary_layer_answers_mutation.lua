@@ -182,6 +182,7 @@ helpers.describe("dictionary layer answers, exactly (macOS)", function()
 		world.answering = true
 		world.activate("com.apple.Terminal", "Terminal")
 		helpers.assert_eq(results(layer.completion_for("", true)), { n = 2, nil, "excluded_application" })
+		helpers.assert_eq(world.keys, 1, "a key is told where nothing is offered, never before the words are here")
 		world.activate("com.example.Notes", "Notes")
 		helpers.assert_eq(results(layer.completion_for("pourq", false)), { n = 2, nil, "no_word" })
 		helpers.assert_eq(results(layer.completion_for("po", true)), { n = 2, nil, "no_completion" })

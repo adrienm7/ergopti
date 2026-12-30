@@ -216,7 +216,7 @@ local function start_scheduling()
 			"start dictionary.layer Starting the dictionary layer…",
 			"success dictionary.layer Dictionary layer started.",
 		})
-		helpers.assert_eq(world.asked[1], { n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2 } })
+		helpers.assert_eq(world.asked[1], { n = 2, "configure", { grammar = true, words_mild = false, learn_times = 2, completion = true } })
 		helpers.assert_eq(world.asked[2][1], "follow")
 		helpers.assert_eq(world.asked[2][2], { "fr" })
 		helpers.assert_eq(world.asked[2][3], { { "en" }, { "de" } }, "the languages typed everywhere, then in each application")

@@ -12,6 +12,7 @@ local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
+local Context = require("dictionary.engine.words.context")
 local U = require("dictionary.engine.words.util")
 
 local M = {}
@@ -156,6 +157,48 @@ local function offer_learned(self, places, learned_after, typed, offers)
 	end
 end
 
+--- Whether a word no language lists is likely a mistake: the statistics count what the keys wrote.
+local function is_likely_mistake(self, word)
+	local known = self.mistakes[word]
+	if known == nil then
+		known = #self:alternatives(Context.new("", Context.START, Context.START, word), 1) > 0
+		self.mistakes[word] = known
+	end
+	return known
+end
+
+--- Adds the endings the statistics counted. What the typing taught since the start is counted there too: only the
+--- greater of the two gains is given.
+--- @return table The words that only the statistics know.
+local function offer_counted(self, places, typed, offers)
+	local unlisted = {}
+	if self.counted == nil or typed == "" then return unlisted end
+	for _, entry in ipairs(self.counted:starting_with(self.letters:fold(typed), self.user.min_times)) do
+		local learned = self.user:extra_of(entry.word)
+		local gain = learned < 0 and self.gain + entry.extra or max(0, entry.extra - learned)
+		local listed = false
+		for _, place in ipairs(places) do
+			local known = place.vocabulary:place_of(entry.word)
+			if known >= 0 then
+				listed = true
+				Contest.add(offers, entry.word, place.vocabulary:shown_of(known), place:score(known) + gain)
+			end
+		end
+		if not listed then
+			if learned < 0 then unlisted[entry.word] = true end
+			Contest.add(offers, entry.word, entry.shown, self.new_word_score + entry.extra)
+		end
+	end
+	return unlisted
+end
+
+--- Whether an offer keeps its place. A coarse word leaves it to the next one, and so does a mistake the statistics
+--- counted: it is judged here, once, since a word of the statistics seldom comes this far.
+local function may_be_shown(self, entry, typed, unlisted)
+	if not self:is_offered(entry.text, typed) then return false end
+	return not (unlisted[entry.word] and is_likely_mistake(self, entry.word))
+end
+
 --- The words to offer, best first: the next word after a space, else the endings of the typed letters, a mistake
 --- among them forgiven.
 --- @param context table Context.
@@ -180,13 +223,13 @@ function M:suggest(context, strength, count)
 		if typed == "" then offer_next(place, offers) else offer_endings(self, place, typed, count, offers) end
 	end
 	offer_learned(self, places, learned_after, typed, offers)
+	local unlisted = offer_counted(self, places, typed, offers)
 	offers.best[typed] = nil
 	if typed == "" and context:starts_sentence() then shape = Letters.TITLE end
 	local least = self.rules:number("suggestion.min_score", strength)
 	for _, entry in ipairs(Contest.ranked(offers)) do
 		if #chosen == count or entry.score < least then break end
-		-- A coarse word leaves its place to the next one.
-		if self:is_offered(entry.text, context.typed) then
+		if may_be_shown(self, entry, context.typed, unlisted) then
 			chosen[#chosen + 1] = { text = letters:write(entry.text, shape), score = entry.score }
 		end
 	end

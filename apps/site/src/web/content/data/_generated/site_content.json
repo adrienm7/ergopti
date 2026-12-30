@@ -4222,6 +4222,7 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"While the typing statistics are on, the computers offer the words written often in the last months, without a setting or a file more. A word that looks like a mistake is never offered, and turning the statistics off or erasing them makes every one of them go at once.",
 						"Windows, macOS and Linux have the choices of the phones: a correction typed, only offered or never, how sure it must be, the grammar, how many times a word is written before it is offered, the word that usually follows, and no coarse word.",
 						"Enter, Tab and the shortcuts that send correct the last word first, and the Backspace after Enter gives it back.",
 						"A letter erased twice at the same place is trusted as typed, and a site, a file or the start of an address keeps its letters.",
@@ -53917,9 +53918,9 @@
 		],
 		"tests": {
 			"js_checks": 1475,
-			"windows_ahk_files": 3900,
-			"macos_lua_files": 5650,
-			"linux_lua_files": 3408,
+			"windows_ahk_files": 3901,
+			"macos_lua_files": 5651,
+			"linux_lua_files": 3409,
 			"shared_lua_files": 4
 		}
 	},

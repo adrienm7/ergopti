@@ -214,6 +214,7 @@ return {
 	"tests.unit.dictionary.test_learned_contract",
 	"tests.unit.dictionary.test_learned_layer",
 	"tests.unit.dictionary.test_learned_owner_contract",
+	"tests.unit.dictionary.test_statistics_words_contract",
 	"tests.unit.dictionary.test_learned_words_page",
 	"tests.unit.dictionary.test_dictionary_layer",
 	"tests.unit.dictionary.test_dictionary_settings",

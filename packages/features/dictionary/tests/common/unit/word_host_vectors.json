@@ -28,6 +28,82 @@
 			"answer": "ok"
 		},
 		{
+			"ask": "counted-days\t2026-12-02\t2026-12-01",
+			"answer": "ok\t2026-12-02\t2026-12-01"
+		},
+		{
+			"ask": "counted-day\t2026-12-02\tzorblaxien\t9\tvoitrue\t40\tZoéline\t12\thydravion\t60\tBonjour\t9\tbonjour\t10\tiPhone\t50\tcalypsoïde\t1",
+			"answer": "ok"
+		},
+		{
+			"ask": "counted-day\t2026-12-01\tzorblaxien\t1",
+			"answer": "ok"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tle zorb",
+			"answer": "ok\tzorblaxien"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tJe suis zo",
+			"answer": "ok\tzorblaxien\tZoéline\tzoé"
+		},
+		{
+			"ask": "suggest\tnormal\t1\tles hyd",
+			"answer": "ok\thydravion"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tle voitr",
+			"answer": "ok\tvoir"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tun iph",
+			"answer": "ok"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tle calyps",
+			"answer": "ok"
+		},
+		{
+			"ask": "correct\tnormal\tla voitrue",
+			"answer": "ok\tvoiture\t7\tedit\tvoitrue"
+		},
+		{
+			"ask": "counted-days\t2026-12-03\t2026-12-02\t2026-12-01",
+			"answer": "ok\t2026-12-02\t2026-12-03"
+		},
+		{
+			"ask": "counted-day\t2026-12-02\tzorblaxien\t8",
+			"answer": "none"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tle zorb",
+			"answer": "ok"
+		},
+		{
+			"ask": "counted-day\t2026-12-02\tzorblaxien\t8",
+			"answer": "ok"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tle zorb",
+			"answer": "ok\tzorblaxien"
+		},
+		{
+			"ask": "counted-day\t2026-12-03\tzorblaxien\tmany",
+			"answer": "refused\ta word counted without a number"
+		},
+		{
+			"ask": "counted-forget",
+			"answer": "ok"
+		},
+		{
+			"ask": "suggest\tnormal\t3\tle zorb",
+			"answer": "ok"
+		},
+		{
+			"ask": "counted-days",
+			"answer": "ok"
+		},
+		{
 			"ask": "correct\tnormal\tje sius",
 			"answer": "ok\tsuis\t4\tedit\tsius"
 		},

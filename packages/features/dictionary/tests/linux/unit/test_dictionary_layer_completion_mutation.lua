@@ -42,6 +42,13 @@ local function offer_drawn()
 		helpers.assert_eq(state.words.calls, { { n = 4, "best_ending", "bonj", "dis bonj", "normal" } })
 	end)
 
+	helpers.it("dictionary completion tells the engine every key, even where nothing is offered (statistics-words)", function()
+		local layer, state = ready()
+		layer.on_key(typing("dis bonj"))
+		layer.on_key(typing("dis bonj", { blocked = true }))
+		helpers.assert_eq(state.words.keys, 2, "a day of the statistics is never read under a key")
+	end)
+
 	helpers.it("dictionary completion draws the whole word when its accents differ", function()
 		local layer, state = ready()
 		helpers.assert_eq(layer.on_key(typing("evene")), true)

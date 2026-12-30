@@ -69,6 +69,8 @@ local function words_over(state)
 		release = function() record(state.words.calls, "release") end,
 		refresh_keys = function() record(state.words.calls, "refresh_keys") end,
 		correct = function(...) record(state.words.calls, "correct", ...); return correction_of(state.words, (...)) end,
+		-- Apart from what it is asked: each key is told, whatever is offered.
+		typed = function() state.words.keys = (state.words.keys or 0) + 1 end,
 		best_ending = function(...) record(state.words.calls, "best_ending", ...); return state.words.endings[(...)] end,
 		offer = function(...) record(state.words.calls, "offer", ...); return state.words.offers[(...)] end,
 		next_word = function(...) record(state.words.calls, "next_word", ...); return state.words.following[(...)] end,

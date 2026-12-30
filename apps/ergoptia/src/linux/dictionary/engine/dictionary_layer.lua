@@ -320,6 +320,7 @@ function M.on_key(ctx)
 		M.withdraw()
 		return false, "not_loaded"
 	end
+	_ports.words.typed()
 	local settings = _ports.settings.current()
 	local reason = completion_refusal(settings, ctx)
 	local completion
