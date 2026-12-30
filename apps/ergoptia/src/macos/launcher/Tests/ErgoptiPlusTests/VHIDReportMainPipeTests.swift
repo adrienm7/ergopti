@@ -248,5 +248,28 @@ final class VHIDReportMainPipeTests: XCTestCase {
 		XCTAssertEqual(guests, 1); XCTAssertEqual(prompts, 0)
 		XCTAssertEqual(try desk.poll(), "unavailable")
 	}
+
+	/// Nothing ends it, not even the system's last word: the launcher waits two seconds for that, then says that it is still there.
+	func testAHelperNothingEndsIsWaitedForSomeTimeOnly() throws {
+		try desk.fixture.writeHelper("exec sleep 60")
+		var helper: pid_t?, ending = false, late = false, asked = Set<Int>()
+		answer = { question in
+			guard question.call == .signal, !ending else { return .goOn }
+			if question.words[1] == Int(SIGCONT) { helper = pid_t(question.words[0]); return .goOn }
+			asked.insert(question.words[1])
+			return .give(0)
+		}
+		time = { [unowned self] in if helper != nil, !late { late = true; desk.fixture.wait(seconds: 3) } }
+		let began = ProcessInfo.processInfo.systemUptime
+		try ask()
+		let lasted = ProcessInfo.processInfo.systemUptime - began, child = try XCTUnwrap(helper)
+		ending = true
+		defer { Darwin.kill(child, SIGKILL); var status: Int32 = 0; waitpid(child, &status, 0) }
+		XCTAssertGreaterThanOrEqual(lasted, 2); XCTAssertLessThan(lasted, 10)
+		XCTAssertEqual(asked, [Int(SIGTERM), Int(SIGKILL)])
+		XCTAssertEqual(prompts, 0)
+		XCTAssertEqual(try desk.poll(), "cleanupPending")
+		XCTAssertFalse(desk.retire())
+	}
 }
 #endif

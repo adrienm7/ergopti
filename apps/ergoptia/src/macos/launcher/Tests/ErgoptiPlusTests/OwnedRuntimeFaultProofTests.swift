@@ -9,6 +9,7 @@
 // ==============================================================================
 
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
+import CPOSIXCompatibility
 import Darwin
 import Foundation
 import XCTest
@@ -49,5 +50,34 @@ final class OwnedRuntimeFaultProofTests: XCTestCase {
 			}
 		}
 	}
+
+	/// A helper that was asked its purpose and does not answer in time is gone when the launcher gives up, even if it does not listen.
+	func testAHelperOutOfTimeIsGoneEvenWhenItDoesNotListen() throws {
+		for deaf in [false, true] {
+			let before = openDescriptors(), desk = try Desk(), mark = desk.fixture.root.path + "/started"
+			defer { VHIDReportFixture.close(since: before) }
+			try desk.fixture.writeHelper("\(deaf ? "trap '' TERM" : ":"); echo $$ > '\(mark).new'; mv '\(mark).new' '\(mark)'; exec sleep 60")
+			let clock = desk.fixture.system.report.clock
+			desk.fixture.system.report.clock = { if desk.exists(mark) { desk.fixture.wait(seconds: 3) }; return clock() }
+			try desk.begin()
+			let child = try XCTUnwrap(pid_t(String(contentsOfFile: mark, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
+			_ = desk.retire()
+			XCTAssertTrue(ends(child), "deaf: \(deaf), the helper is still there")
+			collect(child)
+			try desk.remove()
+		}
+	}
+
+	/// Whether this process is gone, or only waits to be collected, within some seconds.
+	private func ends(_ child: pid_t) -> Bool {
+		let limit = Date(timeIntervalSinceNow: 5)
+		while Date() < limit {
+			let seen = ergopti_owned_program_observe(child)
+			if seen.nonlive || seen.error_code != 0 { return true }
+			usleep(LauncherTimings.testPoll.microseconds)
+		}
+		return false
+	}
+	private func collect(_ child: pid_t) { kill(child, SIGKILL); var status: Int32 = 0; waitpid(child, &status, 0) }
 }
 #endif

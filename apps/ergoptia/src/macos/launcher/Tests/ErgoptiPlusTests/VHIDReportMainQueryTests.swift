@@ -361,16 +361,14 @@ final class VHIDReportMainQueryTests: XCTestCase {
 		XCTAssertFalse(steps.contains("prompt"))
 	}
 
-	/// One that does not listen is not waited for: it is said to be still there.
-	func testAHelperThatDoesNotEndIsOwed() throws {
+	/// One that does not listen is ended all the same, and nothing of it is owed.
+	func testAHelperThatDoesNotListenIsEndedAllTheSame() throws {
 		try sleeps("trap '' TERM")
 		events["clock"] = { [unowned self] in if desk.exists(mark) { expire() } }
 		try desk.begin()
 		let child = try child()
-		defer { kill(child, SIGKILL); var status: Int32 = 0; waitpid(child, &status, 0) }
-		XCTAssertFalse(desk.retire())
-		try assertNoPrompt("still there", owed: true)
-		XCTAssertFalse(ergopti_owned_program_observe(child).nonlive)
+		try assertNoPrompt("it does not listen")
+		XCTAssertEqual(kill(child, 0), -1, "it is collected")
 	}
 
 	/// The launcher rests between two looks at a helper that takes its time.

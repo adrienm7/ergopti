@@ -208,10 +208,16 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 			}
 		}
 		var answer = OwnedVHDReportCapture(output.0, maximum: 128), complaint = OwnedVHDReportCapture(errors.0, maximum: 0)
+		// A helper that does not listen to the request to end is killed by the native owner some moments later: it
+		// is waited for until it is gone, within a time of its own, since the inquiry's may be over already.
+		var ending: UInt64?
 		while let owned = queryOwner {
 			if !inputsCurrent() { cancelled = true }
 			if !answer.read() || !complaint.read() { cancelled = true }
-			if cancelled { _ = ergopti_owned_program_cancel(owned) }
+			if cancelled {
+				if ending == nil { ending = OwnedVirtualHIDDaemonReportClock.now() }
+				_ = ergopti_owned_program_cancel(owned)
+			}
 			let receipt = ergopti_owned_program_poll(owned)
 			if receipt.retired {
 				guard ergopti_owned_program_destroy(&queryOwner) else { return false }
@@ -221,8 +227,8 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 				return !cancelled && captureOK && receipt.error_code == 0 && receipt.status_valid && receipt.exit_status == 0
 					&& Self.acceptsPurposeReply(answer.bytes, errors: complaint.bytes, status: receipt.exit_status) && inputsCurrent()
 			}
-			guard system.report.remains(began) else {
-				_ = ergopti_owned_program_cancel(owned); return false // Retained native owner remains explicit cleanup debt.
+			if cancelled {
+				guard let ending, OwnedVirtualHIDDaemonReportClock.remains(ending) else { return false } // Retained native owner remains explicit cleanup debt.
 			}
 			Thread.sleep(forTimeInterval: LauncherTimings.vhidReportQueryPoll.seconds)
 		}
