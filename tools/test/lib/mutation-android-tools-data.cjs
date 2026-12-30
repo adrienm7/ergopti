@@ -21,6 +21,8 @@ const TOUCH = `${repoPaths.rel('packages')}/features/touch-keyboard/catalog/comm
 const CLIPBOARD = 'clipboard.package/catalog/common/clipboard.json';
 
 const WRAPS = `${products.name('app', 'slug')}.shared/keyboard/data/wrap_symbols/wrap_symbols.json`;
+/** The constants every system reads; the hotstring engine takes one of its limits there. */
+const CONSTANTS = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
 const WRAPS_DATA = {
 	groups: [
 		{
@@ -78,6 +80,7 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
+	plant(CONSTANTS, '[hotstrings]\nshifted_signs_per_trigger = 4\n');
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',
