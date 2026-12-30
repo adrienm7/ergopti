@@ -33,8 +33,10 @@ const list = (extension, source) =>
 test('every language of the tool has a lister for its extension', () => {
 	assert.deepEqual(Object.keys(LISTERS).sort(), [
 		'.ahk',
+		'.c',
 		'.cjs',
 		'.go',
+		'.h',
 		'.js',
 		'.lua',
 		'.mjs',
