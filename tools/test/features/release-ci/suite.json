@@ -631,6 +631,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-module-roots.cjs"],
 			"repro": "npm run test:module-roots"
+		},
+		{
+			"id": "release-word-files",
+			"ordinal": 1477,
+			"name": "a release holds every word file its applications download, with the bytes they check, or it is not published",
+			"cmd": "node",
+			"args": ["tools/test/test-release-word-files.cjs"],
+			"repro": "npm run test:release-word-files"
 		}
 	]
 }

@@ -1223,6 +1223,7 @@
 		"test:windows-config-timer-custody-bound": "node ./tools/test/test-windows-config-timer-custody-bound.cjs",
 		"test:linux-literal-shared-root": "node ./tools/test/test-linux-literal-shared-root.cjs",
 		"test:linux-flatpak-preflight": "node ./tools/test/test-linux-flatpak-preflight.cjs",
+		"test:release-word-files": "node ./tools/test/test-release-word-files.cjs",
 		"test:release-install-contract": "node ./tools/test/test-release-install-contract.cjs",
 		"test:source-run-single-owner": "node ./tools/test/test-source-run-single-owner.cjs",
 		"test:download-window-session": "node ./tools/test/test-download-window-session.cjs",
