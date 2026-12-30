@@ -374,14 +374,18 @@ _KL_LedgerPurge_Look(Path) {
 	} finally Reader.Close()
 }
 
-; The instant of a purge row, or "" for any other.
+; The instant of a purge row, or "" for any other, and for one so damaged that it tells no
+; time: it then goes or stays with its neighbors.
 ; @param Row {Object|Integer} What _KL_Mig_ParseRow answered.
 _KL_LedgerPurge_OfRow(Row) {
 	if !IsObject(Row) || Row.table != "events_system" || !(_KL_LedgerPurge_Text(Row, "action") == KLMaintenance.TOMBSTONE_ACTION)
 		return ""
 	Ts := _KL_LedgerPurge_Text(Row, "ts"), Offset := _KL_LedgerPurge_Field(Row, "utc_offset_min")
-	Utc := KL_JsonDecode(_KL_LedgerPurge_Text(Row, "metadata_json")).Get("utc", Ts)
-	return KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts)
+	Metadata := KL_JsonDecode(_KL_LedgerPurge_Text(Row, "metadata_json"))
+	Utc := Metadata is Map ? Metadata.Get("utc", Ts) : Ts
+	if !KL_TimestampFields(Utc)
+		Utc := Ts
+	return !KL_TimestampFields(Utc) ? "" : KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts)
 }
 
 ; One value of a row as the statement spells it, or "" for a column it does not name.
