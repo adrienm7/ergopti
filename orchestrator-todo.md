@@ -80,6 +80,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Site, to ask in the morning:** home title A/B/C; is the iOS page public now (advised yes: it says no file is published); sharing picture with the app first (advised yes, sent by hand to GitHub). `site-v2-rest` = 282b8d120b (right download by system, the app first); joins the site branches, push before 07:00.
 - [ ] **iOS second file** waits for ios-typing's repair: the app stops when « Chercher un réglage » finds a setting that depends on the layout (Morse, braille, pen, loops, scan).
 - [ ] **Android 35 emulator** died in run 52656674010: run it again.
+- [ ] **`coverage-js-python`**: new session at 03:10 (base `restructure-land`). When `batch-5` round 2 is on GitHub: open coverage of the phones (Java, Swift) and a « leftovers » session that reads its TODO.md and does what no one owns.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
