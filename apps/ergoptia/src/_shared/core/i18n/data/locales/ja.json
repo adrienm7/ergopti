@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ 無効",
 	"menu.gestures.action_prefix": "アクション: ",
 	"menu.common.enabled": "有効",
-	"menu.clipboard_history.enable": "コピーした内容の履歴を残す",
+	"menu.clipboard_history.enable": "ここ、またはこのクリップボードを共有する端末でコピーした内容の履歴を残す",
 	"menu.clipboard_history.open": "クリップボード履歴を開く…",
 	"menu.clipboard_history.header_texts": "保存する内容",
 	"menu.clipboard_history.header_pictures": "画像",

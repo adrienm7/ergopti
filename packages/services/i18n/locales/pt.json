@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Desativado",
 	"menu.gestures.action_prefix": "Ação: ",
 	"menu.common.enabled": "Ativado",
-	"menu.clipboard_history.enable": "Guardar um histórico do que é copiado",
+	"menu.clipboard_history.enable": "Guardar um histórico do que é copiado, aqui ou em um dispositivo que compartilha esta área de transferência",
 	"menu.clipboard_history.open": "Abrir o histórico da área de transferência…",
 	"menu.clipboard_history.header_texts": "O que é guardado",
 	"menu.clipboard_history.header_pictures": "Imagens",

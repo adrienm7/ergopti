@@ -3176,8 +3176,8 @@
 				{
 					"id": "clipboard.history_enabled",
 					"name": {
-						"en": "Keep a history of what is copied",
-						"fr": "Garder un historique de ce qui est copié"
+						"en": "Keep a history of what is copied, here or on a device that shares this clipboard",
+						"fr": "Garder un historique de ce qui est copié, ici ou sur un appareil qui partage ce presse-papiers"
 					},
 					"systems": [
 						"windows",

@@ -3483,7 +3483,7 @@
 	"menu.gestures.action_disabled": "∅ Disabled",
 	"menu.gestures.action_prefix": "Action: ",
 	"menu.common.enabled": "Enabled",
-	"menu.clipboard_history.enable": "Keep a history of what is copied",
+	"menu.clipboard_history.enable": "Keep a history of what is copied, here or on a device that shares this clipboard",
 	"menu.clipboard_history.open": "Open the clipboard history…",
 	"menu.clipboard_history.header_texts": "What is kept",
 	"menu.clipboard_history.header_pictures": "Pictures",

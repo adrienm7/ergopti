@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ अक्षम",
 	"menu.gestures.action_prefix": "क्रिया: ",
 	"menu.common.enabled": "सक्षम",
-	"menu.clipboard_history.enable": "कॉपी की गई चीज़ों का इतिहास रखें",
+	"menu.clipboard_history.enable": "यहाँ या इस क्लिपबोर्ड को साझा करने वाले डिवाइस पर कॉपी की गई चीज़ों का इतिहास रखें",
 	"menu.clipboard_history.open": "क्लिपबोर्ड इतिहास खोलें…",
 	"menu.clipboard_history.header_texts": "क्या रखा जाता है",
 	"menu.clipboard_history.header_pictures": "चित्र",

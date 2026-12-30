@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Uitgeschakeld",
 	"menu.gestures.action_prefix": "Actie: ",
 	"menu.common.enabled": "Ingeschakeld",
-	"menu.clipboard_history.enable": "Een geschiedenis bewaren van wat wordt gekopieerd",
+	"menu.clipboard_history.enable": "Een geschiedenis bewaren van wat wordt gekopieerd, hier of op een apparaat dat dit klembord deelt",
 	"menu.clipboard_history.open": "De klembordgeschiedenis openen…",
 	"menu.clipboard_history.header_texts": "Wat wordt bewaard",
 	"menu.clipboard_history.header_pictures": "Afbeeldingen",

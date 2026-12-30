@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Вимкнено",
 	"menu.gestures.action_prefix": "Дія: ",
 	"menu.common.enabled": "Увімкнено",
-	"menu.clipboard_history.enable": "Зберігати історію скопійованого",
+	"menu.clipboard_history.enable": "Зберігати історію скопійованого тут або на пристрої, з яким спільний буфер обміну",
 	"menu.clipboard_history.open": "Відкрити історію буфера обміну…",
 	"menu.clipboard_history.header_texts": "Що зберігається",
 	"menu.clipboard_history.header_pictures": "Зображення",

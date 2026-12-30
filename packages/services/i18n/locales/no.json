@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Deaktivert",
 	"menu.gestures.action_prefix": "Handling: ",
 	"menu.common.enabled": "Aktivert",
-	"menu.clipboard_history.enable": "Ta vare på en historikk over det som kopieres",
+	"menu.clipboard_history.enable": "Ta vare på en historikk over det som kopieres, her eller på en enhet som deler denne utklippstavlen",
 	"menu.clipboard_history.open": "Åpne utklippshistorikken…",
 	"menu.clipboard_history.header_texts": "Hva som beholdes",
 	"menu.clipboard_history.header_pictures": "Bilder",

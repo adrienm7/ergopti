@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Zakázáno",
 	"menu.gestures.action_prefix": "Akce: ",
 	"menu.common.enabled": "Zapnuto",
-	"menu.clipboard_history.enable": "Uchovávat historii toho, co se kopíruje",
+	"menu.clipboard_history.enable": "Uchovávat historii toho, co se kopíruje zde nebo na zařízení, které tuto schránku sdílí",
 	"menu.clipboard_history.open": "Otevřít historii schránky…",
 	"menu.clipboard_history.header_texts": "Co se uchovává",
 	"menu.clipboard_history.header_pictures": "Obrázky",

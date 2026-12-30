@@ -25,7 +25,7 @@ local TEXT, PNG = "public.utf8-plain-text", "public.png"
 
 -- Every module whose state or native handle belongs to one world.
 local MODULES = { "clipboard.adapters.clipboard", "clipboard.adapters.history_files",
-	"clipboard.adapters.history_pasteboard", "clipboard.adapters.own_writes", "clipboard.borrowers",
+	"clipboard.adapters.history_pasteboard", "clipboard.adapters.own_writes", "clipboard.adapters.remote_copy", "clipboard.borrowers",
 	"clipboard.engine.history_cipher", "clipboard.engine.history_owner", "clipboard.engine.history_place",
 	"clipboard.engine.history_watcher", "clipboard.engine.service", "clipboard.ui.clipboard_history",
 	"clipboard.ui.menu_history", "core.crypto.crypto", "core.events.wake_watcher", "core.fs.engine.dir",
@@ -95,9 +95,24 @@ local function pasteboard_of(world)
 	}
 end
 
+--- The child that reads the copy of another device: it ends when the test says.
+local function remote_child(world, arguments, on_done)
+	local child = { count = tonumber(arguments[5]), uti = arguments[6], ended = false }
+	world.fetches[#world.fetches + 1] = child
+	--- The device answers, or not.
+	function child.answer()
+		local here = child.count == world.board.count and world.board.data[child.uti] ~= nil
+		child.ended = true
+		on_done(0, here and world.board.count .. "\n" or "\n", "")
+	end
+	return { start = function() return not world.no_children end,
+		terminate = function() child.terminated = true; return true end }
+end
+
 --- Runs a spawned script for real, once its input is known.
 local function spawner(world)
 	return function(executable, arguments, on_done, on_chunk)
+		if executable == "/usr/bin/osascript" then return remote_child(world, arguments, on_done) end
 		local child = { arguments = arguments, input = "", private = true }
 		world.children[#world.children + 1] = child
 		local function launch()
@@ -321,7 +336,7 @@ function M.with(options, run)
 	local home = os.tmpname()
 	os.remove(home)
 	assert(lfs.mkdir(home))
-	local world = { home = home, reads = 0, logs = {}, children = {}, keys = {}, queue = {}, timers = {}, wakes = {},
+	local world = { home = home, reads = 0, logs = {}, children = {}, fetches = {}, keys = {}, queue = {}, timers = {}, wakes = {},
 		now = 1767225600, front = { name = "Notes", bundle = "com.apple.Notes", pid = 7, title = "Ideas" } }
 	local stubs = stubs_of(world)
 	for name, stub in pairs(options.stubs or {}) do stubs[name] = stub end

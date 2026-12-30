@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Devre dışı",
 	"menu.gestures.action_prefix": "Eylem: ",
 	"menu.common.enabled": "Etkin",
-	"menu.clipboard_history.enable": "Kopyalananların geçmişini sakla",
+	"menu.clipboard_history.enable": "Burada veya bu panoyu paylaşan bir cihazda kopyalananların geçmişini sakla",
 	"menu.clipboard_history.open": "Pano geçmişini aç…",
 	"menu.clipboard_history.header_texts": "Saklananlar",
 	"menu.clipboard_history.header_pictures": "Resimler",

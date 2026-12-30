@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ 사용 안 함",
 	"menu.gestures.action_prefix": "동작: ",
 	"menu.common.enabled": "사용",
-	"menu.clipboard_history.enable": "복사한 내용의 기록 보관",
+	"menu.clipboard_history.enable": "여기 또는 이 클립보드를 공유하는 기기에서 복사한 내용의 기록 보관",
 	"menu.clipboard_history.open": "클립보드 기록 열기…",
 	"menu.clipboard_history.header_texts": "보관할 내용",
 	"menu.clipboard_history.header_pictures": "이미지",

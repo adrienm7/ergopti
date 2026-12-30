@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ معطّل",
 	"menu.gestures.action_prefix": "الإجراء: ",
 	"menu.common.enabled": "مُفعّل",
-	"menu.clipboard_history.enable": "الاحتفاظ بسجل لما يُنسخ",
+	"menu.clipboard_history.enable": "الاحتفاظ بسجل لما يُنسخ هنا أو على جهاز يتشارك هذه الحافظة",
 	"menu.clipboard_history.open": "فتح سجل الحافظة…",
 	"menu.clipboard_history.header_texts": "ما يُحتفظ به",
 	"menu.clipboard_history.header_pictures": "الصور",

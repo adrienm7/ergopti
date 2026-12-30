@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Desactivado",
 	"menu.gestures.action_prefix": "Acción: ",
 	"menu.common.enabled": "Activado",
-	"menu.clipboard_history.enable": "Guardar un historial de lo que se copia",
+	"menu.clipboard_history.enable": "Guardar un historial de lo que se copia, aquí o en un dispositivo que comparte este portapapeles",
 	"menu.clipboard_history.open": "Abrir el historial del portapapeles…",
 	"menu.clipboard_history.header_texts": "Lo que se guarda",
 	"menu.clipboard_history.header_pictures": "Imágenes",

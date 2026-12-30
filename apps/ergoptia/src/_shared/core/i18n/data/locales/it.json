@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Disattivato",
 	"menu.gestures.action_prefix": "Azione: ",
 	"menu.common.enabled": "Attivo",
-	"menu.clipboard_history.enable": "Conserva una cronologia di ciò che viene copiato",
+	"menu.clipboard_history.enable": "Conserva una cronologia di ciò che viene copiato, qui o su un dispositivo che condivide questi appunti",
 	"menu.clipboard_history.open": "Apri la cronologia degli appunti…",
 	"menu.clipboard_history.header_texts": "Che cosa viene conservato",
 	"menu.clipboard_history.header_pictures": "Immagini",

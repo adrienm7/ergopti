@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Deaktiveret",
 	"menu.gestures.action_prefix": "Handling: ",
 	"menu.common.enabled": "Aktiveret",
-	"menu.clipboard_history.enable": "Gem en historik over det, der kopieres",
+	"menu.clipboard_history.enable": "Gem en historik over det, der kopieres her eller på en enhed, der deler denne udklipsholder",
 	"menu.clipboard_history.open": "Åbn udklipsholderhistorikken…",
 	"menu.clipboard_history.header_texts": "Hvad der gemmes",
 	"menu.clipboard_history.header_pictures": "Billeder",

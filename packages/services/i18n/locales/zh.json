@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ 已禁用",
 	"menu.gestures.action_prefix": "动作：",
 	"menu.common.enabled": "已启用",
-	"menu.clipboard_history.enable": "保留复制内容的历史",
+	"menu.clipboard_history.enable": "保留在此处或共享此剪贴板的设备上复制内容的历史",
 	"menu.clipboard_history.open": "打开剪贴板历史…",
 	"menu.clipboard_history.header_texts": "保留的内容",
 	"menu.clipboard_history.header_pictures": "图片",

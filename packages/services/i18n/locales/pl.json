@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Wyłączone",
 	"menu.gestures.action_prefix": "Akcja: ",
 	"menu.common.enabled": "Włączone",
-	"menu.clipboard_history.enable": "Przechowuj historię tego, co jest kopiowane",
+	"menu.clipboard_history.enable": "Przechowuj historię tego, co jest kopiowane tutaj lub na urządzeniu, które współdzieli ten schowek",
 	"menu.clipboard_history.open": "Otwórz historię schowka…",
 	"menu.clipboard_history.header_texts": "Co jest przechowywane",
 	"menu.clipboard_history.header_pictures": "Obrazy",

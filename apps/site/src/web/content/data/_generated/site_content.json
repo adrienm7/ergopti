@@ -24768,7 +24768,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": true,
-					"label": "Keep a history of what is copied",
+					"label": "Keep a history of what is copied, here or on a device that shares this clipboard",
 					"label_key": "menu.clipboard_history.enable",
 					"platforms": {
 						"windows": {

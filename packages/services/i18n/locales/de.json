@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Deaktiviert",
 	"menu.gestures.action_prefix": "Aktion: ",
 	"menu.common.enabled": "Aktiviert",
-	"menu.clipboard_history.enable": "Einen Verlauf der kopierten Inhalte behalten",
+	"menu.clipboard_history.enable": "Einen Verlauf der Inhalte behalten, die hier oder auf einem Gerät mit derselben Zwischenablage kopiert werden",
 	"menu.clipboard_history.open": "Zwischenablageverlauf öffnen…",
 	"menu.clipboard_history.header_texts": "Was behalten wird",
 	"menu.clipboard_history.header_pictures": "Bilder",

@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ מושבת",
 	"menu.gestures.action_prefix": "פעולה: ",
 	"menu.common.enabled": "מופעל",
-	"menu.clipboard_history.enable": "שמירת היסטוריה של מה שמועתק",
+	"menu.clipboard_history.enable": "שמירת היסטוריה של מה שמועתק, כאן או במכשיר שחולק את הלוח הזה",
 	"menu.clipboard_history.open": "פתיחת היסטוריית הלוח…",
 	"menu.clipboard_history.header_texts": "מה נשמר",
 	"menu.clipboard_history.header_pictures": "תמונות",

@@ -3488,7 +3488,7 @@
 	"menu.gestures.action_disabled": "∅ Inaktiverad",
 	"menu.gestures.action_prefix": "Åtgärd: ",
 	"menu.common.enabled": "Aktiverad",
-	"menu.clipboard_history.enable": "Spara en historik över det som kopieras",
+	"menu.clipboard_history.enable": "Spara en historik över det som kopieras, här eller på en enhet som delar detta urklipp",
 	"menu.clipboard_history.open": "Öppna urklippshistoriken…",
 	"menu.clipboard_history.header_texts": "Vad som sparas",
 	"menu.clipboard_history.header_pictures": "Bilder",
