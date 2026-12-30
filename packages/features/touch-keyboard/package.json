@@ -38,9 +38,6 @@
 	"engines": {
 		"node": ">=20"
 	},
-	"scripts": {
-		"test": "cd ../../.. && node --test \"packages/features/touch-keyboard/tests/*/*/*.test.js\""
-	},
 	"publishConfig": {
 		"access": "public",
 		"provenance": true,

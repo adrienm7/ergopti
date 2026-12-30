@@ -39,9 +39,6 @@
 	"engines": {
 		"node": ">=20"
 	},
-	"scripts": {
-		"test": "node --test \"tests/*/*/*.test.js\""
-	},
 	"publishConfig": {
 		"access": "public",
 		"provenance": true,

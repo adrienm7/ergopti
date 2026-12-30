@@ -33,9 +33,6 @@
 	"peerDependencies": {
 		"@ergopti/analyzer": "0.1.0"
 	},
-	"scripts": {
-		"test": "node --test \"tests/*/unit/*.test.js\""
-	},
 	"publishConfig": {
 		"access": "public",
 		"provenance": true,
