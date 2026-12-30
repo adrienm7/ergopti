@@ -28,6 +28,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_locales as owner  # noqa: E402
+from tools.lib._generated import repo_paths  # noqa: E402
 from tools.lib import paths  # noqa: E402
 
 # Where the checker, its path resolver and the catalogue stand in a checkout.
@@ -273,6 +274,13 @@ class Script(unittest.TestCase):
             folder.mkdir(parents=True)
         self.script = root / TOOL / "check_locales.py"
         shutil.copyfile(HERE / "check_locales.py", self.script)
+        # The generated reader finds the root by the manifest above it.
+        reader = Path(repo_paths.__file__)
+        (root / LIB / reader.parent.name).mkdir()
+        shutil.copyfile(reader, root / LIB / reader.parent.name / reader.name)
+        manifest = root / repo_paths.MANIFEST_REL
+        manifest.parent.mkdir()
+        manifest.write_text("{}", encoding="utf-8")
         (root / LIB / "paths.py").write_text(
             "from pathlib import Path\n"
             "def shared(*parts):\n"

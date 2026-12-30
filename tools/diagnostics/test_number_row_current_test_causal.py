@@ -131,7 +131,7 @@ class CurrentFixtureControls(unittest.TestCase):
         received = {
             "schema": 1,
             "role": "independently-reviewed-complete-current-carbon-local-inputs",
-            "roster_sha256": "7c4e4e3acce1c0509f8579c544ad15281be24c7317ba7cc7066a25e483ced04a",
+            "roster_sha256": "e5fef4b6c458209b0b08600c8d33dd08750278719ae85f2d21441143e24c5034",
             "published_source_commit": "c" * 40,
             "source_review_sha256": "e" * 64,
             "test_source_approval_sha256": test_sha,
