@@ -923,7 +923,7 @@
 			"source": "if hook_down then",
 			"original": "hook_down",
 			"replacement": "true",
-			"reason": "a running or recovering hook makes poll() answer « running », neither of the two answers read here, and the outage it clears is already clear: only the supervisor restarts a stopped hook"
+			"reason": "a running or recovering hook makes poll() answer « running », neither of the two answers read here; the outage it clears could only be left by a restart that raises once the hook runs, and nothing after that start raises"
 		}
 	]
 }
