@@ -625,29 +625,6 @@
 		},
 		{
 			"file": "{tools}/audit/structure/census.cjs",
-			"source": "maxBuffer: 64 * 1024 * 1024",
-			"original": "64",
-			"replacement": "65",
-			"reason": "A ceiling of one more MiB: 64 MiB of tracked driver paths would be needed to tell one ceiling from the other."
-		},
-		{
-			"file": "{tools}/audit/structure/census.cjs",
-			"source": "maxBuffer: 64 * 1024 * 1024",
-			"original": "1024",
-			"replacement": "1025",
-			"occurrence": 1,
-			"reason": "The first of the two factors of 1024 in the ceiling of the listing: 64 MiB of tracked driver paths would be needed to tell one ceiling from the other."
-		},
-		{
-			"file": "{tools}/audit/structure/census.cjs",
-			"source": "maxBuffer: 64 * 1024 * 1024",
-			"original": "1024",
-			"replacement": "1025",
-			"occurrence": 2,
-			"reason": "The second of the two factors of 1024 in the ceiling of the listing: 64 MiB of tracked driver paths would be needed to tell one ceiling from the other."
-		},
-		{
-			"file": "{tools}/audit/structure/census.cjs",
 			"source": "if (key) largest.set(key, Math.max(largest.get(key) || 0, f.entries));",
 			"original": "key",
 			"replacement": "true",

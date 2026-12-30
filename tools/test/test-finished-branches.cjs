@@ -133,15 +133,19 @@ const pull = (head, base) => ({ head: { ref: head }, base: { ref: base } });
 const FAKES = `const child = require('node:child_process');
 const fs = require('node:fs');
 const run = child.spawnSync;
-const { clone, log, answers, move } = JSON.parse(process.env.FAKES);
+const { clone, log, gitLog, answers, move } = JSON.parse(process.env.FAKES);
 child.spawnSync = (command, args, options) => {
-	if (command !== 'gh') return run(command, args, { ...options, cwd: clone });
+	if (command !== 'gh') {
+		fs.appendFileSync(gitLog, args.join(' ') + '\\n');
+		return run(command, args, { ...options, cwd: clone });
+	}
 	fs.appendFileSync(log, args.join(' ') + '\\n');
 	const answer = answers[args[1]];
 	if (move && args[1].includes(encodeURIComponent('refs/heads/' + move.name)))
 		run('git', ['push', '-q', 'origin', move.commit + ':refs/heads/' + move.name], { cwd: clone });
 	const said = (text) => (options.encoding ? text : Buffer.from(text));
 	if (answer === undefined) return { status: 1, stdout: said(''), stderr: said(' no answer \\n') };
+	if (answer.bytes > options.maxBuffer) return { error: new Error('ENOBUFS'), status: null };
 	if (answer === 'absent') return { error: new Error('gh is not installed'), status: null };
 	return { status: 0, stdout: said(JSON.stringify(answer)), stderr: said('') };
 };
@@ -164,7 +168,7 @@ function plantedRemote(work) {
 	for (const name of ['base', 'fresh', 'merged', 'moved', 'open', 'silent'])
 		inClone('branch', name);
 	inClone('commit', '-q', '--allow-empty', '-m', 'go on');
-	for (const name of ['main', 'work']) {
+	for (const name of ['main', 'other', 'work']) {
 		inClone('checkout', '-q', '-b', name);
 		fs.writeFileSync(path.join(clone, `${name}.txt`), name);
 		fs.writeFileSync(path.join(clone, 'too.txt'), name);
@@ -181,6 +185,7 @@ function plantedRemote(work) {
 function theCommandRemovesWhatIsFinished() {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'finished-branches-command-'));
 	const log = path.join(work, 'gh.log');
+	const gitLog = path.join(work, 'git.log');
 	const preload = path.join(work, 'fakes.cjs');
 	fs.writeFileSync(preload, FAKES);
 	const { clone, inClone, tip } = plantedRemote(work);
@@ -194,8 +199,8 @@ function theCommandRemovesWhatIsFinished() {
 	for (const name of ['base', 'merged', 'moved', 'open'])
 		answers[activityOf(name)] = [{ timestamp: OLD }];
 	const run = (args, more = {}, env = {}) => {
-		fs.writeFileSync(log, '');
-		const fakes = { clone, log, answers, ...more };
+		for (const file of [log, gitLog]) fs.writeFileSync(file, '');
+		const fakes = { clone, log, gitLog, answers, ...more };
 		return spawnSync(process.execPath, ['--require', preload, SCRIPT, ...args], {
 			encoding: 'utf8',
 			env: { ...environment, GITHUB_REPOSITORY: 'o/r', FAKES: JSON.stringify(fakes), ...env }
@@ -215,6 +220,7 @@ function theCommandRemovesWhatIsFinished() {
 		row('remove', 'merged', done),
 		row('remove', 'moved', done),
 		row('keep', 'open', 'open pull request'),
+		row('keep', 'other', 'holds work dev does not have', '2 files, first other.txt'),
 		row('keep', 'silent', 'last push unknown'),
 		row('keep', 'work', 'holds work dev does not have', '2 files, first too.txt')
 	];
@@ -228,6 +234,9 @@ function theCommandRemovesWhatIsFinished() {
 			...[1, 2].map((page) => `api ${pullsPage(page)}`),
 			...['base', 'fresh', 'merged', 'moved', 'open', 'silent'].map((n) => `api ${activityOf(n)}`)
 		]);
+		// What dev has held since two branches left the same commit is listed once.
+		const listings = fs.readFileSync(gitLog, 'utf8').match(/^rev-list --objects /gm);
+		assert.equal(listings.length, 1);
 		assert.deepEqual(heads(), every, 'a list removes nothing');
 		// A push that arrives once the branch is judged wins, and says so.
 		const raced = run(['remove'], { move: { name: 'moved', commit: tip('work') } });
@@ -256,6 +265,8 @@ function assertItsRefusals(run) {
 	for (const args of [[], ['prune']]) refuses(args, /Error: usage: list \| remove/);
 	const first = pullsPage(1).replace(/[?]/g, '\\?');
 	refuses(['list'], new RegExp(`Error: gh api ${first}: no answer\\n`), { answers: {} });
+	const huge = { [pullsPage(1)]: { bytes: 2 ** 29 + 1 } };
+	refuses(['list'], /Error: ENOBUFS/, { answers: huge });
 	refuses(['list'], /Error: gh is not installed/, { answers: { [pullsPage(1)]: 'absent' } });
 }
 

@@ -306,9 +306,10 @@ const ORDER = repoPaths.rel('github', 'ci/ahk-replay/windows-gesture-watcher-ord
 const ORDER_FILE = path.join(repoPaths.REPO_ROOT, ORDER);
 
 /** A runtime where the tests of `before` run first in the module of the red one. */
-function redAfter(directory, guilty, before) {
+function redAfter(directory, guilty, before, answered) {
 	const { order_culprit_module: module } = JSON.parse(fs.readFileSync(ORDER_FILE, 'utf8'));
 	return plantedRuntime(directory, {
+		answered,
 		tracked: ORDER,
 		plan: (rows) => [
 			...before.map((name) => `${module}\ta.ahk\t${name}`),
@@ -349,6 +350,28 @@ async function theSearchOfACulpritIsFollowed(directory) {
 	const quiet = await replayed(directory, green.file, ['--selection', ORDER]);
 	assert.deepEqual(quiet.summary.order_culprit, []);
 	assert.ok(quiet.lines.includes('order-1: green after 1 test(s)'));
+}
+
+/** A list a test left under a name the replay is about to write is evidence: it stays. */
+async function aPlantedListIsNeverOverwritten(directory) {
+	const before = ['one', 'two'];
+	for (const [name, call, after] of [
+		['case-1.list.txt', 1, 1],
+		['reverse.list.txt', 2, 2],
+		['order-1.list.txt', 3, 3]
+	]) {
+		const planted = redAfter(directory, 'one', before, (count) => {
+			if (count !== call) return;
+			const [folder] = fs.readdirSync(directory).filter((one) => one.endsWith('-evidence'));
+			fs.writeFileSync(path.join(directory, folder, name), 'theirs');
+		});
+		const done = await replayed(directory, planted.file, ['--selection', ORDER]);
+		assert.match(done.error?.message ?? '', new RegExp(`EEXIST.*${name}`), name);
+		assert.equal(fs.readFileSync(path.join(done.output, name), 'utf8'), 'theirs');
+		assert.equal(planted.calls.length, after);
+		assert.equal(done.summary.status, 'failed');
+		fs.rmSync(done.output, { recursive: true });
+	}
 }
 
 /** A culprit is looked for one red test at a time. */
@@ -395,6 +418,7 @@ process.exitCode = 1;
 		await aReplayRefusesWrongReceipts(directory);
 		await theSearchOfACulpritIsFollowed(directory);
 		await twoRedTestsAreNotSearchedTogether(directory);
+		await aPlantedListIsNeverOverwritten(fs.mkdtempSync(path.join(directory, 'planted-')));
 		console.log('PASS Windows test replay refusals: what each one says and writes');
 		process.exitCode = 0;
 	} finally {

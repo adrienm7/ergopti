@@ -34,6 +34,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const Census = require('../audit/structure/census.cjs');
@@ -244,6 +245,27 @@ function tableTest() {
 	);
 }
 
+/** Git may list 64 MiB of paths, and not a byte more: a longer list is refused, never cut. */
+function budgetTest() {
+	const budget = 64 * 1024 * 1024;
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'census-git-'));
+	const search = process.env.PATH;
+	const listed = (bytes) => {
+		const size = `process.stdout.write('x'.repeat(${bytes}))`;
+		const program = `#!${process.execPath}\n${size};\n`;
+		fs.writeFileSync(path.join(folder, 'git'), program, { mode: 0o755 });
+		return Census.trackedFiles(folder);
+	};
+	process.env.PATH = folder + path.delimiter + search;
+	try {
+		assert.equal(listed(budget)[0].length, budget);
+		assert.throws(() => listed(budget + 1), { code: 'ENOBUFS' });
+	} finally {
+		process.env.PATH = search;
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 /** What the command prints is the same census, in words or whole. */
 function commandTest(census) {
 	const cli = (...args) =>
@@ -274,6 +296,8 @@ function main() {
 	selfTest();
 	countsTest();
 	tableTest();
+	// The planted Git is a POSIX program.
+	if (process.platform !== 'win32') budgetTest();
 	const census = Census.census();
 	commandTest(census);
 	const totalFolders = Object.values(census.summary).reduce((n, s) => n + s.folders, 0);
