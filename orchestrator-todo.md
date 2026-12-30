@@ -90,7 +90,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **Question withdrawn (04:18):** `batch-5` moved everything the three new gates counted (123, 83 and 14 entries to 0) into the shared catalog (`tuning.json`, `texts.json`); no baseline raised, all three shrink. Left for me: read the commit that repairs the gate's reader (four faults), and the first compile of the UIKit files on a Mac.
 - [x] iOS file 0.1.0 (1.58) on ios-sideload 5017e2e21b sent to the maintainer at 03:32 (repairs the settings search).
 - [ ] **restructure-land**, Linux run 52654864911: two more reds repaired in ~/work/rl2 (stamp under the package name `_shared`; manual Ollama run counted the install window), to push after 7392606912.
-- [ ] **dev push of 4a59b75907 (restructuring + repairs) in its hook since 03:41**, together with `restructure-land`. When it is on GitHub: tell windows-repairs, layouts-parity, feature-packages, no-repo-paths, coverage-lua, coverage-windows, batch-5, the mutation orchestrator.
+- [ ] **dev push of 3de1a39d71 (restructuring), second try, in its hook since 04:52** (`dev` alone; the first was refused for one needless exemption, js only). `restructure-land` stays at 68074c5069. When it is on dev: tell windows-repairs, layouts-parity, feature-packages, no-repo-paths, unstable-tests, computers-joined, coverage-lua, coverage-windows, batch-5, the mutation orchestrator.
 - [ ] **coverage-windows** first push 3baedfaf30 (from dev 1eb866e5d9; 98.06 % before, new figure expected about 05:15; the emulation.ahk deletions read by me). **coverage-lua**: 99.27 %, push coming.
 - [x] **windows-behavior-tests** final c39f76eecf, archived, given to `batch-5` at 04:02.
 - [ ] **Swift on a Mac:** the launcher compiles with Apple's SDK (run 52660849913); its tests do not yet (Darwin.bind ×2, one long expression): repair by the swift-fin session, then start the macOS lane again.
@@ -102,6 +102,12 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **ios-typing**: one red left (testChangesTheLayout, run 52660208820).
 - [ ] **Swift on a Mac**: macOS lane run 52669016728 on a074926c0d.
 - [x] **computers-emoji** final b7f7fa149b (exe about -1.2 MB, calculated; the Windows build proves it), archived, given to `batch-5`.
+- [x] **grammar-french-2** final 7fa8a0324b (merges ef2051a338), archived, given to computers-joined.
+- [ ] **computers-joined**: second push running (9b748293d1, about 06:00); then the shared-first ratchet (142 counts): moved to shared data by owner, no baseline raised.
+- [ ] **unstable-tests-causes** 0f84181860 pushed (AutoHotkey crash before the first statement understood, cure with windows-repairs); goes on with the Windows stress reds.
+- [ ] **android-speed-systems** 7c44cec70c: keyboard left over the Home screen on Android 16 on its side, real fault, repaired; **its emulator start waits for the maintainer's approval in that session**.
+- [ ] **ios-typing** 31c1bebfa2, run 52673590437.
+- [ ] **windows-repairs**: black-box test of the start fault red 9 of 16 today, green with the cure; verify-change running.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
