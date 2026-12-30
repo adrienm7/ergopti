@@ -103,3 +103,6 @@ spelling. Replacing one spelling with another of the same family in a file
 (`ErgoptiPlus.exe` with `Ergoptia.exe`) keeps the count, even when a rename
 gives several fields one literal; adding a new literal fails
 the gate: derive it from the manifest instead.
+
+[rename-app-names.md](rename-app-names.md) is another command: it gives the
+application its own name where the tree still writes the layout's.

@@ -363,6 +363,7 @@
 		"test:move-folder": "node ./tools/test/test-move-folder.cjs",
 		"test:split-folder": "node ./tools/test/test-split-folder.cjs",
 		"test:move-to-package": "node ./tools/test/test-move-to-package.cjs",
+		"test:rename-app-names": "node ./tools/test/test-rename-app-names.cjs",
 		"test:rename-shared-to-common": "node ./tools/test/test-rename-shared-to-common.cjs",
 		"test:new-module": "node ./tools/test/test-new-module.cjs",
 		"test:package-publication": "node ./tools/test/test-package-publication.cjs",

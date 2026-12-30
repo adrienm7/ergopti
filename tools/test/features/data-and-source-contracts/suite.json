@@ -1480,6 +1480,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],
 			"repro": "npm run test:user-features-lists"
+		},
+		{
+			"id": "rename-app-names",
+			"ordinal": 1464,
+			"name": "the application name codemod renames each step once and holds back the names a user, a binary or a file still carries",
+			"cmd": "node",
+			"args": ["tools/test/test-rename-app-names.cjs"],
+			"repro": "npm run test:rename-app-names"
 		}
 	]
 }
