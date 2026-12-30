@@ -50,7 +50,7 @@ async function main() {
 		const child = spawnSync(
 			process.execPath,
 			['-r', __filename, path.join(ROOT, rel('tools.test'), script)],
-			{ cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+			{ cwd: ROOT, maxBuffer: 64 * 1024 * 1024 }
 		);
 		// The end of its output says why, so a kill can be told from a broken host.
 		if (child.status !== 0)

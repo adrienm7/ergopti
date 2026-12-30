@@ -8,6 +8,7 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
+local OwnChild = require("tests.support.core.own_child")
 local uv = require("luv")
 local Digest, Timers = require("core.fs.adapters.file_digest"), require("core.events.timer_scheduler")
 local directory = assert(uv.fs_mkdtemp("/tmp/ergopti-digest-allocation-XXXXXX"))
@@ -74,7 +75,7 @@ end))
 uv.spawn = originals.spawn
 uv.run()
 assert(callbacks == 1 and value == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" and failure == nil)
-assert(type(pid) == "number" and uv.fs_stat("/proc/" .. pid) == nil, "actual sha256sum child was not reaped")
+assert(type(pid) == "number" and OwnChild.reaped(pid), "actual sha256sum child was not reaped")
 assert(not Digest.isActive("allocation-regression") and uv.is_active(foreign.timer) and Timers.activeCount() == 1)
 assert(Timers.cancel(foreign)); uv.run()
 local remaining = 0; uv.walk(function() remaining = remaining + 1 end)

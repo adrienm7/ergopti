@@ -17,7 +17,8 @@ local uv = require("luv")
 local real_ffi = require("ffi")
 local Reader = require("core.fs.engine.regular_file_reader")
 local with_doubles, luv_with, ffi_with, with_folder = Native.with, Native.luv_with, Native.ffi_with, Native.with_folder
-local write, descriptors, explained = Native.write, Native.descriptors, Native.explained
+local write, explained = Native.write, Native.explained
+local Held = require("tests.support.core.fs.held_descriptors")
 
 --- Opens and reads a path: its text, or nil with the error number.
 --- @param open function Reader.open or Reader.open_source.
@@ -46,7 +47,7 @@ for route, doubles in pairs(ROUTES) do
 				assert(uv.fs_symlink(dir .. "/none", dir .. "/dangling"))
 				assert(uv.fs_mkdir(dir .. "/folder", 448))
 				assert(os.execute(helpers.program("mkfifo") .. " '" .. dir .. "/pipe'"))
-				local before = descriptors()
+				local before = Held.take()
 				with_doubles(doubles, function()
 					for name, expected in pairs({
 						file = { "a\0b\n" }, link = { "a\0b\n" }, none = { nil, 2 }, dangling = { nil, 2 },
@@ -64,7 +65,7 @@ for route, doubles in pairs(ROUTES) do
 						helpers.assert_true(errno == 13 or errno == "EACCES", "an unreadable file is not an absent one")
 					end
 				end)
-				helpers.assert_eq(descriptors(), before, "no descriptor is left behind")
+				helpers.assert_eq(Held.since(before), {}, "no descriptor is left behind")
 			end)
 		end)
 
@@ -89,13 +90,13 @@ for route, doubles in pairs(ROUTES) do
 		helpers.it("tells a stream that cannot open from one that raises", function()
 			with_folder(function(dir)
 				write(dir .. "/file", "x")
-				local before = descriptors()
+				local before = Held.take()
 				local refused = { luv = doubles.luv, open = function() return nil, "too many files", 24 end }
 				helpers.assert_eq({ with_doubles(refused, function() return Reader.open(dir .. "/file") end) }, { nil, "too many files", 24 })
 				local raising = { luv = doubles.luv, open = function() error("raised") end }
 				local stream, failure, errno = with_doubles(raising, function() return Reader.open(dir .. "/file") end)
 				helpers.assert_eq({ stream, errno, explained(failure) }, { nil, 5, true })
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 			end)
 		end)
 	end)
@@ -203,12 +204,12 @@ helpers.describe("regular-file read: a runtime or a path it cannot serve", funct
 		for name, ffi in pairs({ absent = false,
 			["another system"] = setmetatable({ os = "OSX" }, { __index = real_ffi }),
 			["no statx"] = ffi_with({ statx = false }) }) do
-			local before = descriptors()
+			local before = Held.take()
 			local stream, errno, opened, failure = open_file({ luv = false, ffi = ffi })
 			helpers.assert_eq({ stream, errno, opened, explained(failure) }, { nil, 5, nil, true }, name)
 			local _, _, absent = with_doubles({ luv = false, ffi = ffi }, function() return Reader.open("/nonexistent/ergopti") end)
 			helpers.assert_eq(absent, 5, name .. ": a file it cannot look for is not announced absent")
-			helpers.assert_eq(descriptors(), before, name)
+			helpers.assert_eq(Held.since(before), {}, name)
 		end
 	end)
 

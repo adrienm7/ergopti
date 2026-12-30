@@ -2345,6 +2345,16 @@
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
+		},
+		{
+			"id": "js-lua-coverage",
+			"ordinal": 1473,
+			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
+			"cmd": "node",
+			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
+			"repro": "npm run test:lua-coverage",
+			"platforms": ["linux"],
+			"requires": ["lua", "luajit", "cc"]
 		}
 	]
 }

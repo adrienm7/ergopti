@@ -134,10 +134,30 @@ local function reply_cases()
 			end)
 		end
 	end)
+end
 
+local function reply_bounds()
 	helpers.it("reads the whole 32 bits of a length", function()
 		for _, high in ipairs({ "\1\0", "\0\1" }) do
 			helpers.assert_eq(first_reply(function(reply) return reply:sub(1, 6) .. high .. reply:sub(9) end), false)
+		end
+	end)
+
+	helpers.it("asks for no byte past the header of a reply longer than the protocol allows", function()
+		for _, high in ipairs({ "\1\0", "\0\1" }) do
+			Receiving.captured(function(ports, x)
+				local sizes = {}
+				x.raw_reply = function(request)
+					local reply = Receiving.reply(request, Receiving.devices(x.devices))
+					return reply:sub(1, 6) .. high .. reply:sub(9)
+				end
+				x.on.string = function(default, pointer, size)
+					if size then sizes[#sizes + 1] = size end
+					return default(pointer, size)
+				end
+				helpers.assert_eq(ports.drive(), false)
+				helpers.assert_eq(sizes, { 32 })
+			end)
 		end
 	end)
 
@@ -235,4 +255,5 @@ end
 
 helpers.describe("xkb receiving guards: server values", server_cases)
 helpers.describe("xkb receiving guards: reply values", reply_cases)
+helpers.describe("xkb receiving guards: reply values, their bounds", reply_bounds)
 helpers.describe("xkb receiving guards: nested calls", nesting_cases)

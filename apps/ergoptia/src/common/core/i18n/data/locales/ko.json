@@ -5038,6 +5038,8 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "{@app}가 키보드를 읽으려면 손쉬운 사용 권한이 필요합니다. {@app}를 다시 열면 시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용이 열리고, + 버튼으로 {@app}를 추가해 켜는 방법이 단계별로 표시됩니다.",
 	"startup.permission_missing": "누락된 권한: {1}",
+	"startup.remap_unavailable": "{@app} 키 재배치 엔진을 불러오지 못했습니다. 이 세션에서는 탭-홀드와 키 조합이 꺼져 있습니다. 메뉴, 설정, 업데이트는 계속 작동합니다. {@app}를 종료했다가 다시 여세요. 이 메시지가 다시 나타나면 {@app}를 다시 설치하세요.",
+	"startup.remap_unavailable_title": "키보드가 재배치되지 않았습니다",
 	"startup.curl_missing": "Windows의 curl 프로그램({1})이 없거나 읽을 수 없습니다. 복구될 때까지 로컬 AI 요청이 거부됩니다. Windows를 복구하거나 업데이트하십시오. {@app}는 이를 대체하지 않습니다.",
 	"startup.former_identity_regrant": "앱 이름이 이제 {@app}입니다. macOS는 이를 새 앱으로 취급하므로 손쉬운 사용과 입력 모니터링, 사용했다면 화면 기록이나 로그인 항목 권한을 다시 요청합니다. 시스템 설정 > 개인정보 보호 및 보안에서 {@app}를 허용하세요. 이전 이름의 항목은 삭제해도 됩니다.",
 	"startup.engine_renamed_regrant": "이 버전에서 {@app} 엔진의 이름이 바뀌었습니다. macOS가 여전히 이전 이름으로 표시하거나 손쉬운 사용 또는 입력 모니터링을 다시 요청하면 시스템 설정 > 개인정보 보호 및 보안에서 {@app}을(를) 허용하세요. 이전 이름으로 남은 항목은 제거해도 됩니다.",

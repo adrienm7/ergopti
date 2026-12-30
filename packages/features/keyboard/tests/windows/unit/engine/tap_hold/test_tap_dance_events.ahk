@@ -134,7 +134,7 @@ _THTD_TwoDances() {
 	_THTD_Live(Map("caps_lock", _THTD_Caps(), "left_alt",
 		Map("tap_action", "escape", "hold_modifier", "shift", _THTD_TapField(2), "enter")), Body)
 }
-Test("tap dance: a second dancing key ends the first one's wait (tap-dance-two-keys)", _THTD_TwoDances)
+Test("tap dance: a second dancing key ends the first one's wait (tap-dance-two-keys)", TestTimersHeld.Bind(_THTD_TwoDances))
 
 ; Which key struck now waits, by what is under way: nothing, a press whose hold
 ; is pressed already, one that may still be typed, taps that wait.

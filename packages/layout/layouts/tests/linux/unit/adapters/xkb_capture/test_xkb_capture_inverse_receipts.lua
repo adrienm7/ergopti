@@ -238,6 +238,32 @@ end
 
 helpers.describe("xkb_capture receipts: after a reset", republishing)
 
+local function interrupted_reset()
+	-- The constructor of a reset runs before the reset publishes its state: what
+	-- ends the capture there ends the receipts taken there too.
+	helpers.it("refuses a receipt taken and ended inside a reset", function()
+		for what, retire in pairs({ cleared = function(capture) capture.clear() end,
+			["given its backend again"] = function(capture, backend) capture._set_backend(backend) end }) do
+			Session.with_session(function(capture, state, backend)
+				local depth, receipt = 0, nil
+				state.on.create = function()
+					depth = depth + 1
+					if depth == 2 then capture.clear() end
+					if depth ~= 1 then return end
+					helpers.assert_eq(capture.reset_state(), true)
+					receipt = select(3, capture.inverse_table(false))
+					retire(capture, backend)
+				end
+				helpers.assert_eq(capture.reset_state(), true)
+				helpers.assert_true(receipt ~= nil, what)
+				assert_refused(PROVENANCE, what, capture.inverse_republish(receipt, false))
+			end)
+		end
+	end)
+end
+
+helpers.describe("xkb_capture receipts: an interrupted reset", interrupted_reset)
+
 local function unsteady_reset()
 	helpers.it("retires the old receipt even when the new table is refused", function()
 		with_receipt(function(capture, state, _, previous)

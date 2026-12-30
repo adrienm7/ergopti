@@ -36,9 +36,9 @@ concurrency:
 
 jobs:
   stress:
-    name: 'Stress (${{ matrix.suite }})'
+    name: "Stress (${{ matrix.suite }}${{ matrix.part && format(' {0}', matrix.part) }})"
     runs-on: ubuntu-latest
-    # The longest suite takes two hours. The run of CI ends with this job, and only then
+    # The longest suite takes over an hour. The run of CI ends with this job, and only then
     # may the Macs GitHub did not have be asked for again (rerun-unstarted.cjs).
     timeout-minutes: 200
     strategy:
@@ -47,7 +47,11 @@ jobs:
         include:
           - { suite: linux, rounds: 8 }
           - { suite: macos, rounds: 8 }
-          - { suite: windows, rounds: 2 }
+          # One machine no longer runs every file in the time of a round.
+          - { suite: windows, rounds: 2, part: '1/4' }
+          - { suite: windows, rounds: 2, part: '2/4' }
+          - { suite: windows, rounds: 2, part: '3/4' }
+          - { suite: windows, rounds: 2, part: '4/4' }
           - { suite: js, rounds: 3 }
     steps:
       - uses: actions/checkout@v4
@@ -103,21 +107,23 @@ jobs:
           SUITE: ${{ matrix.suite }}
           ROUNDS: ${{ matrix.rounds }}
           SEED: ${{ inputs.seed || github.run_number }}
+          PART: ${{ matrix.part }}
         run: |
           set -o pipefail
           node tools/test/stress-tests.cjs --suite="$SUITE" --rounds="$ROUNDS" --seed="$SEED" \
-            --report="$RUNNER_TEMP/unstable-$SUITE.json" 2>&1 | tee "$RUNNER_TEMP/unstable-$SUITE.log"
+            ${PART:+--part="$PART"} --report="$RUNNER_TEMP/unstable-$SUITE.json" 2>&1 | tee "$RUNNER_TEMP/unstable-$SUITE.log"
 
       - name: Name the unstable tests
         if: always()
         shell: bash
         env:
           SUITE: ${{ matrix.suite }}
+          PART: ${{ matrix.part }}
         run: |
           log="$RUNNER_TEMP/unstable-$SUITE.log"
           [ -f "$log" ] || exit 0
           {
-            echo "### $SUITE"
+            echo "### $SUITE $PART"
             echo '```'
             grep -E '^(Stress of|round |Every test gave)' "$log" || true
             sed -n '/^UNSTABLE,/,$p' "$log" | head -c 60000
@@ -128,7 +134,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unstable-tests-${{ matrix.suite }}
+          name: unstable-tests-${{ matrix.suite }}${{ matrix.part && format('-{0}', strategy.job-index) }}
           path: |
             ${{ runner.temp }}/unstable-${{ matrix.suite }}.json
             ${{ runner.temp }}/unstable-${{ matrix.suite }}.log

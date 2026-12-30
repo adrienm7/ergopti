@@ -60,7 +60,7 @@ function withPackedFiles(text, file) {
 		[files.types, `${stem}.d.ts`]
 	]) {
 		const { common } = root.src;
-		const names = Object.keys({ ...common.geometries, [name]: true }).sort();
+		const names = [...new Set([...Object.keys(common.geometries), name])].sort();
 		common.geometries = Object.fromEntries(names.map((entry) => [entry, true]));
 	}
 	return `${JSON.stringify(ledger, null, '\t')}\n`;

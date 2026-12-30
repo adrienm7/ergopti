@@ -154,11 +154,14 @@ do
 		local launcher_ok, launcher_app = pcall(function()
 			return require("platform.focus.running_application").by_bundle_id(InstanceAdmission.LAUNCHER_BUNDLE_ID)
 		end)
+		-- A lookup that answered « not running » is not an unanswered one
+		local launcher_running = "unknown"
+		if launcher_ok then launcher_running = launcher_app ~= nil end
 		local identity = InstanceAdmission.describe({
 			pid = process_info.processID,
 			bundle_id = process_info.bundleID,
 			bundle_path = process_info.bundlePath,
-			launcher_running = launcher_ok and launcher_app ~= nil or "unknown",
+			launcher_running = launcher_running,
 		})
 		local timers_ok, timers_err = pcall(function() require("core.events.timer_scheduler").cancelAll() end)
 		if not timers_ok then
@@ -2496,88 +2499,96 @@ Boot.stage("UI: karabiner.init")
 -- the port boundary (hs.fs.pathToAbsolute) instead of raw os.getenv("HOME").
 boot_note("Remap guardian status reported by the launcher: %s.",
 	tostring(os.getenv("ERGOPTI_REMAP_GUARDIAN_STATUS") or "absent"))
--- Only a script chord that runs an action gets its Karabiner sentinel rule:
--- every regeneration reads the plan of the script-control owner, which asks
--- for a new one whenever a slot or the chords' switch changes.
-if type(karabiner) ~= "table" or karabiner.set_script_chords_source(shortcuts.karabiner_script_chords) ~= true then
-	error("karabiner.set_script_chords_source did not commit")
-end
--- The games of layout.game_keys_apps keep their keys native: every regeneration
--- reads them from config.toml through game chat mode, started with the keymap.
-if karabiner.set_game_apps_source(require("hotstrings.engine.expander.game_chat_mode").listed_games) ~= true then
-	error("karabiner.set_game_apps_source did not commit")
-end
--- An emulated layout's custom modifier on Caps Lock (Neo 2's Mod3) is held
--- only through Karabiner, which relays Caps Lock to the emulation: every
--- regeneration reads the emulation's state, and a reload that changes it asks
--- for a new one while the integration is on.
-do
-	local LayoutEmulation = require("layouts.engine.registry.emulation")
-	if karabiner.set_caps_lock_level_source(LayoutEmulation.caps_lock_level) ~= true then
-		error("karabiner.set_caps_lock_level_source did not commit")
+-- An engine that could not load costs the remapping, never the app: nothing of
+-- it is wired, so no rule, source or listener is left waiting for it, and the
+-- user is told. An engine that loaded and then refuses still ends the boot.
+if ok_karabiner then
+	-- Only a script chord that runs an action gets its Karabiner sentinel rule:
+	-- every regeneration reads the plan of the script-control owner, which asks
+	-- for a new one whenever a slot or the chords' switch changes.
+	if type(karabiner) ~= "table" or karabiner.set_script_chords_source(shortcuts.karabiner_script_chords) ~= true then
+		error("karabiner.set_script_chords_source did not commit")
 	end
-	LayoutEmulation.set_caps_lock_relay({
-		relayed = karabiner.get_enabled,
-		changed = function()
-			if karabiner.get_enabled() then karabiner.regenerate() end
-		end,
-	})
-end
--- The virtual keyboard type the deployed karabiner.json carries is the user's
--- choice (config.toml [layout] virtual_keyboard, Automatic by default). It is
--- read from the file on every regeneration, so a choice persisted by the menu is
--- the one the next deploy writes. An unreadable file refuses the deploy instead
--- of guessing a product.
-do
-	local virtual_keyboard_default = require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD)
-	local registered = type(karabiner) == "table" and karabiner.set_virtual_keyboard_source(function()
-		-- Read-only: a retired key an older release left is warned and ignored, never a refusal.
-		local flat, _, reason, key_path = Preferences.current_view(config_paths.get("ConfigTomlPath"), true)
-		if flat == nil then
-			error("config.toml cannot be read (" .. tostring(reason) .. (key_path and (" at " .. key_path) or "")
-				.. "), so the virtual keyboard choice is unknown")
+	-- The games of layout.game_keys_apps keep their keys native: every regeneration
+	-- reads them from config.toml through game chat mode, started with the keymap.
+	if karabiner.set_game_apps_source(require("hotstrings.engine.expander.game_chat_mode").listed_games) ~= true then
+		error("karabiner.set_game_apps_source did not commit")
+	end
+	-- An emulated layout's custom modifier on Caps Lock (Neo 2's Mod3) is held
+	-- only through Karabiner, which relays Caps Lock to the emulation: every
+	-- regeneration reads the emulation's state, and a reload that changes it asks
+	-- for a new one while the integration is on.
+	do
+		local LayoutEmulation = require("layouts.engine.registry.emulation")
+		if karabiner.set_caps_lock_level_source(LayoutEmulation.caps_lock_level) ~= true then
+			error("karabiner.set_caps_lock_level_source did not commit")
 		end
-		if flat.layout_virtual_keyboard == nil then return virtual_keyboard_default end
-		return flat.layout_virtual_keyboard
+		LayoutEmulation.set_caps_lock_relay({
+			relayed = karabiner.get_enabled,
+			changed = function()
+				if karabiner.get_enabled() then karabiner.regenerate() end
+			end,
+		})
+	end
+	-- The virtual keyboard type the deployed karabiner.json carries is the user's
+	-- choice (config.toml [layout] virtual_keyboard, Automatic by default). It is
+	-- read from the file on every regeneration, so a choice persisted by the menu is
+	-- the one the next deploy writes. An unreadable file refuses the deploy instead
+	-- of guessing a product.
+	do
+		local virtual_keyboard_default = require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD)
+		local registered = type(karabiner) == "table" and karabiner.set_virtual_keyboard_source(function()
+			-- Read-only: a retired key an older release left is warned and ignored, never a refusal.
+			local flat, _, reason, key_path = Preferences.current_view(config_paths.get("ConfigTomlPath"), true)
+			if flat == nil then
+				error("config.toml cannot be read (" .. tostring(reason) .. (key_path and (" at " .. key_path) or "")
+					.. "), so the virtual keyboard choice is unknown")
+			end
+			if flat.layout_virtual_keyboard == nil then return virtual_keyboard_default end
+			return flat.layout_virtual_keyboard
+		end)
+		if registered ~= true then error("karabiner.set_virtual_keyboard_source did not commit") end
+	end
+	if type(karabiner) ~= "table" or karabiner.init(file_system) ~= true then
+		error("karabiner.init did not commit")
+	end
+	-- Tap-holds stay off until the remap guardian is allowed in the background,
+	-- which nothing told the user: its first requires_approval answer now opens
+	-- the numbered Login Items steps. A failure here only costs those steps (the
+	-- approval notice keeps its banner), never the boot.
+	do
+		local presenter_ok, registered = xpcall(function()
+			return karabiner.set_approval_presenter(function()
+				return require("onboarding.ui.permission_dialog.login_items_guide").offer(karabiner)
+			end)
+		end, debug.traceback)
+		if presenter_ok ~= true or registered ~= true then
+			Logger.error(LOG, "Login Items steps unavailable; the approval banner remains: %s.", tostring(registered))
+		end
+	end
+	-- Rules an older ErgoptiPlus left in karabiner.json can refuse every deploy:
+	-- the first refusal offers their removal in a dialog. A failure here only
+	-- costs that dialog (the Tap-Holds menu row keeps the removal), never the boot.
+	do
+		local presenter_ok, registered = xpcall(function()
+			return karabiner.set_legacy_cleanup_presenter(function()
+				return require("keyboard.ui.legacy_rules_cleanup").offer(karabiner)
+			end)
+		end, debug.traceback)
+		if presenter_ok ~= true or registered ~= true then
+			Logger.error(LOG, "Legacy-rule cleanup dialog unavailable; the Tap-Holds menu keeps it: %s.",
+				tostring(registered))
+		end
+	end
+	-- The rules signal the event taps only while these can hear them; the boot's own
+	-- deploy, below, already reads the gate.
+	EventTapGate.on_change("remap_rules", function()
+		if Boot.is_complete() and karabiner.get_enabled() then karabiner.regenerate() end
 	end)
-	if registered ~= true then error("karabiner.set_virtual_keyboard_source did not commit") end
+else
+	local sent, notice_error = require("core.ui.engine.notifications").notify(i18n.get("startup.remap_unavailable_title"), i18n.get("startup.remap_unavailable"), "error")
+	if not sent then Logger.error(LOG, "The missing-remapping notice was not shown: %s.", tostring(notice_error)) end
 end
-if type(karabiner) ~= "table" or karabiner.init(file_system) ~= true then
-	error("karabiner.init did not commit")
-end
--- Tap-holds stay off until the remap guardian is allowed in the background,
--- which nothing told the user: its first requires_approval answer now opens
--- the numbered Login Items steps. A failure here only costs those steps (the
--- approval notice keeps its banner), never the boot.
-do
-	local presenter_ok, registered = xpcall(function()
-		return karabiner.set_approval_presenter(function()
-			return require("onboarding.ui.permission_dialog.login_items_guide").offer(karabiner)
-		end)
-	end, debug.traceback)
-	if presenter_ok ~= true or registered ~= true then
-		Logger.error(LOG, "Login Items steps unavailable; the approval banner remains: %s.", tostring(registered))
-	end
-end
--- Rules an older ErgoptiPlus left in karabiner.json can refuse every deploy:
--- the first refusal offers their removal in a dialog. A failure here only
--- costs that dialog (the Tap-Holds menu row keeps the removal), never the boot.
-do
-	local presenter_ok, registered = xpcall(function()
-		return karabiner.set_legacy_cleanup_presenter(function()
-			return require("keyboard.ui.legacy_rules_cleanup").offer(karabiner)
-		end)
-	end, debug.traceback)
-	if presenter_ok ~= true or registered ~= true then
-		Logger.error(LOG, "Legacy-rule cleanup dialog unavailable; the Tap-Holds menu keeps it: %s.",
-			tostring(registered))
-	end
-end
--- The rules signal the event taps only while these can hear them; the boot's own
--- deploy, below, already reads the gate.
-EventTapGate.on_change("remap_rules", function()
-	if Boot.is_complete() and karabiner.get_enabled() then karabiner.regenerate() end
-end)
 Boot.mark("UI: karabiner.init")
 Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 
@@ -2593,6 +2604,8 @@ require("core.ui.ui.window_toggle").set_shortcut("hotstring_editor",
 	require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut)
 
 Logger.debug(LOG, "Starting user interface components…")
+-- From here on a session without the engine uses its stand-in, which is off.
+local karabiner = karabiner or require("keyboard.engine.absent")
 local menubar = menu.start(
 	base_dir, hotfiles, gestures,
 	keymap, dynamic_hotstrings, module_sections,

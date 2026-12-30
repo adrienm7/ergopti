@@ -19,7 +19,7 @@ local ANSWER_TOKENS = Host.ANSWER_TOKENS
 local with_child = Host.with_child
 local stand_in = Host.stand_in
 local alive = Host.alive
-local descriptors = Host.descriptors
+local Held = require("tests.support.core.fs.held_descriptors")
 local seconds = Host.seconds
 
 if not rawget(_G, "jit") then return end
@@ -94,7 +94,7 @@ helpers.describe("sqlite child: a process out of descriptors", function()
 	for _, case in ipairs(CASES) do
 		helpers.it("answers unavailable with " .. case[1] .. " left and keeps none of them", function()
 			with_child(function(child, _, db)
-				local before, result, left = descriptors(), nil, 0
+				local before, result, left = Held.take(), nil, 0
 				with_descriptors_left(case[1], function()
 					result = child.run("sqlite3", db, "SELECT 1;", RUN)
 					local files = {}
@@ -108,7 +108,7 @@ helpers.describe("sqlite child: a process out of descriptors", function()
 				end)
 				helpers.assert_eq(result, { status = "unavailable", detail = case[2] })
 				helpers.assert_eq(left, case[1], "descriptors were kept")
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 				helpers.assert_eq(child.run("sqlite3", db, "SELECT 1;", RUN).status, "ok")
 			end)
 		end)

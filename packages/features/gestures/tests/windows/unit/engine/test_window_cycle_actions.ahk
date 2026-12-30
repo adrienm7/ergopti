@@ -238,15 +238,9 @@ ExitReleasesTheMouse() {
 	)"
 }
 
+; Each scenario has its own process: what one test answers never speaks for another.
 _GWCA_Expect(Name) {
-	static Verdicts := 0
-	if !IsObject(Verdicts)
-		Verdicts := _GWCW_Run(_GWCA_CycleScenarios() . "`n" . _GWCA_TrackerScenarios(),
-			["StepsBothWays", "StartsFromOutside", "PassesARefusingWindow", "ReportsNoActivation",
-				"NothingElseToReach", "StuckModifierStops", "PauseStops", "StaysInTheApplication",
-				"ApplicationOutsideTheList", "ApplicationRefusals", "SingleWindowApplication", "NoForegroundWindow",
-				"RecordsUserActivations", "IgnoresItsOwnEvents", "ExpectationEndsOnTheDelay",
-				"RefusesUnusablePorts", "ReleasesOnlyWhatIsHeld", "ReportsFailedRelease", "ExitReleasesTheMouse"])
+	Verdicts := _GWCW_Run(_GWCA_CycleScenarios() . "`n" . _GWCA_TrackerScenarios(), [Name])
 	AssertEqual("ok", Verdicts.Get(Name, "the scenario did not run"), Name)
 }
 

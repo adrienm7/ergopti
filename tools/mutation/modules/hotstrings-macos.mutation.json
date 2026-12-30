@@ -8234,69 +8234,6 @@
 			"original": "not record or record.admitted ~= true",
 			"replacement": "false",
 			"reason": "A personal file id contains a colon, which the parser and set_override never admit as an override key, and without an admitted record personal_override_owner returns that id, so the lookup is nil with or without the guard."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "return type(value) == \"string\"",
-			"original": "type(value) == \"string\"",
-			"replacement": "nil",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "return type(value) == \"string\"",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "return type(value) == \"string\"",
-			"original": "\"string\"",
-			"replacement": "\"\"",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "and value ~= \"\"",
-			"original": "and",
-			"replacement": "or",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "and value ~= \"\"",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "and value ~= \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "and value:match(\"^[%w_%-]+$\") ~= nil",
-			"original": "and",
-			"replacement": "or",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "and value:match(\"^[%w_%-]+$\") ~= nil",
-			"original": "\"^[%w_%-]+$\"",
-			"replacement": "\"\"",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
-			"source": "and value:match(\"^[%w_%-]+$\") ~= nil",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
 		}
 	]
 }

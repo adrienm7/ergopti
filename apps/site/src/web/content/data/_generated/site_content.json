@@ -53112,10 +53112,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1472,
-			"windows_ahk_files": 3893,
-			"macos_lua_files": 5637,
-			"linux_lua_files": 3394,
+			"js_checks": 1473,
+			"windows_ahk_files": 3924,
+			"macos_lua_files": 5695,
+			"linux_lua_files": 3431,
 			"shared_lua_files": 4
 		}
 	},

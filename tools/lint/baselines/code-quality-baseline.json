@@ -3402,7 +3402,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua": {
-			"complex_function": 12,
+			"complex_function": 11,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 23,
@@ -4129,7 +4129,7 @@
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/shortcuts.lua": {
 			"complex_function": 5,
 			"duplicate_block": 2,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
@@ -8739,7 +8739,7 @@
 		"packages/features/shortcuts/src/macos/engine/bindings.lua": {
 			"complex_function": 4,
 			"import_cycle": 1,
-			"long_file": 7,
+			"long_file": 6,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/macos/engine/init.lua": {
