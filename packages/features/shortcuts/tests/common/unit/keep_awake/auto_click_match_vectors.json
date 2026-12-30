@@ -1,5 +1,5 @@
 {
-	"_comment": "Synthetic scenes for the anti-sleep auto-clicker matcher (_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua and its Windows twin). A template is rows of characters mapped through palette to gray values. A scene is a width x height image filled with background, plus noise drawn from the Park-Miller generator (state = state * 16807 mod 2147483647, starting at seed; each pixel in row-major order adds state mod (2 * amplitude + 1) - amplitude, then clamps to 0..255), then each paste writes the template at its top-left x, y, enlarged or reduced by its power-of-two scale, with delta added to every pixel and clamped. overlay_noise, when present, is drawn the same way after the pastes, so a pasted button no longer matches exactly. A vector's template may itself be scaled (template_scale) to stand for a capture made at another density. expect is the match (top-left x, y, width, height in scene pixels and the scale factor tried on the template) or null; reason is the refusal reason when there is one. A vector with score_near also pins the best score to within 1e-6, and its threshold sits just under or over it. resize_vectors pin the resize of a gray image by a factor: output floor(width*p/q) by floor(height*p/q) for a factor p/q, each pixel the rounded mean (integer sum plus floor(q*q/2), floor-divided by q*q) of the q*q cells (x*q+i, y*q+j) of the source enlarged p times by pixel copy; the powers of two (a pixel copy doubles, a 2x2 box average halves), 1.25 = 5/4, 1.5 = 3/2 and every ratio between two of the known display scales (options.display_scales: 1, 1.25, 1.5, 1.75, 2, 2.5, 3, so 1.2 = 6/5, 1.6 = 8/5, 5/6, 7/4, 12/7...) are the supported factors, any other is refused. fractional_vectors are match vectors of the same shape whose own options replace the corpus options (the fallback scales, or a capture_scale and a display_scale: a template captured at one display scale and matched on a screen at another is tried at their one exact ratio and at no other factor, a scale outside the registry falls back to the scales list); an expect of null pins that no match is found. ratio_vectors pin the exact ratio display/capture as the reduced fraction [p, q] (null when a scale is not a known display scale, a whole percent of the registry); tools/test/test-auto-click-resize-vectors.cjs replays resize_vectors through the reference arithmetic.",
+	"_comment": "Synthetic scenes for the anti-sleep auto-clicker matcher (_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua and its Windows twin). A template is rows of characters mapped through palette to gray values. A scene is a width x height image filled with background, plus noise drawn from the Park-Miller generator (state = state * 16807 mod 2147483647, starting at seed; each pixel in row-major order adds state mod (2 * amplitude + 1) - amplitude, then clamps to 0..255), then each paste writes the template at its top-left x, y, enlarged or reduced by its power-of-two scale, with delta added to every pixel and clamped. overlay_noise, when present, is drawn the same way after the pastes, so a pasted button no longer matches exactly. A vector's template may itself be scaled (template_scale) to stand for a capture made at another density. expect is the match (top-left x, y, width, height in scene pixels and the scale factor tried on the template) or null; reason is the refusal reason when there is one. The dither template averages to one gray once halved: the coarse pass of its one scale cannot see it, so no full-size search is made and the reason says so. A vector with score_near also pins the best score to within 1e-6, and its threshold sits just under or over it. resize_vectors pin the resize of a gray image by a factor: output floor(width*p/q) by floor(height*p/q) for a factor p/q, each pixel the rounded mean (integer sum plus floor(q*q/2), floor-divided by q*q) of the q*q cells (x*q+i, y*q+j) of the source enlarged p times by pixel copy; the powers of two (a pixel copy doubles, a 2x2 box average halves), 1.25 = 5/4, 1.5 = 3/2 and every ratio between two of the known display scales (options.display_scales: 1, 1.25, 1.5, 1.75, 2, 2.5, 3, so 1.2 = 6/5, 1.6 = 8/5, 5/6, 7/4, 12/7...) are the supported factors, any other is refused. fractional_vectors are match vectors of the same shape whose own options replace the corpus options (the fallback scales, or a capture_scale and a display_scale: a template captured at one display scale and matched on a screen at another is tried at their one exact ratio and at no other factor, a scale outside the registry falls back to the scales list); an expect of null pins that no match is found. ratio_vectors pin the exact ratio display/capture as the reduced fraction [p, q] (null when a scale is not a known display scale, a whole percent of the registry); tools/test/test-auto-click-resize-vectors.cjs replays resize_vectors through the reference arithmetic.",
 	"palette": {
 		".": 230,
 		"x": 40,
@@ -21,7 +21,21 @@
 			".xxxxxxxxxxxxxxxxxxxxxx.",
 			"........................"
 		],
-		"flat": ["------", "------", "------", "------", "------", "------"]
+		"flat": ["------", "------", "------", "------", "------", "------"],
+		"dither": [
+			"x.x.x.x.x.x.",
+			".x.x.x.x.x.x",
+			"x.x.x.x.x.x.",
+			".x.x.x.x.x.x",
+			"x.x.x.x.x.x.",
+			".x.x.x.x.x.x",
+			"x.x.x.x.x.x.",
+			".x.x.x.x.x.x",
+			"x.x.x.x.x.x.",
+			".x.x.x.x.x.x",
+			"x.x.x.x.x.x.",
+			".x.x.x.x.x.x"
+		]
 	},
 	"options": {
 		"threshold": 0.92,
@@ -903,6 +917,34 @@
 				"height": 18,
 				"scale": 1.5
 			}
+		},
+		{
+			"id": "coarse_pass_cannot_see_the_only_scale",
+			"scene": {
+				"width": 32,
+				"height": 24,
+				"background": 200,
+				"noise": {
+					"seed": 73,
+					"amplitude": 3
+				},
+				"pastes": [
+					{
+						"template": "dither",
+						"x": 9,
+						"y": 5,
+						"scale": 1,
+						"delta": 0
+					}
+				]
+			},
+			"template": "dither",
+			"options": {
+				"capture_scale": 1,
+				"display_scale": 1
+			},
+			"expect": null,
+			"reason": "template_uniform"
 		}
 	],
 	"ratio_vectors": [

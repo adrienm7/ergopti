@@ -54,7 +54,7 @@ helpers.describe("llm_translate_selection parameter replays the shared translate
 	end
 end)
 
-helpers.describe("llm_language parameter: native prompt, picker choices and refusal", function()
+helpers.describe("llm_language parameter: native prompt, language list and refusal", function()
 	--- Runs `scenario` with the interface language `ui_locale` and localized
 	--- templates for the prompt and the interface-language choice.
 	--- @param ui_locale string
@@ -80,7 +80,7 @@ helpers.describe("llm_language parameter: native prompt, picker choices and refu
 		local names = read_json("core/i18n/data/locale_names.json")
 		local order = read_json("core/i18n/data/locale_order.json").order
 		with_interface("fr", function()
-			local choices = Actions.llm_language_choices()
+			local choices = require("ai.engine.prediction.selection_translation").choices()
 			helpers.assert_eq(#choices, 22, "the interface language and the 21 shipped locales")
 			helpers.assert_eq(#choices, 1 + #order)
 			helpers.assert_eq(choices[1].value, "ui", "the interface language comes first")
@@ -98,7 +98,7 @@ helpers.describe("llm_language parameter: native prompt, picker choices and refu
 
 	helpers.it("names the current interface language", function()
 		with_interface("ja", function()
-			helpers.assert_eq(Actions.llm_language_choices()[1].label, "Menu language (日本語)")
+			helpers.assert_eq(require("ai.engine.prediction.selection_translation").choices()[1].label, "Menu language (日本語)")
 		end)
 	end)
 

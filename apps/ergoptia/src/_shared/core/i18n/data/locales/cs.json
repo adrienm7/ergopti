@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Nastavení z nabídky „Umělá inteligence“ ({1})",
 	"dialog.action_picker.edit_current": "✎ Upravit aktuální akci",
 	"dialog.action_picker.vision_provider_label": "Poskytovatel vidění",
-	"dialog.action_picker.language_label": "Přeložit do",
 	"dialog.action_picker.menu_section": "Nabídka na liště",
 	"dialog.action_picker.workflows_section": "Vlastní pracovní postupy",
 	"dialog.action_picker.new_workflow": "Nový pracovní postup…",

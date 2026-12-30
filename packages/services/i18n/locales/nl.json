@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Instelling van het menu “Kunstmatige intelligentie” ({1})",
 	"dialog.action_picker.edit_current": "✎ Huidige actie bewerken",
 	"dialog.action_picker.vision_provider_label": "Beeldaanbieder",
-	"dialog.action_picker.language_label": "Vertalen naar",
 	"dialog.action_picker.menu_section": "Menu in de balk",
 	"dialog.action_picker.workflows_section": "Eigen workflows",
 	"dialog.action_picker.new_workflow": "Nieuwe workflow…",

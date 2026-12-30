@@ -24,6 +24,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const GUARDIAN_LABEL = require('../lib/product/identifiers.cjs').service_labels
 	.macos_remap_guardian;
@@ -34,6 +35,7 @@ const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
 	'tools/dev/field-report/field-report-paths.py',
+	repoPaths.rel('tools', 'dev/field-report/field_toml.py'),
 	'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml',
 	// The folder name is the products manifest's (2026-12-16).
 	'manifest/products.json'

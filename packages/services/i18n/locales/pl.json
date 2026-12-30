@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Ustawienie z menu „Sztuczna inteligencja” ({1})",
 	"dialog.action_picker.edit_current": "✎ Edytuj bieżącą akcję",
 	"dialog.action_picker.vision_provider_label": "Dostawca wizji",
-	"dialog.action_picker.language_label": "Przetłumacz na",
 	"dialog.action_picker.menu_section": "Menu na pasku",
 	"dialog.action_picker.workflows_section": "Własne przepływy pracy",
 	"dialog.action_picker.new_workflow": "Nowy przepływ pracy…",

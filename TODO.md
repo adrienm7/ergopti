@@ -91,16 +91,6 @@ Theme 1. Nothing here waits for the rename; land it first, since every other the
       every run and holds none back meanwhile (`macos-apple-verdict.cjs`, `OPTIONAL_HOST`).
 - [ ] **Windows reload that held a key for 3 to 4 s** (one hosted machine out of 13 runs, 2026-12-26). On its next
       red, read whether the stall names `GameKeys.Send`. It does not block a release.
-- [ ] **Left by the mutation lot `tools-diagnostics-python`:**
-  - [ ] `hs274_native_build.py`: a missing directory raises `FileNotFoundError` in three places, not a typed refusal
-        (sealed by digest in `tools/build`);
-  - [ ] stale source pins with no command to pin again after review: `number_row_current_network_causal.py`
-        (`FIXED_SOURCE_PINS`, `CURRENT_NETWORK_ROLES`), the number-row preparer, generator and fixtures, `INPUTS` of
-        `run_installed_sdk_software_controls.py`. Keep the frozen fixtures of run 38086232014.
-- [ ] **Left by the mutation lot `tools-dev-bench`** (once `mutation/integration-6` is on `dev`):
-  - [ ] the redaction of a field report keeps the second word of another person's profile folder that holds a space,
-        and running it twice changes its own output;
-  - [ ] `hotstring-collisions.py` needs Python 3.11, which the system Python of a Mac may not be.
 - [ ] **Supply chain, once 2.0.0 is on `main`:** `ergoptia-sbom.cdx.json` is among the files of the release, and the
       first Scorecard run fills the badge.
 
@@ -234,14 +224,6 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
 
 Theme 6. Paths are those of before the rename.
 
-### All systems
-
-- [ ] **Stop sending the action picker texts it no longer reads** (`languageChoices`, `languageLabel`, `llm_language`
-      prompt and error). `test-windows-rewrite-prompt-wiring.cjs` and `test_keyboard_slots_row_data.lua` still require
-      them; the input box keeps the prompt and error strings.
-- [ ] **A sequence and a target:** `shortcut_sequences_engine.js` blocks a sequence over a longer one of another
-      application; `auto_click_matcher.ahk` ignores a target no scale can search without saying why.
-
 ### Windows
 
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
@@ -257,16 +239,7 @@ Theme 6. Paths are those of before the rename.
 
 ### macOS
 
-- [ ] **Reinstall the right thing:** every identity refusal offers the remap runtime again. Offer it for `runtime`
-      only, and the application for the bundle proofs. The helper's `vhid-print-status-<n>` note ships with the next
-      runtime build.
-
-### Linux
-
-- [ ] **A cloned process that starts again is taken for another copy:** the repair `2ef1a05351` of `fix-ci-reds-b24`
-      is not on `dev`; bring it with its test.
-- [ ] **An error window while the daemon stops:** Windows opened its own then and was repaired; Linux was never
-      measured.
+- [ ] **The note `vhid-print-status-<n>` of the helper** ships with the next build of the owned runtime.
 
 ## Parity audit
 

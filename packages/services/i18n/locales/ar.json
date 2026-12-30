@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "إعداد قائمة «الذكاء الاصطناعي» ({1})",
 	"dialog.action_picker.edit_current": "✎ تعديل الإجراء الحالي",
 	"dialog.action_picker.vision_provider_label": "مزوّد الرؤية",
-	"dialog.action_picker.language_label": "الترجمة إلى",
 	"dialog.action_picker.menu_section": "قائمة الشريط",
 	"dialog.action_picker.workflows_section": "سير العمل المخصصة",
 	"dialog.action_picker.new_workflow": "مسار عمل جديد…",

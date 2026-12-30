@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Ajuste del menú «Inteligencia Artificial» ({1})",
 	"dialog.action_picker.edit_current": "✎ Editar la acción actual",
 	"dialog.action_picker.vision_provider_label": "Proveedor de visión",
-	"dialog.action_picker.language_label": "Traducir al",
 	"dialog.action_picker.menu_section": "Menú de la barra",
 	"dialog.action_picker.workflows_section": "Flujos de trabajo personalizados",
 	"dialog.action_picker.new_workflow": "Nuevo flujo de trabajo…",

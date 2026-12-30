@@ -130,13 +130,8 @@ helpers.describe("llm_language parameter: what the binding editors show", functi
 			i18n.get("dialog.gestures.param_err_llm_language"))
 	end)
 
-	helpers.it("the picker's editor gets the languages, \"ui\" first, and the label", function()
-		local items = { { type = "action", id = ACTION, label = "Translate" } }
-		helpers.assert_true(Gestures.set_action_parameter("tap_3", ACTION, "ja"))
-		local fields = Gestures.get_picker_parameter_fields(items, "tap_3")
-		helpers.assert_eq(items[1].parameter, "llm_language")
-		helpers.assert_eq(items[1].parameterValue, "ja", "the value its binding holds")
-		local choices = fields.language_choices
+	helpers.it("lists the languages, \"ui\" first, then every shipped locale in menu order", function()
+		local choices = require("ai.engine.prediction.translation").choices()
 		helpers.assert_eq(#choices, 22, "the interface language and the 21 shipped locales")
 		helpers.assert_eq(#choices, 1 + #order.order)
 		helpers.assert_eq(choices[1].value, "ui")
@@ -144,10 +139,19 @@ helpers.describe("llm_language parameter: what the binding editors show", functi
 		for index, code in ipairs(order.order) do
 			helpers.assert_eq(choices[index + 1].value, code)
 		end
+	end)
+
+	helpers.it("the picker gets the kind and its value, and no text its page does not read", function()
+		local items = { { type = "action", id = ACTION, label = "Translate" } }
+		helpers.assert_true(Gestures.set_action_parameter("tap_3", ACTION, "ja"))
+		local fields = Gestures.get_picker_parameter_fields(items, "tap_3")
+		helpers.assert_eq(items[1].parameter, "llm_language")
+		helpers.assert_eq(items[1].parameterValue, "ja", "the value its binding holds")
+		helpers.assert_nil(fields.language_choices, "the native prompt asks for a language")
 		local strings = fields.parameter_strings
-		helpers.assert_eq(strings.languageLabel, i18n.get("dialog.action_picker.language_label"))
-		helpers.assert_eq(strings.prompts.llm_language, Gestures.get_action_parameter_prompt(ACTION))
-		helpers.assert_eq(strings.errors.llm_language, Gestures.get_action_parameter_error(ACTION))
+		helpers.assert_nil(strings.languageLabel)
+		helpers.assert_nil(strings.prompts.llm_language)
+		helpers.assert_nil(strings.errors.llm_language)
 		helpers.assert_true(Gestures.set_action_parameter("tap_3", ACTION, "FR|invalid") == false,
 			"an invalid value is refused")
 		helpers.assert_eq(Gestures.get_action_parameter("tap_3", ACTION), "ja",
@@ -157,12 +161,12 @@ helpers.describe("llm_language parameter: what the binding editors show", functi
 		helpers.assert_eq(Gestures.get_action_parameter("tap_3", ACTION), "Esperanto")
 	end)
 
-	helpers.it("the bridge hands the page the language choices", function()
+	helpers.it("the bridge hands the page no language choice", function()
 		local Bridge = helpers.load_module("shortcuts.ui.action_picker.bridge")
 		local payload = Bridge.build_init_payload({
 			items = {},
 			language_choices = { { value = "ui", label = "Interface" } },
 		})
-		helpers.assert_eq(payload.languageChoices[1].value, "ui")
+		helpers.assert_nil(payload.languageChoices)
 	end)
 end)
