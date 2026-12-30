@@ -6207,6 +6207,48 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/device.ahk",
+			"source": "matching := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only whether it is an object is asked, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "KL_Sensors_Tick(PowerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number can be called, so the system is asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "buf := Buffer(24, 0)   ; 3 × FILETIME (8 bytes each)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "one more byte after the three times, which nothing reads"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "buf := Buffer(24, 0)   ; 3 × FILETIME (8 bytes each)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only once the system has written all of its bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "mem := Buffer(64, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the four bytes of its length are written just after, and the others are read only once the system has written them"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/sensors.ahk",
+			"source": "pwr := Buffer(12, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only its first and third bytes are read, and only once the system has written them and answered yes"
 		}
 	]
 }
