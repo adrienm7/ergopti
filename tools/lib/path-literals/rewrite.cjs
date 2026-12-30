@@ -231,9 +231,12 @@ function rewriteAs(rel, text, language, repository) {
 	);
 	const done = plans.reduce((sum, plan) => sum + plan.done, 0);
 	for (const plan of plans) left.push(...plan.left);
-	const remaining = find(out).length;
-	if (remaining > left.length)
-		throw new Error(`${rel}: ${remaining} literals remain where ${left.length} were left`);
+	// What follows an id may start as a former root did ("src/x"): only current folders count.
+	const current = (each) => each.filter((hit) => hit.id).length;
+	const remaining = current(find(out).map((hit) => named(hit, out, places)));
+	const expected = current(left.map(({ hit }) => hit));
+	if (remaining > expected)
+		throw new Error(`${rel}: ${remaining} literals remain where ${expected} were left`);
 	if (language === 'javascript') javascript.parse(out);
 	return { text: out, done, left };
 }

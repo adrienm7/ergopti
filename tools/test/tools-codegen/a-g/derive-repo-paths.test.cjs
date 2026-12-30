@@ -189,6 +189,22 @@ test('Python: a tool gets the reader, after its imports', () => {
 	);
 });
 
+test('Python: a test outside the tools climbs to the manifest for its reader', () => {
+	const { text, left } = run('prog/app/tests/a.py', 'import os\nX = "kit/test/x"\n');
+	assert.deepEqual(left, []);
+	assert.match(text, /if \(folder \/ "manifest\/paths\.json"\)\.is_file\(\)\n/);
+	assert.ok(text.includes('\nfrom kit.lib._generated.repo_paths import rel  # noqa: E402'));
+	assert.ok(text.endsWith('\nsys.path.pop(0)\nX = rel("tools.test", "x")\n'));
+});
+
+test('Python: a file that uses the name of the reader imports it under another', () => {
+	const { text } = run('kit/a.py', 'import os\nfor rel in f("kit/test/x"):\n    g(rel)\n');
+	assert.match(text, /import rel as repo_rel {2}#/);
+	assert.ok(text.endsWith('for rel in f(repo_rel("tools.test", "x")):\n    g(rel)\n'));
+	const both = 'import os\nrel = repo_rel = "kit/test/x"\n';
+	assert.match(run('kit/a.py', both).reasons[0], /no reader here/);
+});
+
 test('Python: the parent that is the repository is found by its manifest', () => {
 	const { text } = run('kit/test/a.py', `${PY}ROOT = Path(__file__).resolve().parents[2]\n`);
 	assert.equal(text, 'from repo_paths import rel, repo_root\nROOT = repo_root()\n');

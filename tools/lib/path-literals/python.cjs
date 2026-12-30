@@ -11,9 +11,9 @@
  *   parents[2]                    repo_root(), when it is the repository
  *
  * FEATURES & RATIONALE:
- * 1. A file that imports the reader keeps its import; a tool that does not gets
- *    the two lines the other tools already have. A file outside the tools has
- *    no short way to the reader and is left to a person.
+ * 1. A file that imports the reader keeps its import. A tool gets the two lines
+ *    the other tools have; a test elsewhere climbs to the manifest first. A
+ *    driver module ships alone and is left.
  * 2. A read written above the import is left: the name is not bound yet there.
  * ==============================================================================
  */
@@ -32,6 +32,43 @@ const STATEMENT = /^(?:import [^\n]+|from \S+ import (?:\([^)]*\)[^\n]*|[^\n(]+)
 
 /** The bootstrap line's comment every tool writes. */
 const WAIVER = '  # noqa: E402  (the generated projection)';
+
+/** The local name of a member where the file already uses its own name for something else. */
+const OTHER_NAMES = { rel: 'repo_rel', repo_root: 'find_repo_root' };
+
+/**
+ * The lines that load the reader in a file without it: a tool counts its own folders, a test
+ * elsewhere climbs to the manifest, since a mounted copy of it sits at another depth.
+ * @param {string} rel Repository-relative path of the file.
+ * @param {string} toolsRoot The tools folder.
+ * @returns {((members: string) => string[])|null} Null where no reader may be loaded: a driver
+ *   module ships without the manifest.
+ */
+function loaderOf(rel, toolsRoot) {
+	if (rel.startsWith(`${toolsRoot}/`)) {
+		const up = path.posix.dirname(rel).slice(toolsRoot.length).split('/').filter(Boolean).length;
+		return (members) => [
+			`sys.path.insert(0, str(Path(__file__).resolve().parents[${up}] / "lib" / "_generated"))`,
+			`from repo_paths import ${members}${WAIVER}`
+		];
+	}
+	if (!/(?:^|\/)tests\//.test(rel)) return null;
+	return (members) => [
+		'sys.path.insert(',
+		'    0,',
+		'    str(',
+		'        next(',
+		'            folder',
+		'            for folder in Path(__file__).resolve().parents',
+		'            if (folder / "manifest/paths.json").is_file()',
+		'        )',
+		'    ),',
+		')',
+		`from ${toolsRoot}.lib._generated.repo_paths import ${members}${WAIVER}`,
+		'',
+		'sys.path.pop(0)'
+	];
+}
 
 /**
  * How a file reads the generated module, and what it must add to do so.
@@ -54,9 +91,11 @@ function makeReader(rel, text, toolsRoot) {
 			return [member, local ?? member];
 		})
 	);
+	const localOf = (member) =>
+		new RegExp(`\\b${member}\\b`).test(text) ? OTHER_NAMES[member] : member;
 	const name = (member) => {
 		if (!bound.has(member)) wanted.add(member);
-		return bound.get(member) ?? member;
+		return bound.get(member) ?? (named ? member : localOf(member));
 	};
 	if (named) {
 		const end = named.index + named[0].length;
@@ -67,7 +106,8 @@ function makeReader(rel, text, toolsRoot) {
 			edits: () => (wanted.size ? [{ start: end, end, text: added() }] : [])
 		};
 	}
-	if (!rel.startsWith(`${toolsRoot}/`)) return null;
+	const loader = loaderOf(rel, toolsRoot);
+	if (!loader) return null;
 	// The statements that open the file: the first gap that is not an import ends them.
 	const imports = [...text.matchAll(STATEMENT)];
 	let last = null;
@@ -75,21 +115,22 @@ function makeReader(rel, text, toolsRoot) {
 		if (last && /\S/.test(text.slice(last.index + last[0].length, statement.index))) break;
 		last = statement;
 	}
-	if (!last || /\b(?:rel|repo_root)\b/.test(text)) return null;
+	if (!last || Object.values(OTHER_NAMES).some((other) => text.includes(other))) return null;
 	const at = last.index + last[0].length;
-	const up = path.posix.dirname(rel).slice(toolsRoot.length).split('/').filter(Boolean).length;
 	const has = (pattern) => pattern.test(text.slice(0, at));
 	return {
 		at,
 		name,
 		edits: () => {
 			if (!wanted.size) return [];
+			const members = [...wanted]
+				.sort()
+				.map((member) => (localOf(member) === member ? member : `${member} as ${localOf(member)}`));
 			const lines = [
-				...(has(/^import sys$/m) ? [] : ['import sys']),
+				...(has(/^import (?:.*, )?sys\b/m) ? [] : ['import sys']),
 				...(has(/^from pathlib import (?:.*, )?Path\b/m) ? [] : ['from pathlib import Path']),
 				'',
-				`sys.path.insert(0, str(Path(__file__).resolve().parents[${up}] / "lib" / "_generated"))`,
-				`from repo_paths import ${[...wanted].sort().join(', ')}${WAIVER}`,
+				...loader(members.join(', ')),
 				''
 			];
 			return [{ start: at, end: at, text: lines.join('\n') }];
@@ -203,7 +244,7 @@ function planString(group, index, { text, reader, sources }) {
 				text: `{${hit.id}}`
 			}))
 		};
-	if (!reader) return { reason: 'no reader here: a file outside the tools imports it by hand' };
+	if (!reader) return { reason: 'no reader here: a driver module ships without the manifest' };
 	if (region.start < reader.at) return { reason: 'read above the import of the reader' };
 	const result = stringText(text, sources, index, group, reader.name('rel'));
 	if (result.reason) return result;
