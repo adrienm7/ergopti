@@ -4634,46 +4634,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "CpuText := (Cpu < 0 || Timing.Cpu < 0) ? \"unknown\" : Format(\"{:.3f}\", Cpu - Timing.Cpu)",
-			"original": "<",
-			"replacement": "<=",
-			"occurrence": 1,
-			"reason": "a process that asks has used some time already: the answer is never zero, only -1 when Windows refuses"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "CpuText := (Cpu < 0 || Timing.Cpu < 0) ? \"unknown\" : Format(\"{:.3f}\", Cpu - Timing.Cpu)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "a process that stops has used far more than one millisecond"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "if !Keystats.initialized",
-			"original": "!Keystats.initialized",
-			"replacement": "(false)",
-			"occurrence": 8,
-			"reason": "asked again before and after the journal is taken: each one alone gives the same end"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "if !Keystats.initialized",
-			"original": "!Keystats.initialized",
-			"replacement": "(false)",
-			"occurrence": 9,
-			"reason": "asked again before and after the journal is taken: each one alone gives the same end"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 11,
-			"reason": "reached only when the journal closes between two statements, which no input of a test can do"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/keystats.ahk",
 			"source": "JournalResult := _KL_JournalPendingEntries(0, Scope.Token)",
 			"original": "0",
 			"replacement": "1",
@@ -4700,6 +4660,175 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "if (Dir = \"\" or Name = \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the owner check refuses an empty target, so nothing is deleted either way; only a file that bears the very name the tool puts there would be left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static MOVEFILE_WRITE_THROUGH    := 0x8",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "joined to the flag 1 with a bitwise or: 1|9 and 1|8 are both 9"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Reaped[path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static ShutdownClosingTypes := Map(\"app_switch\", true, \"window_switch\", true, \"roi_snapshot\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the type is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static ShutdownClosingTypes := Map(\"app_switch\", true, \"window_switch\", true, \"roi_snapshot\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the presence of the type is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "static ShutdownClosingTypes := Map(\"app_switch\", true, \"window_switch\", true, \"roi_snapshot\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "only the presence of the type is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "ctx_app   := \"\"",
+			"original": "ctx_app   := \"\"",
+			"replacement": "",
+			"reason": "each of the three branches below writes it before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "ctx_app   := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "each of the three branches below writes it before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "outgoing_filtered := false",
+			"original": "outgoing_filtered := false",
+			"replacement": "",
+			"reason": "the filter answers or throws an error, and both ways write it before it is read; any other exit leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "outgoing_filtered := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the filter answers or throws an error, and both ways write it before it is read; any other exit leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "&Dropped := false) {",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "the publication answers or throws an error, and an error leaves the function without this value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the publication answers or throws an error, and an error leaves the function without this value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "PublishGuard := unset, PublishCommit := unset, PublishRefuse := unset, &RejectedBySuspend := false, AppendFn := unset,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "PublishGuard := unset, PublishCommit := unset, PublishRefuse := unset, &RejectedBySuspend := false, AppendFn := unset,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "written before it is read on every path, whatever the caller left out"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, \"UTF-8\") ? FSRead(Keystats.data_sql_path) : 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the limit also counts the end mark of the text, so a file of exactly that size is longer than the heading: it cannot be a cut heading, and it is kept as it is, read or not"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, \"UTF-8\") ? FSRead(Keystats.data_sql_path) : 0",
+			"original": "0xFEFF",
+			"replacement": "65280",
+			"reason": "both characters take three bytes, and only the size is used"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, \"UTF-8\") ? FSRead(Keystats.data_sql_path) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only whether it is a text is asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "KL_MkdirP(metrics_dir)",
+			"original": "KL_MkdirP(metrics_dir)",
+			"replacement": "",
+			"reason": "the next line creates by_device below it, with every missing parent, or stops the start with an error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "sql_text := _KL_ReadRecoveryText(Keystats.data_sql_path, 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the start position is not used when the size of the end to read is given"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/keystats.ahk",
+			"source": "if Device is Map && Device.Get(\"host_signature\", \"\") == Host {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "this computer's signature is never empty, and it is a machine number or starts with fallback:"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
