@@ -53,10 +53,9 @@ class SourceIdentity(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(name.encode())
-            fake_file = str(root / rel("tools", "diagnostics", "macos_native_helper.py"))
             output = "".join(name + "\0" for name in listed).encode()
             with (
-                mock.patch.object(helper, "__file__", fake_file),
+                mock.patch.object(helper, "repo_root", return_value=root),
                 mock.patch.object(helper.subprocess, "check_output", return_value=output) as git,
             ):
                 result = helper.source_identity()
