@@ -278,7 +278,8 @@ function M.new(read_data, read_words)
 		local request = named[name]
 		if not request then return "refused\tunknown request " .. name end
 		if AWAITED[name] then collectgarbage("stop") end
-		local ok, result = pcall(request, name == "replay" and {} or fields_of(line), line)
+		-- The fields are read inside: a line that cannot be read is refused like any other.
+		local ok, result = pcall(function() return request(name == "replay" and {} or fields_of(line), line) end)
 		if AWAITED[name] then collectgarbage("restart") end
 		if not ok then return "refused\t" .. M.escape(tostring(result)) end
 		return result
