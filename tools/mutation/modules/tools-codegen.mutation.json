@@ -1339,41 +1339,7 @@
 			"replacement": "''",
 			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
 		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": "const network = manager && !privateRuntime ? data.network_runtime.providers[manager] || [] : [];",
-			"original": "manager && !privateRuntime",
-			"replacement": "false",
-			"reason": "manager is set only for deb, rpm and arch, which are all private-runtime formats, so the condition is always false."
-		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": "const network = manager && !privateRuntime ? data.network_runtime.providers[manager] || [] : [];",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The expression sits in a branch never taken (every format with a manager ships a private runtime)."
-		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": ": format === 'deb'",
-			"original": "format === 'deb'",
-			"replacement": "false",
-			"reason": "deb is in PRIVATE_RUNTIME_FORMATS, so this test is only reached for other formats."
-		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": "? [data.archive_digest_runtime.deb_dependency_alternatives.join(' | ')]",
-			"original": "' | '",
-			"replacement": "''",
-			"reason": "The deb digest branch is unreachable because deb is a private-runtime format."
-		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": ": format === 'nix_library_path'",
-			"original": "format === 'nix_library_path'",
-			"replacement": "true",
-			"reason": "Of the supported formats only nix_library_path reaches this test (unsupported ones are never passed)."
-		},
+
 		{
 			"file": "{tools.codegen}/app/codegen-linux-shell-messages.cjs",
 			"source": "JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${code}.json`), 'utf8'))",
@@ -3117,13 +3083,7 @@
 			"replacement": "2",
 			"reason": "A sort comparator is read by its sign only, which a larger magnitude keeps."
 		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": ": format === 'deb'",
-			"original": "'deb'",
-			"replacement": "''",
-			"reason": "deb is a private runtime format, so the digest list is already empty before this comparison is reached."
-		},
+
 		{
 			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
 			"source": "const optionalSonames = OPTIONAL_KEYS.map((key) => `\\t\\t${key} = ${JSON.stringify(data.optional_libraries[key])},`).join('\\n');",
