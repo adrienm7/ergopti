@@ -206,6 +206,16 @@ public abstract class Bench {
 		}
 	}
 
+	/**
+	 * Waits for the emojis that a word had read, and for the bar that answers again with them. The thread that reads them
+	 * keeps them first and asks for the bar next: who sees them alone may look at a bar made without them.
+	 */
+	void pictured() throws Exception {
+		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(20);
+		for (Thread t : readers()) if (t.getName().equals("emojis")) t.join();
+		ShadowLooper.idleMainLooper();
+	}
+
 	/** Waits for the thread that brings the words to have nothing left. */
 	private static void brought() throws Exception {
 		Downloads.ONE.submit(() -> {}).get(1, java.util.concurrent.TimeUnit.MINUTES);
