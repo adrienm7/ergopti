@@ -256,6 +256,7 @@ _TICA_IntentQuestions(State) {
 		Intent := _ConfigFullSaveRequest(false, 1, State, 3)
 		AssertEqual(0, Intent.optional)
 		AssertEqual(0, Intent.admitted)
+		AssertEqual(0, Intent.present, "no boot image, no file seen")
 		AssertEqual("", Intent.source, "no boot image, no bytes")
 		AssertEqual(0, _ConfigFullSaveRequest(false, "1", State, 3), "a generation is a number")
 		AssertEqual(0, _ConfigFullSaveRequest(false, , State, 3), "and must be named")

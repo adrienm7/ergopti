@@ -216,6 +216,9 @@ _TISC_ScopeRefusals(Scope) {
 	]
 		_TIPC_Refused(ScriptShortcutScopeCandidate.Bind(Row[1]), Row[2], Row[3], "ScriptShortcutScopeCandidate", Row[4])
 	AssertTrue(_ScriptShortcutScopeSwap(ScriptShortcutScopeCandidate([])), "the lease is told that memory followed")
+	for Value in [0, 1]
+		AssertEqual(Value, ScriptShortcutScopeCandidate([{ Section: Section, Key: "chords_enabled", Value: Value }])["on"],
+			"the switch of the chords follows its row")
 }
 _TISC_Case("a scope row that does not belong is refused by name", _TISC_ScopeRefusals)
 

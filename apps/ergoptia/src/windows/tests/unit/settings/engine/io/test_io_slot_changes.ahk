@@ -152,6 +152,18 @@ _TISL_Command(Scope) {
 }
 _TISL_Case("the slot command saves, applies and tells", Map(), _TISL_Command)
 
+_TISL_NotCommitted() {
+	Seams := _TXM_Seams(), Followed := []
+	try {
+		Seams.Stub(GestureAssignConfiguredAction, (*) => false)
+		Seams.Stub(StarSlotConfigurationChanged, () => Followed.Push("star"))
+		Seams.Stub(KeyboardShortcutApplyLive, (*) => Followed.Push("live"))
+		AssertEqual(0, SetKeyboardShortcutAction("primary_b", "tab_next", () => 1))
+		AssertEqual(0, Followed.Length, "a choice that was not written changes no running shortcut")
+	} finally Seams.Restore()
+}
+Test("config slot changes: a choice that could not be written is answered and applied nowhere", _TISL_NotCommitted)
+
 
 
 

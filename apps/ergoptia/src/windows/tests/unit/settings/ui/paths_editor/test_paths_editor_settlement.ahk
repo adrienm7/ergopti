@@ -151,6 +151,25 @@ _PEZ_NewHosts() {
 }
 Test("paths settlement: a new host holds only what exists", _PET_World.Bind(_PEZ_NewHosts))
 
+; Giving a window up without asking for its end leaves it to its owner.
+_PEZ_ReleasedBareWindow() {
+	global _PathsEdWeb_Gui, _PathsEdWeb_RetiredHosts
+	Window := Gui()
+	_PathsEdWeb_Gui := Window
+	Host := _PathsEdWeb_BeginBareHost(Window, 70)
+	Handle := Host.hwnd
+	try {
+		_PathsEdWeb_RetireHost(Host, false)
+		AssertTrue(WMHandleExists(Handle), "the window is still there")
+		AssertEqual(0, _PathsEdWeb_RetiredHosts.Length, "and nothing waits for it")
+	} finally {
+		_PathsEdWeb_Gui := 0
+		if WMHandleExists(Handle)
+			Window.Destroy()
+	}
+}
+Test("paths settlement: a bare window given up is not destroyed", _PET_World.Bind(_PEZ_ReleasedBareWindow))
+
 ; Closing the window inside the browser's own call waits for the call to return.
 _PEZ_ClosedDuringCall() {
 	global _PathsEdWeb_RetiredHosts

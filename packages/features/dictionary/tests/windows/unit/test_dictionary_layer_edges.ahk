@@ -74,6 +74,7 @@ _DLE_Offers() {
 		global _DictionaryLayer
 		Probes := []
 		DictionaryLayer_ConfigureProbes(() => (Probes.Push(1), false), () => "winword.exe", (Token) => true)
+		AssertTrue(_DictionaryLayer.TabKeyDownSeen == false, "no Tab was pressed yet")
 		AssertEqual("", _DCG_Offer("bo"))
 		AssertEqual(0, Probes.Length, "a word too short to complete asks the focused field nothing")
 		_DCG_Painted()

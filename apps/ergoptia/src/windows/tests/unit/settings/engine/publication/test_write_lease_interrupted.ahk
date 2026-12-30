@@ -372,6 +372,31 @@ _WLI_SelectedMemberLost() {
 Test("config lease interrupted: a member lost after the proof of its barrier is not selected",
 	_WLI_SelectedMemberLost)
 
+; The short path ends as it began: a producer replaced during the last proof
+; takes back the answer.
+_WLI_ProducerReplacedAtTheEnd() {
+	_WLI_WithBarrier(["a"], Body)
+	Body(Bundle) {
+		Reads := 0, Answer := "unasked", Native := Func.Prototype.GetOwnPropDesc("Call").Call
+		Port(Self, Subject) {
+			if Subject == Bundle && ++Reads == 4
+				FileReadActivityKey.DefineProp("Call", { Call: Native })
+			return Native(Self, Subject)
+		}
+		ObjGetBase.DefineProp("Call", { Call: Port })
+		try Answer := _ConfigWriteLeaseSelectOwner(Bundle, _WLA_Path("a"))
+		finally {
+			ObjGetBase.DeleteProp("Call")
+			if FileReadActivityKey.HasOwnProp("Call")
+				FileReadActivityKey.DeleteProp("Call")
+		}
+		AssertEqual(4, Reads, "the replacement came with the member's own proof")
+		AssertEqual(0, Answer)
+	}
+}
+Test("config lease interrupted: a producer replaced during the last proof selects nobody",
+	_WLI_ProducerReplacedAtTheEnd)
+
 ; A save selects its owner at every write: with many targets, the last one
 ; must not cost a proof of the whole barrier for each target before it.
 _WLI_SelectionCost() {
