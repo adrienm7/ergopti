@@ -8,7 +8,7 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 97.8,
+	"lines": 97.9,
 	"branches": 92.7,
 	"classes": {
 		"Act": {
@@ -804,8 +804,8 @@
 			"branches": 83.3
 		},
 		"UserWords": {
-			"lines": 80.8,
-			"branches": 72.9
+			"lines": 91,
+			"branches": 81.4
 		},
 		"Vault": {
 			"lines": 74.2,

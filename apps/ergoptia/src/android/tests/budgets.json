@@ -4,7 +4,7 @@
 	"slack": 10,
 	"most": {
 		"1 service created.bytes": 4419672,
-		"2 onCreateInputView.bytes": 675776,
+		"2 onCreateInputView.bytes": 675768,
 		"3 onStartInputView (again).bytes": 25432,
 		"4 first draw (again).bytes": 1528,
 		"6 key.bytes": 49256,
@@ -17,7 +17,7 @@
 		"10 floating keyboard, one move: layouts": 0,
 		"11 floating keyboard, one stretch.bytes": 16,
 		"11 floating keyboard, one stretch: layouts": 0,
-		"12 page of emojis, opened and drawn.bytes": 9373264,
+		"12 page of emojis, opened and drawn.bytes": 9372776,
 		"15 word drawn, one move with its draw.bytes": 3096,
 		"16 word drawn, finger up to text.bytes": 56872,
 		"17 hidden: how many times it wakes": 0,

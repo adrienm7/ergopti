@@ -456,6 +456,32 @@ public class WordDataTest {
 		Assert.assertFalse(french.isListed("mangère"));
 	}
 
+	/** A word forgotten leaves every pair it was in, on either side, and the others stay; what is kept is read again. */
+	@Test
+	public void forgottenWithItsPairs() throws IOException {
+		UserWords user = new UserWords(letters(), rules());
+		user.learn(new Context("", Context.START, ""), "le");
+		user.learn(new Context("", "le", ""), "chat");
+		user.learn(new Context("", "chat", ""), "dort");
+		user.learn(new Context("", "le", ""), "chien");
+		user.keep("dort");
+		String all = user.save();
+		Assert.assertTrue(all, all.contains("\tle chat\n") && all.contains("\tchat dort\n"));
+		user.forget("Chat");
+		Assert.assertEquals("[chien, dort, le]", user.words().toString());
+		String left = user.save();
+		Assert.assertFalse(left, left.contains("chat"));
+		Assert.assertTrue(left, left.contains("\tle chien\n"));
+		Assert.assertTrue(left, left.contains("\tdort\tkept\n"));
+		user.load(all);
+		Assert.assertEquals(all, user.save());
+		UserWords again = new UserWords(letters(), rules());
+		again.load(left);
+		Assert.assertEquals(left, again.save());
+		Assert.assertTrue(again.isKept("dort"));
+		Assert.assertFalse(again.isKept("le"));
+	}
+
 	/** One space too many: what is whole, short, marked or the user's own stays in two. */
 	@Test
 	public void cutInTwo() throws IOException {
