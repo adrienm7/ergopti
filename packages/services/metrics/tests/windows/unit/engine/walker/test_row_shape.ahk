@@ -32,3 +32,23 @@ _WRS_NumberForCharacter() {
 	AssertContains(Refusal, "token", "a number is no character: the row is refused, not counted as a digit")
 }
 Test("Walker row shape: a number stored for a character is refused (walker-row-number)", _WKB_Run.Bind(_WRS_NumberForCharacter))
+
+
+
+
+
+; =======================
+; =======================
+; ======= 2/ Text =======
+; =======================
+; =======================
+
+_WRS_OwnLines() {
+	_WKB_Type(_WKB_Keys("ab"))
+	for Day in ["2026-03-04", "2026-03-05"]
+		KLW_WalkSystemEvent(Map("action", "wake", "duration_ms", 5, "timestamp", Day . " 05:00:00"))
+	Sql := KLW_BuildBatchSql("pc")
+	AssertContains(Sql, ";`n", "a statement ends its line")
+	AssertEqual(0, RegExMatch(Sql, ";[^\r\n]"), "no statement shares the line of another")
+}
+Test("Walker row shape: every flushed statement ends its line (walker-row-lines)", _WKB_Run.Bind(_WRS_OwnLines))
