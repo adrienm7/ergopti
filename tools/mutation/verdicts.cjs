@@ -12,6 +12,8 @@
 'use strict';
 
 const DEAD = ['killed', 'timeout'];
+// A mutant of a file this host never compiles: only a run on that system judges it.
+const OTHER_SYSTEM = 'not judged on this system';
 
 /**
  * Whether an earlier verdict still holds for the tests selected now. A killed
@@ -106,4 +108,4 @@ function cappedByFile(mutants) {
 	];
 }
 
-module.exports = { cappedByFile, DEAD, holds, pending };
+module.exports = { cappedByFile, DEAD, holds, OTHER_SYSTEM, pending };

@@ -89,12 +89,17 @@ function outputTail() {
 	};
 }
 
-/** Runs one command in its own process group and ends all it started on timeout. */
+/**
+ * Runs one command in its own process group and ends all it started on timeout.
+ * @param {{timeoutMs: number, memoryKb?: number}} options Those of spawn too; memoryKb
+ *   bounds the addresses each process may reserve.
+ */
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
+		const { memoryKb = MEMORY_KB } = options;
 		const child = spawn(
 			bashExecutable(),
-			['-c', `ulimit -v ${MEMORY_KB}; exec "$@"`, 'limited', command, ...args],
+			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', command, ...args],
 			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
 		);
 		const output = outputTail();

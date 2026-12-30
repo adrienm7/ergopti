@@ -120,7 +120,7 @@ test('a module is listed once for each system, this one first', { skip }, () =>
 		assert.deepEqual(list('m/deep/b.go', root), [], 'a folder below is of the same module');
 		assert.deepEqual(asked(), [], 'its answer is kept');
 		const [far] = list('m/far.go', root);
-		assert.deepEqual([far.id, far.state, far.settled], [9, 'not run', true]);
+		assert.deepEqual([far.id, far.state, far.settled], [9, 'not judged on this system', true]);
 		assert.deepEqual(
 			asked().map(({ system, cgo }) => [system, cgo]),
 			[
@@ -235,7 +235,7 @@ test('each package is compiled once with every mutant, and its tests run alone',
 		);
 		assert.deepEqual([...lane.tests.keys()], [FAST, SLOW, DEEP]);
 		assert.deepEqual(
-			ran().map(({ scratch: _, ...asked }) => asked),
+			ran().map(({ scratch: _, limit: __, ...asked }) => asked),
 			[
 				['Fast', 'm', 0],
 				['Slow', 'm', 0],
@@ -346,6 +346,40 @@ openGoLane({ tests: () => true, root, each: () => process.exit(130) });`;
 		});
 		assert.equal(status, 130, stderr);
 		assert.deepEqual(fs.readdirSync(own), []);
+	})
+);
+
+test('a lane that cannot be cleared still says why it did not open', { skip }, () =>
+	play(async ({ open, replan, folder }) => {
+		replan(({ tests }) => (tests.TestFast.red = [1, 2, 3]));
+		const [remove, warn, before] = [fs.rmSync, console.warn, process.env.TMPDIR];
+		const own = path.join(folder, 'held');
+		fs.mkdirSync(own);
+		const said = [];
+		process.env.TMPDIR = own;
+		console.warn = (text) => said.push(text);
+		// A child of a test may still write there while it is removed.
+		fs.rmSync = (target, options) => {
+			if (path.basename(target).startsWith('ergopti-go-mutation-'))
+				throw Object.assign(new Error('not empty'), { code: 'ENOTEMPTY' });
+			return remove(target, options);
+		};
+		try {
+			await assert.rejects(open(), /^Error: red without any mutant/);
+		} finally {
+			[fs.rmSync, console.warn] = [remove, warn];
+			if (before === undefined) delete process.env.TMPDIR;
+			else process.env.TMPDIR = before;
+		}
+		assert.equal(said.length, 1);
+		assert.match(said[0], /^The files of the Go lane stay in .*: not empty$/);
+	})
+);
+
+test('a test may reserve the addresses the runtime of Go asks for', { skip }, () =>
+	play(async ({ open, ran }) => {
+		await open();
+		for (const { limit } of ran()) assert.equal(limit, String(4 * 1024 * 1024));
 	})
 );
 

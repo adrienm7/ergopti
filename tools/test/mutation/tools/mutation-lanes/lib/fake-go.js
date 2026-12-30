@@ -46,6 +46,7 @@ const BINARY = `#!${process.execPath}
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const own = process.env.FAKE_GO;
 const args = process.argv.slice(2);
 const plan = JSON.parse(fs.readFileSync(path.join(own, 'plan.json'), 'utf8'));
@@ -55,8 +56,9 @@ if (args[0] === '-test.list') {
 	process.exit();
 }
 const { ERGOPTI_MUTATION_ACTIVE: active, ERGOPTI_MUTATION_REACHED: reached } = process.env;
+const limit = spawnSync('bash', ['-c', 'ulimit -v'], { encoding: 'utf8' }).stdout.trim();
 const scratch = { folder: os.tmpdir(), held: fs.readdirSync(os.tmpdir()) };
-fs.appendFileSync(path.join(own, 'ran'), JSON.stringify({ binary: path.basename(process.argv[1]), args, cwd: process.cwd(), active, scratch }) + '\\n');
+fs.appendFileSync(path.join(own, 'ran'), JSON.stringify({ binary: path.basename(process.argv[1]), args, cwd: process.cwd(), active, scratch, limit }) + '\\n');
 // A test that gives its scratch file a fixed name, and leaves it.
 if (scratch.held.length === 0) fs.writeFileSync(path.join(scratch.folder, 'fixed'), '');
 const names = Object.keys(tests).filter((name) => new RegExp(args[0].slice('-test.run='.length)).test(name));

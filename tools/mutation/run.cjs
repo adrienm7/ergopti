@@ -68,7 +68,7 @@ const {
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
-const { cappedByFile, DEAD, pending } = require('./verdicts.cjs');
+const { cappedByFile, DEAD, OTHER_SYSTEM, pending } = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
@@ -382,6 +382,12 @@ function report({ mutants, total, stale, broad }, options) {
 	const alleged = mutants.filter((mutant) => mutant.alleged).length;
 	printDoubts(alive, unchecked, kept, alleged);
 	cappedByFile(unjudged).forEach((line) => console.log(line));
+	const elsewhere = mutants.filter(({ state }) => state === OTHER_SYSTEM).map(({ file }) => file);
+	if (elsewhere.length > 0)
+		console.log(
+			`${elsewhere.length} mutant(s) are in files built for another system, to judge there: ` +
+				[...new Set(elsewhere)].join(', ')
+		);
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
@@ -471,7 +477,11 @@ async function main() {
 	const judged = broad.map(judgeBroadEntry);
 	// A file named by the run is judged whole: what is said of its entries holds.
 	const chosen = ({ file }) => !options.file || path.posix.matchesGlob(file, options.file);
-	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]).filter(chosen);
+	const stale = acceptEquivalents(mutants, config.equivalents, [
+		...ALIVE,
+		UNJUDGED,
+		OTHER_SYSTEM
+	]).filter(chosen);
 	return report({ mutants, total, stale: partial ? [] : stale, broad: judged }, options);
 }
 

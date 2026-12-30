@@ -15,7 +15,8 @@
  *    only those tests, the quickest first. Every test must pass alone first.
  * 3. A kill must happen twice: several tests use real sockets and clocks, and a
  *    loaded host would otherwise count as a test.
- * 4. A file built for another system is listed, and its mutants are not run.
+ * 4. A file built for another system is listed, and its mutants are « not judged on
+ *    this system »: they neither count in the score nor fail the run, which names them.
  * ==============================================================================
  */
 
@@ -29,12 +30,16 @@ const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
 const { run } = require('./lua-lane.cjs');
-const { removeTree, withTemporary } = require('./sandbox.cjs');
+const { removeOrTell, withTemporary } = require('./sandbox.cjs');
+const { OTHER_SYSTEM } = require('./verdicts.cjs');
 
 const LISTER = path.join(__dirname, 'go');
 const MODULE_FILE = 'go.mod';
 const TEST_TIMEOUT_MS = 120000;
 const MIN_TIMEOUT_MS = 10000;
+// The runtime of Go reserves far more addresses than it uses: a test calling C fails
+// to start under the limit of the Lua lane.
+const MEMORY_KB = 4 * 1024 * 1024;
 const TIMEOUT_FACTOR = 10;
 // The first run of a mutant holds the tests that end within this time together.
 const FIRST_RUN_MS = 500;
@@ -112,7 +117,9 @@ function listGoMutants(file, root = REPO_ROOT) {
 			.filter((mutant) => mutant.path === absolute)
 			.map((mutant) => {
 				if (mutant.form === 'invalid') return { ...mutant, state: 'invalid', settled: true };
-				return system === HOST ? mutant : { ...mutant, state: 'not run', settled: true };
+				if (system === HOST) return mutant;
+				// Capped: its listed equivalents are not stale for all that.
+				return { ...mutant, state: OTHER_SYSTEM, settled: true, capped: true };
 			});
 	}
 	throw new Error(`${file} is built for none of ${SYSTEMS.join(', ')}`);
@@ -149,7 +156,8 @@ class GoLane {
 		// Read by run.cjs: a kept kill of an earlier tool was not.
 		this.confirms = true;
 		this.confirmations = new Confirmations();
-		this.end = () => removeTree(this.base);
+		// A folder that resists must not hide why the lane closes.
+		this.end = () => removeOrTell(this.base, 'The files of the Go lane');
 		process.once('exit', this.end);
 	}
 
@@ -202,6 +210,7 @@ class GoLane {
 			run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
 				cwd: this.packages.get(name).folder,
 				env: { ...process.env, ...temporary, ...env },
+				memoryKb: MEMORY_KB,
 				timeoutMs
 			})
 		);
