@@ -15,6 +15,9 @@
  * 2. A copy without an owner comes from a run started on a real Windows, which
  *    cleans its own (_TestPrivateRunnersSweep), or from a checkout older than
  *    the names: nothing on a Linux host runs it.
+ * 3. The test that boots the entry file writes beside it and replaces the user's
+ *    forwarding file for the time of a boot. Its lock folder keeps that file and
+ *    names its owner, so what a stopped boot left is put back by the same rule.
  * ==============================================================================
  */
 
@@ -30,6 +33,35 @@ const RUNNER = /^\.ergopti_[a-z_]+_child_(?:wine(\d+)-(\d+)_)?\d+_\d+_\d+\.ahk$/
 /** The owner of what one desktop of this process runs. */
 const ownerOf = (desktop) => `wine${process.pid}-${desktop.index}`;
 
+/** Whether nothing answers any more for what a desktop of a process left. */
+function isLeft(pid, desktop, stopped) {
+	if (Number(pid) === process.pid) return stopped !== null && Number(desktop) === stopped.index;
+	return !fs.existsSync(path.join('/proc', pid));
+}
+
+/**
+ * Puts back what a stopped boot of the entry file changed (_EB_Run, test_entry_boot.ahk).
+ * @param {string} driver The folder of the entry file.
+ * @param {object} [stopped] A desktop of this process where nothing runs.
+ * @returns {boolean} Whether there was something to put back.
+ */
+function putBackEntryBoot(driver, stopped = null) {
+	const generated = path.join(driver, '_generated');
+	const lock = path.join(generated, 'entry_boot.lock');
+	const record = path.join(lock, 'owner');
+	// Written last: without it the boot had changed nothing yet, or has just ended.
+	const owner = fs.existsSync(record) ? fs.readFileSync(record, 'utf8') : '';
+	const [, pid, desktop] = /^wine(\d+)-(\d+)$/.exec(owner) || [];
+	if (pid === undefined || !isLeft(pid, desktop, stopped)) return false;
+	const stub = path.join(generated, 'personal_shortcuts.ahk');
+	const kept = path.join(lock, 'personal_shortcuts.kept');
+	if (fs.existsSync(kept)) fs.copyFileSync(kept, stub);
+	else fs.rmSync(stub, { force: true });
+	fs.rmSync(path.join(driver, '.ergopti_entry_probe.ahk'), { force: true });
+	fs.rmSync(lock, { recursive: true, force: true });
+	return true;
+}
+
 /**
  * Deletes the copies nobody runs any more.
  * @param {string} tests The folder of run_all.ahk.
@@ -40,14 +72,11 @@ function removeLeftRunners(tests, stopped = null) {
 	return fs.readdirSync(tests).filter((name) => {
 		const [found, pid, desktop] = RUNNER.exec(name) || [];
 		if (!found) return false;
-		const mine = Number(pid) === process.pid;
-		const left = mine
-			? stopped !== null && Number(desktop) === stopped.index
-			: pid === undefined || !fs.existsSync(path.join('/proc', pid));
+		const left = pid === undefined || isLeft(pid, desktop, stopped);
 		// Another run of the same checkout may have deleted it first.
 		if (left) fs.rmSync(path.join(tests, name), { force: true });
 		return left;
 	});
 }
 
-module.exports = { OWNER_VARIABLE, ownerOf, removeLeftRunners };
+module.exports = { OWNER_VARIABLE, ownerOf, putBackEntryBoot, removeLeftRunners };

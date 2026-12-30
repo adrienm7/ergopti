@@ -66,28 +66,54 @@ _EB_Restore(Saved) {
 
 ; Two boots of one checkout would share the wrapper's folder and the forwarding stub,
 ; and a Windows suite can run two test files at once: CreateDirectory admits one.
+; Returns what puts the checkout back. The folder holds all that takes, for a boot that
+; is killed: the next one, or the tool that stopped it (private-runners.cjs), does it.
 _EB_Lock() {
-	Path := _EB_Driver() . "\_generated\entry_boot.lock"
+	Path := _EB_LockPath()
 	Loop 2400 {
 		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0)
-			return () => DirDelete(Path)
+			return _EB_Keep()
 		; A boot that was killed leaves its folder behind.
 		try if DateDiff(A_Now, FileGetTime(Path, "C"), "Seconds") > 4 * ENTRY_BOOT_LIMIT_S
-			DirDelete(Path)
+			_EB_PutBack()
 		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
 	}
 	throw Error("another boot of this checkout never ended: " . Path)
 }
 
+_EB_LockPath() => _EB_Driver() . "\_generated\entry_boot.lock"
+_EB_WrapperPath() => _EB_Driver() . "\.ergopti_entry_probe.ahk"
+_EB_StubPath() => _EB_Driver() . "\_generated\personal_shortcuts.ahk"
+
+; Keeps the forwarding stub, then says whose boot it is: nothing is changed before.
+_EB_Keep() {
+	Lock := _EB_LockPath()
+	if FileExist(_EB_StubPath())
+		FileCopy(_EB_StubPath(), Lock . "\personal_shortcuts.kept")
+	Owner := EnvGet("ERGOPTI_TEST_RUN_OWNER")
+	FileAppend(Owner == "" ? ProcessExist() : Owner, Lock . "\owner", "UTF-8-RAW")
+	return _EB_PutBack
+}
+
+_EB_PutBack() {
+	Lock := _EB_LockPath()
+	if FileExist(Lock . "\owner") {
+		if FileExist(Lock . "\personal_shortcuts.kept")
+			FileCopy(Lock . "\personal_shortcuts.kept", _EB_StubPath(), true)
+		else if FileExist(_EB_StubPath())
+			FileDelete(_EB_StubPath())
+		if FileExist(_EB_WrapperPath())
+			FileDelete(_EB_WrapperPath())
+	}
+	DirDelete(Lock, true)
+}
+
 ; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
 _EB_Run(Root, Scenario, Options) {
-	Driver := _EB_Driver()
-	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
-	Stub := Driver . "\_generated\personal_shortcuts.ahk"
-	Unlock := _EB_Lock()
-	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
-	_EB_Write(Stub, "; Private test forwarding include.`n")
+	Wrapper := _EB_WrapperPath()
+	PutBack := _EB_Lock()
+	_EB_Write(_EB_StubPath(), "; Private test forwarding include.`n")
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
 		. "entry_probe.ahk`n#Include tests\fixtures\core\lifecycle\entry_probe_rejections.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_files.ahk`n"
@@ -103,17 +129,32 @@ _EB_Run(Root, Scenario, Options) {
 	finally {
 		SetTimer(Stop, 0)
 		Restore.Call()
-		FileDelete(Wrapper)
-		if IsObject(Kept)
-			FileOpen(Stub, "w").RawWrite(Kept)
-		else
-			try FileDelete(Stub)
-		Unlock.Call()
+		PutBack.Call()
 	}
 	Assert(!TimedOut, "the boot did not end within " . ENTRY_BOOT_LIMIT_S . " s; its log ends: "
 		. SubStr(_EB_Logs(Root, false), -1500))
 	return Code
 }
+
+_EB_KilledBoot() {
+	Stub := _EB_StubPath(), Read := () => FileExist(Stub) ? FileRead(Stub, "UTF-8") : "none"
+	PutBack := _EB_Lock()
+	try {
+		Before := Read.Call()
+		_EB_Write(Stub, "placeholder"), _EB_Write(_EB_WrapperPath(), "; probe")
+		; What the next boot does of a folder whose owner was killed.
+		_EB_PutBack()
+		AssertEqual(Before, Read.Call(), "the user's forwarding file is back")
+		AssertEqual("", FileExist(_EB_WrapperPath()) . FileExist(_EB_LockPath()), "and nothing else is left")
+		DirCreate(_EB_LockPath())
+		_EB_PutBack()
+		AssertEqual(Before, Read.Call(), "a boot killed before it kept the file had not touched it")
+	} finally {
+		if DirExist(_EB_LockPath())
+			PutBack.Call()
+	}
+}
+Test("entry boot: a killed boot leaves the checkout as it was (entry-boot-killed)", _EB_KilledBoot)
 
 _EB_Logs(Root, Errors) {
 	Text := ""
