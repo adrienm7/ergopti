@@ -40,13 +40,9 @@ const letters = (x, y, more = {}) => ({ x, y, w: 1, h: 1, ...more });
 /** A key that does something: the names are those of arrangements.json. */
 const doing = (does, x, y, w = 1, h = 1) => ({ does, x, y, w, h });
 /** The telephone's keys, from this column. */
-const pad = (from, numbers) =>
+const pad = (from) =>
 	PAD.map((digit, i) =>
-		letters(
-			from + (i % 3),
-			Math.floor(i / 3),
-			numbers ? { numbers: { tap: digit, ...PAD_SIGNS[i] } } : {}
-		)
+		letters(from + (i % 3), Math.floor(i / 3), { numbers: { tap: digit, ...PAD_SIGNS[i] } })
 	);
 
 /**
@@ -115,7 +111,7 @@ const TWO_THUMBS = {
 	thumbs: 2,
 	slides: WIDE,
 	keys: [
-		...pad(0, true),
+		...pad(0),
 		doing('shift', 3, 0),
 		doing('alt', 3, 1),
 		doing('undo', 3, 2),
@@ -289,7 +285,7 @@ const NINE = {
 	thumbs: 1,
 	guess: true,
 	keys: [
-		...pad(0, true),
+		...pad(0),
 		doing('back', 3, 0),
 		doing('alt', 3, 1),
 		doing('shift', 3, 2),
