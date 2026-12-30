@@ -10,6 +10,10 @@
 _KLRLL_WithDeniedListing(Scenario) {
 	; The exclusive fixture owns this directory. Change only its DACL, without
 	; inheritance flags, and restore it before the fixture can remove anything.
+	; It is restored through a handle opened while the rights are still there: Wine
+	; opens no directory its new rights close, not even to give them back.
+	static READ_CONTROL := 0x20000, WRITE_DAC := 0x40000, SHARE_ALL := 7, OPEN_EXISTING := 3
+	static BACKUP_SEMANTICS := 0x02000000
 	Path := _KLRDC_Root() . "by_device"
 	Needed := 0
 	DllCall("Advapi32\GetFileSecurityW", "Str", Path, "UInt", 4,
@@ -22,6 +26,9 @@ _KLRLL_WithDeniedListing(Scenario) {
 	AssertTrue(DllCall("Advapi32\ConvertStringSecurityDescriptorToSecurityDescriptorW",
 		"Str", "D:(D;;0x1;;;WD)(A;;FA;;;WD)", "UInt", 1,
 		"Ptr*", &Denied, "Ptr", 0))
+	Folder := DllCall("Kernel32\CreateFileW", "Str", Path, "UInt", READ_CONTROL | WRITE_DAC, "UInt", SHARE_ALL,
+		"Ptr", 0, "UInt", OPEN_EXISTING, "UInt", BACKUP_SEMANTICS, "Ptr", 0, "Ptr")
+	AssertTrue(Folder != -1, "the handle that gives the rights back")
 	try {
 		AssertTrue(DllCall("Advapi32\SetFileSecurityW", "Str", Path, "UInt", 4, "Ptr", Denied))
 		Data := Buffer(592, 0)
@@ -34,9 +41,12 @@ _KLRLL_WithDeniedListing(Scenario) {
 		AssertTrue(DirExist(Path), "the denied directory must still exist")
 		Scenario.Call()
 	} finally {
-		try AssertTrue(DllCall("Advapi32\SetFileSecurityW", "Str", Path, "UInt", 4, "Ptr", Saved),
+		try AssertTrue(DllCall("Advapi32\SetKernelObjectSecurity", "Ptr", Folder, "UInt", 4, "Ptr", Saved),
 			"restore the fixture DACL before cleanup")
-		finally DllCall("Kernel32\LocalFree", "Ptr", Denied, "Ptr")
+		finally {
+			DllCall("Kernel32\CloseHandle", "Ptr", Folder)
+			DllCall("Kernel32\LocalFree", "Ptr", Denied, "Ptr")
+		}
 	}
 }
 
