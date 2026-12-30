@@ -900,6 +900,7 @@ const MODULE_MEMBER_FILES = [
 // holder as text, `lib(path)` loads a module of the tree being measured, and
 // `sourcePath` is the source's absolute path in that tree.
 const DERIVED_PINS = [
+	...require('./derived-pins.cjs').BUILT_SOURCE_PINS,
 	{
 		file: 'tools/test/fixtures/personal-section-owner-counterexamples.cjs',
 		source: 'apps/ergoptia/src/macos/ui/menu/menu_hotstrings_custom.lua',

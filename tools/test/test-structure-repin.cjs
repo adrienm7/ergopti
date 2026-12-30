@@ -191,6 +191,25 @@ function run() {
 
 	// The listed derivations reproduce their pins on the tree as it stands.
 	deriveAll({ pinned: true });
+	// A source that holds a pin itself changes again once that pin follows: the
+	// value derived from it is taken again, in the same run and in a later one.
+	const chain = scratch({
+		'leaf.txt': 'one\n',
+		'src.txt': `${sha('one\n')}\n`,
+		'holder.txt': `${upper(`${sha('one\n')}\n`)}\n`
+	});
+	const chained = { root: chain.root, derived: [entry], history: {} };
+	chained.derivedBefore = deriveAll({ root: chain.root, entries: [entry], pinned: true });
+	for (const leaf of ['two\n', 'three\n']) {
+		chain.write('leaf.txt', leaf);
+		repin(chained);
+		assert.equal(
+			fs.readFileSync(path.join(chain.root, 'holder.txt'), 'utf8'),
+			`${upper(`${sha(leaf)}\n`)}\n`,
+			'a derived pin follows the pins of its source'
+		);
+	}
+
 	// The native manifests whose fingerprint covers source paths are derived:
 	// a step that moves their sources would otherwise stop every Windows lane.
 	const derivedFiles = require('../audit/structure/edits.cjs').DERIVED_PINS.map((e) => e.file);
@@ -200,7 +219,7 @@ function run() {
 	])
 		assert.ok(derivedFiles.includes(manifest), `${manifest} is a derived pin`);
 
-	for (const r of [repo, twin, checked, derivedRepo, frame])
+	for (const r of [repo, twin, checked, derivedRepo, chain, frame])
 		fs.rmSync(r.root, { recursive: true, force: true });
 	console.log('[OK] a structure step re-pins every hash of a file it changed, and only those.');
 }

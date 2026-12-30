@@ -204,10 +204,11 @@ function repin({
 	const files = candidateFiles(root);
 	const requalified = new Set(requalify.map((e) => e.file));
 	requalifications.length = 0;
-	// A derived pin moves from its pre-step value, recorded by the runner
-	// before the step, to the value the step's tree derives now.
-	const derivedAfter = derivedBefore ? deriveAll({ root, moves, entries: derived }) : {};
 	for (let round = 0; round < MAX_ROUNDS; round++) {
+		// A derived pin moves from its pre-step value, recorded by the runner before
+		// the step, to the value the step's tree derives now: again in each round,
+		// for a source that holds pins itself changes with them.
+		const derivedAfter = derivedBefore ? deriveAll({ root, moves, entries: derived }) : {};
 		const pairs = changedPairs(root, base, moves);
 		const before = baseHashes(
 			root,
@@ -285,11 +286,14 @@ function repin({
 		for (const [holder, to] of Object.entries(derivedAfter)) {
 			const f = moves.get(holder) || holder;
 			if (requalified.has(f)) throw new Error(`repin: ${f} is requalified, not re-derived`);
-			const from = derivedBefore[holder];
-			if (!from) throw new Error(`repin: no pre-step value of the derived pin ${holder}`);
+			const first = derivedBefore[holder];
+			if (!first) throw new Error(`repin: no pre-step value of the derived pin ${holder}`);
 			const text = read(f);
-			if (from === to || text.includes(to)) continue;
-			if (!text.includes(from)) throw new Error(`repin: ${f} lost its pin ${from}`);
+			if (text.includes(to)) continue;
+			const told = `derived pin of ${f}`;
+			const from = [first, ...(history[told] ?? [])].find((pin) => text.includes(pin));
+			if (!from) throw new Error(`repin: ${f} lost its pin ${first}`);
+			history[told] = [...new Set([...(history[told] ?? []), to])];
 			const updated = text.split(from).join(to);
 			contents.set(f, updated);
 			if (write) fs.writeFileSync(path.join(root, f), updated);
