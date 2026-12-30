@@ -695,7 +695,6 @@ local function parse_lines(lines)
 				if arr_val then
 					local order = parse_string_array(arr_val)
 					if order == PARSE_ERROR then semantic_ok = false; return end
-					key, val = "sections_order", order
 					result.meta.sections_order = order
 					for _, name in ipairs(order) do hotstring_sections[name] = true end
 				else
