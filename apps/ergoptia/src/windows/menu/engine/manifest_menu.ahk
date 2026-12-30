@@ -1656,11 +1656,6 @@ _MR_TemplateRows(ManifestKey, Commands, StateGetters, Children, Visiting, Status
 			if CaptionLayout != "" {
 				if !_MR_ExplicitCaption(Item, StateGetters, &Caption, RawTitle)
 					return false
-				HasSlot := true
-			}
-			if (ItemType == "label" || ItemType == "section_header") && !HasSlot {
-				try LoggerError("MenuRenderer", "Invalid inert caption format in template '{1}' — provider rows refused.", ManifestKey)
-				return false
 			}
 			Row["label"] := Prefix . Caption
 		}

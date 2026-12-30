@@ -346,13 +346,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "\"section_header\"",
-			"replacement": "\"\"",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
 			"original": "true",
 			"replacement": "false",
@@ -805,21 +798,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "(ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot",
-			"replacement": "(false)",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "try LoggerError(\"MenuRenderer\", \"Invalid inert caption format in template '{1}' — provider rows refused.\", ManifestKey)",
-			"original": "LoggerError(\"MenuRenderer\", \"Invalid inert caption format in template '{1}' — provider rows refused.\", ManifestKey)",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "This branch is never entered: `HasSlot` repeats the `SourceSlot` the row was refused without, or was set to true by the layout just above."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "|| !Formatter.Call(Policy[\"format\"], [\"\", \"\"], &Probe)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -940,14 +918,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "With a layout, the caption formatted from this value is replaced by _MR_ExplicitCaption or the template is refused, so the text is never shown."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 108,
-			"reason": "This branch is never entered: `HasSlot` repeats the `SourceSlot` the row was refused without, or was set to true by the layout just above."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1158,13 +1128,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "\"label\"",
-			"replacement": "\"\"",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Policy := _MR_Get(Item, \"caption_count_policy\", false)",
 			"original": "false",
 			"replacement": "true",
@@ -1267,13 +1230,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The call is made for `SourceSlot` alone: the caption it returns is discarded, so the value put in the slot is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
