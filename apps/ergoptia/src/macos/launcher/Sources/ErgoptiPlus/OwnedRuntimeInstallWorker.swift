@@ -129,13 +129,12 @@ final class OwnedRuntimeInstallScratch {
 		self.afterCreation = afterCreation
 		parentTree = try OwnedRuntimeInstallTree(root: destination.deletingLastPathComponent(), protected: protected, includeChildren: false)
 		parentDescriptor = try parentTree.duplicateRootDescriptor()
-		var completed = false
-		defer { if !completed { Darwin.close(parentDescriptor); for node in nodes { Darwin.close(node.descriptor) } } }
+		// Every property is set from here on, so a throw below runs deinit, which closes these numbers. Closing
+		// them here as well closed the file of whichever thread had been given the number in between.
 		let name = destination.lastPathComponent
 		guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\0"),
 			mkdirat(parentDescriptor, name, 0o755) == 0 else { throw OwnedRuntimeInstallFailure.traced(.destination) }
 		try retain(parent: parentDescriptor, name: name, relative: "", directory: true)
-		completed = true
 	}
 	deinit { for node in nodes { Darwin.close(node.descriptor) }; Darwin.close(parentDescriptor) }
 	private func retain(parent: Int32, name: String, relative: String, directory: Bool, opened: Int32? = nil) throws {
