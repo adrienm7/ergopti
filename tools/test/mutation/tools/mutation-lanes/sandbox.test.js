@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -19,7 +20,9 @@ import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import sandboxes from '../../../../mutation/sandbox.cjs';
+import gitEnvironment from '../../../lib/isolated-git-env.cjs';
 
+const { isolatedGitEnv } = gitEnvironment;
 const { openFolders, openSandboxes, removeTree, treeFiles, twins } = sandboxes;
 const ROOT = repoPaths.REPO_ROOT;
 const posix = process.platform === 'win32' && 'POSIX modes and links';
@@ -40,23 +43,23 @@ function inFolder(body) {
 const mode = (file) => fs.statSync(file).mode & 0o7777;
 
 test('the tree holds tracked and new files, and only those present', { skip: posix }, () => {
-	const fresh = `${TOOLS}/mutation-tree-${process.pid}.tmp`;
-	const dangling = `${fresh}.link`;
-	try {
-		fs.writeFileSync(path.join(ROOT, fresh), 'x');
-		fs.symlinkSync('no-such-target', path.join(ROOT, dangling));
-		const files = treeFiles();
-		assert.ok(files.includes(SELF));
-		assert.ok(files.includes(fresh));
-		assert.equal(files.includes(dangling), false);
-		assert.equal(
-			files.some((file) => file.startsWith('node_modules/')),
-			false
-		);
-	} finally {
-		fs.rmSync(path.join(ROOT, fresh), { force: true });
-		fs.rmSync(path.join(ROOT, dangling), { force: true });
-	}
+	inFolder((tree) => {
+		const git = (...args) => execFileSync('git', args, { cwd: tree, env: isolatedGitEnv() });
+		git('init', '--quiet');
+		for (const file of ['kept', 'gone', 'fresh', 'ignored'])
+			fs.writeFileSync(path.join(tree, file), 'x');
+		fs.writeFileSync(path.join(tree, '.gitignore'), 'ignored\n');
+		git('add', 'kept', 'gone', '.gitignore');
+		fs.rmSync(path.join(tree, 'gone'));
+		fs.symlinkSync('no-such-target', path.join(tree, 'dangling'));
+		assert.deepEqual(treeFiles(tree).sort(), ['.gitignore', 'fresh', 'kept']);
+	});
+	const files = treeFiles();
+	assert.ok(files.includes(SELF));
+	assert.equal(
+		files.some((file) => file.startsWith('node_modules/')),
+		false
+	);
 });
 
 test('each worker gets its own copy of the listed files, then none stays', () => {
@@ -151,38 +154,30 @@ test('a tree with folders nobody may open is removed', { skip: posix }, () => {
 	});
 });
 
+/** Runs a body with a tree of its own holding some files. */
+function inTree(files, body) {
+	inFolder((tree) => {
+		for (const [file, text] of Object.entries(files)) {
+			fs.mkdirSync(path.join(tree, path.dirname(file)), { recursive: true });
+			fs.writeFileSync(path.join(tree, file), text);
+		}
+		body(tree);
+	});
+}
+
 test('the twins of a file share its name and its bytes', () => {
-	const file = 'package.json';
-	const folder = `${TOOLS}/mutation-namesake-${process.pid}`;
-	const namesake = `${folder}/${file}`;
-	try {
-		fs.mkdirSync(path.join(ROOT, folder), { recursive: true });
-		fs.writeFileSync(path.join(ROOT, namesake), '{}');
-		assert.deepEqual(twins(file, [file, 'package-lock.json', namesake]), [file]);
-	} finally {
-		fs.rmSync(path.join(ROOT, folder), { recursive: true, force: true });
-	}
+	const files = { 'package.json': '{"a":1}', 'other.json': '{"a":1}', 'inner/package.json': '{}' };
+	inTree(files, (tree) => {
+		assert.deepEqual(twins('package.json', Object.keys(files), tree), ['package.json']);
+	});
+	assert.deepEqual(twins('package.json', ['package.json', 'package-lock.json']), ['package.json']);
 });
 
 test('a source and its mount are twins, the source first', () => {
-	const { roots, dispose } = openSandboxes(1, []);
-	const folder = `${TOOLS}/mutation-twins-${process.pid}`;
-	try {
-		for (const [name, text] of [
-			['a/x.lua', 'same'],
-			['b/x.lua', 'same'],
-			['c/x.lua', 'else'],
-			['b/y.lua', 'same']
-		]) {
-			fs.mkdirSync(path.join(ROOT, folder, path.dirname(name)), { recursive: true });
-			fs.writeFileSync(path.join(ROOT, folder, name), text);
-		}
-		const files = ['b/y.lua', 'c/x.lua', 'b/x.lua', 'a/x.lua'].map((name) => `${folder}/${name}`);
-		assert.deepEqual(twins(`${folder}/a/x.lua`, files), [`${folder}/a/x.lua`, `${folder}/b/x.lua`]);
-	} finally {
-		dispose();
-		fs.rmSync(path.join(ROOT, folder), { recursive: true, force: true });
-	}
+	const files = { 'b/y.lua': 'same', 'c/x.lua': 'else', 'b/x.lua': 'same', 'a/x.lua': 'same' };
+	inTree(files, (tree) => {
+		assert.deepEqual(twins('a/x.lua', Object.keys(files), tree), ['a/x.lua', 'b/x.lua']);
+	});
 });
 
 test(
