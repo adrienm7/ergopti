@@ -21,13 +21,15 @@
 
 'use strict';
 
+const { camelName, upperName } = require('./path-literals/names.cjs');
+
 const esc = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const any = (values) => `(?:${[...new Set(values)].map(esc).join('|')})`;
 
 /** How a source writes the step between two folders: a/b, a\b, 'a', 'b', one escaped in a string or a class of a pattern. */
 const STEP = String.raw`(?:\\{0,2}\/|\\{1,4}|\[[\\/]+\]|(['"\x60]),\s*['"\x60])`;
 /** The calls and tables that take a path id, in each language. */
-const LOOKUP = String.raw`(?:\b(?:rel|[aA]bs)\(|\b[iI]ds\[|\bcurrentPath\(\w+, )`;
+const LOOKUP = String.raw`(?:\b(?:rel|[aA]bs|repo(?:Rel|Abs))\(\s*|\b[iI]ds\[|\bcurrentPath\(\w+, )`;
 /** The start of a name: no letter before it, but the one of an escape (\n, \b) is none. */
 const START = String.raw`(?:(?<![A-Za-z])|(?<=\\[bBdDnrsStwW]))`;
 /** The end of a name: a lowercase letter after it makes a longer word. */
@@ -58,6 +60,8 @@ function keptPattern(ids, names) {
 		// « the `x` id », as the documentation says it.
 		patterns.push(`\x60${esc(id)}(?=\x60\\s+id\\b)`);
 		patterns.push(`\\bP_${esc(id.toUpperCase())}${END}`);
+		// The constants of Swift and Java: `RepoPaths.xMacos`, `RepoPaths.X_MACOS`.
+		patterns.push(`\\bRepoPaths\\.(?:${esc(camelName(id))}|${esc(upperName(id))})${END}`);
 	}
 	return patterns.length ? patterns.join('|') : null;
 }

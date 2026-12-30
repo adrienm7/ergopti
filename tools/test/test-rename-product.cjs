@@ -143,6 +143,8 @@ for (const [text, expected] of [
 	],
 	['oldapp.service, fr.x.oldapp, Oldapp.exe', 'newapp.service, fr.x.newapp, Newapp.exe'],
 	['layout.oldappaltgr and MyOldapp', null],
+	// The path constants keep their id's name: the generator writes them from the manifest.
+	['"\\(RepoPaths.oldappLinux)/x" RepoPaths.OLDAPP_LINUX, RepoPaths.oldapp', null],
 	// The repository's folders, however a source writes the path.
 	['apps/oldapp/src/linux/oldapp.service', 'apps/oldapp/src/linux/newapp.service'],
 	['"apps\\oldapp\\src" /^apps\\/oldapp\\//', null],
@@ -156,6 +158,8 @@ for (const [text, expected] of [
 	['a\\nOldapp /\\boldapp/', 'a\\nNewapp /\\bnewapp/'],
 	["{oldapp.shared}/x {oldapp} rel('oldapp.linux') abs('oldapp', 'src')", null],
 	['rel(`oldapp.${os}`) $P_OLDAPP_SHARED Ids["oldapp"] the `oldapp` id', null],
+	['rel(\n\t"oldapp",\n) repoAbs(\'oldapp\', x)', null],
+	['RepoPaths.Abs("oldapp", x)', null],
 	['`oldapp` starts', '`newapp` starts']
 ])
 	assert.equal(planted(text), expected ?? text, text);
