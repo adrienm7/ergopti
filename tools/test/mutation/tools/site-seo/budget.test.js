@@ -209,6 +209,7 @@ test('the page is read once quiet for the settle window', async (t) => {
 	const settled = fakeBrowser({
 		tasks: [
 			{ start: 0, duration: 500 },
+			{ start: 0, duration: 10 },
 			{ start: 60, duration: 40 }
 		],
 		now: () => reads.shift() ?? 1000

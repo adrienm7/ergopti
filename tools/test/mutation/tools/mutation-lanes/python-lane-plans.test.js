@@ -99,13 +99,13 @@ function judges(python, answers) {
 
 const mutant = { ...at(2), paths: PATHS };
 
-test('a red test is asked again alone, once, on the source with a comment', { skip }, () =>
+test('a red test is asked again alone, with the mutant, then once on a comment', { skip }, () =>
 	withPlans(async ({ python, unit, keep }) => {
 		keep('test_a.py', [unit('one', 5), unit('two', 6)]);
 		keep('test_b.py', [unit('one', 7)]);
 		const killed = { state: 'killed', file: 'test_b.py', unit: 'one' };
 		const survived = { state: 'survived' };
-		const asked = judges(python, [killed, survived, killed]);
+		const asked = judges(python, [killed, killed, survived, killed]);
 		for (const turn of [1, 2])
 			assert.deepEqual(
 				await python.judge(0, ['test_b.py'], undefined, mutant),
@@ -114,9 +114,9 @@ test('a red test is asked again alone, once, on the source with a comment', { sk
 			);
 		assert.deepEqual(
 			asked.map(({ use }) => use),
-			['judge', 'judge', 'judge']
+			['judge', 'judge', 'judge', 'judge', 'judge']
 		);
-		assert.deepEqual(asked[1].files, [['test_b.py', ['one']]]);
+		for (const at of [1, 2, 4]) assert.deepEqual(asked[at].files, [['test_b.py', ['one']]]);
 	})
 );
 
@@ -125,7 +125,7 @@ test('a test red on the comment alone is left out, the others still judge', { sk
 		keep('test_a.py', [unit('one', 5), unit('two', 6)]);
 		keep('test_b.py', [unit('one', 7)]);
 		const killed = { state: 'killed', file: 'test_a.py', unit: 'one' };
-		const asked = judges(python, [killed, killed, { state: 'survived' }]);
+		const asked = judges(python, [killed, killed, killed, { state: 'survived' }]);
 		const log = console.log;
 		console.log = () => {};
 		try {
@@ -143,12 +143,52 @@ test('a test red on the comment alone is left out, the others still judge', { sk
 	})
 );
 
+test('a test that passes at its second run with the mutant kills nothing', { skip }, () =>
+	withPlans(async ({ python, unit, keep }) => {
+		keep('test_a.py', [unit('one', 5), unit('two', 6)]);
+		keep('test_b.py', [unit('one', 7)]);
+		const red = (file, name) => ({ state: 'killed', file, unit: name });
+		const green = { state: 'survived' };
+		const [log, said] = [console.log, []];
+		console.log = (text) => said.push(text);
+		try {
+			const asked = judges(python, [red('test_a.py', 'one'), green, green]);
+			const verdict = await python.judge(0, ['test_a.py'], undefined, mutant);
+			assert.deepEqual(verdict, { state: 'survived', tests: ['test_a.py'] });
+			assert.deepEqual(asked.at(-1).files, [
+				['test_b.py', ['one']],
+				['test_a.py', ['two']]
+			]);
+			const why = 'failed once with a mutant, then passed with the same one';
+			assert.deepEqual(said, [`  not believed, test_a.py: one: ${why}`]);
+			said.length = 0;
+			// A file that fails to load now and then is given up at the second time.
+			const broken = red('test_a.py', null);
+			const next = judges(python, [broken, green, broken, green, green]);
+			await python.judge(0, ['test_a.py'], undefined, mutant);
+			assert.deepEqual(
+				next.map(({ files }) => files.map(([file, names]) => `${file} ${names}`)),
+				[
+					['test_b.py one', 'test_a.py one,two'],
+					['test_a.py '],
+					['test_b.py one', 'test_a.py one,two'],
+					['test_a.py '],
+					['test_b.py one']
+				]
+			);
+			assert.deepEqual(said, [`  not believed, test_a.py: the file: ${why}`]);
+		} finally {
+			console.log = log;
+		}
+	})
+);
+
 test('a file that does not load loses all its tests for that source', { skip }, () =>
 	withPlans(async ({ python, unit, keep }) => {
 		keep('test_a.py', [unit('one', 5), unit('two', 6)]);
 		keep('test_b.py', [unit('one', 7)]);
 		const broken = { state: 'killed', file: 'test_a.py', unit: null };
-		const asked = judges(python, [broken, broken, { state: 'survived' }]);
+		const asked = judges(python, [broken, broken, broken, { state: 'survived' }]);
 		const log = console.log;
 		console.log = () => {};
 		try {
@@ -188,7 +228,7 @@ test(
 			keep('test_a.py', [unit('one', 5), unit('three', 6, [5])]);
 			keep('test_b.py', [unit('three', 7)]);
 			const broken = { state: 'killed', file: 'test_a.py', unit: null };
-			const asked = judges(python, [broken, broken, { state: 'survived' }]);
+			const asked = judges(python, [broken, broken, broken, { state: 'survived' }]);
 			const log = console.log;
 			console.log = () => {};
 			try {
@@ -219,14 +259,15 @@ test(
 				lines: {}
 			});
 			const killed = { state: 'killed', file: 'test_a.py', unit: 'one' };
-			const asked = judges(python, [killed, { state: 'survived' }, killed, { state: 'survived' }]);
+			const green = { state: 'survived' };
+			const asked = judges(python, [killed, killed, green, killed, killed, green]);
 			for (const paths of [['mod.py'], ['other.py']])
 				assert.deepEqual(await python.judge(0, ['test_a.py'], undefined, { ...at(2), paths }), {
 					state: 'killed',
 					tests: ['test_a.py']
 				});
 			// A comment changes each source apart: each one needs its own control.
-			assert.equal(asked.length, 4);
+			assert.equal(asked.length, 6);
 		} finally {
 			made.dispose();
 		}

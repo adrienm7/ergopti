@@ -58,7 +58,11 @@ export const kindOf = (value) =>
 /** The source of a function, which a method written in short form lacks. */
 function functionSource(value) {
 	const text = String(value);
-	for (const candidate of [`(${text})`, `(function ${text})`, `(async function ${text.slice(5)})`])
+	for (const candidate of [
+		`(${text})`,
+		`(function ${text})`,
+		`(async function ${text.replace(/^async/, '')})`
+	])
 		try {
 			new Function(`return ${candidate};`);
 			return candidate;

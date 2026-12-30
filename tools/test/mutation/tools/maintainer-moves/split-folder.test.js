@@ -182,7 +182,7 @@ test('a command line the splitter cannot follow is refused', (t) => {
 		[['--touched'], '--touched needs a value.'],
 		[['--mapping', 'x'], 'Unknown argument --mapping.'],
 		[['map.tsv'], 'Unknown argument map.tsv.'],
-		...['a', 'a..', '..b', 'a b..c', 'a..b c', '.a..b'].map((range) => [
+		...['a', 'a..', '..b', 'a b..c', 'a..b c', '.a..b', 'a...b', 'a..b..c'].map((range) => [
 			['--range', range],
 			'--range is <base>..<tip>.'
 		])

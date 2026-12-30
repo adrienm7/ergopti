@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { askedWindows } from './lib/asked-windows.js';
 import { shell, standIn } from './lib/git-stand-in.js';
 import { json, repository } from './lib/repo.js';
 import repoPaths from '../../../../lib/repo-paths.cjs';
@@ -65,4 +66,18 @@ test('a state of the tree longer than 256 MiB refuses the rename', shell, (t) =>
 	// Node may end Git or find it already done; either way the cap is named.
 	assert.equal(run.stderr, 'rename-product: git status failed: spawnSync git ENOBUFS\n');
 	assert.ok(repo.has('Oldapp.md'));
+});
+
+test('neither a split nor a rename opens a window for Git', (t) => {
+	const files = { 'kit/a.cjs': '1;\n', 'map.tsv': 'kit/a.cjs\tkit/one/a.cjs\n' };
+	const kit = repository(t, { files });
+	const split = askedWindows(kit);
+	const done = kit.run('split-folder.cjs', ['--map', 'map.tsv', '--apply'], split.env);
+	assert.equal(done.status, 0, done.stderr);
+	assert.deepEqual(new Set(split.hidden('mv')), new Set([true]));
+	const product = repository(t, { files: RENAMED });
+	const rename = askedWindows(product);
+	product.run('rename-product.cjs', RENAME, rename.env);
+	assert.ok(!product.has('Oldapp.md'));
+	assert.deepEqual(rename.hidden('mv'), [true]);
 });

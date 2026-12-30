@@ -114,7 +114,11 @@ test('a row of a table built at load is judged by every file loading it', { skip
 		assert.deepEqual(selected(lane, '1059'), all);
 		const mutant = mutantOf('1059');
 		write(root, { [MODULE]: mutants.applyMutant(SOURCE, mutant) });
-		const verdict = await lane.judge(0, all, undefined, { ...mutant, file: MODULE });
+		const verdict = await lane.judge(0, all, undefined, {
+			...mutant,
+			file: MODULE,
+			paths: [MODULE]
+		});
 		assert.equal(verdict.state, 'killed');
 	})
 );
