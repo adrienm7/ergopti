@@ -164,3 +164,16 @@ _EDLO_Closed() {
 	AssertFalse(_ErrorDialog_TakePending(Record), "nor the error it was about to show")
 }
 Test("error window: closing it forgets its page and its error (error-letting-closed)", _EDX_Isolated.Bind(_EDLO_Closed))
+
+_EDLO_Nested() {
+	global _ED_RetiredHosts
+	Steps := [], First := _EDLO_Host(Steps, "first"), Second := _EDLO_Host(Steps, "second")
+	First.Controller.Close := (*) => _ErrorDialog_RetireHosts()
+	_ED_RetiredHosts := [First, Second]
+	AssertTrue(_ErrorDialog_RetireHosts())
+	AssertEqual("second browser closed|second view gone|second destroyed|first view gone|first destroyed|", _CWL_Join(Steps),
+		"a window let go meanwhile is not let go twice")
+	AssertEqual(0, _ED_RetiredHosts.Length)
+}
+Test("error window: letting go of one while another goes ends both once (error-letting-nested)",
+	_EDX_Isolated.Bind(_EDLO_Nested))
