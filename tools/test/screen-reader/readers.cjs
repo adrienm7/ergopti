@@ -408,6 +408,7 @@ function voiceOverReader(applicationId) {
 			// removed. A title there was then under the cursor, and the next heading skipped
 			// it: four windows that begin by their title had it « not announced ».
 			await insertTopMarker(page);
+			let entered = 0;
 			await page.evaluate(() => {
 				const marker = document.createElement('input');
 				marker.id = '__sr_marker__';
@@ -444,13 +445,18 @@ function voiceOverReader(applicationId) {
 					}
 				}
 				if (!matched) throw new Error('VoiceOver found no « web content » in its item chooser');
+				entered = transcript.mark();
 				await voiceOver.perform({ keyCode: MacOSKeyCodes.Enter }, { capture: false });
 				await voiceOver.interact({ capture: false });
 			} finally {
 				await page.evaluate(() => document.querySelector('#__sr_marker__')?.remove());
 			}
+			// Its cursor need not enter on the field: on an Intel Mac one page of the site
+			// lost its title in both walks while the marker stood before it (run 52838250533).
+			await voiceOver.perform(voiceOverKeyCodeCommands.moveToAreaTop, { capture: false });
 			// What entering the web content owes is said now, before the first move.
 			await transcript.quiet({ observe: true });
+			return transcript.since(entered);
 		}
 	});
 }

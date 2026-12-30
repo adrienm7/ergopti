@@ -269,11 +269,19 @@ function fakeReader() {
 
 	// A page that begins by its title: VoiceOver's cursor entered on that title once the
 	// walk's field was removed, and its next heading was the second one.
-	assert.deepEqual(
-		await headingsHeard(['Model catalog', 'Ollama', 'OpenAI']),
-		['Model catalog', 'Ollama', 'OpenAI', 'No more headings'],
-		'the title of a page is heard first'
-	);
+	for (const onTitle of [false, true]) {
+		const walk = await headingsHeard(['Model catalog', 'Ollama', 'OpenAI'], { onTitle });
+		assert.deepEqual(
+			walk.heard,
+			['Model catalog', 'Ollama', 'OpenAI', 'No more headings'],
+			'the title of a page is heard first, wherever the cursor entered'
+		);
+		assert.equal(
+			walk.entered.at(-1),
+			'Screen reader walk start',
+			'the report keeps where the walk began'
+		);
+	}
 	checks++;
 
 	// Eight machines share a walk of seven hours: together they hear every target
