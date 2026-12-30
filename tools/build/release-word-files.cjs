@@ -13,7 +13,7 @@
  * size or a SHA-256 that is not the one the applications check stops the
  * release before anything is published.
  *
- * USAGE:  node tools/build/release-word-files.cjs <folder of the assets>
+ * USAGE:  node release-word-files.cjs <folder of the assets>
  * ==============================================================================
  */
 

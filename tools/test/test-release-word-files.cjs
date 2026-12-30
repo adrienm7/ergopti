@@ -21,7 +21,7 @@ const path = require('node:path');
 
 const { LISTED, complete } = require('../build/release-word-files.cjs');
 const { packedWords } = require('../lib/published-words.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const { languages } = JSON.parse(fs.readFileSync(LISTED, 'utf8'));
 const names = languages.map(({ asset }) => asset);
@@ -64,12 +64,12 @@ withFolder((folder) => {
 assert.throws(() => complete('unused', []), /name no word file/);
 
 const action = fs.readFileSync(
-	path.join(REPO_ROOT, '.github', 'actions', 'publish-release', 'action.yml'),
+	repoPaths.abs('github', 'actions', 'publish-release', 'action.yml'),
 	'utf8'
 );
 const order = [
 	'- name: Bring every downloaded asset to the top of release-assets',
-	'run: node tools/build/release-word-files.cjs release-assets',
+	`run: node ${repoPaths.rel('tools.build', 'release-word-files.cjs')} release-assets`,
 	'- name: Create git tag'
 ].map((text) => action.indexOf(text));
 assert.ok(
