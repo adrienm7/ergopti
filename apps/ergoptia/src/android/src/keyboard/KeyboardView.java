@@ -1085,12 +1085,11 @@ final class KeyboardView extends View {
 	/** The keys that write one character, in key widths, for what is measured from them. */
 	List<KeyNeighbours.Key> neighbours() {
 		float h = rowH / unit;
-		if (near != null && nearBoard == board && nearHigh == h && nearAims == aims.turn()) return near;
+		if (near != null && nearBoard == board && nearAims == aims.turn()) return near;
 		List<KeyNeighbours.Key> r = new ArrayList<KeyNeighbours.Key>();
 		if (board == null) return r;
 		near = r;
 		nearBoard = board;
-		nearHigh = h;
 		nearAims = aims.turn();
 		if (big() != null) return (near = big().neighbours(layout, board));
 		for (Board.Key k : board.keys) {
@@ -1123,7 +1122,6 @@ final class KeyboardView extends View {
 	/** The answer above, and what it was made from: each display asks, and nearly none changes it. */
 	private List<KeyNeighbours.Key> near;
 	private Board nearBoard;
-	private float nearHigh;
 	private int nearAims;
 
 	/** A key of the letters is never made narrower than this, in dp, by the margins of the middle. */
@@ -1179,7 +1177,7 @@ final class KeyboardView extends View {
 		// Each display measures and lays out several times; a preview follows the settings, which change under it.
 		boolean lies = Lying.lies(getContext());
 		boolean open = Lying.unfolded(getContext());
-		if (!stale && !still && board != null && w == builtFor && lies == lying && open == unfolded) return;
+		if (!stale && !still && w == builtFor && lies == lying && open == unfolded) return;
 		lying = lies;
 		unfolded = open;
 		stale = false;
@@ -2165,8 +2163,7 @@ final class KeyboardView extends View {
 				boolean named = magic || e.sure,
 					recalled = e.left != null && prefs().getBoolean("tipInput", Shared.Defaults.TIP_INPUT),
 					signed = named && !(magic && recalled);
-				int starFill = star.bare ? colors.special : star.fill,
-					signFill = magic ? starFill : light ? colors.enter : colors.special,
+				int signFill = magic ? star.fill : light ? colors.enter : colors.special,
 					signInk = magic ? star.ink : Palette.readable(colors.ink, signFill, Palette.TEXT),
 					back = !named || !light ? colors.key : signFill,
 					ink = !named || !light ? colors.ink : signInk;
