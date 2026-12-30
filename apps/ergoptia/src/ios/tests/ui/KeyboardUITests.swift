@@ -450,6 +450,8 @@ final class KeyboardUITests: XCTestCase {
 		search.typeText("bonjour")
 		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "the hotstring of the word is found")
 		picture("hotstrings-search")
+		search.typeText("zzz")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForNonExistence(timeout: KeyboardUITests.patience), "no hotstring holds « bonjourzzz »")
 	}
 
 	/// A profile says what it changes before it does, then the settings of before come back.

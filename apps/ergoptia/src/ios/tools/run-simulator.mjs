@@ -36,9 +36,9 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
 
-const { figuresOf, tableOf } = createRequire(import.meta.url)(
-	repoPaths.abs('tools.lib', 'ios-figures.cjs')
-);
+const load = createRequire(import.meta.url);
+const { figuresOf, tableOf } = load(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
+const { savedFolders } = load(repoPaths.abs('tools.lib', 'ios-backups.cjs'));
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
@@ -380,6 +380,7 @@ let failed = 0;
 for (const type of types) {
 	const name = type.split(' ')[0].toLowerCase();
 	const result = path.join(RESULTS, `${name}.xcresult`);
+	const started = Date.now();
 	let device;
 	try {
 		device = create(type);
@@ -409,6 +410,11 @@ for (const type of types) {
 				console.error(`${engines} closed keyboards are still in memory`);
 			}
 			diagnose(name, device);
+			const saved = savedFolders(keyboardLog(`${name}-backups`, device, started));
+			if (saved.length > 0) {
+				failed += 1;
+				console.error(`iOS would save these folders of the keyboard: ${saved.join(', ')}`);
+			}
 			if (type === MEASURED.type)
 				await measureRelease(device).catch((error) => {
 					failed += 1;

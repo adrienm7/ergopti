@@ -36,6 +36,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
+const { savedFolders } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -370,6 +371,24 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
+/** iOS leaves both folders of the keyboard out of the backups, or the run on the simulators fails. */
+function checkBackups() {
+	const said = (name, isLeftOut) =>
+		`Keyboard: [app:keyboard] backups leave out ${name}: ${isLeftOut}`;
+	const both = [said('own', true), 'a line of iOS', said('group', true)];
+	assert.deepEqual(savedFolders(both.join('\n')), []);
+	assert.deepEqual(savedFolders(''), ['own', 'group'], 'a silent log proves nothing');
+	assert.deepEqual(savedFolders(both[0]), ['group']);
+	assert.deepEqual(savedFolders([...both, said('own', false)].join('\n')), ['own']);
+	const store = fs.readFileSync(
+		repoPaths.abs('ergoptia.ios', 'src', 'shared', 'Store.swift'),
+		'utf8'
+	);
+	assert.match(store, /#if DEBUG\n[^#]*backups leave out \\\(name, privacy: \.public\): /);
+	for (const name of ['own', 'group'])
+		assert.match(store, new RegExp(`outOfBackups\\(folder, "${name}"\\)`), name);
+}
+
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
 	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
@@ -395,6 +414,7 @@ function checkMeasured() {
 }
 
 checkFigures();
+checkBackups();
 checkMeasured();
 checkScope();
 checkPlan();

@@ -40,7 +40,7 @@ enum Store {
 			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { log.error("no group read: \(error)") }
 		}
 		for name in SharedGroup.names(declared: declared, others: others) {
-			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return outOfBackups(folder) }
+			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return outOfBackups(folder, "group") }
 		}
 		log.error("no group among \(others): the keyboard keeps its first settings")
 		return nil
@@ -76,14 +76,19 @@ enum Store {
 	static let ownFolder: URL = {
 		let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		return outOfBackups(folder)
+		return outOfBackups(folder, "own")
 	}()
 
 	/// What the user taught or chose stays on this device alone, as on Android: no backup takes the folder nor what it holds.
-	private static func outOfBackups(_ folder: URL) -> URL {
+	/// - Parameter name: What the run on the simulators calls it (ios-backups.cjs).
+	private static func outOfBackups(_ folder: URL, _ name: String) -> URL {
 		var (folder, values) = (folder, URLResourceValues())
 		values.isExcludedFromBackup = true
 		do { try folder.setResourceValues(values) } catch { log.error("a folder stays in the backups of iOS: \(error)") }
+		#if DEBUG
+			let left = try? URL(fileURLWithPath: folder.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+			log.notice("backups leave out \(name, privacy: .public): \(left == true, privacy: .public)")
+		#endif
 		return folder
 	}
 
