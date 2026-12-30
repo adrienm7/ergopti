@@ -63,7 +63,7 @@ function run(file, env) {
 			{ cwd: REPO_ROOT, env: { ...own, ...env }, timeout: FILE_LIMIT_MS }
 		);
 		// Node aborts itself when a mutant fills its memory: that is the mutant's doing.
-		if (signal !== 'SIGKILL') return { status: status ?? 1, output: `${stdout}\n${stderr}` };
+		if (signal !== 'SIGKILL') return { status, output: `${stdout}\n${stderr}` };
 	}
 	throw new Error(`${file} was ended by the system ${TRIES} times`);
 }
@@ -93,12 +93,11 @@ function candidates(mutant) {
 	const deadly = {};
 	for (const line of fs.readFileSync(KILLS, 'utf8').split('\n')) {
 		const [id, file] = line.split('\t');
-		if (file && Math.abs(id - mutant) <= NEAR) deadly[file] = (deadly[file] || 0) + 1;
+		if (file && Math.abs(id - mutant) <= NEAR) (deadly[file] ||= []).push(id);
 	}
+	const killsOf = ({ file }) => deadly[file]?.length ?? 0;
 	const files = JSON.parse(fs.readFileSync(REACHED))[mutant] || [];
-	return files
-		.sort((a, b) => (deadly[b.file] || 0) - (deadly[a.file] || 0) || a.took - b.took)
-		.map(({ file }) => file);
+	return files.sort((a, b) => killsOf(b) - killsOf(a) || a.took - b.took).map(({ file }) => file);
 }
 
 /** Judges the active mutant: the exit code says whether a test noticed it. */

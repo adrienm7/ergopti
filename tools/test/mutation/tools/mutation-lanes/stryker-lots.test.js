@@ -93,7 +93,7 @@ const pageText = Object.values(AREAS)
 
 test('each area of the comparer page is its own lines, its tests first', () => {
 	const own = Object.values(AREAS).flatMap(([, ...prefixes]) => prefixes);
-	const names = [...new Set(own), 'analysers-', 'answers-', 'bug-answers-', 'zz'].map(
+	const names = [...new Set(own), 'analysers-', 'answers-', 'bug-answers-', 'aa', 'zz'].map(
 		(prefix) => `${prefix}x.test.cjs`
 	);
 	const files = Object.fromEntries(names.map((name) => [`${COMPARER_TESTS}/${name}`, '']));
@@ -151,6 +151,18 @@ test('each area of the comparer page is its own lines, its tests first', () => {
 		});
 	});
 });
+
+test('an area may start on the first line of the page', () =>
+	from(
+		{
+			[`${COMPARER_TESTS}/pareto-x.test.cjs`]: '',
+			[PAGE]: pageText.split('\n').slice(4).join('\n')
+		},
+		async () => {
+			const { mutate } = await configOf(COMPARER, { AREA: 'pareto' });
+			assert.deepEqual(mutate, [`${PAGE}:1-2`]);
+		}
+	));
 
 test('an area whose function or tests are gone is refused', async () => {
 	const load = () => configOf(COMPARER, { AREA: 'duel', JOBS: undefined });
@@ -224,6 +236,15 @@ test('each group of pages has its sources and the tests that must kill them', as
 		ignorePatterns: ['node_modules', 'reports', '.stryker-tmp', '.claude', '.git', 'static']
 	});
 	assert.deepEqual(await workers(name, { MUTATION_GROUP: 'redact' }, 1, 2, 3), [1, 1, 2]);
+	const { readdirSync } = fs;
+	fs.readdirSync = () => ['other.test.cjs'];
+	try {
+		await assert.rejects(configOf(name, { MUTATION_GROUP: 'redact' }), {
+			message: 'no test for the group redact'
+		});
+	} finally {
+		fs.readdirSync = readdirSync;
+	}
 	for (const wrong of [undefined, 'toString'])
 		await assert.rejects(configOf(name, { MUTATION_GROUP: wrong }), {
 			message: `MUTATION_GROUP must be one of ${Object.keys(GROUPS).join(', ')}`

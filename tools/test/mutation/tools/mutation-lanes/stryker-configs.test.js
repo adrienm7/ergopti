@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
@@ -176,7 +177,14 @@ test('the site lot runs its harness on every source the site loads', async () =>
 		disableTypeChecks: false,
 		ignorePatterns: ['/reports', '.stryker-tmp', '.claude', '.git', '/build', '/.site-static']
 	});
+	const { Instrumenter } = await import(
+		createRequire(
+			createRequire(import.meta.url).resolve('@stryker-mutator/core/package.json')
+		).resolve('@stryker-mutator/instrumenter')
+	);
+	const before = Instrumenter.prototype.instrument;
 	const some = await configOf(name, { SITE_MUTATION_TESTS: 'try-link control-type' });
+	assert.notEqual(Instrumenter.prototype.instrument, before, 'components are prepared for it');
 	assert.equal(some.commandRunner.command, `${runner} try-link control-type`);
 	assert.deepEqual(await workers(name, {}, 1, 3, 4), [1, 1, 2]);
 });

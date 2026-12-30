@@ -183,10 +183,10 @@ test('the optimizer verdict matches the text, the change, the line and the file'
 	const twoLines = {
 		status: 'Survived',
 		replacement: 'a -\n\t\tb',
-		location: { start: { line: 2, column: 11 }, end: { line: 3, column: 4 } }
+		location: { start: { line: 2, column: 11 }, end: { line: 4, column: 2 } }
 	};
-	const source = 'let z;\nconst x = a +\n\t\tb;\n';
-	const listed = { ...entry('a + b'), source: 'const x = a +' };
+	const source = 'let z;\nconst x = a\n+\nb;\n';
+	const listed = { ...entry('a + b'), source: 'const x = a' };
 	const judged = (equivalents) => verdict([twoLines], equivalents, source);
 	assert.equal(judged([listed]).status, 0);
 	for (const key of ['source', 'original', 'replacement']) {
