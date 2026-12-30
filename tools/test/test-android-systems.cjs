@@ -42,6 +42,7 @@ const { emptied, groups, roles, typed, uinput } = require(
 );
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
+const FAKE_PHONE = path.join(__dirname, 'lib', 'android-fake-phone.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
 /** An answer of the probe: a window 1000 wide that ends at 2000, with one key on its last row. */
@@ -238,6 +239,31 @@ function checkCounted() {
 	assert.ok(Compared.GIVEN_MS < step['timeout-minutes'] * 60000, 'it ends before it is stopped');
 }
 
+/** The comparison on a phone that turns, or that stays upright. */
+const onAFakePhone = (how) =>
+	spawnSync(process.execPath, [FAKE_PHONE, path.join(TOOLS, 'compare-keyboards.cjs'), how], {
+		encoding: 'utf8'
+	});
+
+/** The comparison leaves for the Home screen from a page on its side, or says that it tried nothing. */
+function checkTurnsOfTheComparison() {
+	const { status, stdout, stderr } = onAFakePhone('turns');
+	assert.equal(status, 0, stderr);
+	const { counts, left } = JSON.parse(stdout);
+	assert.ok(left.length >= Compared.TIMES, 'the Home screen is visited');
+	assert.ok(
+		left.every((side) => side),
+		'each time from a page on its side'
+	);
+	for (const [deed, { good, tried }] of Object.entries(counts))
+		assert.deepEqual([good, tried], [Compared.TIMES, Compared.TIMES], deed);
+	const stuck = onAFakePhone('stays');
+	assert.notEqual(stuck.status, 0, 'a phone that does not turn proves nothing');
+	assert.match(stuck.stderr, /The screen side never came/);
+	const none = { good: 0, tried: 0 };
+	assert.deepEqual(Compared.untried({ a: none, b: { good: 0, tried: 1 } }), ['a']);
+}
+
 /** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
 function checkNumbers() {
 	const found = numbers(
@@ -431,6 +457,7 @@ checkDrawn();
 checkKeyed();
 checkWorse();
 checkCounted();
+checkTurnsOfTheComparison();
 checkNumbers();
 checkSystems();
 checkWithoutPackages();
