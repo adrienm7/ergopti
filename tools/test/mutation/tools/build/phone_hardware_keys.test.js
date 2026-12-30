@@ -139,6 +139,57 @@ test('the keys of each line write its text at the first try, on every way in', (
 		);
 		assert.equal(red, false);
 	}
+	const { asked } = typed(t, { api: 31 }).phone;
+	assert.ok(
+		asked.some((line) => line.startsWith('shell uinput')),
+		'Android 12 plugs a keyboard'
+	);
+});
+
+/** What a line writes once its settings are on, but for those named, and `more` ones. */
+function line(tool, name, { without = '', more = [], cut = 0 } = {}) {
+	const asked = [];
+	for (const { settings: chosen, lines } of tool.groups(34)) {
+		asked.push(...chosen);
+		const found = lines.find((one) => one.name === name);
+		if (!found) continue;
+		const on = settings(asked);
+		on.delete(without);
+		return written(found.strokes.slice(0, found.strokes.length - cut), {
+			...{ rows: LAYOUT.rows, dead: LAYOUT.dead, android: { KeyA: 'a' } },
+			settings: new Set([...on, ...more])
+		});
+	}
+	return assert.fail(`no line is called ${name}`);
+}
+
+test('what a line replaces was there before, or nothing would tell it was selected', (t) => {
+	const { tool } = typed(t);
+	const before = (name, cut) => line(tool, name, { cut });
+	for (const [name, cut, text] of [
+		...[
+			['shortcut', 2, 'le chat'],
+			['shortcut of the layout', 2, 'le chat']
+		],
+		...[
+			['Caps Lock tapped, then held', 2, 'le\nla'],
+			['layer of the user', 4, 'ab']
+		],
+		...[
+			['one-shot modifier of the layer', 2, 'ab'],
+			['home row Ctrl', 2, 'le chat']
+		]
+	])
+		assert.equal(before(name, cut), text, name);
+});
+
+test('a line is wrong on a keyboard that lacks what it tries', (t) => {
+	const { tool } = typed(t);
+	assert.equal(line(tool, 'layer of the user'), 'n');
+	assert.notEqual(line(tool, 'layer of the user', { without: 'nav_KeyK:letter' }), 'n');
+	assert.notEqual(line(tool, 'layer of the user', { without: 'nav_KeyE:all' }), 'n');
+	assert.equal(line(tool, 'two taps cut'), 'cab');
+	assert.notEqual(line(tool, 'two taps cut', { more: ['copies-only'] }), 'cab');
 });
 
 test('a build that carries its words is asked for a correction', (t) => {

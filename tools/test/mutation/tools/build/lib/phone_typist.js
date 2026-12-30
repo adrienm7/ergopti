@@ -140,7 +140,11 @@ class Typist {
 		if (key === 'ControlLeft') this.field.act('paste');
 		if (key === 'AltLeft') this.field.act('erase');
 		if (key === 'Delete') this.field.act('delete');
-		if (key === 'ShiftLeft' && count === 2) this.field.act('cut');
+		if (key !== 'ShiftLeft' || count !== 2) return;
+		const { text, from, to } = this.field;
+		this.field.act('cut');
+		// A keyboard that is wrong: what it had to cut stays, still selected.
+		if (this.isOn('copies-only')) Object.assign(this.field, { text, from, to });
 	}
 
 	/** The layer of the left Alt, with what the user put on it. */
