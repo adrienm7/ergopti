@@ -10,6 +10,12 @@ public enum Tuning {
 		public static let opening: Int = 1000
 	}
 
+	public enum Dictation {
+		public static let hastyMs: Int = 500
+		public static let hastyMost: Int = 3
+		public static let endlessMs: Int = 3600000
+	}
+
 	public enum Turns {
 		public static let doubt: Int = 20
 		public static let memory: Int = 200

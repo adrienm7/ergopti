@@ -4532,6 +4532,16 @@
 					]
 				},
 				{
+					"id": "dictationSilence",
+					"name": {
+						"en": "Stop after a silence",
+						"fr": "Arrêter après un silence"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "dictationSigns",
 					"name": {
 						"en": "Signs said aloud",
@@ -4571,7 +4581,7 @@
 				"en": {
 					"name": "Dictation",
 					"summary": "The microphone key writes what is said.",
-					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.",
+					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”.",
 					"keywords": [
 						"dictation",
 						"voice",
@@ -4582,7 +4592,7 @@
 				"fr": {
 					"name": "Dictée",
 					"summary": "La touche du micro écrit ce qui est dit.",
-					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
+					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
 					"keywords": [
 						"dictée",
 						"voix",

@@ -290,6 +290,28 @@
 			"name": "Espace, tant que le mot n’est pas fini"
 		}
 	],
+	"dictationSilence": [
+		{
+			"id": 5,
+			"name": "5 secondes"
+		},
+		{
+			"id": 10,
+			"name": "10 secondes"
+		},
+		{
+			"id": 30,
+			"name": "30 secondes"
+		},
+		{
+			"id": 60,
+			"name": "1 minute"
+		},
+		{
+			"id": 0,
+			"name": "Jamais"
+		}
+	],
 	"dictationLanguage": [
 		{
 			"id": "fr-FR",

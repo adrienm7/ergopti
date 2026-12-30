@@ -454,12 +454,12 @@ Réglages : Garder les copies sensibles · Les proposer dans la barre · Les mas
 
 ### Dictée
 
-La touche du micro écrit ce qui est dit. Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».
+La touche du micro écrit ce qui est dit. Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste.
 
-Réglages : Langue · Continuer après une pause · Signes dits à voix haute · Ordres à voix haute · Son au départ
+Réglages : Langue · Continuer après une pause · Arrêter après un silence · Signes dits à voix haute · Ordres à voix haute · Son au départ
 
 <a id="gif-search"></a>
 

@@ -4,6 +4,11 @@
 		"sent": 600,
 		"opening": 1000
 	},
+	"dictation": {
+		"hastyMs": 500,
+		"hastyMost": 3,
+		"endlessMs": 3600000
+	},
 	"turns": {
 		"doubt": 20,
 		"memory": 200,

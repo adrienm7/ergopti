@@ -454,12 +454,12 @@ Settings: Keep the sensitive copies · Offer them in the bar · Hide them · Als
 
 ### Dictation
 
-The microphone key writes what is said. It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.
+The microphone key writes what is said. It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
-Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
+Settings: Language · Go on after a pause · Stop after a silence · Signs said aloud · Orders said aloud · Sound at the start
 
 <a id="gif-search"></a>
 
