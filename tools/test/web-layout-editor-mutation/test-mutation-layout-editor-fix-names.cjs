@@ -14,7 +14,8 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const KEYS = require('../../../packages/layout/layouts/src/common/data/keycodes/physical_keys.json');
+const { shared } = require('../../lib/paths.cjs');
+const KEYS = require(shared('layouts', 'data', 'keycodes', 'physical_keys.json'));
 const { boot } = require('../lib/mutation-layout-editor-page.cjs');
 const { applyMapping } = require('../lib/mutation-layout-editor-keys.cjs');
 const { layer, openSource } = require('../lib/mutation-layout-editor-tools.cjs');

@@ -344,21 +344,16 @@ var LayoutEditorPage = (function () {
 
 	function keyName(code) {
 		if (!keyView) return code;
-		const name = LayerModel.keyLegend(code, keyView);
-		if (name !== code || keyView.os) return name;
-		// A key each OS names its own way (Meta) when the view states no OS.
-		const names = LayoutEditorModel.PLATFORMS.map((os) =>
-			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
-		).filter((each) => each !== code);
-		return names.length ? [...new Set(names)].join(' / ') : code;
+		return LayoutEditorView.keyName(code, keyView.os ? [] : LayoutEditorModel.PLATFORMS, (os) =>
+			LayerModel.keyLegend(code, os ? { ...keyView, os } : keyView)
+		);
 	}
 
 	/** A modifier as the keycaps name it; one no key names keeps its id. */
 	function modifierLabel(mod) {
 		const code = MODIFIER_NAME_KEYS[mod];
-		if (!code) return mod;
-		const name = keyName(code);
-		return name === code ? mod : name;
+		const name = code && keyName(code);
+		return name && name !== code ? name : mod;
 	}
 
 	/** A chord as the keycaps name it: Ctrl + Maj + C. */
@@ -2124,9 +2119,9 @@ var LayoutEditorPage = (function () {
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
 		 * @param {object} mapping
-		 * @param {object} d - The document it belongs to, which names its dead keys.
+		 * @param {object} [d] - The document it belongs to, which names its dead keys.
 		 */
-		function spokenMapping(mapping, d) {
+		function spokenMapping(mapping, d = doc()) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
 				const dead = (d.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
@@ -2147,7 +2142,7 @@ var LayoutEditorPage = (function () {
 			return LayoutEditorModel.layers(doc())
 				.map((layer) => {
 					const found = LayoutEditorModel.mappingAt(doc(), layer.id, code, state.platform || null);
-					return found ? `${layerName(layer)} ${spokenMapping(found.mapping, doc())}` : null;
+					return found ? `${layerName(layer)} ${spokenMapping(found.mapping)}` : null;
 				})
 				.filter(Boolean);
 		}
@@ -3412,7 +3407,7 @@ var LayoutEditorPage = (function () {
 							code,
 							state.platform || null
 						);
-						return el('td', { text: found ? spokenMapping(found.mapping, doc()) : '' });
+						return el('td', { text: found ? spokenMapping(found.mapping) : '' });
 					})
 				])
 			);
@@ -5140,9 +5135,7 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								el('td', {
-									text: LayoutEditorView.ruleInput(rule, visible, (m) => spokenMapping(m, doc()))
-								}),
+								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spokenMapping) }),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',

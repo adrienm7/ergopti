@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * What the editor page keeps or works out to draw itself again: what was typed
  * in the key editor and chosen to fill a layer, the level a layer holds, what a
- * dead key rule answers to and what one side of a difference types.
+ * dead key rule answers to, what one side of a difference types and the name of
+ * a key when no system is known.
  *
  * FEATURES & RATIONALE:
  * 1. The page redraws from the document alone, so what is chosen or typed and
@@ -82,13 +83,26 @@ const LayoutEditorView = (function () {
 	}
 
 	/**
-	 * What one mounted editor keeps over its redraws.
-	 * @returns {{keyDraft: Function, fillSelects: Function, holdTyped: Function, giveTyped: Function}}
+	 * The name a key is printed with; one that no system-free name covers (the Win
+	 * key) takes the name each system prints.
+	 * @param {string} code
+	 * @param {string[]} platforms - The systems to ask, none when one is known.
+	 * @param {function(string=): string} nameOn - The key's name on a system, or
+	 *   without one; the code when it has none.
+	 * @returns {string}
 	 */
-	function create() {
-		// The key editor last drawn: what it edits and how to read its fields.
-		let drawn = null;
-		const fill = { source: null, level: null };
+	function keyName(code, platforms, nameOn) {
+		const name = nameOn();
+		if (name !== code) return name;
+		const names = platforms.map(nameOn).filter((each) => each !== code);
+		return names.length ? [...new Set(names)].join(' / ') : code;
+	}
+
+	/**
+	 * What is typed in the panels' fields and not applied, over the redraws.
+	 * @returns {{holdTyped: Function, giveTyped: Function}}
+	 */
+	function typedFields() {
 		// The applied fields: what they were drawn with, and what was typed over it.
 		const typed = { of: [], drawn: new Map(), held: new Map() };
 
@@ -120,6 +134,18 @@ const LayoutEditorView = (function () {
 				if (typed.held.has(field.id)) field.value = typed.held.get(field.id);
 			}
 		}
+
+		return { holdTyped, giveTyped };
+	}
+
+	/**
+	 * What one mounted editor keeps over its redraws.
+	 * @returns {{keyDraft: Function, fillSelects: Function, holdTyped: Function, giveTyped: Function}}
+	 */
+	function create() {
+		// The key editor last drawn: what it edits and how to read its fields.
+		let drawn = null;
+		const fill = { source: null, level: null };
 
 		/**
 		 * The draft of a key editor about to be drawn.
@@ -182,8 +208,8 @@ const LayoutEditorView = (function () {
 			];
 		}
 
-		return { keyDraft, fillSelects, holdTyped, giveTyped };
+		return { keyDraft, fillSelects, ...typedFields() };
 	}
 
-	return { create, levelOf, ruleInput, typedMapping };
+	return { create, keyName, levelOf, ruleInput, typedMapping };
 })();
