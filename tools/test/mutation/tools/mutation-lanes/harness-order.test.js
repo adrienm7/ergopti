@@ -102,6 +102,8 @@ test('it says when a test was stopped for its time', () =>
 		assert.equal(stderr, 'slow.test.cjs\nTIMED OUT after 6800 ms\nhalf\n');
 	}));
 
+// Ids and names joined, as the resolver of the tree does.
+const EMULATOR = `${['packages', 'features', 'emulator'].join('/')}/tests/web/unit`;
 const OPTIMIZER = {
 	[REPO_PATHS]: PATHS,
 	[`${MODULES_REL}/optimizer.preload.cjs`]: '',
@@ -109,8 +111,8 @@ const OPTIMIZER = {
 	'optimizer/tests/web/unit/helper.js': '',
 	'corpus/tests/common/unit/b.test.js': '',
 	'corpus/tests/common/unit/helper.js': '',
-	'packages/features/emulator/tests/web/unit/c.test.js': '',
-	'packages/features/emulator/tests/web/unit/helper.js': '',
+	[`${EMULATOR}/c.test.js`]: '',
+	[`${EMULATOR}/helper.js`]: '',
 	'tools.test/test-layout-optimizer-search.cjs': ''
 };
 const SEARCH = 'test-layout-optimizer-search.cjs';
@@ -155,7 +157,7 @@ test('the optimizer harness runs every test of its packages, each in a process o
 				70: [
 					{ file: 'corpus/tests/common/unit/b.test.js', took: 100 },
 					{ file: 'optimizer/tests/web/unit/a.test.js', took: 300 },
-					{ file: 'packages/features/emulator/tests/web/unit/c.test.js', took: 200 }
+					{ file: `${EMULATOR}/c.test.js`, took: 200 }
 				]
 			}
 		);
@@ -185,7 +187,7 @@ test('a mutant meets the killers of its neighbors first, then the quickest tests
 		const [a, b, c] = [
 			'optimizer/tests/web/unit/a.test.js',
 			'corpus/tests/common/unit/b.test.js',
-			'packages/features/emulator/tests/web/unit/c.test.js'
+			`${EMULATOR}/c.test.js`
 		];
 		assert.equal(given(), 'bca');
 		assert.equal(given([10, a], [130, c], [130, c]), 'cab');

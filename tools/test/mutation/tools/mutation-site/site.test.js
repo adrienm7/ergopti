@@ -215,7 +215,7 @@ test('a module of the site has a state of its own in each site', async () => {
 	assert.match(read.default, /^\/\/ .*tryLink\.js\n/);
 	const root = path.relative(ROOT, SITE).split(path.sep).join('/');
 	assert.equal(
-		(await first.import('static/favicon.ico?url')).default,
+		(await first.import(path.posix.join('static', 'favicon.ico?url'))).default,
 		`/@site/${root}/static/favicon.ico`
 	);
 });

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Stryker Configurations As Stryker Loads Them
  * DESCRIPTION:
- * Loads a configuration of tools/mutation/modules anew, with the variables of one
+ * Loads a configuration of the mutation modules anew, with the variables of one
  * command line and a machine of a known size, and lists what it names on the disk.
  * ==============================================================================
  */

@@ -19,7 +19,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { parse } = createRequire(import.meta.url)('@babel/parser');
 const [{ kind, name, value: ignorer }] = strykerPlugins;
-const COMMON = path.join(repoPaths.REPO_ROOT, repoPaths.rel('video'), 'src/common');
+const COMMON = path.join(repoPaths.REPO_ROOT, repoPaths.rel('video'), 'src', 'common');
 const SCENE = path.join(COMMON, 'scenes/Opening.tsx');
 const LOOK = 'A fixed look, not logic';
 const WORD = 'Written content, not logic';

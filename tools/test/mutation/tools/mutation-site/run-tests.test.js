@@ -148,7 +148,7 @@ test('a mutant meets the tests that used its file, the quickest first, for a tim
 		const late = { status: null, error: { code: 'ETIMEDOUT' } };
 		assert.equal(planned({ ...all(), 'b.test.mjs': [late] }, mutant('2')).status, 1);
 		// A test written since the plan has no time and no file yet.
-		fs.writeFileSync(path.join(base, TESTS, 'static/new.test.mjs'), '');
+		fs.writeFileSync(path.join(base, TESTS, 'static', 'new.test.mjs'), '');
 		const newer = planned({ ...all(), 'new.test.mjs': [{}] }, mutant('30'));
 		assert.deepEqual(names(newer), ['new.test.mjs', 'a.test.mjs', 'c.test.cjs']);
 		assert.equal(newer.asked[0].options.timeout, undefined);
@@ -162,7 +162,7 @@ test('one mutant is enough to plan, and a new test comes before the quickest', (
 		({ base, planned }) => {
 			assert.equal(planned(quick).status, 0);
 			assert.ok(fs.existsSync(path.join(base, PLAN)));
-			fs.writeFileSync(path.join(base, TESTS, 'static/new.test.mjs'), '');
+			fs.writeFileSync(path.join(base, TESTS, 'static', 'new.test.mjs'), '');
 			const met = planned({ ...all(), 'new.test.mjs': [{}] }, mutant('1'));
 			assert.deepEqual(names(met), ['new.test.mjs', 'a.test.mjs', 'b.test.mjs', 'c.test.cjs']);
 		}
@@ -181,7 +181,7 @@ test('a test that cannot run is tried again, and kills nothing', () =>
 		const run = planned({ ...all(), 'a.test.mjs': [blocked] }, mutant('30'));
 		assert.equal(run.status, 0);
 		assert.deepEqual(names(run), ['a.test.mjs', 'a.test.mjs', 'a.test.mjs', 'c.test.cjs']);
-		const file = path.join(base, TESTS, 'static/a.test.mjs');
+		const file = path.join(base, TESTS, 'static', 'a.test.mjs');
 		assert.equal(run.stderr, `[BLOCKED] ${file} could not run: mutant 30 is not judged.\n`);
 		const second = planned({ ...all(), 'a.test.mjs': [blocked, {}] }, mutant('30'));
 		assert.deepEqual([second.status, second.stderr, second.asked.length], [0, '', 3]);
