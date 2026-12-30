@@ -1090,6 +1090,55 @@
 			"reason": "macOS answers a constant 4096 for this size."
 		},
 		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "guard size > 0, size <= 1_048_576 else { return nil }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "macOS answers a constant 4096 for this size, never zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "guard size > 0, size <= 1_048_576 else { return nil }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "macOS answers a constant 4096 for this size, never one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "guard size > 0, size <= 1_048_576 else { return nil }",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "macOS answers a constant 4096 for this size, never the limit."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "guard size > 0, size <= 1_048_576 else { return nil }",
+			"original": "1_048_576",
+			"replacement": "1048577",
+			"reason": "macOS answers a constant 4096 for this size, never one more than the limit."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "var storage = [CChar](repeating: 0, count: Int(size))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is read only through the names getpwuid_r has just written in it, each with its own end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "guard getpwuid_r(getuid(), &account, bytes.baseAddress, bytes.count, &result) == 0, result != nil,",
+			"original": "result != nil",
+			"replacement": "true",
+			"reason": "Without an entry the record stays all zeros: for a user its number is not theirs, and for root there is no home in it. The next two conditions answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeDownloadedHelper.swift",
+			"source": "account.pw_uid == getuid(), let home = account.pw_dir else { return nil }",
+			"original": "account.pw_uid == getuid()",
+			"replacement": "true",
+			"reason": "getpwuid_r finds an entry by this very number, which is the one it then holds, and the launcher never changes its own user."
+		},
+		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeFirstInstallOwner.swift",
 			"source": "var existing = stat(); errno = 0",
 			"original": "errno = 0",
@@ -1146,6 +1195,211 @@
 			"reason": "58 is \":\". No digit follows it in the loop, so the cursor stays on it, and closedKeys refuses a \":\" where it wants \",\" or \"}\": nil as before, the same refusal from the same line of load()."
 		},
 		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var opened: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first value is only asked whether it is a file's number (0 or more) when the opening was never reached; -2 is none, as -1 is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard opened >= 0, flock(opened, LOCK_EX | LOCK_NB) == 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "opened >= 0",
+			"replacement": "true",
+			"reason": "flock() refuses the number -1 of an opening that failed, so the same line refuses with the same words."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "errno = 0",
+			"original": "errno = 0",
+			"replacement": "",
+			"reason": "errno is read only when acl_get_fd_np answered NULL, and that answer always comes with its own errno."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "errno = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "errno is read only when acl_get_fd_np answered NULL, and that answer always comes with its own errno."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var info = stat(); guard fstat(descriptor, &info) == 0, info.st_size > 0, info.st_size <= 1_048_576 else {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A ledger of size 0 is then read as no byte at all, and the next guard asks for a last byte that ends a line: the same refusal."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var info = stat(); guard fstat(descriptor, &info) == 0, info.st_size > 0, info.st_size <= 1_048_576 else {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A ledger of one byte holds no record: the next guard refuses any byte but the end of a line, and an empty line has no keys. All three say the same refusal."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard record.kind == \"header-v2\", record.leaf == leaf else { throw OwnedRuntimeInstallFailure.traced(.principal) }",
+			"original": "record.kind == \"header-v2\"",
+			"replacement": "true",
+			"reason": "Only the kind header-v2 may hold a leaf (the key sets above are exact), and the next condition asks for this very leaf: a first line of another kind has none and is refused with the same words."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard cursor < bytes.count, bytes[cursor] == 34 else { return nil }",
+			"original": "cursor < bytes.count",
+			"replacement": "true",
+			"reason": "Every call comes just after the caller has looked that a byte is left: the loop over the keys, and scalar()."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard cursor < bytes.count, bytes[cursor] == 34 else { return nil }",
+			"original": "bytes[cursor] == 34",
+			"replacement": "true",
+			"reason": "Only a key can begin otherwise. The piece then ends with its only quote that no backslash precedes, so it is no JSON text and the decoder refuses it: nil all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard cursor < bytes.count, bytes[cursor] == 34 else { return nil }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Every call comes just after the caller has looked that a byte is left: the loop over the keys, and scalar()."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "while cursor < bytes.count {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "At the end of the line string() finds no byte and the guard answers nil, as the line after the loop does."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard let stageName, path != stageName, path.hasPrefix(stageName + \"/\"), path.utf8.count <= 1024 else { return false }",
+			"original": "path != stageName",
+			"replacement": "true",
+			"reason": "A path that begins with the stage's name and a slash is not the stage's name: the next condition says it already."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The copy is asked for from the number 3 on: it is 3 or more, or -1. Never 0."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard descriptor >= 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The copy is asked for from the number 3 on: it is 3 or more, or -1. Never 0."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard let node = nodes.first(where: { $0.path == prefix && $0.directory }), !removed.contains(prefix) else {",
+			"original": "!removed.contains(prefix)",
+			"replacement": "true",
+			"reason": "Entries go in the reverse of the order they came, and a folder is recorded before what it holds: a removed folder holds no entry that is still to be opened. A new record is refused once anything was removed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard same(node, held), same(node, named), directory || held.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG) else {",
+			"original": "directory || held.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG)",
+			"replacement": "true",
+			"reason": "same() has just asked that the kind be a folder's or a regular file's, by the very answer of `directory`: what is no folder is a regular file."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard publicationIntent, removed.isEmpty, retireIntent == nil, let stageName,",
+			"original": "removed.isEmpty",
+			"replacement": "true",
+			"reason": "An announcement is accepted only while nothing was removed, and no removal is accepted after it: with the first condition this one always holds."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard publicationIntent, removed.isEmpty, retireIntent == nil, let stageName,",
+			"original": "retireIntent == nil",
+			"replacement": "true",
+			"reason": "An announcement is accepted only while no removal is announced, and none is accepted after it: with the first condition this one always holds."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "let root = nodes.first, root.path == stageName, root.directory else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "root.path == stageName",
+			"replacement": "true",
+			"reason": "stageName is only ever set to the path of the first entry, at the moment it is added."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "let root = nodes.first, root.path == stageName, root.directory else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "root.directory",
+			"replacement": "true",
+			"reason": "The first entry is accepted only when it is a folder."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var absent = stat(); errno = 0",
+			"original": "errno = 0",
+			"replacement": "",
+			"reason": "errno is read only after fstatat answered -1, and that answer always comes with its own errno."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var absent = stat(); errno = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "errno is read only after fstatat answered -1, and that answer always comes with its own errno."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard parent >= 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "parent >= 0",
+			"replacement": "true",
+			"reason": "Opening a name from the number -1 fails, and the look at that number refuses with the same words."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard parent >= 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The copy is asked for from the number 3 on: it is 3 or more, or -1. Never 0."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard parent >= 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The copy is asked for from the number 3 on: it is 3 or more, or -1. Never 0."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard last || recorded.directory else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "last || recorded.directory",
+			"replacement": "true",
+			"reason": "An entry is accepted only under a recorded folder, so every part of its path but the last is one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "guard retireIntent == node.path else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }",
+			"original": "retireIntent == node.path",
+			"replacement": "true",
+			"reason": "A removal is accepted only for the last entry that is still there, and this loop goes through the entries in that same order: the announced one is always its own."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var named = stat(); errno = 0",
+			"original": "errno = 0",
+			"replacement": "",
+			"reason": "errno is read only after fstatat did not answer 0. It then answered -1, which always comes with its own errno."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallJournal.swift",
+			"source": "var named = stat(); errno = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "errno is read only after fstatat did not answer 0. It then answered -1, which always comes with its own errno."
+		},
+		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallMainOperation.swift",
 			"source": "return joined.count > trailLimit ? String(joined.prefix(trailLimit)) : joined",
 			"original": "joined.count > trailLimit",
@@ -1165,6 +1419,13 @@
 			"original": "_ = publisher.retire()",
 			"replacement": "",
 			"reason": "The identity's own deinit calls the same retire(), whose answer is dropped here too, and no other owner of it exists: it is gone when this function ends, which is when the defer runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallMainOperation.swift",
+			"source": "defer { _ = source.releaseOwnedDescriptors() }",
+			"original": "_ = source.releaseOwnedDescriptors()",
+			"replacement": "",
+			"reason": "The tree lives in this function alone, and its end closes the same files at the same moment: its deinit calls the very same closing."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstallOwner.swift",
