@@ -74,16 +74,19 @@ class HotstringReadableSource {
 	}
 
 	static Split(Content) {
-		Mark := SubStr(Content, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
-		Plain := StrReplace(TOML_LoneReturnsAsLineFeeds(SubStr(Content, StrLen(Mark) + 1)), "`r`n", "`n")
+		Whole := TOML_LinesWithoutNul(Content, &Cut)
+		Mark := SubStr(Whole, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
+		Plain := StrReplace(TOML_LoneReturnsAsLineFeeds(SubStr(Whole, StrLen(Mark) + 1)), "`r`n", "`n")
 		; The names the editor writes beside a section's settings are no damage.
 		Joined := this.QuotedNames(_PersonalTomlJoinNames(Plain, &Origins))
 		Parsed := this.Parse(Joined)
 		if !Parsed.faults.Length
-			return this.Answer(Content, [], Parsed, Joined == Plain)
+			return this.Answer(Whole, Cut, Parsed, Whole == Content && Joined == Plain)
 		Rows := StrSplit(Joined, "`n"), Lines := StrSplit(Plain, "`n"), LeftOut := Map(), Numbers := []
 		for Position in this.LeaveOut(Rows)
 			Lines[Origins[Position]] := "", LeftOut[Origins[Position]] := true
+		for LineNumber in Cut
+			LeftOut[LineNumber] := true
 		for LineNumber in LeftOut
 			Numbers.Push(LineNumber)
 		return this.Answer(Mark . ArrayJoin(Lines, "`n"), Numbers, this.Parse(ArrayJoin(Rows, "`n")), false)

@@ -16,6 +16,8 @@
 ;    number it has in the file (the personal editor addresses rows by it).
 ; 3. The rewritten text is never written back: a writer starts from the file's
 ;    own content (ReadTomlFile).
+; 4. Most text functions of AutoHotkey stop at a NUL, which only a damaged file
+;    holds: its line is left blank, and those after it are read.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -52,16 +54,44 @@ HotstringsReadableText(FilePath, ReadOwner := 0) {
 }
 
 /**
+ * Leaves blank the lines a NUL damages; one in a comment only takes that comment.
+ * @param {String} Content The file's text.
+ * @param {Array} Numbers Set to the numbers of the lines left blank.
+ * @returns {String} The text without a NUL, its other lines in their place; Content
+ *   itself when it holds none.
+ */
+TOML_LinesWithoutNul(Content, &Numbers := 0) {
+	; Stands for the NUL where a function would stop at it. TOML refuses it as well.
+	static STAND_IN := Chr(1)
+	Numbers := []
+	if !RegExMatch(Content, "\x00")
+		return Content
+	Text := "", Position := 1, LineNumber := 1
+	while RegExMatch(Content, "[^\r\n]*\x00[^\r\n]*", &Line, Position) {
+		Before := SubStr(Content, Position, Line.Pos - Position)
+		RegExReplace(Before, "\r\n|\r|\n", "", &Breaks)
+		LineNumber += Breaks
+		Kept := TOML_StripInlineComment(RegExReplace(Line[0], "\x00", STAND_IN))
+		if InStr(Kept, STAND_IN)
+			Kept := "", Numbers.Push(LineNumber)
+		Text .= Before . Kept
+		Position := Line.Pos + Line.Len
+	}
+	return Text . SubStr(Content, Position)
+}
+
+/**
  * Rewrites the literal and triple-quoted texts of a TOML text as one-line basic
  * strings, line by line. A header, a comment, and a line whose texts never close
  * stay as written.
  * @param {String} Content The file's text.
- * @returns {String} The same text when it holds no such form.
+ * @returns {String} The same text when it holds no such form and no NUL.
  */
 TOML_OneLineTexts(Content) {
 	; The newest rewritten files: a load reads each of its sections apart.
 	static MEMO_ENTRIES := 4
 	static Memo := []
+	Content := TOML_LinesWithoutNul(Content)
 	; An apostrophe opens a text only at the start of a value or a key; those
 	; inside words, which French texts are full of, do not.
 	if !InStr(Content, '"' . '""', true) && !InStr(Content, "alternatives", true) && !RegExMatch(Content, "(?<![^ \t\r\n=,\[{])'")
