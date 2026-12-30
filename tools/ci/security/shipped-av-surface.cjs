@@ -35,6 +35,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const { expandShell } = require('../runner/paths-env.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -280,12 +281,12 @@ function macosFiles(root) {
  * xkb_helpers.sh stages.
  */
 function linuxFiles(root) {
-	const script = fs
-		.readFileSync(path.join(root, 'tools', 'build', 'build-linux-driver.sh'), 'utf8')
-		.replace(/\\\n/g, ' ');
+	const script = expandShell(
+		fs.readFileSync(path.join(root, 'tools', 'build', 'build-linux-driver.sh'), 'utf8')
+	).replace(/\\\n/g, ' ');
 	const variables = {
-		LINUX_SRC: 'apps/ergoptia/src/linux',
-		SHARED_SRC: 'apps/ergoptia/src/common',
+		LINUX_SRC: repoPaths.rel('ergoptia.linux'),
+		SHARED_SRC: repoPaths.rel('ergoptia.shared'),
 		REPO_ROOT: ''
 	};
 	for (const [name, value] of Object.entries(variables)) {

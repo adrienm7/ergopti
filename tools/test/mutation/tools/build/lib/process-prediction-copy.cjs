@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { rel } = require('../../../../../lib/repo-paths.cjs');
+const { plantPaths } = require('../../../../lib/planted-paths.cjs');
 const { REPO } = require('./lua-script.cjs');
 const { tmpTree } = require('./tmp-tree.cjs');
 
@@ -36,6 +37,7 @@ function copy(t, parser) {
 		recursive: true,
 		filter: (source) => fs.statSync(source).isDirectory() || source.endsWith('.lua')
 	});
+	plantPaths(root);
 	fs.mkdirSync(path.dirname(path.join(root, CORPUS)), { recursive: true });
 	if (parser) fs.writeFileSync(path.join(root, PARSER), parser);
 	return root;

@@ -15,6 +15,7 @@ const path = require('node:path');
 const { createRequire } = require('node:module');
 const { rel } = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const WORKFLOWS = rel('github.workflows');
 // Only a require at the start of a line runs when the module loads: one inside a
@@ -88,7 +89,7 @@ let scripts = 0;
 for (const name of fs.readdirSync(path.join(pipeline.ROOT, WORKFLOWS))) {
 	if (!name.endsWith('.yml')) continue;
 	const workflow = `${WORKFLOWS}/${name}`;
-	const source = fs.readFileSync(path.join(pipeline.ROOT, workflow), 'utf8');
+	const source = readSpelled(path.join(pipeline.ROOT, workflow));
 	for (const job of pipeline.jobsOfText(source, workflow)) {
 		const body = Array.isArray(job.body) ? job.body.join('\n') : String(job.body);
 		scripts += [...body.matchAll(STARTED)].length;

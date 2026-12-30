@@ -23,6 +23,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	BUDGETS_PATH,
 	platformPackages,
@@ -134,10 +135,7 @@ for (const [platform, upload] of [
 	['macos', '- name: Upload the package'],
 	['linux', '- name: Upload packages']
 ]) {
-	const action = fs.readFileSync(
-		repoPaths.abs('github', 'actions', `build-${platform}`, 'action.yml'),
-		'utf8'
-	);
+	const action = readSpelled(repoPaths.abs('github', 'actions', `build-${platform}`, 'action.yml'));
 	const command = action.indexOf(
 		`run: node ${repoPaths.rel('tools.ci')}/publishing/check-package-sizes.cjs ${platform}\n`
 	);

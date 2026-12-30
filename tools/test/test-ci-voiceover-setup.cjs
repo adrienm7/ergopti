@@ -19,6 +19,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const HELPER = `${repoPaths.rel('tools.ci')}/runner/setup-voiceover.sh`;
 const SETUP = 'npx --no-install guidepup setup --ci';
@@ -27,10 +28,7 @@ const RESTART = 'killall ControlCenter';
 // The status of a call that is refused; killall's when nothing runs is 1.
 const REFUSED = 3;
 
-const workflow = fs.readFileSync(
-	path.join(repoPaths.abs('github'), 'workflows', 'accessibility.yml'),
-	'utf8'
-);
+const workflow = readSpelled(path.join(repoPaths.abs('github'), 'workflows', 'accessibility.yml'));
 const voiceover = workflow.slice(workflow.indexOf('\n  voiceover:'));
 assert.ok(voiceover.includes(`run: bash ${HELPER}\n`), 'the workflow prepares VoiceOver with it');
 assert.ok(!voiceover.includes('guidepup setup'), 'and with nothing beside it');

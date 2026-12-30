@@ -12,6 +12,7 @@ const { spawnSync } = require('node:child_process');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const { partitionLocalShadowOutput } = require('./support/ahk-local-shadow-output.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // Hosted logs may be unavailable independently of check-run annotations.
 // A source-contract or fixture assertion must remain diagnosable as well.
@@ -876,11 +877,8 @@ function assertCompleteAhkWatchdogBudget() {
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const yaml = require('yaml');
 	const root = path.resolve(__dirname, '../..');
-	const runner = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk'),
-		'utf8'
-	);
-	const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci-windows.yml'), 'utf8');
+	const runner = readSpelled(path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk'));
+	const workflow = readSpelled(path.join(root, '.github/workflows/ci-windows.yml'));
 	function checkBudget(source, yamlSource) {
 		const active = source.replace(/[^\n]/g, ' ').split('');
 		for (const token of scriptTokens(source, '.ahk')) {
@@ -984,9 +982,8 @@ assertCompleteAhkWatchdogBudget();
 /** Checks the actual manual replay choice reaches the existing bounded CLI. */
 function assertReplayChildTimeoutWiring() {
 	const yaml = require('yaml');
-	const workflow = fs.readFileSync(
-		path.resolve(__dirname, '../../.github/workflows/windows-test-replay.yml'),
-		'utf8'
+	const workflow = readSpelled(
+		path.resolve(__dirname, '../../.github/workflows/windows-test-replay.yml')
 	);
 	// Other replay steps read the same selection; the controls must mutate the
 	// one consumer that check() asserts on, or they cannot make it fail.

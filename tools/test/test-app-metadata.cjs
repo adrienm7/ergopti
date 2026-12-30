@@ -30,9 +30,10 @@ const { spawnSync } = require('node:child_process');
 const metadata = require('../lib/product/app-metadata.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const { bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 const meta = metadata.readMetadata();
 let checks = 0;
 const check = (fn) => {

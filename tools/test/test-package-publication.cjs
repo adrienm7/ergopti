@@ -23,6 +23,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules/modules.cjs');
 const Plan = require('../ci/publishing/package-publication-plan.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const WORKFLOW_REL = repoPaths.rel('github.workflows', 'publish-packages.yml');
 
@@ -367,7 +368,7 @@ async function documentsAsked(realFetch) {
 	});
 
 	// The workflow publishes the plan through OIDC: no secret, id-token only where an upload runs.
-	const workflow = fs.readFileSync(path.join(root, WORKFLOW_REL), 'utf8');
+	const workflow = readSpelled(path.join(root, WORKFLOW_REL));
 	assert.doesNotMatch(workflow, /secrets\./, 'trusted publishing stores no token');
 	assert.doesNotMatch(workflow, /NODE_AUTH_TOKEN|NPM_TOKEN|PYPI_TOKEN|password:/);
 	assert.match(

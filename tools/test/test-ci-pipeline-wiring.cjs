@@ -7367,7 +7367,7 @@ const DISTRO_INTEGRATION_COMMAND = distroSuiteCommand(DISTRO_SUITE_ROWS[1]);
 const DISTRO_UNIT_HELPER = readSpelled(path.join(__dirname, 'prepare-linux-distro-unit.sh'));
 const DISTRO_UNIT_RUNNER = readSpelled(path.join(__dirname, 'run-linux-distro-unit.sh'));
 const DISTRO_DIAGNOSTIC_PATH = path.join(__dirname, 'linux_distro_suite_diagnostic.py');
-const DISTRO_DIAGNOSTIC = readSpelled(DISTRO_DIAGNOSTIC_PATH);
+const DISTRO_DIAGNOSTIC = fs.readFileSync(DISTRO_DIAGNOSTIC_PATH, 'utf8');
 // The reviewed diagnostic bytes. Its behavior is executed below against
 // handwritten logs; any edit must be reviewed against those controls.
 const DISTRO_DIAGNOSTIC_SHA256 = '5c4e19319333c99646443578a8f413193766eaf1f2958dbf08229099727e59b3';

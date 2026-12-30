@@ -20,6 +20,7 @@ const { rel, expand } = require('#paths');
 const UnitScope = require('../ci/scope/unit-scope.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const Features = require('./lib/change-features.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
@@ -42,7 +43,7 @@ const refuses = (action) => {
 	assert.ok(!linux.includes('integration') && !macos.includes('integration'));
 	assert.ok(windows.includes('hotstrings-shortcuts') && windows.at(-1) === 'core');
 	const workflow = (lane) =>
-		fs.readFileSync(path.join(ROOT, rel('github.workflows', 'ci-' + lane + '.yml')), 'utf8');
+		readSpelled(path.join(ROOT, rel('github.workflows', 'ci-' + lane + '.yml')));
 	const linuxUnit = workflow('linux').split('\n  integration-linux:')[0];
 	const linuxRows = [...linuxUnit.matchAll(/^ {10}- group: ([a-z_]+)$/gm)].map((m) => m[1]);
 	assert.deepEqual(linuxRows, linux);
@@ -93,15 +94,9 @@ const refuses = (action) => {
 // one), the AutoHotkey row passes --files; each row asks unit-scope.cjs first.
 {
 	for (const lane of ['linux', 'macos']) {
-		const runner = fs.readFileSync(
-			path.join(ROOT, Features.APP_ROOT, lane, 'tests', 'run.lua'),
-			'utf8'
-		);
+		const runner = readSpelled(path.join(ROOT, Features.APP_ROOT, lane, 'tests', 'run.lua'));
 		assert.match(runner, /os\.getenv\("ERGOPTI_TEST_FILES"\)/, lane + ' runner');
-		const workflow = fs.readFileSync(
-			path.join(ROOT, rel('github.workflows', 'ci-' + lane + '.yml')),
-			'utf8'
-		);
+		const workflow = readSpelled(path.join(ROOT, rel('github.workflows', 'ci-' + lane + '.yml')));
 		assert.ok(
 			workflow.includes('ERGOPTI_TEST_FILES: ${{ steps.unit-scope.outputs.files }}'),
 			lane + ' workflow'
@@ -111,10 +106,7 @@ const refuses = (action) => {
 			lane
 		);
 	}
-	const windows = fs.readFileSync(
-		path.join(ROOT, rel('github.workflows', 'ci-windows.yml')),
-		'utf8'
-	);
+	const windows = readSpelled(path.join(ROOT, rel('github.workflows', 'ci-windows.yml')));
 	assert.ok(windows.includes('module: ${{ fromJSON(inputs.unit_scope).rows }}'));
 	assert.ok(windows.includes('UNIT_FILES: ${{ steps.unit-scope.outputs.files }}'));
 	assert.ok(windows.includes('--module=$env:ERGOPTI_AHK_MODULE$filesArgument'));

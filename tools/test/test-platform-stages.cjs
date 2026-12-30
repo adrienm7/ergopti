@@ -21,9 +21,10 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { SOURCE_REL, manifest, stageOf, validate } = require('../lib/platform-stages.cjs');
 const { FILES, MARK, expected, fill } = require('../codegen/codegen-platform-stages.cjs');
 const products = require('../lib/product/products.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel) => readSpelled(path.join(ROOT, rel));
 
 /** The committed manifest with another stage for Linux. */
 const withLinux = (stage) => ({

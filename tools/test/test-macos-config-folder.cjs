@@ -166,6 +166,10 @@ function codegenRefuses(mutated, needle) {
 				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'paths.cjs'))})`
 			)
 			.replace(
+				/require\('[./]+\/lib\/repo-paths\.cjs'\)/,
+				`require(${JSON.stringify(repoPaths.abs('tools.lib', 'repo-paths.cjs'))})`
+			)
+			.replace(
 				/const ROOT = path\.resolve\(__dirname[^)]*\);/,
 				`const ROOT = ${JSON.stringify(scratch)};`
 			)

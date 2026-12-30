@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2098,
-		"total": 9179,
-		"slash": 7438,
+		"files": 2093,
+		"total": 9165,
+		"slash": 7424,
 		"rooted": 404,
 		"hop": 863,
 		"piecewise": 439,
@@ -1075,9 +1075,6 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
-			"slash": 3
-		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
 			"slash": 3
 		},
@@ -2067,9 +2064,6 @@
 		"packages/services/ai/tests/common/unit/ollama_uninstall_vectors.json": {
 			"slash": 1
 		},
-		"packages/services/ai/tests/common/unit/process_prediction_vectors.json": {
-			"slash": 1
-		},
 		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
 			"slash": 1
 		},
@@ -2673,7 +2667,7 @@
 		},
 		"tools/build/gen-process-prediction-corpus.lua": {
 			"rooted": 2,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/build/generate_appcast.sh": {
 			"slash": 1
@@ -2889,7 +2883,7 @@
 		"tools/ci/security/shipped-av-surface.cjs": {
 			"hop": 1,
 			"piecewise": 4,
-			"slash": 5
+			"slash": 3
 		},
 		"tools/ci/security/shipped-av-surface.json": {
 			"slash": 5
@@ -3141,7 +3135,7 @@
 			"slash": 12
 		},
 		"tools/codegen/repository/codegen-repo-paths.cjs": {
-			"slash": 4
+			"slash": 2
 		},
 		"tools/codegen/repository/codegen-workflow-path-filters.cjs": {
 			"slash": 3
@@ -4061,15 +4055,6 @@
 			"slash": 1
 		},
 		"tools/test/lib/htmlcs.cjs": {
-			"slash": 1
-		},
-		"tools/test/lib/i18n-dynamic-keys/pages.cjs": {
-			"slash": 3
-		},
-		"tools/test/lib/i18n-dynamic-keys/studio-analysis.cjs": {
-			"slash": 1
-		},
-		"tools/test/lib/i18n-dynamic-keys/studio-editor.cjs": {
 			"slash": 1
 		},
 		"tools/test/lib/i18n-key-sites.cjs": {

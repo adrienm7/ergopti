@@ -20,12 +20,12 @@ const ctx = require('./context.cjs');
 
 /** The workflow editor page and the step catalogue its key families come from. */
 const WORKFLOWS_PAGE = ctx.repoRel('lab.ui', 'user_workflows/script.js');
-const WORKFLOW_STEPS = 'apps/ergoptia/src/common/shortcuts/data/workflows/steps.json';
+const WORKFLOW_STEPS = ctx.repoRel('ergoptia.shared', 'shortcuts/data/workflows/steps.json');
 /** The Windows library window host, which builds its page strings by name (keep_awake_library.json). */
 const KEEP_AWAKE_LIBRARY_HOSTS = [
-	'apps/ergoptia/src/windows/shortcuts/engine/keep_awake_library_window.ahk'
+	ctx.repoRel('ergoptia.windows', 'shortcuts/engine/keep_awake_library_window.ahk')
 ];
-const KEEP_AWAKE_LIBRARY_DATA = 'apps/ergoptia/src/common/shortcuts/data/keep_awake_library.json';
+const KEEP_AWAKE_DATA = ctx.repoRel('ergoptia.shared', 'shortcuts/data/keep_awake_library.json');
 
 const ROOT = `${ctx.TREES_REL}/`;
 const TEMPLATE_REGISTRY = ROOT + 'common/hotstrings/data/template_variables.json';
@@ -198,7 +198,7 @@ module.exports = [
 		prefix: 'keepawake.library.',
 		files: KEEP_AWAKE_LIBRARY_HOSTS,
 		source: 'the page_keys of the anti-sleep library window protocol (keep_awake_library.json)',
-		keys: () => ctx.keysOf('keepawake.library.', ctx.json(KEEP_AWAKE_LIBRARY_DATA).page_keys)
+		keys: () => ctx.keysOf('keepawake.library.', ctx.json(KEEP_AWAKE_DATA).page_keys)
 	},
 	{
 		prefix: 'workflows.field.',

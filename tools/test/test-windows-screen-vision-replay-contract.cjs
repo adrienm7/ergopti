@@ -20,9 +20,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 
 // The pipeline's view: the shared build action's steps sit in package-windows.
 const workflow = require('./ci-pipeline.cjs').file('.github/workflows/ci-windows.yml');
@@ -50,8 +51,8 @@ assert.ok(
 );
 
 // 2/ The script reads what exists.
-assert.match(script, /vendor\\ergopti_screen_vision\.dll/);
-assert.match(script, /keep_awake\\auto_click_match_vectors\.json/);
+assert.match(script, /vendor[\\/]ergopti_screen_vision\.dll/);
+assert.match(script, /keep_awake[\\/]auto_click_match_vectors\.json/);
 for (const key of [
 	'palette',
 	'templates',

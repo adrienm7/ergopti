@@ -49,6 +49,7 @@ const pipeline = require('./ci-pipeline.cjs');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { sharedRel } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = pipeline.ROOT;
 // Every path from manifest/paths.json, never spelled here.
@@ -78,7 +79,7 @@ function check(name, body) {
 	}
 }
 
-const fastText = fs.readFileSync(path.join(ROOT, FAST_REL), 'utf8');
+const fastText = readSpelled(path.join(ROOT, FAST_REL));
 const fast = YAML.parse(fastText);
 
 /** Returns the steps of one job of the fast workflow that run `uses`. */
@@ -128,7 +129,7 @@ check('neither caller keeps a copy of a shared step', () => {
 	// The raw job bodies, before the loader inlines anything: the jobs that run
 	// an action, and the whole fast workflow. (A test job may build its own
 	// helper under the same step name; that is no release step.)
-	const raw = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+	const raw = (rel) => readSpelled(path.join(ROOT, rel));
 	const callers = [
 		[WORKFLOW('ci-windows.yml'), 'package-windows'],
 		[WORKFLOW('ci-linux.yml'), 'package-linux'],
@@ -262,7 +263,7 @@ check('dispatch only, its own concurrency group, write only to publish', () => {
 	assert.equal(inputs.offer_to_dev_updater.type, 'boolean');
 	assert.equal(inputs.offer_to_dev_updater.default, false);
 	assert.deepEqual(fast.concurrency, { group: 'prerelease-fast', 'cancel-in-progress': false });
-	const root = YAML.parse(fs.readFileSync(path.join(ROOT, pipeline.ENTRY_REL), 'utf8'));
+	const root = YAML.parse(readSpelled(path.join(ROOT, pipeline.ENTRY_REL)));
 	assert.ok(!String(root.concurrency.group).includes('prerelease-fast'));
 	assert.deepEqual(fast.permissions, { contents: 'read' });
 	for (const [id, job] of Object.entries(fast.jobs)) {

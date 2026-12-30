@@ -32,6 +32,24 @@ function environmentLines(paths, naming) {
 	return `${lines.join('\n')}\n`;
 }
 
+/** A text with each variable a form finds replaced by its folder; an unknown one is refused. */
+function expandForm(text, form, paths) {
+	const values = new Map(Object.entries(paths).map(([id, value]) => [`P_${upperName(id)}`, value]));
+	return text.replace(form, (_, name) => {
+		if (!values.has(name)) throw new Error(`${name} names no path id`);
+		return values.get(name);
+	});
+}
+
+/**
+ * A shell script with the variables of the generated table read, for a tool
+ * that replays what the script does with the repository's files.
+ * @param {string} text The shell text.
+ * @param {Record<string, string>} [paths] Each path id and its folder.
+ * @returns {string}
+ */
+const expandShell = (text, paths = ids) => expandForm(text, /\$\{(P_[A-Z0-9_]+)\}/g, paths);
+
 /**
  * A workflow text with its path expressions read, as GitHub reads them before a
  * step runs: what a check of the commands of a workflow compares.
@@ -39,13 +57,8 @@ function environmentLines(paths, naming) {
  * @param {Record<string, string>} [paths] Each path id and its folder.
  * @returns {string}
  */
-function expandEnvironment(text, paths = ids) {
-	const values = new Map(Object.entries(paths).map(([id, value]) => [`P_${upperName(id)}`, value]));
-	return text.replace(/\$\{\{ env\.(P_[A-Z0-9_]+) \}\}/g, (whole, name) => {
-		if (!values.has(name)) throw new Error(`${name} names no path id`);
-		return values.get(name);
-	});
-}
+const expandEnvironment = (text, paths = ids) =>
+	expandForm(text, /\$\{\{ env\.(P_[A-Z0-9_]+) \}\}/g, paths);
 
 // The one step that gives a job its paths, as the codemod writes it.
 const PATHS_STEP = new RegExp(
@@ -67,4 +80,4 @@ const asRun = (text) => expandEnvironment(withoutPathsStep(text));
 
 if (require.main === module) process.stdout.write(environmentLines(ids, products.manifest));
 
-module.exports = { asRun, environmentLines, expandEnvironment, withoutPathsStep };
+module.exports = { asRun, environmentLines, expandEnvironment, expandShell, withoutPathsStep };

@@ -25,6 +25,7 @@ const { execFileSync } = require('node:child_process');
 const { rel } = require('#paths');
 const Signing = require('../ci/release/windows-stable-signing.cjs');
 const { app } = require('../lib/product/identifiers.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -269,9 +270,8 @@ check('its receipt is bound to the exe, the source and the digest, and its notic
 
 check('the signing evidence is read again just before each push to a release channel', () => {
 	// The pushes live in the shared publication action ci-release.yml runs.
-	const workflow = fs.readFileSync(
-		path.join(root, rel('github', 'actions', 'publish-release', 'action.yml')),
-		'utf8'
+	const workflow = readSpelled(
+		path.join(root, rel('github', 'actions', 'publish-release', 'action.yml'))
 	);
 	const guard = `node ${rel('tools.ci', 'release/windows-stable-signing.cjs')} --publication-admit >/dev/null`;
 	const requireGuard = (source, push) => {

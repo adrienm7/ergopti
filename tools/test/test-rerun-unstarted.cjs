@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
 const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	FOLLOWED,
 	rerunUnstarted,
@@ -103,7 +104,7 @@ async function decisions() {
 			{ newer: [{ id: 8, conclusion: 'failure' }] }
 		])
 			assert.equal((await judge({ workflow, jobs: [macA], ...none })).kind, 'none', workflow);
-		const { on } = YAML.parse(fs.readFileSync(abs('github.workflows', workflow), 'utf8'));
+		const { on } = YAML.parse(readSpelled(abs('github.workflows', workflow)));
 		assert.ok(on.push.branches.includes('dev'), `${workflow} runs on a push of dev`);
 	}
 
@@ -192,7 +193,7 @@ async function moreDecisions() {
 	// Build waits for the archive that cell hands over: red at that very step, it goes
 	// with the missing Mac; red anywhere else, or with every Mac served, it is a red.
 	const awaits = 'Await both source-qualified native producer inputs';
-	const lane = YAML.parse(fs.readFileSync(abs('github.workflows', 'ci-macos.yml'), 'utf8'));
+	const lane = YAML.parse(readSpelled(abs('github.workflows', 'ci-macos.yml')));
 	assert.ok(lane.jobs['package-macos'].steps.some(({ name }) => name === awaits));
 	const packaging = (name) => ({
 		...job(`macOS / ${lane.jobs['package-macos'].name}`, 'failure'),
@@ -407,13 +408,11 @@ decisions()
 
 // The workflow: started by a complete run alone, with the least a re-run needs.
 const file = rel('github.workflows', 'rerun-unstarted.yml');
-const workflow = YAML.parse(
-	fs.readFileSync(abs('github.workflows', 'rerun-unstarted.yml'), 'utf8')
-);
+const workflow = YAML.parse(readSpelled(abs('github.workflows', 'rerun-unstarted.yml')));
 assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch'], 'no push starts a wait');
 assert.equal(workflow.on.workflow_dispatch.inputs.run_id.required, true);
 assert.equal(workflow.concurrency, undefined, 'a newer run never ends the wait of another');
-const ci = YAML.parse(fs.readFileSync(abs('github.workflows', 'ci.yml'), 'utf8'));
+const ci = YAML.parse(readSpelled(abs('github.workflows', 'ci.yml')));
 assert.match(
 	ci.jobs.follow.steps[0].run,
 	/workflows\/rerun-unstarted\.yml\/dispatches"[^]*-f "inputs\[run_id\]=\$GITHUB_RUN_ID"/

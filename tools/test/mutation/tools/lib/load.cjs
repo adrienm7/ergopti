@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
+const { isPathReader, readerFor } = require('../../../lib/planted-paths.cjs');
 
 const TOOLS = path.resolve(__dirname, '../../../..');
 
@@ -65,7 +66,10 @@ function load(relative, { stubs = {}, process: proc, isMain = false, globals = {
 	const module = { exports: {} };
 	const logs = [];
 	const errors = [];
-	const fake = (name) => (Object.hasOwn(stubs, name) ? stubs[name] : real(name));
+	const fake = (name) => {
+		if (!Object.hasOwn(stubs, name)) return real(name);
+		return isPathReader(name) ? readerFor(stubs[name]) : stubs[name];
+	};
 	fake.main = isMain ? module : {};
 	const names = {
 		exports: module.exports,

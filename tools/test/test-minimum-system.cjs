@@ -19,6 +19,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -27,7 +28,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const release = require('../build/release-minimum-system.cjs');
 const { MINIMUM_MACOS } = require('../build/homebrew-cask.cjs');
 
-const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
+const read = (...parts) => readSpelled(path.join(...parts));
 const vectors = JSON.parse(read(shared('updater/data/minimum_system_vectors.json')));
 const { label, floors } = release.declaration();
 

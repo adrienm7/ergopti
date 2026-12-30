@@ -32,6 +32,7 @@ const Impact = require('../ci/scope/change-impact.cjs');
 const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const products = require('../lib/product/products.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
@@ -74,9 +75,9 @@ function checkJava() {
 		['workflows', 'android-emulator.yml']
 	].flatMap((parts) =>
 		[
-			...fs
-				.readFileSync(path.join(repoPaths.abs('github'), ...parts), 'utf8')
-				.matchAll(/java-version: '(\d+)'/g)
+			...readSpelled(path.join(repoPaths.abs('github'), ...parts)).matchAll(
+				/java-version: '(\d+)'/g
+			)
 		].map((found) => Number(found[1]))
 	);
 	assert.deepEqual(pinned, [java, java], 'the jobs take the Java of the budgets');
@@ -187,7 +188,7 @@ function checkHost() {
 }
 
 function checkAction() {
-	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
+	const text = readSpelled(repoPaths.abs('github', 'actions/build-android/action.yml'));
 	assert.ok(text.includes(`node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`));
 	const { steps } = YAML.parse(text).runs;
 	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
@@ -209,9 +210,7 @@ function checkAction() {
 
 /** The step of a job that runs the action. */
 function call(file, job) {
-	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
-		job
-	];
+	const body = YAML.parse(readSpelled(repoPaths.abs('github.workflows', file))).jobs[job];
 	const step = body.steps.find(
 		({ uses }) => uses === `./${repoPaths.rel('github', 'actions/build-android')}`
 	);
@@ -237,7 +236,7 @@ function checkCallers() {
 			`\${{ needs.${plan}.outputs.tag }}`,
 			'The app downloads from there'
 		);
-		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
+		const { jobs } = YAML.parse(readSpelled(repoPaths.abs('github.workflows', file)));
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
 	}
 }
@@ -284,10 +283,7 @@ function checkEmojiStyles() {
 	assert.equal(text, `${JSON.stringify(styles, null, '\t')}\n`, 'its tool compares every byte');
 	// Its release stands beside those of the app: no program may take it for a version (channel_vectors.json).
 	assert.doesNotMatch(styles.release, /^v?\d/);
-	const release = fs.readFileSync(
-		repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'),
-		'utf8'
-	);
+	const release = readSpelled(repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'));
 	for (const told of ['--prerelease', '--latest=false', '--check', 'github.repository_owner'])
 		assert.ok(release.includes(told), told);
 	assert.deepEqual(Object.keys(YAML.parse(release).on), ['workflow_dispatch']);
@@ -318,10 +314,7 @@ function checkLint() {
 
 /** EngineCheck can fail: each of its findings is counted, and a count ends it in error. */
 function checkEngineCheck() {
-	const java = fs.readFileSync(
-		repoPaths.abs('ergoptia.android', 'tests', 'unit', 'EngineCheck.java'),
-		'utf8'
-	);
+	const java = readSpelled(repoPaths.abs('ergoptia.android', 'tests', 'unit', 'EngineCheck.java'));
 	for (const word of ['DIFF', 'LOST', 'OUT', 'OVERLAP', 'MISSING', 'STAR', 'NOTHING'])
 		assert.match(java, new RegExp(`problem\\(\\s*"${word}`), `${word} is counted`);
 	assert.match(java, /if \(problems > 0\) \{[^}]*System\.exit\(1\);/);

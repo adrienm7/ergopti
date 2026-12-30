@@ -23,10 +23,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { MANIFEST, SOURCE_DIR } = require('./lib/script-assembly.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILDER = 'tools/build/build_windows_script_assemblies.ps1';
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 
 assert.equal(MANIFEST.schema, 1);
 assert.ok(MANIFEST.assemblies.length > 0, 'assemblies.json lists the script assemblies');

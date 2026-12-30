@@ -261,9 +261,6 @@ test('a half-declared or malformed target is refused', () => {
 const LIB_SOURCE = repoPaths.rel('tools.lib', 'a');
 const GENERATED = repoPaths.rel('tools.lib', 'generated');
 
-/** A path id as a marker no real path can be. */
-const fakeRel = (...parts) => `<${parts.join('+')}>`;
-
 /** A fake world for the pre-commit regeneration. */
 function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, main = true }) {
 	const git = [];
@@ -292,8 +289,7 @@ function regen({ staged = [], unstaged = [[]], generators, outputs = [], fail, m
 						ran.push(script);
 						if (fail && fail.script === script) throw fail.error;
 					}
-				},
-				'../lib/repo-paths.cjs': { rel: fakeRel }
+				}
 			}
 		}).exports;
 	});
@@ -309,17 +305,17 @@ test('a generator runs for its own inputs, or for a source root', () => {
 	);
 	for (const source of [
 		repoPaths.rel('ergoptia.shared', 'a'),
-		`${fakeRel('corpus')}/a`,
-		`${fakeRel('packages')}/a`,
-		`${fakeRel('site_img', 'logo')}/a`,
+		`${repoPaths.rel('corpus')}/a`,
+		`${repoPaths.rel('packages')}/a`,
+		`${repoPaths.rel('site_img', 'logo')}/a`,
 		repoPaths.rel('tools.codegen', 'a'),
 		repoPaths.rel('tools.build', 'a'),
 		repoPaths.rel('tools.lib', 'a'),
-		`${fakeRel('tools.test', 'features')}/a`
+		`${repoPaths.rel('tools.test', 'features')}/a`
 	])
 		assert.equal(mustRun({}, ['other', source], never), true, source);
 	for (const source of [
-		`${fakeRel('corpus')}2/a`,
+		`${repoPaths.rel('packages')}2/a`,
 		`x/${repoPaths.rel('tools.lib', 'a')}`,
 		repoPaths.rel('tools.test', 'a'),
 		repoPaths.rel('docs', 'a')

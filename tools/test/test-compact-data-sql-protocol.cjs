@@ -35,7 +35,7 @@ function invoke(execute) {
 							}
 						};
 					if (name === '../lib/host/python.cjs') return { pythonExecutable: () => python };
-					assert(['node:assert/strict', 'node:path'].includes(name), name);
+					assert(['node:assert/strict', 'node:path', '#paths'].includes(name), name);
 					return require(name);
 				},
 				process: {

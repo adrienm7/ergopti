@@ -26,6 +26,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('assert');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -67,6 +68,7 @@ check('the module loads where Prettier cannot be resolved', () => {
 		const copy = path.join(fixture, 'tools', 'lint', 'format.cjs');
 		fs.mkdirSync(path.dirname(copy), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, 'tools', 'lint', 'format.cjs'), copy);
+		plantPaths(fixture);
 		const env = { ...process.env };
 		delete env.NODE_PATH;
 		const loaded = spawnSync(
@@ -196,6 +198,7 @@ check('--staged formats staged files once, re-stages them, and refuses partial s
 		}
 		fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(repo, 'node_modules'), 'junction');
 		fs.mkdirSync(path.join(repo, 'tools', 'lint'), { recursive: true });
+		plantPaths(repo);
 		fs.copyFileSync(
 			path.join(ROOT, 'tools', 'lint', 'format.cjs'),
 			path.join(repo, 'tools', 'lint', 'format.cjs')
@@ -243,6 +246,7 @@ check('the parallel whole-tree check covers what Prettier covers for "."', () =>
 		for (const file of ['.prettierrc', '.prettierignore'])
 			fs.copyFileSync(path.join(ROOT, file), path.join(repo, file));
 		fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(repo, 'node_modules'), 'junction');
+		plantPaths(repo);
 		write('tools/lint/format.cjs', read('tools/lint/format.cjs'));
 		write('.gitignore', 'node_modules\n');
 		const clean = 'const x = { a: 1 };\n';

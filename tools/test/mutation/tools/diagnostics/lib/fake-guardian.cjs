@@ -17,6 +17,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { EventEmitter } = require('node:events');
 const { diagnostics, TOOLS } = require('./harness.cjs');
+const { isPathReader, readerFor } = require('../../../../lib/planted-paths.cjs');
 
 const SOURCE = diagnostics('macos_release_stage_native_receiving.cjs');
 const CODE = fs.readFileSync(SOURCE, 'utf8');
@@ -280,7 +281,10 @@ function load(faults = {}) {
 			filename: SOURCE
 		});
 		script(
-			(name) => modules[name] ?? assert.fail('unexpected module ' + name),
+			(name) =>
+				isPathReader(name)
+					? readerFor(modules[name])
+					: (modules[name] ?? assert.fail('unexpected module ' + name)),
 			fakeProcess,
 			{ log: report(world.logs), error: report(world.errors) },
 			path.dirname(SOURCE)

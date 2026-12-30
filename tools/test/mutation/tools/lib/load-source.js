@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import planted from '../../../lib/planted-paths.cjs';
 
 const REPO = repoPaths.REPO_ROOT;
 const HOST_MODULES = /^(node:)?(fs|child_process|https?|net)(\/promises)?$/;
@@ -107,7 +108,8 @@ function load(rel, options = {}) {
 	const fakes = options.fakes || {};
 	const module_ = { exports: {} };
 	const fakeRequire = (id) => {
-		if (Object.hasOwn(fakes, id)) return fakes[id];
+		if (Object.hasOwn(fakes, id))
+			return planted.isPathReader(id) ? planted.readerFor(fakes[id]) : fakes[id];
 		const bare = id.replace(/^node:/, '');
 		if (Object.hasOwn(fakes, bare)) return fakes[bare];
 		if (HOST_MODULES.test(id)) throw new Error(`unfaked host module ${id}`);

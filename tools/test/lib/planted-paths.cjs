@@ -60,4 +60,21 @@ const PATH_READERS = Object.freeze({
 	repoAbs: repoPaths.abs
 });
 
-module.exports = { PATH_FILES, PATH_READERS, plantPaths };
+/** Whether a script asks for the reader of the paths by this name. */
+const isPathReader = (name) => name === '#paths' || /\/repo-paths\.cjs$/.test(name);
+
+/**
+ * The reader for a script whose modules are stand-ins: the true ids, in the
+ * root the stand-in names. What a test replaces, it keeps.
+ * @param {object} [stub] The members a test replaces.
+ * @returns {object}
+ */
+function readerFor(stub = {}) {
+	const root = stub.REPO_ROOT ?? repoPaths.REPO_ROOT;
+	const rel = stub.rel ?? repoPaths.rel;
+	const abs = (id, ...below) => path.join(root, rel(id), ...below);
+	const expand = (text) => text.replace(/\{([\w.]+)\}/g, (_, id) => rel(id));
+	return { ...repoPaths, REPO_ROOT: root, abs, expand, ...stub };
+}
+
+module.exports = { PATH_FILES, PATH_READERS, isPathReader, plantPaths, readerFor };

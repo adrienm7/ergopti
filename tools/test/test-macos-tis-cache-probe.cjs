@@ -22,15 +22,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const WORKFLOWS = path.join(REPO_ROOT, '.github', 'workflows');
 const WORKFLOW = path.join(WORKFLOWS, 'probe-macos-tis-cache.yml');
 const PROBE = 'tools/diagnostics/macos_tis_cache_probe.swift';
 let checks = 0;
 
-const text = fs.readFileSync(WORKFLOW, 'utf8');
+const text = readSpelled(WORKFLOW);
 const workflow = YAML.parse(text);
-const probe = fs.readFileSync(path.join(REPO_ROOT, PROBE), 'utf8');
+const probe = readSpelled(path.join(REPO_ROOT, PROBE));
 
 // A manual probe: dispatched, or pushed on a temporary verification branch,
 // never on dev, main, a pull request or a schedule; a read-only token.
