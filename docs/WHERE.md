@@ -143,7 +143,7 @@ Composes the web adapters into one live emulation of the app that turns physical
 
 ### ergopti-core
 
-The one implementation of every engine the systems share, in Rust: the sums first, called by JNI, a static library, a DLL, a Lua module, LuaJIT FFI and WebAssembly. (package, `@ergopti/ergopti-core`)
+The engines the systems share, written once, in Rust. (package, `@ergopti/ergopti-core`)
 
 - The module: [`packages/core/ergopti-core`](../packages/core/ergopti-core)
 
@@ -330,7 +330,7 @@ Tap-hold keys for the browser: one key that does one thing when tapped and anoth
 
 ### touch-keyboard
 
-What the phone keyboards share, and the emoji picker of the computers with them: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer. (package, `@ergopti/touch-keyboard`)
+What the phone keyboards share: the emojis and their search words, the shapes, colors and themes of the keyboard, and its settings. The computers use its emojis. (package, `@ergopti/touch-keyboard`)
 
 - The module: [`packages/features/touch-keyboard`](../packages/features/touch-keyboard)
 - Change how a search ranks the emojis: [`packages/features/touch-keyboard/src/common/emoji_catalogue.js`](../packages/features/touch-keyboard/src/common/emoji_catalogue.js)

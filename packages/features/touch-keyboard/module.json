@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "touch-keyboard",
 	"kind": "package",
-	"description": "What the phone keyboards share, and the emoji picker of the computers with them: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+	"description": "What the phone keyboards share: the emojis and their search words, the shapes, colors and themes of the keyboard, and its settings. The computers use its emojis.",
 	"entry": "catalog/common/emoji/list.txt",
 	"test": "npm run test:touch-keyboard-data",
 	"platforms": {

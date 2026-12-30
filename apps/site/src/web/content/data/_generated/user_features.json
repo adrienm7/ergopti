@@ -11234,7 +11234,7 @@
 				"en": {
 					"name": "Private moments left out",
 					"summary": "Passwords and private fields are not measured.",
-					"details": "On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.",
+					"details": "On a computer, private browsing and system sign-in are left out too. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.",
 					"keywords": [
 						"privacy",
 						"password",
@@ -11244,7 +11244,7 @@
 				"fr": {
 					"name": "Les moments privés laissés de côté",
 					"summary": "Les mots de passe et les champs privés ne sont pas mesurés.",
-					"details": "Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi, toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.",
+					"details": "Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.",
 					"keywords": [
 						"vie privée",
 						"mot de passe",

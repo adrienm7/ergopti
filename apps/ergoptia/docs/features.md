@@ -1106,7 +1106,7 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 ### Private moments left out
 
-Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
+Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
 
 Settings: Ignore private browsing · Ignore password fields · Ignore system authentication · Never write the typed text in clear · Ignore applications
 
