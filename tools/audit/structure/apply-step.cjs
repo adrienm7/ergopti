@@ -675,7 +675,8 @@ function checkAll(map, plan) {
 	for (const s of plan)
 		for (const [o, t] of s.moves) touched.add(PREFIX + o).add(PREFIX + (t || o));
 	for (const r of refs) touched.add(r.file);
-	const dirty = git('status', '--porcelain', '-z')
+	// A rename would otherwise be one entry « new\0old », whose old name has no status.
+	const dirty = git('status', '--porcelain', '--no-renames', '-z')
 		.split('\0')
 		.filter(Boolean)
 		.map((l) => l.slice(3));
@@ -755,7 +756,7 @@ function main() {
 		...edits.keys()
 	]);
 	const dirty = gitPaths(
-		['status', '--porcelain', '-z'],
+		['status', '--porcelain', '--no-renames', '-z'],
 		[...touched].filter((f) => fs.existsSync(path.join(ROOT, f)))
 	)
 		.split('\0')

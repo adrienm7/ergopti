@@ -298,6 +298,14 @@ test('--check-all is green when every step of the sequence can run', (t) => {
 	]);
 });
 
+test('--check-all counts both names of a staged rename as local changes', (t) => {
+	const repo = planted(t);
+	repo.git('mv', 'notes.md', 'a-new-name-for-the-notes.md');
+	const { code, err } = run(repo, ['--check-all']);
+	assert.equal(code, 1);
+	assert.match(err[0], /1 touched file\(s\) have local changes: notes\.md$/m);
+});
+
 test('--check-all names every reason the sequence cannot run', (t) => {
 	const repo = planted(t);
 	repo.write('notes.md', 'mine\n');
