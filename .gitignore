@@ -270,3 +270,6 @@ version.json
 
 # The shared Rust core builds here when cargo runs in its folder.
 /packages/core/ergopti-core/target/
+
+# Turborepo trial cache
+.turbo/

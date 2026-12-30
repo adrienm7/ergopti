@@ -4,5 +4,8 @@
 	"private": true,
 	"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied.",
 	"license": "MIT",
-	"main": "src/linux/adapters/clipboard.lua"
+	"main": "src/linux/adapters/clipboard.lua",
+	"scripts": {
+		"test": "node --test \"tests/*/*/*.test.js\""
+	}
 }

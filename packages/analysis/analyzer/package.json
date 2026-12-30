@@ -30,6 +30,9 @@
 	"engines": {
 		"node": ">=20"
 	},
+	"scripts": {
+		"test": "node --test \"tests/common/unit/*/*.test.cjs\""
+	},
 	"publishConfig": {
 		"access": "public",
 		"provenance": true,
