@@ -195,6 +195,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **site-v2-rest 78171e805c, windows-repairs 6556018b42, phone-language-files 549afe13e5** (round after batch-5); CI started on each.
 - [ ] **QCM site**: (1) « Apprendre » would publish two PDFs written by others (the guide of Ec0vid, the 2020 article of Paul Guerin): published only once their right is confirmed; advice: link to the author's page until then. (2) Two notes quote forum and Discord messages: advice, keep the idea without the name nor the exact words, unless the person agreed. Before the site goes to production either way.
 - [ ] **To try on real machines, site and Windows**: Firefox on an Android tablet (finger, then keyboard), an iPad, an iOS phone; Windows start while typing (65 of 100 bad starts before, 0 of 720 after, Wine only), a key struck twice very fast inside a tap.
+- [ ] **Tracked copies (2,140 files)**: branch `untracked_mounts` after no-repo-paths: packers, Nix and CI make the mounts; `git ls-files` readers checked; one commit untracks them; then the Lua loader in the app. Archives byte for byte identical.
+- [ ] **No hyphen in names**: ONE rename (about 6,660 paths) by the tool of product-names, after no-repo-paths, the untracked copies and the application names; exceptions listed first.
+- [ ] **land-15**: coverage-lua 16dd465bfb merged locally (cdd979883e); waits for unstable-tests-causes 1426b6f494 and the Intel commit 3bbbbde00f (runs 52797241179, 52797245577).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
