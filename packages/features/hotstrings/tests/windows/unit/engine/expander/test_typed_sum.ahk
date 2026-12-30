@@ -147,6 +147,22 @@ TestTypedSum_SharedVectors() {
 }
 Test("(typed-sum) the port answers every shared vector", TestTypedSum_SharedVectors)
 
+; The sums the phone keyboards answer: the table names the decimal sign.
+TestTypedSum_PhoneVectors() {
+	Corpus := JsonParse(FileRead(RepoPaths.Abs("packages")
+		. "\core\ergopti-core\tests\common\unit\sum_vectors.json", "UTF-8"))
+	CommaOf := Map(",", true, ".", false)
+	Sums := 0
+	for Vector in Corpus["vectors"] {
+		; A null `expected` is an object: no sum.
+		Expected := IsObject(Vector["expected"]) ? "" : Vector["expected"]
+		Sums += Expected == "" ? 0 : 1
+		AssertEqual(Expected, TypedSum_Of(Vector["text"], CommaOf[Vector["separator"]]), Vector["text"])
+	}
+	Assert(Sums > 0 && Sums < Corpus["vectors"].Length, "the table holds sums and texts that are none")
+}
+Test("(typed-sum) the port answers every sum of the phones", TestTypedSum_PhoneVectors)
+
 TestTypedSum_Refusals() {
 	Threw := false
 	try TypedSum_Of(12, true)
