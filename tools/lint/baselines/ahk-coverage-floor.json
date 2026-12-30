@@ -1,7 +1,7 @@
 {
 	"measured": {
 		"lines": 157266,
-		"run": 154748
+		"run": 154775
 	},
 	"files": {
 		"common/ai/data/local_server_auth.ahk": 1,
@@ -150,14 +150,11 @@
 		"windows/settings/engine/migration/transition.ahk": 12,
 		"windows/settings/engine/migration/transition_runtime.ahk": 58,
 		"windows/settings/engine/migration/unused_keys.ahk": 19,
-		"windows/settings/engine/preferences/feature_io.ahk": 3,
-		"windows/settings/engine/preferences/feature_state.ahk": 4,
-		"windows/settings/engine/preferences/personal_features.ahk": 5,
+		"windows/settings/engine/preferences/feature_io.ahk": 2,
 		"windows/settings/engine/program_parameter.ahk": 1,
 		"windows/settings/engine/publication/registry_cache.ahk": 6,
-		"windows/settings/engine/publication/write_lease.ahk": 16,
+		"windows/settings/engine/publication/write_lease.ahk": 5,
 		"windows/settings/engine/registry.ahk": 11,
-		"windows/settings/engine/scope/global_scope.ahk": 6,
 		"windows/settings/engine/scope/scope.ahk": 19,
 		"windows/settings/engine/send_input_parameter.ahk": 1,
 		"windows/settings/engine/shortcuts.ahk": 8,

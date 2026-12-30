@@ -269,3 +269,36 @@ _SCR_Unadmitted(Fixture, Seams, Held) {
 	AssertContains(_SCR_Message(() => Files.Build()), "no unique admitted owner")
 }
 Test("global scope: a candidate outside the admitted files is refused", _SCR_Run.Bind(_SCR_Unadmitted))
+
+_SCR_GlobalInputs(Fixture, Seams, Held) {
+	Seams.Stub(ConfigScopeCommitOperations, (*) => Map("status", "pending", "critical", A_IsCritical))
+	Seams.Stub(TouchpadRegistryClearFromScope, (*) => "")
+	Fixture.options["tap_hold_path"] := Fixture.directory . "\tap_hold.toml"
+	Fixture.options["override_path"] := Fixture.directory . "\overrides.toml"
+	AssertContains(_SCR_Message(() => ConfigGlobalScopeApply("clear", "everything")), "must be an owner map")
+	Before := Critical("On")
+	try {
+		Receipt := ConfigGlobalScopeApply("clear", Fixture.options)
+		AssertTrue(A_IsCritical > 0, "the caller keeps its own protection")
+	} finally Critical(Before)
+	AssertEqual(0, Receipt["critical"], "the keyboard is not held while the files are prepared")
+}
+Test("global scope: a reset asked by a protected caller does not hold the keyboard", _SCR_Run.Bind(_SCR_GlobalInputs))
+
+_SCR_GlobalOverlap(Fixture, Seams, Held) {
+	Row := { Section: "zz.section", Key: "zz", Delete: true }
+	Seams.Stub(TouchpadRegistryClearFromScope, (*) => "")
+	Seams.Stub(PersonalShortcutScopePaths, (*) => [])
+	Seams.Stub(ConfigIOShortcutScopeOperations, (*) => [Row, Row])
+	Seams.Stub(ConfigScopeCommitOperations, (Scope, Mode, Operations, *) => Operations.Call())
+	Fixture.options["tap_hold_path"] := Fixture.directory . "\tap_hold.toml"
+	Fixture.options["override_path"] := Fixture.directory . "\overrides.toml"
+	AssertContains(_SCR_Message(() => ConfigGlobalScopeApply("clear", Fixture.options)), "overlapping configuration owners")
+}
+Test("global scope: one setting reset by two owners is refused", _SCR_Run.Bind(_SCR_GlobalOverlap))
+
+_SCR_GlobalMissing(Fixture, Seams, Held) {
+	Files := GlobalScopeFiles(Fixture.path, [{ paths: [Fixture.directory . "\owned.toml"], Build: (*) => [] }])
+	AssertContains(_SCR_Message(() => Files.Build()), "complete detached inventory", "a file left out would keep its old settings")
+}
+Test("global scope: an owner that leaves a file out is refused", _SCR_Run.Bind(_SCR_GlobalMissing))

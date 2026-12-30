@@ -231,3 +231,8 @@ _FLW_DesiredHalfResolved() {
 }
 Test("feature writer: a path the desired tree lacks is refused by name (feature-write-half)",
 	_FLW_DesiredWorld.Bind(_FLW_DesiredHalfResolved))
+
+_FLW_NoPath() {
+	AssertFalse(FeatureDesiredLocateV2(Map("layout", Map()), ""), "an empty path names no setting")
+}
+Test("feature locator: an empty path names nothing (feature-locate-empty)", _FLW_NoPath)

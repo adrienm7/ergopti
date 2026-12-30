@@ -177,3 +177,29 @@ _PIA_SealWording() {
 }
 Test("personal inventory: the unused names and a second seal are worded (personal-seal-words)",
 	_PIA_Isolated.Bind(_PIA_SealWording))
+
+; A user's own switch met first by the inventory, then by the running driver.
+_PIA_DesiredSeeds() {
+	global _PersonalShortcutsRegistry, Features
+	Gates := MasterGateState(), SavedFeatures := Gates["features"]
+	try {
+		_PersonalShortcutsRegistry := Map("__Order", ["listed"])
+		RegisterPersonalFeature("Listed", false, "known")
+		AssertEqual(1, _PersonalShortcutsRegistry["__Order"].Length, "a listed shortcut has one row")
+		AssertEqual("known", _PersonalShortcutsRegistry["listed"])
+
+		EnsurePersonalHotstringFeature("mine")
+		AssertFalse(Features.Has("hotstrings"), "without hotstrings there is nothing to switch")
+
+		Features := Map("shortcuts", Map(), "hotstrings", Map())
+		Gates["features"] := Map("shortcuts", Map(), "hotstrings", Map()), Gates["initialized"] := true
+		RegisterPersonalFeature("late")
+		AssertExact(ManifestDefaultFor("shortcuts.personal.late"), Gates["features"]["shortcuts"]["personal"]["late"],
+			"what the user wants is known even for the first shortcut of all")
+		EnsurePersonalHotstringFeature("Mine")
+		AssertTrue(Features["hotstrings"]["personal"].Has("mine"), "the section can be switched")
+		AssertTrue(Gates["features"]["hotstrings"]["personal"].Has("mine"), "and its wish outlives a category switched off")
+	} finally Gates["features"] := SavedFeatures
+}
+Test("personal inventory: a first personal switch reaches the wishes of the user (personal-desired)",
+	_PIA_Isolated.Bind(_PIA_DesiredSeeds))

@@ -203,6 +203,25 @@ _FSV_ScriptConfig() {
 	_FSV_Equal(WindowDefault, HSE_BackspaceRestoreWindowMs, "absent undo window")
 }
 
+; A delay typed by hand that means nothing: the default, and one line that names it.
+_FSV_Delays() {
+	for Row in [[_FeatureStateIdleResetSeconds, ConfigKey.HOTSTRINGS_IDLE_RESET_SECONDS],
+			[_FeatureStateBackspaceRestoreWindowMs, ConfigKey.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS]]
+		for Case_ in [["_", 0], [ManifestDefaultFor(Row[2]), 0], [-1, "-1"], ["soon", "soon"], [Map(), "Map"]]
+			_FSV_Delay(Row[1], Row[2], Case_[1], Case_[2])
+}
+
+_FSV_Delay(Reader, Key, Raw, Told) {
+	Lines := []
+	LoggerSetTestSink((Line) => InStr(Line, "is refused") ? Lines.Push(Line) : 0)
+	try _FSV_Equal(ManifestDefaultFor(Key), Reader.Call(Raw), Key . " default")
+	finally LoggerClearTestSink()
+	Refused := Told is String
+	_FSV_Equal(Refused ? 1 : 0, Lines.Length, Key . " lines for " . Told)
+	if Refused && Lines.Length
+		_FSV_Equal(1, InStr(Lines[1], Key . " '" . Told . "'") > 0 ? 1 : 0, Key . " names " . Told)
+}
+
 ; Every script management chord has its caption and its physical key.
 _FSV_ScriptChords() {
 	ScanCodes := Map("script_altgr_enter", "SC01C", "script_altgr_backspace", "SC00E",
@@ -216,7 +235,7 @@ _FSV_ScriptChords() {
 try {
 	for Check in [_FSV_Booleans, _FSV_TriggerChar, _FSV_ReminderAndCascade,
 		_FSV_Emulation, _FSV_IniAndDefaults, _FSV_GateAnswers, _FSV_ReadGates,
-		_FSV_ScriptConfig, _FSV_ScriptChords]
+		_FSV_ScriptConfig, _FSV_Delays, _FSV_ScriptChords]
 		Check.Call()
 	FileAppend(_FSV_Failures == "" ? "ok" : _FSV_Failures, A_Args[1], "UTF-8-RAW")
 } catch as Err {
