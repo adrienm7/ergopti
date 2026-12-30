@@ -290,6 +290,68 @@ test('the kept kills in doubt are judged again when asked, and no other', { skip
 	assert.match(absent.said, /absent\.log/);
 });
 
+test(
+	'the kept kills nobody proved are proved when asked, and judged again when false',
+	{ skip },
+	() => {
+		const killer = { file: 't.py', test: 'one is one' };
+		// The last kill names no test.
+		const verdicts = { [NUMBER]: { killer }, [EQUALS]: { killer } };
+		const targets = [{ lane: 'windows', mutate: ['a.lua'] }];
+		const alleged = /^(\d+) kept kill\(s\) come from one failure/m;
+		shop.scenario({ verdicts }, targets);
+		run();
+		const later = (more) =>
+			shop.write('scenario.json', JSON.stringify({ verdicts, proofs: [NUMBER], ...more }));
+		later();
+		assert.equal(run().said.match(alleged)?.[1], '3', 'nothing asked, nothing proved');
+		assert.deepEqual(keys('prove'), []);
+		const { said, status } = run('--prove-kept');
+		assert.match(
+			said,
+			/^ {2}windows: 3 kept kill\(s\) to prove, 2 did not hold and are judged again$/m
+		);
+		const asked = { call: 'prove', worker: 0, killer };
+		assert.deepEqual(shop.calls('prove'), [
+			{ ...asked, key: EQUALS },
+			{ ...asked, key: NUMBER }
+		]);
+		assert.deepEqual(keys('judge').slice(3).sort(), [EQUALS, RETURNED].sort());
+		assert.equal(status, 0, said);
+		assert.doesNotMatch(said, alleged);
+		run('--prove-kept');
+		assert.deepEqual([keys('prove').length, keys('judge').length], [2, 5], 'each is proved once');
+	}
+);
+
+test('the kills the time of a run left unproved stay in doubt', { skip }, () => {
+	const killer = { file: 't.py', test: 'one is one' };
+	const verdicts = { [NUMBER]: { killer }, [EQUALS]: { killer }, [RETURNED]: { killer } };
+	shop.scenario({ verdicts }, [{ lane: 'windows', mutate: ['a.lua'] }]);
+	run();
+	const proofs = [NUMBER, EQUALS, RETURNED];
+	shop.write('scenario.json', JSON.stringify({ verdicts, proofs, tickMs: 2000 }));
+	const { said } = run('--prove-kept', '--budget=1');
+	assert.deepEqual(keys('prove'), [RETURNED]);
+	assert.match(said, /^2 kept kill\(s\) come from one failure/m);
+});
+
+test('a false kill stays forgotten when the run stops before it is judged again', { skip }, () => {
+	const killer = { file: 't.py', test: 'one is one' };
+	const verdicts = { [NUMBER]: { killer }, [EQUALS]: { killer }, [RETURNED]: { killer } };
+	shop.scenario({ verdicts }, [{ lane: 'windows', mutate: ['a.lua'] }]);
+	run();
+	shop.write(
+		'scenario.json',
+		JSON.stringify({ verdicts, proofs: [EQUALS, RETURNED], throws: true })
+	);
+	assert.equal(run('--prove-kept').status, 2);
+	shop.write('scenario.json', JSON.stringify({ verdicts, proofs: [] }));
+	const { said } = run();
+	assert.deepEqual(keys('judge').slice(4), [NUMBER]);
+	assert.doesNotMatch(said, /come from one failure/);
+});
+
 test('a budget stops the judging and never passes', { skip }, () => {
 	shop.scenario({ delayMs: 1500, settle: {} });
 	const { status, said } = run('--budget=1');

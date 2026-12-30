@@ -43,12 +43,13 @@ const ended = (changed) => ({
 const all = (plan, state) => new Map(plan.map(({ number }) => [number, state]));
 
 /** A judge whose processes answer in turn, and the plans they were given. */
-function judge(tests, answers, { budget = 0 } = {}) {
+function judge(tests, answers, { budget = 0, prove = async () => true, workers = 1 } = {}) {
 	const cache = new Map();
 	const batches = new BatchJudge({
-		roots: ['copy'],
+		roots: Array(workers).fill('copy'),
 		suite: 's',
 		budget,
+		prove,
 		cache,
 		hashes: new Map(),
 		killStates: () => 'state',
@@ -107,19 +108,43 @@ test('no process opens for a mutant no test enters', async () => {
 });
 
 test('without a budget the runs of a known test fill a process', async () => {
-	const tests = [named('long', 200000)];
-	const known = judge(tests, [(plan) => ({ states: all(plan, 'killed') })]);
-	known.batches.fitness.learn(MUTANTS[0], tests[0], 'any');
-	assert.deepEqual((await settled(known, 2)).runs, ['long 0', 'long 0']);
-	const bounded = judge(tests, [(plan) => ({ states: all(plan, 'killed') })], { budget: 1000 });
-	bounded.batches.fitness.learn(MUTANTS[0], tests[0], 'any');
-	assert.deepEqual((await settled(bounded, 2)).runs, ['long 0']);
+	const tests = Array.from({ length: 30 }, (_, index) => named(`t${index}`, 500));
+	const run = async (budget) => {
+		const known = judge(tests, [(plan) => ({ states: all(plan, 'survived') })], { budget });
+		tests.forEach((test) => known.batches.fitness.learn(MUTANTS[0], test, 'any'));
+		const jobs = Array.from({ length: 21 }, () => jobsOf(1)[0]);
+		await known.batches.round(
+			jobs,
+			() => tests,
+			() => {},
+			null
+		);
+		return known.plans.map(({ plan }) => plan.length);
+	};
+	assert.deepEqual(await run(0), [20, 1], 'fifteen seconds each, five minutes for a process');
+	assert.deepEqual(await run(1000), [21]);
+});
+
+test('a mutant whose tests take long is left to its own process at once', async () => {
+	const runs = async (tests, options) => {
+		const slow = judge(tests, [(plan) => ({ states: all(plan, 'survived') })], options);
+		const { runs: seen, told } = await settled(slow, 2);
+		return [seen.length, told];
+	};
+	const far = named('far', 14000);
+	assert.deepEqual(await runs([named('one', 15001)]), [0, []], 'a single test can be too long');
+	// The quick tests judge both, and the long ones of the survivors wait for no batch.
+	assert.deepEqual(await runs([named('quick', 1), far, named('further', 1000)]), [1, []]);
+	assert.equal((await runs([named('quick', 1), far, named('further', 999)]))[0], 2);
+	// A mutant pays no more than its budget.
+	assert.equal((await runs([named('one', 15001)], { budget: 15000 }))[0], 1);
+	assert.equal((await runs([named('one', 15002)], { budget: 15001 }))[0], 0);
 });
 
 test('no process opens after the deadline', () =>
 	withClock(async (clock) => {
 		const run = async (deadline) => {
-			const alive = judge([named('quick')], [(plan) => ({ states: all(plan, 'killed') })]);
+			const alive = judge([named('quick')], [(plan) => ({ states: all(plan, 'survived') })]);
 			return (await settled(alive, 1, deadline)).runs.length;
 		};
 		assert.equal(await run(clock.ms), 1, 'its last moment is still in time');
@@ -254,4 +279,66 @@ test('two processes in a row ended on their first mutant doubt their tests', () 
 	assert.deepEqual([stuck(1), stuck(null), stuck(1)], [false, false, false], 'not in a row');
 	assert.deepEqual([stuck(1), stuck(4, 2)], [true, false], 'it judged some before');
 	assert.deepEqual([stuck(null), stuck(null)], [false, false]);
+});
+
+test('a kill counts once its test fails with the mutant alone', async () => {
+	const tests = [named('quick'), named('other', 2)];
+	const kills = (plan) => ({
+		states: all(plan, 'killed'),
+		killers: new Map(plan.map(({ number }) => [number, { index: 1, by: 'test' }]))
+	});
+	const asked = [];
+	const prove = async (worker, mutant, { test: name, ms }) => {
+		asked.push([worker, MUTANTS.indexOf(mutant), name, ms]);
+		return mutant !== MUTANTS[1];
+	};
+	const { runs, told } = await settled(judge(tests, [kills], { prove }), 3);
+	assert.deepEqual(asked, [
+		[0, 0, 'other', 2],
+		[0, 1, 'other', 2],
+		[0, 2, 'other', 2]
+	]);
+	// Nothing is said of the second one, and its own process judges it.
+	assert.deepEqual([runs.length, told], [1, ['0 killed', '2 killed']]);
+});
+
+test('the kills of some processes are proved before the next ones start', async () => {
+	const steps = [];
+	const kills = (plan) => {
+		steps.push('batch');
+		return {
+			states: all(plan, 'killed'),
+			killers: new Map(plan.map(({ number }) => [number, { index: 0, by: 'test' }]))
+		};
+	};
+	const prove = async () => steps.push('proof');
+	const long = judge([named('long', 14000)], [kills], { prove });
+	long.batches.fitness.learn(MUTANTS[0], named('long', 14000), 'any');
+	// Five minutes for a process: 21 runs of that test.
+	const jobs = Array.from({ length: 21 * 5 }, () => jobsOf(1)[0]);
+	await long.batches.round(
+		jobs,
+		() => [named('long', 14000)],
+		() => {},
+		null
+	);
+	assert.deepEqual(
+		steps
+			.join()
+			.match(/(?:batch,?)+/g)
+			.map((some) => some.match(/batch/g).length),
+		[4, 1]
+	);
+});
+
+test('a kill waits for its proof when the time of the run is over', async () => {
+	await withClock(async (clock) => {
+		const kills = (plan) => {
+			clock.ms += 2;
+			return { states: all(plan, 'killed'), killers: new Map([[1, { index: 0, by: 'test' }]]) };
+		};
+		const prove = () => assert.fail('no process starts any more');
+		const late = judge([named('quick')], [kills], { prove });
+		assert.deepEqual((await settled(late, 1, Date.now() + 1)).told, []);
+	});
 });

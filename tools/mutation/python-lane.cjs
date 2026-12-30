@@ -122,8 +122,7 @@ class PythonLane {
 		this.servers = new Map();
 		this.controls = new Map();
 		this.readers = new Set();
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 		// Named after nothing: the code under test looks for its own name in paths.
 		this.temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'py-'));
