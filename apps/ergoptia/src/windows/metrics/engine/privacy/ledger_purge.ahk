@@ -162,6 +162,15 @@ KL_LedgerPurge_WithJournal(MetricsDir, Body) {
 KL_LedgerPurge_WaitsWhileOff(DeviceDir, MetricsDir) {
 	if !FSExists(DeviceDir . "\data.sql")
 		return false
+	try return _KL_LedgerPurge_IsLeft(DeviceDir, MetricsDir)
+	catch OSError as Err {
+		; A file held now may hold one, and the start goes on: opening the journal tells
+		LoggerWarn("Keystats", "Whether a metrics purge is left to finish could not be read: {1}. The history file is looked at soon.", RTrim(Err.Message, "."))
+		return true
+	}
+}
+
+_KL_LedgerPurge_IsLeft(DeviceDir, MetricsDir) {
 	State := FSExists(DeviceDir . "\state.json") ? KL_JsonDecode(FSRead(DeviceDir . "\state.json")) : Map()
 	if !(State is Map)
 		State := Map()
@@ -197,7 +206,11 @@ _KL_LedgerPurge_CleanWhileOff() {
 	; Open: the metrics came back on, or the last cleaning could not close the journal
 	if Keystats.initialized && !Keystats._shutting_down
 		return
-	if Keystats.initialized && !KL_LiveStop() || !KL_LedgerPurge_WithJournal(Folder, _KL_LedgerPurge_CleanAll)
+	Done := false
+	try Done := !(Keystats.initialized && !KL_LiveStop()) && KL_LedgerPurge_WithJournal(Folder, _KL_LedgerPurge_CleanAll)
+	catch OSError as Err
+		LoggerError("Keystats", "A metrics purge could not be finished with the metrics off: {1}. It is tried again.", RTrim(Err.Message, "."))
+	if !Done
 		KL_LedgerPurge_ArmWhileOff(Folder, TimingsGet("keystats", "ledger_purge_retry_ms"))
 }
 _KL_LedgerPurge_CleanAll() {
@@ -343,14 +356,17 @@ _KL_LedgerPurge_Look(Path) {
 			Part := SubStr(Text, 1, Cut), Text := SubStr(Text, Cut + 1)
 			At := 1
 			while At := InStr(Part, ACTION, true, At) {
-				if Start := InStr(Part, INSERT, true, At, -1) {
-					Row := SubStr(Part, Start)
-					Instant := _KL_LedgerPurge_OfRow(_KL_Mig_ParseRow(SubStr(Row, 1, _KL_Mig_StatementEnd(Row)), false))
+				Next := At + StrLen(ACTION), Start := InStr(Part, INSERT, true, At, -1)
+				Row := Start ? SubStr(Part, Start) : "", End := Start + _KL_Mig_StatementEnd(Row)
+				; The same words typed in a later row are not of this one, and a row counts once
+				if End > At {
+					Next := End
+					Instant := _KL_LedgerPurge_OfRow(_KL_Mig_ParseRow(Row, false))
 					Order := Instant == "" ? -1 : StrCompare(KL_LedgerPurge_Utc(Instant), KL_LedgerPurge_Utc(Seen.Instant), true)
 					if Order >= 0
 						Seen.Rows := Order ? 1 : Seen.Rows + 1, Seen.Instant := Instant
 				}
-				At += StrLen(ACTION)
+				At := Next
 			}
 			if Chunk == ""
 				return Seen
@@ -358,14 +374,18 @@ _KL_LedgerPurge_Look(Path) {
 	} finally Reader.Close()
 }
 
-; The instant of a purge row, or "" for any other.
+; The instant of a purge row, or "" for any other, and for one so damaged that it tells no
+; time: it then goes or stays with its neighbors.
 ; @param Row {Object|Integer} What _KL_Mig_ParseRow answered.
 _KL_LedgerPurge_OfRow(Row) {
 	if !IsObject(Row) || Row.table != "events_system" || !(_KL_LedgerPurge_Text(Row, "action") == KLMaintenance.TOMBSTONE_ACTION)
 		return ""
 	Ts := _KL_LedgerPurge_Text(Row, "ts"), Offset := _KL_LedgerPurge_Field(Row, "utc_offset_min")
-	Utc := KL_JsonDecode(_KL_LedgerPurge_Text(Row, "metadata_json")).Get("utc", Ts)
-	return KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts)
+	Metadata := KL_JsonDecode(_KL_LedgerPurge_Text(Row, "metadata_json"))
+	Utc := Metadata is Map ? Metadata.Get("utc", Ts) : Ts
+	if !KL_TimestampFields(Utc)
+		Utc := Ts
+	return !KL_TimestampFields(Utc) ? "" : KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts)
 }
 
 ; One value of a row as the statement spells it, or "" for a column it does not name.

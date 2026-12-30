@@ -31,7 +31,6 @@ const TARGET = repoPaths.abs(
 	'unicode_classes.lua'
 );
 const BMP = 0x10000;
-const SURROGATES = [0xd800, 0xdfff];
 /** Java's white space: the separators but the no-break spaces, and these controls. */
 const JAVA_SPACE_CONTROLS = [0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x1c, 0x1d, 0x1e, 0x1f];
 const NO_BREAK_SPACES = new Set([0x00a0, 0x2007, 0x202f]);
@@ -45,7 +44,6 @@ const PER_LINE = 8;
 function ranges(holds) {
 	const out = [];
 	for (let unit = 0; unit < BMP; unit++) {
-		if (unit >= SURROGATES[0] && unit <= SURROGATES[1]) continue;
 		if (!holds(unit)) continue;
 		const last = out[out.length - 1];
 		if (last && last[1] === unit - 1) last[1] = unit;

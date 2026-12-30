@@ -413,21 +413,48 @@
 			"source": "const end = source.indexOf(']' + long[1] + ']', at + long[0].length);",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The opening mark holds no closing one."
+			"occurrence": 1,
+			"reason": "The search for the end of a long comment then starts at or inside its opening mark, which holds no closing bracket."
+		},
+		{
+			"file": "{tools.lib}/drivers/script-source.cjs",
+			"source": "const end = source.indexOf(']' + long[1] + ']', at + long[0].length);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The search for the end of a long string then starts at or inside its opening mark, which holds no closing bracket."
 		},
 		{
 			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The mark is never the first character: it follows the opening one."
+			"occurrence": 1,
+			"reason": "The closing mark of a comment follows its opening one, so it is never at the first character, the one position the two tests read differently."
+		},
+		{
+			"file": "{tools.lib}/drivers/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "The closing mark of a long string follows its opening one, so it is never at the first character, the one position the two tests read differently."
 		},
 		{
 			"file": "{tools.lib}/drivers/script-source.cjs",
 			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The mark is never the first character: it follows the opening one."
+			"occurrence": 1,
+			"reason": "The closing mark of a comment is found past its opening one, never at the first character, or not at all: below 1 and below 0 are the same answer."
+		},
+		{
+			"file": "{tools.lib}/drivers/script-source.cjs",
+			"source": "at = end < 0 ? source.length : end + long[1].length + 2;",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The closing mark of a long string is found past its opening one, never at the first character, or not at all: below 1 and below 0 are the same answer."
 		},
 		{
 			"file": "{tools.lib}/drivers/script-source.cjs",
@@ -504,7 +531,16 @@
 			"source": "return modules.sort((a, b) => (a.name < b.name ? -1 : 1));",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+			"occurrence": 1,
+			"reason": "The answer for a name that comes first: sort() reads its sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/modules/modules.cjs",
+			"source": "return modules.sort((a, b) => (a.name < b.name ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a name that comes after: sort() reads its sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.lib}/modules/package-links.cjs",
@@ -519,6 +555,27 @@
 			"original": "256",
 			"replacement": "257",
 			"reason": "No name or number is that long."
+		},
+		{
+			"file": "{tools.lib}/text/text-escape.cjs",
+			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "JSON writes as a code number only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
+		},
+		{
+			"file": "{tools.lib}/text/text-escape.cjs",
+			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
+			"original": "256",
+			"replacement": "257",
+			"reason": "JSON writes as a code number only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
+		},
+		{
+			"file": "{tools.lib}/site/site-content.cjs",
+			"source": "const index = read(`${dir}/README.md`) ?? '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The stand-in of a missing index is only searched for recipe links, and neither text has one."
 		}
 	]
 }

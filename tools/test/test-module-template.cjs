@@ -136,6 +136,8 @@ function selfTest() {
 	);
 	const swift = ['m/src/ios/engine/Core.swift'];
 	assert.deepEqual(keys(template.entry(module, swift, new Set())), ['m/src/ios']);
+	const mixed = [...swift, 'm/Package.swift', 'm/src/web/page.js'];
+	assert.deepEqual(keys(template.entry(module, mixed, new Set())), ['m/src/web']);
 	assert.deepEqual(
 		template.entry(module, [...swift, 'm/Package.swift'], new Set()),
 		[],

@@ -47,6 +47,12 @@ test('CRLF line ends and defaults without spaces read the same', () => {
 	});
 });
 
+test('the last field keeps its name against the closing brace', () => {
+	assert.deepEqual(parseOpFields('#   { op = "a", key}'), {
+		a: { required: ['key'], optional: [] }
+	});
+});
+
 const REFUSALS = [
 	['#   { op = "a", x,', 'unterminated op declaration: { op = "a", x,'],
 	['#   { op = "a", x,\n#   { op = "b", y }', 'unterminated op declaration: { op = "a", x,'],

@@ -2625,13 +2625,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "local _generation = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "_generation is only copied into session.generation, whose one comparison is with an earlier copy of the same session's own field"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
 			"source": "if not current() then return false end",
 			"original": "false",
 			"replacement": "true",
@@ -2686,54 +2679,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "evaluate's answer is returned only by send, and no caller of evaluate or send reads it (only the literal false is changed; the guard itself is killed by its test)"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "_generation = _generation + 1",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The number after a window is given up, left as it was: it is only copied into the session, and only compared with an earlier copy of that same field, which never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "_generation = _generation + 1",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The number of a new window, left as it was: it is only copied into the session, and only compared with an earlier copy of that same field, which never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "_generation = _generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 1,
-			"reason": "The number after a window is given up, taken down by one: it is only copied into the session, and only compared with an earlier copy of that same field, which never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "_generation = _generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 2,
-			"reason": "The number of a new window, taken down by one: it is only copied into the session, and only compared with an earlier copy of that same field, which never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "_generation = _generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "The number after a window is given up, moved by two: it is only copied into the session, and only compared with an earlier copy of that same field, which never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "_generation = _generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "The number of a new window, moved by two: it is only copied into the session, and only compared with an earlier copy of that same field, which never changes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",

@@ -23,10 +23,8 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SOURCE = appPath('common/settings/data/config_schema/migrations.toml');
 const TARGET = appPath('windows/_generated/config_migration_ops.ahk');
 

@@ -189,6 +189,11 @@ function ghAnswersUpToFourMebibytes() {
 	assert.equal(Read.readGitHubApi(`/a/${most}`).length, most - 2);
 	assert.throws(() => Read.readGitHubApi(`/a/${most + 1}`), /ENOBUFS/);
 	assert.equal(Read.readGitHubApi('/a/12', 12).length, 10);
+	// A refusal carries gh's own words: the pauses above are decided on them.
+	assert.throws(
+		() => Read.readGitHubApi('/refused'),
+		({ stderr }) => stderr === 'HTTP 404: /refused\n'
+	);
 	commands.length = 0;
 	assert.deepEqual(Read.readGitHubApis([]), []);
 	assert.deepEqual(Read.readGitHubApis(['/a/4']), ['xx']);

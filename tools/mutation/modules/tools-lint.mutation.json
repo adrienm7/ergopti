@@ -5,6 +5,8 @@
 			"lane": "node",
 			"mutate": ["{tools}/lint/*.cjs", "{tools}/lint/*.js"],
 			"tests": [
+				"{tools.test}/test-american-english.cjs",
+				"{tools.test}/test-american-english-command.cjs",
 				"{tools.test}/test-gui-title-audit.cjs",
 				"{tools.test}/test-no-hardcoded-ui-strings.cjs",
 				"{tools.test}/test-audit-translations-scope.cjs",
@@ -20,6 +22,7 @@
 				"{tools.test}/test-commit-scopes.cjs",
 				"{tools.test}/test-pinned-source-read.cjs",
 				"{tools.test}/test-format-entry.cjs",
+				"{tools.test}/test-format-java.cjs",
 				"{tools.test}/test-translation-audit.cjs",
 				"{tools.test}/test-gui-title-rules.cjs",
 				"{tools.test}/test-pinned-read-fixer.cjs",
@@ -31,7 +34,15 @@
 		},
 		{
 			"lane": "node",
-			"mutate": ["{tools}/audit/**/*.cjs"],
+			"mutate": [
+				"{tools}/audit/**/*.cjs",
+				"!{tools}/audit/structure/apply-step.cjs",
+				"!{tools}/audit/structure/edits.cjs",
+				"!{tools}/audit/structure/plan.cjs",
+				"!{tools}/audit/structure/repin.cjs",
+				"!{tools}/audit/structure/rules.cjs",
+				"!{tools}/audit/structure/run-phase2.cjs"
+			],
 			"tests": [
 				"{tools.test}/test-ahk-os-purity-platform.cjs",
 				"{tools.test}/test-keystats-sql-census.cjs",
@@ -99,7 +110,16 @@
 			"source": "const LOG_BYTES = 256 * 1024 * 1024;",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "Only a git log of 256 MiB would tell one byte count near 256 MiB from another."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of the log of a pushed range: 256 MiB of commits would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools}/lint/check-commit-identity.cjs",
+			"source": "const LOG_BYTES = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of the log of a pushed range: 256 MiB of commits would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/check-mount-edits.cjs",
@@ -113,14 +133,16 @@
 			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "Only a git answer of 256 MiB would tell one byte count near 256 MiB from another."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of one answer of Git on the mounts: 256 MiB in one answer would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/check-mount-edits.cjs",
-			"source": "const blobs = changed.length ? blobMap(git(root, ['ls-files', '-s', '-z']), 1) : null;",
-			"original": "changed.length",
-			"replacement": "true",
-			"reason": "Only skips reading the index when no mount file changed: the mismatches are the same."
+			"source": "const MAX_GIT_OUTPUT = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of one answer of Git on the mounts: 256 MiB in one answer would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/hex-colours.cjs",
@@ -134,7 +156,16 @@
 			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "Only a git answer as large as the limit itself would tell one huge byte count from another."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of the listing of the drivers: 64 MiB of tracked paths would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools}/lint/hex-colours.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of the listing of the drivers: 64 MiB of tracked paths would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/format.cjs",
@@ -148,7 +179,16 @@
 			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "Only a git answer of 64 MiB would tell one huge byte count from another."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of the listing of the repository: 64 MiB of tracked paths would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "const LISTING_BYTES = 64 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of the listing of the repository: 64 MiB of tracked paths would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/format.cjs",
@@ -183,7 +223,8 @@
 			"source": "depth += nesting(t);",
 			"original": "+=",
 			"replacement": "-=",
-			"reason": "The depth is only compared with zero, where the opposite sign of every bracket gives the same answer."
+			"occurrence": 1,
+			"reason": "Within call arguments the depth is only compared with zero, which the opposite sign of every bracket reaches at the same tokens."
 		},
 		{
 			"file": "{tools}/lint/audit-gui-titles.cjs",
@@ -211,7 +252,16 @@
 			"source": "const scope = scopes.findLast((s) => s.start < i && i < s.end);",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The bounds are braces or a call name, never the position compared with them."
+			"occurrence": 1,
+			"reason": "A range starts at the brace of a body and the call is read at its name: the two are never the same token."
+		},
+		{
+			"file": "{tools}/lint/audit-gui-titles.cjs",
+			"source": "const scope = scopes.findLast((s) => s.start < i && i < s.end);",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "A range ends at the brace of a body and the call is read at its name: the two are never the same token."
 		},
 		{
 			"file": "{tools}/lint/audit-gui-titles.cjs",
@@ -288,7 +338,8 @@
 			"source": "logic.sort((a, b) => b.similarity - a.similarity || (b.macos.lines || 0) - (a.macos.lines || 0));",
 			"original": "0",
 			"replacement": "1",
-			"reason": "two pairs without a line count then compare as 1, which keeps their reading order as 0 does"
+			"occurrence": 1,
+			"reason": "Only a table has no line count, and a function listed has four lines at least: 1 in place of 0 still sorts it after any function and leaves two tables in the order read."
 		},
 		{
 			"file": "{tools}/audit/shared-literal-inventory.cjs",
@@ -337,14 +388,16 @@
 			"source": "while (i < text.length && text[i] !== '\\n') i++;",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+			"occurrence": 1,
+			"reason": "At the end of a Lua file closed by a comment, the one more step ends one past the last character, where both loops stop alike."
 		},
 		{
 			"file": "{tools}/audit/keystats-sql-census.cjs",
 			"source": "while (i < text.length && text[i] !== '\\n') i++;",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+			"occurrence": 2,
+			"reason": "At the end of an AutoHotkey file closed by a comment, the one more step ends one past the last character, where both loops stop alike."
 		},
 		{
 			"file": "{tools}/audit/keystats-sql-census.cjs",
@@ -373,20 +426,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
-		},
-		{
-			"file": "{tools}/audit/keystats-sql-census.cjs",
-			"source": "if (!lua && ch === '.' && /\\s/.test(text[i - 1] || ' ') && /\\s/.test(text[i + 1] || ' ')) {",
-			"original": "' '",
-			"replacement": "''",
-			"reason": "at either end of a file a concatenation and a stray code character end the chain the same way"
-		},
-		{
-			"file": "{tools}/audit/keystats-sql-census.cjs",
-			"source": "if (!lua && ch === '.' && /\\s/.test(text[i - 1] || ' ') && /\\s/.test(text[i + 1] || ' ')) {",
-			"original": "' '",
-			"replacement": "''",
-			"reason": "at either end of a file a concatenation and a stray code character end the chain the same way"
 		},
 		{
 			"file": "{tools}/audit/keystats-sql-census.cjs",
@@ -401,27 +440,6 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "past the last character there is no statement separator to split on"
-		},
-		{
-			"file": "{tools}/audit/keystats-sql-census.cjs",
-			"source": "for (const [, rs] of shared.sort((a, b) => a[1][0].family.localeCompare(b[1][0].family))) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
-		},
-		{
-			"file": "{tools}/audit/keystats-sql-census.cjs",
-			"source": "for (const [, rs] of shared.sort((a, b) => a[1][0].family.localeCompare(b[1][0].family))) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
-		},
-		{
-			"file": "{tools}/audit/keystats-sql-census.cjs",
-			"source": "lines.push(`| \\`${rs[0].family}\\` | ${ds} | ${exact} | ${sites} |`);",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
 		},
 		{
 			"file": "{tools}/audit/product-name-occurrences.cjs",
@@ -554,7 +572,8 @@
 			"source": "input: members.map((member) => member.git_blob).join('\\n') + '\\n',",
 			"original": "'\\n'",
 			"replacement": "''",
-			"reason": "cat-file reads the last object name with or without a final newline"
+			"occurrence": 2,
+			"reason": "Git reads the last object name of the batch with or without its line ending."
 		},
 		{
 			"file": "{tools}/audit/parity-census.cjs",
@@ -568,14 +587,81 @@
 			"source": "offset = headerEnd + 1 + size + 1;",
 			"original": "1",
 			"replacement": "2",
-			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
+			"occurrence": 1,
+			"reason": "The next header is then read from its second character, inside the object name: only its third word, the size, is used."
 		},
 		{
 			"file": "{tools}/audit/parity-census.cjs",
 			"source": "offset = headerEnd + 1 + size + 1;",
 			"original": "1",
 			"replacement": "2",
-			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
+			"occurrence": 2,
+			"reason": "The line ending after a content is then counted as two characters: the next header loses the first one of the object name, and only its third word, the size, is used."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);",
+			"original": "'binary'",
+			"replacement": "''",
+			"reason": "The key of a binary file is only looked up in another count of this function, which spells it alike, and no text line is empty."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both counts compared come from this function and grow alike with each line, and a line the package never makes still counts none."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both counts compared come from this function and double alike, and a line the package never makes still counts none."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "if (key) largest.set(key, Math.max(largest.get(key) || 0, f.entries));",
+			"original": "key",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The folders without a counterpart are then recorded under null, a key the only reader refuses to look up."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "if (key) largest.set(key, Math.max(largest.get(key) || 0, f.entries));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A folder of the table holds at least one entry, so the largest count is one or more either way."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "No listed text starts again one character after itself, so nothing is stepped over."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "if (options.write) fs.writeFileSync(target, americanized(text, found), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools}/lint/check-american-english.cjs",
+			"source": "return 0;",
+			"original": "0",
+			"replacement": "undefined",
+			"reason": "The exit code of the process: undefined is the success it starts with."
+		},
+		{
+			"file": "{tools}/lint/format.cjs",
+			"source": "worst = Math.max(worst, status ?? 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every caller only asks whether the status is zero."
 		}
 	]
 }

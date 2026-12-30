@@ -64,7 +64,7 @@ class KLRRebuildConst {
 	; both that write volume and the work a killed worker can lose.
 	static CHECKPOINT_INTERVAL_MS := 60000
 	; Bump when the checkpoint tables or the meaning of their columns change.
-	static CHECKPOINT_FORMAT := "7"
+	static CHECKPOINT_FORMAT := "8"
 	; A peer rebuilding the same store is polled at this cadence.
 	static PEER_POLL_MS := 1000
 	static BATCH_MARKER := "`n-- === ingest batch "
@@ -419,7 +419,8 @@ _KLR_RebuildReadBytes(Ledger, Start, Count) {
 	Current := Read["snapshot"]
 	Consumed := Ledger["snapshot"]
 	if !KLR_LedgerFileIsSame(Current, Consumed) || Current["size"] < Ledger["end"]
-			|| (Current["size"] = Consumed["size"] && !KLR_LedgerWriteTimeIsSame(Current, Consumed))
+			|| (Current["size"] = Consumed["size"] ? !KLR_LedgerWriteTimeIsSame(Current, Consumed)
+				: !KLR_LedgerContinues(Ledger["path"], Consumed))
 		throw KLRRebuildRefusal("a ledger was replaced or rewritten during the rebuild")
 	return Read
 }
@@ -655,7 +656,8 @@ _KLR_RebuildCheckpoint(State) {
 			. "CREATE TABLE klr_rebuild_ledger (path TEXT PRIMARY KEY, end_offset INTEGER NOT NULL, "
 			. "resume_offset INTEGER NOT NULL, frontier TEXT NOT NULL, trimmed INTEGER NOT NULL, "
 			. "volume INTEGER NOT NULL, index_high INTEGER NOT NULL, index_low INTEGER NOT NULL, "
-			. "size INTEGER NOT NULL, write_high INTEGER NOT NULL, write_low INTEGER NOT NULL) WITHOUT ROWID;"
+			. "size INTEGER NOT NULL, write_high INTEGER NOT NULL, write_low INTEGER NOT NULL, "
+			. "tail TEXT NOT NULL) WITHOUT ROWID;"
 		for Key, Value in _KLR_RebuildIdentity(State)
 			Sql .= "INSERT INTO klr_rebuild_meta VALUES (" . SQLite_Q(Key) . "," . SQLite_Q(Value) . ");"
 		for Ledger in State["ledgers"] {
@@ -666,7 +668,7 @@ _KLR_RebuildCheckpoint(State) {
 				. Ledger["end"] . "," . Resume . "," . SQLite_Q(Ledger["frontier"]) . ","
 				. (Ledger["trimmed"] ? 1 : 0) . "," . Snapshot["volume"] . "," . Snapshot["index_high"] . ","
 				. Snapshot["index_low"] . "," . Snapshot["size"] . "," . Snapshot["write_high"] . ","
-				. Snapshot["write_low"] . ");"
+				. Snapshot["write_low"] . "," . SQLite_Q(Snapshot["tail"]) . ");"
 		}
 		Written := SQLite_BackupInto(Dest, State["db"]) && SQLite_Exec(Dest, Sql . "COMMIT;")
 	} finally {
@@ -746,7 +748,8 @@ _KLR_RebuildAdoptCheckpoint(State, Stored) {
 		Current := ByPath[Row["path"]]["snapshot"]
 		Row["ok"] := true
 		if !KLR_LedgerFileIsSame(Row, Current) || Current["size"] < Row["end_offset"]
-				|| (Current["size"] = Row["size"] && !KLR_LedgerWriteTimeIsSame(Current, Row))
+				|| (Current["size"] = Row["size"] ? !KLR_LedgerWriteTimeIsSame(Current, Row)
+					: !KLR_LedgerContinues(Row["path"], Row))
 				|| Row["resume_offset"] < 0 || Row["resume_offset"] > Row["end_offset"]
 			return "ledger replaced or rewritten"
 	}

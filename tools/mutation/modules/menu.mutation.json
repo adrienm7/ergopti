@@ -2274,19 +2274,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
-			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
+			"source": "if active_transaction ~= transaction then return false end",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 1,
 			"reason": "A refusal of a transaction already settled comes only from a reload given up, then reported refused: that caller has marked the outcome false, and the request answers from that mark."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
-			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "The answer of Karabiner to a reset that is no longer the active one: deliver_terminal hands this value to its two callers, and both drop it."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
@@ -2427,27 +2418,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
-			"source": "transaction.phase = \"rolled-back\"",
-			"original": "transaction.phase = \"rolled-back\"",
-			"replacement": "do end",
-			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
-			"source": "transaction.phase = \"rolled-back\"",
-			"original": "\"rolled-back\"",
-			"replacement": "\"\"",
-			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
-			"source": "if active_transaction == transaction then active_transaction = nil end",
-			"original": "active_transaction == transaction",
-			"replacement": "true",
-			"reason": "Only the active transaction reaches the end of its recovery."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",

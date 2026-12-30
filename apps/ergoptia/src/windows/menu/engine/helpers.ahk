@@ -132,7 +132,6 @@ _ParseExtTomlSections(FilePath) {
 				return Result
 		}
 		Content := HotstringsFileText(FilePath)
-		Q := Chr(34)
 		SectionDescs := Map()
 		SectionOrder := []
 		InMetaSections := false

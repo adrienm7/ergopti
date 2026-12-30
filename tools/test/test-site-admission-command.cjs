@@ -137,16 +137,20 @@ function checkout(admitted, folder) {
 	const cname = path.join(root, repoPaths.rel('site.cname'));
 	fs.mkdirSync(path.dirname(cname), { recursive: true });
 	fs.writeFileSync(cname, 'x'.repeat(CNAME_LIMIT + 1));
-	const verify = (source) =>
+	const verify = (source, sourceRoot = root) =>
 		subject.verifyDownloaded(
 			{ ...admitted, source_sha: source, producer_sha: source },
 			{
 				siteDirectory: root,
 				buildReceiptFile: cname,
 				testbuildReceiptFile: cname,
-				sourceRoot: root
+				sourceRoot
 			}
 		);
+	// The refusal carries what Git said of a folder that is no checkout.
+	const bare = path.join(folder, 'no-checkout');
+	fs.mkdirSync(bare);
+	assert.throws(() => verify(sha, bare), /\n.*\.git/);
 	assert.throws(() => verify(admitted.source_sha), /checked-out source differs/);
 	assert.throws(() => verify(sha), /exceeds/);
 }
