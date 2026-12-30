@@ -244,7 +244,7 @@ final class MacLayout {
 
 	private static String modifier(String token) throws IOException {
 		if (token.equals("command") || token.equals("caps")) return token;
-		for (String one : new String[] { "Shift", "Option", "Control" }) {
+		for (String one : Shared.Tuning.MAC_LAYOUT_MODIFIERS) {
 			String small = Words.small(one);
 			if (token.equals(small)) return small;
 			if (token.equals("right" + one) || token.equals("any" + one)) return small;

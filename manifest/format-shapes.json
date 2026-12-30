@@ -6504,6 +6504,8 @@
 				"macLayout.end": ["string"],
 				"macLayout.entity": ["string"],
 				"macLayout.known": ["string"],
+				"macLayout.modifiers": ["list"],
+				"macLayout.modifiers[]": ["string"],
 				"macLayout.name": ["string"],
 				"macLayout.number": ["string"],
 				"macLayout.shown": ["number"],

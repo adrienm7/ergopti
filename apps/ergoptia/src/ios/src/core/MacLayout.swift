@@ -179,7 +179,7 @@ struct MacLayout {
 	private struct Reader {
 		static let entities = ["lt": "<", "gt": ">", "amp": "&", "quot": "\"", "apos": "'"]
 		/// The modifiers whatever their side; « leftShift » does not exist, « shift » is it.
-		static let modifiers: [String: String] = ["Shift", "Option", "Control"].reduce(into: ["command": "command", "caps": "caps"]) {
+		static let modifiers: [String: String] = Tuning.MacLayout.modifiers.reduce(into: ["command": "command", "caps": "caps"]) {
 			for name in [$1.lowercased(), "right\($1)", "any\($1)"] { $0[name] = $1.lowercased() }
 		}
 

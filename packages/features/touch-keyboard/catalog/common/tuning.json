@@ -221,6 +221,7 @@
 	"macLayout": {
 		"deepest": 8,
 		"shown": 40,
+		"modifiers": ["Shift", "Option", "Control"],
 		"name": "</?([A-Za-z][A-Za-z0-9]*)",
 		"known": "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])",
 		"entity": "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));",
