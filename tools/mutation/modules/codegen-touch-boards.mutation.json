@@ -1,0 +1,25 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.codegen}/touch-keyboard/board-designs.cjs",
+				"{tools.codegen}/touch-keyboard/board-slots.cjs",
+				"{tools.codegen}/touch-keyboard/build-boards.cjs",
+				"{tools.codegen}/touch-keyboard/chords.cjs",
+				"{tools.codegen}/touch-keyboard/nine-keys.cjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools.codegen}/touch-keyboard/nine-keys.cjs",
+			"source": "let keys = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 1,
+			"reason": "The text is only the key of a private Map: the same prefix on every key keeps the same words together in the same order, and the key is never returned, compared or measured."
+		}
+	]
+}
