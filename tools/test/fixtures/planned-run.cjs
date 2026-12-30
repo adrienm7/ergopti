@@ -33,6 +33,14 @@ const tracked = execFileSync('git', ['ls-files', '-z'], {
 const PARTS = PartPlan.runParts(CommonLots.lotsOf(DEV));
 const sha = (letter) => letter.repeat(40);
 
+/** What the repository says of a set of files, asked once: the tree does not move here. */
+const answered = new Map();
+function portsOf(files) {
+	const key = files.join('\n');
+	if (!answered.has(key)) answered.set(key, Impact.repositoryPorts(files));
+	return answered.get(key);
+}
+
 /**
  * Plans one dev push against past runs, newest first: each names its head and
  * the conclusion of the parts it settled ("*" for every other part).
@@ -79,7 +87,7 @@ function plan(runs, changes, more = {}) {
 			repo: {
 				forkPoint: (name) => (assert.equal(name, 'dev'), sha('f')),
 				changedSince: (base) => changes[base[0]] ?? null,
-				repositoryPorts: (files) => Impact.repositoryPorts(files),
+				repositoryPorts: portsOf,
 				unitScope: (lane, record) =>
 					UnitScope.unitScope(lane, record, (files) => Verify.driverTestScope(files, null)),
 				commonChecks: (record) => Verify.changeCheckIds(record.files.map(({ file }) => file))

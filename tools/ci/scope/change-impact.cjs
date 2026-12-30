@@ -56,6 +56,7 @@ const CommonScope = require('./common-scope.cjs');
 const { narrowing } = require('./run-level.cjs');
 const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
+const { APP_REL } = require('../../lib/paths.cjs');
 const {
 	CODE_FILE,
 	RELATIVE_REQUIRE,
@@ -192,7 +193,7 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 		return result('infrastructure', [...LANES], true, [], 'shared infrastructure');
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file)) {
 		// The application's folder is too broad a name to count as a read of its docs.
-		const lanes = readers(namesOf(file).filter((name) => name !== APP));
+		const lanes = readers(namesOf(file).filter((name) => name !== APP_REL));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
 	}
 	if (file.startsWith(APP + '/')) {
@@ -255,7 +256,7 @@ function classifySiteFile(
 	if (file === 'package.json' && scriptLanes)
 		return verdict(siteScripts, siteScripts ? 'an npm script the site jobs run' : 'npm scripts');
 	if (Classes.BASELINE.test(file)) return verdict(false, 'a ratchet Common checks');
-	if (Classes.REGISTERS.includes(file)) return verdict(false, 'a register Common checks');
+	if (Classes.REGISTERS.includes(file)) return verdict(false, Classes.REGISTER_REASON);
 	if (
 		INFRASTRUCTURE_FILES.includes(file) ||
 		INFRASTRUCTURE_PREFIXES.some((p) => file.startsWith(p))
@@ -834,6 +835,7 @@ function quotedReadPort(files) {
 		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {
 			// A read counts for the path it names and for every folder above it.
 			for (const name of prefixesOf(read)) {
+				if (Classes.isPlainWord(name, line)) continue;
 				if (!laneReads.has(name)) laneReads.set(name, new Set());
 				for (const lane of lanes) laneReads.get(name).add(lane + (shared ? ':shared' : ''));
 			}
