@@ -347,6 +347,14 @@ assert.throws(
 	/81 characters, at most 80/
 );
 
+const long = structuredClone(all.registry);
+long.stores.texts.en.intro = 'x'.repeat(LIMITS['google-play']['full_description.txt']);
+assert.throws(
+	() => storeTexts(model, long),
+	/the features of importance 1 do not fit android in en/,
+	'what the page must say is never cut'
+);
+
 const PLAY = texts['google-play/en-US/full_description.txt'];
 const APPLE = texts['app-store/en-US/description.txt'];
 for (const { id, importance, states, text } of model.features) {

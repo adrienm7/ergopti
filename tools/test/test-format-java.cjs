@@ -45,7 +45,23 @@ function checkChanged(...files) {
 	return format.main(['--check-changed'], { root, env: { VERIFY_CHANGE_SCOPE: scope } });
 }
 
-try {
+/** A tracked Java file deleted from the folder is not given to its formatter. */
+async function wholeTree() {
+	const ruff = [process.execPath, at('ruff-stand-in')];
+	write('ruff-stand-in', `console.log('ruff ${format.RUFF_VERSION}');\n`);
+	write('app/src/Gone.java', CLEAN);
+	git('add', '-A');
+	fs.rmSync(at('app/src/Gone.java'));
+	assert.equal(await format.main(['--check'], { root, ruff }), 0);
+	write('app/src/A.java', MESSY);
+	assert.equal(await format.main(['--check'], { root, ruff }), 1, 'the files that stay are read');
+	assert.equal(await format.main(['--write'], { root, ruff }), 0);
+	assert.equal(read('app/src/A.java'), CLEAN);
+	git('rm', '-q', '--cached', 'app/src/Gone.java');
+}
+
+/** Every command, on the planted checkout. */
+async function run() {
 	git('init', '-q');
 	git('config', 'user.email', 'test@example.invalid');
 	git('config', 'user.name', 'test');
@@ -63,10 +79,23 @@ try {
 	assert.equal(read('other/A.java'), MESSY);
 	assert.equal(checkChanged('app/src/A.java', 'other/A.java'), 0);
 
+	await wholeTree();
+
 	write('app/src/A.java', MESSY);
 	assert.equal(format.main(['--staged'], { root }), 1, 'A partly staged Java file is refused');
 	assert.equal(read('app/src/A.java'), MESSY, 'and is not rewritten');
-} finally {
-	fs.rmSync(root, { recursive: true, force: true });
+
+	// A file its plugin cannot parse stops the commit, and nothing more is staged.
+	write('app/src/A.java', 'class A {');
+	git('add', '-A');
+	assert.notEqual(format.main(['--staged'], { root }), 0, 'A Java file with an error is refused');
+	assert.equal(git('show', ':app/src/A.java'), 'class A {');
 }
-console.log('Java formatter: opted-in folders alone, checked and staged OK');
+
+run()
+	.finally(() => fs.rmSync(root, { recursive: true, force: true }))
+	.then(() => console.log('Java formatter: opted-in folders alone, checked and staged OK'))
+	.catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});
