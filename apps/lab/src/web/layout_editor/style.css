@@ -566,7 +566,7 @@ body {
 	align-items: center;
 	background: var(--le-surface);
 	border: 0.0625rem solid var(--le-border);
-	border-radius: 0.5rem;
+	border-radius: 0.375rem;
 	color: var(--le-text);
 	cursor: pointer;
 	display: flex;
