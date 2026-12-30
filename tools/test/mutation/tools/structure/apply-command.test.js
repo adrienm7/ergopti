@@ -202,3 +202,31 @@ test('the emptied folders are looked for below the drivers alone', (t) => {
 	]);
 	assert.ok(!repo.has(at('linux/a')) && repo.has(at('linux/c')) && repo.has('outside/empty'));
 });
+
+test('a guard that quotes a rewritten reader quotes its new text', (t) => {
+	const guard = 'tools/test/test-payload.cjs';
+	const entry = (reader, needle) => `{ reader: '${reader}', needles: ['${needle}'] }`;
+	// A reader is written from the folder the bundle takes, or from the repository.
+	const staged = (treePath) => at(treePath).replace(/^apps\//, '');
+	const own = 'tools/lint/read.sh';
+	const repo = plantDrivers(t, {
+		[own]: `cd ${at('linux')} && lua -e 'require("infra.logger")'\n`,
+		[guard]: [
+			entry(staged('linux/main.lua'), 'infra.log_sink'),
+			entry(staged('linux/infra/log_sink.lua'), 'infra.logger'),
+			entry(`repo:${own}`, 'infra.logger'),
+			entry('elsewhere.lua', 'infra.logger')
+		].join('\n'),
+		'tools/test/test-other.cjs': 'const needles = 1;\n'
+	});
+	const run = repo.apply(['core/logger', '--apply']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.deepEqual(repo.read(guard).split('\n'), [
+		entry(staged('linux/main.lua'), 'core.logger.log_sink'),
+		entry(staged('linux/core/logger/log_sink.lua'), 'core.logger.logger'),
+		entry(`repo:${own}`, 'core.logger.logger'),
+		entry('elsewhere.lua', 'infra.logger')
+	]);
+	assert.equal(repo.git('diff', '--name-only'), '', 'the guard is staged too');
+	assert.match(repo.git('status', '--porcelain'), new RegExp(`^M  ${guard}$`, 'm'));
+});

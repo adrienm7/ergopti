@@ -553,6 +553,15 @@ function followGuardNeedles(guardText, readerTexts) {
 	);
 }
 
+// A guard writes a reader from the folder the bundle takes its tree from, or
+// from the repository after this mark.
+const REPOSITORY_MARK = 'repo:';
+const BUNDLE_BASE = `${TREES_REL.split('/')[0]}/`;
+
+/** The repository path of the reader a payload guard names. */
+const readerFile = (reader) =>
+	reader.startsWith(REPOSITORY_MARK) ? reader.slice(REPOSITORY_MARK.length) : BUNDLE_BASE + reader;
+
 /**
  * The README markers `step` writes (edits.cjs PLATFORM_MARKERS), as tree-relative
  * paths, each with its authored source.
@@ -786,7 +795,7 @@ function main() {
 	for (const guard of guards) {
 		const abs = path.join(ROOT, guard);
 		const text = fs.readFileSync(abs, 'utf8');
-		const next = followGuardNeedles(text, (reader) => rewritten.get(`static/${reader}`) || null);
+		const next = followGuardNeedles(text, (reader) => rewritten.get(readerFile(reader)) || null);
 		if (next === text) continue;
 		fs.writeFileSync(abs, next);
 		if (!edits.has(guard)) edits.set(guard, []);
