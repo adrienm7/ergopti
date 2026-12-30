@@ -55,6 +55,7 @@ const RESOURCES = path.join(OUT, 'carried');
 const PREPARED = path.join(ANDROID, 'out');
 /** What the Android build prepares that both keyboards read, and what each folder of it becomes here. */
 const SHARED = [
+	'braille',
 	'layouts',
 	'hotstrings',
 	'index.json',
@@ -70,11 +71,12 @@ const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 /** The data of each way to write whose keys are signals, by its name; the scanning has none. */
-const WAYS = ['morse', 'braille', 'chords', 'loops', 'pen'];
+const WAYS = ['morse', 'chords', 'loops', 'pen'];
 
 /**
  * Puts what the signals of a board mean in the file of its layout: the keyboard then holds the
- * code of the board in use, and nothing of the others.
+ * code of the board in use, and nothing of the others. Braille has files of its own, since the
+ * settings choose its code.
  * @param {string} text The layout, as JSON.
  * @returns {string} The same, with « data » beside the way that reads it.
  */
@@ -115,7 +117,8 @@ function shared() {
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
-	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
+	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
 

@@ -693,7 +693,8 @@
 						"fr": "Code"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -717,7 +718,7 @@
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
 					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
@@ -732,7 +733,7 @@
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
 					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": [
 						"braille",
@@ -4293,7 +4294,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4304,7 +4305,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -13344,8 +13345,8 @@
 					"reason": null,
 					"see": null,
 					"note": {
-						"en": "On an iPad.",
-						"fr": "Sur un iPad."
+						"en": "On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.",
+						"fr": "Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai."
 					}
 				}
 			},

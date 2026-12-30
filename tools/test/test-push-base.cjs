@@ -20,6 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pushBase } = require('./lib/push-base.cjs');
+const { mergeBases, nearestMergeBase } = require('../lib/host/merge-bases.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-push-base-'));
 const COMMITTER = 'fixture@example.invalid';
@@ -111,6 +112,37 @@ try {
 	git(['add', '.']);
 	git(['commit', '-q', '--amend', '--no-edit']);
 	expectBase(git(['rev-parse', 'HEAD']), dev, dev, 'a range of merges keeps the longer check');
+
+	// Two branches that took each other in left dev twice: the closest place counts, whichever
+	// of the two Git prints first.
+	for (const [near, far] of [
+		['one', 'two'],
+		['three', 'four']
+	]) {
+		git(['switch', '-q', '-c', near, dev]);
+		const close = near === 'one' ? commit(near, 9) : commit(near, 1);
+		git(['switch', '-q', '-c', far, dev]);
+		const away = near === 'one' ? commit(far, 1) : commit(far, 9);
+		git(['merge', '-q', '--no-edit', close]);
+		pushed('dev', git(['rev-parse', 'HEAD']));
+		git(['switch', '-q', near]);
+		git(['merge', '-q', '--no-edit', away]);
+		const twice = commit(`after-${near}`, 2);
+		const run = (args) => git(args);
+		assert.deepEqual(
+			mergeBases(run, 'refs/remotes/origin/dev', twice).sort(),
+			[close, away].sort()
+		);
+		const nearest = near === 'one' ? close : away;
+		assert.equal(nearestMergeBase(run, 'refs/remotes/origin/dev', twice), nearest);
+		expectBase(twice, dev, nearest, 'the closest of two merge bases');
+	}
+	pushed('dev', dev);
+	assert.equal(
+		nearestMergeBase((args) => git(args), dev, child),
+		dev,
+		'the only one'
+	);
 
 	// A push to a bare address names no remote branches.
 	expectBase(child, dev, dev, 'no remote name', 'https://example.invalid/r.git');

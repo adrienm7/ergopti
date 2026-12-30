@@ -1,53 +1,56 @@
 // apps/ergoptia/src/ios/src/core/big/Braille.swift
 
-/// French braille of six dots, uncontracted: the fingers that press together make a cell (Braille.java).
+/// The text itself, for a way whose signals change what they wrote before.
+protocol WayLine: KnownWords {
+	/// Whether words are written there: not in an address, nor where only letters are.
+	var takesWords: Bool { get }
+	var before: String { get }
+	/// Puts a text in the place of the end of the line.
+	func rewrite(_ end: String, _ text: String)
+	/// The capital that comes next.
+	var shift: LayerState { get }
+}
+
+/// Braille of six dots, in the code the settings choose: the fingers that press together make a cell. Letter by letter, each
+/// cell is written as it comes; contracted, a word stands in the text as its cells read so far, and changes with the next
+/// one (Braille.java).
 final class Braille: Way {
-	private struct Sign: Decodable, Sendable {
-		let text, dots: String
-	}
+	private typealias Cell = BrailleCode.Cell
 
-	/// The cells, as both phones read them.
-	struct Cells: Decodable, Sendable {
-		/// The cell that announces digits, the one that announces a capital, and the one that ends the digits.
-		let number, capital, letter: String
-		private let letters, digits, pairs: [Sign]
-
-		func letter(_ cell: String) -> String? { letters.first { $0.dots == cell }?.text }
-		func digit(_ cell: String) -> String? { digits.first { $0.dots == cell }?.text }
-		/// What two cells write together.
-		func sign(_ first: String, _ second: String) -> String? { pairs.first { $0.dots == "\(first) \(second)" }?.text }
-		/// Whether a sign of two cells begins so.
-		func begins(_ cell: String) -> Bool { pairs.contains { $0.dots.hasPrefix("\(cell) ") } }
-
-		/// How each text is written, for who learns.
-		var guide: [(text: String, how: String)] {
-			func points(_ cell: String) -> String { (cell.count == 1 ? "point " : "points ") + Braille.points(cell) }
-			return letters.map { ($0.text, points($0.dots)) }
-				+ digits.map { ($0.text, Texts.Braille.after.with("sign", points(number)).with("dots", points($0.dots))) }
-				+ pairs.map { sign in (sign.text, sign.dots.split(separator: " ").map { points(String($0)) }.joined(separator: ", puis ")) }
-		}
-	}
-
-	private let cells: Cells
+	private let code: BrailleCode
 	private let silence: Int
 	private let pause: Pause
 	private weak var host: WayHost?
-	private var waiting = ""
-	/// The first cell of a sign that has two.
-	private var half = ""
+	private weak var line: WayLine?
+	/// Reads whole words; nil when the code has none.
+	private let words: BrailleWords?
+	/// The cells of the word, what they mean, what they wrote, and the Shift it began with.
+	private var cells: [Cell] = []
+	private var meant: String?
+	private var shown = ""
+	private var shift = LayerState.off
+	/// The dots pressed so far.
+	private var waiting: Cell = 0
+	/// The first cells of a sign that has several.
+	private var half: [Cell] = []
 	private var isNumber = false
 	private var isCapital = false
 	private var isAllCapital = false
+	/// Whether nothing is written yet since the last space: a quotation mark opens there.
+	private var isFirst = true
 
-	/// - Parameter silence: How long the other dots of a cell are waited for, in milliseconds: 0 when all come together.
-	init(_ cells: Cells, silence: Int, pause: Pause, host: WayHost) {
-		(self.cells, self.silence, self.pause, self.host) = (cells, silence, pause, host)
+	/// - Parameters:
+	///   - silence: How long the other dots of a cell are waited for, in milliseconds: 0 when all come together.
+	///   - line: The text the words go to, or nil where only letters are written.
+	init(_ code: BrailleCode, silence: Int, pause: Pause, line: WayLine?, host: WayHost) {
+		(self.code, self.silence, self.pause, self.line, self.host) = (code, silence, pause, line, host)
+		words = line.flatMap { BrailleWords(code, known: $0) }
 	}
 
 	func takes(_ signal: String) {
 		pause.stop()
-		// The dots in their order, each once.
-		waiting = String(Set(waiting + signal).sorted())
+		guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure("« \(signal) » is no dot") }
+		waiting |= dots
 		if silence == 0 { return cell() }
 		pause.wait(silence) { [weak self] in
 			self?.cell()
@@ -58,77 +61,122 @@ final class Braille: Way {
 	/// Reads the cell that is complete.
 	private func cell() {
 		let cell = waiting
-		waiting = ""
-		if cell.isEmpty { return }
+		waiting = 0
+		if cell == 0 { return }
+		if let words, line?.takesWords == true { return adds(cell, words) }
 		if !half.isEmpty {
-			let text = cells.sign(half, cell)
-			half = ""
-			return tell(text)
+			let sign = half + [cell]
+			let text = code.pairs[sign]
+			half = text == nil && code.begins(sign) ? sign : []
+			if half.isEmpty { tell(text) }
+			return
 		}
 		if isNumber {
-			if let digit = cells.digit(cell) {
-				host?.wrote(digit)
-				return
-			}
+			if let digit = code.digits[cell] { return tell(digit) }
 			// « 3,5 » and « 12.30 » are one number.
-			isNumber = [",", "."].contains(cells.letter(cell))
-			if cell == cells.letter {
-				return
-			}
+			isNumber = [",", "."].contains(code.letters[cell])
 		}
-		if cell == cells.number {
+		if isCapital, let dash = code.pairs[[code.capital, cell]] {
+			(isCapital, isAllCapital) = (false, false)
+			return tell(dash)
+		}
+		if cell == code.number {
 			isNumber = true
-		} else if cell == cells.capital {
+		} else if cell == code.letter {
+			(isCapital, isAllCapital) = (false, false)
+		} else if cell == code.capital {
 			// Twice, for all the letters up to the space.
 			(isAllCapital, isCapital) = (isCapital, true)
 		} else {
-			let text = cells.letter(cell)
-			if text != nil || !cells.begins(cell) {
-				let isUpper = isCapital
-				isCapital = isAllCapital
-				return tell(isUpper ? text.map(Casing.upper) : text)
+			let text = (isFirst ? code.opens[cell] : nil) ?? code.letters[cell]
+			if text == nil, code.begins([cell]) {
+				half = [cell]
+				return
 			}
-			half = cell
+			let isUpper = isCapital
+			isCapital = isAllCapital
+			tell(isUpper ? text.map(Casing.upper) : text)
 		}
 	}
 
-	private func tell(_ text: String?) { if let text { host?.wrote(text) } else { host?.refused() } }
+	private func tell(_ text: String?) {
+		guard let text else {
+			host?.refused()
+			return
+		}
+		isFirst = false
+		host?.wrote(text)
+	}
 
-	/// Takes back the dots that wait, else the sign announced; a letter written is for the usual Backspace.
+	/// One more cell of a word.
+	private func adds(_ cell: Cell, _ words: BrailleWords) {
+		// The cursor moved, or the application changed its text: the cells were those of another word.
+		if line?.before.hasSuffix(shown) != true { drops() }
+		if cells.isEmpty { shift = line?.shift ?? .off }
+		cells.append(cell)
+		shows(words)
+	}
+
+	/// Writes what the cells read so far; while they mean nothing, what they wrote before stays.
+	private func shows(_ words: BrailleWords) {
+		meant = cells.isEmpty ? "" : words.read(cells)
+		guard var text = meant else { return }
+		if shift != .off { text = shift == .locked ? Casing.upper(text) : BrailleWords.title(text) }
+		if text == shown { return }
+		let same = zip(text, shown).prefix { $0 == $1 }.count
+		line?.rewrite(String(shown.dropFirst(same)), String(text.dropFirst(same)))
+		shown = text
+	}
+
+	private func drops() { (cells, meant, shown) = ([], nil, "") }
+
+	/// Takes back the dots that wait, else the last cell of the word, else the sign announced; a letter written is for the
+	/// usual Backspace.
 	func back() -> Bool {
 		pause.stop()
-		if waiting.isEmpty, half.isEmpty, !isCapital, !isNumber { return false }
-		if waiting.isEmpty { forget() } else { waiting = "" }
-		return true
+		if waiting != 0 {
+			waiting = 0
+			return true
+		}
+		if let words, !cells.isEmpty, line?.before.hasSuffix(shown) == true {
+			cells.removeLast()
+			shows(words)
+			return true
+		}
+		let isAny = !half.isEmpty || isCapital || isNumber
+		if isAny { forget() }
+		return isAny
 	}
 
 	private func forget() {
-		half = ""
-		(isNumber, isCapital, isAllCapital) = (false, false, false)
+		half = []
+		(isNumber, isCapital, isAllCapital, isFirst) = (false, false, false, true)
+		drops()
 	}
 
 	/// A space or another key ends the numbers and the capitals too.
 	func end() {
 		pause.stop()
 		cell()
+		if !cells.isEmpty, meant == nil { host?.refused() }
 		forget()
 	}
 
 	func clear() {
 		pause.stop()
-		waiting = ""
+		waiting = 0
 		forget()
 	}
 
 	var offers: [String] {
-		if !waiting.isEmpty {
-			let text = isNumber ? cells.digit(waiting) : cells.letter(waiting)
-			return [Braille.points(waiting) + (text.map { "   \($0)" } ?? "")]
+		if waiting != 0 {
+			let text = (isNumber ? code.digits : code.letters)[waiting]
+			return [BrailleCode.points(waiting) + (text.map { "   \($0)" } ?? "")]
 		}
-		if !half.isEmpty { return [Texts.Braille.pending.with("dots", Braille.points(half))] }
+		// The word stands in the text, unless these cells have none.
+		if !cells.isEmpty { return meant == nil ? cells.map(BrailleCode.points) : [] }
+		if !half.isEmpty { return [Texts.Braille.pending.with("dots", half.map(BrailleCode.points).joined(separator: "  "))] }
 		if isNumber { return ["Chiffres"] }
 		return isCapital ? [isAllCapital ? "Capitales" : "Majuscule"] : []
 	}
-
-	private static func points(_ cell: String) -> String { cell.map(String.init).joined(separator: " ") }
 }

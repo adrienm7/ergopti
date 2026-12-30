@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
+const { nearestMergeBase } = require('../lib/host/merge-bases.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
@@ -212,9 +213,9 @@ function changedFiles() {
 			encoding: 'utf8',
 			env: isolatedGitEnv()
 		});
-	const base = git('merge-base', 'origin/dev', 'HEAD');
-	if (base.status !== 0) return null;
-	const changed = git('diff', '--name-only', base.stdout.trim());
+	const base = nearestMergeBase((args) => git(...args).stdout, 'origin/dev', 'HEAD');
+	if (base === '') return null;
+	const changed = git('diff', '--name-only', base);
 	return new Set(changed.stdout.split('\n').filter(Boolean));
 }
 

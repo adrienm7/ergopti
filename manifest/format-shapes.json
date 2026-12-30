@@ -6538,6 +6538,7 @@
 				"palette.enterByDay": ["number"],
 				"palette.glowInk": ["number"],
 				"palette.gray": ["number"],
+				"palette.grayOffer": ["number"],
 				"palette.languageFull": ["number"],
 				"palette.lightFrom": ["number"],
 				"palette.lightest": ["number"],

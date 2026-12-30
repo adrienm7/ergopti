@@ -49,6 +49,8 @@ final class AppModel: ObservableObject {
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
 	@Published var mode: Mode
+	/// The screen the app is on, which folding or turning the phone changes under it.
+	@Published private(set) var screen: Screen
 
 	init() {
 		do {
@@ -64,15 +66,17 @@ final class AppModel: ObservableObject {
 			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
-			#if DEBUG
+			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
 			previous = Store.previous(catalog)
 			self.settings = settings
-			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
-			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
+			let size = UIScreen.main.bounds.size
+			let screen = Screen(width: size.width, height: size.height)
+			self.screen = screen
+			mode = screen.mode(isSplit: settings.flag("split"))
 			if Store.hasDamagedSettings, !wasDamaged {
 				problem = Texts.Settings.damaged
 			}
@@ -81,7 +85,7 @@ final class AppModel: ObservableObject {
 		}
 	}
 
-	#if DEBUG
+	#if DEBUG || MEASURED
 		/// The settings a test asks for, « -settings » and what a file of settings holds; nil without it.
 		/// They replace those of before as an import does, so that what a test chose over the keys ends with it.
 		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
@@ -102,6 +106,15 @@ final class AppModel: ObservableObject {
 			try Store.save(picture: GroundView.prepared(photo))
 		}
 	#endif
+
+	/// Follows the screen. A phone that was folded or opened shows another keyboard, so the pages change the sizes of that
+	/// one; a phone that was only turned leaves the way the user picked.
+	func stand(on screen: Screen) {
+		guard screen != self.screen else { return }
+		let isOther = screen.isUnfolded != self.screen.isUnfolded
+		self.screen = screen
+		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
+	}
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
 
