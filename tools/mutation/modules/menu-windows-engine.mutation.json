@@ -342,7 +342,16 @@
 			"source": "Rows := Node is Map ? Node.Get(\"rows\", false) : false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "`Rows is Array` is asked next and neither false nor true is one, so an absent list raises the same named error."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Rows := Node is Map ? Node.Get(\"rows\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when the declaration is no Map: the next line asks `Rows is Array`, which true answers like false, and raises the same named error."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -373,7 +382,16 @@
 			"source": "Def := Statuses is Map ? Statuses.Get(Status, false) : false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "The default is only asked `is Array`, which true answers like false, and the same log line refuses the status."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Def := Statuses is Map ? Statuses.Get(Status, false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when no status Map was obtained, whether the provider row was not found or declares none: the next line asks `Def is Array`, which true answers like false, and refuses the status with the same log line."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1139,7 +1157,16 @@
 			"source": "Node := Root is Map ? Root.Get(\"dynamic_hotstring_families\", false) : false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The replacement is not a Map any more than false is, and the next line asks exactly `Node is Map`, so an absent declaration leaves the same empty node."
+			"occurrence": 1,
+			"reason": "The default is only asked `Node is Map` on the next line, which true answers like false, so no rows are read and the same named error is raised."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Node := Root is Map ? Root.Get(\"dynamic_hotstring_families\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when the manifest root is no Map: the next line asks `Node is Map`, which true answers like false, so no row is read and the same named error is raised."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1272,7 +1299,16 @@
 			"source": "Statuses := Owner is Map ? Owner.Get(\"status_rows\", false) : false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "The default is only asked `is Map` on the next line, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Statuses := Owner is Map ? Owner.Get(\"status_rows\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when no single visible provider row was found: the next line asks `Statuses is Map`, which true answers like false, so the status is refused the same way."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1774,15 +1810,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "Omitted readers are no Map in either spelling: every reader of them asks `is Map` first, and a snapshot of a plain text is admitted alike."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if !(TargetMenu is Menu) || !(PreviousChild is Menu) || !OwnersLive()",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "A destination that is no Menu is refused by OwnersLive on the same line, which compares the base of both menus with Menu.Prototype."
+			"reason": "Omitted readers are no Map in either spelling: every reader of them asks `is Map` before using them and logs none of their value, and a snapshot of a plain text is admitted alike."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1790,7 +1818,14 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 1,
-			"reason": "A row that GroupRow answers always carries its submenu, so the default of an absent one is never read."
+			"reason": "The default is only compared with the previous child, a Menu, from which true differs as false does; and a row that GroupRow answers always carries its submenu."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Supplied := Children.Has(Id) ? _MR_TemplateNativeChildren(Id, Children[Id]) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This is the value kept when the caller supplies no children for the list: the next line asks only `Supplied is Array`, which true answers like false, so the template is refused with the same false."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
