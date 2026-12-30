@@ -52,6 +52,10 @@ The model alone finds the first word as often as the mixed one in German (18.9 %
 and English (19.8 %), but fewer words in three. German gains most: its counts,
 learned from fewer sentences, are the weakest.
 
+The models stay in this repository: the npm package of the dictionary leaves
+them out (`files` of its `package.json`), and so do the phone language files,
+until an engine reads them.
+
 ## The maintainer's choices
 
 - A download of its own for each language, offered with the words of the
