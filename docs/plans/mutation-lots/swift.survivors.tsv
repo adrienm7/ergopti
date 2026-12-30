@@ -14,7 +14,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVHDReportCapture.swift	21	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVHDReportCapture.swift	21	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVHDReportCapture.swift	21	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/StoppedGuardian.swift	13	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift	173	uncovered	statement	presentUpdateFound( version: appcastItem.displayVersionString, stage: state.stage, userInitiated: state.userInitiated, informationOnly: appcastItem.isInformationOnlyUpdate, reply: reply)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/CopyHandover.swift	40	uncovered	string	"/usr/bin/open"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/CopyHandover.swift	65	uncovered	statement	LauncherLog.write("copy handover: shell \(shell.processIdentifier) opens \(path) once this launcher has ended")	
@@ -1158,7 +1157,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	178	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	180	survived	assignment	configuration.connectionProxyDictionary = ManagedProxyLookup.dictionary(route: [kCFProxyTypeKey as String: kCFProxyTypeNone as String])	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	185	survived	assignment	configuration.timeoutIntervalForRequest = remaining	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	188	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	189	survived	assignment	queue.name = "ErgoptiPlus.PACSource"	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	189	survived	string	"ErgoptiPlus.PACSource"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	194	uncovered	statement	refuse(.deadline)	

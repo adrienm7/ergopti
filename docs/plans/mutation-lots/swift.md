@@ -198,7 +198,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedRuntimeBootstrapStageOwner.swift`           | 56.81 % of 301  | 93       | 37            | 0       | this run |
 | `OwnedRuntimeCoreLaunchctl.swift`                 | 59.75 % of 323  | 92       | 38            | 0       | this run |
 | `OwnedRuntimeServiceLifecycleLock.swift`          | 64.46 % of 332  | 63       | 55            | 0       | this run |
-| `ManagedPACSource.swift`                          | 92.70 % of 315  | 14       | 9             | 1       | 30 Dec   |
+| `ManagedPACSource.swift`                          | 93.02 % of 315  | 13       | 9             | 1       | 30 Dec   |
 | `OwnedRuntimeInstalledPeerOwner.swift`            | 77.72 % of 377  | 73       | 11            | 0       | this run |
 | `UninstallWorker.swift`                           | 78.68 % of 380  | 31       | 50            | 0       | this run |
 | `OwnedRuntimePublisherIdentity.swift`             | 83.85 % of 384  | 48       | 14            | 0       | this run |
@@ -236,7 +236,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `UpdaterCommandRouter.swift`                      | 97.55 % of 163  | 3        | 1             | 0       | this run |
 | `EmbeddedChildActivity.swift`                     | 70.00 % of 10   | 0        | 3             | 0       | this run |
 | `EmbeddedFatalReport.swift`                       | 95.31 % of 64   | 2        | 1             | 0       | this run |
-| `StoppedGuardian.swift`                           | 66.67 % of 3    | 1        | 0             | 0       | 30 Dec   |
+| `StoppedGuardian.swift`                           | 100.00 % of 2   | 0        | 0             | 0       | 30 Dec   |
 | `LoginStartupWorker.swift`                        | 97.06 % of 68   | 1        | 1             | 0       | this run |
 | `CatalogUpdateUserDriver.swift`                   | 99.07 % of 107  | 0        | 1             | 0       | this run |
 | `LauncherConstants.swift`                         | 80.00 % of 5    | 1        | 0             | 0       | this run |
@@ -300,9 +300,9 @@ named after its sources. The counts are the lines of `swift.survivors.tsv`.
 
 Tests in new files; two small faults found and repaired, told at the end. Every
 equivalent of the configuration was judged by a second reader who tried to refute it.
-The six network files are at 86.69 % (2,344 dead of 2,704 judged), a provisional score:
-it was measured before the lane stopped counting false kills. Left on purpose,
-neither dead nor declared:
+The six network files are at 86.76 % (2,345 dead of 2,703 judged), measured again after the
+lane stopped counting false kills: none was hidden there. Left on purpose, neither dead nor
+declared:
 
 - **`ManagedHTTPWorker`**: what the system answers about proxies (170 to 390), the
   proof that a relay refused (578 to 588, 699 to 721, 904), certificate questions
@@ -320,6 +320,35 @@ neither dead nor declared:
 
 The name of the PAC queue (`ManagedPACSource`, 189) is only shown by a debugger; its two
 mutants stay open because an entry would quote the product's name.
+
+### Survivors that need Apple's code (network files)
+
+Expected from reading, not measured: only a run on a Mac says which mutants die. "Exists" is a
+test of the branch that Linux leaves out (`needs-mac-tests.json`); "to write" is a new one.
+The diagnostic lines of `ManagedHTTPWorker` (`managedHTTPFixtureStage`, `fputs`) are compiled
+for tests only and are left out of the table.
+
+| File                            | Lines                          | Apple's API                                                  | XCTest that should kill them                                                                                                                                                             |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ManagedHTTPWorker`             | 130 to 135, 372 to 385, 390    | `CFNetworkExecuteProxyAutoConfigurationScript`, run loop     | exists: `testActualCFNetworkPACPreservesHTTPPathAndOrderedNativeChoices` (the answer); to write: a script that throws, one that never answers in a short budget                          |
+| `ManagedHTTPWorker`             | 175, 183, 189 to 217, 223, 224 | `CFNetworkCopyProxiesForURL`                                 | exists: `testResolvedNativePACOwnsDiscoveryWithoutReadingForeignMetadata`, `testWPADUnresolvedNativeStateNeverFallsBackToInitialDirectOrFixedProxy`                                      |
+| `ManagedHTTPWorker`             | 184, 218, 309, 310             | the same                                                     | to write: as many choices as allowed pass, one more is refused, from the settings and from discovery                                                                                     |
+| `ManagedHTTPWorker`             | 228                            | the same, discovery                                          | exists: `testDHCPMetadataOwnsRealPACURLRoutesAndRefusesInvalidDiscoveryBeforeNetwork`                                                                                                    |
+| `ManagedHTTPWorker`             | 272 to 277                     | `SCDynamicStoreCopyDHCPInfo`, `SCDynamicStoreCopyValue`      | none: the answer is the network of the machine. A test would need the store to be passed in, a source change                                                                             |
+| `ManagedHTTPWorker`             | 587, 588, 705 to 718, 904      | `URLSession` through a proxy, `kCFErrorDomainCFNetwork`      | exists: `testRealNativeTLSFullURLPACOrderedFallbackAndOwnedClosure` (refused first proxy, then the second); to write: a proxy that closes after its answer must not lead to the next one |
+| `ManagedHTTPWorker`             | 699, 700, 713, 755             | proxy sign-in (407)                                          | exists: the same test, which asks only for a failure; to write: the reason said is `proxy`                                                                                               |
+| `ManagedHTTPWorker`             | 736 to 738                     | `URLSessionTaskMetrics`                                      | to write: through a real proxy, no second route once the first gave an answer or a body                                                                                                  |
+| `ManagedHTTPWorker`             | 745, 750, 757 to 774           | `SecTrust`, server certificate questions                     | exists: `testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal`                                                                                                                       |
+| `ManagedHTTPWorker`             | 893, 908                       | none                                                         | to write on any system if a route the policy refuses can be given; to be checked                                                                                                         |
+| `ManagedPACSource`              | 276 to 283                     | `SecTrust`                                                   | exists: `testRealPACSourceTrustAnchorsPreserveHostnameAndDowngradeRefusal`                                                                                                               |
+| `ManagedPACSource`              | 180                            | `URLSession` proxy settings                                  | to write: with a proxy in the system settings, the PAC is still fetched directly. It changes the settings of the Mac, so a hosted one only                                               |
+| `ManagedProxyRouteWorker`       | 62 to 83                       | `NWConnection`                                               | exists: `testNativeTcpProbeReachesListenerAndRetiresConnection`; to write: a closed port says no and does not wait for the whole budget                                                  |
+| `ManagedProxyRouteWorker`       | 127 to 135                     | `CFNetworkCopyProxiesForURL`                                 | to write: `run` with a static PAC prints `ROUTE direct` and gives 0                                                                                                                      |
+| `ManagedCertificateAuthorities` | 97 to 100                      | `SecTrustSetAnchorCertificates`, `SecTrustEvaluateWithError` | exists: `testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal`; to write: an empty list is refused, and an anchor of the system still counts beside an added one                     |
+| `ManagedBootstrapDownload`      | 55                             | `NSNumber.objCType`                                          | to write: `1.0` and a `Float` are refused as a size                                                                                                                                      |
+
+Left out, because no Apple answer decides them: races (PAC 156, 162, 213, 318), files changed
+between two looks (bootstrap 334 to 377, certificates 50 and 53).
 
 Learned here: Foundation for Linux keeps only the whole seconds of a timeout, so a
 transfer with less than one second left is refused at once and its test passes
