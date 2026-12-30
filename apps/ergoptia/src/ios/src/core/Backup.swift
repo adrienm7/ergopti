@@ -175,12 +175,12 @@ public struct Backup: Sendable {
 		return names[name] == nil ? (name, value) : nil
 	}
 
-	/// One « abréviation = texte » per line.
+	/// One « abréviation = texte » per line. The sign with its spaces ends the abbreviation, which may hold one: « => ».
 	private static func hotstrings(_ lines: String) -> [Settings.Own] {
 		lines.split(separator: "\n").compactMap { line in
-			guard let at = line.firstIndex(of: "=") else { return nil }
-			let trigger = line[..<at].trimmingCharacters(in: .whitespaces)
-			let output = line[line.index(after: at)...].trimmingCharacters(in: .whitespaces)
+			guard let sign = line.range(of: " = ") ?? line.range(of: "=") else { return nil }
+			let trigger = line[..<sign.lowerBound].trimmingCharacters(in: .whitespaces)
+			let output = line[sign.upperBound...].trimmingCharacters(in: .whitespaces)
 			return trigger.isEmpty || output.isEmpty
 				? nil : .init(trigger: trigger, output: output.replacingOccurrences(of: "\\n", with: "\n"))
 		}
