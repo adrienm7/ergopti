@@ -215,6 +215,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Next push of dev = land-15 joined with integration-17** (worktree rl2, branch land-16, pushed to `land-15`), hook running since 18:55; then batch-5.
 - [x] **Answers of the maintainer, 30 December 19:02 (multiple choice), no hyphen:** site addresses keep theirs; files, folders, check ids AND npm scripts all change. Settled by the orchestrator: archives, open branches, npm package names and names imposed by tools stay (exceptions listed by product-names, 4551b21b4e). Three commits by its tool, after the product names.
 - [ ] One night after the big landings: `record:check-scans -- --all` (at least 18 entries no longer match what their check reads).
+- [x] **Privacy text of the computers' clipboard history approved by the maintainer** (multiple choice, 30 December 19:03), as written on computers-clipboard d228e26cea. That branch is finished (round after batch-5; archive its session once it lands).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
