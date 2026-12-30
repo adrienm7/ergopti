@@ -2555,10 +2555,9 @@ local function _dispatch_event(ev, source)
 		end
 		local at_ms = _event_time_ms(ev)
 		-- A hold due before this event goes down before it.
+		local answering, answering_generation = _remapper, _remapper_generation
 		_tick_remapper(at_ms)
 		if not _running then return end
-		-- A callback of that hold may have taken the engine out: the event is
-		-- then the hand's, as with no engine.
 		local out, tap, binding, frame = nil, nil, nil, nil
 		local original_engine, original_generation, original_output = _remapper, _remapper_generation, _broker
 		local origin = _event_receipts[ev]
@@ -2577,7 +2576,13 @@ local function _dispatch_event(ev, source)
 			_buffer_dispatch = previous_buffer
 			if not called then error(rows,0) end
 			out,tap,binding,frame=rows,requested,selected,owned_frame
-			if _remapper.take_custody then custody = _remapper:take_custody() end
+			if _remapper == original_engine and _remapper.take_custody then custody = _remapper:take_custody() end
+		end
+		-- A callback of that hold, or of the engine's own answer, may have taken the
+		-- engine out: what it answered is nobody's, and the event is read again as
+		-- the hand's, or as the release of a press the engine had taken.
+		if not _armed_input and (_remapper ~= answering or _remapper_generation ~= answering_generation) then
+			return _dispatch_event(ev, source)
 		end
 		local consuming = _armed_input
 		if consuming and _input_ports.input_owner_state(consuming.issuer) == "consumed" then consuming.consumed = true end
