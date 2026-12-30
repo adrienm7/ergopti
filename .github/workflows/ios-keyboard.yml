@@ -55,7 +55,8 @@ jobs:
     if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
     # Apple silicon: on an Intel Mac the simulator was too slow for the UI tests to start.
     runs-on: macos-26
-    timeout-minutes: 75
+    # Two devices take 50 minutes; the figures, a release build and its openings, about 10 more.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -84,6 +85,7 @@ jobs:
           path: |
             apps/*/src/ios/out/shots/
             apps/*/src/ios/out/results/*.log
+            apps/*/src/ios/out/results/figures.json
           if-no-files-found: warn
           retention-days: 7
 

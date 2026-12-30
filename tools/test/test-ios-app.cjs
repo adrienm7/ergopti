@@ -18,6 +18,8 @@
  *    Android writes, stopped: only the job with Swift had said so.
  * 5. An app Xcode did not sign says nothing of the folder it shares: the tools that sign it
  *    for a free account would ask for none, and the settings would never reach the keyboard.
+ * 6. The opening, the keys and the memory were only in the log of a debug build, many times slower
+ *    than the one people receive: nobody had a figure to compare.
  * ==============================================================================
  */
 
@@ -33,6 +35,7 @@ const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
+const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -297,6 +300,78 @@ async function checkIcon() {
 	}
 }
 
+/** What a keyboard says of one opening, its memory first, as iOS stamps each line of its log. */
+const opened = (which, ground, milliseconds, [rest, most]) =>
+	[
+		'memory at start: 9000 KB, at most 9000 KB',
+		`memory shown: 12000 KB, at most ${most} KB`,
+		`opening ${which} over ${ground}: ${milliseconds} ms`,
+		`memory two seconds later: ${rest} KB, at most 12000 KB`
+	].map((line) => `2026-12-30 12:00:00.000 Df Keyboard[1:2] [app.keyboard:keyboard] ${line}`);
+const typed = (key, drawing) => [
+	`pace of key: ${key} ms, at most 9.5 ms, 5 times`,
+	`pace of drawing: ${drawing} ms, at most 4.0 ms, 12 times`
+];
+
+/** The figures of a run are read from the log of the keyboard, each with what was behind the keys. */
+function checkFigures() {
+	const log = [
+		...['a line of iOS', ...opened('first', 'color', 400, [20480, 30720]), ...typed('2.0', '1.0')],
+		...[...opened('again', 'color', 90, [20480, 20480]), ...typed('3.0', '1.5')],
+		...[...opened('again', 'color', 70, [20480, 20480]), ...typed('8.0', '1.2')],
+		...opened('again', 'color', 80, [21504, 20480]),
+		...[...opened('first', 'picture', 600, [40960, 51200]), ...typed('2.5', '3.0')],
+		...opened('again', 'picture', 120, [40960, 40960])
+	];
+	const figures = figuresOf(log.join('\n'));
+	assert.deepEqual(figures.color, {
+		first: { median: 400, slowest: 400, times: 1 },
+		again: { median: 80, slowest: 90, times: 3 },
+		key: { median: 3, slowest: 9.5, times: 15 },
+		drawing: { median: 1.2, slowest: 4, times: 36 },
+		memory: { rest: 20, most: 30 }
+	});
+	// What a keyboard says before it is drawn goes with its own opening, not with the one before.
+	assert.deepEqual(figures.picture.memory, { rest: 40, most: 50 });
+	assert.match(tableOf(figures), /^\| Later openings \| 80 ms, at most 90 ms \(3\) \| 120 ms, /m);
+	for (const [word, missing] of [
+		['opening first over picture', /over a picture for: first,/],
+		['pace of drawing', /over a color for: drawing$/],
+		['two seconds later', /over a color for: rest$/]
+	]) {
+		const without = log.filter((line) => !line.includes(word));
+		assert.throws(() => figuresOf(without.join('\n')), missing, word);
+	}
+	assert.throws(() => figuresOf(''), /no figure over a color/);
+	assert.throws(() => figuresOf('opening first over sand: 3 ms'), /unknown ground: sand/);
+}
+
+/** The keyboard says what those figures read, and the package people receive says nothing. */
+function checkMeasured() {
+	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
+	const [opening, pace, memory] = [
+		['src', 'keyboard', 'Opening.swift'],
+		['src', 'shared', 'Pace.swift'],
+		['src', 'keyboard', 'Memory.swift']
+	].map((parts) => read(...parts));
+	assert.match(opening, /"opening \\\(which, privacy: \.public\) over \\\(ground, .*\)\) ms"/);
+	assert.match(pace, /"pace of .* ms, at most .* ms, .* times"/);
+	assert.match(memory, /"memory .* KB, at most .* KB"/);
+	assert.match(
+		read('src', 'keyboard', 'KeyboardViewController.swift'),
+		/log\("two seconds later"\)/
+	);
+	for (const swift of [opening, pace, memory]) {
+		const free = swift.replace(/^\t*#if DEBUG \|\| MEASURED\n[^]*?^\t*#endif$/gm, '');
+		assert.doesNotMatch(free, /Store\.log/, 'only a build made for it writes in the log');
+	}
+	assert.match(read('tools', 'run-simulator.mjs'), /CONDITIONS=\$\(inherited\) MEASURED/);
+	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
+		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
+}
+
+checkFigures();
+checkMeasured();
 checkScope();
 checkPlan();
 checkJob();
