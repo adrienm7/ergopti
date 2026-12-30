@@ -248,10 +248,19 @@ const OWNERS = {
 	'linux/pre/half_b.lua': 'linux/pre/half_b.lua',
 	'linux/pre/name_a.lua': 'linux/new/a.lua',
 	'linux/pre/kept_a.lua': 'linux/pre/kept_a.lua',
+	'linux/pre/still_a.lua': 'linux/pre/still_a.lua',
 	'linux/both/x.lua': 'linux/b1/x.lua',
 	'macos/both/x.lua': 'macos/b2/x.lua',
 	'macos/both/y.lua': 'macos/b2/y.lua',
 	'macos/aa/one.lua': 'macos/cc/one.lua',
+	'linux/pre/kept_a.lua.txt': 'linux/new/kept_a.lua.txt',
+	'linux/fold/a.lua': 'linux/fold/a.lua',
+	'linux/folder.lua': 'linux/new/folder.lua',
+	'linux/away/a.lua': '_shared/zz/a.lua',
+	'linux/leave/fix_a.lua': '_shared/zz/fix_a.lua',
+	'linux/alike/x.lua': 'linux/al/x.lua',
+	'macos/alike/x.lua': 'macos/al/x.lua',
+	'_shared/aa/deep/z.json': '_shared/zz/deep/z.json',
 	'_shared/aa/x.json': '_shared/zz/x.json',
 	'_shared/lua/text/x.lua': '_shared/core/text/x.lua',
 	'_shared/lua/kept/y.lua': '_shared/kept/y.lua',
@@ -305,13 +314,50 @@ table(test, sections, [
 		toml('linux', '"pre/name_" = 1'),
 		'dir-split: pre/name_ => (split) (~/linux/pre/name_)'
 	],
-	['one whose files stay needs nothing', REQUIREMENTS, toml('linux', '"pre/kept_" = 1')],
+	['one whose files stay needs nothing', REQUIREMENTS, toml('linux', '"pre/still_" = 1')],
 	['one no file has needs nothing', REQUIREMENTS, toml('linux', '"pre/none_" = 1')],
 	[
 		'a scattered folder is refused',
 		REQUIREMENTS,
 		toml('linux', '"ss/" = 1'),
 		'dir-split: ss/ => (split) (~/linux/ss)'
+	],
+	[
+		'a folder that leaves the driver is refused',
+		REQUIREMENTS,
+		toml('linux', '"away/" = 1'),
+		'dir-split: away/ => (split) (~/linux/away)'
+	],
+	[
+		'so is a file',
+		REQUIREMENTS,
+		toml('linux', '"away/a.lua" = 1'),
+		'dir-split: away/a.lua => (split) (~/linux/away/a.lua)'
+	],
+	[
+		'so is the start of a name',
+		REQUIREMENTS,
+		toml('linux', '"leave/fix_" = 1'),
+		'dir-split: leave/fix_ => (split) (~/linux/leave/fix_)'
+	],
+	[
+		'so is a retired file',
+		REQUIREMENTS,
+		toml('linux', '"gone/g.lua" = 1'),
+		'dir-split: gone/g.lua => (split) (~/linux/gone/g.lua)'
+	],
+	['a file that stays needs nothing', REQUIREMENTS, toml('linux', '"pre/kept_a.lua" = 1')],
+	['whatever starts like it', REQUIREMENTS, toml('linux', '"fold/" = 1', '"fol/" = 1')],
+	[
+		'a key of the shared tree’s name is still the driver’s',
+		REQUIREMENTS,
+		toml('linux', '"aa/x.json" = 1', '"aa/deep/" = 1')
+	],
+	[
+		'a line two drivers spell alike is written once',
+		REQUIREMENTS,
+		`${toml('linux', '"alike/" = 1')}\n${toml('macos', '"alike/" = 1')}`,
+		'lua-module-quoted: "alike/" = 1 => "al/" = 1 (~/linux/alike)'
 	],
 	['a folder that stays needs nothing', REQUIREMENTS, toml('linux', '"none/" = 1')],
 	[

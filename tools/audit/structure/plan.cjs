@@ -2934,65 +2934,50 @@ function scanFile(file, text, ctx) {
 	// DRIVER_SECTION_FILES): a bare folder there is never the shared one, and
 	// each key line follows its own driver's moves.
 	if (Edits.DRIVER_SECTION_FILES.some((e) => e.file === file)) {
-		const keys = new Set();
-		{
-			let inDriver = false;
-			for (const line of text.split('\n')) {
-				const section = line.match(/^\[detection\.(\w+)\./);
-				if (section) inDriver = Census.DRIVERS.includes(section[1]);
-				else if (/^\[/.test(line)) inDriver = false;
-				const key = inDriver && line.match(/^\s*"([\w./-]+)"\s*=/);
-				if (key) keys.add(key[1].replace(/\/$/, ''));
-			}
+		const entries = [];
+		let driver;
+		for (const line of text.split('\n')) {
+			const section = line.match(/^\[(?:detection\.(\w+)\.)?/);
+			if (section) driver = section[1];
+			const key = line.match(/^(\s*")([\w./-]+)("\s*=)/);
+			if (key && Census.DRIVERS.includes(driver)) entries.push({ line, key, driver });
 		}
 		// The plan's own readings of those keys resolve them against the
 		// shared tree; the key lines below resolve them against their driver.
-		const kept = rows.filter((r) => !keys.has(r.old.replace(/\/$/, '')));
-		rows.length = 0;
-		rows.push(...kept);
+		const named = new Set(entries.map(({ key }) => key[2].replace(/\/$/, '')));
+		rows.splice(0, rows.length, ...rows.filter((row) => !named.has(row.old)));
 		const respelled = new Map();
-		let driver = null;
-		for (const line of text.split('\n')) {
-			const section = line.match(/^\[detection\.(\w+)\./);
-			if (section) driver = Census.DRIVERS.includes(section[1]) ? section[1] : null;
-			else if (/^\[/.test(line)) driver = null;
-			const key = driver && line.match(/^(\s*")([\w./-]+)("\s*=)/);
-			if (!key) continue;
-			const prefix = `${PREFIX}${driver}/${key[2]}`;
-			const folder = key[2].endsWith('/');
-			const repo = folder ? prefix.slice(0, -1) : prefix;
-			const moved = folder ? byRepoDir.get(repo) : byRepoPath.get(repo);
-			let next = null;
-			if (moved === SPLIT) next = null;
-			else if (moved) next = `${moved.slice(`${PREFIX}${driver}/`.length)}${folder ? '/' : ''}`;
-			else if (!folder && !EXISTING.has(repo)) {
+		for (const { line, key, driver: owner } of entries) {
+			const root = `${PREFIX}${owner}`;
+			const slash = key[2].endsWith('/') ? '/' : '';
+			const repo = `${root}/${key[2].slice(0, key[2].length - slash.length)}`;
+			let next = newBelow(root, repo);
+			if (!moveOf(repo)) {
+				if (slash || EXISTING.has(repo)) continue;
 				// A file-name prefix ("adapters/managed_ollama_"): it follows when
 				// every file it selects moves to one folder with its name kept.
-				const dir = path.posix.dirname(repo);
-				const base = path.posix.basename(repo);
-				const targets = new Set();
-				for (const p of EXISTING)
-					if (path.posix.dirname(p) === dir && path.posix.basename(p).startsWith(base)) {
-						const t = byRepoPath.get(p);
-						targets.add(
-							t ? `${path.posix.dirname(t)}|${path.posix.basename(t).startsWith(base)}` : 'stays'
-						);
-					}
-				if (targets.size === 1 && !targets.has('stays')) {
-					const [only] = targets;
-					const [newDir, sameName] = only.split('|');
-					if (sameName === 'true') next = `${newDir.slice(`${PREFIX}${driver}/`.length)}/${base}`;
-					else next = null;
-				} else if (targets.size > 1 || (targets.size === 1 && !targets.has('stays'))) next = null;
-				else continue;
-			} else continue;
-			const line2 = `${key[1]}${next}${key[3]}${line.slice(key[0].length)}`;
-			if (next === null || (respelled.has(line) && respelled.get(line) !== line2)) {
+				const start = path.posix.basename(repo);
+				const homes = new Set(
+					[...EXISTING]
+						.filter((p) => p.startsWith(repo) && !p.slice(repo.length).includes('/'))
+						.map((p) => {
+							const target = moveOf(p) || p;
+							const kept = path.posix.basename(target).startsWith(start);
+							return kept ? `${path.posix.dirname(target)}/${start}` : null;
+						})
+				);
+				if (homes.size === 0 || (homes.size === 1 && homes.has(repo))) continue;
+				const [home] = homes;
+				next =
+					homes.size === 1 && home?.startsWith(`${root}/`) ? home.slice(root.length + 1) : null;
+			}
+			const fresh = `${key[1]}${next}${slash}${key[3]}${line.slice(key[0].length)}`;
+			if (next === null || (respelled.has(line) && respelled.get(line) !== fresh)) {
 				add('dir-split', key[2], '(split)', { oldRepo: repo });
 				continue;
 			}
-			respelled.set(line, line2);
-			if (line2 !== line) add('lua-module-quoted', line, line2, { oldRepo: repo });
+			respelled.set(line, fresh);
+			add('lua-module-quoted', line, fresh, { oldRepo: repo });
 		}
 	}
 	// A file whose path literals are synthetic coordinates (edits.cjs
