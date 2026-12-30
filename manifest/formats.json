@@ -330,6 +330,11 @@
 			}
 		},
 		{
+			"id": "dictionary-next-word-model",
+			"files": ["{dictionary.package}/catalog/languages/*/next_word.json"],
+			"version": 1
+		},
+		{
 			"id": "dictionary-dictionaries-sources",
 			"files": ["{dictionary.package}/catalog/common/dictionaries/sources.json"],
 			"version": 1
