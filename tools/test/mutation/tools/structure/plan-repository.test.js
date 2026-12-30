@@ -150,8 +150,8 @@ test('each row says what kind of file it is in', () => {
 	const { plan, context } = planWorld(MOVES);
 	const category = (file) => plan.scanFile(long(file), long(NAMED), context)[0]?.category;
 	for (const [file, expected] of [
-		['.github/workflows/ci.yml', 'ci-workflow'],
-		['x/.github/workflows/ci.yml', 'other'],
+		['{github.workflows}/ci.yml', 'ci-workflow'],
+		['x/{github.workflows}/ci.yml', 'other'],
 		['{tools}/build/linux-manifest.txt', 'packaging-manifest'],
 		['{tools}/build/deep/Manifest.cjs', 'packaging-manifest'],
 		['x/manifest/paths.json', 'packaging-manifest'],

@@ -36,7 +36,7 @@ const at = (treePath) => `${TREES_REL}/${treePath}`;
 // their anchor of the paths manifest: « {tools}/x.cjs ».
 const TREES = at('');
 const long = (text) =>
-	text.replaceAll('~/', TREES).replace(/\{(tools|docs)\}/g, (_, id) => rel(id));
+	text.replaceAll('~/', TREES).replace(/\{(tools|docs|github\.workflows)\}/g, (_, id) => rel(id));
 
 // What the plan reads to tell a module name from a setting or a text.
 const KEYS_GENERATOR = rel('tools.codegen', 'settings', 'codegen-config-keys.cjs');
