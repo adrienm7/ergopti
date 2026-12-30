@@ -87,6 +87,8 @@ moves('the remap folder of the macOS platform splits between tap-hold and the ke
 });
 
 moves('the keymap module splits between the layouts, the expander and the owners it names', {
+	'macos/modules/keymap/layout': 'macos/layouts/engine/layout',
+	'macos/modules/keymap/llm/x.lua': 'macos/hotstrings/engine/expander/llm/x.lua',
 	'macos/modules/keymap/init.lua': 'macos/hotstrings/engine/expander/init.lua',
 	'macos/modules/keymap/zzz.lua': 'macos/hotstrings/engine/expander/zzz.lua',
 	'macos/modules/keymap/registry.lua': 'macos/hotstrings/engine/expander/registry.lua',
@@ -127,6 +129,7 @@ stays('a module no table knows stays for review', [
 ]);
 
 moves('a window goes to the ui folder of its feature', {
+	'windows/ui/test_changelog/x.ahk': 'windows/core/ui/ui/test_changelog/x.ahk',
 	'windows/ui/changelog/bridge.ahk': 'windows/updater/ui/changelog/bridge.ahk',
 	'windows/ui/tooltip.ahk': 'windows/core/ui/ui/tooltip.ahk',
 	'windows/ui/zzz/x.ahk': 'windows/core/ui/ui/zzz/x.ahk',
@@ -225,6 +228,7 @@ stays('test files that name no layer and no feature keep their place', [
 ]);
 
 moves('a file split out of a crowded folder is found by its name', {
+	'windows/infra/config/nullconfig_save.ahk': 'windows/settings/engine/nullconfig_save.ahk',
 	'windows/infra/metrics/keystats_walker.ahk': 'windows/metrics/engine/walker/keystats_walker.ahk',
 	'windows/infra/metrics/my_keystats_walker.ahk': 'windows/metrics/engine/my_keystats_walker.ahk',
 	'windows/infra/config/config_migrate.test.ahk':
@@ -245,6 +249,11 @@ moves('a folder entry point is never split away from its folder', {
 });
 
 stays('a file already in its feature folder is never moved twice', [
+	'windows/platform/native/a.c',
+	'windows/platform/desktop_focus/x.ahk',
+	'windows/tests/unit/platform/native/test_x.ahk',
+	'windows/tests/fixtures/platform/native/x.json',
+	'_shared/tap_hold/engine/x.ahk',
 	'windows/core/logger/x.ahk',
 	'windows/platform/input/x.ahk',
 	'windows/ai/x.ahk',
@@ -261,6 +270,7 @@ stays('a file already in its feature folder is never moved twice', [
 ]);
 
 moves('the shared Lua sources join the engine of their feature', {
+	'_shared/lua/test_updater/x.lua': '_shared/updater/engine/test_updater/x.lua',
 	'_shared/lua/keymap/rows.lua': '_shared/layouts/engine/rows.lua',
 	'_shared/lua/dynamic_hotstrings/date.lua': '_shared/hotstrings/engine/dynamic/date.lua',
 	'_shared/lua/hotstring_engine/trie.lua': '_shared/hotstrings/engine/matcher/trie.lua',
@@ -308,6 +318,7 @@ moves('the shared sources of other languages join the feature they serve', {
 });
 
 stays('the shared pages and what no table knows keep their place', [
+	'_shared/data/test_timings/x.json',
 	'_shared/ui/changelog/x.js',
 	'_shared/lua/test_support/x.lua',
 	'_shared/lua/tests/x.lua',

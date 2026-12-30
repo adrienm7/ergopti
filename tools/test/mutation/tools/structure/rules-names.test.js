@@ -26,6 +26,9 @@ function names(title, rows) {
 }
 
 names('a prefix that repeats the feature, its singular or a synonym goes', {
+	'ai/engine/ai_store.lua': 'store.lua',
+	'core/timing/engine/timing_store.lua': 'store.lua',
+	'core/i18n/engine/locale_store.lua': 'store.lua',
 	'metrics/engine/metrics_store.lua': 'store.lua',
 	'metrics/engine/keystats_store.ahk': 'store.ahk',
 	'metrics/engine/keystat_store.ahk': 'store.ahk',
@@ -46,6 +49,7 @@ names('a prefix that repeats a folder on the way goes, the longest first', {
 });
 
 names('a prefix that says something new stays', {
+	'menu/ui/men_rows.lua': 'men_rows.lua',
 	'metrics/engine/engine_store.lua': 'engine_store.lua',
 	'metrics/engine/healthcheck_x1.lua': 'healthcheck_x1.lua',
 	'metrics/engine/store_metrics.lua': 'store_metrics.lua',
