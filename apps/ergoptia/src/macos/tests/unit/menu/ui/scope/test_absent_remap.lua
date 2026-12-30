@@ -57,11 +57,11 @@ helpers.describe("the menu without a remap engine", function()
 		for _, name in ipairs({ "reset_to_defaults", "restore_settings" }) do
 			local accepted, reason = absent[name]({}, unused)
 			helpers.assert_eq(accepted, false)
-			helpers.assert_contains(reason, "did not load")
+			helpers.assert_eq(reason, "remap_engine_not_loaded")
 		end
 		local snapshot, reason = absent.snapshot_settings()
 		helpers.assert_nil(snapshot)
-		helpers.assert_contains(reason, "did not load")
+		helpers.assert_eq(reason, "remap_engine_not_loaded")
 	end)
 
 	helpers.it("shows neither tap-holds nor key combinations, and says why in the log", function()
