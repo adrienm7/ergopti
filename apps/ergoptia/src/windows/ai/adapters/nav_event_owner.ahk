@@ -2756,7 +2756,7 @@ _LLM_NavEventOwnerCaptureDigitSource() {
 						|| !(Row.Get("scan", "") is Integer) || Row["scan"] != Scan
 						|| !(Row.Get("digit", 0) is String) || !RegExMatch(Row["digit"], "^[0-9]$")
 						|| !(Row.Get("down", 0) is BoundFunc) || !(Row.Get("up", 0) is BoundFunc)
-						|| !(Row.Get("criterion", 0) is String) || Row["criterion"] == ""
+						|| !(Row.Get("criterion", 0) is Func)
 						|| !(Row.Get("input_level", "") is Integer) || Row["input_level"] != 2
 						|| !(Row.Get("metadata_only", "") is Integer) || Row["metadata_only"] != true
 					throw ValueError("The original direct-digit binding was not captured completely.")

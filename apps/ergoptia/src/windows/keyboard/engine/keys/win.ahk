@@ -43,16 +43,6 @@ _WinHoldModKey() {
 ; ===========================================
 ; ===========================================
 
-; Held as Win, the key keeps its native Win on the physical edge, as Left Ctrl
-; does (native-modifier-passthrough-race): Win+E, Win+arrows and Win+Shift+S
-; reach the system with the key itself, never a synthetic Win a hotkey thread
-; sends late. No closing #HotIf: 12.2 opens its own context next, which keeps
-; this file within its binding-line ratchet.
-#HotIf _WinHoldModKey() == "LWin" and not LayerEnabled
-~*$SC15B:: _WinHandleHold(true)
-#HotIf TapHoldHoldModifier(TapHold, "win") != "" and _WinHoldModKey() != "LWin" and not LayerEnabled
-*$SC15B:: _WinHandleHold(false)
-
 ; Own one Win press held as a modifier, then dispatch its tap.
 ; @param PhysicalModifierPassthrough {Boolean} True: the press reached the
 ;        system (~) and is the whole hold, so the owner presses nothing.
@@ -81,32 +71,11 @@ _WinHandleHold(PhysicalModifierPassthrough) {
 ; ========================================
 ; ========================================
 
-#HotIf TapHoldHoldLayer(TapHold, "win") != "" and TapHoldHoldModifier(TapHold, "win") == "" and not LayerEnabled
-*$SC15B:: {
+_WinOnHoldLayerVariant(ThisHotkey) {
 	Result := TapHoldOwnImmediateLayer("win", "LWin", TapHoldDuration(TapHold, "win"))
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("win"))
 		_WinDispatch()
 }
-#HotIf
-
-
-
-
-
-
-
-; ==========================================================
-; ==========================================================
-; ======= 12.3) Tap-only (hold=none, tap action set) =======
-; ==========================================================
-; ==========================================================
-
-; Fire immediately on key-down — no KeyWait or A_PriorKey guard needed since
-; there is no hold behaviour. No ~ needed: Win tap action suppresses Start menu
-; by intercepting the key entirely (no passthrough required).
-#HotIf TapHoldTapAction(TapHold, "win") != "" and TapHoldHoldModifier(TapHold, "win") == "" and TapHoldHoldLayer(TapHold, "win") == "" and not LayerEnabled
-*SC15B:: _WinDispatch()
-#HotIf
 
 
 
@@ -124,23 +93,30 @@ _WinDispatch() {
 	_TapHoldFireAction("win")
 }
 
-
-
-
-
-
-
-; =====================================
-; =====================================
-; ======= 12.5) Own auto-repeat =======
-; =====================================
-; =====================================
-
-; The key's own auto-repeat while an owner holds its suppressed press. Under
-; a layer hold no variant above is eligible any more, and the navigation layer
-; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
-; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
-; (see TapHoldPressIsOwned).
-#HotIf TapHoldPressIsOwned("win")
-*SC15B:: return
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+WinHotkeys() {
+	; Held as Win, the key keeps its native Win on the physical edge, as Left Ctrl
+	; does (native-modifier-passthrough-race): Win+E, Win+arrows and Win+Shift+S
+	; reach the system with the key itself, never a synthetic Win a hotkey thread
+	; sends late. No closing #HotIf: 12.2 opens its own context next, which keeps
+	; this file within its binding-line ratchet.
+	Keys := CreatedHotkeys((ThisHotkey) => _WinHoldModKey() == "LWin" and not LayerEnabled)
+	Keys.Create("~*$SC15B", (ThisHotkey) => _WinHandleHold(true))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "win") != "" and _WinHoldModKey() != "LWin" and not LayerEnabled)
+	Keys.Create("*$SC15B", (ThisHotkey) => _WinHandleHold(false))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "win") != "" and TapHoldHoldModifier(TapHold, "win") == "" and not LayerEnabled)
+	Keys.Create("*$SC15B", _WinOnHoldLayerVariant)
+	; Fire immediately on key-down — no KeyWait or A_PriorKey guard needed since
+	; there is no hold behavior. No ~ needed: Win tap action suppresses Start menu
+	; by intercepting the key entirely (no passthrough required).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "win") != "" and TapHoldHoldModifier(TapHold, "win") == "" and TapHoldHoldLayer(TapHold, "win") == "" and not LayerEnabled)
+	Keys.Create("*SC15B", (ThisHotkey) => _WinDispatch())
+	; The key's own auto-repeat while an owner holds its suppressed press. Under
+	; a layer hold no variant above is eligible any more, and the navigation layer
+	; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
+	; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
+	; (see TapHoldPressIsOwned).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("win"))
+	Keys.Create("*SC15B", (ThisHotkey) => 0)
+}

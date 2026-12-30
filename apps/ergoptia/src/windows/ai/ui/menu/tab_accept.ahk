@@ -82,46 +82,6 @@ _LLM_Menu_CommitNavMutation(Context, MutateFn, Port := 0) {
 ; ===============================================
 ; ===============================================
 
-; The physical Tab that accepts a prediction is not declared here: see the
-; module header and keyboard/engine/keys/tab.ahk (8.5).
-;
-; These hotkeys own the cycle: while the native owner routes a multi-slot
-; prediction, they move its marker and swallow the chord, so the caret never
-; moves in the application behind the tooltip (macOS consumes the arrows the
-; same way). Windows calls the most recently installed keyboard hook first, and
-; AutoHotkey reinstalls its own around every SendInput, so this hook runs before
-; or after the native owner's depending on what was typed last. The native owner
-; therefore never cycles: its cycle routes are parked on a key no keyboard has
-; (ai/adapters/nav_event_owner.ahk), and each press moves the marker exactly
-; once in either order (llm-nav-cycle-windows). The wildcard lets one hotkey
-; serve every configured modifier; the criterion demands the exact chord of the
-; committed plan. #InputLevel 1 is the native routes' own level: both take
-; physical input and AutoHotkey output above it. AutoHotkey resolves each arrow
-; by scan code (SC148, SC150, SC14B, SC14D). Naming an arrow would lose
-; to the registry emulation's dead-key reset on the same scan-code identity.
-;
-; Shift+Tab is the footer's other chord, whatever nav_modifiers holds: the left
-; Shift steps back and the right one forward, as on macOS, with no other
-; modifier. The physical Tab is its scan code, SC00F (keyboard/engine/keys/tab.ahk).
-; A side-specific Shift is the most specific SC00F hotkey under that Shift, so
-; the hook resolves the chord here first and falls back to the Tab key's other
-; owners, which keep every other Shift+Tab, when the criterion refuses it.
-#InputLevel 1
-#HotIf LLM_Menu_NavCycleChordIsOwned("Up")
-*SC148:: LLM_Menu_NavCycleChord("Up")
-#HotIf LLM_Menu_NavCycleChordIsOwned("Down")
-*SC150:: LLM_Menu_NavCycleChord("Down")
-#HotIf LLM_Menu_NavCycleChordIsOwned("Left")
-*SC14B:: LLM_Menu_NavCycleChord("Left")
-#HotIf LLM_Menu_NavCycleChordIsOwned("Right")
-*SC14D:: LLM_Menu_NavCycleChord("Right")
-#HotIf LLM_Menu_NavShiftTabIsOwned("LShift")
-<+SC00F:: LLM_Menu_NavShiftTabCycle("LShift")
-#HotIf LLM_Menu_NavShiftTabIsOwned("RShift")
->+SC00F:: LLM_Menu_NavShiftTabCycle("RShift")
-#HotIf
-#InputLevel 0
-
 ; Cycle routes of the committed plan (entries 1 and 2) by key, with the scan
 ; code the wildcard hotkey above resolves the key to and the slot step it moves.
 global LLM_NAV_CYCLE_ROUTES := Map(
@@ -791,4 +751,45 @@ _LLM_Nav_Jump(idx) {
 	if (idx > slots.Length)
 		return
 	LLM_Tooltip_SetActiveIdx(idx)
+}
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+TabAcceptHotkeys() {
+	; The physical Tab that accepts a prediction is not declared here: see the
+	; module header and keyboard/engine/keys/tab.ahk (8.5).
+	;
+	; These hotkeys own the cycle: while the native owner routes a multi-slot
+	; prediction, they move its marker and swallow the chord, so the caret never
+	; moves in the application behind the tooltip (macOS consumes the arrows the
+	; same way). Windows calls the most recently installed keyboard hook first, and
+	; AutoHotkey reinstalls its own around every SendInput, so this hook runs before
+	; or after the native owner's depending on what was typed last. The native owner
+	; therefore never cycles: its cycle routes are parked on a key no keyboard has
+	; (ai/adapters/nav_event_owner.ahk), and each press moves the marker exactly
+	; once in either order (llm-nav-cycle-windows). The wildcard lets one hotkey
+	; serve every configured modifier; the criterion demands the exact chord of the
+	; committed plan. #InputLevel 1 is the native routes' own level: both take
+	; physical input and AutoHotkey output above it. AutoHotkey resolves each arrow
+	; by scan code (SC148, SC150, SC14B, SC14D). Naming an arrow would lose
+	; to the registry emulation's dead-key reset on the same scan-code identity.
+	;
+	; Shift+Tab is the footer's other chord, whatever nav_modifiers holds: the left
+	; Shift steps back and the right one forward, as on macOS, with no other
+	; modifier. The physical Tab is its scan code, SC00F (keyboard/engine/keys/tab.ahk).
+	; A side-specific Shift is the most specific SC00F hotkey under that Shift, so
+	; the hook resolves the chord here first and falls back to the Tab key's other
+	; owners, which keep every other Shift+Tab, when the criterion refuses it.
+	Keys := CreatedHotkeys((ThisHotkey) => LLM_Menu_NavCycleChordIsOwned("Up"), 1)
+	Keys.Create("*SC148", (ThisHotkey) => LLM_Menu_NavCycleChord("Up"))
+	Keys := CreatedHotkeys((ThisHotkey) => LLM_Menu_NavCycleChordIsOwned("Down"), 1)
+	Keys.Create("*SC150", (ThisHotkey) => LLM_Menu_NavCycleChord("Down"))
+	Keys := CreatedHotkeys((ThisHotkey) => LLM_Menu_NavCycleChordIsOwned("Left"), 1)
+	Keys.Create("*SC14B", (ThisHotkey) => LLM_Menu_NavCycleChord("Left"))
+	Keys := CreatedHotkeys((ThisHotkey) => LLM_Menu_NavCycleChordIsOwned("Right"), 1)
+	Keys.Create("*SC14D", (ThisHotkey) => LLM_Menu_NavCycleChord("Right"))
+	Keys := CreatedHotkeys((ThisHotkey) => LLM_Menu_NavShiftTabIsOwned("LShift"), 1)
+	Keys.Create("<+SC00F", (ThisHotkey) => LLM_Menu_NavShiftTabCycle("LShift"))
+	Keys := CreatedHotkeys((ThisHotkey) => LLM_Menu_NavShiftTabIsOwned("RShift"), 1)
+	Keys.Create(">+SC00F", (ThisHotkey) => LLM_Menu_NavShiftTabCycle("RShift"))
 }

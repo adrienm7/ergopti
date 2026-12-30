@@ -23,9 +23,6 @@
 
 #Requires AutoHotkey v2.0
 
-
-
-
 ToggleCapsWord() {
 	CapsWordActivationToggle()
 }
@@ -38,13 +35,15 @@ UpdateCapsLockLED() {
 	CapsWordSyncLed()
 }
 
-; Space and Enter send their key themselves, at level 0, which the auto-off
-; InputHook does not see: while their delimiter is checked they end CapsWord
-; here. Unchecked, the criterion fails and the key stays native.
-#HotIf CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey("space")
-SC039:: CapsWordAutoOffNativeKey("Space")
-
-; Big Enter key
-#HotIf CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey("enter")
-SC01C:: CapsWordAutoOffNativeKey("Enter")
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+CapswordHotkeys() {
+	; Space and Enter send their key themselves, at level 0, which the auto-off
+	; InputHook does not see: while their delimiter is checked they end CapsWord
+	; here. Unchecked, the criterion fails and the key stays native.
+	Keys := CreatedHotkeys((ThisHotkey) => CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey("space"))
+	Keys.Create("SC039", (ThisHotkey) => CapsWordAutoOffNativeKey("Space"))
+	; Big Enter key
+	Keys := CreatedHotkeys((ThisHotkey) => CapsWordEnabled and CapsWordAutoOffEndsOnNativeKey("enter"))
+	Keys.Create("SC01C", (ThisHotkey) => CapsWordAutoOffNativeKey("Enter"))
+}

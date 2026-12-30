@@ -1,0 +1,4 @@
+{
+	"hotkey": { "key": "sc01f", "means": 105 },
+	"tapHold": { "key": "sc03a", "tap": 8, "held": 9, "holdMs": 600 }
+}

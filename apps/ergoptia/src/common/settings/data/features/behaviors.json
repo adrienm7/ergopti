@@ -64,7 +64,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
 			"symbol": "DeadKey(Mapping)",
-			"sha256": "157501ce115364ab7288c399fbee17ee8ca898518e7fdaae69cfc1ecc962618b"
+			"sha256": "5acf3d4f9b5aa854bde0fc8bd555cbaca6c78ea4a8006504bb4ee9feeaa4c87a"
 		},
 		{
 			"id": "windows-dead-registry",

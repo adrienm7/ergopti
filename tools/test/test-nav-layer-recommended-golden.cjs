@@ -41,6 +41,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const { hotkeysAsDeclared } = require('../lib/drivers/created-hotkeys.cjs');
 const {
 	loadContext,
 	loadLayers,
@@ -210,7 +211,7 @@ const SPECIAL_CASES = [{ token: '_LAltIsBackspaceLayer()', label: '*SC038' }];
 
 // AutoHotkey sources carry a UTF-8 BOM; drop it before the first label is read.
 const BOM = String.fromCharCode(0xfeff);
-const ahkSource = fs.readFileSync(NAV_LAYER_AHK, 'utf8');
+const ahkSource = hotkeysAsDeclared(fs.readFileSync(NAV_LAYER_AHK, 'utf8'));
 const lines = (ahkSource.startsWith(BOM) ? ahkSource.slice(1) : ahkSource)
 	.split(/\r?\n/)
 	.map(stripComment);

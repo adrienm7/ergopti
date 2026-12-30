@@ -54,21 +54,10 @@ _LShiftHandleHold(PhysicalModifierPassthrough) {
 		_LShiftDispatch()
 }
 
-; When Shift is configured to remain Shift, let the physical edge reach the OS
-; before this thread runs. That edge makes even a 4 ms Shift+key chord eligible
-; for other AHK hotkeys without waiting for a synthetic modifier injection.
-#HotIf _LShiftHoldModKey() == "LShift" and not LayerEnabled
-~*$SC02A:: _LShiftHandleHold(true)
-#HotIf TapHoldHoldModifier(TapHold, "left_shift") != "" and _LShiftHoldModKey() != "LShift" and not LayerEnabled
-*$SC02A:: _LShiftHandleHold(false)
-#HotIf
-
 ; Gate: any configured tap action activates the handler.
 ; The hold behaviour (Shift staying Shift) is provided by the OS passthrough
 ; via the ~ prefix — no explicit hold logic is needed here.
-#HotIf TapHoldTapAction(TapHold, "left_shift") != "" and TapHoldHoldModifier(TapHold, "left_shift") == "" and TapHoldHoldLayer(TapHold, "left_shift") == "" and not LayerEnabled
-~*$SC02A::
-{
+_LshiftLctrlOnLSHIFTANDLCTRL(ThisHotkey) {
 	Alone := !ShortcutSequencesUnderPartner("left_shift")
 	; Pressed alone, the Shift still taps up to the lone tap window.
 	DurationSec := TapHoldTapMaxMs("left_shift", TapHoldDuration(TapHold, "left_shift")) / 1000
@@ -96,7 +85,6 @@ _LShiftHandleHold(PhysicalModifierPassthrough) {
 		LoggerDebug("TapHoldLShift", "LShift tap dispatch blocked after release on '{1}'.", A_PriorKey)
 	}
 }
-#HotIf
 
 ; Dispatch the configured tap action for LShift.
 _LShiftDispatch() {
@@ -133,27 +121,6 @@ _LCtrlHandleHold(PhysicalModifierPassthrough) {
 		and TapHoldPriorKeyIsSelf("left_ctrl") and CapsUp and AltUp and Alone)
 		_LCtrlDispatch()
 }
-
-; Keep native Ctrl on the physical edge that Windows and applications already
-; own. Replacing it with a synthetic modifier can release Ctrl before a later
-; injected key arrives, as Windows clipboard history does after Enter/click.
-#HotIf _LCtrlHoldModKey() == "LCtrl" and not LayerEnabled
-~*$SC01D:: _LCtrlHandleHold(true)
-#HotIf TapHoldHoldModifier(TapHold, "left_ctrl") != "" and _LCtrlHoldModKey() != "LCtrl" and not LayerEnabled
-*$SC01D:: _LCtrlHandleHold(false)
-#HotIf
-
-; ~*$SC01D: ~ passes LCtrl through to the OS during KeyWait so Ctrl+X combos
-; still work. * keeps the tap under a modifier held before LCtrl. $ prevents
-; keyboard-hook re-entry. AltGr's fake LCtrl reaches this block first on a
-; standard AltGr layout (see the header); the prior-key guard and the activity
-; tracker keep its tap from firing.
-; A_PriorKey == "LControl" guard: blocks the tap when another key was pressed
-; during the hold window (combo use), while still allowing intentional taps.
-; KS_IsUp guards: prevent spurious tap on CapsLock+LCtrl or LAlt+LCtrl release.
-#HotIf TapHoldTapAction(TapHold, "left_ctrl") != "" and TapHoldHoldModifier(TapHold, "left_ctrl") == "" and TapHoldHoldLayer(TapHold, "left_ctrl") == "" and not LayerEnabled
-~*$SC01D:: _LCtrlHandleTapOnly()
-#HotIf
 
 _LCtrlHandleTapOnly() {
 	_TH_TakeAltGrPress("left_ctrl") ; a mark an unfinished press left
@@ -195,27 +162,42 @@ _LCtrlDispatch() {
 	_TapHoldFireAction("left_ctrl")
 }
 
-
-
-
-
-
-
-; ====================================
-; ====================================
-; ======= 3.2) Own auto-repeat =======
-; ====================================
-; ====================================
-
-; The key's own auto-repeat while an owner holds its suppressed press. Under
-; a layer hold no variant above is eligible any more, and the navigation layer
-; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
-; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
-; (see TapHoldPressIsOwned).
-#HotIf TapHoldPressIsOwned("left_shift")
-*SC02A:: return
-#HotIf
-
-#HotIf TapHoldPressIsOwned("left_ctrl")
-*SC01D:: return
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+LshiftLctrlHotkeys() {
+	; When Shift is configured to remain Shift, let the physical edge reach the OS
+	; before this thread runs. That edge makes even a 4 ms Shift+key chord eligible
+	; for other AHK hotkeys without waiting for a synthetic modifier injection.
+	Keys := CreatedHotkeys((ThisHotkey) => _LShiftHoldModKey() == "LShift" and not LayerEnabled)
+	Keys.Create("~*$SC02A", (ThisHotkey) => _LShiftHandleHold(true))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "left_shift") != "" and _LShiftHoldModKey() != "LShift" and not LayerEnabled)
+	Keys.Create("*$SC02A", (ThisHotkey) => _LShiftHandleHold(false))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_shift") != "" and TapHoldHoldModifier(TapHold, "left_shift") == "" and TapHoldHoldLayer(TapHold, "left_shift") == "" and not LayerEnabled)
+	Keys.Create("~*$SC02A", _LshiftLctrlOnLSHIFTANDLCTRL)
+	; Keep native Ctrl on the physical edge that Windows and applications already
+	; own. Replacing it with a synthetic modifier can release Ctrl before a later
+	; injected key arrives, as Windows clipboard history does after Enter/click.
+	Keys := CreatedHotkeys((ThisHotkey) => _LCtrlHoldModKey() == "LCtrl" and not LayerEnabled)
+	Keys.Create("~*$SC01D", (ThisHotkey) => _LCtrlHandleHold(true))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "left_ctrl") != "" and _LCtrlHoldModKey() != "LCtrl" and not LayerEnabled)
+	Keys.Create("*$SC01D", (ThisHotkey) => _LCtrlHandleHold(false))
+	; ~*$SC01D: ~ passes LCtrl through to the OS during KeyWait so Ctrl+X combos
+	; still work. * keeps the tap under a modifier held before LCtrl. $ prevents
+	; keyboard-hook re-entry. AltGr's fake LCtrl reaches this block first on a
+	; standard AltGr layout (see the header); the prior-key guard and the activity
+	; tracker keep its tap from firing.
+	; A_PriorKey == "LControl" guard: blocks the tap when another key was pressed
+	; during the hold window (combo use), while still allowing intentional taps.
+	; KS_IsUp guards: prevent spurious tap on CapsLock+LCtrl or LAlt+LCtrl release.
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_ctrl") != "" and TapHoldHoldModifier(TapHold, "left_ctrl") == "" and TapHoldHoldLayer(TapHold, "left_ctrl") == "" and not LayerEnabled)
+	Keys.Create("~*$SC01D", (ThisHotkey) => _LCtrlHandleTapOnly())
+	; The key's own auto-repeat while an owner holds its suppressed press. Under
+	; a layer hold no variant above is eligible any more, and the navigation layer
+	; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
+	; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
+	; (see TapHoldPressIsOwned).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("left_shift"))
+	Keys.Create("*SC02A", (ThisHotkey) => 0)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("left_ctrl"))
+	Keys.Create("*SC01D", (ThisHotkey) => 0)
+}

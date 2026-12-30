@@ -20,13 +20,14 @@ _DRB_Source(SlotCount) {
 	AssertTrue(Owner != "", "one production owner is expected for the digit registration")
 	Code := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n"
 	Code .= "#Include " . Owner . "`n"
-	Code .= "#Include " . _DriverDir . "\tests\fixtures\layouts\digit_row_bindings_body.ahk`n"
-	Code .= '#InputLevel 2`n#HotIf NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()`n'
+	Code .= "#Include " . _DriverProductionFileForClass("CreatedHotkeys") . "`n"
+	Code .= "Keys := CreatedHotkeys(NumberRowTypesDigits)`n"
 	Loop SlotCount {
 		Name := Format("SC{:03X}", A_Index + 1)
-		Code .= Name . ":: return`n" . Name . " Up:: return`n"
+		for Edge in [Name, Name . " Up"]
+			Code .= 'Keys.Create("' . Edge . '", (*) => 0)`n'
 	}
-	return Code . "#HotIf`n"
+	return Code . "#Include " . _DriverDir . "\tests\fixtures\layouts\digit_row_bindings_body.ahk`n"
 }
 
 for _DRB_Row in [

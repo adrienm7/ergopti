@@ -82,6 +82,7 @@ global _SharedDir := _AppDir . "\common"
 global _DriverDir := _AppDir . "\windows"
 
 ; Production engine dependencies (same order as run_all.ahk).
+#Include ../../platform/input/created_hotkeys.ahk
 #Include ../../core/text/engine/json.ahk
 #Include ../../core/lifecycle/engine/app_state.ahk
 #Include ../../_generated/window_titles.ahk

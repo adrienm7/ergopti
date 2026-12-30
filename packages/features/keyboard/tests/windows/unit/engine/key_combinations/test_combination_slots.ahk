@@ -166,7 +166,7 @@ _KCSL_OnlyUsedKeysBody() {
 	AssertEqual(19, Sync.On.Length, "the two second keys are on")
 	AssertEqual("'*SC03A', 'SC03A'", _KCX_Items([Sync.On[18], Sync.On[19]]), "under any modifier and bare")
 	AssertEqual(7 * 2 + 5 * 17, Sync.Off.Length, "every other key is off")
-	AssertEqual("['IsSet(Features) && KeyCombinationOwnsHotkey()', '']", KCX_Told(Sync.HotIfs),
+	AssertEqual("[<KeyCombinationTakesHotkey>, '']", KCX_Told(Sync.HotIfs),
 		"the pair criterion is selected, then left")
 	KCX_AssertCalls(["LoggerIsDebugEnabled()",
 		"LoggerDebug('KeyCombinations', 'Pair hotkeys switched on {1} key(s): {2} on, {3} off.', 14, 2, 12)"],

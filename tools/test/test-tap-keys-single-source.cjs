@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const { hotkeysAsDeclared } = require('../lib/drivers/created-hotkeys.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const KEYS = appPath('common', 'shortcuts', 'data', 'actions', 'tap_keys.json');
@@ -34,6 +35,7 @@ const AHK_LOGIC = appPath('windows', 'keyboard', 'engine', 'tap_keys.ahk');
 const AHK_HOTKEYS = appPath('windows', 'shortcuts', 'engine', 'tap_keys.ahk');
 const AHK_ENTRY = appPath('windows', 'Ergoptia.ahk');
 const AHK_WIN = appPath('windows', 'shortcuts', 'engine', 'win.ahk');
+const AHK_LAYOUT = appPath('windows', 'layouts', 'engine', 'layout.ahk');
 const EN = appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json');
 
 const errors = [];
@@ -91,7 +93,7 @@ for (const entry of entries) {
 // under the #HotIf of its own id, with no wildcard or pass-through prefix.
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 const ahk = read(AHK_LOGIC);
-const hotkeys = read(AHK_HOTKEYS);
+const hotkeys = hotkeysAsDeclared(read(AHK_HOTKEYS));
 const order = (ahk.match(/global TAP_KEY_ORDER := \[([^\]]*)\]/) || [])[1] || '';
 check(
 	JSON.stringify(
@@ -120,16 +122,25 @@ for (const key of keys) {
 }
 
 // The hotkeys must be created before the digit-row emulation's: AutoHotkey fires
-// the earliest-created eligible #HotIf variant. And no other file binds a plain
+// the earliest-created eligible #HotIf variant. The built-in Ergopti row, registered
+// where the layout is included, comes after both. And no other file binds a plain
 // SC029 any more (the retired instant-screenshot hotkey did).
 const entry = read(AHK_ENTRY);
-const tapAt = entry.indexOf('#Include shortcuts/engine/tap_keys.ahk');
-const layoutAt = entry.indexOf('#Include layouts/engine/layout.ahk');
-check(
-	tapAt > 0 && layoutAt > tapAt,
-	'Ergoptia.ahk must include shortcuts/engine/tap_keys.ahk before layouts/engine/layout.ahk'
+const at = ['TapKeysHotkeys()', 'LayoutHotkeys()', '#Include layouts/engine/layout.ahk'].map(
+	(line) => entry.indexOf(`\n${line}\n`)
 );
-check(!/^SC029::/m.test(read(AHK_WIN)), 'shortcuts/engine/win.ahk must not bind SC029 itself');
+check(
+	at[0] > 0 && at[1] > at[0] && at[2] > at[1],
+	'Ergoptia.ahk must create the tap keys, then the digit row, then include the layout'
+);
+check(
+	/^RegisterBuiltinNumberRow\(\)$/m.test(read(AHK_LAYOUT)),
+	'the built-in row must be registered where the layout is included'
+);
+check(
+	!/^SC029::/m.test(hotkeysAsDeclared(read(AHK_WIN))),
+	'shortcuts/engine/win.ahk must not bind SC029 itself'
+);
 
 // Every key names its position when it types nothing printable.
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));

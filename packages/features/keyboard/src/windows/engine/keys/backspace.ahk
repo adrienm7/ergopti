@@ -45,14 +45,12 @@ _BackspaceHoldModKey() {
 ; ===========================================
 ; ===========================================
 
-#HotIf TapHoldHoldModifier(TapHold, "backspace") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC00E:: {
+_BackspaceOnHoldModifierVariant(ThisHotkey) {
 	Result := TapHoldOwnHoldModifier("backspace", "BackSpace",
 		_BackspaceHoldModKey(), TapHoldDuration(TapHold, "backspace"), _BackspaceDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("backspace"))
 		_BackspaceDispatch()
 }
-#HotIf
 
 
 
@@ -66,13 +64,11 @@ $SC00E:: {
 ; ========================================
 ; ========================================
 
-#HotIf TapHoldHoldLayer(TapHold, "backspace") != "" and TapHoldHoldModifier(TapHold, "backspace") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC00E:: {
+_BackspaceOnHoldLayerVariant(ThisHotkey) {
 	Result := TapHoldOwnHoldLayer("backspace", "BackSpace", TapHoldDuration(TapHold, "backspace"), _BackspaceDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("backspace"))
 		_BackspaceDispatch()
 }
-#HotIf
 
 
 
@@ -94,47 +90,9 @@ $SC00E:: {
 ; emulation's Shift+Space hotkey. The bare key and every chord of Ctrl, Alt,
 ; Shift and Win are therefore declared too; a static variant is created before
 ; every Hotkey() one, and the first eligible variant of an identity fires.
-#HotIf TapHoldPressIsOwned("backspace")
-*SC00E::
-SC00E::
-^SC00E::
-!SC00E::
-^!SC00E::
-+SC00E::
-^+SC00E::
-!+SC00E::
-^!+SC00E::
-#SC00E::
-^#SC00E::
-!#SC00E::
-^!#SC00E::
-+#SC00E::
-^+#SC00E::
-!+#SC00E::
-^!+#SC00E::
-{
+_BackspaceOnOwnAutoRepeat(ThisHotkey) {
 	return
 }
-#HotIf
-
-
-
-
-
-
-
-; =================================================================================
-; =================================================================================
-; ======= 10.4) Tap-only (tap action set to something other than backspace) =======
-; =================================================================================
-; =================================================================================
-
-; $ prevents re-entry. Fire immediately on key-down — no KeyWait or A_PriorKey
-; guard needed since there is no hold behaviour. No ~ needed: the action replaces
-; the native key entirely; ~ would send both BackSpace and the action.
-#HotIf TapHoldTapAction(TapHold, "backspace") != "" and TapHoldTapAction(TapHold, "backspace") != "backspace" and TapHoldHoldModifier(TapHold, "backspace") == "" and TapHoldHoldLayer(TapHold, "backspace") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC00E:: _BackspaceDispatch()
-#HotIf
 
 
 
@@ -150,10 +108,30 @@ $SC00E:: _BackspaceDispatch()
 
 _BackspaceDispatch() {
 	local action := TapHoldTapAction(TapHold, "backspace")
-	; No tap configured or tap = backspace itself → native key behaviour.
+	; No tap configured or tap = backspace itself → native key behavior.
 	if (action == "" or action == "backspace") {
 		TapHoldDispatchTap("backspace", TapHoldEmitKeyTap.Bind("BackSpace"))
 		return
 	}
 	_TapHoldFireAction("backspace")
+}
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+BackspaceHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "backspace") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC00E", _BackspaceOnHoldModifierVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "backspace") != "" and TapHoldHoldModifier(TapHold, "backspace") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC00E", _BackspaceOnHoldLayerVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("backspace"))
+	for Name in [ ; system-api: AutoHotkey's own names of its hotkeys
+		"*SC00E", "SC00E", "^SC00E", "!SC00E", "^!SC00E", "+SC00E", "^+SC00E", "!+SC00E", "^!+SC00E", "#SC00E",
+		"^#SC00E", "!#SC00E", "^!#SC00E", "+#SC00E", "^+#SC00E", "!+#SC00E", "^!+#SC00E"
+	]
+		Keys.Create(Name, _BackspaceOnOwnAutoRepeat)
+	; $ prevents re-entry. Fire immediately on key-down — no KeyWait or A_PriorKey
+	; guard needed since there is no hold behavior. No ~ needed: the action replaces
+	; the native key entirely; ~ would send both BackSpace and the action.
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "backspace") != "" and TapHoldTapAction(TapHold, "backspace") != "backspace" and TapHoldHoldModifier(TapHold, "backspace") == "" and TapHoldHoldLayer(TapHold, "backspace") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC00E", (ThisHotkey) => _BackspaceDispatch())
 }

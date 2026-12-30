@@ -2345,6 +2345,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
+		},
+		{
+			"id": "ahk-written-hotkeys",
+			"ordinal": 1473,
+			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
+			"repro": "npm run test:ahk-written-hotkeys"
+		},
+		{
+			"id": "start-under-keys",
+			"ordinal": 1474,
+			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
+			"cmd": "node",
+			"args": ["tools/test/test-start-under-keys.cjs"],
+			"repro": "npm run test:start-under-keys"
 		}
 	]
 }

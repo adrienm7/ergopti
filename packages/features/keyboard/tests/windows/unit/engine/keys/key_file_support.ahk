@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: A Key File Pressed In A Child Script
 ; DESCRIPTION:
-; Runs the static hotkeys of one key file (keyboard/engine/keys/*.ahk) without
-; hooking a keyboard. The child script holds the file as it stands, each hotkey
-; line turned into a function kept with its #HotIf criterion, beside the recorders
+; Runs the hotkeys of one key file (keyboard/engine/keys/*.ahk) without hooking a
+; keyboard. The child script holds the file as it stands, each hotkey it creates
+; recorded with its code and its criterion, beside the recorders
 ; of fixtures/keyboard/key_file_world.ahk. A press then picks the variant
 ; AutoHotkey would fire and answers what the key did.
 ;
@@ -18,61 +18,16 @@
 
 #Requires AutoHotkey v2.0
 
-; Turns the hotkeys of a source into functions and registrations, in file order.
+; Calls the file's own functions that create its hotkeys, which the recorders list.
 ; @param Source {String} Text of the key file.
-; @returns {String} The same code, with no hotkey left in it.
+; @returns {String} The same code, a key remapped to another one played as one step.
 _KFS_Unhook(Source) {
-	Name := "[~$*^!+#<>]*[A-Za-z0-9]+(?: & ~?[A-Za-z0-9]+)?(?: [Uu]p)?"
-	Out := "", Adds := "", Pending := [], Criterion := "KeyFileAlways", Count := 0, Open := ""
-	Loop Parse, Source, "`n", "`r" {
-		Line := A_LoopField
-		if (Open != "") {
-			Open .= "`n" . Line
-			if (Line != ")")
-				continue
-			Count += 1, Criterion := "_KFS_Criterion" . Count
-			Out .= Criterion . "(ThisHotkey) {`nreturn " . Open . "`n}`n", Open := ""
-		} else if RegExMatch(Line, "^#HotIf(.*)$", &Condition) {
-			if (Trim(Condition[1]) == "(")
-				Open := "("
-			else if (Trim(Condition[1]) == "")
-				Criterion := "KeyFileAlways"
-			else {
-				Count += 1, Criterion := "_KFS_Criterion" . Count
-				Out .= Criterion . "(ThisHotkey) {`nreturn " . Condition[1] . "`n}`n"
-			}
-		} else if RegExMatch(Line, "^(" . Name . ")::\s*(.*)$", &Declared) {
-			Body := RegExReplace(Declared[2], "\s+;.*$")
-			Remap := RegExMatch(Body, "^[A-Za-z]+$") && Body != "return"
-			; AutoHotkey turns a remap into a wildcard pair: a bare hotkey outranks it.
-			Pending.Push([(Remap ? "*" : "") . Declared[1], Criterion])
-			if (Body == "" || SubStr(Body, 1, 1) == ";")
-				continue
-			Handler := _KFS_Handler(Pending, &Adds)
-			if (Body == "{")
-				Out .= Handler . "(ThisHotkey) {`n"
-			else if Remap
-				Out .= Handler . "(ThisHotkey) {`nKeyFileRemap('" . Body . "')`n}`n"
-			else
-				Out .= Handler . "(ThisHotkey) {`n" . Body . "`n}`n"
-			Pending := []
-		} else if (Line == "{" && Pending.Length > 0) {
-			Out .= _KFS_Handler(Pending, &Adds) . "(ThisHotkey) {`n"
-			Pending := []
-		} else
-			Out .= Line . "`n"
-	}
-	return Out . Adds
-}
-
-; Registers the waiting hotkey names to one new handler, whose name it returns.
-_KFS_Handler(Pending, &Adds) {
-	static Count := 0
-	Count += 1
-	Handler := "_KFS_Handler" . Count
-	for Entry in Pending
-		Adds .= "KeyFileVariant('" . Entry[1] . "', " . Entry[2] . ", " . Handler . ")`n"
-	return Handler
+	Out := RegExReplace(Source, '\(SetKeyDelay\(-1\), Send\("\{Blind\}\{(\w+) \w+\}"\)\)', "KeyFileRemap('$1')")
+	Calls := "", Position := 1, Count := 0
+	while Position := RegExMatch(Out, "m)^(\w+Hotkeys)\(\) \{$", &Creator, Position)
+		Calls .= Creator[1] . "()`n", Position += Creator.Len, Count += 1
+	AssertTrue(Count > 0 || !InStr(Source, "CreatedHotkeys("), "a key file with hotkeys creates them in a function")
+	return Out . "`n" . Calls
 }
 
 ; Puts the generated files a source includes in its place, so that their hotkeys

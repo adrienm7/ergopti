@@ -15,10 +15,10 @@
 ;    and its hold when the key struck under it comes up first or its threshold
 ;    passes. A quick chord therefore stays a chord and needs no wait.
 ; 2. The keys struck meanwhile must wait for the decision, and they are other
-;    hotkeys or no hotkey at all. A block of static hotkeys, eligible only
+;    hotkeys or no hotkey at all. A block of hotkeys, eligible only
 ;    while a key is undecided, takes them (roll_keys.ahk, kept apart
-;    so the test suites include this logic without hooking the keyboard); a
-;    static variant is created before every Hotkey() one, so it wins over
+;    so the test suites include this logic without hooking the keyboard);
+;    the entry script creates them before the others, so they win over
 ;    the layout emulation and the layer.
 ; 3. A key struck during the wait runs as a thread that interrupts the owner
 ;    of the undecided key, which cannot resume before that thread returns. The

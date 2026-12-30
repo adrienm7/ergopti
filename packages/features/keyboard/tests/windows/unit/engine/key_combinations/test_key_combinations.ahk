@@ -827,10 +827,10 @@ Test("key combinations: the menu lists every ordered pair by hand, with its two 
 ; eligible variant of a hotkey fires.
 _KCT_EveryKeyHasItsPairHotkeys() {
 	Path := A_ScriptDir . "\..\keyboard\engine\keys\combination_keys.ahk"
-	Src := _StripFullLineComments(FileRead(Path, "UTF-8"))
+	Src := _StripFullLineComments(_DriverHotkeysAsDeclared(FileRead(Path, "UTF-8")))
 	Start := InStr(Src, "#HotIf IsSet(Features) && KeyCombinationOwnsHotkey()`n")
 	Assert(Start > 0, "the pair hotkeys stand under the criterion that reads the key from the hotkey's name")
-	Finish := InStr(Src, "`n#HotIf`n", , Start + 1)
+	Finish := InStr(Src, "`n#HotIf", , Start + 1)
 	Assert(Finish > Start, "the criterion must be closed")
 	Block := SubStr(Src, Start, Finish - Start)
 	Assert(InStr(Block, "KeyCombinationFireHotkey()") > 0, "they run the pair of the key their name spells")

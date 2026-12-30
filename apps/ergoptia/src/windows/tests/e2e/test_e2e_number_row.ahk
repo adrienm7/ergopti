@@ -124,7 +124,7 @@ _E2ENR_Press(Sc, Shift) {
 ; changed there without the harness fails here (number-row-e2e).
 _E2ENR_CriteriaMatchTheHotkeys() {
 	global _DriverDir
-	Source := FileRead(_DriverProductionFileForSymbol("RemapKey", _DriverDir), "UTF-8")
+	Source := _DriverHotkeysAsDeclared(FileRead(_DriverProductionFileForSymbol("RemapKey", _DriverDir), "UTF-8"))
 	for Criterion in ['NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()',
 			'NumberRowEffectiveMode() == "symbols" && !NumberRowRegistryOwnsRow() && !TapHoldKanaAltGrHeld()',
 			'NumberRowEffectiveMode() != "native" && NumberRowEdgesEffective() && !TapHoldKanaAltGrHeld()']

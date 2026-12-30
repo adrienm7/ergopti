@@ -983,6 +983,11 @@ _LogBootProgress("loading gestures modules")
 #Include ../_generated/touchpad_registry.ahk
 #Include ../gestures/adapters/touchpad_registry.ahk
 #Include ../gestures/engine/init.ahk
+; The hotkeys of the modules above, as the driver creates them before any other: their
+; keyboard hook is what tells a key held by software from a key held by hand.
+TabAcceptHotkeys()
+AiMenuHotkeys()
+GesturesHotkeys()
 #Include ../gestures/engine/click.ahk
 #Include ../gestures/adapters/screenshots.ahk
 #Include ../gestures/adapters/window_cycle.ahk
@@ -1662,6 +1667,7 @@ _LogBootProgress("keystats modules + tests included")
 ; the AutoHotkey twin, plus the native-translation half that is supposed to differ.
 #Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
+#Include ../platform/input/created_hotkeys.ahk
 #Include ../../common/shortcuts/data/star_slot.ahk
 #Include ../keyboard/engine/star_slot.ahk
 #Include meta/keyboard/key_combinations/test_chord_notation.ahk

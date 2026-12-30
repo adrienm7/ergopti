@@ -356,20 +356,19 @@ _DDP_ChildSource(Scenario, ResultsPath) {
 		throw Error("The original digit binding source is unreadable.")
 	; Whole-source matching retains the authored slots after their module moves.
 	for Line in StrSplit(DriverSource, "`n")
-		if RegExMatch(Line, '^SC[0-9A-F]{3}(?: Up)?:: _DigitRow(?:Down|Up)\("[0-9]"\)$')
-			Slots.Push(Line)
+		if RegExMatch(Line, '^(SC[0-9A-F]{3}(?: Up)?):: (_DigitRow(?:Down|Up)\("[0-9]"\))$', &Slot)
+			Slots.Push('Keys.Create("' . Slot[1] . '", (*) => ' . Slot[2] . ")")
 	if Slots.Length != 20
 		throw Error("The original twenty digit binding slots changed.")
 	Body := FileRead(TestsDir . "\fixtures\terminal_digit_producer_body.ahk", "UTF-8")
-	Body := 'FileAppend("DIGIT_CHILD entry" . Chr(10), "*")' . "`n" . Body
+	Body := 'FileAppend("DIGIT_CHILD entry" . Chr(10), "*")' . "`n"
+		. "Keys := CreatedHotkeys(NumberRowTypesDigits)`n" . ArrayJoin(Slots, "`n") . "`n" . Body
 		. "`n_DDP_TraceExit(Reason, Code) {`n"
 		. 'FileAppend("DIGIT_CHILD exit=" . Reason . " code=" . Code . Chr(10), "*")' . "`n}`n"
 	Body := StrReplace(Body, 'Scenario := EnvGet("ERGOPTI_DIGIT_RECEIVING_SCENARIO")',
 		"Scenario := " . _DDP_Literal(Scenario), , &ScenarioCount)
 	if ScenarioCount != 1
 		throw Error("The closed digit producer scenario boundary changed.")
-	Body .= '`n#InputLevel 2`n#HotIf NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()`n'
-		. ArrayJoin(Slots, "`n") . "`n#HotIf`n"
 	Source := StrReplace(Source, "`nRunTests()", "`n" . Body, , &EntryCount)
 	if EntryCount != 1
 		throw Error("The original digit producer runner boundary changed.")

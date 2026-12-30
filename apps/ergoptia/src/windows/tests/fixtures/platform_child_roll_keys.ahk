@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Roll Hotkeys Fixture
 ; DESCRIPTION:
-; Loads the static hotkeys of roll_keys.ahk, which the suite never includes since
-; they hook the keyboard, and strikes keys through them. What takes a key is
+; Creates the hotkeys of roll_keys.ahk, which the suite never does since they
+; hook the keyboard, and strikes keys through them. What takes a key is
 ; written down: the roll by the hotkey's name, or a hotkey created later, as the
 ; layout emulation's are, which also keeps every key from the focused window.
 ; ==============================================================================
@@ -26,13 +26,15 @@ Take(Text) {
 	Taken += 1
 }
 
+#Include %A_LineFile%\..\..\..\platform\input\created_hotkeys.ahk
 #Include %A_LineFile%\..\..\..\tap_hold\engine\roll_keys.ahk
+RollKeysHotkeys()
 
 ; Presses and releases one key, above the level this script's hotkeys listen at.
 ; @param Prefix {String} The modifiers it is struck under, as Send writes them.
 Strike(Name, Prefix := "") {
 	Before := Taken, Started := A_TickCount
-	SendLevel(1)
+	SendLevel(CreatedHotkeys.LEVEL + 1)
 	SendEvent("{Blind}" . Prefix . "{" . Name . "}")
 	SendLevel(0)
 	while (Taken == Before) {

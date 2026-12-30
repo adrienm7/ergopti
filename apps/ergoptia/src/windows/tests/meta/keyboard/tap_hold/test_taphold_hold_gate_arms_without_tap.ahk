@@ -159,7 +159,7 @@ _THG_SpecialTapBranchesYieldToConfiguredModifiers() {
 	]
 	SplitPath(A_ScriptDir, , &DriverRoot)
 	for Item in Cases {
-		Src := _StripFullLineComments(FileRead(DriverRoot . "\keyboard\engine\keys\" . Item.File, "UTF-8"))
+		Src := _StripFullLineComments(_DriverHotkeysAsDeclared(FileRead(DriverRoot . "\keyboard\engine\keys\" . Item.File, "UTF-8")))
 		Needle := '#HotIf TapHoldTapAction(TapHold, "' . Item.Id . '") == "' . Item.Action . '"'
 		Pos := InStr(Src, Needle)
 		Assert(Pos > 0, Item.File . " must retain the special tap branch for " . Item.Action)

@@ -47,7 +47,7 @@ _PHS_OnlyPairSecondKeysStayOn() {
 	AssertEqual("Off", R.State["*SC00F"], "Tab carries no pair either")
 	AssertEqual("On", R.State["SC038"], "LAlt ends a pair")
 	AssertEqual("On", R.State["*SC03A"], "CapsLock ends a pair")
-	AssertEqual(KEY_COMBINATION_HOTKEY_CRITERION, R.Criteria[1], "the static variants are selected by their criterion text")
+	AssertEqual(KEY_COMBINATION_HOTKEY_CRITERION, R.Criteria[1], "the static variants are selected by their criterion")
 	AssertEqual("", R.Criteria[-1], "HotIf is reset afterwards")
 	AssertEqual("On", _PHS_Sync(Map(), Map("space_then_tab", "x")).State["SC039"], "a configured chord can claim every key")
 	AssertEqual("On", _PHS_Sync(Map(), 0, Map("space", "left_alt")).State["SC039"], "a press already taken keeps its hotkeys")
@@ -60,7 +60,7 @@ Test("key combinations: pair hotkeys are On only where a pair, a chord or a take
 _PHS_NamesMatchTheDeclarations() {
 	; The whole driver, so a move of combination_keys.ahk does not break the read.
 	Src := _DriverSourceConcat()
-	Start := InStr(Src, "#HotIf " . KEY_COMBINATION_HOTKEY_CRITERION)
+	Start := InStr(Src, "#HotIf " . _DriverHotkeyCriterion(KEY_COMBINATION_HOTKEY_CRITERION.Name))
 	AssertTrue(Start > 0, "the driver declares its pair hotkeys under KEY_COMBINATION_HOTKEY_CRITERION")
 	Block := SubStr(Src, Start, InStr(Src, "{", , Start) - Start)
 	Declared := Map()

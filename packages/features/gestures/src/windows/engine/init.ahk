@@ -112,7 +112,6 @@ for _GestureLabelIndex, _GestureLabelSlot in ["tap_3", "swipe_3_up", "swipe_3_do
 ; GESTURE_SLOTS above.
 global GESTURE_SHORTCUT_LABELS := GestureShortcutLabels()
 
-
 #Include actions.ahk
 #Include system_actions.ahk
 #Include window_placement.ahk
@@ -304,21 +303,6 @@ GestureRunSlotAction(slot) {
 ; Use the "Configurer automatiquement" button in the menu to set them via
 ; the registry, or assign them manually.
 
-; No '$' prefix here — Ergoptia.ahk sets #InputLevel 2 before including
-; this module, which installs the low-level keyboard hook at the production
-; level. Adding '$' here would also force the hook in the headless test runner
-; (which includes this module without #InputLevel 2), causing a hang because
-; no physical keyboard device is available on a CI runner.
-^#+F1:: GestureDispatch("tap_3")
-^#+F2:: GestureDispatch("swipe_3_up")
-^#+F3:: GestureDispatch("swipe_3_down")
-^#+F4:: GestureDispatch("swipe_3_left")
-^#+F5:: GestureDispatch("swipe_3_right")
-^#+F6:: GestureDispatch("tap_4")
-^#+F7:: GestureDispatch("swipe_4_up")
-^#+F8:: GestureDispatch("swipe_4_down")
-^#+F9:: GestureDispatch("swipe_4_left")
-^#+F10:: GestureDispatch("swipe_4_right")
 
 
 
@@ -403,3 +387,24 @@ _GestureStartWatching() {
 			_GestureWinHook ? "active" : "unavailable", _GestureRawTouchpad ? "active" : "unavailable")
 }
 ReloadTakeOver_Own(_GestureStartWatching)
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+GesturesHotkeys() {
+	Keys := CreatedHotkeys(, 0)
+	; No '$' prefix here — Ergoptia.ahk sets #InputLevel 2 before including
+	; this module, which installs the low-level keyboard hook at the production
+	; level. Adding '$' here would also force the hook in the headless test runner
+	; (which includes this module without #InputLevel 2), causing a hang because
+	; no physical keyboard device is available on a CI runner.
+	Keys.Create("^#+F1", (ThisHotkey) => GestureDispatch("tap_3"))
+	Keys.Create("^#+F2", (ThisHotkey) => GestureDispatch("swipe_3_up"))
+	Keys.Create("^#+F3", (ThisHotkey) => GestureDispatch("swipe_3_down"))
+	Keys.Create("^#+F4", (ThisHotkey) => GestureDispatch("swipe_3_left"))
+	Keys.Create("^#+F5", (ThisHotkey) => GestureDispatch("swipe_3_right"))
+	Keys.Create("^#+F6", (ThisHotkey) => GestureDispatch("tap_4"))
+	Keys.Create("^#+F7", (ThisHotkey) => GestureDispatch("swipe_4_up"))
+	Keys.Create("^#+F8", (ThisHotkey) => GestureDispatch("swipe_4_down"))
+	Keys.Create("^#+F9", (ThisHotkey) => GestureDispatch("swipe_4_left"))
+	Keys.Create("^#+F10", (ThisHotkey) => GestureDispatch("swipe_4_right"))
+}

@@ -1,6 +1,6 @@
 ﻿; tests/unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk
 
-; The genuine tap predicates, handlers and static declarations receive native
+; The genuine tap predicates, handlers and hotkeys receive native
 ; INPUT40 scan codes. Only the foreground layout-family identity and action
 ; sink are ports: an ordinary native VK_OEM_8 is the Kana logical AltGr seam.
 ; This does not claim an installed Kana layout or physical hardware injection.
@@ -16,22 +16,21 @@ _TKN_ChildSource() {
 		AssertTrue(Definition != "", "The actual tap-key dependency must exist: " . Name)
 		Source .= Definition . "`n"
 	}
-	Declarations := "", Owners := 0
+	Includes := "", Owners := 0
 	for Path in _DriverProductionSourceCensus().Paths {
 		Candidate := FileRead(Path, "UTF-8")
-		if !InStr(Candidate, 'SC029:: TapKeyFire("number_row_left")')
+		if !RegExMatch(Candidate, "m)^TapKeysHotkeys\(\) \{")
 			continue
 		Owners += 1
-		for Line in StrSplit(Candidate, "`n") {
-			if SubStr(Line, 1, 6) == "#HotIf" || RegExMatch(Line, "^SC[0-9A-F]+:: TapKeyFire\(")
-				Declarations .= Line . "`n"
-		}
+		StrReplace(Candidate, "Keys.Create(", , , &Suffixes)
+		Includes .= "#Include " . Path . "`n"
 	}
-	AssertEqual(1, Owners, "There must be one actual static tap-key producer")
-	AssertEqual(3, StrSplit(Declarations, "::").Length - 1, "All three genuine static suffixes must be retained")
-	; Static declarations follow the fixture's completed auto-execute section.
-	return Cached := Source . FileRead(_DriverDir . "\tests\fixtures\keyboard\tap_keys_kana_native_body.ahk", "UTF-8")
-		. "`n" . Declarations
+	AssertEqual(1, Owners, "There must be one actual tap-key producer")
+	AssertEqual(3, Suffixes, "The actual producer must create its three suffixes")
+	Includes .= "#Include " . _DriverProductionFileForClass("CreatedHotkeys") . "`n"
+	; The hotkeys exist before the probe strikes, as in the driver.
+	return Cached := Source . Includes . "TapKeysHotkeys()`n"
+		. FileRead(_DriverDir . "\tests\fixtures\keyboard\tap_keys_kana_native_body.ahk", "UTF-8")
 }
 _TKN_Complete(State, Code, Output, ErrorText) {
 	State.Code := Code, State.Output := Output, State.ErrorText := ErrorText
@@ -52,7 +51,7 @@ _TKN_Case(Mode) {
 		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . _TKN_ChildSource()))
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
 			["/ErrorStdOut=UTF-8", Script, Mode, "--allow-owned-native-kana-tap-probe"], _TKN_Complete.Bind(State))
-		AssertTrue(Handle.start(), "The actual static tap producer child must start")
+		AssertTrue(Handle.start(), "The actual tap producer child must start")
 		Started := A_TickCount
 		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()

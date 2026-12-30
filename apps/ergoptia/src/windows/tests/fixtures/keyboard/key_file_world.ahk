@@ -39,6 +39,14 @@ KeyFileAlways(*) => true
 KeyFileVariant(Name, Criterion, Handler) => KeyFileVariants.Push({Name: Name, Criterion: Criterion, Handler: Handler})
 KeyFileRemap(Key) => KeyNote("remap(" . Key . ")")
 
+; Stands for platform/input/created_hotkeys.ahk: lists what the file creates.
+class CreatedHotkeys {
+	__New(Criterion := KeyFileAlways, Level := 0) {
+		this.Criterion := Criterion
+	}
+	Create(Name, Handler) => KeyFileVariant(Name, this.Criterion, Handler)
+}
+
 KeyFilePlay(File) {
 	Text := ""
 	Loop Parse, RTrim(FileRead(File, "UTF-8"), "`n"), "`n" {

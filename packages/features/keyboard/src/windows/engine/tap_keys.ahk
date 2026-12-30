@@ -103,7 +103,7 @@ TapKeysReadAssignments(Cache) {
 
 ; Assigns an action to a tap key, asking for its parameter first when it takes
 ; one, and persists both in one config batch, live: the assignment owner
-; publishes TapKeyAssignments with the write, the key's static hotkey asks
+; publishes TapKeyAssignments with the write, the key's hotkey asks
 ; TapKeyShouldFire at each press and the physical conflict check reads the
 ; assignments when it runs, so only the menu has to follow.
 ; @param {String} Id A tap key id.

@@ -45,14 +45,12 @@ _ContextMenuHoldModKey() {
 ; ===========================================
 ; ===========================================
 
-#HotIf TapHoldHoldModifier(TapHold, "context_menu") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC15D:: {
+_ContextMenuOnHoldModifierVariant(ThisHotkey) {
 	Result := TapHoldOwnHoldModifier("context_menu", "AppsKey",
 		_ContextMenuHoldModKey(), TapHoldDuration(TapHold, "context_menu"), _ContextMenuDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("context_menu"))
 		_ContextMenuDispatch()
 }
-#HotIf
 
 
 
@@ -66,13 +64,11 @@ $SC15D:: {
 ; ========================================
 ; ========================================
 
-#HotIf TapHoldHoldLayer(TapHold, "context_menu") != "" and TapHoldHoldModifier(TapHold, "context_menu") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC15D:: {
+_ContextMenuOnHoldLayerVariant(ThisHotkey) {
 	Result := TapHoldOwnHoldLayer("context_menu", "AppsKey", TapHoldDuration(TapHold, "context_menu"), _ContextMenuDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("context_menu"))
 		_ContextMenuDispatch()
 }
-#HotIf
 
 
 
@@ -94,47 +90,9 @@ $SC15D:: {
 ; emulation's Shift+Space hotkey. The bare key and every chord of Ctrl, Alt,
 ; Shift and Win are therefore declared too; a static variant is created before
 ; every Hotkey() one, and the first eligible variant of an identity fires.
-#HotIf TapHoldPressIsOwned("context_menu")
-*SC15D::
-SC15D::
-^SC15D::
-!SC15D::
-^!SC15D::
-+SC15D::
-^+SC15D::
-!+SC15D::
-^!+SC15D::
-#SC15D::
-^#SC15D::
-!#SC15D::
-^!#SC15D::
-+#SC15D::
-^+#SC15D::
-!+#SC15D::
-^!+#SC15D::
-{
+_ContextMenuOnOwnAutoRepeat(ThisHotkey) {
 	return
 }
-#HotIf
-
-
-
-
-
-
-
-; ===============================================
-; ===============================================
-; ======= 16.4) Tap-only (tap action set) =======
-; ===============================================
-; ===============================================
-
-; $ prevents re-entry. Fire immediately on key-down — no KeyWait or A_PriorKey
-; guard needed since there is no hold behaviour. No ~ needed: the action replaces
-; the native key entirely; ~ would send both the Menu key and the action.
-#HotIf TapHoldTapAction(TapHold, "context_menu") != "" and TapHoldHoldModifier(TapHold, "context_menu") == "" and TapHoldHoldLayer(TapHold, "context_menu") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC15D:: _ContextMenuDispatch()
-#HotIf
 
 
 
@@ -156,4 +114,24 @@ _ContextMenuDispatch() {
 		return
 	}
 	_TapHoldFireAction("context_menu")
+}
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+ContextMenuHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "context_menu") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC15D", _ContextMenuOnHoldModifierVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "context_menu") != "" and TapHoldHoldModifier(TapHold, "context_menu") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC15D", _ContextMenuOnHoldLayerVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("context_menu"))
+	for Name in [ ; system-api: AutoHotkey's own names of its hotkeys
+		"*SC15D", "SC15D", "^SC15D", "!SC15D", "^!SC15D", "+SC15D", "^+SC15D", "!+SC15D", "^!+SC15D", "#SC15D",
+		"^#SC15D", "!#SC15D", "^!#SC15D", "+#SC15D", "^+#SC15D", "!+#SC15D", "^!+#SC15D"
+	]
+		Keys.Create(Name, _ContextMenuOnOwnAutoRepeat)
+	; $ prevents re-entry. Fire immediately on key-down — no KeyWait or A_PriorKey
+	; guard needed since there is no hold behavior. No ~ needed: the action replaces
+	; the native key entirely; ~ would send both the Menu key and the action.
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "context_menu") != "" and TapHoldHoldModifier(TapHold, "context_menu") == "" and TapHoldHoldLayer(TapHold, "context_menu") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC15D", (ThisHotkey) => _ContextMenuDispatch())
 }

@@ -120,8 +120,8 @@ _HMRB_LAltGenericGuarded() {
 Test("tap-holds: LAlt generic hold-modifier release is bounded + cancellation precedes acquisition (lalt-generic-cancel-releases-modifier)", _HMRB_LAltGenericGuarded)
 
 _HMRB_RCtrlGenericGuarded() {
-	Q := Chr(34)
-	_HMRB_AssertBounded("keyboard/engine/keys/rctrl.ahk", "TapHoldHoldModifier(TapHold, " . Q . "right_ctrl" . Q . ") != " . Q . Q, "rctrl.ahk 7.4")
+	; Both hold-modifier variants of the key run this one handler.
+	_HMRB_AssertBounded("keyboard/engine/keys/rctrl.ahk", "_RCtrlHandleHold(PhysicalModifierPassthrough) {", "rctrl.ahk 7.4")
 }
 Test("tap-holds: RCtrl generic hold-modifier release is bounded + in finally (hold-modifier-unbounded-keywait)", _HMRB_RCtrlGenericGuarded)
 

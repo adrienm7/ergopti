@@ -17,7 +17,7 @@
 ; first statement runs, so each worker looked like a second driver: an
 ; "ErgoptiPlus" tray icon (the default green H in source mode), the driver's
 ; exact window title, which Reload and #SingleInstance search to find the
-; instance they close, and every static hotkey armed in a second keyboard hook.
+; instance they close, and every hotkey armed in a second keyboard hook.
 ; Before any other statement a worker therefore releases those hotkeys and takes
 ; a title of its own. Every predicate reads only A_Args and is hoisted.
 global _DriverIsDetachedWorker := KLPF_IsWorkerInvocation() || UIASW_IsWorkerInvocation()
@@ -106,7 +106,7 @@ if A_IsCompiled {
 ; The launch tick of the reload this process completes (core/timing/engine/reload_timing.ahk),
 ; taken before any child can inherit it; judged once the boot completes.
 ; A driver started beside the one it replaces: it prepares, then asks for the keys.
-; First of all, since AutoHotkey armed the static hotkeys before this statement.
+; First of all, before any hotkey is created.
 global _ReloadIsPrepared := ReloadHandover_TakeInherited()
 global _ReloadInheritedLaunchTick := ""
 try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
@@ -519,6 +519,7 @@ if !ReloadTakeOver_IsDone() {
 #Include core/ui/engine/caret_geometry.ahk
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
+#Include platform/input/created_hotkeys.ahk
 #Include ../common/shortcuts/data/star_slot.ahk
 #Include keyboard/engine/star_slot.ahk
 #Include platform/system/notifier.ahk
@@ -1504,6 +1505,35 @@ BootProfile_StageBegin("layout and remaps")
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
 if !BootHotkeyWindowIsOpen()
 	BootHotkeyWindowOpen()
+; The hotkeys that need no setting, before every other: the first created variant wins.
+; Written with `::`, AutoHotkey would take the keyboard for them before it can judge
+; their criterion, and a key struck in between would end the driver.
+AiMenuHotkeys()
+TabAcceptHotkeys()
+GesturesHotkeys()
+TapKeysHotkeys()
+LayoutHotkeys()
+CapswordHotkeys()
+HomeRowHotkeys()
+CombinationKeysHotkeys()
+TapDanceKeysHotkeys()
+RollKeysHotkeys()
+CapslockHotkeys()
+LshiftLctrlHotkeys()
+LaltHotkeys()
+SpaceHotkeys()
+AltgrHotkeys()
+RctrlHotkeys()
+RshiftHotkeys()
+TabHotkeys()
+EnterHotkeys()
+BackspaceHotkeys()
+EscapeHotkeys()
+DeleteHotkeys()
+WinHotkeys()
+CopilotHotkeys()
+ContextMenuHotkeys()
+NavLayerHotkeys()
 ; The home row modifiers, before any other hotkey of a letter.
 HomeRowLoad(_ConfigDir . _AhkSubDir . "tap_hold.toml")
 HomeRowKeysCreate()

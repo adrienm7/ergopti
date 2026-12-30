@@ -84,8 +84,7 @@ _LAltHoldModKey() {
 ; =======================================
 ; =======================================
 
-#HotIf TapHoldTapAction(TapHold, "left_alt") == "one_shot_shift" and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") == "" and not LayerEnabled
-SC038:: {
+_LaltOnOneShotShiftTap(ThisHotkey) {
 	Owner := TapHoldNewOwner()
 	if (
 		KS_IsDown("SC11D") ; RCtrl physically held
@@ -113,7 +112,6 @@ SC038:: {
 		TapHoldSyntheticKeyUp("LShift", Owner)
 	}
 }
-#HotIf
 
 
 
@@ -127,9 +125,7 @@ SC038:: {
 ; ==================================
 ; ==================================
 
-#HotIf TapHoldTapAction(TapHold, "left_alt") == "tab" and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") != "" and not LayerEnabled
-*SC038::
-{
+_LaltOnTabLayerTap(ThisHotkey) {
 	UpdateLastSentCharacter("LAlt")
 
 	Result := TapHoldOwnImmediateLayer("left_alt", "SC038", TapHoldDuration(TapHold, "left_alt"))
@@ -143,12 +139,10 @@ SC038:: {
 ; (hotkeys are load-time constructs), so the old `if` here was dead and the combo
 ; fired for every config. The extra condition must live in the #HotIf, which is
 ; re-evaluated live on each press so a tray change takes effect without a reload.
-#HotIf TapHoldTapAction(TapHold, "left_alt") == "tab" and TapHoldHoldModifier(TapHold, "left_alt") == "" and not LayerEnabled and TapHoldTapAction(TapHold, "right_ctrl") == "one_shot_shift"
-SC11D & SC038:: {
+_LaltOnTabLayerTap2(ThisHotkey) {
 	OneShotShiftFix()
 	TextPressKey("Tab", "Shift")
 }
-#HotIf
 
 
 
@@ -162,9 +156,7 @@ SC11D & SC038:: {
 ; ========================================
 ; ========================================
 
-#HotIf TapHoldTapAction(TapHold, "left_alt") == "alt_tab_monitor" and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") == "" and not LayerEnabled
-*SC038::
-{
+_LaltOnAltTabMonitorTap(ThisHotkey) {
 	Owner := TapHoldNewOwner()
 	if !TapHoldSyntheticKeyDown("LAlt", Owner)
 		return
@@ -181,7 +173,6 @@ SC11D & SC038:: {
 		_TapHoldReleaseOwnedModifier("LAlt", Owner)
 	}
 }
-#HotIf
 
 
 
@@ -195,9 +186,7 @@ SC11D & SC038:: {
 ; ==========================================================
 ; ==========================================================
 
-#HotIf _LAltIsPlainBackspace() and not LayerEnabled
-*SC038::
-{
+_LaltOnBackspacePlainKeyRepeatNoHold(ThisHotkey) {
 	; Cleanup retires this callback even when the key remains held after resume.
 	RepeatEpoch := _TH_SyntheticEpoch
 	BackSpaceActionWithModifiers := BackSpaceLogic(RepeatEpoch)
@@ -218,7 +207,6 @@ SC11D & SC038:: {
 		}
 	}
 }
-#HotIf
 
 
 
@@ -232,9 +220,7 @@ SC11D & SC038:: {
 ; ========================================
 ; ========================================
 
-#HotIf _LAltIsBackspaceLayer() and not LayerEnabled
-*SC038::
-{
+_LaltOnBackspaceLayerTap(ThisHotkey) {
 	Result := TapHoldOwnImmediateLayer("left_alt", "SC038", TapHoldDuration(TapHold, "left_alt"))
 	if (
 		Result["tap"]
@@ -244,7 +230,6 @@ SC11D & SC038:: {
 		TapHoldDispatchTap("left_alt", _LAltBackspaceTap)
 	}
 }
-#HotIf
 
 
 
@@ -258,24 +243,7 @@ SC11D & SC038:: {
 ; ==================================================
 ; ==================================================
 
-; LAlt's default tap is "backspace", which _LAltIsSpecialTap() excludes from the
-; generic hold-modifier block (4.7). Without this dedicated block, choosing
-; tap=backspace with hold=<ctrl/shift/alt/alt_gr/win> matched NO #HotIf variant,
-; so the chosen hold modifier silently did nothing and only hold=none (4.4) and
-; hold=nav (4.5) worked — the « le hold ne peut être que la couche navigation »
-; symptom. This mirrors block 4.7 but fires the backspace tap via BackSpaceLogic()
-; instead of _LAltDispatch(), preserving the Ctrl+BS / Shift+Del tap semantics
-; while honouring the configured hold modifier (CapsLock/Win already work this way).
-;
-; Held as Alt, Left Alt keeps its native Alt on the physical edge, as Left Ctrl
-; does (native-modifier-passthrough-race): a synthetic Alt sent from the hotkey
-; thread can come up before a chord's key arrives. 4.6 and 4.7 own every other
-; hold. No closing #HotIf after 4.6: 4.7 opens its own context next, which
-; keeps this file within its binding-line ratchet.
-#HotIf _LAltHoldModKey() == "LAlt" and not LayerEnabled
-~*$SC038:: _LAltHandleHold(true)
-#HotIf TapHoldTapAction(TapHold, "left_alt") == "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and _LAltHoldModKey() != "LAlt" and not LayerEnabled
-*$SC038:: {
+_LaltOnBackspaceTapHoldModifier(ThisHotkey) {
 	Result := TapHoldOwnImmediateModifier("left_alt", "SC038",
 		_LAltHoldModKey(), TapHoldDuration(TapHold, "left_alt"))
 	if Result["tap"]
@@ -302,14 +270,12 @@ SC11D & SC038:: {
 ; the conjunct (CapsLock, Space, Escape, Enter, Backspace, Delete, Win) already
 ; do. The tap branch below is safe with no action configured:
 ; _TapHoldInvokeConfiguredAction logs a native pass-through and returns.
-#HotIf TapHoldTapAction(TapHold, "left_alt") != "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and _LAltHoldModKey() != "LAlt" and not LayerEnabled
-*$SC038:: {
+_LaltOnGenericHoldModifierAnyOtherTap(ThisHotkey) {
 	Result := TapHoldOwnImmediateModifier("left_alt", "SC038",
 		_LAltHoldModKey(), TapHoldDuration(TapHold, "left_alt"))
 	if Result["tap"]
 		_LAltDispatch()
 }
-#HotIf
 
 ; Own one Left Alt press held as its native Alt, then dispatch its tap.
 ; @param PhysicalModifierPassthrough {Boolean} True: the press reached the
@@ -345,8 +311,7 @@ _LAltHandleHold(PhysicalModifierPassthrough) {
 
 ; No tap-action conjunct, for the reason given on block 4.7: a hold must arm on
 ; the hold alone or the picker offers a choice the driver silently ignores.
-#HotIf TapHoldTapAction(TapHold, "left_alt") != "backspace" and TapHoldTapAction(TapHold, "left_alt") != "tab" and TapHoldHoldLayer(TapHold, "left_alt") != "" and TapHoldHoldModifier(TapHold, "left_alt") == "" and not LayerEnabled
-*$SC038:: {
+_LaltOnGenericHoldLayerAnyOtherTap(ThisHotkey) {
 	UpdateLastSentCharacter("LAlt")
 
 	Result := TapHoldOwnImmediateLayer("left_alt", "SC038", TapHoldDuration(TapHold, "left_alt"))
@@ -354,23 +319,6 @@ _LAltHandleHold(PhysicalModifierPassthrough) {
 		_LAltDispatch()
 	}
 }
-#HotIf
-
-
-
-
-
-
-
-; ======================================================================
-; ======================================================================
-; ======= 4.9) Generic — tap-only (hold=none, not a special tap) =======
-; ======================================================================
-; ======================================================================
-
-#HotIf not _LAltIsSpecialTap() and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") == "" and TapHoldTapAction(TapHold, "left_alt") != "" and not LayerEnabled
-*SC038:: _LAltDispatch()
-#HotIf
 
 
 
@@ -389,26 +337,55 @@ _LAltDispatch() {
 }
 
 ; Backspace has modifier-aware special handling, but is still a tap output and
-; therefore runs inside TapHoldDispatchTap whenever LAlt has a hold behaviour.
+; therefore runs inside TapHoldDispatchTap whenever LAlt has a hold behavior.
 ; The tap itself (_LAltBackspaceTap) and BackSpaceLogic live in constants.ahk,
 ; which the unit suite loads to replay the shared thumb Backspace vectors and
 ; the issue-109 AltGr hold.
 
-
-
-
-
-; =====================================
-; =====================================
-; ======= 4.11) Own auto-repeat =======
-; =====================================
-; =====================================
-
-; The key's own auto-repeat while an owner holds its suppressed press. Under
-; a layer hold no variant above is eligible any more, and the navigation layer
-; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
-; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
-; (see TapHoldPressIsOwned).
-#HotIf TapHoldPressIsOwned("left_alt")
-*SC038:: return
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+LaltHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") == "one_shot_shift" and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") == "" and not LayerEnabled)
+	Keys.Create("SC038", _LaltOnOneShotShiftTap)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") == "tab" and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") != "" and not LayerEnabled)
+	Keys.Create("*SC038", _LaltOnTabLayerTap)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") == "tab" and TapHoldHoldModifier(TapHold, "left_alt") == "" and not LayerEnabled and TapHoldTapAction(TapHold, "right_ctrl") == "one_shot_shift")
+	Keys.Create("SC11D & SC038", _LaltOnTabLayerTap2)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") == "alt_tab_monitor" and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") == "" and not LayerEnabled)
+	Keys.Create("*SC038", _LaltOnAltTabMonitorTap)
+	Keys := CreatedHotkeys((ThisHotkey) => _LAltIsPlainBackspace() and not LayerEnabled)
+	Keys.Create("*SC038", _LaltOnBackspacePlainKeyRepeatNoHold)
+	Keys := CreatedHotkeys((ThisHotkey) => _LAltIsBackspaceLayer() and not LayerEnabled)
+	Keys.Create("*SC038", _LaltOnBackspaceLayerTap)
+	; LAlt's default tap is "backspace", which _LAltIsSpecialTap() excludes from the
+	; generic hold-modifier block (4.7). Without this dedicated block, choosing
+	; tap=backspace with hold=<ctrl/shift/alt/alt_gr/win> matched NO #HotIf variant,
+	; so the chosen hold modifier silently did nothing and only hold=none (4.4) and
+	; hold=nav (4.5) worked — the « le hold ne peut être que la couche navigation »
+	; symptom. This mirrors block 4.7 but fires the backspace tap via BackSpaceLogic()
+	; instead of _LAltDispatch(), preserving the Ctrl+BS / Shift+Del tap semantics
+	; while honoring the configured hold modifier (CapsLock/Win already work this way).
+	;
+	; Held as Alt, Left Alt keeps its native Alt on the physical edge, as Left Ctrl
+	; does (native-modifier-passthrough-race): a synthetic Alt sent from the hotkey
+	; thread can come up before a chord's key arrives. 4.6 and 4.7 own every other
+	; hold. No closing #HotIf after 4.6: 4.7 opens its own context next, which
+	; keeps this file within its binding-line ratchet.
+	Keys := CreatedHotkeys((ThisHotkey) => _LAltHoldModKey() == "LAlt" and not LayerEnabled)
+	Keys.Create("~*$SC038", (ThisHotkey) => _LAltHandleHold(true))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") == "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and _LAltHoldModKey() != "LAlt" and not LayerEnabled)
+	Keys.Create("*$SC038", _LaltOnBackspaceTapHoldModifier)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") != "backspace" and TapHoldHoldModifier(TapHold, "left_alt") != "" and _LAltHoldModKey() != "LAlt" and not LayerEnabled)
+	Keys.Create("*$SC038", _LaltOnGenericHoldModifierAnyOtherTap)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "left_alt") != "backspace" and TapHoldTapAction(TapHold, "left_alt") != "tab" and TapHoldHoldLayer(TapHold, "left_alt") != "" and TapHoldHoldModifier(TapHold, "left_alt") == "" and not LayerEnabled)
+	Keys.Create("*$SC038", _LaltOnGenericHoldLayerAnyOtherTap)
+	Keys := CreatedHotkeys((ThisHotkey) => not _LAltIsSpecialTap() and TapHoldHoldModifier(TapHold, "left_alt") == "" and TapHoldHoldLayer(TapHold, "left_alt") == "" and TapHoldTapAction(TapHold, "left_alt") != "" and not LayerEnabled)
+	Keys.Create("*SC038", (ThisHotkey) => _LAltDispatch())
+	; The key's own auto-repeat while an owner holds its suppressed press. Under
+	; a layer hold no variant above is eligible any more, and the navigation layer
+	; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
+	; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
+	; (see TapHoldPressIsOwned).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("left_alt"))
+	Keys.Create("*SC038", (ThisHotkey) => 0)
+}

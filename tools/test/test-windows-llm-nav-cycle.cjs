@@ -44,6 +44,7 @@
 const fs = require('fs');
 const path = require('path');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
+const { hotkeysAsDeclared } = require('../lib/drivers/created-hotkeys.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
@@ -138,7 +139,7 @@ const globalOf = (source, name) => {
 };
 
 // 1. The consuming hotkeys cycle.
-const tabAccept = stripComments(read('ai/ui/menu/tab_accept.ahk'));
+const tabAccept = stripComments(hotkeysAsDeclared(read('ai/ui/menu/tab_accept.ahk')));
 const routes = globalOf(tabAccept, 'LLM_NAV_CYCLE_ROUTES');
 const routeCodes = new Map();
 const routeDeltas = new Map();

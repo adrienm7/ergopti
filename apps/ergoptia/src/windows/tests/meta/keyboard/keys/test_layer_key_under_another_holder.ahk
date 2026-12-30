@@ -54,7 +54,7 @@ _LKAH_Hotkeys() {
 			continue
 		Criterion := ""
 		Open := 0
-		for Line in StrSplit(_StripFullLineComments(FileRead(A_LoopFileFullPath, "UTF-8")), "`n", "`r") {
+		for Line in StrSplit(_StripFullLineComments(_DriverHotkeysAsDeclared(FileRead(A_LoopFileFullPath, "UTF-8"))), "`n", "`r") {
 			if (Open > 0) {
 				Criterion .= " " . Trim(Line)
 				StrReplace(Line, "(", , , &Opened), StrReplace(Line, ")", , , &Closed)

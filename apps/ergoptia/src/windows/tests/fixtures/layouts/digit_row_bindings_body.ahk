@@ -41,7 +41,7 @@ _DR_Nothing(*) {
 ; A hotkey created now must be global: a criterion left selected would own it.
 _DR_CheckCriterionReleased() {
 	Hotkey("F13", _DR_Nothing)
-	HotIf('NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()')
+	HotIf(NumberRowTypesDigits)
 	Owned := true
 	try Hotkey("F13", "Off")
 	catch Error

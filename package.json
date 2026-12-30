@@ -443,6 +443,8 @@
 		"test:ahk-reload-prepared-boot": "node ./tools/test/test-ahk-reload-prepared-boot.cjs",
 		"test:ahk-home-row-live": "node ./tools/test/test-ahk-home-row-live.cjs",
 		"test:ahk-reload-while-typing": "node ./tools/test/test-ahk-reload-while-typing.cjs",
+		"test:ahk-written-hotkeys": "node ./tools/test/test-ahk-written-hotkeys.cjs",
+		"test:start-under-keys": "node ./tools/test/test-start-under-keys.cjs",
 		"test:bench-ahk-startup-paths": "node ./tools/test/test-bench-ahk-startup-paths.cjs",
 		"test:windows-control-cli": "node ./tools/test/test-windows-control-cli.cjs",
 		"test:windows-builder-boundaries": "node ./tools/test/test-windows-builder-boundaries.cjs",

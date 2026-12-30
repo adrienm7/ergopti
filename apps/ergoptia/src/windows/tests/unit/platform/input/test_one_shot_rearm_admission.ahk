@@ -3,7 +3,7 @@
 _OSRA_RouteSource(Symbol, KeyId, HotkeyName, FunctionName) {
 	Owner := _DriverProductionFileForSymbol(Symbol)
 	AssertTrue(Owner != "", "the physical route must have a unique production owner")
-	Source := FileRead(Owner, "UTF-8")
+	Source := _DriverHotkeysAsDeclared(FileRead(Owner, "UTF-8"))
 	Marker := '#HotIf TapHoldTapAction(TapHold, "' . KeyId . '") == "one_shot_shift"'
 	Start := InStr(Source, Marker, true)
 	AssertTrue(Start > 0 && !InStr(Source, Marker, true, Start + 1), "the one-shot physical route must be unique")
@@ -123,7 +123,7 @@ _BRPT_ChildSource(KeyId) {
 	Code := StrReplace(Code, "KS_IsDown(Name) {", "_BRP_UnusedOriginalHeldPort(Name) {", true, &Ports)
 	AssertEqual(1, Ports, "Only the simulated physical held-state port may be replaced")
 	Symbol := KeyId == "left_alt" ? "_LAltIsPlainBackspace" : "_RCtrlIsSpecialTap"
-	Source := FSReadStrict(_DriverProductionFileForSymbol(Symbol))
+	Source := _DriverHotkeysAsDeclared(FSReadStrict(_DriverProductionFileForSymbol(Symbol)))
 	Marker := KeyId == "left_alt" ? '#HotIf _LAltIsPlainBackspace() and not LayerEnabled'
 		: '#HotIf TapHoldTapAction(TapHold, "right_ctrl") == "backspace" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled'
 	Start := InStr(Source, Marker, true)

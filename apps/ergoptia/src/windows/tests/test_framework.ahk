@@ -366,11 +366,109 @@ _DriverGeneratedConstants() {
 	return Table
 }
 
+; Shows the hotkeys a file creates as AutoHotkey reads a declaration: `#HotIf criterion`, then
+; `name:: {` and the code of its handler. A claim about what a hotkey does then holds for its
+; behavior, not for the calls that create it (platform/input/created_hotkeys.ahk).
+; @param Src {String} One source file, or several.
+; @returns {String} The same text, each creating function replaced, in its order, by what it creates.
+_DriverHotkeysAsDeclared(Src) {
+	if !InStr(Src, "CreatedHotkeys(")
+		return Src
+	Src := StrReplace(Src, "`r")
+	Position := 1
+	while RegExMatch(Src, "m)^(\w+Hotkeys)\(\) \{\n((?:(?!\}).*\n)*)\}$", &Table, Position) {
+		if !InStr(Table[2], "Keys := CreatedHotkeys(") {
+			Position := Table.Pos + Table.Len
+			continue
+		}
+		Shown := _DriverHotkeysOfTable(&Src, Table[2])
+		Src := StrReplace(Src, Table[0], Shown, true, &Replaced, 1)
+		if Replaced != 1
+			throw Error("_DriverHotkeysAsDeclared: " . Table[1] . " was read but not replaced")
+		Position := 1
+	}
+	return Src
+}
+
+; @param Src {String} The text the handlers are taken out of.
+; @param Body {String} The code of one creating function.
+; @returns {String} Its hotkeys, as declarations.
+_DriverHotkeysOfTable(&Src, Body) {
+	Shown := "", Names := "", Level := "", Position := 1
+	; One entry: a group, a list of names, a creation, or any other line.
+	Entry := '\t(?:Keys := CreatedHotkeys\((?<Group>.*?)(?:, (?<Level>\d+))?\)|for Name in \[(?<Names>[^\]]*)\](?: `;.*)?|'
+		. '\t?Keys\.Create\((?:"(?<Label>[^"]+)"|Name), (?<Handler>.*)\)(?<Comment> `;.*)?|(?<Other>.*))\n'
+	while RegExMatch(Body, "A)" . Entry, &Part, Position) {
+		Position += Part.Len
+		if Part.Names != "" {
+			Names := Part.Names
+			continue
+		}
+		if Part.Handler != "" {
+			Text := _DriverHotkeyDeclaration(&Src, Part.Label != "" ? '"' . Part.Label . '"' : Names, Part.Handler)
+			Shown .= Text == "" ? "" : RTrim(Text, "`n") . Part.Comment . "`n"
+		} else if Part.Other != ""
+			Shown .= Part.Other . "`n"
+		else {
+			Asked := Part.Level != "" ? Part.Level : _DriverUsualHotkeyLevel()
+			if Level != ""
+				Shown .= "#HotIf`n"
+			if Asked != Level
+				Shown .= "#InputLevel " . Asked . "`n"
+			Level := Asked
+			Shown .= RTrim("#HotIf " . _DriverHotkeyCriterion(Part.Group)) . "`n"
+		}
+	}
+	if Position <= StrLen(Body)
+		throw Error("_DriverHotkeysOfTable: cannot read " . SubStr(Body, Position, 80))
+	return Shown . "#HotIf"
+}
+
+; @returns {String} The input level a group takes when it names none, read from its class.
+_DriverUsualHotkeyLevel() {
+	global _DriverDir
+	static Level := ""
+	if Level == "" {
+		if !RegExMatch(FileRead(_DriverProductionFileForClass("CreatedHotkeys", IsSet(_DriverDir) ? _DriverDir : ""), "UTF-8"), "m)^\tstatic LEVEL := (\d+)", &Usual)
+			throw Error("_DriverUsualHotkeyLevel: CreatedHotkeys names no usual level")
+		Level := Usual[1]
+	}
+	return Level
+}
+
+; @returns {String} The expression a group asks: its own, or the one its named function returns.
+_DriverHotkeyCriterion(Group) {
+	global _DriverDir
+	if !RegExMatch(Group, "^\w+$")
+		return RegExReplace(Group, "^\(ThisHotkey\) => ")
+	Src := StrReplace(FileRead(_DriverProductionFileForSymbol(Group, IsSet(_DriverDir) ? _DriverDir : ""), "UTF-8"), "`r")
+	if !RegExMatch(Src, "m)^" . Group . "\(\*\) \{\n\treturn (.*)\n\}$", &Answer)
+		throw Error("_DriverHotkeyCriterion: " . Group . " returns no single expression")
+	return Answer[1]
+}
+
+; @returns {String} One declaration; "" for the second half of a key remapped to another.
+_DriverHotkeyDeclaration(&Src, Names, Handler) {
+	Labels := "", Position := 1
+	while RegExMatch(Names, '"([^"]+)"', &Name, Position)
+		Labels .= Name[1] . "::`n", Position := Name.Pos + Name.Len
+	Labels := RTrim(Labels, "`n")
+	if RegExMatch(Handler, '^\(ThisHotkey\) => \(SetKeyDelay\(-1\), Send\("\{Blind\}\{(\w+) (DownR|Up)\}"\)\)$', &Remap)
+		return Remap[2] == "Up" ? "" : LTrim(Labels, "*") . Remap[1]
+	if RegExMatch(Handler, "^\(ThisHotkey\) => (.*)$", &Code)
+		return Labels . " " . (Code[1] == "0" ? "return" : Code[1])
+	if !RegExMatch(Src, "m)^\Q" . Handler . "\E\(ThisHotkey\) (\{(?: `;.*)?\n(?:(?!\}).*\n)*\})$", &Function)
+		return Labels . " " . Handler . "(ThisHotkey)"
+	Src := StrReplace(Src, Function[0], "", true, , 1)
+	return Labels . (InStr(Labels, "`n") ? "`n" : " ") . Function[1]
+}
+
 ; A pin on a literal must survive that literal moving to its generated constant,
 ; as tools/lib/drivers/config-key-tokens.cjs does for the Node gates: each reference reads
 ; as the quoted string it stands for. A name the table does not hold stays, so a
 ; misspelt constant still fails its pin, and one inside a string stays as written.
 _DriverResolveConstants(Src) {
+	Src := _DriverHotkeysAsDeclared(Src)
 	; Read on the first reference: a fixture tree of its own holds no generated file.
 	static Table := 0
 	Out := ""
@@ -843,10 +941,11 @@ _DriverSymbolFileSource(Name) {
 ; throws, like the function lookup.
 ; @param Name {String} The class name, such as "KeystatsConst".
 ; @returns {String} Absolute path of the unique declaring file.
-_DriverProductionFileForClass(Name) {
+_DriverProductionFileForClass(Name, Root := "") {
 	if !(Name is String) || !RegExMatch(Name, "^[A-Za-z_][A-Za-z0-9_]*$")
 		throw ValueError("Invalid production class name.")
-	SplitPath(A_ScriptDir, , &Root)
+	if Root == ""
+		SplitPath(A_ScriptDir, , &Root)
 	Matches := []
 	Loop Files, Root . "\*.ahk", "FR" {
 		if !_DriverIsProductionSource(A_LoopFileFullPath)

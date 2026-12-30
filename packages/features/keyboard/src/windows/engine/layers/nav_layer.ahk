@@ -13,7 +13,7 @@
 ; first-run wizard or "Restore recommended values".
 ;
 ; What stays here is the code no binding can express: how a hold key ENTERS the
-; layer. Those fixes are static hotkeys, created when the script loads and so
+; layer. The entry script creates the hotkeys of those fixes
 ; before the table's variants: AutoHotkey fires the earliest-created eligible
 ; variant, so each fix wins over whatever layers.toml binds on the same key.
 ; ==============================================================================
@@ -41,17 +41,12 @@ A_MaxHotkeysPerInterval := NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL
 ; and ActionLayer are defined in keyboard/engine/layers/nav_layer_helpers.ahk and loaded globally.
 
 ; Fix when LAlt triggers the layer
-#HotIf (
-		_LAltIsBackspaceLayer()
-		and LayerEnabled
-)
 ; Clear the orphaned physical Alt bit that can leave VSCode in multicursor mode,
 ; while preserving an Alt legitimately held by another synthetic gesture.
-*SC038:: {
+_NavLayerOnEnteringTheLayer(ThisHotkey) {
 	if !TapHoldReleasePhysicalKey("LAlt")
 		return
 }
-#HotIf
 
 
 
@@ -68,3 +63,10 @@ A_MaxHotkeysPerInterval := NAV_LAYER_MAX_HOTKEYS_PER_INTERVAL
 ; can compete with the layer — the emulation's plain remaps are global variants
 ; (always the lowest precedence) and its CapsLock layer excludes LayerEnabled.
 NavLayer_Init(_SharedDir, _ConfigDir)
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+NavLayerHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => ( _LAltIsBackspaceLayer() and LayerEnabled ))
+	Keys.Create("*SC038", _NavLayerOnEnteringTheLayer)
+}
