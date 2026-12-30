@@ -57,6 +57,7 @@ local Migration = require("tap_hold.engine.migration")
 local Paths = require("core.fs.engine.paths")
 local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
+local RefusedChange = require("tap_hold.engine.refused_change")
 
 local LOG = "tap_hold.engine.writer"
 
@@ -288,30 +289,6 @@ local function write_document(path, document, shapes, expected_source, guard)
 	return true, text
 end
 
---- Takes a change the engine refused back out of its file, unless another
---- program wrote there since: that text is not ours to undo.
---- @param what string For the logs.
---- @param path string
---- @param published string|nil The text this change wrote.
---- @param before table The source it replaced: { status, content }.
---- @return boolean put_back True when the file is as it was before the change.
-local function put_back(what, path, published, before)
-	local ours = { status = "ok", content = published }
-	local called, done, detail
-	if before.status == "absent" then
-		called, done, detail = pcall(TomlWriter.remove_if_unchanged, path, nil, ours)
-	else
-		called, done, detail = pcall(TomlWriter.publish_if_unchanged, path, before.content, nil, ours)
-	end
-	if called and done == true then
-		Logger.warn(LOG, "The engine refused tap-hold change '%s': '%s' holds its former content again.", what, path)
-		return true
-	end
-	Logger.error(LOG, "The engine refused tap-hold change '%s', which stays in '%s' for the next start: %s.",
-		what, path, tostring(called and detail or done))
-	return false
-end
-
 -- Defined with the document helpers below: every write migrates before it applies.
 local migrate_document
 
@@ -349,7 +326,7 @@ local function save_and_reload(what, mutate, prepare, guard)
 	if not written then return false, false end
 	Logger.info(LOG, "Tap-hold change saved: %s.", what)
 	local called, reloaded = pcall(reload)
-	if not called or reloaded ~= true then return false, not put_back(what, path, published, before) end
+	if not called or reloaded ~= true then return false, not RefusedChange.put_back(what, path, published, before) end
 	return true, true
 end
 
@@ -716,7 +693,7 @@ local function commit_setting(what, row, guard)
 	local published = TomlWriter.read_classified(config)
 	local reloaded_called, reloaded = pcall(reload)
 	if not reloaded_called or reloaded ~= true then
-		put_back(what, config, published, { status = status, content = content })
+		RefusedChange.put_back(what, config, published, { status = status, content = content })
 		return false
 	end
 	return true
