@@ -58,7 +58,8 @@ final class OwnedRuntimeFaultProofTests: XCTestCase {
 			defer { VHIDReportFixture.close(since: before) }
 			try desk.fixture.writeHelper("\(deaf ? "trap '' TERM" : ":"); echo $$ > '\(mark).new'; mv '\(mark).new' '\(mark)'; exec sleep 60")
 			let clock = desk.fixture.system.report.clock
-			desk.fixture.system.report.clock = { if desk.exists(mark) { desk.fixture.wait(seconds: 3) }; return clock() }
+			// The desk's own child is collected with the desk, which a clock that holds it would keep for ever.
+			desk.fixture.system.report.clock = { [unowned desk] in if desk.exists(mark) { desk.fixture.wait(seconds: 3) }; return clock() }
 			try desk.begin()
 			let child = try XCTUnwrap(pid_t(String(contentsOfFile: mark, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
 			_ = desk.retire()
@@ -74,7 +75,7 @@ final class OwnedRuntimeFaultProofTests: XCTestCase {
 		defer { VHIDReportFixture.close(since: before) }
 		var times = 0, made: pid_t?
 		let clock = desk.fixture.system.report.clock
-		desk.fixture.system.report.clock = {
+		desk.fixture.system.report.clock = { [unowned desk] in
 			times += 1
 			if made == nil, desk.operation != nil { made = desk.asked }
 			let pipes: [OwnedVHDReportDescriptor] = desk.operation.flatMap { Desk.part($0, "queryDescriptors") } ?? []
