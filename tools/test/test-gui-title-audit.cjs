@@ -1372,8 +1372,10 @@ try {
 		);
 		assert.match(
 			ahk,
-			/if Prefix == ""\n\t\treturn Label/,
-			'Windows removes its separator when the prefix is empty'
+			policy.prefix === ''
+				? /\n\t\treturn Label\n\treturn Label\n\}/
+				: /\n\t\treturn Label\n\treturn Prefix \. Separator \. Label\n\}/,
+			'Windows removes its separator when, and only when, the prefix is empty'
 		);
 		assert.ok(
 			ahk.includes(
