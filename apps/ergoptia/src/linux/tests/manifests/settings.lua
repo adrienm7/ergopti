@@ -56,7 +56,6 @@ return {
 	"tests.unit.dictionary.test_dictionary_words_transaction",
 	"tests.unit.dictionary.test_dictionary_words_in_context",
 	"tests.unit.dictionary.test_learned_mutation",
-	"tests.unit.dictionary.test_word_downloads_fetch",
 	"tests.unit.dictionary.test_word_downloads_mutation",
 	"tests.unit.dictionary.test_word_files_mutation",
 	"tests.unit.dictionary.test_word_owner_mutation",

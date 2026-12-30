@@ -214,15 +214,16 @@ local function register_download()
 		end)
 	end)
 
-	helpers.it("leaves the file of a transfer it cannot follow, and says so", function()
+	helpers.it("answers a transfer it cannot follow as failed, and stops it", function()
 		with_ports("1.2.3", function(ports, world)
-			local said = "error dictionary.word_downloads A word download settlement could not be followed; its file is left."
 			for _, accepts in ipairs({ "raises", false, 1 }) do
 				local operation = operation_double(true, { ok = true, status = 200 })
 				operation.accepts = accepts
 				if accepts == "raises" then operation.on_settled = function() error("gone", 0) end end
-				helpers.assert_eq(fetched(ports, world, operation), {}, tostring(accepts))
-				helpers.assert_eq(Recorder.take(world.lines), { said }, tostring(accepts))
+				local canceled = 0
+				operation.cancel = function() canceled = canceled + 1 end
+				helpers.assert_eq(fetched(ports, world, operation), { { n = 2, false, "end_not_followed" } }, tostring(accepts))
+				helpers.assert_eq(canceled, 1, tostring(accepts))
 			end
 		end)
 	end)
