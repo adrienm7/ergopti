@@ -99,6 +99,7 @@ global _DriverDir := _AppDir . "\windows"
 ; The shared registry, as boot loads it: the engine reads its limits there.
 #Include ../../core/text/engine/toml/helpers.ahk
 #Include ../../core/timing/engine/config.ahk
+#Include ../../core/events/timer_scheduler.ahk
 TimingsLoadShared(_SharedDir)
 #Include ../../hotstrings/engine/matcher/engine.ahk
 #Include ../../hotstrings/engine/matcher/engine_main.ahk
