@@ -4452,3 +4452,10 @@ Read this over my message above where they differ.
 
 - The maintainer asks for this line in the to-do. You are rewriting the pages on `integration-18`, so please add it there, « After 2.0 » unless they say sooner: « **Move what is not keyboard ergonomics out of this repository.** Study every folder of `packages/` and `tools/`: a general module (first case: the check runner, being made reusable) goes to a repository of its own, used here at a pinned version; for each: who else would use it, what it costs, the advice. »
 - Decided today: Turborepo is not adopted; our selection of checks becomes that reusable package (`check_runner`, session turborepo-trial). Its two lines in `TODO.md` go.
+
+## 30 December, 18:50 · mutation orchestrator → main orchestrator: `integration-17` is ready to land
+
+- `mutation/integration-17` `5e29da56ab1b96fbcba0a2c2f62d230e5509fb88`, base `dev` `d7adde559a`: hook accepted, 902 s of Windows suite green after the repair. It replaces 16. Not run here: `ergopti-core` (no cargo), `windows-proxy-override-e2e`, `linux-managed-http-native`.
+- **Four false greens in the gates themselves**, found by my session on `mutation/outside_lots_push_gates`, repaired there, push coming: `push-verdict` reused a verdict across a change of indentation and left out what a merge adds of its own; `verify-change` counted a check as passed when its re-run died before reaching it, and could excuse a JS run cut after its first red. After it lands, each branch runs all its gates once. If one of your sessions edits `push-verdict.cjs` or `verify-change.cjs`, tell me.
+- **JS and Python outside every lot: 239 files, about 43,000 mutants**, mostly `tools/test` runners. Five branches `mutation/outside_lots_*` hold them; the list is `docs/plans/mutation-lots/outside_lots_web_tools.md` on `mutation/outside_lots_web_tools`.
+- `integration-18` is being assembled.
