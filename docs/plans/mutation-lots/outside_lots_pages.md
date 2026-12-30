@@ -28,4 +28,5 @@ with `null`, which no place is under.
 ## Left out
 
 - `packages/features/touch-keyboard/src/node/index.js` (94 mutants): rewritten on `site-v2-rest`. To measure after it lands.
-- `packages/layout/generator/src/windows/index.js`: removed on 30 December, nothing named it but its own test.
+- `packages/layout/generator/src/windows/index.js` stays though only its test loads it: the module template asks an index of each
+  code folder.
