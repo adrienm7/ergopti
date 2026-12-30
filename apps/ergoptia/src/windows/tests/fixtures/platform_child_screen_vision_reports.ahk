@@ -81,7 +81,7 @@ _SVR_StartReports() {
 ; A service that failed before it had a queue: its stop touches no file.
 _SVR_StopWithoutQueue() {
 	SetWorkingDir(A_Temp)
-	Stray := SubStr(A_Temp, 1, 2) . "\stop"
+	Written := []
 	try {
 		Missing := _ScreenVisionWorkerFiles()[2]
 		FileDelete(Missing)
@@ -90,14 +90,15 @@ _SVR_StopWithoutQueue() {
 		ScreenVisionOwner.queue := ""
 		AssertEqual("The screen vision service is not initialized.", _SVR_Message(ScreenVisionCacheDir),
 			"a service without a queue has no folder")
-		Text := _SVL_Logged(ScreenVisionStop)
-		AssertFalse(FileExist(Stray) != "", "no stop file at the root of the drive")
+		; The write is recorded here and not looked for on the disk: "\stop" is one path for
+		; every process of the machine, so another run could leave it there. The checks below
+		; report through FileAppend, so it is itself again before them.
+		FileAppend.DefineProp("Call", {Call: (Self, Content, Path, *) => Written.Push(Path)})
+		try Text := _SVL_Logged(ScreenVisionStop)
+		finally FileAppend.DeleteProp("Call")
+		AssertEqual(0, Written.Length, "no stop file at the root of the drive")
 		AssertEqual("info ScreenVision Screen vision worker stopped.`n", Text)
-	} finally {
-		if FileExist(Stray)
-			FileDelete(Stray)
-		_SVL_Finish()
-	}
+	} finally _SVL_Finish()
 }
 
 _SVR_Readiness() {
