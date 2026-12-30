@@ -3832,6 +3832,13 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Record := Map(\"path\", Path, \"delete\", DeleteFn)",
+			"original": "\"path\"",
+			"replacement": "\"\"",
+			"reason": "nothing reads this value: a record is found by its path in the table that holds it, and only its deletion is taken from it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
 			"source": "KLPF_RetryPrivateStageCleanup(ExpectedToken := 0, *) {",
 			"original": "0",
 			"replacement": "1",
@@ -3864,6 +3871,14 @@
 			"original": "\"F\"",
 			"replacement": "\"\"",
 			"reason": "files are the default of a file loop"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if !(Store is String) || !(ResidentStore is String) || !(Store == ResidentStore)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "when only one of the two folders is refused, the last comparison refuses it too: a refused one is the number 0, and an accepted one a full path, which never equals it"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
