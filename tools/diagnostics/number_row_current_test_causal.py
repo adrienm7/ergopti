@@ -15,14 +15,14 @@ NETWORK_SHA = "29bb6080edc4b28004fd55b5156c932bc71860ac2af38ec865fd85562be09b7f"
 TEST_PATH = (
     "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
 )
-# Independently reviewed fixture v3 (maintainer review, 2026-11-21); neither a
+# Independently reviewed fixture v3 (maintainer review, 2026-12-30); neither a
 # transcript nor an approval may select another test image or move the
 # permitted causal assertion.
 CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
-CURRENT_TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
+CURRENT_TEST_BLOB = "157fee6c27d9640325db55bee2a404ecc39fcc53"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "7c4e4e3acce1c0509f8579c544ad15281be24c7317ba7cc7066a25e483ced04a"
+ROSTER_SHA = "edba4102f80311a7e725813ac6b3fadee54e369bdd61d714708a0122880a3250"
 LAUNCHER = "apps/ergoptia/src/macos/launcher/"
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",
