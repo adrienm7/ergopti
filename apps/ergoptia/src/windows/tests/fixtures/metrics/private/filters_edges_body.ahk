@@ -4,7 +4,8 @@
 ; MODULE: Privacy Filter Edge Child
 ; DESCRIPTION:
 ; A window without a title asked first, a reader whose clock breaks, a list that
-; is no longer shown, and the watch of the front window under a dry run.
+; is no longer shown, the watch of the front window under a dry run, and a caller
+; whose first moments nothing may interrupt.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -56,4 +57,28 @@ Case_DryRun() {
 	} finally _AHK_DRY_RUN := unset
 }
 
-Child_RunCases(Reset, Case_NoTitle, Case_BrokenClock, Case_StaleList, Case_StartReplaced, Case_DryRun)
+; AutoHotkey lets nothing interrupt the first moments of a thread.
+Case_FirstMoments() {
+	Seen := [], Interrupted := false, Done := false
+	Interrupt() {
+		Interrupted := true
+	}
+	Clock() {
+		SetTimer(Interrupt, -1)
+		Sleep(50)
+		Seen.Push(Interrupted)
+		return 2000
+	}
+	Caller() {
+		try MF_RefreshFocus(true, (*) => Front(), Clock)
+		finally Done := true
+	}
+	Thread("Interrupt", 5000)
+	SetTimer(Caller, -1)
+	while !Done
+		Sleep(10)
+	Thread("Interrupt", 17)
+	Same(false, Seen[1], "nothing runs before the request has its number")
+}
+
+Child_RunCases(Reset, Case_NoTitle, Case_BrokenClock, Case_StaleList, Case_StartReplaced, Case_DryRun, Case_FirstMoments)
