@@ -1768,6 +1768,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/view_edges/test_window_lookup.ahk"] := true
 		Names["unit/metrics/engine/walker/test_character_counts.ahk"] := true
 		Names["unit/metrics/engine/walker/test_history_limit.ahk"] := true
+		Names["unit/metrics/engine/walker/test_row_shape.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_chain.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_counters.ahk"] := true
 		Names["unit/metrics/engine/walker/test_walker_batch.ahk"] := true
@@ -3823,6 +3824,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_window_lookup.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_character_counts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_history_limit.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_row_shape.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_chain.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_counters.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_batch.ahk

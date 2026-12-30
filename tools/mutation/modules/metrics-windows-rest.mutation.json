@@ -5394,13 +5394,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
-			"source": "if !InStr(char, \"[\")",
-			"original": "!InStr(char, \"[\")",
-			"replacement": "(false)",
-			"reason": "every marker and every older spelling begins with « [ », so a character without one goes through the two lookups and the replacement unchanged"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
 			"source": "if !RegExMatch(Text, \"[\\x00-\\x02]\")",
 			"original": "!RegExMatch(Text, \"[\\x00-\\x02]\")",
 			"replacement": "(false)",
