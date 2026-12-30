@@ -29,6 +29,7 @@ tools/build/build-lua-export-host.cjs	tools/build/linux/build-lua-export-host.cj
 tools/build/build-macos-managed-ollama.py	tools/build/macos/managed-ollama/build-macos-managed-ollama.py
 tools/build/build-menu-manifest.js	tools/build/generators/build-menu-manifest.js
 tools/build/build-module-mounts.cjs	tools/build/mounts/build-module-mounts.cjs
+tools/build/build-module-*.cjs	tools/build/mounts/
 tools/build/build-proxy-relay.sh	tools/build/release/build-proxy-relay.sh
 tools/build/build-remote-mirrors.cjs	tools/build/mounts/build-remote-mirrors.cjs
 tools/build/build-sbom.cjs	tools/build/release/build-sbom.cjs

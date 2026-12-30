@@ -794,5 +794,10 @@
 		"file": "tools/build/remap-runtime/product/tests/owned_runtime_product_build_commands_mutation_test.py",
 		"old": "            \"-I\",\n            self.in_repository(BUILD_REL),\n",
 		"new": "            \"-I\",\n            self.in_repository(BUILD_REL + \"/remap-runtime/publisher\"),\n"
+	},
+	{
+		"file": "tools/test/mutation/tools/maintainer-moves/lib/package-world.js",
+		"old": "['build-module-mounts.cjs', 'build-module-roots.cjs']",
+		"new": "['mounts/build-module-mounts.cjs', 'mounts/build-module-roots.cjs']"
 	}
 ]

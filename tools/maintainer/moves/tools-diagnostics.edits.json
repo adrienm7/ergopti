@@ -498,5 +498,10 @@
 		"file": "tools/diagnostics/macos/processes/tests/run_installed_sdk_software_controls_mutation_test.py",
 		"old": "DIAGNOSTICS = rel(\"tools\", \"diagnostics\")",
 		"new": "DIAGNOSTICS = rel(\"tools\", \"diagnostics\", \"macos\", \"processes\", \"tests\")"
+	},
+	{
+		"file": "tools/test/test-macos-release-stage-native-receiving.cjs",
+		"old": "request === '../lib/host/python.cjs' && parent",
+		"new": "request.endsWith('/lib/host/python.cjs') && parent"
 	}
 ]
