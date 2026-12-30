@@ -1465,13 +1465,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/event_id.ahk",
-			"source": "_KL_ScanEventIdChunk(Text, DeviceLiteral, &Carry, Final := false) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "every caller says whether its piece is the last one"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/event_id.ahk",
 			"source": "Carry := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1727,6 +1720,13 @@
 			"reason": "read only once a row is open, which sets both first"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/journal/row_format.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
 			"source": "Known[Line] := true",
 			"original": "true",
@@ -1844,6 +1844,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an empty text is no number either, which the second check says"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql.ahk",
+			"source": "if !(NextId is Integer) || NextId <= id",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the next number is the last one plus one: above it, or far below it once it overflows, never equal to it"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/io.ahk",
@@ -6142,6 +6149,28 @@
 			"replacement": "(true)",
 			"reason": "KLWV_QueueWarmWindow refuses a painted page and a whole history itself, without an effect, when the reason is \"committed\".",
 			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/windows/engine/view/webview.ahk",
+			"source": "return (entry is Map) && KLWV.windows.Get(which, 0) == entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the entry is a Map by then, which no number equals"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/view/webview.ahk",
+			"source": "&& (!IsObject(DeliveryOwner) || entry.Get(\"delivery_owner\", 0) == DeliveryOwner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the owner asked for is an object by then, which no number equals"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/view/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "both texts turn the protection on"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
