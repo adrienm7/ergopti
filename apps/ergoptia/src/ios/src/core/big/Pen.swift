@@ -48,8 +48,8 @@ final class Pen: Way {
 	/// The two sets, as the board names them: letters, or digits once the key of the signs is on.
 	private static let letters: Character = "~"
 	private static let digits: Character = "#"
-	/// What the letters likely there weigh beside the drawing, and the share of a letter no word has there: measured.
-	private static let weight = 0.7
+	/// What the letters likely there weigh beside the drawing, and the share of a letter no word has there: MeasurePen.java.
+	private static let weight = 0.9
 	private static let unlikely = 1e-3
 	/// What the bar shows of a letter not ended yet.
 	private static let shown = 3
