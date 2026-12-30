@@ -321,8 +321,7 @@ async function main() {
 		if (file === 'apps/site/src/web/lib/js/siteNavigation.js')
 			source = source
 				.replace(/export const LEGACY_PAGES = [\s\S]*?\n\}\);\n/, '')
-				.replace(/^export const FORMER_BLOG_ROUTE = .*$|^\tlearnAddress\('\/learn\/blog'.*$/gm, '')
-				.replace(/^export const blogAddress = .*$/m, '');
+				.replace(/^(?:export )?const (?:FORMER_APP|FORMER_BLOG_ROUTE|blogAddress) = .*$/gm, '');
 		source.split('\n').forEach((line, index) => {
 			if (OLD_LINK.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);
 		});

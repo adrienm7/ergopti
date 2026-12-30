@@ -14,6 +14,8 @@ import { COMPARER_LINK_PARAMS } from './comparerLink.js';
 /** What changed in each version of the layout. */
 const LAYOUT_VERSIONS = '/fr/learn/what-changed-in-each-ergopti-version';
 const APP = '/ergoptia';
+/** Its address before it took its own name. */
+const FORMER_APP = '/ergopti-plus';
 
 /** Where each anchor of the app's former pages is now; the overview keeps the others. */
 const APP_ANCHORS = Object.freeze({
@@ -112,10 +114,10 @@ export const LEGACY_PAGES = Object.freeze({
 	// The app was renamed Ergoptia for v1.2.0 (maintainer, 2026-12-14); the
 	// layout variant keeps its name. The overview's former address
 	// also sends the anchors of the one-page site to the sub-page holding them.
-	'/ergopti-plus': Object.freeze({ target: APP, anchors: APP_ANCHORS }),
+	[FORMER_APP]: Object.freeze({ target: APP, anchors: APP_ANCHORS }),
 	...Object.fromEntries(
 		Object.entries(FORMER_APP_PAGES).flatMap(([former, target]) =>
-			[APP, '/ergopti-plus'].map((section) => [
+			[APP, FORMER_APP].map((section) => [
 				`${section}/${former}`,
 				Object.freeze({ target, anchors: APP_ANCHORS })
 			])
