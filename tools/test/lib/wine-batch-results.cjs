@@ -22,6 +22,7 @@ const E2E_RUNNER = 'e2e/run_e2e.ahk';
 const STALL_MS = 200000;
 // How much of a crashed process's last output a report quotes.
 const OUTPUT_TAIL = 400;
+const isFailed = ({ status }) => status === 'fail';
 
 /**
  * Joins a run's plan (file and name of each ordinal) and its TAP results.
@@ -63,12 +64,30 @@ function joinResults(plan, tap) {
 }
 
 /**
+ * What a process did wrong after its last test: each test has its result, and the
+ * exit status says a failure none of them reports, or nothing because it hung.
+ * @param {object[]} tests Its results, all settled.
+ * @param {{status: number|null, stopped: string|null}} result How it ended.
+ * @param {string} reason Its end, in words.
+ * @returns {object[]} One red for the file of the last test, or nothing.
+ */
+function endOfProcess(tests, { status, stopped }, reason) {
+	const isExplained =
+		stopped === 'budget' ||
+		(stopped === null && (status === 0 || (status === 1 && tests.some(isFailed))));
+	if (isExplained) return [];
+	const { file } = tests.at(-1);
+	return [{ file, test: ledger.END_OF_PROCESS, status: 'abort', detail: reason, ms: null }];
+}
+
+/**
  * Separates what a batch settled from what it left open.
  * @param {string[]} batch Its files.
  * @param {{tests: object[], status: number|null, stopped: string|null, output: string}} result
  * @returns {{complete: object[], lost: string[], culprit: string|null, reason: string}}
- *   The results of the files that finished, the files that did not, and the one
- *   whose test ended the process.
+ *   The results of the files that finished, with what went wrong after the last
+ *   of them, the files that did not finish, and the one whose test ended the
+ *   process.
  */
 function sortBatch(batch, result) {
 	const reason = result.stopped
@@ -87,8 +106,10 @@ function sortBatch(batch, result) {
 				: batch
 			: batch.filter((file) => open.includes(key(file)));
 	const lostKeys = new Set(lost.map(key));
+	const complete = result.tests.filter((test) => !lostKeys.has(key(test.file)));
+	const isSettled = lost.length === 0 && complete.length > 0;
 	return {
-		complete: result.tests.filter((test) => !lostKeys.has(key(test.file))),
+		complete: isSettled ? [...complete, ...endOfProcess(complete, result, reason)] : complete,
 		lost,
 		culprit: lost.find((file) => key(file) === open[0]) || lost[0] || null,
 		reason
