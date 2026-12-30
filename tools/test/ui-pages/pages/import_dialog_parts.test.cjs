@@ -55,6 +55,8 @@ async function checkCopy() {
 	let inside = 0;
 	doc.execCommand = (command) => {
 		inside = fields().length;
+		// A browser gives the focus to the field it copies from.
+		fields()[0].focus();
 		return copy.call(doc, command);
 	};
 	const opener = page.$('import-choose-files');

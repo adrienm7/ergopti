@@ -83,4 +83,12 @@ test('the id of a new category keeps its plain letters, and counts from two', ()
 	]);
 });
 
+test('two words are not one', () => {
+	assert.deepEqual(imported([section('report', 'Report')], 'Re port', 'Vie  privée'), [
+		['report', 'Report', []],
+		['re_port', 'Re port', ['t0']],
+		['vie_privee', 'Vie  privée', ['t1']]
+	]);
+});
+
 run();
