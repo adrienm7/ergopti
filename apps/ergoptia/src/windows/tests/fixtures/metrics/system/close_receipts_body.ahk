@@ -139,6 +139,9 @@ Case_IssueRefused() {
 		. KLSessionClosePublication(Owned(Map("idle_end", 0)).CloseAuthority, "idle_end").Duration, "an end at once")
 	Owner := "Error: A frozen session close requires its current detached owner."
 	Same(Owner, Refusal(Make(A, "idle_end")), "an older owner")
+	Reused := Closing(), Older := Reused.CloseAuthority
+	Owned(Reused)
+	Same(Owner, Refusal(Make(Older, "idle_end")), "an older owner whose address the current one took")
 	KLWatch.session_close := false
 	Same(Owner, Refusal(Make(A, "idle_end")))
 	Closing()
