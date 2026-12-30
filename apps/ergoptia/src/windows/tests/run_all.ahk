@@ -2757,6 +2757,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/edges/test_app_folder_places.ahk
 #Include unit/core/fs/edges/test_kept_stage_times.ahk
 #Include unit/core/fs/edges/test_same_texts_and_flushes.ahk
+#Include unit/core/fs/edges/test_same_length_damage.ahk
+#Include unit/core/fs/edges/test_folder_close_raises.ahk
 #Include unit/core/lifecycle/engine/reload/test_handoff_owners.ahk
 
 ; The tests the modules of packages/ keep in their own folder.

@@ -41,6 +41,16 @@ measuring copy) settles nearly everything in minutes: a kill there is a kill. Wh
 
 A mutant that made the tests hang counts as killed. The tests of `core/text` and `core/fs` gave these verdicts, file by file; a mutant they left open got a new test, or a reason a second reader checked. The equivalents met those two folders only: a run of the command above, with every test, is still to be made. It is long, since a mutant nothing kills meets the whole suite (over fifty minutes for two of them).
 
+## Last pass (30 December)
+
+The 141 mutants the tool did not list before 29 December: 141 killed, 0 equivalent, 0 invalid, with the tests of `core/text` and
+`core/fs`. No entry was broad.
+
+- **An entry excused another mutant than its own:** in `file_system.ahk`, one more `Closed := false` is listed since then, so the
+  reasons of the occurrences 3 and 4 had moved by one place. They are 4 and 5 again, and the new one (line 1478) is killed.
+- **Entry removed:** the one of the older signature of `TOML_ParseDocument`, which named nothing.
+- **New tests:** `test_same_length_damage` (a cut character as long as « � » that replaces it) and `test_folder_close_raises`.
+
 ## Traps
 
 - **A mutant may take all the memory** (11.8 GB once: a loop that only grows a text). End any `mutation_*.ahk` process
