@@ -43,6 +43,7 @@ function baseOf(flags) {
 	return base;
 }
 
+/** Runs the command: its exit code when it is not a success. */
 async function main() {
 	const [command, ...rest] = process.argv.slice(2);
 	const { positional, flags } = parseArguments(rest);
@@ -50,16 +51,14 @@ async function main() {
 	if (command === 'generate') {
 		const root = path.resolve(positional[0] ?? 'build');
 		const releases =
-			typeof flags.releases === 'string'
-				? JSON.parse(fs.readFileSync(flags.releases, 'utf8'))
-				: null;
+			typeof flags.releases === 'string' ? JSON.parse(fs.readFileSync(flags.releases)) : null;
 		await generate(config, root, {
 			base: baseOf(flags),
 			releases,
 			csp: flags.csp === true,
 			log: console.log
 		});
-		return 0;
+		return;
 	}
 	if (command === 'gate') {
 		const root = path.resolve(positional[0] ?? 'build');
@@ -106,10 +105,10 @@ async function main() {
 			`site-seo IndexNow: ${urls.length} new or changed URL(s)${previous === null ? ' (no previous sitemap: all URLs)' : ''}.`
 		);
 		for (const url of urls) console.log(`  ${url}`);
-		if (flags['dry-run'] === true || urls.length === 0) return 0;
+		if (flags['dry-run'] === true || urls.length === 0) return;
 		const status = await submitIndexNow(config, urls);
 		console.log(`site-seo IndexNow: accepted (${status}).`);
-		return 0;
+		return;
 	}
 	console.error(
 		`usage: node ${repoPaths.rel('tools', 'site-seo', 'cli.js')} generate|gate|budget|indexnow …`

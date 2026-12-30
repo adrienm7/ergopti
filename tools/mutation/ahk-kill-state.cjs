@@ -22,13 +22,16 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
+const { opensLine } = require('./ahk-syntax.cjs');
+const { memo } = require('./memo.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 // What registers a test: another test of a helper's file is no part of the helper.
 const REGISTERS = 'test';
 // What follows a name something is given to.
 const GIVEN = new Set([':=', '.', '[']);
-const FILE_NAME = /[\w-]+(?:\.[\w-]+)*\.(?:ahk|ps1|json|toml|tsv|txt|cs|js|html)\b/gi;
+// A comment, taken whole, names no file; else the name of one.
+const FILE_NAME = /^\s*;.*$|[\w-]+(?:\.[\w-]+)*\.(?:ahk|ps1|json|toml|tsv|txt|cs|js|html)\b/gim;
 const INCLUDED = /^\s*#Include (?:\*i )?["']?([^"'\s;]+)/gim;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const withoutIncludes = (text) => text.replace(/^#Include .*\r?\n?/gim, '');
@@ -48,22 +51,13 @@ function isMember(tokens, index) {
  * @returns {(text: string) => string} The state, empty for a text that names none.
  */
 function fixtureStates(fixtures) {
-	const namesIn = new Map();
 	const known = (texts) =>
 		texts.map((name) => name.toLowerCase()).filter((name) => fixtures.has(name));
-	// A comment names files too, and needs none of them.
-	const namesOf = (text) => known(text.replace(/^\s*;.*$/gm, '').match(FILE_NAME) || []);
+	const namesOf = (text) => known(text.match(FILE_NAME) || []);
 	const included = (text) =>
 		known([...text.matchAll(INCLUDED)].map(([, target]) => target.split(/[\\/]/).at(-1)));
-	const inside = (name) => {
-		if (!namesIn.has(name)) namesIn.set(name, fixtures.get(name).flatMap(included));
-		return namesIn.get(name);
-	};
-	const states = new Map();
-	const stateOf = (name) => {
-		if (!states.has(name)) states.set(name, digest(fixtures.get(name).join('\0')));
-		return states.get(name);
-	};
+	const inside = memo((name) => fixtures.get(name).flatMap(included));
+	const stateOf = memo((name) => digest(fixtures.get(name).join('\0')));
 	return (text) => {
 		const wanted = new Set(namesOf(text));
 		for (const name of wanted) for (const other of inside(name)) wanted.add(other);
@@ -78,10 +72,7 @@ function openings(source, tokens) {
 	tokens.forEach(({ text, type, start }, index) => {
 		if (type === 'operator' && '([{'.includes(text)) depth += 1;
 		else if (type === 'operator' && ')]}'.includes(text)) depth -= 1;
-		else if (type === 'name' && depth === 0) {
-			const before = source.slice(source.lastIndexOf('\n', start - 1) + 1, start);
-			if (/^\uFEFF?$/.test(before)) found.push(index);
-		}
+		else if (type === 'name' && depth === 0 && opensLine(source, start)) found.push(index);
 	});
 	return found;
 }
@@ -100,10 +91,10 @@ function isDefinition(tokens, open) {
 /** What a top-level statement is, and the names it gives something to. */
 function readStatement(tokens, first, last) {
 	const [name, next] = [tokens[first].text.toLowerCase(), tokens[first + 1]];
-	if (name === 'class') return { kind: 'definition', defines: [next?.text.toLowerCase()] };
+	if (name === 'class') return { loads: false, defines: [next?.text.toLowerCase()] };
 	if (next?.text === '(' && isDefinition(tokens, first + 1))
-		return { kind: 'definition', defines: [name] };
-	if (next?.text === '(' && name === REGISTERS) return { kind: 'test', defines: [] };
+		return { loads: false, defines: [name] };
+	if (next?.text === '(' && name === REGISTERS) return { loads: false, defines: [] };
 	const given = (index) =>
 		tokens[index].type === 'name' &&
 		(name === 'global' || GIVEN.has(tokens[index + 1]?.text)) &&
@@ -111,16 +102,16 @@ function readStatement(tokens, first, last) {
 	const defines = [];
 	for (let index = first; index < last; index += 1)
 		if (given(index)) defines.push(tokens[index].text.toLowerCase());
-	return { kind: 'load', defines };
+	return { loads: true, defines };
 }
 
 /**
  * Splits a file into its top-level statements; every line is in one of them.
  * @param {string} source File text.
  * @param {(text: string) => string} [fixturesOf] The state of the fixtures a text names.
- * @returns {{kind: 'definition'|'test'|'load', defines: string[], uses: Set<string>, state: string}[]}
- *   What each one is (« load » for what runs as the file loads), the names it defines or
- *   gives something to, those it uses, and its state.
+ * @returns {{loads: boolean, defines: string[], uses: Set<string>, state: string}[]}
+ *   Whether each one runs as the file loads, unlike a definition or a test, the names it
+ *   defines or gives something to, those it uses, and its state.
  */
 function splitStatements(source, fixturesOf = () => '') {
 	const tokens = tokenize(source, 'ahk');
@@ -129,7 +120,7 @@ function splitStatements(source, fixturesOf = () => '') {
 	const stateOf = (text) => digest(withoutIncludes(text) + fixturesOf(withoutIncludes(text)));
 	const head = source.slice(0, at(starts[0] ?? tokens.length));
 	const opening = {
-		kind: 'load',
+		loads: true,
 		defines: [],
 		uses: new Set(),
 		state: stateOf(head)
@@ -182,20 +173,16 @@ function killStates(texts, runner, always, fixtures) {
 			for (const name of uses) for (const other of owners.get(name) || []) wanted.add(other);
 		return wanted;
 	};
-	const loading = always.flatMap((file) => files.get(file).filter(({ kind }) => kind === 'load'));
+	const loading = always.flatMap((file) => files.get(file).filter(({ loads }) => loads));
 	const standing = driver.flatMap(({ uses }) =>
 		[...uses].flatMap((name) => owners.get(name) || [])
 	);
 	const shared = [...reach([...loading, ...standing])];
 	const started = files.get(runner).map(({ state }) => state);
-	const known = new Map();
-	return (file) => {
-		if (!known.has(file)) {
-			const needed = [...reach([...files.get(file), ...shared])].map(({ state }) => state);
-			known.set(file, digest([...new Set([...started, ...needed])].sort().join()));
-		}
-		return known.get(file);
-	};
+	return memo((file) => {
+		const needed = [...reach([...files.get(file), ...shared])].map(({ state }) => state);
+		return digest([...new Set([...started, ...needed])].sort().join());
+	});
 }
 
 module.exports = { isDefinition, isMember, isTest, killStates, splitStatements };

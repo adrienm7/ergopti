@@ -15,7 +15,8 @@
  *    only those tests, the quickest first. Every test must pass alone first.
  * 3. A kill must happen twice: several tests use real sockets and clocks, and a
  *    loaded host would otherwise count as a test.
- * 4. A file built for another system is listed, and its mutants are not run.
+ * 4. A file built for another system is listed, and its mutants are « not judged on
+ *    this system »: they neither count in the score nor fail the run, which names them.
  * ==============================================================================
  */
 
@@ -27,14 +28,18 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
+const { Confirmations, outcomeOf } = require('./confirm.cjs');
 const { run } = require('./lua-lane.cjs');
-const { removeTree } = require('./sandbox.cjs');
+const { removeOrTell, withTemporary } = require('./sandbox.cjs');
+const { OTHER_SYSTEM } = require('./verdicts.cjs');
 
 const LISTER = path.join(__dirname, 'go');
 const MODULE_FILE = 'go.mod';
-const OUTPUT_BYTES = 512 * 1024 * 1024;
 const TEST_TIMEOUT_MS = 120000;
 const MIN_TIMEOUT_MS = 10000;
+// The runtime of Go reserves far more addresses than it uses: a test calling C fails
+// to start under the limit of the Lua lane.
+const MEMORY_KB = 4 * 1024 * 1024;
 const TIMEOUT_FACTOR = 10;
 // The first run of a mutant holds the tests that end within this time together.
 const FIRST_RUN_MS = 500;
@@ -56,7 +61,8 @@ const answers = new Map();
 function go(args, options) {
 	const result = spawnSync('go', args, {
 		encoding: 'utf8',
-		maxBuffer: OUTPUT_BYTES,
+		// The list of a large module is longer than what Node keeps by itself.
+		maxBuffer: Infinity,
 		...options,
 		env: { ...process.env, ...options.env }
 	});
@@ -111,7 +117,9 @@ function listGoMutants(file, root = REPO_ROOT) {
 			.filter((mutant) => mutant.path === absolute)
 			.map((mutant) => {
 				if (mutant.form === 'invalid') return { ...mutant, state: 'invalid', settled: true };
-				return system === HOST ? mutant : { ...mutant, state: 'not run', settled: true };
+				if (system === HOST) return mutant;
+				// Capped: its listed equivalents are not stale for all that.
+				return { ...mutant, state: OTHER_SYSTEM, settled: true, capped: true };
 			});
 	}
 	throw new Error(`${file} is built for none of ${SYSTEMS.join(', ')}`);
@@ -130,13 +138,13 @@ function declaringFiles(folder) {
 
 /** The digest of what a module's tests run besides themselves. */
 function sourcesDigest(folder) {
-	const contents = createHash('sha256');
+	const contents = [];
 	for (const name of fs.readdirSync(folder, { recursive: true }).sort()) {
 		const file = path.join(folder, name);
 		if (!name.endsWith('_test.go') && fs.statSync(file).isFile())
-			contents.update(name).update(fs.readFileSync(file));
+			contents.push(name, digest(fs.readFileSync(file)));
 	}
-	return contents.digest('hex');
+	return digest(contents.join());
 }
 
 /** The tests of one Go module, in compiled binaries. */
@@ -144,6 +152,12 @@ class GoLane {
 	constructor({ tests, root = REPO_ROOT }) {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
+		// A run that is interrupted ends without closing its lanes.
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
+		this.confirmations = new Confirmations();
+		// A folder that resists must not hide why the lane closes.
+		this.end = () => removeOrTell(this.base, 'The files of the Go lane');
+		process.once('exit', this.end);
 	}
 
 	/** Compiles the woven test binaries of one module and names their tests. */
@@ -191,11 +205,14 @@ class GoLane {
 	/** Runs some tests of one package's binary. */
 	launch(name, binary, tests, env, timeoutMs) {
 		const pattern = `^(?:${tests.map((id) => this.tests.get(id).test).join('|')})$`;
-		return run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
-			cwd: this.packages.get(name).folder,
-			env: { ...process.env, ...env },
-			timeoutMs
-		});
+		return withTemporary(this.base, (temporary) =>
+			run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
+				cwd: this.packages.get(name).folder,
+				env: { ...process.env, ...temporary, ...env },
+				memoryKb: MEMORY_KB,
+				timeoutMs
+			})
+		);
 	}
 
 	/** Runs one test without any mutant, and keeps what it reaches. */
@@ -246,7 +263,7 @@ class GoLane {
 		);
 	}
 
-	/** Runs the tests reaching a mutant until one notices it twice. */
+	/** Runs the tests reaching a mutant until some notice it: red twice with it, green without. */
 	async judgeMutant(worker, mutant, tests) {
 		const env = { ERGOPTI_MUTATION_ACTIVE: String(mutant.id) };
 		for (const { name, ids } of this.chunks(tests)) {
@@ -254,13 +271,13 @@ class GoLane {
 			const used = mutant.form === 'switch' ? binary : this.build(worker, mutant, module, name);
 			const usual = ids.reduce((sum, id) => sum + this.tests.get(id).ms, 0);
 			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
-			for (let failures = 0; ; ) {
-				const result = await this.launch(name, used, ids, env, timeoutMs);
-				if (result.timedOut) return { state: 'timeout', tests: ids };
-				if (result.status === 0) break;
-				failures += 1;
-				if (failures === 2) return { state: 'killed', tests: ids };
-			}
+			const attack = async () => outcomeOf(await this.launch(name, used, ids, env, timeoutMs));
+			if ((await attack()) === 'survived') continue;
+			// The woven binary without an active mutant is the unchanged code.
+			const passes = async () =>
+				outcomeOf(await this.launch(name, binary, ids, {}, timeoutMs)) === 'survived';
+			const state = await this.confirmations.confirm(ids.join(', '), attack, passes);
+			if (state) return { state, tests: ids };
 		}
 		return { state: 'survived', tests };
 	}
@@ -275,7 +292,8 @@ class GoLane {
 	}
 
 	dispose() {
-		removeTree(this.base);
+		process.off('exit', this.end);
+		this.end();
 	}
 }
 
