@@ -25,6 +25,7 @@ const path = require('node:path');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compare } = require('../lib/quality/literal-ratchet.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { readProfile } = require('./coverage/go.cjs');
 const { countsOf, floorProblems, judge, readFloor } = require('./coverage/floor.cjs');
 const { openLedger } = require('./coverage/ledger.cjs');
 const { PythonRecorder, pythonUnits } = require('./coverage/python-recorder.cjs');
@@ -345,6 +346,21 @@ function testCommittedFloor() {
 	assert.deepEqual(floorProblems(gone, sources), ['gone is measured no more: take it out']);
 }
 
+/** Go tells a block once for each package that saw it: one that ran it is enough. */
+function testGo() {
+	const profile = [
+		'mode: set',
+		'm/a.go:3.2,4.5 2 0',
+		'm/a.go:3.2,4.5 2 1',
+		'm/a.go:3.2,9.1 1 0',
+		'm/b.go:7.1,8.2 3 1',
+		'm/b.go:7.1,8.2 3 0',
+		''
+	];
+	assert.deepEqual(readProfile(profile.join('\n')), { all: 6, ran: 5, left: ['m/a.go:3'] });
+	assert.throws(() => readProfile('mode: set\n'), /holds no statement/);
+}
+
 testRequired();
 testEvaluated();
 testSameOpening();
@@ -359,6 +375,7 @@ testPython();
 testLedger();
 testApart();
 testCommittedFloor();
+testGo();
 // A share is never rounded up to the goal.
 assert.equal(share(99999, 100000), '99999/100000 99.99 %');
 assert.equal(share(5, 5), '5/5 100.00 %');

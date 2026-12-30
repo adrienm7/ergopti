@@ -48,6 +48,14 @@ under the total instead of in it.
 Coverage says that a place ran, never that a test looked at what it did: that is what
 [mutation testing](mutation-testing.md) says.
 
+## Go
+
+`npm run coverage:go` runs the Go tests of the application's native network helpers and
+names each statement none executes. On Linux on 2026-12-30: 1354 of 1365 statements for
+the helpers of the managed Ollama and the proxy relay, and all of them for the route plan.
+What is left is what the system refuses (no certificate store, no GSS library). It has no
+floor and CI does not run it. The files Windows and macOS alone build are measured there.
+
 ## What the measure does not see
 
 - **A check that is red** covers nothing. It is named under the table.
