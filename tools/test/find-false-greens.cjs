@@ -36,8 +36,9 @@ const { memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 // The three test trees. Windows is AHK, macOS and Linux are Lua.
+const WINDOWS = { name: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' };
 const TREES = [
-	{ name: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' },
+	WINDOWS,
 	{ name: 'macos', dir: appPath('macos', 'tests'), ext: '.lua' },
 	{ name: 'linux', dir: appPath('linux', 'tests'), ext: '.lua' }
 ];
@@ -92,12 +93,14 @@ function testSources(dir, ext) {
 
 /** Repo-relative POSIX path, so findings are copy-pasteable into an editor. */
 function rel(p) {
-	return path.relative(REPO_ROOT, p).replace(/\\/g, '/');
+	return path.relative(REPO_ROOT, p).split(path.sep).join('/');
 }
+
+const WHOLE_LINE_COMMENT = { '.ahk': /^\s*;/, '.lua': /^\s*--/ };
 
 /** Strips a whole-line comment so a commented-out example is never a finding. */
 function isComment(line, ext) {
-	return ext === '.ahk' ? /^\s*;/.test(line) : /^\s*--/.test(line);
+	return WHOLE_LINE_COMMENT[ext].test(line);
 }
 
 // ==================================================
@@ -116,24 +119,25 @@ function isComment(line, ext) {
  * @returns {boolean[]} Index i is true when line i+1 is continuation data.
  */
 function ahkContinuationLines(lines) {
-	const data = new Array(lines.length).fill(false);
 	let open = false;
-	for (let i = 0; i < lines.length; i++) {
+	return lines.map((line) => {
 		if (open) {
-			if (/^[ \t]*\)/.test(lines[i])) open = false;
-			else data[i] = true;
-		} else if (/^[ \t]*\((?:[ \t]+[^()]*)?$/.test(lines[i])) open = true;
-	}
-	return data;
+			open = !/^[ \t]*\)/.test(line);
+			return open;
+		}
+		open = /^[ \t]*\((?:[ \t]+[^()]*)?$/.test(line);
+		return false;
+	});
 }
 
 /**
  * Masks physical AHK quoted data and trailing comments in one lexical pass.
  * A quote of the other kind remains data; a backtick escapes the next quoted character.
  * @param {string} line One physical source line.
+ * @param {string} [quoted] What stands for each quoted text, nothing by default.
  * @returns {string} Code whose braces can be counted without string/comment data.
  */
-function ahkStructuralCode(line) {
+function ahkStructuralCode(line, quoted = '') {
 	let code = '',
 		quote = null;
 	for (let at = 0; at < line.length; at++) {
@@ -144,8 +148,10 @@ function ahkStructuralCode(line) {
 			continue;
 		}
 		if (ch === ';') break;
-		if (ch === '"' || ch === "'") quote = ch;
-		else code += ch;
+		if (ch === '"' || ch === "'") {
+			quote = ch;
+			code += quoted;
+		} else code += ch;
 	}
 	return code;
 }
@@ -160,7 +166,7 @@ function ahkStructuralCode(line) {
 const ahkSource = memoizeBySource((src) => {
 	const lines = src.split(/\r?\n/);
 	const data = ahkContinuationLines(lines);
-	const code = lines.map((line) => (isComment(line, '.ahk') ? '' : ahkStructuralCode(line)));
+	const code = lines.map((line) => ahkStructuralCode(line));
 	// The braces of string data close no block of the file that writes it.
 	const own = code.map((line, i) => (data[i] ? '' : line));
 	const definitions = [];
@@ -285,7 +291,6 @@ function findVacuousAbsence(file, src) {
 		const vars = new Set();
 		for (const m of block.text.matchAll(/(\w+)\s*:=\s*_DriverFuncBodyOrEmpty\s*\(/g))
 			vars.add(m[1]);
-		if (vars.size === 0) continue;
 
 		const lines = block.text.split('\n');
 		const code = lines.filter((line) => !isComment(line, '.ahk')).join('\n');
@@ -357,26 +362,28 @@ const AHK_PROOF = /\bAssert\w*\s*\(|\bthrow\b/i;
  * call the registration helper of another; the walks still have to reach an assertion.
  * The other scripts under fixtures/ run in a process of their own: a function of theirs
  * is no helper of the suite, and must not hide the suite's own of that name.
- * @returns {{functions: Map<string, {name: string, start: number, text: string}>, calls: Set<string>}}
- *   Its functions by name, and the names its files call outside any function.
+ * @returns {{functions: Map<string, {name: string, start: number, text: string}>,
+ *   calls: Set<string>, asserting: Set<string>}} Its functions by name, the names its files
+ *   call outside any function, and those of its functions whose own body asserts.
  */
 function ahkSuite() {
 	if (suite) return suite;
-	suite = { functions: new Map(), calls: new Set() };
-	for (const { dir, ext } of TREES) {
-		if (ext !== '.ahk') continue;
-		const files = testSources(dir, ext).filter((file) => !rel(file).includes('/tests/fixtures/'));
-		for (const file of files) {
-			const src = fs.readFileSync(file, 'utf8');
-			// A fixture one of them includes runs in the suite after all.
-			for (const [, name] of src.matchAll(FIXTURE_INCLUDE)) {
-				const included = path.join(dir, 'fixtures', name.replaceAll('\\', '/'));
-				if (!files.includes(included)) files.push(included);
-			}
-			for (const [name, block] of ahkAllFunctionBlocks(src))
-				if (!suite.functions.has(name)) suite.functions.set(name, block);
-			for (const name of ahkTopLevelCalls(src)) suite.calls.add(name);
+	suite = { functions: new Map(), calls: new Set(), asserting: new Set() };
+	const { dir, ext } = WINDOWS;
+	const files = new Set(
+		testSources(dir, ext).filter((file) => !rel(file).includes('/tests/fixtures/'))
+	);
+	for (const file of files) {
+		const src = fs.readFileSync(file, 'utf8');
+		// A fixture one of them includes runs in the suite after all: the loop reaches it too.
+		for (const [, name] of src.matchAll(FIXTURE_INCLUDE))
+			files.add(path.join(dir, 'fixtures', ...name.split(/[\\/]/)));
+		for (const [name, block] of ahkAllFunctionBlocks(src)) {
+			if (suite.functions.has(name)) continue;
+			suite.functions.set(name, block);
+			if (assertsByItself(block)) suite.asserting.add(name);
 		}
+		for (const name of ahkTopLevelCalls(src)) suite.calls.add(name);
 	}
 	return suite;
 }
@@ -452,7 +459,7 @@ function findDeadTests(file, src, ext) {
 
 	/** True when the body asserts, throws, or reaches something that does. */
 	const proves = (block, depth, seen) => {
-		if (!block || seen.has(block.name)) return false;
+		if (seen.has(block.name)) return false;
 		seen.add(block.name);
 		// An assertion in a comment or a string proves nothing.
 		const code = ahkCodeLines(block.text.split('\n')).join('\n');
@@ -463,7 +470,6 @@ function findDeadTests(file, src, ext) {
 		// (`_FIL_WithFeatures(Map(…), _FIL_SomethingBody)`), and a `Name(`-only
 		// regex reads that as a test asserting nothing.
 		for (const m of code.matchAll(/\b([A-Za-z_]\w*)\b/g)) {
-			if (m[1] === block.name) continue;
 			const next = functionNamed(m[1]);
 			// A helper named for its assertion may leave it to another one.
 			const left = /assert|expect/i.test(m[1]) ? depth : depth - 1;
@@ -478,8 +484,8 @@ function findDeadTests(file, src, ext) {
 		// The title is any expression: it is often built, and an empty body once hid behind
 		// one that was. The callback is one too: a name, a bound function, or an arrow that
 		// hands the body to a fixture. One function of it that proves is enough.
-		const callback = ahkCall(statements, i)?.given[1] ?? '';
-		if (AHK_PROOF.test(callback)) return;
+		const callback = ahkCall(statements, i)?.given[1];
+		if (!callback || AHK_PROOF.test(callback)) return;
 		const names = callback.match(/(?<![\w.])[A-Za-z_]\w*/g) ?? [];
 		const known = names.filter((name) => functionNamed(name));
 		if (known.length === 0) return;
@@ -532,18 +538,9 @@ function findDeadTests(file, src, ext) {
  */
 function inlineExpectsFalse(match, line) {
 	if (!['assert_eq', 'assert_equal'].includes(match[1])) return false;
-	let depth = 1;
-	let quote = null;
-	for (let k = match.index + match[0].length; k < line.length; k++) {
-		const ch = line[k];
-		if (quote) {
-			if (ch === '\\') k++;
-			else if (ch === quote) quote = null;
-		} else if (ch === '"' || ch === "'") quote = ch;
-		else if (ch === '(') depth++;
-		else if (ch === ')' && --depth === 0) return /^\s*,\s*false\s*[,)]/.test(line.slice(k + 1));
-	}
-	return false;
+	// The mask keeps the length of the line, so a place in one is the same in the other.
+	const close = luaCloseParen(luaMask(line), match.index + match[0].length - 1);
+	return /^\s*,\s*false\s*[,)]/.test(line.slice(close));
 }
 
 // `local ok, err = pcall(` or, for a status declared before, `ok = pcall(`. The results of
@@ -559,7 +556,7 @@ function hasLaterBehavioralAssertion(lines, at, statusVars) {
 		start--;
 	if (start < 0) return false;
 	const indent = lines[start].match(/^[\t ]*/)[0];
-	let end = start + 1;
+	let end = start;
 	while (
 		end < lines.length &&
 		!(lines[end].startsWith(indent) && /^end\s*\)/.test(lines[end].slice(indent.length)))
@@ -612,12 +609,9 @@ function findPcallOnly(file, src) {
 		// A test that ALSO asserts on the pcall's returned value is doing real
 		// work — the status check is just a precondition. Only flag the case
 		// where the status is the sole thing ever asserted.
-		const resultVars = (m[2] || '')
-			.split(',')
-			.map((s) => s.trim())
-			.filter(Boolean);
+		const resultVars = m[2]?.match(/\w+/g) ?? [];
 		const window = lines
-			.slice(i + 1, Math.min(i + 12, lines.length))
+			.slice(i + 1, i + 12)
 			.filter((l) => !isComment(l, '.lua'))
 			.join('\n');
 		if (resultVars.some((v) => new RegExp(`assert\\w*\\s*\\([^)\\n]*\\b${v}\\b`).test(window)))
@@ -652,6 +646,22 @@ function findPcallOnly(file, src) {
 	return out;
 }
 
+/** The code an AHK `if` on this line runs: its block, or its single next statement. */
+function ahkGuardBody(src, at) {
+	const code = ahkCodeLines(ahkSource(src).lines);
+	const open = code[at].includes('{') ? at : (ahkNextCodeLine(code, at + 1) ?? at);
+	const brace = open === at || /^\s*\{/.test(code[open]) ? code[open].indexOf('{') : -1;
+	const last = brace < 0 ? open : ahkBlockEnd(code, open, brace).line;
+	return code.slice(at, last + 1).join('\n');
+}
+
+/** The code of the Lua `if` on this line, up to its `end`. */
+function luaGuardBody(src, at) {
+	const masked = luaMask(src);
+	const from = masked.split('\n').slice(0, at).join('\n').length;
+	return masked.slice(from, luaBlockEnd(masked, from));
+}
+
 /**
  * PATTERN 6 — A corpus consumer that SKIPS when its corpus cannot be loaded.
  * `Corpus := _CorpusHS_Parse()` followed by `if Corpus = "" { return }` turns a
@@ -675,7 +685,6 @@ function findCorpusSkips(file, src, ext) {
 		: /^\s*local\s+(\w+)\s*=\s*[\w.]*(?:corpus|fixture|vectors)\w*\s*\(/i;
 
 	for (let i = 0; i < lines.length; i++) {
-		if (isComment(lines[i], ext)) continue;
 		const m = lines[i].match(assign);
 		if (!m) continue;
 		const v = m[1];
@@ -685,9 +694,9 @@ function findCorpusSkips(file, src, ext) {
 		for (let j = i + 1; j < i + 5; j++) {
 			if (isComment(lines[j], ext) || !guard.test(lines[j])) continue;
 			// The guard is only a false green when its body gives up silently.
-			const body = lines.slice(j, j + 4).join('\n');
+			const body = isAhk ? ahkGuardBody(src, j) : luaGuardBody(src, j);
 			if (/\bAssert\w*\s*\(|\bassert\w*\s*\(|\bthrow\b|\berror\s*\(|\bTest\s*\(/.test(body)) break;
-			if (/^\s*return\b|\breturn\s+end\b/m.test(body)) {
+			if (/\breturn\b/.test(body)) {
 				out.push({
 					file: rel(file),
 					line: j + 1,
@@ -731,7 +740,7 @@ function findMessageWitnesses(file, src) {
 		// The catch body: the braced block it opens, or its single next statement.
 		const last = /\{\s*$/.test(code[i])
 			? ahkBlockEnd(code, i, code[i].lastIndexOf('{')).line
-			: Math.max(i, ahkNextCodeLine(code, i + 1));
+			: (ahkNextCodeLine(code, i + 1) ?? i);
 		if (code.slice(i, last + 1).some((line) => /[\w\]]\s*:=\s*true\b/i.test(line))) continue;
 
 		const assign = new RegExp(
@@ -742,11 +751,8 @@ function findMessageWitnesses(file, src) {
 			if (!target) continue;
 			// A property outlives its method, so it is judged anywhere in the file; a
 			// plain local only inside the function that owns the catch.
-			const owner = owners[at];
-			const scope =
-				/[.[]/.test(target) || !owner || !functions.has(owner)
-					? lines
-					: functions.get(owner).text.split(/\r?\n/);
+			const local = /[.[]/.test(target) ? undefined : functions.get(owners[at]);
+			const scope = local ? local.text.split(/\r?\n/) : lines;
 			// A property is read back through another receiver: a fixture method
 			// writes `this.Failure` and the test asserts `F.Failure`, so only the
 			// member (`.Failure`, `["failure"]`) has to match, on any object.
@@ -802,6 +808,10 @@ const AHK_ASSERTION_CALL =
 const AHK_CONTINUATION_LINE =
 	/^\s*(?:,|\.(?!\w)|\?|:(?!=)|&&|\|\||(?:and|or|is|in|contains)\b|[+\-](?![+\-])|[*/^~<>=!&|])/i;
 
+// A line that the next one continues: AutoHotkey also carries on after a trailing comma or
+// operator.
+const AHK_OPEN_LINE = /(?:[,.?:*/^~<>=!&|]|(?<!\+)\+|(?<!-)-|\b(?:and|or|is|in|contains|not))\s*$/i;
+
 /**
  * Masks what is not code of this file: whole-line and block comments, quoted
  * data, trailing comments, and continuation-section string data.
@@ -817,7 +827,7 @@ function ahkCodeLines(lines) {
 			return '';
 		}
 		if (/^\s*\/\*/.test(line)) {
-			inBlockComment = !/\*\/\s*$/.test(line.replace(/^\s*\/\*/, ''));
+			inBlockComment = !/\/\*.*\*\/\s*$/.test(line);
 			return '';
 		}
 		if (data[i] || isComment(line, '.ahk')) return '';
@@ -835,23 +845,24 @@ function ahkCodeLines(lines) {
 function ahkBlockEnd(code, line, col) {
 	let depth = 0;
 	for (let j = line; j < code.length; j++) {
-		const text = code[j];
-		for (let k = j === line ? col : 0; k < text.length; k++) {
-			if (text[k] === '{') depth++;
-			else if (text[k] === '}' && --depth === 0) return { line: j, col: k + 1 };
+		for (const { 0: brace, index } of code[j].matchAll(/[{}]/g)) {
+			if (j === line && index < col) continue;
+			if (brace === '{') depth++;
+			else if (--depth === 0) return { line: j, col: index + 1 };
 		}
 	}
 	return { line: code.length - 1, col: code[code.length - 1].length };
 }
 
 /**
- * Finds where a single statement ends: its brackets balance, and the next line does not
- * continue it with a leading operator or comma.
+ * Finds where a single statement ends: its brackets balance, and no comma nor operator, at
+ * the end of its last line or at the start of the next one, carries it on.
  * @param {string[]} code Masked code lines.
  * @param {{line: number, col: number}} start Where it begins.
+ * @param {string[]} [lines] The same lines with their strings: one may end with a string.
  * @returns {{line: number, col: number}} The end of its last line.
  */
-function ahkStatementEnd(code, start) {
+function ahkStatementEnd(code, start, lines = code) {
 	let { line } = start;
 	let text = code[line].slice(start.col);
 	let depth = 0;
@@ -861,35 +872,33 @@ function ahkStatementEnd(code, start) {
 			else if (')]}'.includes(ch)) depth--;
 		}
 		const next = ahkNextCodeLine(code, line + 1);
-		if (next < 0 || (depth <= 0 && !AHK_CONTINUATION_LINE.test(code[next])))
-			return { line, col: code[line].length };
+		const carried =
+			depth > 0 ||
+			AHK_OPEN_LINE.test(ahkStructuralCode(lines[line], '0')) ||
+			AHK_CONTINUATION_LINE.test(code[next]);
+		if (next === undefined || !carried) return { line, col: code[line].length };
 		line = next;
 		text = code[next];
 	}
 }
 
-/** Index of the next line holding code at or after `from`, or -1. */
+/** Index of the next line holding code at or after `from`, or undefined. */
 function ahkNextCodeLine(code, from) {
 	for (let j = from; j < code.length; j++) if (code[j].trim() !== '') return j;
-	return -1;
 }
 
-let assertingAhkFunctions = null;
-
 /**
- * Names of the suite's functions whose own body asserts. The suite shares one
- * namespace, so a helper defined in support/ or in another test file counts.
- * One level of delegation is resolved, as for the dead-test check.
- * @returns {Set<string>} Function names.
+ * Whether the own body of a function asserts, its header left out: a helper is often named
+ * for its assertion. One level of delegation is resolved, as for the dead-test check.
+ * @param {{text: string}} block The function.
+ * @returns {boolean}
  */
-function ahkAssertingFunctions() {
-	if (assertingAhkFunctions) return assertingAhkFunctions;
-	assertingAhkFunctions = new Set();
-	for (const [name, block] of ahkSuite().functions) {
-		const body = ahkCodeLines(block.text.split(/\r?\n/)).slice(1).join('\n');
-		if (AHK_ASSERTION_CALL.test(body)) assertingAhkFunctions.add(name);
-	}
-	return assertingAhkFunctions;
+function assertsByItself(block) {
+	const code = ahkCodeLines(block.text.split(/\r?\n/));
+	const { line, col } = ahkCall(code, 0);
+	return [code[line].slice(col), ...code.slice(line + 1)].some((text) =>
+		AHK_ASSERTION_CALL.test(text)
+	);
 }
 
 function findBareTryAssertions(file, src) {
@@ -899,14 +908,12 @@ function findBareTryAssertions(file, src) {
 	// The file's own helpers count even when it is read outside the suite tree,
 	// as when an older revision is checked from history.
 	const asserting = new Set();
-	for (const [name, block] of ahkAllFunctionBlocks(src)) {
-		const body = ahkCodeLines(block.text.split(/\r?\n/)).slice(1).join('\n');
-		if (AHK_ASSERTION_CALL.test(body)) asserting.add(name);
-	}
+	for (const [name, block] of ahkAllFunctionBlocks(src))
+		if (assertsByItself(block)) asserting.add(name);
 	const assertsIn = (text) => {
 		if (AHK_ASSERTION_CALL.test(text)) return true;
 		for (const m of text.matchAll(/(?<![\w.])([A-Za-z_]\w*)\s*\(/g))
-			if (asserting.has(m[1]) || ahkAssertingFunctions().has(m[1])) return true;
+			if (asserting.has(m[1]) || ahkSuite().asserting.has(m[1])) return true;
 		return false;
 	};
 
@@ -915,28 +922,23 @@ function findBareTryAssertions(file, src) {
 			let start = { line: i, col: opener.index + opener[0].length };
 			if (code[i].slice(start.col).trim() === '') {
 				start = { line: ahkNextCodeLine(code, i + 1), col: 0 };
-				if (start.line < 0) continue;
+				if (start.line === undefined) continue;
 			}
 			const rest = code[start.line].slice(start.col);
 			const end =
 				/^\s*\{/.test(rest) || /\{\s*$/.test(rest)
 					? ahkBlockEnd(code, start.line, start.col)
-					: ahkStatementEnd(code, start);
-			const bodyText = [
-				...code
-					.slice(start.line, end.line)
-					.map((line, at) => (at === 0 ? line.slice(start.col) : line)),
-				code[end.line].slice(end.line === start.line ? start.col : 0, end.col)
-			].join('\n');
-			if (!assertsIn(bodyText)) continue;
+					: ahkStatementEnd(code, start, lines);
+			// The end is cut first: both are on one line when the body is.
+			const body = code.slice(start.line, end.line + 1);
+			body.push(body.pop().slice(0, end.col));
+			body[0] = body[0].slice(start.col);
+			if (!body.some(assertsIn)) continue;
 
 			// The handler follows the body: on the closing line (`} finally {`) or on
 			// the next line holding code.
 			let follow = code[end.line].slice(end.col);
-			if (follow.trim() === '') {
-				const next = ahkNextCodeLine(code, end.line + 1);
-				follow = next < 0 ? '' : code[next];
-			}
+			if (follow.trim() === '') follow = code[ahkNextCodeLine(code, end.line + 1)];
 			if (/^\s*(?:catch|finally)\b/i.test(follow)) continue;
 			out.push({
 				file: rel(file),
@@ -969,43 +971,22 @@ const LUA_ASSERTION_CALL = /(?<![\w])(?:[A-Za-z_][\w]*[.:])*(?:assert|expect)\w*
  * @returns {string} Source of the same length with only code left.
  */
 const luaMask = memoizeBySource((src) => {
-	const out = src.split('');
-	const blank = (from, to) => {
-		for (let k = from; k < to; k++) if (out[k] !== '\n') out[k] = ' ';
-	};
-	const longClose = (at) => {
-		const m = src.slice(at).match(/^\[(=*)\[/);
-		if (!m) return -1;
-		const close = src.indexOf(`]${m[1]}]`, at + m[0].length);
-		return close < 0 ? src.length : close + m[1].length + 2;
-	};
-	for (let i = 0; i < src.length; i++) {
-		const ch = src[i];
-		if (ch === '-' && src[i + 1] === '-') {
-			const end = longClose(i + 2);
-			const stop = end >= 0 ? end : (src.indexOf('\n', i) + 1 || src.length + 1) - 1;
-			blank(i, stop);
-			i = stop - 1;
-		} else if (ch === '[' && /^\[=*\[/.test(src.slice(i, i + 64))) {
-			const end = longClose(i);
-			blank(i + 1, end - 1);
-			i = end - 1;
-		} else if (ch === '"' || ch === "'") {
-			let j = i + 1;
-			while (j < src.length && src[j] !== ch && src[j] !== '\n') j += src[j] === '\\' ? 2 : 1;
-			blank(i + 1, j);
-			i = j;
-		}
-	}
-	return out.join('');
+	const blank = (text) => text.replace(/[^\n]/g, ' ');
+	// A comment, long or not, a long string, then a quoted one, which ends with its line.
+	const DATA =
+		/--(?:\[(=*)\[[^]*?(?:\]\1\]|$)|[^\n]*)|\[(=*)\[[^]*?(?:\]\2\]|$)|(["'])((?:\\[^]?|(?!\3)[^\\\n])*)(\3?)/g;
+	return src.replace(DATA, (text, _comment, _string, quote, inner, closing) => {
+		if (quote) return quote + blank(inner) + closing;
+		return text.startsWith('[') ? `[${blank(text.slice(1, -1))}${text.at(-1)}` : blank(text);
+	});
 });
 
 /** Offset just after the bracket that closes the one opened at `open`. */
 function luaCloseParen(masked, open) {
 	let depth = 0;
-	for (let k = open; k < masked.length; k++) {
-		if (masked[k] === '(') depth++;
-		else if (masked[k] === ')' && --depth === 0) return k + 1;
+	for (const { 0: bracket, index } of masked.slice(open).matchAll(/[()]/g)) {
+		if (bracket === '(') depth++;
+		else if (--depth === 0) return open + index + 1;
 	}
 	return masked.length;
 }
@@ -1048,7 +1029,7 @@ function findPcallSwallowedAssertions(file, src) {
 	for (const m of masked.matchAll(/(?<![\w.:])x?pcall\s*\(/g)) {
 		const open = m.index + m[0].length - 1;
 		const close = luaCloseParen(masked, open);
-		const args = masked.slice(open + 1, close - 1);
+		const args = masked.slice(open + 1, close);
 		const target = args.match(/^\s*([\w.:]+)/);
 		const asserts = /^\s*function\b/.test(args)
 			? LUA_ASSERTION_CALL.test(args)
@@ -1061,13 +1042,14 @@ function findPcallSwallowedAssertions(file, src) {
 		if (assigned) {
 			// A status nobody reads afterwards is as good as no status. Its next
 			// mention must be a read: a reassignment starts an unrelated value.
-			const next = new RegExp(`(?<![\\w.:])${assigned[1]}(?![\\w])`).exec(masked.slice(close));
-			const reassigned =
-				next &&
-				/(?:^|\n)[ \t]*(?:local[ \t]+)?(?:\w+[ \t]*,[ \t]*)*$/.test(
-					masked.slice(0, close + next.index)
-				) &&
-				/^\w+[ \t]*(?:,[^=\n]*)?=(?!=)/.test(masked.slice(close + next.index));
+			const after = masked.slice(close);
+			const next = new RegExp(`(?<![\\w.:])${assigned[1]}(?!\\w)`).exec(after);
+			const write = new RegExp(
+				`(?<=\\n[ \\t]*(?:local[ \\t]+)?(?:\\w+[ \\t]*,[ \\t]*)*)${assigned[1]}[ \\t]*(?:,[^=\\n]*)?=(?!=)`,
+				'y'
+			);
+			write.lastIndex = next?.index;
+			const reassigned = write.test(after);
 			dropped = assigned[1] === '_' || !next || reassigned;
 		} else {
 			// Only a pcall that starts its own statement drops its status.
@@ -1078,7 +1060,7 @@ function findPcallSwallowedAssertions(file, src) {
 		out.push({
 			file: rel(file),
 			line,
-			text: (lines[line - 1] || '').trim(),
+			text: lines[line - 1].trim(),
 			detail: 'pcall status is dropped — a failed assertion inside it is swallowed'
 		});
 	}
@@ -1102,7 +1084,7 @@ function luaItBlocks(src) {
 	const lineOf = (at) => masked.slice(0, at).split('\n').length;
 	return [...masked.matchAll(/\bit\s*\(/g)].map(({ index }) => {
 		const start = lineOf(index);
-		const end = lineOf(luaCloseParen(masked, masked.indexOf('(', index)));
+		const end = lineOf(luaCloseParen(masked, index));
 		return { start, text: lines.slice(start - 1, end).join('\n') };
 	});
 }
@@ -1214,34 +1196,35 @@ function findUnflooredScans(file, src, ext) {
 		// floored by asserting that position is positive: a pattern matching nothing
 		// leaves it at zero.
 		for (const m of block.text.matchAll(/\b(\w+)\s*:=\s*\w+\.Pos\b/g)) collectors.add(m[1]);
-		if (!floored) {
-			for (const c of collectors) {
-				// Compared against anything, not only a literal: `Stages.Count ==
-				// Counted` is a floor too — it ties the scan's result to a number
-				// derived elsewhere, so an empty scan fails.
-				//
-				// The second alternative is the comma form. `assert_eq(#rows, 3)`
-				// is exactly as strong a floor as `#rows == 3`, but the size sits
-				// next to a comma rather than an operator, so an operator-only
-				// pattern rated the stricter spelling as no floor at all. Both
-				// argument orders count: `assert_eq(3, #rows)` is the same claim.
-				const size = `(?:${c}\\s*\\.\\s*(?:Length|Count)|#\\s*${c})`;
-				const re = new RegExp(
-					`${size}\\s*(?:>|>=|!=|~=|==)\\s*\\w` +
-						`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*${size}\\s*,` +
-						`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*[\\w."']+\\s*,\\s*${size}\\s*[,)]` +
-						// A boolean flag has no size to compare. Asserting it directly IS
-						// the floor, and a stricter one than any count: it ties the loop to
-						// the exact shape it was supposed to find, so an empty scan leaves
-						// the flag false and the assertion fails.
-						`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*${c}\\s*[,)]` +
-						// A position kept from the match: positive means something matched.
-						`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*${c}\\s*(?:>|>=)\\s*\\d`
-				);
-				if (re.test(src)) {
-					floored = true;
-					break;
-				}
+		// A block with no assertion and no collector is a dead test; findDeadTests
+		// owns that, and reporting it twice helps nobody.
+		if (!ASSERT.test(block.text) && collectors.size === 0) continue;
+		for (const c of collectors) {
+			// Compared against anything, not only a literal: `Stages.Count ==
+			// Counted` is a floor too — it ties the scan's result to a number
+			// derived elsewhere, so an empty scan fails.
+			//
+			// The second alternative is the comma form. `assert_eq(#rows, 3)`
+			// is exactly as strong a floor as `#rows == 3`, but the size sits
+			// next to a comma rather than an operator, so an operator-only
+			// pattern rated the stricter spelling as no floor at all. Both
+			// argument orders count: `assert_eq(3, #rows)` is the same claim.
+			const size = `(?:${c}\\s*\\.\\s*(?:Length|Count)|#\\s*${c})`;
+			const re = new RegExp(
+				`${size}\\s*(?:>|>=|!=|~=|==)\\s*\\w` +
+					`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*${size}\\s*,` +
+					`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*[\\w."']+\\s*,\\s*${size}\\s*[,)]` +
+					// A boolean flag has no size to compare. Asserting it directly IS
+					// the floor, and a stricter one than any count: it ties the loop to
+					// the exact shape it was supposed to find, so an empty scan leaves
+					// the flag false and the assertion fails.
+					`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*${c}\\s*[,)]` +
+					// A position kept from the match: positive means something matched.
+					`|(?:Assert\\w*|assert_\\w+)\\s*\\(\\s*${c}\\s*(?:>|>=)\\s*\\d`
+			);
+			if (re.test(src)) {
+				floored = true;
+				break;
 			}
 		}
 		// A collector HELPER — a scanning function that only gathers and returns,
@@ -1270,7 +1253,7 @@ function findUnflooredScans(file, src, ext) {
 		const returned = [...counters].some((c) =>
 			new RegExp(`\\breturn\\b[^\\n]*\\b${c}\\b`).test(block.text)
 		);
-		if (!floored && (returned || (collectors.size > 0 && !ASSERT.test(block.text)))) {
+		if (!floored && (returned || !ASSERT.test(block.text))) {
 			const CALLER_FLOOR =
 				/(?:Assert\w*|assert_\w+)\s*\([^\n]*(?:(?:\.\s*(?:Length|Count)|#\s*\w+)\s*(?:>|>=|==|~=|!=)\s*\w|\b\w+\s*(?:>|>=)\s*\d)/;
 			if (CALLER_FLOOR.test(src)) floored = true;
@@ -1286,20 +1269,14 @@ function findUnflooredScans(file, src, ext) {
 		// this, the most careful shape in the suite (locate by symbol, assert the
 		// locate worked, then scan) was rated as no floor at all, while a bare
 		// `#lines > 0` on an unchecked read was rated as one.
-		if (!floored) {
-			const subject = rows[idx].match(/\bfor\b[^\n]*?\b(\w+)\s*[:.]\s*(?:gmatch|gfind)\s*\(/);
-			if (subject && /read_driver_source\s*\(|read_file\s*\(/.test(src)) {
-				const nilFloor = new RegExp(
-					`(?:Assert\\w*|assert_\\w+)\\s*\\(${CALL_ARGUMENTS}\\b${subject[1]}\\b\\s*(?:~=|!=)\\s*nil`
-				);
-				if (nilFloor.test(src)) floored = true;
-			}
+		const subject = rows[idx].match(/\bfor\b[^\n]*?\b(\w+)\s*[:.]\s*(?:gmatch|gfind)\s*\(/);
+		if (subject && /read_driver_source\s*\(|read_file\s*\(/.test(src)) {
+			const nilFloor = new RegExp(
+				`(?:Assert\\w*|assert_\\w+)\\s*\\(${CALL_ARGUMENTS}\\b${subject[1]}\\b\\s*(?:~=|!=)\\s*nil`
+			);
+			if (nilFloor.test(src)) floored = true;
 		}
 		if (floored) continue;
-
-		// A block with no assertion and no collector is a dead test; findDeadTests
-		// owns that, and reporting it twice helps nobody.
-		if (!ASSERT.test(block.text) && collectors.size === 0) continue;
 
 		out.push({
 			file: rel(file),
@@ -1363,7 +1340,7 @@ function scan() {
  * @returns {Record<string, number>} The count each pattern may reach.
  */
 function readBaseline() {
-	const recorded = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+	const recorded = JSON.parse(fs.readFileSync(BASELINE_PATH));
 	for (const key of Object.keys(PATTERNS))
 		if (!Number.isSafeInteger(recorded?.[key]) || recorded[key] < 0)
 			throw new Error(`${rel(BASELINE_PATH)} holds no count of ${key}`);
@@ -1377,7 +1354,7 @@ function parseArguments(args) {
 		const pattern = /^--pattern=(.*)$/.exec(argument)?.[1];
 		if (argument === '--list') options.verbose = true;
 		else if (argument === '--update-baseline') options.update = true;
-		else if (Object.hasOwn(PATTERNS, pattern ?? '')) options.only = pattern;
+		else if (Object.hasOwn(PATTERNS, pattern)) options.only = pattern;
 		else throw new Error(`unknown argument ${argument}`);
 	}
 	return options;
@@ -1390,7 +1367,7 @@ function main(args = process.argv.slice(2)) {
 	const counts = Object.fromEntries(Object.entries(findings).map(([k, v]) => [k, v.length]));
 
 	if (update) {
-		fs.writeFileSync(BASELINE_PATH, JSON.stringify(counts, null, '\t') + '\n', 'utf8');
+		fs.writeFileSync(BASELINE_PATH, JSON.stringify(counts, null, '\t') + '\n');
 		console.log(`find-false-greens: baseline written to ${rel(BASELINE_PATH)}`);
 		console.log(JSON.stringify(counts, null, '\t'));
 		return 0;
