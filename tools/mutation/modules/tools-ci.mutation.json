@@ -1028,69 +1028,6 @@
 		},
 		{
 			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "if (known === undefined) {",
-			"original": "known === undefined",
-			"replacement": "true",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "assert.deepEqual(meaning(row), meaning(known), 'Conflicting predecessor receipt chain');",
-			"original": "assert.deepEqual(meaning(row), meaning(known), 'Conflicting predecessor receipt chain')",
-			"replacement": "void 0",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
-			"original": "newestAttempt(row) < newestAttempt(known)",
-			"replacement": "true",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
-			"original": "newestAttempt(row) < newestAttempt(known)",
-			"replacement": "false",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
-			"original": "<",
-			"replacement": ">=",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
-			"original": "byStage.set(row.stage, row)",
-			"replacement": "void 0",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "assert.ok(",
-			"original": "assert.ok(\n\t\tchain.every(Boolean) && byStage.size === chain.length,\n\t\t'Missing, repeated or reordered prior stage'\n\t)",
-			"replacement": "void 0",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "chain.every(Boolean) && byStage.size === chain.length,",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
 			"source": "validateChain(chain, receiver, context);",
 			"original": "validateChain(chain, receiver, context)",
 			"replacement": "void 0",

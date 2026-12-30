@@ -512,28 +512,16 @@ function stageReceipts(stage, receipts, context) {
 	);
 }
 
-/** Joins admitted predecessor proofs into the receiver's exact prior chain. */
+/**
+ * The receiver's exact prior chain. The lane is sequential, so no two proofs name one
+ * stage: validateChain refuses a chain that does.
+ */
 function join(receiver, proofs, context) {
-	const byStage = new Map();
 	for (const proof of proofs) {
 		fields(proof, ['context', 'chain']);
 		assert.deepEqual(proof.context, context, 'Foreign source, run or expected role context');
-		for (const row of proof.chain) {
-			const known = byStage.get(row.stage);
-			if (known === undefined) {
-				byStage.set(row.stage, row);
-				continue;
-			}
-			assert.deepEqual(meaning(row), meaning(known), 'Conflicting predecessor receipt chain');
-			// Keep the earliest successful witness, as union does inside one stage.
-			if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);
-		}
 	}
-	const chain = priorStages(receiver).map((stage) => byStage.get(stage));
-	assert.ok(
-		chain.every(Boolean) && byStage.size === chain.length,
-		'Missing, repeated or reordered prior stage'
-	);
+	const chain = proofs.flatMap((proof) => proof.chain);
 	validateChain(chain, receiver, context);
 	return { context, chain };
 }
