@@ -535,11 +535,15 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         ([page](docs/plans/mutation-lots/settings.md)): after `[["a"]]` a record of `[a.b]` is called rewritable though the
         decoder holds it inside the array; after `x = a[` the later keys go under the wrong section. Check Windows too.
         Once repaired, judge `migrate.lua` again: two of its tests use these texts.
+  - [ ] **A kill of the AutoHotkey batch can be false:** the run without the mutant leaves a remembered value the mutant then
+        finds (`wall_clock.ahk`, `CachedSecondKey := SecondKey`). Repair `ahk-batch.cjs`, judge those kills again.
+  - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
+  - [ ] **On a real Windows:** a request with `SetAllowWhileSuspended` during a pause, to its end.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
         lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
-        ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572, diagnostics 105/379,
+        ai-windows-engine 276/904, ai-windows-ui 112/572, diagnostics 105/379,
         hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251, settings 60/218,
         hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows 14/147, menu
         49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113, python-drivers 9/85,

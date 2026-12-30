@@ -45,7 +45,9 @@ Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layou
 shortcuts, platform, updater and tools ([last-actions-shortcuts-lua](last-actions-shortcuts-lua.md)),
 and `diagnostics`, `menu`, `keyboard-linux`, `linux-install`, the shared files of `keyboard-lua` and `go`
 ([diagnostics-menu-lua-fin](diagnostics-menu-lua-fin.md); 246 mutants of `go` need Windows or a Mac),
-[menu-windows-engine](menu-windows-engine.md), [core-windows-ui](core-windows-ui.md) (10 of its 384 equivalents by reason alone),
+[menu-windows-engine](menu-windows-engine.md), and all of the Windows core with [core-windows-ui](core-windows-ui.md) (10 of its
+384 equivalents by reason alone) and [core-windows-net-logger](core-windows-net-logger.md) (`core-windows.mutation.json` is gone:
+each part has its own; the pages [core-windows](core-windows.md) and [core-windows-b](core-windows-b.md) are kept for their notes),
 [metrics-windows-view](metrics-windows-view.md), seven files of the Windows updater ([updater-windows-b](updater-windows-b.md)),
 `tools-lint`, `tools-ci`, `tools-codegen`, `tools-lib-*`, `python-*`, the structure tools but `plan.cjs`
 ([tools-structure](tools-structure.md)) and the generators of the touch keyboard ([boards](codegen-touch-boards.md),
@@ -58,8 +60,6 @@ Most of their mutants are killed; the page lists what is left.
 
 | Lot                                           | Tests           | What is left                                                                                                                                                              | Start from     |
 | --------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| [core-windows-b](core-windows-b.md)           | windows         | tests written and equivalents read again; the official run and 32 entries remain                                                                                          | `dev`          |
-| [core-windows](core-windows.md)               | windows         | `core/net` and `core/logger`; its other parts are finished                                                                                                                | `dev`          |
 | [menu-windows](menu-windows.md)               | windows         | `tray` and `clipboard`; its engine is done ([menu-windows-engine](menu-windows-engine.md)) but the 476 open on the frame path of `manifest_menu.ahk`, to remove (TODO.md) | `dev`          |
 | [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                                                                                                 | `dev`          |
 | [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                                                                                                     | `dev`          |
