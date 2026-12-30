@@ -1,11 +1,11 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4066,
-		"total": 17455,
-		"complex_function": 2991,
-		"dead_export": 378,
-		"long_function": 4868,
+		"files": 4065,
+		"total": 17446,
+		"complex_function": 2987,
+		"dead_export": 375,
+		"long_function": 4866,
 		"duplicate_block": 3289,
 		"long_file": 5622,
 		"import_cycle": 307
@@ -13589,9 +13589,9 @@
 			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
-			"complex_function": 6,
+			"complex_function": 2,
 			"long_file": 10,
-			"long_function": 4
+			"long_function": 2
 		},
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
@@ -13734,9 +13734,6 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/test/lib/known-debt.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/linux-menu-split.cjs": {
 			"dead_export": 2
 		},
@@ -13784,7 +13781,6 @@
 		},
 		"tools/test/linux-feature-parity.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
@@ -13813,7 +13809,6 @@
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {
