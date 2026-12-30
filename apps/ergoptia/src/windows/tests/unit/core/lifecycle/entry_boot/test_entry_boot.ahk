@@ -12,6 +12,8 @@
 
 ; A boot that needs longer than this hangs on a window or a loop.
 global ENTRY_BOOT_LIMIT_S := 45
+; A lock its owner has not renewed for so long belongs to a killed process.
+global ENTRY_BOOT_LOCK_STALE_S := 8
 
 ; The application's file stem: its entry file and its log folder.
 _EB_App() => RepoPaths.Products["app.file_stem"]
@@ -65,19 +67,24 @@ _EB_Restore(Saved) {
 }
 
 ; Two boots of one checkout would share the wrapper and the forwarding stub, and a
-; Windows suite can run two test files at once: only one process may hold this file.
-; ROOT CAUSE ENCODED: the lock was a folder, which a killed test process left behind,
-; so the next boot waited minutes for nobody. Windows closes a dead owner's file.
-_EB_Lock(Folder) {
-	Path := Folder . "\entry_boot.held"
+; suite can run two test files at once, under Wine in two sessions that see neither
+; each other's processes nor their file locks: CreateDirectory admits one of them all.
+; ROOT CAUSE ENCODED: a test process killed during a boot left the folder behind, and
+; the next boot waited minutes for nobody. Its owner now renews it, so a folder
+; nobody renews any more is taken over.
+_EB_Lock(Folder, StaleSeconds) {
+	Path := Folder . "\entry_boot.lock"
 	DirCreate(Folder)
+	Renew := () => FileSetTime(, Path, "M", "D")
 	Loop 2400 {
-		; GENERIC_WRITE, shared with nobody, OPEN_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE.
-		Handle := DllCall("CreateFileW", "Str", Path, "UInt", 0x40000000, "UInt", 0, "Ptr", 0,
-			"UInt", 4, "UInt", 0x04000000, "Ptr", 0, "Ptr")
-		if Handle != -1
-			return () => DllCall("CloseHandle", "Ptr", Handle)
-		Sleep(100) ; host-bound: waits for the file another test process holds during its boot
+		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0) {
+			SetTimer(Renew, 1000)
+			return () => (SetTimer(Renew, 0), DirDelete(Path))
+		}
+		; Its owner can delete it between two lines.
+		try if DateDiff(A_Now, FileGetTime(Path, "M"), "Seconds") > StaleSeconds
+			DirDelete(Path)
+		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
 	}
 	throw Error("another boot of this checkout never ended: " . Path)
 }
@@ -101,7 +108,7 @@ _EB_Run(Root, Scenario, Options) {
 	Driver := _EB_Driver()
 	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
-	Unlock := _EB_Lock(Driver . "\_generated")
+	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
@@ -286,7 +293,7 @@ Test("entry boot: a configured driver reaches ready with what its files say (ent
 _EB_KilledOwner() {
 	Folder := A_Temp . "\ergopti_entry_lock_" . ProcessExist() . "_" . A_TickCount
 	Source := FileRead(A_LineFile, "UTF-8"), Script := Folder . "\owner.ahk"
-	_EB_Write(Script, "#Requires AutoHotkey v2.0+`n#NoTrayIcon`nUnlock := _EB_Lock(A_ScriptDir)`n"
+	_EB_Write(Script, "#Requires AutoHotkey v2.0+`n#NoTrayIcon`nUnlock := _EB_Lock(A_ScriptDir, 1)`n"
 		. "FileAppend(1, A_ScriptDir . '\taken')`nPersistent()`n" . _DriverExtractFunctionBody(&Source, "_EB_Lock"))
 	Run('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '"', A_Temp, "Hide", &Pid)
 	try {
@@ -294,11 +301,11 @@ _EB_KilledOwner() {
 		while !FileExist(Folder . "\taken") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(20) ; host-bound: the owner is another process
 		Assert(FileExist(Folder . "\taken"), "the owner takes the lock")
-		Assert(FileExist(Folder . "\entry_boot.held"), "the lock is held while its owner lives")
+		Assert(FileExist(Folder . "\entry_boot.lock"), "the lock is held while its owner lives")
 	} finally
 		ProcessClose(Pid), ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 	Started := A_TickCount
-	_EB_Lock(Folder).Call()
+	_EB_Lock(Folder, ENTRY_BOOT_LOCK_STALE_S).Call()
 	Assert(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "a dead owner holds nothing")
 	DirDelete(Folder, true)
 }
