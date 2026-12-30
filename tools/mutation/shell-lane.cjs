@@ -34,6 +34,8 @@ const path = require('node:path');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { applyMutant } = require('./mutants.cjs');
 const { NodeSandbox } = require('./node-sandbox.cjs');
 
 const BARRED = ['systemctl', 'udevadm', 'loginctl', 'sudo', 'pkexec'];
@@ -139,6 +141,8 @@ class ShellLane {
 		this.limits = new Map();
 		this.order = [];
 		this.running = new Map();
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
+		this.confirmations = new Confirmations();
 	}
 
 	hashOf(file) {
@@ -227,13 +231,24 @@ class ShellLane {
 		else this.limits.set(file, { ms, limit: Math.max(this.minTimeoutMs, ms * TIMEOUT_FACTOR) });
 	}
 
-	/** Runs a mutant already written to the worker's sandbox. */
-	async judge(worker, checks) {
+	/**
+	 * Runs a mutant already written to the worker's sandbox. A check passed without any
+	 * mutant to be selected, so a second failure confirms the first.
+	 */
+	async judge(worker, checks, _expected, mutant) {
+		const attack = async (file) =>
+			outcomeOf(await this.run(worker, file, this.limits.get(file).limit));
 		try {
 			for (const file of checks) {
-				const { status, timedOut } = await this.run(worker, file, this.limits.get(file).limit);
-				if (timedOut || status !== 0)
-					return { state: timedOut ? 'timeout' : 'killed', tests: [file] };
+				if ((await attack(file)) === 'survived') continue;
+				const again = () => {
+					this.sandboxes[worker].clean();
+					const text = applyMutant(mutant.source, mutant);
+					fs.writeFileSync(path.join(this.roots[worker], mutant.file), text);
+					return attack(file);
+				};
+				const state = await this.confirmations.confirm(file, again, () => true);
+				if (state) return { state, tests: [file] };
 			}
 			return { state: 'survived', tests: checks };
 		} finally {

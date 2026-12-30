@@ -207,8 +207,10 @@ test('a measure is kept while the files it ran are the same', { skip }, () =>
 
 /** Writes a mutant of the module into the sandbox and judges it. */
 async function judge({ lane, root }, replacement, tests) {
+	const start = SOURCE.indexOf('\t\t+ x');
+	const mutant = { file: paths[0], paths, source: SOURCE, start, end: start + 5, replacement };
 	write(root, { [paths[0]]: SOURCE.replace('\t\t+ x', replacement) });
-	return lane.judge(0, tests, undefined, { file: paths[0] });
+	return lane.judge(0, tests, undefined, mutant);
 }
 
 test('a mutant survives only when every file passes', { skip }, () =>
@@ -233,7 +235,7 @@ test('the file that killed runs first for the next mutant', { skip }, () =>
 			made.lane.coverage.get(unit('test_double')).ms = 2;
 			await judge(made, '\t\t- x', tests);
 			const first = made.ran();
-			assert.equal(first.length, 5);
+			assert.equal(first.length, 7, 'the killer again, then without the mutant');
 			assert.equal(first[4], 'tests/unit/test_double.lua');
 			await judge(made, '\t\t- x', tests);
 			assert.equal(made.ran()[0], 'tests/unit/test_double.lua');
@@ -248,12 +250,14 @@ test('a red run ends the mutant before the later files', { skip }, () =>
 			const tests = [1, 2, 3, 4, 5].map((n) => unit(`test_${n}`));
 			for (const [index, name] of tests.entries())
 				made.lane.coverage.set(name, { ms: index, sets: {} });
-			const verdict = await made.lane.judge(0, tests, undefined, { file: paths[0] });
-			assert.deepEqual(verdict, { state: 'killed', tests: tests.slice(0, 1) });
-			assert.deepEqual(made.ran(), ['tests/unit/test_1.lua']);
+			assert.deepEqual(await judge(made, '\t\t- x', tests), { state: 'killed', tests: [tests[0]] });
+			assert.deepEqual([...new Set(made.ran())], ['tests/unit/test_1.lua']);
 		},
 		Object.fromEntries(
-			[1, 2, 3, 4, 5].map((n) => [`tests/unit/test_${n}`, n === 1 ? 'error("red")' : ''])
+			[1, 2, 3, 4, 5].map((n) => [
+				`tests/unit/test_${n}`,
+				n === 1 ? TESTS['tests/unit/test_double'] : ''
+			])
 		)
 	)
 );

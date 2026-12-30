@@ -64,6 +64,7 @@ test('a source only tests left out name is found, whatever the name’s form', (
 		'require("speak")',
 		'require("other.speak")',
 		'require("voice.speaker")',
+		'require("voi.cespeak")',
 		''
 	])
 		assert.deepEqual(found({ [unit('a')]: other }, [SOURCE]), [], other);
@@ -117,6 +118,17 @@ test('each lane answers for its own sources and tests', () => {
 	const tests = { [unit('a')]: 'require("voice.speak")' };
 	assert.deepEqual(found(tests, [SOURCE], undefined, { lane: 'macos' }), []);
 	assert.deepEqual(found(tests, [SOURCE], undefined, { lane: 'python' }), []);
+});
+
+test('a test outside the suite of a lane says nothing of its sources', () => {
+	const source = `${WINDOWS}/voice/speak.ahk`;
+	const tests = { [`${WINDOWS}/tests/meta/a.ahk`]: 'ReadDriver("..\\voice\\speak.ahk")' };
+	assert.deepEqual(found(tests, [source], undefined, { lane: 'windows' }), []);
+});
+
+test('no test is read for a lane that has nothing to judge', () => {
+	const files = [unit('gone')];
+	assert.deepEqual(blindSources({ targets: [], mutants: [], files, root: os.tmpdir() }), []);
 });
 
 test('the run says how many, which, and a test to select, or nothing', () => {
