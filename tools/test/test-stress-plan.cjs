@@ -80,6 +80,13 @@ assert.deepEqual(
 	'the Windows parts are 1/n to n/n'
 );
 
+// The JS suite runs every Python test, where a missing package is red in CI.
+const steps = workflow.jobs.stress.steps.map(({ if: when, run }) => ({ when, run }));
+const suiteStep = steps.findIndex(({ run }) => run?.includes('stress-tests.cjs'));
+const packages = steps.findIndex(({ run }) => run?.includes('run-python-tests.cjs --packages'));
+assert.ok(packages !== -1 && packages < suiteStep, 'the Python packages come before the suite');
+assert.equal(steps[packages].when, "matrix.suite == 'js'");
+
 const round = (number, ran, red) => ({
 	round: number,
 	seed: number,
