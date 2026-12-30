@@ -106,7 +106,7 @@ public final class KeyboardModel {
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 	/// The big keys of the layout, or nil for the usual ones.
-	private var bigKeys: BigKeys?
+	private(set) var bigKeys: BigKeys?
 	/// The same while they are on the screen.
 	public var big: BigKeys? { page == .signs || page == .numbers ? nil : bigKeys }
 	/// Where each thumb goes on them.
@@ -146,7 +146,7 @@ public final class KeyboardModel {
 		bigKeys = typist.layout.big.map { board in
 			BigKeys(
 				board, settings, typist: typist, target: target, pause: pause, screen: screen, rows: { [weak self] in self?.scanned ?? [] },
-				layer: { [weak self] in self?.shift ?? .off }, used: { [weak self] in self?.used() },
+				layer: { [unowned self] in shift }, used: { [weak self] in self?.used() },
 				write: { [weak self] in self?.write(made: $0) })
 		}
 	}

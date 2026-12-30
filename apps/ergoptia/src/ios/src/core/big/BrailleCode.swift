@@ -145,11 +145,11 @@ public struct BrailleCode: Sendable {
 	fileprivate static func cells(_ dots: String) throws -> [Cell] { try dots.split(separator: " ").map { try cell(String($0)) } }
 
 	private static func single(_ signs: [Sign]) throws -> [Cell: String] {
-		Dictionary(try signs.map { (try cell($0.dots), $0.text) }, uniquingKeysWith: { $1 })
+		Dictionary(uniqueKeysWithValues: try signs.map { (try cell($0.dots), $0.text) })
 	}
 
 	fileprivate static func several(_ signs: [Sign]) throws -> [[Cell]: String] {
-		Dictionary(try signs.map { (try cells($0.dots), $0.text) }, uniquingKeysWith: { $1 })
+		Dictionary(uniqueKeysWithValues: try signs.map { (try cells($0.dots), $0.text) })
 	}
 
 	/// « 1 2 5 ».

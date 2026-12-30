@@ -197,6 +197,11 @@
 				"at": "func found(_ before: String, count: Int) -> [KeySearch.Found] { words?.meant(before, count: count) ?? [] }",
 				"missed": 1,
 				"why": "words"
+			},
+			{
+				"at": "case nil: precondition(board.way == nil || board.way == .scan, \"\\(String(describing: board.way)) has no signals\")",
+				"missed": 1,
+				"why": "caller"
 			}
 		],
 		"Chords.swift": [
@@ -209,6 +214,13 @@
 		"KeySearch.swift": [
 			{
 				"at": "precondition(!group.isEmpty, \"a key without a letter\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Braille.swift": [
+			{
+				"at": "guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure(\"« \\(signal) » is no dot\") }",
 				"missed": 1,
 				"why": "caller"
 			}

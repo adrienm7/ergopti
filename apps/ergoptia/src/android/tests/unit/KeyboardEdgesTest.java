@@ -161,6 +161,9 @@ public class KeyboardEdgesTest extends Bench {
 		text("probleme");
 		call("corrections", ClassParameter.from(List.class, l), ClassParameter.from(boolean.class, false));
 		assertEquals(0, l.size());
+		p.edit().putString(Learned.TAKE, "star").commit();
+		call("taken", ClassParameter.from(List.class, l));
+		assertEquals("nor does the star take one", 0, l.size());
 		put("showing", false);
 		put("learnedWords", words);
 	}

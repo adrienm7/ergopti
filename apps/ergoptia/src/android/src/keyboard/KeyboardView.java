@@ -2225,7 +2225,7 @@ final class KeyboardView extends View {
 				if (x + sw > limit - (e.behind ? 0 : kept) + ROUNDED) {
 					full = true;
 					// What does not fit is then left out: a cut action would not say what it does.
-					narrow |= pass == 0 && !e.behind;
+					narrow |= pass == 0;
 					continue;
 				}
 				if (pass == 0) {
