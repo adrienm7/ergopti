@@ -44,8 +44,8 @@ _HomeRowModifierKeys() {
 
 ; "machine" is "" while nothing is on. "sent" is whether a key left since the
 ; last wait for the emulation. "released" is when each modifier last went up,
-; "due" when each event was taken whose hotkey has not started yet. "real" holds the
-; keys the native ledger saw pressed.
+; "due" when each event was taken whose hotkey has not started yet. "real" says of each
+; key pressed whether the native ledger held its last press.
 _HomeRowState() {
 	static State := Map("machine", "", "queue", [], "running", false, "timer", 0, "watch", 0,
 		"owners", Map(), "released", Map(), "due", Map(), "sent", false, "real", Map(), "trace", 0)
@@ -310,13 +310,12 @@ _HomeRowRun(Op, Sc, Struck, At) {
 		return
 	switch Op {
 		case "down":
-			if !Machine.IsDown(Sc) && KS_RealPressState(Format("SC{:03X}", Sc)) == 1
-				State["real"][Sc] := true
+			; Each press answers for itself: the release of the last one may never have come.
+			if !Machine.IsDown(Sc)
+				State["real"][Sc] := KS_RealPressState(Format("SC{:03X}", Sc)) == 1
 			if !Machine.Event(Sc, HomeRowMachine.DOWN, At, Struck)
 				_HomeRowSendKey(Sc, HomeRowMachine.DOWN, Struck)
 		case "up":
-			if State["real"].Has(Sc)
-				State["real"].Delete(Sc)
 			if !Machine.Event(Sc, HomeRowMachine.UP, At, Struck)
 				_HomeRowSendKey(Sc, HomeRowMachine.UP, Struck)
 		case "tick": Machine.Tick(At)
@@ -330,7 +329,7 @@ _HomeRowRun(Op, Sc, Struck, At) {
 
 ; Whether the hand holds a key, as far as can be known: only a key the ledger saw
 ; pressed can be found released there.
-_HomeRowStillHeld(Sc) => !_HomeRowState()["real"].Has(Sc) || KS_RealPressState(Format("SC{:03X}", Sc)) != 0
+_HomeRowStillHeld(Sc) => !_HomeRowState()["real"][Sc] || KS_RealPressState(Format("SC{:03X}", Sc)) != 0
 
 ; Arms the timer of the delay, and the watch while a key is down.
 _HomeRowArmTimers() {
@@ -339,7 +338,8 @@ _HomeRowArmTimers() {
 	if State["timer"]
 		TimerCancel(State["timer"])
 	State["timer"] := Due == "" ? 0 : TimerAfter(Max(1, Due - _HomeRowTickNow.Call()) / 1000, _HomeRowOnTimer.Bind("timer", "tick"))
-	Holding := Machine != "" && Machine.Holds.Length > 0
+	; A key let go at a lock is still followed: its release may never come.
+	Holding := Machine != "" && (Machine.Holds.Length > 0 || Machine.Role.Count > 0)
 	if (Holding && !State["watch"])
 		State["watch"] := TimerAfter(TimingsGetSec("tap_hold", "home_row_watch_ms"), _HomeRowOnTimer.Bind("watch", "watch"))
 }
@@ -368,6 +368,16 @@ HomeRowReleaseAll() {
 	Fresh := HomeRowMachine(Machine.Set, HomeRowHost)
 	Fresh.Down := Machine.Down, Fresh.Role := Machine.Role
 	State["machine"] := Fresh
+}
+
+; A lock or a sleep (SessionEnd_Watch): the modifiers held go up, or they would act
+; on what is typed next, the password first. The lock screen keeps the releases to
+; itself, so the watch then ends the keys the ledger no longer holds.
+HomeRowOnSessionEnd() {
+	if (_HomeRowState()["machine"] == "" || A_IsSuspended)
+		return
+	HomeRowReleaseAll()
+	_HomeRowPost("watch")
 }
 
 

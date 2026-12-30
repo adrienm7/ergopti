@@ -144,6 +144,8 @@ helpers.describe("api_token_exchange replays the shared corpus", function()
 		end
 		helpers.assert_true(steps > 10, "the signature is sliced, " .. steps .. " step(s)")
 		helpers.assert_eq(request.body, v.body)
+		helpers.assert_true(type(request.assertion) == "string" and #request.assertion > 100, "the signed assertion is told apart")
+		helpers.assert_contains(request.body, request.assertion, "so that a refusal quoting it can be masked")
 		local again, same = job.step()
 		helpers.assert_true(again)
 		helpers.assert_eq(same, request)

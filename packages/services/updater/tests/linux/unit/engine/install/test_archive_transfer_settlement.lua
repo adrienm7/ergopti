@@ -246,3 +246,31 @@ helpers.describe("archive transfer cleanup retry", function()
 		helpers.assert_eq(retries, 2, "the next call may retry again")
 	end)
 end)
+
+helpers.describe("archive transfer canceled by its own source probe", function()
+	helpers.it("(transfer-late-cancel) ends at the artifact's next signal, not by asking again", function()
+		local canceling, missed = false, false
+		local h
+		h = World.start({ hooks = {
+			current = function()
+				if canceling then
+					canceling, missed = false, true
+					h.operation:request_cancel()
+				end
+				return true
+			end,
+			artifact_settled = function()
+				if not missed then return true end
+				missed = false
+				h.artifact_listener()
+				return false
+			end,
+		} })
+		h.children.checksum.ack()
+		canceling = true
+		h.children.checksum.reply({ ok = true, body = World.BODY })
+		helpers.assert_eq(h.operation:is_settled(), false)
+		h.artifact_listener()
+		helpers.assert_eq(h.operation:is_settled(), true)
+	end)
+end)

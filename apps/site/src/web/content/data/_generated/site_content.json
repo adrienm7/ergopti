@@ -3626,6 +3626,119 @@
 			}
 		},
 		{
+			"name": "ergopti-core",
+			"package_name": "@ergopti/ergopti-core",
+			"kind": "package",
+			"group": "core",
+			"parent": null,
+			"dir": "packages/core/ergopti-core",
+			"description": "The one implementation of every engine the systems share, in Rust: the sums first, called by JNI, a static library, a DLL, a Lua module, LuaJIT FFI and WebAssembly.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"entry": "packages/core/ergopti-core/src/common/lib.rs",
+			"test": "npm run test:ergopti-core",
+			"where": [],
+			"readme": {
+				"title": "@ergopti/ergopti-core",
+				"summary": "The one implementation of every engine the systems share, in Rust: the sums first, called by JNI, a static library, a DLL, a Lua module, LuaJIT FFI and WebAssembly.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "The maintainer decided on 27 December 2026 that every engine is written once\n(skill `shared-first`, `docs/plans/shared-core.md`). This crate,\n`ergopti_core`, is that one implementation; each system calls it through a\nthin adapter and keeps only its own input and output. Today it holds the\n« = » sums: the result of what is written before « = », with exact decimals.\nThe word engine is its next migration. No driver calls it yet."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The C interface of `src/common/lib.rs`, the same on every system:\n\n- `ergopti_core_abi_version()`: the interface version an adapter checks first.\n- `ergopti_sum(text, length, separator, out, capacity)`: UTF-8 in and out, no\n  memory crosses the boundary. It returns the bytes written, or -1 (no sum),\n  -2 (invalid input), -3 (buffer too small).\n\nEach system's adapter wraps it:\n\n- `src/linux/index.lua`: LuaJIT FFI, `require(\"index\").open(path).sum(text, separator)`.\n- `src/windows/index.ahk`: `ErgoptiCoreSums(DllPath).Sum(Text, Separator, &Found)`.\n- `src/macos/index.c`: a Lua 5.4 C module for Hammerspoon, `require(\"ergopti_core\").sum(text, separator)`.\n- `src/android/jni.rs`: the JNI entry `keyboard.SumCore.of`, built with the `jni` feature.\n- `src/web/index.mjs`: `await openSums(wasmBytes)`, then `sum(text, separator)`."
+					},
+					{
+						"heading": "Data",
+						"markdown": "None. The shared cases are tests: `tests/common/unit/sum_vectors.json`."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:ergopti-core\n```\n\n`tests/common/unit/` holds the shared cases and the Rust test that replays\nthem (`cargo test`, any system with Rust). `tests/common/integration/`\nreplays the same cases through every adapter and prints its size and speed:\n`bash packages/core/ergopti-core/tests/common/integration/run-bindings.sh`\non Linux, with `--with-android` (`NDK=` the Android NDK) and `--with-wine`\n(the cloud host's AutoHotkey, as a user that is not root)."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to add an engine: write it in `src/common/`, export one C function\n  that takes and gives UTF-8 bytes, add its shared case file under\n  `tests/common/unit/`, then one adapter function per system folder.\n- How to change a result: change the shared case first, then the engine; every\n  adapter test replays the same file."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:ergopti-core"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "L’unique implémentation de chaque moteur que partagent les systèmes, en Rust : les sommes d’abord, appelées par JNI, une bibliothèque statique, une DLL, un module Lua, LuaJIT FFI et WebAssembly.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Le mainteneur a décidé le 27 décembre 2026 que chaque moteur est écrit une seule\nfois (skill `shared-first`, `docs/plans/shared-core.md`). Ce crate,\n`ergopti_core`, est cette implémentation unique ; chaque système l’appelle par un\nadaptateur mince et ne garde que ses propres entrées et sorties. Il contient\naujourd’hui les sommes « = » : le résultat de ce qui est écrit avant « = », en\ndécimales exactes. Le moteur de mots est sa prochaine migration. Aucun pilote ne\nl’appelle encore."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "L’interface C de `src/common/lib.rs`, la même sur chaque système :\n\n- `ergopti_core_abi_version()` : la version de l’interface, qu’un adaptateur vérifie d’abord.\n- `ergopti_sum(text, length, separator, out, capacity)` : de l’UTF-8 en entrée et\n  en sortie, aucune mémoire ne traverse la frontière. Elle renvoie le nombre\n  d’octets écrits, ou -1 (pas de somme), -2 (entrée invalide), -3 (tampon trop petit).\n\nL’adaptateur de chaque système l’enveloppe :\n\n- `src/linux/index.lua` : LuaJIT FFI, `require(\"index\").open(path).sum(text, separator)`.\n- `src/windows/index.ahk` : `ErgoptiCoreSums(DllPath).Sum(Text, Separator, &Found)`.\n- `src/macos/index.c` : un module C Lua 5.4 pour Hammerspoon, `require(\"ergopti_core\").sum(text, separator)`.\n- `src/android/jni.rs` : l’entrée JNI `keyboard.SumCore.of`, construite avec la fonctionnalité `jni`.\n- `src/web/index.mjs` : `await openSums(wasmBytes)`, puis `sum(text, separator)`."
+						},
+						{
+							"heading": "Données",
+							"markdown": "Aucune. Les cas partagés sont des tests : `tests/common/unit/sum_vectors.json`."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:ergopti-core\n```\n\n`tests/common/unit/` contient les cas partagés et le test Rust qui les rejoue\n(`cargo test`, sur tout système qui a Rust). `tests/common/integration/`\nrejoue les mêmes cas par chaque adaptateur. Il affiche aussi la taille et la\nvitesse de chacun.\nSous Linux, la commande est\n`bash packages/core/ergopti-core/tests/common/integration/run-bindings.sh`.\nL’option `--with-android` demande le NDK Android (`NDK=`). L’option\n`--with-wine` demande l’AutoHotkey de l’hôte cloud et un utilisateur qui n’est\npas root."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Pour ajouter un moteur : l’écrire dans `src/common/` et exporter une fonction\n  C qui prend et rend des octets UTF-8. Ajouter ensuite son fichier de cas\n  partagés dans `tests/common/unit/`, puis une fonction d’adaptateur par\n  dossier de système.\n- Pour changer un résultat : changer d’abord le cas partagé, puis le moteur ;\n  chaque test d’adaptateur rejoue le même fichier."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created."
+					]
+				}
+			],
+			"api": {
+				"style": "data",
+				"items": []
+			}
+		},
+		{
 			"name": "actions",
 			"package_name": "@ergopti/actions",
 			"kind": "package",
@@ -4101,6 +4214,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting turns it off.",
+						"In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text never changes.",
 						"Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver », « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.",
 						"A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).",
 						"The end offered to a word being typed fits the words before it: four to seven keys more saved out of a hundred.",
@@ -52934,10 +53049,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1323,
-			"windows_ahk_files": 3788,
-			"macos_lua_files": 5196,
-			"linux_lua_files": 3122,
+			"js_checks": 1469,
+			"windows_ahk_files": 3908,
+			"macos_lua_files": 5468,
+			"linux_lua_files": 3362,
 			"shared_lua_files": 4
 		}
 	},

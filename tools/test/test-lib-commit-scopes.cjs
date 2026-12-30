@@ -57,7 +57,7 @@ for (const [folder, scope] of [
 	['Tap_Hold', 'tap-hold'],
 	['a_b_c', 'a-b-c'],
 	['i18n', 'i18n'],
-	['_shared', null],
+	['_private', null],
 	['.github', null],
 	['shared_', null],
 	['.', null],
@@ -82,7 +82,7 @@ const files = [
 	'apps/zoo/a',
 	'apps/studio/a.js',
 	'apps/app/tap_hold/x.ahk',
-	'apps/app/_shared/y.lua',
+	'apps/app/_private/y.lua',
 	'apps/x/z'
 ];
 const transition = (block) => [...scopes.transitionScopes(block, files, paths)].sort();

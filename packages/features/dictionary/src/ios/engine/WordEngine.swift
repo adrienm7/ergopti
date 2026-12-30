@@ -9,7 +9,7 @@ import Foundation
 public final class WordEngine {
 	/// Why a word was corrected.
 	public enum Kind: String {
-		case accent, edit, split, join
+		case accent, edit, split, join, grammar
 	}
 
 	/// A word to offer.
@@ -124,6 +124,12 @@ public final class WordEngine {
 	public var neighbours: KeyNeighbours
 
 	private let homophones: Homophones
+	private let conjugations: Conjugations
+	/// For each language, the words that written alone are always another one: « u » is « you ».
+	private let shorthands: [String: [Units: Units]]
+	/// Whether the words are made to agree with each other: the verb with its subject, and the endings that the word
+	/// before allows alone (« vous avez mangé », « des voitures »). On unless the user turns it off.
+	public var grammar = true
 	/// For each language, how another country writes some letters inside a word, and how the dictionary does.
 	private let spellings: [String: [[Units]]]
 	/// For each language, two ways to write one sound, without accents: « o », « au ».
@@ -158,7 +164,7 @@ public final class WordEngine {
 	private let accentMargin, accentAloneMargin, accentBriefMargin, accentBriefAloneMargin: Margin
 	private let margin, marginFar, marginBrief, marginBriefAlone, marginShortAlone, marginJoined: Margin
 	private let marginReal, marginMixed, marginElided, marginBound, marginAgreed, marginHomophone, marginChosen: Margin
-	private let marginForm, marginBeyond, marginSign: Margin
+	private let marginForm, marginBeyond, marginSign, marginConjugated: Margin
 	/// How many words a bar shows.
 	public let offered: Int
 
@@ -179,6 +185,11 @@ public final class WordEngine {
 		}
 		names = Set((try known + rules.list("correction.abbreviations")).map { Units($0.utf16) })
 		homophones = try Homophones(rules, languages)
+		conjugations = try Conjugations(rules, languages, letters)
+		shorthands = try languages.reduce(into: [:]) { found, vocabulary in
+			let pairs = try rules.sets("languages.\(vocabulary.language).shorthands")
+			found[vocabulary.language] = Dictionary(uniqueKeysWithValues: pairs.map { ($0[0], $0[1]) })
+		}
 		func sets(_ name: String) throws -> [String: [[Units]]] {
 			try guards.reduce(into: [:]) { $0[$1.language] = try rules.sets("languages.\($1.language).\(name)") }
 		}
@@ -232,6 +243,7 @@ public final class WordEngine {
 		marginForm = try Margin(rules, "margin_form", languages)
 		marginBeyond = try Margin(rules, "margin_beyond", languages)
 		marginSign = try Margin(rules, "margin_sign")
+		marginConjugated = try Margin(rules, "margin_conjugated", languages)
 		marginReal = try Margin(rules, "margin_real", languages)
 		marginMixed = try Margin(rules, "margin_mixed", languages)
 		marginElided = try Margin(rules, "margin_elided", languages)
@@ -789,9 +801,44 @@ public final class WordEngine {
 		_ context: Context, next: Units?, beyond: Units?, _ strength: Strength, touches: [Touch]?, strays: [Stray]
 	) -> Correction? {
 		precondition(beyond == nil || next != nil, "a second word after no next one")
+		let alone = judgedAlone(context, next: next, beyond: beyond, strength, touches: touches, strays: strays)
+		guard let agreed = agreeing(context, next: next, beyond: beyond, strength) else { return alone }
+		// « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
+		if let alone, Units(agreed.text.utf16) != letters.toLower(Units(alone.text.utf16)) { return alone }
+		return agreed
+	}
+
+	/// The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
+	private func agreeing(_ context: Context, next: Units?, beyond: Units?, _ strength: Strength) -> Correction? {
+		// Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
+		guard grammar, let next, let typed = letters.toLower(context.typed), letters.shape(context.typed) == .lower,
+			!user.isKept(typed)
+		else { return nil }
+		var best: (shown: Units, gained: Int)?
+		for vocabulary in languages {
+			guard let own = vocabulary.place(of: typed),
+				let form = conjugations.agreeing(vocabulary, context, typed, next: next),
+				let word = vocabulary.place(of: form)
+			else { continue }
+			let place = judged(
+				vocabulary, context, user.after(context.second), next: next, beyond: beyond, countsUse: !isListed(typed)
+			)
+			let gained = score(place, word) - score(place, own)
+			if gained >= marginConjugated[vocabulary, strength], gained > best?.gained ?? Int.min {
+				best = (vocabulary.shown(word), gained)
+			}
+		}
+		return best.map { Correction(text: WordEngine.text($0.shown), kind: .grammar) }
+	}
+
+	/// What the words around say of a word, before its verb is made to agree with its subject.
+	private func judgedAlone(
+		_ context: Context, next: Units?, beyond: Units?, _ strength: Strength, touches: [Touch]?, strays: [Stray]
+	) -> Correction? {
 		let shape = letters.shape(context.typed)
 		guard let typed = letters.toLower(context.typed), !typed.isEmpty else { return nil }
 		precondition(touches.map { $0.count == typed.count } ?? true, "one touch for each letter")
+		if let whole = shorthand(context, typed, shape) { return whole }
 		// « A » alone starts a sentence more often than it is an initial.
 		if typed.count == 1, next == nil { return nil }
 		// A capital inside a sentence is a name, but in a language that writes every noun with one.
@@ -854,6 +901,20 @@ public final class WordEngine {
 		guard let best = contest.best, let kind = best.kind, isCapital(best.shown, isInside) else { return nil }
 		let made = made(best.shown, kind)
 		return losesComma(typed, best.word, next) ? Correction(text: made.text + ",", kind: kind) : made
+	}
+
+	/// The word a short one written alone always stands for, with its capital at the start of a sentence: « u » is
+	/// « you ». Only while the text is in that language: « u » means nothing in French, but it is no « you ».
+	private func shorthand(_ context: Context, _ typed: Units, _ shape: Shape) -> Correction? {
+		if shape == .mixed || user.isKept(typed) { return nil }
+		for vocabulary in languages {
+			guard let whole = shorthands[vocabulary.language]?[typed],
+				languages.count < 2 || behind(vocabulary, context) <= 0
+			else { continue }
+			let written = shape != .lower || context.startsSentence ? letters.write(whole, .title) : whole
+			return written == context.typed ? nil : Correction(text: WordEngine.text(written), kind: .edit)
+		}
+		return nil
 	}
 
 	/// Whether the last letter is the comma a finger missed: « ouik je » is « oui, je » where « k » is beside « , ». A
@@ -1095,7 +1156,7 @@ public final class WordEngine {
 		let own = itself.map { score($0, $1) }.max() ?? strangerScore(typed)
 		let ownForm = itself.map { scoreAsForm($0, $1) }.max() ?? own
 		let least = max(own, contest.best.map { $0.score - homophoneAhead } ?? own)
-		for alike in Alike.allCases {
+		for alike in Alike.allCases where grammar || (alike != .bound && alike != .agreed) {
 			var heard = Contest()
 			for place in places {
 				guard let found = likeliest(alike, place, context, typed).best,

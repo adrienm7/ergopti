@@ -628,8 +628,8 @@ end
 --- of a batch (e.g. the initial TOML load loop) to avoid 6+ O(N log N) passes.
 function M.defer_sort()
 	Groups.note_registry_mutation()
+	-- A batch opened inside another keeps the sort the outer one still owes.
 	_sort_deferred = true
-	_sort_pending  = false
 	Logger.debug(LOG, "Sort deferred.")
 end
 

@@ -72,6 +72,8 @@ function plantScripts(plant, base, driver) {
 			path.join(driver, 'install', name),
 			fs.readFileSync(path.join(DRIVER, 'install', name), 'utf8')
 		);
+	const common = path.join('core', 'fs', 'engine', 'common_folder.sh');
+	plant(path.join(driver, common), fs.readFileSync(path.join(DRIVER, common), 'utf8'));
 	fs.cpSync(
 		path.join(DRIVER, '_generated', 'shell_messages'),
 		path.join(driver, '_generated', 'shell_messages'),

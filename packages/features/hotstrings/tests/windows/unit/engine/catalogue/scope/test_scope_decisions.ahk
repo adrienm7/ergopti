@@ -125,13 +125,16 @@ _SDC_DeclaredDelays() {
 	NoDefault["default"] := 5
 	Rows := [_SDC_Row("hotstrings.rolls", "hc", 0), _SDC_Row("hotstrings.rolls", "sx", 0.5), _SDC_Row("hotstrings.rolls", "ct"),
 		_SDC_Row("hotstrings.magic_key", "repeat", 2), _SDC_Row("hotstrings.personal", "mine", 4), NoDefault,
-		_SDC_Row("hotstrings.rolls", "bad", -1), _SDC_Row("hotstrings.rolls", "text", "1")]
+		_SDC_Row("hotstrings.rolls", "bad", -1), _SDC_Row("hotstrings.rolls", "text", "1"), _SDC_Row("hotstrings.rolls", "", 3)]
 	Rows[7].Delete("path")
 	Ask(Group, Section, Features := Rows) => _SDC_Answer(() => HotstringsSectionDefaultDelay(Features, Group, Section))
 	for Row in [["rolls", "hc", 0], ["rolls", "sx", 0.5], ["magickey", "repeat", 2], ["magic_key", "repeat", 2],
 		["rolls", "ct", ""], ["rolls", "gone", ""], ["rolls", "HC", ""], ["Rolls", "hc", ""], ["rolls", "", ""],
 		["personal", "mine", ""], ["per_sonal", "mine", ""], [1, "hc", ""], ["rolls", 1, ""], ["rolls", "broken", ""]]
 		AssertTrue(Ask(Row[1], Row[2]) == Row[3], Row[1] . "." . Row[2] . " declares « " . Ask(Row[1], Row[2]) . " »")
+	; Even a row without a section name answers nothing for the category.
+	AssertExact("", Ask("rolls", ""), "the category declares no delay")
+	AssertExact("", Ask(Map(), "hc"), "a group that is not a name declares none")
 	AssertEqual("TypeError: The manifest declares an invalid delay for rolls.bad.", Ask("rolls", "bad"))
 	AssertEqual("TypeError: The manifest declares an invalid delay for hotstrings.rolls.text.", Ask("rolls", "text"))
 	AssertEqual("TypeError: The section delay lookup requires the manifest's feature rows.", Ask("rolls", "hc", Map()))

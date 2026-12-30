@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2152,
-		"total": 9451,
-		"slash": 8054,
+		"files": 2149,
+		"total": 9447,
+		"slash": 8051,
 		"hop": 908,
-		"piecewise": 450,
+		"piecewise": 449,
 		"backslash": 39
 	},
 	"files": {
@@ -480,9 +480,6 @@
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"slash": 3
 		},
-		"apps/ergoptia/src/linux/install/ergopti-hotstrings": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/linux/install/layout_registry.sh": {
 			"slash": 2
 		},
@@ -714,9 +711,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/settings/test_file_watchers_dev_source.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/unit/settings/test_paths_shared_root_layouts.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/win_compat.lua": {
@@ -3895,10 +3889,6 @@
 		},
 		"tools/locale/check_locales.py": {
 			"hop": 1,
-			"slash": 1
-		},
-		"tools/locale/fix_locale_control_chars.py": {
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/locale/generate_flags.py": {

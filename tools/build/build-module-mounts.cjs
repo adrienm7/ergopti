@@ -30,6 +30,9 @@
  *    marked `generated` (a package's _generated/ folder) and runs last, after
  *    the generators that fill them.
  *
+ * 6. The command also writes the module roots table (build-module-roots.cjs),
+ *    the same mounts as the Lua resolver reads them.
+ *
  * USAGE:  npm run gen (the registry runs this file), or node this file
  * ==============================================================================
  */
@@ -40,6 +43,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const moduleRoots = require('./build-module-roots.cjs');
 
 /** Folder names a scratch walk never enters, besides dot folders. */
 const SKIPPED_DIRS = new Set(['node_modules']);
@@ -221,6 +225,23 @@ function runPass(pass) {
 	);
 }
 
-if (require.main === module) runPass('sources');
+if (require.main === module) {
+	runPass('sources');
+	// The Lua resolver's table of the same mounts, so the two cannot disagree. Only
+	// the command writes it: a caller of runPass may run it on a scratch tree.
+	if (moduleRoots.write(mountList(), repoPaths.REPO_ROOT))
+		console.log(`wrote ${moduleRoots.OUTPUT}`);
+}
 
-module.exports = { mountList, mountFiles, mountOutputs, passMounts, writeMounts, runPass };
+/** The module roots table the sources pass writes beside the mounts. */
+const ROOTS_OUTPUT = moduleRoots.OUTPUT;
+
+module.exports = {
+	mountList,
+	mountFiles,
+	mountOutputs,
+	passMounts,
+	writeMounts,
+	runPass,
+	ROOTS_OUTPUT
+};

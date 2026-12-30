@@ -70,6 +70,81 @@ helpers.describe("magic key rules on macOS (magic-key-2026-11-21)", function()
 	end)
 end)
 
+helpers.describe("magic key rules on macOS: inputs and the data read", function()
+	--- Runs a case over an AZERTY source whose shared data files are read through
+	--- a recorder; `answer(relative_name, real)` may replace what a file gives.
+	local function with_reads(answer, callback)
+		with_source(AZERTY, false, function()
+			helpers.with_fresh_modules({ "hotstrings.engine.magic_key_display", "core.fs.adapters.json_codec" }, function()
+				local codec = require("core.fs.adapters.json_codec")
+				local reads = {}
+				package.loaded["core.fs.adapters.json_codec"] = setmetatable({
+					decode_file = function(path, ...)
+						local parsed, detail = codec.decode_file(path, ...)
+						local name = path:match("[^/]+$")
+						reads[name] = (reads[name] or 0) + 1
+						if answer then parsed = answer(name, parsed) end
+						return parsed, detail
+					end,
+				}, { __index = codec })
+				callback(require("hotstrings.engine.magic_key_display"), reads)
+			end)
+		end)
+	end
+
+	helpers.it("reads each data file once until the tests forget them", function()
+		with_reads(nil, function(Rules, reads)
+			helpers.assert_eq(Rules.layout_default(), "ù")
+			helpers.assert_eq(Rules.layout_default(), "ù")
+			helpers.assert_eq(Rules.display("ù"), "★ (ù)")
+			helpers.assert_eq(reads["magic_key.json"], 1)
+			helpers.assert_eq(reads["physical_keys.json"], 1)
+			Rules._reset_for_test()
+			helpers.assert_eq(Rules.layout_default(), "ù")
+			helpers.assert_eq(reads["magic_key.json"], 2)
+			helpers.assert_eq(reads["physical_keys.json"], 2)
+		end)
+	end)
+
+	helpers.it("falls back to the manifest default for a key the registry cannot place", function()
+		for label, keys in pairs({ missing = {}, unnumbered = { KeyQ = { hs = "12" }, KeyW = { hs = "13" },
+			KeyA = { hs = "0" }, KeyY = { hs = "16" } } }) do
+			with_reads(function(name, parsed)
+				if name == "physical_keys.json" then return { keys = keys } end
+				return parsed
+			end, function(Rules)
+				local ok, default = pcall(Rules.layout_default)
+				helpers.assert_eq({ ok, default }, { true, "★" }, label)
+			end)
+		end
+	end)
+
+	helpers.it("reads the input source when no emulation module is loaded or it cannot answer", function()
+		for label, emulation in pairs({ absent = false, mute = { status = true } }) do
+			with_source(AZERTY, false, function(Rules)
+				package.loaded["layouts.engine.registry.emulation"] = emulation or nil
+				helpers.assert_eq(Rules.layout_default(), "ù", label)
+			end)
+		end
+	end)
+
+	helpers.it("asks the probe it is given instead of the input source", function()
+		with_source(AZERTY, false, function(Rules)
+			local base = { KeyQ = "q", KeyW = "w", KeyY = "y", KeyA = "a" }
+			helpers.assert_eq(Rules.layout_default(function(code) return base[code] end), ";")
+		end)
+	end)
+
+	helpers.it("hands back a text that is no string as it is", function()
+		with_source(AZERTY, false, function(Rules)
+			local value = { "not text" }
+			helpers.assert_eq(Rules.display_text(value, "ù"), value)
+			helpers.assert_eq(Rules.display_text(7, "ù"), 7)
+			helpers.assert_nil(Rules.display_text(nil, "ù"))
+		end)
+	end)
+end)
+
 helpers.describe("the layout default stays implicit in config.toml (magic-key-2026-11-21)", function()
 	--- Saves a preference snapshot through the real preferences owner.
 	--- @param trigger string|nil The trigger_char the state holds, nil for its initial value.

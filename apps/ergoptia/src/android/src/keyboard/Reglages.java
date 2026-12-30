@@ -755,13 +755,13 @@ public final class Reglages
 		entry(ROW, "Déplacer, ajouter, créer des boutons");
 		Mode set = Mode.now(prefs, wide);
 		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
-		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
+		entry(BAR, prefs.getBoolean("bar", Shared.Defaults.BAR) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
 		entry(THEME, Palette.named(Palette.theme(prefs)));
 		entry(
 			STYLE,
 			KeyboardView.LOOK_NAMES[
-				Math.max(0, Arrays.asList(KeyboardView.LOOKS).indexOf(prefs.getString("look", KeyboardView.LOOKS[0])))
+				Math.max(0, Arrays.asList(KeyboardView.LOOKS).indexOf(prefs.getString("look", Shared.Defaults.LOOK)))
 			]
 		);
 		int families = 0;
@@ -790,7 +790,7 @@ public final class Reglages
 				? "Une disposition, des aides à part"
 				: apart + (apart > 1 ? " applications à part" : " application à part")
 		);
-		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
+		entry(SUGGESTIONS, prefs.getInt("tips", Shared.Defaults.TIPS) == 0 ? "Désactivées" : "Mots et hotstrings");
 		entry(WORDS, "Voir, chercher, ajouter, corriger");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
@@ -2236,7 +2236,7 @@ public final class Reglages
 			"",
 			"apart" + e,
 			mode.apart(from),
-			from.getInt("space", KeyboardView.SPACE),
+			from.getInt("space", Shared.Defaults.SPACE),
 			150,
 			1
 		);
@@ -2430,7 +2430,7 @@ public final class Reglages
 			.edit()
 			.putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image")
 			.putLong("backAt", System.currentTimeMillis());
-		if (prefs.getInt("solid", 100) == 100) e.putInt("solid", 60);
+		if (prefs.getInt("solid", Shared.Defaults.SOLID) == 100) e.putInt("solid", 60);
 		e.apply();
 	}
 

@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local Codec = require("core.text.engine.toml_codec")
+local Events = require("tap_hold.engine.home_row_events")
 local Json = require("core.text.engine.json")
 local Outdated = require("settings.engine.migration.outdated")
 local Settings = require("tap_hold.engine.home_row_settings")
@@ -54,6 +55,29 @@ function M.machine(settings, lone_tap_ms)
 		if groups[key.group] and not never[code] and native(code) then machine.codes[native(code)] = true end
 	end
 	return machine
+end
+
+--- Lets go of the modifiers the rules keep as a number and forgets the armed
+--- one-shots: the session locks or sleeps, and they would act on the password. A
+--- modifier Karabiner holds as a key goes up with the finger, which Karabiner sees
+--- on the lock screen too: it has no command to release one.
+--- @param settings table|nil M.read's.
+--- @param set function set(name, value), writing one Karabiner variable.
+function M.let_go(settings, set)
+	if settings == nil or (not settings.enabled and not settings.layer_one_shots) then return end
+	local names = { "nested", "armed" }
+	for _, modifier in ipairs(Events.MODIFIERS) do names[#names + 1] = "armed_" .. modifier.id end
+	for _, name in ipairs(names) do set(Events.name(name), 0) end
+end
+
+--- Lets go when the session locks or sleeps while the driver runs Karabiner.
+--- @param event any The caffeinate event heard.
+--- @param watcher table hs.caffeinate.watcher, whose fields name the events.
+--- @param state table The bridge's state: `enabled` and `home_row`.
+--- @param set function As let_go's.
+function M.on_session_event(event, watcher, state, set)
+	if event ~= watcher.screensDidLock and event ~= watcher.systemWillSleep then return end
+	if state.enabled == true then M.let_go(state.home_row, set) end
 end
 
 return M

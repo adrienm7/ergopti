@@ -5236,3 +5236,47 @@ less on a computer, where it is offered too. So `hotstrings.magic_key_space_enab
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
 Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+
+## Hide begins the phone bar, the layout name ends it (2026-12-29)
+
+The maintainer swapped the two ends of the phone bar: the button that hides the keyboard stands at the far left and the
+« Ergopti ▾ » layout chooser at the far right, on Android (`KeyboardView.drawBar`, both reserved with `end()` before the
+other buttons, mirrored for a keyboard at the left hand) and on iOS (`TipsBar`, `BarChoices.buttons`). The key row does
+not change. The edge of the keys under the hide button is lent to them on the left now (`meantKey`, `lentWidth`).
+
+Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.
+
+## 2.0 keeps native code; 3.0 moves the engines to one Rust core (2026-12-27)
+
+2.0 ships every feature decided with each system's own language (AutoHotkey, Hammerspoon Lua, LuaJIT, Java, Swift) and
+never waits for the migration. The aim after it: one language instead of five, no AutoHotkey, Hammerspoon or Karabiner
+version to follow, and a bug fixed once. Nothing is duplicated meanwhile: data, defaults, texts and rule tables have one
+source, system folders hold adapters only, and no new engine logic is written in a system language. Every feature exists
+on every system, or `phone_parity.toml` says why it cannot.
+
+- The core holds pure logic; hooks, menus, windows, permissions, sent keys, storage and encryption stay in adapters. Every
+  exported function catches a panic, each call on the key path has a time budget, and a copy is deleted only once the
+  Rust module passes every shared case file on that system.
+- The shape does not change: `src/common` for what is shared, one `src/<os>` folder for each system, as Rust modules later.
+- 3.0 replaces the shells system by system, on measures: Windows (hook, sent keys, tray) and Linux (evdev, uinput) first,
+  each after a small prototype. Karabiner stays on macOS until a real Mac measures a replacement as fast and safe. The
+  settings windows stay the shared web pages. Android keeps a thin Java entry, iOS a thin Swift one: Kotlin runs at the
+  speed of Java, so it brings nothing here.
+- Lots of the mutation campaign on engines that move are landed as they are, not chased to their last mutant: their tests
+  become shared cases, and the core is measured once.
+
+Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
+
+## Shared first: one Rust core, data generated, adapters only (2026-12-27)
+
+The maintainer decided (18:55 to 19:44 Paris): nothing is written twice. A system folder (`src/windows`, `src/macos`,
+`src/linux`, `src/android`, `src/ios`, the same in `packages/*/src`) holds only that system's adapters; data is one
+catalogue generated into each system; every engine is ONE Rust crate, `ergopti_core`, to live in
+packages/core/ergopti-core, called by JNI (Android), a static library (iOS), the one Windows DLL (`DllCall`), a Lua C
+module (macOS) and LuaJIT FFI (Linux), and WebAssembly (site). Settled with him by the coordination: the word engine is
+the core's next migration after the sums (the Lua and AutoHotkey ports in progress keep their shared cases and are then
+replaced); one Windows DLL, not two; where the phones' sums differ, the more useful Swift rule wins, written into the
+shared cases; each library's size is measured, then held by a ratchet that only goes down. Why Rust, with the figures,
+and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
+`shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
+a system folder.

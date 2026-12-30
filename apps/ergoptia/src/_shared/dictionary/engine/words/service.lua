@@ -9,7 +9,9 @@
 --- answers in the terms of a text before the cursor:
 --- 1. at an end of word, what replaces the word just typed (a sign typed for a
 ---    letter, a word a mistake away, two words that a space cut in two), and
----    how many characters it erases;
+---    how many characters it erases; with the word before it when that word
+---    is a verb the new one shows to disagree with its subject (« tu a fait »
+---    is « tu as fait »), as the phone judges it again;
 --- 2. while a word is typed or after a space, the words to offer;
 --- 3. what a finished word teaches, and that the user took a correction back.
 --- A language loads in slices: the caller gives the function that lets typing
@@ -38,7 +40,7 @@ local BEFORE_MOST = 120
 function M.new(opts)
 	assert(type(opts.charset) == "string" and type(opts.rules) == "string", "words service: charset and rules")
 	assert(type(opts.keys) == "table", "words service: the keys of the layout in use")
-	local self = setmetatable({ languages = {}, offered = {}, typed = {}, keys = opts.keys }, Service)
+	local self = setmetatable({ languages = {}, offered = {}, typed = {}, keys = opts.keys, grammar = true }, Service)
 	self.letters = Letters.new(opts.charset)
 	self.rules = Rules.new(opts.rules)
 	self.user = UserWords.new(self.letters, self.rules)
@@ -82,6 +84,14 @@ function Service:set_keys(keys)
 	if self.engine then self.engine:set_neighbors(keys) end
 end
 
+--- Turns on or off what makes the words agree with each other (Engine:set_grammar): on unless the user turns it off.
+--- @param on boolean
+function Service:set_grammar(on)
+	if type(on) ~= "boolean" then error("grammar is on or off: " .. tostring(on), 2) end
+	self.grammar = on
+	if self.engine then self.engine:set_grammar(on) end
+end
+
 --- The engine of the languages in use, or nil while one of them is not loaded.
 function Service:engine_now()
 	if self.engine then return self.engine end
@@ -100,6 +110,7 @@ function Service:engine_now()
 	end
 	if #offered == 0 then return nil end
 	self.engine = Engine.new(self.letters, self.rules, offered, guards, self.keys, self.user)
+	self.engine:set_grammar(self.grammar)
 	return self.engine
 end
 
@@ -116,16 +127,8 @@ function Service:context_of(before)
 	return Context.of(tail(before), self.rules:elisions(first), self.rules:shortened(first), self.letters)
 end
 
---- What replaces the word that ends the text, now that an end of word follows it, or nil.
---- @param before string The text before the cursor, without the end of word just typed.
---- @param strength string quiet, normal or eager.
---- @return table|nil { text, erase = characters before the cursor it takes the place of, kind, word = what was typed }
-function Service:correct(before, strength)
-	local engine = self:engine_now()
-	if not engine then return nil end
-	before = tail(before)
-	local context = self:context_of(before)
-	if context.typed == "" then return nil end
+--- What the word that ends the text alone becomes, or nil.
+local function corrected(self, engine, before, context, strength)
 	local token = before:match("[^%s]+$") or ""
 	local mended = engine:mend(before, nil, strength, nil)
 	if mended then return { text = mended.text, erase = Text.length(token), kind = mended.kind, word = token } end
@@ -139,6 +142,40 @@ function Service:correct(before, strength)
 		if both then return { text = joined.text, erase = Text.length(both), kind = joined.kind, word = both } end
 	end
 	return nil
+end
+
+--- The word before the last one made to agree with its subject, now that the last one is known, and the last one as
+--- it becomes: « tu a fait » is « tu as fait ». Nil when that word stays, or when the last one took it in (a join).
+local function agreed_before(self, engine, before, context, made, strength)
+	if made and made.kind == Engine.JOIN then return nil end
+	local word = made and made.word or context.typed
+	local last = made and made.text or context.typed
+	-- One space parts the two words, as the phone asks it (Clavier.parted).
+	local left = before:sub(1, #before - #word)
+	if left:sub(-1) ~= " " or left:sub(-2, -2):match("%s") then return nil end
+	left = left:sub(1, -2)
+	local next_word = self.letters:to_lower(last)
+	if next_word == nil or not engine:knows(next_word) then return nil end
+	local previous = self:context_of(left)
+	if previous.typed == "" or not engine:could_agree(previous, next_word) then return nil end
+	local agreed = engine:correct(previous, next_word, nil, strength, nil, {})
+	if agreed == nil or agreed.kind ~= Engine.GRAMMAR then return nil end
+	local both = previous.typed .. " " .. word
+	return { text = agreed.text .. " " .. last, erase = Text.length(both), kind = agreed.kind, word = both }
+end
+
+--- What replaces the word that ends the text, now that an end of word follows it, or nil.
+--- @param before string The text before the cursor, without the end of word just typed.
+--- @param strength string quiet, normal or eager.
+--- @return table|nil { text, erase = characters before the cursor it takes the place of, kind, word = what was typed }
+function Service:correct(before, strength)
+	local engine = self:engine_now()
+	if not engine then return nil end
+	before = tail(before)
+	local context = self:context_of(before)
+	if context.typed == "" then return nil end
+	local made = corrected(self, engine, before, context, strength)
+	return agreed_before(self, engine, before, context, made, strength) or made
 end
 
 --- The words to offer at the cursor: the endings of the word typed, or the next word after a space.

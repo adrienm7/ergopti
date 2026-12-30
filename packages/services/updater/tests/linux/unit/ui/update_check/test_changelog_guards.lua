@@ -107,6 +107,17 @@ helpers.describe("versions window fetch under a changing page, part 2", function
 	end)
 end)
 
+--- Runs `act` with the read's number at each read of the page's document.
+local function on_document_read(world, act)
+	local asked, real = { count = 0 }, world.host.document_owner_current
+	world.host.document_owner_current = function(owner)
+		asked.count = asked.count + 1
+		act(asked.count)
+		return real(owner)
+	end
+	return asked
+end
+
 local function listed(world)
 	world.send("ready")
 	world.respond(200, World.list("v1.0.0"))
@@ -117,52 +128,42 @@ local function listed(world)
 end
 
 helpers.describe("versions window owners", function()
-	helpers.it("asks no pause owner for a page already gone", function()
+	helpers.it("asks for no document of a page already gone", function()
 		World.with(function(world)
-			local asked = 0
-			world.daemon.is_paused = function() asked = asked + 1; return false end
 			local ports = listed(world)
 			local owner = ports.acceptance_owner()
+			local asked = on_document_read(world, function() end)
 			world.epoch = 4
 			helpers.assert_eq(ports.acceptance_current(owner), false)
-			helpers.assert_eq(asked, 0)
+			helpers.assert_eq(asked.count, 0)
 		end)
 	end)
 
 	helpers.it("leaves nothing admitted when the consent goes during admission", function()
-		for at = 1, 8 do
+		for at = 1, 4 do
 			World.with(function(world)
-				local asked, stop = 0, 0
-				world.daemon.is_paused = function() asked = asked + 1; return asked == stop end
 				local ports = listed(world)
 				local owner = ports.acceptance_owner()
-				asked, stop = 0, at
+				local asked = on_document_read(world, function(count) world.epoch = count == at and 4 or 3 end)
 				local admitted = ports.accept_execution(owner, CHUNK)
-				local probes = asked
-				helpers.assert_eq(admitted, probes < at, "probe " .. at)
-				stop = 0
+				helpers.assert_eq(admitted, asked.count < at, "read " .. at)
+				world.epoch, at = 3, 0
 				if not admitted then
-					helpers.assert_eq(ports.accept_execution(owner, CHUNK), true, "probe " .. at)
+					helpers.assert_eq(ports.accept_execution(owner, CHUNK), true)
 				end
 			end)
 		end
 	end)
 
 	helpers.it("admits nothing when the record port changes after it was captured", function()
-		for at = 3, 4 do
-			World.with(function(world)
-				local asked, swap = 0, 0
-				world.daemon.is_paused = function()
-					asked = asked + 1
-					if asked == swap then world.manager.release_record = function() end end
-					return false
-				end
-				local ports = listed(world)
-				local owner = ports.acceptance_owner()
-				asked, swap = 0, at
-				helpers.assert_eq(ports.accept_execution(owner, CHUNK), false, "probe " .. at)
+		World.with(function(world)
+			local ports = listed(world)
+			local owner = ports.acceptance_owner()
+			on_document_read(world, function(count)
+				if count == 2 then world.manager.release_record = function() end end
 			end)
-		end
+			helpers.assert_eq(ports.accept_execution(owner, CHUNK), false)
+		end)
 	end)
 
 	helpers.it("keeps the daemon state through a message without one", function()

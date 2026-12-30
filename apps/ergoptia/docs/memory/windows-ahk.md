@@ -2353,3 +2353,24 @@ Configuration » collection under it on ELAN touchpads. Action: walk
 `DEVPKEY_Device_Parent` and cycle only matches with no matching ancestor
 (`_GestureRestartBuildPsScript`), and publish the PowerShell reason in the
 result file, since the elevated console is hidden.
+
+### project-ahk-keys-around-a-reload-figures
+
+Measured on hosted Windows, 23 and 24 December 2026. A prepared reload (`script.prepared_reload`) serves its first key in
+0.2 to 0.3 s, 0.63 s at worst over 143 compiled reloads; an ordinary one in 1.2 to 2.9 s. At a typing pace a reload loses
+1 press in 2,800: the same key again while its first press is still served, since AutoHotkey runs one thread for each
+hotkey. A press gives two characters when the main thread is held for more than the 300 ms Windows allows: 4 of 203
+reloads. An exit of more than 2 s makes AutoHotkey ask « Could not close the previous instance »: 1 of 1,600 since the
+exit waits less for the disk. A start from the sources is ready in 1.4 s; reading the script is its largest step and
+follows the volume of code. One compiled driver died before its first reload (0xC000041D), cause unknown, not seen again
+in 200: the compiled job of `bench.yml` keeps the dump of the next one. Action: compare a change of the start or the
+reload with these figures, and turn the setting on by default only after the maintainer's PC has measured it.
+
+### project-stalls-under-memory-pressure
+
+A PC with 92 to 98 % of its memory in use logged 203 keyboard hook stalls in a day (17 December 2026), 175 naming no
+segment: the thread waited for its pages and computed nothing. Two causes were ours and are repaired: a worker process
+created while input was arriving (`UIASW_StartWhenQuiet` now waits for free memory and a pause), and a statistics worker
+warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB). Action:
+create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
+code.

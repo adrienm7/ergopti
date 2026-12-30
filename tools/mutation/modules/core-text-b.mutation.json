@@ -10,8 +10,8 @@
 				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/core/text/**/test_*_contracts.lua",
-				"{ergoptia.macos}/tests/unit/core/text/**/test_helpers.lua"
+				"{ergoptia.macos}/tests/unit/core/text/**/test_*.lua",
+				"{hotstrings}/tests/macos/unit/engine/catalogue/test_entry_text_forms.lua"
 			]
 		},
 		{
@@ -23,8 +23,8 @@
 				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
 			],
 			"tests": [
-				"{ergoptia.linux}/tests/unit/core/text/**/test_*_contracts.lua",
-				"{ergoptia.linux}/tests/unit/core/text/**/test_helpers.lua"
+				"{ergoptia.linux}/tests/unit/core/text/**/test_*.lua",
+				"{hotstrings}/tests/linux/unit/engine/catalogue/test_entry_text_forms.lua"
 			]
 		}
 	],
@@ -83,7 +83,8 @@
 			"source": "for index = #characters, 1, -1 do",
 			"original": "1",
 			"replacement": "2",
-			"reason": "What follows the first character is only read for a sigma that has a cased character before it, which the first character never has."
+			"occurrence": 1,
+			"reason": "The loop then leaves out the first character. What follows it is only asked for a sigma with a cased character before it, and nothing stands before the first one."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
@@ -107,11 +108,25 @@
 			"reason": "The early return only spares the work: a line without a carriage return is split into itself."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "local j = s:find('[\\\\\"]', i + 3)",
-			"original": "'[\\\\\"]'",
-			"replacement": "\"\"",
-			"reason": "The first search then stops at the first character of the text, which the loop handles like any other before it searches with the real pattern: one more step, the same result."
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
+			"source": "local _, _, comment_at = M.advance(text, 0, nil)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The depth is only given back, never read to find the comment: a # outside a text starts one at any depth, and this function drops the depth."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
+			"source": "local depth, quote = 0, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The depth is only handed from line to line: neither the open quote nor the place of the comment depends on it, and it is not returned."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
+			"source": "return (before:match(\"[ \\t]*$\") or \"\") .. raw:sub(offset)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pattern accepts an empty run at the end of the text, so it always matches and the other text is never used."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
@@ -122,38 +137,11 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "while i <= #s do",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "At the last index the only character left is the bracket or nothing: the loop's own exit and the next test give the same result, since a value that never closes is refused before it is parsed."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
 			"source": "return PARSE_ERROR",
 			"original": "PARSE_ERROR",
 			"replacement": "nil",
-			"reason": "The caller then iterates over nil, which raises inside parse_lines' pcall: the document is refused with the same empty result."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if trigger == nil then return PARSE_ERROR end",
-			"original": "trigger == nil",
-			"replacement": "false",
-			"reason": "A nil trigger ends in a refusal all the same: the missing index finds no equals sign, the plain-value reader meets the damaged key, or claiming a nil name raises inside the pcall."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if trigger == nil then return PARSE_ERROR end",
-			"original": "PARSE_ERROR",
-			"replacement": "nil",
-			"reason": "A nil entry sends the same line to parse_kv_value, which meets the same damaged string and returns PARSE_ERROR: the document is refused either way."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if output == nil then return PARSE_ERROR end",
-			"original": "PARSE_ERROR",
-			"replacement": "nil",
-			"reason": "A nil entry sends the same line to parse_kv_value, which meets the same damaged string and returns PARSE_ERROR: the document is refused either way."
+			"occurrence": 2,
+			"reason": "The caller walks over the nil list, which raises inside parse_lines' pcall: the document is refused with the same empty result."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
@@ -195,21 +183,16 @@
 			"source": "while j <= #line and line:sub(j, j):match(\"[%w_%-]\") do j = j + 1 end",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "Only a line made of one bare word differs: no equals sign follows the shorter key either, so nothing is returned."
+			"occurrence": 1,
+			"reason": "Only a line that is one bare word gives a shorter key here. The character after that key is the word's last one instead of nothing, not an equals sign either way: parse_kv_string answers nil."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then",
-			"original": "#value_lines > 0 or value_depth > 0 or value_quote ~= nil",
-			"replacement": "true",
-			"reason": "A line that opens no value is then joined alone, which gives the same line without its comment: every reader of a one-line value stops before a comment anyway."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A line that opens no value is then joined alone, which gives the same line without its comment: every reader of a one-line value stops before a comment anyway."
+			"source": "while j <= #line and line:sub(j, j):match(\"[%w_%-]\") do j = j + 1 end",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "Only a line that is one bare word gives a shorter key here. The character after that key is the word's last one instead of nothing, not an equals sign either way: parse_kv_value answers nil."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
@@ -254,6 +237,27 @@
 			"reason": "Past the end of the old text the next characters only agree when both texts are the same, and two equal texts show nothing either way."
 		},
 		{
+			"file": "{ergoptia.shared}/core/text/engine/utils_core.lua",
+			"source": "if type(s1) ~= \"string\" or type(s2) ~= \"string\" then return 0 end",
+			"original": "type(s1) ~= \"string\" or type(s2) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The strict iterator gives no character for a value that is no text, so the walk ends at once with the same 0."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/utils_core.lua",
+			"source": "if type(s1) ~= \"string\" or type(s2) ~= \"string\" then return 0 end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The strict iterator gives no character for the value that is no text, so the walk ends at its first step with the same 0."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/utils_core.lua",
+			"source": "if not (ok1 and ok2) or c1 == nil or c1 ~= c2 then return matched end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A step that raised gives no character: with one side raised, the next two tests see a missing character or two different ones and end the walk too."
+		},
+		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
 			"source": "if j == nil then return nil end",
 			"original": "j == nil",
@@ -293,14 +297,24 @@
 			"source": "local previous, appended, inverse_before, inverse_order = 0, false, 0, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A place starts at one, so the first record compares the same way with zero and one, and the order is only read after a place was seen."
+			"occurrence": 2,
+			"reason": "A place starts at one. Against the order of zero, a first record at place one passes by its order what it passed by its place, and no saved record stands before place one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "local previous, appended, inverse_before, inverse_order = 0, false, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The order is compared only for two records of the same place, and no place equals the zero the first one is compared with: the start order is overwritten before it is read."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
 			"source": "and (index.before > inverse_before or index.before == inverse_before and index.order > inverse_order),",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Two removed records never share one order, and the same one cannot return twice: the duplicate check above refuses it."
+			"occurrence": 2,
+			"reason": "Two removed records of one place hold their distinct source positions as orders, and the same record cannot come twice: map_rows refuses a duplicated inverse first."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
@@ -324,6 +338,13 @@
 			"reason": "What follows removed records is a header of at least three characters or the end of the file, so the comparison with the length of the file gives the same answer."
 		},
 		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_list.lua",
+			"source": "if element.raw == prior.raw then return true end",
+			"original": "element.raw == prior.raw",
+			"replacement": "false",
+			"reason": "Two equal texts are still equal once their last line breaks are removed, which the next line compares."
+		},
+		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
 			"source": "if list == nil then return PARSE_ERROR end",
 			"original": "list == nil",
@@ -331,11 +352,41 @@
 			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
 		},
 		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "local closing = s:find(\"'\", i + 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "An apostrophe means itself in a pattern: the plain search and the pattern search find the same one."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if trigger == nil then return malformed(line, i) end",
+			"original": "trigger == nil",
+			"replacement": "false",
+			"reason": "A trigger left open gives no position, and the search for the equals sign restarts on its opening quote: the same refusal. One with a bad escape is refused too: here when the rest of the line is malformed, by the plain reader when it is no entry, and otherwise by the claim of an entry without a name, which raises."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if trigger == nil then return malformed(line, i) end",
+			"original": "malformed(line, i)",
+			"replacement": "nil",
+			"reason": "The plain reader is then asked about the same line: it reads the same name with the same function and gives the same refusal."
+		},
+		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
 			"source": "if saved and ((saved.value == v and (v ~= 0 or 1 / saved.value == 1 / v))",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Only the sign of the infinity is read, and any positive number divided by zero gives the same one."
+			"occurrence": 1,
+			"reason": "Read only when both values are zero: two divided by the saved zero is the infinity of its sign, as one is."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "if saved and ((saved.value == v and (v ~= 0 or 1 / saved.value == 1 / v))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Read only when both values are zero: two divided by the written zero is the infinity of its sign, as one is."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
@@ -353,24 +404,24 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
-			"source": "return (_document_memo.fetch(content, false, function() return decode_document(content) end))",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The option key only separates two readings of one text, and this memo holds one: any constant does."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
-			"source": "shapes = _shape_memo.fetch(content, false, build)",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The option key only separates two readings of one text, and this memo holds one: any constant does."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
 			"source": "while index <= #raw do",
 			"original": "<=",
 			"replacement": "<",
 			"reason": "Three closing quotes cannot start on the last character, so looking at it finds nothing either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "return _document_memo.fetch(content, false, function() return decode_document(content) end)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The variant tells apart two results of one text, and this memo only ever holds one kind: any constant finds the same entries."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
+			"source": "shapes, detail = _shape_memo.fetch(content, false, build)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The variant tells apart two results of one text, and this memo only ever holds one kind: any constant finds the same entries."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
@@ -406,6 +457,27 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "A line that stands in the table itself has a header, and that header took the new keys before this search."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/inline_updates.lua",
+			"source": "return #segments > 0 and KeyPath.render(segments) or \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Rendering no segment gives the same empty text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/inline_updates.lua",
+			"source": "return #segments > 0 and KeyPath.render(segments) or \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table found in the file has at least two names, its header's and its key, since a record outside every header is not addressable: one name left finds none, and the next step ends the search as well."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/inline_updates.lua",
+			"source": "local segments = assert(KeyPath.parse(named.section, true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The section of a record is rendered from its decoded header, colons quoted, so the strict form reads it as well."
 		}
 	]
 }

@@ -17,6 +17,8 @@ local OWNED = {
 	"hotstrings.engine.expander.state", "hotstrings.engine.expander.utils",
 	"core.text.engine.toml.reader", "hotstrings.engine.catalogue.config",
 	"core.fs.adapters.storage", "hotstrings.engine.expander.language_filter", "settings.engine.paths", "core.logger.engine.logger", "core.lifecycle.engine.init_guard",
+	"core.text.engine.toml_codec.writer", "hotstrings.engine.catalogue.readable_source",
+	"hotstrings.engine.catalogue.damaged_files",
 }
 
 M.STAR = "\u{2605}"
@@ -73,6 +75,13 @@ function M.with(options, body)
 				return w.overrides[group .. "/" .. tostring(section)]
 			end,
 		}
+		-- A document held in memory is a file that exists and cannot be read as text.
+		local writer = require("core.text.engine.toml_codec.writer")
+		local read_classified = writer.read_classified
+		package.loaded["core.text.engine.toml_codec.writer"] = setmetatable({ read_classified = function(path, ...)
+			if w.files[path] ~= nil then return nil, "error", "held in memory" end
+			return read_classified(path, ...)
+		end }, { __index = writer })
 		package.loaded["settings.engine.paths"] = { get_config_dir = function() return w.config_dir end }
 		local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 		local Registry = require("hotstrings.engine.expander.registry")

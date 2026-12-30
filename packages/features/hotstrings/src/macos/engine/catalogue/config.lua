@@ -131,19 +131,6 @@ local function log_rejected_glyph(category, resolved)
 	end
 end
 
---- Returns the first non-nil argument. Module-level rather than a closure built
---- inside M.resolve: it captures nothing, and the preview path calls resolve once
---- per candidate on every keystroke while a tooltip is eligible, so a fresh
---- closure per call is an allocation on the HID thread for no benefit.
---- @return any|nil The first argument that is not nil.
-local function first_set(...)
-	for i = 1, select("#", ...) do
-		local v = select(i, ...)
-		if v ~= nil then return v end
-	end
-	return nil
-end
-
 local function require_state(func_name)
 	return InitGuard.ready(Logger, LOG, _state, func_name, "M.init()", "shared state not initialized")
 end
@@ -270,15 +257,17 @@ local function parse_overrides(path)
 		_state.on_publication_error, _state.recovery.publish)
 	local accepted = read_ok and type(migrated) == "table"
 		and (migrated.status == "absent" or migrated.status == "current" or migrated.status == "migrated")
-	if not finish_publication_attempt(accepted) then return {}, "error", nil end
+	local finished = finish_publication_attempt(accepted)
 	local content = read_ok and migrated.content or nil
-	local read_status = read_ok and migrated.status or "error"
-	local read_detail = read_ok and migrated.detail or tostring(migrated)
-	if not read_ok or read_status == "error" then
+	local read_status = read_ok and migrated.status or "failed"
+	-- Reported before the attempt's verdict returns: a failed read is never
+	-- accepted, so a later report would never be reached.
+	if read_status == "failed" then
 		Logger.error(LOG, "Override source read did not commit: %s.",
-			tostring(read_ok and read_detail or content))
+			tostring(read_ok and migrated.detail or migrated))
 		return {}, "error", nil
 	end
+	if not finished then return {}, "error", nil end
 	if read_status == "absent" then
 		return {}, "absent", { status = "absent" }, true
 	end

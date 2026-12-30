@@ -94,7 +94,7 @@ killed by tests added since).
 
 ## Ledgers whose ids restarted: not repaired
 
-Decision wanted from the maintainer; nothing below is done.
+The maintainer decided on 29 December: repair them. Nothing below is done.
 
 **Facts.** Until `7c1baaf16d` a cache left empty or unfinished by a start that was
 stopped was taken for a full one, and the ids of its rows started again at 1. Older

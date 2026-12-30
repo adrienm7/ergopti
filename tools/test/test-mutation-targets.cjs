@@ -154,8 +154,10 @@ function load_es_module(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
 	const src = source_text(abs).replace(/^export\s*\{([^}]*)\}\s*;?\s*$/m, 'module.exports = {$1};');
 	const mod = { exports: {} };
-	// eslint-disable-next-line no-eval
-	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
+	// The file's own name lets the coverage of the Node mutation lane place what runs here.
+	const fn = vm.compileFunction(src, ['module', 'exports', 'require', '__filename', '__dirname'], {
+		filename: abs
+	});
 	fn(mod, mod.exports, require, abs, path.dirname(abs));
 	return mod.exports;
 }

@@ -74,6 +74,19 @@ helpers.describe("watchdog creation and start", function()
 	end)
 end)
 
+helpers.describe("watchdog failed start", function()
+	it("tries to stop a timer that did not commit its start before the rollback tries again", function()
+		local stuck = function() error("stuck", 0) end
+		for _, start in ipairs({ function() error("closed", 0) end, function(self) return self end }) do
+			with_watchdog(timer({ start = start, stop = stuck }), function(w)
+				helpers.assert_eq(w.keymap.start(), false)
+				helpers.assert_eq(w.logged("error", "Keymap watchdog stop failed: stuck."), 2,
+					"the failed start and the rollback each try the stop")
+			end)
+		end
+	end)
+end)
+
 helpers.describe("watchdog stop", function()
 	it("fails the stop and says why, and no later start reuses the timer", function()
 		local cases = {

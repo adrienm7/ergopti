@@ -67,6 +67,10 @@ local ENTRY_RECORDS = {
 	-- Only a whole number in the range is a priority.
 	{ '"a" = { output = "b", priority = -1.5 , conflicts = [] }', record("a", { output = "b", conflicts = {} }) },
 	{ '"a" = { output = "b", priority = 12 , conflicts = [] }', record("a", { output = "b", priority = 12, conflicts = {} }) },
+	{ '"a" = { output = "b", priority = 100 }', record("a", { output = "b", priority = 100 }) },
+	{ '"a" = { output = "b", priority = 101 }', record("a", { output = "b" }) },
+	-- That range is the priority's alone: another number is carried as written.
+	{ '"a" = { output = "b", pick = 150 }', record("a", { output = "b", pick = 150 }) },
 	{ '"a" = { priority = high, output = "b" }', record("a", { output = "b" }) },
 	{ '"a" = { output = "b", priority = 5 ]', record("a", { output = "b" }) },
 	-- A member with no value or an unknown shape ends the table without a refusal.
@@ -108,6 +112,9 @@ local ENTRY_RECORDS = {
 	{ 'x = "b"', simple_record("x", "b") },
 	{ '"a" = ""', simple_record("a", "") },
 	{ '"a" = "b" # note', simple_record("a", "b") },
+	-- A literal text may be empty, and a backslash before its end escapes nothing.
+	{ '"a" = \'\'', simple_record("a", "") },
+	{ '"a" = \'\'\'C:\\dir\\\'\'\'', simple_record("a", "C:\\dir\\") },
 	{ '"a" = "b"# note', simple_record("a", "b") },
 }
 
@@ -117,6 +124,8 @@ local REFUSED_ENTRIES = {
 	'"a\\q" = { output = "b" }', '"a', 'word { output = "b" }', 'word', '"a"',
 	'"a" = { output = "b", conflicts = [1] }', '"a" = { output = "b", conflicts = ["d\\q"] }',
 	'"a" = { output = "b", conflicts = ["de", 1] }', '"a" = { output = "b", conflicts = [, "de"] }',
+	-- Only the entry reader looks at the text of an empty trigger.
+	'"" = "b\\q"', '"" = "b',
 	'"a" = { output = """b\\q""" }', '"a" = """b""" x', '"a" = """b""""""', '"""a""" = { output = "b" }',
 	'"a" = { output = "b", is_word = true, is_word = true }', '"a" = { output = "b", pick = "x\\q" }',
 	-- The array comes first: the plain-value reader could not see the damage after it.
