@@ -25,7 +25,8 @@ local MULTIPLIER, MODULUS = 16807, 2147483647
 local MIXING_ROUNDS, HALF_RANGE = 3, 65536
 
 local native_pairs, native_next, native_type = pairs, next, type
-local byte, sort, caller_info = string.byte, table.sort, debug.getinfo
+-- Kept from before any test: one may stand in for them, or count their calls.
+local byte, find, sort, caller_info = string.byte, string.find, table.sort, debug.getinfo
 
 --- The place of a text among others, for one seed.
 --- @param seed number A whole number from 1 to MODULUS - 1.
@@ -44,7 +45,7 @@ end
 --- @return boolean
 local function called_by_a_test()
 	local source = caller_info(3, "S").source
-	return source:find("^@tests[/\\]") ~= nil or source:find("[/\\]tests[/\\]") ~= nil
+	return find(source, "^@tests[/\\]") ~= nil or find(source, "[/\\]tests[/\\]") ~= nil
 end
 
 --- Builds a `pairs` whose order hangs on the seed, for the walks of test files.
