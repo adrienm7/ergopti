@@ -92,6 +92,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **restructure-land**, Linux run 52654864911: two more reds repaired in ~/work/rl2 (stamp under the package name `_shared`; manual Ollama run counted the install window), to push after 7392606912.
 - [ ] **dev push of 4a59b75907 (restructuring + repairs) in its hook since 03:41**, together with `restructure-land`. When it is on GitHub: tell windows-repairs, layouts-parity, feature-packages, no-repo-paths, coverage-lua, coverage-windows, batch-5, the mutation orchestrator.
 - [ ] **coverage-windows** first push 3baedfaf30 (from dev 1eb866e5d9; 98.06 % before, new figure expected about 05:15; the emulation.ahk deletions read by me). **coverage-lua**: 99.27 %, push coming.
+- [x] **windows-behavior-tests** final c39f76eecf, archived, given to `batch-5` at 04:02.
+- [ ] **Swift on a Mac:** the launcher compiles with Apple's SDK (run 52660849913); its tests do not yet (Darwin.bind ×2, one long expression): repair by the swift-fin session, then start the macOS lane again.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
