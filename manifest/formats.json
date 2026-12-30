@@ -276,7 +276,10 @@
 		{
 			"id": "clipboard-history",
 			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
-			"version": 1,
+			"version": 2,
+			"migrations": {
+				"2": "The limits of the history before the user chooses one left: a reader takes the default of its setting (clipDays, clipLongest, clipMost, clipWeight, clipCodes, clipSensitive, clipPicturesDays, clipPicturesMost, clipPicturesEach and clipPicturesTotal) in the settings pages of the touch keyboard."
+			},
 			"data_keys": ["kinds"]
 		},
 		{
@@ -801,7 +804,10 @@
 		{
 			"id": "touch-keyboard-tuning",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/tuning.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "The usual values of settings left: a reader takes the default of the setting (backSpeed, glowTurn, bigSlide, morsePause, penPause, scanStep and loopRest) in the settings pages of the touch keyboard."
+			}
 		},
 		{
 			"id": "touch-keyboard-texts",

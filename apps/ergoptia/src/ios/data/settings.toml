@@ -272,7 +272,7 @@ rows = [
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
-	{ id = "correctSend" },
+	{ id = "correctSend", help = "Avec Entrée seulement : iOS ne dit pas au clavier qu’un doigt touche le bouton d’envoi d’une application" },
 	{ id = "trustSlow" },
 	{ id = "grammar" },
 	{ id = "wordsBold" },

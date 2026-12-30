@@ -101,23 +101,10 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
 in the shared settings: its rows go in a last commit.
 
-- [ ] **One default for each setting:** `Reglages` reads `captures` as on in one place and off in another, and `last`
-      has two defaults; declare both in `pages.json`. Then move every read that copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
-      `CAPS_WORD`): `test-phone-setting-defaults.cjs` sees only literal keys.
-- [ ] **One source for the 30 days of the clipboard:** `clipDays` of `pages.json` and `usualDays` of `clipboard.json`
-      both say 30.
-- [ ] **An application's own « Send » button** does not tell the keyboard, so only the Enter key corrects the last
-      word.
-- [ ] **Words offered with the right capital:** none after « : », « ; », « … » and an abbreviation; check it with
-      cases (`Capitals`, shared with iOS).
-- [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
-- [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **First opening after an install:** the window, 51 of 123 ms.
-- [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
+- [ ] **First opening after an install:** the window that Android itself makes (51 of 123 ms on a phone); the rest now
+      waits for the first drawing.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
-      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 

@@ -12,7 +12,6 @@ final class Eraser {
 	static final String SPEED = "backSpeed",
 		WORDS = "backWords",
 		SLIDE = "backSlide";
-	static final int SPEED_USUAL = Shared.Tuning.ERASER_SPEED_USUAL;
 	/** How far a finger goes for each word, in dp. */
 	static final int STEP = Shared.Tuning.ERASER_STEP;
 	/** The wait between two letters, at first then once the finger clearly stays; after so many of them, words. */
@@ -38,13 +37,13 @@ final class Eraser {
 
 	/** Whether a key that has already repeated n times removes a word this time. */
 	static boolean words(SharedPreferences p, int kind, int n) {
-		return kind == Board.BACK && n >= WORDS_AFTER && p.getBoolean(WORDS, true);
+		return kind == Board.BACK && n >= WORDS_AFTER && p.getBoolean(WORDS, Shared.Defaults.BACK_WORDS);
 	}
 
 	/** How long a held key waits before it acts again, in ms, when it already did n times. */
 	static int wait(SharedPreferences p, int kind, int n) {
 		int ms = words(p, kind, n) ? WORD_MS : n > FAST_AFTER ? FAST_MS : SLOW_MS;
-		return kind == Board.BACK ? (ms * PERCENT) / p.getInt(SPEED, SPEED_USUAL) : ms;
+		return kind == Board.BACK ? (ms * PERCENT) / p.getInt(SPEED, Shared.Defaults.BACK_SPEED) : ms;
 	}
 
 	/** Where the word that ends here begins, with the spaces after it; signs in a row go together. */

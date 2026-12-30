@@ -1,5 +1,14 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default. stored gives the default of what is stored without a row of its own: a slot, or a page of its own, chooses it.",
+	"stored": [
+		{ "id": "layout", "default": "ergopti" },
+		{ "id": "last", "default": "ergopti,azerty,bepo,ergol,qwerty", "platforms": ["android"] },
+		{ "id": "theme", "default": "petrol" },
+		{ "id": "back", "default": "" },
+		{ "id": "captures", "default": true, "platforms": ["android"] },
+		{ "id": "center", "default": "", "platforms": ["android"] },
+		{ "id": "nameContacts", "default": false }
+	],
 	"pages": {
 		"typing": [
 			{
@@ -1306,7 +1315,7 @@
 						"type": "switch",
 						"id": "correctSend",
 						"label": "Corriger le dernier mot avant l’envoi",
-						"help": "Avec Entrée ; le bouton d’envoi d’une application n’avertit pas le clavier",
+						"help": "Avec Entrée, ou dès qu’un doigt touche l’application, peut-être son bouton d’envoi ; ce qui n’est pas envoyé redevient comme tapé",
 						"default": true
 					},
 					{

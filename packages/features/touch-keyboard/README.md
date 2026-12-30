@@ -101,7 +101,8 @@ npm run test:touch-keyboard-data
 ```
 
 It holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a
-sign typed over a selection: the suite of each phone keyboard answers them.
+sign typed over a selection, `capital_vectors.json` those of the capital that Shift gives by itself, and
+`held_word_vectors.json` those of a long press on a word of the bar: the suite of each phone keyboard answers them.
 
 ## How to add…
 

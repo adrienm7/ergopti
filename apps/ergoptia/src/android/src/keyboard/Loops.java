@@ -65,7 +65,7 @@ final class Loops extends Way {
 		if (signal.length() == 1) return;
 		char c = signal.charAt(1);
 		if (c == LIFTED) {
-			if (prefs.getBoolean(SPACES, false)) host.wrote(" ");
+			if (prefs.getBoolean(SPACES, Shared.Defaults.LOOP_SPACE)) host.wrote(" ");
 		} else if (c == LOST) host.refused();
 		else host.wrote(text(Way.value(signal), c - FIRST));
 	}

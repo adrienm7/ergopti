@@ -24,7 +24,10 @@ final class Palm {
 	private Palm() {}
 
 	static boolean refuses(SharedPreferences p, MotionEvent e, int i, float width, DisplayMetrics m) {
-		return palm(e.getTouchMajor(i), e.getTouchMinor(i), e.getX(i), width, INCH / m.xdpi) && p.getBoolean(ON, true);
+		return (
+			palm(e.getTouchMajor(i), e.getTouchMinor(i), e.getX(i), width, INCH / m.xdpi) &&
+			p.getBoolean(ON, Shared.Defaults.PALM)
+		);
 	}
 
 	/** Whether this is no finger; every length in pixels, and how many mm one makes. */

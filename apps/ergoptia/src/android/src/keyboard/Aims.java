@@ -128,7 +128,7 @@ final class Aims {
 
 	/** The keyboard is now this one, in this place. */
 	void at(String name) {
-		on = Store.prefs(c).getBoolean(ON, true);
+		on = Store.prefs(c).getBoolean(ON, Shared.Defaults.AIMS);
 		if (!name.equals(this.name)) {
 			save();
 			this.name = name;
@@ -146,7 +146,7 @@ final class Aims {
 	void field(boolean learns) {
 		settle();
 		listens = learns;
-		on = Store.prefs(c).getBoolean(ON, true);
+		on = Store.prefs(c).getBoolean(ON, Shared.Defaults.AIMS);
 		if (measured != place.touches) measure();
 	}
 

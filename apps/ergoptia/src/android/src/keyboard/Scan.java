@@ -15,7 +15,6 @@ final class Scan {
 	static final String ID = "scan";
 	/** How long each row and each key stays lit. */
 	static final String STEP = "scanStep";
-	static final int STEP_USUAL = Shared.Tuning.SCAN_STEP_USUAL;
 	/** A row whose keys went by so many times was chosen by mistake. */
 	private static final int TURNS = Shared.Tuning.SCAN_TURNS;
 	/** The light rests after the rows went by this many times: a phone put down spends nothing. A press wakes it. */
@@ -65,7 +64,7 @@ final class Scan {
 
 	/** The first one of a turn stays longer: it comes by surprise. */
 	private void wait(int steps) {
-		hand.postDelayed(step, (long) steps * prefs.getInt(STEP, STEP_USUAL));
+		hand.postDelayed(step, (long) steps * prefs.getInt(STEP, Shared.Defaults.SCAN_STEP));
 		host.lit();
 	}
 

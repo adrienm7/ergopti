@@ -42,13 +42,13 @@ final class Names {
 	/** Whether the contacts may be read: the user asked for it, and Android agreed. */
 	static boolean contacts(Context c) {
 		return (
-			Store.prefs(c).getBoolean(CONTACTS, false) &&
+			Store.prefs(c).getBoolean(CONTACTS, Shared.Defaults.NAME_CONTACTS) &&
 			c.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 		);
 	}
 
 	private static boolean apps(Context c) {
-		return Store.prefs(c).getBoolean(APPS, false);
+		return Store.prefs(c).getBoolean(APPS, Shared.Defaults.NAME_APPS);
 	}
 
 	boolean isEmpty() {
@@ -180,7 +180,7 @@ final class Names {
 		/** Reads them if they are wanted and not fresh; a setting that changed asks for it at once. */
 		synchronized void refresh(boolean changed) {
 			SharedPreferences p = Store.prefs(c);
-			if (!p.getBoolean(CONTACTS, false) && !p.getBoolean(APPS, false)) {
+			if (!p.getBoolean(CONTACTS, Shared.Defaults.NAME_CONTACTS) && !p.getBoolean(APPS, Shared.Defaults.NAME_APPS)) {
 				names = new Names();
 				last = null;
 				return;

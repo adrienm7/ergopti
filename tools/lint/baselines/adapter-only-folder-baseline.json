@@ -156,7 +156,7 @@
 			"regex": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Feel.java": {
-			"number_constant": 3
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/FeelRows.java": {
 			"number_constant": 2,
@@ -217,7 +217,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Learned.java": {
-			"number_constant": 5
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/Lecture.java": {
 			"text": 4
@@ -277,7 +277,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Pad.java": {
-			"number_constant": 3,
+			"number_constant": 2,
 			"regex": 1,
 			"word_list": 1
 		},
@@ -286,7 +286,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Palette.java": {
-			"number_constant": 5
+			"number_constant": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Palm.java": {
 			"number_constant": 4

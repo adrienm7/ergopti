@@ -103,7 +103,7 @@ public class Pictures extends Bench {
 		draw("list", look);
 		k.close();
 
-		Store.choose(k, Store.LAYOUT);
+		Store.choose(k, Shared.Defaults.LAYOUT);
 		side(look);
 		floating(look);
 		Store.prefs(k)

@@ -8,7 +8,10 @@ import android.os.SystemClock;
  */
 final class Opening {
 
-	/** The steps, in the order they are met; those after DRAWN go on threads of their own, those after WORDS are parts of the first. */
+	/**
+	 * The steps, in the order they are met; those after DRAWN go on threads of their own, those after WORDS are parts of the
+	 * first, but for LANGUAGES, which comes once the keys are drawn.
+	 */
 	static final int CREATED = 0,
 		VIEW = 1,
 		SHOWN = 2,

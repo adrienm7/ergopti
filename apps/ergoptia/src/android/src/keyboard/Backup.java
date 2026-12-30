@@ -114,7 +114,7 @@ final class Backup {
 				if (!k.matches("own-[a-z0-9-]*")) throw new JSONException("nom de disposition");
 				Layout.parse(k, layouts.getJSONObject(k).toString());
 			}
-			String now = o.getJSONObject("texts").optString("layout", Store.LAYOUT);
+			String now = o.getJSONObject("texts").optString("layout", Shared.Defaults.LAYOUT);
 			boolean known = layouts.has(now);
 			if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(now);
 			if (!known) throw new JSONException("disposition absente : " + now);

@@ -32,10 +32,6 @@ final class Learned {
 		TIMES = "learnTimes",
 		NEXT = "learnNext",
 		TAKE = "learnTake";
-	static final int TWICE = 2;
-	/** What accepts the first suggestion besides a tap. */
-	static final String[] TAKES = Shared.Choices.LEARN_TAKE_ID,
-		TAKE_NAMES = Shared.Choices.LEARN_TAKE_NAME;
 	static final int MOST_WORDS = 3000,
 		MOST_PAIRS = 6000,
 		SHORTEST = 3,
@@ -80,7 +76,7 @@ final class Learned {
 	}
 
 	private LearnedCore.Limits limits() {
-		return limits(prefs().getInt(TIMES, TWICE));
+		return limits(prefs().getInt(TIMES, Shared.Defaults.LEARN_TIMES));
 	}
 
 	static File file(Context c) {
@@ -249,12 +245,12 @@ final class Learned {
 	/** Whether this very spelling was typed often enough to be the user's own. */
 	synchronized boolean owns(String word) {
 		LearnedCore.Entry e = core.words.get(word);
-		return e != null && e.times >= prefs().getInt(TIMES, TWICE) && offers(word);
+		return e != null && e.times >= prefs().getInt(TIMES, Shared.Defaults.LEARN_TIMES) && offers(word);
 	}
 
 	/** Whether a word may be learned: neither a code nor too long. */
 	boolean takes(String w) {
-		if (!prefs().getBoolean(ON, true) || w.length() < SHORTEST || w.length() > LONGEST) return false;
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN) || w.length() < SHORTEST || w.length() > LONGEST) return false;
 		return !isCode(w);
 	}
 
@@ -269,7 +265,7 @@ final class Learned {
 	 */
 	synchronized String memory() {
 		StringBuilder b = new StringBuilder();
-		if (!prefs().getBoolean(ON, true)) return "";
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return "";
 		tell(words(), TOLD_WORDS, b);
 		tell(LearnedCore.bestPairs(core), TOLD_PAIRS, b);
 		return b.toString();
@@ -291,7 +287,7 @@ final class Learned {
 
 	/** A word has just ended: `before` is the text up to its last letter. */
 	synchronized void typed(String before) {
-		if (!prefs().getBoolean(ON, true)) return;
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return;
 		String w = last(before);
 		if (w.isEmpty() || w.length() > LONGEST || isCode(w)) return;
 		String start = before.substring(0, before.length() - w.length());
@@ -310,7 +306,7 @@ final class Learned {
 
 	/** The user parted two words again that a correction had joined: they stay two. */
 	synchronized void part(String both) {
-		if (prefs().getBoolean(ON, true) && kept.add(Hotstrings.lower(both))) dirty = true;
+		if (prefs().getBoolean(ON, Shared.Defaults.LEARN) && kept.add(Hotstrings.lower(both))) dirty = true;
 	}
 
 	synchronized boolean parts(String both) {
@@ -319,7 +315,7 @@ final class Learned {
 
 	/** Words typed often that begin with `typed`, accents aside, in its casing. */
 	synchronized List<String> suggest(String typed, int max) {
-		if (!prefs().getBoolean(ON, true)) return new ArrayList<String>();
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return new ArrayList<String>();
 		return offered(LearnedCore.starting(core, limits(), letters, typed, Integer.MAX_VALUE), max);
 	}
 
@@ -333,7 +329,11 @@ final class Learned {
 	/** Words that often follow the last word of a text that ends with a space. */
 	synchronized List<String> next(String before, int max) {
 		List<String> r = new ArrayList<String>();
-		if (!before.endsWith(" ") || !prefs().getBoolean(ON, true) || !prefs().getBoolean(NEXT, true)) return r;
+		if (
+			!before.endsWith(" ") ||
+			!prefs().getBoolean(ON, Shared.Defaults.LEARN) ||
+			!prefs().getBoolean(NEXT, Shared.Defaults.LEARN_NEXT)
+		) return r;
 		String w = last(before.trim());
 		if (w.isEmpty() || !before.trim().endsWith(w)) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
@@ -348,7 +348,7 @@ final class Learned {
 
 	/** The same for what is drawn over the keys: none once the user turned the learning off. */
 	List<String> often() {
-		return prefs().getBoolean(ON, true) ? known() : new ArrayList<String>();
+		return prefs().getBoolean(ON, Shared.Defaults.LEARN) ? known() : new ArrayList<String>();
 	}
 
 	/** Whether a word may be offered: the user has not sent it away. */

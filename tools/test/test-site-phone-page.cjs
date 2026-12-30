@@ -89,7 +89,7 @@ assert.deepEqual(
 );
 assert.ok(!connects(source('Mails')), 'a class without a connection is told apart');
 const web = source('Web');
-assert.match(web, /p\.getBoolean\(ON, false\)/, 'the search is off until it is turned on');
+assert.match(web, /p\.getBoolean\(ON, Shared\.Defaults\.GIFS\)/, 'the search reads its setting');
 assert.match(web, /w\.length - 4\)/, 'four words at most');
 assert.match(
 	source('Clavier'),
@@ -177,7 +177,13 @@ for (const id of ['sizesApart', 'lowBattery', 'nameApps', 'glideWords'])
 	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
 for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller', 'starSpace'])
 	assert.equal(named(settings, id).default, true, `${id} is on at first`);
-assert.match(source('Names'), /getBoolean\(CONTACTS, false\)/, 'no contact is read at first');
+assert.equal(named(settings, 'gifs').default, false, 'the search is off until it is turned on');
+assert.equal(
+	settings.stored.find(({ id }) => id === 'nameContacts').default,
+	false,
+	'no contact is read at first'
+);
+assert.match(source('Names'), /getBoolean\(CONTACTS, Shared\.Defaults\.NAME_CONTACTS\)/);
 assert.deepEqual(
 	classes.filter((file) => /\bContactsContract\b/.test(source(path.basename(file, '.java')))),
 	['Names.java'],
@@ -201,11 +207,8 @@ const pages = strings(source('Reglages'), 'PAGES');
 assert.match(source('Store'), /SHAPES = Shared\.Shapes\.KEYBOARDS_ID;/);
 const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes.json').keyboards
 	.length;
-assert.match(source('Clips'), /MONTH = Shared\.Clipboard\.USUAL_DAYS;/);
-const kept = shared('services', 'clipboard', 'catalog', 'common', 'clipboard.json');
-assert.equal(kept.usualDays, 30, 'copies are kept for the month the page says');
 assert.deepEqual(
-	[kept.pictures.usualDays, kept.pictures.usualCount, named(settings, 'clipPictures').default],
+	['clipPicturesDays', 'clipPicturesMost', 'clipPictures'].map((id) => named(settings, id).default),
 	[7, 50, true],
 	'copied pictures are kept for the week and in the number the page says'
 );
@@ -213,11 +216,10 @@ assert.equal(named(settings, 'clipSensitive').default, 60, 'a copied password st
 assert.equal(named(settings, 'clipPrivate').default, true, 'so does what a private window copies');
 assert.equal(named(settings, 'typedSecrets').default, 0, 'no typed password is kept at first');
 assert.match(source('Clips'), /getInt\("clipDays", Shared\.Defaults\.CLIP_DAYS\)/);
-// The setting's default and the clipboard's usual days are two files today: they must agree.
 assert.equal(
 	named(settings, 'clipDays').default,
-	kept.usualDays,
-	'the setting keeps copies for the month the page says'
+	30,
+	'copies are kept for the month the page says'
 );
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');

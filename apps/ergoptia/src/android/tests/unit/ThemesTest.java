@@ -71,7 +71,7 @@ public class ThemesTest extends Bench {
 		for (int i = 0; i < Palette.READY.length; i++) {
 			String id = Palette.READY[i];
 			reads(id + " as it stands", Shared.Themes.READY_INK[i], Shared.Themes.READY_KEY[i], Palette.TEXT);
-			for (int shade : new int[] { Palette.DARKER, 0, 100 })
+			for (int shade : new int[] { Shared.Defaults.COMMANDS, 0, 100 })
 				for (String enter : Palette.ENTERS) {
 					p.edit().putInt(Palette.COMMANDS, shade).putString(Palette.ENTER, enter).commit();
 					Palette q = Palette.of(k, id);
@@ -89,7 +89,7 @@ public class ThemesTest extends Bench {
 								reads(id + " " + style + " " + kind, d.ink, d.bare ? q.back : d.fill, Palette.SIGN);
 								if (d.bare) reads(id + " " + style + " above " + kind, d.ink, q.top, Palette.SIGN);
 							}
-					for (String star : Dress.STARS) {
+					for (String star : Shared.Look.STARS_ID) {
 						Dress d = Dress.star(star, Dress.STYLES[0], q);
 						reads(id + " star " + star, d.ink, d.fill, Palette.SIGN);
 					}

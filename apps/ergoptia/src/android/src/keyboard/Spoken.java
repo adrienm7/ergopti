@@ -178,7 +178,7 @@ final class Spoken extends AccessibilityNodeProvider {
 		if (end) {
 			view.removeCallbacks(stays);
 			under = NOTHING;
-			boolean lifts = prefs.getBoolean(LIFT, true);
+			boolean lifts = prefs.getBoolean(LIFT, Shared.Defaults.SPOKEN_LIFT);
 			if (now != NOTHING && lifts) all.get(now).press.run();
 			return;
 		}
@@ -235,7 +235,7 @@ final class Spoken extends AccessibilityNodeProvider {
 
 	/** Tells what changed since the last time; at first, all there is to know. */
 	void state(String... now) {
-		if (!prefs.getBoolean(STATE, true)) {
+		if (!prefs.getBoolean(STATE, Shared.Defaults.SPOKEN_STATE)) {
 			state = null;
 			return;
 		}
@@ -249,7 +249,7 @@ final class Spoken extends AccessibilityNodeProvider {
 
 	/** Whether only the user hears what is said: with headphones, or hearing aids. */
 	static boolean alone(Context c) {
-		if (Store.prefs(c).getBoolean(SECRET, false)) return true;
+		if (Store.prefs(c).getBoolean(SECRET, Shared.Defaults.SPOKEN_SECRET)) return true;
 		AudioManager m = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
 		for (AudioDeviceInfo d : m.getDevices(AudioManager.GET_DEVICES_OUTPUTS))
 			switch (d.getType()) {

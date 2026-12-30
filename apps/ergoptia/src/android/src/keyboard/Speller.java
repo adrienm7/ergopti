@@ -112,7 +112,7 @@ public class Speller extends SpellCheckerService {
 					language.isEmpty() ||
 					!Predictor.uses(Speller.this, language) ||
 					Languages.stored(Speller.this, language) == null ||
-					!Store.prefs(Speller.this).getBoolean(ON, true)
+					!Store.prefs(Speller.this).getBoolean(ON, Shared.Defaults.SPELLER)
 				) return null;
 				Lexicon l = lexicon(language);
 				return l.words().waited(READY_MS) && l.words().speaks(language) ? l : null;

@@ -235,7 +235,7 @@ function M:shorthand(context, typed, shape)
 	for _, vocabulary in ipairs(self.languages) do
 		local whole = self.shorthands[vocabulary.language][typed]
 		if whole ~= nil and Place.foreign(self, vocabulary, context) <= 0 then
-			if shape ~= Letters.LOWER or context:starts_sentence() then whole = self.letters:write(whole, Letters.TITLE) end
+			if shape ~= Letters.LOWER or context:takes_capital() then whole = self.letters:write(whole, Letters.TITLE) end
 			if whole == context.typed then return nil end
 			return { text = whole, kind = U.EDIT }
 		end

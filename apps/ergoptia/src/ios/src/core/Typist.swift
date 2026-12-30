@@ -325,7 +325,7 @@ public final class Typist {
 		self.hotstrings = hotstrings
 		self.spaces = spaces
 		self.words = words
-		capitals = words?.capitals ?? Capitals(shortened: [], titles: [])
+		capitals = words?.capitals ?? Capitals(shortened: [], titles: [], openings: "")
 		self.target = target
 	}
 
@@ -1134,12 +1134,44 @@ public final class Typist {
 		}
 	}
 
-	/// Whether the user may ask never to see this offer again.
-	public func canForget(_ tip: Tip) -> Bool { tip.kind == .word || tip.kind == .address }
+	/// What a long press on an offer may do.
+	public enum Answer: Equatable, Sendable {
+		/// The word is one of the user's own from now on.
+		case learn(String)
+		/// It is never offered again.
+		case forget(String)
+		/// Nothing changes.
+		case keep
+	}
 
-	/// Never offers this again: the word leaves what was learned, and no correction writes it.
-	public func forget(_ tip: Tip) {
-		if tip.kind == .address { addresses?.forget(tip.label) } else { words?.ban(tip.label) }
+	/// What a long press on an offer asks, or nothing when it does nothing.
+	public func answers(_ tip: Tip) -> [Answer] {
+		switch tip.kind {
+		case .word: return learning(tip.label) + [.forget(tip.label), .keep]
+		case .address: return [.forget(tip.label), .keep]
+		case .keep: return typed(tip.removed)
+		case .instead(let after): return mended[tip.removed + after].map { tip.label == "« \($0) »" ? typed($0) : [] } ?? []
+		default: return []
+		}
+	}
+
+	private func typed(_ word: String) -> [Answer] {
+		let answers = learning(word)
+		return answers.isEmpty ? [] : answers + [.keep]
+	}
+
+	private func learning(_ word: String) -> [Answer] {
+		guard options.learns, let words, words.takes(word), !words.knows(word), !names.has(word) else { return [] }
+		return [.learn(word)]
+	}
+
+	/// Does what the user answered: a forgotten word leaves what was learned, and no correction writes it.
+	public func answer(_ answer: Answer, _ tip: Tip) {
+		switch answer {
+		case .learn(let word): words?.keep(word)
+		case .forget(let text): if tip.kind == .address { addresses?.forget(text) } else { words?.ban(text) }
+		case .keep: break
+		}
 	}
 
 	/// Writes what the bar offered. A text the user copied is no typing, nor one that they saved or selected.

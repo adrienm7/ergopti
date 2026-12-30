@@ -11,11 +11,10 @@ final class Dress {
 
 	/** How the star key is drawn, whatever the style of the others. */
 	static final String STAR = "starStyle";
-	static final String[] STARS = Shared.Look.STARS_ID;
 	static final String[] STAR_NAMES = Shared.Look.STARS_NAME;
 	private static final int GOLD = Shared.Look.GOLD;
 
-	/** The star key in one of STARS; the last one leaves it to the style of the keys. */
+	/** The star key in one of Shared.Look.STARS_ID; the last one leaves it to the style of the keys. */
 	static Dress star(String how, String style, Palette p) {
 		if (how.equals("style")) return of(style, p, Board.STAR, 0, false);
 		int fill = how.equals("night") ? Palette.mix(p.deep, Palette.BLACK, .45f) : p.special,

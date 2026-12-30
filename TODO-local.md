@@ -112,7 +112,11 @@ By hand, with the maintainer, in short groups. Only emulators and tests have see
       alarm that forgets the sensitive copies, what a password field tells.
 - [ ] **GIF and stickers:** Klipy and GIPHY with real keys, a sticker in WhatsApp and Signal, a picture shared by the
       gallery in « Mes images ».
-- [ ] **Dictation:** does the engine beep at each pause?
+- [ ] **Dictation:** from Android 13 on, the engine is asked for one long session: three sentences with a pause of
+      3 s between them make no beep and lose no word, and ten seconds of silence end it. Try the engine of the
+      phone, then that of Google; one that answers at each pause anyway is asked again as before.
+- [ ] **The « Send » button of an application:** in WhatsApp, Signal, Messages and Gmail, type « il faut fiare », then
+      touch their own button: « il faut faire » must go. Scrolling the conversation instead must leave « fiare ».
 - [ ] **Physical keyboard:** a Bluetooth one, a folding case, an Apple ISO one; an action on Ctrl or Alt with a key and
       on two modifiers together, and the other shortcuts still reach the application.
 - [ ] **Slides and actions:** from ?123 to a sign, on Space by letter and by line, fast and slow, with a selection after

@@ -1,0 +1,17 @@
+{
+	"_comment": "What a long press on a word of the bar offers, for every phone keyboard, in French. offered: « word » for one the keyboard proposes, « typed » for the one just typed, that the bar shows between quotes beside its correction. learns: whether the user lets words be learned, and the field too. again: the word was learned that way already. answers: learn, forget or keep, in their order; none when a long press does nothing.",
+	"cases": [
+		{ "offered": "word", "word": "bonjour", "learns": true, "answers": ["forget", "keep"] },
+		{ "offered": "word", "word": "bonjour", "learns": false, "answers": ["forget", "keep"] },
+		{ "offered": "typed", "word": "bonjuor", "learns": true, "answers": ["learn", "keep"] },
+		{ "offered": "typed", "word": "Bonjuor", "learns": true, "answers": ["learn", "keep"] },
+		{ "offered": "typed", "word": "bonjuor", "learns": false, "answers": [] },
+		{
+			"offered": "word",
+			"word": "bonjuor",
+			"learns": true,
+			"again": true,
+			"answers": ["forget", "keep"]
+		}
+	]
+}

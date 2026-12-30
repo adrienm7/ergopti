@@ -42,7 +42,7 @@ public class WordsTest extends Bench {
 	public void tipKeys() throws Exception {
 		start(1170);
 		ready();
-		for (String s : KeyboardView.TIP_KEYS) {
+		for (String s : Shared.Choices.TIP_KEY_ID) {
 			Store.prefs(k).edit().putString(KeyboardView.TIP_KEY, s).commit();
 			after("ct");
 			lay();
@@ -304,6 +304,62 @@ public class WordsTest extends Bench {
 		Assert.assertTrue(Mails.field(hint));
 		hint.hintText = "Message";
 		Assert.assertFalse(Mails.field(hint));
+	}
+
+	/** What a long press on a word offers, as on iOS. */
+	@Test
+	public void aHeldWordIsLearnedOrForgotten() throws Exception {
+		start(1170);
+		ready();
+		org.json.JSONArray cases = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "held_word_vectors.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("cases");
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			String word = x.getString("word"),
+				label = x.getString("offered").equals("typed") ? "« " + word + " »" : word;
+			if (x.optBoolean("again")) learn(word);
+			Store.prefs(k).edit().putBoolean(Learned.ON, x.getBoolean("learns")).commit();
+			k.f.e.clear();
+			write(x.getString("offered").equals("typed") || x.optBoolean("again") ? word : word.substring(0, 5));
+			if (x.optBoolean("again")) k.back();
+			Tip held = null;
+			for (Tip t : v.tips) if (t.label.equals(label)) held = t;
+			Assert.assertNotNull(x + " in " + bar(), held);
+			StringBuilder expected = new StringBuilder();
+			for (int j = 0; j < x.getJSONArray("answers").length(); j++) {
+				String answer = x.getJSONArray("answers").getString(j);
+				expected.append(
+					answer.equals("keep") ? ":Garder;" : (answer.equals("learn") ? ":Apprendre « " : ":Oublier « ") + word + " »;"
+				);
+			}
+			Assert.assertEquals(x.toString(), expected.length() > 0, held.held != null);
+			if (held.held == null) continue;
+			held.held.run();
+			Assert.assertEquals(x.toString(), expected.toString(), bar());
+			v.tips.get(v.tips.size() - 1).run();
+			Assert.assertTrue(x + " in " + bar(), bar().contains(label));
+		}
+		k.f.e.clear();
+		write("bonjuor ");
+		eq("bonjuor ");
+		Assert.assertTrue(new Learned(k).owns("bonjuor"));
+	}
+
+	/** Learns a word from the bar. */
+	private void learn(String word) throws Exception {
+		Store.prefs(k).edit().putBoolean(Learned.ON, true).commit();
+		k.f.e.clear();
+		write(word);
+		for (Tip t : v.tips) if (t.label.equals("« " + word + " »")) t.held.run();
+		Assert.assertEquals("Apprendre « " + word + " »", v.tips.get(0).label);
+		v.tips.get(0).run();
+		Assert.assertFalse("no correction any more: " + bar(), bar().contains("« "));
 	}
 
 	/** A long press on a suggestion asks, then sends the word away for good; the settings give it back. */

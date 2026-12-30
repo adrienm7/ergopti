@@ -60,7 +60,7 @@ final class Speech {
 	String text(String said) {
 		if (said.isEmpty()) return "";
 		SharedPreferences p = prefs();
-		String s = p.getBoolean(SIGNS, true)
+		String s = p.getBoolean(SIGNS, Shared.Defaults.DICTATION_SIGNS)
 			? heard.signed(said, plain && p.getBoolean("caps", Shared.Defaults.CAPS))
 			: said;
 		// A field of one line would send, or lose, a new line.
@@ -82,7 +82,7 @@ final class Speech {
 	}
 
 	Dictated.Order order(String said) {
-		return prefs().getBoolean(ORDERS, true) ? heard.order(said) : null;
+		return prefs().getBoolean(ORDERS, Shared.Defaults.DICTATION_ORDERS) ? heard.order(said) : null;
 	}
 
 	/** How much « efface ça » removes at the end of this line: the last piece dictated, while it is still there. */

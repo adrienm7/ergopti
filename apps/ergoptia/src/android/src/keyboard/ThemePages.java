@@ -96,7 +96,7 @@ final class ThemePages {
 			Palette.NIGHT,
 			ids.toArray(new String[0]),
 			names.toArray(new String[0]),
-			"",
+			Shared.Defaults.THEME_NIGHT,
 			worn
 		);
 	}

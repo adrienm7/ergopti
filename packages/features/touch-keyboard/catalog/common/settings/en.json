@@ -477,7 +477,7 @@
 		},
 		"correctSend": {
 			"label": "Correct the last word before it is sent",
-			"help": "With Enter; the send button of an application does not tell the keyboard"
+			"help": "With Enter, or as soon as a finger touches the application, perhaps its send button; what is not sent is again as it was typed"
 		},
 		"lettersBack": {
 			"label": "Back to the letters after a sign",

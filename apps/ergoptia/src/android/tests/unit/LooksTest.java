@@ -135,8 +135,8 @@ public class LooksTest extends Bench {
 		for (int t = 0; t < 20000; t += 100) Assert.assertTrue(
 			Math.abs(KeyboardView.turn(t + 100, 20) - KeyboardView.turn(t, 20)) < .02f
 		);
-		Assert.assertEquals(Dress.STARS.length, Dress.STAR_NAMES.length);
-		for (String s : Dress.STARS) {
+		Assert.assertEquals(Shared.Look.STARS_ID.length, Dress.STAR_NAMES.length);
+		for (String s : Shared.Look.STARS_ID) {
 			set(Dress.STAR, s, KeyboardView.GLOW_WHEN, "always");
 			for (String theme : new String[] { Palette.theme(Store.prefs(k)), "dark", "light" }) {
 				Dress d = Dress.star(s, Dress.STYLES[0], Palette.of(k, theme));
@@ -201,7 +201,7 @@ public class LooksTest extends Bench {
 			Store.prefs(k).edit().remove(Palette.EDGE).commit();
 			Palette p = Palette.of(k, theme);
 			boolean dark = theme.equals("dark");
-			Assert.assertEquals(Palette.EDGE_USUAL, p.edge);
+			Assert.assertEquals(Shared.Defaults.EDGE_WIDTH, p.edge);
 			Assert.assertEquals(dark, Palette.luminance(p.edge(p.key)) > Palette.luminance(p.key));
 			Store.prefs(k)
 				.edit()
@@ -343,7 +343,7 @@ public class LooksTest extends Bench {
 			Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
 			v.draw(new Canvas(b));
 			Assert.assertEquals(
-				Dress.star(Dress.STARS[0], Dress.STYLES[0], v.colors).fill,
+				Dress.star(Shared.Look.STARS_ID[0], Dress.STYLES[0], v.colors).fill,
 				b.getPixel((int) p[0] - 50, (int) p[1] + 40)
 			);
 		}

@@ -38,13 +38,13 @@ final class Palette {
 
 	/** The theme the user chose, by day when the night has its own. */
 	static String theme(SharedPreferences p) {
-		return p.getString("theme", THEMES[0]);
+		return p.getString("theme", Shared.Defaults.THEME);
 	}
 
 	/** The theme to wear now. */
 	static String theme(Context c) {
 		SharedPreferences p = Store.prefs(c);
-		String own = night(c) ? p.getString(NIGHT, "") : "";
+		String own = night(c) ? p.getString(NIGHT, Shared.Defaults.THEME_NIGHT) : "";
 		return own.isEmpty() ? theme(p) : own;
 	}
 
@@ -64,9 +64,6 @@ final class Palette {
 	/** The thin line around keys, suggestions and cards: a shade of what it surrounds. */
 	static final String EDGE = "edge",
 		EDGE_WIDTH = "edgeWidth";
-	static final String[] EDGES = Shared.Choices.EDGE_ID,
-		EDGE_NAMES = Shared.Choices.EDGE_NAME;
-	static final int EDGE_USUAL = 1;
 	private static final float EDGE_LIGHTER = .12f,
 		EDGE_DARKER = .18f;
 	/** The choices of the line that code tells apart: the usual one, one that stands out, and no line. */
@@ -79,7 +76,6 @@ final class Palette {
 	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
 	int edge;
 	private boolean lighter;
-	static final int DARKER = -75;
 	/** How dark that shade is, on a dark background and on a light one. */
 	private static final float BELOW_DARK = .55f,
 		BELOW_LIGHT = .16f;
@@ -214,7 +210,7 @@ final class Palette {
 			p.ink = neutral;
 		}
 		if (!own && ready < 0) p.top = p.back;
-		int shade = s.getInt(COMMANDS, DARKER);
+		int shade = s.getInt(COMMANDS, Shared.Defaults.COMMANDS);
 		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
 		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
 		// Halfway between the key and its letters no text reads well enough, dark or light: the shade stops before.
@@ -230,7 +226,11 @@ final class Palette {
 		p.accent = accent;
 		p.accentInk = readable(ink(accent), accent, SIGN);
 		p.deep = readable(accent, WHITE, DEEP);
-		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", Shared.Defaults.VIVID) / 100f);
+		p.vivid = mix(
+			p.key,
+			p.entering(s.getString(ENTER, Shared.Defaults.ENTER_COLOR)),
+			s.getInt("vivid", Shared.Defaults.VIVID) / 100f
+		);
 		p.pale = mix(WHITE, accent, .1f);
 		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);
@@ -243,8 +243,8 @@ final class Palette {
 		p.enterInk = readable(p.ink, p.enter, TEXT);
 		p.dim = readable(mix(p.ink, p.key, .4f), p.key, TEXT);
 		p.mark = readable(accent, p.key, SIGN);
-		String edge = s.getString(EDGE, EDGES[0]);
-		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		String edge = s.getString(EDGE, Shared.Defaults.EDGE);
+		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, Shared.Defaults.EDGE_WIDTH);
 		p.strongEdge = strongEdge(c) || (ready >= 0 && Shared.Themes.READY_STRONG[ready] && edge.equals(AUTO));
 		p.lighter = edge.equals("lighter") || (edge.equals(AUTO) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
@@ -265,7 +265,7 @@ final class Palette {
 
 	/** Whether the line must stand out: the user picked it, or picked none and has Android contrast its texts. */
 	static boolean strongEdge(Context c) {
-		String edge = Store.prefs(c).getString(EDGE, EDGES[0]);
+		String edge = Store.prefs(c).getString(EDGE, Shared.Defaults.EDGE);
 		return (
 			edge.equals(STRONG) ||
 			(edge.equals(AUTO) && android.provider.Settings.Secure.getInt(c.getContentResolver(), HIGH_CONTRAST, 0) == 1)

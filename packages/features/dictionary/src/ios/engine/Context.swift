@@ -12,6 +12,11 @@ public struct Context: Sendable {
 	private static let dot = Units(".".utf16)[0]
 	private static let ellipsis = Units("…".utf16)[0]
 	private static let straightApostrophe = Units("'".utf16)[0]
+	/// What a word takes a capital after, as Shift does, and the signs that the capital goes through.
+	private static let capitalAfter = Set("!?\n".utf16)
+	private static let crossed = Set("\"'’‘“”„‚‹›«»()[]{}¿¡".utf16)
+	private static let colon = Units(":".utf16)
+	private static let frenchQuote = Units("«".utf16)
 
 	/// The word before the first one, in lower case; empty when unknown.
 	public let third: Units
@@ -26,8 +31,12 @@ public struct Context: Sendable {
 	/// How many of these stand before the current stretch of words, and the mark that opened it.
 	private let cut: Int
 	private let opening: Units
+	/// Whether the next word takes a capital: not each start does, « : » and « … » are followed by small letters.
+	public let takesCapital: Bool
 
-	init(_ first: Units, _ second: Units, _ typed: Units, _ read: Earlier? = nil, third: Units = []) {
+	init(
+		_ first: Units, _ second: Units, _ typed: Units, _ read: Earlier? = nil, third: Units = [], takesCapital: Bool = false
+	) {
 		self.third = third
 		self.first = first
 		self.second = second
@@ -35,6 +44,7 @@ public struct Context: Sendable {
 		earlier = read?.words ?? []
 		cut = read?.cut ?? 0
 		opening = read?.opening ?? second
+		self.takesCapital = takesCapital
 	}
 
 	/// The words read so far, and where the current stretch of them begins.
@@ -81,6 +91,7 @@ public struct Context: Sendable {
 		var oldest = Units()
 		var older = Units()
 		var previous = Context.start
+		var capital = true
 		var i = 0
 		while i < text.count {
 			let c = text[i]
@@ -95,12 +106,14 @@ public struct Context: Sendable {
 					older = previous
 					previous = head + [Letters.apostrophe]
 					earlier.words.append(previous)
+					capital = false
 					word = Units(word[(mark + 1)...])
 				}
 				if end == text.count {
-					self.init(oldest, older, previous, word, earlier)
+					self.init(oldest, older, previous, word, earlier, capital)
 					return
 				}
+				capital = false
 				if word.isEmpty { continue }
 				let lower = letters.toLower(word)
 				oldest = older
@@ -120,15 +133,28 @@ public struct Context: Sendable {
 				previous = Context.break
 				earlier.open(after: previous)
 			}
+			capital = Context.isCapital(after: text, at: i, signs, was: capital)
 			i += 1
 		}
-		self.init(oldest, older, previous, [], earlier)
+		self.init(oldest, older, previous, [], earlier, capital)
 	}
 
+	/// Whether a word takes a capital after the sign at a place. Spaces and the crossed signs change nothing; a French
+	/// quote after « : » opens a sentence.
+	private static func isCapital(after text: Units, at i: Int, _ signs: Signs, was: Bool) -> Bool {
+		let c = text[i]
+		if c == dot { return !(i >= 2 && text[i - 1] == dot && text[i - 2] == dot) && !signs.isShortened(text, at: i) }
+		if capitalAfter.contains(c) { return true }
+		if [c] == frenchQuote { return was || text[..<i].last { !isSpace($0) } == colon.first }
+		return was && (isSpace(c) || crossed.contains(c))
+	}
+
+	private static func isSpace(_ c: UInt16) -> Bool { Unicode.Scalar(c)?.properties.isWhitespace ?? false }
+
 	/// The place read in a text, where an older word counts only beside a known one.
-	private init(_ oldest: Units, _ older: Units, _ previous: Units, _ typed: Units, _ earlier: Earlier) {
+	private init(_ oldest: Units, _ older: Units, _ previous: Units, _ typed: Units, _ earlier: Earlier, _ capital: Bool) {
 		let first = Context.known(older, previous)
-		self.init(first, previous, typed, earlier, third: first.isEmpty ? [] : Context.known(oldest, first))
+		self.init(first, previous, typed, earlier, third: first.isEmpty ? [] : Context.known(oldest, first), takesCapital: capital)
 	}
 
 	static func isLetter(_ c: UInt16) -> Bool {

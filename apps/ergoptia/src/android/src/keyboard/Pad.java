@@ -33,18 +33,7 @@ final class Pad {
 		HEIGHT = "padHeight",
 		TEXT = "padText";
 	static final String[] ORDERS = Shared.Choices.PAD_ORDER_ID,
-		ORDER_NAMES = Shared.Choices.PAD_ORDER_NAME,
-		SHAPES = Shared.Choices.PAD_SHAPE_ID,
-		SHAPE_NAMES = Shared.Choices.PAD_SHAPE_NAME,
-		SIDE = Shared.Choices.PAD_SIDES_ID,
-		SIDE_NAMES = Shared.Choices.PAD_SIDES_NAME,
-		LETTER = Shared.Choices.PAD_LETTERS_ID,
-		LETTER_NAMES = Shared.Choices.PAD_LETTERS_NAME,
-		PLACES = Shared.Choices.PAD_PLACE_ID,
-		PLACE_NAMES = Shared.Choices.PAD_PLACE_NAME;
-	static final int WIDTH_USUAL = 60,
-		HEIGHT_USUAL = 64,
-		TEXT_USUAL = 115;
+		PLACES = Shared.Choices.PAD_PLACE_ID;
 	private static final String[] UNDER = { "", "", "ABC", "DEF", "GHI", "JKL", "MNO", "PQRS", "TUV", "WXYZ" };
 	private static final float DIGIT = 1.5f;
 
@@ -82,17 +71,20 @@ final class Pad {
 	/** The digits in the order of their keys, the last one alone on its row; mixed when the user asks it for secrets. */
 	static List<Integer> order(SharedPreferences p, Kind kind) {
 		List<Integer> r = new ArrayList<Integer>();
-		boolean calculator = p.getString(ORDER, ORDERS[0]).equals(ORDERS[1]);
+		boolean calculator = p.getString(ORDER, Shared.Defaults.PAD_ORDER).equals(ORDERS[1]);
 		for (int row = 0; row < 3; row++) for (int i = 1; i < 4; i++) r.add((calculator ? 2 - row : row) * 3 + i);
 		r.add(0);
-		if (kind == Kind.SECRET && p.getBoolean(MIXED, false)) Collections.shuffle(r, new java.security.SecureRandom());
+		if (kind == Kind.SECRET && p.getBoolean(MIXED, Shared.Defaults.PAD_MIXED)) Collections.shuffle(
+			r,
+			new java.security.SecureRandom()
+		);
 		return r;
 	}
 
 	static Board board(SharedPreferences p, Kind kind, List<Integer> order) {
 		Board b = new Board();
-		String sides = p.getString(SIDES, SIDE[0]),
-			letters = p.getString(LETTERS, LETTER[0]);
+		String sides = p.getString(SIDES, Shared.Defaults.PAD_SIDES),
+			letters = p.getString(LETTERS, Shared.Defaults.PAD_LETTERS);
 		boolean tools = !sides.equals("none"),
 			swapped = sides.equals("right"),
 			under = letters.equals("always") || (letters.equals("phone") && kind == Kind.PHONE);

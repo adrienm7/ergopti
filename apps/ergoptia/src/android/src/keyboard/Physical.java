@@ -389,7 +389,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 
 	/** The key an application gets for one at this place, or null when it gets the key itself. */
 	static int[] letter(SharedPreferences p, Layout l, String place) {
-		if (!p.getString(Clavier.PHYSICAL_SHORTCUTS, "place").equals("layout")) return null;
+		if (!p.getString(Clavier.PHYSICAL_SHORTCUTS, Shared.Defaults.PHYSICAL_SHORTCUTS).equals("layout")) return null;
 		String v = l.at(place, 0);
 		return v == null || Layout.isDead(v) ? null : Modifiers.key(v);
 	}

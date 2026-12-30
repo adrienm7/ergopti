@@ -143,14 +143,19 @@ function drawnPages(pages) {
 	);
 }
 
-/** The pages of settings, each choice with its list in place of the name of the list. */
+/**
+ * The pages of settings, each choice with its list in place of the name of the list, and every setting that has a
+ * default: those of the pages, the ones this keyboard draws by code included, and those stored without a row.
+ * @returns {{pages: object, declared: object[]}}
+ */
 function settingsPages() {
 	const lists = {
 		choices: readJson(touch('settings', 'choices.json')),
 		look: readJson(touch('look.json')),
 		clipboard: readJson(CLIPBOARD)
 	};
-	const pages = drawnPages(readJson(touch('settings', 'pages.json')).pages);
+	const { pages: written, stored } = readJson(touch('settings', 'pages.json'));
+	const pages = drawnPages(written);
 	for (const row of rowsOf(pages)) {
 		if (!row.choices) continue;
 		const [file, name] = row.choices.split('.');
@@ -158,7 +163,7 @@ function settingsPages() {
 		// The days of the history are counts, stored as they are.
 		row.choices = lists[file][name].map((item) => ({ id: item.id ?? item.count, name: item.name }));
 	}
-	return pages;
+	return { pages, declared: [...rowsOf(written), ...stored].filter((row) => 'default' in row) };
 }
 
 /** The times of the statistics, by the name they have on the computers. */
@@ -220,9 +225,9 @@ function settingsTable(pages) {
  * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): test-phone-setting-defaults.cjs
  * refuses a default typed again in Java.
  */
-function defaultsTable(pages) {
+function defaultsTable(declared) {
 	const defaults = {};
-	for (const row of rowsOf(pages).filter((item) => 'default' in item)) {
+	for (const row of declared) {
 		if (row.id in defaults && defaults[row.id] !== row.default)
 			throw new Error(
 				`settings: ${row.id} has the defaults ${defaults[row.id]} and ${row.default}`
@@ -264,12 +269,12 @@ function sharedClass() {
 	return javaClass(
 		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
 		{
-			Settings: settingsTable(settingsPages()),
+			Settings: settingsTable(settingsPages().pages),
 			Statistics: statistics(),
 			Workflows: workflows(),
 			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
-			Defaults: defaultsTable(settingsPages()),
+			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
 			Texts: readJson(touch('texts.json'))
 		}
