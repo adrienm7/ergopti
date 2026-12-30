@@ -182,9 +182,6 @@ if ($UiaChild) {
 		} elseif ($taskPatterns -contains [Windows.Automation.TextPattern]::Pattern.Id) {
 			$taskPatternId = [Windows.Automation.TextPattern]::Pattern.Id
 			$taskText = $taskElement.GetCurrentPattern([Windows.Automation.TextPattern]::Pattern).DocumentRange.GetText($taskContract.fixture.Length + 2).TrimEnd([char]13, [char]10)
-		} elseif ($taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id) {
-			$taskPatternId = [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id
-			$taskText = $taskElement.GetCurrentPattern([Windows.Automation.LegacyIAccessiblePattern]::Pattern).Current.Value
 		} else { throw 'The owned receiver exposes no text-capable UIA pattern.' }
 		$taskMatched = $taskText -ceq $taskContract.fixture -and !$taskParent.HasExited
 		[ordered]@{ok=$taskMatched; owner_pid=$taskTarget.owner_pid; pattern_id=$taskPatternId; value_matches_fixture=$taskMatched} | ConvertTo-Json -Compress
