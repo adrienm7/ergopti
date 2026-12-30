@@ -2408,18 +2408,11 @@ require("hotstrings.engine.catalogue.extension_live").init({
 if bundled_complete then
 	local PersonalHotstrings = require("hotstrings.engine.catalogue.personal_hotstrings")
 	local Extensions = require("hotstrings.engine.extensions")
-	local published = require("hotstrings.engine.matcher.choice_catalogue").publish(function(id)
-		if PersonalHotstrings.is_personal_group(id) or Extensions.parse_category_key(id) ~= nil
-			or id == "dynamichotstrings" then
-			return { unjudged = true }
-		end
-		local sections = keymap.get_sections(id)
-		if sections == nil then return nil end
-		if not build_sections[id] then return { sections = nil } end
-		local names = {}
-		for _, section in ipairs(sections) do names[section.name] = true end
-		return { sections = names }
-	end)
+	local ChoiceCatalogue = require("hotstrings.engine.matcher.choice_catalogue")
+	local published = ChoiceCatalogue.publish(ChoiceCatalogue.loaded(keymap.get_sections, build_sections, function(id)
+		return PersonalHotstrings.is_personal_group(id) or Extensions.parse_category_key(id) ~= nil
+			or id == "dynamichotstrings"
+	end))
 	if published ~= true then error("the hotstring choice catalogue did not publish at boot") end
 else
 	Logger.warn(LOG, "A bundled hotstring source did not load; explicit category choices stay unjudged this session.")
