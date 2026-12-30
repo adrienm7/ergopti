@@ -8,7 +8,7 @@ Des listes de mots en sept langues, pour vérifier, compléter et prédire des m
 
 ## Rôle
 
-<!-- translates: 25db8158e439 -->
+<!-- translates: 96bc82cda0bc -->
 
 Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la
 main et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du
@@ -49,7 +49,7 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: 8a26e85e4db7 -->
+<!-- translates: fe2808f625dc -->
 
 - `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la
   façon de les compter.
