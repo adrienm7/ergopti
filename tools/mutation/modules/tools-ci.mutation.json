@@ -98,6 +98,7 @@
 				"{tools.test}/test-ci-playwright-command.cjs",
 				"{tools.test}/test-ci-av-surface-limits.cjs",
 				"{tools.test}/test-ci-changesets-command.cjs",
+				"{tools.test}/test-finished-branches.cjs",
 				"{tools.test}/test-ci-rerun-limits.cjs",
 				"{tools.test}/test-ci-advisories.cjs",
 				"{tools.test}/test-ci-stable-signing-publication.cjs",
@@ -1397,6 +1398,20 @@
 			"reason": "A receipt stamped exactly one second before the start is not one a running child can produce."
 		},
 		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "fs.writeFileSync(kept, `${tests.join('\\n')}\\n`, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "Each search writes under its own number in an output folder this run made, so no list file can exist before it is written."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "const said = fs.readFileSync(path.join(directory, `${label}.tap.txt`), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a buffer, whose includes finds the bytes of the same line."
+		},
+		{
 			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
 			"source": "const TRACKING_BATCH_SIZE = 64;",
 			"original": "64",
@@ -1900,6 +1915,57 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "const MAX_OUTPUT = 512 * 1024 * 1024;",
+			"original": "512",
+			"replacement": "513",
+			"reason": "A larger ceiling on what git and gh may print only accepts more bytes than this repository's lists hold."
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "const MAX_OUTPUT = 512 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "A larger ceiling on what git and gh may print only accepts more bytes than this repository's lists hold."
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "const MAX_OUTPUT = 512 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "A larger ceiling on what git and gh may print only accepts more bytes than this repository's lists hold."
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "const pushed = Date.parse(pushedAt ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a date: both parse as NaN, which keeps the branch as « last push unknown »."
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "if (!heldSince.has(base)) {",
+			"original": "!heldSince.has(base)",
+			"replacement": "true",
+			"reason": "The map only saves Git calls: read again for the same base, the objects are the same."
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "for (let at = 0; at + 1 < rows.length; at += 2) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The raw list ends with a NUL, so its length is odd and at is even: at + 1 and at + 2 pass the end together."
+		},
+		{
+			"file": "{tools}/ci/runner/finished-branches.cjs",
+			"source": "if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repository ?? '')) throw new Error('GITHUB_REPOSITORY is not set');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text holds a slash, so an unset repository is refused with the same words."
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",
