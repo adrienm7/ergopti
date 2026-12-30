@@ -2694,7 +2694,7 @@
 			"strength": "normal",
 			"before": "eles come",
 			"next": "muito",
-			"answer": ["edit", "comem"]
+			"answer": ["grammar", "comem"]
 		},
 		{
 			"languages": ["fr"],
@@ -4123,6 +4123,118 @@
 			"strength": "normal",
 			"before": "una mano",
 			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "as canção",
+			"next": "que",
+			"answer": ["edit", "canções"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ele vai está",
+			"next": "aqui",
+			"answer": ["edit", "estar"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eles é",
+			"next": "muito",
+			"answer": ["grammar", "são"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eu não sabe",
+			"next": "nada",
+			"answer": ["grammar", "sei"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eu tem",
+			"next": "que",
+			"answer": ["grammar", "tenho"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nós vai",
+			"next": "para",
+			"answer": ["grammar", "vamos"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "para eu ver",
+			"next": "isso",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "pode faze",
+			"next": "isso",
+			"answer": ["edit", "fazer"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tu tem",
+			"next": "razão",
+			"answer": ["grammar", "tens"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "um homem",
+			"next": "que",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "você não quero",
+			"next": "ir",
+			"answer": ["grammar", "quer"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "você são",
+			"next": "muito",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "vou fala",
+			"next": "com",
+			"answer": ["edit", "falar"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "os usar",
+			"next": "muito",
 			"answer": []
 		}
 	],

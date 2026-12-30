@@ -1227,23 +1227,23 @@
 				"wrong": 6.6,
 				"repaired_next": 59.6,
 				"wrong_next": 7.7,
-				"repaired_beyond": 59.7,
+				"repaired_beyond": 59.8,
 				"wrong_beyond": 7.7
 			},
 			"homophone": {
 				"repaired": 0.9,
 				"wrong": 0.2,
-				"repaired_next": 50.7,
+				"repaired_next": 51.6,
 				"wrong_next": 0.5,
-				"repaired_beyond": 50.7,
+				"repaired_beyond": 51.6,
 				"wrong_beyond": 0.5
 			},
 			"real": {
 				"repaired": 0,
 				"wrong": 0.2,
-				"repaired_next": 43.4,
+				"repaired_next": 44.3,
 				"wrong_next": 1.9,
-				"repaired_beyond": 43.4,
+				"repaired_beyond": 44.4,
 				"wrong_beyond": 1.9
 			},
 			"short": {
@@ -1290,6 +1290,14 @@
 				"wrong_next": 0,
 				"repaired_beyond": 93.3,
 				"wrong_beyond": 0
+			},
+			"person": {
+				"repaired": 0,
+				"wrong": 0,
+				"repaired_next": 72.4,
+				"wrong_next": 2.3,
+				"repaired_beyond": 72.4,
+				"wrong_beyond": 2.3
 			}
 		},
 		"signs": {

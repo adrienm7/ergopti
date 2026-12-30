@@ -540,10 +540,32 @@ shortened = ["sr", "sra", "dra", "srta", "p. ex", "p.ex", "av", "núm", "pág", 
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 margin_beyond = { quiet = 16, normal = 12, eager = 8 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
+# « as casa » is « as casas »: as for French.
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
-agreed_endings = ["s", "m", "-"]
-agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas", "um uma este esta esse essa meu minha teu tua seu sua cada"]
+agreed_endings = ["s", "s r z", "m", "-"]
+agreed_by = ["tu uns umas meus minhas teus tuas seus suas nossos nossas estes estas esses essas aqueles aquelas muitos muitas poucos poucas dos das nas aos pelos pelas alguns algumas vários várias nós", "os as", "eles elas", "um uma do da no na ao pelo pela este esta esse essa aquele aquela meu minha teu tua seu sua nosso nossa outro outra cada"]
 between = ["não", "me", "te", "se", "já", "também", "sempre", "nunca"]
+# What an article tells of the word after it, and nothing else does.
+agreed_forms = ["r res", "z zes", "m ns", "ão ões", "al ais", "ar a á", "er e ê", "ir i í"]
+# Conjugation, as for French. « você são » may be « vocês são »: a plural after
+# « você » is left alone, so it has a person of its own.
+conjugation_persons = ["eu", "tu", "ele ela", "você", "nós", "eles elas vocês"]
+conjugation_openers = []
+conjugation_not_after = ["a", "ante", "após", "até", "com", "contra", "de", "desde", "em", "entre", "para", "pra", "por", "perante", "sem", "sob", "sobre", "e", "ou", "nem", "exceto", "salvo", "menos", "é", "era", "foi", "sou", "és", "são", "seja", "fui"]
+conjugation_between = ["não", "me", "te", "se", "nos", "o", "a", "os", "as", "já", "também", "sempre", "nunca", "ainda", "só"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["sou és é é|são somos são", "estou estás está está|estão estamos estão", "tenho tens tem tem|têm|tem temos têm|tem", "hei hás há há|hão havemos hão", "vou vais vai vai|vão vamos vão", "quero queres quer quer|querem queremos querem", "posso podes pode pode|podem podemos podem", "sei sabes sabe sabe|sabem sabemos sabem", "faço fazes faz faz|fazem fazemos fazem", "digo dizes diz diz|dizem dizemos dizem", "vejo vês vê vê|veem|vêem vemos veem|vêem", "venho vens vem vem|vêm|vem vimos vêm|vem", "sorrio sorris sorri|sorriu sorri|sorriu|sorriem sorrimos sorriem", "rio ris ri|riu ri|riu|riem rimos riem", "traio trais trai|traiu trai|traiu|traem traímos traem", "atraio atrais atrai|atraiu atrai|atraiu|atraem atraímos atraem", "dou dás dá dá|dão damos dão", "ponho pões põe põe|põem pomos põem", "trago trazes traz traz|trazem trazemos trazem", "leio lês lê lê|leem|lêem lemos leem|lêem", "creio crês crê crê|creem|crêem cremos creem|crêem", "ouço ouves ouve ouve|ouvem ouvimos ouvem", "peço pedes pede pede|pedem pedimos pedem", "saio sais sai sai|saem saímos saem", "caio cais cai cai|caem caímos caem", "perco perdes perde perde|perdem perdemos perdem", "sinto sentes sente sente|sentem sentimos sentem", "durmo dormes dorme dorme|dormem dormimos dormem", "prefiro preferes prefere prefere|preferem preferimos preferem", "sigo segues segue segue|seguem seguimos seguem", "consigo consegues consegue consegue|conseguem conseguimos conseguem", "?subo sobes sobe sobe|sobem subimos sobem", "odeio odeias odeia odeia|odeiam odiamos odeiam", "conheço conheces conhece conhece|conhecem conhecemos conhecem", "pareço pareces parece parece|parecem parecemos parecem", "era eras era era|eram éramos eram", "fui foste foi foi|foram fomos foram", "estive estiveste esteve esteve|estiveram estivemos estiveram", "tive tiveste ?teve ?teve|tiveram tivemos tiveram", "tinha tinhas tinha tinha|tinham tínhamos tinham", "fiz fizeste ?fez ?fez|fizeram fizemos fizeram", "pude pudeste pôde pôde|puderam pudemos puderam", "quis quiseste quis quis|quiseram quisemos quiseram", "disse disseste disse disse|disseram dissemos disseram", "vim vieste veio veio|vieram viemos vieram", "pus puseste pôs pôs|puseram pusemos puseram", "soube soubeste soube soube|souberam soubemos souberam", "trouxe trouxeste trouxe trouxe|trouxeram trouxemos trouxeram", "dei deste deu deu|deram demos deram", "vi viste ?viu ?viu|viram vimos viram", "ia ias ia ia|iam íamos iam", "?cheguei|chegou chegaste chegou chegou|chegaram chegamos chegaram", "?fiquei|ficou ficaste ficou ficou|ficaram ficamos ficaram", "?joguei|jogou jogaste jogou jogou|jogaram jogamos jogaram", "?paguei|pagou pagaste pagou pagou|pagaram pagamos pagaram", "?busquei|buscou buscaste buscou buscou|buscaram buscamos buscaram", "?toquei|tocou tocaste tocou tocou|tocaram tocamos tocaram", "?comecei|começou começaste começou começou|começaram começamos começaram"]
+conjugation_endings = ["ar o|ou as a a|am amos|ámos am", "er o es e e|em emos em", "ir o es e e|em imos em", "ar ?ei|?ou aste ou|o ou|o|aram amos|ámos aram", "er i este eu eu|eram emos eram", "ir i iste iu iu|iram imos iram", "ar ava avas ava ava|avam ávamos avam", "* ia ias ia ia|iam íamos iam", "~r ei ás á á|ão emos ão", "ar e es e e|em emos em", "er a as a a|am amos am", "ir a as a a|am amos am"]
+margin_conjugated = { quiet = 14, normal = 9, eager = 5 }
+conjugation_kept = []
+conjugation_inverted = []
+conjugation_moods_after = []
+# « vou fala » is « vou falar », « ele vai está » is « ele vai estar ».
+bound_endings = ["r"]
+bound_by = ["vou vai vamos vão ia iam posso podes pode podemos podem podia poderia devo deve devem devemos deveria consigo consegue conseguem"]
+margin_bound = { quiet = 24, normal = 15, eager = 10 }
+margin_opened = { quiet = 14, normal = 9, eager = 5 }
 sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
 
