@@ -116,6 +116,7 @@ final class Dictee implements RecognitionListener {
 		on = true;
 		ends = false;
 		silences = -1;
+		tried = false;
 		asked = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
 			.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
 			.putExtra(
@@ -125,6 +126,9 @@ final class Dictee implements RecognitionListener {
 			.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
 			.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
 			.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
+		if (goesOn() && Build.VERSION.SDK_INT >= 33) asked
+			.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, SILENCE)
+			.putExtra(SILENCE, SILENCE_MS);
 		// Before the microphone opens, which would hear it.
 		if (Store.prefs(c).getBoolean(CHIME, Shared.Defaults.DICTATION_SOUND)) Sounds.once(
 			"drop",
@@ -136,10 +140,22 @@ final class Dictee implements RecognitionListener {
 	}
 
 	private static final float CHIME_VOLUME = .5f;
+	/**
+	 * What ends a session that goes on through the pauses, from Android 13 on: a silence as long as the two that end the
+	 * other way of listening. An engine that knows nothing of it answers at each pause, and is asked again.
+	 */
+	private static final String SILENCE = RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS;
+	static final int SILENCE_MS = 10_000;
+	/** Whether an engine that refused such a session was asked for an ordinary one. */
+	private boolean tried;
+
+	private boolean goesOn() {
+		return Store.prefs(c).getBoolean(GOES_ON, Shared.Defaults.DICTATION_GOES_ON);
+	}
 
 	/** Listens again after a pause; whether it does. */
 	private boolean again() {
-		if (ends || !Store.prefs(c).getBoolean(GOES_ON, Shared.Defaults.DICTATION_GOES_ON)) return false;
+		if (ends || !goesOn()) return false;
 		r.startListening(asked);
 		return true;
 	}
@@ -173,10 +189,41 @@ final class Dictee implements RecognitionListener {
 		if (!on) host.said("");
 	}
 
+	/** What was said until a pause, in a session that goes on. */
+	@Override
+	public void onSegmentResults(Bundle b) {
+		if (!on) return;
+		silences = 0;
+		give(b, true);
+		// The words heard may have been the order to stop.
+		if (!on) host.said("");
+	}
+
+	/** A long silence, or the user, ended the session. */
+	@Override
+	public void onEndOfSegmentedSession() {
+		if (!on) return;
+		stop();
+		host.heard("", true);
+		host.said(silences < 0 ? "Rien entendu" : "");
+	}
+
+	/** Asks an engine for an ordinary session when it refused the long one before a word was heard; whether it does. */
+	private boolean shorter(int e) {
+		if (tried || ends || silences >= 0 || !asked.hasExtra(SILENCE)) return false;
+		if (e != SpeechRecognizer.ERROR_CLIENT && e != SpeechRecognizer.ERROR_SERVER) return false;
+		tried = true;
+		asked.removeExtra(SILENCE);
+		asked.removeExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION);
+		r.startListening(asked);
+		return true;
+	}
+
 	@Override
 	public void onError(int e) {
 		// An engine already stopped may still answer: the keyboard is closed by then, or listens to another one.
 		if (!on) return;
+		if (shorter(e)) return;
 		boolean silent = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
 		if (silent && silences >= 0) {
 			host.heard("", true);
