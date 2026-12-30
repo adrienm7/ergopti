@@ -177,6 +177,13 @@ function makeReader({ text, ast, specifier }) {
 function importEdit(ast, text, statement) {
 	const { directives, body } = ast.program;
 	if (directives.length) {
+		// It joins the imports it stands above, without a blank line of its own.
+		const [first] = body;
+		if (
+			/^(?:const|let|var)\b[^;]*\brequire\(/.test(text.slice(first.start, first.end)) &&
+			!first.leadingComments
+		)
+			return { start: first.start, end: first.start, text: statement };
 		const at = text.indexOf('\n', directives.at(-1).end) + 1;
 		return { start: at, end: at, text: `\n${statement}` };
 	}

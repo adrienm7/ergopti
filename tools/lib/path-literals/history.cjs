@@ -25,6 +25,7 @@ const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 const CAPTURED = 'captured from the sources of that day, whose hashes stand beside the paths';
 const RECEIPT = 'the command a session ran, at the commit it names';
 const FROZEN = 'a byte-exact copy, checked by its hash';
+const BUILT = 'the source the committed program was built from, checked by its hash';
 
 /**
  * A data file whose paths are facts.
@@ -85,6 +86,7 @@ const DECLARED = Object.freeze([
 		why: CAPTURED
 	},
 	{ files: '{ergoptia.linux}/tests/hardware/desktop/receipts/*.txt', why: RECEIPT },
+	{ files: '{ergoptia.windows}/platform/script_native/ergopti_lua_export.c', why: BUILT },
 	{ files: '{tools}/diagnostics/fixtures/number-row-*/*.raw', why: FROZEN },
 	{ files: '{tools.test}/fixtures/linux-pre-move-ownership/*/*.frozen', why: FROZEN }
 ]);

@@ -92,6 +92,17 @@ test('a JavaScript source loads its paths above the first use it is given', () =
 	);
 });
 
+test('the load a JavaScript source gains joins the loads it stands above', () => {
+	const gained = (after) => run('kit/a.cjs', `'use strict';\n\n${after}f('kit/x');\n`).text;
+	const load = String.raw`const \{[^\n]*\} = require\('[^']*'\);\n`;
+	assert.match(
+		gained("const fs = require('fs');\n"),
+		new RegExp(`^'use strict';\n\n${load}const fs`)
+	);
+	for (const other of ["/** Files. */\nconst fs = require('fs');\n", 'const a = 1;\n'])
+		assert.match(gained(other), new RegExp(`^'use strict';\n\n${load}\n`), other);
+});
+
 test('a Lua text in long brackets is split where it is a plain operand', () => {
 	const id = 'require("core.text.engine.repo_paths").ids["tools.test"]';
 	const lua = (text) => run('prog/app/mac/tests/a.lua', text);
