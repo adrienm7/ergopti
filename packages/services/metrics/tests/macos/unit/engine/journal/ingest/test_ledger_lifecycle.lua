@@ -199,19 +199,3 @@ helpers.describe("the cleanup a failed start still owes", function()
 		end)
 	end)
 end)
-
-helpers.describe("the calls kept for the old dashboard", function()
-	helpers.it("call back only a function, and answer that nothing was rebuilt", function()
-		World.with(nil, function(manager)
-			local calls = {}
-			package.loaded["core.logger.engine.logger"].callback = function(_, label, fn, value)
-				calls[#calls + 1] = { label, type(fn), value }
-			end
-			manager.merge_day_to_db_async("d", {}, {})
-			manager.rebuild_today_from_raw_log_async()
-			manager.rebuild_index_if_needed_async()
-			helpers.assert_eq(calls, {})
-			helpers.assert_eq(manager.rebuild_today_from_raw_log(), false)
-		end)
-	end)
-end)

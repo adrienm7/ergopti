@@ -412,10 +412,6 @@
 			"lines": 0,
 			"functions": 2
 		},
-		"{packages}/services/metrics/src/macos/engine/journal/log_manager.lua": {
-			"lines": 0,
-			"functions": 5
-		},
 		"{packages}/services/metrics/src/macos/engine/journal/purge_offline.lua": {
 			"lines": 0,
 			"functions": 1
