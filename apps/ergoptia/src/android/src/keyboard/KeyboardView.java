@@ -239,6 +239,8 @@ final class KeyboardView extends View {
 		/** Whether it came from ?123 to a sign; whether it selects while it slides on Space, and when it last stepped. */
 		boolean signs, selects;
 		long step;
+		/** Whether the user had asked for the capitals when it landed on Shift, held as a layer. */
+		boolean by;
 		float sx, sy;
 		long at0, end;
 		int typed, swipe;
@@ -2844,6 +2846,14 @@ final class KeyboardView extends View {
 		return true;
 	}
 
+	/** The layer a finger held is again that of before it. */
+	private void left(Finger f) {
+		if (f.key.kind == Board.SHIFT) {
+			shift = (int) f.y;
+			byHand = f.by;
+		} else alt = (int) f.y;
+	}
+
 	/** Forgets a finger that was a palm: its key is not written. */
 	private void drop(int id) {
 		Finger f = fingers.remove(id);
@@ -2852,11 +2862,7 @@ final class KeyboardView extends View {
 		hand.removeCallbacks(repeat);
 		repeat = null;
 		if (f.signs && sym) turn();
-		if (f.inside) {
-			// The layer it held is that of before.
-			if (f.key.kind == Board.SHIFT) shift = (int) f.y;
-			else alt = (int) f.y;
-		}
+		if (f.inside) left(f);
 		if (group.remove(f)) flush();
 		// Those that landed after it on big keys no longer wait for it.
 		if (line.remove(f)) while (!line.isEmpty() && line.get(0).waits) fire(line.get(0));
@@ -3020,6 +3026,7 @@ final class KeyboardView extends View {
 			f.typed = 0;
 			if (kind == Board.SHIFT) {
 				f.y = shift;
+				f.by = byHand;
 				shift = 1;
 				byHand = true;
 			} else {
@@ -3661,8 +3668,7 @@ final class KeyboardView extends View {
 				else alt = 0;
 				return;
 			}
-			if (f.key.kind == Board.SHIFT) shift = (int) f.y;
-			else alt = (int) f.y;
+			left(f);
 		}
 		switch (f.key.kind) {
 			case Board.TEXT:
