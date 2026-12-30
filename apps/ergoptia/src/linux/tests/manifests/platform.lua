@@ -57,6 +57,7 @@ return {
 	"tests.unit.platform.input.devices.test_device_identity",
 	"tests.unit.platform.input.devices.test_evdev_key_codes",
 	"tests.unit.platform.input.devices.test_event_layout",
+	"tests.unit.platform.input.devices.test_hook_restart",
 	"tests.unit.platform.input.devices.test_hook_restart_policy",
 	"tests.unit.platform.input.devices.test_keysym_library",
 	"tests.unit.platform.input.evdev_reader.test_backend_lifecycle",

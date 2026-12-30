@@ -6869,7 +6869,7 @@
 			"slash": 1
 		},
 		"tools/test/test-ubuntu-ci-acquisition.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/test-ui-focus-fix.cjs": {
 			"piecewise": 1,

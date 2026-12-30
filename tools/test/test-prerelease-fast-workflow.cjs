@@ -117,11 +117,11 @@ check('both workflows run the same build and publication actions', () => {
 			.actions()
 			.map((entry) => entry.rel)
 			.sort(),
-		// Wine loads the driver for a test, the browser archives serve the page tests and
+		// Wine loads the driver for a test, the kept Ubuntu archives only shorten installs and
 		// the upload keeps evidence; no package comes from them.
 		[
 			...Object.values(ACTIONS),
-			...['install-wine', 'restore-browser-archives', 'save-browser-archives'].map(ACTION),
+			...['install-wine', 'restore-ubuntu-archives', 'save-ubuntu-archives'].map(ACTION),
 			ACTION('upload-artifact')
 		]
 			.map((action) => `${action.slice(2)}/action.yml`)

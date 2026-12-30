@@ -81,8 +81,11 @@ test('a local call that a comment or a script only names is no call', (t) => {
 	assert.equal(open(t, { action }).files().length, 3);
 });
 
-test('an action that runs another one of the repository is refused, a comment after it or not', (t) => {
-	assert.throws(() => open(t, { built: `- uses: ${ACTION}` }).files(), /inlines one level only/);
+test('an action that runs itself is refused, and one that calls another out of reach', (t) => {
+	assert.throws(
+		() => open(t, { built: `- uses: ${ACTION}` }).files(),
+		/build\/action\.yml runs itself$/
+	);
 	assert.throws(
 		() => open(t, { built: `- uses: ${ACTION} # why` }).files(),
 		/actions\/build\/action\.yml:4: cannot follow the local call/

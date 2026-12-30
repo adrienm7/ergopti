@@ -153,10 +153,7 @@ test('an action that is absent, empty or not composite is refused', (t) => {
 			`${rel} declares no step`,
 			text('runs:', '  using: composite', '  steps:', '    # none', '  other:', '    - run: x')
 		],
-		[
-			`${rel} runs another local action; the loader inlines one level only`,
-			ACTION.replace('- run: c', `- uses: ./${GITHUB}/actions/x`)
-		]
+		[`${rel} runs itself`, ACTION.replace('- run: c', `- uses: ./${GITHUB}/actions/build`)]
 	])
 		assert.throws(action(content), refused(message));
 });

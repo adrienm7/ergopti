@@ -357,9 +357,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         pause shows at once.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
-  - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
-        resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
-        stop the daemon. No input that raises is known.
   - [ ] **The hotstrings, on a real Linux**: with `config.toml` read-only and an old per-category delay to move, the daemon
         starts and announces no move; a comment of the personal file survives a save from the editor.
   - [ ] **The start of the drivers, on real machines**: the trials listed in
@@ -367,8 +364,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         the tap-hold defaults renamed).
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
-  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
-        `epoch` of a direct capture. Remove them.
   - [ ] **Windows, on a real PC:** make the uninstall question fail, then click « Uninstall » again: it comes back;
         make the take-over question fail during a boot: the next boot asks again; run
         `test_bundle_workspace_sweep.ahk` with each of the four linked-folder changes of `bundle.ahk` its page lists: it
@@ -376,9 +371,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **Windows `platform`, on a real PC:** a text in an old code page (`native_text.ahk`, `lpDefaultChar`), what
         `GetFileInformationByHandleEx` and `GetMenuStringW` answer (their listed equivalents were judged under Wine), and
         the page background on a Windows older than 19041.
-  - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
-        other languages until the next start, without a word; on the three systems, a words folder emptied but not
-        removable keeps its old name in `paths.toml` until a later start.
   - [ ] **The wrap row of the macOS shortcuts menu, on a real Mac:** « Taper un symbole encadre la sélection » reads as
         before, its tick follows a click and the notification names it.
   - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and

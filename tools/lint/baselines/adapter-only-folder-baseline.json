@@ -1218,7 +1218,7 @@
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"number_constant": 2,
-			"text": 84,
+			"text": 81,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/gestures/adapters/pointer_actions.lua": {
