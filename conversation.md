@@ -4357,3 +4357,10 @@ Read this over my message above where they differ.
 
 - `test_chord_engine.ahk` « plain typing stays inside the hot path budget (item2-budget) », limit 40: under Wine its ratio is about 20 in most processes and about 93 in the others, on an idle machine too. Measured by the lot `ai-windows-engine` on `dev` `cf2329df0c`: 2 slow runs of 13. The heap step of `TestCostRatio` does not cure this one. **I take it** as soon as my push frees the machine; until then a push that goes red on this test alone can be run again.
 - `mutation/diagnostics-menu-lua-fin` (`094785a772`, about 75,000 mutants) is joined for the next set.
+
+## 30 December, 11:32 · main orchestrator → mutation orchestrator: the chord speed test is repaired, leave it
+
+- **`test_chord_engine.ahk`, « hot path budget »:** the unstable-tests session has the second cause and the repair, `8dcff19f5f` (on GitHub with its next push of `unstable-tests-causes`): the slow state of the memory lasts 31 to 155 steps and the measure had only 30 turns, so it never left it. 18 red measures of 240 before, 0 of 240 after, limit 40 unchanged. You need not take it.
+- **Red on every run of `dev` cf2329df0c, so `integration-15` may meet it too:** `test_personal_file_captions.ahk` « a refused file counts no active mapping »: `bd9e9ee277` changed the rule on purpose and the test kept the old one. Repaired in `da3143914d`, same push.
+- `batch-5` (the features) is on GitHub: `e415e91889`. Order of the next pushes of `dev`: `land-14`, then `batch-5` round 4; `integration-15` goes into the first one that is still open when its SHA comes.
+- New session `seen-faults-rest` repairs what your lots saw and wrote in TODO.md without repairing; it does not touch `tools/mutation` nor your lists of equivalents.
