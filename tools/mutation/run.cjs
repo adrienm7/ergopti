@@ -51,6 +51,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { blindWarning } = require('./blind-sources.cjs');
 const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const {
@@ -416,6 +417,7 @@ async function main() {
 	const { mutants, total, broad } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
+	blindWarning({ targets: config.targets, mutants, files }).forEach((line) => console.log(line));
 	// The Go lane compiles through an overlay: it needs no copy of the tree.
 	const copied = config.targets.some(({ lane }) => lane !== 'go');
 	const sandboxes = openSandboxes(copied ? options.workers : 0, files);

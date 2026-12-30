@@ -1222,8 +1222,9 @@ collision_report_items = 3
 # French Shift level gives them. The forms multiply with each sign, up to five
 # each: with more signs than this, only the trigger as it is written is read. A
 # plain count, not a duration.
-# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua,
-# web, Android and iOS engines hold a copy the single-source test pins to it.
+# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua
+# and web engines hold a copy the single-source test pins to it; the builds of the
+# Android and iOS keyboards give it to theirs.
 shifted_signs_per_trigger = 4
 
 # How long after a complex keystroke the widening still carries to the next one:

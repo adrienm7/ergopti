@@ -13,19 +13,19 @@
 #Include %A_LineFile%\..\..\..\..\support\platform_child.ahk
 
 _PGC_LockAndUnlockCallBack() {
-	PlatformChildExpect("ports.ahk", "lock", "register own 0", "listen 0x2B1",
+	PlatformChildExpect("ports.ahk", "lock", "register Ptr own UInt 0 Int", "listen 0x2B1",
 		"fired 0x2B1 6 returned <>", "callback", "fired 0x2B1 7 returned <>",
 		"callback", "fired 0x2B1 8 returned <>", "fired 0x2B1 9 returned <>")
 }
 Test("game chat ports: a session lock and an unlock call back, other notices do not", _PGC_LockAndUnlockCallBack)
 
 _PGC_RefusedLockWatchRaises() {
-	PlatformChildExpect("ports.ahk", "lockrefused", "register own 0", "OSError 5 WTSRegisterSessionNotification")
+	PlatformChildExpect("ports.ahk", "lockrefused", "register Ptr own UInt 0 Int", "OSError 5 in GameChatPorts_WatchSessionLock WTSRegisterSessionNotification")
 }
 Test("game chat ports: a refused session notification raises and listens to nothing", _PGC_RefusedLockWatchRaises)
 
 _PGC_SleepAndLockEndTheSession() {
-	PlatformChildExpect("ports.ahk", "sessionend", "listen 0x218", "register own 0", "listen 0x2B1",
+	PlatformChildExpect("ports.ahk", "sessionend", "listen 0x218", "register Ptr own UInt 0 Int", "listen 0x2B1",
 		"fired 0x218 3 returned <>", "callback", "fired 0x218 4 returned <>",
 		"fired 0x218 5 returned <>", "fired 0x218 7 returned <>",
 		"callback", "fired 0x2B1 7 returned <>")
@@ -33,7 +33,7 @@ _PGC_SleepAndLockEndTheSession() {
 Test("session end: a sleep and a lock call back, other power notices do not", _PGC_SleepAndLockEndTheSession)
 
 _PGC_SleepIsWatchedWithoutTheLock() {
-	PlatformChildExpect("ports.ahk", "sessionendnolock", "listen 0x218", "register own 0",
+	PlatformChildExpect("ports.ahk", "sessionendnolock", "listen 0x218", "register Ptr own UInt 0 Int",
 		"error SessionEnd A session lock is not watched: {1}. with-reason",
 		"callback", "fired 0x218 4 returned <>")
 }
@@ -58,17 +58,17 @@ Test("game chat ports: a window frame, none for a gone or minimized window", _PG
 
 _PGC_CoverNeedsEveryEdge() {
 	PlatformChildExpect("ports.ahk", "covers",
-		"monitor 5 2", "info 9 40 40", "covers 1",
-		"monitor 5 2", "info 9 40 40", "covers 1",
-		"monitor 5 2", "info 9 40 40", "covers 0",
-		"monitor 5 2", "info 9 40 40", "covers 0",
-		"monitor 5 2", "info 9 40 40", "covers 0",
-		"monitor 5 2", "info 9 40 40", "covers 0")
+		"monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 1",
+		"monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 1",
+		"monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 0",
+		"monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 0",
+		"monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 0",
+		"monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 0")
 }
 Test("game chat ports: a window covers its monitor only when it reaches all four edges", _PGC_CoverNeedsEveryEdge)
 
 _PGC_CoverIsFalseWithoutAMonitor() {
-	PlatformChildExpect("ports.ahk", "coversfail", "covers 0", "monitor 5 2", "covers 0", "monitor 5 2", "info 9 40 40", "covers 0")
+	PlatformChildExpect("ports.ahk", "coversfail", "covers 0", "monitor Ptr 5 UInt 2 Ptr", "covers 0", "monitor Ptr 5 UInt 2 Ptr", "info Ptr 9 Ptr 40 40", "covers 0")
 }
 Test("game chat ports: a missing window or monitor covers nothing", _PGC_CoverIsFalseWithoutAMonitor)
 

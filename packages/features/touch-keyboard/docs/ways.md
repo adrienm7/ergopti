@@ -37,8 +37,9 @@ loaded. The board gives signals (`signal` in its file), and one class of the app
 ### Words of contracted braille
 
 A cell there is a letter, a group of letters or a whole word, by what stands around it. So the whole word is read again at
-each cell (`BrailleWords.java`, a port of `braille-words.cjs`), and what it reads so far stands in the text: nothing is
-lost when a message is sent without a space. Backspace takes the last cell back until the space, then a letter.
+each cell (`BrailleWords.java` and `BrailleWords.swift`, ports of `braille-words.cjs`), and what it reads so far stands in
+the text: nothing is lost when a message is sent without a space. Backspace takes the last cell back until the space, then
+a letter.
 
 - **The order**: the groups are read from the end of the word, since what a cell means depends on the letter that follows.
 - **Two readings**: the rules leave some open. The cells of « musicien » are also those of « musici? » and those of « riz »
@@ -124,4 +125,3 @@ stenography are not there: one chord is one letter.
   need them (`allowsDirectInteraction`), which was not tried on a real iPhone. The other keys are elements it reads, each
   side of a key included, and a group gives its letters as actions.
 - In braille, the signs of italics and of whole passages, the Roman numerals and the mathematics are not read.
-- On iOS, contracted braille and the English code are not there.

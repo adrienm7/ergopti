@@ -87,7 +87,7 @@ rows = [
 	{ id = "lines_flat" },
 	{ id = "barHeight_flat" },
 	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat", "apart_flatOpen"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
-	{ id = "openApart", help = "Sur un iPad, debout comme couché. Ce qui n’est pas choisi suit les autres tailles" },
+	{ id = "openApart", help = "Sur l’écran intérieur d’un téléphone pliable ou sur un iPad, debout comme couché. Ce qui n’est pas choisi suit les autres tailles" },
 	{ id = "height_open" },
 	{ id = "width_open" },
 	{ id = "side_open" },
@@ -183,6 +183,7 @@ symbol = "hand.tap"
 rows = [
 	{ id = "momentary" },
 	{ id = "caps" },
+	{ id = "listCase" },
 	{ id = "shiftCase" },
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
@@ -191,6 +192,7 @@ rows = [
 	{ id = "morsePause" },
 	{ id = "morseDash" },
 	{ id = "morseSound" },
+	{ id = "brailleCode" },
 	{ id = "braillePause" },
 	{ id = "penPause", help = "Le temps sans doigt qui termine la lettre. Les lettres sont lues d’après UJI Pen Characters (Version 2), de F. Prat, M. Castro, D. Llorens, A. Marzal et J. Vilar, licence CC BY 4.0" },
 	{ id = "loopSpace" },
@@ -209,6 +211,8 @@ rows = [
 	{ id = "slot:held", type = "slot", label = "Appui long, touche par touche", help = "Jusqu’à 8 signes ou petits textes pour chaque touche" },
 	{ id = "reach" },
 	{ id = "walk" },
+	{ id = "aims", help = "Après 200 appuis, la zone de chaque touche va où les doigts tombent ; le dessin ne bouge pas" },
+	{ id = "slot:aims", type = "action", forgets = "touches", label = "Oublier ces appuis", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "sound" },
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
 	{ id = "wrap", help = "« ( » ou « ) » sur un mot sélectionné écrit (mot). iOS ne laisse aucun clavier garder le texte sélectionné" },
@@ -260,18 +264,24 @@ rows = [
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
 	{ id = "starSpace" },
+	{ id = "frenchSpace" },
+	{ id = "unitSpace" },
+	{ id = "hotCode" },
+	{ id = "selected", help = "Majuscules, guillemets, accents, espaces. iOS ne laisse aucun clavier garder le texte sélectionné" },
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
 	{ id = "correctSend" },
+	{ id = "trustSlow" },
 	{ id = "grammar" },
 	{ id = "wordsBold" },
+	{ id = "wordsWhole" },
 	{ id = "wordsMild" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
 	{ id = "learnNext" },
-	{ id = "learnTake" },
+	{ id = "learnTake", help = "La barre montre alors cette touche, et en gris la fin du mot : iOS ne laisse aucun clavier écrire en gris dans le texte d’une application. Effacer juste après rend ce qui était tapé" },
 	{ id = "slot:learned", label = "Mots appris" },
 	{ id = "slot:forget", type = "action", forgets = "words", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "mail" },
@@ -332,6 +342,9 @@ physicalBar = "see physical"
 physicalPick = "see physical"
 physicalCaps = "see physical"
 physicalShortcuts = "see physical"
+"slot:sequences" = "see physical"
+sequencesTap = "see physical"
+sequencesNext = "see physical"
 "slot:keyboards" = "see physical"
 shortcuts = "see physical"
 "slot:shortcuts" = "see physical"
@@ -400,14 +413,8 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-aims = "learning where the fingers fall"
-"slot:aims" = "see aims"
-selected = "acting on the selected text"
-listCase = "a capital as the line before of a list"
 wordsGerman = "the country of German, which has no dictionary here yet"
-wordsWhole = "offering two words at once"
-frenchSpace = "a no-break space before a French sign"
-unitSpace = "a no-break space before a unit"
-hotCode = "hotstrings in the fields without help"
-trustSlow = "leaving the words typed slowly"
-"slot:ai" = "a prediction by a model"
+
+[skipped.after_2_0]
+# The maintainer's decision: not before the version 2.0.
+"slot:ai" = "after 2.0: a prediction by a model on the phone"

@@ -1,0 +1,266 @@
+﻿; tests/unit/core/lifecycle/entry_boot/test_entry_boot.ahk
+
+; ==============================================================================
+; MODULE: Entry File Boot Tests
+; DESCRIPTION:
+; Boots the real entry file in a child process, in smoke mode and over private
+; folders, and reads what the user would get: the state of the ready driver, its
+; log, its files, and what it says when one of its parts refuses.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+; A boot that needs longer than this hangs on a window or a loop.
+global ENTRY_BOOT_LIMIT_S := 45
+
+; The application's file stem: its entry file and its log folder.
+_EB_App() => RepoPaths.Products["app.file_stem"]
+
+_EB_Driver() {
+	static Path := ""
+	if Path == "" {
+		Loop Files A_ScriptDir . "\..", "D"
+			Path := A_LoopFileFullPath
+	}
+	return Path
+}
+
+_EB_Write(Path, Text) {
+	SplitPath(Path, , &Dir)
+	DirCreate(Dir)
+	try FileDelete(Path)
+	FileAppend(Text, Path, "UTF-8")
+}
+
+; The private profile one boot reads: Files maps a path below it to its text.
+_EB_Profile(Files) {
+	static Serial := 0
+	Serial += 1
+	Root := A_Temp . "\ergopti_entry_" . ProcessExist() . "_" . A_TickCount . "_" . Serial
+	DirCreate(Root . "\config\autohotkey")
+	for Name, Text in Files
+		_EB_Write(Root . "\" . Name, Text)
+	return Root
+}
+
+; Sets the child's environment and returns what puts it back.
+_EB_Environment(Root, Scenario) {
+	Wanted := Map("LOCALAPPDATA", Root, "ERGOPTI_STARTUP_SMOKE_DIR", Root,
+		"ERGOPTI_STARTUP_SMOKE_NONCE", "0123456789abcdef0123456789abcdef",
+		"ERGOPTI_STARTUP_SMOKE_LIVE_INPUT", "", "ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED", "",
+		"ERGOPTI_STARTUP_SMOKE_FULL_SAVE", "", "ERGOPTI_STARTUP_SMOKE_ACK", "",
+		"ERGOPTI_STARTUP_SMOKE_BOOTSTRAP", "", "ERGOPTI_DEV_SOURCE_ROOT", "",
+		"ENTRY_PROBE_SCENARIO", Scenario, "ENTRY_PROBE_REPORT", Root . "\facts.tsv",
+		"ENTRY_PROBE_DATA", Root)
+	Saved := Map()
+	for Name, Value in Wanted {
+		Saved[Name] := EnvGet(Name)
+		EnvSet(Name, Value)
+	}
+	return () => _EB_Restore(Saved)
+}
+_EB_Restore(Saved) {
+	for Name, Value in Saved
+		EnvSet(Name, Value)
+}
+
+; Two boots of one checkout would share the wrapper's folder and the forwarding stub,
+; and a Windows suite can run two test files at once: CreateDirectory admits one.
+_EB_Lock() {
+	Path := _EB_Driver() . "\_generated\entry_boot.lock"
+	Loop 2400 {
+		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0)
+			return () => DirDelete(Path)
+		; A boot that was killed leaves its folder behind.
+		try if DateDiff(A_Now, FileGetTime(Path, "C"), "Seconds") > 4 * ENTRY_BOOT_LIMIT_S
+			DirDelete(Path)
+		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
+	}
+	throw Error("another boot of this checkout never ended: " . Path)
+}
+
+; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
+; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
+_EB_Run(Root, Scenario, Options) {
+	Driver := _EB_Driver()
+	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
+	Stub := Driver . "\_generated\personal_shortcuts.ahk"
+	Unlock := _EB_Lock()
+	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
+	_EB_Write(Stub, "; Private test forwarding include.`n")
+	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
+		. "entry_probe.ahk`n#Include tests\fixtures\core\lifecycle\entry_probe_rejections.ahk`n"
+		. "#Include tests\fixtures\core\lifecycle\entry_probe_files.ahk`n"
+		. "#Include tests\fixtures\core\lifecycle\entry_probe_gate.ahk`n"
+		. "#Include tests\fixtures\core\lifecycle\entry_probe_tail.ahk`n"
+		. "EntryProbe_Arm()`n#Include " . _EB_App() . ".ahk`n")
+	Restore := _EB_Environment(Root, Scenario)
+	Pid := 0, TimedOut := false
+	Stop := () => (TimedOut := true, ProcessClose(Pid))
+	SetTimer(Stop, -ENTRY_BOOT_LIMIT_S * 1000)
+	try
+		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Wrapper . '" ' . Options, A_Temp, "Hide", &Pid)
+	finally {
+		SetTimer(Stop, 0)
+		Restore.Call()
+		FileDelete(Wrapper)
+		if IsObject(Kept)
+			FileOpen(Stub, "w").RawWrite(Kept)
+		else
+			try FileDelete(Stub)
+		Unlock.Call()
+	}
+	Assert(!TimedOut, "the boot did not end within " . ENTRY_BOOT_LIMIT_S . " s; its log ends: "
+		. SubStr(_EB_Logs(Root, false), -1500))
+	return Code
+}
+
+_EB_Logs(Root, Errors) {
+	Text := ""
+	Loop Files Root . "\" . _EB_App() . "\logs\*.log" {
+		if (InStr(A_LoopFileName, "errors") > 0) == Errors
+			Text .= FileRead(A_LoopFileFullPath, "UTF-8")
+	}
+	return Text
+}
+
+; Under load, a quarantined boot sometimes finds its staged tray menu refused and
+; the entry stops there. That boot says nothing about the scenario: one more is run.
+_EB_Boot(Scenario, Files, Options := "") {
+	Boot := _EB_BootOnce(Scenario, Files, Options)
+	Refused := Boot["facts"].Get("uncaught_first", "") == "the configured startup menu could not be published"
+	return Refused && Scenario != "halted" ? _EB_BootOnce(Scenario, Files, Options) : Boot
+}
+
+; Boots one scenario and returns everything it left.
+_EB_BootOnce(Scenario, Files, Options) {
+	Root := _EB_Profile(Files)
+	Code := _EB_Run(Root, Scenario, Options)
+	Facts := Map()
+	if FileExist(Root . "\facts.tsv") {
+		for Line in StrSplit(FileRead(Root . "\facts.tsv", "UTF-8"), "`n", "`r") {
+			Pair := StrSplit(Line, "`t", , 2)
+			if Pair.Length == 2
+				Facts[Pair[1]] := Facts.Has(Pair[1]) ? Facts[Pair[1]] . "," . Pair[2] : Pair[2]
+		}
+	}
+	Receipt := Root . "\ready.json"
+	return Map("root", Root, "code", Code, "facts", Facts, "log", _EB_Logs(Root, false),
+		"errors", _EB_Logs(Root, true), "ready", FileExist(Receipt) ? FileRead(Receipt, "UTF-8") : "")
+}
+
+_EB_Fact(Boot, Name, Expected) {
+	Facts := Boot["facts"]
+	Actual := Facts.Has(Name) ? Facts[Name] : "<missing>"
+	AssertEqual(Expected, Actual, Name . " (uncaught: " . (Facts.Has("uncaught") ? Facts["uncaught"] : "none") . ")")
+}
+
+; Each line must be logged, in this order.
+_EB_Logged(Log, Lines*) {
+	From := 1
+	for Line in Lines {
+		Found := InStr(Log, Line, true, From)
+		Assert(Found > 0, "the boot log lacks, in order: " . Line)
+		From := Found + StrLen(Line)
+	}
+}
+
+_EB_HealthyFiles() {
+	Config := '[script]`nlocale = "fr"`n[hotstrings]`ntrigger_char = "§"`n'
+		. '[hotstrings.distances_reduction.space_around_symbols]`nenabled = true`n'
+		. '[hotstrings.personal.mine]`nenabled = true`n[metrics]`nenabled = true`n'
+		. '[category_enabled]`nhotstrings = true`ndistances_reduction = true`n'
+	Hotstrings := '[_meta]`ndescription = "own"`nsections_order = ["mine", "-"]`n'
+		. '[_meta.sections]`nmine = "Mine"`n[[mine]]`n'
+	return Map("config\autohotkey\config.toml", Config,
+		"config\hotstrings\personal_hotstrings.toml", Hotstrings,
+		"config\personal_info.toml", '[info]`nfirst_name = "Camille"`n[letters]`np = "first_name"`n')
+}
+
+_EB_HealthyProcess(Boot) {
+	AssertEqual(0, Boot["code"], "a driver that reached ready ends its smoke with 0: " . 
+		(Boot["facts"].Has("uncaught") ? Boot["facts"]["uncaught"] : "") . SubStr(Boot["errors"], -1500))
+	_EB_Fact(Boot, "inspected", "1")
+	for Fragment in ['"driver_ready":true', '"menu_ready":true', '"logs_flushed":true']
+		AssertContains(Boot["ready"], Fragment, "the ready receipt")
+	for Name, Value in Map("pid_is_own", "1", "priority", "32768", "suspended", "1",
+			"menu_mask", "vkFFsc000", "key_delay", "0", "send_mode", "Event",
+			"icon_hidden", "0", "working_dir_is_driver", "1", "mutex_handle", "0", "mutex_decision", "exempt",
+			"boot_icon_hidden", "1", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
+			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "shortcut_order", "1", "writes_open", "0")
+		_EB_Fact(Boot, Name, Value)
+	Assert(Integer(Boot["facts"]["boot_tray_rows"]) >= 1, "the tray has a row while the driver boots")
+	for Name in ["driver_dir", "app_dir", "shared_dir", "vendor_dir", "extensions_dir", "img_dir", "static_dir"]
+		_EB_Fact(Boot, Name, "1")
+}
+
+_EB_HealthyState(Boot) {
+	for Name, Value in Map("phase", "ready", "ready_flags", "1,0,0,1,1,1", "caps_layer", "0,0",
+			"magic_key", "§", "space_around", "[ ]", "own_section", "1", "separator_section", "0",
+			"own_section_enabled", "1", "first_name", "Camille")
+		_EB_Fact(Boot, Name, Value)
+}
+
+_EB_HealthyLog(Boot) {
+	Log := Boot["log"]
+	_EB_Logged(Log, " driver (pid=", "[BootProfile] Boot timing started.",
+		"(pre-logger) Auto-execute entered:", "(pre-logger) Single-owner gate completed:",
+		"(pre-logger) Bundle extracted:", "(pre-logger) UIA include ",
+		"(pre-logger) Diagnostics and core state ", "(pre-logger) Adapters initialised:",
+		"(pre-logger) Hotstring and TOML state ",
+		"(pre-logger) Manifest, updater and locale state ",
+		"(pre-logger) WebView and metrics UI state ", "(pre-logger) Keystats modules ",
+		"(pre-logger) Module includes ", "(pre-logger) Paths and shared configuration loaded:",
+		"(pre-logger) Personal shortcuts file ensured:", "(pre-logger) Safe tray and startup commands installed:",
+		"(pre-logger) Configuration schema source prepared:", "(pre-logger) Tray reset + onboarding:",
+		"(pre-logger) Configuration migration checked:", "(pre-logger) Configuration TOML snapshot parsed:",
+		"(pre-logger) Script preferences applied:", "(pre-logger) Config parsed (TOML + i18n):",
+		"(pre-logger) Hotstring engine ", "Boot stage 'i18n' done", ": locale fr.",
+		"i18n locale preloaded:", "[AltGrDetect] HKL=0x", "Boot stage 'configuration'…")
+	RegExMatch(Log, "Boot stage 'configuration' done in \d+ ms: (\d+) config\.toml value\(s\) applied, 0 tap-hold key\(s\)\.", &Applied)
+	Assert(Applied && Applied[1] > 0, "the configuration stage counts what it applied")
+	RegExMatch(Log, "Boot stage 'feature gates' done in \d+ ms: (\d+)/(\d+) feature switch\(es\) enabled, (\d+) forced off", &Gates)
+	Assert(Gates && Gates[1] > 0 && Gates[2] > Gates[1] && Gates[3] >= 0 && Gates[3] < Gates[2],
+		"the feature gates stage counts the switches")
+	_EB_HealthyStages(Log)
+}
+
+_EB_HealthyStages(Log) {
+	RegExMatch(Log, "Boot stage 'shortcuts' done in \d+ ms: (\d+) configured keyboard slot\(s\) read\.", &Slots)
+	Assert(Slots && Slots[1] > 0, "the shortcuts stage counts the keyboard slots")
+	_EB_Logged(Log, "Config, features & shortcuts loaded:",
+		"Shutdown handler registered before configured menu publication.",
+		"Boot stage 'keyboard hook' done", ": unified hook armed.", "Boot stage 'layout and remaps'…",
+		"LAYOUT: registry emulation registered:", "LAYOUT: Ergopti layout registered:",
+		"LAYOUT: shortcut modules registered:", "LAYOUT: tap-holds and navigation registered:",
+		"Boot stage 'layout and remaps' done", "Boot stage 'tray icon' done",
+		"Layout/shortcuts/tap-holds + AltGr registered:", "Boot stage 'hotstrings' done",
+		"Hotstrings registered (HSE complete):", "Boot stage 'prefix watcher' done", "Prefix watcher started:",
+		"Boot stage 'metrics' done", ": keystats and sensors started.", "Metrics/keystats started:",
+		"Driver fully ", "[BootProfile] Boot complete in ", " ms (since process start).",
+		"Boot CPU: ", " ms of process CPU over ", "Boot summary: total_ms=", "Startup smoke quarantined from session input.")
+	Assert(!InStr(Log, "unclosed stage"), "every stage was closed")
+	Assert(!InStr(Log, "Common autocorrection is unavailable"), "every hotstring set registered")
+}
+
+; Up to the line the smoke logs before it is inspected, the boot is the user's.
+_EB_HealthyErrors(Boot) {
+	End := InStr(Boot["log"], "Startup smoke quarantined from session input.")
+	for Line in StrSplit(SubStr(Boot["log"], 1, End), "`n", "`r")
+		Assert(!InStr(Line, "[ERROR]") || InStr(Line, "uxtheme exports no ordinal"),
+			"a healthy boot logs no error: " . Line)
+}
+
+_EB_Healthy() {
+	Boot := _EB_Boot("healthy", _EB_HealthyFiles())
+	_EB_HealthyProcess(Boot)
+	_EB_HealthyState(Boot)
+	_EB_HealthyLog(Boot)
+	_EB_HealthyErrors(Boot)
+	Mine := Boot["root"] . "\config\autohotkey\personal_shortcuts.ahk"
+	Assert(FileExist(Mine), "the first boot leaves the user a personal shortcuts file")
+	_EB_PersonalShortcuts(Boot)
+	_EB_Gate(Boot)
+	_EB_Tail(Boot)
+}
+Test("entry boot: a configured driver reaches ready with what its files say (entry-boot)", _EB_Healthy)

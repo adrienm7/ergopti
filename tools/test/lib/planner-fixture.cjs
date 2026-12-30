@@ -69,6 +69,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.lib', 'paths.cjs'),
 	repoPaths.rel('tools.lib', 'path-literals/names.cjs'),
 	repoPaths.rel('tools.lib', 'path-literals/spelled.cjs'),
+	repoPaths.rel('tools.lib', 'host/merge-bases.cjs'),
 	repoPaths.rel('tools.ci', 'verdicts/job-ledger.cjs'),
 	repoPaths.rel('tools.ci', 'scope/part-plan.cjs'),
 	repoPaths.rel('tools.ci', 'scope/run-level.cjs'),

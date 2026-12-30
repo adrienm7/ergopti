@@ -123,7 +123,7 @@ end)
 
 -- The shared vectors every driver replays, through the expander's own count.
 require("tests.lua.hotstrings.inline_completion_erase_contract").register(helpers,
-	helpers.shared("tests/corpus/hotstrings/inline_completion_erase_vectors.json"),
+	helpers.shared("tests/corpus/hotstrings/inline_completion_erase.cases.json"),
 	function(erase, selected)
 		local Expander = expander_with(selected)
 		local backspaces = Expander.erase_count_for_field(erase)

@@ -60,9 +60,8 @@ public struct Sizes: Equatable, Sendable {
 	private let hand, padHand: Hand
 
 	/// - Parameter screen: The size of the whole screen, as it is held.
-	public init(_ settings: Settings, _ mode: Mode, screen: (width: Double, height: Double)) {
-		// A phone on its side is as wide as an iPad held upright: the least side tells them apart.
-		self.init(settings, mode, isLying: screen.width > screen.height, isUnfolded: min(screen.width, screen.height) >= KeyboardModel.wide)
+	public init(_ settings: Settings, _ mode: Mode, screen: Screen) {
+		self.init(settings, mode, isLying: screen.isLying, isUnfolded: screen.isUnfolded)
 	}
 
 	/// - Parameters:

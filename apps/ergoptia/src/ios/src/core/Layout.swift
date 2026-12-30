@@ -47,7 +47,7 @@ public struct Layout: Sendable {
 	/// The dead keys that open a whole layer rather than add one mark, as the « 1dk » of Ergo-L and others does.
 	private let layers: Set<String>
 	/// The big keys that this layout comes with, or nil for one that every usual board can take.
-	public let big: BigBoard?
+	public private(set) var big: BigBoard?
 	/// Whether a key other than Space writes something with AltGr.
 	public private(set) var hasAltgr: Bool
 
@@ -72,6 +72,16 @@ public struct Layout: Sendable {
 			layout.rows[code] = (0..<Layout.levels).map { $0 < values.count ? values[$0] : nil }
 			if code != Layout.space, layout.rows[code]?[Level.altgr.rawValue] != nil { layout.hasAltgr = true }
 		}
+		return layout
+	}
+
+	/// The layout with the code of braille the user chose, asked for by a board that writes with it.
+	/// - Parameters:
+	///   - id: The code.
+	///   - file: Gives a file of the codes by its name.
+	public func braille(_ id: String, file: (String) throws -> Data) throws -> Layout {
+		var layout = self
+		try layout.big?.read { try BrailleCode(id, file: file) }
 		return layout
 	}
 

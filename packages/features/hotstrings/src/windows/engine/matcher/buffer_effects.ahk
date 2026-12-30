@@ -129,6 +129,7 @@ HS_ApplyEventWordReset(Key, Reason, AtLineStart := false) {
 	_PrefixRevokeIncompleteFragments()
 	if !HSE_WordResetFlagCurrent(Key) {
 		HotstringReminder_CaretMoved()
+		TypographyLayer_Forget()
 		LoggerDebug("HotstringBuffers", "{1}: hotstrings.{2} is off — the word stays open.", Reason, Key)
 		return false
 	}
@@ -190,8 +191,10 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 		Setting := Kind == "arrow" ? ConfigLeaf.ARROW_RESETS_WORD : HS_ShortcutWordResetKey()
 		if !HSE_WordResetFlagCurrent(Setting) {
 			IncompleteContext := _PrefixHasIncompleteFragment()
-			if !IncompleteContext
+			if !IncompleteContext {
+				TypographyLayer_Forget()
 				return { Kind: "kept", Payload: Payload, Setting: Setting }
+			}
 		}
 	}
 

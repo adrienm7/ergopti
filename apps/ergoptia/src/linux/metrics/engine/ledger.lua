@@ -35,6 +35,9 @@
 ---    identity refuses the ledger rather than minting a second one. A store
 ---    recorded before the ledger keeps its "linux-<hostname>" id, so its history
 ---    stays one device; a new store gets a UUID v4 as on macOS and Windows.
+---    The store registers that id before device.json is written: a start that
+---    ended in between left a folder without an identity, or none, and the store
+---    alone knows whose rows it holds. Its id is taken again.
 --- ==============================================================================
 
 local M = {}
@@ -287,7 +290,9 @@ end
 --- Resolves this device's identity under the metrics folder.
 --- @param opts table {
 ---   metrics_dir string, host_signature string, hostname string, os_version string,
----   legacy_registered fun(id:string):boolean|nil, random_bytes fun(n):string|nil,
+---   legacy_registered fun(id:string):boolean|nil,
+---   recorded_id fun(signature:string):string|nil, the id the store holds this host's rows under,
+---   random_bytes fun(n):string|nil,
 ---   now_ts string, list fun(path):table|nil,string, read fun(path):string|nil,string }
 --- @return table|nil identity { device_id, name, os, os_version, host_signature, created_at, schema_version }
 --- @return boolean|string created_or_reason True when this identity is new; the refusal otherwise.
@@ -298,12 +303,12 @@ function M.resolve_identity(opts)
 	local by_root = opts.metrics_dir .. "/by_device"
 	local entries, list_error = opts.list(by_root)
 	if entries == nil then return nil, "cannot list " .. by_root .. ": " .. tostring(list_error) end
-	local names = {}
+	local identified = {}
 	for _, entry in ipairs(entries) do
 		if entry.kind == "directory" then
-			names[entry.name] = true
 			local raw, status = opts.read(by_root .. "/" .. entry.name .. "/device.json")
 			if status ~= "absent" then
+				identified[entry.name] = true
 				if status ~= "ok" then return nil, "a device identity is unreadable: " .. entry.name end
 				local ok, obj = pcall(Json.decode, raw)
 				if not ok or type(obj) ~= "table" or type(obj.device_id) ~= "string" or obj.device_id == ""
@@ -320,9 +325,11 @@ function M.resolve_identity(opts)
 		end
 	end
 	local legacy = LEGACY_PREFIX .. opts.hostname
-	local device_id
-	if M.is_device_id(legacy) and not names[legacy] and opts.legacy_registered(legacy) == true then
+	local recorded, device_id = opts.recorded_id(opts.host_signature), nil
+	if M.is_device_id(legacy) and not identified[legacy] and opts.legacy_registered(legacy) == true then
 		device_id = legacy
+	elseif M.is_device_id(recorded) and not identified[recorded] then
+		device_id = recorded
 	else
 		local bytes = opts.random_bytes(16)
 		if type(bytes) ~= "string" or #bytes ~= 16 then return nil, "no random bytes for a device id" end

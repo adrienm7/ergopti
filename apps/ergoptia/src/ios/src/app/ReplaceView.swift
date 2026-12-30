@@ -37,7 +37,7 @@ struct ReplaceView: View {
 		let rest = changes.count - ReplaceView.shown
 		NavigationStack {
 			List {
-				Section { PreviewView(settings: drawn, mode: model.mode).listRowInsets(EdgeInsets()) }
+				Section { PreviewView(settings: drawn, mode: model.mode, screen: model.screen).listRowInsets(EdgeInsets()) }
 				Section {
 					if changes.isEmpty { Text(Texts.Backup.same) }
 					ForEach(changes.prefix(ReplaceView.shown), id: \.self) { Text($0) }

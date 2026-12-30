@@ -18,7 +18,7 @@ import number_row_current_network_causal as network
 import number_row_native_causal as core
 
 TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
-TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
+TEST_BLOB = "157fee6c27d9640325db55bee2a404ecc39fcc53"
 BASE = REPOSITORY / "tools/diagnostics/fixtures/number-row-native-causal"
 NETWORK = REPOSITORY / "tools/diagnostics/fixtures/number-row-current-network"
 CURRENT = REPOSITORY / "tools/diagnostics/fixtures/number-row-current-test"
@@ -128,7 +128,7 @@ class CurrentFixtureControls(unittest.TestCase):
         received = {
             "schema": 1,
             "role": "independently-reviewed-complete-current-carbon-local-inputs",
-            "roster_sha256": "e5fef4b6c458209b0b08600c8d33dd08750278719ae85f2d21441143e24c5034",
+            "roster_sha256": "4d742b2c7c9708096d8705c76808601b4cb2d86d6f0ee7c99d6caaa588c1d0e2",
             "published_source_commit": "c" * 40,
             "source_review_sha256": "e" * 64,
             "test_source_approval_sha256": test_sha,

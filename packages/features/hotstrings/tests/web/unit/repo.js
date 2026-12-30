@@ -44,7 +44,7 @@ function repositoryRoot() {
 
 // Anchored at the root package.json, so its `#paths` import names the resolver.
 const require = createRequire(path.join(repositoryRoot(), 'package.json'));
-const repoPaths = require('#paths');
+export const repoPaths = require('#paths');
 
 /** The generator, as CommonJS. */
 export const generator = require(repoPaths.abs('tools.build', 'gen-hotstrings-web-catalogue.cjs'));

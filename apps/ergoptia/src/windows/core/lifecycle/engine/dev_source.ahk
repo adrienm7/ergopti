@@ -180,7 +180,12 @@ DevSource_GitDir(Root) {
 	if !RegExMatch(FileRead(DotGit, "UTF-8"), "m)^gitdir:[ \t]*(.+?)[ \t\r]*$", &Match)
 		throw Error("The .git file of the developer clone names no gitdir: " . DotGit)
 	GitDir := StrReplace(Match[1], "/", "\")
-	if !RegExMatch(GitDir, "^(?:[A-Za-z]:\\|\\\\)")
+	; « /home/me/repo » starts at the root of the clone's drive, as Windows reads it: Git
+	; writes that in a worktree made on Linux, where Wine then runs the driver.
+	SplitPath(Root, , , , , &Drive)
+	if SubStr(GitDir, 1, 1) == "\" && SubStr(GitDir, 2, 1) != "\"
+		GitDir := Drive . GitDir
+	else if !RegExMatch(GitDir, "^(?:[A-Za-z]:\\|\\\\)")
 		GitDir := Root . "\" . GitDir
 	if !InStr(FileExist(GitDir), "D")
 		throw Error("The gitdir of the developer clone does not exist: " . GitDir)

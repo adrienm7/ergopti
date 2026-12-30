@@ -592,7 +592,7 @@ function main() {
 			'{tools.lib}/ios-app.cjs',
 			'{tools.lib}/drivers/script-source.cjs',
 			'{tools.lint}/format.cjs',
-			'{ergoptia.shared}/tests/corpus/hotstrings/vectors.json',
+			'{ergoptia.shared}/tests/corpus/hotstrings/matcher.cases.json',
 			'{tools.test}/run-js-suite.cjs',
 			'{tools.test}/test-npm-aliases-match-the-suite.cjs',
 			'{tools.test}/test-ci-pipeline-wiring.cjs'

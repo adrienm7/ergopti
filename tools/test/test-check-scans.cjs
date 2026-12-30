@@ -28,6 +28,7 @@ const { spawnSync } = require('node:child_process');
 const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
+const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
 
 const record = Scans.readRecord();
@@ -272,6 +273,41 @@ assert.deepEqual(
 	[program, ...loaded],
 	'one record leaves nothing to a second'
 );
+// Two branches that took each other in have two merge bases: what either holds is not new, and
+// what neither holds still is.
+withScratchRepository(({ root, git, write, commit }) => {
+	const load = (...names) =>
+		names.map((name) => `const ${name} = require('./${name}.cjs');\n`).join('');
+	write('place/one.cjs', '');
+	write('place/two.cjs', '');
+	const start = commit('start');
+	const side = (script, name) => {
+		git('checkout', '-q', '--detach', start);
+		write(`place/${script}.cjs`, load(name));
+		write(`place/${name}.cjs`, '');
+		return commit(name);
+	};
+	const [left, right] = [side('one', 'a'), side('two', 'b')];
+	const join = (first, second) => {
+		git('checkout', '-q', '--detach', first);
+		git('merge', '-q', '--no-edit', second);
+		return git('rev-parse', 'HEAD');
+	};
+	git('update-ref', 'refs/remotes/origin/dev', join(left, right));
+	join(right, left);
+	assert.equal(git('merge-base', '--all', 'HEAD', 'origin/dev').split('\n').length, 2);
+	write('place/one.cjs', load('a', 'fresh'));
+	write('place/fresh.cjs', '');
+	commit('fresh');
+	write('place/untracked.cjs', '');
+	const held = ['a', 'b', 'one', 'two'].map((name) => `place/${name}.cjs`);
+	const beside = Modules.addedBeside(undefined, root);
+	assert.deepEqual([...beside.keys()], ['place/fresh.cjs', 'place/untracked.cjs']);
+	assert.deepEqual(beside.get('place/fresh.cjs'), held);
+	const added = Modules.createAddedModules(undefined, root);
+	assert.deepEqual(added('place/one.cjs'), ['place/fresh.cjs']);
+	assert.deepEqual(added('place/two.cjs'), []);
+});
 // So is no entry of this branch, or the guard of the whole suite says it much later.
 const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
 const lacking = checks.flatMap((check) =>

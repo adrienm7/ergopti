@@ -152,7 +152,7 @@
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
 					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
@@ -167,7 +167,7 @@
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
 					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": ["braille", "six points", "perkins", "accessibilité", "abrégé", "intégral"]
 				}
@@ -665,7 +665,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -1087,14 +1087,14 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": ["learn", "vocabulary", "personal"]
 				},
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": ["apprentissage", "vocabulaire", "personnel"]
 				}
@@ -1977,8 +1977,8 @@
 				"ios": {
 					"state": "done",
 					"note": {
-						"en": "On an iPad.",
-						"fr": "Sur un iPad."
+						"en": "On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.",
+						"fr": "Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai."
 					}
 				}
 			},
@@ -2640,8 +2640,6 @@
 					"physicalPick",
 					"physicalCaps",
 					"physicalShortcuts",
-					"shortcuts",
-					"slot:shortcuts",
 					"slot:keyboards",
 					"slot:system"
 				]
@@ -2665,13 +2663,13 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": ["bluetooth", "usb", "physical keyboard"]
 				},
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": ["bluetooth", "usb", "clavier physique"]
 				}
 			}
@@ -2713,6 +2711,87 @@
 					"summary": "Sur un vrai clavier relié au téléphone, les lettres sous les doigts servent de Ctrl, Alt ou Maj quand elles restent appuyées.",
 					"details": "D’un appui court, elles restent des lettres. La durée du maintien et l’ordre se règlent. C’est coupé au départ.",
 					"keywords": ["home row", "modificateurs", "bluetooth"]
+				}
+			}
+		},
+		{
+			"id": "phone-physical-shortcuts",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["shortcuts", "slot:shortcuts", "sequencesTap", "sequencesNext", "slot:sequences"]
+			},
+			"systems": {
+				"windows": {
+					"see": "shortcut-sequences"
+				},
+				"macos": {
+					"see": "shortcut-sequences"
+				},
+				"linux": {
+					"see": "shortcut-sequences"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_real_keyboard"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Shortcuts of your own, on a phone too",
+					"summary": "On a real keyboard, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
+					"details": "It opens an application, writes a text, runs a workflow. Two modifiers pressed and released together count too. While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
+					"example": "Ctrl + K, then S: everything is selected.",
+					"keywords": ["shortcuts", "sequence", "double tap", "bluetooth"]
+				},
+				"fr": {
+					"name": "Des raccourcis personnels, sur téléphone aussi",
+					"summary": "Sur un vrai clavier, Ctrl ou Alt et une touche, un double appui ou une suite de touches lancent une action.",
+					"details": "L’action ouvre une application, écrit un texte, lance un workflow. Deux modificateurs appuyés puis relâchés ensemble comptent aussi. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
+					"example": "Ctrl + K, puis S : tout est sélectionné.",
+					"keywords": ["raccourcis", "séquence", "double appui", "bluetooth"]
+				}
+			}
+		},
+		{
+			"id": "phone-workflows",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "workflows"
+				},
+				"macos": {
+					"see": "workflows"
+				},
+				"linux": {
+					"see": "workflows"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Several steps in one gesture",
+					"summary": "Write, wait, copy, open an application, repeat: the steps follow one another from a gesture, a key or a shortcut.",
+					"details": "The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.",
+					"example": "One slide on a key writes a greeting, the copied name and a signature.",
+					"keywords": ["automation", "macro", "steps", "workflow"]
+				},
+				"fr": {
+					"name": "Plusieurs étapes en un seul geste",
+					"summary": "Écrire, attendre, copier, ouvrir une application, répéter : les étapes s’enchaînent par un geste ou une touche.",
+					"details": "Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.",
+					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
+					"keywords": ["automatisation", "macro", "étapes", "workflow"]
 				}
 			}
 		},

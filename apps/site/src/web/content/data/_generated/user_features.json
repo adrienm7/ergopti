@@ -693,7 +693,8 @@
 						"fr": "Code"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -717,7 +718,7 @@
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
 					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
@@ -732,7 +733,7 @@
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
 					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": [
 						"braille",
@@ -1238,7 +1239,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -1259,7 +1260,8 @@
 						"fr": "Apprendre où se posent les doigts"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2817,7 +2819,8 @@
 						"fr": "Hotstrings dans les champs sans aide"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -4280,7 +4283,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4291,7 +4294,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -5429,7 +5432,8 @@
 						"fr": "Agir sur le texte sélectionné"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -5644,7 +5648,8 @@
 						"fr": "Listes : majuscule comme la ligne d’avant"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -6416,7 +6421,8 @@
 						"fr": "Laisser les mots épelés lentement"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -6437,7 +6443,8 @@
 						"fr": "Proposer deux mots en un seul"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7315,7 +7322,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -7336,7 +7343,8 @@
 						"fr": "Espace insécable avant ? ! : ;"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7346,7 +7354,8 @@
 						"fr": "Espace insécable avant une unité"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -9143,9 +9152,9 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "other",
 					"reason": null,
-					"see": null,
+					"see": "phone-gestures",
 					"note": null
 				}
 			},
@@ -9233,12 +9242,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-physical-shortcuts",
 					"note": null
 				},
 				"ios": {
@@ -9661,6 +9667,92 @@
 			}
 		},
 		{
+			"id": "phone-workflows",
+			"module": "packages/features/touch-keyboard",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "A phone lets no keyboard act on its other applications.",
+						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Several steps in one gesture",
+					"summary": "Write, wait, copy, open an application, repeat: the steps follow one another from a gesture, a key or a shortcut.",
+					"details": "The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.",
+					"example": "One slide on a key writes a greeting, the copied name and a signature.",
+					"keywords": [
+						"automation",
+						"macro",
+						"steps",
+						"workflow"
+					]
+				},
+				"fr": {
+					"name": "Plusieurs étapes en un seul geste",
+					"summary": "Écrire, attendre, copier, ouvrir une application, répéter : les étapes s’enchaînent par un geste ou une touche.",
+					"details": "Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.",
+					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
+					"keywords": [
+						"automatisation",
+						"macro",
+						"étapes",
+						"workflow"
+					]
+				}
+			}
+		},
+		{
 			"id": "workflows",
 			"module": "packages/features/workflows",
 			"category": "control",
@@ -9691,12 +9783,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-workflows",
 					"note": null
 				},
 				"ios": {
@@ -9858,12 +9947,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-physical-shortcuts",
 					"note": null
 				},
 				"ios": {
@@ -12270,16 +12356,6 @@
 					"systems": [
 						"android"
 					]
-				},
-				{
-					"id": "shortcuts",
-					"name": {
-						"en": "Shortcuts to an action",
-						"fr": "Activer"
-					},
-					"systems": [
-						"android"
-					]
 				}
 			],
 			"repeated": {
@@ -12291,7 +12367,7 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -12301,7 +12377,7 @@
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -13325,8 +13401,8 @@
 					"reason": null,
 					"see": null,
 					"note": {
-						"en": "On an iPad.",
-						"fr": "Sur un iPad."
+						"en": "On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.",
+						"fr": "Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai."
 					}
 				}
 			},
@@ -13615,6 +13691,123 @@
 					"keywords": [
 						"home row",
 						"modificateurs",
+						"bluetooth"
+					]
+				}
+			}
+		},
+		{
+			"id": "phone-physical-shortcuts",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS never gives the keys of a computer keyboard to an added keyboard.",
+						"fr": "iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "shortcuts",
+					"name": {
+						"en": "Shortcuts to an action",
+						"fr": "Activer"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sequencesTap",
+					"name": {
+						"en": "Between two quick presses, at most",
+						"fr": "Entre deux appuis rapides, au plus"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sequencesNext",
+					"name": {
+						"en": "Wait for the next key",
+						"fr": "Attendre la touche suivante"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Shortcuts of your own, on a phone too",
+					"summary": "On a real keyboard, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
+					"details": "It opens an application, writes a text, runs a workflow. Two modifiers pressed and released together count too. While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
+					"example": "Ctrl + K, then S: everything is selected.",
+					"keywords": [
+						"shortcuts",
+						"sequence",
+						"double tap",
+						"bluetooth"
+					]
+				},
+				"fr": {
+					"name": "Des raccourcis personnels, sur téléphone aussi",
+					"summary": "Sur un vrai clavier, Ctrl ou Alt et une touche, un double appui ou une suite de touches lancent une action.",
+					"details": "L’action ouvre une application, écrit un texte, lance un workflow. Deux modificateurs appuyés puis relâchés ensemble comptent aussi. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
+					"example": "Ctrl + K, puis S : tout est sélectionné.",
+					"keywords": [
+						"raccourcis",
+						"séquence",
+						"double appui",
 						"bluetooth"
 					]
 				}
@@ -16294,11 +16487,13 @@
 						"unbroken-spaces",
 						"coarse-words",
 						"words-of-a-country",
+						"phone-workflows",
 						"typing-statistics",
 						"private-statistics",
 						"speed-display",
 						"unfolded-screen",
 						"phone-home-row",
+						"phone-physical-shortcuts",
 						"phone-two-role-keys",
 						"spoken-keys",
 						"phone-settings-search"

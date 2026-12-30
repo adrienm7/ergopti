@@ -50,8 +50,7 @@ end
 local function with_scope(body, initial)
 	local loaded = {}
 	for name, value in pairs(package.loaded) do loaded[name] = value end
-	local directory = string.format("%s/ergopti_dynamic_scope_%d_%d",
-		(os.getenv("TMPDIR") or "/tmp"):gsub("/+$", ""), os.time(), math.random(100000, 999999))
+	local directory = require("tests.lua.core.scratch_path").new("dynamic_scope")
 	assert(os.execute("mkdir -p '" .. directory .. "'"))
 	local ok, err = pcall(function()
 		for _, name in ipairs({ "hotstrings.engine.matcher.preferences", "hotstrings.engine.dynamic.scope",

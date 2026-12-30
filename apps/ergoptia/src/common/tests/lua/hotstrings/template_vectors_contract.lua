@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Template Vectors Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/template_vectors.json through the
+--- Replays common/tests/corpus/hotstrings/template.cases.json through the
 --- shared Lua template engine (common/hotstrings/engine/template/): every parse
 --- vector must give its load-time verdict (valid, or the closed refusal reason
 --- with its position and offending name) and every render vector its operation
@@ -60,7 +60,7 @@ end
 
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
---- @param corpus_path string Absolute path of template_vectors.json.
+--- @param corpus_path string Absolute path of template.cases.json.
 --- @param registry_path string Absolute path of template_variables.json.
 --- @param driver string The driver's name, for the case titles.
 function M.register(helpers, corpus_path, registry_path, driver)

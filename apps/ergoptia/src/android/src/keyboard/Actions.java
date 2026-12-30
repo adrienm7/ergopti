@@ -165,9 +165,13 @@ final class Actions {
 		return s.isEmpty() ? null : s;
 	}
 
-	/** Opens what the user gave to an action: an application, or a link. */
-	static void open(Context k, String id, String given) {
-		open(k, id.equals(Needs.APP) ? Needs.opening(k, given) : new Intent(Intent.ACTION_VIEW, Needs.link(given)));
+	/** Opens what the user gave to an action, an application or a link; whether it did. */
+	static boolean open(Context k, String action) {
+		String given = Needs.given(action);
+		return open(
+			k,
+			Needs.id(action).equals(Needs.APP) ? Needs.opening(k, given) : new Intent(Intent.ACTION_VIEW, Needs.link(given))
+		);
 	}
 
 	/** Runs one action of IDS but CapsWord and those of keys(), which the keyboard holds; `word` is the word before the cursor. */
@@ -212,12 +216,14 @@ final class Actions {
 	}
 
 	/** @param i What to open; null for an application that is gone. */
-	private static void open(Context k, Intent i) {
+	private static boolean open(Context k, Intent i) {
 		try {
 			if (i == null) throw new android.content.ActivityNotFoundException();
 			k.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+			return true;
 		} catch (android.content.ActivityNotFoundException e) {
 			android.widget.Toast.makeText(k, Shared.Texts.ACTIONS_NOBODY_CAN, android.widget.Toast.LENGTH_SHORT).show();
+			return false;
 		}
 	}
 }

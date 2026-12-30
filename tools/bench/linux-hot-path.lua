@@ -111,10 +111,9 @@ do
 			kh.set_remapper(Engine.new({ keys = keys, tap_min_ms = 0, lone_tap_max_ms = 0, one_shot_timeout_ms = 2000 }),
 				function() end)
 		end
-		local emitted = 0
 		collectgarbage("collect"); collectgarbage("stop")
 		local heap0, cpu0, forks0 = collectgarbage("count"), os.clock(), forks
-		kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,
+		kh._test_drive(events, { onEmitRaw = function() return true end,
 			onChar = function() end }, true)
 		local cpu, heap = os.clock() - cpu0, collectgarbage("count") - heap0
 		collectgarbage("restart")

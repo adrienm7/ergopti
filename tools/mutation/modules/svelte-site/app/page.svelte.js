@@ -9,7 +9,7 @@
  * ==============================================================================
  */
 
-import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import { createRawSnippet, mount, unmount } from 'svelte';
 
 const host = globalThis.__siteHosts['0'];
 let props = $state.raw({});
@@ -22,19 +22,11 @@ const live = new Proxy(
 		get: (target, name) => props[name],
 		has: (target, name) => name in props,
 		ownKeys: () => Reflect.ownKeys(props),
-		set(target, name, value) {
-			props = { ...props, [name]: value };
-			return true;
-		},
-		getOwnPropertyDescriptor: (target, name) =>
-			name in props
-				? {
-						configurable: true,
-						enumerable: true,
-						get: () => props[name],
-						set: (value) => (props = { ...props, [name]: value })
-					}
-				: undefined
+		// Svelte asks it of the props a component binds, for the way to write them back.
+		getOwnPropertyDescriptor: (target, name) => ({
+			configurable: true,
+			set: (value) => (props = { ...props, [name]: value })
+		})
 	}
 );
 
@@ -53,7 +45,6 @@ globalThis.__site = {
 	/** Set by the entry of the bundle once every module has run. */
 	component: undefined,
 	modules: undefined,
-	flush: flushSync,
 	snippet: (html) => createRawSnippet(() => ({ render: () => html })),
 	recorder:
 		(name, result) =>
@@ -68,25 +59,19 @@ globalThis.__site = {
 			props: live,
 			...(context && { context: new Map(Object.entries(context)) })
 		});
-		flushSync();
 	},
 	update(changes) {
 		props = { ...props, ...changes };
-		flushSync();
 	},
 	props: () => readable(props),
 	unmount() {
-		const gone = unmount(mounted);
-		flushSync();
-		return gone;
+		unmount(mounted);
 	},
 	setPage(page) {
 		host.page = page;
 		host.onPage?.(page);
-		flushSync();
 	},
 	navigate(navigation, moment) {
 		for (const listener of host.listeners?.[moment] ?? []) listener(navigation);
-		flushSync();
 	}
 };

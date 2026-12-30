@@ -552,6 +552,14 @@
 			"repro": "npm run test:linux-published-updaters",
 			"platforms": ["linux"],
 			"requires": ["lua"]
+		},
+		{
+			"id": "js-corpus-tree-pack",
+			"ordinal": 1474,
+			"name": "corpus characters, pairs and triples read back unchanged and in order",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-corpus-tree-pack.cjs"],
+			"repro": "npm run test:corpus-tree-pack"
 		}
 	]
 }
