@@ -31,6 +31,7 @@ _LSDF_Readers() {
 	for Row in [["n", -3], ["f", 0.25], ["tail", 7], ["s", 9], ["absent", 9]]
 		AssertEqual(Row[2], _LLMD_GetNumber(Raw, Row[1], 9), "number " . Row[1])
 	AssertTrue(_LLMD_GetNumber(Raw, "n") is Integer, "a number is no text")
+	AssertEqual("0.0", String(_LLMD_GetNumber('{"k": -0.0}', "k")), "a zero is shown without a sign")
 	for Row in [["t", true, false], ["b", false, true], ["n", true, true], ["absent", false, false]]
 		AssertEqual(Row[2], _LLMD_GetBool(Raw, Row[1], Row[3]), "boolean " . Row[1])
 	for Row in [["l", "alt,ctrl"], ["z", ""], ["s", "none"], ["absent", "none"]]

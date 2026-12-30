@@ -12,7 +12,9 @@
 #Requires AutoHotkey v2.0
 
 for _LNKV_Row in [["mode", "the number row has three choices"], ["rows", "ten digit keys are bound whole"],
-	["issuance", "a frame needs the current layout"], ["custody", "a frame needs the owner of the registered rows"],
+	["issuance", "a frame needs the current layout"], ["controlled", "a controlled table answers without a library"],
+	["early", "an early frame follows the library that loads"],
+	["custody", "a frame needs the owner of the registered rows"],
 	["captured", "the number row is captured once"], ["sealed", "a candidate changed while it is read is refused"],
 	["selected", "no step follows a changed layout"], ["completed", "a recipe identity serves once"],
 	["extended", "an extended key keeps its code"], ["neighbour", "a digit binding takes its own key only"], ["closed", "a scope closes once"]]

@@ -14,11 +14,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import { childFile } from '../../../../mutation/ahk-child.cjs';
 import { AhkLane, capStages, stagesOf } from '../../../../mutation/ahk-lane.cjs';
 import { listFunctions } from '../../../../mutation/ahk-syntax.cjs';
 import { digest } from '../../../../mutation/digest.cjs';
 import { skip, withClock, withWine } from './lib/fake-wine.js';
 import { saying } from './lib/said.js';
+import { inFolder } from './lib/suite.js';
 
 const named = (name, ms = 1) => ({ file: `s/unit/${name}.ahk`, test: name, ms });
 const names = (stages) => stages.map((stage) => stage.map(({ test: name }) => name).join('+'));
@@ -303,3 +305,83 @@ test('the lane ends with its reports and closes its desktops', async () => {
 	const { lines } = await saying(() => lane.dispose());
 	assert.deepEqual([lines, closed], [['unfit tests', 'red files'], ['closed']]);
 });
+
+/** Whether a test proves a kill, by what it gives without the mutant and with it, and what ran. */
+async function proved({ clean = 'pass', state = 'killed', states = [state], at = '1', roots }) {
+	const written = [];
+	const told = [];
+	const lane = laneOver({
+		roots,
+		tree: { write: (worker, paths, text) => written.push(text), mend: () => written.push('mended') }
+	});
+	const asked = [];
+	lane.launch = async (worker, stage) => {
+		asked.push([worker, names([stage])[0]]);
+		return { tests: stage.map(({ test: name }) => ({ test: name, status: clean })), ms: 7 };
+	};
+	lane.judgeStage = async (worker, stage, expected) => {
+		asked.push([
+			worker,
+			names([stage])[0],
+			[...expected.names].join(),
+			expected.ms,
+			written.at(-1)
+		]);
+		const child = roots && childFile(roots[worker]);
+		told.push(child && fs.existsSync(child) ? fs.readFileSync(child, 'utf8') : null);
+		return { state: states.length > 1 ? states.shift() : states[0] };
+	};
+	const mutant = { ...mutantAt(at), end: SOURCE.indexOf(at) + at.length, replacement: '9' };
+	const verdict = await lane.batches.prove(3, mutant, TESTS.one);
+	return { verdict, asked, written, told, lane, mutant };
+}
+
+test('a batch kill is proved by its test alone, over the changed source', async () => {
+	const changed = SOURCE.replace('1', '9');
+	const { verdict, asked, written, lane, mutant } = await proved({});
+	assert.equal(verdict, true);
+	assert.deepEqual(asked, [
+		[3, 'one'],
+		[3, 'one', 'one', 7, changed]
+	]);
+	assert.deepEqual(written, [changed, SOURCE, 'mended'], 'the source is put back');
+	await lane.batches.prove(3, mutant, TESTS.one);
+	assert.equal(asked.length, 3, 'a test shows once that it passes alone');
+});
+
+test('a test that passes with the mutant alone, or only judges in company, proves nothing', async () => {
+	assert.equal((await proved({ state: 'lost' })).verdict, true, 'red as the process ended');
+	for (const state of ['survived', 'timeout'])
+		assert.equal((await proved({ state })).verdict, false, state);
+	const company = await proved({ clean: 'fail' });
+	assert.deepEqual([company.verdict, company.asked.length], [false, 1]);
+});
+
+test('the kill a verdict names is proved by that test, and by none that is gone', async () => {
+	const lane = laneOver();
+	const asked = [];
+	lane.prove = async (worker, mutant, test) => asked.push([worker, mutant, test]) > 0;
+	const { file, test: name } = TESTS.two;
+	assert.equal(await lane.proveKill(2, 'mutant', { file, test: name }), true);
+	assert.equal(await lane.proveKill(2, 'mutant', { file, test: 'gone' }), false);
+	assert.equal(await lane.proveKill(2, 'mutant', { file: 'gone.ahk', test: name }), false);
+	assert.deepEqual(asked, [[2, 'mutant', TESTS.two]]);
+});
+
+test('a change that leaves no valid script is proved switched on in the woven source', () =>
+	inFolder(async (folder) => {
+		const roots = [null, null, null, folder];
+		const { verdict, written, told } = await proved({ states: ['invalid', 'killed'], roots });
+		assert.equal(verdict, true);
+		const [changed, back, , woven, again] = written;
+		assert.deepEqual([changed, back, again], [SOURCE.replace('1', '9'), SOURCE, SOURCE]);
+		assert.match(woven, /MutationSwitch/);
+		assert.equal(told[0], null, 'the changed source stands alone first');
+		assert.match(told[1], /static Mutant := 1, Log := ""/);
+		assert.deepEqual(fs.readdirSync(folder), [], 'no child is told of it any more');
+		const alive = await proved({ states: ['invalid', 'survived'], roots });
+		assert.equal(alive.verdict, false);
+		// A function's name has no place where it could be switched on.
+		const apart = await proved({ state: 'invalid', at: 'Two', roots });
+		assert.deepEqual([apart.verdict, apart.told.length], [false, 1]);
+	}));

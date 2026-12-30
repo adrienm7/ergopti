@@ -41,6 +41,7 @@ _MFE_PortSource() {
 		AssertFalse(Flow.MenuIntent == Menu, "the captured intent is a copy")
 		Aux.Generation := 6
 		AssertEqual(false, Flow._Current(), "the auxiliary generation is captured too")
+		AssertEqual("withdrawn", Flow._Currency(), "and its change is a withdrawal, not a held file")
 		Aux.Generation := 5, Flow.Runtime.Owned := true, Flow.Target := Map("origin", "o"), Flow.StartedTick := 1000
 		Flow.Timer.Call()
 		AssertEqual(1, Rig.Runtime.Observes, "its timer runs its poll")
@@ -74,6 +75,21 @@ _MFE_NativeCase() {
 	_MFE_WithTimers((Timers) => _NBP_WithBoot(_MFE_Native))
 }
 Test("managed flow edges: a real construction on ARM, without a relay or a menu", _MFE_NativeCase)
+
+_MFE_ReadyFollowsMenu(Path, Lines) {
+	global _LLM_Menu
+	Flow := OllamaManagedBootstrap("", 7401, 0, 0)
+	try {
+		Flow.Ready := true
+		AssertEqual("current", Flow._Currency())
+		_LLM_Menu["model"] := "another-model"
+		AssertEqual("withdrawn", Flow._Currency(), "another model chosen in the menu")
+	} finally Flow.Cancel()
+}
+_MFE_ReadyFollowsMenuCase() {
+	_NBP_WithBoot(_MFE_ReadyFollowsMenu)
+}
+Test("managed flow edges: a ready runtime is withdrawn when the menu changes", _MFE_ReadyFollowsMenuCase)
 
 _MFE_BoundedReads(Path, Lines) {
 	Reads := Map()
@@ -225,15 +241,15 @@ Test("managed flow edges: a poll logs no save that was not held", _NBF_With.Bind
 
 _MFE_TickEnded() {
 	global _LLM_Deps_State, _LLM_Deps_Checking
-	; A failed flow is ended by _Fail, once the failure is told (failure-poll-race).
-	for Name, Ends in Map("Cancelled", true, "Failed", false) {
+	; While _Fail still tells the failure, the poll waits (failure-poll-race).
+	for Name in ["Cancelled", "Failed"] {
 		Rig := _NBF_Rig()
 		try {
 			Rig.Launch()
 			Rig.Flow.%Name% := true, _LLM_Deps_State := "checking"
 			Rig.Flow._Tick()
-			AssertEqual(Ends, Rig.Flow.Cancelled, Name)
-			AssertEqual(Ends ? 1 : 0, Rig.Runtime.Stops, Name . ": its runtime is stopped by whoever ends it")
+			AssertTrue(Rig.Flow.Cancelled, Name)
+			AssertEqual(1, Rig.Runtime.Stops, Name . ": its runtime is stopped")
 			AssertEqual("checking", _LLM_Deps_State, Name . ": an ended flow is not a declined one")
 			AssertEqual(true, _LLM_Deps_Checking)
 		} finally Rig.Close()

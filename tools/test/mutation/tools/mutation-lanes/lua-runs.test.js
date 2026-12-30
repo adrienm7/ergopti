@@ -221,6 +221,16 @@ test('a file red without any mutant kills none, and is asked once', { skip }, ()
 	})
 );
 
+test('files stopped before any of them started are doubted together', { skip }, () => {
+	const deaf = 'if io.open(arg[1]:match("=(.*)$")):read("a"):find("test_b") then os.exit(1) end';
+	return withRunner(deaf, { test_a: '', test_b: '', test_c: '' }, async ({ lane, names }) => {
+		const { said } = await toldJudge(lane, names);
+		assert.deepEqual(said, [
+			`  not believed, ${names[1]}, ${names[2]}: fails without any mutant too`
+		]);
+	});
+});
+
 test('a file red once on the unchanged source still kills what it notices', { skip }, () => {
 	const unlucky = `if dofile("mod.lua") == 2 then error("noticed") end
 ${ONCE}`;
