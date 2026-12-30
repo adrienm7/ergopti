@@ -49,7 +49,7 @@ const LEFT_OUT = [
 	['**/xkb_generation/tests/**', 'run-xkb-python-tests.cjs starts it'],
 	['**/xkb_installation/**', 'run-xkb-python-tests.cjs starts it'],
 	['{tools.test}/python-network/**', 'run-python-network-tests.cjs starts it with its needs'],
-	['{tools}/diagnostics/hs274_*', 'run-hs274-diagnostics-tests.cjs starts it with its needs'],
+	['{tools}/diagnostics/**/hs274_*', 'run-hs274-diagnostics-tests.cjs starts it with its needs'],
 	['{ai.package}/src/macos/data/test_*', 'test:model-hw-calc starts the copy of the application'],
 	[
 		'{tools.test}/linux_uninstall_transaction_test.py',

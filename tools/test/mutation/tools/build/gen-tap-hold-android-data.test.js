@@ -40,14 +40,14 @@ function generator({ resolved, main = false, preset } = {}) {
 				mkdirSync: (folder, options) => written.push([folder, options.recursive]),
 				writeFileSync: (file, text) => written.push([file, text])
 			},
-			'../lib/layouts/keymap-layers.cjs': {
+			'../../lib/layouts/keymap-layers.cjs': {
 				...Layers,
 				loadLayers: (text, platform, context) => {
 					asked.push(platform);
 					return resolved ?? Layers.loadLayers(text, platform, context);
 				}
 			},
-			'./gen-tap-hold-web-data.cjs': {
+			'../site/gen-tap-hold-web-data.cjs': {
 				...real.exports,
 				collect: () => ({ ...real.exports.collect(), ...(preset && { preset }) })
 			}

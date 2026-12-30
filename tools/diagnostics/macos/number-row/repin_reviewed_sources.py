@@ -30,19 +30,21 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "lib" / "_g
 from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tests"))
-HERE = rel("tools", "diagnostics") + "/"
-FROZEN = HERE + "fixtures/"
+DIAGNOSTICS = rel("tools", "diagnostics") + "/"
+HERE = DIAGNOSTICS + "macos/number-row/"
+TESTS = HERE + "tests/"
+FROZEN = DIAGNOSTICS + "fixtures/"
 NETWORK = HERE + "number_row_current_network_causal.py"
 CURRENT_TEST = HERE + "number_row_current_test_causal.py"
-SOFTWARE_CONTROLS = HERE + "run_installed_sdk_software_controls.py"
+SOFTWARE_CONTROLS = DIAGNOSTICS + "macos/processes/run_installed_sdk_software_controls.py"
 
 # The pinned sources of the number-row chain, each after the sources it pins.
 NUMBER_ROW_ORDER = (
-    HERE + "tis_evidence_transport.cjs",
+    DIAGNOSTICS + "macos/xctest/tis_evidence_transport.cjs",
     HERE + "keyboard_geometry_xctest_receipt.py",
-    HERE + "test_number_row_native_causal.py",
+    TESTS + "test_number_row_native_causal.py",
     HERE + "number_row_native_causal.py",
-    HERE + "test_number_row_source_composition.py",
+    TESTS + "test_number_row_source_composition.py",
     HERE + "generate_number_row_source_composition.py",
     HERE + "prepare_number_row_native_causal.py",
     NETWORK,
@@ -50,10 +52,10 @@ NUMBER_ROW_ORDER = (
 # The files that hold a pin of that chain and that nothing pins.
 NUMBER_ROW_HOLDERS = (
     CURRENT_TEST,
-    HERE + "test_number_row_current_network_companion.py",
-    HERE + "number_row_source_gate_git_mutation_test.py",
-    HERE + "generate_number_row_source_composition_mutation_test.py",
-    HERE + "prepare_number_row_native_causal_mutation_test.py",
+    TESTS + "test_number_row_current_network_companion.py",
+    TESTS + "number_row_source_gate_git_mutation_test.py",
+    TESTS + "generate_number_row_source_composition_mutation_test.py",
+    TESTS + "prepare_number_row_native_causal_mutation_test.py",
 )
 
 

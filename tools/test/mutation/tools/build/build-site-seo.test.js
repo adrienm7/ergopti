@@ -55,7 +55,7 @@ async function run({ args = [], base, site = {}, findings = [] }) {
 	const { console } = load(SCRIPT, {
 		main: true,
 		process,
-		fakes: { '../lib/site/site-seo.cjs': { siteSeo: async (name) => modules[name] } }
+		fakes: { '../../lib/site/site-seo.cjs': { siteSeo: async (name) => modules[name] } }
 	});
 	await settle();
 	return { calls, code: process.exitCode ?? 0, out: console.out, err: console.err };

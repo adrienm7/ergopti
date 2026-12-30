@@ -538,5 +538,55 @@
 		"file": "tools/test/test-macos-swift-launcher-ci.cjs",
 		"old": "const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;\n",
 		"new": "const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;\nconst RELEASE_LAUNCH = repoPaths.abs('tools', 'diagnostics/macos/launch/macos-release-launch.py');\n"
+	},
+	{
+		"file": "tools/test/run-python-tests.cjs",
+		"old": "['{tools}/diagnostics/hs274_*', ",
+		"new": "['{tools}/diagnostics/**/hs274_*', "
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "HERE = rel(\"tools\", \"diagnostics\") + \"/\"\nFROZEN = HERE + \"fixtures/\"\n",
+		"new": "DIAGNOSTICS = rel(\"tools\", \"diagnostics\") + \"/\"\nHERE = DIAGNOSTICS + \"macos/number-row/\"\nTESTS = HERE + \"tests/\"\nFROZEN = DIAGNOSTICS + \"fixtures/\"\n"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "SOFTWARE_CONTROLS = HERE + \"",
+		"new": "SOFTWARE_CONTROLS = DIAGNOSTICS + \"macos/processes/"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"tis_evidence",
+		"new": "    DIAGNOSTICS + \"macos/xctest/tis_evidence"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"test_number_row_native_causal.py\"",
+		"new": "    TESTS + \"test_number_row_native_causal.py\""
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"test_number_row_source_composition.py\"",
+		"new": "    TESTS + \"test_number_row_source_composition.py\""
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"test_number_row_current_network_companion.py\"",
+		"new": "    TESTS + \"test_number_row_current_network_companion.py\""
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"number_row_source_gate_git",
+		"new": "    TESTS + \"number_row_source_gate_git"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"generate_number_row_source_composition_mutation",
+		"new": "    TESTS + \"generate_number_row_source_composition_mutation"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
+		"old": "    HERE + \"prepare_number_row_native_causal_mutation",
+		"new": "    TESTS + \"prepare_number_row_native_causal_mutation"
 	}
 ]
