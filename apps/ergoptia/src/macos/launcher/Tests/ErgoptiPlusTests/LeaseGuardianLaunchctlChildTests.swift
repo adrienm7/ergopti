@@ -20,12 +20,19 @@ final class LeaseGuardianLaunchctlChildTests: XCTestCase {
 		let saved = streams.map { fcntl($0, F_DUPFD_CLOEXEC, 100) }
 		streams.forEach { Darwin.close($0) }
 		let status = PosixGuardianLaunchctlRunner(program: "/bin/sh", timeout: 20).exitStatus(arguments: ["-c", "exit 7"])
-		let leftOpen = streams.filter { fcntl($0, F_GETFD) != -1 }
+		// A free number may go to a library of the system meanwhile: only the runner's own file counts.
+		let leftOpen = streams.filter(isTheNullDevice)
 		for (stream, copy) in zip(streams, saved) {
 			_ = dup2(copy, stream)
 			Darwin.close(copy)
 		}
 		return (status, leftOpen)
+	}
+
+	private func isTheNullDevice(_ descriptor: Int32) -> Bool {
+		var null = stat(), open = stat()
+		return lstat("/dev/null", &null) == 0 && fstat(descriptor, &open) == 0
+			&& open.st_dev == null.st_dev && open.st_ino == null.st_ino
 	}
 
 	func testAChildIsStartedEvenWithoutTheStandardStreams() {

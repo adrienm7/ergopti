@@ -322,6 +322,8 @@ private final class ScriptedModernGuardianService: RemapGuardianModernService {
 
 /// Verifies the native lease guardian’s loss, ordering, and PID-isolation contracts.
 final class KarabinerLeaseWorkerTests: XCTestCase {
+	override func setUp() { super.setUp(); ignoreBrokenPipesAsARole() }
+
 	private let token = "00112233445566778899aabbccddeeff"
 	private let guardianGeneration = "1234567890abcdef1234567890abcdef"
 

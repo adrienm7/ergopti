@@ -18,6 +18,7 @@ final class LeaseToolRunTests: XCTestCase {
 	private let token = "0123456789abcdef0123456789abcdef"
 
 	override func setUpWithError() throws {
+		ignoreBrokenPipesAsARole()
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("a tool " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 	}
