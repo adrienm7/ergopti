@@ -67,10 +67,8 @@ function bench(t, args, answers = {}) {
 		fakes: {
 			...{ fs, child_process: { spawnSync }, '#paths': box.paths },
 			'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (main) => (ended = main()) },
-			'./build-apk.cjs': {
-				...{ OUT: box.at('out'), TEST_APK: 'test.apk' },
-				run: (...call) => calls.push(call.flat())
-			},
+			'./build-apk.cjs': { TEST_APK: 'test.apk' },
+			'./run-tool.cjs': { OUT: box.at('out'), run: (...call) => calls.push(call.flat()) },
 			'./word-files.cjs': { refuse: () => calls.push(['refuse']) },
 			'./run-tests.cjs': {
 				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => file, beside },
@@ -93,6 +91,8 @@ test('the application is built, then both benchmarks and its package are measure
 	assert.deepEqual(first.slice(-2), ['org.junit.runner.JUnitCore', 'keyboard.Bench']);
 	assert.equal(second.at(-1), 'keyboard.Pages');
 	assert.ok(first.includes('-XX:-DoEscapeAnalysis'), 'or the counts move with the machine');
+	for (const one of ['-XX:+UseSerialGC', '-XX:MarkSweepAlwaysCompactCount=1'])
+		assert.ok(first.includes(one), 'or dead objects weigh as well');
 	assert.ok(first.includes(`${box.at('out', 'bench-classes')}:classes:test.jar:api.jar`));
 	assert.ok(!calls.flat().some((one) => /FlightRecord/.test(one)), 'nothing records it');
 	const rows = said.out.map((line) => line.split(/ {2,}/));
@@ -154,7 +154,7 @@ test('--check holds the budgets and --tighten lowers them', async (t) => {
 	const lowered = bench(t, () => ['--no-build', '--tighten']);
 	await lowered.ended;
 	assert.deepEqual(lowered.box.json(BUDGETS), { ...HELD, most: { ...HELD.most, questions: 3 } });
-	const gone = { ...HELD, most: { 'a key': 900, gone: 1 } };
+	const gone = { ...HELD, most: { 'a key': 800, gone: 1 } };
 	const costly = bench(t, () => ['--no-build', '--check'], { budgets: gone });
 	await assert.rejects(costly.ended, {
 		message:

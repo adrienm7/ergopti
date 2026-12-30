@@ -72,6 +72,14 @@ const SAMPLED = `<?xml version="1.0" encoding="UTF-8"?>
 </configuration>
 `;
 
+/**
+ * How the benchmarks run, so that a count is the same from one run to the next. Without the first, the compiler leaves
+ * out some objects, or not, as the load of the machine lets it. The usual collector counts whole regions of memory, and
+ * the serial one leaves dead space between two cleanings unless it packs at each: the same code cost up to 90 KB more or
+ * less, near a budget.
+ */
+const COUNTED = ['-XX:-DoEscapeAnalysis', '-XX:+UseSerialGC', '-XX:MarkSweepAlwaysCompactCount=1'];
+
 /** Runs one of the benchmarks, and reads what it printed. */
 async function runPart(part, entries, where) {
 	const result = path.join(OUT, `bench-${part}.tsv`);
@@ -84,10 +92,7 @@ async function runPart(part, entries, where) {
 		: [];
 	fs.rmSync(result, { force: true });
 	const failure = await beside(part, [
-		// Without this the compiler leaves out some objects, or not, as the load of the machine lets it: no count would hold.
-		'-XX:-DoEscapeAnalysis',
-		// Java leaves up to 5 % of dead objects where moving the others costs more: the same code weighed 100 KiB more or less.
-		'-XX:MarkSweepDeadRatio=0',
+		...COUNTED,
 		...recorder,
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${path.join(OUT, 'sdk')}`],
 		...[WORDS, `-Dbench.out=${result}`, '-cp', classpath(entries)],

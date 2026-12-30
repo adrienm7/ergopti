@@ -132,7 +132,8 @@ waits for another process.
 ### What it costs
 
 Measured on 2026-12-27 on the four cores of a cloud machine, before and after the pass that removed the work done twice.
-The bytes, the questions and the wake-ups are those of a phone, and `tests/budgets.json` holds them; the times only
+A memory is what Java takes back once the thing is dropped, counted by a collector that leaves no dead space: the same
+code gives the same bytes, and a measure that moves is refused. The bytes, the questions and the wake-ups are those of a phone, and `tests/budgets.json` holds them; the times only
 compare two versions, and a slow phone takes several times more.
 
 | Step                                      | Bytes before | Bytes now |  Median |    95th |   Worst |
