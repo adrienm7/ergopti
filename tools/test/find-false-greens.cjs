@@ -35,10 +35,10 @@ const { memoizeBySource } = require('../lib/drivers/script-source.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
-// The three test trees. Windows is AHK, macOS and Linux are Lua.
-const WINDOWS = { name: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' };
+// The three test trees. Windows is AHK, and first: its suite is read as a whole. macOS and
+// Linux are Lua.
 const TREES = [
-	WINDOWS,
+	{ name: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' },
 	{ name: 'macos', dir: appPath('macos', 'tests'), ext: '.lua' },
 	{ name: 'linux', dir: appPath('linux', 'tests'), ext: '.lua' }
 ];
@@ -369,7 +369,7 @@ const AHK_PROOF = /\bAssert\w*\s*\(|\bthrow\b/i;
 function ahkSuite() {
 	if (suite) return suite;
 	suite = { functions: new Map(), calls: new Set(), asserting: new Set() };
-	const { dir, ext } = WINDOWS;
+	const [{ dir, ext }] = TREES;
 	const files = new Set(
 		testSources(dir, ext).filter((file) => !rel(file).includes('/tests/fixtures/'))
 	);
