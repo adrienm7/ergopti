@@ -13,8 +13,8 @@ local helpers = require("tests.helpers")
 --- @param body function Receives (notice, world).
 local function session(body)
 	local world = { sent = {}, turns = {}, accepts = true }
-	local names = { "core.ui.engine.notifications", "settings.ui.save_notice" }
-	local previous, do_after = {}, hs.timer.doAfter
+	local names = { "core.ui.engine.notifications", "core.timing.engine.deferred_work", "settings.ui.save_notice" }
+	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
 	package.loaded["core.ui.engine.notifications"] = { notify = function(title, text, level)
 		world.sent[#world.sent + 1] = { title = title, text = text, level = level }
@@ -22,14 +22,13 @@ local function session(body)
 		return false, "refused by the system"
 	end }
 	package.loaded["settings.ui.save_notice"] = nil
-	hs.timer.doAfter = function(delay, run)
-		if world.no_timer then error("no timer") end
+	package.loaded["core.timing.engine.deferred_work"] = { after = function(delay, run)
+		if world.no_timer then return false end
 		helpers.assert_eq(delay, 0)
 		world.turns[#world.turns + 1] = run
-		return { run = run }
-	end
+		return true
+	end }
 	local ok, err = pcall(function() body(require("settings.ui.save_notice"), world) end)
-	hs.timer.doAfter = do_after
 	for _, name in ipairs(names) do package.loaded[name] = previous[name] end
 	if not ok then error(err, 0) end
 end

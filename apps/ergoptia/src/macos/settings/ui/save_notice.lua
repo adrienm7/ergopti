@@ -15,14 +15,11 @@
 
 local M = {}
 
-local hs = hs
+local DeferredWork = require("core.timing.engine.deferred_work")
 local Logger = require("core.logger.engine.logger")
 local SaveFailure = require("settings.engine.publication.save_failure")
 
 local LOG = "settings.save_notice"
-
--- The timers of refusals not told yet: a timer nobody holds is collected.
-local _waiting = {}
 
 --- Shows the shared « could not be saved » text as an error notification. For an
 --- owner that saves outside the preferences transaction, such as the remap engine.
@@ -37,12 +34,11 @@ end
 
 --- Tells one refusal at the end of the current event, unless a menu does first.
 local function tell_unless_told()
-	local before, key = SaveFailure.reported(), {}
-	local armed, timer = pcall(hs.timer.doAfter, 0, function()
-		_waiting[key] = nil
+	local before = SaveFailure.reported()
+	local armed = DeferredWork.after(0, function()
 		if SaveFailure.reported() == before then M.tell() end
-	end)
-	if armed and timer then _waiting[key] = timer else M.tell() end
+	end, LOG)
+	if not armed then M.tell() end
 end
 
 --- Wraps a save so that each refusal is told.
