@@ -48,7 +48,7 @@ HotstringsFileText(FilePath, ReadOwner := 0) {
  * @returns {String} Content itself when it holds no NUL.
  */
 TOML_VisibleNuls(Content) {
-	return RegExMatch(Content, "\x00") ? RegExReplace(Content, "\x00", Chr(1)) : Content
+	return RegExReplace(Content, "\x00", Chr(1)) ; system-api: no other text function of AutoHotkey sees past a NUL
 }
 
 /**
