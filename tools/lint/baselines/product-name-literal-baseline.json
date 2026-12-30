@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2273,
-		"total": 10582,
-		"app": 10017,
-		"reverse_dns": 222,
+		"files": 2268,
+		"total": 10559,
+		"app": 9995,
+		"reverse_dns": 221,
 		"lab": 343
 	},
 	"files": {
@@ -2151,13 +2151,7 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
@@ -2260,7 +2254,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/reload/test_suspend_watchdog_no_prefix_keywait.ahk": {
-			"app": 5
+			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_appstate_orphaned_parallel_state.ahk": {
 			"app": 6
@@ -2358,9 +2352,6 @@
 		"apps/ergoptia/src/windows/tests/meta/keyboard/altgr/test_script_altgr_hotkeys.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/tests/meta/keyboard/keys/test_oneshotshift_suspend_guard.ahk": {
-			"app": 3
-		},
 		"apps/ergoptia/src/windows/tests/meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk": {
 			"app": 6
 		},
@@ -2432,9 +2423,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_is_category_all_enabled_loop.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_savefullconfig_no_delete.ahk": {
-			"app": 5
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/test_transition_integration.ahk": {
 			"app": 1
@@ -3992,7 +3980,7 @@
 			"app": 4
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-domain.cjs": {
 			"app": 14
@@ -4014,7 +4002,7 @@
 			"app": 1
 		},
 		"tools/build/build-lua-export-host.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"app": 1
@@ -4233,7 +4221,7 @@
 			"app": 2
 		},
 		"tools/build/windows_bundle_manifest.json": {
-			"app": 119
+			"app": 116
 		},
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
@@ -5938,8 +5926,8 @@
 			"app": 1
 		},
 		"tools/test/test-linux-flatpak-preflight.cjs": {
-			"app": 2,
-			"reverse_dns": 2
+			"app": 1,
+			"reverse_dns": 1
 		},
 		"tools/test/test-linux-http-stream-registration.cjs": {
 			"app": 30
@@ -6861,7 +6849,7 @@
 			"app": 5
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/test-windows-keyboard-layout-codegen.cjs": {
 			"app": 2
@@ -6876,7 +6864,7 @@
 			"app": 2
 		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-windows-managed-bootstrap.cjs": {
 			"app": 1
@@ -6921,9 +6909,6 @@
 			"app": 1
 		},
 		"tools/test/test-windows-sendinput-consumers.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
