@@ -36,17 +36,13 @@
 			"lines": 31,
 			"functions": 5
 		},
-		"{ergoptia.linux}/tap_hold/ui/delay_prompts.lua": {
-			"lines": 22,
-			"functions": 6
-		},
 		"{ergoptia.linux}/tap_hold/ui/home_row.lua": {
 			"lines": 0,
 			"functions": 1
 		},
 		"{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua": {
-			"lines": 31,
-			"functions": 7
+			"lines": 1,
+			"functions": 0
 		},
 		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua": {
 			"lines": 12,

@@ -40,7 +40,7 @@ end
 
 --- Builds the Tap-Holds submenu with the capture answering `available`.
 --- @param available boolean
---- @param reloads table Counter of the reloads asked.
+--- @param reloads table Counter of the reloads asked, and what the daemon answers.
 --- @return table rows The submenu rows.
 local function build(available, reloads)
 	local Capabilities = require("menu.engine.capabilities")
@@ -48,7 +48,8 @@ local function build(available, reloads)
 	Capabilities.register("remap_runtime", "test_capability_fix", function() return available end)
 	local ok, built = pcall(require("tap_hold.ui.menu_tap_holds").build, {
 		tap_holds = manager(),
-		on_reload = function() reloads.count = reloads.count + 1; return true end,
+		on_reload = function() reloads.count = reloads.count + 1; return not reloads.refused end,
+		reload_in_flight = function() return reloads.in_flight == true end,
 	})
 	Capabilities._reset_for_test()
 	if not ok then error(built, 0) end
@@ -84,6 +85,21 @@ helpers.describe("tap_hold (linux): the way out of a grayed submenu", function()
 		helpers.assert_eq(live, 1, "Reload is the one live row")
 		reload[1].fn()
 		helpers.assert_eq(reloads.count, 1, "the row asks the daemon to reload")
+	end)
+
+	helpers.it("tells a refused reload once, and a reload already running is no refusal", function()
+		local Notifier = require("platform.system.notifier")
+		local send, told = Notifier.send, {}
+		Notifier.send = function(body) told[#told + 1] = body; return true end
+		local I18n = require("core.i18n.engine.i18n")
+		local ok, err = pcall(function()
+			titled(build(false, { count = 0, refused = true, in_flight = true }), I18n.get(RELOAD))[1].fn()
+			helpers.assert_eq(told, {}, "the reload in flight answers the click")
+			titled(build(false, { count = 0, refused = true }), I18n.get(RELOAD))[1].fn()
+			helpers.assert_eq(told, { I18n.get("init.reload_refused_body") })
+		end)
+		Notifier.send = send
+		if not ok then error(err, 0) end
 	end)
 
 	helpers.it("adds no Reload row while the capture remaps", function()
