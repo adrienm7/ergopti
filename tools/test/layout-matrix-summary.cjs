@@ -29,8 +29,8 @@ const { shared } = require('../lib/paths.cjs');
 const CLASSES = shared('tests', 'fixtures', 'os_layout_classes.json');
 const CASE = /^(ok|not ok) \d+ - layout matrix \[([^\]]+)\] ([^:]+): (.*?) \(layout-matrix\)(.*)$/;
 
-// From the best to the worst.
-const CELLS = ['pass', 'n/e', 'FAIL'];
+// What is worse than a pass, or than no result yet, up to the worst.
+const CELLS = ['n/e', 'FAIL'];
 
 /**
  * Builds the Markdown table from TAP text.
@@ -77,14 +77,13 @@ function summarize(tap, classes) {
 	return { markdown, cases, failures };
 }
 
-function main() {
-	const index = process.argv.indexOf('--input');
-	if (index < 0 || !process.argv[index + 1]) {
+function main([flag, file]) {
+	if (flag !== '--input' || !file) {
 		console.error('usage: layout-matrix-summary.cjs --input <test_results.txt>');
 		process.exit(2);
 	}
-	const classes = JSON.parse(fs.readFileSync(CLASSES, 'utf8')).classes;
-	const { markdown, cases } = summarize(fs.readFileSync(process.argv[index + 1], 'utf8'), classes);
+	const classes = JSON.parse(fs.readFileSync(CLASSES)).classes;
+	const { markdown, cases } = summarize(fs.readFileSync(file, 'utf8'), classes);
 	process.stdout.write(markdown);
 	if (cases === 0) {
 		console.error('The results hold no layout matrix case.');
@@ -92,5 +91,5 @@ function main() {
 	}
 }
 
-if (require.main === module) main();
+if (require.main === module) main(process.argv.slice(2));
 module.exports = { summarize };

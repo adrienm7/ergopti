@@ -127,11 +127,11 @@ function judgeRounds(rounds) {
 				});
 			seen.set(unit, entry);
 		}
-	const reds = [...seen.values()]
+	const reds = [...seen.keys()]
+		.sort()
+		.map((unit) => seen.get(unit))
 		.filter((entry) => entry.reds.length > 0)
-		.sort(
-			(a, b) => b.reds.length / b.rounds - a.reds.length / a.rounds || (a.unit < b.unit ? -1 : 1)
-		);
+		.sort((a, b) => b.reds.length / b.rounds - a.reds.length / a.rounds);
 	return {
 		unstable: reds.filter((entry) => entry.reds.length < entry.rounds),
 		failing: reds.filter((entry) => entry.reds.length === entry.rounds)

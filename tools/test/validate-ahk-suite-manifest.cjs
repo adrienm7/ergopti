@@ -19,8 +19,7 @@ const NOT_EXECUTED_MARKER = ' # SKIP NOT EXECUTED: ';
 function validateAhkSuiteManifest(source) {
 	const lines = String(source)
 		.replace(/^\uFEFF/, '')
-		.split(/\r?\n/)
-		.filter((line) => line !== '');
+		.split(/\r?\n/);
 	const plans = [];
 	const footers = [];
 	const running = new Map();
@@ -46,8 +45,8 @@ function validateAhkSuiteManifest(source) {
 		if (match) {
 			const index = Number(match[2]);
 			if (results.has(index)) errors.push(`duplicate result ordinal ${index}`);
-			const marker = match[1] === 'ok' ? match[3].lastIndexOf(NOT_EXECUTED_MARKER) : -1;
-			if (marker >= 0) {
+			const marker = match[3].lastIndexOf(NOT_EXECUTED_MARKER);
+			if (match[1] === 'ok' && marker >= 0) {
 				const reason = match[3].slice(marker + NOT_EXECUTED_MARKER.length);
 				if (reason.trim() === '') errors.push(`not-executed result ${index} has no reason`);
 				results.set(index, { status: 'not executed', detail: match[3].slice(0, marker), reason });
@@ -189,16 +188,16 @@ function main(argv) {
 		return 2;
 	}
 	const input = argv[inputIndex + 1];
-	let source = '';
+	let source;
 	try {
-		source = fs.readFileSync(input, 'utf8');
+		source = fs.readFileSync(input);
 	} catch (error) {
 		manifestError(`AHK execution manifest unavailable: ${error.message}`);
 		return 2;
 	}
 	const manifest = validateAhkSuiteManifest(source);
 	if (jsonIndex >= 0 && argv[jsonIndex + 1]) {
-		fs.writeFileSync(argv[jsonIndex + 1], `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+		fs.writeFileSync(argv[jsonIndex + 1], `${JSON.stringify(manifest, null, 2)}\n`);
 	}
 	if (!manifest.complete) {
 		manifestError(
@@ -225,6 +224,6 @@ function main(argv) {
 	return 0;
 }
 
-module.exports = { validateAhkSuiteManifest, NOT_EXECUTED_MARKER };
+module.exports = { validateAhkSuiteManifest, NOT_EXECUTED_MARKER, main };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

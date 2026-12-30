@@ -31,7 +31,7 @@ function fail(message) {
  * Drops trailing blank lines, and trailing comments indented at most `maxIndent`,
  * which belong to whatever follows.
  * @param {string[]} lines
- * @param {number} maxIndent
+ * @param {number} [maxIndent] No comment is dropped without it.
  * @returns {string[]}
  */
 function trimTrailing(lines, maxIndent) {

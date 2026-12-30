@@ -45,20 +45,16 @@ function requireEveryRow(table, read, side) {
 }
 
 function parseLinuxManifest(source) {
-	const featureStart = source.indexOf('M.features = {');
-	const unavailableStart = source.indexOf('M.unavailable = {');
-	if (featureStart < 0 || unavailableStart < featureStart) {
-		fail('Linux generated manifest has no features/unavailable boundary');
-	}
+	const tables = /M\.features = \{([^]*?)M\.unavailable = \{([^]*)/.exec(source);
+	if (!tables) fail('Linux generated manifest has no features/unavailable boundary');
+	const [, supportedSource, unavailableSource] = tables;
 
 	const supported = [];
-	const supportedSource = source.slice(featureStart, unavailableStart);
 	for (const match of supportedSource.matchAll(/\bpath\s*=\s*"([^"]+)"/g)) {
 		supported.push({ path: match[1] });
 	}
 
 	const unavailable = [];
-	const unavailableSource = source.slice(unavailableStart);
 	const row =
 		/path\s*=\s*"([^"]+)"[^\n]*reason_key\s*=\s*"([^"]*)"[^\n]*platforms\s*=\s*\{([^}]*)\}/g;
 	for (const match of unavailableSource.matchAll(row)) {
@@ -79,11 +75,6 @@ function inferredReason(feature) {
 	if (platforms === 'ahk') return { kind: 'windows_specific', key: '' };
 	if (platforms === 'hs') return { kind: 'macos_specific', key: '' };
 	return { kind: 'platform_restricted', key: '' };
-}
-
-/** A declared path, its folder named by a manifest id (`{ergoptia.linux}/...`) or not. */
-function expandedPath(declared) {
-	return typeof declared === 'string' ? repoPaths.expand(declared) : declared;
 }
 
 function validateSupportedEvidence(featurePath, evidence, rootDirectory) {
@@ -113,7 +104,7 @@ function validateSupportedEvidence(featurePath, evidence, rootDirectory) {
 	if (upgraded && evidence.evidence.length === 0) {
 		fail(`${featurePath} claims proof without a tracked evidence path`);
 	}
-	for (const relativePath of evidence.evidence.map(expandedPath)) {
+	for (const relativePath of evidence.evidence) {
 		if (typeof relativePath !== 'string' || relativePath === '') {
 			fail(`${featurePath} has an invalid evidence path`);
 		}

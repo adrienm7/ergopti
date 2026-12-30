@@ -23,6 +23,7 @@ if (planted && /run-js-suite\.cjs$/.test(process.argv[1] ?? '')) {
 		refused = [],
 		guarded = false,
 		lose,
+		breaks = false,
 		clock = []
 	} = JSON.parse(planted);
 	delete process.env.PLANTED_SUITE;
@@ -46,6 +47,7 @@ if (planted && /run-js-suite\.cjs$/.test(process.argv[1] ?? '')) {
 	slots.hostJobs = () => jobs;
 	slots.runPool = (units, count) => {
 		console.log(`pool of ${units.length} over ${count}: ${units.map(({ seconds }) => seconds)}`);
+		if (breaks) return Promise.reject(new Error('the pool broke'));
 		return runPool(lose ? units.slice(1) : units, count);
 	};
 	require(`${LIB}unit-durations.cjs`).expectedSeconds = (suite, id) => `${suite}/${id}`;
