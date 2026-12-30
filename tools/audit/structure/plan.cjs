@@ -737,9 +737,9 @@ function isProse(file, text, code, index) {
  * @returns {{form: string, lead: string, oldRepo: string, newRepo: string}|null}
  */
 function resolveOwnRelative(token, file, selfTarget) {
+	if (!selfTarget || !/^\.\.?[\\/]/.test(token)) return null;
 	const abs = path.posix.normalize(`${path.posix.dirname(file)}/${token.replace(/\\/g, '/')}`);
-	if (!EXISTING.has(abs) || !selfTarget) return null;
-	return { form: 'file', lead: '', oldRepo: abs, newRepo: abs };
+	return EXISTING.has(abs) ? { form: 'file', lead: '', oldRepo: abs, newRepo: abs } : null;
 }
 
 /** Escapes a path for a Lua pattern the way the sources write it. */
@@ -753,23 +753,26 @@ const luaPatternEscape = (p) => p.replace(/[.-]/g, (c) => `%${c}`);
  */
 function ownTails(text, selfOld, selfTarget) {
 	const out = [];
-	const tree = selfOld.split('/')[0];
+	const inTree = (treeRel) => treeRel.slice(treeRel.indexOf('/') + 1);
+	const [ownRel, newRel] = [inTree(selfOld), inTree(selfTarget)];
+	// The new spelling of an end of the file's own path; null when it is not one, or
+	// when the file leaves the folders above it.
+	const newTail = (tail) => {
+		if (!`/${ownRel}`.endsWith(`/${tail}`)) return null;
+		const anchor = ownRel.slice(0, ownRel.length - tail.length); // kept, with its trailing slash
+		return newRel.startsWith(anchor) ? newRel.slice(anchor.length) : null;
+	};
+	const plain = (pattern) => pattern.replace(/%([.-])/g, '$1');
 	for (const m of text.matchAll(
 		/\/((?:[\w]+(?:%[.-][\w]+)*\/)*)([\w]+(?:%[.-][\w]+)*%\.lua|\[\^\/\]\+)\$/g
 	)) {
-		const dirs = m[1].replace(/%([.-])/g, '$1');
-		const leaf = m[2] === '[^/]+' ? null : m[2].replace(/%([.-])/g, '$1');
-		const ownRel = selfOld.slice(tree.length + 1);
-		const tail = dirs + (leaf || path.posix.basename(selfOld));
-		if (!`/${ownRel}`.endsWith(`/${tail}`)) continue;
-		const anchor = ownRel.slice(0, ownRel.length - tail.length); // kept, with its trailing slash
-		const newRel = selfTarget.slice(tree.length + 1);
-		if (!newRel.startsWith(anchor)) continue;
-		const newTail = newRel.slice(anchor.length);
-		const spelled = leaf
-			? luaPatternEscape(newTail)
-			: `${luaPatternEscape(path.posix.dirname(newTail) === '.' ? '' : `${path.posix.dirname(newTail)}/`)}[^/]+`;
-		const next = `/${spelled}$`.replace('//', '/');
+		const any = m[2] === '[^/]+';
+		const tail = newTail(plain(m[1]) + (any ? path.posix.basename(selfOld) : plain(m[2])));
+		if (tail === null) continue;
+		const spelled = any
+			? luaPatternEscape(tail.slice(0, tail.lastIndexOf('/') + 1)) + m[2]
+			: luaPatternEscape(tail);
+		const next = `/${spelled}$`;
 		if (next !== m[0]) out.push({ old: m[0], new: next });
 	}
 	// The same tail spelled with a separator variable:
@@ -777,32 +780,28 @@ function ownTails(text, selfOld, selfTarget) {
 	for (const m of text.matchAll(
 		/(["'])\^\(\.\*\)\1((?:\s*\.\.\s*\w+\s*\.\.\s*(["'])[\w%.$-]+\3)+)/g
 	)) {
-		const sepVar = (m[2].match(/\.\.\s*(\w+)\s*\.\./) || [])[1];
-		const parts = [...m[2].matchAll(/(["'])([\w%.$-]+)\1/g)].map((x) => x[2]);
-		const lastRaw = parts[parts.length - 1];
-		if (!sepVar || (!lastRaw.endsWith('%.lua$') && !lastRaw.endsWith('%.lua'))) continue;
-		const dollar = lastRaw.endsWith('$');
-		const tail = parts
-			.map((p, i) => (i === parts.length - 1 && dollar ? p.slice(0, -1) : p))
-			.map((p) => p.replace(/%([.-])/g, '$1'))
-			.join('/');
-		const ownRel = selfOld.slice(tree.length + 1);
-		if (!`/${ownRel}`.endsWith(`/${tail}`)) continue;
-		const anchor = ownRel.slice(0, ownRel.length - tail.length);
-		const newRel = selfTarget.slice(tree.length + 1);
-		if (!newRel.startsWith(anchor)) continue;
-		const q = m[3];
-		const spelled = newRel
-			.slice(anchor.length)
+		const [, sepVar] = m[2].match(/\.\.\s*(\w+)\s*\.\./);
+		const joined = [...m[2].matchAll(/(["'])([\w%.$-]+)\1/g)].map((x) => x[2]).join('/');
+		const end = joined.endsWith('$') ? '$' : '';
+		const tail = newTail(plain(joined).replace(/\$$/, ''));
+		if (tail === null) continue;
+		const spelled = `${luaPatternEscape(tail)}${end}`
 			.split('/')
-			.map(
-				(p, i, all) =>
-					` .. ${sepVar} .. ${q}${luaPatternEscape(p)}${i === all.length - 1 && dollar ? '$' : ''}${q}`
-			)
+			.map((p) => ` .. ${sepVar} .. ${m[3]}${p}${m[3]}`)
 			.join('');
 		if (spelled !== m[2]) out.push({ old: m[0], new: `${m[1]}^(.*)${m[1]}${spelled}` });
 	}
 	return out;
+}
+
+/**
+ * How many folders above `target` stands the folder `climbs` above `old`; null when
+ * there is none, or when `target` is not below it.
+ */
+function recountedClimbs(old, target, climbs) {
+	const base = foldersAbove(old).at(-climbs);
+	const homes = foldersAbove(target);
+	return homes.includes(base) ? homes.length - homes.indexOf(base) : null;
 }
 
 /** The first line of a climb written one folder per line. */
@@ -820,35 +819,26 @@ function ownClimbs(text, selfOld, selfTarget) {
 	const vars = [
 		...text.matchAll(/\blocal\s+(\w+)\s*=[^\n]*\bdebug\.getinfo\(\s*1\s*,\s*["']S["']\s*\)/g)
 	].map((m) => m[1]);
-	// The anchor a climb of k folders reaches from the file today, and the
-	// number of climbs that reaches it from the new place (null: no stable anchor).
-	const climbsFor = (k) => {
-		const oldParts = selfOld.split('/');
-		if (k >= oldParts.length) return null;
-		const anchor = oldParts.slice(0, oldParts.length - k).join('/');
-		if (!selfTarget.startsWith(`${anchor}/`)) return null;
-		return selfTarget.split('/').length - anchor.split('/').length;
-	};
 	// One climb per line: local dir = NativePath.dirname(src) or src, then
 	// dir = NativePath.dirname(dir) or dir / dir = dir and NativePath.dirname(dir).
 	const lines = text.split('\n');
-	for (let i = 0; i < lines.length; i++) {
-		const head = lines[i].match(LINE_CLIMB);
+	for (const [i, line] of lines.entries()) {
+		const head = line.match(LINE_CLIMB);
 		if (!head || !vars.includes(head[3])) continue;
 		const x = head[2];
 		const step = new RegExp(
 			`^(\\s*)${x}\\s*=\\s*(?:${x}\\s+and\\s+NativePath\\.dirname\\(${x}\\)|NativePath\\.dirname\\(${x}\\)\\s+or\\s+${x})\\s*(?:--.*)?$`
 		);
 		let j = i + 1;
-		while (j < lines.length && step.test(lines[j])) j++;
+		while (step.test(lines[j])) j++;
 		const k = j - i;
-		const k2 = climbsFor(k);
-		if (k2 === null || k2 === k || k2 < 1) continue;
+		const k2 = recountedClimbs(selfOld, selfTarget, k);
+		if (k2 === null || k2 === k) continue;
 		const block = lines.slice(i, j);
 		const template = (
-			j - 1 > i ? lines[j - 1] : `${head[1]}${x} = ${x} and NativePath.dirname(${x})`
+			block.length > 1 ? block.at(-1) : `${head[1]}${x} = ${x} and NativePath.dirname(${x})`
 		).replace(/\s*--.*$/, '');
-		const next = k2 > k ? [...block, ...Array(k2 - k).fill(template)] : block.slice(0, k2);
+		const next = Array.from({ length: k2 }, (_, n) => block[n] ?? template);
 		out.push({ old: block.join('\n'), new: next.join('\n') });
 	}
 	for (const v of new Set(vars)) {
@@ -859,12 +849,8 @@ function ownClimbs(text, selfOld, selfTarget) {
 			const closers = k + asserts;
 			const after = text.slice(m.index + m[0].length, m.index + m[0].length + closers);
 			if (after !== ')'.repeat(closers) || LINE_CLIMB.test(lineAt(text, m.index))) continue;
-			const oldParts = selfOld.split('/');
-			if (k >= oldParts.length) continue;
-			const anchor = oldParts.slice(0, oldParts.length - k).join('/');
-			if (!selfTarget.startsWith(`${anchor}/`)) continue;
-			const k2 = selfTarget.split('/').length - anchor.split('/').length;
-			if (k2 === k) continue;
+			const k2 = recountedClimbs(selfOld, selfTarget, k);
+			if (k2 === null || k2 === k) continue;
 			const wrap = asserts > 0;
 			let expr = `NativePath.dirname(${v})`;
 			for (let i = 1; i < k2; i++)
@@ -1694,9 +1680,8 @@ function scanFile(file, text, ctx) {
 	// The climbs from the file's new place to the folder `climbs` above it today;
 	// null when it is no longer below that folder.
 	const recount = (climbs) => {
-		const base = foldersAbove(file).at(-1 - climbs);
-		const homes = foldersAbove(moveOf(file) || file);
-		return homes.includes(base) ? homes.length - 1 - homes.indexOf(base) : null;
+		const count = recountedClimbs(file, moveOf(file) || file, climbs + 1);
+		return count === null ? null : count - 1;
 	};
 	const isPython = file.endsWith('.py') || /^#![^\n]*\bpython/.test(text);
 	const category = categoryOf(file);
@@ -1796,12 +1781,9 @@ function scanFile(file, text, ctx) {
 	}
 	// The file itself moves: what it spells relative to its own place must
 	// follow it even when the target stays.
-	const selfOld = inTree ? file.slice(PREFIX.length) : null;
-	const selfTarget = selfOld && moved.has(selfOld) ? moved.get(selfOld) : null;
-	const stays = (token, hit) =>
-		!hit && selfTarget && /^\.\.?[\\/]/.test(token)
-			? resolveOwnRelative(token, file, selfTarget)
-			: hit;
+	const selfOld = file.slice(PREFIX.length);
+	const selfTarget = moved.get(selfOld);
+	const stays = (token, hit) => hit || resolveOwnRelative(token, file, selfTarget);
 	const sharedFolders = new Set();
 	// Only a launched AutoHotkey script declares #SingleInstance.
 	const entryScript = /\.ahk$/.test(file) && /^#SingleInstance\b/m.test(text);
@@ -2447,7 +2429,7 @@ function scanFile(file, text, ctx) {
 				(d) => byLuaName.get(`${d}|${name}`) || byLuaName.get(`_shared|${name}`)
 			);
 			const hit = hits[0];
-			if (!hit || !hit[2] || hit[2] === name) continue;
+			if (!hit?.[2] || hit[2] === name) continue;
 			if (drivers.size > 1) add('dir-split', token, '(split)', { oldRepo: PREFIX + hit[0] });
 			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}

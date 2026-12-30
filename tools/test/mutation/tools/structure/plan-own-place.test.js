@@ -32,6 +32,7 @@ test('a file that matches the end of its own path matches the new one', () => {
 		['s:match("^(.*)/llm/x%-y%.lua$")'],
 		['s:match("^(.*)/x%-y%.lua$")'],
 		['s:match("^(.*)/other/x%-y%.lua$")'],
+		['s:match("^(.*)/oo/llm/x%-y%.lua$")'],
 		['s:match("^(.*)/mm/llm/z%.lua$")'],
 		['s:match("^(.*)/mm/llm/x%-y%.lua")']
 	])
@@ -46,6 +47,13 @@ test('the end keeps the folders above it, and only while the file stays below th
 		'/llm/[^/]+$ => /new/deep/[^/]+$'
 	]);
 	assert.deepEqual(inside('"/x%.lua$" "/[^/]+$"'), []);
+	assert.deepEqual(tails('"/mm/[^/]+$"', 'linux/mm/x.lua', 'linux/mm/z.lua'), [], 'a new name');
+	assert.deepEqual(tails('"/mm/x%.lua$"', 'linux/mm/x.lua', 'linux/aa/z.lua'), [
+		'/mm/x%.lua$ => /aa/z%.lua$'
+	]);
+	assert.deepEqual(tails('"/mm/x%.lua$"', 'linux/mm/x.lua', '_shared/aa/x.lua'), [
+		'/mm/x%.lua$ => /aa/x%.lua$'
+	]);
 	assert.deepEqual(tails('"/mm/[^/]+$"', 'linux/mm/x.lua', 'linux/x.lua'), [
 		'/mm/[^/]+$ => /[^/]+$'
 	]);
@@ -110,6 +118,11 @@ test('a climb from the file’s own place counts the folders of the new one', ()
 		[`${NEXT}${NEXT}return ${up(3)}`, `${up(3)} => ${up(4)}`]
 	])
 		assert.deepEqual(climbs(text), expected, text);
+	const deeper = 'linux/mm/llm/a/b/x.lua';
+	assert.deepEqual(climbs(`${NEXT}return ${up(2, 'src', true)}`, deeper), [
+		`${up(2, 'src', true)} => ${up(4, 'src', true)}`
+	]);
+	assert.deepEqual(climbs(`${NEXT}return ${up(5)}`, deeper), [], 'above the trees');
 	assert.deepEqual(climbs(`${NEXT}return ${up(3)}`, 'linux/x.lua'), [`${up(3)} => ${up(1)}`]);
 	assert.deepEqual(climbs(`${NEXT}return ${up(3)}`, 'linux/a/b/x.lua'), [], 'the same depth');
 	assert.deepEqual(climbs(`${NEXT}return ${up(3)}`, 'macos/x.lua'), [], 'another tree');
@@ -139,6 +152,10 @@ test('a climb of one line per folder gains or loses lines', () => {
 			[`\t${first} or src -- here`, `\t${last}`, `\t${last}`].join('\n')
 		]
 	]);
+	assert.deepEqual(rows([first, next], 'linux/mm/new/deep/x.lua'), [
+		[[first, next].join('\n'), [first, next, next].join('\n')]
+	]);
+	assert.deepEqual(climbs(`${first}\n${next}\n${next}\n${NEXT}`).length, 1, 'from the first line');
 	assert.deepEqual(rows([first, next, 'other()', next]), [], 'two folders up is left');
 	assert.deepEqual(rows([first, next, next], 'linux/a/b/x.lua'), [], 'the same depth');
 	assert.deepEqual(rows([first, next, next], 'macos/a/x.lua'), [], 'another tree');
@@ -157,6 +174,8 @@ const MOVES = {
 	'linux/mm/llm/x.lua': 'linux/ai/engine/deep/x.lua',
 	'linux/mm/llm/y.lua': 'linux/ai/engine/deep/y.lua',
 	'linux/still/s.lua': 'linux/still/s.lua',
+	'linux/mm/llm/z.txt': 'linux/ai/engine/deep/z.txt',
+	'linux/up/w.lua': 'linux/up/w.lua',
 	'linux/up/v.lua': 'linux/up/one/v.lua',
 	'linux/gg/a.lua': null
 };
@@ -179,6 +198,12 @@ table(test, () => planWorld(MOVES), [
 		`${NEXT}s:match("^(.*)/mm/llm/x%.lua$")`
 	],
 	[
+		'not even when it moves',
+		'~/linux/mm/llm/z.txt',
+		's:match("^(.*)/mm/llm/[^/]+$")',
+		'dir: /mm/llm => ~/linux/ai/engine/deep (root; ~/linux/mm/llm)'
+	],
+	[
 		'a path from its own folder to a file that stays',
 		'~/linux/up/v.lua',
 		'x = "../still/s.lua"',
@@ -197,6 +222,13 @@ table(test, () => planWorld(MOVES), [
 		'path: ..\\still\\s.lua => ~/linux/still/s.lua (file; ~/linux/still/s.lua)'
 	],
 	['to a file nobody has', '~/linux/up/v.lua', 'x = "../none/s.lua"'],
+	[
+		'to a file that moves',
+		'~/linux/up/v.lua',
+		'x = "../mm/llm/x.lua"',
+		'path: ../mm/llm/x.lua => ~/linux/ai/engine/deep/x.lua (file; ~/linux/mm/llm/x.lua)'
+	],
+	['a bare name is not read from its own folder', '~/linux/up/v.lua', 'x = "w.lua"'],
 	['not from a file that stays', '~/linux/still/s.lua', 'x = "../still/s.lua"'],
 	['not from a file that retires', '~/linux/gg/a.lua', 'x = "../still/s.lua"'],
 	['not a path that climbs from no folder', '~/linux/up/v.lua', 'x = "still/s.lua"']
@@ -222,6 +254,7 @@ const OWNERS = {
 	'macos/aa/one.lua': 'macos/cc/one.lua',
 	'_shared/aa/x.json': '_shared/zz/x.json',
 	'_shared/lua/text/x.lua': '_shared/core/text/x.lua',
+	'_shared/lua/kept/y.lua': '_shared/kept/y.lua',
 	'linux/gone/g.lua': null
 };
 const sections = () =>
@@ -323,6 +356,9 @@ table(test, () => planWorld(OWNERS), [
 		REQUIREMENTS,
 		`[detection.android.x]\n"a" = "aa\\.one"`
 	],
+	['even when the shared tree has it', REQUIREMENTS, `[detection.android.x]\n"a" = "text\\.x"`],
+	['or before any section', REQUIREMENTS, '"a" = "text\\.x"'],
+	['one that keeps its name needs nothing', REQUIREMENTS, toml('linux', '"a" = "kept\\.y"')],
 	[
 		'one nobody has or that retires is left',
 		REQUIREMENTS,
