@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4066,
-		"total": 17450,
+		"total": 17447,
 		"complex_function": 2991,
 		"dead_export": 373,
 		"long_function": 4868,
-		"duplicate_block": 3289,
-		"long_file": 5622,
+		"duplicate_block": 3287,
+		"long_file": 5621,
 		"import_cycle": 307
 	},
 	"files": {
@@ -8832,7 +8832,7 @@
 			"duplicate_block": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/keyboard/test_which_slots_exist.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -10314,7 +10314,7 @@
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_screen_answers.lua": {
 			"duplicate_block": 4,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 5
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_tone_selection.lua": {
@@ -10566,8 +10566,7 @@
 			"duplicate_block": 2
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
+			"complex_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_source.lua": {
 			"long_function": 2
