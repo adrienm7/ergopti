@@ -1820,6 +1820,12 @@ end
 function _number_row.deliver(plan, ev, source)
 	if plan.suppressed then return false end
 	local record = plan.record
+	if plan.release and not record.owners.has(plan.key) then
+		-- A callback of this very release retired the row, which lifted the digit
+		-- (or still owes it, and ends the capture below): no release is left to swallow.
+		_number_row.suppressed[plan.key] = nil
+		if not _number_row.retired[record] then return true end
+	end
 	record.event, record.source = ev, source
 	local called, accepted, outcome = pcall(record.owners.event, plan.key, ev, record.mode, ev.code - 1, _held.shift, plan.plan)
 	record.event, record.source = nil, nil
