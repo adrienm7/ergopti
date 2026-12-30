@@ -5532,7 +5532,7 @@
 	"ui_typing.maintenance_purge": "Rensa",
 	"ui_typing.maintenance_purge_title": "Radera all statistik på varje enhet som synkroniserar den här statistikmappen",
 	"ui_typing.maintenance_confirm_export": "Kopiera all statistik till mappen Hämtade filer?",
-	"ui_typing.maintenance_confirm_purge": "Radera all statistik på varje enhet? Detta kan inte ångras.",
+	"ui_typing.maintenance_confirm_purge": "Radera all statistik på varje enhet? Redan exporterade filer och kopior som ligger kvar i en tidigare mapp för säkerhetskopian raderas inte. Detta kan inte ångras.",
 	"ui_typing.maintenance_confirm": "Bekräfta",
 	"ui_typing.maintenance_cancel": "Avbryt",
 	"ui_typing.maintenance_pending": "Sparar den senaste statistiken först…",

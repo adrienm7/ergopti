@@ -5532,7 +5532,7 @@
 	"ui_typing.maintenance_purge": "Temizle",
 	"ui_typing.maintenance_purge_title": "Bu ölçüm klasörünü eşitleyen her cihazdaki tüm ölçümleri sil",
 	"ui_typing.maintenance_confirm_export": "Tüm ölçümler İndirilenler klasörüne kopyalansın mı?",
-	"ui_typing.maintenance_confirm_purge": "Her cihazdaki tüm ölçümler silinsin mi? Bu işlem geri alınamaz.",
+	"ui_typing.maintenance_confirm_purge": "Her cihazdaki tüm ölçümler silinsin mi? Daha önce dışa aktarılan dosyalar ve eski bir güvenlik kopyası klasöründe kalan kopyalar silinmez. Bu işlem geri alınamaz.",
 	"ui_typing.maintenance_confirm": "Onayla",
 	"ui_typing.maintenance_cancel": "İptal",
 	"ui_typing.maintenance_pending": "Önce en son ölçümler kaydediliyor…",

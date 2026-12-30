@@ -5532,7 +5532,7 @@
 	"ui_typing.maintenance_purge": "Tøm",
 	"ui_typing.maintenance_purge_title": "Slett alle målinger på hver enhet som synkroniserer denne målingsmappen",
 	"ui_typing.maintenance_confirm_export": "Kopiere alle målinger til mappen Nedlastinger?",
-	"ui_typing.maintenance_confirm_purge": "Slette alle målinger på hver enhet? Dette kan ikke angres.",
+	"ui_typing.maintenance_confirm_purge": "Slette alle målinger på hver enhet? Filer som allerede er eksportert, og kopier som ligger igjen i en tidligere mappe for sikkerhetskopien, slettes ikke. Dette kan ikke angres.",
 	"ui_typing.maintenance_confirm": "Bekreft",
 	"ui_typing.maintenance_cancel": "Avbryt",
 	"ui_typing.maintenance_pending": "Lagrer først de nyeste målingene…",
