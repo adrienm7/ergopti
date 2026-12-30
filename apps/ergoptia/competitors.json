@@ -42,7 +42,7 @@
 		{
 			"key": "combos-chords",
 			"user_features": ["key-combinations"],
-			"limit": "Not the letters",
+			"limit": "Not with the letters",
 			"fact": "Two modifier keys pressed together can have an action of their own; letters cannot.",
 			"source": "{ergoptia.shared}/tap_hold"
 		},

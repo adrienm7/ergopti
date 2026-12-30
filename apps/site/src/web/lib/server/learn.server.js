@@ -58,6 +58,7 @@ const FOLDER = { article: 'articles', term: 'glossary', layout: 'layouts' };
 /** The subjects of the articles and of the glossary, in the order the lists show them. */
 export const SUBJECTS = Object.freeze([
 	'layouts',
+	'ergopti',
 	'metrics',
 	'typing',
 	'ergonomics',
@@ -289,7 +290,8 @@ export function card(language, folder, slug) {
  * Every page of a folder, by subject then by title.
  * @param {string} language The language.
  * @param {'articles'|'glossary'} folder The folder.
- * @returns {{id: string, pages: ReturnType<typeof card>[]}[]} The subjects, in order.
+ * @returns {{id: string, pages: ReturnType<typeof card>[]}[]} The subjects that have a page, in
+ *   order.
  * @throws {Error} On a page whose subject is not a listed one.
  */
 export function bySubject(language, folder) {
@@ -298,7 +300,10 @@ export function bySubject(language, folder) {
 		.sort((a, b) => a.title.localeCompare(b.title, language));
 	const lost = pages.find(({ category }) => !SUBJECTS.includes(category));
 	if (lost) throw new Error(`learn: ${lost.title} is in no listed subject`);
-	return SUBJECTS.map((id) => ({ id, pages: pages.filter(({ category }) => category === id) }));
+	return SUBJECTS.map((id) => ({
+		id,
+		pages: pages.filter(({ category }) => category === id)
+	})).filter((group) => group.pages.length > 0);
 }
 
 /**

@@ -166,12 +166,14 @@ function sideOf(module) {
  * @param {string[]} shown The features the page compares, by the keys of its words.
  * @returns {{id: string, name: string, ours: true, route: string, systems: string[],
  *   features: Record<string, string>, details: Record<string, string[]>, price: string}} The
- *   details say why an answer is only partly: the systems that have it, then what it leaves out.
+ *   details say why an answer is only partly: the systems that lack it, those that will have
+ *   it, then what it leaves out.
  * @throws {Error} When a column is tied to nothing we do.
  */
 export function ourEntry(lang, module, shown) {
 	const language = lang ?? DEFAULT_LANGUAGE;
-	const { t } = translator(language);
+	const { t, locale } = translator(language);
+	const any = new Intl.ListFormat(locale, { type: 'disjunction' });
 	const say = sayIn(language);
 	const { product, web } = OURS[module];
 	const side = sideOf(module);
@@ -179,9 +181,12 @@ export function ourEntry(lang, module, shown) {
 	const lost = shown.find((id) => !answers.has(id));
 	if (lost) throw new Error(`comparisons: ${module} ties ${lost} to nothing we do`);
 	const names = (systems) => systems.map((system) => t(`compare.os.${system}`));
-	const why = ({ systems, limit }) => [
-		...(systems.length > 0 ? [names(systems).join(', ')] : []),
-		...(limit ? [say(limit)] : [])
+	const absence = (key, systems) =>
+		systems.length > 0 ? [t(`compare.table.${key}`, { systems: any.format(names(systems)) })] : [];
+	const why = ({ missing, planned, limit }) => [
+		...absence('not_on', missing),
+		...absence('not_on_yet', planned),
+		...(limit ? [`${say(limit)}.`] : [])
 	];
 	return {
 		id: 'ours',

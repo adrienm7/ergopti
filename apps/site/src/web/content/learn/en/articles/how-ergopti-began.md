@@ -5,7 +5,7 @@ locale: en
 title: How Ergopti began, and how it got its name
 summary: Ergopti started in early 2022, when its author chose to build a layout of his own instead of learning one more. First a set of Optimot variants called Optim7, it grew apart to get more rolls. After a time as HyperTexte, too common a word to find, it took its name from ergonomics and optimization.
 description: The origins of the Ergopti keyboard layout, in its author's words, from BÉPO and Optimot to Optim7, then HyperTexte, and what the name Ergopti means.
-category: layouts
+category: ergopti
 related_terms:
   - bepo
   - optimot

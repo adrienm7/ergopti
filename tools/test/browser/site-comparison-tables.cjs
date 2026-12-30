@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * In every comparison our own row comes first and stays in sight, under the titles of
  * the columns, while the others scroll; it hides neither a third of the screen nor the
- * name that takes the focus; and a name stands on the line of its row. On a low screen,
+ * name that takes the focus; a name stands on the line of its row; and « Partly » opens,
+ * from the keyboard, a note that says why, on the screen and without moving the table. On a low screen,
  * zoomed to 400 %, in very large text and on paper, nothing is stuck.
  * site-structure.playwright.cjs runs these.
  *
@@ -51,7 +52,7 @@ const measure = (page) =>
 			box.scrollTop = box.scrollHeight;
 			const head = box.querySelector('thead');
 			const ours = head.rows[1];
-			const rows = [ours, ...box.querySelectorAll('tbody tr:not(.why)')];
+			const rows = [ours, ...box.querySelectorAll('tbody tr')];
 			return {
 				name: box.getAttribute('aria-label'),
 				ours: ours.classList.contains('ours'),
@@ -102,6 +103,31 @@ async function exerciseStuck(page, route) {
 	assert.deepEqual(await hiddenNames(page), [], `no name under the head on ${route}`);
 }
 
+/** Every « Partly » of ours says why, in a note that fits the screen and closes with Escape. */
+async function exerciseReasons(page, route) {
+	const asks = page.locator(`${BOX} .ours .ask`);
+	const head = page.locator(`${BOX} thead`).first();
+	const height = () => head.evaluate((element) => element.offsetHeight);
+	const before = await height();
+	for (const ask of await asks.all()) {
+		const note = page.locator(`[id="${await ask.getAttribute('popovertarget')}"]`);
+		assert.equal(await note.isVisible(), false, `${route}: the note waits`);
+		await ask.focus();
+		await page.keyboard.press('Enter');
+		assert.match((await note.innerText()).trim(), /\w/, `${route}: the note says why`);
+		const box = await note.evaluate((element) => {
+			const { left, top, right, bottom } = element.getBoundingClientRect();
+			return { left, top, right: innerWidth - right, bottom: innerHeight - bottom };
+		});
+		const said = `${route}: the note stands on the screen ${JSON.stringify(box)}`;
+		assert.ok(Math.min(...Object.values(box)) >= 0, said);
+		assert.equal(await height(), before, `${route}: the head keeps its height`);
+		await page.keyboard.press('Escape');
+		assert.equal(await note.isVisible(), false, `${route}: Escape closes the note`);
+	}
+	return asks.count();
+}
+
 /** Nothing stuck where it would hide too much, nor on paper. */
 async function exerciseFree(page, route) {
 	for (const size of LOW) {
@@ -111,6 +137,8 @@ async function exerciseFree(page, route) {
 	await page.setViewportSize(PHONE);
 	await page.emulateMedia({ media: 'print' });
 	assert.deepEqual(await placed(page), ['static'], `${route} on paper`);
+	for (const note of await page.locator(`${BOX} .reasons`).all())
+		assert.ok(await note.isVisible(), `${route}: paper shows why`);
 	await page.emulateMedia({ media: null });
 	for (const size of ['150', '200']) {
 		await page.evaluate((value) => (document.documentElement.dataset.a11yText = value), size);
@@ -121,15 +149,18 @@ async function exerciseFree(page, route) {
 /** Every comparison, on a computer and on a phone, in the two languages of the site. */
 async function exerciseComparisonTables(page, origin, basePath) {
 	const before = page.viewportSize();
+	let reasons = 0;
 	try {
 		for (const route of PAGES.flatMap((path) => [path, `/fr${path}`])) {
 			await page.goto(origin + basePath + route, { waitUntil: 'load' });
 			for (const size of [DESKTOP, PHONE]) {
 				await page.setViewportSize(size);
 				await exerciseStuck(page, route);
+				reasons += await exerciseReasons(page, route);
 			}
 			await exerciseFree(page, route);
 		}
+		assert.ok(reasons > 0, 'an answer of ours says why it is partly');
 	} finally {
 		await page.setViewportSize(before);
 	}

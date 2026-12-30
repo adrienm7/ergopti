@@ -10,7 +10,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. Yes, partly or no, never unknown: we know what we ship. Partly names the systems that
- *    have it, or what it leaves out, so the reader sees why it is not a yes.
+ *    lack it, and those where it is planned, or what it leaves out, so the reader sees why it is
+ *    not a yes.
  * 2. Only the published systems count, and a planned feature is not had.
  * 3. A feature that disappears, or an answer tied to nothing, stops the build: the table
  *    cannot keep saying yes of something that is gone.
@@ -27,7 +28,15 @@ const repoPaths = require('../../repo-paths.cjs');
 const TIES = Object.freeze(['user_features', 'project', 'ruled_out_by', 'absent']);
 /** The states of a feature that a person can use. */
 const PRESENT = Object.freeze(['done', 'beta']);
+/** The state of a feature that is decided and not there yet. */
+const PLANNED = 'planned';
 const WEB_ADDRESS = /^https:/;
+
+/** The state of a feature on a system, or of the one that stands for it there. */
+function stateOf(features, id, system) {
+	const { state, see } = features.get(id).states[system];
+	return see ? features.get(see).states[system].state : state;
+}
 
 /**
  * Whether a system has a feature, or the one that stands for it there.
@@ -36,10 +45,7 @@ const WEB_ADDRESS = /^https:/;
  * @param {string} system The system.
  * @returns {boolean} True when a person can use it there.
  */
-function hasFeature(features, id, system) {
-	const { state, see } = features.get(id).states[system];
-	return PRESENT.includes(see ? features.get(see).states[system].state : state);
-}
+const hasFeature = (features, id, system) => PRESENT.includes(stateOf(features, id, system));
 
 /** What is wrong with the way one compared feature is answered. */
 function tieProblems(own, features, facts) {
@@ -62,19 +68,32 @@ function tieProblems(own, features, facts) {
  * @param {object} own An entry of « ergopti » of a competitors.json, whose ties hold.
  * @param {Map<string, object>} features The features by id.
  * @param {string[]} systems The systems the product runs on.
- * @returns {{key: string, support: string, systems: string[], limit: string|null}} The systems
- *   are named only when some lack it.
+ * @returns {{key: string, support: string, missing: string[], planned: string[],
+ *   limit: string|null}} What makes an answer partly: the systems that lack the feature, those
+ *   that will have it, and what it leaves out.
  */
 function answer(own, features, systems) {
-	const said = (support, on = [], limit = null) => ({ key: own.key, support, systems: on, limit });
+	const said = (support, { missing = [], planned = [], limit = null } = {}) => ({
+		key: own.key,
+		support,
+		missing,
+		planned,
+		limit
+	});
 	if (own.project) return said('yes');
 	if (!own.user_features) return said('no');
-	const on = systems.filter((system) =>
-		own.user_features.some((id) => hasFeature(features, id, system))
+	const lacking = systems.filter(
+		(system) => !own.user_features.some((id) => hasFeature(features, id, system))
 	);
-	if (on.length === 0) return said('no');
-	const some = on.length < systems.length ? on : [];
-	return said(some.length > 0 || own.limit ? 'partial' : 'yes', some, own.limit ?? null);
+	if (lacking.length === systems.length) return said('no');
+	if (lacking.length === 0 && !own.limit) return said('yes');
+	const isPlanned = (system) =>
+		own.user_features.some((id) => stateOf(features, id, system) === PLANNED);
+	return said('partial', {
+		missing: lacking.filter((system) => !isPlanned(system)),
+		planned: lacking.filter(isPlanned),
+		limit: own.limit
+	});
 }
 
 /**

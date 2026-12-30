@@ -5,7 +5,7 @@ locale: en
 title: What Ergopti+ adds, and where its ideas come from
 summary: Ergopti+ extends the Ergopti layout. Its ★ key repeats the previous key and a comma key cuts same-finger pairs, so that once mastered almost no same-finger bigrams remain. The repeat key comes from English layouts, and changing key combinations with AutoHotkey from the Boo layout.
 description: How Ergopti+ removes nearly all same-finger bigrams with a repeat key, and the layouts it borrowed its ideas from, such as Boo.
-category: layouts
+category: ergopti
 related_terms:
   - repeat-key
   - magic-key

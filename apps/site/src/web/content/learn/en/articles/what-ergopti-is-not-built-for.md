@@ -5,7 +5,7 @@ locale: en
 title: What Ergopti is not built for
 summary: Ergopti uses every key of a standard keyboard, so it does not fit very compact boards and is not a 1DFH layout. It also keeps few dead keys and symbol layers, and it was tuned for French and English only, so other languages may be better served by other layouts.
 description: The limits of the Ergopti keyboard layout, why it does not fit very compact keyboards, is not 1DFH, and is tuned only for French and English.
-category: layouts
+category: ergopti
 related_terms:
   - compact-keyboard
   - dead-key

@@ -28,7 +28,7 @@ test('the head of the page, its words and its layouts', async () => {
 	const { pairPage } = await loadPairs();
 	const page = pairPage(undefined, 'ours-vs-other');
 	assert.equal(page.path, '/compare/ours-vs-other');
-	assert.equal(page.reviewed, '2026-01-02');
+	assert.equal(page.reviewed, undefined, 'the day of a review stays in the file');
 	assert.equal(page.words.title, 'Title of Prod');
 	const [ours, other] = page.layouts;
 	const { svg: oursSvg, ...oursFacts } = ours;

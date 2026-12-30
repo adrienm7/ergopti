@@ -5,7 +5,7 @@ locale: en
 title: "Ergopti's known compromises: key placement and same-finger pairs"
 summary: No layout wins on every measure, and Ergopti's author lists its weak spots himself. K sits far away on ISO keyboards, Q and Z stretch the pinky, J and W have spots some would give to other letters. One finger still types CT, PT and, in English, EO and OE. Ergopti+ solves those pairs.
 description: The key placements the Ergopti author openly lists as compromises, K, Q, Z, J, W, À and È, the same-finger bigrams it keeps, and the reasons given.
-category: layouts
+category: ergopti
 related_terms:
   - lateral-stretch-bigram
   - same-finger-bigram

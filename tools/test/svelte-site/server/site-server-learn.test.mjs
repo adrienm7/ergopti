@@ -316,13 +316,7 @@ test('a list groups its pages by subject, then by title in its language', async 
 	]);
 	const groups = own.bySubject('fr', 'glossary');
 	assert.deepEqual(
-		groups.map(({ id }) => id),
-		own.SUBJECTS
-	);
-	assert.deepEqual(
-		groups
-			.filter(({ pages }) => pages.length)
-			.map(({ id, pages }) => [id, pages.map(({ title }) => title)]),
+		groups.map(({ id, pages }) => [id, pages.map(({ title }) => title)]),
 		[
 			['layouts', ['Zz']],
 			['input', ['Éa', 'Ez']]

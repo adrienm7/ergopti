@@ -222,10 +222,10 @@ const OURS = {
 	price: 'Free',
 	systems: ['Windows'],
 	features: { layers: 'partial', tap_hold: 'yes' },
-	details: { layers: ['Windows', 'One layer'], tap_hold: [] }
+	details: { layers: ['Not on Android yet.', 'One layer.'], tap_hold: [] }
 };
 
-/** Ours stands in the head, which stays in sight, and says why an answer is partial below. */
+/** Ours stands in the head, which stays in sight, and an answer that is partial opens its reasons. */
 async function ourRow() {
 	const props = { label: 'Tools', features: ['layers', 'tap_hold'], ours: OURS, entries: TABLE };
 	const { out, t } = await on('fr', 'FeatureTable', props);
@@ -235,17 +235,23 @@ async function ourRow() {
 	assert.deepEqual(hrefs(row.inner), ['#ours'], 'its card is on the page');
 	assert.deepEqual(texts(row.inner, 'td'), [
 		'Windows',
-		t('compare.table.partial'),
+		`${t('compare.table.partial')} Not on Android yet.One layer.`,
 		t('compare.table.yes'),
 		'Free'
 	]);
-	const why = elements(only(out, 'tbody').inner, 'tr')[0];
-	assert.deepEqual(classes(why), ['why']);
-	assert.equal(only(why.inner, 'th').text, t('compare.table.why'));
-	assert.deepEqual(
-		elements(why.inner, 'td').map((cell) => texts(cell.inner, 'p')),
-		[[], ['Windows', 'One layer'], [], []]
+	const ask = only(row.inner, 'button');
+	assert.equal(ask.text, t('compare.table.partial'));
+	assert.equal(
+		ask.attributes['aria-label'],
+		t('compare.table.why', { feature: t('compare.features.layers') })
 	);
+	assert.ok(
+		ask.attributes['aria-label'].toLowerCase().includes(ask.text.toLowerCase()),
+		'its name holds the words it shows'
+	);
+	const note = byAttribute(row.inner, 'ul', 'id', ask.attributes.popovertarget);
+	assert.notEqual(note.attributes.popover, undefined, 'the note opens without a script');
+	assert.deepEqual(texts(note.inner, 'li'), ['Not on Android yet.', 'One layer.']);
 	const page = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, page: '/ergopti' } });
 	assert.deepEqual(hrefs(only(page.out, 'thead').inner), ['/fr/ergopti'], 'no card: its page');
 }

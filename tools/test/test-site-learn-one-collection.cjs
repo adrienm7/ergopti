@@ -36,10 +36,14 @@ const LOCALES = repoPaths.abs('site.lib', 'i18n', 'locales');
 const COLLECTIONS = ['articles', 'glossary', 'layouts'];
 /** Their addresses: an article stands right under « /learn ». */
 const ADDRESSES = ['[slug]', 'glossary', 'layouts'];
-/** The code that prepares and draws the texts, besides the routes. */
+/** The code that prepares and draws the texts, besides the routes, and the comparisons of two
+ *  layouts, which give no date either (maintainer, 2026-12-30). */
 const CODE = [
 	'lib/server/learn.server.js',
 	'lib/server/reading.server.js',
+	'lib/server/head.server.js',
+	'routes/(site)/[[lang=language]]/compare/[pair]/+page.server.js',
+	'routes/(site)/[[lang=language]]/compare/[pair]/+page.svelte',
 	'lib/components/site/Reading.svelte',
 	'lib/components/site/Stories.svelte',
 	'lib/components/site/SubjectLinks.svelte'

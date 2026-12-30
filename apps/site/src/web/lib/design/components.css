@@ -1183,15 +1183,59 @@
 		font-weight: 700;
 	}
 
-	.matrix .why > * {
-		color: var(--muted);
-		font-weight: 400;
+	/* « Partly », which opens the note that says why. */
+	.ask {
+		background: none;
+		border: 0;
+		color: var(--accent);
+		cursor: pointer;
+		font: inherit;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		padding: 0;
+		text-align: start;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
-	/* A few words in a narrow column: neither justified nor cut. */
-	.matrix .why p {
-		hyphens: manual;
-		text-align: start;
+	@media screen {
+		@supports selector(:popover-open) {
+			.reasons {
+				--note: min(20rem, 100vw - 2 * var(--gutter));
+
+				background: var(--raised);
+				border: var(--hairline) solid var(--line);
+				border-radius: var(--radius-small);
+				box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--shade) 28%, transparent);
+				color: var(--ink);
+				inline-size: max-content;
+				max-inline-size: var(--note);
+				padding: 1rem 1.25rem;
+			}
+		}
+
+		/* Beside its button where the browser can, in the middle of the screen elsewhere. */
+		@supports (inset-block-start: anchor(end)) {
+			.reasons {
+				inset: anchor(end) auto auto
+					clamp(var(--gutter), anchor(start), 100vw - var(--gutter) - var(--note));
+				/* Under its button, but never past the edge of the screen, which may cut the button. */
+				margin: 0.25rem 0;
+				position-anchor: auto;
+				position-try-fallbacks: flip-block;
+			}
+		}
+	}
+
+	@media print {
+		.reasons {
+			border: 0;
+			display: block;
+			inset: auto;
+			margin: 0;
+			padding: 0;
+			position: static;
+		}
 	}
 
 	/*
@@ -1230,13 +1274,16 @@
 			z-index: 2;
 		}
 
+		/* The notes stand open in the head there: it would hide too much. */
+		@supports not selector(:popover-open) {
+			.stuck thead {
+				position: static;
+			}
+		}
+
 		/* The target of a name is taller than its words: it gives the room above and below. */
 		.stuck .matrix :where([scope='row']) {
 			padding-block: 0.25rem;
-		}
-
-		.stuck .matrix :where(.why th) {
-			padding-block: 0.75rem;
 		}
 
 		.stuck :where(thead, tbody) th {
