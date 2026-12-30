@@ -1192,7 +1192,7 @@ public final class WordEngine {
 		if (accented != null && (known || rest)) return new Correction(letters.write(accented, shape), Kind.ACCENT);
 		if (user.isKept(typed)) return null;
 		if (rest) {
-			boolean isDoubtful = known && next != null && shape == Letters.Shape.LOWER && !names.contains(typed) && (isListed || !user.knows(typed));
+			boolean isDoubtful = isListed && next != null && shape == Letters.Shape.LOWER && !names.contains(typed);
 			return isDoubtful ? outOfPlace(places, context, typed, next, beyond != null, touches, strength) : null;
 		}
 
@@ -1210,7 +1210,7 @@ public final class WordEngine {
 				|| (contest.kind == Kind.SPLIT && contest.word.indexOf(Letters.APOSTROPHE) >= 0));
 			boolean close = contest.second != NEVER && contest.score - contest.second < margin;
 			if (!isFound || (close && !isSure)) {
-				if (accented != null && !isBrief) return new Correction(letters.write(accented, shape), Kind.ACCENT);
+				if (accented != null) return new Correction(letters.write(accented, shape), Kind.ACCENT);
 				return isFound || once == null ? null : new Correction(letters.write(once, shape), Kind.EDIT);
 			}
 		}

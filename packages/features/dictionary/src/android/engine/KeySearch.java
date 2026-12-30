@@ -289,7 +289,7 @@ public final class KeySearch {
 
 	/** Whether « l’ » can stand before a word: it begins with a vowel, or with the h that hides one. */
 	private boolean isElided(String word) {
-		return !word.isEmpty() && ELIDED.indexOf(plain(word.charAt(0))) >= 0;
+		return ELIDED.indexOf(plain(word.charAt(0))) >= 0;
 	}
 
 	private static int least(Vocabulary vocabulary, int longer) {
