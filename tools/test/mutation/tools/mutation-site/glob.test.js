@@ -161,6 +161,8 @@ test('a query goes with each file, however it is written', () => {
 });
 
 test('a module without a glob is left alone, and one with several has each', async () => {
+	const spaced = await run("export const table = import.meta.glob ('./a.js');");
+	assert.deepEqual(Object.keys(spaced.table), ['./a.js']);
 	assert.deepEqual(expandGlobs('let a = `broken', IMPORTER), {
 		code: 'let a = `broken',
 		files: []

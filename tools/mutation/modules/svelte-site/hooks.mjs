@@ -78,7 +78,6 @@ const answer = (url) => ({ url, importAttributes: {}, shortCircuit: true });
 function stubbedKey(specifier, parent, stubs) {
 	if (stubs.has(specifier)) return specifier;
 	const [name, query] = splitQuery(specifier);
-	if (!/^\.\.?\//.test(name)) return undefined;
 	// A stubbed file may be one that only a build writes, so it is looked for by its path.
 	const file = path.resolve(path.dirname(fileURLToPath(parent)), name) + query;
 	return stubs.has(file) ? file : undefined;

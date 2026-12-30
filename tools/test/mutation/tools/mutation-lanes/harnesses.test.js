@@ -183,16 +183,16 @@ test('the optimizer verdict matches the text, the change, the line and the file'
 	const twoLines = {
 		status: 'Survived',
 		replacement: 'a -\n\t\tb',
-		location: { start: { line: 2, column: 11 }, end: { line: 4, column: 2 } }
+		location: { start: { line: 2, column: 11 }, end: { line: 4, column: 4 } }
 	};
-	const source = 'let z;\nconst x = a\n+\nb;\n';
-	const listed = { ...entry('a + b'), source: 'const x = a' };
+	const source = 'let z;\nconst x = a\n  +   c\n- b;\n';
+	const listed = { ...entry('a + c - b'), source: 'const x = a' };
 	const judged = (equivalents) => verdict([twoLines], equivalents, source);
 	assert.equal(judged([listed]).status, 0);
 	for (const key of ['source', 'original', 'replacement']) {
 		const { status, stdout } = judged([{ ...listed, [key]: 'other' }]);
 		assert.equal(status, 1, key);
-		assert.match(stdout, /ALIVE optimizer\/a\.js:2 a \+ b -> a - b\n/);
+		assert.match(stdout, /ALIVE optimizer\/a\.js:2 a \+ c - b -> a - b\n/);
 		assert.match(stdout, /1 not explained, 1 stale/);
 	}
 	const elsewhere = judged([{ ...listed, file: '{optimizer}/other.js' }]);

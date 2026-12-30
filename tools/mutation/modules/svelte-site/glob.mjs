@@ -166,5 +166,5 @@ export function expandGlobs(code, importer) {
 		const call = `({ ${[...table.values()].join(', ')} })[JSON.stringify([${source}])]()`;
 		result = result.slice(0, start) + call + result.slice(end);
 	}
-	return { code: `${imports.join('\n')}\n${result}`, files: [...files].sort() };
+	return { code: `${imports.join('')}${result}`, files: [...files].sort() };
 }

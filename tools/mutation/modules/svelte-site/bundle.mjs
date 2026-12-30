@@ -86,7 +86,7 @@ function sitePlugin({ virtual, stubs, env, globs, inputs }) {
 		load(id) {
 			const [file, query] = splitQuery(id);
 			if (!path.isAbsolute(file)) return null;
-			const own = virtual.has(file) || query || !/\.(?:json|css|ts)$/.test(file);
+			const own = query || !/\.(?:json|css|ts)$/.test(file);
 			if (!own) return null;
 			const compiled = compileFile(file, query, { client: true, source: virtual.get(file) });
 			if (!compiled) return null;

@@ -133,7 +133,7 @@ test('the router of a page plays the moves of the test', { skip }, () => {
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
 	let seen = $state([]);
-	afterNavigate(({ type, to }) => { seen = [...seen, type + ' ' + (to?.route?.id ?? to?.status)]; });
+	afterNavigate(({ type, to, willUnload }) => { window.heard = [...(window.heard ?? []), willUnload]; seen = [...seen, type + ' ' + (to?.route?.id ?? to?.status)]; });
 </script><button onclick={() => goto('/x')}>{page.route.id} {page.url.pathname} {page.status}</button>{seen.join()}`;
 	const site = openSite({ page: { url: '/a', route: { id: '/[a]' }, status: 201 } });
 	return withView(site.mount({ source }), async (view) => {
@@ -150,6 +150,8 @@ test('the router of a page plays the moves of the test', { skip }, () => {
 		await view.unmount();
 		await view.navigate({ type: 'link', to: null });
 		assert.equal(await view.html(), '');
+		// It left with the component: the first arrival and one move are all it heard.
+		assert.deepEqual(await view.page.evaluate(() => window.heard), [false, undefined]);
 	});
 });
 
@@ -291,6 +293,7 @@ test('a page is set up before its scripts: clock, globals and browser', { skip }
 test('a page has nothing the test did not give it', { skip }, () =>
 	withView(openSite().open(), async (view) => {
 		assert.match(await view.html(), /^<script type="module"/);
+		assert.equal(await view.page.evaluate(() => document.querySelectorAll('link').length), 0);
 		await view.close();
 		assert.ok(view.page.isClosed());
 	})
