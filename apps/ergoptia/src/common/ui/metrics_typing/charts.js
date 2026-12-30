@@ -688,7 +688,7 @@ function _render_hourly_precision_chart(pts, color, date_str, cutoff) {
 		data: {
 			datasets: [
 				{
-					label: 'Pr\u00E9cision (%)',
+					label: _t('ui_typing.dataset_precision'),
 					data: pts,
 					borderColor: `rgb(${color})`,
 					backgroundColor: `rgba(${color}, 0.2)`,
@@ -883,7 +883,7 @@ function _render_minute5_precision_chart(pts, color, hourWindow) {
 		data: {
 			datasets: [
 				{
-					label: 'Pr\u00E9cision (%)',
+					label: _t('ui_typing.dataset_precision'),
 					data: pts,
 					borderColor: `rgb(${color})`,
 					backgroundColor: `rgba(${color}, 0.2)`,
