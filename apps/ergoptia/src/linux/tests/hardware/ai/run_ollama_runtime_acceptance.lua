@@ -202,11 +202,12 @@ local pull_operation
 local model_session, session_starts = nil, 0
 Window.show = function(options)
 	local session = original_show(options)
-	model_session, session_starts = session, session_starts + 1
+	-- The runtime install shows a window of its own before the model's
+	if options.kind == "ollama_model" then model_session, session_starts = session, session_starts + 1 end
 	return session
 end
 Window.complete = function(session, succeeded, message, failure_receipt)
-	if session == model_session then pull_terminal, pull_result = true, succeeded == true end
+	if model_session ~= nil and session == model_session then pull_terminal, pull_result = true, succeeded == true end
 	return original_complete(session, succeeded, message, failure_receipt)
 end
 Http.postStream = function(url, headers, body, options, chunk, done)
@@ -291,12 +292,13 @@ local ok, diagnostic = xpcall(function()
 	assert(model_consents == 0 and pull_dispatches == 0 and chat_dispatches == 0,
 		"missing preflight sends no inference or unconsented pull")
 	checkpoint("explicit-model-pull")
+	local windows_before = window_calls.show
 	assert(Offer.handle(initial_missing, { current = function()
 		return not expired and Engine.is_enabled() and Engine.get_base_url() == configured_origin
 			and native_services[1].operation:is_running() == true
 	end }) == true, "existing offer handles independent explicit model consent")
 	assert(model_consents == 1 and pull_dispatches == 1 and session_starts == 1
-		and model_session ~= nil and window_calls.show == 1, "one explicit model consent, exact progress session and real pull dispatch")
+		and model_session ~= nil and window_calls.show == windows_before + 1, "one explicit model consent, exact progress session and real pull dispatch")
 	assert(pull_timeout == 86400000, "existing production 24-hour pull deadline preserved")
 	wait_until(function() return pull_terminal end)
 	assert(pull_result == true and Download.is_active() == false, "actual NDJSON pull successfully completed")
