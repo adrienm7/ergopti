@@ -10,17 +10,17 @@
 ; compares them before and after each test (test_framework.ahk), so the test that
 ; leaves one behind is red itself, in every order.
 ;
-; What nobody owns is simply put back before each test: the files the driver
-; refuses to write until it restarts, the navigation layer, the submenus waiting
-; for their rows, the registered hotstrings, an expansion the next Backspace would
-; undo, the text typed before the caret, the keyboard asked for a held modifier, the
-; time of the last key, the runs of keys the ergonomics count, the translations, the
-; application in front, the one the metrics time and the counts they have not
-; written, the keys and clicks no journal took, the log's level and the lines it holds
-; back, the prediction on screen, the pollers of finished child processes, a warm-up to
-; ask again, the open latency frames, the hotstring categories a menu build added, the
-; owners of the keyboard output, the menu redraws an update asked for and the clipboard
-; a paste borrowed.
+; What nobody owns is simply put back before each test: the files the driver refuses to
+; write until it restarts, the navigation layer, the submenus waiting for their rows,
+; the rows of menus that are gone, the registered hotstrings, an expansion the next
+; Backspace would undo, the text typed before the caret, the keyboard asked for a held
+; modifier, the time of the last key, the runs of keys the ergonomics count, the
+; translations, the application in front, the one the metrics time and the counts they
+; have not written, the keys and clicks no journal took, the log's level and the lines
+; it holds back, the prediction on screen, the pollers of finished child processes, a
+; warm-up to ask again, the open latency frames, the hotstring categories a menu build
+; added, the owners of the keyboard output, the menu redraws an update asked for and the
+; clipboard a paste borrowed.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -78,7 +78,7 @@ ProcessResidueHeld() {
 ProcessStatePutBack() {
 	global HSE_Undoable, _PrefixIdleForgotten, _PrefixLastKeyTick
 	global _TomlReadFailures, _TomlUnreadableFiles, _ConfigBootReadFailed, LayerEnabled, _TH_OwnedModifiers
-	global _MenuDeferredChildren
+	global _MenuDeferredChildren, _MenuDispatchCallbacks
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_Ollama_WarmupRetryFn
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
@@ -93,6 +93,10 @@ ProcessStatePutBack() {
 	LayerEnabled := false, _TH_OwnedModifiers.Clear()
 	; Submenus still waiting for their rows: a menu search builds every one of them.
 	_MenuDeferredChildren.Clear()
+	; Rows of menus that are gone: the first menu another test gives back sweeps them too,
+	; and that test counted fewer rows after its own menus than before them.
+	if _MenuDispatchCallbacks.Count
+		MenuDispatcher_PruneMenu(A_TrayMenu)
 	; An expansion may run through the rules another test registered.
 	HSE_RegistryClear()
 	HSE_Undoable := ""

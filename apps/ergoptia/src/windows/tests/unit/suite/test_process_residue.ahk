@@ -65,6 +65,8 @@ _TPR_UnownedStateIsPutBack() {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
 	global _LLM_AcceptInProgress, _Stub_LlmTooltipText, _PrefixModifierIsDown
 	global _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed, _I18nCacheLoaded
+	global _MenuDispatchCallbacks
+	static DEAD_ROW := 0xFFFFFF
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -87,7 +89,12 @@ _TPR_UnownedStateIsPutBack() {
 	Keystats.buffer_events := [["x", 0, Map()]], Keystats.buffer_text := "x", Keystats.rich_chunks := ["x"]
 	Keystats.session_clicks := 1, Keystats.session_scrolls := 1, Keystats.mouse_distance := 1
 	Keystats._pending_entries := ["x"], Keystats._retry_snapshots := ["x"]
+	Kept := Menu(), RegisterMenuItem(Kept, "kept", (*) => 0), Rows := _MenuDispatchCallbacks.Count
+	_MenuDispatchCallbacks[DEAD_ROW] := (*) => 0
 	ProcessStatePutBack()
+	AssertFalse(_MenuDispatchCallbacks.Has(DEAD_ROW), "the row of a menu that is gone")
+	AssertTrue(_MenuDispatchCallbacks.Count > 0 && _MenuDispatchCallbacks.Count <= Rows, "a menu still held keeps its own")
+	Kept.Delete()
 	AssertEqual(0, Keystats.buffer_events.Length + Keystats.rich_chunks.Length + Keystats._pending_entries.Length
 		+ Keystats._retry_snapshots.Length + StrLen(Keystats.buffer_text), "no key waits to be saved")
 	AssertEqual(0, Keystats.session_clicks + Keystats.session_scrolls + Keystats.mouse_distance, "and no click")
