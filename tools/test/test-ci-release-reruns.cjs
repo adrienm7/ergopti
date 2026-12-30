@@ -1302,7 +1302,10 @@ function preflight(
 		fs.copyFileSync(path.join(ROOT, relative), target);
 	}
 	// Whether the signed list is good is the matter of test-language-files.cjs: here, that it is asked and heard.
-	fs.writeFileSync(path.join(cwd, 'tools/build/build-language-files.cjs'), PHONE_FILE_CHECK);
+	fs.writeFileSync(
+		path.join(cwd, repoPaths.rel('tools.build', 'build-language-files.cjs')),
+		PHONE_FILE_CHECK
+	);
 	const managed = spawnSync(
 		pythonExecutable(),
 		[
