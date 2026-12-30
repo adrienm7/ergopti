@@ -285,9 +285,10 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       packages in the bundles and delete the copies. An installed Linux version refuses an update without
       `linux/updater/engine/version.lua`, which is one of them (`test-linux-published-updaters.cjs`). `lab.ui` has no
       resolver for the pages of the three web views yet.
-- [ ] **Rename drill on every root:** left are `ergopti`, `layouts`, `site` (79 literals) and the application root
-      (about 3,500); `rename-drill.cjs --list` gives the counts. The paths read from `manifest/paths.json` close most
-      of them.
+- [ ] **Rename drill, the application root:** every root moves in the drill or has its reason
+      (`rename-drill.cjs --list`). Four move with the manifest alone; the application still needs 26 literals rewritten
+      by the drill. They are the includes of C++ and Swift, `.luacheckrc`, the hash table of the Ollama catalogue,
+      whose keys are paths, two step files the field report reads, and fixtures that name a path on purpose.
 - [ ] **One shape for every module:** hand-edited data in a nested `catalog/` package published apart, with a gate
       that keeps the engine reading the catalog and never the reverse; tests beside each module; `movable` completed.
 - [ ] **Task runner with a cache** (Turborepo), now that `keyviz`, `metrics` and `corpus` are packages; and only the
