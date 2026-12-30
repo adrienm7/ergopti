@@ -457,7 +457,7 @@ end
 --- A path that is a moved or backed-up entry, or lies below one, is the same
 --- path below where that entry went. With the plan, the former folder of a
 --- merge is the folder its entries joined, as soon as one of them left or the
---- emptied folder was removed.
+--- folder was found empty, removed or not.
 --- @param report table Report from apply.
 --- @param path string Absolute path.
 --- @param plan table|nil The plan given to apply.
@@ -476,6 +476,8 @@ function M.relocated(report, path, plan)
 		if step.from_dir and same_folder(path, step.from_dir) and not holds_refused(report, step.from_dir) then
 			local left = #Rows.held(report, step) > 0
 			for _, dir in ipairs(report.removed) do left = left or same_folder(dir, step.from_dir) end
+			-- What was refused elsewhere in it returned above: this row says it is empty.
+			for _, entry in ipairs(report.kept) do left = left or same_folder(entry.from, step.from_dir) end
 			if left then return NativePath.without_trailing_separators(step.to_dir), step end
 		end
 	end
@@ -526,7 +528,8 @@ function M.rewrite_paths_file(path, rewrites, backup_suffix, ports)
 	return "rewritten"
 end
 
---- The outcome a report records for one old folder.
+--- The outcome a report records for one old folder. An emptied folder that could
+--- not be removed has none: like an absent one, it holds nothing a setting needs.
 --- @param report table Report from apply.
 --- @param source string Absolute old folder.
 --- @return string|nil kind "moved", "backed_up" or "kept".
@@ -534,7 +537,7 @@ end
 local function outcome_of(report, source)
 	for _, kind in ipairs({ "moved", "backed_up", "kept" }) do
 		for _, entry in ipairs(report[kind]) do
-			if same_folder(entry.from, source) then return kind, entry end
+			if entry.reason ~= "remove_failed" and same_folder(entry.from, source) then return kind, entry end
 		end
 	end
 	return nil
