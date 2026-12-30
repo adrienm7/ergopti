@@ -24,6 +24,7 @@ const {
 	linked,
 	linux,
 	moving,
+	pipe,
 	program,
 	repo,
 	sha256
@@ -436,3 +437,35 @@ linux('no other place than a folder is taken for the libraries or the compiler',
 				}
 			});
 });
+
+linux(
+	'what the caller or the system gave is kept as it is, and nothing is taken for it',
+	async () => {
+		const { status } = await qualify(
+			{
+				environment: { LUA_CPATH: '/mine/?.so', ERGOPTI_NATIVE_LUA_CPATH: undefined },
+				prepare: ({ temporary }) => fs.chmodSync(temporary, 0o2700)
+			},
+			({ at, started }) => {
+				assert.ok(started.every(({ env }) => env.LUA_CPATH === '/mine/?.so'));
+				assert.equal(fs.statSync(at()).mode & 0o7777, 0o700);
+			}
+		);
+		assert.equal(status, 0);
+		await refuses('gio-native-build', {
+			changes: {
+				compile({ args }) {
+					const library = args[args.indexOf('-o') + 1];
+					fs.rmSync(library);
+					fs.mkdirSync(library);
+				}
+			}
+		});
+		await refuses('prerequisites', {
+			prepare({ modern }) {
+				fs.rmSync(modern);
+				pipe(modern, 0o755);
+			}
+		});
+	}
+);

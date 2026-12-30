@@ -358,3 +358,16 @@ linux('a sink that cannot be closed is a failure, and stays held', async () => {
 	});
 	assert.deepEqual(told(never), ended({ status: null, error: 'acquisition_refused' }));
 });
+
+linux('a program whose time is no whole number is never started, and can be stopped', async () => {
+	delete require.cache[RUNNER];
+	const { ownPhase, requestActiveCancellation } = require(RUNNER);
+	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-odd-budget-'));
+	try {
+		const phase = { work, label: 'one', budgetMs: 0.5, gateDeadline: 1n, spawnChild: assert.fail };
+		await assert.rejects(ownPhase(phase), RangeError);
+		assert.doesNotThrow(requestActiveCancellation);
+	} finally {
+		fs.rmSync(work, { recursive: true, force: true });
+	}
+});

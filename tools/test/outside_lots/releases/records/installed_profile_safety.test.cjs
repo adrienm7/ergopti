@@ -346,3 +346,13 @@ test(
 			});
 	}
 );
+
+test('the dashboard that is asked for is the one of the metrics', () => {
+	const elsewhere = `${EDITED.replace(
+		/^future_dashboard = .*$/m,
+		'[x]\n$&\n[metrics.future_dashboard]\nkeep = 9\nenabled = true'
+	)}`;
+	inFolder(elsewhere, ({ file }) =>
+		assert.throws(() => inspectSavedProfile(file, SCHEMA), assert.AssertionError)
+	);
+});

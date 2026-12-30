@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -150,6 +151,28 @@ async function changingOnce(file, act) {
 	}
 }
 
+/** A pipe that nobody writes to: a program that opens it waits for ever. */
+const pipe = (file, mode = 0o600) => {
+	execFileSync('mkfifo', ['-m', mode.toString(8), file]);
+	return file;
+};
+
+/** Runs a case while something happens each time a file is written, or read. */
+async function whenTouched(how, matches, happens, act) {
+	const real = fs[how];
+	let times = 0;
+	fs[how] = (place, ...rest) => {
+		const answer = real(place, ...rest);
+		if (typeof place === 'string' && matches(place)) happens((times += 1));
+		return answer;
+	};
+	try {
+		await act();
+	} finally {
+		fs[how] = real;
+	}
+}
+
 /** Runs a case at the start of time; `late(end)` brings its very last instant. */
 async function atTheEnd(act) {
 	const { bigint } = process.hrtime;
@@ -201,7 +224,9 @@ module.exports = {
 	linux,
 	movedPlaces,
 	moving,
+	pipe,
 	program,
 	repo,
-	sha256
+	sha256,
+	whenTouched
 };

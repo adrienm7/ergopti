@@ -140,6 +140,11 @@ test('the Windows lane is judged from its folder', () => {
 		};
 		assert.deepEqual(command(words, given), green);
 		assert.deepEqual(command(words, { ...given, RELEASE: 'true' }), green);
+		// Neither Python nor the records of a Mac are asked for.
+		assert.deepEqual(command(words, { ...given, PATH: '/nowhere' }), green);
+		for (const name of ['cold-bootstrap-evidence.json', 'guardian-evidence.json'])
+			fs.writeFileSync(at('records', name), 'text');
+		assert.deepEqual(command(words, given), green);
 		assert.match(command(words, { ...given, RELEASE: '' }).stderr, /Invalid release profile/);
 		for (const wrong of [words.slice(0, -1), [...words, 'more']])
 			assert.match(command(wrong, given).stderr, /AssertionError/);

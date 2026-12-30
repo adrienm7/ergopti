@@ -187,3 +187,24 @@ test('a mark before the section itself is seen, and the edit refused', () =>
 		assert.throws(prepare, /Invalid TOML document/);
 		assert.equal(fs.readFileSync(file, 'utf8'), `\uFEFF${METRICS}${HEADER}`);
 	}));
+
+test('two marks, a word that is no text and a table over several lines are read as they are', () => {
+	const { inspectNativePriorProfile } = require('../../../compiled-upgrade-contract.cjs');
+	const comment = '# retained installed dashboard bindings\n';
+	const observed = (source) =>
+		inFolder(source, ({ file }) => inspectNativePriorProfile(file, SCHEMA).source_records_observed);
+	assert.equal(observed(`\uFEFF\uFEFF${NATIVE}`), 1);
+	assert.equal(observed(`${comment}${NATIVE}`), 2);
+	assert.equal(observed(`\uFEFF\uFEFF${comment}${NATIVE}`), 1, 'one mark is dropped, no more');
+	inFolder(`\uFEFF\uFEFF# first\n${NATIVE}`, ({ file, prepare }) => {
+		prepare();
+		assert.equal(fs.readFileSync(file, 'utf8'), `\uFEFF\uFEFF# first\n${EDITED}`);
+	});
+	const broken = Buffer.concat([Buffer.from(`${NATIVE}# `), Buffer.from([0xff, 10])]);
+	inFolder(broken, ({ file }) => assert.throws(() => inspectNativePriorProfile(file, SCHEMA)));
+	const twice = NATIVE.replace(
+		'[metrics]\n',
+		'[metrics]\nother = {\nmetrics_shortcut_typing = "Ctrl+Alt+M"\n}\n'
+	);
+	refusesEdit(twice, 'Duplicate installed target key');
+});
