@@ -25,7 +25,6 @@ const live = new Proxy(
 		// Svelte asks it of the props a component binds, for the way to write them back.
 		getOwnPropertyDescriptor: (target, name) => ({
 			configurable: true,
-			enumerable: true,
 			set: (value) => (props = { ...props, [name]: value })
 		})
 	}

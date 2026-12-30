@@ -290,6 +290,20 @@ test('a page is set up before its scripts: clock, globals and browser', { skip }
 	)
 );
 
+test('the page is told the active mutant of the process', { skip }, async () => {
+	const name = '__STRYKER_ACTIVE_MUTANT__';
+	const before = process.env[name];
+	process.env[name] = '41';
+	try {
+		await withView(openSite().open(), async (view) => {
+			assert.deepEqual(await view.page.evaluate(() => window.__stryker__), { activeMutant: '41' });
+		});
+	} finally {
+		if (before === undefined) delete process.env[name];
+		else process.env[name] = before;
+	}
+});
+
 test('a page has nothing the test did not give it', { skip }, () =>
 	withView(openSite().open(), async (view) => {
 		assert.match(await view.html(), /^<script type="module"/);
