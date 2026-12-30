@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local CHILD_TIMEOUT_MS = 3000
 local TIMINGS_SOURCE = require("core.timing.engine.timings_core").REGISTRY_REL_PATH
 local SOURCES = {
@@ -162,14 +163,11 @@ for _, case in ipairs({
 			if relative == case.path then return path end
 			return original_shared(relative)
 		end
-		local exited, process = false, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function()
-			exited = true; process:close()
-		end))
+		local writer = FifoWriter.start(path, source)
 		local ok, value = pcall(case.invoke, owner)
 		Paths.shared, package.loaded[case.module] = original_shared, original_module
 		os.remove(path); os.remove(dir)
-		while not exited do uv.run("once") end
+		writer.stop()
 		if case.raises then helpers.assert_eq(ok, false, "unreadable source must fail")
 		elseif case.returns_false then helpers.assert_true(ok); helpers.assert_eq(value, false, "unreadable source must refuse")
 		else helpers.assert_true(ok); helpers.assert_nil(value, "unreadable source must refuse") end

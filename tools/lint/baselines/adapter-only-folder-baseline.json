@@ -599,7 +599,7 @@
 			"text": 4
 		},
 		"apps/ergoptia/src/ios/src/app/LayoutsView.swift": {
-			"text": 8
+			"text": 5
 		},
 		"apps/ergoptia/src/ios/src/app/LearnedView.swift": {
 			"text": 4
@@ -612,18 +612,17 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/app/RowView.swift": {
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/ios/src/app/SettingsPageView.swift": {
 			"number_constant": 1,
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Addresses.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Backup.swift": {
 			"number_constant": 1,
-			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/ios/src/core/Battery.swift": {
@@ -658,19 +657,17 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/core/KeyboardModel.swift": {
-			"number_constant": 9,
-			"text": 3
+			"number_constant": 9
 		},
 		"apps/ergoptia/src/ios/src/core/Keylayout.swift": {
-			"number_constant": 3,
-			"text": 1
+			"number_constant": 3
 		},
 		"apps/ergoptia/src/ios/src/core/Layout.swift": {
 			"number_constant": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/src/core/LayoutList.swift": {
-			"text": 11
+			"text": 10
 		},
 		"apps/ergoptia/src/ios/src/core/Names.swift": {
 			"number_constant": 1
@@ -679,8 +676,7 @@
 			"number_constant": 19
 		},
 		"apps/ergoptia/src/ios/src/core/Settings.swift": {
-			"number_constant": 1,
-			"text": 7
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Sizes.swift": {
 			"number_constant": 1,
@@ -693,8 +689,7 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/core/Typist.swift": {
-			"number_constant": 7,
-			"text": 1
+			"number_constant": 7
 		},
 		"apps/ergoptia/src/ios/src/core/Voice.swift": {
 			"number_constant": 1
@@ -704,49 +699,46 @@
 		},
 		"apps/ergoptia/src/ios/src/keyboard/ClipPage.swift": {
 			"number_constant": 4,
-			"text": 18
+			"text": 15
 		},
 		"apps/ergoptia/src/ios/src/keyboard/EmojiFont.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/EmojiPage.swift": {
 			"number_constant": 3,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/HandStrip.swift": {
 			"number_constant": 2,
-			"text": 4
+			"text": 3
 		},
 		"apps/ergoptia/src/ios/src/keyboard/KeyboardViewController.swift": {
 			"text": 8
 		},
 		"apps/ergoptia/src/ios/src/keyboard/LayoutPage.swift": {
 			"number_constant": 2,
-			"text": 7
+			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/keyboard/OfferView.swift": {
-			"number_constant": 8,
-			"text": 2
+			"number_constant": 8
 		},
 		"apps/ergoptia/src/ios/src/keyboard/PageView.swift": {
 			"number_constant": 4,
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/TipsBar.swift": {
 			"number_constant": 6,
-			"text": 4
+			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/Feedback.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/shared/GroundView.swift": {
-			"number_constant": 2,
-			"text": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/KeyboardView.swift": {
-			"number_constant": 29,
-			"text": 5
+			"number_constant": 29
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
 			"text": 13
@@ -754,9 +746,6 @@
 		"apps/ergoptia/src/ios/src/shared/Pace.swift": {
 			"number_constant": 1,
 			"text": 1
-		},
-		"apps/ergoptia/src/ios/src/shared/Store.swift": {
-			"text": 2
 		},
 		"apps/ergoptia/src/ios/tools/make-resources.mjs": {
 			"text": 1,
@@ -2241,7 +2230,7 @@
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": {
 			"number_constant": 3,
-			"text": 149
+			"text": 148
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/json_codec.lua": {
 			"text": 4
@@ -2826,7 +2815,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/config.lua": {
-			"text": 26
+			"text": 25
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": {
 			"number_constant": 2,
@@ -2880,7 +2869,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift": {
-			"text": 3
+			"text": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CopyHandover.swift": {
 			"text": 2
@@ -2889,7 +2878,7 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedFatalReport.swift": {
-			"text": 7
+			"text": 6
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift": {
 			"text": 1
@@ -2909,7 +2898,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift": {
 			"number_constant": 5,
-			"text": 3,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift": {
@@ -2924,7 +2913,7 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift": {
-			"text": 10,
+			"text": 8,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift": {
@@ -2943,7 +2932,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift": {
 			"number_constant": 2,
-			"text": 4,
+			"text": 3,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift": {
@@ -2951,18 +2940,16 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/MenuFontRegistration.swift": {
 			"number_constant": 1,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift": {
 			"number_constant": 1,
-			"text": 8,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedListenerEventFixture.swift": {
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift": {
-			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift": {
@@ -2996,7 +2983,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift": {
 			"number_constant": 3,
-			"text": 36
+			"text": 35
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift": {
 			"text": 1
@@ -3015,7 +3002,6 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift": {
-			"text": 8,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift": {
@@ -3038,10 +3024,10 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift": {
-			"text": 50
+			"text": 49
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift": {
-			"text": 50
+			"text": 40
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ScreenVisionCaptureKit.swift": {
 			"number_constant": 1
@@ -3051,7 +3037,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift": {
 			"number_constant": 1,
-			"text": 21
+			"text": 17
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift": {
 			"text": 3
@@ -3060,7 +3046,6 @@
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift": {
-			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift": {
@@ -3068,281 +3053,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"number_constant": 1,
-			"text": 44
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/AppClonerWizardLocaleTests.swift": {
-			"number_constant": 2,
-			"regex": 2,
-			"text": 62
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift": {
-			"text": 34,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ArchiveAcceptanceEvidence.swift": {
-			"text": 7,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift": {
-			"regex": 1,
-			"text": 54
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CopyHandoverTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedEngineRenameTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedFatalReportTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/FieldRunRootTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/FormerIdentityMigrationTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/GuardianUnregistrationTests.swift": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/InputMonitoringAccessWorkerTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/InputSourceSelectionWorkerTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/InputSourceUpgradeWorkerTests.swift": {
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardCharacterMappingTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceProbeTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceSelectionFixture.swift": {
-			"number_constant": 1,
-			"text": 14,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestDiagnostics.swift": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestTransport.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeychainTokenWorkerTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
-			"text": 36
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherInstanceOwnershipTests.swift": {
-			"text": 17
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherLogTests.swift": {
-			"text": 27
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift": {
-			"text": 23
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerRetentionParityTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoginStartupWorkerTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LuaSourceSelectionTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift": {
-			"text": 19,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedDirectFallbackTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWPADWireTests.swift": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift": {
-			"text": 22,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedLookupStageTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift": {
-			"text": 7,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedOllamaAPIWorkerTests.swift": {
-			"text": 18,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift": {
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift": {
-			"text": 28,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedProxyRouteWorkerTests.swift": {
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/MenuFontRegistrationTests.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerBundleOwnershipTests.swift": {
-			"text": 42,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerDockUpdateTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerLogIOTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerReadOnlyBundleTests.swift": {
-			"text": 31
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerWorkerCompletionTests.swift": {
-			"text": 10
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeFixtureChildEnvironmentTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeInputSourceSelectionTests.swift": {
-			"text": 21
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeReleaseSwapFilesystemTests.swift": {
-			"text": 22,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeStartupLocaleTests.swift": {
-			"regex": 1,
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift": {
-			"text": 24,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedAutomationQueryWorkerTests.swift": {
-			"text": 18,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedProgramForwardingTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedProgramWorkerTests.swift": {
-			"text": 8,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstallDescriptorBudgetTests.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstallHelperHashesTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstallSourceTrailTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstalledPeerOwnerTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeLauncherIdentityRefusalTests.swift": {
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimePublisherRoleIdentifierTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeServiceRepairTests.swift": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeVirtualHIDProvisionOwnerTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift": {
-			"text": 26,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportMainOperationTests.swift": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/POSIXCompatibilityTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/PermissionAssistantNativeTests.swift": {
-			"text": 1,
-			"word_list": 11
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift": {
-			"text": 45
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ReleaseRenameWorkerTests.swift": {
-			"number_constant": 1,
-			"text": 19,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift": {
-			"text": 321,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ScreenVisionMatcherTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift": {
-			"text": 111,
-			"word_list": 7
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UninstallWorkerTests.swift": {
-			"text": 20,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdateConsentPolicyTests.swift": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdatePromptAccessibilityTests.swift": {
-			"number_constant": 3,
-			"text": 25
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UserOwnedLocationRelocationTests.swift": {
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift": {
-			"text": 16
+			"text": 40
 		},
 		"apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua": {
 			"text": 14
@@ -3915,7 +3626,7 @@
 		"apps/ergoptia/src/windows/Ergoptia.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 60
+			"text": 57
 		},
 		"apps/ergoptia/src/windows/ai/adapters/automation.ahk": {
 			"text": 1
@@ -4051,7 +3762,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/webview.ahk": {
-			"text": 4
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/engine.ahk": {
 			"text": 1
@@ -4180,7 +3891,7 @@
 		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 5,
+			"text": 4,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/prompt_editor/init.ahk": {
@@ -4222,7 +3933,7 @@
 		},
 		"apps/ergoptia/src/windows/clipboard/adapters/editor_replace.ahk": {
 			"number_constant": 1,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
@@ -4236,7 +3947,7 @@
 		"apps/ergoptia/src/windows/core/fs/adapters/file_system.ahk": {
 			"number_constant": 27,
 			"regex": 4,
-			"text": 20,
+			"text": 19,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/fs/adapters/sqlite_copy_on_write.ahk": {
@@ -4256,7 +3967,7 @@
 		},
 		"apps/ergoptia/src/windows/core/i18n/engine/locale.ahk": {
 			"regex": 2,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/boot.ahk": {
 			"number_constant": 2
@@ -4286,7 +3997,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/lifecycle.ahk": {
 			"number_constant": 9,
-			"text": 59,
+			"text": 60,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/deferral.ahk": {
@@ -4294,7 +4005,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/handover.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/prepared_files.ahk": {
 			"text": 3
@@ -4358,7 +4069,7 @@
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/failure_host.ahk": {
 			"regex": 1,
-			"text": 2,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/http_client.ahk": {
@@ -4391,7 +4102,7 @@
 		"apps/ergoptia/src/windows/core/process/adapters/shell_runner.ahk": {
 			"number_constant": 32,
 			"regex": 6,
-			"text": 69
+			"text": 67
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/system_programs.ahk": {
 			"regex": 1
@@ -4429,8 +4140,7 @@
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/inline_tables.ahk": {
-			"regex": 10,
-			"text": 1
+			"regex": 10
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/loader.ahk": {
 			"regex": 20,
@@ -4467,8 +4177,7 @@
 			"number_constant": 4
 		},
 		"apps/ergoptia/src/windows/core/ui/adapters/webview_profiles.ahk": {
-			"regex": 3,
-			"text": 1
+			"regex": 3
 		},
 		"apps/ergoptia/src/windows/core/ui/engine/font_scale.ahk": {
 			"regex": 1
@@ -4703,8 +4412,7 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/cache.ahk": {
-			"regex": 19,
-			"text": 1
+			"regex": 19
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/catalogue.ahk": {
 			"regex": 1,
@@ -5016,7 +4724,7 @@
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/wrap_symbols_config.ahk": {
 			"regex": 1,
-			"text": 10
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
 			"regex": 1,
@@ -5066,7 +4774,7 @@
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry_download.ahk": {
 			"text": 1,
@@ -5134,7 +4842,7 @@
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
 			"regex": 5,
-			"text": 15,
+			"text": 14,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/source_store.ahk": {
@@ -5275,7 +4983,7 @@
 		"apps/ergoptia/src/windows/metrics/engine/journal/prefetch.ahk": {
 			"number_constant": 14,
 			"regex": 5,
-			"text": 56
+			"text": 55
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/prefetch_seed.ahk": {
 			"regex": 1,
@@ -5299,7 +5007,7 @@
 		"apps/ergoptia/src/windows/metrics/engine/keystats.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 21
+			"text": 17
 		},
 		"apps/ergoptia/src/windows/metrics/engine/local_time.ahk": {
 			"regex": 1,
@@ -5393,12 +5101,12 @@
 		"apps/ergoptia/src/windows/metrics/engine/transfer/transfer.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 5
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/view/webview.ahk": {
 			"number_constant": 9,
 			"regex": 4,
-			"text": 17
+			"text": 16
 		},
 		"apps/ergoptia/src/windows/metrics/engine/walker/events.ahk": {
 			"regex": 2,
@@ -5458,7 +5166,7 @@
 		"apps/ergoptia/src/windows/onboarding/ui/webview.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 9
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/platform/focus/secure_field_detector.ahk": {
 			"number_constant": 12,
@@ -5820,7 +5528,7 @@
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
 			"number_constant": 3,
 			"regex": 3,
-			"text": 15
+			"text": 14
 		},
 		"apps/ergoptia/src/windows/updater/ui/download_window/init.ahk": {
 			"regex": 1,
@@ -6080,12 +5788,10 @@
 			"number_constant": 3
 		},
 		"packages/features/dictionary/src/ios/engine/Stray.swift": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"packages/features/dictionary/src/ios/engine/UserWords.swift": {
-			"number_constant": 2,
-			"text": 3
+			"number_constant": 2
 		},
 		"packages/features/dictionary/src/ios/engine/Vocabulary.swift": {
 			"number_constant": 11
@@ -6094,14 +5800,10 @@
 			"number_constant": 5
 		},
 		"packages/features/dictionary/src/ios/engine/WordEngine.swift": {
-			"number_constant": 9,
-			"text": 5
+			"number_constant": 9
 		},
 		"packages/features/dictionary/src/ios/engine/WordTree.swift": {
 			"number_constant": 1
-		},
-		"packages/features/dictionary/src/ios/image/main.swift": {
-			"text": 1
 		},
 		"packages/features/dictionary/src/linux/engine/dictionary_layer.lua": {
 			"text": 2
@@ -6370,8 +6072,7 @@
 			"text": 3
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/cache.ahk": {
-			"regex": 19,
-			"text": 1
+			"regex": 19
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/catalogue.ahk": {
 			"regex": 1,
@@ -6722,7 +6423,7 @@
 			"text": 1
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/config.lua": {
-			"text": 26
+			"text": 25
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/generator.lua": {
 			"number_constant": 2,
@@ -6826,7 +6527,7 @@
 		},
 		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
 			"regex": 1,
-			"text": 10
+			"text": 7
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_auto_off.ahk": {
 			"regex": 1,
@@ -7201,7 +6902,7 @@
 		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 5
+			"text": 4
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/registry_download.ahk": {
 			"text": 1,
@@ -7702,7 +7403,7 @@
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
-			"text": 4
+			"text": 3
 		},
 		"packages/services/ai/src/windows/engine/prediction/engine.ahk": {
 			"text": 1
@@ -7798,7 +7499,7 @@
 		},
 		"packages/services/clipboard/src/windows/adapters/editor_replace.ahk": {
 			"number_constant": 1,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"packages/services/i18n/src/linux/i18n.lua": {
@@ -7815,7 +7516,7 @@
 		},
 		"packages/services/i18n/src/windows/locale.ahk": {
 			"regex": 2,
-			"text": 2
+			"text": 1
 		},
 		"packages/services/metrics/src/linux/adapters/wpm_surface.lua": {
 			"number_constant": 3
@@ -8108,7 +7809,7 @@
 		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": {
 			"number_constant": 14,
 			"regex": 5,
-			"text": 56
+			"text": 55
 		},
 		"packages/services/metrics/src/windows/engine/journal/prefetch_seed.ahk": {
 			"regex": 1,
@@ -8132,7 +7833,7 @@
 		"packages/services/metrics/src/windows/engine/keystats.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 21
+			"text": 17
 		},
 		"packages/services/metrics/src/windows/engine/local_time.ahk": {
 			"regex": 1,
@@ -8226,12 +7927,12 @@
 		"packages/services/metrics/src/windows/engine/transfer/transfer.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 5
+			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/view/webview.ahk": {
 			"number_constant": 9,
 			"regex": 4,
-			"text": 17
+			"text": 16
 		},
 		"packages/services/metrics/src/windows/engine/walker/events.ahk": {
 			"regex": 2,

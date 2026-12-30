@@ -8831,7 +8831,7 @@
 			"duplicate_block": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/keyboard/test_which_slots_exist.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -10313,7 +10313,7 @@
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_screen_answers.lua": {
 			"duplicate_block": 4,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 5
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_tone_selection.lua": {
@@ -10565,8 +10565,7 @@
 			"duplicate_block": 2
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
+			"complex_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_source.lua": {
 			"long_function": 2
@@ -11659,7 +11658,6 @@
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
 			"complex_function": 12,
-			"dead_export": 5,
 			"duplicate_block": 2,
 			"long_file": 29,
 			"long_function": 6
