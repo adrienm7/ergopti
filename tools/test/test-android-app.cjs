@@ -36,7 +36,7 @@ const Android = require('../lib/android-app.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
-const products = require('../lib/product/products.cjs');
+const { checkAction, checkCallers, checkRelease } = require('./lib/android-release-checks.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
@@ -44,7 +44,6 @@ const { byClass, dropRecords, ending, fallen, measured, raised, readQueue } = re
 	path.join(TOOLS, 'run-tests.cjs')
 );
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
-const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
 
@@ -217,62 +216,6 @@ function checkDownloads() {
 /** A host without the tools says what to install. */
 function checkHost() {
 	assert.match(Android.unavailable('/nowhere'), /aapt.*apt-get install aapt /);
-}
-
-function checkAction() {
-	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
-	assert.ok(text.includes(`node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`));
-	const { steps } = YAML.parse(text).runs;
-	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
-	assert.deepEqual(
-		keyed.map(({ name }) => name),
-		['Require the signing key of a release', 'Sign the APK of the release'],
-		'The key reaches no test and no package'
-	);
-	const upload = steps.find((step) => step.with?.name === 'assets-android');
-	assert.equal(upload.if, "inputs.release == 'true'");
-	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
-	assert.deepEqual(upload.with.path.trim().split('\n'), [
-		`\${{ runner.temp }}/android-apk/*${suffix}`,
-		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
-		// The languages the app downloads: the publication attaches every file it receives.
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`
-	]);
-}
-
-/** The step of a job that runs the action. */
-function call(file, job) {
-	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
-		job
-	];
-	const step = body.steps.find(
-		({ uses }) => uses === `./${repoPaths.rel('github', 'actions/build-android')}`
-	);
-	assert.ok(step, `${file}: ${job} builds the app`);
-	return { body, step };
-}
-
-/** A change's red is fatal; a release goes on without the app, and says it. */
-function checkCallers() {
-	const tests = call('ci.yml', 'android');
-	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
-	assert.equal(tests.step['continue-on-error'], undefined);
-	assert.deepEqual(tests.step.with, { release: 'false' });
-	for (const [file, job, publisher, plan] of [
-		['ci-release.yml', 'android-apk', 'release', 'publication-plan'],
-		['prerelease-fast.yml', 'android', 'publish', 'plan']
-	]) {
-		const { step } = call(file, job);
-		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
-		assert.equal(step.with.release, 'true');
-		assert.equal(
-			step.with.tag,
-			`\${{ needs.${plan}.outputs.tag }}`,
-			'The app downloads from there'
-		);
-		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
-		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
-	}
 }
 
 /** An app built by hand may carry its words; no release, no test and no measure takes that one. */
@@ -472,6 +415,7 @@ checkPlan();
 checkDownloads();
 checkHost();
 checkAction();
+checkRelease();
 checkCallers();
 checkCarriedWords();
 checkEmojiStyles();

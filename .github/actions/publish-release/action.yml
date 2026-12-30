@@ -222,6 +222,10 @@ runs:
             echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
             missing=$((missing + 1))
         fi
+        if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android-mapping.txt.gz ]; then
+            echo "::error::release-assets/Ergoptia-android.apk came without the lines its crash reports need."
+            missing=$((missing + 1))
+        fi
         if [ "$missing" -gt 0 ]; then
             echo "::error::$missing release asset(s) missing; nothing was published."
             exit 1
@@ -778,7 +782,7 @@ runs:
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The \`Ergoptia-android-words-*.gz\` files are the words of its languages: it downloads those of the languages you choose, and you need none of them by hand.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The \`Ergoptia-android-words-*.gz\` files are the words of its languages: it downloads those of the languages you choose, and you need none of them by hand. \`Ergoptia-android-mapping.txt.gz\` is for the developers: it gives a crash report the lines of the sources.
         EOF
         fi
         cat >> "$body_file" << EOF

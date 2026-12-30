@@ -1,5 +1,6 @@
 # What R8 may do to the classes of the app (build-apk.cjs). It leaves out what
-# nothing calls; it renames nothing, so that a report of a crash names the methods.
+# nothing calls; it renames nothing, so that a report of a crash stays close to the
+# sources before its mapping is applied (README).
 -dontobfuscate
 -keepattributes SourceFile,LineNumberTable
 

@@ -4,7 +4,8 @@
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
 # floor. For a release it then signs the APK with the one key of the app and
-# uploads it with its checksum, and the languages it downloads, as assets-android.
+# uploads it with its checksum, the languages it downloads, and the lines that its
+# crash reports need, as assets-android.
 # The App Bundle of the same build, signed with the same key, stays with the run
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
@@ -131,6 +132,7 @@ runs:
           ${{ runner.temp }}/android-apk/*-android.apk
           ${{ runner.temp }}/android-apk/*-android.apk.sha256
           ${{ runner.temp }}/android-apk/*-android-words-*.gz
+          ${{ runner.temp }}/android-apk/*-android-mapping.txt.gz
         if-no-files-found: error
         retention-days: 7
 

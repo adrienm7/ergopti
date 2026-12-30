@@ -110,9 +110,10 @@ has none.
 ## Build and test
 
 R8 packs the classes: it leaves out what nothing calls and renames nothing (`data/shrink.pro`). A class found by its
-name alone needs a line there. A crash report names the methods; `out/mapping.txt` gives their lines, with the
-`com.android.tools.r8.retrace.Retrace` of the same jar. The App Bundle carries that file for the Play Store, and
-building the same commit again makes it again.
+name alone needs a line there. R8 also joins classes that look alike, so a crash report may name another one: the mapping of the same version gives the true class and line. Each release holds it as
+`Ergoptia-android-mapping.txt.gz`, outside the APK, a build leaves it in `out/mapping.txt`, and the App Bundle carries
+it for the Play Store. Once it is unpacked, with the jar of R8 that `tools/libraries.json` names:
+`java -cp <r8.jar> com.android.tools.r8.retrace.Retrace mapping.txt report.txt`.
 
 `npm run test:android` builds the app with a throwaway key, runs every suite over that
 build, one worker per core, and holds their coverage to `tests/coverage.json`, which only rises
