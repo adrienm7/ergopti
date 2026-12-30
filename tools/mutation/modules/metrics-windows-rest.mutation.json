@@ -3026,6 +3026,27 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
+			"source": "static WriteSeq := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the number only sets apart the temporary files of one process: it still grows by one at each writing, and nothing reads the first value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
+			"source": "Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "until the store is taken only the finally block reads it, with IsObject: neither number is an object, so nothing is released"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
+			"source": "if IsObject(Owner)",
+			"original": "IsObject(Owner)",
+			"replacement": "(true)",
+			"reason": "without an owner the release compares 0 with the writer of the store: it is an object, which stays, or already 0, which 0 replaces"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/apps/editor.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
