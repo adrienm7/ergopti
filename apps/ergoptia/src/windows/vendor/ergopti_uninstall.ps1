@@ -110,6 +110,19 @@ function Find-ErgoptiRecycledIdentity {
 	return $null
 }
 
+# A refused recycle removed nothing, and the user is told so: the application must
+# still be there under its own name. Only that very file is renamed back, and never
+# over another one that took the name meanwhile.
+function Restore-ErgoptiQuarantinedName {
+	param([string]$Quarantine, [string]$Path, [string]$Identity)
+	if (-not (Test-Path -LiteralPath $Quarantine) -or (Test-Path -LiteralPath $Path)) { return }
+	try {
+		$held = Open-ErgoptiFileAnchor $Quarantine
+		try { $ours = (Get-ErgoptiFileIdentity $held) -eq $Identity } finally { $held.Dispose() }
+		if ($ours) { [IO.File]::Move($Quarantine, $Path) }
+	} catch { [Console]::Error.WriteLine("The application stays at ${Quarantine}: $($_.Exception.Message)") }
+}
+
 function Invoke-ErgoptiRemoval {
 	param([string]$Path, [string]$Hash, [scriptblock]$Authorize, [scriptblock]$WaitOwner, [scriptblock]$Recycle,
 		[scriptblock]$Unregister = {}, [scriptblock]$Locate = { param($Item, $Identity)
@@ -149,8 +162,14 @@ function Invoke-ErgoptiRemoval {
 			[IO.File]::Move($quarantine, $Path)
 			throw 'The executable was replaced before its quarantine; nothing was recycled.'
 		}
-		& $Recycle $quarantine
-		if (Test-Path -LiteralPath $quarantine) { throw 'The quarantined executable was not recycled.' }
+		try {
+			& $Recycle $quarantine
+			if (Test-Path -LiteralPath $quarantine) { throw 'The quarantined executable was not recycled.' }
+		} catch {
+			$refusal = $_
+			Restore-ErgoptiQuarantinedName $quarantine $Path $identity
+			throw $refusal
+		}
 		if ($null -eq (& $Locate $quarantine $identity)) {
 			throw 'The recycled file is not the confirmed executable; check the Recycle Bin.'
 		}
