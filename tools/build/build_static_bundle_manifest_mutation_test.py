@@ -196,6 +196,9 @@ class Imports(TempCase):
         copy.parent.mkdir(parents=True)
         shutil.copy(TOOL, copy)
         shutil.copy(TOOL.with_name("bundle_key_template.py"), copy.parent)
+        reader = rel("tools.lib", "_generated", "repo_paths.py")
+        (self.tmp / reader).parent.mkdir(parents=True)
+        shutil.copy(ROOT / reader, self.tmp / reader)
         shared = self.tmp / identifiers.relative_to(ROOT)
         shutil.copytree(identifiers, shared, ignore=shutil.ignore_patterns("__pycache__"))
         script = (
