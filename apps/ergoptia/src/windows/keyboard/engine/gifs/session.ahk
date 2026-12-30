@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: GIF Search Session (Windows)
 ; DESCRIPTION:
-; The page contract of the search of GIFs and memes (_shared/ui/gif_search): the search
+; The page contract of the search of GIFs and memes (common/ui/gif_search): the search
 ; turned on or off, the site chosen, the user's own key of a site, a search, and a
-; picture taken to the clipboard. The twin of _shared/keyboard/engine/gifs/session.lua,
-; over the same vectors (_shared/tests/corpus/keyboard/gif_session_vectors.json).
+; picture taken to the clipboard. The twin of common/keyboard/engine/gifs/session.lua,
+; over the same vectors (common/tests/corpus/keyboard/gif_session_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Off until the user turns it on: nothing goes on the network before.
@@ -19,14 +19,14 @@
 
 #Requires AutoHotkey v2.0
 
-global GIFS_HTTP_OK := 200
-
 /**
  * One window of the GIF search.
  */
 class GifSearchSession {
 	static Sequence := 0
-	static PORTS := ["Load", "Save", "Seal", "Open", "Search", "Take", "Visit", "Language", "Push"]
+	; What this computer gives, and how many values each takes.
+	static PORTS := Map("Load", 0, "Save", 1, "Seal", 1, "Open", 1, "Search", 2, "Take", 2, "Visit", 1, "Language", 0,
+		"Push", 1)
 	Closed := false
 
 	/**
@@ -37,8 +37,8 @@ class GifSearchSession {
 	 *   Language () → String; Push (Json) hands the page a state later.
 	 */
 	__New(Ports) {
-		for Name in GifSearchSession.PORTS
-			if !HasMethod(Ports[Name], "Call")
+		for Name, Values in GifSearchSession.PORTS
+			if !HasMethod(Ports[Name], "Call", Values)
 				throw TypeError("The GIF search needs its " . Name . " port.")
 		GifSearchSession.Sequence += 1
 		this.Token := "gif_search-" . GifSearchSession.Sequence
@@ -60,6 +60,13 @@ class GifSearchSession {
 			for Name, Reference in Kept["keys"]
 				if Reference is String
 					this.Keys[Name] := Reference
+	}
+
+	; Whether a page names one whole address a picture may be taken from.
+	IsWholeAddress(Address) {
+		Scheme := this.Ports["Catalog"]["picture_scheme"]
+		return StrLen(Address) > StrLen(Scheme) && SubStr(Address, 1, StrLen(Scheme)) == Scheme
+			&& StrSplit(Address, [A_Space, "`t", "`r", "`n"]).Length == 1
 	}
 
 	/**
@@ -113,7 +120,7 @@ class GifSearchSession {
 				if this.On && Site && this.IsReady(Site) && Message.Get("words", 0) is String
 					this.Search(Site, Message["words"], Message.Get("number", 0))
 			case "take":
-				if this.On && RegExMatch(Text("address"), "^https://\S+$")
+				if this.On && this.IsWholeAddress(Text("address"))
 					this.Take(Message["address"], Message.Get("number", 0))
 			case "visit":
 				Page := Text("page") == "key" ? "key_page" : "home"
@@ -162,9 +169,9 @@ class GifSearchSession {
 			return
 		}
 		Answered(Status, Body) {
-			if Status != GIFS_HTTP_OK
+			if Status != this.Ports["Catalog"]["answered"]
 				LoggerInfo("Gifs", "{1} answered a search with HTTP {2}.", Site["name"], Status)
-			this.Tell(this.Answer(Number, Status, Status == GIFS_HTTP_OK ? Body : ""))
+			this.Tell(this.Answer(Number, Status, Status == this.Ports["Catalog"]["answered"] ? Body : ""))
 		}
 		this.Ports["Search"].Call(this.Address(Site, Key, Words), Answered)
 	}

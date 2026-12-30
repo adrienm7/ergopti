@@ -21,16 +21,16 @@
 ## Output tokens in replacements
 
 All three drivers read one grammar, pinned by
-`_shared/tests/corpus/hotstrings/output_token_vectors.json`.
+`common/tests/corpus/hotstrings/output_token_vectors.json`.
 
-| Token                                | Effect                                                                                         |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `{Left}`, `{enter}`, `{F5}`...       | Presses a key of `_shared/shortcuts/data/actions/send_keys.json`, by id or alias, in any case. |
-| `{Left 2}`                           | Presses it that many times, up to `output_key_max_repeat`.                                     |
-| `{U+27C3}`                           | Types that code point.                                                                         |
-| `{{}`, `{}}`                         | Types a brace. `{{}Left}` types the six characters `{Left}`.                                   |
-| A line break or a tab                | The Enter key or the Tab key.                                                                  |
-| Anything else in braces, `+ ^ ! # ~` | Literal text.                                                                                  |
+| Token                                | Effect                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `{Left}`, `{enter}`, `{F5}`...       | Presses a key of `common/shortcuts/data/actions/send_keys.json`, by id or alias, in any case. |
+| `{Left 2}`                           | Presses it that many times, up to `output_key_max_repeat`.                                    |
+| `{U+27C3}`                           | Types that code point.                                                                        |
+| `{{}`, `{}}`                         | Types a brace. `{{}Left}` types the six characters `{Left}`.                                  |
+| A line break or a tab                | The Enter key or the Tab key.                                                                 |
+| Anything else in braces, `+ ^ ! # ~` | Literal text.                                                                                 |
 
 An output with a key token leaves the caret where the engine cannot read it, so the
 driver forgets its typing buffer and the AI context, and the output takes no part in

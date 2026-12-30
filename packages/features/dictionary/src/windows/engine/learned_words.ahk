@@ -6,8 +6,8 @@
 ; What Windows holds of the words the user types often (learned.ahk): the dictionary
 ; layer teaches it each word left as typed, asks it for the end of a word and leaves the
 ; user's own words alone; its page lists, adds and forgets them. The twin of
-; _shared/dictionary/engine/learned_owner.lua, over the same vectors
-; (_shared/tests/corpus/dictionary/learned_typing_vectors.json).
+; common/dictionary/engine/learned_owner.lua, over the same vectors
+; (common/tests/corpus/dictionary/learned_typing_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. What a person types is never written in clear: the file is sealed by the data
@@ -23,6 +23,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\learned_host.ahk
 #Include %A_LineFile%\..\learned.ahk
+#Include %A_LineFile%\..\written.ahk
 
 ; What ends a sentence, so that the next word takes a capital of its own.
 global LEARNED_WORDS_SENTENCE_ENDS := ".!?…`n`r"
@@ -353,7 +354,8 @@ _LearnedWords_ReadFile(Path, Purpose, &Status) {
 		return ""
 	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(Kept["content"], " `t`r`n")), Purpose)
 	if !(Plain is Buffer) {
-		Status := "Windows refused to open it"
+		; Data protection opens it for this account of this computer alone.
+		Status := "sealed"
 		return ""
 	}
 	return StrGet(Plain, Plain.Size, "UTF-8")

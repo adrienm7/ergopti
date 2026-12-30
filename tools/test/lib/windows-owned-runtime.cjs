@@ -13,7 +13,7 @@
  * 1. The managed root must be one folder inside a direct child of the user's
  *    LocalApplicationData (Open-OllamaManagedRoot refuses anything else), so
  *    the profile is a private ergopti-relay-e2e-<random> folder there, standing
- *    for the Ergopti root, with the managed root inside it, never the driver's
+ *    for the app's root, with the managed root inside it, never the driver's
  *    own runtime folder.
  * 2. Exactly one production file differs: the WinINet reader in a private copy of
  *    the vendor folder answers the fake network's settings, because the real one
@@ -36,7 +36,7 @@ const AppDirs = require('./app-dirs.cjs');
 const ScriptAssembly = require('./script-assembly.cjs');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const VENDOR = path.join(WINDOWS, 'vendor');
 const LLM = path.join(WINDOWS, 'ai', 'engine');
 const HOST_SCRIPT = path.join(__dirname, 'windows-job-host.ps1');

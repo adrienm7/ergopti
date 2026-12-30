@@ -4,7 +4,7 @@
 --- MODULE: Keymap Utilities (Hammerspoon adapter)
 --- DESCRIPTION:
 --- Hammerspoon-specific keymap helpers layered on top of the shared pure-Lua
---- core from _shared/layouts/engine/utils.lua. Adds OS-level text emission
+--- core from common/layouts/engine/utils.lua. Adds OS-level text emission
 --- (simulated keystrokes and clipboard paste) and ignored-window detection,
 --- which depend on hs.eventtap, hs.pasteboard, hs.timer, and hs.window.
 ---
@@ -559,6 +559,7 @@ local function perform_paste(value, handoff)
 		end
 	end
 
+	local earlier_lease = _paste_publication_lease
 	if transaction and transaction.publication then
 		local lease = { debt = _paste_debt_transaction, producer = transaction,
 			count = guarded_count, timers = {}, observers = {}, observer_refused = false, mutated = false }
@@ -566,7 +567,12 @@ local function perform_paste(value, handoff)
 		_publication_clipboards[transaction] = lease
 	end
 	if guarded_count ~= nil and clipboard_change_count() ~= guarded_count then
-		if not _paste_owns_clipboard and release_paste_debt() == true then
+		if _paste_owns_clipboard then
+			-- An earlier paste of this output still holds the user's copy: a cancellation
+			-- must find its lease, not this one, which never wrote anything.
+			_paste_publication_lease = earlier_lease
+			_publication_clipboards[transaction] = earlier_lease
+		elseif release_paste_debt() == true then
 			_paste_saved_original = nil
 			_paste_publication_lease = nil
 		end
@@ -2007,7 +2013,7 @@ function M.capture_text_destination()
 end
 
 --- Whether the focus is in the field a receipt names, even if it left it meanwhile (a
---- window of Ergopti's own took it). Rechecks actual AX focus, outside the input callback.
+--- window of the app's own took it). Rechecks actual AX focus, outside the input callback.
 --- @param receipt table Opaque destination from capture_text_destination().
 --- @return boolean back
 function M.is_back_at(receipt)

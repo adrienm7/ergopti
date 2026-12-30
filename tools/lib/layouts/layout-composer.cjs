@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Composer Loader
  * DESCRIPTION:
- * Loads the shared layout composer model (_shared/ui/layout_composer) in a vm
+ * Loads the shared layout composer model (common/ui/layout_composer) in a vm
  * context, as the classic script a page loads, together with the registry
  * layouts read as composer sources. The corpus generator and the gates that
  * compose layouts share it, so they cannot read the model or the registry

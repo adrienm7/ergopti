@@ -33,7 +33,7 @@ M.KEYS = {
 }
 
 local function shared_file(relative)
-	local file = assert(io.open("../_shared/" .. relative, "rb"))
+	local file = assert(io.open("../common/" .. relative, "rb"))
 	local content = file:read("*a")
 	file:close()
 	return content

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: GIF Search Window
 --- DESCRIPTION:
---- Opens the page of the search of GIFs and memes (_shared/ui/gif_search) on macOS and
+--- Opens the page of the search of GIFs and memes (common/ui/gif_search) on macOS and
 --- Linux, over what each system gives: its window, its key store, its network client,
 --- its clipboard and its browser. The choices are a private file of this computer, not
 --- a setting: a configuration shared or saved elsewhere never names a key.

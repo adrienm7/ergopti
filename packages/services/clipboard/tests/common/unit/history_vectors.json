@@ -147,6 +147,22 @@
 			"kind": "date"
 		},
 		{
+			"text": "3. Februar 2026",
+			"kind": "date"
+		},
+		{
+			"text": "1º de janeiro de 2027",
+			"kind": "date"
+		},
+		{
+			"text": "martedì 3 febbraio",
+			"kind": "date"
+		},
+		{
+			"text": "3 maart 2026",
+			"kind": "date"
+		},
+		{
 			"text": "+33 6 12 34 56 78",
 			"kind": "phone"
 		},
@@ -301,6 +317,120 @@
 					"text": "mardi 3 février 2026"
 				}
 			]
+		},
+		{
+			"text": "Termin am Dienstag, den 3. Februar 2026 um 10 Uhr",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "Dienstag, den 3. Februar 2026"
+				}
+			]
+		},
+		{
+			"text": "Vom 3. August 2026 bis zum 12. März.",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "3. August 2026"
+				},
+				{
+					"kind": "date",
+					"text": "12. März"
+				}
+			]
+		},
+		{
+			"text": "Cita el martes, 3 de febrero de 2026 a las 10",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "martes, 3 de febrero de 2026"
+				}
+			]
+		},
+		{
+			"text": "Del 1.º de mayo al 5 de abril del 2027",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "1.º de mayo"
+				},
+				{
+					"kind": "date",
+					"text": "5 de abril del 2027"
+				}
+			]
+		},
+		{
+			"text": "Appuntamento martedì 3 febbraio 2026 alle 10",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "martedì 3 febbraio 2026"
+				}
+			]
+		},
+		{
+			"text": "Aperto dal 1º maggio al 30 settembre",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "1º maggio"
+				},
+				{
+					"kind": "date",
+					"text": "30 settembre"
+				}
+			]
+		},
+		{
+			"text": "Reunião terça-feira, 3 de fevereiro de 2026 às 10h",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "terça-feira, 3 de fevereiro de 2026"
+				}
+			]
+		},
+		{
+			"text": "De 1º de março a sábado, 5 de dezembro",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "1º de março"
+				},
+				{
+					"kind": "date",
+					"text": "sábado, 5 de dezembro"
+				}
+			]
+		},
+		{
+			"text": "Afspraak op dinsdag 3 februari 2026 om 10 uur",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "dinsdag 3 februari 2026"
+				}
+			]
+		},
+		{
+			"text": "Van 3 mei tot vrijdag 4 september 2026",
+			"parts": [
+				{
+					"kind": "date",
+					"text": "3 mei"
+				},
+				{
+					"kind": "date",
+					"text": "vrijdag 4 september 2026"
+				}
+			]
+		},
+		{
+			"text": "Am 3. Platz, 3 de cada 10, 3 maisons, 5 meisjes, il 3 per mille",
+			"parts": []
 		},
 		{
 			"text": "Due by December 24, 2026 or 2026-12-31",

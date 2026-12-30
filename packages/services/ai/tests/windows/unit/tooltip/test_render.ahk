@@ -101,10 +101,10 @@ Test("render: empty/none/combined modifiers format correctly",
 ; Every prediction row shows the chord that inserts it in a right-aligned
 ; column: bare digits included (they had no hint at all), a single prediction
 ; included, under the Windows labels of the shared shortcut spec
-; (_shared/tests/corpus/tooltip/llm_shortcut_vectors.json, llm-shortcut-column).
+; (common/tests/corpus/tooltip/llm_shortcut_vectors.json, llm-shortcut-column).
 _TestRender_ShortcutLabelsFollowTheCorpus() {
 	_TestRender_SeedShortcutSpec()
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\llm_shortcut_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\llm_shortcut_vectors.json"
 	if !FileExist(Path)
 		throw Error("LLM shortcut corpus not found at '" . Path . "'")
 	Corpus := JsonParse(FileRead(Path, "UTF-8"))

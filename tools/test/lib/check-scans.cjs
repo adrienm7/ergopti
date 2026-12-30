@@ -78,6 +78,7 @@ const isName = (entry) => entry.startsWith('**/');
  */
 class Coverage {
 	#owners = new Map();
+	#places = new Map();
 
 	/**
 	 * Adds one entry of the record.
@@ -88,6 +89,7 @@ class Coverage {
 		const key = repoPaths.expand(entry);
 		if (!this.#owners.has(key)) this.#owners.set(key, new Set());
 		this.#owners.get(key).add(owner);
+		this.#places.clear();
 	}
 
 	/**
@@ -96,15 +98,41 @@ class Coverage {
 	 * @returns {Set<string>|null}
 	 */
 	ownersOf(file) {
-		const extension = path.posix.extname(file);
-		const keys = [file, everywhere(path.posix.basename(file))];
-		if (extension && !file.includes('/')) keys.push(`*${extension}`);
-		else if (extension)
-			for (const folder of foldersAbove(file)) keys.push(`${folder}/*${extension}`);
+		const keys = [file, everywhere(path.posix.basename(file)), ...patternsOver(file)];
 		const found = keys.filter((key) => this.#owners.has(key));
 		if (found.length === 0) return null;
 		return new Set(found.flatMap((key) => [...this.#owners.get(key)]));
 	}
+
+	/**
+	 * Whether some entry covers a file: ownersOf without the owners, the folders above
+	 * the files of one place looked up once.
+	 * @param {string} file Repo-relative path.
+	 * @returns {boolean}
+	 */
+	covers(file) {
+		if (this.#owners.has(file) || this.#owners.has(everywhere(path.posix.basename(file))))
+			return true;
+		const place = placeOf(file);
+		if (!this.#places.has(place))
+			this.#places.set(
+				place,
+				patternsOver(file).some((key) => this.#owners.has(key))
+			);
+		return this.#places.get(place);
+	}
+}
+
+/**
+ * The folder patterns that cover a file, the nearest first.
+ * @param {string} file Repo-relative path.
+ * @returns {string[]}
+ */
+function patternsOver(file) {
+	const extension = path.posix.extname(file);
+	if (!extension) return [];
+	if (!file.includes('/')) return [`*${extension}`];
+	return foldersAbove(file).map((folder) => `${folder}/*${extension}`);
 }
 
 /**

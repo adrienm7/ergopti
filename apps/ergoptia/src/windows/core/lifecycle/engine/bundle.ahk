@@ -15,7 +15,7 @@
 ; In compiled mode (A_IsCompiled), the .exe ships an embedded zip that holds
 ; every runtime asset the driver reads from disk: hotstring TOMLs, locales,
 ; the menu manifest, tray icons, language flags, gestures shared TOML, the
-; ``_shared`` driver tree (WebView HTML/CSS/JS, LLM defaults, DB schema) and
+; ``common`` driver tree (WebView HTML/CSS/JS, LLM defaults, DB schema) and
 ; the native DLLs that DllCall expects. The bootstrapper extracts this zip
 ; into %LOCALAPPDATA%\<app folder>\bundle-<version>\ on first launch, then exposes
 ; the resolved path via the global ``_BundleDir`` so the rest of the driver
@@ -83,7 +83,7 @@ global BUNDLE_RELEASE_ASSET := Identifiers.App.EXE
 
 ; Update channel this exe was BUILT from: the release workflow rewrites the
 ; placeholder to the registry id of the channel it publishes
-; (_shared/updater/data/channels.json). The updater follows it while
+; (common/updater/data/channels.json). The updater follows it while
 ; config.toml [updater] channel names none, so a user who downloaded a
 ; pre-release build keeps receiving that channel; the About menu's channel
 ; rows switch it afterwards. A source run keeps the placeholder, which is no
@@ -108,6 +108,7 @@ global _BundleBootSweep := ""
 #Include ../../process/adapters/lifecycle.ahk
 #Include *i ../../../build/bundle_inventory.ahk
 #Include bundle_receipt.ahk
+#Include bundle_template.ahk
 
 
 
@@ -479,7 +480,7 @@ _Bundle_Unzip(ZipPath, DestDir) {
 ; ===================================
 
 ; Replaces the live bundle with the archive at ``Workspace["zip"]``: unzip into
-; staging, verify, preserve the live tree, commit, then retire the workspace.
+; staging, put back the keys shipped once, verify, preserve the live tree, commit, then retire the workspace.
 ; The live bundle remains intact until the archive and marker have both been
 ; verified. The workspace is retired on every outcome except a refused
 ; restoration, whose recovery bytes must survive; a refused retirement is left
@@ -487,8 +488,9 @@ _Bundle_Unzip(ZipPath, DestDir) {
 ; @param BundleDir {String} The live bundle directory.
 ; @param Workspace {Map} A workspace acquired for this install.
 ; @param Inventory {Array} Optional inventory; the compiled one by default.
+; @param Keyless {Object} Optional files shipped without their keys; the compiled ones by default.
 ; @return {String} "" on success, otherwise the user-facing failure stage.
-_Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
+_Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset, Keyless := unset) {
 	StagingDir := Workspace["staging"]
 	RollbackDir := Workspace["rollback"]
 	TmpZip := Workspace["zip"]
@@ -502,7 +504,7 @@ _Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
 	try FileDelete(TmpZip)
 	catch as Err
 		OutputDebug("[bundle] The archive stays until the workspace goes: " . Err.Message)
-	if !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
+	if !_Bundle_RestoreKeys(StagingDir, Keyless?) or !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
 		_Bundle_RetireWorkspace(Workspace)
 		return "staging verification."
 	}

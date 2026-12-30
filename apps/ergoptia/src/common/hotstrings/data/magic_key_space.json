@@ -1,0 +1,12 @@
+{
+	"schema_version": 1,
+	"description": "The space that follows a hotstring the magic key expanded (hotstrings.magic_key_space_enabled). Each string is a set of single characters. `space`: the character added, which Space typed next does not double. `blanks` and `word_goes_on`: an expansion that ends with one of them gets no space, because one is there, or because an opening sign, an apostrophe, a hyphen, an address or a code goes on. `sticks`: typed right after the space, one of them takes it back. `no_break`: a key that brings its own no-break space takes the place of ours. `spaced_signs`: the signs `spaced_language`, French, leaves a space before, so that they take it back only where its typography is not the one written (hotstrings.typography.language). `quote`: the straight quote, which takes the space back when it closes one opened on the line. Lua: common/hotstrings/engine/matcher/automatic_space.lua; AutoHotkey: windows/hotstrings/engine/expander/magic_key_space.ahk; the Android keyboard has its own copy. All replay common/tests/corpus/hotstrings/automatic_space_vectors.json.",
+	"space": " ",
+	"blanks": " \t\r\n\u00a0\u202f",
+	"word_goes_on": "([{«“‘¿¡'’-\u2010\u2011/\\@#_=",
+	"sticks": ".,…)]}”’'-\u2010\u2011/",
+	"no_break": "\u00a0\u202f",
+	"spaced_language": "fr",
+	"spaced_signs": "!?;:»",
+	"quote": "\""
+}

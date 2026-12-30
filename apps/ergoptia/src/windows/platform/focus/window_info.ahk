@@ -4,7 +4,7 @@
 ; MODULE: WindowInfo Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the WindowInfo port contract defined in
-; apps/ergoptia/src/_shared/core/ports/WindowInfo.spec.js. Wraps AHK v2's
+; apps/ergoptia/src/common/core/ports/WindowInfo.spec.js. Wraps AHK v2's
 ; WinGetTitle, WinGetProcessName, WinGetList, and WinGetID built-ins behind
 ; the two canonical functions (WIGetFocused, WIGetAll) so domain modules can
 ; query foreground-window identity without coupling to AHK-specific APIs. The
@@ -639,7 +639,7 @@ WIGetAll() {
 ; Whether this script shows a menu now: its thread is in Windows' own menu loop.
 ; @return {Boolean}
 WIThreadInMenuMode() {
-	static GUI_INMENUMODE := 0x4
+	static GUI_INMENUMODE := 0x4 ; system-api: a flag of GUITHREADINFO
 	; GUITHREADINFO: its size, then its flags (see WIGetFocusedControlToken).
 	Info := Buffer(8 + 6 * A_PtrSize + 16, 0)
 	NumPut("UInt", Info.Size, Info)

@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Bundle Source Compactor
  * DESCRIPTION:
- * Removes the comments of the scripts, styles and TOML data the Windows executable
- * embeds. They weighed 0.8 MB of the download once compressed, and no driver code
- * nor page reads them. The macOS and Linux packages do the same with their Lua
- * (the Lua payload compactor).
+ * Removes the comments of the scripts, styles and TOML data the packages of the
+ * three computers ship. They weighed 0.5 to 0.8 MB of each download once compressed,
+ * and no driver code nor page reads them. The Lua goes through the Lua payload
+ * compactor, which the macOS and Linux packages run on their whole trees.
  *
  * FEATURES & RATIONALE:
  * 1. Every line keeps its number: a comment leaves its line breaks behind, so an
@@ -19,9 +19,14 @@
  * 3. A comment that states a copyright or a licence stays, with the lines around it:
  *    the notices ship with what they cover.
  * 4. Fail fast: a file that does not parse stops the build.
+ * 5. One rule says which files, for the three: the « compact » entry of the Windows
+ *    bundle manifest, over the paths of the repository.
+ * 6. A locale file loses the texts only other systems read (bundle-texts.json).
  *
- * USAGE: node compact-bundle-sources.cjs < paths.json > contents.json
+ * USAGE: node compact-bundle-sources.cjs <linux|macos|windows> < paths.json > contents.json
  *   A JSON list of absolute paths in, an object path -> compacted text out.
+ *        node compact-bundle-sources.cjs <linux|macos> --tree <staged folder>
+ *   Compacts in place the files the rule names in a staged copy of the shared tree.
  * ==============================================================================
  */
 
@@ -29,8 +34,12 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { rel } = require('../lib/repo-paths.cjs');
 const { isDeepStrictEqual } = require('node:util');
+const { compileExclusionGroups, exclusionFor } = require('../lib/host/payload-exclusions.cjs');
+const { compactLua, refuseTrackedTree } = require('./compact-lua-payload.cjs');
 
+const SYSTEMS = Object.freeze(['linux', 'macos', 'windows']);
 const NOTICE = /copyright|licen[cs]e|spdx|©/i;
 
 /**
@@ -102,9 +111,35 @@ function compactToml(source) {
 	return compacted;
 }
 
+/**
+ * @param {string} key A text's key.
+ * @param {string} system The system whose package is built.
+ * @returns {boolean} Whether that package leaves the text out.
+ */
+function leftOut(key, system) {
+	return require('./bundle-texts.json').families.some(
+		({ prefix, left_out_of: systems, keep = [] }) =>
+			key.startsWith(prefix) &&
+			systems.includes(system) &&
+			!keep.some((kept) => key.startsWith(kept))
+	);
+}
+
+/**
+ * @param {string} source A locale file.
+ * @param {string} system The system whose package is built.
+ * @returns {string} It without the texts only other systems read.
+ */
+function compactLocale(source, system) {
+	const texts = Object.entries(JSON.parse(source)).filter(([key]) => !leftOut(key, system));
+	return JSON.stringify(Object.fromEntries(texts), null, '\t') + '\n';
+}
+
 const COMPACTORS = Object.freeze({
 	'.css': compactStyle,
 	'.js': compactScript,
+	'.json': compactLocale,
+	'.lua': compactLua,
 	'.toml': compactToml
 });
 
@@ -112,22 +147,73 @@ const COMPACTORS = Object.freeze({
  * Compacts one source by its extension.
  * @param {string} file Its path or name, for the extension and the messages.
  * @param {string} source Its text.
+ * @param {string} system The system whose package is built.
  * @returns {string} The compacted text.
  */
-function compactSource(file, source) {
+function compactSource(file, source, system) {
+	if (!SYSTEMS.includes(system)) throw new Error(`unknown system: ${system}`);
 	const compactor = COMPACTORS[path.extname(file)];
 	if (!compactor) throw new Error(`${file}: no compactor for this extension`);
 	try {
-		return compactor(source);
+		return compactor(source, system);
 	} catch (error) {
 		throw new Error(`${file}: ${error.message}`, { cause: error });
 	}
 }
 
-if (require.main === module) {
+/** @returns {(target: string) => boolean} Whether a repository path ships without its comments. */
+function shippedRule() {
+	const { globs, except, why } = require('./windows_bundle_manifest.json').compact;
+	const groups = compileExclusionGroups([
+		{ group: 'compact', reason: why, patterns: globs, except }
+	]);
+	return (target) => exclusionFor(groups, target) !== null;
+}
+
+/**
+ * Compacts in place the files of a staged tree that the rule names.
+ * @param {string} root The staged copy of the shared tree.
+ * @param {string} system The system whose package is built.
+ * @returns {{files: number, before: number, after: number}} What it did.
+ */
+function compactTree(root, system) {
+	const source = rel('ergoptia.shared');
+	const named = shippedRule();
+	const total = { files: 0, before: 0, after: 0 };
+	for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+		const file = path.join(entry.parentPath, entry.name);
+		const relative = path.relative(root, file).split(path.sep).join('/');
+		if (!entry.isFile() || !named(`${source}/${relative}`)) continue;
+		const text = fs.readFileSync(file, 'utf8');
+		const compacted = compactSource(file, text, system);
+		const { atime, mtime } = fs.statSync(file);
+		fs.writeFileSync(file, compacted);
+		fs.utimesSync(file, atime, mtime);
+		total.files += 1;
+		total.before += Buffer.byteLength(text);
+		total.after += Buffer.byteLength(compacted);
+	}
+	if (total.files === 0) throw new Error(`the compact rule names no file of ${root}`);
+	return total;
+}
+
+if (require.main === module && process.argv[3] === '--tree') {
+	const [system, , root, ...rest] = process.argv.slice(2);
+	if (!root || rest.length > 0) {
+		console.error('Usage: compact-bundle-sources.cjs <system> --tree <staged folder>');
+		process.exit(2);
+	}
+	refuseTrackedTree(root);
+	const { files, before, after } = compactTree(root, system);
+	console.log(`[compact-bundle-sources] ${files} files, ${before} -> ${after} bytes`);
+} else if (require.main === module) {
+	const system = process.argv[2];
 	const files = JSON.parse(fs.readFileSync(0, 'utf8'));
-	const compacted = files.map((file) => [file, compactSource(file, fs.readFileSync(file, 'utf8'))]);
+	const compacted = files.map((file) => [
+		file,
+		compactSource(file, fs.readFileSync(file, 'utf8'), system)
+	]);
 	process.stdout.write(JSON.stringify(Object.fromEntries(compacted)));
 }
 
-module.exports = Object.freeze({ compactSource });
+module.exports = Object.freeze({ compactSource, compactTree, leftOut, SYSTEMS });

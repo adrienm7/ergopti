@@ -4,7 +4,7 @@
 ; MODULE: The shipped tables the tap-hold loader reads (Windows)
 ; DESCRIPTION:
 ; The thumb positions, the modifier spellings, the macOS-only modifiers, the
-; tap-dance spec and the one-shot results come from _shared. Each is pinned as
+; tap-dance spec and the one-shot results come from common. Each is pinned as
 ; shipped, then read from an installation that lacks it: the log names what is
 ; missing and what the user loses, and nothing else stops.
 ; ==============================================================================

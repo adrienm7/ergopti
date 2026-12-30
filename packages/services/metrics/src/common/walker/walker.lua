@@ -1,4 +1,4 @@
---- _shared/metrics/engine/walker/walker.lua
+--- common/metrics/engine/walker/walker.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Event Walker (shared by macOS and Linux)
@@ -12,7 +12,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One walk, three drivers. The Windows walker (keystats_walker_events.ahk)
 ---    is the reference the cross-driver corpus
----    `_shared/tests/corpus/keystats/aggregation_vectors.json` pins; macOS and
+---    `common/tests/corpus/keystats/aggregation_vectors.json` pins; macOS and
 ---    Linux used to keep two more copies that had drifted (word boundaries,
 ---    streak breaks, correction history, synthetic corrections). Both Lua
 ---    drivers now walk through this module and replay the same corpus.

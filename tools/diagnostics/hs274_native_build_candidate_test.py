@@ -55,10 +55,9 @@ class Staging(Owned):
         message = "Diagnostic source directory is not ordinary and canonical"
         link = self.root / "link"
         link.symlink_to(self.source)
-        for source in (link, self.source / REQUIRED[0], Path("relative")):
+        missing = self.root / "missing"
+        for source in (link, self.source / REQUIRED[0], Path("relative"), missing):
             with self.subTest(source=source):
-                if source == Path("relative"):
-                    continue
                 self.refused(
                     "unsafe_path", message, build.stage_diagnostics, source, self.root / "out"
                 )

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_typing.lua
+--- common/dictionary/engine/learned_typing.lua
 
 --- ==============================================================================
 --- MODULE: Learned Words While Typing (Shared)

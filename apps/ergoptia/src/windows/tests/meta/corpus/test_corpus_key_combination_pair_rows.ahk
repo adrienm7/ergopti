@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Key Combination Pair Row Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_hold/key_combination_pair_rows.json through
+; Replays common/tests/corpus/tap_hold/key_combination_pair_rows.json through
 ; KeyCombinationPairSummary, the summary every OS draws on a pair row
 ; (maintainer decision KCD-8), and checks the empty word it names.
 ; ==============================================================================
@@ -13,7 +13,7 @@
 
 
 _CKPR_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\key_combination_pair_rows.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tap_hold\key_combination_pair_rows.json", "UTF-8"))
 	return Corpus
 }
 

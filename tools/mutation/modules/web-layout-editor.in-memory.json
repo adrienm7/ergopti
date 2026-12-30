@@ -1,0 +1,30 @@
+{
+	"lot": "web-layout-editor",
+	"tests": [
+		"{tools.test}/web-layout-editor-mutation",
+		"{tools.test}/ui-pages/pages/keyboards-editor-page-keys.test.cjs",
+		"{tools.test}/ui-pages/pages/keyboards-editor-page.test.cjs"
+	],
+	"sources": [
+		{
+			"file": "{lab.ui}/layout_editor/editor_page.js",
+			"mode": "memory",
+			"tests": "layout-editor|layout-board|keyboards-editor-page"
+		},
+		{
+			"file": "{lab.ui}/layout_editor/editor_view.js",
+			"mode": "fresh",
+			"tests": "layout-editor-(view|layers|keys-dead|fix-(key-draft|dead-rules))"
+		},
+		{ "file": "{lab.ui}/layout_editor/board_keys.js", "mode": "fresh", "tests": "layout-board" },
+		{ "file": "{lab.ui}/layout_editor/standalone.js", "mode": "fresh", "tests": "layout-board" },
+		{ "file": "{lab.ui}/keyboard_map/script.js", "mode": "fresh", "tests": "keyboard-map" },
+		{ "file": "{lab.ui}/keyboard_map/marks.js", "mode": "fresh", "tests": "keyboard-map" },
+		{ "file": "{lab.ui}/keyboard_map/words.js", "mode": "fresh", "tests": "keyboard-map" },
+		{ "file": "{lab.ui}/keyboard_map/list.js", "mode": "fresh", "tests": "keyboard-map" },
+		{ "file": "{lab.ui}/keyboard_map/routes.js", "mode": "fresh", "tests": "keyboard-map" },
+		{ "file": "{lab.ui}/home_row/script.js", "mode": "fresh", "tests": "home-row" },
+		{ "file": "{lab.ui}/layout_try/try_page.js", "mode": "fresh", "tests": "layout-try" }
+	],
+	"equivalents": "{docs.plans}/mutation-lots/web-layout-editor.equivalents.tsv"
+}

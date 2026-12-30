@@ -9,7 +9,7 @@ named constraint changes; a change of mind comes from the maintainer.
 
 The maintainer chose 2.0.0 for what was planned as v1.3: the windows, the site, the features and the source tree all
 changed. Older entries keep the number of their time: « v1.3 » there names this same release, so what waits for « after
-v1.3 » (the WebView and macOS floors) waits for 2.0.0 to be out. One exception: `_shared` becomes `common` before the
+v1.3 » (the WebView and macOS floors) waits for 2.0.0 to be out. One exception: `common` becomes `common` before the
 release, with a probe left at the old place for the Linux updaters already installed (chosen the same day, knowing it
 delays the release). The Ergopti layout keeps its own number,
 2.2.2: a text that shows both says which is the app's. Action: set the number with a `Release-As: 2.0.0` commit (skill
@@ -28,12 +28,12 @@ Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo
 On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
 of 2.0.0, not after the release.
 
-## One SendInput call stays in the Windows app (2026-12-24)
+## No SendInput call stays in the Windows app (2026-12-29)
 
-« SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
-`_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
-really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
-call. `tools/ci/security/windows-exe-av-sites.json` names the site and refuses another.
+« SendInput to 0 » (2026-11-25) is reached. One call had been kept on 2026-12-24 because it typed an accepted prediction
+in a terminal; nothing in the driver called it. The maintainer had that terminal output removed, with its tests; git keeps
+it. `tools/ci/security/windows-exe-av-surface.json` now forbids the name in the compiled script. The native library still exports
+the functions it used: they leave with its next build.
 
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
@@ -138,8 +138,8 @@ the three OSes: a requested preview is drawn on the next turn, and
 fixed wait before every draw (2026-12-12), which was 30 of the 34 ms between a
 key and its preview. The window runs from the last draw and survives a hide, so a
 burst does not flicker. The rule is
-`_shared/core/ui/engine/tooltip/draw_throttle.lua`; every driver replays
-`_shared/tests/corpus/tooltip/draw_throttle_vectors.json`. Action: never add a
+`common/core/ui/engine/tooltip/draw_throttle.lua`; every driver replays
+`common/tests/corpus/tooltip/draw_throttle_vectors.json`. Action: never add a
 wait before the first preview again, and never draw inside the key's own handling.
 
 ## Runtime names, the Sparkle consent and the AZERTY source (2026-12-21)
@@ -180,7 +180,7 @@ trigger also fires after « and after a no-break space (U+00A0 and U+202F), so
 « coeur becomes « cœur with or without the no-break space, whether or not the
 no-break-space word delimiters are enabled. The set is the one the curly quotes
 opened (`HOTSTRINGS_QUOTE_WORD_BOUNDARIES` on Windows,
-`HOTSTRING_QUOTE_WORD_BOUNDARIES` in `_shared/core/text/engine/utils_core.lua`,
+`HOTSTRING_QUOTE_WORD_BOUNDARIES` in `common/core/text/engine/utils_core.lua`,
 `QUOTE_WORD_BOUNDARIES` in the browser engine and the layout analyser);
 `test-hotstring-quote-word-boundaries-single-source.cjs` holds the four copies
 together and the `word_boundary_after_*` vectors pin the behaviour. These
@@ -247,7 +247,7 @@ stays so.
 Two guards enforce it. `node tools/test/test-absolute-command-paths.cjs`
 (`npm run test:absolute-command-paths`, an always-run check) reads the
 sources. The macOS and Linux Lua runners install
-`_shared/tests/lua/core/runner_poisoned_path.lua`, which runs every shell
+`common/tests/lua/core/runner_poisoned_path.lua`, which runs every shell
 command a production source starts through `io.popen` or `os.execute` with
 poisoned fakes of `ls`, `rm`, `find`, `defaults`, `plutil`, `grep` and the
 other common programs first on PATH; a fake records its call and exits 97,
@@ -450,7 +450,7 @@ catalogue sits in the nested `catalog/` package; `src/common/` holds the
 shared action ids and schema, `src/windows/`, `src/macos/` and `src/linux/` the
 implementations. The goal is as many actions as possible, each OS exposing
 its native ones (every action of the macOS Shortcuts app, the equivalent
-Windows and Linux sources). Today's `_shared/shortcuts/data/actions/` moves
+Windows and Linux sources). Today's `common/shortcuts/data/actions/` moves
 there. Beyond OS actions, an action can send a key, a key combination, a
 text, run a workflow, emit a gesture, open an app, URL or file, run a script
 or command, or chain actions; one action model (`src/common/` schema and ids)
@@ -512,7 +512,7 @@ LAlt held as AltGr leave Ctrl stuck and the AltGr Tab tap dead (fixed in
 0c75d1cd02) while the maintainer's Kana Ergopti layout hid both: every driver
 feature is tested under every class of OS keyboard layout, with as many tests
 as reasonable. The classes live in one data file,
-`_shared/tests/fixtures/os_layout_classes.json` (AZERTY, QWERTY
+`common/tests/fixtures/os_layout_classes.json` (AZERTY, QWERTY
 US, US-International, QWERTZ, BÉPO, Ergopti Kana and AltGr builds), one entry
 per class, with per-OS identifiers. Windows runs it as the `layout-matrix`
 unit category (`tests/unit/layout_matrix/`) with a feature x layout table in
@@ -690,9 +690,9 @@ locale value names a product with a placeholder, `{@app}` (the application),
 (the layout), `{@layout_plus}` (its variant) or `{@lab}` (the editor), defined in
 `manifest/products.json` `text_placeholders` and projected into every language
 by `tools/codegen/app/codegen-identifiers.cjs`. Every catalogue reader fills them
-at load: the shared Lua core (`_shared/core/i18n/engine/product_names.lua`),
+at load: the shared Lua core (`common/core/i18n/engine/product_names.lua`),
 AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
-(`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
+(`common/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
 App Cloner's Python and AppleScript, Encryptor's AppleScript (through
 `ergopti_product_fill` of `identifiers.sh`) and the Node codegens
 (`tools/lib/product/products.cjs` `fillCatalogue`). Window titles and dialogs built in
@@ -788,7 +788,7 @@ Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
 count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
 `tools/test/shared-literal-inventory-ledger.json`) goes to 0 and stays
 there. A function both Lua drivers carry lives once under
-`apps/ergoptia/src/_shared/<feature>/engine/` and both drivers require it;
+`apps/ergoptia/src/common/<feature>/engine/` and both drivers require it;
 OS calls stay in the driver adapters and are injected into the shared
 module. When the two copies genuinely differ per OS, the common part is
 shared and the difference injected; a pair is never merged when its meaning
@@ -975,7 +975,7 @@ hotstring switch are open in TODO.md. Mechanisms, one source each:
 - The route table and the held-key rule are
   `packages/layout/layouts/src/common/engine/emulation/game_keys.lua` and its Windows twin
   `packages/layout/layouts/src/windows/engine/keylayout/game_keys.ahk`, held together by
-  `_shared/tests/corpus/layouts/game_keys_vectors.json`.
+  `common/tests/corpus/layouts/game_keys_vectors.json`.
 - Held keys in the emulation (the bug: Windows sent each emulated character as
   a `{Text}` Unicode packet, scan code 0, down and up at once; Linux typed a tap
   and forwarded no release): a character the system layout types with exactly
@@ -1032,7 +1032,7 @@ QWERTY names), so the released per-game « physical »/« letters » values keep
 their meaning. Design: [apps/ergoptia/docs/design/game-chat-mode.md](../../apps/ergoptia/docs/design/game-chat-mode.md);
 machine `packages/layout/layouts/src/common/engine/emulation/game_chat.lua` and its twin
 `packages/layout/layouts/src/windows/engine/keylayout/game_chat.ahk`, pinned by
-`_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
+`common/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
 detection through the screen vision service (phase 2, `layout.game_chat_vision`:
 a reference image of the open chat box, matched in its region of the game
 window at a capped rate, two looks in a row, the keys winning for a grace)
@@ -1063,7 +1063,7 @@ Disposition à émuler » stays one single-choice group with exactly one checked
 row, applied live: « None » (the system layout types), then the layouts chosen
 last, the one in force first even when another owner (the onboarding, a hand
 edit) chose it, then a separator and « Autres… » (`menu.layout.emulation_others`),
-which opens the emulation picker window (`_shared/ui/emulation_picker`, the
+which opens the emulation picker window (`common/ui/emulation_picker`, the
 shared WebView of the small windows): every layout but « None », a search field
 that ignores case and accents, arrows and Enter or a click to choose, Escape to
 clear then cancel; its choice runs the same write as a row of the group.
@@ -1078,7 +1078,7 @@ Mechanisms, one source each:
 - The rows: `packages/layout/layouts/src/common/engine/emulation/recents.lua` and `menu.lua`
   (macOS, Linux), `packages/layout/layouts/src/windows/engine/keylayout/emulation_recents.ahk` and
   `layouts/ui/menu/layout.ahk`, held together by
-  `_shared/tests/corpus/layouts/emulation_recents_vectors.json`; the separator
+  `common/tests/corpus/layouts/emulation_recents_vectors.json`; the separator
   and « Others… » are the manifest's `layout_emulation_others_commands`.
 - The picker's page contract is `packages/layout/layouts/src/common/engine/emulation/picker_session.lua`
   (macOS `layouts/ui/emulation_picker.lua`, Linux `layouts/ui/emulation_picker.lua`)
@@ -1425,7 +1425,7 @@ layout-analysis.md`, « Ways of typing » and « Coverage and simplicity
 The reading font chosen in Configuration › Accessibilité
 (`script.reading_font`) applies to the tray menus as well as to the app's
 windows; an earlier pass had judged it infeasible and kept the system font.
-Mechanisms, one source for the faces (`_shared/ui/fonts/menu_faces.json`,
+Mechanisms, one source for the faces (`common/ui/fonts/menu_faces.json`,
 sfnt decodes of the bundled WOFF2 written by `tools/build/import-menu-fonts.py`,
 since GDI and Core Text cannot load WOFF2):
 
@@ -1611,13 +1611,13 @@ of keeping the selection inside the XCTest process. Integrated on dev by
 ## Every timing duration is integer milliseconds (2026-11-22)
 
 TIM-Q1 of the timing engines campaign. A duration of
-`_shared/core/timing/data/constants.toml` is an integer number of
+`common/core/timing/data/constants.toml` is an integer number of
 milliseconds on the three OS; only a distance (`*_mm`) or a factor
 (`*_factor`) holds a fraction.
 
 - Windows `TimingsGet`/`TimingsGetSec` admit only a TOML integer;
   `TimingsGetNumber` reads a distance or a factor.
-- The Lua reader (`_shared/core/timing/engine/timings_core.lua`): `ms` and
+- The Lua reader (`common/core/timing/engine/timings_core.lua`): `ms` and
   `sec` raise on a fraction; `count` reads a distance, a factor or a count.
 - `tools/test/test-timings-registry-liveness.cjs` refuses any other key that
   is not a TOML integer. No shipped duration held a fraction when the rule
@@ -1818,7 +1818,7 @@ absent row; any shipped code differs from it, so it is written. Consequences:
   never the manifest default.
 
 Tests: `test_neutral_value.ahk` and the `locale-neutral-2026-11-21`
-cases of `_shared/tests/lua/settings/script_config_authority_contract.lua`
+cases of `common/tests/lua/settings/script_config_authority_contract.lua`
 (macOS and Linux).
 
 Confirmed again by the maintainer on 2026-11-24 (option a of the TODO
@@ -1835,7 +1835,7 @@ erased characters (the trigger, the rewritten text) first take back the newest
 samples at or before its time, then its output is added. Windows and Linux
 used to keep the trigger and add the whole output, so the readout ran faster
 than the page. Owners: macOS `notify_synthetic` (`metrics/engine/init.lua`,
-the reference), Linux `LiveWpm.retract` (`_shared/metrics/engine/wpm/live_wpm.lua`)
+the reference), Linux `LiveWpm.retract` (`common/metrics/engine/wpm/live_wpm.lua`)
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring` and the AI commit.
@@ -1908,7 +1908,7 @@ of Ergopti Studio is one step of a history that Undo takes back and Redo
 replays, in order: the layout editor (keys, levels, tap-holds, fingering,
 renames, a layout opened in the tab), the Comparer's score settings and
 ticked layouts, the Optimizer's settings. Restores, presets and imports are
-steps. One module owns it, `_shared/ui/edit_history.js`: named steps
+steps. One module owns it, `common/ui/edit_history.js`: named steps
 (`edit_history.step.*`, 21 locales), a bound in `[ui] studio_history_steps`
 of the timing registry (pinned, a page script cannot read it), Redo cleared
 by a new edit after an undo, and a throw on any inconsistent use (nothing to
@@ -1927,7 +1927,7 @@ pasted text (whose field has its own undo) are not steps.
 
 Decided by the maintainer on 2026-11-21 (TODO « Site placements »): Ergopti
 Studio has an « Essayer » tab (`/studio/essayer`, frame
-`_shared/ui/layout_try/`) where the visitor picks a layout of the Studio's
+`common/ui/layout_try/`) where the visitor picks a layout of the Studio's
 library (the Comparer's, Ergopti by default or the one of `?layout=`) and
 types in a text area; the browser types that layout by its physical keys,
 its four levels and its dead keys, keyboard and screen-reader accessible.
@@ -2123,7 +2123,7 @@ Decided by the maintainer on 2026-11-21, from
   stored, since it names a field, not a letter. One rule:
   `packages/features/hotstrings/src/common/personal_info/tags.lua` `cased_value` and its
   Windows twin `PersonalInfoTagCasedValue`, replayed by
-  `_shared/tests/corpus/personal_info/tag_case_vectors.json`. This replaces
+  `common/tests/corpus/personal_info/tag_case_vectors.json`. This replaces
   Linux's exact-case one-letter rules (Linux and Windows now register one rule
   per typed case) and the case folding of Windows and macOS.
 
@@ -2774,7 +2774,7 @@ symmetry and `[mod_combos.config.<first>_then_<second>]`), beside
 section (`packages/features/tap-hold/catalog/common/SCHEMA.md`).
 
 - One migration step moves the old homes: `v21_to_v22` of
-  `_shared/settings/data/config_schema/migrations.toml`, op `import_companion`, for
+  `common/settings/data/config_schema/migrations.toml`, op `import_companion`, for
   macOS and Linux (Windows already kept these rows in `config.toml`). The
   boot names the driver's `tap_hold.toml` (macOS first carries an old
   `config_karabiner.toml` over into it); the engine copies the values into
@@ -2834,7 +2834,7 @@ Windows already fell back there. Windows counterpart (maintainer): TODO
 ## Linux stages are named per process and reaped at start (2026-11-11)
 
 Decided by the maintainer on 2026-11-11 (CFD-1): the Linux TOML writer
-(`_shared/core/text/engine/toml_codec/writer.lua`, native writer only) and `storage.json`
+(`common/core/text/engine/toml_codec/writer.lua`, native writer only) and `storage.json`
 stage as `<file>.ergopti-<pid>-<start>.tmp`, `<start>` being the kernel start
 tick of `/proc/<pid>/stat` (field 22) so a reused pid is never the owner
 (`core/lifecycle/engine/stage_owner.lua`). A stage a kill or a power cut left therefore never
@@ -2938,7 +2938,7 @@ holds every slot back under `only_script` and `consume` no longer exempts a
 script action from the pause epoch or the live admission. What does run
 through a pause (script chords, gestures, tap keys in dry-run,
 `ScriptActions.allows`) is the shared `paused_actions` list of
-`_shared/shortcuts/data/actions/script_chords.json`, read by
+`common/shortcuts/data/actions/script_chords.json`, read by
 `ScriptActions.runs_while_paused`, not the `script_` prefix:
 `script_save_reload` waits, `open_personal_shortcuts` runs. Regressions
 `scd1-slot-paused`, `scd1-paused-actions`. Windows needs no change.
@@ -2978,7 +2978,7 @@ two- and five-finger, diagonal and axis entries keep
 ## The config migration registry starts at v20, the schema of 1.0.9 (2026-11-11)
 
 Decided by the maintainer on 2026-11-11: the old steps of
-`_shared/settings/data/config_schema/migrations.toml` are squashed, which cuts most of
+`common/settings/data/config_schema/migrations.toml` are squashed, which cuts most of
 the registry every driver parses at boot and most of the config test time.
 `oldest_version` is v20, what 1.0.9 (the latest public release) and every
 1.0.10 pre-release wrote; only `v20_to_v21` remained at the squash. A file stamped below it,
@@ -3045,7 +3045,7 @@ pinned-image race is specific to the portable Windows executable.
 Decided by the maintainer on 2026-11-11: on Windows the personal hotstrings
 editor (`OpenPersonalEditor`) and the personal information editor
 (`PersonalInformationEditor`) open only the shared WebView pages under
-`_shared/ui/`, as macOS does. Their native AutoHotkey Gui fallbacks were
+`common/ui/`, as macOS does. Their native AutoHotkey Gui fallbacks were
 removed. When WebView2 cannot open the page, the editor shows the single
 `webview.required` message (install the WebView2 Runtime) and logs the reason
 at ERROR through the central logger; it never builds a native form. Do not
@@ -3108,7 +3108,7 @@ stores `ts` in UTC and `utc_offset_min`, the local UTC offset in force when it
 was recorded (nullable column, last in each table, `schema.sql` and every
 `events.*` catalogue statement); `date` stays the local day. Hour-of-day,
 night wakes and a day read from `ts` use ts + offset, the local time the user
-lived (`_shared/metrics/engine/local_time.lua`). Rows recorded before the column
+lived (`common/metrics/engine/local_time.lua`). Rows recorded before the column
 have NULL: a Linux row then held UTC and is read with the reading device's
 current offset, which the rebuild logs; a macOS or Windows row held local time.
 Display follows the viewer's zone: no dashboard shows a raw instant today, so
@@ -3119,7 +3119,7 @@ a future one converts `ts` from UTC.
   with `local_time.from_local` (the system's choice in a fall-back hour). The
   purge tombstone's `metadata.utc` carries milliseconds and the Linux tombstone
   stamps `ts` in UTC.
-- Migration: `_shared/metrics/engine/utc_offset_column.lua` adds the column to an
+- Migration: `common/metrics/engine/utc_offset_column.lua` adds the column to an
   older store and drops the purge triggers written before it, run on open
   before `purge_schema.sql` (Linux `_ensure_utc_offset_column`, macOS
   `_initialize_db`). `purge_schema.sql` compares a row with an offset (or an
@@ -3146,7 +3146,7 @@ incremental one included, decides its direction from 3.0 mm of travel
 (diagonal 5.0 mm) on Linux as on macOS; three fingers or more keep 1.5 mm.
 The one value is the shared timings registry's `[gestures]`
 `swipe_minimum_mm`, `pair_swipe_minimum_mm` and `pair_diagonal_minimum_mm`
-(`_shared/core/timing/data/constants.toml`), read with `Timings.count` by macOS
+(`common/core/timing/data/constants.toml`), read with `Timings.count` by macOS
 `geometry.lua` and the Linux `incremental_tracker.lua`; the finger-count rule
 is `gestures.direction.minimums_mm`. `test-gesture-defaults-single-source.cjs`
 fails on a gesture source (any driver, Windows included) that declares a swipe
@@ -3312,7 +3312,7 @@ this decision also unlocked no longer exists (decision below).
 Decided by the maintainer on 2026-12-01 (final): the « Raccourcis physiques »
 menu row and its window are removed on the three drivers: a shortcut with a
 letter follows the keyboard layout. Gone: the menu row `physical_shortcuts_editor`
-and its getters, the shared page `_shared/ui/physical_shortcuts/`, the shared
+and its getters, the shared page `common/ui/physical_shortcuts/`, the shared
 editor modules (`physical_editor`, `physical_editor_window`, `physical_editor_menu`,
 `physical_editor_inventory`, `physical_entries`), the three drivers' window hosts
 and the macOS/Linux scope `edit` pipeline that only the window called, the
@@ -3388,7 +3388,7 @@ options and menu rows as Windows (layers, rows, number-row ordering and edge
 keys, dead keys, AltGr, the shortcut chords' Command level, the magic key).
 macOS and Linux run one shared engine, `packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua`,
 the twin of `packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk`; the
-three replay `_shared/tests/corpus/layouts/keylayout_vectors.json` (the
+three replay `common/tests/corpus/layouts/keylayout_vectors.json` (the
 cross-OS oracle) and the Lua drivers `emulation_vectors.json` for the options.
 The built-in Ergopti variants are emulated from their registry `.keylayout`
 (`ergopti`, `ergopti_plus`) on macOS and Linux. Mechanisms: macOS rewrites the
@@ -3553,7 +3553,7 @@ file can still reach the destination there, but never as a success.
 
 ## N-gram keys are token encoding 2 (2026-11-01)
 
-A key is a run of markers from `_shared/metrics/data/keystats_tokens.json`, the escape `[[`
+A key is a run of markers from `common/metrics/data/keystats_tokens.json`, the escape `[[`
 for a typed `[`, and single characters, so `[BS]` no longer reads as both a Backspace
 and four typed characters. The long spellings won (`[PAGEUP]`, `[PAGEDOWN]`,
 `[DELETE]`); `[PGUP]`, `[PGDN]` and `[DEL]` stay aliases because raw events keep them.
@@ -3626,7 +3626,7 @@ template (`📌 {1} rémanents`) whose `{1}` the modifiers fill from the key nam
 table on the platform that shows it (`packages/features/actions/src/common/engine/actions/sticky_label.lua`,
 Win and Alt on Windows); keep the gender and number agreement in the template.
 The French rows of
-`_shared/tests/corpus/menus/script_action_original_catalogue_projection.json`
+`common/tests/corpus/menus/script_action_original_catalogue_projection.json`
 pin the labels.
 
 ## Dutch rolls are "Rolbewegingen" (2026-10-31)
@@ -3650,7 +3650,7 @@ follows through the PC handoff.
 
 A `config.toml` `[script]` row (`locale`, `log_level`, `show_error_dialog`) wins
 over the native store (hs.settings, storage.json) at start, as on Windows:
-`_shared/settings/engine/scope/script_config_authority.lua` writes it into the native alias
+`common/settings/engine/scope/script_config_authority.lua` writes it into the native alias
 (`infra/script_scope.lua` `adopt_configured`) before the error window, the log
 level and i18n read it. There is no migration or adoption marker (sole user,
 clean state): nothing is copied between the stores. Only a shipped locale code
@@ -3698,7 +3698,7 @@ rows are the same on every OS.
 - **The `WH_KEYBOARD_LL` probe** (`windows/.../input_probe.ahk`) stays in the
   release exe, flagged or not by a corporate proxy.
 - **Windows builds the timer-delay ceiling and key-chord policies** that macOS
-  and Linux replay (`_shared/tests/corpus/timer/delay_ceiling_vectors.json`,
+  and Linux replay (`common/tests/corpus/timer/delay_ceiling_vectors.json`,
   `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json`); the work is in
   the PC handoff.
 - **`dev` history is kept as it is**: the October 22 commits whose message
@@ -3711,7 +3711,7 @@ rows are the same on every OS.
 ## Every owned-runtime row is decided (2026-10-31)
 
 The maintainer accepted every row's proposal of the owned-runtimes inventory.
-The rows live in `_shared/core/network/data/owned_runtimes.json` (decision
+The rows live in `common/core/network/data/owned_runtimes.json` (decision
 PIN/SYS/OPT/DELETE/NA, status done/follow_up); where a proposal named two ways,
 the first is decided and the second kept as `alternative`. WebView2 stays the
 Evergreen system runtime (2026-10-27). Edit the JSON, then run
@@ -3721,7 +3721,7 @@ tables of `apps/ergoptia/docs/design/owned-runtimes.md`. Do not re-raise per-row
 ## One shared config template for the three drivers (2026-10-31, PAR-73)
 
 The default `config.toml` of the three drivers is generated once, in
-`_shared/_generated/config_template.toml`: a shared key appears once, a
+`common/_generated/config_template.toml`: a shared key appears once, a
 driver-only key or a default the drivers disagree on is written
 `platform.<driver>.<key>`, and each driver's table order is
 `[platform.<driver>] sections`. The `{windows,macos,linux}/_generated/config_template.toml`
@@ -3760,7 +3760,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
 ## Decisions moved out of TODO by its 2026-10-31 shrink
 
 - **Every web-view page has a toggle action (2026-10-27).** Ten actions of the
-  shared catalogue (`_shared/shortcuts/data/actions/actions.toml`, group "UI"):
+  shared catalogue (`common/shortcuts/data/actions/actions.toml`, group "UI"):
   `open_metrics_typing`, `open_metrics_apps`, `open_hotstrings_editor`,
   `open_paths_editor`, `open_hotstrings_settings`, `open_layout_manager`,
   `open_layer_editor`, `open_model_browser`, `open_changelog`,
@@ -4094,7 +4094,7 @@ read the live data correctly while a write may be in progress, and they offer
 explicit user actions. The same behavior holds on Windows (AHK v2), macOS
 (Hammerspoon Lua) and Linux (LuaJIT).
 
-**Stores and journal.** Linux and macOS keep `db.sqlite` (`_shared/metrics/data/db/schema.sql`
+**Stores and journal.** Linux and macOS keep `db.sqlite` (`common/metrics/data/db/schema.sql`
 and the writers: `PRAGMA journal_mode = DELETE`, `synchronous = FULL`). It is a
 rollback-journal store; no driver uses a WAL, and none may switch to one without
 a new decision. The "hot journal" is `db.sqlite-journal`, left by a write
@@ -4137,8 +4137,8 @@ append-only ledger, and each device applies it while replaying, so a sibling dev
 
 ## One layout editor for every layer (2026-11-06)
 
-The layout generator's editor unifies the navigation layer editor (`_shared/ui/layer_editor`), the layout composer
-(`_shared/ui/layout_composer`) and the layout manager window into one shared model and page. No second layout
+The layout generator's editor unifies the navigation layer editor (`common/ui/layer_editor`), the layout composer
+(`common/ui/layout_composer`) and the layout manager window into one shared model and page. No second layout
 editor is written; the navigation layer becomes one layer of the Ergopti TOML source.
 
 ## A dead, unpublished Ollama daemon never blocks the pause (2026-11-06)
@@ -4361,7 +4361,7 @@ burst ends (a shortcut, a function, navigation or media key, a shortcut
 modifier tapped alone, a focus change, the idle delay, or any pointer input the
 driver did not post itself); Shift, AltGr and Shift+AltGr (macOS: both Option
 keys) are level modifiers and never end it. One rule: `[typing_burst]` of
-`_shared/metrics/data/wpm_widget/constants.toml`, keys named by
+`common/metrics/data/wpm_widget/constants.toml`, keys named by
 `KeyboardEvent.code` through `physical_keys.json`.
 
 ## A glyph per hotstring category in the previews (2026-11-19)
@@ -4440,7 +4440,7 @@ Unchecked is INFO (the default), ticked is DEBUG. The stored key stays
 `script.log_level` with its eight declared values and no migration: a
 hand-edited TRACE or DONE reads checked, WARNING or ERROR unchecked, and a click
 then writes DEBUG or INFO. The rule lives in
-`_shared/core/logger/engine/level_setting.lua` and the Windows logger, held
+`common/core/logger/engine/level_setting.lua` and the Windows logger, held
 by the `detailed_log` logger parity vectors. Do not bring back a level picker
 in the menu; `config.toml` remains the place for any other level. Asked the
 same day: the readable bug report closes its warnings group with « Detailed
@@ -4455,7 +4455,7 @@ The maintainer answered the open agent decisions on 2026-11-24.
 Kept as the agents decided:
 
 - Linux packages name the maintainer's GitHub commit address (`maintainer_email`
-  in `_shared/core/text/data/app_metadata.json`) and send users to the issue
+  in `common/core/text/data/app_metadata.json`) and send users to the issue
   tracker; no personal address is published. The macOS category stays
   `public.app-category.utilities`.
 - The feature form keeps ErgoptiPlus version, Driver and Operating system,
@@ -4516,13 +4516,13 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   `packages/layout/format/docs/magic-and-repeat-keys.md`) are analyzed as context-dependent
   ways of typing, then emulated by the three drivers from one shared data
   source; they stay apart from Ergopti+'s ★, a hotstring trigger. Action:
-  `contextOutput` and `_shared/tests/corpus/layouts/magic_vectors.json` define
+  `contextOutput` and `common/tests/corpus/layouts/magic_vectors.json` define
   what such a key types for the analysis and every driver; a driver change
   replays those vectors, and no layout key takes ★ or ✦ as its label.
 - **44 px targets (WCAG 2.5.5) everywhere.** The maintainer chose a 44 by
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
-  `apps/ergoptia/src/_shared/ui/theme.css` (token `--theme-target-min`) for
+  `apps/ergoptia/src/common/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and the token `--target` of
   `apps/site/src/web/lib/design/base.css` for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
@@ -4612,7 +4612,7 @@ can carry.
 Maintainer decision (QCM, « too many log files; testers must send dozens »):
 the daily `ErgoptiPlus_YYYY-MM-DD.log` is the only log. The topical
 sub-files (`ErgoptiPlus_<topic>.log`, routed by the former
-`_shared/core/logger/data/sub_files.toml`) are gone on the three drivers and
+`common/core/logger/data/sub_files.toml`) are gone on the three drivers and
 the macOS native worker: every line they held was a copy of a daily-log line.
 Each retention sweep deletes the exact old names of `[logs.files]
 retired_topical_logs` in `app_dirs.toml` (a regular file directly in the logs
@@ -4629,11 +4629,11 @@ says so in a translated notification; a failure says so too. It holds the
 daily logs and errors mirrors of the last `[archive] days` (3) days, the
 pre-logger files (`bootstrap.log`; on macOS `launcher.log`, the fatal report,
 the reload breadcrumb and the boot journal) and `crash_reports/*.json`, each
-copied through the `[scrub]` rules of `_shared/core/logger/data/log_export.toml`,
+copied through the `[scrub]` rules of `common/core/logger/data/log_export.toml`,
 the runtime port of `tools/dev/field-report/field-log-scrub.py`.
 Action: ask testers for that one zip (TODO-tests-\*.md); do not bring back a
 topical file or a second scrub rule set — add a rule and its vector in
-`log_export.toml` and `_shared/tests/corpus/logger/log_export_vectors.json`,
+`log_export.toml` and `common/tests/corpus/logger/log_export_vectors.json`,
 which `test-log-export-contract.cjs` also runs through the Python scrubber.
 
 ## HTML_CodeSniffer counts hidden screens and SVG labels (2026-12-01)
@@ -4877,7 +4877,7 @@ script chord; `script_control.chord_holder` is always `right_option`.
 The maintainer decided that the tray's per-platform install rows go: the macOS `.bundle` rows (`layout_bundle`), the
 Linux Ergopti rows (`layout_user_install`) and the Windows system layout download (`layout_system_install`). The
 layout manager window offers, per layout, install for this user, install for all users, uninstall and add to the
-system's input sources; each host declares in `capabilities` (`_shared/layouts/engine/manager_bridge.lua`) which
+system's input sources; each host declares in `capabilities` (`common/layouts/engine/manager_bridge.lua`) which
 layouts it can act on, and the page grays the rest with a `layout_manager.reason_*` key. Install for all users, per OS
 (maintainer, 2026-12-20 ~10:15 Paris): macOS installs per user only (`~/Library/Keyboard Layouts`) and grays the
 system row with its reason; Linux runs the system XKB installer through pkexec, failing fast with a localized error
@@ -5056,7 +5056,7 @@ who writes only French. English contractions and abbreviations stay off. Action:
 
 ## The shared folder ends as `common`, after v1.3 (2026-12-22)
 
-The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the name `_shared` there. The maintainer
+The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the name `common` there. The maintainer
 chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
 (`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
 names, and do not rename the checkout's folder alone.
@@ -5153,7 +5153,7 @@ word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
   Linux and macOS have it; the Windows menu says plainly why it cannot. Measured on Windows Server 2022 and 2025
-  (`tools/diagnostics/keyboard_device_windows_probe.ps1`): a key the low-level hook swallows never reaches Raw Input, the
+  (by a probe script that was never committed, so the measure cannot be run again): a key the low-level hook swallows never reaches Raw Input, the
   only thing that names the keyboard, and one it holds back reaches it only after the hook answered. No wait joins the
   two. A kernel driver, a library injected into every application and a guess from the last keyboard used are refused.
 - Two keyboards of one model are one entry. The keyboard's setting replaces the whole key, never a mix of fields.
@@ -5206,9 +5206,7 @@ path, which `test_staging_transport.ahk` checks.
 Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
 
 - A tray setting says its effect in its own label. No help window, tooltip or second row is added.
-- One `SendInput` stays in the compiled Windows script: the Win32 call that types an accepted prediction in a terminal.
-  It counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Hiding its name would look
-  worse to an antivirus than the call.
+- One `SendInput` stays in the compiled Windows script. Replaced on 2026-12-29: nothing called it, it was removed.
 - The Linux package keeps the files the updaters of v1.0.9 and older look for. They leave in a release after 2.0.0.
 - A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
 
@@ -5228,7 +5226,7 @@ rows (`today.log.sealed`) and an unfinished encryption rewrite, which starts aga
 transfer files the user made before the purge stay: they are the user's own files.
 
 Action: change the rule in `packages/services/metrics/src/common/maintenance.lua` (`ledger_survivors`) and its
-vectors `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`; on Linux the store is the authority and the file is
+vectors `common/tests/corpus/keystats/purge_rewrite_vectors.json`; on Linux the store is the authority and the file is
 regenerated from it, so a line the store does not hold never survives a rewrite.
 
 ## A space after the magic key, off on computers and on on phones (2026-12-27)
@@ -5247,6 +5245,16 @@ other buttons, mirrored for a keyboard at the left hand) and on iOS (`TipsBar`, 
 not change. The edge of the keys under the hide button is lent to them on the left now (`meantKey`, `lentWidth`).
 
 Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.
+
+## Four answers for 2.0: hotkeys, learned words, copies, iOS (2026-12-29)
+
+- **The Windows hotkeys are created by the script,** not written under `#HotIf`: a key struck before the first statement
+  left the driver without any. Tests must go red without it.
+- **The computers learn the words typed, by default,** as the phone does.
+- **The history of copies on the computers is part of 2.0.** The engine stays one shared module until the Rust core.
+- **Dates, CapsWord, typography while typing and personal information on iOS come after 2.0,** from the Rust core.
+
+Action: do not write these iOS rules in Swift, and do not ship learned words or the history switched off.
 
 ## 2.0 keeps native code; 3.0 moves the engines to one Rust core (2026-12-27)
 
@@ -5280,3 +5288,17 @@ The maintainer answered three questions about the correction and the completion 
   (`hotstrings.dictionary.learn`).
 
 Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.
+
+## Shared first: one Rust core, data generated, adapters only (2026-12-27)
+
+The maintainer decided (18:55 to 19:44 Paris): nothing is written twice. A system folder (`src/windows`, `src/macos`,
+`src/linux`, `src/android`, `src/ios`, the same in `packages/*/src`) holds only that system's adapters; data is one
+catalogue generated into each system; every engine is ONE Rust crate, `ergopti_core`, to live in
+packages/core/ergopti-core, called by JNI (Android), a static library (iOS), the one Windows DLL (`DllCall`), a Lua C
+module (macOS) and LuaJIT FFI (Linux), and WebAssembly (site). Settled with him by the coordination: the word engine is
+the core's next migration after the sums (the Lua and AutoHotkey ports in progress keep their shared cases and are then
+replaced); one Windows DLL, not two; where the phones' sums differ, the more useful Swift rule wins, written into the
+shared cases; each library's size is measured, then held by a ratchet that only goes down. Why Rust, with the figures,
+and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
+`shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
+a system folder.

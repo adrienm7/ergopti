@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Remap State Readers
 --- DESCRIPTION:
---- What the menu, the diagnostics and the input callbacks read about « Ergopti
+--- What the menu, the diagnostics and the input callbacks read about « The app
 --- uses Karabiner » from memory: the switch, the guardian, the lease and whether
 --- the rules are in force. An unreadable lease never reads as a working one.
 --- ==============================================================================

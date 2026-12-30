@@ -1,0 +1,8 @@
+# common/tests/corpus/config_migrations/shipped_dictionary_switch_on_corrects/case.toml
+
+[case]
+description = "v33 gives the dictionary three answers to a mistake: the switch that corrected becomes « auto », its neighbors as they were."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 32
+to_version = 33

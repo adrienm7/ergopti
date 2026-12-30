@@ -4,7 +4,7 @@
 --- MODULE: The Sentence's Language On Real Texts
 --- DESCRIPTION:
 --- An entry kept out for English fires again in a sentence of another language
---- (_shared/hotstrings/engine/matcher/sentence_language.lua). This test runs the
+--- (common/hotstrings/engine/matcher/sentence_language.lua). This test runs the
 --- shared rule on every word of the corpus texts that a shipped entry would
 --- change:
 ---   - in English texts it must release nothing, but for the foreign quotations
@@ -18,7 +18,7 @@ local Reader = require("core.text.engine.toml_codec.reader")
 local SentenceLanguage = require("hotstrings.engine.matcher.sentence_language")
 local TextUtils = require("core.text.engine.utils_core")
 
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 local TEXTS = helpers.driver_root() .. "/../../../../packages/analysis/corpus/catalog/languages/"
 local PACKS = { "autocorrection.toml", "magickey.toml", "french/autocorrection.toml", "french/magickey.toml" }
 

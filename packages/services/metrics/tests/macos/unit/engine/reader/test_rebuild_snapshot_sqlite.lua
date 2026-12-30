@@ -13,7 +13,7 @@ local TABLE = "CREATE TABLE ngram_chars(device_id TEXT, date BLOB, c INTEGER, PR
 local function child()
 	local temporary = assert(arg[2])
 	local driver = assert(arg[1])
-	local shared = driver .. "/../_shared"
+	local shared = driver .. "/../common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared
 		.. "/?/init.lua;" .. package.path
 	require("tests.lua.core_lifecycle.driver_tests").install(driver)
@@ -77,7 +77,7 @@ local function child()
 
 	print(json.encode(result))
 end
-if arg and arg[0] and arg[0]:match("test_rebuild_snapshot_sqlite%.lua$") then child(); return end
+if arg and arg[0] and arg[0]:match("test_rebuild_snapshot_sqlite%.lua$") then child(); os.exit(true, true) end
 
 local helpers = require("tests.helpers")
 

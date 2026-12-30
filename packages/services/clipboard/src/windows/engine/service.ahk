@@ -6,7 +6,7 @@
 ; Keeps the history of copies alive: records what the watcher saw, forgets each
 ; copy on time, writes the history encrypted shortly after a change, and reads
 ; it back at the start. The Windows port of
-; _shared/clipboard/engine/service.lua, over ports so that the tests hold the
+; common/clipboard/engine/service.lua, over ports so that the tests hold the
 ; disk, the clock and the key store in memory (ClipboardStore is the real one).
 ;
 ; FEATURES & RATIONALE:

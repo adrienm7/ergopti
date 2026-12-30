@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: AI Agent (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/agent_vectors.json, which the shared Lua
+; Replays common/tests/corpus/llm/agent_vectors.json, which the shared Lua
 ; module (macOS, Linux) replays too, through ai/engine/agent/agent.ahk. Then drives
 ; the agent through the real code path with only the outer boundaries faked:
 ; the selection reader, the command dialog, the API transport, the clock and

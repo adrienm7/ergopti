@@ -4,7 +4,7 @@
 ; MODULE: Learned Words On Windows
 ; DESCRIPTION:
 ; The owner of the learned words (dictionary/engine/learned_words.ahk) answers
-; _shared/tests/corpus/dictionary/learned_typing_vectors.json, which macOS and Linux
+; common/tests/corpus/dictionary/learned_typing_vectors.json, which macOS and Linux
 ; replay too; its file is sealed for this account and kept when it cannot be read; and
 ; the dictionary layer teaches it, leaves the user's words alone and offers them first.
 ; ==============================================================================
@@ -16,7 +16,7 @@ class _LWT_Computer {
 	Disk := "", Status := "absent", Writes := 0, Refused := false, Pending := 0
 
 	Ports() {
-		Folder := A_ScriptDir . "\..\..\_shared\dictionary\data\"
+		Folder := A_ScriptDir . "\..\..\common\dictionary\data\"
 		return { Letters: Dictionary_LoadCharset(Folder . "charset.txt"),
 			Limits: ParseTomlFile(Folder . "constants.toml")["learned"],
 			Day: () => 20000,
@@ -73,13 +73,19 @@ _LWT_Left(Step) {
 }
 
 _LWT_Vectors(*) {
-	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\dictionary\learned_typing_vectors.json", "UTF-8"))
-	Constants := ParseTomlFile(A_ScriptDir . "\..\..\_shared\dictionary\data\constants.toml")
+	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\learned_typing_vectors.json", "UTF-8"))
+	Constants := ParseTomlFile(A_ScriptDir . "\..\..\common\dictionary\data\constants.toml")
 	for Case_ in Document["contexts"] {
 		Before := LearnedWords_ContextOf(Case_["text"], &Starts)
 		AssertEqual(Case_["before"], Before, "before « " . Case_["text"] . " »")
 		AssertEqual(Case_["starts_sentence"] ? 1 : 0, Starts ? 1 : 0, "sentence « " . Case_["text"] . " »")
 	}
+	for Case_ in Document["judged"]
+		AssertEqual(Case_[2], Written_Judged(Case_[1]), "judged « " . Case_[1] . " »")
+	for Case_ in Document["digits"]
+		AssertEqual(Case_[2] ? 1 : 0, Written_HasDigit(Case_[1]) ? 1 : 0, "a digit in « " . Case_[1] . " »")
+	for Case_ in Document["words_files"]
+		AssertEqual(Case_[4] ? 1 : 0, Written_IsWordsFile(Case_[1], Case_[2], Case_[3]) ? 1 : 0, "words of " . Case_[2] . ": " . Case_[1])
 	for Index, Step in Document["steps"] {
 		Label := "step " . Index
 		if Step.Has("do") {
@@ -130,7 +136,7 @@ _LWT_WrittenOncePaused(Computer) {
 Test("learned words: written once the typing pauses, read at the next start", () => _LWT_With(_LWT_WrittenOncePaused))
 
 _LWT_UnreadableStays(*) {
-	for Label, Change in Map("damaged", ["ok", "half a file"], "refused", ["Windows refused to open it", ""]) {
+	for Label, Change in Map("damaged", ["ok", "half a file"], "refused", ["sealed", ""]) {
 		Computer := _LWT_Computer()
 		Computer.Status := Change[1], Computer.Disk := Change[2]
 		_LWT_With(_LWT_KeepsUnreadable.Bind(Label, Change), Computer)

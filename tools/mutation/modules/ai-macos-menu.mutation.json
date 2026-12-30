@@ -822,6 +822,13 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every setter is looked for before the first write, so a write never finds its setter missing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/trigger_orchestrator.lua",
+			"source": "or function() spec.set_preference(old_preference) end",
+			"original": "spec.set_preference(old_preference)",
+			"replacement": "do end",
+			"reason": "apply_shortcut_transition is local and its one caller always gives make_preference_restore, which answers a function: this fallback is never built."
 		}
 	]
 }

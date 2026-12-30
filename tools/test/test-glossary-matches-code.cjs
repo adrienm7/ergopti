@@ -5,7 +5,7 @@
  * MODULE: Glossary ↔ Code Agreement Guard
  * DESCRIPTION:
  * Asserts that the glossaries describe the repository that exists: the port
- * count and the port names they publish must match `_shared/core/ports/`, and
+ * count and the port names they publish must match `common/core/ports/`, and
  * neither may name a driver directory that is not on disk.
  *
  * ROOT CAUSE ENCODED:
@@ -33,7 +33,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const PORTS_DIR = path.join(BASE, '_shared', 'core', 'ports');
+const PORTS_DIR = path.join(BASE, 'common', 'core', 'ports');
 
 const GLOSSARIES = ['docs/glossary.md', 'apps/ergoptia/docs/glossary.md'];
 
@@ -81,7 +81,7 @@ const ports = fs
 
 check(
 	ports.length > 0,
-	'no *.spec.js found in _shared/core/ports — the walk is broken, not the glossary'
+	'no *.spec.js found in common/core/ports — the walk is broken, not the glossary'
 );
 
 // ==========================================
@@ -115,7 +115,7 @@ for (const rel of GLOSSARIES) {
 		if (claimed !== undefined) {
 			check(
 				claimed === ports.length,
-				`${rel} says "the ${claim[1]} ports" but _shared/core/ports/ holds ${ports.length}`
+				`${rel} says "the ${claim[1]} ports" but common/core/ports/ holds ${ports.length}`
 			);
 		}
 	}

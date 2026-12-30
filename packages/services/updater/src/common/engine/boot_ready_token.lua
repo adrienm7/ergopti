@@ -1,4 +1,4 @@
---- _shared/updater/engine/boot_ready_token.lua
+--- common/updater/engine/boot_ready_token.lua
 
 --- ==============================================================================
 --- MODULE: Boot Ready Token

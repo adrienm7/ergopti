@@ -336,7 +336,7 @@ helpers.describe("window-less layout collaborators", function()
 			'{"registry":{"ergopti_layout_id":4}}', '{"registry":"x"}' }) do
 			local ok, err = resolve_over(raw)
 			helpers.assert_eq(ok, false, "case " .. index)
-			helpers.assert_eq(err, "_shared/layouts/data/defaults.json declares no registry.ergopti_layout_id")
+			helpers.assert_eq(err, "common/layouts/data/defaults.json declares no registry.ergopti_layout_id")
 		end
 	end)
 end)

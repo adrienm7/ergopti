@@ -232,7 +232,7 @@ _TH_ResolveHoldModifierKeyReadsSharedAliases() {
 Test("ResolveHoldModifierKey: resolves the aliases of the shared hold picker (hold-alias-single-source)",
 	_TH_ResolveHoldModifierKeyReadsSharedAliases)
 
-; The one-shot Shift's results come from _shared/tap_hold/data/one_shot_shift.json,
+; The one-shot Shift's results come from common/tap_hold/data/one_shot_shift.json,
 ; which the Linux driver reads too; they were an if/else chain in
 ; one_shot_shift.ahk (one-shot-results-shared).
 _TH_OneShotResultsComeFromTheSharedTable() {
@@ -317,7 +317,7 @@ _TH_UnknownHoldModifierKeepsTheTap() {
 	Known :="[tap_hold.keys.alt_gr]`n" . 'hold_modifier = "AltGr"' . "`n"
 		. "[tap_hold.keys.space]`n" . 'hold_modifier = "Ctrl + lShift"' . "`n"
 	; Not "fn" or "cmd": those are the shared file's macOS modifiers, warned
-	; and held as nothing rather than refused (_shared/tap_hold/data/SCHEMA.md).
+	; and held as nothing rather than refused (common/tap_hold/data/SCHEMA.md).
 	for Source, Unknown in Map("user", "hyper", "defaults", "meta") {
 		DefaultsText := "[tap_hold.keys.caps_lock]`n" . 'tap_action = "enter"' . "`n"
 			. 'hold_modifier = "' . (Source == "defaults" ? Unknown : "ctrl") . '"' . "`n"

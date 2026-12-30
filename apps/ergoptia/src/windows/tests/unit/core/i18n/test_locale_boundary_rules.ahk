@@ -209,7 +209,7 @@ _I18nBd_Switch(Probe, Folder) {
 	SavedText := _Stub_SentText, SavedFile := ConfigurationFile
 	try {
 		_Stub_SentText := [], _I18nReloadDebounceMs := 150
-		ConfigurationFile := Folder . "config.toml", _SharedDir := _AppDir . "\_shared"
+		ConfigurationFile := Folder . "config.toml", _SharedDir := _AppDir . "\common"
 		ConfigMigrateBoot(ConfigurationFile)
 		AssertEqual(true, I18nSetLocale("it", (*) => true))
 		AssertEqual(true, I18nSetLocale("ko", (*) => true))

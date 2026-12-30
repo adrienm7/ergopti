@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Field Check Report Behaviour Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/field_check_report_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/field_check_report_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

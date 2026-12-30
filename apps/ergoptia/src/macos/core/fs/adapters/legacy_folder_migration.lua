@@ -15,7 +15,7 @@
 --- 1. Before paths.toml: init.lua runs this before infra/config_paths reads
 ---    paths.toml, so the first read finds the moved file and the new
 ---    configuration folder.
---- 2. Shared Rules: what moves and what is refused is _shared/
+--- 2. Shared Rules: what moves and what is refused is common/
 ---    legacy_folder_migration_core.lua; this adapter resolves the folders from
 ---    app_dirs and owns the native effects (hs.fs and os.rename), none of
 ---    which replaces an existing destination.

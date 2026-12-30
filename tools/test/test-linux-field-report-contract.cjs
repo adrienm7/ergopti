@@ -56,12 +56,14 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/field-report/collect-linux-field-report.sh';
 const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
 const MAC_SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
-const IDENTIFIERS_JSON = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
-const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/engine/app_dirs.lua';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
+const IDENTIFIERS_JSON = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
+const APP_DIRS = 'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua';
 const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
 const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+// The TOML reader the scrubber and the collisions share.
+const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
 // The collector's guided and probe steps, and the per-TODO-point summary.
 const GUIDED = 'tools/dev/field-report/field-guided.py';
 const GUIDED_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json';
@@ -89,7 +91,7 @@ const ANALYSER_SOURCES = JSON.parse(
 	}).stdout
 ).sources;
 const BUNDLED_SAMPLE =
-	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
 
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_JSON), 'utf8')).field_report;
 const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
@@ -151,6 +153,7 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,
+		TOML_READER,
 		GUIDED,
 		GUIDED_STEPS,
 		TODO_SUMMARY,
@@ -322,7 +325,7 @@ runChecks(
 			for (const text of [collector, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]) {
 				assert.match(
 					text,
-					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/_shared\/core\/text\/data\/identifiers\.sh"$/m
+					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-git\.sh"$/m);
 			}
@@ -354,10 +357,10 @@ runChecks(
 					/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/machine\/linux-field-run\.sh"$/m
 				);
 				assert.match(collector, /^field_linux_run "\$\{REPO_ROOT\}" "\$\{out\}"/m);
-				// The composer check needs Ergopti's Python: the collector installs it
+				// The composer check needs the app's Python: the collector installs it
 				// first, running it being the consent, said in one line before the download.
 				const ensure = collector.search(/^field_linux_ensure_python "\$\{REPO_ROOT\}"/m);
-				assert.ok(ensure >= 0, "the collector installs Ergopti's Python");
+				assert.ok(ensure >= 0, "the collector installs the app's Python");
 				assert.ok(
 					ensure < collector.search(/^field_linux_run /m),
 					'Python is installed before the field run asks the daemon'

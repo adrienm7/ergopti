@@ -94,6 +94,20 @@ function M.step(token, log, fields)
 	return step
 end
 
+--- The `process` answer of an engine whose press of `code` runs `action` as a
+--- combination's.
+--- @param code integer
+--- @param action string
+--- @return function process
+function M.asking(code, action)
+	return function(_, pressed, value)
+		if pressed ~= code or value ~= 1 then return {} end
+		local frame = M.step(nil, {}, { fresh = false, run = function(callback) return callback(action, "pair") end })
+		frame.owned = true
+		return {}, action, "pair", frame
+	end
+end
+
 --- Restoration rows as an engine returns them, with their own acknowledgement.
 --- @param rows table
 --- @param log table

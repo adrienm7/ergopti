@@ -30,6 +30,7 @@ const {
 	ONE_SHOT_MS,
 	SHARED_ID,
 	STYLE,
+	TOUCH,
 	BOARD
 } = require('./lib/mutation-android-tools-assets.cjs');
 
@@ -169,6 +170,15 @@ assert.deepEqual(
 );
 assert.equal(box.read(`${APP}/out/pen.tsv`), '1\t5 5\t21\na\t0 0 1 1;2 2\téa');
 
+/** The codes of braille go to the phone without their comments; what the reader says of the words goes to its test. */
+assert.deepEqual(JSON.parse(box.asset('braille/xx.json')), { id: 'letters' });
+assert.deepEqual(JSON.parse(box.asset('braille/xx_contracted.json')), { id: 'words' });
+assert.equal(
+	box.read(`${APP}/out/braille.tsv`),
+	'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2\nxx_contracted\t0\t\t'
+);
+assert.equal(box.read(`${APP}/out/braille-likely.tsv`), 'xx_contracted\tone\t4');
+
 // ===============================
 // ======= 2/ The words ==========
 // ===============================
@@ -204,7 +214,11 @@ const languages = box.at(APP, 'out', 'languages');
 checkWords(languages, '.gz', 'none');
 assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
-assert.equal(asset('words/context.toml'), 'weight = 1\n');
+assert.equal(
+	asset('words/context.toml'),
+	'weight = 1\nsign = "#"\n',
+	'the comments of the rules stay out of the package'
+);
 for (const [language, folder] of LANGUAGES)
 	assert.equal(asset(`words/never_${language}.txt`), `coarse in ${folder}\n`);
 
@@ -226,8 +240,28 @@ assert.equal(
 );
 assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
 assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
-for (const name of ['list', 'words', 'license'])
+for (const name of ['list', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
+// Each word once, in order, then its places: eight to an emoji, the last one for its keywords.
+const names = fs.readFileSync(box.at(APP, 'out', 'assets', 'emoji-names.bin'));
+const head = 5 * 4;
+assert.deepEqual(
+	Array.from({ length: head / 4 }, (_, i) => names.readInt32BE(4 * i)),
+	[2, 4, 'bluefeulammele'.length, 4, 8],
+	'emojis, words, letters, bytes of the counts, places'
+);
+assert.deepEqual(
+	[...names.subarray(head, -'bluefeulammele'.length)],
+	[
+		...[0, 0, 0, 0], // the high byte of the first place of « blue », « feu », « flamme » and « le »
+		...[0, 0, 1, 0], // the letters each shares with the one before
+		...[4, 3, 5, 2], // the letters each adds
+		...[1, 3, 1, 3], // how many places each has
+		...[7 - 0, 8 - 7, 1 - 0, 1 - 1], // the way to the next places of « feu », then of « le », twice in one name
+		...[9, 0, 7, 0] // the low byte of the first place
+	]
+);
+assert.equal(names.subarray(-'bluefeulammele'.length).toString(), 'bluefeulammele');
 // The pages of settings, each choice with its list in place of the list's name.
 const choice = (id, fallback, ...choices) => ({ id, type: 'choice', default: fallback, choices });
 assert.deepEqual(JSON.parse(asset('settings.json')), {
@@ -323,6 +357,12 @@ const refused = (message) => {
 	assert.ok(child.stderr.includes(message), `${message}\n${child.stderr}`);
 	assert.equal(child.stdout, '');
 };
+// A line without its bar, or with more names than languages.
+for (const line of ['a;b', '1;2;3;4;5;6;7;8|c']) {
+	plant(`${TOUCH}/emoji/words.txt`, `a|b\n${line}\n`);
+	refused(`Error: emoji names, line 2: ${line}`);
+}
+plant(`${TOUCH}/emoji/words.txt`, 'a|b\n');
 for (const id of ['../up', 'a/', '/a', 'a b', '']) {
 	plant(
 		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,

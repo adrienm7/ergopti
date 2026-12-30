@@ -424,7 +424,7 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift	69	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift	98	uncovered	return	"second_launch.\(rawValue)"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	29	uncovered	string	"ergopti.i18n_locale"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	43	uncovered	string	"/Contents/Resources/apps/ergoptia/src/_shared/core/i18n/data/locales"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	43	uncovered	string	"/Contents/Resources/apps/ergoptia/src/common/core/i18n/data/locales"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	71	survived	condition	text.contains("{@")	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	84	uncovered	return	CFPreferencesCopyAppValue( kDriverLocalePreferenceKey as CFString, kEmbeddedHammerspoonBundleId as CFString ) as? String	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	89	survived	number	0.25	1.25
@@ -779,7 +779,7 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	526	survived	condition	count >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	536	uncovered	string	"Contents/Resources/apps/ergoptia/src/_shared/core/network/data/proxy_policy.json"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	536	uncovered	string	"Contents/Resources/apps/ergoptia/src/common/core/network/data/proxy_policy.json"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	537	uncovered	return	try? Data(contentsOf: path)	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	541	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	541	uncovered	number	74	75

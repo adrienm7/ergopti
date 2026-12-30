@@ -113,9 +113,9 @@ const BOARDS = {
 	},
 	'board-braille': {
 		name: 'Braille, six points',
-		hint: 'Trois points par main, pressés ensemble : le code français',
+		hint: 'Trois points par main, pressés ensemble : le code français ou anglais',
 		design: designs.BRAILLE,
-		languages: ['fr']
+		languages: ['fr', 'en']
 	},
 	'board-pen': {
 		name: 'Écriture au doigt',

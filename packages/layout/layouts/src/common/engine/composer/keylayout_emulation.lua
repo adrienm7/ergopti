@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/keylayout_emulation.lua
+--- common/layouts/engine/composer/keylayout_emulation.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Emulation (Shared)
@@ -11,7 +11,7 @@
 --- in its place, or replace the key of a shortcut chord by the layout's
 --- character. macOS and Linux run it; Windows runs the AutoHotkey twin, and the
 --- three replay the same keystroke corpus
---- (_shared/tests/corpus/layouts/keylayout_vectors.json), so one physical key
+--- (common/tests/corpus/layouts/keylayout_vectors.json), so one physical key
 --- types the same thing on every OS.
 ---
 --- FEATURES & RATIONALE:
@@ -32,7 +32,7 @@
 --- 5. The accented-letter shortcuts: a chord on the key that types è, ê, é, à
 ---    or ★ sends the letter the user picked for it ([shortcuts]) on any layout;
 ---    with none picked, a layout of the Ergopti family sends the letter it
----    defines (_shared/layouts/data/ergopti_shortcut_letters.json), as the
+---    defines (common/layouts/data/ergopti_shortcut_letters.json), as the
 ---    Windows built-in Ergopti base does (ErgoptiBaseMapping), and any other
 ---    layout keeps its own Command level.
 --- ==============================================================================
@@ -261,7 +261,7 @@ local function build_compositions(model, reached)
 end
 
 --- The macOS key code each physical key has under a layout's keycode convention.
---- @param keycodes table Decoded _shared/layouts/data/mac_keycodes.json.
+--- @param keycodes table Decoded common/layouts/data/mac_keycodes.json.
 --- @param convention string "iso" or "ansi".
 --- @return table KeyboardEvent.code -> macOS key code.
 function M.mac_codes(keycodes, convention)
@@ -405,7 +405,7 @@ end
 -- ====================================
 
 --- The row of every physical key of the four emulated rows.
---- @param registry table Decoded _shared/layouts/data/keycodes/physical_keys.json.
+--- @param registry table Decoded common/layouts/data/keycodes/physical_keys.json.
 --- @param is_null function The JSON decoder's null test (required, see layout_rows_policy.keys).
 --- @return table KeyboardEvent.code -> row id.
 function M.row_map(registry, is_null)

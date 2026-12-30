@@ -24,7 +24,10 @@ import argparse
 import pathlib
 import re
 import sys
-import tomllib
+
+# Beside this script, wherever it was loaded from.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import field_toml  # noqa: E402
 
 EXPANSION = re.compile(
     r"(?P<head>(?:Auto|Terminator)-expand: )'(?P<trigger>.*?)' → '(?P<repl>.*?)'\.$"
@@ -159,8 +162,7 @@ def bundled_outputs(folder):
     """
     outputs = {}
     for path in sorted(folder.rglob("*.toml")):
-        with path.open("rb") as handle:
-            document = tomllib.load(handle)
+        document = field_toml.load(path)
         for section, tables in document.items():
             if section.startswith("_") or not isinstance(tables, list):
                 continue

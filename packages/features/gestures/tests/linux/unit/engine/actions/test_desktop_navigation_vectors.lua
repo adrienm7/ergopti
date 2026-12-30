@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Workspace switching replays the shared desktop vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/desktop_navigation/vectors.json, which the macOS
---- and Windows suites replay too, through _shared/keyboard/engine, the
+--- Replays common/tests/corpus/desktop_navigation/vectors.json, which the macOS
+--- and Windows suites replay too, through common/keyboard/engine, the
 --- index math the desktop_prev / desktop_next actions and their wrapping
 --- variants use.
 ---
@@ -17,4 +17,4 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-require("tests.lua.core.desktop_navigation_contract")(helpers, json, helpers.driver_root() .. "/../_shared")
+require("tests.lua.core.desktop_navigation_contract")(helpers, json, helpers.driver_root() .. "/../common")

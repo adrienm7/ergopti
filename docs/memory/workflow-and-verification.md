@@ -122,8 +122,8 @@ credentials. dev and main stay linear (maintainer, 2026-10-21): bring a
 `git merge`, then fast-forward the `fix/*` branch to dev only when it is an
 ancestor (never a rewrite). Fetch and rebase onto origin/dev right before any
 push. Preflight before pushing dev: push HEAD to `tmp/preflight-dev` and run
-`gh workflow run ci.yml --ref tmp/preflight-dev -f os_lanes=all`; push dev
-only once that run is green.
+`gh workflow run ci.yml --ref tmp/preflight-dev -f scope=complete`; push
+dev only once that run is green.
 
 ### project-hook-failure-from-a-foreign-dirty-file
 
@@ -429,8 +429,8 @@ suite unavailable.
 GitHub shows only about ten error annotations per step, so CI emits one bounded
 aggregate notice; the hosted console log loses Unicode in test case names, so
 count results from the execution manifest, not the console. Manual `ci.yml`
-dispatches choose `os_lanes` (all, one OS or a pair), run under a per-run
-concurrency group, and never run Release / Publish, which stays push-only.
+dispatches choose `os_lanes` (all, one OS or a pair) and `scope`, run under a
+per-run concurrency group, and never run Release / Publish, which stays push-only.
 A dev push that publishes nothing, or a pull request, runs only the native
 lanes its changed files affect (`tools/ci/scope/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
@@ -449,7 +449,12 @@ lockfile, toolchain pins and unclassified paths run everything, and
 `test-ci-part-plan.cjs` fails on an unclassified tracked path. A tools file runs
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
-skipped. main, manual runs and every publishing run are complete:
+skipped. A manual run of a branch narrows too (`scope=changed`, its default,
+`run-level.cjs`): every part counts its changes from where the branch left
+`base` (`dev` by default), and dev's own reds are named, not carried. A branch
+that holds changes of `ci.yml` or `tools/ci` beside its base runs everything, so
+compare it with the branch that brought them. main, a manual run of dev, one
+whose scope is `complete` and every publishing run are complete:
 they keep every lane and add what `ci-complete.yml` holds (screen readers, live
 checks of the Windows driver, rename drill, layout installer, macOS updates). No timer starts one (maintainer,
 2026-12-24: a full CI every night is computing for nothing). The run summary
@@ -458,6 +463,16 @@ GitHub dispatches only a workflow file that exists on the default branch: to
 run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner
 header cells), push a throwaway `push`-triggered workflow to a
 `tmp/ci-validate-*` ref and delete the ref afterwards; never add it to dev.
+
+### project-planner-named-is-not-run
+
+A path in a comment is no read (2026-12-29). A web source names `verify-change.cjs`
+in prose, and the planner followed it to every tool the checks know: each AutoHotkey
+test ran the site, and each new test, through `check-scans.json`, ran three systems.
+A check of Common a job does not run joins neither that job's closure nor what it
+reads (`unexecuted` in `change-impact.cjs`); what a job runs is what its commands
+name, require or start by a whole path (`script-requires.cjs`). To find why a part
+runs, read the reason in the run's plan, then look for who names the file.
 
 ### project-pre-push-verdict-reuse
 
@@ -470,6 +485,14 @@ run (`verify-change --only-gates`). When the remote moves during a run without
 touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
+
+A working branch is measured from the pushed commit it differs from the least
+(2026-12-29, `tools/test/lib/push-base.cjs`), whole tree against whole tree: the
+tip of the integration branch it was started from or merged, else its own tip or
+where it left dev. That tree passed this hook already. A child branch of 18 files
+was measured from dev before, 1,059 files. Only a commit this checkout saw at the
+tip of a remote branch counts: fetch the integration branch before starting from
+it or merging it. Pushes to dev and main are measured from what they hold.
 
 A refused push keeps what passed (2026-12-24). Every JS check, driver test file and
 gate that passed is kept with its commit (`tools/test/lib/gate-evidence.cjs`); after
@@ -751,7 +774,7 @@ its rationale, never the query or an entire test directory.
 
 CodeQL's Go autobuilder can synthesize a repository-root module when it finds
 none. Its `./...` package pattern then ignores directories beginning with `_`,
-including `_shared`, and an apparently successful build can extract zero
+including `common`, and an apparently successful build can extract zero
 packages. Shared Go code needs a discoverable module at its package root and
 physical `go:embed` inputs before extraction. Generate those inputs from their
 canonical owners and preserve the upstream application's separate module when
@@ -780,7 +803,7 @@ spends context and creates stale authorities.
 
 `AGENTS.md` owns rules that apply to every code change; the strict convention
 lint owns mechanical style, and
-`apps/ergoptia/src/_shared/core/logger/data/SPEC.md` owns the logger contract.
+`apps/ergoptia/src/common/core/logger/data/SPEC.md` owns the logger contract.
 Adapter files such as `.github/copilot-instructions.md` only route clients to
 those authorities. Skills must link to the owner rather than inventing numbered
 adapter sections.

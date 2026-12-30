@@ -44,8 +44,8 @@ const HEADERS = [
 const RUNTIME = [
 	'apps/ergoptia/src/macos/core/network/adapters/native_http.py',
 	'apps/ergoptia/src/macos/core/network/adapters/managed_http.py',
-	'apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
-	'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json'
+	'apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
+	'apps/ergoptia/src/common/core/network/data/proxy_policy.json'
 ];
 const OWNERS = [
 	'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py',

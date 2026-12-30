@@ -3,7 +3,7 @@
 // ==============================================================================
 // MODULE: Screen Vision Matcher (C# port)
 // DESCRIPTION:
-// C# port of _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua for the Windows
+// C# port of common/shortcuts/engine/keep_awake/auto_click_matcher.lua for the Windows
 // screen vision worker (vendor/ergopti_screen_vision_worker.ps1), built at
 // build time into vendor/ergopti_screen_vision.dll by
 // tools/build/build_windows_screen_vision.ps1, which the worker loads without
@@ -24,7 +24,7 @@
 // 3. C# 5 only: the builder uses the .NET Framework compiler every Windows
 //    has (the one Windows PowerShell 5.1 itself compiles with), which knows no
 //    interpolation, tuples or expression-bodied members.
-// 4. Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json.
+// 4. Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json.
 // ==============================================================================
 
 using System;
@@ -427,13 +427,18 @@ namespace Ergopti.ScreenVision
 			return Prepare(template) == null;
 		}
 
-		/// <summary>The best match across scales, or null; uniform tells a flat template.</summary>
+		/// <summary>The best match across scales, or null; uniform tells a template that is flat, or that
+		/// the coarse pass sees as flat at every scale it could search.</summary>
 		public static Hit Find(GrayImage image, GrayImage template, MatchOptions options, out bool uniform)
 		{
 			Integrals integrals = new Integrals(image);
 			Dictionary<string, List<Variant>> cache = new Dictionary<string, List<Variant>>();
 			Hit best = null;
 			bool sawUniform = false;
+			// A scale the coarse pass cannot see only condemns the template when no
+			// other scale could be searched.
+			bool blind = false;
+			bool searched = false;
 			// A template whose capture scale is known is tried at its one exact ratio, an unknown one
 			// at each fixed factor (best score wins), as the shared module.
 			double[] factors = options.Scales;
@@ -454,20 +459,24 @@ namespace Ergopti.ScreenVision
 					sawUniform = true;
 					continue;
 				}
-				Hit hit = FindAtScale(image, integrals, prepared, options, cache);
+				bool unseen;
+				Hit hit = FindAtScale(image, integrals, prepared, options, cache, out unseen);
+				if (unseen) blind = true;
+				else searched = true;
 				if (hit != null && (best == null || hit.Score > best.Score))
 				{
 					hit.Scale = factor;
 					best = hit;
 				}
 			}
-			uniform = best == null && sawUniform;
+			uniform = best == null && (sawUniform || (blind && !searched));
 			return best;
 		}
 
 		private static Hit FindAtScale(GrayImage image, Integrals integrals, Prepared prepared, MatchOptions options,
-			Dictionary<string, List<Variant>> cache)
+			Dictionary<string, List<Variant>> cache, out bool unseen)
 		{
+			unseen = false;
 			GrayImage t = prepared.Image;
 			int levels = 0;
 			int factor = 1;
@@ -490,7 +499,11 @@ namespace Ergopti.ScreenVision
 			else
 			{
 				Prepared coarse = Prepare(small);
-				if (coarse == null) return null;
+				if (coarse == null)
+				{
+					unseen = true;
+					return null;
+				}
 				string key = levels + ":" + small.Width + ":" + small.Height;
 				List<Variant> variants;
 				if (!cache.TryGetValue(key, out variants))

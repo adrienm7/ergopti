@@ -281,6 +281,9 @@ local function drain_lines(fh, file_size)
 	local drained = 0
 	for line in fh:lines() do
 		local line_start = _file_offset
+		-- What was appended after the size was read may be half a line: its own
+		-- append calls the next drain
+		if line_start >= file_size then break end
 		_file_offset = fh:seek("cur") or error("the ledger has no position")
 		-- A line still being appended is left for the drain that sees its newline
 		if open_tail and _file_offset >= file_size then
@@ -416,7 +419,7 @@ function M.refresh_managed_set(tap_hold_config, available_actions)
 end
 
 --- Releases every output-keycode claim without stopping the physical ledger.
---- Personal Karabiner may emit the same virtual keycodes as an Ergopti action;
+--- Personal Karabiner may emit the same virtual keycodes as an app action;
 --- therefore an inert, disabled or failed Ergopti lease must leave this set empty.
 function M.clear_managed_set()
 	_managed_output_kcs = {}

@@ -5,6 +5,8 @@
 ; business oracle: a broken coercion must not become a missing-format premise.
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 _PPSN_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
@@ -16,13 +18,7 @@ _PPSN_Publish(Path, Text) {
 	FileMove(Path . ".pending", Path)
 }
 
-_PPSN_Wait(Path) {
-	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
-		Sleep(10)
-	_PPSN_Require(FileExist(Path), "The independent process must actually acknowledge its bounded native phase.")
-	return FileRead(Path, "UTF-8")
-}
+_PPSN_Wait(Path) => TestAwaitReceipt(Path, "The independent process must actually acknowledge its bounded native phase.")
 
 _PPSN_Identity(Text, WithSequence := false) {
 	Pattern := WithSequence ? "^([0-9]+)\|([0-9]+)\|([0-9]+)$" : "^([0-9]+)\|([0-9]+)$"

@@ -30,7 +30,14 @@ final class Conjugations {
 	/** Between the forms of one mood and those of the other. */
 	private static final String MOODS = " / ";
 	/** Which moods may stand somewhere. */
-	private static final int FIRST = 1, SECOND = 2, EITHER_MOOD = FIRST | SECOND;
+	private enum Moods {
+		FIRST, SECOND, EITHER;
+
+		/** Whether the mood of this rank in a line of forms may stand there. */
+		boolean allow(int rank) {
+			return this == EITHER || ordinal() == rank;
+		}
+	}
 
 	/** The forms one person may take, as a line of context.toml writes them. */
 	private static final class Slot {
@@ -135,12 +142,15 @@ final class Conjugations {
 	private final Homophones homophones;
 	/** The letters a stem keeps at least. */
 	private final int stem;
+	/** How many words back a subject is looked for. */
+	private final int reach;
 
 	Conjugations(Rules rules, Collection<Vocabulary> vocabularies, Letters letters, Subjects nouns, Homophones homophones) {
 		this.letters = letters;
 		this.nouns = nouns;
 		this.homophones = homophones;
 		stem = rules.number("correction.min_stem");
+		reach = rules.number("correction.subject_reach");
 		for (Vocabulary vocabulary : vocabularies) {
 			String prefix = "languages." + vocabulary.language + ".conjugation_";
 			if (rules.texts(prefix + "persons").length > 0) languages.put(vocabulary.language, new Language(rules, prefix));
@@ -238,10 +248,10 @@ final class Conjugations {
 		if (at > 0 && language.keptApart.contains(typed)) return null;
 		int person = language.personOf(subject(language, vocabulary, context, at));
 		int before = placeBefore(vocabulary, context, at, language);
-		int mood = moodAfter(language, vocabulary, context, before);
+		Moods mood = moodAfter(language, vocabulary, context, before);
 		Forms found = formsFor(language, vocabulary, person, mood, typed);
 		// « ce que nous dit la voisine »: « nous » may be no subject there, so the form of another person is right.
-		if (!found.agrees && mood != SECOND && language.openers.contains(context.back(at))
+		if (!found.agrees && mood != Moods.SECOND && language.openers.contains(context.back(at))
 			&& language.objectAfter.contains(context.back(at + 1)) && isOther(language, vocabulary, typed)) return null;
 		boolean isOpened = language.openers.contains(context.back(at));
 		// « vous manger », « vous mangé »: no form of a verb, but one that sounds like it is right.
@@ -253,7 +263,7 @@ final class Conjugations {
 		}
 		if (!isElidedRight(language, context.second, typed) && isCut(language, typed)) return null;
 		if (found.agrees) {
-			boolean isSecond = mood == SECOND || (mood == EITHER_MOOD && !formsFor(language, vocabulary, person, FIRST, typed).agrees);
+			boolean isSecond = mood == Moods.SECOND || (mood == Moods.EITHER && !formsFor(language, vocabulary, person, Moods.FIRST, typed).agrees);
 			return isSecond ? SETTLED : found.isRight ? RIGHT : null;
 		}
 		for (java.util.Iterator<String> i = found.words.iterator(); i.hasNext(); ) if (vocabulary.placeOf(i.next()) < 0) i.remove();
@@ -262,27 +272,24 @@ final class Conjugations {
 		if (!isElidedRight(language, context.second, agreeing)) return null;
 		boolean isNoun = language.personOf(context.back(at)) < 0;
 		boolean opens = context.back(at + 1).equals(Context.START) || language.opensAfter.contains(context.back(at + 1));
-		boolean isSure = mood == SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
-		String reason = mood == SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
+		boolean isSure = mood == Moods.SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
+		String reason = mood == Moods.SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
 		return new Agreement(agreeing, reason, isSure);
 	}
 
 	/** Whether a word is the form some person other than the openers asks for. */
 	private boolean isOther(Language language, Vocabulary vocabulary, String typed) {
 		for (int i = 0; i < language.persons.size(); i++) {
-			if (!language.openers.containsAll(language.persons.get(i)) && formsFor(language, vocabulary, i, FIRST, typed).agrees) return true;
+			if (!language.openers.containsAll(language.persons.get(i)) && formsFor(language, vocabulary, i, Moods.FIRST, typed).agrees) return true;
 		}
 		return false;
 	}
-
-	/** How many words back a subject is looked for. */
-	private static final int REACH = 3;
 
 	/** How many words before the typed one its subject is, or -1. */
 	private int subjectAt(Language language, Vocabulary vocabulary, Context context) {
 		// « les gars en joue » holds no verb, « les gars se joue » does.
 		boolean isNounNear = true;
-		for (int at = 0; at < REACH; at++) {
+		for (int at = 0; at < reach; at++) {
 			String word = context.back(at);
 			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1))) return at;
 			if (language.between.contains(word)) {
@@ -310,10 +317,10 @@ final class Conjugations {
 	}
 
 	/** Which moods may follow the words that end at a place: « il faut que » calls for the second one. */
-	private int moodAfter(Language language, Vocabulary vocabulary, Context context, int at) {
-		if (context.back(at).isEmpty()) return FIRST;
-		for (String name : nouns.names(vocabulary, context, at)) if (language.second.contains(name)) return SECOND;
-		return language.moods.contains(context.back(at)) ? EITHER_MOOD : FIRST;
+	private Moods moodAfter(Language language, Vocabulary vocabulary, Context context, int at) {
+		if (context.back(at).isEmpty()) return Moods.FIRST;
+		for (String name : nouns.names(vocabulary, context, at)) if (language.second.contains(name)) return Moods.SECOND;
+		return language.moods.contains(context.back(at)) ? Moods.EITHER : Moods.FIRST;
 	}
 
 	/** The forms the lines give for a person, the typed one being another person's. */
@@ -334,13 +341,13 @@ final class Conjugations {
 		 * @param typed The form, or the ending, the user wrote.
 		 * @param start What stands before the ending: « » for a whole verb.
 		 */
-		void add(Line line, int person, int mood, String typed, String start) {
+		void add(Line line, int person, Moods mood, String typed, String start) {
 			String bare = typed.isEmpty() ? BARE : typed;
 			boolean isKnown = false;
 			for (int m = 0; m < line.moods.size(); m++) {
-				boolean isAsked = (mood & (1 << m)) != 0;
+				boolean isAsked = mood.allow(m);
 				// The first mood is what a hand writes for the second one, never the other way round.
-				if (!isAsked && mood != SECOND) continue;
+				if (!isAsked && mood != Moods.SECOND) continue;
 				for (Slot slot : line.moods.get(m)) {
 					if (!slot.forms.contains(bare)) continue;
 					isKnown = true;
@@ -350,7 +357,7 @@ final class Conjugations {
 			if (!isKnown) return;
 			isHeld = true;
 			for (int m = 0; m < line.moods.size(); m++) {
-				if ((mood & (1 << m)) == 0 || line.moods.get(m).isEmpty()) continue;
+				if (!mood.allow(m) || line.moods.get(m).isEmpty()) continue;
 				Slot own = line.moods.get(m).get(person);
 				if (own.forms.contains(bare)) {
 					agrees = true;
@@ -363,14 +370,14 @@ final class Conjugations {
 		}
 
 		/** Where both moods may stand, the typed form tells its own, or starts like the other one: « qu’elle ai ». */
-		private boolean isMeant(Line line, int own, int mood, String typed, Slot slot) {
-			if (mood != EITHER_MOOD || (typed.length() >= stem && slot.forms.get(0).startsWith(typed))) return true;
+		private boolean isMeant(Line line, int own, Moods mood, String typed, Slot slot) {
+			if (mood != Moods.EITHER || (typed.length() >= stem && slot.forms.get(0).startsWith(typed))) return true;
 			for (Slot other : line.moods.get(own)) if (other.forms.contains(typed)) return true;
 			return false;
 		}
 	}
 
-	private Forms formsFor(Language language, Vocabulary vocabulary, int person, int mood, String typed) {
+	private Forms formsFor(Language language, Vocabulary vocabulary, int person, Moods mood, String typed) {
 		Forms found = new Forms();
 		List<Line> whole = language.verbs.get(typed);
 		if (whole != null) for (Line line : whole) found.add(line, person, mood, typed, "");

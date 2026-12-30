@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio Edit History Gate
  * DESCRIPTION:
- * _shared/ui/edit_history.js is the undo and redo history of every Ergopti
+ * common/ui/edit_history.js is the undo and redo history of every Ergopti
  * Studio page (maintainer, 2026-11-21). This gate runs it in a VM, as the
  * pages load it.
  *
@@ -46,6 +46,7 @@ const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 const REGISTRY = shared('core', 'timing', 'data', 'constants.toml');
 // The Studio scripts that name history steps (the step keys they hold).
 const STEP_SOURCES = [
+	'layout_editor/editor_view.js',
 	'layout_editor/editor_page.js',
 	'layout_analysis/comparer_page.js',
 	'layout_optimizer/optimizer_page.js',

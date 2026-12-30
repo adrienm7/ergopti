@@ -21,6 +21,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
 
 const COLOR = /^#[0-9a-f]{6}$/;
@@ -109,6 +110,9 @@ const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
+/** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
+const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
+const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
@@ -123,6 +127,34 @@ function wrapSymbols() {
 	};
 }
 
+/** What the phone keeps of the model of a workflow. */
+function workflowModel() {
+	const { schema_version, limits } = readJson(STEPS);
+	const { workflows } = parse(fs.readFileSync(TIMING, 'utf8'));
+	return {
+		schema_version,
+		workflows_max: limits.workflows_max,
+		steps_max: limits.steps_max,
+		name_bytes: limits.name_bytes,
+		wait_max_ms: workflows.wait_max_ms
+	};
+}
+
+/** The pages without the rows that this keyboard draws by code (Reglages.java); a page of such rows alone is gone. */
+function drawnPages(pages) {
+	const isDrawn = ({ byCode }) => !byCode?.includes('android');
+	return Object.fromEntries(
+		Object.entries(pages)
+			.map(([name, sections]) => [
+				name,
+				sections
+					.map((section) => ({ ...section, rows: section.rows.filter(isDrawn) }))
+					.filter(({ rows }) => rows.length > 0)
+			])
+			.filter(([, sections]) => sections.length > 0)
+	);
+}
+
 /** The pages of settings, each choice with its list in place of the name of the list. */
 function settingsPages() {
 	const lists = {
@@ -130,7 +162,7 @@ function settingsPages() {
 		look: readJson(touch('look.json')),
 		clipboard: readJson(CLIPBOARD)
 	};
-	const { pages } = readJson(touch('settings', 'pages.json'));
+	const pages = drawnPages(readJson(touch('settings', 'pages.json')).pages);
 	for (const row of rowsOf(pages)) {
 		if (!row.choices) continue;
 		const [file, name] = row.choices.split('.');
@@ -140,6 +172,39 @@ function settingsPages() {
 	}
 	return pages;
 }
+
+/** The times of the statistics, by the name they have on the computers. */
+const TIMINGS = Object.freeze({
+	pause: 'think_pause_ms',
+	window: 'wpm_window_ms',
+	least: 'wpm_min_duration_ms',
+	idle: 'wpm_idle_reset_ms'
+});
+
+/** What both phones are tuned by, with what the computers own: the word a speed counts, the signs a hotstring shifts. */
+function tuning() {
+	const { hotstrings, keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const data = readJson(touch('tuning.json'));
+	return {
+		...data,
+		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
+		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+	};
+}
+
+/** The page of the typing statistics, with the times the computers count by. */
+function statistics() {
+	const { periods, figures } = readJson(touch('statistics.json'));
+	const { keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const timings = Object.fromEntries(
+		Object.entries(TIMINGS).map(([name, id]) => {
+			if (!(keystats?.[id] > 0)) throw new Error(`constants.toml: no [keystats] ${id}`);
+			return [name, keystats[id]];
+		})
+	);
+	return { periods, figures, timings };
+}
+
 const rowsOf = (pages) =>
 	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
 
@@ -162,6 +227,30 @@ function settingsTable(pages) {
 	};
 }
 
+/**
+ * The default of each setting, the one source of the value Java passes when it reads a setting
+ * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): test-phone-setting-defaults.cjs
+ * refuses a default typed again in Java.
+ */
+function defaultsTable(pages) {
+	const defaults = {};
+	for (const row of rowsOf(pages).filter((item) => 'default' in item)) {
+		if (row.id in defaults && defaults[row.id] !== row.default)
+			throw new Error(
+				`settings: ${row.id} has the defaults ${defaults[row.id]} and ${row.default}`
+			);
+		defaults[row.id] = row.default;
+	}
+	const names = new Map();
+	for (const id of Object.keys(defaults)) {
+		const name = constant(id);
+		if (names.has(name))
+			throw new Error(`settings: ${id} and ${names.get(name)} are both Shared.Defaults.${name}`);
+		names.set(name, id);
+	}
+	return defaults;
+}
+
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
 	const files = [
@@ -173,7 +262,6 @@ function sharedClass() {
 		'typing',
 		'practice',
 		'morse',
-		'braille',
 		'chords',
 		'loops',
 		'dates',
@@ -183,10 +271,18 @@ function sharedClass() {
 		'gestures',
 		'dictation'
 	].map((name) => touch(`${name}.json`));
-	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
-		Settings: settingsTable(settingsPages()),
-		WrapSymbols: wrapSymbols()
-	});
+	return javaClass(
+		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
+		{
+			Settings: settingsTable(settingsPages()),
+			Statistics: statistics(),
+			Workflows: workflowModel(),
+			WrapSymbols: wrapSymbols(),
+			Defaults: defaultsTable(settingsPages()),
+			Tuning: tuning(),
+			Texts: readJson(touch('texts.json'))
+		}
+	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning });

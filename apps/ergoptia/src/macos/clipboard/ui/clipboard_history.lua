@@ -4,8 +4,8 @@
 --- MODULE: Clipboard History Window (macOS)
 --- DESCRIPTION:
 --- The window of the clipboard history: presents the shared page
---- (_shared/ui/clipboard_history) in an owned WebView, and gives what both Lua
---- drivers share (_shared/clipboard/engine/history_window.lua) the macOS way to
+--- (common/ui/clipboard_history) in an owned WebView, and gives what both Lua
+--- drivers share (common/clipboard/engine/history_window.lua) the macOS way to
 --- copy, to paste and to give the focus back.
 ---
 --- FEATURES & RATIONALE:

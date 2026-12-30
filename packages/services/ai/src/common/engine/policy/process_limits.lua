@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/process_limits.lua
+--- common/ai/engine/policy/process_limits.lua
 
 --- Canonical default policy shared by logical and physical process owners.
 --- Explicit caller budgets/cadences remain authoritative after strict validation.

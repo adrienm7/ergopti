@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Anti-Sleep Library Window (Windows)
 ; DESCRIPTION:
-; Hosts _shared/ui/keep_awake_library (bridge hsKeepAwake) on WebView2: the
-; Windows twin of _shared/shortcuts/engine/keep_awake/library_host.lua. The
+; Hosts common/ui/keep_awake_library (bridge hsKeepAwake) on WebView2: the
+; Windows twin of common/shortcuts/engine/keep_awake/library_host.lua. The
 ; page's first data, every edit of the presets document through the store
 ; (AutoClickEdit), « Ajouter un bouton… » through the region overlay and the
 ; screen vision worker, an image file converted by the worker, and the export
@@ -12,7 +12,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. The page strings, the edits it may ask for and the export format are
-;    _shared/shortcuts/data/keep_awake_library.json, read by macOS and Linux
+;    common/shortcuts/data/keep_awake_library.json, read by macOS and Linux
 ;    too, so the three windows answer the same protocol.
 ; 2. The switches are written as JSON booleans: a preset exported here
 ;    imports on macOS and Linux, whose store refuses 1 and 0.

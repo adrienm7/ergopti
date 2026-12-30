@@ -179,7 +179,7 @@ local function walk(rows, visit, path, depth)
 end
 
 local RowText = require("tests.lua.menu.row_text")
-local SHARED_ROOT = helpers.driver_root() .. "/../_shared"
+local SHARED_ROOT = helpers.driver_root() .. "/../common"
 -- The whole tray holds many more; fewer means a builder gave up.
 local MIN_TRAY_ROWS = 100
 
@@ -332,7 +332,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 	end)
 
 	helpers.it("names Karabiner in no row of the tray", function()
-		-- Ergopti runs its own remapping runtime (ADR 011), so the two Configuration
+		-- The app runs its own remapping runtime (ADR 011), so the two Configuration
 		-- rows that switched and removed it in the user's Karabiner-Elements are
 		-- gone, and the remap engine stays invisible everywhere.
 		local named = {}

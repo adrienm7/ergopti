@@ -15,7 +15,7 @@ local Json = require("core.text.engine.json")
 --- @param relative string Path under the shared tree.
 --- @return table
 local function read_shared(relative)
-	local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "r"))
+	local file = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "r"))
 	local data = assert(Json.decode(file:read("*a")))
 	file:close()
 	return data

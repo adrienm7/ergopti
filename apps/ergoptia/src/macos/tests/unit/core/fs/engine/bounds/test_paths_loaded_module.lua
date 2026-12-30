@@ -61,13 +61,13 @@ helpers.describe("path resolution from the loaded module", function()
 	end)
 
 	helpers.it("builds every shared path on the one shared folder", function()
-		over({ "/cfg/_shared" }, function(Paths)
-			for request, expected in pairs({ ["a/b.json"] = "/cfg/_shared/a/b.json", [""] = "/cfg/_shared" }) do
+		over({ "/cfg/common" }, function(Paths)
+			for request, expected in pairs({ ["a/b.json"] = "/cfg/common/a/b.json", [""] = "/cfg/common" }) do
 				helpers.assert_eq(Paths.shared(request), expected)
 			end
-			helpers.assert_eq(Paths.shared(), "/cfg/_shared")
+			helpers.assert_eq(Paths.shared(), "/cfg/common")
 			helpers.assert_eq({ Paths.shared_llm_path("m.json"), Paths.shared_llm_path(""), Paths.shared_llm_path() },
-				{ "/cfg/_shared/ai/data/m.json", "/cfg/_shared/ai/data", "/cfg/_shared/ai/data" })
+				{ "/cfg/common/ai/data/m.json", "/cfg/common/ai/data", "/cfg/common/ai/data" })
 		end)
 	end)
 end)

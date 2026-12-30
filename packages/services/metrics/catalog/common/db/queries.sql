@@ -1,11 +1,11 @@
--- _shared/metrics/data/db/queries.sql
+-- common/metrics/data/db/queries.sql
 --
 -- ============================================================================
 -- ERGOPTI METRICS — NAMED KEYSTATS QUERIES
 --
 -- Single source of truth for the keystats SQL that more than one driver runs.
 -- tools/codegen/metrics/codegen-keystats-queries.cjs compiles this file into
--- `_shared/metrics/engine/queries.lua` (macOS and Linux) and
+-- `common/metrics/engine/queries.lua` (macOS and Linux) and
 -- `windows/_generated/keystats_queries.ahk` (Windows); a driver renders a query
 -- by name and never retypes its text.
 --
@@ -272,6 +272,23 @@ ON CONFLICT(device_id) DO UPDATE SET
 -- doc: Advances a device's imported data.sql watermark once its statements are
 -- doc: applied: the bytes read so far and the SHA-256 of that prefix.
 UPDATE devices SET imported_data_sql_size={{i size}}, imported_data_sql_sha256={{s digest}}, updated_at={{s updated_at}} WHERE device_id={{s device_id}};
+
+-- name: ledger.event_tables
+-- doc: The tables a ledger's rows go to.
+SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;
+
+-- name: ledger.forget_rows
+-- doc: Forgets the rows one device's former ledger brought to a table: the file
+-- doc: that replaced it may number them otherwise, or no longer hold them.
+DELETE FROM {{table}} WHERE device_id={{s device_id}};
+
+-- name: ledger.forget_system_rows
+-- doc: The same for the system events, whose purges stay.
+DELETE FROM events_system WHERE device_id={{s device_id}} AND action<>{{s kept_action}};
+
+-- name: ledger.renumber_purges
+-- doc: Gives the purges kept a number no ledger gives, so they hide none of its rows.
+UPDATE events_system SET id=-rowid WHERE device_id={{s device_id}};
 
 
 -- ============================================================================

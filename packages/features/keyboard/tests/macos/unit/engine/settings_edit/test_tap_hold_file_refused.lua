@@ -6,7 +6,7 @@
 --- config.toml is written before tap_hold.toml. When another program holds the
 --- second file, the edit is refused: the first file goes back, and the user can
 --- change their keyboard settings again as soon as the file is free, without
---- having to relaunch Ergopti.
+--- having to relaunch the app.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

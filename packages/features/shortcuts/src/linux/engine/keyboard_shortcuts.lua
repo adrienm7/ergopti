@@ -17,7 +17,7 @@
 --- the same reason.
 ---
 --- FEATURES & RATIONALE:
---- 1. The key space is the shared catalogue. `_shared/shortcuts/data/actions/
+--- 1. The key space is the shared catalogue. `common/shortcuts/data/actions/
 ---    modifier_chords.json` already lists the forty keys the gesture actions and
 ---    the Windows driver use; a private list here would be a fourth answer to
 ---    "which keys exist".

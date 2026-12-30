@@ -30,6 +30,9 @@ FEATURES & RATIONALE:
         it (built_by), such as the precompiled screen vision assembly. Writing
         the zip refuses it missing; --list, which Linux gates read, reports it
         with its builder instead, since only a Windows job can produce it.
+8. Keys once: the files the manifest's key_template globs name ship without the
+        keys they share with its template (bundle_key_template.py); the inventory
+        holds their real bytes, which the installation puts back.
 ==============================================================================
 """
 
@@ -45,10 +48,12 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-# The executable name is declared once in _shared/core/text/data/identifiers.json.
+from bundle_key_template import TemplateError, without_keys
+
+# The executable name is declared once in common/core/text/data/identifiers.json.
 _IDENTIFIERS = (
     Path(__file__).resolve().parent.parent.parent
-    / "apps/ergoptia/src/_shared/core/text/data/identifiers.py"
+    / "apps/ergoptia/src/common/core/text/data/identifiers.py"
 )
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
@@ -117,6 +122,18 @@ class CompactRule:
 
 
 @dataclass(frozen=True)
+class KeyTemplateRule:
+    """The files that ship without the keys they share with the one ``template`` matches."""
+
+    template: re.Pattern[str]
+    patterns: tuple[re.Pattern[str], ...]
+
+    def matches(self, repo_path: str) -> bool:
+        """Returns True when ``repo_path`` ships without its keys."""
+        return not self.template.fullmatch(repo_path) and _matches_any(repo_path, self.patterns)
+
+
+@dataclass(frozen=True)
 class ExcludeGroup:
     """Files under an include that stay out of the zip."""
 
@@ -141,6 +158,7 @@ class Manifest:
     not_shipped: tuple[str, ...]
     required: tuple[Include, ...]
     compact: CompactRule | None
+    key_template: KeyTemplateRule | None = None
 
 
 def glob_to_regex(pattern: str) -> re.Pattern[str]:
@@ -236,7 +254,7 @@ def load_manifest(path: Path) -> Manifest:
         data,
         "manifest",
         {"schema_version", "include", "exclude", "not_shipped", "required"},
-        {"$comment", "compact"},
+        {"$comment", "compact", "key_template"},
     )
     if data["schema_version"] != MANIFEST_SCHEMA_VERSION:
         raise BundleError(
@@ -293,7 +311,17 @@ def load_manifest(path: Path) -> Manifest:
                 _require_patterns(fields["except"], "compact.except") if "except" in fields else ()
             ),
         )
-    return Manifest(includes, tuple(excludes), tuple(not_shipped), required, compact)
+    key_template = None
+    if "key_template" in data:
+        fields = _require_keys(
+            data["key_template"], "key_template", {"template", "globs", "why"}, set()
+        )
+        _require_text(fields["why"], "key_template.why")
+        key_template = KeyTemplateRule(
+            template=glob_to_regex(_require_text(fields["template"], "key_template.template")),
+            patterns=_require_patterns(fields["globs"], "key_template.globs"),
+        )
+    return Manifest(includes, tuple(excludes), tuple(not_shipped), required, compact, key_template)
 
 
 # ==================================
@@ -423,7 +451,7 @@ def compact_sources(paths: list[Path]) -> dict[Path, bytes]:
     if not paths:
         return {}
     run = subprocess.run(
-        ["node", str(COMPACTOR)],
+        ["node", str(COMPACTOR), "windows"],
         input=json.dumps([str(path) for path in paths]).encode("utf-8"),
         capture_output=True,
         check=False,
@@ -434,10 +462,56 @@ def compact_sources(paths: list[Path]) -> dict[Path, bytes]:
     return {path: texts[str(path)].encode("utf-8") for path in paths}
 
 
-def write_bundle(selection: Selection, output: Path, compacted: dict[Path, bytes]) -> None:
+@dataclass(frozen=True)
+class Keyless:
+    """The shipped name of a template, and what ships of each file that lacks its keys."""
+
+    template: str
+    files: dict[str, bytes]
+
+
+def take_keys_out(
+    selection: Selection, rule: KeyTemplateRule | None, repo_root: Path
+) -> Keyless | None:
+    """Returns what ships of the files the rule covers, refusing a rule that covers none."""
+    if rule is None:
+        return None
+    named = {path.relative_to(repo_root).as_posix(): (path, name) for path, name in selection.files}
+    templates = [
+        shipped for repo_path, shipped in named.items() if rule.template.fullmatch(repo_path)
+    ]
+    if len(templates) != 1:
+        raise BundleError(f"the key template must be one shipped file, not {len(templates)}")
+    path, template = templates[0]
+    keys = path.read_bytes().decode("utf-8")
+    files = {}
+    for repo_path, (path, name) in named.items():
+        if not rule.matches(repo_path):
+            continue
+        try:
+            files[name] = without_keys(keys, path.read_bytes().decode("utf-8")).encode("utf-8")
+        except TemplateError as exc:
+            raise BundleError(f"'{repo_path}' cannot ship without its keys: {exc}") from exc
+    if not files:
+        raise BundleError("the key_template rule matches no shipped file")
+    return Keyless(template, files)
+
+
+def _ahk_text(text: str) -> str:
+    """An AutoHotkey string literal."""
+    return '"' + text.replace("`", "``").replace('"', '`"') + '"'
+
+
+def write_bundle(
+    selection: Selection,
+    output: Path,
+    compacted: dict[Path, bytes],
+    keyless: Keyless | None = None,
+) -> None:
     """Writes the archive and compiled inventory from the same immutable bytes."""
     output.parent.mkdir(parents=True, exist_ok=True)
     rows = []
+    shipped = keyless.files if keyless else {}
     with zipfile.ZipFile(
         output, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=ZIP_COMPRESS_LEVEL
     ) as archive:
@@ -445,13 +519,12 @@ def write_bundle(selection: Selection, output: Path, compacted: dict[Path, bytes
             data = compacted[path] if path in compacted else path.read_bytes()
             archive.writestr(
                 zipfile.ZipInfo.from_file(path, arcname),
-                data,
+                shipped.get(arcname, data),
                 compress_type=zipfile.ZIP_DEFLATED,
                 compresslevel=ZIP_COMPRESS_LEVEL,
             )
-            escaped = arcname.replace("`", "``").replace('"', '`"')
             rows.append(
-                f'        ["{escaped}", {len(data)}, "{hashlib.sha256(data).hexdigest()}"],'
+                f'        [{_ahk_text(arcname)}, {len(data)}, "{hashlib.sha256(data).hexdigest()}"],'
             )
     if not rows:
         raise BundleError("cannot compile an empty runtime inventory")
@@ -468,6 +541,14 @@ def write_bundle(selection: Selection, output: Path, compacted: dict[Path, bytes
         + "\n".join(rows[:-1] + [rows[-1].rstrip(",")])
         + "\n    ]\n}\n"
     )
+    if keyless:
+        inventory += (
+            "\n; The files the installation gives the keys of Template back to.\n"
+            "_Bundle_CompiledKeyless() {\n"
+            f"    return {{ Template: {_ahk_text(keyless.template)}, Files: [\n"
+            + ",\n".join(f"        {_ahk_text(name)}" for name in keyless.files)
+            + "\n    ] }\n}\n"
+        )
     output.with_name("bundle_inventory.ahk").write_text(
         inventory, encoding="utf-8-sig", newline="\n"
     )
@@ -549,7 +630,8 @@ def main() -> int:
         print(f"[bundle] Excluded   : {count:4d} file(s) by {name}")
     try:
         compacted = compact_sources(paths)
-        write_bundle(selection, output, compacted)
+        keyless = take_keys_out(selection, manifest.key_template, repo_root)
+        write_bundle(selection, output, compacted, keyless)
     except (OSError, BundleError) as exc:
         # A partial archive or a stale inventory must never be embedded.
         output.unlink(missing_ok=True)

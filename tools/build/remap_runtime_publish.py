@@ -41,7 +41,7 @@ from repo_paths import PRODUCTS as _PRODUCTS  # noqa: E402  (the generated produ
 # rebuilt after the history purge, whose deleted .5 tag name cannot be reused;
 # .7: the « Réparer le service » role, the stale runtime retirement before an
 # install, `refused-<case>:<file>:<line>` trail notes and the ErgoptiPlus folder; .8: the Ergoptia rename,
-# fr.ergopti identifiers, Ergoptia-* products and the Ergopti system folder). From .9 the
+# fr.ergopti identifiers, Ergoptia-* products and the app's system folder). From .9 the
 # revision names the application the runtime belongs to (maintainer decision of 2026-12-16):
 # 16.3.0-<app slug>.N, with its identifiers under the application's namespace and its system
 # folder named after the application; the slug and file stem come from manifest/products.json.
@@ -56,7 +56,7 @@ FILE_PREFIX = _PRODUCTS["app.file_stem"] + "-Remap-Runtime-"
 FILE_SUFFIX = ".tar.gz"
 RELEASE_TAG_PREFIX = "remap-runtime-v"
 # The GitHub owner and repository have one declaration, the updater defaults.
-SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/_shared"
+SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/common"
 UPDATER_DEFAULTS = SHARED / "updater/data/defaults.json"
 # The GitHub host has one declaration too, the shared identifiers.
 GITHUB_HOST = json.loads((SHARED / "core/text/data/identifiers.json").read_text(encoding="utf-8"))[

@@ -4,7 +4,7 @@
 --- MODULE: FileSystem Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the FileSystem port contract defined in
---- apps/ergoptia/src/_shared/core/ports/FileSystem.spec.js. Wraps Lua's io.open and
+--- apps/ergoptia/src/common/core/ports/FileSystem.spec.js. Wraps Lua's io.open and
 --- hs.fs behind the five canonical methods (read, write, append, exists, delete)
 --- so domain modules perform file I/O without coupling to OS-specific APIs.
 ---
@@ -1914,7 +1914,7 @@ end
 --- replacing that link with a plain file. The observed chain is revalidated
 --- around publication; this is not a claim of compare-and-swap semantics for
 --- a final pathname that was absent during resolution. Replacement writers in
---- Ergopti processes are serialized by one stable adjacent advisory fcntl lock;
+--- the app's processes are serialized by one stable adjacent advisory fcntl lock;
 --- external writers that ignore that lock remain outside the guarantee.
 --- @param path    string Absolute path to the file.
 --- @param content string UTF-8 content to write.

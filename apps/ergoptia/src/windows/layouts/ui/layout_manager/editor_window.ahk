@@ -4,7 +4,7 @@
 ; MODULE: Layout Editor Window (WebView2 host)
 ; DESCRIPTION:
 ; Hosts the unified layout editor alone in its own window
-; (_shared/ui/layout_editor_window), as macOS and Linux do: the menu's « Create
+; (common/ui/layout_editor_window), as macOS and Linux do: the menu's « Create
 ; or edit a layout… » and the layout manager's « Layout editor » button open
 ; it. The editor's actions are answered by the layout manager's own handler
 ; (LayoutManager_HandleEditorAction in init.ahk), so both windows apply the
@@ -27,14 +27,14 @@
 ;    user asks: a keystats worker projects the local store read only
 ;    (KLPF_RequestStudio, mode "studio") and its JSON is pushed to this window
 ;    alone as keystatsNgrams; an absent store or a failed read answers with the
-;    refusal codes of _shared/metrics/data/studio_ngrams.json. The last complete
+;    refusal codes of common/metrics/data/studio_ngrams.json. The last complete
 ;    read is saved in the keystats cache folder (KLR_StudioSnapshotWrite) and
 ;    pushed at once when a window opens, before the worker's fresh read.
 ; 6. « Typed with the Ergopti+ shortcuts » reads a built-in corpus's text, which
 ;    the app does not ship: the host downloads it from the repository's static
 ;    folder through the layout registry's WinHTTP owner into its cache folder,
 ;    named by its SHA-256, and the page checks it (studio_corpus_text, as the
-;    macOS and Linux hosts do with _shared/layouts/engine/composer/studio_corpus_text.lua).
+;    macOS and Linux hosts do with common/layouts/engine/composer/studio_corpus_text.lua).
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
@@ -65,7 +65,7 @@ global LAYOUT_EDITOR_WINDOW_ACTIONS := Map("ready", true, "close", true,
 	"studio_workspace_save", true, "studio_hotstrings", true, "studio_corpus_text", true, "lua_export", true,
 	"kbd_setup_stub", true)
 ; A catalogue section id the Studio sends (« group.section »); how many one read may
-; name is _shared/hotstrings/data/studio_hotstrings.json's max_sections.
+; name is common/hotstrings/data/studio_hotstrings.json's max_sections.
 global LAYOUT_EDITOR_STUDIO_SECTION_PATTERN := "D)^[a-z0-9_]+\.[a-z0-9_]+$"
 ; The reads waiting for one built-in corpus text download, by cache file: Path -> [OnDone, ...].
 global _LayEdWin_CorpusWaiting := Map()
@@ -257,7 +257,7 @@ _LayEdWin_PushNgrams(Deps, Json) {
  * Answers source_saved { request [, filename] } with sourceSaved { request,
  * ok, sources | filename, text | code, detail }: the sources the editor saved,
  * or one of them, for the « Start from » panel
- * (_shared/layouts/engine/manager_bridge.lua handle_saved).
+ * (common/layouts/engine/manager_bridge.lua handle_saved).
  * @param {Map} Payload - The message; request is the page's request number.
  * @param {Map} Deps - "push" (FunctionName, Payload), "config_dir" and
  *   optionally "source_ports".
@@ -328,7 +328,7 @@ LayoutEditorWindow_StudioLayouts(Action, Payload, Deps) {
  * answers studioCorpus (the Comparer's LAYOUT_ANALYSIS_HOST.loadCorpus) with
  * what the page did: ok once the tables ran to their end, the corpus failure
  * code when the page could not run them, as macOS and Linux answer a script
- * their webview refused (_shared/layouts/engine/manager_bridge.lua).
+ * their webview refused (common/layouts/engine/manager_bridge.lua).
  * @param {Map} Payload - { request, id }.
  * @param {Map} Deps - "push", "run_script" (Text, OnResult(Succeeded, Result)),
  *   "shared_dir" and optionally "studio_ports".
@@ -639,7 +639,7 @@ LayoutEditorWindow_LuaExportHost(VendorDir) {
 	; Until the Windows CI's executable is committed, this build has no host: the
 	; page then builds its downloads with fengari, as before.
 	return VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_EXPORT_EXE,
-		Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY, "export step host")
+		Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY)
 }
 
 /**
@@ -775,7 +775,7 @@ _LayEdWin_StudioMaxSections() {
  * Answers « Typed with the Ergopti+ shortcuts »: which of the catalogue's
  * sections the page sent are enabled, and the user's personal hotstrings, end
  * characters and cascade bound (packages/analysis/analyzer/docs/layout-analysis.md), as the macOS
- * and Linux hosts do (_shared/hotstrings/engine/studio_hotstrings.lua).
+ * and Linux hosts do (common/hotstrings/engine/studio_hotstrings.lua).
  * @param {Map} Payload - { request, sections: catalogue section ids }.
  * @param {Map} Deps - "push" and optionally "read_hotstrings" (Sections) -> Map,
  *   which throws when the hotstrings cannot be read.

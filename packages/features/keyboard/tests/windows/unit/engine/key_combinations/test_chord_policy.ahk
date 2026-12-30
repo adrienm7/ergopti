@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Key Combination Chord Policy (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_hold/key_combination_chords.json against
-; KeyCombinationChordPolicy, as _shared/tests/lua/core/key_combination_chords_contract.lua
+; Replays common/tests/corpus/tap_hold/key_combination_chords.json against
+; KeyCombinationChordPolicy, as common/tests/lua/core/key_combination_chords_contract.lua
 ; does on macOS and Linux, with the same catalogue and the same refusals.
-; It also replays _shared/tests/corpus/tap_hold/key_combination_chord_copy.json
+; It also replays common/tests/corpus/tap_hold/key_combination_chord_copy.json
 ; against KeyCombinationChordCopyRows, as the contract replays it against plan_chord_copy.
 ; The engine that uses this policy is test_chord_engine.ahk.
 ; ==============================================================================

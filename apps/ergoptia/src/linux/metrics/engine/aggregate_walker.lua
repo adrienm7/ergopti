@@ -4,7 +4,7 @@
 --- MODULE: Aggregate Walker (Linux)
 --- DESCRIPTION:
 --- The Linux side of the shared keystats walker
---- (_shared/metrics/engine/walker/walker.lua): it feeds one application's buffered
+--- (common/metrics/engine/walker/walker.lua): it feeds one application's buffered
 --- character stream to the walk Windows and macOS run, and reads the derived
 --- batch out in the shape the Linux writer takes.
 ---

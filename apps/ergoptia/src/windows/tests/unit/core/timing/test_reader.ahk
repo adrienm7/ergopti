@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Timings Reader Value Types (Windows)
 ; DESCRIPTION:
-; The Lua reader (_shared/core/timing/engine/timings_core.lua) refuses a
+; The Lua reader (common/core/timing/engine/timings_core.lua) refuses a
 ; registry value that is not a number. TimingsGet passed the value through
 ; Integer(), so a quoted "500" read as 500 on Windows and stopped macOS and
 ; Linux at boot, and a 1.5 ms read as 1; TimingsGetNumber's IsNumber accepted

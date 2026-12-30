@@ -11,6 +11,7 @@
 local helpers = require("tests.helpers")
 local native = require("luv")
 local Shell = require("core.process.adapters.shell_runner")
+local CommonFolder = require("core.fs.engine.common_folder")
 
 helpers.describe("shared-probe-native", function()
 	for _, kind in ipairs({ "fifo", "directory", "file", "symlink" }) do
@@ -18,10 +19,10 @@ helpers.describe("shared-probe-native", function()
 			local base = os.tmpname()
 			os.remove(base)
 			local root = base .. "/driver"
-			local sibling = base .. "/_shared/core/i18n/data/locales/en.json"
+			local sibling = base .. "/" .. CommonFolder.CHECKOUT .. "/core/i18n/data/locales/en.json"
 			local child = root .. "/_shared/core/i18n/data/locales/en.json"
 			assert(Shell.run("mkdir -p -- " .. Shell.quote(root .. "/_shared/core/i18n/data/locales")
-				.. " " .. Shell.quote(base .. "/_shared/core/i18n/data/locales")))
+				.. " " .. Shell.quote(base .. "/" .. CommonFolder.CHECKOUT .. "/core/i18n/data/locales")))
 			local file = assert(io.open(child, "w"))
 			assert(file:write('{}')); assert(file:close())
 			if kind == "fifo" then assert(Shell.run("mkfifo -- " .. Shell.quote(sibling)))
@@ -30,7 +31,7 @@ helpers.describe("shared-probe-native", function()
 			else
 				file = assert(io.open(sibling, "w")); assert(file:write('{}')); assert(file:close())
 			end
-			local expected = root .. ((kind == "file" or kind == "symlink") and "/../_shared" or "/_shared")
+			local expected = root .. ((kind == "file" or kind == "symlink") and "/../" .. CommonFolder.CHECKOUT or "/_shared")
 			local code = string.format([[package.path = %q
 local resolved = require("core.fs.engine.paths").shared_root_from(%q)
 assert(resolved == %q, "a nonregular candidate must not shadow the packaged child tree")
@@ -70,6 +71,7 @@ assert(resolved == %q, "a nonregular candidate must not shadow the packaged chil
 		package.loaded["core.fs.engine.regular_file_reader"] = previous_reader
 		helpers.assert_eq(ok, true)
 		helpers.assert_nil(result, "a candidate whose stream did not close cannot certify the tree")
-		helpers.assert_eq(closes, 2, "each candidate releases exactly its own probe stream")
+		helpers.assert_eq(closes, #CommonFolder.candidates("/probe-owner/driver"),
+			"each candidate releases exactly its own probe stream")
 	end)
 end)

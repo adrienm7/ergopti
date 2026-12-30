@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Update Check Window
 ; DESCRIPTION:
-; Hosts the shared update-check page (_shared/ui/update_check/) for the tray's
+; Hosts the shared update-check page (common/ui/update_check/) for the tray's
 ; "Check for updates" row: "checking" for the subscribed channel, then the
 ; answer (up to date, a release to install, no release on the channel yet, or
 ; why the check failed), with one line for every other channel whose latest
@@ -182,7 +182,7 @@ UpdateCheck_ShowResult(Request, Answer) {
 }
 
 ; The reason key of a failed check, by the rule the Lua drivers share
-; (_shared/updater/engine/check_result.lua failure_key), both replaying
+; (common/updater/engine/check_result.lua failure_key), both replaying
 ; check_session_vectors.json failure_reasons (UPD-06): an unreached list names an
 ; exhausted rate limit, else a canonical network cause the evidence proves; an
 ; unknown cause proves nothing and keeps the reason's own key.
@@ -195,7 +195,7 @@ UpdateCheck_FailureKey(Reason, RateLimited := false, Report := Map(), ServerUnav
 }
 
 ; The reason key and the page phase of a failed check, by the rule the Lua
-; drivers share (_shared/updater/engine/check_result.lua classify_failure), both
+; drivers share (common/updater/engine/check_result.lua classify_failure), both
 ; replaying check_session_vectors.json failure_reasons: only an unreached list
 ; reads evidence. An exhausted rate limit or an HTTP 5xx is an unavailable
 ; service; a canonical network cause takes its kind from managed_network.json

@@ -18,7 +18,7 @@ OWNER = load("ergopti_daemon_session_owner", Path(__file__).with_name("suspended
 POLICY = load(
     "ergopti_shared_daemon_authority",
     Path(__file__).absolute().parents[3]
-    / "_shared/ai/adapters/python/managed_ollama_daemon_authority.py",
+    / "common/ai/adapters/python/managed_ollama_daemon_authority.py",
 )
 ImageRefusal = OWNER.ImageRefusal
 
@@ -78,7 +78,7 @@ def read_pair(directory, name, policy, expected_uid, *, progress):
     sessions = load(
         "daemon_bound_sessions",
         Path(__file__).absolute().parents[3]
-        / "_shared/ai/adapters/python/managed_ollama_sessions.py",
+        / "common/ai/adapters/python/managed_ollama_sessions.py",
     )
     if (
         type(name) is not str

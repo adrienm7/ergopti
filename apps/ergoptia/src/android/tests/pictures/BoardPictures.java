@@ -56,8 +56,15 @@ public class BoardPictures extends BigBench {
 		wrote("a");
 	}
 
-	/** Two fingers on the dots 1 and 2. */
+	/** Two fingers on the dots 1 and 2: a word in the contracted code, the letter of the picture in the other. */
 	private void braille(String look) throws Exception {
+		dots("fr_contracted", "bien", null);
+		dots("fr", "b", look);
+	}
+
+	/** Presses the dots 1 and 2 after a word, and draws them pressed when a look is given. */
+	private void dots(String code, String written, String look) throws Exception {
+		Store.prefs(RuntimeEnvironment.getApplication()).edit().putString(BrailleCode.CHOICE, code).commit();
 		open("board-braille");
 		// The sign drawn large above a finger would hide the dot above.
 		Store.prefs(k).edit().putBoolean("bubble", false).commit();
@@ -70,12 +77,12 @@ public class BoardPictures extends BigBench {
 			down.add(new float[] { at[0], at[1], finger });
 			fingers(action(finger, MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN), down);
 		}
-		draw("braille", look);
+		if (look != null) draw("braille", look);
 		for (int finger = down.size() - 1; finger >= 0; finger--) {
 			fingers(action(finger, MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP), down);
 			down.remove(finger);
 		}
-		wrote("le b");
+		wrote("le " + written);
 	}
 
 	/** What Android calls the move of the first finger, or of another one. */

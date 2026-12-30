@@ -1,4 +1,4 @@
-# _shared/tests/corpus/tap_hold_spellings/pc_written.toml
+# common/tests/corpus/tap_hold_spellings/pc_written.toml
 # A tap_hold.toml as Windows and Linux write it: their action ids (enter,
 # one_shot_shift) and their thumb keys (left_alt, alt_gr), which macOS reads
 # under its own action ids and on the Mac keys at the same place.

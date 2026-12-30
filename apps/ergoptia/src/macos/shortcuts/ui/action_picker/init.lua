@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Webview-based, searchable, categorised action chooser. Replaces the native
 --- hs.chooser used to assign an action to a gesture / shortcut slot, rendering
---- the shared frontend at _shared/ui/action_picker/ so the AHK and Hammerspoon
+--- the shared frontend at common/ui/action_picker/ so the AHK and Hammerspoon
 --- drivers show an identical picker.
 ---
 --- FEATURES & RATIONALE:
@@ -58,10 +58,10 @@ local _session_serial = 0
 local _active_session = nil
 
 -- Window geometry is resolved at open time from the shared manifest
--- (ui_builder.get_app_geometry → _shared/ui/apps.manifest.json, SSoT). No local
+-- (ui_builder.get_app_geometry → common/ui/apps.manifest.json, SSoT). No local
 -- width/height constant: hardcoding here is what caused the cross-driver drift.
 
--- The frontend lives in the cross-driver _shared/ui/ tree (shared with the
+-- The frontend lives in the cross-driver common/ui/ tree (shared with the
 -- Windows WebView2 host); both drivers resolve it through Paths.shared.
 local ASSETS_DIR = (Paths.shared("ui/action_picker") or "") .. "/"
 
@@ -113,8 +113,7 @@ end
 --- Open the action picker for a new target, replacing any prior target.
 --- @param opts table { title, label, current, items, allow_native (bool),
 ---   native_label, send_vocabulary, parameter_strings, prompt_choices,
----   default_count, vision_choices, language_choices, edit_current_label }; the
----   last seven come from
+---   default_count, vision_choices, edit_current_label }; the last six come from
 ---   ShortcutUtils.picker_parameter_fields and turn the page's editor on.
 --- @param on_confirm function Invoked with the chosen action id, and the value the
 ---   page's editor collected for it, if any, on a pick. An explicit false return
@@ -248,8 +247,6 @@ function M.open(opts, on_confirm)
 		defaultCount      = opts.default_count,
 		-- The llm_vision editor's backends, each with its default vision model
 		visionChoices     = opts.vision_choices,
-		-- The llm_language editor's target languages, the interface language first
-		languageChoices   = opts.language_choices,
 		editCurrentLabel  = opts.edit_current_label,
 		programProviders = session.providers.packet,
 		programProviderStrings = ProgramProviderPicker.strings(i18n.get),

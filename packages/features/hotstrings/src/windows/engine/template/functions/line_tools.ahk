@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Line Functions
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/line_tools.lua:
+; The AutoHotkey reader of common/hotstrings/engine/template/line_tools.lua:
 ; joining, sorting, removing duplicates, numbering, bullets, quoting and
 ; counting lines.
 ;

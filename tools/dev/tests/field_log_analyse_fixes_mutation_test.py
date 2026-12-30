@@ -327,7 +327,7 @@ class MachineTests(unittest.TestCase):
                 item(
                     1000,
                     "multiple_drivers",
-                    "2 Ergopti drivers ran at once (end phase): every key"
+                    "2 app drivers ran at once (end phase): every key"
                     " and expansion check of this run is suspect",
                     2,
                     "A pid 1 (o, 2) /p; ? pid ? (?)",

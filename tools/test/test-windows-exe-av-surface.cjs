@@ -232,14 +232,14 @@ assert.match(
 // 8. Counts of every family are returned for the per-build record, and the
 // breakdown names the files that hold them, largest first.
 const surface = scanExecutable(
-	exe(CLEAN_SCRIPT + 'SendInput\nSendInput\n', [
+	exe(CLEAN_SCRIPT + 'GetKeyState\nGetKeyState\n', [
 		['vendor/a.ps1', 'powershell powershell'],
 		['vendor/b.ps1', 'powershell']
 	]),
 	policy,
 	syntheticLedger
 );
-assert.equal(surface.counts.script.send_input_api, 2);
+assert.equal(surface.counts.script.key_state_polling, 2);
 assert.equal(surface.counts.bundle.powershell_mentions, 3);
 assert.deepEqual(surface.bundleBreakdown.powershell_mentions, [
 	['vendor/a.ps1', 2],
@@ -367,7 +367,7 @@ try {
 // 10. The command line records the counts with the exe hash.
 const recordDir = fs.mkdtempSync(path.join(os.tmpdir(), 'av-surface-'));
 try {
-	const image = exe(CLEAN_SCRIPT + 'SendInput\n');
+	const image = exe(CLEAN_SCRIPT + 'GetKeyState\n');
 	const exePath = path.join(recordDir, 'Ergoptia.exe');
 	const recordPath = path.join(recordDir, 'counts.json');
 	const sitesPath = path.join(recordDir, 'sites.json');
@@ -390,7 +390,7 @@ try {
 	assert.equal(record.sha256, crypto.createHash('sha256').update(image).digest('hex'));
 	assert.equal(record.bytes, image.length);
 	assert.equal(record.authenticode, false);
-	assert.equal(record.script.send_input_api, 1);
+	assert.equal(record.script.key_state_polling, 1);
 	assert.equal(record.bundle.powershell_mentions, 0);
 	assert.equal(
 		childProcess.spawnSync(process.execPath, [
@@ -464,7 +464,7 @@ const selection = JSON.parse(listing.stdout);
 const compacted = new Set(selection.compacted);
 const shippedText = ({ source }) => {
 	const text = fs.readFileSync(path.join(root, source), 'utf8');
-	return compacted.has(source) ? compactSource(source, text) : text;
+	return compacted.has(source) ? compactSource(source, text, 'windows') : text;
 };
 const trackedMembers = selection.files
 	.filter((file) => TEXT_MEMBER.test(file.arcname))
@@ -512,20 +512,15 @@ assert.deepEqual(
 	'the shipped Windows sources stay under every script ceiling'
 );
 
-// 13b. Key-state reads, SendInput calls, PowerShell launches and DLL loads are
+// 13b. Key-state reads, PowerShell launches and DLL loads are
 // antivirus heuristics with legitimate uses, so each one the compiled script
 // holds is named, by file and owner, in a ledger that gives the file's reason.
-// Bare ceilings (58 key-state reads, 73 SendInput, 44 PowerShell, 11 DLL loads)
+// Bare ceilings (58 key-state reads, 44 PowerShell, 11 DLL loads)
 // failed every fix that added a legitimate site and passed one that swapped a
 // removed site for a new one.
 const keyStatePattern = policy.script.reported.key_state_polling;
 assert.ok(keyStatePattern, 'key_state_polling is a reported script pattern');
-for (const id of [
-	'key_state_polling',
-	'send_input_api',
-	'powershell_mentions',
-	'injection_wording'
-]) {
+for (const id of ['key_state_polling', 'powershell_mentions', 'injection_wording']) {
 	assert.ok(policy.script.reported[id], `${id} is a reported script pattern`);
 	assert.equal(
 		policy.script.ceilings[id],

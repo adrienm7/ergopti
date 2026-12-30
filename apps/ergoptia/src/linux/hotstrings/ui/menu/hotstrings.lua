@@ -1041,7 +1041,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						Logger.error(LOG, "No webview manager in the menu context — cannot open the hotstrings settings.")
 						return
 					end
-					-- The directory name under _shared/ui/. "hotstrings_config" has a
+					-- The directory name under common/ui/. "hotstrings_config" has a
 					-- bridge but no page, so this row opened a window reading
 					-- "Error: app 'hotstrings_config' not found" — the settings window
 					-- this whole submenu points at had never once opened on Linux.
@@ -1067,7 +1067,7 @@ local function _manifest_hotstring_rows(ctx, config)
 	}
 
 	local personal_choices_admitted = true
-	-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua):
+	-- « Je tape aussi en » and « Ne plus jamais corriger » (common/hotstrings/engine/language_menu.lua):
 	-- the languages apply at once through the matcher; a disabled entry reloads the catalogue.
 	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 
@@ -1137,7 +1137,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			})
 		end,
 		-- « Langues du dictionnaire » and « Désactiver dans <application> » of the
-		-- dictionary group: the shared rows (_shared/dictionary/engine/menu_rows.lua),
+		-- dictionary group: the shared rows (common/dictionary/engine/menu_rows.lua),
 		-- written through the dictionary settings owner, which the layer then follows.
 		["hotstring_dictionary_languages"] = function()
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
@@ -1798,10 +1798,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
 			local dictionary_ctx = {}
 			for key, value in pairs(c) do dictionary_ctx[key] = value end
-			for _, part in ipairs({ "feature_rows", "commands", "state_getters" }) do
-				dictionary_ctx[part] = {}
-				for key, value in pairs(c[part] or {}) do dictionary_ctx[part][key] = value end
-			end
+			require("dictionary.engine.menu_rows").own_parts(dictionary_ctx, c)
 			require("dictionary.engine.menu_rows").build(dictionary_ctx, {
 				t = i18n_safe, paths = DictionarySettings.PATH,
 				value = function(name) return DictionarySettings.current()[name] end,

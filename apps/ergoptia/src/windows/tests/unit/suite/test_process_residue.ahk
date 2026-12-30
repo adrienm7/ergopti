@@ -65,6 +65,8 @@ _TPR_UnownedStateIsPutBack() {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
 	global _LLM_AcceptInProgress, _Stub_LlmTooltipText, _PrefixModifierIsDown
 	global _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed, _I18nCacheLoaded
+	global _MenuDispatchCallbacks
+	static DEAD_ROW := 0xFFFFFF
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -84,7 +86,18 @@ _TPR_UnownedStateIsPutBack() {
 	_PrefixBuffer := "residue", HSE_Buffer := "residue", _PrefixWatcherSuppressed := 1, HSE_Suppressed := 1
 	KLErgo.pinky_run := 3, KLErgo.pinky_vk := 0x41, KLErgo.bs_run := 2, KLErgo.bs_burst_app := "residue"
 	_I18nCacheLoaded := false
+	Keystats.buffer_events := [["x", 0, Map()]], Keystats.buffer_text := "x", Keystats.rich_chunks := ["x"]
+	Keystats.session_clicks := 1, Keystats.session_scrolls := 1, Keystats.mouse_distance := 1
+	Keystats._pending_entries := ["x"], Keystats._retry_snapshots := ["x"]
+	Kept := Menu(), RegisterMenuItem(Kept, "kept", (*) => 0), Rows := _MenuDispatchCallbacks.Count
+	_MenuDispatchCallbacks[DEAD_ROW] := (*) => 0
 	ProcessStatePutBack()
+	AssertFalse(_MenuDispatchCallbacks.Has(DEAD_ROW), "the row of a menu that is gone")
+	AssertTrue(_MenuDispatchCallbacks.Count > 0 && _MenuDispatchCallbacks.Count <= Rows, "a menu still held keeps its own")
+	Kept.Delete()
+	AssertEqual(0, Keystats.buffer_events.Length + Keystats.rich_chunks.Length + Keystats._pending_entries.Length
+		+ Keystats._retry_snapshots.Length + StrLen(Keystats.buffer_text), "no key waits to be saved")
+	AssertEqual(0, Keystats.session_clicks + Keystats.session_scrolls + Keystats.mouse_distance, "and no click")
 	AssertEqual("", _PrefixBuffer . HSE_Buffer, "no text of an earlier test is before the caret")
 	AssertEqual(0, _PrefixWatcherSuppressed + HSE_Suppressed, "and the next keys are heard")
 	AssertEqual(0, KLErgo.pinky_run + KLErgo.pinky_vk + KLErgo.bs_run, "no run of keys goes on")
@@ -114,6 +127,23 @@ _TPR_UnownedStateIsPutBack() {
 }
 Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
+; What a test asked for « in a moment » is over before the next one starts.
+_TPR_LaterWorkIsOver() {
+	static TOKEN := 901
+	Restored := 0
+	AssertTrue(LLM_NavEventOwner_BeginTerminalCapture(TOKEN), "setup: the driver's own keyboard owner takes the keys of an expansion")
+	ProcessStatePutBack()
+	AssertTrue(LLM_NavEventOwner_Stop(false, true), "it has given them back and stopped before the next test")
+	UpdaterDoubles_With([[_TextSendRestoreClipboard, (*) => Restored += 1], [_TextSenderSendBatch, (*) => true]], Paste)
+	Paste() {
+		_TextSendClipboard("residue", ClipboardAll())
+		AssertEqual(0, Restored, "setup: the paste keeps the clipboard for a while")
+		ProcessStatePutBack()
+		AssertEqual(1, Restored, "a borrowed clipboard is given back before the next test")
+	}
+}
+Test("process residue: what a test asked for a moment later is over before the next one (process-residue)", _TPR_LaterWorkIsOver)
+
 _TPR_ErrorWindow(Shown) {
 	global _ED_Busy
 	return _ED_Busy := Shown
@@ -132,7 +162,7 @@ _TPR_OnlyTheLeaverIsRed() {
 	}
 	AssertContains(Tap, "`nok 1 - residue fixture gives back")
 	AssertContains(Tap, "`nnot ok 2 - residue fixture keeps — Test LEFT process state behind (second owner)")
-	AssertContains(Tap, "`nnot ok 3 - residue fixture fails holding — intentional residue fixture failure")
+	AssertContains(Tap, "`nnot ok 3 - residue fixture fails holding — intentional residue fixture failure | said on a second line")
 	AssertContains(Tap, "Test LEFT process state behind (third owner)", "a failed test answers for what it kept too")
 	AssertContains(Tap, "`nok 4 - residue fixture innocent", "the test after it is not blamed")
 }

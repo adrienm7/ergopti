@@ -37,7 +37,7 @@ from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)
 STAGER = ROOT / "tools/dev/run-app/stage-macos-dev-ollama-catalogue.py"
-SHARED = "apps/ergoptia/src/_shared"
+SHARED = "apps/ergoptia/src/common"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
 RUNTIME = "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
@@ -268,7 +268,7 @@ class DevManagedOllamaTests(unittest.TestCase):
         return code, stderr.getvalue(), target
 
     def test_unpublished_version_gets_a_catalogue_that_installs(self):
-        # dev-ollama-unpublished: no Ergopti release is asked for or needed.
+        # dev-ollama-unpublished: no app release is asked for or needed.
         code, output = self.stage()
         self.assertEqual(code, 0, output)
         policy = self.stager.load_policy(self.root)

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_file.lua
+--- common/dictionary/engine/learned_file.lua
 
 --- ==============================================================================
 --- MODULE: File of the Learned Words (Shared)
@@ -29,6 +29,13 @@ local LOG = "dictionary.learned_file"
 M.ABSENT = "absent"
 M.READ = "read"
 M.UNREADABLE = "unreadable"
+
+--- Why no key came, in the words of the key store of the system.
+--- @param reason any What the store answered: « locked », « none » where there is no store…
+--- @return string
+function M.refusal(reason)
+	return "the key store of the system answered: " .. tostring(reason or "no key")
+end
 
 local File = {}
 File.__index = File

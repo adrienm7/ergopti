@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/quiet_typing.lua
+--- common/hotstrings/engine/matcher/quiet_typing.lua
 
 --- ==============================================================================
 --- MODULE: Quiet Typing (« leave my text alone »)
@@ -11,7 +11,7 @@
 --- this one is for the moment.
 --- macOS and Linux run this module, Windows its twin in
 --- hotstrings/engine/quiet_typing.ahk; the three replay
---- _shared/tests/corpus/hotstrings/quiet_typing_vectors.json.
+--- common/tests/corpus/hotstrings/quiet_typing_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. In memory only: a switch forgotten on would look like a broken program after

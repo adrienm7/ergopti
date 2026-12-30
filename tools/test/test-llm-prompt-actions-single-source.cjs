@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Prompt Actions Single-Source Gate
  * DESCRIPTION:
- * The built-in prompt profiles live in _shared/ai/data/profiles.json. The
- * action catalogue (_shared/shortcuts/data/actions/actions.toml) offers one
+ * The built-in prompt profiles live in common/ai/data/profiles.json. The
+ * action catalogue (common/shortcuts/data/actions/actions.toml) offers one
  * ready-made action per built-in profile, `llm_predict_<profile id>`, next to
  * the configurable `llm_prompt_prediction`. This gate keeps the two lists equal
  * and checks every place that must follow a new profile: the picker order, the
@@ -29,12 +29,12 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PROFILES = appPath('_shared', 'ai', 'data', 'profiles.json');
-const ACTIONS = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const PROFILES = appPath('common', 'ai', 'data', 'profiles.json');
+const ACTIONS = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 // The macOS and Linux catalogues load their actions from the shared Lua data.
 const CATALOGUES = [
-	appPath('_shared', 'shortcuts', 'engine', 'actions', 'catalogue_data.lua'),
+	appPath('common', 'shortcuts', 'engine', 'actions', 'catalogue_data.lua'),
 	appPath('windows', '_generated', 'action_catalogue.ahk')
 ];
 

@@ -22,7 +22,7 @@
 ---    predictions' one: it is listed with its own test and removal, and adding
 ---    it keeps the entry predictions already use.
 --- 5. Every entry reads <provider>/<model>, told apart by host then order when
----    two share it (_shared/ai/engine/api/entry_names.lua), on every driver. The
+---    two share it (common/ai/engine/api/entry_names.lua), on every driver. The
 ---    label an entry stores is written for older builds and never read.
 --- ==============================================================================
 
@@ -382,7 +382,7 @@ function M.bind_page(llm, options)
 		delete_model = options.delete_model, context = options.context,
 		-- Ollama's install state grays its group (ai/engine/ollama/install_state.lua).
 		ollama_state = function(engine) return require("ai.engine.ollama.install_state").capture(engine) end,
-		-- The page's "Install Ollama" runs the AI enable, which offers Ergopti's
+		-- The page's "Install Ollama" runs the AI enable, which offers the app's
 		-- own Ollama download when it is missing (prediction_engine.enable).
 		ollama_install_phase = function(engine)
 			if engine.runtime_pending() == true then return "running" end

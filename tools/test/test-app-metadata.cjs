@@ -14,7 +14,7 @@
  * 1. the notice is derived from LICENSE (holder, first year, MIT) and ends at
  *    the year of the commit built, never a typed year;
  * 2. the website, repository and issue tracker come from CNAME and
- *    _shared/updater/data/defaults.json;
+ *    common/updater/data/defaults.json;
  * 3. each OS build writes the fields its file manager or software centre shows
  *    and spells none of them itself.
  * ==============================================================================

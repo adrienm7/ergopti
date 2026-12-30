@@ -102,7 +102,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: configuration_titles --> **Configuration titles (maintainer, 2026-11-24):** the Configuration submenu reads « — Réinitialisation — » over the restore and clear rows, « — Fichiers et assistant — » over « Nettoyer config.toml », the paths and the wizard, « — Réseau — » over the download proxy and « — Accessibilité — » over the window font and spacing, each title greyed and each group set apart by one separator.
 - [ ] <!-- field-point: debug_logs_rows --> **Débogage logs rows (maintainer, 2026-11-24):** Débogage has no console row; its Logs section opens with « Afficher une fenêtre à chaque erreur », then a separator; « Journal détaillé » stands where the log-level selector was, unticked at INFO: tick it and `script.log_level` reads DEBUG in config.toml, untick it and it reads INFO. With it unticked, « Signaler un bug » ends its warnings with « Detailed log: off — turn on Debug › Detailed log and reproduce for more detail ».
 - [ ] <!-- field-point: tray_shortcut_hint --> **Tray shortcut hints (maintainer, 2026-11-24):** with the preset chords, the tray menu reads « ⏸︎ Suspendre (AltGr + Entrée) », « 🔄 Recharger (AltGr + ⌫) » and « ⏹ Quitter (AltGr + Échap) » (the label text: the tray exports no dbusmenu shortcut); paused, « Suspendre » keeps its tick. Set « AltGr + ⌫ » to « Aucun » in Shortcuts > « Raccourcis de gestion du script »: « Recharger » loses its hint; set « AltGr + Entrée » to Recharger: « Recharger » reads « AltGr + Entrée »; untick the chords' switch: no row shows a hint. Note how GNOME, KDE and COSMIC draw the longer rows.
-- [ ] <!-- field-point: tray_row_icons --> **Tray row images (maintainer, 2026-12-12):** on KDE Plasma 6 (Wayland and X11), GNOME with the AppIndicator extension and COSMIC: « 🌐 Langue » shows each language's flag on the left of its row, the active one still ticked (radio or check as before), and « Applications » shows the App Cloner and Encryptor icons, as on Windows and macOS; switch the language: the flags stay. Note how each panel draws an image beside a tick, and whether it stays sharp at 200 % scaling. Rename `_shared/menu/data/row_icons/flags/de.png` in an installed tree and restart: the « Deutsch (de) » row is shown without a flag and the log has one « Menu row image … cannot be shown » line, not one per menu rebuild. On an XEmbed tray (stalonetray), the rows show without images.
+- [ ] <!-- field-point: tray_row_icons --> **Tray row images (maintainer, 2026-12-12):** on KDE Plasma 6 (Wayland and X11), GNOME with the AppIndicator extension and COSMIC: « 🌐 Langue » shows each language's flag on the left of its row, the active one still ticked (radio or check as before), and « Applications » shows the App Cloner and Encryptor icons, as on Windows and macOS; switch the language: the flags stay. Note how each panel draws an image beside a tick, and whether it stays sharp at 200 % scaling. Rename `common/menu/data/row_icons/flags/de.png` in an installed tree and restart: the « Deutsch (de) » row is shown without a flag and the log has one « Menu row image … cannot be shown » line, not one per menu rebuild. On an XEmbed tray (stalonetray), the rows show without images.
 - [ ] <!-- field-point: address_bar_inline_completion --> **Address bar inline completion (2026-12-12):** add a personal hotstring « gith » → « GitHub » with `auto_expand`, a personal « abc★ » → « salut » and a template entry « tpl★ » → « salut {date:YYYY} », then visit github.com and abcdef.com once. In Firefox's and Chromium's (or Chrome's) address bar, on GNOME Wayland and KDE Plasma (Wayland and X11), type « gith » (the bar completes « gith|ub.com » with the end selected): « GitHub » with nothing of « gith » before it (before the fix: « gGitHub »); « abc★ » and « tpl★ » leave nothing of « abc » or « tpl » either. In a text editor (gedit, Kate) the same hotstrings erase exactly their trigger. With Débogage › « Journal détaillé » the log shows « An inline completion of 6 character(s) is selected » for the address bar only. If Chromium does not expose its address bar to AT-SPI, note it: the expansion then keeps the exact count.
 - [ ] <!-- field-point: tray_reading_font --> **Reading font and the tray (maintainer, 2026-11-24):** Configuration › Accessibilité reads « Police des fenêtres (les menus suivent le thème du bureau) : Par défaut »; pick « OpenDyslexic »: the open windows switch to it, the tray menu stays in the desktop theme's font (dbusmenu carries no font), on GNOME, KDE and COSMIC.
 - [ ] <!-- field-point: raw_telemetry --> Raw telemetry: under X11, move, resize and maximise a window and change
@@ -232,7 +232,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       the log holds « the desktop text editor could not be launched ». The configuration file's
       `shortcuts.take_note` folder and dated rows show the reason that says where the Linux note goes.
 - [ ] <!-- field-point: tray_icon_missing --> Missing tray logo (TRAY-05, 2026-11-21): on a desktop with a tray host,
-      in a copy of the install, move `_shared/tray/data/ergopti_tray_paused.png` away and start the daemon with
+      in a copy of the install, move `common/tray/data/ergopti_tray_paused.png` away and start the daemon with
       `--tray`: running, the usual logo; pause: the panel draws the themed warning sign, not the running logo, Orca
       reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the configured language, and the log
       holds one error naming the file, not one per pause; resume: the logo comes back. Put the file back.
@@ -283,7 +283,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       « Partir de » (2026-12-25): save two layouts, choose « Nouvelle »: both are first in the list, « Ouvrir cette
       disposition » opens one under its own name and saving updates that file, not a copy.
 - [ ] <!-- field-point: direct_xkb_levels --> Direct XKB compiler: the XKB export of
-      `_shared/tests/corpus/layouts/source/direct_levels.toml` installed with the user layout installer types a, α
+      `common/tests/corpus/layouts/source/direct_levels.toml` installed with the user layout installer types a, α
       (Right Ctrl, XKB's fifth level), æ (AltGr) and β (Right Ctrl) on a real GNOME or KDE session.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers: Tap-holds > sticky delay row accepts 0 and shows
       « no time limit », and a one-shot Shift then waits indefinitely; a gesture or key bound to `sticky_ctrl_shift`,
@@ -331,7 +331,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       xdg-email is missing) with its subject, body and recipients, and nothing is sent. The runner has no
       calendar or mail client, so the unit lane checks only the argument vectors.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([rules](apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `~/.config/ergopti`,
+      ([rules](apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `~/.config/ergopti`,
       `~/.local/state/ergopti` and `~/.local/share/ergopti` (and an old `ergopti_plus` folder if any), start 1.2.1:
       the data is in the `ergoptia` folders, the `ergopti` and `ergopti_plus` folders are gone, a name both held keeps
       the `ergopti` copy (the other is under `ergoptia/before-folder-migration/`), the daemon log lists each move, and
@@ -464,7 +464,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 ## Layout matrix plan (code work)
 
 Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their XKB
-names are in `_shared/tests/fixtures/os_layout_classes.json` (fr, us, us intl, de,
+names are in `common/tests/fixtures/os_layout_classes.json` (fr, us, us intl, de,
 fr bepo, ergopti; ISO_Level3_Shift on right Alt except on us, where it is Alt_R). The evdev engine reads key codes
 below XKB and holds alt_gr as KEY_RIGHTALT, so no fake LCtrl exists; the layout class decides what the output keysyms
 type. Done: `tests/unit/keyboard/tap_hold/test_engine_layout_matrix.lua` reads the class list and, per Linux class,

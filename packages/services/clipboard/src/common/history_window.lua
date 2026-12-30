@@ -1,4 +1,4 @@
---- _shared/clipboard/engine/history_window.lua
+--- common/clipboard/engine/history_window.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard History Window

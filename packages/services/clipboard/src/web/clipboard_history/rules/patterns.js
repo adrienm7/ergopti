@@ -1,4 +1,4 @@
-// _shared/ui/clipboard_history/rules/patterns.js
+// common/ui/clipboard_history/rules/patterns.js
 
 /**
  * ==============================================================================

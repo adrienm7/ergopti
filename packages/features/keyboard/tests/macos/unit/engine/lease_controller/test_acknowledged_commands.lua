@@ -233,7 +233,7 @@ helpers.describe("karabiner lease controller: acknowledged commands", function()
 	end)
 
 	-- Issue #100: seven leases failed "0.00 s late" while the user browsed the
-	-- Ergopti menu. hs.task reads child output only in the default run loop
+	-- the app's menu. hs.task reads child output only in the default run loop
 	-- mode, timers fire in every mode, so the worker's PONG or READY sat unread
 	-- in the pipe while its deadline expired on time (lease-output-turn).
 	helpers.it("(lease-output-turn) a PONG held back by an open menu keeps the lease", function()
@@ -374,7 +374,7 @@ helpers.describe("karabiner lease controller: acknowledged commands", function()
 
 	-- The output turn probe alone was not enough: Lua sends the next PING only
 	-- once the previous PONG is read, and the worker's inner fences itself after
-	-- 17.5 s without one (heartbeat 5 s plus 12.5 s of slack), so an Ergopti menu
+	-- 17.5 s without one (heartbeat 5 s plus 12.5 s of slack), so an app menu
 	-- held open that long still cost a healthy lease, exit 73 (issue #100). Each
 	-- fence switched every Ergopti rule off under the fingers and redeployed
 	-- karabiner.json (lease-output-keepalive).
@@ -1194,7 +1194,7 @@ helpers.describe("karabiner lease controller: acknowledged commands", function()
 		end)
 		package.loaded["core.logger.engine.keystroke_integrity"] = saved
 		if not ok then error(err, 0) end
-		helpers.assert_eq(causes, { "a Karabiner lease fence that switched Ergopti's rules off" },
+		helpers.assert_eq(causes, { "a Karabiner lease fence that switched the app's rules off" },
 			"the live lease's fence is the transition a held key can be lost across")
 	end)
 

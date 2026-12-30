@@ -38,3 +38,18 @@ fr agreement_after est sont était étaient sera seront été suis sommes êtes
 en persons am is are|has have|does do|was were|goes go
 en person_endings 3 - s
 en person_after i you he she it we they
+es persons soy eres es somos son|estoy estás está estamos están|tengo tienes tiene tenemos tienen|voy vas va vamos van|puedo puedes puede podemos pueden|quiero quieres quiere queremos quieren|he has ha hemos han|sé sabes sabe sabemos saben|digo dices dice decimos dicen|hago haces hace hacemos hacen|fui fuiste fue fuimos fueron|era eras éramos eran
+es person_endings 3 o as a amos an|o es e emos en|aba abas ábamos aban|ía ías íamos ían|é aste ó amos aron|í iste ió imos ieron
+es person_after yo tú él ella usted nosotros nosotras ellos ellas ustedes
+pt persons sou és é somos são|estou estás está estamos estão|tenho tens tem temos têm|vou vais vai vamos vão|posso podes pode podemos podem|quero queres quer queremos querem
+pt person_endings 3 o as a amos am|o es e emos em|ava avas ávamos avam|ia ias íamos iam
+pt person_after eu tu ele ela você nós eles elas vocês
+it persons sono sei è siamo siete|ho hai ha abbiamo avete hanno|vado vai va andiamo andate vanno|posso puoi può possiamo potete possono|voglio vuoi vuole vogliamo volete vogliono|faccio fai fa facciamo fate fanno
+it person_endings 3 o i a iamo ate ano|o i e iamo ete ono|avo avi ava avamo avate avano|evo evi eva evamo evate evano
+it person_after io tu lui lei noi voi loro
+de persons bin bist ist sind seid|habe hast hat haben habt|werde wirst wird werden werdet|kann kannst können könnt|muss musst müssen müsst|will willst wollen wollt|weiß weißt wissen wisst
+de person_endings 3 e st t en|te test ten tet
+de person_after ich du er sie es wir ihr
+nl persons ben bent is zijn|heb hebt heeft hebben|word wordt worden|kan kunt kunnen|zal zult zullen|wil wilt willen|ga gaat gaan|doe doet doen
+nl person_endings 3 t en
+nl person_after ik jij hij zij wij jullie

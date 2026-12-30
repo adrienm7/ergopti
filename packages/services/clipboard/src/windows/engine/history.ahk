@@ -4,7 +4,7 @@
 ; MODULE: Clipboard History (Windows)
 ; DESCRIPTION:
 ; What the history of copies keeps, for how long, and what the user makes of
-; it: the Windows port of _shared/clipboard/engine/history.lua and settings.lua,
+; it: the Windows port of common/clipboard/engine/history.lua and settings.lua,
 ; which macOS and Linux run. Pure: the watcher says what was copied and when,
 ; the store writes what changed. Every number comes from clipboard.json. The
 ; vectors of the clipboard package (history_vectors.json) prove both.

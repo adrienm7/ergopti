@@ -44,7 +44,7 @@ local source_sibling, source_same = SourceIdentity.sibling, SourceIdentity.same
 local source_directory = require("core.fs.engine.module_source_directory").capture()
 local constructor_source = debug.getinfo(1, "S").source
 local schema_source = source_sibling(constructor_source, "settings/engine/preferences/preferences.lua",
-	"../_shared/settings/engine/migration/migrate.lua", source_directory)
+	"../common/settings/engine/migration/migrate.lua", source_directory)
 assert(source_same(debug.getinfo(schema_factory, "S").source, schema_source, source_directory),
 	"preference schema owner is not canonical")
 local schema_origin, _, schema_reader = schema_factory()
@@ -221,7 +221,7 @@ local KEY_MAP = {
 	llm_agent_system1                    = { sec = "llm", key = ConfigKeys.LEAF.AGENT_SYSTEM1                     },
 	llm_agent_system2                    = { sec = "llm", key = ConfigKeys.LEAF.AGENT_SYSTEM2                     },
 	llm_agent_mode                       = { sec = "llm", key = ConfigKeys.LEAF.AGENT_MODE                        },
-	-- Per-application prompt profiles: the v1 text of _shared/ai/engine/policy/app_profile_overrides.lua
+	-- Per-application prompt profiles: the v1 text of common/ai/engine/policy/app_profile_overrides.lua
 	llm_app_profile_overrides            = { sec = "llm", key = LEAF.APP_PROFILE_OVERRIDES          },
 	-- User prompt profiles: the v1 envelope Windows and Linux store at the same key,
 	-- decoded into the profile list at the persistence boundary (scalar_units).

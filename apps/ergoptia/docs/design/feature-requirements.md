@@ -3,7 +3,7 @@
 
 # Feature requirements per OS
 
-What each feature of `_shared/settings/data/features/manifest.toml` needs outside
+What each feature of `common/settings/data/features/manifest.toml` needs outside
 the driver itself, per OS. The declarations are the `requires` field of each
 feature; `tools/test/test-feature-requirements.cjs` derives the same table from
 the drivers (the macOS Karabiner generator state fields and remap facade
@@ -17,13 +17,13 @@ two disagree in either direction.
 
 | Requirement | Kind        | OS                    | What it is                                                                                                                |
 | ----------- | ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `karabiner` | application | macos                 | Karabiner-Elements (shared mode) or Ergopti's owned Karabiner runtime, with its VirtualHIDDevice driver                   |
+| `karabiner` | application | macos                 | Karabiner-Elements (shared mode) or the app's owned Karabiner runtime, with its VirtualHIDDevice driver                   |
 | `evdev`     | kernel      | linux                 | Read access to `/dev/input/event*` (the input group), for the exclusive keyboard grab and the touchpad                    |
 | `uinput`    | kernel      | linux                 | Write access to `/dev/uinput` (the udev rule of `install/setup_permissions.sh`), the output channel of every injected key |
 | `xdotool`   | program     | linux                 | xdotool, X11 only: pointer, window and screen queries and actions                                                         |
 | `wmctrl`    | program     | linux                 | wmctrl, X11 only: workspace switching and the window list minimize_all walks                                              |
 | `ollama`    | runtime     | macos, linux, windows | The Ollama inference server that runs the local models                                                                    |
-| `mlx`       | runtime     | macos                 | The MLX (mlx-lm) Python environment Ergopti creates for on-device inference on Apple silicon                              |
+| `mlx`       | runtime     | macos                 | The MLX (mlx-lm) Python environment the app creates for on-device inference on Apple silicon                              |
 | `webview2`  | runtime     | windows               | The Microsoft Edge WebView2 Runtime, which renders the windows a feature shows itself                                     |
 
 ## Features

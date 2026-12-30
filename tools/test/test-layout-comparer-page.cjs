@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Comparer Page Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/index.html is the « Comparer » tab of Ergopti
+ * common/ui/layout_analysis/index.html is the « Comparer » tab of Ergopti
  * Studio on the site and in the app. This gate holds its wiring.
  *
  * WHAT IS CHECKED:
@@ -467,6 +467,7 @@ const PANEL_SCRIPTS = [
 	// The panel's best swaps (best_swaps.js; the optimiser core is loaded too).
 	'../layout_analysis/board/best_swaps.js',
 	'../layout_analysis/analysis_panel.js',
+	'../layout_editor/editor_view.js',
 	'../layout_editor/editor_page.js'
 ];
 for (const page of ['layout_editor', 'layout_editor_window']) {

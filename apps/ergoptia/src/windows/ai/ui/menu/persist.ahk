@@ -346,7 +346,7 @@ LLM_Menu_BuildSavedOpts(Cache := unset, FeaturesSource := unset) {
 		; Earlier releases saved the stock port, which now belongs to the user's
 		; own Ollama: such a value is dropped once, as on macOS, and is no error.
 		if LLM_Option_IsStockOllamaPort(raw)
-			LoggerInfo("LLM", "Saved Ollama port {1} is the stock port; Ergopti's own Ollama keeps its port.", raw)
+			LoggerInfo("LLM", "Saved Ollama port {1} is the stock port; the app's own Ollama keeps its port.", raw)
 		else if !((raw is String) && raw == "_")
 			_LLM_Menu_PutValidatedPersistedOption(
 				opts, "ollama_port", raw, "llm.ollama_port")

@@ -66,7 +66,7 @@ ERGOPTI_BUILD="${ERGOPTI_BUILD:-1}"
 
 # Sparkle update channel — picks appcast-<channel>.xml on the release host.
 # The release workflow sets it to the channel the shared registry
-# (_shared/updater/data/channels.json) gives the release tag; a local build
+# (common/updater/data/channels.json) gives the release tag; a local build
 # defaults to main.
 ERGOPTI_CHANNEL="${ERGOPTI_CHANNEL:-main}"
 
@@ -81,7 +81,7 @@ ERGOPTI_CHANNEL="${ERGOPTI_CHANNEL:-main}"
 LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/tools/build/launcher_localizations.py")"
 
 # Ollama is not bundled either: the first selection of the Ollama backend
-# offers to install Ergopti's own pinned runtime into Application Support
+# offers to install the app's own pinned runtime into Application Support
 # (ai/engine/ensure-ollama-native-deps.sh). The 79.6 MB binary this build
 # used to copy under Resources/Tools/ weighed 29.4 MB of the zip.
 
@@ -107,7 +107,7 @@ MACOS_SIGNING_CERTIFICATE_PASSWORD="${MACOS_SIGNING_CERTIFICATE_PASSWORD:-}"
 
 # Local builds must follow the same repository as the runtime updater. Explicit
 # environment overrides still support builds published from another repository.
-UPDATER_REPOSITORY="$(node - "$REPO_ROOT/apps/ergoptia/src/_shared/updater/data/defaults.json" <<'NODE'
+UPDATER_REPOSITORY="$(node - "$REPO_ROOT/apps/ergoptia/src/common/updater/data/defaults.json" <<'NODE'
 const { github } = require(process.argv[2]);
 if (!github || ![github.owner, github.repo].every((value) =>
 	typeof value === 'string' && /^[A-Za-z0-9._-]+$/.test(value))) {
@@ -130,9 +130,9 @@ MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release-minimum-system.cjs" macos)
 
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
-# The names, bundle ids and hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# The names, bundle ids and hosts are declared once in common/core/text/data/identifiers.json.
+# shellcheck source=../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 # One owner of the file digest: shasum escapes the digest of a name holding a
 # backslash, which sha256_file_digest strips (the checkout path is the user's).
 . "$REPO_ROOT/apps/ergoptia/src/macos/ai/engine/network-retry.sh"
@@ -531,7 +531,7 @@ assemble_native_runtime() {
 # The layout manager installs the Ergopti layouts offline from the keyboard-layout
 # registry shipped with the app (layouts/engine/registry/registry.lua), which it
 # resolves at the repository path mirrored under Resources: the folder of
-# _shared/layouts/data/defaults.json (the manifest's layouts.registry) below
+# common/layouts/data/defaults.json (the manifest's layouts.registry) below
 # Resources, the parent of the static tree. A build without it would need the
 # network to install the very layouts it ships, so it fails.
 bundle_layout_registry() {
@@ -626,7 +626,7 @@ assemble_app() {
 
 	# Disarm the embedded Hammerspoon's own Sparkle so it never tries to
 	# update itself behind our back. Updates are owned exclusively by the
-	# launcher's Sparkle instance, which targets the Ergopti release feed.
+	# launcher's Sparkle instance, which targets the app's release feed.
 	disarm_bundle_sparkle "$hs_plist"
 
 	assemble_native_runtime "$launcher_bin"
@@ -669,6 +669,13 @@ assemble_app() {
 	# a trace names the repository's lines. Before codesign seals the resources.
 	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \
 		|| fail "The staged Lua sources could not be compacted."
+	# Its pages and data carry none either, by the rule the three computers share.
+	# Real parsers find the comments: the locked packages, when the clone has none.
+	[ -d "$REPO_ROOT/node_modules" ] \
+		|| npm ci --prefix "$REPO_ROOT" --ignore-scripts --no-audit --no-fund \
+		|| fail "The packages that read the pages could not be installed."
+	node "$REPO_ROOT/tools/build/compact-bundle-sources.cjs" macos --tree "$app_root/common" \
+		|| fail "The staged pages could not be compacted."
 	# Generated metadata has actual native archive identities; no catalogue is
 	# committed or inferred from a version. A local build may omit this optional
 	# runtime, but a supplied producer-input directory must qualify both hosts.
@@ -681,11 +688,11 @@ assemble_app() {
 			--release "${ERGOPTI_RELEASE:-false}" --release-tag "${ERGOPTI_RELEASE_TAG:-}" \
 			--release-version "${ERGOPTI_RELEASE_VERSION:-}" --release-channel "$ERGOPTI_CHANNEL" \
 			--reused-arm64-commit "${ERGOPTI_OLLAMA_REUSED_ARM64_COMMIT:-}" \
-			--output "$app_root/_shared/ai/data/managed_ollama_release.json"
+			--output "$app_root/common/ai/data/managed_ollama_release.json"
 	fi
 	# The bundle has no .git: the stamp is how the driver's diagnostics name the
 	# commit this app was built from. Written before codesign seals the resources.
-	bash "$REPO_ROOT/tools/build/write_build_stamp.sh" write "$app_root/_shared"
+	bash "$REPO_ROOT/tools/build/write_build_stamp.sh" write "$app_root/common"
 
 	bundle_layout_registry "$static_root"
 	verify_layout_extension_payload "$static_root"

@@ -29,7 +29,7 @@ const SOURCES = {
 	macos: appPath('macos', 'ai', 'engine', 'prediction', 'engine.lua'),
 	linux: appPath('linux', 'ai', 'engine', 'prediction', 'engine.lua')
 };
-const EN = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const EN = appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json');
 const EXPECTED_REASONS = ['paused', 'disabled', 'backend_not_ready', 'empty_context'];
 
 const errors = [];

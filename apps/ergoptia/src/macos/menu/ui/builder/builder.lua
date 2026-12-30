@@ -561,14 +561,14 @@ local function build_hotstrings_rows(ctx, menu_mods)
 			if not holds.focus_unchecked then return {} end
 			return ManifestMenu.status_rows("hotstrings_menu", "hotstrings_focus_unchecked", "focus_unchecked") or {}
 		end,
-		-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua)
+		-- « Je tape aussi en » and « Ne plus jamais corriger » (common/hotstrings/engine/language_menu.lua)
 		["hotstring_typed_languages"]     = function() return require("hotstrings.ui.menu.language_rows").typed_languages(ctx) end,
 		["hotstring_disabled_entries"]    = function() return require("hotstrings.ui.menu.language_rows").disabled_entries(ctx) end,
 		-- « Applications sans hotstrings » (hotstrings.disabled_apps) and
 		-- « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps)
 		["hotstring_disabled_apps"]       = function() return require("hotstrings.ui.menu.language_rows").disabled_apps(ctx) end,
 		["hotstring_personal_only_apps"]  = function() return require("hotstrings.ui.menu.language_rows").personal_only_apps(ctx) end,
-		-- « Langues du dictionnaire » and « Désactiver dans … » (_shared/dictionary/engine/menu_rows.lua)
+		-- « Langues du dictionnaire » and « Désactiver dans … » (common/dictionary/engine/menu_rows.lua)
 		["hotstring_dictionary_languages"] = function() return require("dictionary.menu_rows").languages(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
 		["hotstring_languages"]           = function() return language_rows end,

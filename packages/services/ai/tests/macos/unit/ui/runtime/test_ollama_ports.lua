@@ -90,7 +90,7 @@ helpers.describe("managed Ollama uninstall ports", function()
 
 	helpers.it("refuses to delete models it cannot list", function()
 		with_runtime(function(w)
-			local unknown = "error" .. LOG .. "The models to delete are not known: Ergopti's Ollama is not running."
+			local unknown = "error" .. LOG .. "The models to delete are not known: the app's Ollama is not running."
 			local ports = w.runtime.ports(w.deps)
 			w.ready, w.names = false, { "a" }
 			helpers.assert_eq(ports.delete_models(w.answer), "answered")
@@ -106,7 +106,7 @@ helpers.describe("managed Ollama uninstall ports", function()
 			local ports = w.runtime.ports(w.deps)
 			w.names = { "a", "b" }
 			ports.delete_models(w.answer)
-			helpers.assert_eq(w.logged("info" .. LOG .. "Deleted 2 model(s) of Ergopti's Ollama."), 1)
+			helpers.assert_eq(w.logged("info" .. LOG .. "Deleted 2 model(s) of the app's Ollama."), 1)
 			w.refuse = "b"
 			ports.delete_models(w.answer)
 			helpers.assert_eq(w.logged("error" .. LOG .. "The model 'b' could not be deleted."), 1)
@@ -117,8 +117,8 @@ helpers.describe("managed Ollama uninstall ports", function()
 	helpers.it("stops only on an accepted, settled retirement", function()
 		with_runtime(function(w)
 			local ports = w.runtime.ports(w.deps)
-			local refused = "error" .. LOG .. "Ergopti's Ollama refused to stop; nothing is removed."
-			local stuck = "error" .. LOG .. "Ergopti's Ollama did not stop; nothing is removed."
+			local refused = "error" .. LOG .. "The app's Ollama refused to stop; nothing is removed."
+			local stuck = "error" .. LOG .. "The app's Ollama did not stop; nothing is removed."
 			w.accepted, w.state = false, "settled"
 			ports.stop(w.answer)
 			helpers.assert_eq(w.done, { false })
@@ -149,7 +149,7 @@ helpers.describe("managed Ollama removal port", function()
 			w.runtime.ports(w.deps).remove_files(false, w.answer)
 			helpers.assert_eq(w.done, { true, false })
 			helpers.assert_eq(w.logged("error" .. LOG
-				.. "Ergopti's Ollama files could not be removed: permission denied."), 1)
+				.. "The app's Ollama files could not be removed: permission denied."), 1)
 		end)
 	end)
 
@@ -161,7 +161,7 @@ helpers.describe("managed Ollama removal port", function()
 			end
 			helpers.assert_eq(w.spawns, {})
 			helpers.assert_eq(w.done, { false, false, false })
-			helpers.assert_eq(w.logged("error" .. LOG .. "The folder of Ergopti's Ollama could not be resolved."), 3)
+			helpers.assert_eq(w.logged("error" .. LOG .. "The folder of the app's Ollama could not be resolved."), 3)
 		end)
 	end)
 
@@ -172,7 +172,7 @@ helpers.describe("managed Ollama removal port", function()
 				w.runtime.ports(w.deps).remove_files(false, w.answer)
 			end
 			helpers.assert_eq(w.done, { false, false, false, false })
-			helpers.assert_eq(w.logged("error" .. LOG .. "The removal of Ergopti's Ollama could not start."), 4)
+			helpers.assert_eq(w.logged("error" .. LOG .. "The removal of the app's Ollama could not start."), 4)
 		end)
 	end)
 end)
@@ -186,8 +186,8 @@ helpers.describe("managed Ollama uninstall dialogs", function()
 				"<ollama.uninstall.confirm_button>", "<button.cancel>", "warning" })
 			helpers.assert_eq(w.alerts[2], { "<ollama.uninstall.models_title>", "<ollama.uninstall.models_body>",
 				"<ollama.uninstall.remove_models_button>", "<ollama.uninstall.keep_models_button>", "informational" })
-			helpers.assert_eq(w.logged("start" .. LOG .. "Uninstalling Ergopti's Ollama (models removed)…"), 1)
-			helpers.assert_eq(w.logged("success" .. LOG .. "Ergopti's Ollama is uninstalled."), 1)
+			helpers.assert_eq(w.logged("start" .. LOG .. "Uninstalling the app's Ollama (models removed)…"), 1)
+			helpers.assert_eq(w.logged("success" .. LOG .. "The app's Ollama is uninstalled."), 1)
 			helpers.assert_eq(w.notices, { { "<ollama.uninstall.done_title>",
 				"<ollama.uninstall.done_models>", "success" } })
 		end)
@@ -198,9 +198,9 @@ helpers.describe("managed Ollama uninstall dialogs", function()
 			w.accepted = false
 			w.answers[2] = "<ollama.uninstall.keep_models_button>"
 			helpers.assert_eq(w.runtime.uninstall(w.ui, w.deps, function(r) w.results[#w.results + 1] = r end), true)
-			helpers.assert_eq(w.logged("start" .. LOG .. "Uninstalling Ergopti's Ollama (models kept)…"), 1)
+			helpers.assert_eq(w.logged("start" .. LOG .. "Uninstalling the app's Ollama (models kept)…"), 1)
 			helpers.assert_eq(w.logged("error" .. LOG
-				.. "The uninstall of Ergopti's Ollama stopped at its 'stop' step."), 1)
+				.. "The uninstall of the app's Ollama stopped at its 'stop' step."), 1)
 			helpers.assert_eq(w.notices, { { "<ollama.uninstall.failed_title>",
 				"<ollama.uninstall.reason_stop>", "error" } })
 			helpers.assert_eq(w.results[1].step, "stop")

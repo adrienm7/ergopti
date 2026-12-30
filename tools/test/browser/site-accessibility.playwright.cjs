@@ -1156,7 +1156,13 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 		const { scenarios, parts } = siteScenarios(work, placeOf(site, origin, basePath), sources);
 		if (scenarios.length > 0)
 			await runScenarios(scenarios, {
-				launch: () => chromium.launch({ headless: true }),
+				launch: () =>
+					chromium.launch({
+						headless: true,
+						...(process.env.CHROMIUM_EXECUTABLE
+							? { executablePath: process.env.CHROMIUM_EXECUTABLE }
+							: {})
+					}),
 				origin,
 				log: progress
 			});

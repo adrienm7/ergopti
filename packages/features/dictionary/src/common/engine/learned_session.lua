@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Learned Words Page Session
 --- DESCRIPTION:
---- The page contract of the learned words (_shared/ui/learned_words) for macOS and
+--- The page contract of the learned words (common/ui/learned_words) for macOS and
 --- Linux: the words the computer learned, one added, one forgotten, all of them
 --- forgotten, and their export to a file the user chooses. Windows keeps the same
 --- contract (dictionary/engine/learned_words_window.ahk) over the same vectors
---- (_shared/tests/corpus/dictionary/learned_session_vectors.json).
+--- (common/tests/corpus/dictionary/learned_session_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Every answer is the whole state, so the page never shows a word that is gone.
@@ -22,6 +22,7 @@ local M = {}
 local Charset = require("dictionary.engine.charset")
 local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
+local Written = require("dictionary.engine.written")
 
 local LOG = "dictionary.learned_page"
 
@@ -70,7 +71,7 @@ function Session:add(word)
 	local limits, length = self.ports.limits, #Charset.chars(word)
 	if length < limits.shortest then return "short" end
 	if length > limits.longest then return "long" end
-	if word:find("%d") then return "digit" end
+	if Written.has_digit(word) then return "digit" end
 	return self.ports.owner.keep(word) and "added" or "one_word"
 end
 

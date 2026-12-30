@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tokens of a hotstring output (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/hotstrings/output_token_vectors.json, which the
+--- Replays common/tests/corpus/hotstrings/output_token_vectors.json, which the
 --- macOS and Windows suites replay too, through hotstrings.engine.output_tokens,
 --- then runs an output through the shared engine and reads the evdev events the
 --- injector writes.
@@ -20,7 +20,7 @@ local json = require("core.text.engine.json")
 local OutputTokens = require("hotstrings.engine.output_tokens")
 local EvdevCodes = require("platform.input.evdev_codes")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/output_token_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/output_token_vectors.json"
 
 --- @return table The decoded corpus.
 local function read_corpus()

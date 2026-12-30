@@ -102,7 +102,7 @@ M.DELAY_KEY_TO_CATEGORY = {
 --- Canonical defaults exposed to menu modules (single source of truth).
 --- Menu modules MUST read from here instead of re-declaring their own values.
 --- The hotstring/preview values are sourced from the shared features manifest
---- (`_shared/settings/data/features/manifest.toml` -> `_generated/features_manifest.lua`) via
+--- (`common/settings/data/features/manifest.toml` -> `_generated/features_manifest.lua`) via
 --- `lib.manifest_reader`, so they stay in lock-step with the AHK driver (which
 --- builds its whole `Features` map from the same manifest). `default_for` fails
 --- fast if a path is missing, so a renamed feature never silently becomes nil.
@@ -1084,7 +1084,7 @@ M.reroute_toml          = preview_fenced_registry_mutation(Registry.reroute_toml
 M.unregister_group      = preview_fenced_registry_mutation(Registry.unregister_group)
 M.replace_personal_source = preview_fenced_registry_mutation(Registry.replace_personal_source)
 -- Exposed so the hotstring editor can show the personal source default (the
--- single source kept in sync with _shared/hotstrings/data/catalogue/priority.json) instead of
+-- single source kept in sync with common/hotstrings/data/catalogue/priority.json) instead of
 -- hardcoding it in the UI.
 M.source_priority       = Registry.source_priority
 M.personal_file_scope_binding = Registry.personal_file_scope_binding
@@ -1641,17 +1641,10 @@ local function run_trigger_checks()
 	-- The typed character's arbitration over both paths (length, then priority,
 	-- a mask blocking every lower candidate) is owned by Expander.expand_typed,
 	-- which try_expand and the corpus replays reach too. An expired winner fires
-	-- nothing else, but the repeat fallback below still applies; a mask ends the
-	-- keystroke.
+	-- nothing else. The repeat belongs to the magic key, settled above.
 	local fired, reason = Expander.expand_typed(chars, char_len, false, mapping_delay_ok)
 	if fired then return true end
 	if Expander.is_mask_reason(reason) then return false end
-
-	local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
-	if (star_allowed == 0 or _tc_dt <= star_allowed)
-		and Expander.try_repeat_feature(chars, false) then
-		return true
-	end
 
 	-- The space after a magic-key expansion: a sign of the word takes it back. Then « = » after a sum types its result (typed_sums_enabled), never in a field nobody could read.
 	if (_tc_after_space and Expander.decide_magic_key_space(chars)) or (not _tc_window_mode and Expander.type_sum(chars)) then return true end

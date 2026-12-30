@@ -70,24 +70,23 @@ end)()
 -- under xpcall; a failure is logged through the sink when it is installed (and
 -- reported like a crash), else as a closed bootstrap record, and the process
 -- exits non-zero for the supervisor. The guarded re-run and its marker are the
--- macOS driver's too (_shared/core/lifecycle/engine/entry_guard.lua), loaded by
+-- macOS driver's too (common/core/lifecycle/engine/entry_guard.lua), loaded by
 -- path: the shared tree is not on package.path yet.
 local boot_guard = ...
 
 -- The shared tree beside a driver directory (a checkout, a release tarball) or
 -- inside it (the .deb, .rpm, Arch and Nix packages stage the driver flat and
--- nest _shared in it), in core/fs/engine/paths.lua shared_root_from's order.
+-- nest common in it), in core/fs/engine/paths.lua shared_root_from's order.
 -- Only the sibling was read once, and every system package died before main.
 -- @param dir string A driver directory.
 -- @return string
 local function shared_tree_of(dir)
-	local sibling = dir .. "/../_shared"
-	local probe = io.open(sibling .. "/core/lifecycle/engine/entry_guard.lua", "rb")
-	if probe then
-		probe:close()
-		return sibling
+	local candidates = assert(loadfile(dir .. "/core/fs/engine/common_folder.lua"))().candidates(dir)
+	for _, candidate in ipairs(candidates) do
+		local probe = io.open(candidate .. "/core/lifecycle/engine/entry_guard.lua", "rb")
+		if probe then probe:close(); return candidate end
 	end
-	return dir .. "/_shared"
+	return candidates[#candidates]
 end
 
 do
@@ -747,7 +746,7 @@ local shutdown = ShutdownCoordinator.new({
 -- Default hotstring data location (XDG-compliant user config).
 -- How many periodic ticks between metric flushes. The periodic callback runs
 -- four times a second (periodSec = 0.25 below), and the cross-driver ingest
--- cadence is _shared/core/timing/data/constants.toml [keystats] ingest_tick_ms —
+-- cadence is common/core/timing/data/constants.toml [keystats] ingest_tick_ms —
 -- what Windows uses as INGEST_TICK_MS and macOS as INGEST_TICK_SEC. Derived
 -- rather than written as a literal so a change to the canon moves all three.
 local PERIODIC_TICK_MS   = 250
@@ -1109,7 +1108,7 @@ local function main()
 	-- and shortcut managers below load the migrated file, and a file the wizard
 	-- creates carries this build's version. A file this build cannot version (a
 	-- newer schema, a failed migration) stays untouched and every write to it is
-	-- refused for the session (_shared/settings/engine/migration/migrate.lua,
+	-- refused for the session (common/settings/engine/migration/migrate.lua,
 	-- docs/adr/009-config-versioning.md). Required here, not at the top: main()
 	-- sits near LuaJIT's upvalue limit.
 	do
@@ -3362,7 +3361,7 @@ local function main()
 			-- would mean a second dialog toolkit for one input.
 			on_add_delimiter = function()
 				if type(webview_manager) == "table" and type(webview_manager.show) == "function" then
-					-- The directory name under _shared/ui/, which is what
+					-- The directory name under common/ui/, which is what
 					-- webkit_host.resolve_app_dir() looks for. It used to say
 					-- "hotstrings_config": that name has a bridge in BRIDGE_MODULES but
 					-- no page on disk, so the window opened and rendered
@@ -4035,7 +4034,7 @@ local function main()
 		-- and a session spanning midnight was stamped end to end with the shutdown
 		-- date because both the date and the timestamp are computed at flush time.
 		--
-		-- The cadence is the cross-driver one: _shared/modules/timings/constants
+		-- The cadence is the cross-driver one: common/modules/timings/constants
 		-- .toml [keystats] ingest_tick_ms, which Windows already uses as its
 		-- INGEST_TICK_MS and macOS as INGEST_TICK_SEC. Counted in ticks rather than
 		-- measured against a clock, because the periodic callback's own period is

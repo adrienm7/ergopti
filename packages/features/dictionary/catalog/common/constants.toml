@@ -1,11 +1,11 @@
-# _shared/dictionary/data/constants.toml
+# common/dictionary/data/constants.toml
 #
 # Single source of the dictionary layer's thresholds and edit costs: the
 # offline, deterministic autocorrection and word completion of
 # {ergoptia.docs}/design/dictionary-autocorrect.md. Read by
-# tools/build/build-dictionaries.cjs ([build]), _shared/dictionary/engine/
+# tools/build/build-dictionaries.cjs ([build]), common/dictionary/engine/
 # (macOS, Linux) and windows/dictionary/engine/dictionary.ahk; the shared
-# vectors of _shared/tests/corpus/dictionary/dictionary_vectors.json pin the
+# vectors of common/tests/corpus/dictionary/dictionary_vectors.json pin the
 # three readers to the same decisions.
 #
 # Frequencies are Zipf values times ten, as integers (zipf10): log10 of the

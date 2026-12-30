@@ -3,7 +3,7 @@
 --- A repeated intent and a distinct same-day intent have different owners.
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/_shared"
+	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;"
 		.. shared .. "/?/init.lua;" .. package.path
 	local json = require("core.text.engine.json")
@@ -81,7 +81,7 @@ local function child()
 	print(json.encode({ kind = "done", first = one, repeated = repeated, second = two, pending_refused = pending_refused, pending_retained = pending_retained, stale_reset = stale_reset, replay_started = replay_started, ingestion_refused = ingestion_refused, rows = rows }))
 end
 
-if arg and arg[0] and arg[0]:match("test_rollover_settlement_identity%.lua$") then child(); return end
+if arg and arg[0] and arg[0]:match("test_rollover_settlement_identity%.lua$") then child(); os.exit(true, true) end
 local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote
 local source = assert(debug.getinfo(1, "S").source):gsub("^@", "")

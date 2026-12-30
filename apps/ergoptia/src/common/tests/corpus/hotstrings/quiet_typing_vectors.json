@@ -1,0 +1,65 @@
+{
+	"description": "What « leave my text alone » keeps out (common/hotstrings/engine/matcher/quiet_typing.lua and windows/hotstrings/engine/quiet_typing.ahk). `triggers` says whether a hotstring stays out while the switch is on; while it is off none does.",
+	"triggers": [
+		{
+			"name": "an abbreviation the magic key ends expands",
+			"magic_key": "★",
+			"trigger": "gh★",
+			"silenced": false
+		},
+		{
+			"name": "a correction typed by hand stays out",
+			"magic_key": "★",
+			"trigger": "teh",
+			"silenced": true
+		},
+		{
+			"name": "a date the magic key ends expands",
+			"magic_key": "★",
+			"trigger": "dt★",
+			"silenced": false
+		},
+		{
+			"name": "the magic key inside a trigger does not ask for it",
+			"magic_key": "★",
+			"trigger": "a★b",
+			"silenced": true
+		},
+		{
+			"name": "a trigger shorter than the magic key stays out",
+			"magic_key": "★",
+			"trigger": "a",
+			"silenced": true
+		},
+		{
+			"name": "the magic key alone is the user asking",
+			"magic_key": "★",
+			"trigger": "★",
+			"silenced": false
+		},
+		{
+			"name": "another magic key replaces the default one",
+			"magic_key": ";",
+			"trigger": "gh;",
+			"silenced": false
+		},
+		{
+			"name": "the default key is no magic key once replaced",
+			"magic_key": ";",
+			"trigger": "gh★",
+			"silenced": true
+		},
+		{
+			"name": "the uppercase of a letter magic key completes a trigger",
+			"magic_key": "j",
+			"trigger": "GHJ",
+			"silenced": false
+		},
+		{
+			"name": "a pattern character is read as itself",
+			"magic_key": "*",
+			"trigger": "gh.",
+			"silenced": true
+		}
+	]
+}

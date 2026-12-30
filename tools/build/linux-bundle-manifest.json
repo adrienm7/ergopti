@@ -2,6 +2,14 @@
 	"description": "Files the Linux bundle leaves out of the driver and shared trees it copies. Read by copy-tracked-tree.cjs for build-linux-driver.sh, so every Linux package (.deb, .rpm, AppImage, Flatpak, tarball) inherits it; targets are relative to the bundle root (linux/ and _shared/). test-linux-bundle-payload.cjs proves no Linux runtime path reads a file left out.",
 	"exclude": [
 		{
+			"group": "module-roots",
+			"reason": "The module roots resolver and its table of the module mounts name package files the bundle does not carry yet; no driver loads them until the bundles ship the packages (restructure-final plan, section 3.3).",
+			"patterns": [
+				"**/_generated/module_roots_data.lua",
+				"**/core/lifecycle/engine/module_roots.lua"
+			]
+		},
+		{
 			"group": "tests",
 			"reason": "Unit, hardware and distribution suites, their fixtures and the shared corpora run from the checkout, in CI too; no runtime path opens them.",
 			"patterns": [
@@ -17,8 +25,8 @@
 		},
 		{
 			"group": "documentation",
-			"reason": "READMEs and specifications document the repository; no runtime path opens them. The third-party license notice ships with the vendored code it covers.",
-			"patterns": ["**/*.md"],
+			"reason": "READMEs, specifications and configuration examples document the repository; no runtime path opens them. The third-party license notice ships with the vendored code it covers.",
+			"patterns": ["**/*.md", "_shared/settings/data/config_schema/examples/**"],
 			"except": ["**/LICENSES.md"]
 		},
 		{

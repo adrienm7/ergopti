@@ -1,6 +1,6 @@
 # Mutation lot core-shared: handover
 
-Closed on `mutation/core-shared-fin`. Scope: `_shared/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}`
+Closed on `mutation/core-shared-fin`. Scope: `common/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}`
 (Lua; the process and clipboard parts belong to other lots). Lanes `linux` and
 `macos`, configuration `tools/mutation/modules/core-shared.mutation.json`.
 
@@ -15,6 +15,24 @@ Closed on `mutation/core-shared-fin`. Scope: `_shared/core/{crypto,fs,i18n,lifec
 - The broad entries of `core-macos`, `core-linux` and `core-text-b` were split on the
   same branch. Their last complete runs, on the same day: `core-linux` 100 % of
   28,000 mutants, `core-text-b` 100 % of 9,029; `core-macos` has its own page.
+
+## Last pass (30 December)
+
+Until 29 December the tool did not list the statements that share a line in Lua. Only those
+new mutants were judged here ([statement-hole.md](statement-hole.md)); every other verdict of
+this page is kept. « Killed before » includes the few that ran out of time. No configuration below holds a broad equivalent.
+
+| Configuration   | New | Killed before | Killed by a new test | Equivalent |
+| --------------- | --- | ------------- | -------------------- | ---------- |
+| `core-shared`   | 28  | 28            | 0                    | 0          |
+| `core-text-a`   | 2   | 2             | 0                    | 0          |
+| `core-text-b`   | 1   | 1             | 0                    | 0          |
+| `core-linux`    | 145 | 138           | 7                    | 0          |
+| `linux-process` | 34  | 33            | 1                    | 0          |
+
+The new tests hold: the last owner a shutdown waits for is named at once; a pipe another actor
+is closing keeps its request owned; a fault of a file curl reads is logged; the page of a
+session window passes its messages, close and reset on; a closed paste report claims no later paste.
 
 ## Decisions taken
 

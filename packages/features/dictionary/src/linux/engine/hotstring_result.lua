@@ -25,7 +25,7 @@ function M.of(ctx, typed, output, erase, category, section, dictionary)
 		consume_terminator = false,
 		replay_terminator  = ctx.terminator,
 		final_result       = false,
-		-- The category and section of _shared/dictionary/data/constants.toml [ledger].
+		-- The category and section of common/dictionary/data/constants.toml [ledger].
 		group              = category,
 		section            = section,
 		is_private         = false,

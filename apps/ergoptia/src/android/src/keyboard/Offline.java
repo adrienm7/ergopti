@@ -41,7 +41,7 @@ final class Offline {
 			);
 			return;
 		}
-		final String language = Store.prefs(a).getString("dictationLanguage", "fr-FR");
+		final String language = Store.prefs(a).getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE);
 		final String[] state = { UNKNOWN };
 		final TextView[] value = new TextView[1];
 		value[0] = ui.link(

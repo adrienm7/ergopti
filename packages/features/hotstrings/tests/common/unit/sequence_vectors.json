@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstring_sequences.v1.json",
-	"description": "Cross-driver corpus for what a typed SEQUENCE leaves on screen: chaining (an expansion's output joins the next match), synthetic output (an output never matches on its own) and erase accounting (what an expansion deletes and types back). vectors.json replays one trigger per vector; these vectors register several mappings (the per-entry flags have their vectors.json meaning, absent is false) and type `typed` one character at a time, each character a key the application receives unless an expansion takes it. `expected.screen` is the text the application shows at the end, `expected.expansions` how many expansions fired.",
+	"description": "Cross-driver corpus for what a typed SEQUENCE leaves on screen: chaining (an expansion's output joins the next match), synthetic output (an output never matches on its own) and erase accounting (what an expansion deletes and types back). vectors.json replays one trigger per vector; these vectors register several mappings (the per-entry flags have their vectors.json meaning, absent is false) and type `typed` one character at a time, each character a key the application receives unless an expansion takes it, with hotstrings.cascade_max_arrows at 1: one expansion per key. `expected.screen` is the text the application shows at the end, `expected.expansions` how many expansions fired.",
 	"version": "1.0.0",
 	"vectors": [
 		{

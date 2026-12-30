@@ -63,9 +63,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "big",
 			"text": {
@@ -106,9 +104,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "morse",
 			"text": {
@@ -136,7 +132,7 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["braillePause"]
+				"phone": ["brailleCode", "braillePause"]
 			},
 			"systems": {
 				"windows": {
@@ -149,25 +145,31 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "braille",
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
-					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
-					"keywords": ["braille", "six dots", "perkins", "accessibility"]
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
+					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
+					"keywords": [
+						"braille",
+						"six dots",
+						"perkins",
+						"accessibility",
+						"contracted",
+						"grade 2",
+						"UEB"
+					]
 				},
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
-					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
-					"keywords": ["braille", "six points", "perkins", "accessibilité"]
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
+					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
+					"keywords": ["braille", "six points", "perkins", "accessibilité", "abrégé", "intégral"]
 				}
 			}
 		},
@@ -192,9 +194,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "pen",
 			"text": {
@@ -235,23 +235,21 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "button",
 			"text": {
 				"en": {
 					"name": "Writing with one button",
 					"summary": "The rows, then the keys, light up in turn: a single press chooses.",
-					"details": "The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
+					"details": "The button is all the keys on the screen, or on Android a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
 					"example": "The row lights up: press. The key lights up: press again, and the letter is written.",
 					"keywords": ["switch", "scanning", "one button", "accessibility"]
 				},
 				"fr": {
 					"name": "Écrire avec un seul bouton",
 					"summary": "Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.",
-					"details": "Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
+					"details": "Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
 					"example": "La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.",
 					"keywords": ["contacteur", "balayage", "un seul bouton", "accessibilité"]
 				}
@@ -275,9 +273,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -315,9 +311,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -707,7 +701,9 @@
 					"correctSend",
 					"trustSlow",
 					"languageCue",
-					"wordsWhole"
+					"wordsWhole",
+					"wordsFix_fr",
+					"wordsFix_en"
 				],
 				"ios": ["word_fr", "word_en"]
 			},
@@ -804,7 +800,7 @@
 				"macos": "done",
 				"linux": "done",
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -951,7 +947,7 @@
 					"see": "offline-dictionary"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -989,7 +985,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "English and French only.",
+						"fr": "L’anglais et le français seulement."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -1075,14 +1077,14 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed and exported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": ["learn", "vocabulary", "personal"]
 				},
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": ["apprentissage", "vocabulaire", "personnel"]
 				}
@@ -1334,8 +1336,8 @@
 				"linux": "done",
 				"ios": {
 					"note": {
-						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.",
-						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller."
+						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.",
+						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas."
 					}
 				}
 			},
@@ -1344,13 +1346,13 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, they can also be edited and shared, and the last screenshot can be offered.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.",
 					"keywords": ["clipboard", "copy", "paste", "history"]
 				},
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, ils se modifient et se partagent aussi, et la dernière capture d’écran peut être proposée.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Sur un téléphone, ils se modifient, se partagent et se rangent aussi, et un texte qui a un nom est proposé quand ce nom est tapé. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, la dernière capture d’écran peut être proposée aussi.",
 					"keywords": ["presse-papiers", "copier", "coller", "historique"]
 				}
 			}
@@ -1411,13 +1413,13 @@
 				"en": {
 					"name": "Copied passwords, for one hour",
 					"summary": "A copied password stays in the history for one hour, encrypted, then goes away.",
-					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
+					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application. In a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
 					"keywords": ["password", "private", "encrypted", "clipboard"]
 				},
 				"fr": {
 					"name": "Les mots de passe copiés, pendant une heure",
 					"summary": "Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.",
-					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
+					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application. Dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
 					"keywords": ["mot de passe", "privé", "chiffré", "presse-papiers"]
 				}
 			}
@@ -1646,7 +1648,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -1745,8 +1747,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["slot:between", "slot:betweenFlat"],
-				"ios": ["split", "split_gap", "split_row", "center", "apartOpen", "apart_flatOpen"]
+				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
+				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1962,7 +1964,8 @@
 					"space_open",
 					"lines_open",
 					"barHeight_open",
-					"slot:resetUnfolded"
+					"slot:resetUnfolded",
+					"apart_openOpen"
 				]
 			},
 			"systems": {
@@ -1976,7 +1979,13 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "On an iPad.",
+						"fr": "Sur un iPad."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2014,7 +2023,9 @@
 					"appColor",
 					"slot:readyThemes",
 					"slot:nightTheme",
-					"slot:shareTheme"
+					"slot:shareTheme",
+					"themeNight",
+					"cTop"
 				],
 				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
 			},
@@ -2302,7 +2313,7 @@
 			},
 			"switch": ["glide"],
 			"covers": {
-				"phone": ["swipe", "glide"]
+				"phone": ["swipe", "glide", "glideFar", "signSlide"]
 			},
 			"systems": {
 				"windows": {
@@ -2319,14 +2330,14 @@
 				"en": {
 					"name": "Slides on a key",
 					"summary": "Sliding on Space moves the cursor, and sliding on a letter gives its other signs.",
-					"details": "Each direction of a finger that starts on a letter can also run an action you choose.",
+					"details": "On Space, up or down changes line, a fast finger goes further, and Shift first selects the text. Sliding from ?123 to a sign writes it, then the letters come back. Each direction of a finger that starts on a letter can also run an action you choose.",
 					"example": "Slide left on Space: the cursor goes back.",
 					"keywords": ["cursor", "slide", "space bar"]
 				},
 				"fr": {
 					"name": "Glisser sur une touche",
 					"summary": "Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.",
-					"details": "Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
+					"details": "Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
 					"example": "Glisser vers la gauche sur Espace : le curseur recule.",
 					"keywords": ["curseur", "glisser", "espace"]
 				}
@@ -2340,8 +2351,7 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"phone": ["backSpeed", "backWords", "backSlide"],
-				"ios": ["slideBack"]
+				"phone": ["backSpeed", "backWords", "backSlide"]
 			},
 			"systems": {
 				"windows": {
@@ -2354,13 +2364,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"state": "done",
-					"note": {
-						"en": "On iOS, only the slide does it.",
-						"fr": "Sur iOS, seul le glissé le fait."
-					}
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2395,7 +2399,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2410,6 +2414,9 @@
 					"details": "Une page montre ce que donne chaque touche. Les signes les plus choisis peuvent passer en premier : c’est coupé au départ, car des places qui changent ralentissent la main.",
 					"keywords": ["appui long", "accents", "signes"]
 				}
+			},
+			"covers": {
+				"ios": ["slot:held"]
 			}
 		},
 		{
@@ -2433,7 +2440,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "A long press writes no new line: the application decides what Enter does.",
+						"fr": "L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2632,6 +2645,8 @@
 					"physicalPick",
 					"physicalCaps",
 					"physicalShortcuts",
+					"shortcuts",
+					"slot:shortcuts",
 					"slot:keyboards",
 					"slot:system"
 				]
@@ -2655,13 +2670,13 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": ["bluetooth", "usb", "physical keyboard"]
 				},
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": ["bluetooth", "usb", "clavier physique"]
 				}
 			}
@@ -2951,7 +2966,7 @@
 					"see": "own-windows"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2966,6 +2981,9 @@
 					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.",
 					"keywords": ["recherche", "réglages", "profils", "annuler"]
 				}
+			},
+			"covers": {
+				"phone": ["allSettings"]
 			}
 		}
 	]

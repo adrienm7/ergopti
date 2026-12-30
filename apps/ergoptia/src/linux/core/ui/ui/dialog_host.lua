@@ -10,7 +10,7 @@ end
 --- ==============================================================================
 --- MODULE: Owned Native Dialog Host (Linux)
 --- DESCRIPTION:
---- Ergopti's own GTK 3 dialog program, run as a child of the daemon by
+--- The app's own GTK 3 dialog program, run as a child of the daemon by
 --- core/ui/ui/native_dialog.lua: a question, a message, a text entry, a list or a file
 --- chooser, answered on stdout and through the exit status. It replaces the
 --- host's zenity and kdialog (owned runtimes registry, Linux row « zenity,
@@ -31,7 +31,7 @@ end
 --- 6. Run as a script, the host puts its own tree on the search path, then the
 ---    shared tree core/fs/engine/paths.lua resolves: the daemon exports no
 ---    LUA_PATH from a checkout, and the names below come from the shared tree
----    (_shared/core/text/data/identifiers.json).
+---    (common/core/text/data/identifiers.json).
 --- ==============================================================================
 
 -- Whether this file is the program the interpreter runs, not a required module.
@@ -55,7 +55,7 @@ end
 
 local M = {}
 
--- The test guard's variable names (_shared/core/text/data/identifiers.json).
+-- The test guard's variable names (common/core/text/data/identifiers.json).
 local LinuxDesktop = require("core.text.engine.identifiers").linux_desktop
 
 local FileChooser = require("core.ui.ui.dialog_file_chooser")
@@ -79,7 +79,7 @@ local VALUE_OPTIONS = { title = true, text = true, ["ok-label"] = true, ["cancel
 
 --- The answers an entry may restrict itself to (--accept=NAME): OK stays
 --- disabled until the field holds one. A wrap symbol is exactly one
---- user-perceived character (_shared/keyboard/engine/wrap_symbol_input.lua);
+--- user-perceived character (common/keyboard/engine/wrap_symbol_input.lua);
 --- the closing one may also be empty, which means a symmetric pair.
 M.ACCEPT_RULES = {
 	symbol = function(text) return require("keyboard.engine.wrap_symbol_input").accepts(text, false) end,

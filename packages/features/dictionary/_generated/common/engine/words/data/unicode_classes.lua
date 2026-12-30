@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/unicode_classes.lua
+--- common/dictionary/engine/words/data/unicode_classes.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Unicode Classes (Shared)

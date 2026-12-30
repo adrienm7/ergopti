@@ -4,7 +4,7 @@
 ; MODULE: What The User Asked Of The Words (Windows)
 ; DESCRIPTION:
 ; What the settings of the dictionary group mean, as
-; _shared/dictionary/engine/choices.lua says it for macOS and Linux: whether the
+; common/dictionary/engine/choices.lua says it for macOS and Linux: whether the
 ; words are needed at all, which ends of a word may correct it and what the
 ; bubble under the caret may offer. The settings are the phone's (manifest
 ; section hotstrings.dictionary).
@@ -129,14 +129,4 @@ DictionaryChoices_Corrects(Choices, Terminator) {
  */
 DictionaryChoices_Offers(Choices) {
 	return Choices.Completion || Choices.Correct == "offer"
-}
-
-/**
- * The text whose last word is judged at an end of word: the dots and colons that waited there are left out, since the
- * word before them is judged only now.
- * @param {String} Before The text before the cursor, without that end of word.
- * @returns {String}
- */
-DictionaryChoices_Judged(Before) {
-	return RegExReplace(Before, "([^\s.:])[.:]+$", "$1")
 }

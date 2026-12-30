@@ -4,9 +4,9 @@
 --- MODULE: Dictionary Menu Rows (macOS)
 --- DESCRIPTION:
 --- The data of the hotstrings menu's « Dictionnaire » group
---- (_shared/menu/data/menu.toml hotstrings_dictionary_group): its switches, its
+--- (common/menu/data/menu.toml hotstrings_dictionary_group): its switches, its
 --- choices, and the list row hotstring_dictionary_languages, which
---- _shared/dictionary/engine/menu_rows.lua builds. A change is saved, then published to the layer through the keymap
+--- common/dictionary/engine/menu_rows.lua builds. A change is saved, then published to the layer through the keymap
 --- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
 --- ==============================================================================
 
@@ -48,11 +48,7 @@ end
 --- @param render_ctx table The renderer's context, filled in place.
 --- @param ctx table Menu context.
 local function fill(render_ctx, ctx)
-	for _, field in ipairs({ "feature_rows", "commands", "state_getters" }) do
-		local own = {}
-		for key, value in pairs(ctx[field] or {}) do own[key] = value end
-		render_ctx[field] = own
-	end
+	SharedRows.own_parts(render_ctx, ctx)
 	SharedRows.build(render_ctx, {
 		t = i18n.get,
 		paths = DictionaryLayer.SETTING,

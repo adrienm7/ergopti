@@ -29,7 +29,7 @@ local helpers = require("tests.helpers")
 local WebkitHost = helpers.load_module("core.ui.ui.webkit_host")
 
 local driver_root = helpers.driver_root()
-local shared_ui = driver_root .. "/../_shared/ui"
+local shared_ui = driver_root .. "/../common/ui"
 
 
 

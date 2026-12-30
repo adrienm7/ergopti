@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Emoji Picker Window Behavior
  * DESCRIPTION:
- * Drives the shared emoji picker (_shared/ui/emoji_picker/) in Chromium as the
+ * Drives the shared emoji picker (common/ui/emoji_picker/) in Chromium as the
  * macOS and Linux hosts do, through the WebKit bridge emoji_picker_bridge:
  * 1. it opens on the recent emojis with the focus in the search, and draws no
  *    more of them than the host keeps;

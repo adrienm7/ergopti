@@ -1,13 +1,13 @@
---- _shared/dictionary/engine/word_files.lua
+--- common/dictionary/engine/word_files.lua
 
 --- ==============================================================================
 --- MODULE: Word Files Of A Computer (Shared)
 --- DESCRIPTION:
 --- Keeps on this computer the words of the languages the user writes, as the
 --- phone does (Languages.java): the file a release publishes for each
---- (_shared/dictionary/data/word_downloads.json), downloaded once, checked
+--- (common/dictionary/data/word_downloads.json), downloaded once, checked
 --- before it is kept, unpacked into a file named after its digest
---- (_shared/dictionary/engine/words/packed.lua).
+--- (common/dictionary/engine/words/packed.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Checked before it exists: the file is downloaded into a name of its own,
@@ -32,6 +32,7 @@ Files.__index = Files
 local Logger = require("core.logger.engine.shim")
 local Packed = require("dictionary.engine.words.packed")
 local Inflate = require("dictionary.engine.words.data.inflate")
+local Written = require("dictionary.engine.written")
 
 local LOG = "dictionary.word_files"
 
@@ -63,8 +64,7 @@ end
 function Files:names_of(code)
 	local out = {}
 	for _, name in ipairs(self.deps.list(self.deps.dir) or {}) do
-		local of = Packed.of_name(name)
-		if of == code then out[#out + 1] = name end
+		if Written.is_words_file(name, code, Packed.UNPACKED) then out[#out + 1] = name end
 	end
 	table.sort(out)
 	return out

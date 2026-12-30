@@ -358,7 +358,7 @@ local DEFAULT_GLYPH_NAME_KEY = nil
 local GLYPH_MAX_CODEPOINTS = nil
 local CATEGORY_DEFAULT_GLYPHS = {}
 
---- Loads _shared/hotstrings/data/catalogue/defaults.toml, or raises.
+--- Loads common/hotstrings/data/catalogue/defaults.toml, or raises.
 ---
 --- Fail-fast, deliberately and in agreement with the other two drivers: a
 --- missing file is a broken install, and a driver that silently substituted its
@@ -780,7 +780,7 @@ end
 
 --- The effective delay, colour and preview setting for a category or section.
 ---
---- The cascade lives in _shared/hotstrings/engine/delay_resolver.lua and is shared
+--- The cascade lives in common/hotstrings/engine/delay_resolver.lua and is shared
 --- with macOS. What differs between the drivers is where the override file lives
 --- and how a TOML is parsed; what must not differ is the order of the rungs.
 --- @param category string
@@ -902,6 +902,11 @@ function M.set_override(category, section, field, value)
 	end
 	if field == "delay" and value ~= nil and not Overrides.is_delay(value) then
 		Logger.error(LOG, "set_override(): delay '%s' is refused by its shared declaration.", tostring(value))
+		return false
+	end
+	-- Any other value would be written as bytes that refuse every later change.
+	if field == "show_tooltip" and value ~= nil and type(value) ~= "boolean" then
+		Logger.error(LOG, "set_override(): show_tooltip must be true or false.")
 		return false
 	end
 
@@ -1230,17 +1235,18 @@ local function sections_without(list, set)
 end
 
 --- The bound sections a user's copy of a category declares itself.
---- An unreadable copy declares none: the loader reports the file, and the
---- extension keeps supplying its sections.
+--- A damaged line costs only itself; a copy nothing can be read from declares
+--- none: the loader reports the file, and the extension keeps its sections.
 --- @param path string The user's file.
 --- @param sections table Section names an extension binds in that category.
 --- @return table Set of the sections the file declares.
 local function carried_sections(path, sections)
 	local carried = {}
 	local ok, data, committed = pcall(TomlReader.parse, path)
-	if not ok or committed ~= true or type(data) ~= "table" or type(data.sections) ~= "table" then
-		return carried
-	end
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
+		ok and committed == true and type(data) == "table" and data or nil)
+	data = readable
+	if type(data) ~= "table" or type(data.sections) ~= "table" then return carried end
 	for _, name in ipairs(sections) do
 		if data.sections[name] ~= nil then carried[name] = true end
 	end
@@ -1715,7 +1721,7 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 			#filtered, _count_groups(filtered), _parse_errors)
 	end
 	-- One line per load names the triggers the loaded sources resolve against
-	-- each other, the winner and why (_shared/hotstrings/engine/matcher/collisions.lua).
+	-- each other, the winner and why (common/hotstrings/engine/matcher/collisions.lua).
 	local collisions = Collisions.format(Collisions.detect(Collisions.records_from_mappings(filtered)))
 	if collisions then Logger.info(LOG, "%s", collisions) end
 	local unavailable = {}
@@ -2746,7 +2752,7 @@ end
 -- =========================================
 -- =========================================
 
---- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- The live hotstrings as the palette lists them (common/hotstrings/engine/
 --- palette/catalogue.lua): only the enabled ones, each with what it types.
 --- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
 function M.palette_mappings()

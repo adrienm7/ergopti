@@ -4,7 +4,7 @@
 --- MODULE: Clipboard History Owner (macOS)
 --- DESCRIPTION:
 --- Runs the clipboard history on macOS: owns its settings, gives the shared
---- service (_shared/clipboard/engine/service.lua) its clock, files, Keychain and
+--- service (common/clipboard/engine/service.lua) its clock, files, Keychain and
 --- cipher, and watches the clipboard while the history is on and the session is
 --- the user's.
 ---

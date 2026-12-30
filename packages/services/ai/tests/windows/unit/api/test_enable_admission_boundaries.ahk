@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Local AI Enable Admission Boundaries
 ; DESCRIPTION:
-; Calls _shared/ai/data/enable_admission.ahk with one field at a time missing,
+; Calls common/ai/data/enable_admission.ahk with one field at a time missing,
 ; mistyped or changed, and checks the reason each refused receipt gives.
 ;
 ; ROOT CAUSE ENCODED:

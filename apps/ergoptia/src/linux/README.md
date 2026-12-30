@@ -43,7 +43,7 @@ LuaJIT instead of Rust.
 
 | Layer                    | Technology                       | Rationale                                                                              |
 | ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------- |
-| Runtime                  | **LuaJIT 2.x**                   | Same language as the Hammerspoon driver; reuses all `_shared/` modules directly.       |
+| Runtime                  | **LuaJIT 2.x**                   | Same language as the Hammerspoon driver; reuses all `common/` modules directly.        |
 | Keyboard input           | **/dev/input/eventN** (evdev)    | Raw 24-byte `input_event` structs; works on X11, Wayland, and TTY identically.         |
 | Text injection           | **ydotool** (uinput backend)     | Works on both X11 and Wayland; no display-server coupling.                             |
 | Key remapping + tap-hold | **tap_hold/engine/** (in-daemon) | Tap-hold engine in the keyboard hook; same evdev grab and `uinput` output as the rest. |
@@ -112,7 +112,7 @@ luajit ergopti_hotstrings.lua --dry-run --verbose
 runs this tree through `install/launch.sh`, the packages' entry point, with the
 tray, the same config folder and the native archive backend built into `bin/`.
 It stops an installed `ergoptia` user unit first. A saved `.lua` of
-the driver or of `_shared` restarts the daemon, and so does the tray's
+the driver or of `common` restarts the daemon, and so does the tray's
 Reload; the updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 
 ## Running the tests
@@ -150,7 +150,7 @@ metrics were saved. Install the required package to restore durable flushes.
 ## Installation
 
 For Ubuntu, Zorin OS and Debian desktops, open the downloaded `.deb` in the
-software installer and choose **Install**, then open Ergopti from the application
+software installer and choose **Install**, then open Ergoptia from the application
 menu. The package installs its icon, dependencies, input permissions and startup
 entries. The first launch refreshes the application's input groups without
 requiring a terminal or a new login. If another desktop account launches it
@@ -176,13 +176,13 @@ window dependencies so the wizard is available on a normal Zorin installation.
 
 Use **Global actions → Start at login** to enable or disable automatic startup.
 Disabling it leaves Ergopti running in the current session and applies to the
-next login. Opening Ergopti manually does not turn automatic startup back on,
+next login. Opening Ergoptia manually does not turn automatic startup back on,
 and reinstalling or updating preserves the choice made in this menu.
 
 ### Uninstallation
 
-Choose **Versions / Updates → Uninstall Ergopti…** in the tray menu and confirm.
-Ergopti finishes saving its data and closes before removing the application.
+Choose **Versions / Updates → Uninstall Ergoptia…** in the tray menu and confirm.
+Ergoptia finishes saving its data and closes before removing the application.
 Native packages request administrator authorization through the desktop.
 
 For a standalone installation, the installed removal script is independent of

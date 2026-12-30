@@ -22,7 +22,7 @@
 --- Exit 0 = every check held.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 
 local uv = require("luv")
 
@@ -108,7 +108,7 @@ if DESKTOP == "unsupported" then
 	-- The reason row, in any locale the session may run in.
 	local reasons = {}
 	for _, locale in ipairs({ "en", "fr" }) do
-		local handle = assert(io.open("../_shared/core/i18n/data/locales/" .. locale .. ".json", "rb"))
+		local handle = assert(io.open("../common/core/i18n/data/locales/" .. locale .. ".json", "rb"))
 		local catalogue = require("core.text.engine.json").decode(handle:read("*a"))
 		handle:close()
 		reasons[catalogue["menu.layout.active_layouts_unsupported_desktop"]] = true
@@ -178,7 +178,7 @@ local function pick(id)
 		.. desktop_active() .. ", " .. id .. " types " .. signature_of[id] .. ")")
 end
 
--- GNOME switches only through the Ergopti Shell extension: without it every
+-- GNOME switches only through the app's Shell extension: without it every
 -- choice is refused with the extension named and the desktop stays put.
 local GNOME_SOURCES = "[('xkb', 'us'), ('xkb', 'fr')]"
 if DESKTOP == "gnome" and os.getenv("ERGOPTI_LIVE_GNOME_EXTENSION") == "off" then

@@ -3,7 +3,7 @@
 --- Large valid device counters must aggregate without SQLite integer overflow.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -44,7 +44,7 @@ local function child()
  local function values(b) return { sc = b.sc.x and b.sc.x.c, sc_bg = b.sc_bg.x and b.sc_bg.x.c, kc = b.kc['42'] and b.kc['42'].c } end
  print(json.encode({kind = 'done', history_complete = hc, today_complete = tc, errors = #errors, closed = closed, history = values(history), today = today.Editor and values(today.Editor) }))
 end
-if arg and arg[0] and arg[0]:match('test_reader_large_ngram_counts%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_reader_large_ngram_counts%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

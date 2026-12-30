@@ -4,7 +4,7 @@
 --- MODULE: Keystats Aggregation Corpus Consumer (Linux)
 --- DESCRIPTION:
 --- Replays the cross-driver aggregation corpus
---- (_shared/tests/corpus/keystats/aggregation_vectors.json) through the Linux
+--- (common/tests/corpus/keystats/aggregation_vectors.json) through the Linux
 --- production walk entry, modules/keystats/aggregate_walker.walk, with a carried
 --- context per application, and checks every expected key with the shared
 --- checker the macOS suite runs. The Windows suite replays the same vectors.

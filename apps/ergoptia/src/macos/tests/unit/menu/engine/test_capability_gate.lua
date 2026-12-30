@@ -7,7 +7,7 @@
 --- renderer: every menu whose enable row requires a capability macOS probes is
 --- greyed but for its fix rows while the probe answers false, and left as built
 --- otherwise. On this driver that is the Tap-Holds submenu and the key
---- combinations, both on Ergopti's own Karabiner runtime.
+--- combinations, both on the app's own Karabiner runtime.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

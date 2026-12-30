@@ -3,7 +3,7 @@
 ; =============================================================================
 ; MODULE: Tap-Hold Decision Corpus Replay (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_hold/decision_vectors.json through the
+; Replays common/tests/corpus/tap_hold/decision_vectors.json through the
 ; production owners of tap_hold/engine (TapHoldOwnImmediateModifier,
 ; TapHoldOwnRoll, TapHoldRollOtherKey), the real activity tracker fed through
 ; HookDispatcher, the key history (A_PriorKey) of the events played, the real
@@ -39,12 +39,12 @@
 ; ==================================
 ; ==================================
 
-; The vector count, pinned as _shared/tests/lua/keyboard/tap_hold_decision_contract.lua
+; The vector count, pinned as common/tests/lua/keyboard/tap_hold_decision_contract.lua
 ; pins it, so a truncated corpus fails instead of shrinking the contract.
 global _CTHD_VECTOR_COUNT := 45
 
 _CTHD_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\decision_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tap_hold\decision_vectors.json", "UTF-8"))
 	return Corpus
 }
 

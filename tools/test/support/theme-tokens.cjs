@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Theme Tokens Test Support
  * DESCRIPTION:
- * Gives a vm context what _shared/ui/theme_tokens.js reads in a page: a document
+ * Gives a vm context what common/ui/theme_tokens.js reads in a page: a document
  * element whose computed style answers the custom properties of theme.css, as the
  * browser does for the light appearance. Tests that run a page script which draws
  * colours call installThemeTokens(context) before loading that script.
@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui');
+const UI = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui');
 
 /** Reads the light custom properties of theme.css and of the generated scale its looks read. */
 function themeProperties() {

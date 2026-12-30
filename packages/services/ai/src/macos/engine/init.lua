@@ -41,7 +41,7 @@ M.BUILTIN_PROFILES = Profiles.BUILTIN_PROFILES
 -- =======================================
 -- =======================================
 
---- Shared scalar/boolean defaults: keys that live in _shared/ai/data/defaults.json
+--- Shared scalar/boolean defaults: keys that live in common/ai/data/defaults.json
 --- under the same name on every driver. Sourced EXCLUSIVELY from the JSON — the
 --- values are never re-declared here (rule 5.2 single source of truth).
 local _SHARED_SCALAR_KEYS = {
@@ -51,7 +51,7 @@ local _SHARED_SCALAR_KEYS = {
 	"llm_streaming", "llm_streaming_multi", ConfigKeys.COMMAND.LLM_INSTANT_ON_WORD_END,
 	ConfigKeys.COMMAND.LLM_AFTER_HOTSTRING, ConfigKeys.COMMAND.LLM_RESET_ON_NAV, "llm_auto_raise_temp",
 	-- llm_ollama_port names the stock Ollama port, which a user's own Ollama
-	-- keeps; Ergopti's own daemon listens on llm_ollama_owned_port.
+	-- keeps; the app's own daemon listens on llm_ollama_owned_port.
 	"llm_ollama_port", "llm_ollama_owned_port",
 	-- Privacy gates for the prediction path. These were absent from this list AND
 	-- hardcoded to true in prediction/engine.lua, so the shared value was
@@ -90,14 +90,14 @@ local function load_shared_defaults()
 	end
 
 	if not raw or raw == "" then
-		Logger.error(LOG, "_shared/ai/data/defaults.json not found on any candidate path — LLM defaults cannot be initialised.")
-		error("ergopti_plus: _shared/ai/data/defaults.json is required but was not found")
+		Logger.error(LOG, "common/ai/data/defaults.json not found on any candidate path — LLM defaults cannot be initialized.")
+		error("ergopti_plus: common/ai/data/defaults.json is required but was not found")
 	end
 
 	local parsed, decode_err = JsonCodec.decode(raw)
 	if decode_err ~= nil or type(parsed) ~= "table" then
-		Logger.error(LOG, "_shared/ai/data/defaults.json (%s) could not be parsed — LLM defaults cannot be initialised.", tostring(used))
-		error("ergopti_plus: _shared/ai/data/defaults.json failed to parse")
+		Logger.error(LOG, "common/ai/data/defaults.json (%s) could not be parsed — LLM defaults cannot be initialized.", tostring(used))
+		error("ergopti_plus: common/ai/data/defaults.json failed to parse")
 	end
 
 	-- Start from the HS-only defaults, then layer every shared value on top.
@@ -137,8 +137,8 @@ local function load_shared_defaults()
 	end
 
 	if #missing > 0 then
-		Logger.error(LOG, "_shared/ai/data/defaults.json is missing required key(s): %s — LLM defaults incomplete.", table.concat(missing, ", "))
-		error("ergopti_plus: _shared/ai/data/defaults.json is missing required key(s): " .. table.concat(missing, ", "))
+		Logger.error(LOG, "common/ai/data/defaults.json is missing required key(s): %s — LLM defaults incomplete.", table.concat(missing, ", "))
+		error("ergopti_plus: common/ai/data/defaults.json is missing required key(s): " .. table.concat(missing, ", "))
 	end
 
 	-- Whether the prompt profile follows the selected model: the manifest's
@@ -230,7 +230,7 @@ local function ollama_start_admitted()
 	local source_path, _, source_kind = OllamaBinary.resolve()
 	if source_path == nil then return false, "Ollama is not installed" end
 	if RuntimeChoice.classify(source_kind) ~= "native" then
-		return false, "The selected Ollama service is managed outside Ergopti"
+		return false, "The selected Ollama service is managed outside the app"
 	end
 	return true, nil
 end
@@ -1806,7 +1806,7 @@ end
 -- Flat index: { [label] = { ollama = "...", mlx = "..." } } — built once from JSON
 local _model_index = nil
 
---- Builds and caches a flat O(1) lookup index from _shared/ai/data/models.json.
+--- Builds and caches a flat O(1) lookup index from common/ai/data/models.json.
 --- @return table The index keyed by model label.
 local function get_model_index()
 	if _model_index then return _model_index end
@@ -1841,7 +1841,7 @@ end
 
 --- Translates a JSON model label to the backend-specific identifier in O(1).
 --- e.g., "gemma-4-E2B-it" -> "gemma4:e2b" (Ollama) or "gemma-4-e2b-it-mxfp4" (MLX)
---- @param label string The model label ("name" field from _shared/ai/data/models.json).
+--- @param label string The model label ("name" field from common/ai/data/models.json).
 --- @param backend string The target backend identifier.
 --- @return string The backend-specific identifier, or label unchanged if not found.
 local function resolve_model_for_backend(label, backend)

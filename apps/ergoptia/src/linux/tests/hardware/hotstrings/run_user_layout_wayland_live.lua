@@ -24,7 +24,7 @@
 --- this script again with ERGOPTI_LIVE_PHASE=after_login, which checks W1 to W3.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 
 local uv = require("luv")
 local ffi = require("ffi")

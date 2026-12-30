@@ -26,6 +26,9 @@
 ; What a file is named while it comes.
 global WORD_FILES_PART := ".part"
 
+; How the file of a language is named once here: packed, as it came.
+global WORD_FILES_PACKED := ".gz"
+
 class WordFiles {
 	/**
 	 * @param {String} Dir The folder of the words, without a trailing backslash.
@@ -80,7 +83,7 @@ class WordFiles {
 		Out := []
 		for Path in FSListDirectoryStrict(this.Dir) {
 			SplitPath(Path, &Name)
-			if RegExMatch(Name, "^words-([a-z]{2})-[0-9a-f]+\.gz$", &Found) && Found[1] == Code
+			if Written_IsWordsFile(Name, Code, WORD_FILES_PACKED)
 				Out.Push(Name)
 		}
 		return Out
@@ -156,19 +159,20 @@ class WordFiles {
 	; Checks the file a download wrote, then puts it in place.
 	_Came(Offer, Part, Ok, Why := "", Offline := false) {
 		if Ok
-			try Why := this._Kept(Offer, Part)
+			try this._Keep(Offer, Part)
 			catch as Err
 				Why := Err.Message
 		this._Finish(Offer, Part, Why, Offline)
 	}
 
-	; Keeps a file that is the release's; "" once in place, else why not.
-	_Kept(Offer, Part) {
+	; Puts a file in place once it is the release's; throws why it is not kept.
+	_Keep(Offer, Part) {
 		if FSSize(Part) != Offer.Bytes
-			return "the file is not " . Offer.Bytes . " bytes"
+			throw Error("the file is not " . Offer.Bytes . " bytes")
 		if CryptoSha256Bytes(FSReadBytesStrict(Part)) !== Offer.Sha256
-			return "its SHA-256 differs"
-		return FSAtomicMoveReplace(Part, this.Dir . "\" . Offer.Name) ? "" : "it could not be renamed"
+			throw Error("its SHA-256 differs")
+		if !FSAtomicMoveReplace(Part, this.Dir . "\" . Offer.Name)
+			throw Error("it could not be renamed")
 	}
 
 	; Ends the download in progress and starts the next one.
@@ -181,9 +185,9 @@ class WordFiles {
 		} else {
 			; Without a network there is nothing to fix, and a failure already told is not told at each retry.
 			Told := this.Refused.Get(Offer.Code, "") == Why
-			Report := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
+			Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
 			this.Refused[Offer.Code] := Why
-			Report("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
+			Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
 			this._Retry()
 		}
 		this.Running := 0

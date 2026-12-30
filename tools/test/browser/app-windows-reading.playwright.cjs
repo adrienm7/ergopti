@@ -61,15 +61,15 @@ const { WINDOWS } = require('./app-windows-fixtures.cjs');
 const reading = require('./site-reading.cjs');
 
 const STATIC_ROOT = APP_SERVE_ROOT;
-const SHARED_UI = path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui');
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const SHARED_UI = path.join(STATIC_ROOT, APP_FOLDER, 'common', 'ui');
+const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(SHARED_UI, 'apps.manifest.json'), 'utf8'));
 // The wizard runs in French here; its labels are read from the catalogue so a
 // reworded label does not break the check that the wizard's language is used.
 const FRENCH = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(
-			path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'core', 'i18n', 'data', 'locales', 'fr.json'),
+			path.join(STATIC_ROOT, APP_FOLDER, 'common', 'core', 'i18n', 'data', 'locales', 'fr.json'),
 			'utf8'
 		)
 	)
@@ -145,7 +145,11 @@ async function openWindow(browser, origin, target, preferences, delivery) {
 	context.setDefaultTimeout(30000);
 	await context.route(
 		(url) => !url.href.startsWith(origin + '/'),
-		(route) => route.abort()
+		(route) => {
+			const url = route.request().url();
+			const served = target.served || {};
+			return Object.hasOwn(served, url) ? route.fulfill(served[url]) : route.abort();
+		}
 	);
 	if (delivery === 'inline') {
 		// The page as the macOS and Linux builders hand it over: a11y_prefs.js

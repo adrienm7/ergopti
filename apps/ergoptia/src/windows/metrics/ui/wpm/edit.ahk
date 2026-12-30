@@ -11,9 +11,9 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Same rules as macOS and Linux. The default placement, the size bounds and
-;    the simulated speed follow _shared/metrics/engine/wpm_widget_model.lua
+;    the simulated speed follow common/metrics/engine/wpm_widget_model.lua
 ;    (default_placement, clamp_scale, simulated_wpm) over the same canon
-;    ([edit] in _shared/metrics/data/wpm_widget/constants.toml); this file is
+;    ([edit] in common/metrics/data/wpm_widget/constants.toml); this file is
 ;    their AutoHotkey port.
 ; 2. Size steps instead of a grip. The pill is native controls and the graph a
 ;    layered window whose bitmap Windows does not stretch, so each size is a

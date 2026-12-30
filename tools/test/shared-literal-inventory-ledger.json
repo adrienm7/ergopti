@@ -1,5 +1,5 @@
 {
-	"_comment": "Named ledger of tools/test/test-shared-literal-inventory.cjs (Rule A of docs/design/structure-plan.md): every hand-typed driver value that belongs in _shared, by driver and kind, then by constant, timer call or Lua table name. It only shrinks: drop the entries of migrated copies with --update-baseline in the change that moves them; never add one by hand. macos+linux.lua_function stays empty for good.",
+	"_comment": "Named ledger of tools/test/test-shared-literal-inventory.cjs (Rule A of docs/design/structure-plan.md): every hand-typed driver value that belongs in common, by driver and kind, then by constant, timer call or Lua table name. It only shrinks: drop the entries of migrated copies with --update-baseline in the change that moves them; never add one by hand. macos+linux.lua_function stays empty for good.",
 	"cross_driver_divergent": {
 		"reason": "A constant name the drivers declare with different values, measured when Rule A was written; reconcile it, then share it.",
 		"entries": [
@@ -16,7 +16,7 @@
 		]
 	},
 	"cross_driver_names": {
-		"reason": "A constant name two or three drivers each declare, measured when Rule A was written; it moves to _shared once.",
+		"reason": "A constant name two or three drivers each declare, measured when Rule A was written; it moves to common once.",
 		"entries": [
 			"NS_PER_MS",
 			"USER_AGENT",
@@ -49,7 +49,7 @@
 		]
 	},
 	"linux.duration": {
-		"reason": "A hand-typed duration the linux tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed duration the linux tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"OPEN_TIMEOUT_MS",
 			"TOOL_TIMEOUT_MS",
@@ -105,7 +105,7 @@
 		]
 	},
 	"linux.enum_name": {
-		"reason": "A hand-typed enum_name the linux tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed enum_name the linux tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"TOOLS_DIR",
 			"WARMUP_OWNER",
@@ -259,7 +259,7 @@
 		]
 	},
 	"linux.limit": {
-		"reason": "A hand-typed limit the linux tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed limit the linux tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"UID_BYTES",
 			"MAX_SERVER_MESSAGE",
@@ -335,14 +335,13 @@
 		]
 	},
 	"linux.path_name": {
-		"reason": "A hand-typed path_name the linux tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed path_name the linux tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"STATE_FILE",
 			"THINKING_REFUSED_FILE",
 			"LIVE_CONFIG_FILE",
 			"CONFIG_FILE",
 			"NAMES_FILE",
-			"ORDER_FILE",
 			"CONFIG_FILE #2",
 			"SECRET_INPUT_VARIABLE",
 			"MAGIC",
@@ -391,7 +390,7 @@
 		"entries": []
 	},
 	"macos+linux.lua_table": {
-		"reason": "A hand-typed lua_table the macos+linux tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed lua_table the macos+linux tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"state_getters",
 			"payload",
@@ -413,11 +412,11 @@
 		]
 	},
 	"macos.color": {
-		"reason": "A hand-typed color the macos tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed color the macos tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": ["ELEM_BG"]
 	},
 	"macos.duration": {
-		"reason": "A hand-typed duration the macos tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed duration the macos tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"SAVE_DELAY_SEC",
 			"TOOLS_MAX_AGE_SEC",
@@ -633,7 +632,7 @@
 		]
 	},
 	"macos.enum_name": {
-		"reason": "A hand-typed enum_name the macos tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed enum_name the macos tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"STORAGE_KEY",
 			"PAUSED_KEY",
@@ -965,7 +964,7 @@
 		]
 	},
 	"macos.limit": {
-		"reason": "A hand-typed limit the macos tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed limit the macos tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"DIAGNOSTIC_LIMIT",
 			"HEADER_BYTES",
@@ -1096,7 +1095,7 @@
 		]
 	},
 	"macos.path_name": {
-		"reason": "A hand-typed path_name the macos tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed path_name the macos tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"ORIGINS_RELATIVE",
 			"RELAY_RELATIVE",
@@ -1165,11 +1164,11 @@
 		]
 	},
 	"windows.color": {
-		"reason": "A hand-typed color the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed color the windows tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": ["UI_BORDER_COLOR_HEX", "UI_TINT_LIGHTNESS", "UI_TINT_SATURATION"]
 	},
 	"windows.duration": {
-		"reason": "A hand-typed duration the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed duration the windows tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"DRIVER_MUTEX_WAIT_MS",
 			"LANG_MENU_DEFER_MS",
@@ -1421,7 +1420,7 @@
 		]
 	},
 	"windows.enum_name": {
-		"reason": "A hand-typed enum_name the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed enum_name the windows tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"LLM_AGENT_REFUSAL_CONTEXT",
 			"LLM_AGENT_LEARNING_KEY",
@@ -1546,7 +1545,7 @@
 		]
 	},
 	"windows.limit": {
-		"reason": "A hand-typed limit the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed limit the windows tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS",
 			"LLM_NAV_EVENT_OWNER_PROFILE_MAX_ATTEMPTS",
@@ -1731,7 +1730,7 @@
 		]
 	},
 	"windows.path_name": {
-		"reason": "A hand-typed path_name the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed path_name the windows tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": [
 			"DRIVER_MUTEX_NAME",
 			"LLM_API_TOKEN_DPAPI_ENTROPY",
@@ -1780,7 +1779,7 @@
 		]
 	},
 	"windows.timer_literal": {
-		"reason": "A hand-typed timer_literal the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
+		"reason": "A hand-typed timer_literal the windows tree declares instead of reading it from common, measured when Rule A was written.",
 		"entries": ["Sleep", "Sleep #2", "Sleep #3", "Sleep #4"]
 	}
 }

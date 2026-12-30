@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Learned Words Page Behavior
  * DESCRIPTION:
- * What the page of the learned words (_shared/ui/learned_words/) draws from the
+ * What the page of the learned words (common/ui/learned_words/) draws from the
  * host's state, and every message it posts: its real index.html and script in one
  * vm context, with a recording host.
  * ==============================================================================

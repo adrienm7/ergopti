@@ -33,12 +33,12 @@ RECEIVER = f"{DIAGNOSTICS}/number_row_native_causal.py"
 POSITIVE = f"{DIAGNOSTICS}/keyboard_geometry_xctest_receipt.py"
 TRANSPORT = f"{DIAGNOSTICS}/tis_evidence_transport.cjs"
 PINS = {
-    RECIPE: "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a",
-    RECEIVER: "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
+    RECIPE: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
+    RECEIVER: "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
     POSITIVE: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    TRANSPORT: "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
-    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
-    f"{FIXTURES}/fixture-manifest.json.raw": "c72fb9aa444e1aa9b21a0868e573a53ca0b40afaf3c554d1ecfaeed0d0a55edf",
+    TRANSPORT: "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
+    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+    f"{FIXTURES}/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
 }
 NEEDLE = b"Data(bytes: currentBytes, count: CFDataGetLength(currentData)) == originalBytes"
 PRODUCER = "pkg/deep/nested/Producer.swift"

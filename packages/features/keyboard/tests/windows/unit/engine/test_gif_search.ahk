@@ -4,7 +4,7 @@
 ; MODULE: GIF Search On Windows
 ; DESCRIPTION:
 ; The session of the page (keyboard/engine/gifs/session.ahk) answers
-; _shared/tests/corpus/keyboard/gif_session_vectors.json, which macOS and Linux replay
+; common/tests/corpus/keyboard/gif_session_vectors.json, which macOS and Linux replay
 ; too; its window opens, keeps the choices and the sealed key in one file, follows its
 ; requests to their end, and copies nothing but a picture.
 ; ==============================================================================
@@ -30,7 +30,7 @@ class _GIF_Host {
 }
 
 _GIF_Shared(Relative) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\" . Relative, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\" . Relative, "UTF-8"))
 }
 
 ; A computer that answers as the test says.
@@ -249,6 +249,26 @@ _GIF_Copies(Folder) {
 	} finally A_Clipboard := Saved
 }
 Test("GIF search: the picture taken goes to the clipboard as a file", () => _GIF_WithFolder(_GIF_Copies))
+
+_GIF_Takes(Folder) {
+	Catalog := _GIF_Shared("keyboard\data\gif_sites.json"), Heard := []
+	Saved := ClipboardAll()
+	Bring(Status, Hex) {
+		Answer(Address, Limits, Output, Done) {
+			_GIF_WriteBytes(Output, Hex), Done(Status, "")
+			return 0
+		}
+		GifSearch_Ports(Catalog, Folder, Answer)["Take"].Call("https://a.example/a.gif", (Ok) => Heard.Push(Ok))
+	}
+	try {
+		Bring(404, "474946383961aabb")
+		AssertEqual("", _GIF_Pictures(Folder), "a refusal is no picture, whatever its bytes")
+		Bring(Catalog["answered"], "474946383961aabb")
+		AssertEqual("ergopti-picture.gif,", _GIF_Pictures(Folder))
+	} finally A_Clipboard := Saved
+	AssertFalse(Heard[1]), AssertTrue(Heard[2])
+}
+Test("GIF search: a picture is taken from a whole answer only", () => _GIF_WithFolder(_GIF_Takes))
 
 ; A request that ends as the test says.
 class _GIF_Request {

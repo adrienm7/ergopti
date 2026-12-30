@@ -3,7 +3,7 @@
 --- System events retain the metadata required by live aggregation and replay.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
+ local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -64,7 +64,7 @@ local function child()
  print(json.encode({kind='done',first_ok=first_ok,first_result=first_result,first_offset=first_offset,first_id=first_id,
   first_rows=first_rows,retry_ok=retry_ok,stored=stored,suggestions=suggestions,replayed=replayed,final_offset=final_offset,final_id=final_id}))
 end
-if arg and arg[0] and arg[0]:match('test_ingest_system_metadata_failure%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_ingest_system_metadata_failure%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

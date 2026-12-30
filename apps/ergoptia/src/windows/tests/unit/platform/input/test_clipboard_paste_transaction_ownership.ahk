@@ -1,6 +1,8 @@
 ﻿; tests/unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 _CPT_ProducerPairsRemainExclusive() {
 	Assert(IsSet(CB_TryBeginPasteTransaction),
 		"clipboard paste producers need an atomic exclusive lease")
@@ -162,7 +164,7 @@ _CPT_FailedRestoreRetainsSnapshotAndOwner() {
 }
 
 Test("clipboard: failed restore retains snapshot and owner until retry (AHK-052)",
-	_CPT_FailedRestoreRetainsSnapshotAndOwner)
+	TestTimersHeld.Bind(_CPT_FailedRestoreRetainsSnapshotAndOwner))
 
 _CPT_UnfencedRetryYieldsToObservableClipboard() {
 	global _CPT_RESTORE_ATTEMPTS, _CPT_RESTORE_SEQUENCE, _CPT_RESTORE_SNAPSHOTS
@@ -188,7 +190,7 @@ _CPT_UnfencedRetryYieldsToObservableClipboard() {
 }
 
 Test("clipboard: unfenced retry never overwrites newer user copy (clipboard-unfenced-retry-fence)",
-	_CPT_UnfencedRetryYieldsToObservableClipboard)
+	TestTimersHeld.Bind(_CPT_UnfencedRetryYieldsToObservableClipboard))
 
 _CPT_ShutdownRefusesLiveSnapshotBeforeDebt() {
 	OwnerToken := CB_TryBeginPasteTransaction("ahk_068_test")

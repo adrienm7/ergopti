@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/place.lua
+--- common/dictionary/engine/words/place.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Where A Word Stands (Shared)

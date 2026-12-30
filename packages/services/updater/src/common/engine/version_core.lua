@@ -1,11 +1,11 @@
---- _shared/updater/engine/version_core.lua
+--- common/updater/engine/version_core.lua
 ---
 --- Cross-driver pure version-comparison functions extracted from
 --- macos/infra/updater.lua so they can be shared by macOS, Linux, and
 --- any future driver without duplicating the parsing/comparison logic.
 ---
---- Canonical algorithm: _shared/updater/data/version.js
---- Test vectors:     _shared/updater/data/version_vectors.json
+--- Canonical algorithm: common/updater/data/version.js
+--- Test vectors:     common/updater/data/version_vectors.json
 ---
 --- This module is PURE Lua — no driver imports, no io/network, no OS calls.
 --- It can be require()d by any driver (Hammerspoon Lua, LuaJIT, etc.).
@@ -106,7 +106,7 @@ function M.compare_versions(a, b)
 		-- Non-semver tags: fail-closed (return 0 = "not newer") rather
 		-- than guess lexicographically — "10" vs "9" and other ambiguous
 		-- tags must never trigger or suppress an update by accident.
-		-- Mirrors _shared/updater/data/version.js and AHK
+		-- Mirrors common/updater/data/version.js and AHK
 		-- _Updater_CompareVersions; the three are locked by the
 		-- version-compare parity gate (D-1).
 		return 0

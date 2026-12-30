@@ -9,9 +9,9 @@ public struct Context: Sendable {
 	public static let `break` = Units("#".utf16)
 	private static let sentenceEnds = Set(".!?…:;\n".utf16)
 	private static let breaks = Set(",()«»\"“”–—".utf16)
-	private static let dot: UInt16 = 0x2E
-	private static let ellipsis: UInt16 = 0x2026
-	private static let straightApostrophe: UInt16 = 0x27
+	private static let dot = Units(".".utf16)[0]
+	private static let ellipsis = Units("…".utf16)[0]
+	private static let straightApostrophe = Units("'".utf16)[0]
 
 	/// The word before the first one, in lower case; empty when unknown.
 	public let third: Units
@@ -60,7 +60,7 @@ public struct Context: Sendable {
 		/// What stands before an apostrophe as a word of its own.
 		let elisions: Set<Units>
 		/// What a dot shortens without ending the sentence, in lower case and without its last dot: « etc », « p. ex ».
-		let shortened: Set<Units>
+		public let shortened: Set<Units>
 
 		/// Whether the dot at a place only shortens what stands before it.
 		func isShortened(_ text: Units, at dot: Int) -> Bool {

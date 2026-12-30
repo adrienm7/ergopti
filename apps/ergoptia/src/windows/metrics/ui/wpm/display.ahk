@@ -29,8 +29,8 @@
 
 class WPMWidgetConst {
     ; ── Loaded at runtime by WPMWidget_LoadSharedConst() ─────────────────────────
-    ; From _shared/metrics/data/wpm_widget/constants.toml (the canon every driver
-    ; reads) and _shared/core/timing/data/constants.toml. Zero here, never a
+    ; From common/metrics/data/wpm_widget/constants.toml (the canon every driver
+    ; reads) and common/core/timing/data/constants.toml. Zero here, never a
     ; copied default: a key missing from the canon keeps the widget off.
     ; [compact]
     ; [typing_burst]: scan code name ("SC14B") → "ends", "modifier" or "neutral".
@@ -356,7 +356,7 @@ WPMWidget_Push(is_hs := false, is_ai := false, is_ac := false, category := "", s
 ; text an AI rewrite replaced): the newest samples at or before NowTick leave
 ; the window, so the live speed counts the produced text, not the keys pressed
 ; (maintainer decision MET-17, 21 November 2026, macOS's rule; vectors in
-; _shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json).
+; common/tests/corpus/metrics/live_wpm_produced_text_vectors.json).
 ; @param Count {Integer} Characters the producer erased.
 ; @param NowTick {Integer} The producer's tick; A_TickCount when unset.
 WPMWidget_Retract(Count, NowTick := unset) {

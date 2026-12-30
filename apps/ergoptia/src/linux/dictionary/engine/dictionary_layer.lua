@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The Linux owner of the offline autocorrection and word completion of
 --- {ergoptia.docs}/design/dictionary-autocorrect.md. The decisions are the shared
---- engine's (_shared/dictionary/engine/); this module owns when it is loaded,
+--- engine's (common/dictionary/engine/); this module owns when it is loaded,
 --- when it is asked and what its answers become in the daemon: a correction is
 --- an autocorrection hotstring result the daemon commits like any other, a
 --- completion is a local suggestion in the prediction overlay that Tab accepts.
@@ -35,6 +35,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local Choices = require("dictionary.engine.choices")
+local Written = require("dictionary.engine.written")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local EvdevCodes = require("platform.input.evdev_codes")
 local HotstringResult = require("dictionary.engine.hotstring_result")
@@ -74,7 +75,7 @@ local _offer = nil
 --- Initialises the layer. The dictionaries are not read here: apply_settings()
 --- schedules them when a switch is on.
 --- @param ports table {
----   data_dir = "<_shared>/dictionary/data", dictionary = the shared engine module,
+---   data_dir = "<common>/dictionary/data", dictionary = the shared engine module,
 ---   decode_toml = function(text) -> table, settings = dictionary/engine/dictionary_settings,
 ---   typed_languages = function(app) -> codes typed in that application,
 ---   typed_language_lists = function() -> every typed list (global and per application),
@@ -86,7 +87,7 @@ local _offer = nil
 ---   record_completion = function(typed, output, erase, category) ledgers an accepted completion or a correction
 ---   made before Enter or Tab,
 ---   engine = the hotstring engine, dry_run = boolean,
----   words = _shared/dictionary/engine/word_owner (the word engine shared with the phones) }
+---   words = common/dictionary/engine/word_owner (the word engine shared with the phones) }
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
@@ -311,7 +312,7 @@ function M.correction(ctx)
 	local reason = reading_refusal(settings, ctx)
 	if reason then return nil, reason end
 	local before = ctx.buffer:sub(1, #ctx.buffer - #ctx.terminator)
-	local word, unread = M.word_before(words_ready() and Choices.judged(before) or before, ctx.at_boundary,
+	local word, unread = M.word_before(words_ready() and Written.judged(before) or before, ctx.at_boundary,
 		ctx.is_terminator, false)
 	if not word then return nil, unread end
 	local refusal = Choices.correction_refusal(settings, ctx.terminator)
@@ -332,7 +333,7 @@ end
 --- A correction taken back by Backspace: the word typed is one of the user's own from now on.
 function M.undone(dictionary)
 	if type(dictionary) ~= "table" or type(dictionary.word) ~= "string" then return end
-	if dictionary.learnable then Learned.keep(Choices.judged(dictionary.word)) end
+	if dictionary.learnable then Learned.keep(Written.judged(dictionary.word)) end
 	if words_ready() then _ports.words.keep(dictionary.word) end
 end
 

@@ -5,7 +5,7 @@
  * MODULE: App Windows Accessibility Ratchet
  * DESCRIPTION:
  * Opens every WebView window of Ergopti+ (the pages under
- * apps/ergoptia/src/_shared/ui/ that a driver shows in its own window, not
+ * apps/ergoptia/src/common/ui/ that a driver shows in its own window, not
  * the Studio pages the site frames) in headless Chromium, from a loopback
  * server that serves static/ as the hosts' virtual hosts do. A fake host
  * answers the page's bridge messages and fills it with fixture data
@@ -80,9 +80,9 @@ const { rel } = require('#paths');
 // by scanning the code it replaced); the fixtures and the baseline stay these.
 const ROOT_FLAG = process.argv.find((arg) => arg.startsWith('--root='));
 const STATIC_ROOT = ROOT_FLAG ? path.resolve(ROOT_FLAG.slice('--root='.length)) : APP_SERVE_ROOT;
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'))
+	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, 'common', 'ui', 'apps.manifest.json'))
 );
 const BASELINE_PATH = path.join(__dirname, 'app-windows-accessibility-baseline.json');
 // The HTML_CodeSniffer ratchet: error messages per window, scheme, state and
@@ -311,9 +311,12 @@ async function openWindow(browser, origin, target, scheme, family) {
 	context.setDefaultTimeout(30000);
 	const page = await context.newPage();
 	const errors = [];
+	// The addresses the fixture of this window answers itself; every other one is refused.
+	const served = target.served || {};
 	page.on('pageerror', (error) => errors.push('page error: ' + error.message));
 	page.on('request', (request) => {
 		const url = request.url();
+		if (Object.hasOwn(served, url)) return;
 		if (!url.startsWith(origin + '/') && !url.startsWith('blob:') && !url.startsWith('data:'))
 			errors.push('unexpected request: ' + url);
 	});
@@ -323,7 +326,10 @@ async function openWindow(browser, origin, target, scheme, family) {
 	});
 	await context.route(
 		(url) => !url.href.startsWith(origin + '/'),
-		(route) => route.abort()
+		(route) => {
+			const url = route.request().url();
+			return Object.hasOwn(served, url) ? route.fulfill(served[url]) : route.abort();
+		}
 	);
 	// Records every pointer and key listener, so the operability check sees
 	// what only a mouse could use (lib/keyboard-operability.cjs).

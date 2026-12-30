@@ -278,9 +278,10 @@ function serveRequest(site, basePath, request, response, errors) {
  * @param {string} site Received static output directory.
  * @param {''|'/dev'} basePath Declared target prefix.
  * @param {Object} engines Real Chromium and WebKit browser types.
+ * @param {string[]} [names] The browsers to walk with: both, but for a local gate.
  * @returns {Promise<Array<Object>>} Completed browser observations after retirement.
  */
-async function runBrowsers(site, basePath, engines) {
+async function runBrowsers(site, basePath, engines, names = artifact.SITE_BROWSERS) {
 	const serverErrors = [];
 	const server = http.createServer((request, response) =>
 		serveRequest(site, basePath, request, response, serverErrors)
@@ -292,7 +293,7 @@ async function runBrowsers(site, basePath, engines) {
 			server.listen(0, '127.0.0.1', resolve);
 		});
 		const origin = 'http://127.0.0.1:' + server.address().port;
-		for (const name of ['chromium', 'webkit']) {
+		for (const name of names) {
 			const errors = { local: [], page: [] };
 			await withBrowser(engines[name], async (browser) => {
 				const context = await browser.newContext({

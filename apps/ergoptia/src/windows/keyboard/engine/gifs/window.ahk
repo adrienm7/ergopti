@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: GIF Search Window (Windows)
 ; DESCRIPTION:
-; Hosts the shared page of the GIF search (_shared/ui/gif_search) on WebView2 and gives
+; Hosts the shared page of the GIF search (common/ui/gif_search) on WebView2 and gives
 ; its session (keyboard/engine/gifs/session.ahk) what Windows has: a key sealed for the
 ; account of the user, the managed network requests, the clipboard and the browser.
 ; ==============================================================================
@@ -52,16 +52,17 @@ _GifSearch_Tell(Host, Json) {
  * What this computer gives the session.
  * @param {Map} Catalog gif_sites.json.
  * @param {String} Folder The folder of the choices, and of the picture copied last.
+ * @param {Func} RequestFn Starts a request, GifSearchRequest unless a test stands in for the network.
  * @returns {Map} GifSearchSession's ports, without the catalog and the page.
  */
-GifSearch_Ports(Catalog, Folder := AppFoldersRoot()) {
+GifSearch_Ports(Catalog, Folder := AppFoldersRoot(), RequestFn := GifSearchRequest) {
 	Path := Folder . Catalog["file"], Limits := Catalog["limits"]
 	Requests := { Search: 0, Picture: 0 }
 	Ask(Purpose, Address, Output, Done) {
 		; A new request takes the place of the last one of its kind.
 		if IsObject(Requests.%Purpose%)
 			Requests.%Purpose%.Stop()
-		Requests.%Purpose% := GifSearchRequest(Address, Limits, Output, Done)
+		Requests.%Purpose% := RequestFn(Address, Limits, Output, Done)
 	}
 	return Map(
 		"Load", () => _GifSearch_ReadChoices(Path),
@@ -70,7 +71,7 @@ GifSearch_Ports(Catalog, Folder := AppFoldersRoot()) {
 		"Open", _GifSearch_OpenKey,
 		"Search", (Address, Done) => Ask("Search", Address, "", Done),
 		"Take", (Address, Done) => Ask("Picture", Address, Folder . "picture.download",
-			(Status, *) => Done(Status == GIFS_HTTP_OK && GifSearch_Copy(Folder, "picture.download", Catalog))),
+			(Status, *) => Done(Status == Catalog["answered"] && GifSearch_Copy(Folder, "picture.download", Catalog))),
 		"Visit", (Address) => ExternalUrl_OpenHttp(Address),
 		"Language", I18nGetLocale)
 }

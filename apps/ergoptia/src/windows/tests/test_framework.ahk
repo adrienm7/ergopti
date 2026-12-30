@@ -920,8 +920,6 @@ global TEST_MODULE_GROUPS := [
 	["llm-server-panel", "^unit/ai/servers/test_local_server_panel"],
 	; Every other local and managed LLM server test: sharing, publication, Ollama.
 	["llm-servers", "^unit/ai/servers/"],
-	; LLM terminal navigation owner.
-	["llm-terminal", "^unit/ai/nav_event_owner/"],
 	; The rest of the LLM module: prediction, menus, API clients.
 	["llm", "^unit/ai/"],
 	; Configuration version transitions.
@@ -1386,6 +1384,10 @@ RunTests(PlanModuleOf := 0) {
 		}
 		; TAP spells a case that did not run as an ok line with a SKIP directive;
 		; the marker keeps it out of every pass count.
+		; A result is one line. The others of a failure, where a child says why it refused,
+		; were lost, and a report of results among them was read as this run's own: the red
+		; test passed and two that had passed were blamed.
+		Detail := RegExReplace(Detail, "\s*[\r\n]\s*", " | ")
 		_TestPrint((Status == "not executed" ? "ok" : Status) . " " . Index . " - " . TestEntry.name . Detail)
 		_TestPrint("# duration_ms " . Index . " " . Format("{:.3f}", DurationMs))
 		; Preserve the actual owner's supported selection, including isolated runners.
@@ -1454,17 +1456,24 @@ TestTimerTurn() {
 	} finally Critical(Previous)
 }
 
+; What each round of TestCostRatio keeps, so that the next one meets another heap.
+global TEST_COST_HEAP_STEP_BYTES := 1000
+
 ; How many times dearer Work is than Reference, on this machine and at this
 ; moment. The two run in turn and only the fastest run of each counts: another
 ; process can slow a run down, never speed it up, so the answer depends neither on
 ; the load nor on the speed of the host. A test compares two costs with this
 ; instead of holding one against a number of milliseconds.
+; Each round also leaves the heap another shape. When the free end of the heap is just
+; too short for what Work allocates, the system takes a page back and gives it again at
+; every call: Work then cost five times more in every round of that process.
 ; @param Work, Reference {Func} Called without arguments.
 ; @param Rounds {Integer} Runs of each.
 ; @returns {Float}
 TestCostRatio(Work, Reference, Rounds := 30) {
-	FastestWork := FastestReference := ""
+	FastestWork := FastestReference := "", Kept := []
 	loop Rounds {
+		Kept.Push(Buffer(TEST_COST_HEAP_STEP_BYTES))
 		for IsWork, Subject in [Reference, Work] {
 			Started := _TestClockMs()
 			Subject.Call()

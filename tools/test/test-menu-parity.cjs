@@ -79,8 +79,8 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 
@@ -753,7 +753,7 @@ const OPENS_SUBMENU = {
 			kind: 'compose',
 			native_sources: { hs: 'macos/tap_hold/ui/menu_tap_holds.lua' }
 		},
-		// Why Ergopti's own Karabiner runtime does not run (menu_tap_holds.lua BLOCK_ROWS).
+		// Why the app's own Karabiner runtime does not run (menu_tap_holds.lua BLOCK_ROWS).
 		{
 			menu: 'tap_hold_owned_not_installed_rows',
 			platforms: ['hs'],
@@ -1146,7 +1146,7 @@ const OPENS_SUBMENU = {
 			native_sources: { linux: 'linux/menu/ui/builder/builder.lua' }
 		}
 	],
-	// The AI agent submenu (_shared/ai/data/agent.json), on every driver.
+	// The AI agent submenu (common/ai/data/agent.json), on every driver.
 	agent_disabled_apps: {
 		menu: 'agent_excluded_apps_frame',
 		platforms: ['hs'],
@@ -3509,16 +3509,16 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../_shared/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../_shared/menu/data/startup_tray_projection.ahk'
+				'#Include ../../common/menu/data/startup_tray_projection.ahk',
+				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../_shared/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../_shared/menu/data/startup_tray_projection.ahk"'
+				'#Include ../../common/menu/data/startup_tray_projection.ahk',
+				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
 			)
 		],
 		[
@@ -5803,7 +5803,7 @@ function driverSource(root) {
 	walk(root);
 	return {
 		src: out,
-		delegated: delegatedMenuSources(sources, appPath('_shared'))
+		delegated: delegatedMenuSources(sources, appPath('common'))
 	};
 }
 
@@ -5855,7 +5855,7 @@ function numberRowGetterSource(source) {
 	// A driver that applies the rows live (Linux) passes its owner as a third
 	// argument; the shared policy then answers the choice from that owner's getter.
 	if (callTail(['symbol:,', 'symbol:{'])) {
-		const shared = readSourceFile(appPath('_shared/layouts/engine/layout/number_row_policy.lua'));
+		const shared = readSourceFile(appPath('common/layouts/engine/layout/number_row_policy.lua'));
 		if (
 			!contains(source, ['identifier:get_order', 'symbol:=', 'identifier:function']) ||
 			!contains(shared, [
@@ -5904,7 +5904,7 @@ function numberRowGetterSource(source) {
 	)
 		return '';
 	const sharedSource = readSourceFile(
-		appPath('_shared/layouts/engine/layout/number_row_policy.lua')
+		appPath('common/layouts/engine/layout/number_row_policy.lua')
 	);
 	if (
 		!contains(sharedSource, [
@@ -6418,17 +6418,17 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'debug'),
 		[{ type: 'group', id: 'debug', i18n: 'menu.debug.title', rows: [] }]
 	);
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/debug_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/debug_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
 		const locale = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.debug.title']);
 		// « Detailed log » follows the Feedback block and opens the Logs section.
@@ -6671,7 +6671,7 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'configuration'),
 		[
@@ -6684,11 +6684,11 @@ function languageParentSource(source, driver) {
 		]
 	);
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/configuration_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/configuration_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
 		const locale = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.configuration.title']);
 		// « — Title — » headers over every group (maintainer, 2026-11-24)
@@ -6978,7 +6978,7 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'metrics'),
 		[
@@ -6993,11 +6993,11 @@ function languageParentSource(source, driver) {
 		]
 	);
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/metrics_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/metrics_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
 		const locale = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code], locale['menu.metrics.title']);
 	}
@@ -7255,9 +7255,9 @@ function languageParentSource(source, driver) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/linux_about_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/linux_about_parent.json'))
 	);
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'about'),
@@ -7296,7 +7296,7 @@ function languageParentSource(source, driver) {
 	);
 	for (const [code, prior] of Object.entries(hand.locales)) {
 		const labels = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(labels['menu.about.title'], prior.about_parent);
 		assert.equal(labels['menu.about.changelog'], prior.changelog);

@@ -92,7 +92,7 @@ public class EmojiTest extends Bench {
 		shot(fr, name);
 		Assert.assertEquals("the page covers the keys", v.getHeight(), p.getHeight());
 		List<EmojiRows.Cell> c = cells(p);
-		Assert.assertEquals("😂", c.get(0).getText().toString());
+		Assert.assertEquals("😂", c.get(0).written());
 		int same = 0;
 		for (EmojiRows.Cell x : c) {
 			if (x.getParent() == c.get(0).getParent()) same++;
@@ -119,7 +119,7 @@ public class EmojiTest extends Bench {
 		type("coeur");
 		eq("");
 		settle();
-		Assert.assertEquals("❤️", cells(p).get(0).getText().toString());
+		Assert.assertEquals("❤️", cells(p).get(0).written());
 		shot(fr, name + "_search");
 		reads(p, v.colors.back, name);
 		k.enter();
@@ -173,10 +173,10 @@ public class EmojiTest extends Bench {
 		eq("👍🏾");
 		settle();
 		Assert.assertNull(named(p, "Fermer les couleurs de peau"));
-		Assert.assertEquals("the choice is kept", "👍🏾", thumb.getText().toString());
+		Assert.assertEquals("the choice is kept", "👍🏾", thumb.written());
 		k.close();
 		p = picker();
-		Assert.assertEquals("and the emoji is now the most used", "👍🏾", cells(p).get(0).getText().toString());
+		Assert.assertEquals("and the emoji is now the most used", "👍🏾", cells(p).get(0).written());
 		for (EmojiRows.Cell c : cells(p)) if (c.emoji.text.equals("❤️")) Assert.assertFalse(c.isLongClickable());
 	}
 

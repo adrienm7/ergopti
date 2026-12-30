@@ -3,20 +3,20 @@
 --- ==============================================================================
 --- MODULE: Layout Manager Window (macOS host)
 --- DESCRIPTION:
---- Hosts the shared layout manager page (_shared/ui/layout_manager) in a
+--- Hosts the shared layout manager page (common/ui/layout_manager) in a
 --- WKWebView: the « Install or remove layouts… » row of the layout submenu opens
 --- it, and it lists, installs, updates, uninstalls and selects the layouts of
 --- the registry through layouts/engine/registry/registry.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The message rules and the page state are shared with Linux
----    (_shared/layouts/engine/manager_bridge.lua): an allowlist of actions, each
+---    (common/layouts/engine/manager_bridge.lua): an allowlist of actions, each
 ---    checked against the catalogue or the installed layouts before it runs.
 --- 2. Singleton: a second open focuses the existing window. Only the exact
 ---    window this module created may receive pushes or close, so a late
 ---    callback of a closed window never writes into its successor.
 --- 3. Nothing here runs on the typing path; every operation is asynchronous.
---- 4. The layout editor has its own window (_shared/ui/layout_editor_window),
+--- 4. The layout editor has its own window (common/ui/layout_editor_window),
 ---    built by the same window factory: the menu's « Create or edit a
 ---    layout… » and the manager's « Layout editor » button open it, and its
 ---    controller answers the page's ready with the last saved source.
@@ -40,7 +40,7 @@ local LOG = "layout_manager"
 
 -- The two windows this module hosts: the page each one loads, the strings it
 -- declares next to it, its usercontent role (ui/webview_controller_pool) and
--- its geometry entry (_shared/ui/apps.manifest.json).
+-- its geometry entry (common/ui/apps.manifest.json).
 local MANAGER_SPEC = {
 	app = require("settings.engine.keys").COMMAND.LAYOUT_MANAGER,
 	label = "layout manager",
@@ -91,7 +91,7 @@ local _extension_reloader = nil
 -- ================================
 
 --- The translated strings a page shows.
---- @param strings_file string|nil The page's strings.json under _shared (the manager's by default).
+--- @param strings_file string|nil The page's strings.json under common (the manager's by default).
 --- @return table key -> text
 local function page_strings(strings_file)
 	return ManagerBridge.page_strings(Paths.shared(strings_file or MANAGER_SPEC.strings_file),

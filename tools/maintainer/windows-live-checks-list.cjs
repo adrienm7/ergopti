@@ -712,7 +712,7 @@ const CHECKS = [
 				['narrow no-break space', ['text', ' ']]
 			];
 			const ends = [
-				...delimiters.map(([name, step]) => ({ name: `the ${name}`, between: [step], gap: 0 })),
+				...delimiters.map(([name, step]) => ({ name: `the ${name}`, between: [step] })),
 				{
 					// Fast typing: the next key goes down while Space is still held.
 					name: 'the Space held over the next key',
@@ -721,20 +721,18 @@ const CHECKS = [
 						['key', '{Blind}x'],
 						['key', '{Blind}{SC039 up}']
 					],
-					gap: 0,
 					expectEnd: 'xcd'
 				},
-				{ name: 'a left click', between: [['mouse', 'left']], gap: 0 },
+				{ name: 'a left click', between: [['mouse', 'left']] },
 				{
 					// The typist cancels the edit control's context menu, which would hold
 					// the driver's only thread. The next word still goes to a fresh target,
 					// away from the right click.
 					name: 'a right click',
 					between: [['mouse', 'right']],
-					gap: 0,
 					freshTarget: true
 				},
-				{ name: 'the 2 s delay', between: [['wait', '3500']], gap: 0 }
+				{ name: 'the 2 s delay', between: [['wait', '3500']] }
 			];
 			const problems = [];
 			for (const end of ends) {

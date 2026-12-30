@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: One Label for Restore, One for Clear
  * DESCRIPTION:
- * Every tray row that puts a section back to Ergopti's preset reads ONE shared
+ * Every tray row that puts a section back to the app's preset reads ONE shared
  * key, common.restore_recommended (« ↺ Restaurer les valeurs conseillées »), and
  * every row that removes a section's settings so the operating system behaves
  * as if Ergopti were absent reads ONE other, common.clear_to_system (« ✕ Tout
@@ -45,8 +45,8 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';

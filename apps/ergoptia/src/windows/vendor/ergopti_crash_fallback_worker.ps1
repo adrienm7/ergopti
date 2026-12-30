@@ -1,7 +1,7 @@
 # vendor/ergopti_crash_fallback_worker.ps1
 
 # ==============================================================================
-# MODULE: Ergopti Crash Report Minimal Writer
+# MODULE: The app's Crash Report Minimal Writer
 # DESCRIPTION:
 # Isolated fallback of ergopti_crash_worker.ps1. When the enrichment worker
 # cannot start, fails or misses its deadline, this writer reads the same
@@ -20,7 +20,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# The shared crash document (_shared/diagnostics/engine/reports/crash_report.lua): the fields in the order
+# The shared crash document (common/diagnostics/engine/reports/crash_report.lua): the fields in the order
 # the driver serialized them, two spaces deep, one line per field.
 function ConvertTo-CrashDocument {
 	param([Parameter(Mandatory = $true)]$Snapshot)

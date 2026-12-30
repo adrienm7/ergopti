@@ -1,4 +1,4 @@
---- _shared/clipboard/engine/menu_rows.lua
+--- common/clipboard/engine/menu_rows.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard History Menu Rows

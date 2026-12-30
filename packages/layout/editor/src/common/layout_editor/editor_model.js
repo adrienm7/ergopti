@@ -283,6 +283,21 @@ var LayoutEditorModel = (function () {
 	}
 
 	/**
+	 * Removes one rule of a dead key, whether it is answered by a text (input)
+	 * or by another dead key (input_dead_key).
+	 * @param {object} doc @param {string} id @returns {object}
+	 * @param {{input?: string, input_dead_key?: string}} rule - The rule to remove.
+	 */
+	function removeDeadRule(doc, id, rule) {
+		const next = editable(doc);
+		const entry = deadKey(next, id);
+		entry.rules = entry.rules.filter(
+			(each) => each.input !== rule.input || each.input_dead_key !== rule.input_dead_key
+		);
+		return commit(next);
+	}
+
+	/**
 	 * Sets one rule of a magic key's table: after this context, the key types
 	 * that text.
 	 * @param {object} doc @param {string} id @returns {object}
@@ -814,7 +829,7 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Undo and redo over document snapshots, each step named (the Studio's
-	 * one history, _shared/ui/edit_history.js, bounded by its HISTORY_LIMIT).
+	 * one history, common/ui/edit_history.js, bounded by its HISTORY_LIMIT).
 	 * @param {object} doc
 	 * @returns {{current: () => object, reset: (next: object) => object, undo: () => object,
 	 *   redo: () => object, canUndo: () => boolean, canRedo: () => boolean,
@@ -840,6 +855,7 @@ var LayoutEditorModel = (function () {
 		removeModifier,
 		setDeadKey,
 		setDeadRule,
+		removeDeadRule,
 		removeDeadKey,
 		setMagicRule,
 		setMagicRules,

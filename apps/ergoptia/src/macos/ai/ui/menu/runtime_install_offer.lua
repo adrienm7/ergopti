@@ -4,7 +4,7 @@
 --- MODULE: AI Runtime Selection
 --- DESCRIPTION:
 --- Owns what happens when the user selects a local AI backend whose runtime
---- may be absent. Ollama is always Ergopti's own pinned runtime: reused when
+--- may be absent. Ollama is always the app's own pinned runtime: reused when
 --- installed, otherwise installed once the user accepts, never silently. A
 --- user's own Ollama is never used. MLX is provisioned by its own selection.
 ---
@@ -92,10 +92,10 @@ local function migration_idle()
 	return manager_ok == true and manager_idle == true
 end
 
---- Selects Ollama: Ergopti's own pinned runtime, installed on consent. A user's
+--- Selects Ollama: the app's own pinned runtime, installed on consent. A user's
 --- own Ollama is never selected, reused, stopped or modified, whether or not it
 --- is installed and running (maintainer decision, issue #104); it keeps its
---- port and Ergopti's daemon listens on its own (llm_ollama_owned_port).
+--- port and the app's daemon listens on its own (llm_ollama_owned_port).
 --- @param on_complete function|nil Terminal provisioning callback.
 --- @param opts table|nil { is_current = fn } live selection predicate;
 ---   { install_consented = true } when the user already pressed an install
@@ -103,7 +103,7 @@ end
 --- @return boolean accepted
 function M.select_ollama(on_complete, opts)
 	-- runtime_available() answers through the resolver, which names only
-	-- Ergopti's own runtime.
+	-- the app's own runtime.
 	if ollama_deps().runtime_available() then
 		return ollama_deps().check_and_install_deps(on_complete) == true
 	end
@@ -132,7 +132,7 @@ function M.select_ollama(on_complete, opts)
 	local consented = type(opts) == "table" and opts.install_consented == true
 	local shown, selected = true, install_label
 	if consented then
-		Logger.info(LOG, "Installing Ergopti's own Ollama %s: the install button was the user's choice.",
+		Logger.info(LOG, "Installing the app's own Ollama %s: the install button was the user's choice.",
 			OllamaBinary.pinned_version())
 	else
 		shown, selected = pcall(dialogs().block_alert,
@@ -159,7 +159,7 @@ end
 
 --- The install button of the error that says Ollama does not answer
 --- (unreachable_backend_offer): that press is the user's choice to install
---- Ergopti's own Ollama, so it is not asked again. An installed one is reused.
+--- the app's own Ollama, so it is not asked again. An installed one is reused.
 --- @param on_complete function|nil Receives the terminal result.
 --- @return boolean accepted
 function M.install_ollama(on_complete)

@@ -6,7 +6,7 @@
 --- One install shown in the shared download page under an install kind
 --- (python_install, ollama_install): the bytes its download received, its
 --- current step and its outcome. The page words the bytes
---- (_shared/ui/transfer_progress.js), so an install looks the same as on the
+--- (common/ui/transfer_progress.js), so an install looks the same as on the
 --- other systems.
 ---
 --- FEATURES & RATIONALE:

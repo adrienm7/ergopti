@@ -206,11 +206,13 @@ async function askHost(host, lines, names) {
  * @param {string} data The data folder of the host.
  * @param {string} words The folder of its downloaded words.
  * @param {string|null} host The host's executable, or null.
+ * @param {boolean} alone Whether the host is asked without the interpreters.
  * @returns {Promise<string[]>} Who answered.
  */
-async function askEveryone(steps, data, words, host) {
+async function askEveryone(steps, data, words, host, alone) {
 	const input = `${steps.map(({ ask }) => ask).join('\n')}\n`;
-	const askers = LUA_ENGINES.map((engine) => ({ name: engine.name, command: luaCommand(engine) }))
+	const askers = (alone ? [] : LUA_ENGINES)
+		.map((engine) => ({ name: engine.name, command: luaCommand(engine) }))
 		.filter(({ command }) => command)
 		.map(({ name, command }) => ({
 			name,
@@ -230,7 +232,7 @@ async function askEveryone(steps, data, words, host) {
 	// Windows runs the host, macOS and Linux the interpreters: CI has them where its drivers do.
 	const interpreters = askers.length;
 	assert.ok(
-		interpreters === LUA_ENGINES.length || !process.env.CI || process.platform === 'win32',
+		alone || interpreters === LUA_ENGINES.length || !process.env.CI || process.platform === 'win32',
 		'word engine host: CI needs Lua 5.4 and LuaJIT'
 	);
 	for (const { name, run } of askers) {
@@ -252,10 +254,11 @@ function hostVectors() {
 /**
  * Asks the requests of word_host_vectors.json, the catalog as the data folder.
  * @param {string|null} host The host's executable, or null.
+ * @param {boolean} alone Whether the host is asked without the interpreters.
  * @returns {Promise<string[]>} Who answered.
  */
-function checkHostVectors(host) {
-	return askEveryone(hostVectors(), CATALOG, CATALOG, host);
+function checkHostVectors(host, alone) {
+	return askEveryone(hostVectors(), CATALOG, CATALOG, host, alone);
 }
 
 /**
@@ -266,13 +269,16 @@ function checkHostVectors(host) {
  */
 function shippedSteps(packedName) {
 	const listed = JSON.parse(fs.readFileSync(path.join(SHIPPED, 'word_downloads.json'), 'utf8'));
-	const offered = listed.languages.flatMap(({ code, asset, bytes, sha256 }) => [
-		code,
-		listed.release_download.replace('{tag}', 'v1.2.3').replace('{asset}', asset),
-		String(bytes),
-		sha256,
-		`words-${code}-${sha256.slice(0, 16)}.gz`
-	]);
+	// An offer is one field: its own tabs are written « \\t ».
+	const offered = listed.languages.map(({ code, asset, bytes, sha256 }) =>
+		[
+			code,
+			listed.release_download.replace('{tag}', 'v1.2.3').replace('{asset}', asset),
+			String(bytes),
+			sha256,
+			`words-${code}-${sha256.slice(0, 16)}.gz`
+		].join('\\t')
+	);
 	const steps = hostVectors().flatMap((step) => {
 		if (step.ask.startsWith('open\t'))
 			return [
@@ -333,9 +339,10 @@ function shippedSteps(packedName) {
  * Asks what the Windows driver does, over the data it ships and a folder of downloaded words of its own: every answer
  * is the one of the catalog's files. A file cut short is refused.
  * @param {string|null} host The host's executable, or null.
+ * @param {boolean} alone Whether the host is asked without the interpreters.
  * @returns {Promise<string[]>} Who answered.
  */
-async function checkPackedVectors(host) {
+async function checkPackedVectors(host, alone) {
 	const words = fs.mkdtempSync(path.join(os.tmpdir(), 'words-packed-'));
 	try {
 		const packed = publishedWords.packedWords('fr');
@@ -343,7 +350,7 @@ async function checkPackedVectors(host) {
 		fs.writeFileSync(path.join(words, name), packed);
 		const cut = zlib.gzipSync(zlib.gunzipSync(packed).subarray(0, 4096));
 		fs.writeFileSync(path.join(words, 'words-fr-cut.gz'), cut);
-		return await askEveryone(shippedSteps(name), SHIPPED, words, host);
+		return await askEveryone(shippedSteps(name), SHIPPED, words, host, alone);
 	} finally {
 		fs.rmSync(words, { recursive: true, force: true });
 	}

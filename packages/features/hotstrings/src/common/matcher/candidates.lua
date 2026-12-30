@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/candidates.lua
+--- common/hotstrings/engine/matcher/candidates.lua
 
 --- ==============================================================================
 --- MODULE: What the Preview Bubble Offers (shared)
@@ -42,7 +42,7 @@ local function row(mapping, eff, fires)
 		-- which has carried is_private all along — and the layer that most
 		-- needs to know a value is a secret is the one that puts it on screen.
 		-- `field` names the personal_info.toml field a value was built from,
-		-- and is nil for everything else; _shared/hotstrings/data/personal_info/
+		-- and is nil for everything else; common/hotstrings/data/personal_info/
 		-- fields.toml says which of those are masked in a preview.
 		is_private  = mapping.is_private,
 		field       = mapping.field,

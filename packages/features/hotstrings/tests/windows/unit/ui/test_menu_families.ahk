@@ -25,6 +25,7 @@
 _HMF_WithMenu(Body) {
 	global Features, SubMenus, HotstringCategoriesStd, HotstringCategoriesErgopti, _HotstringBoundSources, _HS_GrandTotalCache
 	global _HS_GrandTotalReadOwner, _TomlCountCache, ScriptInformation, _LegacyTopCategoryMap, _PersonalExtTree, _HS_PreScanPersonalCacheLoaded
+	global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens, _MenuDispatchCheckedFns, _MenuDispatchClickSequences, _MenuDispatchOwnerHandles
 	global _ExtTotalPersonalCounterGlobal, _ParseExtTomlSectionsCache, _HS_ExtensionsCacheLoaded, _HS_ExtensionsCache, _HotstringExtensionPacks, _V1CatToV2CatMap
 	Names := ["Features", "SubMenus", "HotstringCategoriesStd", "HotstringCategoriesErgopti", "_HotstringBoundSources", "_HS_GrandTotalCache",
 		"_HS_GrandTotalReadOwner", "_TomlCountCache", "ScriptInformation", "_LegacyTopCategoryMap", "_PersonalExtTree", "_HS_PreScanPersonalCacheLoaded",
@@ -34,6 +35,11 @@ _HMF_WithMenu(Body) {
 	for Name in Names
 		try Saved[Name] := %Name%
 	Counter := _ExtTotalPersonalCounterGlobal.value
+	; The rows other tests left are dead: the first menu given back would sweep them too.
+	Rows := ["_MenuDispatchCallbacks", "_MenuDispatchLastFire", "_MenuDispatchTokens", "_MenuDispatchCheckedFns",
+		"_MenuDispatchClickSequences", "_MenuDispatchOwnerHandles"]
+	for Name in Rows
+		Saved[Name] := %Name%, %Name% := Map()
 	try return Body.Call()
 	finally {
 		for Name, Value in Saved

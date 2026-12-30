@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # apps/ergoptia/src/linux/install.sh
 #
-# Standalone installer for the Ergopti hotstring expansion daemon.
+# Standalone installer for the Ergoptia hotstring expansion daemon.
 #
 # Designed for users who prefer not to use a package manager (.deb/.rpm).
 # Installs to the XDG user directories (~/.local/) so no root is required
@@ -44,30 +44,40 @@ IFS= read -r -d '' SCRIPT_DIR < <(CDPATH= cd -Pe -- "$SCRIPT_PARENT" && printf '
 # This script runs from TWO layouts, and assuming one of them was a bug:
 #
 #   CHECKOUT  apps/ergoptia/src/linux/install.sh — the script sits INSIDE the
-#             driver, and _shared is its parent's child.
+#             driver, and common is its parent's child.
 #   TARBALL   <unpacked>/install.sh — build-linux-driver.sh copies it to the
-#             bundle ROOT, beside linux/ and _shared/.
+#             bundle ROOT, beside linux/ and common/.
 #
 # It only ever computed the checkout's shape, so on the release tarball — the
 # download the notes send every distribution the .deb and .rpm do not cover —
 # SRC_SHARED pointed one level above the unpack directory and the install died
-# with "cp: cannot stat '.../_shared/.'". Probing is what tells them apart;
+# with "cp: cannot stat '.../common/.'". Probing is what tells them apart;
 # counting levels cannot.
-if [ -d "${SCRIPT_DIR}/linux" ] && [ -d "${SCRIPT_DIR}/_shared" ]; then
+# The shared tree's name differs between the two (core/fs/engine/common_folder.sh).
+if [ -f "${SCRIPT_DIR}/linux/core/fs/engine/common_folder.sh" ]; then
+	# shellcheck source=core/fs/engine/common_folder.sh
+	. "${SCRIPT_DIR}/linux/core/fs/engine/common_folder.sh"
+else
+	# shellcheck source=core/fs/engine/common_folder.sh
+	. "${SCRIPT_DIR}/core/fs/engine/common_folder.sh"
+fi
+if [ -d "${SCRIPT_DIR}/linux" ] && [ -d "${SCRIPT_DIR}/${ERGOPTI_COMMON_PACKAGE}" ]; then
 	SRC_DRIVER="${SCRIPT_DIR}/linux"
 	DRIVERS_ROOT="${SCRIPT_DIR}"
+	SRC_COMMON_NAME="${ERGOPTI_COMMON_PACKAGE}"
 else
 	SRC_DRIVER="${SCRIPT_DIR}"
 	DRIVERS_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd -P)"
+	SRC_COMMON_NAME="${ERGOPTI_COMMON_CHECKOUT}"
 fi
 
 # The sentences this script prints, in the user's language (install/messages.sh).
 # shellcheck source=install/messages.sh
 source "${SRC_DRIVER}/install/messages.sh"
 
-# The external hosts are declared once, in _shared/core/text/data/identifiers.json. Both
-# layouts carry the generated shell copy in the _shared tree beside the driver.
-. "${DRIVERS_ROOT}/_shared/core/text/data/identifiers.sh"
+# The external hosts are declared once, in common/core/text/data/identifiers.json. Both
+# layouts carry the generated shell copy in the common tree beside the driver.
+. "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/data/identifiers.sh"
 
 # A release tarball carries the private runtime prefix every package runs
 # (linux/runtime: LuaJIT, luv, luafilesystem, luaposix, curl, sqlite3, openssl,
@@ -302,12 +312,12 @@ if $INSTALL_SERVICE && ! $SETUP_PERMS_ONLY; then
 	done
 fi
 
-# Single source of truth for the shared-tree location, both the repo source and
-# the install destination. A future rename of the _shared/ tree only needs editing these
-# two lines (and they must stay in sync with the daemon's runtime resolution in
-# ergopti_hotstrings.lua, which expects the installed dir to be a sibling).
-SRC_SHARED="${DRIVERS_ROOT}/_shared"
-DEST_SHARED="${LIB_DIR}/_shared"
+# The shared tree's source and its install destination. Their names come from
+# core/fs/engine/common_folder.sh, which the daemon's own resolution reads too
+# (core/fs/engine/common_folder.lua, the same two names): the installed tree
+# keeps the package name, a sibling of the driver.
+SRC_SHARED="${DRIVERS_ROOT}/${SRC_COMMON_NAME}"
+DEST_SHARED="${LIB_DIR}/${ERGOPTI_COMMON_PACKAGE}"
 case "$SRC_DRIVER$SRC_SHARED${ERGOPTI_RUNTIME_PREFIX:-}" in
 	*[\;\?]*)
 		export ERGOPTI_LITERAL_DRIVER_ROOT="$SRC_DRIVER"
@@ -1286,7 +1296,7 @@ migrate_canonical_packs \
 
 # Copy driver Lua sources. SRC_DRIVER, not SCRIPT_DIR: from the release tarball
 # this script sits BESIDE the driver rather than inside it, so SCRIPT_DIR would
-# nest linux/, _shared/ and bin/ inside LIB_DIR/linux/.
+# nest linux/, common/ and bin/ inside LIB_DIR/linux/.
 # Exclude the canonical generated backend from the source copy. Checkout-local
 # fixture .so bytes can never be staged even briefly; only the freshly compiled
 # output (or release-bundle artifact) below supplies this exact destination.
@@ -1445,7 +1455,7 @@ prune_retired_payload() {
 			return 1
 		fi
 		case "$relative" in
-			linux/*|_shared/*) ;;
+			linux/*|"${ERGOPTI_COMMON_PACKAGE}"/*) ;;
 			*) continue ;;
 		esac
 		case "/$relative/" in
@@ -1664,7 +1674,7 @@ fi
 
 
 # GNOME and KDE tell a Wayland client nothing about the focused window; the
-# Ergopti Shell extension and KWin script, installed and enabled here for the
+# Ergoptia Shell extension and KWin script, installed and enabled here for the
 # running desktop, report it to the daemon. launch.sh refreshes them at every
 # start, which is how package installs get them too.
 echo ""

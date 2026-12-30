@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: GIF Search (Linux)
 --- DESCRIPTION:
---- Presents the shared page of the GIF search (_shared/ui/gif_search) and gives its
+--- Presents the shared page of the GIF search (common/ui/gif_search) and gives its
 --- session (keyboard/engine/gifs/session.lua) what Linux has: the Secret Service for the
 --- keys, the managed network client, the clipboard and the browser of the desktop.
 --- ==============================================================================

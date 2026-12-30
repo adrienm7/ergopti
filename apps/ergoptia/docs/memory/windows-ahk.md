@@ -453,7 +453,7 @@ logs after readiness.
 
 The isolated startup fixture still installs the real native keyboard owner:
 private code and configuration paths do not isolate desktop hooks. Receive it
-with one active Ergopti driver; another driver must not be assumed harmless
+with one active Ergoptia driver; another driver must not be assumed harmless
 because the fixture lives under `%TEMP%`.
 
 AHK v2's `Func` is a class, not the v1 string resolver: `Func("Callback")`
@@ -812,9 +812,11 @@ slowness is not the cause: beside 14 busy loops on 4 cores, six reloads still to
 quarter of the deadline.
 Nothing
 the script runs comes early enough, `BootHotkeyWindowOpen` included, and a relaunch from
-the first statement cannot help a process Windows has ended. Action: create these
-hotkeys from the script (about 740 today). A harness that reads only the exit code
-counts a dead start as a good one: have the script write that it still runs. To see it
+the first statement cannot help a process Windows has ended. The cure is to
+create these hotkeys from the script (about 740 today). Decided on 2026-12-29: measure on a
+real PC first (`start_under_typing` in `TODO-tests-windows.md`), change no code before.
+Action: have a harness ask the script whether it still runs, since a
+dead start also exits with 0. To see it
 again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for « ignoring
 exception ».
 
@@ -1959,8 +1961,8 @@ literal file name, root-anchored concatenation (`_SharedDir . "\x"`, runtime
 parts as patterns), listed directory, page src/href closure and data-file path
 ships. It cannot see a path assembled from data it does not model, such as a
 helper joining folder names read from JSON. Action: before a new Windows read
-of a file under an excluded group (`_shared/core`, `_shared/modules/**/*.js`,
-`_shared/tray/data`, documentation, test vectors), move it out of the exclusion;
+of a file under an excluded group (`common/core`, `common/modules/**/*.js`,
+`common/tray/data`, documentation, test vectors), move it out of the exclusion;
 build such paths from a literal the gate can see.
 
 ### project-ahk-unreadable-config-persists-defaults

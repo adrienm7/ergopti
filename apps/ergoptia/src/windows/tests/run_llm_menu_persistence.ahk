@@ -36,6 +36,7 @@ global _LogsDir := _ConfigDir . "logs\"
 #Include ../core/text/engine/toml/loader.ahk
 #Include ../core/text/engine/toml/config_loader.ahk
 #Include ../menu/engine/manifest_reader.ahk
+#Include ../menu/engine/manifest.ahk
 #Include ../core/lifecycle/engine/master_gates.ahk
 #Include ../hotstrings/engine/catalogue/cache.ahk
 #Include ../settings/engine/migration/transition.ahk

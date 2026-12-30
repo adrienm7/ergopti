@@ -89,6 +89,20 @@ const PEN = {
 	first: { bias: [0.5, 1], scales: [2, 3], weights: Buffer.from([1, 2]).toString('base64') },
 	second: { bias: [4], scales: [5], weights: Buffer.from([3]).toString('base64') }
 };
+/** Two codes of braille, and a reader that says what it was given: the code, its contractions, a likelihood, the cells. */
+const BRAILLE_WORDS = `module.exports = {
+	FILES: { xx: 'braille_xx', xx_contracted: 'braille_xx_contracted' },
+	CASES: { xx_contracted: { likely: { one: 4 }, cells: [['1 2', 'one'], ['0', '']] } },
+	BrailleWords: class {
+		constructor(base, more, weigh) {
+			this.said = [base.id, more.id, weigh ? weigh('one') + weigh('none') : 'unread'];
+		}
+		read(cells) {
+			return cells[0] === '0' ? null : [...this.said, cells.length].join(' ');
+		}
+	}
+};
+`;
 /** How long the Shift of one letter waits for it, in the time of the played keys. */
 const ONE_SHOT_MS = 2000;
 /** An engine that answers with what it was asked, then with one event of each other kind. */
@@ -154,6 +168,9 @@ const STYLE = {
 	...{ file: 'flat.ttf', bytes: 12, sha256: 'abc', share: 90 }
 };
 
+/** Two emojis: « le » stands in both names of the first, « feu » is a name, a word of one and a keyword. */
+const EMOJI_NAMES = 'le feu;le le|feu flamme feu\nfeu;blue|\n';
+
 const item = (trigger, output, more = {}) => ({
 	trigger,
 	output,
@@ -162,6 +179,13 @@ const item = (trigger, output, more = {}) => ({
 	expand: 'end',
 	...more
 });
+
+/** The codes of braille and what reads them. */
+function plantBraille(plant, json) {
+	plant(`${CODEGEN_ID}/touch-keyboard/braille-words.cjs`, BRAILLE_WORDS);
+	json(`${TOUCH}/braille_xx.json`, { _comment: 'where it comes from', id: 'letters' });
+	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
+}
 
 /**
  * A sandbox with the data make-assets.mjs reads.
@@ -179,6 +203,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
 	json(`${TOUCH}/pen.json`, PEN);
+	plantBraille(plant, json);
 	json(`${TOUCH}/boards/board-one.json`, BOARD);
 	json(`${TOUCH}/boards/other.json`, { id: 'not a board' });
 
@@ -216,8 +241,9 @@ function assetsSandbox({ offered, presets, families, data }) {
 		json(`${HOTSTRINGS}/_generated/web/catalogue/${id}-file.json`, { items });
 
 	plantSharedData(plant, offered);
-	for (const name of ['list', 'words', 'license'])
+	for (const name of ['list', 'license'])
 		plant(`${TOUCH}/emoji/${name}.txt`, `content of emoji ${name}\n`);
+	plant(`${TOUCH}/emoji/words.txt`, EMOJI_NAMES);
 	plant(
 		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
@@ -239,7 +265,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
 	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
 	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
-	plant(`${CATALOG}/languages/context.toml`, 'weight = 1\n');
+	plant(`${CATALOG}/languages/context.toml`, '# What weighs.\n\nweight = 1\nsign = "#"\n');
 
 	const make = (env) => box.node([toolSource('make-assets.mjs')], env);
 	const asset = (file) => box.read(`${APP}/out/assets/${file}`);
@@ -248,5 +274,5 @@ function assetsSandbox({ offered, presets, families, data }) {
 
 module.exports = {
 	...{ assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES },
-	...{ ONE_SHOT_MS, SHARED_ID, STYLE }
+	...{ ONE_SHOT_MS, SHARED_ID, STYLE, TOUCH }
 };

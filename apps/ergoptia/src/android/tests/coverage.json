@@ -8,12 +8,16 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 97.4,
-	"branches": 92.4,
+	"lines": 97.7,
+	"branches": 92.6,
 	"classes": {
 		"Act": {
 			"lines": 100,
 			"branches": 100
+		},
+		"Actions": {
+			"lines": 96,
+			"branches": 96.4
 		},
 		"Aims": {
 			"lines": 100,
@@ -37,11 +41,19 @@
 		},
 		"Backup": {
 			"lines": 100,
-			"branches": 98.1
+			"branches": 98.3
+		},
+		"BackupPage": {
+			"lines": 97.1,
+			"branches": 92.5
 		},
 		"Big": {
 			"lines": 100,
-			"branches": 94.5
+			"branches": 96.4
+		},
+		"Binding": {
+			"lines": 100,
+			"branches": 100
 		},
 		"Board": {
 			"lines": 98.4,
@@ -55,6 +67,10 @@
 			"lines": 91.1,
 			"branches": 91
 		},
+		"Bound": {
+			"lines": 100,
+			"branches": 97.5
+		},
 		"Braille": {
 			"lines": 100,
 			"branches": 86.8
@@ -63,6 +79,10 @@
 			"lines": 100,
 			"branches": 100
 		},
+		"CapsWord": {
+			"lines": 100,
+			"branches": 91.7
+		},
 		"Captures": {
 			"lines": 100,
 			"branches": 100
@@ -70,6 +90,10 @@
 		"Center": {
 			"lines": 97.8,
 			"branches": 95.3
+		},
+		"Changes": {
+			"lines": 93.8,
+			"branches": 94.8
 		},
 		"Chooser": {
 			"lines": 100,
@@ -80,8 +104,8 @@
 			"branches": 83.3
 		},
 		"Clavier": {
-			"lines": 99.2,
-			"branches": 92.5
+			"lines": 99.3,
+			"branches": 92.9
 		},
 		"ClipApps": {
 			"lines": 85.1,
@@ -163,20 +187,32 @@
 			"lines": 100,
 			"branches": 100
 		},
+		"Dances": {
+			"lines": 95.9,
+			"branches": 82.8
+		},
+		"Dates": {
+			"lines": 100,
+			"branches": 90
+		},
 		"Dialogues": {
-			"lines": 96.6,
-			"branches": 94.8
+			"lines": 96.7,
+			"branches": 95
+		},
+		"Dictated": {
+			"lines": 100,
+			"branches": 89
 		},
 		"Dictee": {
-			"lines": 93.2,
-			"branches": 93.3
+			"lines": 94.3,
+			"branches": 95.2
 		},
 		"Distant": {
 			"lines": 100,
 			"branches": 100
 		},
 		"Downloads": {
-			"lines": 97.1,
+			"lines": 97.2,
 			"branches": 95
 		},
 		"Drawn": {
@@ -191,16 +227,20 @@
 			"lines": 97,
 			"branches": 97
 		},
+		"EmojiNames": {
+			"lines": 100,
+			"branches": 100
+		},
 		"EmojiRows": {
 			"lines": 99.1,
 			"branches": 91.2
 		},
 		"Emojis": {
-			"lines": 94.4,
-			"branches": 80.4
+			"lines": 94.6,
+			"branches": 82.8
 		},
 		"EmojiStyle": {
-			"lines": 94.7,
+			"lines": 94.8,
 			"branches": 86.6
 		},
 		"EmojiStyles": {
@@ -219,9 +259,33 @@
 			"lines": 100,
 			"branches": 89.5
 		},
+		"Eraser": {
+			"lines": 100,
+			"branches": 91.1
+		},
+		"Event": {
+			"lines": 100,
+			"branches": 100
+		},
 		"Extras": {
 			"lines": 96.7,
 			"branches": 87.1
+		},
+		"Feel": {
+			"lines": 100,
+			"branches": 95
+		},
+		"FeelRows": {
+			"lines": 100,
+			"branches": 83.3
+		},
+		"FieldKeys": {
+			"lines": 100,
+			"branches": 94
+		},
+		"Finder": {
+			"lines": 100,
+			"branches": 93.6
 		},
 		"Fit": {
 			"lines": 100,
@@ -232,8 +296,8 @@
 			"branches": 50
 		},
 		"Fond": {
-			"lines": 86.3,
-			"branches": 70.8
+			"lines": 87,
+			"branches": 72.2
 		},
 		"Forget": {
 			"lines": 100,
@@ -253,11 +317,19 @@
 		},
 		"Glide": {
 			"lines": 100,
-			"branches": 97.9
+			"branches": 98
 		},
 		"Guess": {
 			"lines": 100,
 			"branches": 89.3
+		},
+		"Held": {
+			"lines": 89.2,
+			"branches": 97.7
+		},
+		"HeldPage": {
+			"lines": 100,
+			"branches": 88.1
 		},
 		"HeldUses": {
 			"lines": 100,
@@ -267,7 +339,19 @@
 			"lines": 100,
 			"branches": 89.3
 		},
+		"HomeKeys": {
+			"lines": 96,
+			"branches": 83.3
+		},
+		"HomeRow": {
+			"lines": 99.5,
+			"branches": 91.5
+		},
 		"Homophones": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Host": {
 			"lines": 100,
 			"branches": 100
 		},
@@ -283,9 +367,13 @@
 			"lines": 100,
 			"branches": 62.5
 		},
+		"Keyboards": {
+			"lines": 100,
+			"branches": 88.9
+		},
 		"KeyboardView": {
-			"lines": 97.3,
-			"branches": 91.3
+			"lines": 97.8,
+			"branches": 91.6
 		},
 		"Keylayout": {
 			"lines": 97.4,
@@ -299,9 +387,13 @@
 			"lines": 100,
 			"branches": 94.9
 		},
+		"KeyShape": {
+			"lines": 100,
+			"branches": 100
+		},
 		"Known": {
 			"lines": 99.4,
-			"branches": 92.1
+			"branches": 97
 		},
 		"LanguageRows": {
 			"lines": 100,
@@ -312,15 +404,15 @@
 			"branches": 88.3
 		},
 		"Layers": {
-			"lines": 89.5,
+			"lines": 90,
 			"branches": 78.1
 		},
 		"Layout": {
 			"lines": 100,
-			"branches": 97.6
+			"branches": 100
 		},
 		"Learned": {
-			"lines": 95.8,
+			"lines": 96,
 			"branches": 93.8
 		},
 		"LearnedAddresses": {
@@ -333,7 +425,7 @@
 		},
 		"LearnedHost": {
 			"lines": 100,
-			"branches": 95.7
+			"branches": 95.8
 		},
 		"Lecture": {
 			"lines": 100,
@@ -345,10 +437,22 @@
 		},
 		"Letters": {
 			"lines": 98.5,
-			"branches": 95.1
+			"branches": 95.5
+		},
+		"Loop": {
+			"lines": 100,
+			"branches": 95.5
+		},
+		"LoopFace": {
+			"lines": 100,
+			"branches": 85.7
+		},
+		"Loops": {
+			"lines": 100,
+			"branches": 92.3
 		},
 		"Lying": {
-			"lines": 70,
+			"lines": 75.7,
 			"branches": 100
 		},
 		"Mails": {
@@ -379,9 +483,33 @@
 			"lines": 100,
 			"branches": 100
 		},
+		"Motion": {
+			"lines": 100,
+			"branches": 96.7
+		},
 		"Names": {
 			"lines": 100,
 			"branches": 93.1
+		},
+		"Navigation": {
+			"lines": 100,
+			"branches": 95.2
+		},
+		"Offline": {
+			"lines": 100,
+			"branches": 91.7
+		},
+		"OneShot": {
+			"lines": 97.7,
+			"branches": 77.5
+		},
+		"Opening": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Output": {
+			"lines": 100,
+			"branches": 95
 		},
 		"Packs": {
 			"lines": 92.6,
@@ -401,7 +529,11 @@
 		},
 		"Palette": {
 			"lines": 100,
-			"branches": 97.1
+			"branches": 97.3
+		},
+		"Palm": {
+			"lines": 100,
+			"branches": 100
 		},
 		"Partage": {
 			"lines": 100,
@@ -415,9 +547,21 @@
 			"lines": 100,
 			"branches": 86.7
 		},
+		"Physical": {
+			"lines": 98.6,
+			"branches": 93.1
+		},
+		"PhysicalPage": {
+			"lines": 97.7,
+			"branches": 90.9
+		},
+		"Places": {
+			"lines": 100,
+			"branches": 90.4
+		},
 		"Practice": {
-			"lines": 88.6,
-			"branches": 86.7
+			"lines": 88.7,
+			"branches": 87.1
 		},
 		"Predictor": {
 			"lines": 98.7,
@@ -431,13 +575,21 @@
 			"lines": 100,
 			"branches": 100
 		},
+		"Profiles": {
+			"lines": 100,
+			"branches": 100
+		},
 		"Region": {
 			"lines": 100,
 			"branches": 96.7
 		},
 		"Reglages": {
-			"lines": 97.2,
-			"branches": 91.4
+			"lines": 97.3,
+			"branches": 92.9
+		},
+		"Roles": {
+			"lines": 100,
+			"branches": 96.6
 		},
 		"Rows": {
 			"lines": 98.8,
@@ -459,6 +611,10 @@
 			"lines": 84.2,
 			"branches": 80
 		},
+		"SearchBox": {
+			"lines": 100,
+			"branches": 87.5
+		},
 		"Selected": {
 			"lines": 100,
 			"branches": 82.5
@@ -471,9 +627,21 @@
 			"lines": 94.7,
 			"branches": 100
 		},
+		"Sorted": {
+			"lines": 98.3,
+			"branches": 82.2
+		},
+		"Sounds": {
+			"lines": 92.4,
+			"branches": 87
+		},
 		"Sparing": {
 			"lines": 100,
 			"branches": 92.9
+		},
+		"Speech": {
+			"lines": 100,
+			"branches": 75.9
 		},
 		"Speller": {
 			"lines": 100,
@@ -481,7 +649,7 @@
 		},
 		"Spoken": {
 			"lines": 100,
-			"branches": 90.3
+			"branches": 95.1
 		},
 		"Stage": {
 			"lines": 98.6,
@@ -495,13 +663,21 @@
 			"lines": 95,
 			"branches": 100
 		},
+		"Stats": {
+			"lines": 100,
+			"branches": 90.5
+		},
+		"StatsPage": {
+			"lines": 100,
+			"branches": 95.8
+		},
 		"Sticker": {
 			"lines": 99.1,
 			"branches": 88.6
 		},
 		"Store": {
-			"lines": 86.5,
-			"branches": 93.5
+			"lines": 89.4,
+			"branches": 94.2
 		},
 		"Stray": {
 			"lines": 100,
@@ -515,11 +691,55 @@
 			"lines": 100,
 			"branches": 96.5
 		},
+		"SystemLayouts": {
+			"lines": 50,
+			"branches": 100
+		},
+		"TapDance": {
+			"lines": 100,
+			"branches": 93
+		},
+		"TapHold": {
+			"lines": 97.3,
+			"branches": 91.4
+		},
+		"TapHoldData": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Taps": {
+			"lines": 98.7,
+			"branches": 85.7
+		},
+		"ThemeEditor": {
+			"lines": 98.5,
+			"branches": 100
+		},
+		"ThemePages": {
+			"lines": 100,
+			"branches": 87.5
+		},
+		"ThemeText": {
+			"lines": 100,
+			"branches": 100
+		},
+		"ThemeTile": {
+			"lines": 97,
+			"branches": 97.2
+		},
 		"Tip": {
 			"lines": 100,
 			"branches": 100
 		},
 		"Token": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Tools": {
+			"lines": 100,
+			"branches": 100
+		},
+		"TryField": {
 			"lines": 100,
 			"branches": 100
 		},
@@ -532,8 +752,12 @@
 			"branches": 75.8
 		},
 		"Ui": {
-			"lines": 98.3,
-			"branches": 94.6
+			"lines": 98.4,
+			"branches": 95.5
+		},
+		"UndoBar": {
+			"lines": 100,
+			"branches": 83.3
 		},
 		"UserWords": {
 			"lines": 77.6,
@@ -544,11 +768,15 @@
 			"branches": 71.4
 		},
 		"Vocabulary": {
-			"lines": 98.6,
+			"lines": 99.6,
 			"branches": 97
 		},
+		"Walk": {
+			"lines": 96.2,
+			"branches": 89.3
+		},
 		"Way": {
-			"lines": 95.7,
+			"lines": 96.2,
 			"branches": 96.7
 		},
 		"Web": {
@@ -561,7 +789,15 @@
 		},
 		"Words": {
 			"lines": 100,
-			"branches": 97.7
+			"branches": 97.8
+		},
+		"WordsPage": {
+			"lines": 98.7,
+			"branches": 93.9
+		},
+		"Worn": {
+			"lines": 78.8,
+			"branches": 93.8
 		},
 		"Wrap": {
 			"lines": 100,

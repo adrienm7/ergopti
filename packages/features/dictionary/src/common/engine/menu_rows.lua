@@ -1,11 +1,11 @@
---- _shared/dictionary/engine/menu_rows.lua
+--- common/dictionary/engine/menu_rows.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows (Shared)
 --- DESCRIPTION:
 --- The switches and the choices of the dictionary group, and the row data macOS and
 --- Linux draw for the `hotstring_dictionary_languages` list row of
---- _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
+--- common/menu/data/menu.toml: « Langues du dictionnaire » with a
 --- checkbox per shipped dictionary, then « Désactiver dans <application> » for
 --- the window in front, and between them the languages that wait for their words.
 --- Windows builds the same rows in
@@ -47,6 +47,16 @@ function M.toggled(list, value)
 	return out
 end
 
+--- Copies into the group's own context the parts `build` adds rows to, so that no other menu sees them.
+--- @param own table The context of the group, filled in place.
+--- @param menu table The context of the whole menu.
+function M.own_parts(own, menu)
+	for _, part in ipairs({ "feature_rows", "commands", "state_getters" }) do
+		own[part] = {}
+		for key, value in pairs(menu[part] or {}) do own[part][key] = value end
+	end
+end
+
 --- The switches of the group, each a `feature` row of the manifest.
 M.SWITCHES = { "correct_send", "grammar", "completion", "learn", "learn_next", "words_mild" }
 --- Its choices, each a `choice` row whose command is the row's id, with the setting it writes and the
@@ -58,7 +68,7 @@ M.WIRING = {
 	{ id = COMMAND.DICTIONARY_WORDS_BOLD, setting = "words_bold", path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD },
 }
 
---- Gives the group's rows their data (ctx of _shared/menu/engine/renderer.lua): the manifest decides that each row
+--- Gives the group's rows their data (ctx of common/menu/engine/renderer.lua): the manifest decides that each row
 --- exists and where it hangs, this only says what it shows and what it does.
 --- @param ctx table { feature_rows, commands, state_getters }, filled in place.
 --- @param opts table { t, paths = switch name -> path, value = function(name) -> the value in force,

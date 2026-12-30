@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
 $NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
-$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\_shared'
+$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\common'
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 if (Test-Path -LiteralPath $BuildRoot) { Remove-Item -LiteralPath $BuildRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
@@ -173,8 +173,10 @@ function Confirm-LuaHost {
 
 Confirm-LuaHost 'ergopti_lua_export' $Fingerprint
 Confirm-LuaHost 'words_host' $WordFingerprint
-# The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded.
-Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
+# The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded. It is
+# asked alone: the job that builds the application installs no npm package.
+Invoke-LuaExportBuildCommand 'node' @((Join-Path (Split-Path $PSScriptRoot -Parent) 'test/test-word-engine-host.cjs'),
+	'--host', (Join-Path $BuildRoot 'words_host.exe'), '--host-alone')
 if ($Publish) {
 	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
 	foreach ($Name in @('ergopti_lua_export', 'words_host')) {
