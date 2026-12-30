@@ -1551,7 +1551,6 @@
 			"source": "var completed = false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 2,
 			"reason": "When a check throws, every stored property has its value, so deinit runs as init ends and calls the same closeDescriptors(), which does its work once. Nothing of the program runs between this defer and that deinit, and its answer is used by neither."
 		},
 		{
