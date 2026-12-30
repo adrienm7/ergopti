@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Miejsca",
 	"layout_analysis.analysers.ranks_caption": "Miejsce, jakie każdy analizator daje dotąd ocenionym układom, 1 dla najlepszego; im ciemniejsza komórka, tym lepsze miejsce.",
 	"layout_editor.board.dead_key": "klawisz martwy {name}",
+	"layout_editor.board.differs": "inaczej w systemie {systems}",
 	"layout_editor.board.disabled": "wyłączony",
 	"layout_editor.board.position": "rząd {row}, klawisz {column}",
 	"layout_editor.board.hold": "Przy­trzymaj",

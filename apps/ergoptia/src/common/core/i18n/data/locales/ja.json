@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "順位",
 	"layout_analysis.analysers.ranks_caption": "これまでに評価した配列への各分析ツールの順位（最良が1）。セルが濃いほど順位が上です。",
 	"layout_editor.board.dead_key": "デッドキー {name}",
+	"layout_editor.board.differs": "{systems} では異なる",
 	"layout_editor.board.disabled": "無効",
 	"layout_editor.board.position": "{row} 段目、{column} 番目のキー",
 	"layout_editor.board.hold": "押し続ける",

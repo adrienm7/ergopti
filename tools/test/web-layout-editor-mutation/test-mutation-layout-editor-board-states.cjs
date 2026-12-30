@@ -68,8 +68,8 @@ test('each kind of key has its own looks, name, tooltip and legend', async () =>
 	await page.selectKey('KeyA');
 	assert.deepEqual(drawn(page, 'KeyA'), [
 		'le-mapped le-selected',
-		'a: row 3, key 2. Base a, nav n',
-		'a: a',
+		'a (different on macOS, Linux): row 3, key 2. Base a, nav n',
+		'a: a (different on macOS, Linux)',
 		'text class=keyviz-legend keyviz-slot-single keyviz-kind-text keyviz-size-single "a"'
 	]);
 	assert.deepEqual(drawn(page, 'KeyB'), [
@@ -184,10 +184,40 @@ test('a key of this computer alone is shown under the board too, marked as such'
 	assert.deepEqual(drawn(page, 'KeyC'), [
 		'le-platform',
 		'c (Linux only): row 4, key 5',
-		'KeyC: c',
+		'KeyC: c (Linux only)',
 		'text class=keyviz-legend keyviz-slot-single keyviz-kind-text keyviz-size-single "c"'
 	]);
-	assert.deepEqual(texts(page, '.le-media [data-code="AudioVolumeMute"]'), ['♪× Mute q']);
+	assert.deepEqual(texts(page, '.le-media [data-code="AudioVolumeMute"]'), [
+		'♪× Mute q (Linux only)'
+	]);
+});
+
+test('from « Every OS », a key some systems map otherwise is marked and says which', async () => {
+	const page = await openSource(SOURCE);
+	const mark = (code) => {
+		const badge = page.$(`#le-board [data-code="${code}"] .keyviz-badge`);
+		return badge && badge.textContent;
+	};
+	const notes = (where) => texts(page, `${where} .le-differs`);
+	assert.deepEqual([mark('KeyA'), mark('KeyB'), mark('KeyC')], ['≠', null, '≠']);
+	assert.deepEqual(notes('.le-board-wrap'), ['≠ different on macOS, Linux']);
+	await page.selectKey('KeyB');
+	assert.deepEqual(notes('#le-inspector'), []);
+	await page.selectKey('KeyC');
+	assert.deepEqual(notes('#le-inspector'), ['≠ different on Linux']);
+	const table = page.get('#le-board-table');
+	table.open = true;
+	page.fire(table, 'toggle');
+	await page.settle();
+	const cells = texts(page, '#le-board-table td');
+	assert.ok(cells.includes('a (different on macOS, Linux)'));
+	assert.ok(cells.includes('(different on Linux)'), 'a key only another system maps');
+	page.choose('#le-scope', 'macos');
+	assert.deepEqual(
+		[mark('KeyA'), notes('#layout-editor')],
+		[null, []],
+		'one system: no comparison'
+	);
 });
 
 test('the key names follow the system edited, else this computer’s', async () => {
@@ -212,7 +242,7 @@ test('a dead key clicked is chosen for editing, not entered', async () => {
 	await page.selectKey('KeyB');
 	assert.equal(page.get('#le-kind').value, 'dead_key');
 	assert.equal(page.get('#le-board .keyviz-dead-panel').hasAttribute('hidden'), true);
-	assert.equal(drawn(page, 'KeyA')[2], 'a: a');
+	assert.equal(drawn(page, 'KeyA')[2], 'a: a (different on macOS, Linux)');
 });
 
 test('a key chosen without the focus is where the Tab key enters the board', async () => {

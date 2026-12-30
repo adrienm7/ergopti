@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Rangen",
 	"layout_analysis.analysers.ranks_caption": "De rang die elke analyser de tot nu toe beoordeelde indelingen geeft, 1 voor de beste; hoe donkerder de cel, hoe beter de rang.",
 	"layout_editor.board.dead_key": "dode toets {name}",
+	"layout_editor.board.differs": "anders op {systems}",
 	"layout_editor.board.disabled": "uitgeschakeld",
 	"layout_editor.board.position": "rij {row}, toets {column}",
 	"layout_editor.board.hold": "Vast­houden",

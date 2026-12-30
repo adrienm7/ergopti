@@ -291,7 +291,7 @@ module.exports = [
 	},
 	{
 		prefix: 'layout_editor.scope.',
-		files: [PAGE],
+		files: [PAGE, BOARD_KEYS],
 		source: 'LayoutEditorModel.PLATFORMS',
 		keys: () => ctx.keysOf('layout_editor.scope.', model('LayoutEditorModel.PLATFORMS'))
 	},

@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Posições",
 	"layout_analysis.analysers.ranks_caption": "A posição que cada analisador dá aos layouts já avaliados, 1 para o melhor; quanto mais escura a célula, melhor a posição.",
 	"layout_editor.board.dead_key": "tecla morta {name}",
+	"layout_editor.board.differs": "diferente em {systems}",
 	"layout_editor.board.disabled": "desativada",
 	"layout_editor.board.position": "fila {row}, tecla {column}",
 	"layout_editor.board.hold": "Manter",

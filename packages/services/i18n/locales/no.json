@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Plasseringer",
 	"layout_analysis.analysers.ranks_caption": "Plasseringen hver analysator gir oppsettene som er vurdert så langt, 1 for det beste; jo mørkere cellen er, desto bedre plassering.",
 	"layout_editor.board.dead_key": "død tast {name}",
+	"layout_editor.board.differs": "annerledes på {systems}",
 	"layout_editor.board.disabled": "deaktivert",
 	"layout_editor.board.position": "rad {row}, tast {column}",
 	"layout_editor.board.hold": "Hold nede",

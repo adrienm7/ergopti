@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Місця",
 	"layout_analysis.analysers.ranks_caption": "Місце, яке кожен аналізатор дає вже оціненим розкладкам, 1 — найкращій; що темніша клітинка, то вище місце.",
 	"layout_editor.board.dead_key": "мертва клавіша {name}",
+	"layout_editor.board.differs": "відрізняється в {systems}",
 	"layout_editor.board.disabled": "вимкнено",
 	"layout_editor.board.position": "ряд {row}, клавіша {column}",
 	"layout_editor.board.hold": "Утри­мувати",

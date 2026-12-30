@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Места",
 	"layout_analysis.analysers.ranks_caption": "Место, которое каждый анализатор даёт уже оценённым раскладкам, 1 — лучшей; чем темнее ячейка, тем выше место.",
 	"layout_editor.board.dead_key": "мёртвая клавиша {name}",
+	"layout_editor.board.differs": "отличается в {systems}",
 	"layout_editor.board.disabled": "отключена",
 	"layout_editor.board.position": "ряд {row}, клавиша {column}",
 	"layout_editor.board.hold": "Удер­живать",

@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Ranks",
 	"layout_analysis.analysers.ranks_caption": "Each analyzer’s rank of the layouts scored so far, 1 for its best; the darker the cell, the better the rank.",
 	"layout_editor.board.dead_key": "dead key {name}",
+	"layout_editor.board.differs": "different on {systems}",
 	"layout_editor.board.disabled": "disabled",
 	"layout_editor.board.position": "row {row}, key {column}",
 	"layout_editor.board.hold": "Hold",

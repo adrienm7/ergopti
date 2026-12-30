@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Rangs",
 	"layout_analysis.analysers.ranks_caption": "Le rang que chaque analyseur donne aux dispositions déjà évaluées, 1 pour sa meilleure ; plus la case est foncée, meilleur est le rang.",
 	"layout_editor.board.dead_key": "touche morte {name}",
+	"layout_editor.board.differs": "différent sur {systems}",
 	"layout_editor.board.disabled": "désactivée",
 	"layout_editor.board.position": "rangée {row}, touche {column}",
 	"layout_editor.board.hold": "Main­tenir",

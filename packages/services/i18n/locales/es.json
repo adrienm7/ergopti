@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Posiciones",
 	"layout_analysis.analysers.ranks_caption": "La posición que cada analizador da a las distribuciones ya puntuadas, 1 para la mejor; cuanto más oscura la celda, mejor la posición.",
 	"layout_editor.board.dead_key": "tecla muerta {name}",
+	"layout_editor.board.differs": "diferente en {systems}",
 	"layout_editor.board.disabled": "desactivada",
 	"layout_editor.board.position": "fila {row}, tecla {column}",
 	"layout_editor.board.hold": "Man­tener",

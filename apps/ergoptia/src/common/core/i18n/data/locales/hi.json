@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "रैंक",
 	"layout_analysis.analysers.ranks_caption": "अब तक आँके गए लेआउट को हर विश्लेषक की रैंक, सबसे अच्छे के लिए 1; खाना जितना गहरा, रैंक उतनी अच्छी।",
 	"layout_editor.board.dead_key": "डेड कुंजी {name}",
+	"layout_editor.board.differs": "{systems} पर अलग",
 	"layout_editor.board.disabled": "निष्क्रिय",
 	"layout_editor.board.position": "पंक्ति {row}, कुंजी {column}",
 	"layout_editor.board.hold": "दबाए रखें",

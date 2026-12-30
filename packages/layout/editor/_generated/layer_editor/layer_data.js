@@ -7,6 +7,7 @@
 // Source: apps/ergoptia/src/common/layouts/data/layer_actions.toml
 // Source: apps/ergoptia/src/common/layouts/data/layers.recommended.toml
 // Source: apps/ergoptia/src/common/tap_hold/data/defaults.toml
+// Source: manifest/platforms.json
 // Run: npm run codegen:layer-editor-data:js
 // ==========================================
 
@@ -21,6 +22,11 @@ const LAYER_EDITOR_DATA = {
 		"macos",
 		"linux"
 	],
+	"platform_names": {
+		"windows": "Windows",
+		"macos": "macOS",
+		"linux": "Linux"
+	},
 	"modifier_order": [
 		"ctrl",
 		"alt",

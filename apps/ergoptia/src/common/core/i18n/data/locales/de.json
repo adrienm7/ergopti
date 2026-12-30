@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Ränge",
 	"layout_analysis.analysers.ranks_caption": "Der Rang, den jeder Analysator den bisher gewerteten Layouts gibt, 1 für sein bestes; je dunkler die Zelle, desto besser der Rang.",
 	"layout_editor.board.dead_key": "Tottaste {name}",
+	"layout_editor.board.differs": "anders unter {systems}",
 	"layout_editor.board.disabled": "deaktiviert",
 	"layout_editor.board.position": "Reihe {row}, Taste {column}",
 	"layout_editor.board.hold": "Halten",

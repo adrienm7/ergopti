@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "דירוגים",
 	"layout_analysis.analysers.ranks_caption": "הדירוג שכל מנתח נותן לפריסות שדורגו עד כה, 1 לטובה ביותר; ככל שהתא כהה יותר, הדירוג טוב יותר.",
 	"layout_editor.board.dead_key": "מקש מת {name}",
+	"layout_editor.board.differs": "שונה ב־{systems}",
 	"layout_editor.board.disabled": "מושבת",
 	"layout_editor.board.position": "שורה {row}, מקש {column}",
 	"layout_editor.board.hold": "החזק",

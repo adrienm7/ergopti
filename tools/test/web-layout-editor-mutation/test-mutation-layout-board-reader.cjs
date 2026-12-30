@@ -16,6 +16,7 @@
  * 4. The keys offered under a board that does not draw them or draws them too
  *    small, and when the Esc and F row is drawn.
  * 5. The character the magnifier shows.
+ * 6. On all systems, the mark and the words of a key some systems map otherwise.
  * ==============================================================================
  */
 
@@ -44,7 +45,8 @@ const Board = context.LayoutEditorBoardKeys;
 const ACTIONS = context.LAYER_EDITOR_DATA.actions;
 const plain = (value) => (value === null ? null : JSON.parse(JSON.stringify(value)));
 // A catalogue label starts with its icon, as the shipped ones do.
-const t = (key) => (key.startsWith('sg_actions.') ? `↑ ${key}` : `«${key}»`);
+const t = (key, values) =>
+	key.startsWith('sg_actions.') ? `↑ ${key}` : `«${key}${values ? ` ${values.systems}` : ''}»`;
 
 const KEYS = [
 	{ kind: 'key', code: 'KeyA', character: true, geometry: {} },
@@ -84,7 +86,11 @@ function reader(view) {
 		layer: 'nav',
 		platform: null,
 		ownPlatform: undefined,
-		data: { keys: KEYS, actions: ACTIONS },
+		data: {
+			keys: KEYS,
+			actions: ACTIONS,
+			platform_names: context.LAYER_EDITOR_DATA.platform_names
+		},
 		t,
 		keyName: (code) => NAMES[code] || code,
 		legend: (mapping) => `legend of ${mapping.action || mapping.key || mapping.text || ''}`,
@@ -120,6 +126,61 @@ test('on all systems, a key mapped for this computer alone shows that mapping', 
 
 test('with no layer drawn, no key has a mapping', () => {
 	assert.equal(reader({ layer: null }).mapping('KeyA'), null);
+});
+
+test('on all systems, a key says which systems map it otherwise, and has a mark', () => {
+	const view = reader({});
+	assert.equal(view.systems('KeyB'), '(«layout_editor.board.differs Windows»)');
+	assert.equal(view.badge('KeyB'), '≠');
+	assert.equal(
+		view.systems('CapsLock'),
+		'(«layout_editor.board.differs Linux»)',
+		'an empty key too'
+	);
+	for (const code of ['KeyA', 'ArrowUp'])
+		assert.deepEqual([view.systems(code), view.badge(code)], ['', undefined], code);
+});
+
+test('several systems are named together, and one with the shared mapping is not', () => {
+	const doc = document_();
+	const own = { KeyB: { text: 'other' } };
+	doc.layers[1].platform_keys = { linux: own, macos: { KeyB: { text: 'both' } }, windows: own };
+	const view = reader({ doc });
+	assert.equal(view.systems('KeyB'), '(«layout_editor.board.differs Windows, Linux»)');
+	doc.layers[1].platform_keys.windows = {};
+	assert.equal(reader({ doc }).systems('KeyB'), '(«layout_editor.board.differs Linux»)');
+});
+
+test('this computer’s own mapping is said so, with the systems that have another', () => {
+	const doc = document_();
+	const view = () => reader({ doc, ownPlatform: 'windows' });
+	assert.equal(view().systems('Tab'), '(«layout_editor.scope.windows»)');
+	assert.equal(view().badge('Tab'), undefined);
+	doc.layers[1].platform_keys.linux.Tab = { text: 'lintab' };
+	assert.equal(
+		view().systems('Tab'),
+		'(«layout_editor.scope.windows», «layout_editor.board.differs Linux»)'
+	);
+	assert.equal(view().badge('Tab'), '≠');
+});
+
+test('one system edited, or no layer drawn, marks nothing', () => {
+	for (const view of [reader({ platform: 'windows' }), reader({ layer: null })])
+		assert.deepEqual([view.systems('KeyB'), view.badge('KeyB')], ['', undefined]);
+});
+
+test('the note names every system the given keys differ on, none without a mark', () => {
+	const el = (tag, attributes, children = []) => ({ tag, ...attributes, children });
+	const note = (codes) => plain(reader({}).note(el, codes));
+	assert.equal(note(['KeyA', 'ArrowUp']), null);
+	assert.deepEqual(note(['CapsLock', 'KeyB', 'Tab']), {
+		tag: 'p',
+		class: 'le-note le-differs',
+		children: [
+			{ tag: 'b', 'aria-hidden': 'true', text: '≠', children: [] },
+			' «layout_editor.board.differs Windows, Linux»'
+		]
+	});
 });
 
 // ==========================================

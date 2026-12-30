@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Pořadí",
 	"layout_analysis.analysers.ranks_caption": "Pořadí, které každý analyzátor dává dosud hodnoceným rozložením, 1 pro jeho nejlepší; čím tmavší buňka, tím lepší pořadí.",
 	"layout_editor.board.dead_key": "mrtvá klávesa {name}",
+	"layout_editor.board.differs": "jinak v systému {systems}",
 	"layout_editor.board.disabled": "vypnuto",
 	"layout_editor.board.position": "řada {row}, klávesa {column}",
 	"layout_editor.board.hold": "Podržet",

@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Sıralar",
 	"layout_analysis.analysers.ranks_caption": "Her çözümleyicinin şimdiye dek puanlanan düzenlere verdiği sıra, en iyisi 1; hücre ne kadar koyuysa sıra o kadar iyi.",
 	"layout_editor.board.dead_key": "ölü tuş {name}",
+	"layout_editor.board.differs": "{systems} için farklı",
 	"layout_editor.board.disabled": "devre dışı",
 	"layout_editor.board.position": "sıra {row}, tuş {column}",
 	"layout_editor.board.hold": "Basılı tut",

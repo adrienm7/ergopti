@@ -3007,9 +3007,8 @@ var LayoutEditorPage = (function () {
 			return found ? found : null;
 		}
 
-		/** What the shown layer draws on the keys (board_keys.js). */
-		function boardKeys() {
-			const layer = LayoutSourceIO.isPreserved(doc()) || state.shortcutView ? null : state.layer;
+		/** What a layer, the shown one unless told, draws on the keys (board_keys.js). */
+		function boardKeys(layer = editableLayer() ? state.layer : null) {
 			return LayoutEditorBoardKeys.reader({
 				doc: doc(),
 				layer,
@@ -3267,9 +3266,7 @@ var LayoutEditorPage = (function () {
 						base: { kind: 'dead', state: found.mapping.dead_key, terminator }
 					};
 				else if (label && !action) cells[key.code] = { base: { kind: 'text', text: label } };
-				// A mapping of this computer's system alone, seen from « All systems ».
-				const elsewhere = found && !state.platform && found.scope !== 'all';
-				const system = elsewhere && `(${tl(`scope.${found.scope}`)})`;
+				const systems = layerKeys.systems(key.code);
 				const classes = [];
 				if (found) classes.push(found.scope === 'all' ? 'le-mapped' : 'le-platform');
 				if (state.shortcutView)
@@ -3281,7 +3278,7 @@ var LayoutEditorPage = (function () {
 				if (Object.prototype.hasOwnProperty.call(remapped, key.code)) classes.push('le-remapped');
 				const name = keyAccessibleName(
 					key,
-					[held && holdWords, label, codeText, system].filter(Boolean).join(' '),
+					[held && holdWords, label, codeText, systems].filter(Boolean).join(' '),
 					positions.get(key.code),
 					state.shortcutView ? shortcutTitle(key.code, actsAs, overrides).replace(/\n/g, ', ') : ''
 				);
@@ -3292,9 +3289,8 @@ var LayoutEditorPage = (function () {
 					// The full label, which a long one only shows here once fitted.
 					tooltip: state.shortcutView
 						? shortcutTitle(key.code, actsAs, overrides)
-						: label
-							? `${keyName(key.code)}: ${label}`
-							: keyName(key.code),
+						: `${keyName(key.code)}${label && `: ${label}`} ${systems}`.trimEnd(),
+					badge: layerKeys.badge(key.code),
 					...(action
 						? { action }
 						: label || dead || !codeText
@@ -3341,7 +3337,8 @@ var LayoutEditorPage = (function () {
 			];
 			const mediaRow = LayoutEditorBoardKeys.buttons(el, media, {
 				sign: (code) => (keyView ? LayerModel.keySign(code, keyView) : ''),
-				says: (code) => `${keyName(code)} ${does(code)}`.trimEnd(),
+				says: (code) =>
+					[keyName(code), does(code), layerKeys.systems(code)].filter(Boolean).join(' '),
 				selected: state.selected,
 				choose: (code) => {
 					state.selected = code;
@@ -3357,6 +3354,7 @@ var LayoutEditorPage = (function () {
 							text: tl('board.usual_note', { hold: holdWords })
 						})
 					: null,
+				layerKeys.note(el, [...positions.keys(), ...media.map(({ code }) => code)]),
 				checkbox('le-function-row', tl('board.function_row'), functionRow, (shown) => {
 					state.functionRow = shown;
 					render();
@@ -3394,6 +3392,7 @@ var LayoutEditorPage = (function () {
 			box.append(el('summary', { text: tl('board.table') }));
 			if (!state.boardTableOpen) return box;
 			const layers = LayoutSourceIO.isPreserved(doc()) ? [] : LayoutEditorModel.layers(doc());
+			const readers = layers.map(({ id }) => boardKeys(id));
 			const head = el('tr', {}, [
 				el('th', { scope: 'col', text: tl('board.table_key') }),
 				...layers.map((layer) => el('th', { scope: 'col', text: layerName(layer) }))
@@ -3401,14 +3400,10 @@ var LayoutEditorPage = (function () {
 			const body = [...positions].map(([code, place]) =>
 				el('tr', {}, [
 					el('th', { scope: 'row', text: `${nameOf(code)} (${place})` }),
-					...layers.map((layer) => {
-						const found = LayoutEditorModel.mappingAt(
-							doc(),
-							layer.id,
-							code,
-							state.platform || null
-						);
-						return el('td', { text: found ? spokenMapping(found.mapping) : '' });
+					...readers.map((reader) => {
+						const found = reader.mapping(code);
+						const does = found ? spokenMapping(found.mapping) : '';
+						return el('td', { text: `${does} ${reader.systems(code)}`.trim() });
 					})
 				])
 			);
@@ -3590,6 +3585,7 @@ var LayoutEditorPage = (function () {
 						scope: state.platform ? tl(`scope.${state.platform}`) : tl('scope.all')
 					})
 				}),
+				boardKeys().note(el, [code]),
 				kindSelect,
 				area,
 				el('p', { class: 'le-checks' }, [

@@ -7891,6 +7891,7 @@
 	"layout_analysis.analysers.view_ranks": "Posizioni",
 	"layout_analysis.analysers.ranks_caption": "La posizione che ogni analizzatore dà ai layout valutati finora, 1 per il migliore; più scura la cella, migliore la posizione.",
 	"layout_editor.board.dead_key": "tasto morto {name}",
+	"layout_editor.board.differs": "diverso su {systems}",
 	"layout_editor.board.disabled": "disattivato",
 	"layout_editor.board.position": "fila {row}, tasto {column}",
 	"layout_editor.board.hold": "Tieni premuto",

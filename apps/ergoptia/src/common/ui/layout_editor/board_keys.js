@@ -18,6 +18,8 @@
  *    arrows): those keys are listed, for the page to offer them.
  * 3. On « All systems » a key mapped for one system alone looks empty; the
  *    mapping of this computer's system is shown there, and named so.
+ * 4. There too, a key some systems map otherwise shows what all the others type,
+ *    with a mark in its corner and the names of those systems in words.
  * ==============================================================================
  */
 
@@ -25,6 +27,8 @@ const LayoutEditorBoardKeys = (function () {
 	'use strict';
 
 	const BASE = 'base';
+	// The corner mark of a key some systems map otherwise: a sign, never a color alone.
+	const DIFFERS = '≠';
 	const SOFT_HYPHEN = /\u00AD/g;
 
 	// The Esc and F1 to F12 row, which few use: hidden until asked for (maintainer, 2026-12-23).
@@ -48,6 +52,59 @@ const LayoutEditorBoardKeys = (function () {
 		...['iso', 'ansi', ...LayoutSource.KEYBOARDS].map((form) => [form, nameOf(form)]),
 		...SHIPPED_FORMS.map((form) => [form, KEYS.shippedGeometry(form).name])
 	];
+
+	/**
+	 * What the keys of a drawn layer say of the systems that map them otherwise.
+	 * @param {object} view - The document, layer, system, data and translator of reader().
+	 * @param {function(string): object|null} mapping - The mapping each key shows.
+	 */
+	function comparison({ doc, layer, platform, data, t }, mapping) {
+		/** Where all systems are edited, those that map a key otherwise than what it shows. */
+		function differing(code) {
+			if (!layer || platform) return [];
+			const shown = mapping(code);
+			const text = JSON.stringify(shown && shown.mapping);
+			return LayoutEditorModel.PLATFORMS.filter((system) => {
+				const own = LayoutEditorModel.mappingAt(doc, layer, code, system);
+				return own && own.scope === system && JSON.stringify(own.mapping) !== text;
+			});
+		}
+
+		/** « different on Windows, Linux », empty without a system. */
+		const differs = (systems) =>
+			systems.length === 0
+				? ''
+				: t('layout_editor.board.differs', {
+						systems: systems.map((system) => data.platform_names[system]).join(', ')
+					});
+
+		/**
+		 * The systems a key's drawing is about, in words between parentheses: the only
+		 * one that has the mapping shown, and those that have another; empty for none.
+		 */
+		function systems(code) {
+			const shown = !platform && mapping(code);
+			const only = shown && shown.scope !== 'all' ? t(`layout_editor.scope.${shown.scope}`) : '';
+			const words = [only, differs(differing(code))].filter(Boolean).join(', ');
+			return words && `(${words})`;
+		}
+
+		/** The corner mark of a key some systems map otherwise; none (undefined) for another. */
+		const badge = (code) => (differing(code).length > 0 ? DIFFERS : undefined);
+
+		/** What the mark means on the given keys, for the eye and for touch; null when none has it. */
+		function note(el, codes) {
+			const found = new Set(codes.flatMap(differing));
+			if (found.size === 0) return null;
+			const words = differs(LayoutEditorModel.PLATFORMS.filter((system) => found.has(system)));
+			return el('p', { class: 'le-note le-differs' }, [
+				el('b', { 'aria-hidden': 'true', text: DIFFERS }),
+				` ${words}`
+			]);
+		}
+
+		return { systems, badge, note };
+	}
 
 	/**
 	 * The reader of one drawing of the board.
@@ -129,7 +186,14 @@ const LayoutEditorBoardKeys = (function () {
 		const showsFunctionRow = (asked) =>
 			asked === null ? FUNCTION_ROW.some((code) => mapping(code)) : asked;
 
-		return { mapping, holding, action, offBoard, showsFunctionRow };
+		return {
+			mapping,
+			...comparison({ doc, layer, platform, data, t }, mapping),
+			holding,
+			action,
+			offBoard,
+			showsFunctionRow
+		};
 	}
 
 	/** The characters a mapping types, for the magnifier: its text, not a symbol. */
