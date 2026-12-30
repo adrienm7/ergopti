@@ -5379,6 +5379,20 @@
 			"reason": "below six hours, sixty minutes or sixty seconds can never reach the hour that decides"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/walker/events.ahk",
+			"source": "prev_synth_type := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "this first value is only compared with the source of a generated key, and only « hotstring » and « llm », different from both, are counted"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/walker/events.ahk",
+			"source": "KLW_PushNgram(Table, date_str, app, last_entry[Mark], 0, true, synth_type)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a delay is read for a counted key only, and this call marks an error"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
 			"source": "if !RegExMatch(Text, \"[\\x00-\\x02]\")",
 			"original": "\"[\\x00-\\x02]\"",
