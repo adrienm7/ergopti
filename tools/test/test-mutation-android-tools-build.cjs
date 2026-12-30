@@ -61,8 +61,16 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			inApp
 		],
 		[
+			'javac',
+			[
+				...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
+				...['-d', 'out/lean', 'out/Shared.java']
+			],
+			inApp
+		],
+		[
 			'dalvik-exchange',
-			['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes'],
+			['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/lean'],
 			inApp
 		],
 		['aapt', ['add', 'raw.apk', 'classes.dex'], OUT],
@@ -112,6 +120,10 @@ for (const line of [
 	'static final String[] SWITCHES = { "sound" };'
 ])
 	assert.ok(shared.includes(line), `${line}\n${shared}`);
+// The phone gets the lists alone: the numbers are already where they are used.
+const lean = box.read(`${APP}/out/Shared.java`);
+assert.ok(lean.includes('static final String[] SWITCHES = { "sound" };'), lean);
+assert.ok(!lean.includes('KEY_WIDTH'), lean);
 assert.ok(!fs.existsSync(path.join(OUT, 'res', 'old.xml')), 'stale resources are removed');
 // Android finds the layout in its list, and its keys where they are.
 const map = box.read(`${APP}/out/res/raw/layout_mine.kcm`);

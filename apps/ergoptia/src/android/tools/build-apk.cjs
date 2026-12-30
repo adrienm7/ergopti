@@ -97,9 +97,8 @@ function dex() {
 	const lean = path.join(OUT, 'lean');
 	fs.rmSync(lean, { recursive: true, force: true });
 	fs.cpSync(path.join(OUT, 'classes'), lean, { recursive: true });
-	const source = path.join(OUT, 'gen', 'Shared.java');
-	fs.writeFileSync(source, withoutScalars(sharedClass()));
-	compile(['-d', lean, source]);
+	fs.writeFileSync(path.join(OUT, 'Shared.java'), withoutScalars(sharedClass()));
+	compile(['-d', 'out/lean', 'out/Shared.java']);
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/lean']
 	]);
