@@ -176,9 +176,7 @@ function written(places) {
 
 /** The two letters of each key of the Ergopti board: the more frequent one is touched, the other is on its own side. */
 function pairsOf(rows, all) {
-	const frequency = {};
-	for (const [text, share] of all) frequency[text[2]] = (frequency[text[2]] ?? 0) + share;
-	const often = (character) => frequency[character] ?? 0;
+	const often = (character) => frequencyOf(all, character);
 	return new Map(
 		rows.flat().map(([left, right], i) => {
 			const first = often(left) >= often(right);
@@ -202,7 +200,7 @@ function placesOf(keys, slots) {
 	for (const character of CHARACTERS)
 		if (!places.has(character))
 			places.set(character, {
-				...(places.get(character.normalize('NFD')[0]) ?? places.get(',') ?? slots[0]),
+				...(places.get(character.normalize('NFD')[0]) ?? places.get(',')),
 				extra: HOLD
 			});
 	return places;
@@ -275,7 +273,7 @@ function build(id) {
  * and those a thumb would write wrong because its slide or its touch was read as another one.
  */
 function slidesOf(keys, all) {
-	const often = (character) => (character ? frequencyOf(all, character) : 0);
+	const often = (character) => frequencyOf(all, character);
 	const whole = 1 - often(SPACE);
 	let slid = 0;
 	let missed = 0;

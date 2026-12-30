@@ -50,7 +50,7 @@ function spellings(words) {
 function found(groups, words, among) {
 	const keyOf = {};
 	groups.forEach((letters, i) => {
-		for (const letter of letters) keyOf[letter] = String.fromCharCode(65 + i);
+		for (const letter of letters) keyOf[letter] = LETTERS[i];
 	});
 	const byKeys = new Map();
 	for (const [text, weight] of words) {
@@ -84,7 +84,7 @@ function alphabetical(keys, languages) {
 	const groupsOf = (borders) =>
 		[0, ...borders].map((from, i) => LETTERS.slice(from, borders[i] ?? LETTERS.length));
 	const judge = (borders) =>
-		read.reduce((sum, words) => sum + found(groupsOf(borders), words, 1), 0) / read.length;
+		read.reduce((sum, words) => sum + found(groupsOf(borders), words, 1), 0);
 	const valid = (borders) =>
 		borders.every((border, i) => border > (borders[i - 1] ?? 0) && border < LETTERS.length);
 	let borders = Array.from({ length: keys - 1 }, (_, i) =>
@@ -111,4 +111,4 @@ function alphabetical(keys, languages) {
 	return groupsOf(borders);
 }
 
-module.exports = { alphabetical, found, plain, spellings };
+module.exports = { alphabetical, found, spellings };
