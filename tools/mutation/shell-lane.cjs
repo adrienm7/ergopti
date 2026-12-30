@@ -180,8 +180,9 @@ class ShellLane {
 	/**
 	 * Runs one check in a worker's sandbox; its whole process group ends with it.
 	 * @param {string[]} [folders] What else must stay visible to it.
+	 * @param {Record<string, string>} [variables] What else it finds in its environment.
 	 */
-	run(worker, file, timeoutMs, folders = []) {
+	run(worker, file, timeoutMs, folders = [], variables = {}) {
 		const sandbox = this.sandboxes[worker];
 		const [program, args] = guarded(commandOf(file), [
 			this.tree,
@@ -193,7 +194,8 @@ class ShellLane {
 		]);
 		const env = sandbox.environment({
 			NODE_OPTIONS: '',
-			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`
+			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`,
+			...variables
 		});
 		return new Promise((resolve, reject) => {
 			const started = Date.now();

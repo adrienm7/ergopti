@@ -13,7 +13,7 @@ $Installer = Get-RepoPath 'ergoptia.windows' 'vendor', 'keyboard_layout', 'insta
 
 # The tests steer the doubles through [Machine]: a file names the type it finds when
 # it is parsed, and this one is parsed before the doubles exist.
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System.Collections.Generic;
 public static class Machine {
 	public static bool System64, Process64, Administrator, Schedules;

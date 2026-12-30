@@ -27,10 +27,14 @@ const FOLDER = path.join(__dirname, 'windows_scripts');
 const TOGETHER = Math.max(1, Math.min(4, os.availableParallelism()));
 
 /** Runs one test; resolves with what is wrong with it, or null. */
-function run(file) {
+function run(file, compiled) {
 	const args = ['-NoProfile', '-NonInteractive', '-File', path.join(FOLDER, file)];
 	return new Promise((resolve, reject) => {
-		const env = { ...process.env, POWERSHELL_TELEMETRY_OPTOUT: '1' };
+		const env = {
+			...process.env,
+			POWERSHELL_TELEMETRY_OPTOUT: '1',
+			ERGOPTI_COMPILED_DOUBLES: compiled
+		};
 		const child = spawn('pwsh', args, { timeout: HANG_BOUND_MS, env });
 		const said = [];
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => said.push(part));
@@ -51,14 +55,19 @@ async function main() {
 	assert.ok(files.length > 0, 'the folder holds tests');
 	const wrong = [];
 	const waiting = files.values();
-	await Promise.all(
-		Array.from({ length: TOGETHER }, async () => {
-			for (const file of waiting) {
-				const why = await run(file);
-				if (why) wrong.push(why);
-			}
-		})
-	);
+	const compiled = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-doubles-'));
+	try {
+		await Promise.all(
+			Array.from({ length: TOGETHER }, async () => {
+				for (const file of waiting) {
+					const why = await run(file, compiled);
+					if (why) wrong.push(why);
+				}
+			})
+		);
+	} finally {
+		fs.rmSync(compiled, { recursive: true, force: true });
+	}
 	assert.deepEqual(wrong, [], wrong.join('\n\n'));
 	console.log(`[OK] ${files.length} tests of the shipped PowerShell scripts.`);
 }

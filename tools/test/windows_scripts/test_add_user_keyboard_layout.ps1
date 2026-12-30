@@ -10,7 +10,7 @@
 . (Join-Path $PSScriptRoot 'lib/world.ps1')
 $Script = Get-RepoPath 'ergoptia.windows' 'vendor', 'keyboard_layout', 'add_user_keyboard_layout.ps1'
 
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System.Collections.Generic;
 public class UserLanguage {
 	public string LanguageTag;

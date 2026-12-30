@@ -11,7 +11,7 @@
 
 . (Join-Path $PSScriptRoot 'events.ps1')
 
-Add-Type -IgnoreWarnings -TypeDefinition @'
+Add-Doubles @'
 #pragma warning disable 0436
 using System;
 using System.Collections.Generic;
@@ -133,7 +133,7 @@ public class Shell {
 	}
 }
 '@
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 public static class Environment {
 	public static string CurrentDirectory = "/";
 	public static string GetFolderPath(string name) { if (name != "Startup") throw new System.ArgumentException(name); return Folders.Startup; }

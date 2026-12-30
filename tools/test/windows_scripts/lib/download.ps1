@@ -8,7 +8,7 @@
 # route rules. Dot-sourced after world.ps1.
 # ==============================================================================
 
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System;
 using System.Collections.Generic;
 using Microsoft.Win32.SafeHandles;
@@ -51,7 +51,7 @@ public class Held : IDisposable {
 }
 namespace Threading { public static class Thread { public static void Sleep(int time) { Native.Slept.Add(time); } } }
 namespace Runtime.InteropServices { public static class Marshal { public static int GetLastWin32Error() { return 5; } } }
-'@ -IgnoreWarnings
+'@
 
 $Vendor = Get-RepoPath 'ergoptia.windows' 'vendor'
 $Policy = Get-RepoPath 'ergoptia.shared' 'core', 'network', 'data', 'proxy_policy.json'

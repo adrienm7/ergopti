@@ -8,7 +8,7 @@
 # that is not told to refuse is really written, read and moved.
 # ==============================================================================
 
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System;
 using System.Collections.Generic;
 using Real = System.IO.File;

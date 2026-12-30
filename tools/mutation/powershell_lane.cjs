@@ -14,7 +14,8 @@
  *    is finer than a line: some workers hold a whole function on one.
  * 2. A test red over such a script reads its text or counts on its time: it is
  *    named and left out, as one red without any mutant is.
- * 3. The scripts are written for Windows. A test that only runs there skips here,
+ * 3. The C# of the doubles is compiled once a run: it cost more than the tests.
+ * 4. The scripts are written for Windows. A test that only runs there skips here,
  *    reaches no statement and judges nothing.
  * ==============================================================================
  */
@@ -33,9 +34,17 @@ class PowerShellLane extends ShellLane {
 	constructor(options) {
 		super(options);
 		const { mutated, files, tree } = options;
+		this.compiled = `${path.dirname(options.roots[0])}/compiled`;
+		fs.mkdirSync(this.compiled, { recursive: true });
 		this.scripts = mutated.map((file) => ({ file, copies: twins(file, files, tree) }));
 		// Set by measure(): the statements each test reaches, « <script>-<rank> ».
 		this.reached = new Map();
+	}
+
+	/** Runs one test, with the folder where the tests keep what they compile. */
+	run(worker, file, timeoutMs, folders = []) {
+		const variables = { ERGOPTI_COMPILED_DOUBLES: this.compiled, POWERSHELL_TELEMETRY_OPTOUT: '1' };
+		return super.run(worker, file, timeoutMs, [...folders, this.compiled], variables);
 	}
 
 	/** The tests that reach a mutant's statement, quickest first. */

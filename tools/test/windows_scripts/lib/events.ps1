@@ -12,7 +12,7 @@
 #    held at that moment: nothing may have moved before.
 # ==============================================================================
 
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System;
 using System.Collections.Generic;
 using System.Threading;

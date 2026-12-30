@@ -11,7 +11,7 @@
 
 . (Join-Path $PSScriptRoot 'events.ps1')
 
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System;
 using System.Collections.Generic;
 public class Program {
@@ -94,7 +94,7 @@ function New-Desk([hashtable]$Files = @{ 'App.exe' = 'old'; 'new.exe' = 'fresh' 
 	$env:ERGOPTI_UPDATER_SWAP_TERMINAL = $null
 }
 # The driver's thread has no runspace: what it notes is read by a compiled call.
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 public static class Glance {
 	public static string Folder;
 	public static string Names() {

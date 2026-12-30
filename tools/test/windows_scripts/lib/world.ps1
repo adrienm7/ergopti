@@ -29,6 +29,24 @@ $World = @{ Root = Join-Path ([System.IO.Path]::GetTempPath()) ('ergopti-scripts
 
 <#
 .SYNOPSIS
+Loads the C# of some doubles. Compiling it costs more than most tests: where the
+run names a folder for it, each source is compiled once for all of them.
+#>
+function Add-Doubles([string]$Source) {
+	$Folder = $env:ERGOPTI_COMPILED_DOUBLES
+	if (-not $Folder) { Add-Type -IgnoreWarnings -TypeDefinition $Source; return }
+	$Bytes = [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Source))
+	$File = "$Folder/$([BitConverter]::ToString($Bytes).Replace('-', '')).dll"
+	if (-not [System.IO.File]::Exists($File)) {
+		Add-Type -IgnoreWarnings -TypeDefinition $Source -OutputAssembly "$File.$PID"
+		# Whole or not at all, though another test compiles the same one meanwhile.
+		[System.IO.File]::Move("$File.$PID", $File, $true)
+	}
+	Add-Type -Path $File
+}
+
+<#
+.SYNOPSIS
 Runs one case in a fresh folder; a failure names it and ends the test.
 #>
 function Test-Case([string]$Name, [scriptblock]$Body) {

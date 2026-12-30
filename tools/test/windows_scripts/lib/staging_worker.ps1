@@ -9,7 +9,7 @@
 # ones. Dot-sourced after world.ps1.
 # ==============================================================================
 
-Add-Type -TypeDefinition @'
+Add-Doubles @'
 using System;
 using System.Collections.Generic;
 using Microsoft.Win32.SafeHandles;

@@ -17,7 +17,7 @@
 #    does not, as the file index of Windows.
 # ==============================================================================
 
-Add-Type -IgnoreWarnings -TypeDefinition @'
+Add-Doubles @'
 #pragma warning disable 0108, 0114
 using System;
 using System.Collections.Generic;
