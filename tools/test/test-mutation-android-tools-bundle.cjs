@@ -21,6 +21,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { APP } = require('./lib/mutation-android-tools-apk.cjs');
+const { plantLanguageFiles } = require('./lib/mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./lib/mutation-android-tools-sandbox.cjs');
 const LOCK = require(toolSource('libraries.json'));
 
@@ -51,6 +52,9 @@ plant(
 	'fake-libraries.cjs',
 	`module.exports = require(${JSON.stringify(toolSource('libraries.cjs'))});\n`
 );
+plant('keys/release.jks', 'a keystore');
+plant('keys/empty.jks', '');
+plantLanguageFiles(plant);
 plant('tools.lib/app-logo.cjs', "module.exports = { LOGO: 'logo.svg' };\n");
 plant('tools.lib/android-app.cjs', 'module.exports = { NETWORK_EXIT: 75 };\n');
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
@@ -79,10 +83,13 @@ else if (name === 'unzip')
 if (name === 'aapt2' && argv[0] === 'link')
 	fs.writeFileSync(after('--output-text-symbols'), process.env.LINKED);
 if (name === 'zip') fs.writeFileSync(argv[2], fs.readdirSync('.', { recursive: true }).sort().join(' '));
-if (name === 'keytool' && argv[0] === '-list') {
-	process.stdout.write(process.env.ALIASES.split(',').filter(Boolean).map((alias) => 'Alias name: ' + alias + '\\n').join(''));
+if (name === 'keytool' && argv.includes('-list')) {
+	const entry = (alias) => 'Alias name: ' + alias + '\\nEntry type: PrivateKeyEntry\\n';
+	process.stdout.write(process.env.ALIASES.split(',').filter(Boolean).map(entry).join('') + (process.env.SAID || ''));
 	process.exit(Number(process.env.KEYTOOL_EXIT || 0));
 }
+if (name === 'keytool' && argv.includes('-certreq')) process.exit(Number(process.env.CERTREQ_EXIT || 0));
+if (name === 'keytool') fs.writeFileSync(after('-keystore'), 'a new key');
 if (name === 'jarsigner' && argv[0] === '-verify') console.log(process.env.VERIFIED);
 else if (name === 'jarsigner') fs.writeFileSync(after('-signedjar'), 'signed');
 `;
@@ -150,11 +157,16 @@ const PACKING = [
 	bundletool('build-bundle', `--modules=${FOLDER}/base.zip`, `--output=${UNSIGNED}`),
 	bundletool('validate', `--bundle=${UNSIGNED}`)
 ];
-const listing = (key) => ({
-	name: 'keytool',
-	argv: ['-list', '-rfc', '-keystore', key, ...STORE_PASS],
-	cwd: box.root
-});
+/** The key is listed, then signs something, before the bundle is given to it. */
+const opening = (key) =>
+	[
+		['-list', '-rfc'],
+		['-certreq', '-alias', 'release', '-keypass:env', 'ANDROID_KEYSTORE_PASS']
+	].map(([command, ...more]) => ({
+		name: 'keytool',
+		argv: ['-J-Duser.language=en', command, '-keystore', key, ...STORE_PASS, ...more],
+		cwd: box.root
+	}));
 
 // ===================================
 // ======= 1/ The signed bundle ======
@@ -165,7 +177,7 @@ const made = run('build-bundle.cjs');
 assert.equal(made.status, 0, made.stderr);
 assert.deepEqual(made.calls, [
 	...PACKING,
-	listing(KEY),
+	...opening(KEY),
 	{
 		name: 'jarsigner',
 		argv: [
@@ -214,9 +226,20 @@ assert.ok(
 	),
 	'a bundle that is not valid is never signed'
 );
-refused({ ALIASES: '' }, /must open and hold one key; it shows 0/);
-refused({ ALIASES: 'one,two' }, /must open and hold one key; it shows 2/);
-refused({ KEYTOOL_EXIT: '1' }, /must open and hold one key; it shows 1/);
+refused({ ALIASES: '' }, /must hold one key and nothing else, not 0 entries with 0 keys/);
+refused({ ALIASES: 'one,two' }, /must hold one key and nothing else, not 2 entries with 2 keys/);
+refused(
+	{ SAID: 'Alias name: root\n' },
+	/must hold one key and nothing else, not 2 entries with 1 keys/
+);
+for (const file of ['empty', 'gone'])
+	refused({ ANDROID_KEYSTORE: `keys/${file}.jks` }, /there is no keystore, or an empty one/);
+refused({ KEYTOOL_EXIT: '1' }, /the Android signing key: no keystore in this file/);
+refused(
+	{ KEYTOOL_EXIT: '1', SAID: 'keystore password was incorrect' },
+	/ANDROID_KEYSTORE_PASS does not open it/
+);
+refused({ CERTREQ_EXIT: '1' }, /the key has another password than its keystore/);
 refused({ VERIFIED: 'jar is unsigned.' }, /android\.aab: jar is unsigned\./);
 
 // ==========================================

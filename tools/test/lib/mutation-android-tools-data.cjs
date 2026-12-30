@@ -132,6 +132,13 @@ const REAL = [
 	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
 ];
 
+/** Plants the three tools of the files of the languages, which every build of the app loads. */
+function plantLanguageFiles(plant) {
+	plant('tools.lib/language-file-catalog.cjs', LANGUAGE_CATALOG);
+	plant('tools.lib/language-file-contents.cjs', 'module.exports = { contents: () => [] };\n');
+	plant('tools.build/build-language-files.cjs', LANGUAGE_BUILDER);
+}
+
 /**
  * Plants every shared data file of the sandbox.
  * @param {Function} plant The sandbox's writer.
@@ -150,9 +157,7 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json('updater.package/catalog/common/asset_signing.json', {
 		...{ signature_bytes: 64, public_key_spki_base64: 'the published key' }
 	});
-	plant('tools.lib/language-file-catalog.cjs', LANGUAGE_CATALOG);
-	plant('tools.lib/language-file-contents.cjs', 'module.exports = { contents: () => [] };\n');
-	plant('tools.build/build-language-files.cjs', LANGUAGE_BUILDER);
+	plantLanguageFiles(plant);
 	for (const [id, file] of REAL)
 		plant(`${id}/${file}`, fs.readFileSync(repoPaths.abs(id, file), 'utf8'));
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
@@ -166,4 +171,4 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	);
 }
 
-module.exports = { plantSharedData, TOUCH };
+module.exports = { plantLanguageFiles, plantSharedData, TOUCH };
