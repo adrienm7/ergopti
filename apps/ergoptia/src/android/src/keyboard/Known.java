@@ -212,7 +212,6 @@ final class Known {
 			"captures",
 			Names.CONTACTS,
 			Layers.LOCKED,
-			Lessons.ON,
 			Autofills.ON,
 			Reglages.PREVIEW,
 			Dates.ON,

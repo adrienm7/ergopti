@@ -10,7 +10,7 @@ final class Lessons {
 
 	static final String ON = "lessons";
 	/** Fewer keys saved are not worth the look. */
-	private static final int LEAST = 2;
+	private static final int LEAST = Shared.Tuning.LESSONS_LEAST;
 
 	/** The hotstrings by the last word of what they write. */
 	private final Map<String, List<Hotstrings.Entry>> byEnd = new HashMap<String, List<Hotstrings.Entry>>();
@@ -27,6 +27,13 @@ final class Lessons {
 
 	static int saves(Hotstrings.Entry e) {
 		return e.output.codePointCount(0, e.output.length()) - e.trigger.codePointCount(0, e.trigger.length());
+	}
+
+	/** What the bar shows of one: the abbreviation, what it writes on one line, and the keys it saves. */
+	static String shown(Hotstrings.Entry e) {
+		String out = e.output.replaceAll("\\s+", " ");
+		int most = Shared.Tuning.LESSONS_SHOWN;
+		return e.trigger + " → " + (out.length() > most ? out.substring(0, most).trim() + "…" : out) + "  −" + saves(e);
 	}
 
 	/** The hotstring that saves the most keys for the end of `text`, whatever its capitals; or null. */

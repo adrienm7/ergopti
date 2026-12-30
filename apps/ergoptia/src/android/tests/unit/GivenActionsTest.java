@@ -73,15 +73,31 @@ public class GivenActionsTest extends Options {
 		does("parens", "un\n|\nquatre", "un\n|\nquatre");
 	}
 
+	/** The cases both phones replay; the application moves to the ends of its text at the keys of a computer. */
 	@Test
-	public void aParagraph() {
-		does("paraprev", "un\ndeux tr|ois", "un\n|deux trois");
-		does("paraprev", "un\n|deux trois", "|un\ndeux trois");
-		does("paraprev", "|un\ndeux", "|un\ndeux");
-		does("paraprev", "un\n\n|deux", "un\n|\ndeux");
-		does("paranext", "u|n\ndeux", "un\n|deux");
-		does("paranext", "un\nd|eux", "un\ndeux|");
-		does("paranext", "un\ndeux|", "un\ndeux|");
+	public void everyCaretOfTheSharedCases() throws Exception {
+		org.json.JSONArray cases = ExtrasTest.shared("caret_vectors.json", "cases"),
+			ends = ExtrasTest.shared("caret_vectors.json", "ends");
+		Assert.assertTrue(cases.length() > 12);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			String action = x.getString("action");
+			does(action, x.getString("from"), x.getString("to"));
+			if (!action.startsWith("delete")) continue;
+			// Two changes without a pause are one step to undo.
+			android.os.SystemClock.sleep(History.PAUSE_MS + 1);
+			k.act("undo");
+			is(x.getString("from"));
+		}
+		Assert.assertEquals(5, ends.length());
+		for (int i = 0; i < ends.length(); i++) {
+			String action = ends.getJSONObject(i).getString("action");
+			text(ends.getJSONObject(i).getString("from"));
+			k.act(action);
+			int key = action.endsWith("end") ? KeyEvent.KEYCODE_MOVE_END : KeyEvent.KEYCODE_MOVE_HOME;
+			int with = action.startsWith("doc") ? Modifiers.CONTROL : 0;
+			Assert.assertEquals(action, Arrays.asList(key + "+" + with), field.keys);
+		}
 	}
 
 	/** Half an emoji is never left behind, nor is the cursor put in its middle, where the text read is cut. */

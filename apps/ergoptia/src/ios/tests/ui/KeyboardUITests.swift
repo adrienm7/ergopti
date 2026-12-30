@@ -443,6 +443,20 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(app.sliders["width"].waitForExistence(timeout: KeyboardUITests.patience))
 	}
 
+	/// The page of hotstrings finds an active one by a word of its text.
+	func testFindsAHotstring() {
+		let page = app.buttons["page-hotstrings"]
+		XCTAssertTrue(page.waitForExistence(timeout: KeyboardUITests.patience))
+		page.tap()
+		let search = app.searchFields.firstMatch
+		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
+		search.tap()
+		waitForTheKeys()
+		search.typeText("bonjour")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "the hotstring of the word is found")
+		picture("hotstrings-search")
+	}
+
 	/// A profile says what it changes before it does, then the settings of before come back.
 	func testTriesAProfile() {
 		openSettings("backup")

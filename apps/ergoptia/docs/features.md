@@ -326,7 +326,7 @@ A few letters and the ★ key write the whole word, and the bar shows it first. 
 
 For example: bjr★ writes “bonjour”.
 
-Settings: Backspace undoes a replacement · Show the abbreviation · Hotstrings in fields without help
+Settings: Backspace undoes a replacement · Show the abbreviation · Hotstrings in fields without help · Training
 
 <a id="word-suggestions"></a>
 

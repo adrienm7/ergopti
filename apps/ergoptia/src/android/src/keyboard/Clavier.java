@@ -1232,7 +1232,7 @@ public class Clavier
 	/** Looks for the hotstring that would have written the word that `ch` ends. */
 	private void teach(String before, String ch) {
 		if (!plain || before.isEmpty() || Character.isLetterOrDigit(ch.codePointAt(0)) || "'’-_@".contains(ch)) return;
-		if (!Store.prefs(this).getBoolean(Lessons.ON, false) || ch.equals(Hotstrings.MAGIC)) return;
+		if (!Store.prefs(this).getBoolean(Lessons.ON, Shared.Defaults.LESSONS) || ch.equals(Hotstrings.MAGIC)) return;
 		if (!written.isEmpty() && before.endsWith(written)) return;
 		if (lessons == null) lessons = new Lessons(hot());
 		lesson = lessons.of(before);
@@ -2060,6 +2060,8 @@ public class Clavier
 		else if (a.equals("wordright")) go(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
 		else if (a.equals("start")) go(KeyEvent.KEYCODE_MOVE_HOME, 0);
 		else if (a.equals("end")) go(KeyEvent.KEYCODE_MOVE_END, 0);
+		else if (a.equals("docstart")) go(KeyEvent.KEYCODE_MOVE_HOME, CONTROL);
+		else if (a.equals("docend")) go(KeyEvent.KEYCODE_MOVE_END, CONTROL);
 		else if (a.equals("lock")) {
 			view.shift = view.shift == 2 ? 0 : 2;
 			view.invalidate();
@@ -2399,7 +2401,7 @@ public class Clavier
 		if (secret || typing != null) return;
 		if (chosen && prose && selected.offer(l)) return;
 		if (lesson != null) l.add(
-			new Tip("", lesson.trigger + " → " + Selected.one(lesson.output) + "  −" + Lessons.saves(lesson), null) {
+			new Tip("", Lessons.shown(lesson), null) {
 				public void run() {
 					lesson = null;
 					tips();

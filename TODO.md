@@ -145,7 +145,8 @@ it only shrinks.
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
       build machine, and the tests take an iPad for its inner screen.
 
-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
+Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core. So does the drawing of the areas
+learned from the touches, as Android shows them (`AimsPicture`): iOS has only the button that forgets them.
 
 ## Site and user documentation
 

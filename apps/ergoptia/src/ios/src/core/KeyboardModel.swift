@@ -161,6 +161,7 @@ public final class KeyboardModel {
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.expandsCode = settings.flag("hotCode")
+		typist.options.teaches = settings.flag("lessons")
 		(typist.options.tiesUnits, typist.options.tiesSigns) = (settings.flag("unitSpace"), settings.flag("frenchSpace"))
 		typist.options.trustsSlow = settings.flag("trustSlow")
 		typist.options.changesSelection = settings.flag("selected")
@@ -580,10 +581,13 @@ public final class KeyboardModel {
 	/// - Returns: What the screen has left to do.
 	public func act(_ action: String, time: Double) -> KeyAction? {
 		switch action {
-		case "start": return .move(-(target?.before.reversed().prefix { $0 != "\n" }.count ?? 0))
-		case "end": return .move(target?.after.prefix { $0 != "\n" }.count ?? 0)
 		case "lastlayout": return .lastLayout
+		case "deletestart", "deleteend":
+			typist.eraseLine(toEnd: action == "deleteend")
+			capitalize()
+			return nil
 		default:
+			if let jump = Jump(rawValue: action) { return .move(jump.characters(before: target?.before ?? "", after: target?.after ?? "")) }
 			guard let kind = KeyboardModel.kind(action) else { preconditionFailure("no action \(action)") }
 			return work(Key(kind: kind), time: time)
 		}

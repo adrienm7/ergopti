@@ -64,4 +64,25 @@ final class HotstringsTests: XCTestCase {
 		XCTAssertEqual(Hotstrings.output(entry, begun: "BJ"), "BONJOUR")
 		XCTAssertTrue(hotstrings.suggest("b", max: 3).isEmpty, "one letter calls for nothing")
 	}
+
+	/// The active ones are found by their abbreviation or by their text, whatever its capitals and accents.
+	func testASearchFindsTheActiveOnes() throws {
+		let hotstrings = Hotstrings()
+		hotstrings.add("bjr★", "bonjour", [], priority: 0)
+		hotstrings.add("adr", "12 rue de l’Église\n75000 Paris", [], priority: 0)
+		hotstrings.add("cœ", "Cœur", [], priority: 0)
+		for (asked, found) in [
+			("BÔNJ", ["bjr★"]), ("adr", ["adr"]), ("eglise", ["adr"]), ("coeur", ["cœ"]), (" jour ", ["bjr★"]), ("r★", ["bjr★"]),
+			("zzz", []), ("", ["bjr★", "adr", "cœ"])
+		] { XCTAssertEqual(hotstrings.find(asked).map(\.trigger), found, asked) }
+	}
+
+	/// A screen reader hears of a hotstring once: when the star would write it, not at each letter.
+	func testAHotstringIsAnnouncedOnce() {
+		func tip(_ label: String, _ kind: Tip.Kind) -> Tip { Tip(label: label, kind: kind, removed: "") }
+		let (word, waits, ready) = (tip("bon", .word), tip("bonne", .hotstring(left: "n★")), tip("bonjour", .hotstring(left: "★")))
+		XCTAssertNil(Tip.announced(in: [word, waits], after: []))
+		XCTAssertEqual(Tip.announced(in: [word, waits, ready], after: [word]), ready)
+		XCTAssertNil(Tip.announced(in: [ready, word], after: [waits, ready]))
+	}
 }

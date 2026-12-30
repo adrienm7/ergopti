@@ -40,7 +40,7 @@ enum Store {
 			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { log.error("no group read: \(error)") }
 		}
 		for name in SharedGroup.names(declared: declared, others: others) {
-			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return folder }
+			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return outOfBackups(folder) }
 		}
 		log.error("no group among \(others): the keyboard keeps its first settings")
 		return nil
@@ -76,8 +76,16 @@ enum Store {
 	static let ownFolder: URL = {
 		let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		return folder
+		return outOfBackups(folder)
 	}()
+
+	/// What the user taught or chose stays on this device alone, as on Android: no backup takes the folder nor what it holds.
+	private static func outOfBackups(_ folder: URL) -> URL {
+		var (folder, values) = (folder, URLResourceValues())
+		values.isExcludedFromBackup = true
+		do { try folder.setResourceValues(values) } catch { log.error("a folder stays in the backups of iOS: \(error)") }
+		return folder
+	}
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
@@ -294,13 +302,7 @@ enum Store {
 		return kept(touchesFile, Aims.checked)
 	}
 
-	/// Keeps where the fingers fall on this device alone: no backup takes it.
-	static func save(touches: Data) throws {
-		try touches.write(to: touchesFile, options: .atomic)
-		var (file, values) = (touchesFile, URLResourceValues())
-		values.isExcludedFromBackup = true
-		try file.setResourceValues(values)
-	}
+	static func save(touches: Data) throws { try touches.write(to: touchesFile, options: .atomic) }
 
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
 	static func thumbs(_ settings: Settings) -> Thumbs {

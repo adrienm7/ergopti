@@ -47,9 +47,8 @@ enum Fixtures {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try hotstrings(families), spaces: try spaces(),
-			rules: try rules(),
-			words: words, target: field)
+			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try hotstrings(families),
+			spaces: try spaces(), rules: try rules(), words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return try KeyboardModel(
 			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause, touches: touches)
@@ -117,7 +116,10 @@ final class Field: TextTarget {
 		selected = nil
 		before += text
 	}
-	func deleteBackward() { _ = before.popLast() }
+	func deleteBackward() {
+		if selected == nil { before.removeLast(before.isEmpty ? 0 : 1) }
+		selected = nil
+	}
 
 	func move(_ characters: Int) {
 		let text = before + after

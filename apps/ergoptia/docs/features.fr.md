@@ -326,7 +326,7 @@ Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre
 
 Par exemple : bjr★ écrit « bonjour ».
 
-Réglages : Effacer annule un remplacement · Montrer l’abréviation · Hotstrings dans les champs sans aide
+Réglages : Effacer annule un remplacement · Montrer l’abréviation · Hotstrings dans les champs sans aide · Entraînement
 
 <a id="word-suggestions"></a>
 

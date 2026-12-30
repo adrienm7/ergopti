@@ -80,6 +80,25 @@ If you choose it as the spell checker of Android, the app receives the text of y
 
 Dictation and reading aloud use the speech engine you choose. That engine can belong to another app and use the Internet, under its own policy.
 
+## What the {app} keyboard for iOS does
+
+The keyboard has no account, no ads and no telemetry. It does not use the Internet: nothing that is typed is sent, and we receive nothing.
+
+It keeps these on the device only:
+
+- **Words** typed often, and those that follow them.
+- **Email addresses** typed last.
+- **Emojis and signs:** how often each one is used.
+- **Typing statistics:** numbers for each day, such as the keys and the speed, never the text.
+- **Touches:** where the fingers land on each key, without what is typed. The area of each key then follows the fingers.
+- **Copies,** only with the full access of iOS: texts for a month, pictures for a week, unless another choice is made. A copy that an app marks as private stays for one hour, encrypted, unless another choice is made.
+
+Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words and the statistics in the app. Without it, the keyboard writes in the same way.
+
+In a password field, iOS shows its own keyboard. The option for the names of the contacts, off at first, keeps these names in memory only: they are written nowhere.
+
+The learning of words, addresses and touches can be turned off, and so can the statistics. Each also has its button to forget everything, on the page of its settings: the keyboard then erases that data the next time it opens. Nothing goes into the backups of iOS, and uninstalling the app erases everything it kept.
+
 ## Your rights
 
 You can ask what data we have about you, and have it corrected or erased. You can also object to its use or have it restricted. In practice we hold nothing that names a visitor, so we often cannot find “your” data.

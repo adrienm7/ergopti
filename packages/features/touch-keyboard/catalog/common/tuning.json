@@ -338,5 +338,10 @@
 	},
 	"braille": {
 		"joined": 2
+	},
+	"lessons": {
+		"least": 2,
+		"shown": 16,
+		"found": 100
 	}
 }

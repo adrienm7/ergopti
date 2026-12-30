@@ -62,6 +62,8 @@ public final class Hotstrings {
 	private var immediate: [String: [Int]] = [:]
 	private var ending: [String: [Int]] = [:]
 	private var entries: [Entry] = []
+	/// Each entry as a search compares it, written at the first one: its next letters read them again.
+	private var folded: [String] = []
 	/// The capital forms whose signs are shifted: matched, never suggested.
 	private var forms: [Entry] = []
 	private var longest = 0
@@ -69,6 +71,18 @@ public final class Hotstrings {
 	public init() {}
 
 	public var count: Int { entries.count }
+	/// The most lines a search shows.
+	public static let mostFound = Tuning.Lessons.found
+
+	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
+	public func find(_ asked: String) -> [Entry] {
+		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
+		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
+	}
+
+	/// Every active one, the first added first.
+	public var all: [Entry] { entries }
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
