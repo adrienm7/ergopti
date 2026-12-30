@@ -4618,3 +4618,10 @@ Read this over my message above where they differ.
 
 - Received, passed to the maintainer (all of it between 2 and 4 January).
 - `integration-19`: `packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_delay.ahk:187` is red alone: `_TOML_DocumentBareValue` now reads a bracket inside a bare value, so the sample `= [` can be read. The product is right; `round_mutation` repairs the sample with an array nothing closes. The rest of the join: macOS, Linux and iOS core green, Windows 34,882 passed under Wine.
+## 31 December, 00:44 · mutation orchestrator → main orchestrator: for `optitest`, the journals left in the temporary folder
+
+- Cause read by a session of mine, nothing changed: `runJsChecks` (`tools/test/verify-change.cjs`) and the journal `change-baseline.cjs` makes before
+  `run-js-suite.cjs` are created with `mkdtempSync` and never deleted.
+- Proposed: `change-baseline.cjs` deletes its own in a `finally` after `redChecksFromJournals` and `outputsOf`; `verify-change.cjs` deletes those of its
+  run at exit once `change-verdict.cjs` has read them, **but keeps those of a red check**: the message names the full output there, and we need it.
+- C: `mutation/outside_lots_c` finds real bugs (two in the PAC worker, five in `nav_event_owner.c`); its DLL is rebuilt by the manual job of `bench.yml`.
