@@ -1092,6 +1092,27 @@
 			"strength": "normal",
 			"before": "He said: ",
 			"answer": ["I", "the", "he"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "l’’",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je 日",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je bOn",
+			"answer": []
 		}
 	],
 	"correct": [
@@ -4973,6 +4994,78 @@
 			"before": "quando lei comincio",
 			"next": "presto",
 			"answer": ["grammar", "comincia"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "il fait brrr",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "je dis pfff",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "il fait vrrrrr",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "il fait hmmmmm",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "alors tu a",
+			"next": "fait",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "alors manges tu a",
+			"next": "fait",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu vont",
+			"next": "la",
+			"answer": ["grammar", "vas"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "le garçon prends",
+			"next": "la",
+			"answer": ["grammar", "prend"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la maisonn",
+			"next": "est",
+			"answer": ["edit", "maison"]
 		}
 	],
 	"join": [
@@ -5130,6 +5223,28 @@
 			"strength": "normal",
 			"before": "au ourd",
 			"next": "hui",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "oui, maint enant",
+			"answer": ["join", "maintenant"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "quiet",
+			"before": "un bon jour",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "jour",
 			"answer": []
 		}
 	],
@@ -5843,6 +5958,13 @@
 			"strength": "normal",
 			"before": "goe",
 			"answer": ["d"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je 日",
+			"answer": []
 		}
 	],
 	"each": [
@@ -5942,6 +6064,14 @@
 			"before": "des maisonn",
 			"count": 6,
 			"answer": ["maison"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je ",
+			"count": 3,
+			"answer": []
 		}
 	],
 	"mend": [
@@ -6173,6 +6303,46 @@
 			"before": "Il dit : ,ous",
 			"next": "allons",
 			"answer": ["edit", "vous"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "q.",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "ï.",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "日'",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "😀;a",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "日;a",
+			"next": "bas",
+			"answer": []
 		}
 	],
 	"language_of": [

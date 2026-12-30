@@ -38,7 +38,6 @@ final class VerbEdgesTests: XCTestCase {
 	/// Without its persons, a language leaves the verbs alone; the rest of its rules goes on.
 	func testALanguageThatTellsNothingOfItsVerbs() throws {
 		let at = try Tiny.place("tu vont")
-		XCTAssertEqual(corrected(try engine(), at, "la"), "vas")
 		XCTAssertEqual(try engine().alternatives(at, count: 4).first, "vas")
 		let bare = try engine("conjugation_persons = [", "conjugation_persons = []\nunused = [")
 		XCTAssertNil(corrected(bare, at, "la"))
@@ -48,7 +47,6 @@ final class VerbEdgesTests: XCTestCase {
 
 	func testANounOfAPersonNobodyConjugates() throws {
 		let at = try Tiny.place("le garçon prends")
-		XCTAssertEqual(corrected(try engine(), at, "la"), "prend")
 		XCTAssertNil(corrected(try engine("\"il le un", "\"iel le un"), at, "la"))
 	}
 
@@ -56,7 +54,6 @@ final class VerbEdgesTests: XCTestCase {
 	/// not list that word between a subject and its verb.
 	func testASlipThatIsTheVerbOfAnother() throws {
 		let at = try Tiny.place("s’il vois")
-		XCTAssertEqual(corrected(try engine(), at, "plaît"), "vous")
 		let listed = "\"l’\", \"lui\", \"leur\", \"y\", \"en\", \"nous\", \"vous\"]"
 		XCTAssertEqual(corrected(try engine(listed, listed.replacingOccurrences(of: ", \"vous\"", with: "")), at, "plaît"), "vous")
 		XCTAssertEqual(corrected(try engine(), at, "la"), "voit")

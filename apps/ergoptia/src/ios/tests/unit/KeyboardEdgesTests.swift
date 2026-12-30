@@ -54,6 +54,62 @@ final class KeyboardEdgesTests: XCTestCase {
 		XCTAssertFalse(model.takesQuiet)
 	}
 
+	/// The application closed its field while a text was selected there: a sign that goes around it writes nowhere, and the
+	/// keyboard goes on in the next field.
+	func testASignAroundASelectionInAFieldThatCloses() throws {
+		final class Closing: TextTarget {
+			var asked = 0
+			var before: String { "" }
+			var after: String { "" }
+			var selected: String? {
+				asked += 1
+				return asked == 1 ? "mot" : nil
+			}
+			func insert(_ text: String) {}
+			func deleteBackward() {}
+			func move(_ characters: Int) {}
+		}
+		let wraps = try Wraps(json: Data(Fixtures.text("wraps.json").utf8))
+		func typist(_ target: TextTarget) throws -> Typist {
+			let typist = Typist(
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: nil, wraps: wraps, target: target)
+			typist.options.wraps = Set(wraps.groups)
+			return typist
+		}
+		let closing = Closing()
+		let one = try typist(closing)
+		for sign in ["(", "\"", "a"] { one.type(sign) }
+		XCTAssertGreaterThan(closing.asked, 0)
+		var field: Field? = Field()
+		field?.selected = "mot"
+		let two = try typist(XCTUnwrap(field))
+		field = nil
+		two.type("(")
+		XCTAssertEqual(two.line, "", "the field is gone")
+	}
+
+	/// Shift held as a layer, tapped twice quickly: the capitals stay, as with a Shift that is only pressed.
+	func testTwoTapsOnAHeldShift() throws {
+		for isMomentary in [true, false] {
+			let model = try Fixtures.model(Field(), nil) { ($0["momentary"], $0["caps"]) = (.flag(isMomentary), .flag(false)) }
+			model.start(.text)
+			let shift = try key(model, .shift)
+			func tap(_ time: Double) {
+				if model.isHeld(shift) {
+					model.hold(.shift)
+					XCTAssertFalse(model.release(.shift))
+				}
+				_ = model.press(shift, time: time)
+			}
+			tap(10)
+			XCTAssertEqual(model.shift, .once)
+			tap(10.2)
+			XCTAssertEqual(model.shift, .locked, "\(isMomentary)")
+			tap(20)
+			XCTAssertEqual(model.shift, .off)
+		}
+	}
+
 	func testALongPressOnAKeyWithoutSigns() throws {
 		let model = try Fixtures.model(Field(), nil)
 		model.start(.address)

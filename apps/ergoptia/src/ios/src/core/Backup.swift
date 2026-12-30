@@ -99,7 +99,7 @@ public struct Backup: Sendable {
 		file.texts[layout] = settings.layout
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
-			file.texts[hotstrings] = own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
+			file.texts[hotstrings] = lines(own)
 		}
 		file.layouts = try layouts.mapValues { try JSONDecoder().decode(Json.self, from: $0) }
 		let encoder = JSONEncoder()
@@ -175,8 +175,13 @@ public struct Backup: Sendable {
 		return names[name] == nil ? (name, value) : nil
 	}
 
-	/// One « abréviation = texte » per line. The sign with its spaces ends the abbreviation, which may hold one: « => ».
-	private static func hotstrings(_ lines: String) -> [Settings.Own] {
+	static func lines(_ own: [Settings.Own]) -> String {
+		own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
+	}
+
+	/// One « abréviation = texte » per line, like Mine.java; both replay own_vectors.json. The sign with its spaces ends the
+	/// abbreviation, which may hold one: « => ».
+	static func hotstrings(_ lines: String) -> [Settings.Own] {
 		lines.split(separator: "\n").compactMap { line in
 			guard let sign = line.range(of: " = ") ?? line.range(of: "=") else { return nil }
 			let trigger = line[..<sign.lowerBound].trimmingCharacters(in: .whitespaces)

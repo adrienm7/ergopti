@@ -1,6 +1,7 @@
 package keyboard;
 
 import android.graphics.*;
+import android.view.MotionEvent;
 import java.lang.reflect.Method;
 import java.util.*;
 import org.junit.*;
@@ -162,6 +163,31 @@ public class KeyDrawnTest extends KeysBench {
 			made += Collections.frequency(seen(alt, false).texts, "bar");
 		}
 		Assert.assertEquals("000111", made);
+	}
+
+	/** The color the key has now, with the fingers that are on it. */
+	private int shown(Board.Key k) throws Exception {
+		float[] p = middle(k);
+		return draw().getPixel((int) p[0], (int) (p[1] - (float) g("rowH") * .3f));
+	}
+
+	/** A finger shows on its key as long as it stays, in every style: Backspace and the arrows act as soon as they are touched. */
+	@Test
+	public void everyKeyShowsTheFingerOnIt() throws Exception {
+		for (String look : new String[] { "bare", "outline", "flat" }) {
+			prefs().edit().putString("rowFold", "shift,left,space,right,word,back").putString("look", look).commit();
+			open(Store.LAYOUT);
+			for (int kind : new int[] { Board.BACK, Board.WORD, Board.LEFT, Board.RIGHT, Board.SPACE, Board.SHIFT }) {
+				Board.Key k = key(kind, null);
+				int before = shown(k);
+				ev(MotionEvent.ACTION_DOWN, middle(k));
+				Assert.assertNotEquals(look + " " + kind, before, shown(k));
+				pass(1200);
+				if (kind == Board.BACK) Assert.assertNotEquals(look + ", held", before, shown(k));
+				ev(MotionEvent.ACTION_CANCEL, middle(k));
+				pass(1200);
+			}
+		}
 	}
 
 	// ----- The bar -----

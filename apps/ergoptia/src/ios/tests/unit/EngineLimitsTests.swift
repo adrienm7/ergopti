@@ -27,13 +27,6 @@ final class EngineLimitsTests: XCTestCase {
 
 	// ======= Offers =======
 
-	func testNothingIsOfferedForWhatIsNoWord() throws {
-		let engine = try french()
-		for text in ["l''", "je 日", "je bOn"] { XCTAssertEqual(engine.suggest(try Tiny.place(text), .normal).map(\.text), [], text) }
-		XCTAssertEqual(engine.nextLetters(try Tiny.place("je 日")), [:])
-		XCTAssertEqual(engine.alternatives(try Tiny.place("je "), count: 3), [])
-	}
-
 	/// The letters after a short start are counted once: the second answer is the first one.
 	func testTheLettersToComeAreTheSameTwice() throws {
 		let engine = try french()
@@ -62,11 +55,6 @@ final class EngineLimitsTests: XCTestCase {
 
 	// ======= Corrections =======
 
-	func testASoundHeldIsNoMistake() throws {
-		let engine = try french()
-		for text in ["il fait brrr", "je dis pfff", "il fait vrrrrr", "il fait hmmmmm"] { XCTAssertNil(engine.correct(try Tiny.place(text), next: Context.start, .eager), text) }
-	}
-
 	/// A word that only the user has is right, whatever comes next.
 	func testAWordOfTheUserStays() throws {
 		let (letters, rules) = (try Tiny.letters(), try Rules(Fixtures.text("words/context.toml")))
@@ -74,13 +62,6 @@ final class EngineLimitsTests: XCTestCase {
 		XCTAssertNotNil(try french(user).correct(Tiny.place("la maisno"), next: units("est"), .eager))
 		for _ in 0..<5 { user.learn(try Tiny.place(""), units("maisno")) }
 		XCTAssertNil(try french(user).correct(Tiny.place("la maisno"), next: units("est"), .eager))
-	}
-
-	/// « manges-tu » asks: « tu » is not the subject of what follows.
-	func testAQuestionHasItsSubjectAfterItsVerb() throws {
-		let engine = try french()
-		XCTAssertEqual(engine.correct(try Tiny.place("alors tu a"), next: units("fait"), .normal)?.text, "as")
-		XCTAssertNil(engine.correct(try Tiny.place("alors manges tu a"), next: units("fait"), .normal))
 	}
 
 	/// A touch that wrote nothing gives its letter only inside the word it is told of.
@@ -114,26 +95,6 @@ final class EngineLimitsTests: XCTestCase {
 			return engine.correct(try Tiny.place("les cote"), next: units("est"), .eager)?.text
 		}
 		XCTAssertEqual(try made("^\t60:0\n0\t80:2\n2\t80:1"), "cotes")
-	}
-
-	/// Two words are one after a mark as well as in a sentence.
-	func testTwoWordsAreOneAfterAMark() throws {
-		XCTAssertEqual(try french().join(Tiny.place("oui, maint enant"), .normal)?.text, "maintenant")
-		XCTAssertEqual(try french().join(Tiny.place("un bon jour"), next: units("de"), .quiet)?.text, nil)
-		XCTAssertNil(try french().join(Tiny.place("jour"), .normal), "no word stands before")
-	}
-
-	// ======= Signs =======
-
-	/// « ;e suis »: the finger missed a letter for the sign beside it.
-	func testASignInThePlaceOfALetter() throws {
-		let engine = try french(nil, qwerty)
-		XCTAssertEqual(engine.mend("bonjou;", next: Context.start, .normal)?.text, nil)
-		XCTAssertEqual(engine.mend("il est ;à", next: units("bas"), .eager)?.text, "là")
-		for text in ["q.", "ï."] { XCTAssertNil(engine.mend(text, next: units("bas"), .eager), "a letter and its dot") }
-		XCTAssertNil(engine.mend("日'", next: units("bas"), .eager))
-		XCTAssertNil(engine.mend("😀;a", next: units("bas"), .eager), "nothing tells what stands before the sign")
-		XCTAssertNil(engine.mend("日;a", next: units("bas"), .eager))
 	}
 
 	// ======= Keys =======
