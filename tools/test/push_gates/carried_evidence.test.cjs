@@ -12,6 +12,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { reachOf, readsHistory, selectionSince } = require('../lib/carried-evidence.cjs');
@@ -99,6 +101,7 @@ function planner(options = {}) {
 		checks,
 		sourcesOf: ({ id }) => [{ source: id === 'historian' ? 'git log -1' : 'code' }],
 		ownerOf: () => 'js',
+		readFile: (file) => (file === 'commits.lua' ? 'git log -1' : 'code'),
 		changedFiles: (range) => {
 			asked.push(['files', range]);
 			return ['b.txt'];
@@ -139,4 +142,25 @@ test('what is reached comes from the selection of those changes alone', () => {
 		[false, true, true, true, true]
 	);
 	assert.equal(isReached('report-style', 'whole gate'), true, 'its owner is selected');
+	assert.equal(isReached('hs', 'commits.lua'), true, 'another commit, another message');
+});
+
+test('a test file and a check without history look at the commit, a whole gate at the range', () => {
+	const { isBound } = planner().since;
+	const bound = ['plain', 'named', 'everywhere', 'historian'].filter((id) => isBound('js', id));
+	assert.deepEqual(bound, ['everywhere', 'historian']);
+	assert.equal(isBound('ahk-suite', 'one.ahk'), false);
+	assert.equal(isBound('hs', 'commits.lua'), true);
+	assert.equal(isBound('format', 'whole gate'), true);
+});
+
+test('the tests that read the messages of the commits are known as such', () => {
+	const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
+	const { isBound } = planner({ readFile: read }).since;
+	const name = 'test_no_coauthor_in_commits';
+	for (const [gate, file] of [
+		['hs', repoPaths.rel('ergoptia.macos', 'tests', 'meta', 'harness', `${name}.lua`)],
+		['ahk-suite', repoPaths.rel('ergoptia.windows', 'tests', 'meta', 'suite', `${name}.ahk`)]
+	])
+		assert.equal(isBound(gate, file), true, file);
 });

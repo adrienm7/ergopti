@@ -25,6 +25,7 @@
 
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { createCarrier } = require('../../optitest/src/carrier.cjs');
+const { WHOLE } = require('./gate-evidence.cjs');
 
 // A change to one of these may move any verdict without any test naming it.
 const MOVES_EVERYTHING = ['package-lock.json', '.node-version'];
@@ -64,16 +65,21 @@ function reachOf(files, selection, checks, { isAlwaysRun, ownerOf }) {
 /**
  * What createCarrier asks, answered by the planner's own selection.
  * @param {object} planner checks (the JS inventory), sourcesOf, ownerOf (the gate that
- *   covers another), and verify-change's changedFiles, diffTextReader, selectGates and
+ *   covers another), readFile (the text of a file, empty when absent), and verify-change's changedFiles, diffTextReader, selectGates and
  *   changeCheckIds.
- * @returns {{changedSince: Function, reached: Function}}
+ * @returns {{changedSince: Function, isBound: Function, reached: Function}}
  */
-function selectionSince({ checks, sourcesOf, ownerOf, ...planner }) {
+function selectionSince({ checks, sourcesOf, ownerOf, readFile, ...planner }) {
 	const isAlwaysRun = (id) => {
 		const check = checks.find((one) => one.id === id);
 		return !check || check.always === true || readsHistory(check, sourcesOf);
 	};
+	// A test file whose text asks Git about the commits: their messages, say.
+	const isHistorian = (file) => READS_HISTORY.test(codeOf(readFile(file)));
 	return {
+		// A check or a test file that reads no history looks at the commit alone.
+		isBound: (gate, unit) =>
+			gate === 'js' ? isAlwaysRun(unit) : unit === WHOLE || isHistorian(unit),
 		changedSince(commit) {
 			try {
 				return planner.changedFiles(`${commit}..HEAD`);
@@ -84,12 +90,13 @@ function selectionSince({ checks, sourcesOf, ownerOf, ...planner }) {
 		},
 		reached(commit, changed) {
 			const changedText = planner.diffTextReader(`${commit}..HEAD`);
-			return reachOf(
+			const isReached = reachOf(
 				changed,
 				planner.selectGates(changed, { changedText }),
 				planner.changeCheckIds(changed, changedText),
 				{ isAlwaysRun, ownerOf }
 			);
+			return (gate, unit) => (gate !== 'js' && isHistorian(unit)) || isReached(gate, unit);
 		}
 	};
 }

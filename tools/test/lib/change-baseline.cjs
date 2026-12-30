@@ -126,6 +126,7 @@ function runBaseChecks(baseRoot, ids) {
 	});
 	const red = Verdict.redChecksFromJournals(journal);
 	const outputs = outputsOf(journal, baseRoot);
+	fs.rmSync(journal, { recursive: true });
 	const said = (id) => (red.includes(id) ? (outputs.get(id)?.lines ?? ['no output']) : []);
 	return Object.fromEntries(present.map((id) => [id, said(id)]));
 }

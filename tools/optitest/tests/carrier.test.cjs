@@ -75,3 +75,16 @@ test('only the five newest commits are asked', () => {
 	}));
 	assert.deepEqual(carry(earlier).kept('js', ['e', 'f']), [['e', commit('e')]]);
 });
+
+test('a unit that looks at the commit alone is kept whatever the files asked', () => {
+	const earlier = [{ commit: commit('a'), units: { js: entry(['free', 'bound', 'reached']) } }];
+	const options = {
+		files: ['a.txt', 'c.txt'],
+		isBound: (gate, unit) => {
+			assert.equal(gate, 'js');
+			return unit === 'bound';
+		}
+	};
+	const { kept } = carry(earlier, options);
+	assert.deepEqual(kept('js', ['free', 'bound', 'reached']), [['free', commit('a')]]);
+});

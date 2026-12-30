@@ -215,7 +215,7 @@ test('a check red on the base is known with what it says there; one it lacks is 
 	assert.equal(Object.hasOwn(options.env, 'GIT_DIR'), false);
 	assert.match(path.basename(options.env.RUNNER_TEMP), /^verify-change-base-js-/);
 	assert.equal(options.env.PATH ?? options.env.Path, process.env.PATH ?? process.env.Path);
-	fs.rmSync(options.env.RUNNER_TEMP, { recursive: true });
+	assert.equal(fs.existsSync(options.env.RUNNER_TEMP), false, 'the journal goes once read');
 	assert.deepEqual(seen.records, [
 		['js-output', { red: ['exit code 1', 'in <checkout>/a.cjs'], silent: ['no output'], green: [] }]
 	]);
@@ -233,7 +233,6 @@ test('one red alone is asked, and what is kept needs no base', async (t) => {
 	t.after(() => (suite = null));
 	assert.deepEqual(context.js(['silent']), { silent: ['no output'] });
 	assert.deepEqual(asked[0][0].slice(1), ['--checks=silent']);
-	fs.rmSync(asked[0][1].env.RUNNER_TEMP, { recursive: true });
 	t.mock.restoreAll();
 	const again = baseline(t, root);
 	again.kept.set('js-output|silent', ['no output']);
