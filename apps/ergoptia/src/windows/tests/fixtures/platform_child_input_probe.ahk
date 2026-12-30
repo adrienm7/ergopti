@@ -149,7 +149,7 @@ Inject(Primitive) {
 		return Order := "driver"
 	if Order == "test"
 		Seen()
-	if Refused != "late"
+	if Refused != "late" && Refused != "silent"
 		_IP_HookHotkey()
 }
 Seen() {
@@ -255,13 +255,15 @@ Plainly(Act) => RegExReplace(RegExReplace(RegExReplace(Act, "^(gui|text|edit|fon
 
 One() => InputProbe_RunSendComparison(1)
 ; The two scenarios that hold something: the clipboard, then the rival's timer.
-Narrow() {
+Narrow(More := 0) {
 	global INPUT_PROBE_MODES := ["Input"]
-	All := _IP_Scenarios()
-	_IP_Scenarios.DefineProp("Call", {Call: (*) => [All[2], All[4]]})
+	All := _IP_Scenarios(), Kept := [All[2], All[4]]
+	if More
+		Kept.Push(All[3])
+	_IP_Scenarios.DefineProp("Call", {Call: (*) => Kept})
 }
 SendPlain() {
-	Narrow()
+	Narrow(1)
 	Result := Plain(One)
 	Out(Outcome(Result) . " rows " . Result["rows"].Length . " of " . Result["rows"][1]["n"] . ", rival sent " . Answers[1])
 	for Name in Told
@@ -331,5 +333,5 @@ Commands() {
 
 ChildMain(Map("send", SendPlain, "hook", HookPlain, "send_pause", SendEach.Bind(Pause), "hook_pause", HookEach.Bind(Pause),
 	"open_pause", OpenEach.Bind(Pause), "open_unfocus", OpenEach.Bind(Unfocus), "open_close", OpenEach.Bind(Close),
-	"no_window", Refusal.Bind("gui"), "no_focus", Refusal.Bind("focus"), "removal", Refusal.Bind("removal"),
+	"no_window", Refusal.Bind("gui"), "no_focus", Refusal.Bind("focus"), "removal", Refusal.Bind("removal"), "silent", Refusal.Bind("silent", 9),
 	"busy", Busy, "keys", Keys, "settling", Settling, "commands", Commands))

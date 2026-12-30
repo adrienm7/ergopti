@@ -42,7 +42,7 @@ Test("input probe calls: the send comparison, act by act (input-probe-calls)", (
 	focus
 	focus?
 	evidence InputProbe send_compare context  key_delay=10 send_level=0 reps=1
-	plan 1000/2
+	plan 1000/3
 	status
 	focus?
 	clipboard take
@@ -135,11 +135,47 @@ Test("input probe calls: the send comparison, act by act (input-probe-calls)", (
 	status
 	evidence InputProbe send_compare scenario=rival mode=Input n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=10000 settle_med_us=30000 settle_p95_us=30000 settle_max_us=30000
 	status
+	focus? x2
+	write
+	caret 0 0
+	focus? x2
+	clock
+	focus? x2
+	funnel input probe 1
+	type Input held
+	clock
+	focus?
+	clock
+	focus?
+	read
+	clock
+	focus?
+	read
+	focus? x2
+	write
+	caret 0 0
+	focus? x2
+	clock
+	focus? x2
+	funnel input probe 1
+	type Input held
+	clock
+	focus?
+	clock
+	focus?
+	read
+	clock
+	focus?
+	read
+	focus?
+	status
+	evidence InputProbe send_compare scenario=prediction mode=Input n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=10000 settle_med_us=30000 settle_p95_us=30000 settle_max_us=30000
+	status
 	success InputProbe Send comparison finished (pass=1).
 	on Close 0
 	on Click 0
 	destroy
-	done::1 rows 2 of 1, rival sent 1
+	done::1 rows 3 of 1, rival sent 1
 	adapters.input_probe_send_estimate_ms
 	)"))
 
@@ -347,6 +383,12 @@ Test("input probe calls: a hook that stays keeps its callback (input-probe-calls
 	(LTrim
 	removal: done::1: evidence InputProbe send_compare scenario=rival mode=Event n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=10000 settle_med_us=30000 settle_p95_us=30000 settle_max_us=30000, status, success InputProbe Send comparison finished (pass=1)., on Close 0, on Click 0, destroy
 	removal: Input probe hook removal failed; callback retained: hook off 50, error InputProbe Hook removal failed; retaining its callback: still in use., hotkey off, on Close 0, on Click 0, destroy
+	)"))
+
+Test("input probe calls: a hotkey that never fires proves nothing (input-probe-calls)", () => _IPC_Expect("silent", "
+	(LTrim
+	silent: done::1: focus?, timer 0, status, evidence InputProbe send_compare scenario=rival mode=Event n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=10000 settle_med_us=30000 settle_p95_us=30000 settle_max_us=30000, status, success InputProbe Send comparison finished (pass=1)., on Close 0, on Click 0, destroy
+	silent: done::0: focus?, success InputProbe Hook order check finished (conclusive=0)., focus?, hook off 50, free 40, hotkey off, on Close 0, on Click 0, destroy
 	)"))
 
 Test("input probe calls: a second check is refused as busy (input-probe-calls)", () => _IPC_Expect("busy", "
