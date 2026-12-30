@@ -94,7 +94,7 @@
 				"!{ai.package}/tests/linux/unit/engine/settings/entries/*.lua",
 				"!{ai.package}/tests/linux/unit/engine/vectors/*.lua",
 				"!{ai.package}/tests/linux/unit/ui/*.lua",
-				"!{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
+				"!{hotstrings}/tests/linux/unit/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/llm/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/about/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",

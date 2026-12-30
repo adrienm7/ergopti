@@ -29,7 +29,7 @@
 				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/test_session.lua",
 				"{gestures}/tests/macos/unit/engine/actions/test_karabiner_actions_reachable.lua",
 				"{hotstrings}/tests/macos/unit/engine/expander/synthetic/test_one_shot_shift_sentinel_fn.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/menu/groups/test_layout.lua",
+				"{hotstrings}/tests/macos/unit/menu/groups/test_layout.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_manifest_commands.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_bulk_commands_transaction_tap_hold_guidance.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_actions_submenu_counts.lua",
