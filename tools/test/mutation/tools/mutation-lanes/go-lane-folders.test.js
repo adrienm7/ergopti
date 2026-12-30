@@ -51,6 +51,16 @@ openGoLane({ tests: () => true, root, each: () => process.exit(130) });`;
 	})
 );
 
+test('a lane that is closed waits for the end of the process no more', { skip }, () =>
+	play(async ({ open }) => {
+		const waiting = process.listenerCount('exit');
+		const lane = await open();
+		assert.equal(process.listenerCount('exit'), waiting + 1);
+		lane.dispose();
+		assert.equal(process.listenerCount('exit'), waiting);
+	})
+);
+
 test('a lane that cannot be cleared still says why it did not open', { skip }, () =>
 	play(async ({ open, replan, folder }) => {
 		replan(({ tests }) => (tests.TestFast.red = [1, 2, 3]));

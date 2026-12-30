@@ -107,6 +107,13 @@ test('the budget is not spent until its last millisecond is past', { skip }, () 
 	assert.match(run('--budget=1').said, /\{"killed":1,"not run":2\}; 2 left out$/m);
 });
 
+test('a run without a doubt nor another system speaks of neither', { skip }, () => {
+	shop.scenario();
+	const { said } = run();
+	assert.doesNotMatch(said, /built for another system/);
+	assert.doesNotMatch(said, /no second run confirmed/);
+});
+
 test('the files of another system are named, and do not fail the run', { skip }, () => {
 	const elsewhere = { state: 'not judged on this system', capped: true };
 	shop.scenario({ verdicts: { '1 -> 2': elsewhere } });

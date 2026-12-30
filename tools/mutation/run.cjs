@@ -234,7 +234,7 @@ async function runLane(name, lane, mutants, context) {
 			// The other tests can still kill what a quick look let live.
 			if (state !== UNJUDGED && (!quick || state !== 'survived')) {
 				const judges = killers || tests.map((file) => [file, lane.hashOf(file)]);
-				cache.judged(id, state, judges, killer, lane.confirms && DEAD.includes(state));
+				cache.judged(id, state, judges, killer, lane.confirmations && DEAD.includes(state));
 			}
 			done += 1;
 		}
