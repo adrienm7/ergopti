@@ -23,7 +23,7 @@ import unittest
 
 PROVENANCE_SHA256 = "0e354e63b8eb2fc97c6c1dc8b4e0c58cab70b8c7f58f6c8f965b1359f1b4a214"
 INPUTS = {
-    "tools/build/core_sdk/operational_core_source.py": "be2779a29f46a921be45f605203b5d13a038b5a43c2e2fb0e93c7d72ac0bf02f",
+    "tools/build/core_sdk/operational_core_source.py": "0fc853a1ca5fa8cd191b190cbb515468b5bcbac7264607f9bdd1adbd01592bd7",
     "tools/build/core_sdk/installed_cli_frontend.py": "2196da7a6681dd7b89ba2a6da3f2c819389b4d9b02f133b1db22648e3fbd2b58",
     "tools/diagnostics/installed_cli_frontend_test.py": "bc29b7d9dffee160c5f70cbc87dffbfe3e315924068335c7c227b73167d5db26",
     "tools/diagnostics/installed_hid_stop_test.py": "acd95fb054ed1ddcf692f9dc77191e45f8b04f3dcc1b721a497642bb79af6244",
