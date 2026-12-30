@@ -30,14 +30,15 @@ import tempfile
 import unittest
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
 # The macOS support root of the application, from its one declaration.
 sys.path.insert(0, str(ROOT / "tools/diagnostics"))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand  # noqa: E402  (the generated path projection)
 
 STAGER = ROOT / "tools/dev/run-app/stage-macos-dev-ollama-catalogue.py"
 SHARED = "apps/ergoptia/src/_shared"

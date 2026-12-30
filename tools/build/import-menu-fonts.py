@@ -29,9 +29,10 @@ except ModuleNotFoundError:
     )
     sys.exit(2)
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tools" / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
+
+REPO_ROOT = repo_root()
 
 FONTS = REPO_ROOT / rel("lab.ui", "fonts")
 

@@ -17,9 +17,10 @@ import unittest
 import unittest.mock
 from types import SimpleNamespace
 
-ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
 
 SPEC = importlib.util.spec_from_file_location(
     "managed_go_producer", ROOT / "tools/build/build-macos-managed-ollama.py"

@@ -27,9 +27,10 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-ROOT = Path(__file__).resolve().parents[2]
+from repo_paths import expand, rel, repo_root  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
 sys.path.insert(1, str(ROOT))
-from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
 from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
 RUNTIME_CONTRACT = rel("ai", "data/managed_ollama_runtime.json")

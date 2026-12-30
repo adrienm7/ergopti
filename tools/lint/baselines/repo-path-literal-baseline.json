@@ -1,12 +1,12 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2113,
-		"total": 9267,
+		"files": 2112,
+		"total": 9257,
 		"slash": 7473,
 		"rooted": 427,
-		"hop": 887,
-		"piecewise": 442,
+		"hop": 878,
+		"piecewise": 441,
 		"backslash": 38
 	},
 	"files": {
@@ -2563,7 +2563,6 @@
 			"slash": 3
 		},
 		"tools/build/build-macos-managed-ollama.py": {
-			"hop": 1,
 			"slash": 3
 		},
 		"tools/build/build-menu-manifest.js": {
@@ -2572,9 +2571,6 @@
 		"tools/build/build-proxy-relay.sh": {
 			"rooted": 1,
 			"slash": 3
-		},
-		"tools/build/build_changelog.py": {
-			"hop": 1
 		},
 		"tools/build/build_installed_source_module.py": {
 			"slash": 1
@@ -2729,8 +2725,6 @@
 			"slash": 4
 		},
 		"tools/build/import-menu-fonts.py": {
-			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/build/import-xkb-layouts.cjs": {
@@ -3376,7 +3370,6 @@
 			"slash": 2
 		},
 		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
-			"hop": 1,
 			"slash": 7
 		},
 		"tools/dev/scrub-release-notes.py": {
@@ -4196,11 +4189,9 @@
 			"slash": 1
 		},
 		"tools/test/macos_dev_ollama_catalogue_test.py": {
-			"hop": 1,
 			"slash": 8
 		},
 		"tools/test/macos_managed_bootstrap_http_test.py": {
-			"hop": 1,
 			"slash": 7
 		},
 		"tools/test/macos_managed_ollama_catalogue_refusal_test.py": {
@@ -4208,7 +4199,6 @@
 			"slash": 3
 		},
 		"tools/test/macos_managed_ollama_catalogue_test.py": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/test/macos_managed_ollama_cleanup_test.py": {
@@ -4224,7 +4214,6 @@
 			"slash": 3
 		},
 		"tools/test/macos_managed_ollama_publication_test.py": {
-			"hop": 1,
 			"slash": 4
 		},
 		"tools/test/macos_managed_ollama_pull_caller_test.py": {
@@ -4285,7 +4274,6 @@
 			"rooted": 1
 		},
 		"tools/test/managed_ollama_go_evidence_test.py": {
-			"hop": 1,
 			"slash": 6
 		},
 		"tools/test/managed_ollama_hint_task_test.lua": {

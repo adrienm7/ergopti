@@ -49,9 +49,10 @@ import sys
 import tarfile
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
-from repo_paths import expand  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
 
 SHARED = "apps/ergoptia/src/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"

@@ -36,9 +36,10 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
+
+REPO_ROOT = repo_root()
 
 # The GitHub host is declared once in the shared identifiers data.
 _IDENTIFIERS = REPO_ROOT / rel("ergoptia.shared", "core", "text", "data", "identifiers.py")
