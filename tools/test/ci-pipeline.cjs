@@ -23,6 +23,8 @@
  * 1. files() follows every `uses: ./.github/workflows/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
  *    file that is missing or empty throws. Those called beside the lanes are left out.
+ *    A local `uses:` written another way than the loader reads throws: left out, its
+ *    jobs or steps would be missing from every check.
  * 2. job(id) returns the unique job body across the whole pipeline and throws
  *    on zero or several matches; locate(id) also names its file and line.
  * 3. step(body, name) returns the unique step of a job and throws when it is
@@ -64,6 +66,8 @@ const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.
 // A step running a local composite action, at the step-head or step-key column.
 const LOCAL_ACTION =
 	/^ {6}(?:- | {2})uses:\s*['"]?\.\/(\.github\/actions\/[A-Za-z0-9._-]+)\/?['"]?\s*$/;
+// Any local `uses:` key, whatever follows its path.
+const ANY_LOCAL_USE = /^\s+(?:- )?uses:\s*['"]?\.\//;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.
@@ -468,6 +472,21 @@ function compositeSteps(text, rel) {
 	return kept.map((line) => (line.trim() === '' ? '' : `  ${line}`));
 }
 
+/** Refuses a local `uses:` that neither the workflow reader nor the action reader follows. */
+function refuseUnreadCalls(lines, rel) {
+	let script = -1;
+	lines.forEach((line, index) => {
+		const ind = indentOf(line);
+		if (ind === -1) return;
+		// The lines of a block scalar are data: a script may print such a key.
+		if (script >= 0 && ind > script) return;
+		script = /:\s*[>|][-+]?\s*$/.test(line) ? ind : -1;
+		const followed = LOCAL_ACTION.test(line) || line.match(LOCAL_CALL) !== null;
+		if (ANY_LOCAL_USE.test(line) && !followed)
+			fail(`${rel}:${index + 1}: cannot follow the local call '${line.trim()}'`);
+	});
+}
+
 /**
  * Follows every local composite action a workflow text runs, inserting the
  * action's steps after the step that calls it.
@@ -478,6 +497,7 @@ function compositeSteps(text, rel) {
  */
 function inlineActions(text, rel, readAction) {
 	const lines = text.split('\n');
+	refuseUnreadCalls(lines, rel);
 	const out = [];
 	for (let index = 0; index < lines.length; index++) {
 		out.push(lines[index]);
@@ -493,7 +513,13 @@ function inlineActions(text, rel, readAction) {
 		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
 		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
 		const actionRel = `${call[1]}/action.yml`;
-		const steps = compositeSteps(readAction(actionRel, rel), actionRel);
+		const action = readAction(actionRel, rel);
+		// Read at the column its steps take in the job.
+		refuseUnreadCalls(
+			action.split('\n').map((line) => `  ${line}`),
+			actionRel
+		);
+		const steps = compositeSteps(action, actionRel);
 		if (steps.some((line) => LOCAL_ACTION.test(line)))
 			fail(`${actionRel} runs another local action; the loader inlines one level only`);
 		out.push('', `      # ci-pipeline: steps of ${actionRel}`, ...steps);
