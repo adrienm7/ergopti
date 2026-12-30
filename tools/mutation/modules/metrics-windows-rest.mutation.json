@@ -2999,6 +2999,112 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "_WPMWidget_ApplyRoundedRegion(Hwnd, W, H, Diameter, RegionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "RegionFn is only asked whether it can be called: neither number can, and the window's own region is set."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "_WPMWidget_NameForReaders(GuiRef, Value, ScreenReaderFn := 0, NameFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "ScreenReaderFn is only asked whether it is an object: neither number is, and the system is asked for a reader."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "_WPMWidget_NameForReaders(GuiRef, Value, ScreenReaderFn := 0, NameFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "NameFn is only asked whether it is an object: neither number is, and the system sets the name."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "static LastName := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first name is compared to a window's handle, a line break and its text: neither starting text holds a line break, so it equals no name."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "LastName := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a reader the last name is forgotten: the next one holds a line break after the window's handle, which neither text does, so it is set again either way."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "WPMWidget_Close(GuiObj, WriterFn := 0, NotifyFn := 0, HideFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "WriterFn goes down to _ConfigInvokeCommitWriter, which only asks whether it can be called: neither number can, and the file's own writer is used."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "WPMWidget_Close(GuiObj, WriterFn := 0, NotifyFn := 0, HideFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "NotifyFn goes down to ConfigReportPersistenceFailure, which only asks whether it can be called: neither number can, and the person is told by the system's notification."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "WPMWidget_Close(GuiObj, WriterFn := 0, NotifyFn := 0, HideFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HideFn is only asked whether it can be called: neither number can, and the widget hides itself."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "if Result[\"receipt\"] is Map",
+			"original": "Result[\"receipt\"] is Map",
+			"replacement": "(true)",
+			"reason": "A failed start answers a Map or 0. With 0, the debt is written with the 0 it already holds: an older debt was settled just above, or the start stopped there."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "if FrameResult[\"receipt\"] is Map",
+			"original": "FrameResult[\"receipt\"] is Map",
+			"replacement": "(true)",
+			"reason": "A frame answers a Map or 0. With 0, the debt is written with the 0 it already holds: an older debt was settled before this frame began."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "WPMWidget_DragStart(ctrl, info, PostFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "PostFn is only asked whether it can be called: neither number can, and the message is posted to the window."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "MoveFn := 0, StoreFn := 0, NotifyFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "MoveFn is only asked whether it can be called: neither number can, and the window is put back at the kept place."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "MoveFn := 0, StoreFn := 0, NotifyFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "StoreFn goes down to _WPMWidget_StorePosition, which only asks whether it can be called: neither number can, and the place goes to the registry."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/widget.ahk",
+			"source": "MoveFn := 0, StoreFn := 0, NotifyFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "NotifyFn goes down to ConfigReportPersistenceFailure, which only asks whether it can be called: neither number can, and the person is told by the system's notification."
+		},
+		{
 			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
