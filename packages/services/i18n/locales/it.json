@@ -32,7 +32,6 @@
 	"app_category.weather": "Meteo",
 	"app_picker.add_another_app": "+ Aggiungi un’altra applicazione…",
 	"app_picker.exclude_current": "Escludi {app} (attuale)",
-	"app_picker.no_app_excluded": "Nessuna applicazione da escludere",
 	"app_picker.search_placeholder": "Cerca un’applicazione…",
 	"apps.cloner.btn_back": "Indietro",
 	"apps.cloner.btn_browse": "Sfoglia…",
