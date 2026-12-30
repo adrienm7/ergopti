@@ -472,6 +472,12 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         pause shows at once.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
+  - [ ] **The statistics reader, on a real Windows**: an empty volume mounted as the `by_device` folder (empty store, no error);
+        a network folder lost while its ledgers are listed (refused, the last good dashboard stays); two dashboards opened at
+        once over a store larger than 32 MiB without a saved image (the second waits, then shows it).
+  - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
+        them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
+  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
