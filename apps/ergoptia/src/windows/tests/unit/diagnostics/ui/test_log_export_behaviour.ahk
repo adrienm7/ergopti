@@ -378,3 +378,17 @@ _LXB_FolderBlockedBody() {
 	}
 }
 Test("log openers: a logs folder that cannot be created opens nothing (log-openers-blocked)", _LXB_FolderBlocked)
+
+_LEXB_Links() {
+	AssertTrue(_LogExport_IsRegular("A"))
+	AssertFalse(_LogExport_IsRegular("AL"), "a link leads out of the logs folder")
+	Root := _LEX_Folder("links"), Asked := []
+	try {
+		FileAppend("x", Root . "a.log")
+		Names := _LXO_With(_LogExport_IsRegular, (Self, Attributes) => (Asked.Push(Attributes), false),
+			_LogExport_RegularFiles.Bind(Root))
+		AssertEqual(0, Names.Length, "no link is collected")
+		AssertContains(Asked[1], "A")
+	} finally DirDelete(Root, true)
+}
+Test("log export: a link among the logs is left out (log-export-links)", _LEXB_Links)

@@ -62,6 +62,15 @@ _SNM_Bare() {
 }
 Test("diagnostic snapshot: a fact whose module is not loaded stays blank (snapshot-bare)", _SNM_Bare)
 
+_SNM_Elevation() {
+	AssertEqual("true|false", _DiagSnapshot_YesNo(true) . "|" . _DiagSnapshot_YesNo(false))
+	Asked := []
+	Values := _LXO_With(_DiagSnapshot_YesNo, (Self, Value) => (Asked.Push(Value), "said"), DiagSnapshot_Collect.Bind(0))
+	AssertEqual("said", Values["elevated"], "a driver without the rights of an administrator says false")
+	AssertEqual(A_IsAdmin, Asked[1])
+}
+Test("diagnostic snapshot: the elevation is told as true or false (snapshot-elevation)", _SNM_Elevation)
+
 ; A released build answers from its stamp, never from a checkout beside it.
 _SNM_Compiled() {
 	global _SNM_FIXTURE
