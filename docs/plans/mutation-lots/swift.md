@@ -1,13 +1,10 @@
 # Mutation lot swift (macOS launcher): handover
 
-Branches (26 December, evening):
-
-- `mutation/swift-end`: `mutation/swift` with dev `ff096b65e4` merged in
-  (`2cd5c7748b`), then the tests of the second pass. **Do not bring it to dev
-  before the Mac run below is green.**
-- `mutation/swift-lane` at `f6817ffd69`: the mutation lane (tools only). It can go
-  to dev first. It stands on an older dev: measure in a worktree of that branch
-  with the launcher folder of `mutation/swift-end` checked out over it.
+One branch since 30 December: `mutation/swift-fin`. It holds dev `1eb866e5d9`, the
+mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
+(`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
+former branches bring nothing more. **It does not go to dev before the Mac run
+below is green.**
 
 ## To try on a real Mac
 
@@ -17,10 +14,17 @@ administrator rights. Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-    git fetch origin mutation/swift-end
-    git worktree add --detach ../ergopti-swift origin/mutation/swift-end && cd ../ergopti-swift
+The version to try is `f8fcc6c9beb070b6ce3b6e060353e2f19be25955`; the commit after
+it changes this page only.
+
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift f8fcc6c9beb070b6ce3b6e060353e2f19be25955 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
+    tail -n 5 ~/Desktop/launcher.log
+
+The second line must end with « N commands passed », the third with « [OK] macOS
+Swift launcher release build, plist lint, and XCTest passed. » Then send
+`launcher.log`.
 
 - [ ] « owned runtime helper compile check: N commands passed »
 - [ ] « Test Suite 'All tests' passed » and « [OK] macOS Swift launcher release
@@ -67,8 +71,7 @@ run it again alone.
 
 ## Second pass (27 December)
 
-Tests only, in new files under `Tests/ErgoptiPlusTests/`, pushed on
-`mutation/swift-end`, then one repair seen red first:
+Tests only, in new files under `Tests/ErgoptiPlusTests/`, then one repair seen red first:
 `ManagedOllamaConnection.line` refused a line within its limit when a read
 stopped between CR and LF (Linux and Windows parse no chunk by hand). A second
 repair: an install beginning while the Console looked at its child reported that
@@ -76,29 +79,21 @@ child's signature as refused.
 A full run on these tests was stopped on 27 December, about halfway (13,556 of
 25,368 mutants replayed), so the score below is still the last complete one. Of
 the 14,901 mutants judged by then, 11,728 were killed, 894 timed out and 2,279
-survived; mutants no test reaches are not in that count. To start it again, in a
-worktree of `mutation/swift-lane` with the launcher folder of
-`mutation/swift-end` (about eight hours on four cores):
+survived; mutants no test reaches are not in that count.
 
-    node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=4 --report=<outside the checkout>.json
+## Lane faults repaired on 30 December
 
-Lane faults met, to repair on `mutation/swift-lane`:
-
-- A run of many tests passes their names as one argument, and the start fails
-  with `E2BIG` past 128 KiB: split the runs in `chunks` of `swift-lane.cjs`.
-- One test red without a mutant stops the whole run after half an hour of
-  compiling. In the woven build two tests still depend on time:
-  `ManagedHTTPRoleEdgeTests/testAWaitAndABudgetOfOneSecondOrLessAreServed` and
-  `OwnedProgramEdgeTests/testAClosedStandardInputKeepsTheGuardianFromEverRunning`
-  (also `ManagedPACCallbackTests/testLessThanASecondIsStillTimeToRead`, once).
-  Fix them or set them aside before measuring.
-- The test package may fail to compile with « 'stat' has no member
-  'st_mtimespec' », depending on how many test files there are. Declaring the two
-  names of `module/NativeFieldNames.swift` again in
-  `test-support/NativeTestNames.swift` cures it (done in the measuring worktree
-  only).
-- The lane stands on a dev older than the moves of `tools/lib`: it does not load
-  over a current checkout.
+- A run whose test names passed 128 KiB never started (`E2BIG`) and stopped the
+  measure: runs are cut by the length of their names too.
+- The switch opened a file for each part a test reached: it could take the number
+  of an input a test had closed, and lost what ran without a free descriptor. The
+  record is mapped once now. Some « never reached » below may be false for that
+  reason.
+- `ManagedHTTPRoleEdgeTests/testAWaitAndABudgetOfOneSecondOrLessAreServed` and
+  `ManagedPACCallbackTests/testLessThanASecondIsStillTimeToRead` were not slow:
+  Foundation for Linux cuts a timeout under one second to zero. They are left to a
+  Mac.
+- The test package could miss `st_mtimespec`, by the number of test files.
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
@@ -107,9 +102,10 @@ buffer again after each 4 KB.
 
 ## Lane, configuration, command
 
-Lane `swift`, configuration `tools/mutation/modules/swift.mutation.json`, both on
-`mutation/swift-lane`. Swift 6.1.2 for Linux is needed (`/opt/swift/usr` here), and
-a user that may create user namespaces. In the worktree described above, then:
+Lane `swift`, configuration `tools/mutation/modules/swift.mutation.json`. Swift
+6.1.2 for Linux is needed, unpacked in `/opt/swift` (from
+`https://download.swift.org/swift-6.1.2-release/ubuntu2404/swift-6.1.2-RELEASE/swift-6.1.2-RELEASE-ubuntu24.04.tar.gz`),
+and a user that may create user namespaces:
 
     node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=10 --report=swift.json
 
@@ -210,6 +206,25 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 `swift.survivors.tsv` lists every line behind these figures: `survived` (tests ran
 the code and did not notice) and `uncovered` (no test here ran it). « Not run »
 counts the mutants that lead to a call only a Mac answers.
+
+## The split of the survivors
+
+Three parts that share no source file; each session writes its tests in new files
+named after its sources. The counts are the lines of `swift.survivors.tsv`.
+
+1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
+   (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
+   (275), then every file that is in neither of the two other parts. A fault here
+   leaves a key stuck or the keyboard dead: it comes first.
+2. **What runs with administrator rights** (2,987, 27 files): every `OwnedRuntime*`,
+   `OwnedVirtualHID*` and `OwnedVHD*`.
+3. **Network, programs and the local AI** (3,003, 14 files):
+   `OwnedSuspendedImageGuardian` (568), `OwnedAutomationQueryWorker` (468),
+   `ManagedPTYWorker` (388), `ManagedHTTPWorker` (387), `OwnedProgramWorker` (276),
+   `ManagedOllamaAPIWorker` (186), `LoggerDatagramWorker` (178),
+   `ManagedBootstrapDownload` (176), `SuspendedImageProxyRelay` (132),
+   `ManagedPACSource` (112), `ManagedProxyRouteWorker` (53), `ManagedImageAlias`
+   (52), `ManagedCertificateAuthorities` (25), `StoppedGuardian` (2).
 
 ## What is left, in three kinds
 
