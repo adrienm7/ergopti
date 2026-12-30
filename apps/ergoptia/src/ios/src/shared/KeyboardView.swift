@@ -127,7 +127,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		/// Whether it left its key: it draws a word.
 		var draws = false
 		/// When it fell.
-		let time = ProcessInfo.processInfo.systemUptime
+		let time: Double
 	}
 
 	/// The fingers that fell together, until they tell whether they type.
@@ -144,6 +144,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// When the text before the cursor became one the star completes, or nil.
 	private var readied: Double?
 	private var touched = ProcessInfo.processInfo.systemUptime
+	/// When what is being handled happened: iOS dates each touch, which a busy phone handles later.
+	private(set) var moment = ProcessInfo.processInfo.systemUptime
 	private var glow: Timer?
 	private var motion: KeyMotion
 	/// Draws the keys that move, and rests while none does.
@@ -697,11 +699,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
 		touched = ProcessInfo.processInfo.systemUptime
+		moment = touches.map(\.timestamp).max() ?? touched
 		if model.big?.scan != nil {
 			delegate?.keyboardViewPressedAnywhere(self)
 			return
 		}
 		for touch in touches {
+			moment = touch.timestamp
 			let point = touch.location(in: self)
 			guard let key = key(at: point) else { continue }
 			if model.big != nil, fingers.land(touch, key, point) {
@@ -711,7 +715,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if join(touch, key, point) { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
 			for earlier in order where presses[earlier]?.holdsLayer != true { finish(earlier) }
-			presses[touch] = Press(key: key, start: point)
+			presses[touch] = Press(key: key, start: point, time: moment)
 			if key.kind == .character, model.canDraw { presses[touch]?.trace = [point] }
 			order.append(touch)
 			redraw(presses[touch])
@@ -745,7 +749,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				}, unit: SIMD2(Float(unit.width), Float(unit.height)))
 		}
 		let (x, y) = position(point)
-		return model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width), time: touched)
+		return model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width), time: moment)
 	}
 
 	// ======= Several fingers =======
@@ -761,14 +765,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			let press = presses[first], order.allSatisfy({ presses[$0].map(writes) ?? false }), [.character, .text, .space].contains(key.kind)
 		else { return false }
 		let isJoined = group.join(
-			touch, x: point.x, y: point.y, at: ProcessInfo.processInfo.systemUptime,
+			touch, x: point.x, y: point.y, at: moment,
 			first: (first, Double(press.start.x), Double(press.start.y), press.time))
 		if !isJoined { return false }
 		for other in order {
 			timers.removeValue(forKey: other)?.invalidate()
 			presses[other]?.trace = nil
 		}
-		presses[touch] = Press(key: key, start: point)
+		presses[touch] = Press(key: key, start: point, time: moment)
 		order.append(touch)
 		redraw(presses[touch])
 		delegate?.keyboardViewFeels(self, .key)
@@ -805,6 +809,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func repeatKey(_ touch: UITouch) {
 		guard let press = presses[touch] else { return }
+		moment = ProcessInfo.processInfo.systemUptime
 		let kind = model.shown(press.key)
 		if model.eraser.takesWord(kind, after: press.repeats) {
 			delegate?.keyboardView(self, pressed: Key(kind: .word), on: nil, touch: nil)
@@ -836,6 +841,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
+			moment = touch.timestamp
 			if fingers.move(touch, event) { continue }
 			guard let press = presses[touch] else { continue }
 			let point = touch.location(in: self)
@@ -914,14 +920,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
+			moment = touch.timestamp
 			if fingers.lift(touch) { continue }
 			guard group.contains(touch) else {
 				finish(touch)
 				continue
 			}
 			let fingers = group.count
-			let now = ProcessInfo.processInfo.systemUptime
-			settle(group.lift(touch, at: now) { model.action(.tap, fingers: $0) != nil }, fingers)
+			settle(group.lift(touch, at: moment) { model.action(.tap, fingers: $0) != nil }, fingers)
 		}
 	}
 
@@ -1028,6 +1034,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		element.accessibilityCustomActions = actions(key)
 		element.press = { [weak self] in
 			guard let self else { return }
+			moment = ProcessInfo.processInfo.systemUptime
 			delegate?.keyboardView(self, pressed: key, on: nil, touch: nil)
 		}
 		return element

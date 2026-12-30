@@ -589,7 +589,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardView(_ view: KeyboardView, pressed key: Key, on level: Layout.Level?, touch: (x: Float, y: Float)?) {
-		if let action = model.press(key, on: level, touch: touch, time: ProcessInfo.processInfo.systemUptime) {
+		if let action = model.press(key, on: level, touch: touch, time: view.moment) {
 			run(action)
 		}
 		// A key led to another list: the search ends, and the keys write in the application again.
@@ -612,7 +612,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {
-		model.press(key, gesture, on: level, time: ProcessInfo.processInfo.systemUptime)
+		model.press(key, gesture, on: level, time: view.moment)
 		changed()
 	}
 
@@ -623,7 +623,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	func keyboardViewPressedAnywhere(_ view: KeyboardView) {
 		feel(.key)
-		guard let chosen = model.pressScan(time: ProcessInfo.processInfo.systemUptime) else { return }
+		guard let chosen = model.pressScan(time: view.moment) else { return }
 		switch chosen {
 		case .tip(let tip): take(tip)
 		case .key(let action):
@@ -648,7 +648,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardView(_ view: KeyboardView, acts action: String) {
-		if let left = model.act(action, time: ProcessInfo.processInfo.systemUptime) { run(left) }
+		if let left = model.act(action, time: view.moment) { run(left) }
 		changed()
 	}
 

@@ -74,6 +74,49 @@ public class MorseTest extends BigBench {
 		assertEquals("nothing comes after", "sos ", k.f.e.toString());
 	}
 
+	/** A finger that stays on its key makes no silence, however long the one before it was over. */
+	@Test
+	public void aSlowPressDoesNotEndTheLetter() throws Exception {
+		board(TWO, NARROW);
+		after("");
+		code(".");
+		silence(Morse.PAUSE_USUAL - 1);
+		press("-", 2 * Morse.PAUSE_USUAL);
+		assertEquals("", k.f.e.toString());
+		silence(Morse.PAUSE_USUAL + 1);
+		assertEquals("a", k.f.e.toString());
+	}
+
+	/** The silence goes on for a finger that Android takes for itself. */
+	@Test
+	public void aFingerTakenAwayLeavesTheSilence() throws Exception {
+		board(TWO, NARROW);
+		after("");
+		code(".");
+		float[] p = middle(key("-"));
+		ev(MotionEvent.ACTION_DOWN, p[0], p[1]);
+		silence(2 * Morse.PAUSE_USUAL);
+		ev(MotionEvent.ACTION_CANCEL, p[0], p[1]);
+		assertEquals("", k.f.e.toString());
+		silence(Morse.PAUSE_USUAL + 1);
+		assertEquals("e", k.f.e.toString());
+	}
+
+	/** A busy phone handles both ends of a press at once: their dates tell the dash from the dot. */
+	@Test
+	public void aPressIsAsLongAsTheFingerStayed() throws Exception {
+		board(ONE, NARROW);
+		for (long ms : new long[] { Morse.DASH_USUAL - 1, Morse.DASH_USUAL }) {
+			after("");
+			float[] p = middle(key("_"));
+			long fell = android.os.SystemClock.uptimeMillis() - 1000;
+			v.dispatchTouchEvent(MotionEvent.obtain(fell, fell, MotionEvent.ACTION_DOWN, p[0], p[1], 0));
+			v.dispatchTouchEvent(MotionEvent.obtain(fell, fell + ms, MotionEvent.ACTION_UP, p[0], p[1], 0));
+			silence(Morse.PAUSE_USUAL + 1);
+			assertEquals(ms < Morse.DASH_USUAL ? "e" : "t", k.f.e.toString());
+		}
+	}
+
 	@Test
 	public void hotstringsWork() throws Exception {
 		board(TWO, NARROW);

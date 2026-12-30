@@ -1447,7 +1447,7 @@ public class Clavier
 		// After a dead key the letter written is not that of the key.
 		if (v.length() == 1 && view.dead == null && Character.isLetter(v.charAt(0))) {
 			if (paced == pace.length) System.arraycopy(pace, 1, pace, 0, --paced);
-			pace[paced++] = SystemClock.uptimeMillis();
+			pace[paced++] = view.moment();
 		} else paced = 0;
 		if (v.length() == 1 && view.dead == null) words.touch(v, x, y);
 		else words.lift();
@@ -1458,6 +1458,11 @@ public class Clavier
 	private Way way;
 	/** Whether that one was made with the words of the dictionary. */
 	private boolean worded;
+
+	@Override
+	public void rests(boolean on) {
+		if (way != null || (on && layout.big.way != null)) way().touched(on);
+	}
 
 	private Way way() {
 		if (way != null) return way;
@@ -1643,7 +1648,7 @@ public class Clavier
 			way().takes(v.substring(1));
 			return;
 		}
-		if (guessing() && guess.takes(v, SystemClock.uptimeMillis())) {
+		if (guessing() && guess.takes(v, view.moment())) {
 			pressed(false);
 			done();
 			return;

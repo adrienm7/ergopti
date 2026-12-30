@@ -141,4 +141,25 @@ function checkLines() {
 	assert.doesNotMatch(kept, /profile_|setFile/, 'only the measured build writes a file');
 }
 
-module.exports = Object.freeze({ checkLines, checkOpenings, checkParts });
+/**
+ * A press is as long as the finger stayed, whenever a busy phone handles it: iOS dates each touch. The clock is read for
+ * what no finger does, and for what the drawing shows.
+ */
+function checkTouchTimes() {
+	const read = (...parts) =>
+		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
+	const clock = 'ProcessInfo.processInfo.systemUptime';
+	const fingers = read('shared', 'BigFingers.swift');
+	assert.ok(!fingers.includes(clock), 'the big keys read the date of the touch');
+	assert.match(fingers, /time: touch\.timestamp/);
+	assert.match(fingers, /\.lifted = touch\.timestamp/);
+	const view = read('shared', 'KeyboardView.swift');
+	assert.equal(view.match(/^\t+moment = touch\.timestamp$/gm).length, 3, 'falls, moves and lifts');
+	assert.doesNotMatch(view, /at: ProcessInfo[^)\n]*, in:|time: ProcessInfo|time: touched/);
+	const controller = read('keyboard', 'KeyboardViewController.swift');
+	// A button of the bar is no key: nothing dates it.
+	assert.equal(controller.split(`time: ${clock}`).length - 1, 1, 'a key is dated by its touch');
+	assert.equal(controller.match(/time: view\.moment\)/g).length, 4);
+}
+
+module.exports = Object.freeze({ checkLines, checkOpenings, checkParts, checkTouchTimes });

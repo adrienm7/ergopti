@@ -1,8 +1,6 @@
 package keyboard;
 
 import android.content.SharedPreferences;
-import android.os.Handler;
-import android.os.Looper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -28,18 +26,12 @@ final class Braille extends Way {
 	private final List<String> cells = new ArrayList<String>();
 	private String shown = "";
 	private int shift;
-	private final Handler hand = new Handler(Looper.getMainLooper());
 	private String waiting = "";
 	/** The first cells of a sign that has several. */
 	private String half = "";
 	private boolean number, capital, capitals;
 	/** Whether nothing is written yet since the last space: a quotation mark opens there. */
 	private boolean first = true;
-	private final Runnable silence = new Runnable() {
-		public void run() {
-			cell();
-		}
-	};
 
 	/** @param line The text the words go to, or null where only letters are written. */
 	Braille(SharedPreferences prefs, BrailleCode code, Line line, Host host) {
@@ -61,15 +53,20 @@ final class Braille extends Way {
 
 	@Override
 	void takes(String signal) {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		waiting = sorted(waiting + signal);
 		int pause = prefs.getInt(PAUSE, 0);
 		if (pause == 0) {
 			cell();
 			return;
 		}
-		hand.postDelayed(silence, pause);
+		silence.start(pause);
 		host.waits();
+	}
+
+	@Override
+	void silent() {
+		cell();
 	}
 
 	/** Reads the cell that is complete. */
@@ -168,7 +165,7 @@ final class Braille extends Way {
 	/** Takes back the dots that wait, else the sign announced; a letter written is for the usual Backspace. */
 	@Override
 	boolean back() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		if (waiting.isEmpty() && !cells.isEmpty() && line.before().endsWith(shown)) {
 			cells.remove(cells.size() - 1);
 			shows();
@@ -191,7 +188,7 @@ final class Braille extends Way {
 	/** A space or another key ends the numbers and the capitals too. */
 	@Override
 	void end() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		cell();
 		if (!cells.isEmpty() && words.read(cells) == null) host.refused();
 		forget();
@@ -199,7 +196,7 @@ final class Braille extends Way {
 
 	@Override
 	void clear() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		waiting = "";
 		forget();
 	}

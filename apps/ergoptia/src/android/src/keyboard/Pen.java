@@ -2,8 +2,6 @@ package keyboard;
 
 import android.content.SharedPreferences;
 import android.content.res.AssetManager;
-import android.os.Handler;
-import android.os.Looper;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -94,7 +92,6 @@ final class Pen extends Way {
 	private final AssetManager assets;
 	/** The letters likely to come, which the application keeps up to date. */
 	private final Map<Character, Float> likely;
-	private final Handler hand = new Handler(Looper.getMainLooper());
 	private final List<String> strokes = new ArrayList<String>();
 	/** Those likely when this letter began: the bar shows the letter since. */
 	private Map<Character, Float> expected = new HashMap<Character, Float>();
@@ -103,11 +100,6 @@ final class Pen extends Way {
 		wrong;
 	private String read = "",
 		wrote = "";
-	private final Runnable silence = new Runnable() {
-		public void run() {
-			end();
-		}
-	};
 
 	Pen(SharedPreferences prefs, AssetManager assets, Map<Character, Float> likely, Host host) {
 		super(host);
@@ -135,7 +127,7 @@ final class Pen extends Way {
 	/** A finger that lands is the set alone, one that lifts has its points behind it, two characters each. */
 	@Override
 	void takes(String signal) {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		// The key of the signs was pressed in the middle: what was drawn before is a letter of its own.
 		if (signal.charAt(0) != set) end();
 		set = signal.charAt(0);
@@ -143,7 +135,7 @@ final class Pen extends Way {
 		if (signal.length() == 1) return;
 		strokes.add(signal.substring(1));
 		read = reads();
-		hand.postDelayed(silence, prefs.getInt(PAUSE, PAUSE_USUAL));
+		silence.start(prefs.getInt(PAUSE, PAUSE_USUAL));
 		host.waits();
 	}
 
@@ -202,7 +194,7 @@ final class Pen extends Way {
 
 	@Override
 	void end() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		if (strokes.isEmpty()) {
 			wrote = "";
 			return;
@@ -221,7 +213,7 @@ final class Pen extends Way {
 
 	@Override
 	void clear() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		strokes.clear();
 		read = wrote = "";
 		wrong = 0;
