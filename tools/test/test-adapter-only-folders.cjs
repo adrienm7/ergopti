@@ -84,6 +84,12 @@ function selfTestCopies() {
 		0,
 		'a copy whose source no gate counts stays counted'
 	);
+	// The gate keeps its teeth where the code is: in the package's own adapter.
+	const real = mountFiles().find(({ source, mount }) => systemOf(source) && systemOf(mount));
+	const added = 'Title := "Supprimer le mot suivant"';
+	assert.deepEqual(count(real.mount, added), {}, 'the copy says nothing twice');
+	const inPackage = compare({ [real.source]: count(real.source, added) }, {});
+	assert.equal(inPackage.rises.length, 1, "a new text in a package's adapter fails");
 }
 
 function selfTest() {
