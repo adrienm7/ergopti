@@ -298,6 +298,8 @@ Theme 6. Paths are those of before the rename.
       declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
 - [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
       AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
+- [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
+      for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
       A low memory priority lets Windows take its pages before the driver's; simpler than a bounded page cache. To
       measure on a PC short of memory.

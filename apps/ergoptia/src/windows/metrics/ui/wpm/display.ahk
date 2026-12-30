@@ -843,6 +843,7 @@ _WPMWidget_RebuildSurface() {
 WPMWidget_Tick() {
     if !WPMWidget.visible
         return
+    Revision := WPMWidget._visibility_revision
 
     ; While the script is paused the widget must show nothing. Hide the surface
     ; directly (not via WPMWidget_Hide, which would clear .visible and stop this
@@ -904,11 +905,13 @@ WPMWidget_Tick() {
             try _WPMWidget_HideSurface(gui_ref)
         return
     }
-    if !gui_ref {
-        if !_WPMWidget_RebuildSurface()
-            return
-        gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
-    }
+    ; Hidden or paused since this tick began: nothing is painted.
+    if WPMWidget._visibility_revision != Revision || A_IsSuspended
+        return
+    ; The surface of this moment: a resize can have replaced or lost the one read above.
+    if !_WPMWidget_RebuildSurface()
+        return
+    gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
 
     is_idle := false
     wpm_str := String(wpm)
@@ -969,6 +972,10 @@ WPMWidget_Tick() {
                 try LoggerError("WPMWidget", "The edit bar could not be shown: {1}.", _e.Message)
     }
     WPMWidget._last_wpm := wpm
+    ; Hidden while this tick painted: hiding stopped both timers, so no later tick
+    ; would take the surface down again.
+    if WPMWidget._visibility_revision != Revision
+        try _WPMWidget_HideSurface(WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui)
 }
 
 

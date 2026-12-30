@@ -28,7 +28,8 @@
 ;    unreadable, stale, or shaped for another format is deleted and rebuilt.
 ; 2. A cache is only reused when every ledger it was built from is still the
 ;    same file (volume + file index) and has not shrunk below the recorded
-;    offset. At unchanged size its modification receipt must also match.
+;    offset. At unchanged size its modification receipt must also match; once it
+;    grew, the last bytes that were read must still be there.
 ;    A replaced, compacted, or detectably rewritten ledger forces a cold rebuild.
 ; 3. Publication is atomic: the image is written to a private temp database and
 ;    renamed over the previous one, so an interrupted save can never leave a
@@ -66,7 +67,8 @@
 ; Version 21 rebuilds per-event manual thinking pauses into numeric projections.
 ; Version 22 recounts repeated and classed characters: a capital is no repeat of its
 ; small letter, and Greek, Cyrillic or Hebrew letters and "[" are not "other".
-global KLR_CACHE_FORMAT_VERSION := "22"
+; Version 23 keeps a digest of the last bytes read, to refuse a ledger rewritten in place.
+global KLR_CACHE_FORMAT_VERSION := "23"
 ; The last image in the old keys is kept once, renamed, not discarded: the
 ; ledgers stay the source, and this keeps what the dashboard showed until now.
 global KLR_PRE_ENCODING_FORMAT_VERSION := "15"
@@ -133,7 +135,8 @@ KLR_CacheEnsureTables(db) {
 		. "path TEXT PRIMARY KEY, end_offset INTEGER NOT NULL, "
 		. "volume INTEGER NOT NULL, index_high INTEGER NOT NULL, "
 		. "index_low INTEGER NOT NULL, size INTEGER NOT NULL, "
-		. "write_high INTEGER NOT NULL, write_low INTEGER NOT NULL) WITHOUT ROWID;")
+		. "write_high INTEGER NOT NULL, write_low INTEGER NOT NULL, "
+		. "tail TEXT NOT NULL) WITHOUT ROWID;")
 }
 
 ; The folder keys a sealed row was tried with, as one comparable text.
@@ -188,6 +191,10 @@ _KLR_CacheLedgerStillValid(Row, logPath) {
 	}
 	if Current["size"] = Row["size"] && !KLR_LedgerWriteTimeIsSame(Current, Row) {
 		KLR_PrefetchDebug(logPath, "KLR cache rejected: ledger changed without growth " . Path)
+		return false
+	}
+	if Current["size"] >= SnapshotSize && !KLR_LedgerContinues(Path, Row) {
+		KLR_PrefetchDebug(logPath, "KLR cache rejected: ledger rewritten " . Path)
 		return false
 	}
 	return true
@@ -277,7 +284,7 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 		Offsets := Map()
 		Snapshots := Map()
 		Rows := SQLite_Query(stored,
-			"SELECT path, end_offset, volume, index_high, index_low, size, write_high, write_low "
+			"SELECT path, end_offset, volume, index_high, index_low, size, write_high, write_low, tail "
 			. "FROM klr_cache_ledger;")
 		for Row in Rows {
 			if !_KLR_CacheLedgerStillValid(Row, logPath) {
@@ -289,7 +296,7 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 			; Reopening the path here cannot establish what that image consumed.
 			Snapshots[Row["path"]] := Map("ok", true, "volume", Row["volume"],
 				"index_high", Row["index_high"], "index_low", Row["index_low"], "size", Row["size"],
-				"write_high", Row["write_high"], "write_low", Row["write_low"])
+				"write_high", Row["write_high"], "write_low", Row["write_low"], "tail", Row["tail"])
 		}
 		if !_KLR_CacheCoversEveryLedger(md, Offsets, logPath) {
 			rejected := true
@@ -482,7 +489,7 @@ _KLR_CacheStageIsOwned(Path) {
 		if Rows.Length != 4
 			return false
 		Version := _KLR_CacheMetaValue(Db, "format_version")
-		return Version = "3" || Version = "4" || Version = "5" || Version = "6" || Version = "7" || Version = "8" || Version = "9" || Version = "10" || Version = "11" || Version = "12" || Version = "13" || Version = "14" || Version = "16" || Version = "17" || Version = "18" || Version = "19" || Version = "20" || Version = "21" || Version = KLR_PRE_ENCODING_FORMAT_VERSION || Version = KLR_CACHE_FORMAT_VERSION
+		return Version = "3" || Version = "4" || Version = "5" || Version = "6" || Version = "7" || Version = "8" || Version = "9" || Version = "10" || Version = "11" || Version = "12" || Version = "13" || Version = "14" || Version = "16" || Version = "17" || Version = "18" || Version = "19" || Version = "20" || Version = "21" || Version = "22" || Version = KLR_PRE_ENCODING_FORMAT_VERSION || Version = KLR_CACHE_FORMAT_VERSION
 	} finally SQLite_Close(Db)
 }
 
@@ -556,7 +563,7 @@ _KLR_CacheMustRetainPeer(sizes, snapshots, md, logPath) {
 		Offsets := Map()
 		Regresses := false
 		Rows := SQLite_Query(Peer,
-			"SELECT path,end_offset,volume,index_high,index_low,size,write_high,write_low FROM klr_cache_ledger;")
+			"SELECT path,end_offset,volume,index_high,index_low,size,write_high,write_low,tail FROM klr_cache_ledger;")
 		for Row in Rows {
 			if !_KLR_CacheLedgerStillValid(Row, logPath)
 				return false
@@ -602,7 +609,10 @@ _KLR_CacheSaveGuarded(db, sizes, md, logPath, snapshots) {
 		}
 		Consumed := snapshots.Get(LedgerPath, 0)
 		Current := KLR_LedgerSnapshot(LedgerPath)
-		if !KLR_LedgerFileIsSame(Consumed, Current)
+		try Continues := KLR_LedgerContinues(LedgerPath, Consumed)
+		catch Error
+			Continues := false
+		if !Continues || !KLR_LedgerFileIsSame(Consumed, Current)
 				|| Consumed["size"] < EndOffset || Current["size"] < EndOffset
 				|| (Current["size"] = Consumed["size"] && !KLR_LedgerWriteTimeIsSame(Current, Consumed)) {
 			KLR_PrefetchDebug(logPath, "KLR cache save refused: consumed ledger identity changed " . LedgerPath)
@@ -647,11 +657,12 @@ _KLR_CacheSaveGuarded(db, sizes, md, logPath, snapshots) {
 		for LedgerPath, EndOffset in sizes {
 			Snapshot := snapshots[LedgerPath]
 			Sql .= "INSERT INTO klr_cache_ledger (path, end_offset, volume, "
-				. "index_high, index_low, size, write_high, write_low) VALUES ("
+				. "index_high, index_low, size, write_high, write_low, tail) VALUES ("
 				. SQLite_Q(LedgerPath) . "," . EndOffset . ","
 				. Snapshot["volume"] . "," . Snapshot["index_high"] . ","
 				. Snapshot["index_low"] . "," . Snapshot["size"] . ","
-				. Snapshot["write_high"] . "," . Snapshot["write_low"] . ");"
+				. Snapshot["write_high"] . "," . Snapshot["write_low"] . ","
+				. SQLite_Q(Snapshot["tail"]) . ");"
 		}
 		Sql .= "COMMIT;"
 		if !SQLite_Exec(dest, Sql) {

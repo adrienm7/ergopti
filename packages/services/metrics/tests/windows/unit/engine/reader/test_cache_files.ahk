@@ -104,7 +104,11 @@ _KCF_LedgerValid(Home) {
 	Check(1, "", _KCF_Row(Path, Map("size", 20, "end_offset", 10)))
 	Check(0, "KLR cache rejected: ledger changed without growth " . Named, _KCF_Row(Path, Map("write_low", 1)))
 	Check(0, "KLR cache rejected: ledger changed without growth " . Named, _KCF_Row(Path, Map("write_high", 1)))
-	Check(1, "", _KCF_Row(Path, Map("write_low", 1, "size", 9, "end_offset", 9)))
+	Shorter := ReaderHome_Shorter(Path, 9), Shorter["end_offset"] := 9
+	Check(1, "", _KCF_Row(Path, Shorter))
+	Shorter["tail"] := KLR_LedgerSnapshot(Path)["tail"]
+	Check(0, "KLR cache rejected: ledger rewritten " . Named, _KCF_Row(Path, Shorter))
+	Check(0, "KLR cache rejected: ledger rewritten " . Named, _KCF_Row(Path, Map("tail", ReaderHome_Shorter(Path, 9)["tail"])))
 	Row := _KCF_Row(Path)
 	Guard := FSOpenExclusiveGuard(Path)
 	try {
