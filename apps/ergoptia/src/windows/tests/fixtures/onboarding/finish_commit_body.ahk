@@ -63,7 +63,16 @@ _ConfigWriteTerminalRelease(*) => _FCW_Note("released")
 _Onboarding_Translate(Code, Key) => Key
 Ui_MsgBox(Text, *) => _FCW_Note("told " . Text)
 LoggerInfo(*) => 0
-LoggerError(*) => 0
+LoggerError(Tag, Text, Values*) => _FCW.logged ? _FCW_Note("logged " . Format(Text, Values*)) : 0
+; Makes a folder with its parents, as the built-in does, but for the one folder
+; the scenario refuses.
+DirCreate(Path) {
+	if Path == _FCW.refused
+		throw Error("the settings folder is refused")
+	Failure := DllCall("shell32\SHCreateDirectoryExW", "Ptr", 0, "Str", RTrim(Path, "\"), "Ptr", 0, "Int")
+	if Failure && !DirExist(Path)
+		throw OSError(Failure, -1, Path)
+}
 
 ; The file names, or other names, of a list.
 _FCW_Names(List, NameFn) {
@@ -81,7 +90,7 @@ _FCW_Reset() {
 	_FCW := { rendered: Map("kind", "rendered", "content", "new", "source_present", 1, "source_content", "old"),
 		admission: (Old, Present, New) => Old == "old" && Present == 1 && New == "new", expected: Map(),
 		committed: Map("kind", "committed_new"), reloaded: 1, rolledBack: Map("kind", "recovered_old"), retained: 1,
-		detailed: false, folder: "", keys: [], layer: true }
+		detailed: false, folder: "", keys: [], layer: true, logged: false, refused: "" }
 	_FCW_Seen := []
 	_ConfigDir := _DefaultConfigDir := A_ScriptDir . "\", ConfigurationFile := A_ScriptDir . "\config.toml"
 }
@@ -160,6 +169,14 @@ _FCW_Files() {
 	_FCW_Say("made=" . (DirExist(A_ScriptDir . "\moved\ahk") ? 1 : 0))
 	_FCW_Row("keys", Asked("", ["left_alt"], true))
 	_FCW_Row("keys without their layer", Asked("", ["left_alt"], false))
+}
+
+; The settings folder itself is refused, never the one below it.
+_FCW_Refused() {
+	global _FCW
+	Folder := A_ScriptDir . "\moved\"
+	_FCW_Row("refused", () => (_FCW.folder := _FCW.refused := Folder, _FCW.logged := true))
+	_FCW_Say("made=" . (DirExist(Folder) ? 1 : 0) . " file=" . ConfigurationFile)
 }
 
 OnError((Failure, *) => (_FCW_Say("failed " . Failure.Message), ExitApp(1)))

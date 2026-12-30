@@ -76,6 +76,14 @@ _OBOW_Files() {
 Test("onboarding owners: each file published was claimed first, a layer that fails is told (onboarding-finish-owners)",
 	_OBOW_Files)
 
+_OBOW_RefusedFolder() {
+	_OBOW_Expect("Refused", ["refused: 0, logged Could not commit onboarding settings: the settings folder is refused."
+		. ", logged Onboarding commit failed (onboarding.error.commit_unexpected)."
+		. ", told onboarding.error.commit_unexpected", "made=0 file=<folder>\config.toml"])
+}
+Test("onboarding owners: a refused settings folder stops the commit, nothing is made below it (onboarding-finish-owners)",
+	_OBOW_RefusedFolder)
+
 ; The message box says that the setup failed; only the log says why.
 _OBOW_Reasons(World) {
 	global _LogsDir
