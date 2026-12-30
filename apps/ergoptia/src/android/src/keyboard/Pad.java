@@ -96,7 +96,7 @@ final class Pad {
 		boolean tools = !sides.equals("none"),
 			swapped = sides.equals("right"),
 			under = letters.equals("always") || (letters.equals("phone") && kind == Kind.PHONE);
-		float from = tools || swapped ? 1 : 0,
+		float from = tools ? 1 : 0,
 			end = from + 3 * DIGIT,
 			first = 0,
 			last = end;

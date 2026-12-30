@@ -657,8 +657,7 @@ final class KeyboardView extends View {
 
 	/** What that finger holds open, or null. */
 	private Finger chosen() {
-		Finger f = fingers.get(READER);
-		return f == null || f.pick == null ? null : f;
+		return fingers.get(READER);
 	}
 
 	/** What a long press on a key gives, for who cannot slide to it. */
@@ -860,7 +859,7 @@ final class KeyboardView extends View {
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
 		if (other != null) return Gestes.name(getContext(), other);
-		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
+		if (k.kind == Board.ENTER) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		return hidden() ? HIDDEN : named(value(k, level()));
 	}
@@ -1661,9 +1660,7 @@ final class KeyboardView extends View {
 			if (f.draws && !f.done) trace(c, f);
 			else if (f.loop != null) looping(c, f, lv);
 			else if (f.pick != null) drawPick(c, f);
-			else if (
-				bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && f.loop == null && value(f, lv) != null
-			) {
+			else if (bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && value(f, lv) != null) {
 				box(f.key, r);
 				float w = Math.max(r.width(), 50 * dp),
 					x = Math.max(w / 2 + 2 * dp, Math.min(getWidth() - w / 2 - 2 * dp, r.centerX())),
@@ -1768,7 +1765,7 @@ final class KeyboardView extends View {
 				both =
 					cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 3))) : "",
 				u = "";
-			String b0 = layout.at(k.code == null ? "" : k.code, 0),
+			String b0 = layout.at(k.code, 0),
 				b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
 			if (cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)) u =
 				bare(layout.show(b1));
@@ -3309,7 +3306,6 @@ final class KeyboardView extends View {
 	}
 
 	private void slide(Finger f, float x, float y) {
-		if (f == null) return;
 		if (group.contains(f)) {
 			f.x = x;
 			f.y = y;
@@ -3412,7 +3408,7 @@ final class KeyboardView extends View {
 
 	/** Follows a finger that may draw a word; whether it does. */
 	private boolean draw(Finger f, MotionEvent e, int at) {
-		if (f != null && f.stroke != null) {
+		if (f.stroke != null) {
 			// A circle drawn in two frames would else be a line.
 			for (int h = 0; h < e.getHistorySize(); h++) {
 				f.stroke.to(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
@@ -3421,7 +3417,7 @@ final class KeyboardView extends View {
 			}
 			return false;
 		}
-		if (f == null || f.tx == null || f.done || f.pick != null || group.contains(f)) return false;
+		if (f.tx == null || f.done || f.pick != null || group.contains(f)) return false;
 		// What the finger did since the last frame: without it, a fast trace would cut its corners.
 		for (int h = 0; h < e.getHistorySize(); h++) f.went(e.getHistoricalX(at, h), e.getHistoricalY(at, h));
 		float x = e.getX(at),
