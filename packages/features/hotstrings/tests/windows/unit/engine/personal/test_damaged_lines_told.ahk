@@ -250,3 +250,24 @@ _DLT_Texts() {
 	AssertContains(t("dialog.hotstrings.lines_left_out"), "{2}")
 }
 Test("damaged lines: the text has a place for the file and the lines (damaged-lines-told)", _DLT_Texts)
+
+; A file no line can be saved from.
+_DLT_NothingReads() {
+	Text := _DLT_Text(, "# a note")
+	Body(Told, Logged) {
+		_PFI_With(Map("work.toml", Text), "", Loads)
+		Loads(Folder) {
+			Refused := (*) => { text: Text, lines: [], document: 0, records: [], physical: [], exact: false }
+			Warned := []
+			_HUI_With([[HotstringReadableSource.Read, Refused],
+				[LoggerWarn, (Tag, Message, Values*) => Warned.Push(Format(Message, Values*))]],
+				() => AssertExact("", _DLT_Loaded(() => PersonalFileControls.Register()), "nothing of it fires"))
+			AssertFalse(PersonalFileControls.owners.Has(PersonalFileDescribe(["work.toml"])["id"]), "no setting can be written in it")
+			AssertContains(_HUI_Join(Warned), "work.toml' is not loaded (malformed-source)", "the log says why")
+			AssertExact(Text, FSReadUtf8Exact(Folder . "work.toml"), "the file is left as it is")
+			AssertExact("zzfirst zzlast", _DLT_Loaded(() => PersonalFileControls.Register()), "it works again once it reads")
+		}
+	}
+	_DLT_Told(Body)
+}
+Test("damaged lines: an additional file nothing can be read from is left alone and said so", _DLT_NothingReads)
