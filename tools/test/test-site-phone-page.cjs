@@ -96,11 +96,14 @@ assert.match(
 	/secret \|\| !learns \|\| !plain \? "" : Web\.asked/,
 	'no private word'
 );
+const shared = (...parts) =>
+	JSON.parse(fs.readFileSync(repoPaths.abs('packages', ...parts), 'utf8'));
 // The words already typed wait for a touch; without any, the popular pictures are asked for.
 assert.match(source('Gifs'), /if \(first\.isEmpty\(\) \|\| source == null\) ask\(\);\s*else \{/);
-assert.match(
-	source('Aims'),
-	/\bLEAST = 200;/,
+assert.match(source('Aims'), /\bLEAST = Shared\.Tuning\.TURNS_LEAST;/);
+assert.equal(
+	shared('features', 'touch-keyboard', 'catalog', 'common', 'tuning.json').turns.least,
+	200,
 	'the page says after how many touches the areas move'
 );
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
@@ -157,8 +160,6 @@ function named(data, id) {
 		.map((part) => named(part, id))
 		.find(Boolean);
 }
-const shared = (...parts) =>
-	JSON.parse(fs.readFileSync(repoPaths.abs('packages', ...parts), 'utf8'));
 const settings = shared(
 	'features',
 	'touch-keyboard',

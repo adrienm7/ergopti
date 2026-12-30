@@ -19,7 +19,7 @@ Les ordinateurs en lisent une partie : leur sélecteur d’emojis prend les emoj
 
 ## API publique
 
-<!-- translates: 91f9b3ba4b62 -->
+<!-- translates: 08a28dcf9207 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: c6a65ce2e191 -->
+<!-- translates: a516bc01547f -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
