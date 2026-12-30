@@ -2,7 +2,7 @@
 
 # What is left for V2
 
-Open work only, checked against `dev` `97e6c51dca` on 29 December 2026. A finished item leaves this file with its
+Open work only, checked on the joined branches (`batch-5`) on 30 December 2026. A finished item leaves this file with its
 proof in the commit message; its history stays in Git (`git log --follow -p -- TODO.md`; the long form before this
 pass is `git show 97e6c51dca:TODO.md`). Conventions and tags:
 [workflow and verification memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
@@ -25,48 +25,43 @@ Do not start these again. Each leaves the list once it is on `dev`.
 - [ ] **Prerelease `v2.0.0-dev.1`:** published by the first complete green run of `dev`. Until then sessions only
       finish, repair and merge (decided on 28 December): no new feature lands. It also proves the update of the
       published macOS applications, which Release makes when it publishes. (orchestrator)
-- [ ] **The next push to `dev` (`batch-4`):** `ci-green-33` (order of a Linux statistics test),
-      `keyboard-swap-bar-ends` (the ends of the phone bar swapped), `grammar-default` (grammar on by default in French
-      and English), `mutation/integration-6`. (orchestrator)
 - [ ] **The restructuring, second part** (the rename of `_shared` to `common`, the kept scripts and the shared-core study
       landed first). What is left and why each move waited: section 6b of
       [restructure-final.md](docs/plans/restructure-final.md).
   - [ ] load the modules from their packages, put the packages in the bundles, then delete the mount copies one module at
         a time, each proven on a real Windows and macOS build;
   - [ ] the application's own `catalog/`, `module.json` and `package.json`;
-  - [ ] the drivers' tests beside their modules (about 8,900 files);
+  - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
-        Java, Go and the workflows have none), the `repo-path-literals` count from 9,494 to 0, then a hard gate.
-- [ ] **Tests that fail now and then** (branch `unstable-tests-causes`), never loosened: nine Windows tests go red with
-      `ERGOPTI_TEST_PACE_MS=70`; `NativeRules_Open` looks handles up by value; Linux `test_sqlite_child_exchange` fails
-      about one round in 8; `ahk-reload-prepared` waits for item 111.
+        Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
+- [ ] **`ahk-reload-prepared` fails now and then** until item 111 is decided. The other tests that did are repaired
+      (`unstable-tests-causes`).
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
 
 ## Remaining code work
 
-Eleven themes, one session each, in the order advised. Two themes share no folder. « Rename » is `_shared` → `common`:
-a theme marked « after the rename » would conflict with it. Size: S under half a day, M a day, L several days of one
-session.
+Eleven themes, one session each, in the order advised. Two themes share no folder. The rename
+`_shared` → `common` is on `dev`. Size: S under half a day, M a day, L several days of one session.
 
-| Theme                                         | Size | Folders owned                                                                                                | When                               |
-| --------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| 1. CI, dependencies, test tools               | M    | `.github`, `tools/ci`, `tools/dev`, `tools/data`, the lockfiles                                              | now                                |
-| 2. Android keyboard                           | L    | `apps/ergoptia/src/android`, `packages/features/touch-keyboard`, `packages/services/clipboard`               | now, after `batch-4`               |
-| 3. Site and user documentation                | M    | `apps/site`, `docs/ERGOPTI_PLUS.md`                                                                          | now, after `batch-4`               |
-| 4. Word engine, grammar, next word            | L    | `packages/features/dictionary`: `catalog`, `src/common`, `src/android`, `src/ios`, `tests`, `docs`           | now, after `batch-4`               |
-| 5. iOS keyboard                               | L    | `apps/ergoptia/src/ios`                                                                                      | now; its shared rows after theme 2 |
-| 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | after the rename                   |
-| 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after the rename, 4 and 6          |
-| 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | after the rename                   |
-| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | after the rename and a decision    |
-| 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                |
-| 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                        |
+| Theme                                         | Size | Folders owned                                                                                                | When                                |
+| --------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| 1. CI, dependencies, test tools               | M    | `.github`, `tools/ci`, `tools/dev`, `tools/data`, the lockfiles                                              | now                                 |
+| 2. Android keyboard                           | L    | `apps/ergoptia/src/android`, `packages/features/touch-keyboard`, `packages/services/clipboard`               | now                                 |
+| 3. Site and user documentation                | M    | `apps/site`, `docs/ERGOPTI_PLUS.md`                                                                          | now                                 |
+| 4. Word engine, grammar, next word            | L    | `packages/features/dictionary`: `catalog`, `src/common`, `src/android`, `src/ios`, `tests`, `docs`           | now                                 |
+| 5. iOS keyboard                               | L    | `apps/ergoptia/src/ios`                                                                                      | now; its shared rows after theme 2  |
+| 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | now                                 |
+| 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after 4 and 6                       |
+| 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | now                                 |
+| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | in progress (`computers-clipboard`) |
+| 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                 |
+| 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                         |
 
 ## CI acceptance
 
-Theme 1. Nothing here waits for the rename; land it first, since every other theme gains from it.
+Theme 1. Land it first, since every other theme gains from it.
 
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.2.1 asks for less than 5.23,
       whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
@@ -103,11 +98,10 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 ### Android
 
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
-in the shared settings: its rows go in a last commit, on whichever side of the rename that falls.
+in the shared settings: its rows go in a last commit.
 
 - [ ] **One default for each setting:** `Reglages` reads `captures` as on in one place and off in another, and `last`
-      has two defaults; declare both in `pages.json`. Then, once `shared-core-study` is on `dev`, move every read that
-      copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
+      has two defaults; declare both in `pages.json`. Then move every read that copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
       `CAPS_WORD`): `test-phone-setting-defaults.cjs` sees only literal keys.
 - [ ] **One source for the 30 days of the clipboard:** `clipDays` of `pages.json` and `usualDays` of `clipboard.json`
       both say 30.
@@ -158,10 +152,8 @@ Dates, CapsWord and typography while typing on iOS wait for the decision « Rule
 
 ## Site and user documentation
 
-Theme 3.
-
-- [ ] **`docs/ERGOPTI_PLUS.md` points to sections of this file that are gone** (« §0 », « the remaining blockers »):
-      point to what replaced them.
+Theme 3. Nothing is open here; what is being finished is on the branches `site-v2-rest`, `site-old-style` and
+`site-comparisons`.
 
 ## Words
 
@@ -207,7 +199,7 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
 
 ## Small repairs on the computers
 
-Theme 6. Paths are those of before the rename.
+Theme 6.
 
 ### Windows
 
@@ -233,7 +225,8 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 
 - [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
       rule file in the simulator is owed.
-- [ ] **One shared table to replay:** `tap_hold/key_pairs/owner_vectors.json` on Windows.
+- [ ] **One shared table to replay:** `sum_vectors.json` of the phones on the three computers, which replay their own
+      `typed_sum_vectors.json`. The one Rust core for sums (« After 2.0 ») would close it too.
 - [ ] **Hotstring cases as unit cases:** they keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
@@ -262,10 +255,9 @@ decided on 2026-12-27.
 Theme 10, alone on the tree: it touches every folder.
 
 - [ ] **Every « Ergopti » that means the application takes its name.** `node tools/audit/product-name-occurrences.cjs`
-      classifies them by the rules of `tools/audit/product-name-occurrences.rules.json`. The tool counts 33,862 of
-      class `app` on `dev` where the record says 26,983, and leaves 2,298 unclassified: repair the rules first, their
-      paths have moved. Then texts the user sees, identifiers, file names, log tags and variables by area. Done at 0,
-      or when each rule left states its `defer` reason.
+      classifies them by the rules of `tools/audit/product-name-occurrences.rules.json`. The tool counts 33,116 of
+      them and leaves 3,325 unclassified: complete the rules first. Then texts the user sees, identifiers,
+      file names, log tags and variables by area. Done at 0, or when each rule left states its `defer` reason.
 - [ ] **American English in names and comments:** the surfaces of `npm run lint:american-english` are clean; `--all`
       still finds about 9,200 British forms elsewhere (macOS, Windows, shared code, packages, tests, tools).
 
@@ -278,7 +270,7 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       tap-hold, clipboard, dictionary, keyboard, the statistics windows) and the tests of the drivers. Each move
       brings its gates and its locales beside the code that shows them, under a gate that refuses the same text in two
       folders.
-- [ ] **Sort `tools/build` (245 entries) and `tools/diagnostics` (445) into folders,** then `tools/test` (1,523) by
+- [ ] **Sort `tools/build` (330 files at its root) and `tools/diagnostics` (440) into folders,** then `tools/test` (1,658) by
       area. The branch `reorg/tools-build-diagnostics` replayed the paths; the builds on a real Mac and Windows were
       not run.
 - [ ] **Runtime module roots through the module mount:** `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` stay out
@@ -296,8 +288,7 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
 
 Target: WCAG 2.2 AAA on the site, the Studio and every window of the application. Every automatic part is a
 [gate at zero](docs/audits/accessibility/README.md#twenty-seventh-pass-every-baseline-at-zero-2026-12-16-paris-time);
-a new finding fails CI. What only a person can check is in the TODO-tests files. The one automatic gap is the scan
-named under « Site and user documentation ».
+a new finding fails CI. What only a person can check is in the TODO-tests files.
 
 ## Mutation and coverage
 
