@@ -15,6 +15,55 @@ import Foundation
 import XCTest
 @testable import ErgoptiPlus
 
+final class StopSignalTests: XCTestCase {
+	/// Asks the role to stop once the signal has lost its default effect there. Where the system does not show that,
+	/// the stop is sent after a delay that differs each round.
+	private func stopAsItBeginsToFollow(_ process: pid_t, round: Int) {
+		let path = "/proc/\(process)/status"
+		guard FileManager.default.fileExists(atPath: path) else {
+			usleep(LauncherTimings.testFastPoll.microseconds * useconds_t(round))
+			XCTAssertEqual(kill(process, SIGTERM), 0)
+			return
+		}
+		let deadline = Date(timeIntervalSinceNow: 20)
+		var bytes = [UInt8](repeating: 0, count: 4_096)
+		while Date() < deadline {
+			let file = Darwin.open(path, O_RDONLY | O_CLOEXEC)
+			guard file >= 0 else { return XCTFail("it is gone") }
+			let count = Darwin.read(file, &bytes, bytes.count)
+			Darwin.close(file)
+			let status = String(decoding: bytes.prefix(max(0, count)), as: UTF8.self)
+			let follows = ["SigIgn:\t", "SigCgt:\t"].contains { name in
+				guard let at = status.range(of: name) else { return false }
+				return (UInt64(status[at.upperBound...].prefix(16), radix: 16) ?? 0) & (1 << UInt64(SIGTERM - 1)) != 0
+			}
+			if follows { XCTAssertEqual(kill(process, SIGTERM), 0); return }
+		}
+		XCTFail("it never followed the signal")
+	}
+	/// Starts and stops the role twenty times; each must end by that stop, long before its own limit.
+	private func assertNoStopIsLost(limit milliseconds: Int, status: Int32, line: UInt = #line, _ start: () throws -> LauncherRoleProcess) throws {
+		for round in 1...20 {
+			let role = try start()
+			defer { role.end() }
+			stopAsItBeginsToFollow(role.process, round: round)
+			let asked = ProcessInfo.processInfo.systemUptime, end = role.exit()
+			guard ProcessInfo.processInfo.systemUptime - asked < Double(milliseconds) / 2_000 else {
+				return XCTFail("the stop of round \(round) was lost: it ended with \(end.map(String.init) ?? "nothing")", line: line)
+			}
+			// Before it follows the signal, the signal itself ends it.
+			XCTAssertTrue([status, -SIGTERM].contains(end), "round \(round) ended with \(end.map(String.init) ?? "nothing")", line: line)
+		}
+	}
+
+	func testTheWorkerOfTheModelServerNeverLosesAStop() throws {
+		let limit = 10_000
+		try assertNoStopIsLost(limit: limit, status: 64) {
+			try LauncherRoleProcess([ManagedOllamaAPIWorker.probeFlag, String(limit)], changes: ["HOME": "/private/home"])
+		}
+	}
+}
+
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
 extension InstalledPhysicalSourceBoundaryTests {
 	/// It already holds the installed image and its peer then: it must neither end on the spot nor go on.

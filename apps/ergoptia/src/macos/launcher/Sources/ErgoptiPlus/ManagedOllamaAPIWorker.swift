@@ -241,12 +241,7 @@ enum ManagedOllamaAPIWorker {
 		}
 		_ = Darwin.signal(SIGPIPE, SIG_IGN)
 		let cancellation = ManagedOllamaCancellation()
-		var signals: [DispatchSourceSignal] = []
-		for number in [SIGTERM, SIGINT, SIGHUP] {
-			_ = Darwin.signal(number, SIG_IGN)
-			let source = DispatchSource.makeSignalSource(signal: number, queue: .global())
-			source.setEventHandler { cancellation.set() }; source.resume(); signals.append(source)
-		}
+		let signals = listenForStopSignals([SIGTERM, SIGINT, SIGHUP], on: .global()) { cancellation.set() }
 		defer { signals.forEach { $0.cancel() } }
 		guard let received = input(milliseconds: budget, idleMilliseconds: idle, started: started, parent: parent, cancelled: cancellation),
 			let request = ManagedOllamaRequest.parse(received.0, discovery: discovery, home: home),
