@@ -90,6 +90,13 @@ spanish/next_word.bin (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/
   over the words of spanish/context.txt. Changes: the sentences cut into words,
   a recurrent network learned from them, its weights written in 8 bits.
 
+italian/next_word.bin (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  A model of the next word learned from the sentences of the Tatoeba
+  contributors (https://tatoeba.org, CC BY 2.0 FR) and of Global Voices
+  (https://globalvoices.org, CC BY 3.0), through OPUS (J. Tiedemann, 2012),
+  over the words of italian/context.txt. Changes: the sentences cut into words,
+  a recurrent network learned from them, its weights written in 8 bits.
+
 english/next_word.bin (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   A model of the next word learned from the sentences of the Tatoeba
   contributors (https://tatoeba.org, CC BY 2.0 FR), through OPUS
