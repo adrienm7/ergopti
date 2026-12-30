@@ -5,7 +5,8 @@ Branch `mutation/metrics-macos-fin`. Scope: `packages/services/metrics/src/macos
 `apps/ergoptia/src/macos/metrics/ui`. Lane `macos`, configuration
 `tools/mutation/modules/metrics-macos.mutation.json`.
 
-Run one file or one group at a time, so that each report is kept:
+The lot is finished; its page stays for its notes and its trials on a real Mac. To measure
+again, run one file or one group at a time, so that each report is kept:
 
 ```bash
 node tools/mutation/run.cjs tools/mutation/modules/metrics-macos.mutation.json \
@@ -14,16 +15,14 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-macos.mutation.json \
 
 ## State
 
-The last measure of the whole lot, from nothing and with `--check-equivalents`, is under way
-since 29 December, 17:40 in Paris, on `0c36dd1081`, group by group. The table at the end
-holds what it has shown so far. A file absent from it was at 100 %, or had only listed
-equivalents left, in the runs of the same day made before the last tests.
+Finished on 30 December 2026: every mutant of the 74 files is killed by a test or listed
+as equivalent with its own reason, over the list of the repaired tool (`6ff898be1f`).
 
-- Every survivor of 27 December was killed by a test or listed with its own reason, one
-  change at a time; `broad-equivalents.cjs` lists nothing. A second reader tried to refute
-  every reason: the refuted ones became tests.
-- `metrics-macos.survivors.tsv` is the list of 27 December. It is no longer open work; it goes
-  away with the end of this measure.
+- `broad-equivalents.cjs` lists nothing. A second reader tried to refute every reason: the
+  refuted ones became tests.
+- The run that judged the lot also found a test that failed one time in thirteen, and behind
+  it a fault of the driver: a repaired history file followed by a purge could keep the former
+  statistics. Its verdicts were thrown away and every file was judged again.
 - Coverage of a second Lua process is only written at `os.exit`: a test that runs one must end
   it with `os.exit(true, true)`, or its lines look unplayed.
 - Nothing ran on a real Mac.
@@ -154,8 +153,34 @@ word first (for example `zyxomatic`), then look for it in the files.
 
 ## Scores
 
-Measured from nothing on `0c36dd1081`, equivalents played too:
+Measured with `--check-equivalents`: the listed equivalents were played too. Paths are
+under `{metrics}/src/macos`, or `{ergoptia.macos}/metrics/ui` for « ui ».
 
-| File                                             | Score          |
-| ------------------------------------------------ | -------------- |
-| `{metrics}/src/macos/engine/context_tracker.lua` | 100 % of 1,588 |
+| Files                                                                          | Score | Mutants | Equivalents |
+| ------------------------------------------------------------------------------ | ----- | ------: | ----------: |
+| `engine/context_tracker.lua`                                                   | 100 % |   1,592 |         108 |
+| `engine/journal/log_manager.lua`                                               | 100 % |   3,588 |         113 |
+| `engine/reader/export.lua`                                                     | 100 % |   1,001 |          33 |
+| `engine/journal/{id_restarts,id_repair,ledger_statements}.lua`                 | 100 % |     776 |          13 |
+| `engine/journal/sqlite_writer.lua`                                             | 100 % |     987 |          14 |
+| `engine/reader/sqlite_reader.lua`                                              | 100 % |   1,488 |          41 |
+| `engine/system/watchers.lua`                                                   | 100 % |   1,065 |          46 |
+| `engine/capture/physical_capture.lua`                                          | 100 % |   1,546 |         108 |
+| `ui: metrics_typing/init.lua`                                                  | 100 % |   1,262 |          75 |
+| `ui: metrics_apps/init.lua`                                                    | 100 % |   1,367 |          95 |
+| `ui: wpm/widget.lua`                                                           | 100 % |     971 |          75 |
+| `adapters/*.lua`                                                               | 100 % |   1,315 |          39 |
+| `engine/journal/{ingest_trace,ledger_cursor,rotation,set_aside,timestamp}.lua` | 100 % |     962 |          16 |
+| `engine/journal/purge_*.lua`                                                   | 100 % |   1,041 |          36 |
+| `engine/privacy/*.lua`                                                         | 100 % |     713 |          13 |
+| `engine/reader/{ledger_replay,rebuild_snapshot}.lua`                           | 100 % |     749 |          35 |
+| `engine/aggregator/*.lua`                                                      | 100 % |     833 |           7 |
+| `engine/perf/*.lua`                                                            | 100 % |     117 |           2 |
+| `engine/{save_admission,session_machine,studio_snapshot,state_keys}.lua`       | 100 % |     127 |           3 |
+| `engine/capture/`, the eleven other files                                      | 100 % |   2,168 |          65 |
+| `engine/capture/physical_history_session.lua`                                  | 100 % |   1,550 |          73 |
+| `ui: menu/*.lua`                                                               | 100 % |     708 |          11 |
+| `ui: metrics_typing/{projection,snapshot}.lua`                                 | 100 % |     421 |           5 |
+| `ui: wpm/{menubar,shared}.lua`                                                 | 100 % |     386 |          17 |
+| `engine/init.lua`                                                              | 100 % |   2,427 |          69 |
+| Total                                                                          | 100 % |  29,160 |        1112 |
