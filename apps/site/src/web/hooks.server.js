@@ -15,12 +15,7 @@
  * ==============================================================================
  */
 
-import {
-	FORMER_BLOG_ROUTE,
-	blogAddress,
-	formerPage,
-	legacyForwardScript
-} from '#lib/js/siteNavigation.js';
+import { formerAddress, legacyForwardScript } from '#lib/js/siteNavigation.js';
 
 // The template's first head element (the site's app.html): the charset declaration
 // stays in the document's first bytes, and the forward comes right after it.
@@ -44,8 +39,8 @@ export async function handle({ event, resolve }) {
 	}
 	const lang = event.params?.lang;
 	const inLanguage = (html) => (lang ? html.replace(LANGUAGE, `<html lang="${lang}">`) : html);
-	const from = id === FORMER_BLOG_ROUTE ? blogAddress(event.params) : id;
-	if (!formerPage(from))
+	const from = formerAddress(id, event.params);
+	if (!from)
 		return lang
 			? resolve(event, { transformPageChunk: ({ html }) => inLanguage(html) })
 			: resolve(event);

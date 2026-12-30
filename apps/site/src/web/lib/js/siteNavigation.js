@@ -206,6 +206,17 @@ export function formerPage(from) {
 }
 
 /**
+ * The former address a page stands at.
+ * @param {string|null} id The id of its route.
+ * @param {{lang?: string, slug?: string}} [params] The parameters of its route.
+ * @returns {string|undefined} Nothing for a page of the site.
+ */
+export function formerAddress(id, params = {}) {
+	const address = id === FORMER_BLOG_ROUTE ? blogAddress(params) : id;
+	return formerPage(address) ? address : undefined;
+}
+
+/**
  * The inline script a former address's page forwards with. It replaces the
  * location before anything renders, carries the visited query and anchor
  * along, and sends an anchor that moved to another sub-page to that sub-page.

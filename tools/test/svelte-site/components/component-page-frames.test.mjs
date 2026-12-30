@@ -134,12 +134,12 @@ async function workspaceFrame() {
 
 /** The visit is counted on every page but a former address, and only where a counter is set. */
 async function counting() {
-	const root = async (data, id) =>
+	const root = async (data, id, params = {}) =>
 		(
 			await on(
 				'routes/+layout.svelte',
 				{ children: CHILD, data },
-				{ options: { page: { route: { id } } } }
+				{ options: { page: { route: { id }, params } } }
 			)
 		).head;
 	const counter = { endpoint: 'https://c.test/e', origin: 'https://o.test' };
@@ -149,6 +149,10 @@ async function counting() {
 	assert.equal(counted.attributes['data-endpoint'], counter.endpoint);
 	assert.equal(counted.attributes['data-origin'], counter.origin);
 	assert.equal(elements(await root({ counter }, '/editeur'), 'script').length, 0);
+	const { site } = await on('routes/+layout.svelte', { children: CHILD, data: { counter: null } });
+	const { FORMER_BLOG_ROUTE } = await site.import('lib/js/siteNavigation.js');
+	for (const params of [{}, { lang: 'fr', slug: 'how-we-measure-sfb' }])
+		assert.equal(elements(await root({ counter }, FORMER_BLOG_ROUTE, params), 'script').length, 0);
 	assert.equal(elements(await root({ counter: null }, ROUTE), 'script').length, 0);
 	assert.equal(elements(await root({ counter }, null), 'script').length, 1);
 }

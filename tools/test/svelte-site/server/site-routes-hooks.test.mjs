@@ -17,9 +17,10 @@ const CHARSET = '<meta charset="utf-8" />';
 
 const { handle } = await loadSite('hooks.server.js', {
 	'#lib/js/siteNavigation.js': {
-		FORMER_BLOG_ROUTE: '/(former)/blog/[[slug]]',
-		blogAddress: ({ lang, slug }) => `${lang ?? ''}/blog/${slug}`,
-		formerPage: (from) => (['/old', '/blog/a', 'fr/blog/a'].includes(from) ? {} : undefined),
+		formerAddress: (id, { lang, slug } = {}) => {
+			const address = id === '/(former)/blog/[[slug]]' ? `${lang ?? ''}/blog/${slug}` : id;
+			return ['/old', '/blog/a', 'fr/blog/a'].includes(address) ? address : undefined;
+		},
 		legacyForwardScript: (from) => `<script>${from}</script>`
 	}
 });
