@@ -3873,6 +3873,22 @@
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
+			"before": "il est ensuite",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est seul",
+			"next": "de",
+			"answer": ["edit", "seule"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
 			"before": "elle s’est trompé",
 			"next": "de",
 			"answer": ["edit", "trompée"]

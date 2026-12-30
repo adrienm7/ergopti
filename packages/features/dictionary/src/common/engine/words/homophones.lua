@@ -27,6 +27,8 @@ M.TOLD = "told"
 M.GROUPED = "grouped"
 --- The groups that rules of grammar make.
 M.RULES = { M.BOUND, M.AGREED, M.TOLD, M.GROUPED }
+--- The groups whose rules are those of another one.
+local SOURCES = { [M.TOLD] = M.BOUND, [M.GROUPED] = M.AGREED }
 --- No ending at all; alone in its list, that of a plural is one too many.
 local NONE = "-"
 local PLURALS = Subjects.PLURALS
@@ -81,7 +83,7 @@ end
 --- @return table
 function M.new(rules, languages, length, nouns)
 	local self = setmetatable({
-		words = {}, endings = {}, chosen = {}, told = {}, other = {}, unchanged = {}, allowed = {}, binding = {},
+		words = {}, endings = {}, chosen = {}, told = {}, agreed_forms = {}, other = {}, unchanged = {}, allowed = {}, binding = {},
 		object_endings = {}, object_by = {}, object_not_after = {},
 		between = {}, pronouns = {}, subjects = {}, articles = {},
 		stem = rules:number("correction.min_stem"), length = length, nouns = nouns,
@@ -94,6 +96,8 @@ function M.new(rules, languages, length, nouns)
 		self.chosen[language] = sets(rules, prefix .. "chosen_endings")
 		-- The endings that tell the gender and the number, between which the words before may choose: « elles sont parties ».
 		self.told[language] = sets(rules, prefix .. "told_endings")
+		-- Endings that only a word before calls for, and that are no mistake elsewhere: « las casa », « mit einem neue ».
+		self.agreed_forms[language] = sets(rules, prefix .. "agreed_forms")
 		-- The words that agree with nothing, though they could: « elle est fort jolie ».
 		self.unchanged[language] = rules:texts(prefix .. "told_not")
 		-- The endings a participle takes from what was named before it, and after which words: « les photos que j’ai prises ».
@@ -270,7 +274,12 @@ end
 --- The words between which a group chooses: the gender and the number are told together, by endings that need not sound
 --- alike (« petit », « petite »).
 function Homophones:alike_of(vocabulary, word, is_told)
-	if not is_told then return self:endings_of(vocabulary, word).list end
+	if not is_told then
+		local found = new_set()
+		for _, other in ipairs(self:endings_of(vocabulary, word).list) do add(found, other) end
+		for _, other in ipairs(self:ending(self.agreed_forms, vocabulary, word, self.stem).list) do add(found, other) end
+		return found.list
+	end
 	local kept = {}
 	for _, other in ipairs(self:ending(self.told, vocabulary, word, 1).list) do
 		-- « née » keeps one letter of its stem, but « que » is not « qu ».
@@ -279,27 +288,33 @@ function Homophones:alike_of(vocabulary, word, is_told)
 	return kept
 end
 
+--- The word that tells which ending this group allows, or nil when nothing before does.
+function Homophones:telling(context, group, vocabulary, word)
+	local language = vocabulary.language
+	-- « on les dé… »: a word that stands between them is not the bound one.
+	if contains(self.between[language], word) then return nil end
+	local is_told = group == M.TOLD
+	if is_told and contains(self.unchanged[language], word) then return nil end
+	local at, is_near = self:binder_at(context, group, vocabulary)
+	if at == nil then return nil end
+	local binder, is_long = self:binder_of(context, group, vocabulary, at, is_near)
+	if is_long ~= is_told and (is_told or group == M.BOUND) then return nil end
+	return binder
+end
+
 --- The words that sound like this one with the only ending the word before allows: « vous avez manger » is « mangé ».
 --- @param group string M.BOUND for the verbs that help another one, M.AGREED for « tu », « ils », « des », M.TOLD for a
 ---   subject and the verb that helps, M.GROUPED for an article and its noun.
 function Homophones:after(context, group, vocabulary, word)
 	local found = new_set()
-	local language = vocabulary.language
-	-- « on les dé… »: a word that stands between them is not the bound one.
-	if contains(self.between[language], word) then return found end
-	local is_told = group == M.TOLD
-	if is_told and contains(self.unchanged[language], word) then return found end
-	local at, is_near = self:binder_at(context, group, vocabulary)
-	if at == nil then return found end
-	local binder, is_long = self:binder_of(context, group, vocabulary, at, is_near)
-	if binder == nil or (is_long ~= is_told and (is_told or group == M.BOUND)) then return found end
-	local source = is_told and M.BOUND or (group == M.GROUPED and M.AGREED or group)
-	local named = "languages." .. language .. "." .. source
+	local binder = self:telling(context, group, vocabulary, word)
+	if binder == nil then return found end
+	local named = "languages." .. vocabulary.language .. "." .. (SOURCES[group] or group)
 	local binding, allowed = self.binding[named], self.allowed[named]
 	local alike = nil
 	for i = 1, #binding do
 		if contains(binding[i], binder) then
-			alike = alike or self:alike_of(vocabulary, word, is_told)
+			alike = alike or self:alike_of(vocabulary, word, group == M.TOLD)
 			allowed_by(found, word, allowed[i], alike, group == M.GROUPED)
 		end
 	end

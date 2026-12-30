@@ -201,6 +201,21 @@ function Conjugations:is_meant(slots, mood, typed, slot)
 	return false
 end
 
+--- Whether a line holds the typed form in a mood that is asked, or that a hand writes for it; and whether the lines
+--- write that form.
+local function held_in(line, mood, bare)
+	local is_known, is_written = false, false
+	for m, slots in ipairs(line.moods) do
+		-- The first mood is what a hand writes for the second one, never the other way round.
+		if mood[m] or mood == SECOND then
+			for _, slot in ipairs(slots) do
+				if contains(slot.forms, bare) then is_known, is_written = true, is_written or slot.written end
+			end
+		end
+	end
+	return is_known, is_written
+end
+
 --- Adds the form of a line for a person when the typed one is another person's.
 --- @param typed string The form, or the ending, the user wrote.
 --- @param start string What stands before the ending: « » for a whole verb.
@@ -210,20 +225,10 @@ end
 function Conjugations:forms_of(line, person, mood, typed, start, state)
 	local bare = typed
 	if typed == "" then bare = BARE end
-	local is_known = false
-	for m, slots in ipairs(line.moods) do
-		-- The first mood is what a hand writes for the second one, never the other way round.
-		if mood[m] or mood == SECOND then
-			for _, slot in ipairs(slots) do
-				if contains(slot.forms, bare) then
-					is_known = true
-					state.is_written = state.is_written or slot.written
-				end
-			end
-		end
-	end
+	local is_known, is_written = held_in(line, mood, bare)
 	if not is_known then return end
 	state.is_held = true
+	state.is_written = state.is_written or is_written
 	for m, slots in ipairs(line.moods) do
 		local own = mood[m] and slots[person] or nil
 		if own ~= nil then
@@ -361,42 +366,62 @@ local function is_cut(language, typed)
 	return false
 end
 
+--- What the subject of a word is and what it asks for, or nil when nothing tells it.
+--- @return table|nil { at, person, mood, is_opened = « nous », « vous », is_noun, older = the word before it }
+function Conjugations:asked_by(language, vocabulary, context, typed, next_word)
+	if contains(language.kept, typed) or contains(language.between, typed) then return nil end
+	-- « a-t-il », « as-tu »: the subject comes after its verb.
+	if next_word ~= nil and contains(language.inverted, next_word) then return nil end
+	local at, person = self:subject_at(language, vocabulary, context)
+	if at == nil or (at > 0 and contains(language.kept_apart, typed)) then return nil end
+	local subject = context:back(at)
+	return { at = at, person = person, older = context:back(at + 1), is_opened = contains(language.openers, subject),
+		is_noun = person_of(language, subject) == nil,
+		mood = self:mood_after(language, vocabulary, context, self:place_before(language, vocabulary, context, at)) }
+end
+
+--- « ce que nous dit la voisine »: whether « nous » may be no subject, so the form of another person is right.
+function Conjugations:is_object(language, vocabulary, asked, typed)
+	return asked.mood ~= SECOND and asked.is_opened and contains(language.object_after, asked.older)
+		and self:is_other(language, vocabulary, typed)
+end
+
+--- Whether only the second mood explains a form that is right.
+function Conjugations:is_second(language, vocabulary, asked, typed)
+	return asked.mood == SECOND
+		or (asked.mood == EITHER_MOOD and not self:forms_for(language, vocabulary, asked.person, FIRST, typed).agrees)
+end
+
+--- The one form that is a word and stands there, as agreeing() says it; nil when there are several or none.
+function Conjugations:only_form(language, vocabulary, context, asked, state, is_heard)
+	local known = {}
+	for _, form in ipairs(state.list) do
+		if vocabulary:place_of(form) >= 0 then known[#known + 1] = form end
+	end
+	if #known ~= 1 or not self:is_elided_right(language, context.second, known[1]) then return nil end
+	local opens = asked.older == Context.START or contains(language.opens_after, asked.older)
+	local is_near = asked.at == 0 and opens and not asked.is_noun
+	local is_sure = asked.mood == SECOND or (is_near and not is_heard and state.is_written)
+	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure }
+end
+
 --- What a verb should have been, and whether it is right as it is.
 --- @return boolean, table|nil, boolean|nil Whether the typed form is the one its subject asks for; else the form, as
 ---   agreeing() says; and whether only the second mood explains a right one.
 function Conjugations:judge(vocabulary, context, typed, next_word)
 	local language = self.languages[vocabulary.language]
-	if language == nil or contains(language.kept, typed) or contains(language.between, typed) then return false end
-	-- « a-t-il », « as-tu »: the subject comes after its verb.
-	if next_word ~= nil and contains(language.inverted, next_word) then return false end
-	local at, person = self:subject_at(language, vocabulary, context)
-	if at == nil or (at > 0 and contains(language.kept_apart, typed)) then return false end
-	local subject, older = context:back(at), context:back(at + 1)
-	local mood = self:mood_after(language, vocabulary, context, self:place_before(language, vocabulary, context, at))
-	local state = self:forms_for(language, vocabulary, person, mood, typed)
-	local is_opened = contains(language.openers, subject)
-	-- « ce que nous dit la voisine »: « nous » may be no subject there, so the form of another person is right.
-	if not state.agrees and mood ~= SECOND and is_opened and contains(language.object_after, older)
-		and self:is_other(language, vocabulary, typed) then
-		return false
-	end
-	local is_heard = is_opened and not state.is_held
-	if is_heard then self:heard_forms(language, vocabulary, person, mood, typed, state) end
+	local asked = language and self:asked_by(language, vocabulary, context, typed, next_word)
+	if not asked then return false end
+	local state = self:forms_for(language, vocabulary, asked.person, asked.mood, typed)
+	if not state.agrees and self:is_object(language, vocabulary, asked, typed) then return false end
+	local is_heard = asked.is_opened and not state.is_held
+	if is_heard then self:heard_forms(language, vocabulary, asked.person, asked.mood, typed, state) end
 	if not self:is_elided_right(language, context.second, typed) and is_cut(language, typed) then return false end
 	if state.agrees then
-		local is_second = mood == SECOND
-			or (mood == EITHER_MOOD and not self:forms_for(language, vocabulary, person, FIRST, typed).agrees)
+		local is_second = self:is_second(language, vocabulary, asked, typed)
 		return is_second or state.is_right, nil, is_second
 	end
-	local known = {}
-	for _, form in ipairs(state.list) do
-		if vocabulary:place_of(form) >= 0 then known[#known + 1] = form end
-	end
-	if #known ~= 1 or not self:is_elided_right(language, context.second, known[1]) then return false end
-	local is_noun = person_of(language, subject) == nil
-	local opens = older == Context.START or contains(language.opens_after, older)
-	local is_sure = mood == SECOND or (at == 0 and opens and not is_noun and not is_heard and state.is_written)
-	return false, { form = known[1], reason = reason_of(mood, is_noun, is_sure or is_heard), is_sure = is_sure }
+	return false, self:only_form(language, vocabulary, context, asked, state, is_heard)
 end
 
 

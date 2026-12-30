@@ -36,6 +36,8 @@ final class Homophones {
 	private final Map<String, List<List<String>>> chosen = new HashMap<String, List<List<String>>>();
 	/** The endings that tell the gender and the number, between which the words before may choose: « elles sont parties ». */
 	private final Map<String, List<List<String>>> told = new HashMap<String, List<List<String>>>();
+	/** Endings that only a word before calls for, and that are no mistake elsewhere: « las casa », « mit einem neue ». */
+	private final Map<String, List<List<String>>> agreedForms = new HashMap<String, List<List<String>>>();
 	/** The other endings that make another form of a word: « voiture », « voitures ». */
 	private final Map<String, List<List<String>>> other = new HashMap<String, List<List<String>>>();
 	/** For each group and language, the endings that alone may follow some words, « é » after « avez »; then those words. */
@@ -66,6 +68,7 @@ final class Homophones {
 			words.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".homophones"));
 			endings.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".silent_endings"));
 			chosen.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".chosen_endings"));
+			agreedForms.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".agreed_forms"));
 			told.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".told_endings"));
 			other.put(vocabulary.language, sets(rules, "languages." + vocabulary.language + ".other_endings"));
 			for (String group : new String[] { BOUND, AGREED }) {
@@ -160,6 +163,7 @@ final class Homophones {
 		if (isTold != asksTold && !group.equals(AGREED)) return found;
 		// The gender and the number are told together, by endings that need not sound alike: « petit », « petite ».
 		Set<String> alike = asksTold ? ending(told, vocabulary, word, 1) : endings(vocabulary, word);
+		if (!asksTold) alike.addAll(ending(agreedForms, vocabulary, word, stem));
 		// « née » keeps one letter of its stem, but « que » is not « qu ».
 		if (asksTold) for (java.util.Iterator<String> i = alike.iterator(); i.hasNext(); ) if (i.next().length() <= stem) i.remove();
 		for (int i = 0; i < binding.get(named).size(); i++) {

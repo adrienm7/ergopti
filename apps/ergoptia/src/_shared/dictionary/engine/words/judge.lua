@@ -265,18 +265,11 @@ local function is_right_there(self, places, context, typed, next_word)
 	return false
 end
 
---- A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ».
-function M:out_of_place(places, context, typed, next_word, is_late, touches, strength)
-	if is_right_there(self, places, context, typed, next_word) then return nil end
-	local own, own_form, contest = itself_and_rivals(self, places, typed, touches)
-	if own == nil then return nil end
-	local least = own
-	if contest.score ~= NEVER then least = max(own, contest.score - self.homophone_ahead) end
+--- The word the hand writes for this one, of the first group that has its proof, or nil.
+local function alike_for(self, places, context, typed, own, own_form, least, asked)
 	-- « elle a continue » lacks an accent: it is not « continu ».
 	local accented = Contest.contest()
 	for _, place in ipairs(places) do self:compare_accents(place, typed, self.letters:fold(typed), accented) end
-	local asked = { strength = strength, is_late = is_late,
-		is_kept = is_kept(self, places, context, typed, next_word) }
 	-- Without grammar, no word before tells which ending is the only one allowed.
 	for _, group in ipairs(self.grammar and ALIKE_GROUPS or UNBOUND_GROUPS) do
 		local alike = alike_answer(self, places, context, typed, group, own, own_form, asked)
@@ -285,6 +278,20 @@ function M:out_of_place(places, context, typed, next_word, is_late, touches, str
 		if group == Homophones.TOLD then is_likely = accented.word == nil end
 		if alike.kind ~= nil and is_likely then return { text = alike.shown, kind = alike.kind, is_alike = true } end
 	end
+	return nil
+end
+
+--- A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ».
+function M:out_of_place(places, context, typed, next_word, is_late, touches, strength)
+	if is_right_there(self, places, context, typed, next_word) then return nil end
+	local own, own_form, contest = itself_and_rivals(self, places, typed, touches)
+	if own == nil then return nil end
+	local least = own
+	if contest.score ~= NEVER then least = max(own, contest.score - self.homophone_ahead) end
+	local asked = { strength = strength, is_late = is_late,
+		is_kept = is_kept(self, places, context, typed, next_word) }
+	local alike = alike_for(self, places, context, typed, own, own_form, least, asked)
+	if alike ~= nil then return alike end
 	-- « tu es à » is a sentence cut short more often than « tu es là ».
 	if length(typed) == 1 and next_word == START then return nil end
 	if contest.kind == nil then return nil end

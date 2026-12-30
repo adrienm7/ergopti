@@ -11,6 +11,8 @@ struct Homophones {
 	private let chosen: [String: [[Units]]]
 	/// The endings that tell the gender and the number, between which the words before may choose: « elles sont parties ».
 	private let told: [String: [[Units]]]
+	/// Endings that only a word before calls for, and that are no mistake elsewhere: « las casa », « mit einem neue ».
+	private let agreedForms: [String: [[Units]]]
 	/// The words that agree with nothing, though they could: « elle est fort jolie ».
 	private let unchanged: [String: [Units]]
 	/// The other endings that make another form of a word: « voiture », « voitures ».
@@ -65,6 +67,7 @@ struct Homophones {
 		endings = try sets("silent_endings")
 		chosen = try sets("chosen_endings")
 		told = try sets("told_endings")
+		agreedForms = try sets("agreed_forms")
 		other = try sets("other_endings")
 		var bonds: [Binding: [String: [Bond]]] = [:]
 		for group in [Binding.bound, .agreed] {
@@ -128,7 +131,9 @@ struct Homophones {
 		// The gender and the number are told together, by endings that need not sound alike: « petit », « petite ». « née »
 		// keeps one letter of its stem, but « que » is not « qu ».
 		let alike =
-			group == .told ? ending(told, vocabulary, word, 1).filter { $0.count > stem } : endings(vocabulary, word)
+			group == .told
+			? ending(told, vocabulary, word, 1).filter { $0.count > stem }
+			: endings(vocabulary, word).union(ending(agreedForms, vocabulary, word, stem))
 		func ends(_ word: Units, _ endings: [Units]) -> Bool { endings.contains { word.suffix($0.count).elementsEqual($0) } }
 		var found: Set<Units> = []
 		for bond in bonds {

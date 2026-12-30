@@ -64,6 +64,17 @@ local function pairs_of(rules, key)
 	return out
 end
 
+--- What each language writes short, and what it stands for.
+local function shorthands_of(rules, languages)
+	local shorthands = {}
+	for _, vocabulary in ipairs(languages) do
+		local whole = {}
+		for _, pair in ipairs(pairs_of(rules, "languages." .. vocabulary.language .. ".shorthands")) do whole[pair[1]] = pair[2] end
+		shorthands[vocabulary.language] = whole
+	end
+	return shorthands
+end
+
 --- @param letters table Letters.
 --- @param rules table Rules.
 --- @param languages table The vocabularies words are offered in.
@@ -93,12 +104,7 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	local subjects = Subjects.new(rules, languages, letters)
 	self.homophones = Homophones.new(rules, languages, length, subjects)
 	self.conjugations = Conjugations.new(rules, languages, letters, subjects, self.homophones)
-	self.shorthands = {}
-	for _, vocabulary in ipairs(languages) do
-		local whole = {}
-		for _, pair in ipairs(pairs_of(rules, "languages." .. vocabulary.language .. ".shorthands")) do whole[pair[1]] = pair[2] end
-		self.shorthands[vocabulary.language] = whole
-	end
+	self.shorthands = shorthands_of(rules, languages)
 	for i = 0, CERTAIN_SCORE do self.likelihood[i] = 10 ^ ((i - CERTAIN_SCORE) / 10.0) end
 	local nouns = 0
 	for _, vocabulary in ipairs(languages) do

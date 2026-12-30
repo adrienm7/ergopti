@@ -180,6 +180,9 @@ the next word is known:
   of a participle (« elle est partie »), and the plural after a noun (« des voitures
   rouges »). A noun that tells no gender leaves it alone: « les filles sont parti » is
   « partis ».
+- A language may list `agreed_forms`: endings written as `silent_endings`, but looked for only
+  where a word before calls for them (`agreed_by`, `bound_by`). « una bueno » can become
+  « una buena » and « entrevistada » is no mistake elsewhere. No language lists any yet.
 - What the rules find right is left alone, however seldom it is written: « il faut que je
   voie », « les photos que j’ai prises ».
 - The phones judge the last word again when an earlier one changed: « les voiture son
