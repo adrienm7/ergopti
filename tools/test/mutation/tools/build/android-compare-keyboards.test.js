@@ -1,0 +1,145 @@
+// tools/test/mutation/tools/build/android-compare-keyboards.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Android Keyboards Compared Tests
+ * DESCRIPTION:
+ * Runs compare-keyboards.cjs ({ergoptia.android}/tools) on a scripted phone whose
+ * keyboards do each thing well or badly: what is counted, and when ours is red.
+ *
+ * ROOT CAUSE ENCODED:
+ * Our keyboard is only judged against that of Android on the same phone. When no
+ * keyboard was seen at all, both failed alike, and that must not read as « equal ».
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+
+import { OTHER, scriptedPhone } from './lib/scripted-phone.js';
+
+const TOOL = 'compare-keyboards.cjs';
+const [WIDTH, HEIGHT] = [40, 100];
+
+/** The picture of a screen: many colors at its foot when a keyboard is there, one without. */
+function screen(shown) {
+	const raw = Buffer.alloc(16 + WIDTH * HEIGHT * 4);
+	raw.writeUInt32LE(WIDTH, 0);
+	raw.writeUInt32LE(HEIGHT, 4);
+	if (shown) for (let i = 0; i < WIDTH * HEIGHT; i++) raw.writeUInt32LE(i % WIDTH, 16 + i * 4);
+	return raw;
+}
+
+const windows = (shown) =>
+	`WINDOW MANAGER\n  Window #1 Window{a1 u0 InputMethod}:\n    isOnScreen=true\n    isVisible=${shown}\n`;
+
+/** A comparison; `loses` says whether a keyboard goes away after a command, `fault` answers first. */
+function compared(t, { api = 34, loses = () => false, fault = () => undefined } = {}) {
+	const world = scriptedPhone(t, {
+		api,
+		fault: (line, phone) => {
+			const own = fault(line, phone);
+			if (own !== undefined) return own;
+			if (line === 'shell dumpsys window windows') return windows(phone.shown);
+			if (line === 'exec-out screencap') return screen(phone.shown);
+			// A field that is pressed asks for whichever keyboard is chosen.
+			if (line.startsWith('shell input tap')) {
+				assert.equal(line, `shell input tap ${WIDTH / 2} 28`);
+				phone.shown = phone.page !== 'Home' && !loses(line, phone);
+			}
+			if (/rotation.* 1$/.test(line) && loses(line, phone)) phone.shown = false;
+			return undefined;
+		}
+	});
+	const systems = world.run('type-on-systems.cjs', { main: false }).exports;
+	const ran = () => world.run(TOOL, { fakes: { './type-on-systems.cjs': systems } });
+	const read = (name) => fs.readFileSync(world.out('compared', name), 'utf8');
+	return { ...world, ran, read };
+}
+
+const DEEDS = [
+	'leaves the Home screen free, on its side',
+	'opens again, on its side',
+	'stays with a page that turns',
+	'stays with a page made anew'
+];
+const all = Object.fromEntries(DEEDS.map((deed) => [deed, { good: 8, tried: 8 }]));
+
+test('a keyboard as good as that of Android passes, and the phone is left upright', (t) => {
+	const { ran, read, phone, Phone } = compared(t, {
+		fault: (line) => {
+			if (line === 'shell dumpsys input_method')
+				return 'mInputShown=true\nnoise\nmStartInputHistory:\n  a field\n';
+			return line === 'shell dumpsys window' ? 'imeControlTarget=x\nother\n' : undefined;
+		}
+	});
+	const { process, console: told } = ran();
+	assert.equal(process.exitCode, undefined);
+	const bare = `${Phone.APP}.probe/probe.Plain`;
+	assert.deepEqual(JSON.parse(read('results.json')), {
+		...{ [OTHER]: all, [Phone.SERVICE]: all },
+		// The barest keyboard only tells what Android itself does to a page made anew.
+		[bare]: { [DEEDS[3]]: { good: 8, tried: 8 } }
+	});
+	assert.equal(told.out.filter((line) => line.endsWith(': 8 of 8')).length, 9);
+	const believed = read('believed.txt').split('\n');
+	assert.deepEqual(believed.slice(0, 7), [
+		`==== ${OTHER}`,
+		'== before the turn',
+		...['imeControlTarget=x', 'mInputShown=true', 'mStartInputHistory:', '  a field', '']
+	]);
+	assert.deepEqual([phone.side, phone.page, phone.shown], [false, 'Field', false]);
+	assert.ok(phone.asked.some((line) => line.includes('overlay enable-exclusive')));
+});
+
+test('a keyboard lost more often than that of Android is red, and says at what', (t) => {
+	const { ran, read, Phone } = compared(t, {
+		loses: (line, { chosen, page }) =>
+			chosen !== OTHER && page === 'Remade' && line.includes('rotation')
+	});
+	const { process, console: told } = ran();
+	assert.equal(process.exitCode, 1);
+	assert.deepEqual(told.out.at(-1), `RED  less often than ${OTHER}: ${DEEDS[3]}`);
+	const { [Phone.SERVICE]: ours } = JSON.parse(read('results.json'));
+	assert.deepEqual(ours[DEEDS[3]], { good: 0, tried: 8 });
+	assert.deepEqual(ours[DEEDS[2]], { good: 8, tried: 8 });
+});
+
+test('a keyboard that never opened was not tried, which is no success', (t) => {
+	const { ran, read, Phone } = compared(t, {
+		loses: (line, { chosen }) => line.includes('tap') && chosen !== OTHER
+	});
+	const { process, console: told } = ran();
+	assert.equal(process.exitCode, 1);
+	const { [Phone.SERVICE]: ours } = JSON.parse(read('results.json'));
+	assert.deepEqual(
+		DEEDS.map((deed) => ours[deed]),
+		[0, 8, 0, 0].map((tried) => ({ good: 0, tried }))
+	);
+	assert.equal(told.out.filter((line) => line.startsWith('RED')).length, 4);
+});
+
+test('a comparison that saw no keyboard, or has none to compare with, is an error', (t) => {
+	const blind = compared(t, { loses: (line) => line.includes('tap') });
+	assert.throws(blind.ran, {
+		message: `${OTHER} does nothing well: the comparison sees no keyboard`
+	});
+	const alone = compared(t, {
+		fault: (line, { keyboards }) => (line.includes('ime list') ? keyboards[1] : undefined)
+	});
+	assert.throws(alone.ran, /^Error: Android brings no other keyboard among /);
+});
+
+test('the windows of Android log what they decide where it can, and a refusal is no red', (t) => {
+	const asks = 'shell cmd window logging enable-text';
+	const old = compared(t, { api: 33 });
+	assert.equal(old.ran().process.exitCode, undefined);
+	assert.ok(!old.phone.asked.some((line) => line.startsWith(asks)));
+	const refused = compared(t, {
+		fault: (line) => (line.startsWith(asks) ? { stderr: 'unknown' } : undefined)
+	});
+	const { process, console: told } = refused.ran();
+	assert.equal(process.exitCode, undefined);
+	assert.match(told.out[0], /^Android 34 logs no more: adb .* failed: unknown$/);
+});

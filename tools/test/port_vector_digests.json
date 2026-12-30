@@ -1,0 +1,248 @@
+{
+	"AppLauncher.spec.js": {
+		"contract": "8a54d9d69881185b",
+		"vectors": {
+			"is_running_unknown_process_returns_false": "db0599ac83d602a6",
+			"is_running_returns_boolean": "eb378ac8e8ac3891",
+			"launch_does_not_throw": "a58c73c171257911",
+			"launch_with_args_does_not_throw": "7cf0c8a0590ac7bb"
+		}
+	},
+	"Clipboard.spec.js": {
+		"contract": "447e29f4759cd32b",
+		"vectors": {
+			"write_returns_true": "920ee3ad01b589fd",
+			"read_after_write": "eb5667984fcc43fc",
+			"save_returns_snapshot_or_null": "ac5103fb0b58f18d",
+			"restore_null_clears": "90d11b30654cf2cd",
+			"read_empty_returns_null": "6436bda4ac1d4c62"
+		}
+	},
+	"Crypto.spec.js": {
+		"contract": "623aae3709303bff",
+		"vectors": {
+			"sha256_returns_string": "39910753c67eae19",
+			"sha256_returns_64_hex_chars": "d935429b39070244",
+			"sha256_is_deterministic": "82269ece8e5430b3",
+			"sha256_empty_string": "9295187016c8a8cd"
+		}
+	},
+	"FileSystem.spec.js": {
+		"contract": "86eefa62c66863cc",
+		"vectors": {
+			"read_missing_returns_null": "16363582dc7e95da",
+			"write_creates_file": "2cd00f39da025841",
+			"read_after_write": "d76ecb9c57e29635",
+			"append_adds_content": "a76f1557348dc336",
+			"exists_true_for_written_file": "3e94bb3b978b0ec3",
+			"exists_false_for_missing": "69bc2711cd4a7270",
+			"delete_removes_file": "b3ad56b167be832c",
+			"delete_missing_is_noop": "96e9f09e84727f42"
+		}
+	},
+	"GraphicsRenderer.spec.js": {
+		"contract": "ffdfabf4665a37a6",
+		"vectors": {
+			"create_returns_nonzero_handle": "585638f933e73f49",
+			"destroy_zero_is_noop": "4f59f8b25873c929",
+			"show_zero_is_noop": "439858c634932765",
+			"hide_zero_is_noop": "9dcd9e0d9f88a4d1",
+			"draw_bitmap_zero_is_noop": "446668991c248b49",
+			"draw_bitmap_calls_draw_fn": "f6f55a859dd3de4b",
+			"show_makes_window_visible": "fa97a3b85a0bee09",
+			"hide_makes_window_invisible": "6a77c8fb6da1303c",
+			"destroy_releases_resources": "d4475e860cb65f32"
+		}
+	},
+	"HotkeyRegistrar.spec.js": {
+		"contract": "79f4953d5fb31ce0",
+		"vectors": {
+			"bind_returns_handle": "975db6449b16e541",
+			"bind_canonicalises_chord": "ff80aa95f2a211f1",
+			"bind_invalid_chord_returns_null": "b73cd0f9032f524a",
+			"bind_os_refusal_returns_null": "8b7b7974e08c5a6e",
+			"callback_invoked_on_press": "5e7f6a91e784f3f3",
+			"unbind_releases": "fd28876f0288043e",
+			"unbind_is_idempotent": "66f40d726b0e97cd",
+			"unbind_unknown_handle": "a956dfcc430f2728",
+			"set_enabled_false_suspends": "eb825c540573cde4",
+			"set_enabled_true_resumes": "2c68d9a69b0e98b0",
+			"set_enabled_unknown_handle": "3cf0ef85a4b68608"
+		}
+	},
+	"HttpClient.spec.js": {
+		"contract": "b8e1311ab78b1874",
+		"vectors": {
+			"post_success_200": "1f1a45d52deae113",
+			"post_auth_error_401": "e37b8f133ac747d6",
+			"post_network_error": "234d4c2a6f86a7a2",
+			"post_timeout": "c34c6371f3ddeabd",
+			"cancel_stops_callback": "c0fde6fc135e1748",
+			"is_active_during_request": "bf2ad35a63417342"
+		}
+	},
+	"KeyState.spec.js": {
+		"contract": "2a163e5eaf52b368",
+		"vectors": {
+			"is_down_unknown_key_returns_false": "2437ebb952a6ca3a",
+			"is_up_unknown_key_returns_true": "2a44902e7540932b",
+			"is_down_is_up_are_inverse": "851ba0a15e2f270a",
+			"is_down_returns_boolean": "45f6d4b22abaa59a",
+			"is_up_returns_boolean": "d4a29686efd041a3"
+		}
+	},
+	"KeyboardHook.spec.js": {
+		"contract": "5b4646b3cc3018a3",
+		"vectors": {
+			"lifecycle_start_stop": "86e9904e1cdf09e5",
+			"start_idempotent": "83601206460b9351",
+			"stop_before_start": "1d00fbe12a13c901",
+			"onChar_fires_for_printable": "b05eae3ccc51dfb6",
+			"onKey_fires_for_backspace": "f9b61118b8a175ea",
+			"getContext_returns_app_id": "7f57bb5177147a6a"
+		}
+	},
+	"MouseControl.spec.js": {
+		"contract": "0984fddb17007789",
+		"vectors": {
+			"get_pos_returns_object": "13e2a5ce69f83e38",
+			"get_pos_no_exception": "8b02847fefa4ec40",
+			"get_pos_fields_are_numbers": "297fb80e989ee6ac",
+			"set_pos_does_not_throw": "091f8b35d335f8e5",
+			"get_monitor_count_is_number": "ce8aa3863d1cb134",
+			"get_monitor_count_no_exception": "c1a3a6bebc937181",
+			"get_monitor_bounds_returns_object": "e6d54b2d8b38c921",
+			"get_monitor_bounds_fields_are_numbers": "0f91329770d9b40c",
+			"get_monitor_bounds_invalid_index_returns_zeros": "aff5577ced8bc461"
+		}
+	},
+	"NetworkInfo.spec.js": {
+		"contract": "c5e130cba683a473",
+		"vectors": {
+			"get_ssid_hash_returns_string_or_null": "834b913788678cd5",
+			"get_signal_strength_returns_number_or_null": "6032d645a2d977f5",
+			"is_internet_reachable_returns_bool": "f78fa0509b03a2ba",
+			"is_vpn_active_returns_bool": "b76ab9dc1316cc46"
+		}
+	},
+	"Notifier.spec.js": {
+		"contract": "f05d3520724f2fc7",
+		"vectors": {
+			"send_info": "a9755e16d94b78fb",
+			"send_success": "ab3c90f36338c42a",
+			"send_warning": "99f51f8b97988005",
+			"send_error": "6a945c398b9991ed",
+			"default_title_applied": "93157116279c6e5a",
+			"custom_title_applied": "0d3ee7ff8a3dbb06",
+			"os_failure_does_not_propagate": "6af216cc78f48e01"
+		}
+	},
+	"ProcessLifecycle.spec.js": {
+		"contract": "807019e4a4d107e8",
+		"vectors": {
+			"getForegroundApp_returns_shape": "93e444d8e5a7bffa",
+			"start_is_idempotent": "f4b70cc3057aa9bc",
+			"stop_is_idempotent": "e9f1e3f76b603f7b",
+			"stop_before_start_is_safe": "9964fdf664119273",
+			"onFocusChange_accepts_function": "aa3d9a8d052b8d39"
+		}
+	},
+	"SecureFieldDetector.spec.js": {
+		"contract": "61bf73d2baf05cd4",
+		"vectors": {
+			"isSecureField_returns_boolean": "c97de0a823bfd37f",
+			"isSecureField_unclassified_returns_true": "6afb0744d27b59f4",
+			"isSecureApp_unknown_returns_false": "40e05d91645908d4",
+			"isSecureApp_empty_returns_false": "3a815f23402f2bc2",
+			"refresh_does_not_throw": "f1bda1802a0b91c9"
+		}
+	},
+	"Storage.spec.js": {
+		"contract": "c350c7940960227d",
+		"vectors": {
+			"set_returns_true": "8fb163d3e230cd3d",
+			"get_after_set": "d61d71cc575e8d7a",
+			"get_missing_returns_default": "fb85ddb360ac80ea",
+			"has_true_after_set": "35a2f660a759cef4",
+			"has_false_for_missing": "bc9e3220fafd9231",
+			"delete_removes_key": "e2e7486dbc87b542",
+			"keys_returns_array": "fed205b07d850b84",
+			"clear_empties_store": "07364a6dc0f0f4a5"
+		}
+	},
+	"TextSender.spec.js": {
+		"contract": "c906cd07e22aaa09",
+		"vectors": {
+			"send_short_text_direct": "4e91ee83fd06d550",
+			"send_long_text_clipboard": "ce6a5ec10829403c",
+			"erase_chars": "37fb9f8530f7d3eb",
+			"erase_chars_zero": "aca2349b614e3869",
+			"press_key_no_modifiers": "9562f85f36b21823",
+			"press_key_with_modifier": "de65a3cb4a6dc4a6",
+			"send_nested_mode": "cb36e6514cab2cca"
+		}
+	},
+	"TimerScheduler.spec.js": {
+		"contract": "8974c5219c554ea9",
+		"vectors": {
+			"after_fires_once": "175eca104a8fe476",
+			"after_cancel_before_fire": "ba34392267026a49",
+			"cancel_after_fire_is_safe": "ff65cade9445b965",
+			"every_repeats": "70956496ee7a85bf",
+			"every_cancel_stops_repeat": "8d715cc28de6852c",
+			"cancel_all_stops_all": "6d14d4e6d76babb5",
+			"callback_exception_does_not_propagate": "37989c68ee3af7f3"
+		}
+	},
+	"TooltipRenderer.spec.js": {
+		"contract": "85d1beb76126ee67",
+		"vectors": {
+			"show_makes_visible": "907dab5790238188",
+			"hide_makes_invisible": "3bf36ac66e5c0d03",
+			"hide_before_show_is_safe": "424f842fdb7144ef",
+			"auto_dismiss_fires": "d42ebdd0f603a99f",
+			"duration_zero_stays_visible": "fd980dbff0f01f94",
+			"update_element_replaces_by_id": "5ded39532ab6c222",
+			"rendering_exception_calls_hide": "717488135413d65f"
+		}
+	},
+	"TrayMenu.spec.js": {
+		"contract": "c0a08cf5940c12b1",
+		"vectors": {
+			"set_icon_draws_the_image": "6bab19396ba794c8",
+			"set_icon_refuses_a_missing_file": "d4160f123f5576d1",
+			"set_icon_refuses_a_state_name": "78274fb3eb92ba93",
+			"set_menu_renders_without_exception": "f0a075bbee2bc844",
+			"set_menu_replaces_previous": "a9407dda9fdc5ebc",
+			"set_tooltip_does_not_throw": "3076563e5155820b",
+			"destroy_is_safe": "520fbf2569f28dbe",
+			"destroy_then_set_icon_is_safe": "b5ae0d506b1dcf04"
+		}
+	},
+	"WindowInfo.spec.js": {
+		"contract": "fcf788873589b6a8",
+		"vectors": {
+			"get_focused_returns_object": "fe1760b94469629f",
+			"get_focused_no_exception": "03341df10fbae661",
+			"get_all_returns_array": "678e3dae899986e3",
+			"get_all_no_exception": "38d24e1ab778bb5e",
+			"focused_fields_are_strings": "46491c7c11b09d0c",
+			"get_all_items_have_correct_shape": "5c93a2cefd26f0b2"
+		}
+	},
+	"WindowManager.spec.js": {
+		"contract": "8181d7e248679504",
+		"vectors": {
+			"activate_missing_returns_false": "bc4f7697ed244a59",
+			"exists_missing_returns_false": "bab63f366e0cbdda",
+			"kill_missing_returns_false": "b0ea799f80da05d6",
+			"get_list_returns_array": "d2a5bc7eb7ed411e",
+			"get_list_no_exception": "b7af07edfef0f779",
+			"get_title_missing_returns_empty_string": "e9a1fc64689d6e56",
+			"get_focused_returns_object": "2fe5172f8b47ddf9",
+			"get_focused_no_exception": "03341df10fbae661",
+			"get_focused_hwnd_is_number": "1bc279a19e62510d",
+			"get_focused_strings_are_strings": "20b53045693cbaaf"
+		}
+	}
+}
