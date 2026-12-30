@@ -500,3 +500,34 @@ test('the command prepares, inspects and names the application folder', () => {
 	assert.equal(run('app-folder', 'more').status, 1);
 	assert.ok(Number.isSafeInteger(currentSchemaVersion()));
 });
+
+test(
+	'the edit leaves no file open, even when it stops',
+	{ skip: process.platform !== 'linux' },
+	() => {
+		const open = () => fs.readdirSync('/proc/self/fd').length;
+		const { fsyncSync } = fs;
+		for (const fails of [false, true])
+			inFolder(NATIVE, ({ prepare }) => {
+				const before = open();
+				if (fails)
+					fs.fsyncSync = () => {
+						throw new Error('full');
+					};
+				try {
+					if (fails) assert.throws(prepare, { message: 'full' });
+					else prepare();
+				} finally {
+					fs.fsyncSync = fsyncSync;
+				}
+				assert.equal(open(), before);
+			});
+	}
+);
+
+test('a mark before the section itself is seen, and the edit refused', () =>
+	inFolder(`\uFEFF${METRICS}${HEADER}`, ({ file, prepare }) => {
+		// The comment would come before the mark, which no reader takes there.
+		assert.throws(prepare, /Invalid TOML document/);
+		assert.equal(fs.readFileSync(file, 'utf8'), `\uFEFF${METRICS}${HEADER}`);
+	}));
