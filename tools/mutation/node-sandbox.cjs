@@ -197,10 +197,10 @@ class NodeSandbox {
 			status = read();
 		}
 		// The packages folder alone is kept, not a file whose name starts like it.
-		const packages = [`!! ${MODULES}`, `!! ${MODULES}/`];
+		const packages = `!! ${MODULES}/`;
 		const changed = status.stdout
 			.split('\n')
-			.some((row) => row !== '' && !packages.includes(row) && !/^[MARCD] {2}/.test(row));
+			.some((row) => row !== '' && row !== packages && !/^[MARCD] {2}/.test(row));
 		if (changed) git(this.root, ['checkout-index', '-f', '-a']);
 		// Git status never lists an empty folder a check made: only clean removes it.
 		git(this.root, ['clean', '-ffdxq', '-e', MODULES]);
