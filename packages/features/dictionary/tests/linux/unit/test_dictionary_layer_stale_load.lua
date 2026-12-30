@@ -19,7 +19,8 @@ local Dictionary = require("dictionary.engine")
 local function layer_with(languages)
 	local queued = {}
 	local state = { typed = {}, loads = {},
-		settings = { correct = "auto", completion = true, languages = languages, disabled_apps = {} } }
+		settings = { correct = "auto", completion = true, languages = languages, disabled_apps = {},
+			learn_times = 2 } }
 	function state.run_turns()
 		local turns = queued
 		queued = {}

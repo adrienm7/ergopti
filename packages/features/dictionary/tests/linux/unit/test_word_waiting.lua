@@ -30,6 +30,7 @@ local function service_double()
 	local held, wanted = {}, {}
 	return {
 		learned = function() return {} end,
+		set_keys = function() end,
 		set_languages = function(_, offered, typed) wanted = { offered, typed } end,
 		add_packed = function(_, code) held[code] = true end,
 		remove_language = function(_, code) held[code] = nil end,
@@ -56,8 +57,9 @@ local function with_owner(body)
 		local owner = require(OWNER)
 		owner.init({
 			shared_dir = "/shared", read = function() return "text" end, write = function() return true end,
-			decode_json = function() return { layouts = {} } end, defer = function(fn) fn() end,
+			decode_json = function() return { layouts = {}, board = {} } end, defer = function(fn) fn() end,
 			now_ms = function() return 0 end, keyboard = function() return nil end,
+			key_text = function() return nil end,
 			changed = function() state.changes = state.changes + 1 end,
 			files = function(arrived)
 				local coming

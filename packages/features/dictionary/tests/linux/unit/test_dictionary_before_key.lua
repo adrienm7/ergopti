@@ -22,8 +22,9 @@ Quiet.install(function() return "★" end)
 local ENTER, TAB, BACKSPACE = EvdevCodes.KEY_ENTER, EvdevCodes.KEY_TAB, EvdevCodes.KEY_BACKSPACE
 local CORRECTION = { text = "suis", erase = 4, kind = "edit", word = "sius" }
 
---- A layer whose word engine corrects « sius », the word before the cursor.
+--- A layer whose word engine corrects « sius », the word before the cursor, nothing learned by the case before.
 local function typed(text, adjust)
+	LearnedDouble.fresh(CHARSET)
 	local layer, state = Fixture.initialised(function(state, ports)
 		state.words.ready = true
 		state.buffer = text
@@ -36,7 +37,7 @@ end
 --- What the daemon answers of the field at the key.
 local function field(changes)
 	local ctx = { app_id = "gedit", is_terminator = Fixture.is_end, preview_showing = false, blocked = false,
-		claimed = function() return false end }
+		learnable = true, claimed = function() return false end }
 	for name, value in pairs(changes or {}) do ctx[name] = value end
 	return function() return ctx end
 end
@@ -112,7 +113,6 @@ local function silent_cases()
 			{ "a text left alone", function() Quiet.toggle() end },
 		}
 		for _, case in ipairs(cases) do
-			LearnedDouble.fresh(CHARSET)
 			local layer, state = typed("je sius", case[2])
 			local corrected = layer.before_key({ code = ENTER, mods = {} }, field(case[3]))
 			if Quiet.is_on() then Quiet.toggle() end

@@ -47,21 +47,10 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 			trigger = "sius", typed_trigger = "sius", replacement = "suis", backspace_count = 5, terminator = " ",
 			end_char = true, consume_terminator = false, replay_terminator = " ", final_result = false,
 			group = "ledger_category", section = "ledger_section", is_private = false,
-			dictionary = { kind = "edit", word = "sius" },
+			dictionary = { kind = "edit", word = "sius", learnable = true },
 		} })
 		helpers.assert_eq(state.words.calls, { { n = 4, "correct", "je sius", "normal", " " } })
 		helpers.assert_eq(state.calls, {}, "the shipped dictionaries are not asked")
-	end)
-
-	helpers.it("learns a word it leaves, never one of a protected field", function()
-		local layer, state = words_ready()
-		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax "))), { n = 2, nil, "no_correction" })
-		helpers.assert_eq(state.words.calls, { { n = 4, "correct", "le zorblax", "normal", " " },
-			{ n = 3, "learn", "le zorblax", " " } })
-		Recorder.take(state.words.calls)
-		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax ", { blocked = true }))),
-			{ n = 2, nil, "protected_field" })
-		helpers.assert_eq(state.words.calls, {}, "nothing typed in a protected field is read")
 	end)
 
 	helpers.it("keeps the word typed when Backspace takes a correction back", function()
@@ -144,7 +133,7 @@ helpers.describe("dictionary layer learning the words typed", function()
 	helpers.it("learns a word it leaves, never one of a protected field", function()
 		local layer, state = words_ready()
 		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax ", { learnable = true }))), { n = 2, nil, "no_correction" })
-		helpers.assert_eq(state.words.calls, { { n = 4, "correct", "le zorblax", "normal", " " }, { n = 2, "learn", "le zorblax" } })
+		helpers.assert_eq(state.words.calls, { { n = 4, "correct", "le zorblax", "normal", " " }, { n = 3, "learn", "le zorblax", " " } })
 		Recorder.take(state.words.calls)
 		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax ", { blocked = true }))),
 			{ n = 2, nil, "protected_field" })
