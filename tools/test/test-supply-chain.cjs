@@ -26,6 +26,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
@@ -210,9 +211,9 @@ assert.deepEqual(
 );
 const publish = read(PUBLISH_REL);
 if (
-	!new RegExp(
-		String.raw`node ${repoPaths.expand('{tools.build}')}/release/build-sbom\.cjs --version "\$VERSION" --out "release-assets/\$SBOM_ASSET"`
-	).test(publish)
+	!matching`node {tools.build}/release/build-sbom\.cjs --version "\$VERSION" --out "release-assets/\$SBOM_ASSET"`.test(
+		publish
+	)
 )
 	failures.push(`${PUBLISH_REL}: the release must write its SBOM into release-assets`);
 const sbomStep = publish.indexOf('- name: Write the release SBOM');

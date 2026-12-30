@@ -37,8 +37,10 @@
 'use strict';
 
 const fs = require('fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readLedger, writeLedger } = require('../lib/quality/ledger.cjs');
 const vm = require('vm');
 const assert = require('node:assert/strict');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
@@ -64,7 +66,7 @@ const CODE_EXTENSIONS = new Set([
 
 // Paths allowed to spell the canonical URL: fixtures, tests and the example
 // extension users copy as a self-contained file
-const EXAMPLE_EXTENSION = new RegExp(String.raw`^${repoPaths.expand('{ergoptia.extensions}')}/`);
+const EXAMPLE_EXTENSION = matching`^{ergoptia.extensions}/`;
 // The Linux layout installer users pipe from GitHub: it runs before anything
 // else is fetched, so it cannot read the defaults and holds the one typed copy,
 // which the check below pins to them.
@@ -80,9 +82,7 @@ assert.equal(
 
 // Only canonical test trees hold intentional foreign and copied URLs: a nested
 // directory named tests inside production code must not escape either policy.
-const FIXTURE_PATH = new RegExp(
-	String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:(?:windows|macos|linux|common)/tests|common/lua/test)/`
-);
+const FIXTURE_PATH = matching`^{ergoptia}/src/(?:(?:windows|macos|linux|common)/tests|common/lua/test)/`;
 
 /** Classifies the canonical test trees without admitting adjacent owners. */
 function isFixturePath(file) {
@@ -100,9 +100,7 @@ for (const [file, expected] of [
 
 // A generator's committed output (windows/_generated/exe_version_info.ahk names
 // the issue tracker {tools.lib}/product/app-metadata.cjs derives from the defaults).
-const GENERATED_OUTPUT = new RegExp(
-	String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:windows|macos|linux|common)/(?:[^/]+/)*_generated/`
-);
+const GENERATED_OUTPUT = matching`^{ergoptia}/src/(?:windows|macos|linux|common)/(?:[^/]+/)*_generated/`;
 
 // Any GitHub repository whose name is an Ergopti one; "%." is the Lua pattern
 // spelling of the dot, which the changelog allow-pattern used
@@ -302,9 +300,7 @@ const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL),
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
-const IDENTIFIER_EXEMPT = new RegExp(
-	String.raw`(^|/)(tests?|vendor|node_modules|_generated|diagnostics)/|^${repoPaths.expand('{ergoptia}')}/src/(extensions|common/core/text/engine/identifiers\.lua|common/core/text/data/identifiers\.(py|sh))|^${repoPaths.expand('{tools.test}')}/|_test\.(py|go)$|\.generated\.swift$`
-);
+const IDENTIFIER_EXEMPT = matching`(^|/)(tests?|vendor|node_modules|_generated|diagnostics)/|^{ergoptia}/src/(extensions|common/core/text/engine/identifiers\.lua|common/core/text/data/identifiers\.(py|sh))|^{tools.test}/|_test\.(py|go)$|\.generated\.swift$`;
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {
@@ -402,7 +398,7 @@ const identifierScan = countIdentifierLiterals();
 if (identifierScan.listed < 500)
 	failures.push(`only ${identifierScan.listed} identifier source file(s) scanned — listing broken`);
 const baselinePath = path.join(ROOT, BASELINE_REL);
-const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+const baseline = readLedger(baselinePath);
 let baselineTotal = 0;
 for (const [file, kinds] of Object.entries(identifierScan.counts)) {
 	for (const [kind, count] of Object.entries(kinds)) {
@@ -434,7 +430,7 @@ if (process.argv.includes('--shrink')) {
 			if (count > 0) (next[file] = next[file] || {})[kind] = count;
 		}
 	baseline.files = next;
-	fs.writeFileSync(baselinePath, JSON.stringify(baseline, null, '\t') + '\n');
+	writeLedger(baselinePath, baseline);
 	console.log(`[OK] ${BASELINE_REL} rewritten from the current counts.`);
 } else if (Object.keys(lowered).length > 0) {
 	for (const [file, kinds] of Object.entries(lowered))

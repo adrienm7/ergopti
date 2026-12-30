@@ -50,6 +50,7 @@
 'use strict';
 
 const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
@@ -62,12 +63,10 @@ const WINDOWS_BUNDLE_REL = repoPath('{ergoptia.windows}/core/lifecycle/engine/bu
 
 // The scripts that assemble a shipped tree and therefore write the stamp.
 const STAMPING_BUILDS = {
-	[repoPath('{tools.build}/macos/build_macos_app.sh')]: new RegExp(
-		String.raw`bash\s+${repoPath('{tools.build}')}/macos/build_macos_app\.sh(?!\s+--native-helper-only)`
-	),
-	[repoPath('{tools.build}/linux/build-linux-driver.sh')]: new RegExp(
-		String.raw`bash\s+${repoPath('{tools.build}')}/linux/build-linux-driver\.sh`
-	)
+	[repoPath('{tools.build}/macos/build_macos_app.sh')]:
+		matching`bash\s+{tools.build}/macos/build_macos_app\.sh(?!\s+--native-helper-only)`,
+	[repoPath('{tools.build}/linux/build-linux-driver.sh')]:
+		matching`bash\s+{tools.build}/linux/build-linux-driver\.sh`
 };
 
 // The Linux packagers, which package build/linux/_shared and must verify it.
@@ -89,9 +88,7 @@ const UNPACK_VERIFY = 'write_build_stamp.sh verify build/linux/_shared';
 // The script a workflow step runs to pack the installable tarball; it must
 // verify the stamp of the tree it packs before its tar.
 const TARBALL_BUILDER_REL = repoPath('{tools.build}/linux/build-linux-bundle-archive.sh');
-const TARBALL_BUILDER = new RegExp(
-	String.raw`\bbash\s+${repoPath('{tools.build}')}/linux/build-linux-bundle-archive\.sh\b`
-);
+const TARBALL_BUILDER = matching`\bbash\s+{tools.build}/linux/build-linux-bundle-archive\.sh\b`;
 
 // A shared build action receives the commit as its source_sha input; every
 // pipeline call of one must pass github.sha (SOURCE_SHA_CALL below).
@@ -511,10 +508,7 @@ for (const box of VERSIONED_BOXES) {
 // from every step that unpacks a bundle has to be reported.
 for (const { rel, text } of workflows) {
 	// The verify that follows an unpack (past its `test -f` checks), and no other.
-	const verifyAfterUnpack = new RegExp(
-		String.raw`(\btar\s+-xzf\b[^\n]*\s-C\s+build/linux\b[^\n]*\n(?:[ \t]*test\s[^\n]*\n)*)[ \t]*bash ${repoPath('{tools.build}')}/release/write_build_stamp\.sh verify build/linux/_shared[^\n]*\n`,
-		'g'
-	);
+	const verifyAfterUnpack = matching.g`(\btar\s+-xzf\b[^\n]*\s-C\s+build/linux\b[^\n]*\n(?:[ \t]*test\s[^\n]*\n)*)[ \t]*bash {tools.build}/release/write_build_stamp\.sh verify build/linux/_shared[^\n]*\n`;
 	if (!parseJobs(text).some((job) => job.steps.some((step) => UNPACK_TAR.test(step.run)))) continue;
 	const mutated = text.replace(verifyAfterUnpack, '$1');
 	if (mutated === text || checkWorkflow(mutated, rel).errors.length === 0) {

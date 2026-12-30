@@ -29,7 +29,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators/generators.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
@@ -96,8 +95,7 @@ if (require.main === module)
 		name: 'css quality',
 		baselineRel: BASELINE_REL,
 		comment:
-			'Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run ' +
-			`node ${path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename))} --shrink and commit this file with it.`,
+			'Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node {tools.test}/test-css-quality-ratchet.cjs --shrink and commit this file with it.',
 		riseHint:
 			"read colours from the surface token file, use rem/em/%, drop !important and ID selectors, keep selectors at or under (0,2,1) and put the website's rules inside an @layer (never an app window's)",
 		exemptGlobs: ['**/vendor/**', '**/_generated/**', '**/fonts/**', '**/icomoon/**', '.claude/**'],

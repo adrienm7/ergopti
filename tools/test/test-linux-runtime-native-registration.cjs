@@ -12,6 +12,7 @@
 
 'use strict';
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
@@ -153,9 +154,7 @@ function validateManual(root) {
 	assert.match(run, /set -euo pipefail/);
 	assert.match(
 		run,
-		new RegExp(
-			String.raw`python3 ${repoPaths.expand('{ergoptia.linux}')}/tests/hardware/ai/run_ollama_runtime_acceptance\.py`
-		)
+		matching`python3 {ergoptia.linux}/tests/hardware/ai/run_ollama_runtime_acceptance\.py`
 	);
 	assert.match(run, /--repository "\$GITHUB_WORKSPACE"/);
 	assert.match(run, /--evidence "\$RUNNER_TEMP\/ollama-runtime-acceptance"/);

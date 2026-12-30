@@ -24,6 +24,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -186,8 +187,7 @@ function leftoverRootSpellings() {
 	if (tracked.some((f) => f.startsWith(repoPath('{ergoptia.shared}/lua/')))) return;
 	const leftovers = [];
 	for (const file of tracked) {
-		if (new RegExp(String.raw`^(docs|${repoPath('{tools}')}/audit/structure)/`).test(file))
-			continue;
+		if (matching`^(docs|{tools}/audit/structure)/`.test(file)) continue;
 		if (
 			/\/(test-structure-[\w-]+\.cjs|structure-[\w-]+\.test\.js)$/.test(file) ||
 			/\.(md|json|tsv)$/.test(file)

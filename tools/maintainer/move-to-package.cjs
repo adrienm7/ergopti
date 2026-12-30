@@ -57,6 +57,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules/modules.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
+const { readLedger, writeLedger } = require('../lib/quality/ledger.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const identifiers = require('../lib/product/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
@@ -254,9 +255,9 @@ function followReferences(move, files, tracked) {
 	const counted = (f) =>
 		f.startsWith(`${lint}/`) && f.endsWith('.json') && f !== `${lint}/${MOUNT_BASELINE}`;
 	for (const file of tracked.filter(counted)) {
-		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file))), byFile);
+		const next = rekey(readLedger(path.join(ROOT, file)), byFile);
 		if (!next) continue;
-		writeJson(file, next);
+		writeLedger(path.join(ROOT, file), next);
 		written.push(file);
 	}
 	const whole = move.rules

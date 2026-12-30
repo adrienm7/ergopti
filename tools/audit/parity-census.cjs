@@ -34,6 +34,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
@@ -58,10 +59,7 @@ const PATH_TOKEN = new RegExp(
 	'g'
 );
 // A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
-const FOLDER_TOKEN = new RegExp(
-	String.raw`\x60(?:${repoPath('{ergoptia}')}/)?((?:windows|macos|linux|common)(?:/[A-Za-z0-9_. *-]+)+)/?\x60`,
-	'g'
-);
+const FOLDER_TOKEN = matching.g`\x60(?:{ergoptia}/)?((?:windows|macos|linux|common)(?:/[A-Za-z0-9_. *-]+)+)/?\x60`;
 // The pinned-source line every report since 2026-11-04 opens with.
 const PIN_LINE =
 	/(?:Audited (?:source|SHA|revision)|Revision inspected|Reviewed [^\n]*? at)[^`\n]*`([0-9a-f]{7,40})`/;
@@ -74,9 +72,7 @@ const DECLARED_SCOPE = {
 	'2026-11-13-tooltips-wpm': [/\/tooltip\//, /\/wpm\//, /wpm_widget/, /wpm_surface/],
 	// « the personal information, prompt, paths and personal hotstrings editors »: their shared pages
 	'2026-11-12-editors': [
-		new RegExp(
-			String.raw`^${repoPath('{ergoptia.shared}')}/ui/(?:personal_info|prompt|paths|hotstring)_editor/`
-		)
+		matching`^{ergoptia.shared}/ui/(?:personal_info|prompt|paths|hotstring)_editor/`
 	]
 };
 
@@ -108,9 +104,7 @@ function campaignTokens(dir) {
 				const text = fs.readFileSync(full, 'utf8');
 				for (const raw of text.match(PATH_TOKEN) || [])
 					for (const token of expandBraces(raw)) {
-						const clean = token
-							.replace(/^\.?\/+/, '')
-							.replace(new RegExp(String.raw`^${repoPath('{ergoptia}')}/`), '');
+						const clean = token.replace(/^\.?\/+/, '').replace(matching`^{ergoptia}/`, '');
 						files.add(clean);
 					}
 				// A file path in backticks names no folder: nothing lies below it.

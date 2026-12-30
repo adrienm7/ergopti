@@ -38,7 +38,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
 const { allOutputs } = require('../build/generators/generators.cjs');
-const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
+const { BASELINES, compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json');
 // The Windows driver's anchor, found by its role so its product name stays out.
@@ -160,9 +160,8 @@ if (require.main === module)
 	runCli({
 		name: 'product-name literals',
 		baselineRel: BASELINE_REL,
-		comment: repoPaths.expand(
-			'Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node {tools.test}/test-product-name-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains the kinds.'
-		),
+		comment:
+			'Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node {tools.test}/test-product-name-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains the kinds.',
 		exemptGlobs: [
 			`${path.posix.dirname(products.MANIFEST_REL)}/**`,
 			...repoPaths.manifest.history,
@@ -178,7 +177,8 @@ if (require.main === module)
 		// (build_windows_nav_owner.ps1 -UpdateTracked), which lists
 		// every source by repository path: a generated output like those above.
 		exemptFiles: [
-			BASELINE_REL,
+			// A ledger names the files it counts, and a file may be named after the product.
+			...BASELINES,
 			...allOutputs(),
 			repoPaths.rel(WINDOWS_DRIVER_ID, 'vendor', 'ergopti_nav_owner.manifest.json'),
 			// Written by record-check-scans.cjs: the folders the checks were seen reading.

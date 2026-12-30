@@ -44,6 +44,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { matching } = require('../../lib/path_pattern.cjs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -391,10 +392,7 @@ function trackedUnder(prefix) {
 		.filter((line) => line !== '');
 }
 
-const TOOLS_MENTION = new RegExp(
-	String.raw`\{tools(?:\.[a-z]+)?\}/[A-Za-z0-9_./-]+|${expand('{tools}')}/[A-Za-z0-9_./-]+`,
-	'g'
-);
+const TOOLS_MENTION = matching.g`\{tools(?:\.[a-z]+)?\}/[A-Za-z0-9_./-]+|{tools}/[A-Za-z0-9_./-]+`;
 
 /**
  * The tools files a text names: tools/ paths, manifest placeholders, and

@@ -34,6 +34,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -57,9 +58,7 @@ const METRICS = repoPaths.rel('metrics');
 // the video, and the web part of every package (its common part reads and
 // writes data, a layout file's key order among it, and draws nothing).
 const DISPLAY_ROOTS = [LAB_UI, `${LAB}/src`, `${SITE}`, `${VIDEO}/src`];
-const PACKAGE_WEB = new RegExp(
-	String.raw`^${repoPaths.expand('{packages}')}/(?:[^/]+/)+src/web(?:/|$)`
-);
+const PACKAGE_WEB = matching`^{packages}/(?:[^/]+/)+src/web(?:/|$)`;
 const SOURCE = /\.(?:js|mjs|cjs|ts|tsx|svelte|html)$/;
 const SKIPPED = /(?:^|\/)(?:node_modules|_generated|vendor|tests?|fixtures)(?:\/|$)/;
 const MIN_SCANNED = 300;

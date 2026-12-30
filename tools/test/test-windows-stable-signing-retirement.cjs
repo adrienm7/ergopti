@@ -18,6 +18,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -315,10 +316,7 @@ check('no test needs the exception file to exist', () => {
 				name + ' reads a property of POLICY without a null check'
 			);
 		for (const match of text.matchAll(
-			new RegExp(
-				String.raw`'${repoPath('{github}')}/ci/stable_windows_signing_exception\.json'`,
-				'g'
-			)
+			matching.g`'{github}/ci/stable_windows_signing_exception\.json'`
 		)) {
 			const before = text.slice(Math.max(0, match.index - 200), match.index);
 			const after = text.slice(match.index, match.index + 200);

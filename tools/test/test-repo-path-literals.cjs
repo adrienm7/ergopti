@@ -115,9 +115,8 @@ if (require.main === module)
 	runCli({
 		name: 'repo-path literals',
 		baselineRel: BASELINE_REL,
-		comment: repoPaths.expand(
-			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node {tools.test}/test-repo-path-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains each kind.'
-		),
+		comment:
+			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node {tools.test}/test-repo-path-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains each kind.',
 		exemptGlobs: EXEMPT_GLOBS,
 		exemptFiles: exemptFiles(),
 		count,

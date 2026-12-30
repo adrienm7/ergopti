@@ -3,6 +3,7 @@
 /** Independent mandatory source registration checks; never grants native runtime credit. */
 'use strict';
 const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -878,7 +879,7 @@ captureControl('native capture skip refused', () =>
 );
 function captureRegistration(producer, planner) {
 	assert.ok(planner.selectGates([captureFixture]).has('linux-updater-temp-native'));
-	assert.match(producer, new RegExp(String.raw`'${repoPath('{ergoptia.linux}')}/'\s*\+\s*CAPTURE`));
+	assert.match(producer, matching`'{ergoptia.linux}/'\s*\+\s*CAPTURE`);
 	assert.match(
 		producer,
 		/await\s+child\s*\(\s*compiler,\s*\[\s*'-std=c11',\s*'-I',\s*sourceDirectory,\s*path\.join\(\s*driver,\s*CAPTURE\),\s*generated,\s*'-Wl,-rpath,'\s*\+\s*outputDirectory,\s*'-o',\s*captureBinary\s*\]/

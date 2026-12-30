@@ -28,6 +28,7 @@
 require('../../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
+const { matching } = require('../../lib/path_pattern.cjs');
 const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const Census = require('./census.cjs');
@@ -51,11 +52,11 @@ const belowApp = (folder, rest) => new RegExp(`^${escapeRegExp(PREFIX + folder)}
 // purpose (their tables and fixtures name old paths); rules.cjs is rewritten,
 // since its runtime sites name files that move.
 const NEVER_REWRITTEN = [
-	new RegExp(String.raw`^${repoPath('{docs.audits}')}/`),
-	new RegExp(String.raw`^${repoPath('{docs}')}/design/structure-plan(/|\.md$)`),
+	matching`^{docs.audits}/`,
+	matching`^{docs}/design/structure-plan(/|\.md$)`,
 	/^CHANGELOG/,
-	new RegExp(String.raw`^${repoPath('{tools}')}/audit/structure/(?!rules\.cjs$)`),
-	new RegExp(String.raw`^${repoPath('{tools.test}')}/test-structure-[\w-]+\.cjs$`),
+	matching`^{tools}/audit/structure/(?!rules\.cjs$)`,
+	matching`^{tools.test}/test-structure-[\w-]+\.cjs$`,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
 	belowApp('common/ui/vendor/', /[^/]+\.js$/),
 	belowApp('windows/vendor/', /(?:ComVar|Promise|UIA|WebView2)\.ahk$/),
@@ -447,14 +448,11 @@ function textFiles() {
 
 /** The category a referencing file falls in, which decides its gate. */
 function categoryOf(file) {
-	if (new RegExp(String.raw`^${repoPath('{github.workflows}')}/`).test(file)) return 'ci-workflow';
-	if (
-		new RegExp(String.raw`^${repoPath('{tools.build}')}/.*manifest`, 'i').test(file) ||
-		/manifest.*\.json$/i.test(file)
-	)
+	if (matching`^{github.workflows}/`.test(file)) return 'ci-workflow';
+	if (matching.i`^{tools.build}/.*manifest`.test(file) || /manifest.*\.json$/i.test(file))
 		return 'packaging-manifest';
-	if (new RegExp(String.raw`^${repoPath('{tools.build}')}/`).test(file)) return 'build';
-	if (new RegExp(String.raw`^${repoPath('{tools}')}/(test|lint)/`).test(file)) return 'repo-test';
+	if (matching`^{tools.build}/`.test(file)) return 'build';
+	if (matching`^{tools}/(test|lint)/`.test(file)) return 'repo-test';
 	if (/^tools\//.test(file)) return 'tooling';
 	if (/^docs\/|\.md$/.test(file)) return 'docs';
 	if (/\/tests?\//.test(file)) return 'driver-test';
@@ -1964,7 +1962,7 @@ function scanFile(file, text, ctx) {
 	// escaped for a JavaScript regular expression, relative to a folder the
 	// tool does not spell. A tail exactly one file ends with follows that file
 	// from the same base, escaped the same way.
-	if (new RegExp(String.raw`^${repoPath('{tools}')}/.*\.(c?js|mjs)$`).test(file))
+	if (matching`^{tools}/.*\.(c?js|mjs)$`.test(file))
 		// The path ends where no word or escaped path character follows: \s*$
 		// after it is the expression's own syntax.
 		for (const m of text.matchAll(/(?<![\w\\/])((?:[\w-]+\\\/)+[\w-]+)\\\.(\w+)(?!\w|\\[./-])/g)) {
@@ -2007,7 +2005,7 @@ function scanFile(file, text, ctx) {
 		...(/^tools\//.test(file) && !/\.txt$/.test(file)
 			? text.matchAll(/(["'`])([\w.-]+(?:\/[\w.-]+)+\.[A-Za-z0-9]+)\1/g)
 			: []),
-		...(new RegExp(String.raw`^${repoPath('{tools}')}/.*\.sh$`).test(file)
+		...(matching`^{tools}/.*\.sh$`.test(file)
 			? [
 					...text.matchAll(/(--exclude[= ])()([\w.-]+(?:\/[\w.-]+)+\.[A-Za-z0-9]+)(?![\w.\/-])/g)
 				].map((x) => Object.assign([x[0], x[1], x[3]], { unquoted: true, index: x.index }))
@@ -2575,7 +2573,7 @@ function scanFile(file, text, ctx) {
 		}
 	// /\\modules\\llm\\x\.json"/ in a tool: an AutoHotkey path, joined onto
 	// _SharedDir (or the driver's own folder), checked with a regular expression.
-	if (new RegExp(String.raw`^${repoPath('{tools}')}/.*\.(c?js|mjs)$`).test(file))
+	if (matching`^{tools}/.*\.(c?js|mjs)$`.test(file))
 		for (const m of text.matchAll(
 			/(?<![\w\\])(common|windows)?(?:\\\\[\w-]+)+(?:\\\.[A-Za-z0-9]+)(?![\w\\])/g
 		)) {
@@ -2621,7 +2619,7 @@ function scanFile(file, text, ctx) {
 		}
 	// A Lua module name in a tool's regular expression: /tap_hold\.hold_options/.test(src).
 	// Tools only: a page's /^network\.failure\./ matches a locale key.
-	if (new RegExp(String.raw`^${repoPath('{tools}')}/.*\.(c?js|mjs)$`).test(file))
+	if (matching`^{tools}/.*\.(c?js|mjs)$`.test(file))
 		for (const rx of text.matchAll(/(?<=[(=!,:&|?]\s*)\/((?:\\.|[^/\\\n])+)\/[dgimsuy]*/g))
 			for (const m of rx[1].matchAll(/(?<![\w\\])[A-Za-z_]\w*(?:\\\.[A-Za-z_]\w*)+(?![\w])/g)) {
 				const name = m[0].replace(/\\\./g, '.');
@@ -2697,11 +2695,7 @@ function scanFile(file, text, ctx) {
 	// A_ScriptDir . "\..\adapters\x.ahk" in a test run_all.ahk includes: the
 	// script is run_all.ahk, so the climb starts at windows/tests, not at the
 	// test's own folder (a standalone fixture's own folder is the file reading).
-	if (
-		new RegExp(
-			String.raw`^${repoPath('{ergoptia.windows}')}/tests/(?:unit|meta|support)/.*\.ahk$`
-		).test(file)
-	) {
+	if (matching`^{ergoptia.windows}/tests/(?:unit|meta|support)/.*\.ahk$`.test(file)) {
 		const base = `${PREFIX}windows/tests`;
 		for (const m of text.matchAll(/A_ScriptDir\s*\.\s*(["'])(\\\.\.\\[^"'\n]*)\1/g)) {
 			const plain = m[2].replace(/\\/g, '/');

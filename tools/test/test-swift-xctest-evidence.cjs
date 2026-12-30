@@ -7,6 +7,7 @@
 'use strict';
 
 const { REPO_ROOT: repository, expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -404,9 +405,7 @@ try {
 	assert.equal(result.status, 1);
 	assert.match(
 		result.stdout,
-		new RegExp(
-			String.raw`file=${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests\.swift,line=99`
-		)
+		matching`file={ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests\.swift,line=99`
 	);
 	assert.match(result.stdout, /Échec %25 native/);
 	assert.equal(JSON.parse(fs.readFileSync(json, 'utf8')).complete, false);

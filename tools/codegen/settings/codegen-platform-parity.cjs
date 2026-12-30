@@ -15,6 +15,7 @@
 'use strict';
 
 const fs = require('fs');
+const { matching } = require('../../lib/path_pattern.cjs');
 const path = require('path');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 const { execFileSync } = require('child_process');
@@ -89,7 +90,7 @@ function stateCell(state) {
 	if (state.status === 'unavailable') return `— \`${state.reason_key}\``;
 	const mark = state.status === 'degraded' ? '◐' : '✓';
 	if (!state.owner) return `${mark} **no owner**`;
-	const file = state.owner.replace(new RegExp(String.raw`^${repoPaths.expand('{ergoptia}')}/`), '');
+	const file = state.owner.replace(matching`^{ergoptia}/`, '');
 	const more = state.owner_files > 1 ? ` +${state.owner_files - 1}` : '';
 	const rule = state.owner_rule && state.owner_rule !== 'spelled' ? ' (declared)' : '';
 	return `${mark} [${file}](${linkFrom(OUT_MD, state.owner)})${more}${rule}`;

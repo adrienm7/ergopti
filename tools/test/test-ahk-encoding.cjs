@@ -22,6 +22,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('node:os');
@@ -158,7 +159,7 @@ function testStagedFixerDoesNotMutateUnstagedAhk() {
 	const hook = fs.readFileSync(HOOK, 'utf8');
 	assert.match(
 		hook,
-		new RegExp(String.raw`node ${repoPath('{tools}')}/deploy/fix-ahk-encoding\.cjs --staged`),
+		matching`node {tools}/deploy/fix-ahk-encoding\.cjs --staged`,
 		'the pre-commit hook must invoke the fixer in staged-only mode'
 	);
 }

@@ -14,6 +14,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../../../lib/path_pattern.cjs');
 const { name: productName } = require('../../../lib/product/products.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -38,17 +39,12 @@ test('the model is written as tab-indented JSON and --check guards it', (t) => {
 	assert.equal(repo.exists(OUTPUT), false);
 	const missing = repo.run(SCRIPT, ['--check']);
 	assert.equal(missing.status, 1);
-	assert.match(
-		missing.stderr,
-		new RegExp(String.raw`site_content\.json is stale; run node ${repoPath('{tools.codegen}')}`)
-	);
+	assert.match(missing.stderr, matching`site_content\.json is stale; run node {tools.codegen}`);
 	repo.ok(SCRIPT);
 	const text = repo.read(OUTPUT);
 	assert.match(
 		text,
-		new RegExp(
-			String.raw`^\{\n\t"schema_version": 1,\n\t"generator": "${repoPath('{tools.codegen}')}/site/codegen-site-content\.cjs",`
-		)
+		matching`^\{\n\t"schema_version": 1,\n\t"generator": "{tools.codegen}/site/codegen-site-content\.cjs",`
 	);
 	assert.equal(text.endsWith('}\n'), true);
 	assert.equal(text, load(repo).render());

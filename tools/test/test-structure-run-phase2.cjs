@@ -16,6 +16,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -178,9 +179,7 @@ function run() {
 	// moves that ratchet with the step, named in the commit like the bounds.
 	assert.match(
 		source,
-		new RegExp(
-			String.raw`'${repoPath('{tools.test}')}/test-driver-tree-parity\.cjs', '--update-baseline', '--allow-rise'`
-		)
+		matching`'{tools.test}/test-driver-tree-parity\.cjs', '--update-baseline', '--allow-rise'`
 	);
 	const parityRefusal = spawnSync(
 		process.execPath,
@@ -193,9 +192,7 @@ function run() {
 	// baseline with the step too, and the gate allows it only under the runner.
 	assert.match(
 		source,
-		new RegExp(
-			String.raw`'${repoPath('{tools.test}')}/test-shared-literal-inventory\.cjs',\s*'--update-baseline',\s*'--allow-rise'`
-		)
+		matching`'{tools.test}/test-shared-literal-inventory\.cjs',\s*'--update-baseline',\s*'--allow-rise'`
 	);
 	const inventoryGate = readSpelled(path.join(__dirname, 'test-shared-literal-inventory.cjs'));
 	assert.match(inventoryGate, /process\.env\.ERGOPTI_STRUCTURE_PHASE === '2'/);

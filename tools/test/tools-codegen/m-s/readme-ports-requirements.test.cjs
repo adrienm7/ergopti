@@ -12,6 +12,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../../../lib/path_pattern.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -162,10 +163,7 @@ test('a README without its markers is named', async (t) => {
 	);
 	const result = box.run(README);
 	assert.equal(result.status, 1);
-	assert.match(
-		result.stderr,
-		new RegExp(String.raw`^${repoPath('{packages}')}/a/README\.md: the README must hold`)
-	);
+	assert.match(result.stderr, matching`^{packages}/a/README\.md: the README must hold`);
 });
 
 test('--check lists every stale README without writing; a run rewrites them', (t) => {
@@ -177,9 +175,7 @@ test('--check lists every stale README without writing; a run rewrites them', (t
 	assert.equal(stale.status, 1);
 	assert.match(
 		stale.stderr,
-		new RegExp(
-			String.raw`stale Competitors section in:\n {2}${repoPath('{packages}')}/a/README\.md\n {2}${repoPath('{packages}')}/b/README\.md\nrun node ${repoPath('{tools.codegen}')}/repository/codegen-competitors-readme\.cjs`
-		)
+		matching`stale Competitors section in:\n {2}{packages}/a/README\.md\n {2}{packages}/b/README\.md\nrun node {tools.codegen}/repository/codegen-competitors-readme\.cjs`
 	);
 	assert.equal(box.read(`${repoPath('{packages}')}/a/README.md`), STALE);
 	assert.equal(box.run(README).stdout.trim(), 'rewrote 2 README(s)');

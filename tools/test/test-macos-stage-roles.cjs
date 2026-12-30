@@ -2,6 +2,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -1802,9 +1803,7 @@ function checkLaunchLotLoop(workflow) {
 	// The reset runs after every scenario, outside the scenario's own failure.
 	assert.match(
 		body,
-		new RegExp(
-			String.raw`scenario_status=\$\?[\s\S]*python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_launch_reset\.py restore "\$RUNNER_TEMP/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"`
-		)
+		matching`scenario_status=\$\?[\s\S]*python3 {tools}/diagnostics/macos/launch/macos_launch_reset\.py restore "\$RUNNER_TEMP/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"`
 	);
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
@@ -2030,9 +2029,9 @@ function buildTestProblems(workflow) {
 	const lot = workflow.jobs.launch.steps.filter((step) => step.name === LOT_COLD_RECEIVER);
 	if (
 		lot.length !== 1 ||
-		!new RegExp(
-			String.raw`python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_cold_bootstrap\.py`
-		).test(lot[0].run ?? '') ||
+		!matching`python3 {tools}/diagnostics/macos/launch/macos_cold_bootstrap\.py`.test(
+			lot[0].run ?? ''
+		) ||
 		!/record-cold-macos/.test(lot[0].run ?? '') ||
 		!(lot[0].if ?? '').includes(
 			"env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && "
@@ -2135,9 +2134,7 @@ check(
 				(moved) => {
 					const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
 					step.run = step.run.replace(
-						new RegExp(
-							String.raw`node ${repoPaths.expand('{tools.test}')}/desktop-ci-evidence\.cjs record-cold-macos[^]*$`
-						),
+						matching`node {tools.test}/desktop-ci-evidence\.cjs record-cold-macos[^]*$`,
 						''
 					);
 				}

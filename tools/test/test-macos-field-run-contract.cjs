@@ -27,6 +27,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/product/products.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { PATH_FILES } = require('./lib/planted-paths.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
@@ -834,10 +835,7 @@ runChecks(
 				'only for --installed'
 			);
 			const todo = readSpelled(path.join(ROOT, 'TODO-tests-macos.md'));
-			assert.doesNotMatch(
-				todo,
-				new RegExp(String.raw`Run\s+\x60tools/dev/run-app/reset-macos-owned-runtime\.sh\x60 first`)
-			);
+			assert.doesNotMatch(todo, matching`{tools}/dev/run-app/reset-macos-owned-runtime\.sh. first`);
 		});
 
 		check('the collector runs the shell checklist steps from their own file', () => {
@@ -853,9 +851,7 @@ runChecks(
 			const checks = readSpelled(path.join(ROOT, SHELL_CHECKS));
 			assert.match(
 				checks,
-				new RegExp(
-					String.raw`PRIVACY_PANES_SPEC="${repoPaths.expand('{ergoptia.macos}')}/onboarding/privacy_panes\.json"`
-				)
+				matching`PRIVACY_PANES_SPEC="{ergoptia.macos}/onboarding/privacy_panes\.json"`
 			);
 			// System Settings is quit only when the run opened it
 			assert.match(

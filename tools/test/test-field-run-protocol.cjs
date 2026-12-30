@@ -55,8 +55,13 @@ const SHARED_KEYS = [
 
 const read = (relative) => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
 const protocol = read(PROTOCOL);
+const DRIVERS = {
+	macos: 'ergoptia.macos',
+	linux: 'ergoptia.linux',
+	windows: 'ergoptia.windows'
+};
 /** The steps file of a driver, which the declaration names from the driver's own folder. */
-const stepsFile = (os) => repoPaths.rel(`ergoptia.${os}`, protocol.steps_file[os]);
+const stepsFile = (os) => repoPaths.rel(DRIVERS[os], protocol.steps_file[os]);
 let checks = 0;
 
 /** Runs one named check. */

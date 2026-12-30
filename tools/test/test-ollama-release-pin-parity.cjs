@@ -26,6 +26,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -258,9 +259,7 @@ check('a CI job checks the pins against the downloaded archives (oll-14)', () =>
 	assert.match(workflow, /Object\.values\(require\('\.\/\$catalogue'\)\.assets\)/);
 	assert.match(
 		workflow,
-		new RegExp(
-			String.raw`node ${repoPaths.expand('{tools.build}')}/macos/managed-ollama/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n`
-		)
+		matching`node {tools.build}/macos/managed-ollama/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n`
 	);
 	assert.doesNotMatch(workflow, /continue-on-error|\|\| true|--write/);
 });

@@ -34,6 +34,7 @@
 'use strict';
 
 const fs = require('fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
@@ -157,9 +158,7 @@ const linuxBundle = readSpelled(repoPaths.abs('tools.build', 'linux/build-linux-
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
-const LINUX_BUNDLED = new RegExp(
-	String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:linux|common)/`
-);
+const LINUX_BUNDLED = matching`^{ergoptia}/src/(?:linux|common)/`;
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {

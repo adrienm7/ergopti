@@ -28,6 +28,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -540,9 +541,7 @@ assert.ok(
 	'every package is made from the bundle after its native backend is rebuilt'
 );
 assert.ok(
-	!new RegExp(
-		String.raw`\n\s+bash ${repoPaths.expand('{tools.build}')}/linux/appimage/build-linux-appimage\.sh\n`
-	).test(packageJob),
+	!matching`\n\s+bash {tools.build}/linux/appimage/build-linux-appimage\.sh\n`.test(packageJob),
 	'the AppImage is never built on the runner itself'
 );
 const installJob = workflow.slice(workflow.indexOf('\n  install-linux:\n'));

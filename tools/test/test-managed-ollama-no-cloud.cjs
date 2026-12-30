@@ -20,6 +20,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -167,11 +168,7 @@ check('no driver keeps its own OLLAMA_NO_CLOUD literal', () => {
 		}
 	)
 		.split('\0')
-		.filter((name) =>
-			new RegExp(String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:windows|macos|linux)/`).test(
-				name
-			)
-		)
+		.filter((name) => matching`^{ergoptia}/src/(?:windows|macos|linux)/`.test(name))
 		.filter((name) => !/\/tests\//.test(name) && fs.existsSync(path.join(ROOT, name)));
 	assert.ok(tracked.length > 500, 'the driver inventory must not be empty');
 	const offenders = tracked.filter((name) => {

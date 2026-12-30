@@ -28,6 +28,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const { REPO_ROOT: REPO_ROOT, rel: repoRel, expand: repoExpand, ids: REPO_IDS } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -174,10 +175,7 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	const problems = [];
 	for (const f of files) {
 		const m = runnerPath(f).match(
-			new RegExp(
-				String.raw`^${repoPaths.expand('{ergoptia.windows}')}/tests/((?:meta|unit|startup)/.+\.ahk)$`,
-				'i'
-			)
+			matching.i`^{ergoptia.windows}/tests/((?:meta|unit|startup)/.+\.ahk)$`
 		);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');

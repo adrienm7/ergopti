@@ -17,6 +17,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { askedWindows } from './lib/asked-windows.js';
 import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
+import { matching } from '../../../../lib/path_pattern.cjs';
 
 const SCRIPT = 'move-folder.cjs';
 const UP = '..';
@@ -95,13 +96,7 @@ test('a dry run prints the plan and writes nothing', (t) => {
 	assert.deepEqual(repo.snapshot(), before);
 	assert.deepEqual(repo.status(), []);
 	const bare = repo.run(SCRIPT, [...MOVE, '--no-gen']);
-	assert.match(
-		bare.stdout,
-		new RegExp(
-			String.raw`^Then: node ${repoPaths.expand('{tools.test}')}/test-repo-path-literals\.cjs$`,
-			'm'
-		)
-	);
+	assert.match(bare.stdout, matching.m`^Then: node {tools.test}/test-repo-path-literals\.cjs$`);
 });
 
 test('a long list of rewritten files is cut after forty', (t) => {

@@ -193,9 +193,10 @@ function movedBaselines(moves) {
 	const texts = new Map();
 	for (const rel of BASELINES) {
 		const text = readText(rel);
-		const moved = text.replace(/"([^"\n]+)"(?=:)/g, (key, file) =>
-			moves.has(file) ? `"${moves.get(file)}"` : key
-		);
+		const moved = text.replace(/"([^"\n]+\/[^"\n]+|[^"\n]+\.\w+)"(?=:)/g, (key, name) => {
+			const file = repoPaths.expand(name);
+			return moves.has(file) ? `"${repoPaths.toTemplate(moves.get(file))}"` : key;
+		});
 		if (moved !== text) texts.set(rel, moved);
 	}
 	return texts;

@@ -14,6 +14,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../../../lib/path_pattern.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -110,9 +111,7 @@ test('without makensis nothing is written', () => {
 		assert.notEqual(result.status, 0);
 		assert.match(
 			result.stderr,
-			new RegExp(
-				String.raw`makensis is required \(${repoPath('{tools.ci}')}/runner/ubuntu_apt\.py nsis\)`
-			)
+			matching`makensis is required \({tools.ci}/runner/ubuntu_apt\.py nsis\)`
 		);
 		assert.ok(!box.exists(EXE) && !box.exists(META));
 	});

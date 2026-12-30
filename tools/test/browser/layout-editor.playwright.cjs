@@ -20,6 +20,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../../lib/product/products.cjs');
+const { matching } = require('../../lib/path_pattern.cjs');
 const { REPO_ROOT: ROOT, rel: repoRel } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -4287,10 +4288,7 @@ async function exerciseEditor(browser, origin) {
 	assert.equal(klc.suggestedFilename(), 'kbdergo.klc');
 	// The site says where the Windows DLL and installer come from, and offers no
 	// in-app install or emulation.
-	assert.match(
-		await page.textContent('#le-dll-note'),
-		new RegExp(String.raw`node ${repoPaths.expand('{tools}')}/kbd-dll\.cjs build`)
-	);
+	assert.match(await page.textContent('#le-dll-note'), matching`node {tools}/kbd-dll\.cjs build`);
 	// The four Windows DLLs, written in the page with no compiler.
 	const [dll] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'dll')]);
 	assert.equal(dll.suggestedFilename(), 'kbdergo-windows.zip');

@@ -38,10 +38,9 @@
  *    blockExits() tell whether a brace-delimited block of it ends in a given
  *    exit, so a test can require that a failure branch still fails.
  * 7. A step that runs a local composite action (a `uses:` of the repository's own
- *    actions folder)
- *    is followed, in the loaded text, by that action's steps, indented as job
- *    steps: the build and publication steps moved into shared actions still
- *    belong to the job that runs them, so every lookup above sees them there.
+ *    actions folder) is followed, in the loaded text, by that action's steps,
+ *    indented as job steps: the build and publication steps moved into shared
+ *    actions still belong to the job that runs them, so every lookup sees them.
  *    The call step itself is kept, and actions() lists every inlined file. A
  *    missing action, one with neither steps nor a program, or a nested
  *    composite action throws. An action that is one program stays one step.
@@ -53,6 +52,7 @@
 'use strict';
 
 const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('fs');
 const path = require('path');
 const { asRun } = require('../ci/runner/paths-env.cjs');
@@ -65,10 +65,7 @@ const ENTRY_REL = repoPath('{github.workflows}/ci.yml');
 
 // A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
 // part of this repository's pipeline.
-const LOCAL_CALL = new RegExp(
-	String.raw`^\s+uses:\s*['"]?\./(${repoPath('{github.workflows}')}/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$`,
-	'gm'
-);
+const LOCAL_CALL = matching.gm`^\s+uses:\s*['"]?\./({github.workflows}/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$`;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.

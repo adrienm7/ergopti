@@ -31,19 +31,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { gitPaths } = require('../host/git-paths.cjs');
 const repoPaths = require('../repo-paths.cjs');
+const { readLedger, writeLedger } = require('./ledger.cjs');
 
-/**
- * The baselines of every ratchet on this engine: each lists every file it
- * counts by path, so no ratchet may count another's keys as literals.
- */
+/** The ledgers of every ratchet on this engine, for a tool that renames their files. */
 const BASELINES = [
-	repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/css-quality-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/adapter-only-folder-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/cross-language-duplicate-baseline.json')
-];
+	'repo-path-literal',
+	'product-name-literal',
+	'css-quality',
+	'code-quality',
+	'adapter-only-folder',
+	'cross-language-duplicate'
+].map((name) => repoPaths.rel('tools.lint', `baselines/${name}-baseline.json`));
 
 /** Extensions never scanned: binary or opaque payloads. */
 const BINARY_EXTENSIONS = new Set(
@@ -80,7 +78,7 @@ function globToRegExp(glob) {
  */
 function scannedFiles({ exemptGlobs, exemptFiles }, scope = null) {
 	const globs = exemptGlobs.map((g) => globToRegExp(repoPaths.expand(g)));
-	const files = new Set([...BASELINES, ...exemptFiles.map((f) => repoPaths.expand(f))]);
+	const files = new Set([...exemptFiles.map((f) => repoPaths.expand(f))]);
 	const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
 	return (scope ? tracked.filter((f) => scope.has(f)) : tracked)
 		.filter((f) => !files.has(f))
@@ -209,7 +207,7 @@ function sortCounts(counts) {
 
 function writeBaseline(file, comment, counts) {
 	const body = { _comment: comment, totals: totals(counts), files: sortCounts(counts) };
-	fs.writeFileSync(file, `${JSON.stringify(body, null, '\t')}\n`, 'utf8');
+	writeLedger(file, body);
 }
 
 /**
@@ -245,7 +243,7 @@ function runCli(ratchet) {
 		console.log(`${ratchet.name}: wrote ${ratchet.baselineRel}`, totals(current));
 		return;
 	}
-	const baseline = scopeBaseline(JSON.parse(fs.readFileSync(baselineAbs, 'utf8')).files, scope);
+	const baseline = scopeBaseline(readLedger(baselineAbs).files, scope);
 	if (args.has('--report')) {
 		console.log(JSON.stringify({ baseline: totals(baseline), current: totals(current) }, null, 2));
 		return;

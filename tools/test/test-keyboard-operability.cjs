@@ -16,6 +16,7 @@
 'use strict';
 
 const { abs: repoAbs, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -123,9 +124,7 @@ function checkWiring() {
 	const ci = readSpelled(repoAbs('github.workflows', 'ci-common.yml'));
 	assert.match(
 		ci,
-		new RegExp(
-			String.raw`node ${repoPath('{tools.test}')}/browser/keyboard-operability\.playwright\.cjs "\$RUNNER_TEMP/received-site/site" "\$BASE_PATH"`
-		),
+		matching`node {tools.test}/browser/keyboard-operability\.playwright\.cjs "\$RUNNER_TEMP/received-site/site" "\$BASE_PATH"`,
 		'CI runs the keyboard operability gate on the received production site'
 	);
 	// The keyboards those pages draw, on the app's windows; test-ci-pipeline-wiring.cjs pins the site's.

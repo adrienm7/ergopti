@@ -16,6 +16,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const crypto = require('node:crypto');
@@ -406,9 +407,7 @@ function theCommandReportsAndRecords(work) {
 		assert.equal(usage.status, 2);
 		assert.match(
 			usage.stderr,
-			new RegExp(
-				String.raw`^Usage: node ${repoPath('{tools.ci}')}/security/windows-exe-av-surface\.cjs `
-			)
+			matching`^Usage: node {tools.ci}/security/windows-exe-av-surface\.cjs `
 		);
 	}
 	for (const option of ['--record', '--sites', '--sources']) {

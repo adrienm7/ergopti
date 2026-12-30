@@ -13,7 +13,11 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 // The shared tree keeps this name in every Linux package (common_folder.lua).
 const PACKAGE_SHARED = '_shared';
 // The folders beside the drivers a checkout installation reads.
-const READ_ONLY_FOLDERS = ['packages', 'tools'];
+const READ_ONLY_FOLDERS = [
+	repoPaths.rel('packages'),
+	repoPaths.rel('tools'),
+	path.posix.dirname(repoPaths.MANIFEST_REL)
+];
 
 /**
  * Lays the installer's sources out as in a checkout.

@@ -4,6 +4,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -79,9 +80,9 @@ function publicationHook(script) {
 	);
 	return Boolean(
 		block &&
-			new RegExp(
-				String.raw`python3 ${repoPath('{tools.build}')}/macos/managed-ollama/verify-macos-managed-ollama-publication\.py \\\n\s+--assets release-assets --tag "\$TAG" \\\n\s+--version "\$\{TAG#v\}" --channel "\$CHANNEL"`
-			).test(block[1])
+			matching`python3 {tools.build}/macos/managed-ollama/verify-macos-managed-ollama-publication\.py \\\n\s+--assets release-assets --tag "\$TAG" \\\n\s+--version "\$\{TAG#v\}" --channel "\$CHANNEL"`.test(
+				block[1]
+			)
 	);
 }
 assert.equal(

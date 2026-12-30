@@ -8,6 +8,7 @@
 'use strict';
 
 const { abs: repoAbs, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
@@ -177,10 +178,7 @@ function checkAdmission(body) {
 	assert.equal(pipeline.stepField(step, 'if'), null);
 	assert.equal(pipeline.stepField(step, 'continue-on-error'), null);
 	const script = pipeline.runOf(step).join('\n');
-	assert.match(
-		script,
-		new RegExp(String.raw`node ${repoPath('{tools.test}')}/validate-ahk-e2e-manifest\.cjs --input`)
-	);
+	assert.match(script, matching`node {tools.test}/validate-ahk-e2e-manifest\.cjs --input`);
 	assert.match(script, /windows\/tests\/e2e\/test_results\.txt/);
 	assert.match(script, /if \(\$LASTEXITCODE -ne 0\) \{ exit \$LASTEXITCODE \}/);
 }

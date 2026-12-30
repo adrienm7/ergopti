@@ -16,6 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -386,12 +387,7 @@ async function documentsAsked(realFetch) {
 	const jobs = workflow.split(/^ {2}(?=[a-z]+:\n)/m).slice(1);
 	const idToken = jobs.filter((job) => /id-token: write/.test(job)).map((job) => job.split(':')[0]);
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');
-	assert.match(
-		workflow,
-		new RegExp(
-			String.raw`node ${repoPaths.expand('{tools.ci}')}/publishing/pack-package\.cjs "\$PACKAGE_DIR" `
-		)
-	);
+	assert.match(workflow, matching`node {tools.ci}/publishing/pack-package\.cjs "\$PACKAGE_DIR" `);
 	assert.match(workflow, /npm publish "\$TARBALL" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
 	// Both packers add the LICENSE, which test-package-tarballs.cjs and test-package-python.cjs check.

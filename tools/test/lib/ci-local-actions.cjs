@@ -13,12 +13,11 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../../lib/path_pattern.cjs');
 const { fail, indentOf, isComment, trimTrailing } = require('./ci-yaml-lines.cjs');
 
 // A step running a local composite action, at the step-head or step-key column.
-const LOCAL_ACTION = new RegExp(
-	String.raw`^ {6}(?:- | {2})uses:\s*['"]?\./(${repoPath('{github}')}/actions/[A-Za-z0-9._-]+)/?['"]?\s*$`
-);
+const LOCAL_ACTION = matching`^ {6}(?:- | {2})uses:\s*['"]?\./({github}/actions/[A-Za-z0-9._-]+)/?['"]?\s*$`;
 
 /**
  * Returns the steps of a composite action file, re-indented from the action's

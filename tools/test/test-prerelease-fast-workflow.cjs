@@ -39,6 +39,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -618,11 +619,7 @@ try {
 		const lacking = commit(bare, 'chore: before the shared actions', false);
 		git(bare, 'push', '--quiet', 'origin', 'dev');
 		git(bare, 'fetch', '--quiet', 'origin');
-		refused(
-			bare,
-			{ FAST_REF: lacking },
-			new RegExp(String.raw`predates ${repoPaths.expand('{github}')}/actions/`)
-		);
+		refused(bare, { FAST_REF: lacking }, matching`predates {github}/actions/`);
 		const first = plan(bare, {});
 		assert.notEqual(first.status, 0, 'the dev head itself lacks the actions here');
 	});

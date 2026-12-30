@@ -33,6 +33,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -322,9 +323,7 @@ check('a job key set twice throws', () => {
 check('a missing, empty or job-less called workflow throws', () => {
 	refuses(
 		() => fixture({ [BOX]: null }).files(),
-		new RegExp(
-			String.raw`ci-box\.yml \(called from ${repoPath('{github.workflows}')}/ci\.yml\) does not exist`
-		)
+		matching`ci-box\.yml \(called from {github.workflows}/ci\.yml\) does not exist`
 	);
 	refuses(() => fixture({ [BOX]: '\n' }).files(), /ci-box\.yml \(called from .*\) is empty/);
 	refuses(

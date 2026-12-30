@@ -52,6 +52,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
@@ -946,10 +947,9 @@ const e2eJob =
 		/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m
 	) || [])[0] || '';
 check(
-	new RegExp(
-		String.raw`^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s ${repoPaths.expand('{tools.build}')} -p 'karabiner_manifest_test\.py'$`,
-		'm'
-	).test(e2eJob),
+	matching.m`^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s {tools.build} -p 'karabiner_manifest_test\.py'$`.test(
+		e2eJob
+	),
 	repoPaths.expand(
 		'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin ({tools.build}/macos/karabiner_manifest_test.py)'
 	)

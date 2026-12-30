@@ -3,6 +3,7 @@
 
 /** Portable source/binding/evidence controls; native URLSession/SSPI remain separate. */
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -330,9 +331,7 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 	assert.match(model, /\("ManagedPACSource\.swift", pac_source\)/);
 	assert.match(
 		model,
-		new RegExp(
-			String.raw`"${repoPaths.expand('{ergoptia.macos}')}/launcher/Sources/ErgoptiPlus/ManagedPACSource\.swift",\s+pac_source,`
-		)
+		matching`"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource\.swift",\s+pac_source,`
 	);
 	assert.match(model, /"swiftc",[\s\S]*?str\(pac_source\),/);
 });

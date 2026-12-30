@@ -38,6 +38,7 @@
 'use strict';
 
 const assert = require('assert');
+const { matching } = require('../lib/path_pattern.cjs');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -74,7 +75,7 @@ const OWNERS = new Set([
 	'TODO-tests-windows.md',
 	repoPaths.expand('{tools.test}/test-legacy-folder-names.cjs')
 ]);
-const HISTORY = new RegExp(String.raw`^${repoPaths.expand('{docs.audits}')}/`);
+const HISTORY = matching`^{docs.audits}/`;
 const PLANS = `${repoPaths.rel('docs.plans')}/`;
 // A rename leaves the plans as written, so this gate cannot ask them for the new
 // name: a list of 2026-12-26 that quoted a source kept the rename drill red.

@@ -20,6 +20,7 @@
 'use strict';
 
 const assert = require('assert');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -1611,10 +1612,7 @@ assert.strictEqual(
 	LINUX_BOX,
 	`linux-ok must live in ${LINUX_BOX}, found in ${GATE.file}`
 );
-assert.match(
-	GATE.body,
-	new RegExp(String.raw`node ${repoPaths.expand('{tools.test}')}/linux-ci-evidence\.cjs verify`)
-);
+assert.match(GATE.body, matching`node {tools.test}/linux-ci-evidence\.cjs verify`);
 assert.match(GATE.body, /pattern:\s*linux-ci-evidence-\*/);
 assert.match(GATE.body, /NEEDS:\s*\$\{\{\s*toJSON\(needs\)\s*\}\}/);
 assert.strictEqual(
@@ -1629,9 +1627,7 @@ assert.match(
 	pipeline
 		.runOf(pipeline.step(GATE.body, 'Assert all mandatory subjects ran and passed'))
 		.join('\n'),
-	new RegExp(
-		String.raw`NEEDS="\$\(node ${repoPaths.expand('{tools.ci}')}/verdicts/ci-stage-status\.cjs complete linux\)"`
-	)
+	matching`NEEDS="\$\(node {tools.ci}/verdicts/ci-stage-status\.cjs complete linux\)"`
 );
 assert.deepStrictEqual(
 	Object.keys(MANIFEST.jobs).sort(),
@@ -2165,8 +2161,14 @@ const xkbHelpers = readSpelled(repoPaths.abs('ergoptia.linux', 'install/xkb_help
 // so the harness copies it too, and each folder: the installer's lies inside
 // the folder of the drivers it copies whole.
 assert.ok(
-	firstInstallFixture.includes(spelled('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"')),
+	xkbHelpers.includes('XKB_HELPERS_PATHS_ENV="manifest/_generated/paths.env"') &&
+		firstInstallFixture.includes('cp "${SRC}/manifest/_generated/paths.env"'),
 	'the first-install harness does not copy the paths.env xkb_helpers.sh reads'
+);
+// The native builder reads the one beside its own folder.
+assert.ok(
+	firstInstallFixture.includes(spelled('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"')),
+	'the first-install harness does not copy the paths.env the native builder reads'
 );
 for (const variable of [
 	'P_ERGOPTI_LINUX',
@@ -2292,10 +2294,7 @@ function assertUpdaterAuthentication(step) {
 	assert.strictEqual(pipeline.stepField(step, 'if'), UPDATER_IF);
 	assert.match(
 		step,
-		new RegExp(
-			String.raw`^ {8}run: bash ${repoPaths.expand('{ergoptia.linux}')}/tests/hardware/updater/run_updater_live\.sh$`,
-			'm'
-		)
+		matching.m`^ {8}run: bash {ergoptia.linux}/tests/hardware/updater/run_updater_live\.sh$`
 	);
 }
 assertUpdaterAuthentication(updaterStep);

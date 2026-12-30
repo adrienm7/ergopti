@@ -25,7 +25,9 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
 import hexColours from './hex-colours.cjs';
+import { readLedger, writeLedger } from '../lib/quality/ledger.cjs';
 import moduleMounts from '../build/mounts/build-module-mounts.cjs';
+import { matching } from '../lib/path_pattern.cjs';
 const { expand: repoExpand } = repoPaths;
 const { mountList } = moduleMounts;
 
@@ -489,11 +491,11 @@ function checkHexLiteralsOutsideTheme({ root, warn }, update) {
 	if (update) {
 		// scanTree lists its files in order.
 		const next = Object.fromEntries([...found].map(([file, literals]) => [file, literals.length]));
-		writeFileSync(baselinePath, JSON.stringify(next, null, '\t') + '\n');
+		writeLedger(baselinePath, next);
 		console.log(`  Wrote ${baselinePath} (${found.size} file(s)).`);
 		return;
 	}
-	const baseline = JSON.parse(readFileSync(baselinePath));
+	const baseline = readLedger(baselinePath);
 	const hint =
 		'Use a var(--theme-*) token or the generated native palette (common/core/ui/data/native_theme.toml).';
 	for (const [file, literals] of found) {
@@ -552,9 +554,7 @@ const TOML_REQUIRED = [SHARED];
 const SIBLING_TOML_DIR = ['..', 'config', 'ergopti_plus'];
 // Neither vendored code nor generated output is edited by hand; the history archive under docs
 // archives the files a former generator released.
-const NOT_OURS = new RegExp(
-	String.raw`(^|/)(vendor|node_modules|_generated|${repoPaths.expand('{docs}')}/history)/`
-);
+const NOT_OURS = matching`(^|/)(vendor|node_modules|_generated|{docs}/history)/`;
 
 // paths.toml is written by the driver in a PascalCase convention that predates
 // ADR-003 and is read back by the same writer. An Ergopti layout source keys its

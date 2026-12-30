@@ -47,7 +47,6 @@ const CACHE_FILE = path.join(
 	'.cache',
 	'ergopti-code-quality.json'
 );
-const SELF_REL = path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename));
 // Every module of the scanner, and the parser's version, key the cache.
 const SCANNER_DIR = path.join(__dirname, '..', 'lib', 'quality');
 const SCANNER_KEY = fs
@@ -232,8 +231,7 @@ if (require.main === module) {
 		name: 'code quality',
 		baselineRel: BASELINE_REL,
 		comment:
-			'Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run ' +
-			`node ${SELF_REL} --shrink and commit this file with it.`,
+			'Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node {tools.test}/test-code-quality-ratchet.cjs --shrink and commit this file with it.',
 		riseHint:
 			'split the long file or function, lower its branching, share the duplicated block, break the cycle or drop the unused export',
 		...EXEMPT,

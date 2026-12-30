@@ -184,6 +184,8 @@ cp -r "${SRC}/${TREES_REL}" "${E2E_HOME}/ergopti/${TREES_REL%/*}/"
 cp -r "${SRC}/${P_ERGOPTI_LINUX}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}/"
 cp -r "${SRC}/${P_ERGOPTI_LINUX_XKB_GENERATION}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}/"
 cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"
+mkdir -p "${E2E_HOME}/ergopti/manifest/_generated"
+cp "${SRC}/manifest/_generated/paths.env" "${E2E_HOME}/ergopti/manifest/_generated/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${E2E_HOME}/ergopti/"
 # Source installs require the reviewed canonical builder, not a host binary.

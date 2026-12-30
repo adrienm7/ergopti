@@ -12,6 +12,7 @@
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
@@ -1225,9 +1226,7 @@ try {
 	assert.match(fixture, /details\["origin"\] as\? String, identity.archiveOrigin/);
 	assert.match(
 		fixture,
-		new RegExp(
-			String.raw`"${repoPaths.expand('{tools.build}')}/macos/release/macos-release-publication\.cjs"\)\.path, "appcast"`
-		)
+		matching`"{tools.build}/macos/release/macos-release-publication\.cjs"\)\.path, "appcast"`
 	);
 	assert.match(fixture, /let refusedFeed = try generatedFeed\(foreignArchives/);
 	assert.match(fixture, /let acceptedFeed = try generatedFeed\(archives/);
