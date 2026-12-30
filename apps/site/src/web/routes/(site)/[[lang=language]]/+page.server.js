@@ -20,7 +20,7 @@ import { phonePictures } from '#lib/server/phone-pictures.server.js';
 import { DEFAULT_LANGUAGE, inLanguage } from '#lib/i18n/languages.js';
 import { ROUTES } from '#lib/navigation.js';
 import { translator } from '#lib/i18n/index.js';
-import { shareImage } from '#lib/js/shareImage.js';
+import { shareImages } from '#lib/js/shareImage.js';
 import products from '#manifest/products.json' with { type: 'json' };
 
 // The data keys name the app by its folder.
@@ -40,6 +40,7 @@ const ARTICLES = [
 export function load({ params }) {
 	const { t, list } = translator(params.lang);
 	const { counts } = content;
+	const shareImage = shareImages[params.lang ?? DEFAULT_LANGUAGE];
 	// The articles of the page's language, once the section has it.
 	const { language: written } = inLanguage(params.lang ?? DEFAULT_LANGUAGE, ROUTES.learn);
 	return {

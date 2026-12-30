@@ -70,9 +70,13 @@ test('the home page shows the app on both kinds of device, our layout and three 
 		'#lib/server/downloads.server.js': downloads,
 		'#lib/server/hotstring-catalogue.server.js': families,
 		'#lib/server/learn.server.js': { card: calls('card') },
-		'#lib/js/shareImage.js': { shareImage: { path: '/i.png', alt: 'alt' } }
+		'#lib/js/shareImage.js': {
+			shareImages: {
+				en: { path: '/en.png', alt: 'en alt' },
+				fr: { path: '/fr.png', alt: 'fr alt' }
+			}
+		}
 	});
-	const image = { path: '/i.png', alt: 'alt' };
 	for (const [lang, written] of [
 		['fr', 'fr'],
 		[undefined, 'en']
@@ -80,9 +84,9 @@ test('the home page shows the app on both kinds of device, our layout and three 
 		assert.deepEqual(load({ params: { lang } }), {
 			head: {
 				...headOf(lang, '/', 'home'),
-				image: '/i.png',
-				imageAlt: 'alt',
-				imageSize: image
+				image: `/${written}.png`,
+				imageAlt: `${written} alt`,
+				imageSize: { path: `/${written}.png`, alt: `${written} alt` }
 			},
 			svg: ['layerBoard', 'base'],
 			pressed: ['pressedKeys', lang],

@@ -27,7 +27,7 @@ const paths = require('#paths');
 const { repository } = require(paths.abs('tools', 'site-seo', 'seo.config.json'));
 const { SIZE, pageHtml, sourceDigest } = require('./page.cjs');
 const { withDigest } = require('./pictures.cjs');
-const { PICTURE, SOURCE, writePages } = require('./published.cjs');
+const { PICTURE, PICTURES, writePages } = require('./published.cjs');
 
 /** What measures the page, added to it once it is drawn. */
 const MISFITS = path.join(__dirname, 'misfits.js');
@@ -77,12 +77,13 @@ const findMisfits = (page) =>
 	page.evaluate((margin) => window.SocialPreviewMisfits.find(margin), MARGIN);
 
 /**
- * Takes the picture.
+ * Takes the picture of a language.
  * @param {import('playwright').Browser} browser
+ * @param {string} [language]
  * @returns {Promise<Buffer>} The PNG file.
  */
-async function render(browser) {
-	const html = await pageHtml();
+async function render(browser, language = PICTURE.language) {
+	const html = await pageHtml(language);
 	const page = await openPreview(browser, html);
 	try {
 		const wrong = await findMisfits(page);
@@ -100,11 +101,15 @@ async function main() {
 	const { chromium } = require('playwright');
 	const browser = await launchPreview(chromium);
 	try {
-		const drawn = await render(browser);
-		const changed = !fs.existsSync(PICTURE.file) || !fs.readFileSync(PICTURE.file).equals(drawn);
-		fs.writeFileSync(PICTURE.file, drawn);
+		// All of them before any is written: one that does not fit leaves the others alone.
+		const drawn = [];
+		for (const { language } of PICTURES) drawn.push(await render(browser, language));
+		const changed = !fs.existsSync(PICTURE.file) || !fs.readFileSync(PICTURE.file).equals(drawn[0]);
+		PICTURES.forEach(({ file, source }, index) => {
+			fs.writeFileSync(file, drawn[index]);
+			console.log(`[OK] ${source}: ${SIZE.width} x ${SIZE.height}, ${drawn[index].length} bytes.`);
+		});
 		writePages();
-		console.log(`[OK] ${SOURCE}: ${SIZE.width} x ${SIZE.height}, ${drawn.length} bytes.`);
 		if (changed) console.log(UPLOAD);
 	} finally {
 		await browser.close();

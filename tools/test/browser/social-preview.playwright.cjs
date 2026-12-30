@@ -20,6 +20,7 @@ const { chromium } = require('playwright');
 
 const paths = require('#paths');
 const { pageHtml } = require(paths.abs('tools', 'social-preview', 'page.cjs'));
+const { LANGUAGES } = require(paths.abs('tools', 'social-preview', 'languages.cjs'));
 const { findMisfits, launchPreview, openPreview, render } = require(
 	paths.abs('tools', 'social-preview', 'render.cjs')
 );
@@ -53,7 +54,7 @@ const PLANTED = [
 	const browser = await launchPreview(chromium);
 	try {
 		// The render refuses a picture that does not fit or is too heavy.
-		await render(browser);
+		for (const language of LANGUAGES) await render(browser, language);
 		const html = await pageHtml();
 		for (const [what, selector, change, said] of PLANTED) {
 			const page = await openPreview(browser, html);

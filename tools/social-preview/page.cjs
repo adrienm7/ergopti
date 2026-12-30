@@ -26,6 +26,7 @@ const paths = require('#paths');
 const content = require('./content.cjs');
 const { PICTURE: SIZE, boardMarkup, keyLabels } = require('./board.cjs');
 const icons = require('./icons.cjs');
+const { DEFAULT_LANGUAGE, contentIn } = require('./languages.cjs');
 const { escape, rem } = require('./markup.cjs');
 const { comparisonMarkup, keyboardMarkup } = require('./small_boards.cjs');
 
@@ -91,8 +92,7 @@ function card(entry, label) {
 }
 
 /** The title over its glows, which are the same words, blurred, and the dot's own. */
-function title() {
-	const { start, magic, end } = content.TITLE;
+function title({ start, magic, end }) {
 	const words = `${escape(start)}<span class="magic">${escape(magic)}</span><span class="dot">${escape(end)}</span>`;
 	const glows = ['far', 'near', 'magic', 'dot-far', 'dot-near'].map(
 		(name) => `<div class="glow glow-${name}" aria-hidden="true">${words}</div>`
@@ -100,14 +100,15 @@ function title() {
 	return `<div class="title">${glows.join('')}<h1>${words}</h1></div>`;
 }
 
-const sparkles = () =>
-	content.SPARKLES.map(
-		([left, top, size, color]) =>
-			`<svg class="sparkle" viewBox="0 0 24 24" style="left:${em(left)};top:${em(top)};width:${em(size)};height:${em(size)};color:${color}">${icons.star}</svg>`
-	).join('');
+const sparkles = (places) =>
+	places
+		.map(
+			([left, top, size, color]) =>
+				`<svg class="sparkle" viewBox="0 0 24 24" style="left:${em(left)};top:${em(top)};width:${em(size)};height:${em(size)};color:${color}">${icons.star}</svg>`
+		)
+		.join('');
 
-function footer() {
-	const { promise, systems, address } = content.FOOTER;
+function footer({ promise, systems, address }) {
 	const parts = [
 		`<b>${escape(promise)}</b>`,
 		...systems.map(escape),
@@ -132,14 +133,16 @@ function variables() {
 
 /**
  * The whole page.
+ * @param {string} [language] The language of its words.
  * @returns {Promise<string>} An HTML document that needs nothing else.
  */
-async function pageHtml() {
+async function pageHtml(language = DEFAULT_LANGUAGE) {
+	const { TITLE, SPARKLES, CARDS, FOOTER, style } = contentIn(language);
 	const label = await keyLabels();
-	const cards = content.CARDS.map((entry) => card(entry, label)).join('');
+	const cards = CARDS.map((entry) => card(entry, label)).join('');
 	const logo = `<img class="logo" src="${dataUrl('image/svg+xml', LOGO)}" alt="">`;
-	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(content.BRAND)}</title><style>${variables()}
-${fs.readFileSync(STYLE, 'utf8')}</style></head><body><main class="preview"><div class="stage">${boardMarkup(label)}</div><div class="veil"></div><div class="stage"><div class="text">${logo}${title()}<div class="cards">${cards}</div></div>${sparkles()}${footer()}</div></main></body></html>`;
+	return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>${escape(content.BRAND)}</title><style>${variables()}
+${fs.readFileSync(STYLE, 'utf8')}${style}</style></head><body><main class="preview"><div class="stage">${boardMarkup(label)}</div><div class="veil"></div><div class="stage"><div class="text">${logo}${title(TITLE)}<div class="cards">${cards}</div></div>${sparkles(SPARKLES)}${footer(FOOTER)}</div></main></body></html>`;
 }
 
 /** The version of a page, written in its picture. */
