@@ -137,3 +137,8 @@ stop, put the row back, run again; or use `prove_kept_today.cjs` of this branch 
 « failed recovery preserves the image and retries » (`test_klr_rebuild_publication.ahk`) and « empty shutdown repairs SQL
 compensation » (`test_sql_write_compensation.ahk`) were red by themselves and had « killed » mutants that `--prove-kept`
 then confirmed. In every lot, look at the kills one of them alone names and replay them several times.
+
+## A trap of `only_doubtful.cjs` (31 December)
+
+A mutant that only a doubtful macOS test reaches is not run in the linux lane and shows as survived though a sound linux test kills it.
+Judge the survivors of a filtered run again without the filter before writing a test.
