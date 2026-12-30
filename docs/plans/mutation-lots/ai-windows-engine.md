@@ -9,17 +9,14 @@ Lane `windows` (AutoHotkey v2 under Wine), configuration
 Under way on 2026-12-30. The figures below join several runs over the list of the
 repaired tool, without `--check-equivalents`: they are no final score.
 
-- 66 of the 70 files with a mutant have no survivor and no mutant without a verdict.
-- `adapters/nav_event_owner.ahk`: 178 mutants without a verdict. The quick tests do
-  not kill them, and the long ones had no time to. Seven of them (lines 4069, 4102,
-  4114, 4117, 4118, 4151 and 4155) are caught by tests written after that run.
-- `engine/local_servers/local_servers.ahk`: its source changed after its run, so all
-  its mutants are to be judged again. Its one survivor led to that change.
-- `engine/api/remote.ahk` and `engine/prediction/engine.ahk`: six mutants that a test
-  catches when they are applied by hand; the budget of the run ended before it.
+- 69 of the 70 files with a mutant have no survivor and no mutant without a verdict.
+- `adapters/nav_event_owner.ahk`: its last 178 mutants are settled by reading and by
+  hand. A test catches each of 90 (one of them listed by mistake before), and 89 are
+  equivalent, each for its own reason. Two containers confirm it with the tool.
+- The pass with `--check-equivalents` over the whole lot is under way in several
+  containers, file by file. An entry a test kills is removed as soon as it is seen.
 - Every listed equivalent names one mutant and carries its own reason, read by a
-  reader told to refute it. `broad-equivalents.cjs` lists nothing here. None has
-  been run in a pass with `--check-equivalents` over the whole lot yet.
+  reader told to refute it. `broad-equivalents.cjs` lists nothing here.
 - `ai-windows-engine.survivors.tsv` holds the mutants that remain, and only them.
 
 ## Command
@@ -30,8 +27,8 @@ Run it file by file, or with `{a,b}` in the glob. A run with a budget, or one th
 leaves the listed equivalents out, is not a score: the final run takes no budget
 and `--check-equivalents`.
 
-What remains, in order: `nav_event_owner`, `local_servers`, the six mutants of
-`remote` and `engine`, then the pass with `--check-equivalents`.
+What remains: the confirmation of `nav_event_owner`, then the end of the pass with
+`--check-equivalents`.
 
 ## Decisions taken
 
@@ -85,8 +82,11 @@ Windows. `test_remote_poll_outcomes.ahk` holds it for a plain request, and
 - The `ahk-suite` gate stops after 900 s and still answers « pass »: run the files
   it names with `node tools/test/run-ahk-wine-suite.cjs --files=<list> --budget=5400`.
 - An equivalent matches every mutant of the same text on the same line: only
-  `--check-equivalents` shows one that hides a mutant a test kills. The entries
-  added on 2026-12-26 were never checked that way.
+  `--check-equivalents` shows one that hides a mutant a test kills.
+- A mutant nothing kills goes through every test in a batch, then again alone. For
+  equivalents, leave the batches out: a file loaded with `node -r` that sets
+  `AhkLane.prototype.settle = async () => {}`. The verdicts are kept as they come, so
+  a run that is stopped goes on where it was.
 
 ## Verdict cache
 
