@@ -705,7 +705,7 @@ const FLOW_PAIRS = 18;
 function rankPairs(aggData) {
 	return Object.entries(aggData.apps)
 		.flatMap(([from, app]) =>
-			Object.entries(app.switches || {}).map(([to, count]) => ({ from, to, count }))
+			Object.entries(app.switches || {}).map(([to, count]) => ({ from, to, count: Number(count) }))
 		)
 		.filter(({ from, to, count }) => from !== to && count > 0)
 		.sort((a, b) => b.count - a.count);

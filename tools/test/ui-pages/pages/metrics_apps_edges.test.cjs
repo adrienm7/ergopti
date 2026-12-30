@@ -226,4 +226,41 @@ test('two periods are compared only when it is asked for', () => {
 	assert.deepEqual([asked, elements.get('compare-rows').innerHTML], [0, '']);
 });
 
+test('passages counted as text are added, not joined', () => {
+	const { context, map, table } = open('sankey_container', 'app_pairs_tbody');
+	const apps = { Mail: { switches: { Web: '3', Notes: '4' } }, Chat: { switches: { Web: 13 } } };
+	context.renderSankey({ apps });
+	assert.deepEqual(
+		map.labels.slice(0, 2).map(([, , name]) => name),
+		['Chat', 'Mail'],
+		'thirteen before seven'
+	);
+	context.renderAppPairsTable({ apps });
+	assert.deepEqual(table('app_pairs_tbody')[0], ['Chat', 'Web', num('13'), num('65,0 %')]);
+});
+
+test('the least part of a millisecond ranks an application and a type', () => {
+	// A time shared out by its characters is no whole number.
+	const [less, more] = [0.3, 0.1 + 0.2];
+	assert.ok(less < more);
+	const { context, map } = open('ribbon_container');
+	const drawn = recordCharts(context);
+	const rows = [
+		{ app: 'Web', hour: '09', ms: less },
+		{ app: 'Mail', hour: '09', ms: more }
+	];
+	context.renderDayTimeline({ rich: { timeline_day: { date: '2026-03-01', rows } } });
+	assert.deepEqual(plain(drawn.day_timeline_container.head).slice(1), ['Mail', 'Web']);
+	const day = { '09': { Play: less }, 10: { Work: more } };
+	context.renderRibbon({ rich: { ribbon: { '2026-03-02': day } } });
+	assert.equal(map.words.note, '1 Work · 2 Play');
+});
+
+test('the squares are painted over the end of a long date, never under it', () => {
+	const { context, map } = open('ribbon_container');
+	context.renderRibbon({ rich: { ribbon: { '2026-03-02': {} } } });
+	const { marks } = map.drawing;
+	assert.ok(marks.indexOf('heatmap_day_mon 02/03</text>') < marks.indexOf('<rect'));
+});
+
 run();
