@@ -30,7 +30,7 @@ final class LeaseGuardianLogTests: XCTestCase {
 		owners.forEach { Darwin.close($0) }
 		if let fixture {
 			_ = chmod(fixture.paths.records, 0o700)
-			try fixture.remove()
+			try fixture.removeOnceIdle()
 		}
 	}
 

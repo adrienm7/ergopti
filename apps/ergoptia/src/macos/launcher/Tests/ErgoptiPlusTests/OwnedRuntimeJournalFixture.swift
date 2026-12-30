@@ -20,6 +20,27 @@ func openFileCount() -> Int {
 		if fstat(descriptor, &value) == 0, value.st_mode & mode_t(S_IFMT) != 0 { count += 1 }
 	}
 }
+/// How many looks in a row must find the same files before they count as settled.
+private let kSteadyLooks = 40
+/// The files open once the process that just started, or the test before, has closed its own passing ones: a
+/// stopped guardian lets go of the folder it watched some milliseconds after it answered.
+func steadyOpenFileCount() -> Int {
+	let deadline = ProcessInfo.processInfo.systemUptime + 5
+	var count = openFileCount(), looks = 0
+	while looks < kSteadyLooks && ProcessInfo.processInfo.systemUptime < deadline {
+		usleep(LauncherTimings.testFastPoll.microseconds)
+		let now = openFileCount()
+		looks = now == count ? looks + 1 : 0
+		count = now
+	}
+	return count
+}
+/// Fails unless the files open now come back to this count: a queue lets go of its last block just after its answer.
+func assertOpenFiles(comeBackTo count: Int, _ message: String, line: UInt = #line, file: StaticString = #filePath) {
+	let deadline = ProcessInfo.processInfo.systemUptime + 5
+	while openFileCount() != count && ProcessInfo.processInfo.systemUptime < deadline { usleep(LauncherTimings.testFastPoll.microseconds) }
+	XCTAssertEqual(openFileCount(), count, message, file: file, line: line)
+}
 
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
 final class OwnedRuntimeJournalFixture {

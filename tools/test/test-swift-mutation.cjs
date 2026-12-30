@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REACHED, readReached, watchReached } = require('../mutation/swift/cage.cjs');
-const { MAX_NAMES_BYTES, runsOf } = require('../mutation/swift-lane.cjs');
+const { MAX_NAMES_BYTES, judgeRuns, runsOf } = require('../mutation/swift-lane.cjs');
 const Woven = require('../mutation/swift/woven-build.cjs');
 
 const CAGE = path.join(__dirname, '../mutation/swift/cage.sh');
@@ -355,9 +355,46 @@ function checkCage() {
 	}
 }
 
-function main() {
+/** Checks what a run may say of a mutant: nothing, when it fails without it as well. */
+async function checkVerdicts() {
+	const selection = [['a', 'b'], ['c']];
+	const judge = async (said, disturbed = []) => {
+		const asked = [];
+		const notice = async (ids) => (asked.push(ids.join('')), said[ids.join('')] || 'survived');
+		const verdict = await judgeRuns(selection, notice, async (ids) => {
+			return !disturbed.includes(ids.join(''));
+		});
+		return { ...verdict, asked };
+	};
+	assert.deepEqual(await judge({}), {
+		state: 'survived',
+		tests: ['a', 'b', 'c'],
+		asked: ['ab', 'c']
+	});
+	for (const dead of ['killed', 'timeout']) {
+		assert.deepEqual(await judge({ ab: dead }), { state: dead, tests: ['a', 'b'], asked: ['ab'] });
+		assert.deepEqual(
+			await judge({ ab: dead }, ['ab']),
+			{ state: 'survived', tests: ['a', 'b', 'c'], asked: ['ab', 'c', 'a', 'b'] },
+			'a run that fails without the mutant kills nothing, and hides none of its tests'
+		);
+		assert.deepEqual(
+			await judge({ ab: dead, b: dead }, ['ab']),
+			{ state: dead, tests: ['b'], asked: ['ab', 'c', 'a', 'b'] },
+			'a test of such a run still kills alone'
+		);
+	}
+	const lacking = await judge({ ab: 'needs a Mac', a: 'needs a Mac' });
+	assert.equal(lacking.state, 'not run', 'a mutant only a Mac can judge is no survivor');
+	assert.deepEqual(lacking.asked, ['ab', 'c', 'a', 'b']);
+	assert.equal((await judge({ ab: 'needs a Mac' })).state, 'survived');
+	assert.deepEqual(selection, [['a', 'b'], ['c']], 'the selection is left as it was');
+}
+
+async function main() {
 	checkRefusals();
 	checkRuns();
+	await checkVerdicts();
 	checkCage();
 	if (!Woven.toolchain()) {
 		console.log(
@@ -390,4 +427,7 @@ function main() {
 	}
 }
 
-main();
+main().catch((error) => {
+	console.error(error);
+	process.exit(1);
+});

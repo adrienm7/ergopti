@@ -215,6 +215,16 @@ final class OwnedRuntimeLifecycleLockCustodyTests: XCTestCase {
 		var former = rlimit()
 		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &former), 0)
 		XCTAssertGreaterThan(former.rlim_cur, rlim_t(destination) + 16)
+		// A long run may have given that number away: its file waits elsewhere meanwhile.
+		let flags = fcntl(destination, F_GETFD), moved = fcntl(destination, F_DUPFD_CLOEXEC, destination + 1)
+		if moved >= 0 { close(destination) }
+		defer {
+			if moved >= 0 {
+				XCTAssertEqual(dup2(moved, destination), destination)
+				_ = fcntl(destination, F_SETFD, flags)
+				close(moved)
+			}
+		}
 		var fillers: [Int32] = []
 		defer { fillers.forEach { _ = close($0) } }
 		// Every free number below the child's is taken, so the file gets exactly that one.

@@ -20,6 +20,8 @@ final class OwnedRuntimeConsoleRepeatedLookTests: XCTestCase {
 	private typealias Console = OwnedRuntimeUserConsoleOwner
 	private let token = OpaquePointer(bitPattern: 0x10)!, handle = OpaquePointer(bitPattern: 0x20)!
 	private var fixture: OwnedRuntimeInstalledPeerFixture!
+	/// What was open before a test that leaves a debt: the rest is closed once it ended.
+	private var filesBeforeDebt: Set<Int32>?
 	private var peer: OwnedRuntimeInstalledPeerOwner!
 	private var configuration = Console.Configuration()
 	private var session = Console.Session()
@@ -94,6 +96,7 @@ final class OwnedRuntimeConsoleRepeatedLookTests: XCTestCase {
 		peer?.requestRetirement()
 		end()
 		try fixture.remove()
+		filesBeforeDebt.map(closeFilesLeft)
 	}
 
 	private func start() throws -> Console {
@@ -278,6 +281,7 @@ final class OwnedRuntimeConsoleRepeatedLookTests: XCTestCase {
 	}
 
 	func testARefusedSpawnStaysTheCauseOfAChildNotGivenBack() throws {
+		filesBeforeDebt = openDescriptors()
 		status = EACCES; givenBack = false
 		let files = openFileCount()
 		let console = try start()
@@ -311,6 +315,7 @@ final class OwnedRuntimeConsoleRepeatedLookTests: XCTestCase {
 	}
 
 	func testAStreamThatCannotBeClosedIsADebt() throws {
+		filesBeforeDebt = openDescriptors()
 		let console = try start()
 		var passed: [Int32] = []
 		let prepare = program.prepare

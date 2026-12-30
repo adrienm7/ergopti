@@ -45,7 +45,7 @@ final class LeaseSessionBoundaryTests: XCTestCase {
 	override func setUpWithError() throws {
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("a boundary " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		files = openFileCount()
+		files = steadyOpenFileCount()
 		XCTAssertEqual(pipe(&orders), 0)
 		XCTAssertEqual(pipe(&answers), 0)
 		for descriptor in orders + answers { XCTAssertEqual(fcntl(descriptor, F_SETFD, FD_CLOEXEC), 0) }
@@ -53,7 +53,7 @@ final class LeaseSessionBoundaryTests: XCTestCase {
 	}
 	override func tearDownWithError() throws {
 		(orders + answers).filter { $0 >= 0 }.forEach { Darwin.close($0) }
-		XCTAssertEqual(openFileCount(), files, "every file is closed")
+		assertOpenFiles(comeBackTo: files, "every file is closed")
 		var status: Int32 = 0
 		XCTAssertEqual(waitpid(-1, &status, WNOHANG), -1, "every process is collected")
 		try FileManager.default.removeItem(at: folder)

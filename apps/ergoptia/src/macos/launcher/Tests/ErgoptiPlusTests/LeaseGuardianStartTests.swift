@@ -18,7 +18,7 @@ final class LeaseGuardianStartTests: XCTestCase {
 	private let fences = RecordedFences()
 
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
-	override func tearDownWithError() throws { try fixture.remove() }
+	override func tearDownWithError() throws { try fixture.removeOnceIdle() }
 
 	/// The status of a guardian that must leave by itself; nil when it is still there after ten seconds.
 	private func status() -> Int32? {
@@ -63,13 +63,13 @@ final class LeaseGuardianStartTests: XCTestCase {
 
 	func testASessionNeverTakesTheRecordOfAnother() throws {
 		try fixture.startGuardian()
-		let path = fixture.paths.recordPath(token: fixture.token), files = openFileCount()
+		let path = fixture.paths.recordPath(token: fixture.token), files = steadyOpenFileCount()
 		try Data("another session".utf8).write(to: URL(fileURLWithPath: path))
 		let registration = fixture.registration(timeout: 1)
 		XCTAssertFalse(registration.arm())
 		XCTAssertEqual(registration.childCloseDescriptors, [])
 		XCTAssertEqual(FileManager.default.contents(atPath: path), Data("another session".utf8))
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: fixture.paths.records), [URL(fileURLWithPath: path).lastPathComponent], "no half record is left")
-		XCTAssertEqual(openFileCount(), files)
+		assertOpenFiles(comeBackTo: files, "every file is closed")
 	}
 }

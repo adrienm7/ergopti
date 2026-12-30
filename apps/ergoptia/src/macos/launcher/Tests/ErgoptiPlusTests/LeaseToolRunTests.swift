@@ -34,7 +34,7 @@ final class LeaseToolRunTests: XCTestCase {
 	}
 	private func run(_ script: String, _ payload: String = "{}", timeout: TimeInterval = 20, closing: [Int32] = [],
 					 _ interruption: @escaping () -> LeaseCLIInterruption = { .none }) throws -> LeaseCLIResult {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		let result = PosixLeaseCLIExecutor().execute(cliPath: try tool(script), payload: payload, timeout: timeout, interruption: interruption, closingDescriptors: closing)
 		var status: Int32 = 0
 		XCTAssertEqual(waitpid(-1, &status, WNOHANG), -1, "no child is left: \(script)")

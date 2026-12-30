@@ -190,14 +190,4 @@ func offMainThread<T>(_ body: @escaping () throws -> T) throws -> T {
 	defer { result = nil }
 	return try XCTUnwrap(result).get()
 }
-/// The files open once the process that just started has closed its own passing ones.
-func steadyOpenFileCount() -> Int {
-	(0..<5).map { _ in usleep(LauncherTimings.testFastPoll.microseconds); return openFileCount() }.min() ?? 0
-}
-/// Fails unless the files open now come back to this count: a queue lets go of its last block just after its answer.
-func assertOpenFiles(comeBackTo count: Int, _ message: String, line: UInt = #line, file: StaticString = #filePath) {
-	let deadline = ProcessInfo.processInfo.systemUptime + 5
-	while openFileCount() != count && ProcessInfo.processInfo.systemUptime < deadline { usleep(LauncherTimings.testFastPoll.microseconds) }
-	XCTAssertEqual(openFileCount(), count, message, file: file, line: line)
-}
 #endif

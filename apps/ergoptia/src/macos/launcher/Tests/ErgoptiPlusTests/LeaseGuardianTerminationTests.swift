@@ -23,7 +23,7 @@ final class LeaseGuardianTerminationTests: XCTestCase {
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
 	override func tearDownWithError() throws {
 		owners.forEach { Darwin.close($0) }
-		try fixture.remove()
+		try fixture.removeOnceIdle()
 	}
 	private var ended: [Int32] { lock.lock(); defer { lock.unlock() }; return statuses }
 
