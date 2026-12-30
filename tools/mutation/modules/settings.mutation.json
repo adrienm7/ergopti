@@ -548,13 +548,6 @@
 			"reason": "The guard stays in the form the menu composer shares between parts; a value that is no renderer is refused by the parent admission with or without it. Tried: a renderer that raises on load, or returns a string, a boolean, a number or an empty table; same menu rows."
 		},
 		{
-			"file": "{ergoptia.linux}/settings/ui/menu/configuration.lua",
-			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
-			"original": "\"table\"",
-			"replacement": "\"\"",
-			"reason": "The guard stays in the form the menu composer shares between parts; a value that is no renderer is refused by the parent admission with or without it. Tried: a renderer that raises on load, or returns a string, a boolean, a number or an empty table; same menu rows."
-		},
-		{
 			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
 			"source": "local decoded = Codec.decode(content or \"\")",
 			"original": "\"\"",
@@ -1078,6 +1071,13 @@
 			"original": "webview and not closed",
 			"replacement": "false",
 			"reason": "Inside this branch a truthy webview implies `closed` is true (every other reason to enter leaves webview nil or false), so the condition is always false."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "local delete_ok, delete_err = xpcall(function() webview:delete() end, debug.traceback)",
+			"original": "webview:delete()",
+			"replacement": "do end",
+			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -2875,13 +2875,6 @@
 			"original": "\", newer than this build's v\"",
 			"replacement": "\"\"",
 			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
-		},
-		{
-			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
-			"source": "if type(plan.detail) == \"string\" and is_refusal(plan.detail) then",
-			"original": "type(plan.detail) == \"string\" and is_refusal(plan.detail)",
-			"replacement": "true",
-			"reason": "The detail of an invalid plan is a text or nil, and is_refusal reads nil as a text that is no refusal, so asking for its type first changes no answer."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
