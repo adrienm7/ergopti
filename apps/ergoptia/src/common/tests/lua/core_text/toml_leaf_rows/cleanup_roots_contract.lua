@@ -105,7 +105,7 @@ local function register_scan(helpers, tools)
 	helpers.it("refuses a source whose roots cannot be proven", function()
 		local cases = {
 			{ "a=1\na=2\n", "the source is not valid TOML", "a duplicated key" },
-			{ "junk [\na=1\n", "unterminated TOML assignment", "a value the scanner never sees closed" },
+			{ "junk [\na=1\n", "the source has an unproven root assignment", "a line without a key that holds a bracket" },
 			{ "[bad\v]\na=1\n", "the source has an unproven table identity", "a header without a readable path" },
 			{ "junk\na=1\n", "the source has an unproven root assignment", "a line without a key" },
 		}

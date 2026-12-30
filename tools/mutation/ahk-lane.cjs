@@ -33,10 +33,12 @@ const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');
 const { confirmKill, passed, readOutcome } = require('./ahk-confirm.cjs');
-const { Coverage, digest } = require('./ahk-coverage.cjs');
+const { Coverage } = require('./ahk-coverage.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { openRunner } = require('./ahk-runner.cjs');
 const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
+const { digest } = require('./digest.cjs');
+const { memo } = require('./memo.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { twins } = require('./sandbox.cjs');
 const { TreeGuard } = require('./ahk-tree.cjs');
@@ -88,12 +90,7 @@ const withoutTestList = (text) => text.replace(/^#Include (?:unit|meta)\/\S+\r?\
 
 /** The state of each test file with everything it runs beside. */
 function hashFiles(suite, chosen, runner) {
-	const texts = new Map();
-	const textHash = (file) => {
-		if (!texts.has(file))
-			texts.set(file, digest(withoutTestList(read(path.posix.join(suite, file)))));
-		return texts.get(file);
-	};
+	const textHash = memo((file) => digest(withoutTestList(read(path.posix.join(suite, file)))));
 	return new Map(
 		chosen.map((file) => {
 			const beside = runner.dependencies(path.posix.relative(suite, file));
@@ -122,8 +119,6 @@ function capStages(stages, budget) {
 	);
 	return { stages: kept.filter((stage) => stage.length > 0), left };
 }
-
-/** The names of the passed tests of a run. */
 
 class AhkLane {
 	// A kill of this lane says which test made it: see « --rejudge-unnamed ».
@@ -161,10 +156,13 @@ class AhkLane {
 	reaching(mutant) {
 		const { functions, ids } = this.sources.get(mutant.file);
 		const around = functionAt(functions, mutant.start);
-		const wanted = around ? [ids[functions.indexOf(around)]] : ids;
-		const near = new Set(wanted.flatMap((id) => this.coverage.tests.get(id) || []));
-		const loads = !around || this.coverage.loading.has(wanted[0]);
-		return [[...near], loads ? this.coverage.all.filter((test) => !near.has(test)) : []];
+		const entered = (id) => this.coverage.tests.get(id) || [];
+		const near = new Set(
+			ids.filter((_, at) => !around || functions[at] === around).flatMap(entered)
+		);
+		if (around && !this.coverage.loading.has(ids[functions.indexOf(around)]))
+			return [[...near], []];
+		return [[...near], this.coverage.all.filter((test) => !near.has(test))];
 	}
 
 	/** The tests whose process computes a static value entering a mutant's function: no batch asks them. */
@@ -209,7 +207,7 @@ class AhkLane {
 
 	/** Measures, without a mutant, which tests of a stage pass here together. */
 	baseline(worker, stage) {
-		const key = stage.map(({ file, test }) => `${file}\t${test}`).join('\n');
+		const key = JSON.stringify(stage.map(({ file, test }) => [file, test]));
 		if (!this.baselines.has(key)) {
 			const run = this.launch(worker, stage, { limitMs: BASELINE_LIMIT_MS });
 			this.baselines.set(

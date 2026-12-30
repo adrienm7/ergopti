@@ -15,6 +15,14 @@ _FRD_Folder() {
 	return Folder
 }
 
+; A path no other write of the test has: FileAppend would add a second document to
+; a file already there, and a drawn number does come twice.
+_FRD_NewPath(Folder, Prefix) {
+	static Serial := 0
+	Serial += 1
+	return Folder . "\" . Prefix . Serial . ".json"
+}
+
 _FRD_Shared() {
 	global _SharedDir
 	return _SharedDir . "\diagnostics\data\field_run_protocol.json"
@@ -24,7 +32,7 @@ _FRD_Shared() {
 _FRD_Load(Folder, Change) {
 	Spec := JsonParse(FSReadUtf8Exact(_FRD_Shared()))
 	Change.Call(Spec)
-	Path := Folder . "\p" . Random(1000, 999999) . ".json"
+	Path := _FRD_NewPath(Folder, "p")
 	FileAppend(FieldRun_Json(Spec), Path, "UTF-8-RAW")
 	return FieldRun_LoadProtocol(Path)
 }
@@ -84,7 +92,7 @@ _FRD_Remove(List, Value) {
 
 ; Loads a steps file of the given text against one runner named "ok".
 _FRD_Steps(Folder, Text) {
-	Path := Folder . "\s" . Random(1000, 999999) . ".json"
+	Path := _FRD_NewPath(Folder, "s")
 	FileAppend(Text, Path, "UTF-8-RAW")
 	return FieldRun_LoadSteps(Path, FieldRun_LoadProtocol(_FRD_Shared()), Map("ok", (*) => 0))
 }

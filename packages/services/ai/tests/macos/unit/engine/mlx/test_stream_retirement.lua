@@ -26,7 +26,7 @@ local OWNED = {
 	"menu.engine.manifest_reader", "core.text.engine.toml.reader", "core.fs.adapters.storage",
 	"core.fs.engine.dir", "hotstrings.engine.catalogue.personal_files", "settings.engine.publication.defaults", "lfs",
 	"core.text.engine.utils_core", "core.lifecycle.engine.compat.utf8", "core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.bom",
-	"core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.reader", "core.text.engine.toml_codec.record_scanner",
+	"core.text.engine.toml_codec.damaged_line", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.reader", "core.text.engine.toml_codec.record_scanner",
 }
 
 local function with_stream(scenario)

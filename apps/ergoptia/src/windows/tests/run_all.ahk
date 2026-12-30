@@ -1539,7 +1539,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_actions.ahk
 #Include unit/menu/builder/test_menu_actions_starter_text.ahk
 #Include unit/menu/builder/test_menu_actions_refusals.ahk
-#Include unit/menu/builder/test_menu_actions_child.ahk
+#Include unit/menu/builder/children/test_menu_actions_child.ahk
 #Include unit/menu/builder/test_menu_command_rows.ahk
 #Include unit/menu/engine/test_menu_init_ai_overrides.ahk
 #Include unit/menu/builder/test_menu_init_stages.ahk
@@ -1549,6 +1549,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_init_about_rows.ahk
 #Include unit/menu/builder/test_menu_init_hotstrings.ahk
 #Include unit/menu/builder/test_menu_init_layout.ahk
+#Include unit/menu/builder/children/test_menu_init_child.ahk
 #Include unit/menu/builder/test_menu_engine_rows.ahk
 #Include unit/menu/builder/test_menu_engine_live_routes.ahk
 #Include unit/menu/builder/test_menu_engine_language_titles.ahk
@@ -1558,13 +1559,17 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_engine_unknown_neutral.ahk
 #Include unit/menu/builder/test_menu_engine_feature_items.ahk
 #Include unit/menu/builder/test_menu_engine_toggle_labels.ahk
+#Include unit/menu/builder/children/test_menu_engine_child.ahk
 #Include unit/menu/builder/test_menu_tray_globals.ahk
+#Include unit/menu/builder/children/test_tray_menu_child.ahk
 #Include unit/menu/builder/test_menu_submenus_rows.ahk
+#Include unit/menu/builder/children/test_menu_submenus_child.ahk
 #Include unit/menu/builder/test_menu_rebuild_rows.ahk
 #Include unit/menu/builder/test_menu_rebuild_publication.ahk
 #Include unit/menu/builder/test_menu_rebuild_failures.ahk
 #Include unit/menu/builder/test_menu_rebuild_boot_projections.ahk
 #Include unit/menu/builder/test_menu_rebuild_live_generations.ahk
+#Include unit/menu/builder/children/test_menu_rebuild_child.ahk
 #Include unit/menu/engine/test_menu_counts_boundaries.ahk
 #Include unit/menu/engine/test_population_pure_behaviour.ahk
 #Include unit/menu/engine/test_manifest_menu_primitives_behaviour.ahk
@@ -2642,6 +2647,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/steps/test_toml_editing_steps.ahk
 #Include unit/core/text/toml/steps/test_toml_exact_reading.ahk
 #Include unit/core/text/toml/steps/test_toml_reading_steps.ahk
+#Include unit/core/text/toml/steps/test_toml_reader_alone.ahk
 #Include unit/core/ui/pages/test_page_look_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_life_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_steps.ahk
@@ -2670,6 +2676,23 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/steps/test_layered_window_receipts.ahk
 #Include unit/core/ui/windows/steps/test_new_frame_pixels.ahk
 #Include unit/core/text/toml/steps/test_config_guards.ahk
+#Include unit/core/text/toml/edges/test_unreadable_names_and_lines.ahk
+#Include unit/core/text/toml/edges/test_document_edges.ahk
+#Include unit/core/text/toml/edges/test_setting_owner_edges.ahk
+#Include unit/core/text/toml/edges/test_snapshot_edges.ahk
+#Include unit/core/text/toml/edges/test_one_line_texts.ahk
+#Include unit/core/text/toml/edges/test_hotstring_file_edges.ahk
+#Include unit/core/text/toml/edges/test_flat_file_edges.ahk
+#Include unit/core/text/toml/edges/test_odd_texts.ahk
+#Include unit/core/text/toml/edges/test_saved_rows.ahk
+#Include unit/core/text/toml/edges/test_kept_source_edges.ahk
+#Include unit/core/text/edges/test_json_member_runs.ahk
+#Include unit/core/fs/edges/test_write_receipt_size.ahk
+#Include unit/core/fs/edges/test_app_folder_places.ahk
+#Include unit/core/fs/edges/test_kept_stage_times.ahk
+#Include unit/core/fs/edges/test_same_texts_and_flushes.ahk
+#Include unit/core/fs/edges/test_same_length_damage.ahk
+#Include unit/core/fs/edges/test_folder_close_raises.ahk
 #Include unit/core/lifecycle/engine/reload/test_handoff_owners.ahk
 
 ; The tests the modules of packages/ keep in their own folder.
