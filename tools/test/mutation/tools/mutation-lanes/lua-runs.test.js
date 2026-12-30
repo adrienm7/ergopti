@@ -161,6 +161,26 @@ test('each run has temporary files of its own, and none stays', { skip }, () =>
 	})
 );
 
+test('what a run printed is read whole, however many end together', { skip }, async () => {
+	const TOGETHER = 80;
+	const ended = await Promise.all(
+		Array.from({ length: TOGETHER }, (_, index) =>
+			run('luajit', ['-e', `io.write("end ${index}") os.exit(1)`], { timeoutMs: 60000 })
+		)
+	);
+	assert.deepEqual(
+		ended.map(({ output }) => output),
+		ended.map((_, index) => `end ${index}`)
+	);
+});
+
+test('a child that left the group of an ended run does not hold it', { skip }, async () => {
+	const started = Date.now();
+	const ended = await run('sh', ['-c', 'setsid sleep 20 & echo told'], { timeoutMs: 60000 });
+	assert.deepEqual(ended, { status: 0, timedOut: false, output: 'told\n' });
+	assert.ok(Date.now() - started < 15000);
+});
+
 test('the runs of a mutant hold one file, then two, then four', { skip }, () => {
 	const tests = Object.fromEntries(
 		Array.from({ length: 17 }, (_, index) => [`test_${index + 10}`, ''])
