@@ -197,8 +197,9 @@
 		color: var(--ink);
 		cursor: pointer;
 		font: inherit;
-		min-block-size: var(--target);
-		min-inline-size: var(--target);
+		/* As tall as the page's other buttons. */
+		min-block-size: 3rem;
+		min-inline-size: 3rem;
 		padding: 0.25rem 0.75rem;
 	}
 

@@ -144,7 +144,9 @@ function board({ list: hasList = false, buttons = 'hidden', source = true } = {}
 		buttons,
 		source
 	});
-	const document = new Element('document', { activeElement: null }).on('.board', figure);
+	const document = new Element('document', { activeElement: null })
+		.on('.board', figure)
+		.on('.board[data-source]', ...(source ? [figure] : []));
 	TreeElement.prototype.focus = function () {
 		document.activeElement = this;
 	};
@@ -200,7 +202,7 @@ function board({ list: hasList = false, buttons = 'hidden', source = true } = {}
 
 /** A key goes down under a finger and stays seen for a tap, whatever it does. */
 async function everyKeyGoesDown() {
-	const { keys, window, timers, requests } = board({ source: false });
+	const { keys, window, timers, requests } = board();
 	const [letter] = keys(undefined);
 	await letter.children[0].dispatch('pointerdown');
 	assert.ok(letter.classList.contains('is-down'), 'the key under its letter goes down');
@@ -210,8 +212,26 @@ async function everyKeyGoesDown() {
 	assert.ok(timers[0].delay > 50);
 	timers[0].task();
 	assert.ok(!letter.classList.contains('is-down'));
-	assert.equal(window.listeners.length, 0, 'nothing is left listening');
-	assert.equal(requests.length, 0, 'a picture asks for no layer');
+	assert.deepEqual(
+		window.listeners.filter(({ type }) => type.startsWith('pointer')),
+		[],
+		'nothing is left listening'
+	);
+	assert.equal(requests.length, 0, 'a key that types asks for no layer');
+}
+
+/** A figure that explains one layer stays a picture: a key that goes down would promise more. */
+async function picturesStayStill() {
+	const { box, window, requests } = board({ source: false });
+	const keys = box().querySelectorAll('.keyviz-key');
+	assert.ok(keys.length > 1);
+	for (const key of keys) {
+		await key.children[0].dispatch('pointerdown');
+		await key.children[0].dispatch('click');
+		assert.ok(!key.classList.contains('is-down'));
+		assert.equal(key.getAttribute('tabindex'), null);
+	}
+	assert.deepEqual([requests, window.listeners], [[], []]);
 }
 
 /** Shift lights both Shifts and goes back; with AltGr it opens the third layer. */
@@ -405,6 +425,7 @@ async function failuresKeepTheLast() {
 }
 
 check(async () => {
+	await picturesStayStill();
 	await everyKeyGoesDown();
 	await modifiersStayOn();
 	await deadKeysOpen();
