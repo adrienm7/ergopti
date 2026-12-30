@@ -43,6 +43,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Restore the browsers' Ubuntu archives
+        uses: ./.github/actions/restore-browser-archives
+
       - name: Install Chromium
         timeout-minutes: 30
         run: node tools/ci/runner/install-playwright.cjs chromium

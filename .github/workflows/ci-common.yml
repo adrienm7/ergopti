@@ -248,56 +248,23 @@ jobs:
 
       - run: npm ci
 
-      # The browsers' 114 MB of Ubuntu archives outlasted a 20-minute install on
-      # the slow Azure mirror three runs in a row (2026-11-05). Like the Linux
-      # rows, this job keeps the archives it fetched, completed ones included
-      # when the install stops, and reuses a file only when it matches the
-      # signed index (tools/ci/runner/ubuntu_apt.py).
-      - name: Create the Ubuntu archive cache directory
-        run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /var/cache/ergopti-ubuntu-apt-debs
+      - name: Restore the browsers' Ubuntu archives
+        id: browser-archives
+        uses: ./.github/actions/restore-browser-archives
 
-      - name: Restore the Ubuntu archive cache
-        id: ubuntu-apt-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: /var/cache/ergopti-ubuntu-apt-debs/used
-          key: ubuntu-apt-debs-shared-ui-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
-          restore-keys: ubuntu-apt-debs-shared-ui-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Prepare the Ubuntu archive cache
-        run: |
-          set -euo pipefail
-          cache=/var/cache/ergopti-ubuntu-apt-debs
-          mkdir -p "$cache/used"
-          mv "$cache/used" "$cache/restored"
-          mkdir "$cache/used"
-          echo "restored archives: $(find "$cache/restored" -maxdepth 1 -name '*.deb' | wc -l)"
-
-      # Usually 3 minutes. The native download and the browser download each
-      # retry three times with a 10-minute deadline per attempt, resuming what
-      # the previous attempt fetched; this bound ends a run that never recovers.
+      # Usually 3 minutes. The native download retries on another mirror and the
+      # browser download three times, each resuming what the previous attempt
+      # fetched; this bound ends a run that never recovers.
       - name: Install shared UI browsers
         timeout-minutes: 30
         run: node tools/ci/runner/install-playwright.cjs chromium webkit
 
       # Saved even when the install failed, so the next run resumes the download
-      - name: Name the used Ubuntu archive set
-        id: ubuntu-apt-used
+      - name: Keep the browsers' Ubuntu archives
         if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          used=/var/cache/ergopti-ubuntu-apt-debs/used
-          count="$(find "$used" -maxdepth 1 -name '*.deb' | wc -l)"
-          digest="$(find "$used" -maxdepth 1 -name '*.deb' -printf '%f %s\n' | sort | sha256sum | cut -c1-16)"
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          echo "key=ubuntu-apt-debs-shared-ui-${{ runner.os }}-${{ runner.arch }}-$digest" >> "$GITHUB_OUTPUT"
-
-      - name: Save the Ubuntu archive cache
-        if: ${{ !cancelled() && steps.ubuntu-apt-used.outputs.count != '0' && steps.ubuntu-apt-used.outputs.key != steps.ubuntu-apt-cache.outputs.cache-matched-key }}
-        uses: actions/cache/save@v4
+        uses: ./.github/actions/save-browser-archives
         with:
-          path: /var/cache/ergopti-ubuntu-apt-debs/used
-          key: ${{ steps.ubuntu-apt-used.outputs.key }}
+          matched_key: ${{ steps.browser-archives.outputs.matched_key }}
 
       - name: Test shared hotstring editor rendering
         run: npm run test:browser:hotstring-editor
@@ -445,6 +412,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Restore the browsers' Ubuntu archives
+        uses: ./.github/actions/restore-browser-archives
+
       # Usually under a minute. The browser download retries three times with
       # a 10-minute deadline per attempt; this bound ends a run that never
       # recovers.
@@ -574,6 +544,9 @@ jobs:
         id: site-plan
         run: node tools/ci/scope/site-matrix.cjs admit
 
+      - name: Restore the browsers' Ubuntu archives
+        uses: ./.github/actions/restore-browser-archives
+
       - name: Install the accessibility scan browser
         timeout-minutes: 30
         run: node tools/ci/runner/install-playwright.cjs chromium
@@ -639,9 +612,20 @@ jobs:
         id: site-plan
         run: node tools/ci/scope/site-matrix.cjs admit
 
+      - name: Restore the browsers' Ubuntu archives
+        id: browser-archives
+        uses: ./.github/actions/restore-browser-archives
+
       - name: Install production site browsers
         timeout-minutes: 30
         run: node tools/ci/runner/install-playwright.cjs chromium webkit
+
+      # Saved even when the install failed, so the next run resumes the download
+      - name: Keep the browsers' Ubuntu archives
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/save-browser-archives
+        with:
+          matched_key: ${{ steps.browser-archives.outputs.matched_key }}
 
       - name: Receive exact production site
         uses: actions/download-artifact@v4
@@ -695,6 +679,9 @@ jobs:
           cache: 'npm'
 
       - run: npm ci
+
+      - name: Restore the browsers' Ubuntu archives
+        uses: ./.github/actions/restore-browser-archives
 
       - name: Install the visual geometry browser
         timeout-minutes: 30
