@@ -283,8 +283,8 @@ test('each written file is reported and the values are counted', (t) => {
 	const repo = generate(t);
 	for (const file of Object.values(OUT))
 		assert.ok(repo.result.stdout.includes(`wrote ${file}\n`), file);
-	// 20 groups of one value and app with two.
-	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 23 value\(s\) in 7 group\(s\)\./);
+	// One value per group and per product, and app with two.
+	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 24 value\(s\) in 7 group\(s\)\./);
 });
 
 // ===========================
