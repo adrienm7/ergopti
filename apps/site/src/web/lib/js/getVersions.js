@@ -21,61 +21,57 @@ export function getLatestVersion(name, versionPrefix = null) {
 
 export function getFilteredFileVersions(name, versionPrefix = null) {
 	let files;
-	// On ne peut pas utiliser de variable path dans import.meta.glob, donc on doit utiliser des conditions
+	// On ne peut pas utiliser de variable path dans import.meta.glob, donc on doit utiliser des conditions.
+	// Un chemin commence par ~ et un identifiant de manifest/paths.json (alias de vite.config.js).
 
 	switch (name) {
 		case 'kbdedit_exe':
-			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/windows/*.exe', {
+			files = import.meta.glob('~layouts.windows_installers/*.exe', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'kbdedit_kbe':
-			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/windows/*.kbe', {
+			files = import.meta.glob('~layouts.windows_installers/*.kbe', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'macos_keylayout':
-			files = import.meta.glob(
-				'/packages/layout/layouts/catalog/platforms/macos/bundles/zipped_bundles/*.zip',
-				{
-					query: '?url',
-					import: 'default'
-				}
-			);
+			files = import.meta.glob('~layouts.macos_bundles/zipped_bundles/*.zip', {
+				query: '?url',
+				import: 'default'
+			});
 			break;
 		case 'autohotkey':
-			files = import.meta.glob('/apps/ergoptia/src/windows/*.ahk', {
+			files = import.meta.glob('~ergoptia.windows/*.ahk', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'autohotkey_exe':
-			files = import.meta.glob('/apps/ergoptia/src/windows/compiled/*.exe', {
+			files = import.meta.glob('~ergoptia.windows/compiled/*.exe', {
 				query: '?url',
 				import: 'default'
 			});
 			break;
 		case 'kla_iso':
-			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_iso/*.json');
+			files = import.meta.glob('~layouts.web/kla_iso/*.json');
 			break;
 		case 'kla_iso_plus':
-			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_iso/*+.json');
+			files = import.meta.glob('~layouts.web/kla_iso/*+.json');
 			break;
 		case 'kla_ergodox':
-			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_ergodox/*.json');
+			files = import.meta.glob('~layouts.web/kla_ergodox/*.json');
 			break;
 		case 'kalamine_1dk':
-			files = import.meta.glob('/packages/layout/layouts/docs/history/kalamine/1dk/*.toml');
+			files = import.meta.glob('~layouts.kalamine/1dk/*.toml');
 			break;
 		case 'kalamine_analyse':
-			files = import.meta.glob(
-				'/packages/layout/layouts/docs/history/kalamine/standard/*_analyse.toml'
-			);
+			files = import.meta.glob('~layouts.kalamine/standard/*_analyse.toml');
 			break;
 		case 'kalamine_standard':
-			files = import.meta.glob('/packages/layout/layouts/docs/history/kalamine/standard/*.toml', {
+			files = import.meta.glob('~layouts.kalamine/standard/*.toml', {
 				query: '?url',
 				import: 'default'
 			});
@@ -84,7 +80,7 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			);
 			break;
 		default:
-			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_ergodox/*.json'); // Valeur par défaut
+			files = import.meta.glob('~layouts.web/kla_ergodox/*.json'); // Valeur par défaut
 			break;
 	}
 

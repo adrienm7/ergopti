@@ -1,8 +1,13 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import adapter from '@sveltejs/adapter-static';
 import repoPaths from '#paths';
+
+const { PATH_ALIASES } = createRequire(import.meta.url)(
+	repoPaths.abs('tools.lib', 'path-aliases.cjs')
+);
 
 // Allow overriding the base path at build time via the BASE_PATH environment variable.
 // Useful when deploying the site under a subpath like /dev/ on GitHub Pages.
@@ -13,6 +18,7 @@ const legal = JSON.parse(readFileSync(repoPaths.abs('site', 'content/legal/facts
 const UNPUBLISHED = legal.reviewed ? [] : ['/(site)/[[lang=language]]/legal/[page]'];
 
 const config = {
+	resolve: { alias: PATH_ALIASES },
 	plugins: [
 		enhancedImages(), // must come before the SvelteKit plugin
 		sveltekit({

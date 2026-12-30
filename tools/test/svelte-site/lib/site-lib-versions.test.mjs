@@ -11,9 +11,11 @@
  */
 
 import assert from 'node:assert/strict';
+import path from 'node:path';
 
 import { load, run, test } from '../support/site-lib-loader.mjs';
 import repoPaths from '../../../lib/repo-paths.cjs';
+import aliases from '../../../lib/path-aliases.cjs';
 
 const versions = await load('js/getVersions.js');
 
@@ -30,21 +32,20 @@ function glob(files) {
 }
 
 const URLS = { query: '?url', import: 'default' };
-const CATALOG = '/packages/layout/layouts/catalog/platforms';
-const HISTORY = '/packages/layout/layouts/docs/history/kalamine';
+// Written by path id, which Vite resolves through the aliases of vite.config.js.
 const PATTERNS = {
-	kbdedit_exe: [`${CATALOG}/windows/*.exe`, URLS],
-	kbdedit_kbe: [`${CATALOG}/windows/*.kbe`, URLS],
-	macos_keylayout: [`${CATALOG}/macos/bundles/zipped_bundles/*.zip`, URLS],
-	autohotkey: [`/${repoPaths.rel('ergoptia.windows')}/*.ahk`, URLS],
-	autohotkey_exe: [`/${repoPaths.rel('ergoptia.windows')}/compiled/*.exe`, URLS],
-	kla_iso: [`${CATALOG}/web/kla_iso/*.json`],
-	kla_iso_plus: [`${CATALOG}/web/kla_iso/*+.json`],
-	kla_ergodox: [`${CATALOG}/web/kla_ergodox/*.json`],
-	kalamine_1dk: [`${HISTORY}/1dk/*.toml`],
-	kalamine_analyse: [`${HISTORY}/standard/*_analyse.toml`],
-	kalamine_standard: [`${HISTORY}/standard/*.toml`, URLS],
-	anything_else: [`${CATALOG}/web/kla_ergodox/*.json`]
+	kbdedit_exe: ['~layouts.windows_installers/*.exe', URLS],
+	kbdedit_kbe: ['~layouts.windows_installers/*.kbe', URLS],
+	macos_keylayout: ['~layouts.macos_bundles/zipped_bundles/*.zip', URLS],
+	autohotkey: ['~ergoptia.windows/*.ahk', URLS],
+	autohotkey_exe: ['~ergoptia.windows/compiled/*.exe', URLS],
+	kla_iso: ['~layouts.web/kla_iso/*.json'],
+	kla_iso_plus: ['~layouts.web/kla_iso/*+.json'],
+	kla_ergodox: ['~layouts.web/kla_ergodox/*.json'],
+	kalamine_1dk: ['~layouts.kalamine/1dk/*.toml'],
+	kalamine_analyse: ['~layouts.kalamine/standard/*_analyse.toml'],
+	kalamine_standard: ['~layouts.kalamine/standard/*.toml', URLS],
+	anything_else: ['~layouts.web/kla_ergodox/*.json']
 };
 
 test('each name lists its own folder', () => {
@@ -52,6 +53,16 @@ test('each name lists its own folder', () => {
 		const calls = glob(['x_v1.2.3.bin']);
 		assert.deepEqual(versions.getFilteredFileVersions(name), ['1.2.3'], name);
 		assert.deepEqual(calls, [call], name);
+	}
+});
+
+test('every pattern starts with an id the site build resolves to a folder', () => {
+	for (const [pattern] of Object.values(PATTERNS)) {
+		const alias = aliases.PATH_ALIASES.filter(({ find }) => find.test(pattern));
+		assert.equal(alias.length, 1, pattern);
+		const folder = path.dirname(pattern.replace(alias[0].find, alias[0].replacement));
+		assert.ok(folder.startsWith(repoPaths.REPO_ROOT.replaceAll('\\', '/')), folder);
+		assert.ok(!folder.includes('~'), folder);
 	}
 });
 
