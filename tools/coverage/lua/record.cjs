@@ -194,7 +194,7 @@ async function record({ driver, files, jobs = hostJobs() } = {}) {
 		}
 		return { ran: readRows(folder), red, logs };
 	} finally {
-		for (const made of [folder, build]) fs.rmSync(made, { recursive: true, force: true });
+		for (const made of [folder, build]) fs.rmSync(made, { recursive: true });
 	}
 }
 

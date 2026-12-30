@@ -105,7 +105,7 @@ function modelRegistry(name, mode = 'ok') {
 
 /** The class the AHK owner reads a pull failure as, from its own table. */
 function pullErrorClass(text) {
-	const source = fs.readFileSync(BOOTSTRAP_SOURCE, 'utf8').replace(/\r\n/g, '\n');
+	const source = fs.readFileSync(BOOTSTRAP_SOURCE, 'utf8');
 	const table = /global LLM_OLLAMA_PULL_ERROR_CLASSES := \[(.*?)\n?\]\n/s.exec(source);
 	assert.ok(table, 'the bootstrap names its pull error classes');
 	for (const [, needle, name] of table[1].matchAll(/\["([^"]+)", "([a-z_]+)"\]/g))

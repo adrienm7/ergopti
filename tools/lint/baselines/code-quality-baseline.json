@@ -2,9 +2,9 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4064,
-		"total": 17452,
+		"total": 17451,
 		"complex_function": 2991,
-		"dead_export": 375,
+		"dead_export": 374,
 		"long_function": 4868,
 		"duplicate_block": 3289,
 		"long_file": 5622,
@@ -13768,7 +13768,6 @@
 			"long_function": 1
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {

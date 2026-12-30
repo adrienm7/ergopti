@@ -32,10 +32,9 @@ function readByFile(kept) {
 
 /** Writes what a kept file holds, by repository path. */
 function writeByFile(kept, files) {
+	const byName = new Map(Object.entries(files).map(([file, value]) => [shorten(file), value]));
 	const named = Object.fromEntries(
-		Object.entries(files)
-			.map(([file, value]) => [shorten(file), value])
-			.sort(([a], [b]) => (a < b ? -1 : 1))
+		[...byName.keys()].sort().map((name) => [name, byName.get(name)])
 	);
 	fs.writeFileSync(kept, `${JSON.stringify({ files: named }, null, '\t')}\n`);
 }

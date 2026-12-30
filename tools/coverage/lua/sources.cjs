@@ -34,7 +34,7 @@ const TREES = {
 	common: `${rel('ergoptia.shared')}/`
 };
 const NOT_MEASURED = /\/(?:tests|vendor)\//;
-const LISTING_BYTES = 1024 * 1024 * 1024;
+const LISTING_BYTES = 1024 ** 3;
 
 const COMPARISONS = /^(?:EQ|LT|LE|EQK|EQI|LTI|LEI|GTI|GEI|TEST|TESTSET)$/;
 const ENDS = /^(?:RETURN|RETURN0|RETURN1|TAILCALL)$/;
@@ -55,16 +55,15 @@ function measuredSources() {
 			if (!byFile.has(file)) byFile.set(file, []);
 			byFile.get(file).push({ path: copy, drivers: tree === 'common' ? DRIVERS : [tree] });
 		}
-	return [...byFile]
-		.map(([file, copies]) => {
-			// A check may run the file people edit instead of a driver's copy.
-			const drivers = DRIVERS.filter((driver) =>
-				copies.some((copy) => copy.drivers.includes(driver))
-			);
-			const itself = copies.some((copy) => copy.path === file) ? [] : [{ path: file, drivers }];
-			return { file, copies: [...copies, ...itself] };
-		})
-		.sort((a, b) => (a.file < b.file ? -1 : 1));
+	return [...byFile.keys()].sort().map((file) => {
+		const copies = byFile.get(file);
+		// A check may run the file people edit instead of a driver's copy.
+		const drivers = DRIVERS.filter((driver) =>
+			copies.some((copy) => copy.drivers.includes(driver))
+		);
+		const itself = copies.some((copy) => copy.path === file) ? [] : [{ path: file, drivers }];
+		return { file, copies: [...copies, ...itself] };
+	});
 }
 
 /** Runs a listing command, or fails with what it said. */
@@ -166,7 +165,7 @@ function codeOf(driver, files) {
 		fs.writeFileSync(list, `${files.join('\n')}\n`);
 		return readLuajitListing(listing('luajit', [path.join(__dirname, 'luajit_code.lua'), list]));
 	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 }
 
