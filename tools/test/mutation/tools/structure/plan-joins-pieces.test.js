@@ -45,6 +45,7 @@ table(test, open, [
 		"f('linux', 'oo', 'a.lua')",
 		"join: f('linux', 'oo', 'a.lua' => f('linux', 'nn', 'deep', 'a.lua' (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)"
 	],
+	['a page joins no path', '{docs}/x.md', "f('linux', 'oo', 'a.lua')"],
 	['a tree alone needs nothing', JS, "f('linux', x)"],
 	[
 		'the pieces of a shared resolver',
