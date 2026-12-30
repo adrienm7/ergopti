@@ -1655,7 +1655,9 @@ public class Clavier
 		if (w == null) return false;
 		changing();
 		words.lift();
-		if (!w.around(getCurrentInputConnection())) return false;
+		InputConnection c = getCurrentInputConnection();
+		// The application may close its field while its text is still selected.
+		if (c == null || !w.around(c)) return false;
 		done();
 		return true;
 	}
