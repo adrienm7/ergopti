@@ -6,6 +6,7 @@
 			"mutate": ["{ergoptia.linux}/hotstrings/ui/**/*.lua"],
 			"tests": [
 				"{hotstrings}/tests/linux/unit/ui/*.lua",
+				"{hotstrings}/tests/linux/unit/ui/hotstring_editor/*.lua",
 				"{hotstrings}/tests/linux/unit/ui/hotstring_windows/*.lua",
 				"{hotstrings}/tests/linux/unit/ui/personal_info_editor/*.lua",
 				"{hotstrings}/tests/linux/unit/engine/menu/*.lua",

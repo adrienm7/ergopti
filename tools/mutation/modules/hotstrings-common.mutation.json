@@ -9,6 +9,9 @@
 			],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/hotstrings/**",
+				"{hotstrings}/tests/linux/unit/**/*.lua",
+				"!{hotstrings}/tests/linux/unit/engine/menu/*",
+				"!{hotstrings}/tests/linux/unit/ui/**",
 				"{ergoptia.linux}/tests/unit/core/lifecycle/test_shared_module_contracts.lua"
 			]
 		},
@@ -20,6 +23,8 @@
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/hotstrings/**",
+				"{hotstrings}/tests/macos/unit/**/*.lua",
+				"!{hotstrings}/tests/macos/unit/ui/**",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/shared_modules/test_contracts.lua"
 			]
 		},
