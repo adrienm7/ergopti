@@ -52,6 +52,7 @@ test('a function cut before its end is none', () => {
 	assert.deepEqual(read('F() {', '\tG(1)'), []);
 	assert.deepEqual(read('F(A, [B'), []);
 	assert.deepEqual(read('{', 'F(A'), []);
+	assert.deepEqual(read('{', '}', 'F(A'), [], 'the block before it is not its body');
 	assert.deepEqual(read('F() =>'), []);
 	assert.deepEqual(read('F() => G(1'), []);
 });

@@ -621,6 +621,22 @@
 			"replacement": "''",
 			"occurrence": 1,
 			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools}/mutation/ahk-process.cjs",
+			"source": "const POLL_MS = 40;",
+			"original": "40",
+			"replacement": "41",
+			"occurrence": 1,
+			"reason": "It only sets how often a running script is looked at: each look reads the same files and asks the same questions, so a script ends, or is stopped, one millisecond later at most and with the same answer."
+		},
+		{
+			"file": "{tools}/mutation/ahk-syntax.cjs",
+			"source": "const NONE = -1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "It stands for « no such token »: every reader compares it with NONE itself, or asks a token list for the item at it or just after it, and no list holds an item at -2 or at -1."
 		}
 	]
 }
