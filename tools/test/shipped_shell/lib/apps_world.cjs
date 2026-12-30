@@ -15,14 +15,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { REPO_ROOT } = require('../../../lib/repo-paths.cjs');
+const { abs } = require('../../../lib/repo-paths.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { movedText, openStandIns } = require('./moved_script.cjs');
 const { filesBelow } = require('./planted_files.cjs');
 
 process.umask(0o022);
 
-const APPS = path.join(REPO_ROOT, 'packages', 'features', 'apps', 'src', 'macos');
+const APPS = abs('apps.package', 'src', 'macos');
 const REGISTER = /\/System\/Library\/Frameworks\/CoreServices\.framework\/[\w./]*\/lsregister/g;
 /** The images of an icon, and the size each is made at. */
 const ICONS = {

@@ -18,6 +18,7 @@ const path = require('node:path');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { plain, plantXkb } = require('./lib/xkb_world.cjs');
+const { PLUS } = require('./lib/product_names.cjs');
 
 linuxOnly('XKB Installer Arguments');
 
@@ -28,7 +29,7 @@ const USAGE = `Usage : bash install.sh [options]
 
   --installation-method clean|legacy   force la méthode (sinon détection)
   --version vX_Y_Z                     version de la disposition (ex. v2_2_1)
-  --variant ergopti|ergopti_plus       variante
+  --variant ergopti|${PLUS}       variante
   --ansi                               clavier physique ANSI
   --yes                                aucune question (requiert --version et --variant)
   --offline                            fichiers locaux uniquement : aucun téléchargement ni paquet
@@ -74,7 +75,7 @@ function usage() {
 	refused(['--variant'], '--variant requiert une valeur');
 	refused(['--version', '2_2_1'], 'Version invalide : 2_2_1');
 	refused(['--version', 'v2/../x'], 'Version invalide : v2/../x');
-	refused(['--variant', 'other'], 'Variante invalide : other (ergopti|ergopti_plus)');
+	refused(['--variant', 'other'], `Variante invalide : other (ergopti|${PLUS})`);
 	refused(['--python'], "--python requiert le chemin absolu d'un exécutable : ");
 	refused(['--python', 'python3'], "--python requiert le chemin absolu d'un exécutable : python3");
 	refused(['--python', '/absent'], "--python requiert le chemin absolu d'un exécutable : /absent");

@@ -18,6 +18,7 @@ const path = require('node:path');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { IDENTIFIER, icon, plantApp } = require('./lib/apps_world.cjs');
+const { REVERSE_DNS } = require('./lib/product_names.cjs');
 
 linuxOnly('App Cloner Shortcuts');
 
@@ -47,7 +48,7 @@ function shortcuts() {
 			'Contents/Resources/icon.icns'
 		]);
 		const plist = fs.readFileSync(path.join(made, 'Contents', 'Info.plist'), 'utf8');
-		assert.equal(value(plist, 'CFBundleIdentifier'), `fr.ergopti.shortcut.${IDENTIFIER}`);
+		assert.equal(value(plist, 'CFBundleIdentifier'), `${REVERSE_DNS}.shortcut.${IDENTIFIER}`);
 		for (const key of ['CFBundleName', 'CFBundleDisplayName'])
 			assert.equal(value(plist, key), 'My Folder');
 		const launcher = path.join(made, 'Contents', 'MacOS', 'open_target');
@@ -318,7 +319,7 @@ function functions() {
 		]);
 		assert.deepEqual(call(at, 'new_bundle_identifier clone'), [
 			0,
-			`fr.ergopti.clone.${IDENTIFIER}\n`,
+			`${REVERSE_DNS}.clone.${IDENTIFIER}\n`,
 			''
 		]);
 		assert.deepEqual(at.calls('uuidgen').length, 1);

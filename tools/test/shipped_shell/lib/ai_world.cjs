@@ -16,15 +16,16 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { REPO_ROOT } = require('../../../lib/repo-paths.cjs');
+const { abs } = require('../../../lib/repo-paths.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { movedText, openStandIns, quote } = require('./moved_script.cjs');
 const { filesBelow } = require('./planted_files.cjs');
+const { DISPLAY } = require('./product_names.cjs');
 
 process.umask(0o022);
 
-const PACKAGE = path.join(REPO_ROOT, 'packages', 'services', 'ai');
-const COMMON = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'common');
+const PACKAGE = abs('ai.package');
+const COMMON = abs('ergoptia.shared');
 const HAND = path.join(PACKAGE, 'src', 'macos', 'engine');
 const MADE = path.join(PACKAGE, '_generated', 'macos', 'engine');
 const SCRIPTS = {
@@ -38,7 +39,7 @@ const SCRIPTS = {
 	'ensure-mlx-deps.sh': HAND,
 	'ensure-mtplx-deps.sh': HAND
 };
-const SUPPORT = 'Library/Application Support/Ergoptia';
+const SUPPORT = `Library/Application Support/${DISPLAY}`;
 const PLAIN = '<dictionary> {\n}\n';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');

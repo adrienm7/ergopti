@@ -343,7 +343,7 @@ function origins() {
 		fs.rmSync(path.join(at.base, 'bundle', 'common', 'core', 'network'), { recursive: true });
 		const run = at.policy('set -e; . "$SCRIPT_DIR/network-retry.sh"; echo "$ROUTE_ORIGINS_FILE"');
 		assert.deepEqual([run.status, run.stderr], [0, '']);
-		assert.ok(run.stdout.endsWith('/../../../common/core/network/data/route_origins.json\n'));
+		assert.match(run.stdout, /(\/\.\.){3}\/common\/core\/network\/data\/route_origins\.json\n$/);
 		assert.equal(at.policy('route_origins_for_client uv').status, 1);
 	});
 }

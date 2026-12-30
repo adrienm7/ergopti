@@ -14,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { plantAi } = require('./ai_world.cjs');
+const { DISPLAY } = require('./product_names.cjs');
 
 const NAMES = ['http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY', 'all_proxy', 'ALL_PROXY'];
 const RELAY = 'http://relay.example:3128';
@@ -48,7 +49,7 @@ function plantPolicy(cases) {
 		return { status: run.status, given, said: run.stderr };
 	};
 	/** The launcher of the application, as it names itself to its scripts. */
-	at.launcher = (body = 'exit 0', place = 'Contents/MacOS/Ergoptia') => {
+	at.launcher = (body = 'exit 0', place = `Contents/MacOS/${DISPLAY}`) => {
 		const file = path.join(at.base, place);
 		plant(file, `#!/bin/bash\n${body}\n`);
 		fs.chmodSync(file, 0o755);

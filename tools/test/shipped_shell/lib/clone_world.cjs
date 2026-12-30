@@ -14,10 +14,12 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { abs } = require('../../../lib/repo-paths.cjs');
 const { IDENTIFIER, plantApp } = require('./apps_world.cjs');
+const { REVERSE_DNS } = require('./product_names.cjs');
 
 const ZSH = '/usr/bin/zsh';
-const IDENTITY = `fr.ergopti.clone.${IDENTIFIER}`;
+const IDENTITY = `${REVERSE_DNS}.clone.${IDENTIFIER}`;
 
 /** The managed Python: its helper is real, what draws and what touches the Dock is played. */
 const PYTHON = [
@@ -51,9 +53,14 @@ function plantClone(cases, { executable = 'Tool' } = {}) {
 	const { plant } = cases;
 	const at = plantApp(cases, 'App Cloner', ['clone_app.sh', 'reserve_bundle.sh']);
 	fs.copyFileSync(
-		path.join(
-			__dirname,
-			'../../../../packages/features/apps/src/macos/App Cloner.app/Contents/Resources/quote_launcher_values.py'
+		abs(
+			'apps.package',
+			'src',
+			'macos',
+			'App Cloner.app',
+			'Contents',
+			'Resources',
+			'quote_launcher_values.py'
 		),
 		path.join(at.resources, 'quote_launcher_values.py')
 	);

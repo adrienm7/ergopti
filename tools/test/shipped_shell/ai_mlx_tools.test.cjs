@@ -20,6 +20,7 @@ const { linuxOnly } = require('./lib/linux_only.cjs');
 const { sha256 } = require('./lib/ai_world.cjs');
 const { MARKERS, REQUEST, error, info, lines } = require('./lib/mlx_output.cjs');
 const { PACKAGES, plantVenv } = require('./lib/venv_world.cjs');
+const { DISPLAY } = require('./lib/product_names.cjs');
 
 linuxOnly('MLX Installer Tools');
 
@@ -271,7 +272,7 @@ function pythons() {
 /** An application that downloads as asked, on a Mac without a Python. */
 function plantLauncher({ python = false } = {}) {
 	const at = plantMlx();
-	const launcher = path.join(at.base, 'Ergoptia.app', 'Contents', 'MacOS', 'Ergoptia');
+	const launcher = path.join(at.base, `${DISPLAY}.app`, 'Contents', 'MacOS', DISPLAY);
 	plant(
 		launcher,
 		at.played(

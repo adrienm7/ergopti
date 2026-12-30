@@ -20,6 +20,7 @@ const { QUICK, plantInstaller, text, title } = require('./lib/install_world.cjs'
 const { record, refusals } = require('./lib/install_refusal.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { desktopExec, systemdExec } = require('./lib/uninstall_world.cjs');
+const { SLUG } = require('./lib/product_names.cjs');
 
 linuxOnly('Linux Install Admission');
 
@@ -73,7 +74,7 @@ function options() {
 			XDG_CONFIG_HOME: at.config
 		});
 		assert.equal(run.status, 0, run.stderr);
-		assert.ok(fs.existsSync(path.join(prefix, 'bin', 'ergoptia')));
+		assert.ok(fs.existsSync(path.join(prefix, 'bin', SLUG)));
 		assert.ok(!fs.existsSync(at.prefix));
 	});
 }
@@ -167,7 +168,7 @@ function prefixes() {
 		assert.equal(at.run(['--no-deps']).status, 0);
 		assert.equal(fs.statSync(real).mode & 0o777, 0o700);
 		assert.ok(
-			fs.readFileSync(at.service, 'utf8').includes(systemdExec(path.join(real, 'bin', 'ergoptia')))
+			fs.readFileSync(at.service, 'utf8').includes(systemdExec(path.join(real, 'bin', SLUG)))
 		);
 	});
 }

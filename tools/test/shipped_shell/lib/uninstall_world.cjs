@@ -19,13 +19,12 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const { appPath } = require('../../../lib/paths.cjs');
-const products = require('../../../lib/product/products.cjs');
+const { SLUG: APP } = require('./product_names.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { openStandIns, quote } = require('./moved_script.cjs');
 const { filesBelow } = require('./planted_files.cjs');
 
 const LINUX = appPath('linux');
-const APP = products.name('app', 'slug');
 const HELPERS = [
 	'startup/desktop_entry.sh',
 	'messages.sh',

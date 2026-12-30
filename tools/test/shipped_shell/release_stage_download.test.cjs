@@ -19,6 +19,7 @@ const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { quote } = require('./lib/moved_script.cjs');
 const { TIMEOUT_MS, URL, plantRelease, receipt } = require('./lib/release_stage_world.cjs');
+const { DISPLAY } = require('./lib/product_names.cjs');
 
 linuxOnly('Release Stage Download');
 
@@ -128,7 +129,7 @@ function admission() {
 	});
 	notAsked('no launcher is refused', () => ({ ERGOPTI_LAUNCHER_EXECUTABLE: undefined }));
 	notAsked('a launcher of another app is refused', (at) => {
-		const other = path.join(at.base, 'Ergoptia');
+		const other = path.join(at.base, DISPLAY);
 		fs.linkSync(at.launcher, other);
 		return { ERGOPTI_LAUNCHER_EXECUTABLE: other };
 	});

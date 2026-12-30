@@ -16,7 +16,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { COMMANDS, LIBRARIES, plantInstaller, text, title } = require('./install_world.cjs');
+const {
+	COMMANDS,
+	LIBRARIES,
+	REGISTRY,
+	plantInstaller,
+	text,
+	title
+} = require('./install_world.cjs');
 
 /** Each manager: the words before a package, and the package of each capability. */
 const DISTRIBUTIONS = {
@@ -169,9 +176,8 @@ function plantMachine(cases, name, lacking) {
 		'echo "$3:"; echo "  Installed: (none)"; echo "  Candidate: 3.0.13-0ubuntu3"'
 	);
 	at.lacks(...(lacking ?? sources(own).map(([capability]) => capability)));
-	const layouts = 'packages/layout/layouts/catalog/common';
-	fs.rmSync(path.join(at.driver, layouts, 'index.json'));
-	const LAST = `${text('layout_registry.not_found', at.driver, `${at.source}/../../../${layouts}`)}\n`;
+	fs.rmSync(path.join(at.driver, REGISTRY, 'index.json'));
+	const LAST = `${text('layout_registry.not_found', at.driver, `${at.source}/${'../'.repeat(3)}${REGISTRY}`)}\n`;
 	/** Runs the installer; `settled` says whether it got past the dependencies. */
 	at.settle = (args, env) => {
 		const run = at.run(args, env);

@@ -17,6 +17,7 @@ const path = require('node:path');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const {
+	PATHS_ENV,
 	CHOSEN,
 	CLEAN,
 	LEGACY,
@@ -27,6 +28,7 @@ const {
 	plantVersion,
 	plantXkb
 } = require('./lib/xkb_world.cjs');
+const { LAYOUT_PLUS, PLUS } = require('./lib/product_names.cjs');
 
 linuxOnly('XKB Installation Choices');
 
@@ -55,11 +57,11 @@ function choices() {
 			assert.ok(plain(run.stdout).includes(`   ➡️  Fichier : ${file}.xkb\n`));
 		});
 	takes('the standard form', CHOSEN, 'Ergopti_v2_2_1');
-	takes('the plus variant', choose('v2_2_1', 'ergopti_plus'), 'Ergopti_v2_2_1_plus');
+	takes('the plus variant', choose('v2_2_1', PLUS), 'Ergopti_v2_2_1_plus');
 	takes('the ANSI form', [...CHOSEN, '--ansi'], 'Ergopti_v2_2_1_ansi');
 	takes(
 		'the ANSI form of the plus variant',
-		[...choose('v2_9_0', 'ergopti_plus'), '--ansi'],
+		[...choose('v2_9_0', PLUS), '--ansi'],
 		'Ergopti_v2_9_0_plus_ansi'
 	);
 	takes('a name in capitals', CHOSEN, 'ERGOPTI_V2_2_1', (at) =>
@@ -94,8 +96,8 @@ function choices() {
 	refused(
 		'a variant that is not there is refused',
 		only(['']),
-		'Variante indisponible dans cette version : ergopti_plus',
-		choose('v2_2_1', 'ergopti_plus')
+		`Variante indisponible dans cette version : ${PLUS}`,
+		choose('v2_2_1', PLUS)
 	);
 	refused(
 		'the standard variant that is not there too',
@@ -135,7 +137,7 @@ function choiceSources() {
 		fs.renameSync(at.folder, path.join(checkout, 'code', 'installer'));
 		fs.renameSync(at.root, path.join(checkout, 'layouts'));
 		plant(
-			path.join(checkout, 'tools/lib/_generated/paths.env'),
+			path.join(checkout, PATHS_ENV),
 			'P_ERGOPTI_LINUX=layouts\nP_ERGOPTI_LINUX_XKB_INSTALLATION=elsewhere\n'
 		);
 		at.script = path.join(checkout, 'code', 'installer', 'install.sh');
@@ -156,7 +158,7 @@ function choiceSources() {
 			fs.mkdirSync(checkout);
 			fs.renameSync(at.folder, path.join(checkout, 'installer'));
 			fs.renameSync(at.root, path.join(checkout, 'layouts'));
-			plant(path.join(checkout, 'tools/lib/_generated/paths.env'), paths);
+			plant(path.join(checkout, PATHS_ENV), paths);
 			at.script = path.join(checkout, 'installer', 'install.sh');
 			const run = at.run([...CHOSEN, '--offline']);
 			assert.equal(run.status, 1);
@@ -178,7 +180,7 @@ function questions() {
 		assert.equal(run.status, 0, run.stdout);
 		const list = (call) => fs.readFileSync(`${at.env.FZF_LIST}.${call}`, 'utf8');
 		assert.equal(list(1), 'v2.10.0\nv2.9.0\nv2.2.1\n');
-		assert.equal(list(2), '1. Ergopti (standard)\n2. Ergopti+ (à utiliser avec Espanso)\n');
+		assert.equal(list(2), `1. Ergopti (standard)\n2. ${LAYOUT_PLUS} (à utiliser avec Espanso)\n`);
 		const WINDOW = ['--height=12', '--layout=reverse', '--border', '--inline-info'];
 		assert.deepEqual(at.calls('fzf'), [
 			[
@@ -189,7 +191,7 @@ function questions() {
 			[
 				...WINDOW,
 				'--prompt=Variante > ',
-				"--header=Sélectionnez la variante (Ergopti++ n'est plus proposé)"
+				`--header=Sélectionnez la variante (${LAYOUT_PLUS}+ n'est plus proposé)`
 			]
 		]);
 		assert.ok(plain(run.stdout).includes('✅ Fzf est déjà installé sur le système\n'));

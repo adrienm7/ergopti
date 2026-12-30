@@ -16,8 +16,16 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { rel } = require('../../lib/repo-paths.cjs');
 const { openCases } = require('../lib/planted-cases.cjs');
-const { QUICK, NATIVE, digestOf, plantInstaller, text } = require('./lib/install_world.cjs');
+const {
+	QUICK,
+	NATIVE,
+	REGISTRY,
+	assertReceipt,
+	plantInstaller,
+	text
+} = require('./lib/install_world.cjs');
 const { record, refusals } = require('./lib/install_refusal.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 
@@ -31,21 +39,6 @@ const HELPER = `linux/bin/${NATIVE}`;
 const refused = refusals(cases);
 const plantCheckout = () => plantInstaller(cases, SOURCE);
 const builds = (at) => fs.readdirSync(at.temporary).map((name) => path.join(at.temporary, name));
-
-/** The receipt lists every file of the library, once, with its digest. */
-function assertReceipt(at) {
-	const listed = fs
-		.readFileSync(at.receipt, 'utf8')
-		.trim()
-		.split('\n')
-		.map((row) => row.split('\t')[1]);
-	assert.equal(new Set(listed).size, listed.length, 'each path once');
-	const inside = listed.filter((name) => !name.startsWith('@')).sort();
-	const files = Object.keys(at.files(at.library)).filter((name) => name !== '.ergopti-owned-files');
-	assert.deepEqual(inside, files.sort());
-	for (const name of inside)
-		assert.equal(at.rows()[name], digestOf(path.join(at.library, name)), name);
-}
 
 function helpers() {
 	check('the helper is compiled, installed and listed; a fixture of the checkout never is', () => {
@@ -92,7 +85,7 @@ function helpers() {
 		(at) => at.stub('build_native_output', `echo x > "$4/x"; ln -s x "$4/${NATIVE}"`),
 		backend
 	);
-	const builder = (at) => path.join(at.source, 'tools', 'build', 'build-linux-native-output.sh');
+	const builder = (at) => path.join(at.source, rel('tools.build'), 'build-linux-native-output.sh');
 	const missing = `${text('install.native_helper_unavailable')}\n`;
 	const quick = { args: QUICK };
 	refused(
@@ -385,7 +378,7 @@ function parts() {
 		assert.equal(at.run(QUICK).status, 0);
 		const files = at.files(at.library);
 		for (const name of [
-			'linux/packages/layout/layouts/catalog/common/deep/one.json',
+			`linux/${REGISTRY}/deep/one.json`,
 			'linux/xkb_generation/data/key_sym.json',
 			'linux/xkb_installation/layout_package.py',
 			'linux/xkb_system/v1/a.xkb'
@@ -423,7 +416,7 @@ function parts() {
 		['without Git', (at) => fs.rmSync(path.join(at.tools, 'git'))],
 		[
 			'without the writer',
-			(at) => fs.rmSync(path.join(at.source, 'tools', 'build', 'write_build_stamp.sh'))
+			(at) => fs.rmSync(path.join(at.source, rel('tools.build'), 'write_build_stamp.sh'))
 		]
 	])
 		check(`a folder ${name} gets no stamp`, () => {

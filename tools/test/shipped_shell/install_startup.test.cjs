@@ -19,6 +19,7 @@ const { openCases } = require('../lib/planted-cases.cjs');
 const { QUICK: QUIET, digestOf, plantInstaller, text, title } = require('./lib/install_world.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { desktopExec, systemdExec } = require('./lib/uninstall_world.cjs');
+const { DISPLAY, SLUG } = require('./lib/product_names.cjs');
 
 linuxOnly('Linux Install Startup');
 
@@ -28,11 +29,11 @@ const QUICK = ['--no-deps'];
 const mode = (file) => (fs.statSync(file).mode & 0o777).toString(8);
 const SHOW = ['--user', 'show-environment'];
 const ACTIVE = ['--user', 'is-active', '--quiet', 'graphical-session.target'];
-const UNIT = 'ergoptia.service';
+const UNIT = `${SLUG}.service`;
 
 /** The entry the installer writes. */
 const entry = (at) =>
-	`[Desktop Entry]\nType=Application\nName=Ergoptia\nComment=Expansion de texte et métriques clavier\n${desktopExec(at.command)}Terminal=false\nX-GNOME-Autostart-enabled=true\n`;
+	`[Desktop Entry]\nType=Application\nName=${DISPLAY}\nComment=Expansion de texte et métriques clavier\n${desktopExec(at.command)}Terminal=false\nX-GNOME-Autostart-enabled=true\n`;
 const unit = (at) => `[Service]\n${systemdExec(at.command)}Restart=no\n`;
 
 /** The part of a page between two titles. */
@@ -67,7 +68,7 @@ function pages() {
 		title('install.section_done'),
 		'',
 		`  ${text('install.summary_launcher', at.command)}`,
-		`  ${text('install.summary_config', `${at.config}/ergoptia/hotstrings/`)}`,
+		`  ${text('install.summary_config', `${at.config}/${SLUG}/hotstrings/`)}`,
 		''
 	];
 	const hint = (at) => [
@@ -89,7 +90,7 @@ function pages() {
 		const run = at.run(QUIET);
 		assert.equal(run.status, 0, run.stderr);
 		const lines = [...copied(at), ...rights, ...focus, ...summary(at), ...hint(at)];
-		assert.equal(page(run), [...lines, text('install.daemon_manual'), '  ergoptia', ''].join('\n'));
+		assert.equal(page(run), [...lines, text('install.daemon_manual'), `  ${SLUG}`, ''].join('\n'));
 		assert.ok(!fs.existsSync(at.service) && !fs.existsSync(at.login));
 	});
 	check('an installation with a service says how to look at it', () => {
@@ -105,9 +106,7 @@ function pages() {
 		const lines = [...copied(at), ...rights, ...started, ...focus, ...summary(at)];
 		assert.equal(
 			page(run),
-			[...lines, text('install.daemon_running'), '  systemctl --user status ergoptia', ''].join(
-				'\n'
-			)
+			[...lines, text('install.daemon_running'), `  systemctl --user status ${SLUG}`, ''].join('\n')
 		);
 	});
 	check('the desktop integration is installed last, and may fail', () => {
@@ -244,7 +243,7 @@ function owners() {
 			['retire', at.config, path.join(at.tools, 'systemctl')]
 		]);
 		assert.ok(!fs.existsSync(at.login), 'the other owner is gone');
-		assert.deepEqual(services(run), [tick('service_started', 'ergoptia')]);
+		assert.deepEqual(services(run), [tick('service_started', SLUG)]);
 		assert.ok('@service' in at.rows() && !('@login' in at.rows()));
 	});
 	for (const word of ['daemon-reload', 'enable', 'restart'])

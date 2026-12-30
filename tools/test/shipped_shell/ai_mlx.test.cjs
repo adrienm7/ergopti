@@ -19,6 +19,7 @@ const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { quote } = require('./lib/ai_world.cjs');
 const { MARKERS, REQUEST, error, info, lines } = require('./lib/mlx_output.cjs');
+const { assertPublished, environment, venvCases } = require('./lib/venv_cases.cjs');
 const { PACKAGES, plantVenv } = require('./lib/venv_world.cjs');
 
 linuxOnly('MLX Installer');
@@ -28,6 +29,7 @@ const { check, finish } = cases;
 const plantMlx = (options) => plantVenv(cases, options);
 const PROBE =
 	'import mlx_lm; import huggingface_hub; import jinja2; import safetensors; import truststore';
+const { interruptions, outdated, sources, stopped } = venvCases(check, plantMlx, info);
 
 function firstInstallations() {
 	for (const bundle of [true, false])
@@ -43,26 +45,13 @@ function firstInstallations() {
 					run.stderr.includes(info(`Mode bundle détecté — venv redirigé vers ${at.venv}`)),
 					bundle
 				);
-				const [find, venv, sync, ...more] = at.worked();
-				assert.deepEqual([find, more], [['python', 'find', REQUEST], []]);
-				const staged = venv[1];
-				assert.match(staged, new RegExp(`^${at.venv.replace('.', '\\.')}\\.bootstrap\\.\\d+$`));
+				const [find, ...worked] = at.worked();
+				assert.deepEqual(find, ['python', 'find', REQUEST]);
+				const staged = assertPublished(at, worked, { bundle, request: REQUEST, probe: PROBE });
 				assert.ok(run.stderr.includes(info(`Création du virtualenv candidat : ${staged}`)));
 				assert.ok(
 					run.stderr.includes(info('Synchronisation des dépendances depuis pyproject.toml…'))
 				);
-				assert.deepEqual(venv, ['venv', staged, '--python', REQUEST]);
-				assert.deepEqual(sync, [
-					...['sync', '--project', at.project, '--python', `${staged}/bin/python`],
-					...(bundle ? ['--frozen'] : []),
-					...['--verbose', '--no-progress']
-				]);
-				assert.deepEqual(at.probed(), [['-c', PROBE]]);
-				assert.equal(
-					fs.readFileSync(path.join(at.venv, '.last_sync_hash'), 'utf8'),
-					at.fingerprint()
-				);
-				assert.deepEqual(at.leftovers(), []);
 				assert.deepEqual(at.calls('xattr').at(0), ['-dr', 'com.apple.quarantine', staged]);
 			}
 		);
@@ -77,28 +66,12 @@ function firstInstallations() {
 		const staged = at.worked()[1][1];
 		assert.equal(
 			fs.readFileSync(path.join(at.base, 'environment'), 'utf8'),
-			[
-				...['HF_HUB_DISABLE_XET=1', 'PYTHONUNBUFFERED=1', `UV_CACHE_DIR=${at.owned}/cache`],
-				...['UV_CONCURRENT_DOWNLOADS=2', 'UV_HTTP_TIMEOUT=120', `UV_INSTALL_DIR=${at.owned}/bin`],
-				...['UV_NO_MODIFY_PATH=1', `UV_PROJECT_ENVIRONMENT=${staged}`],
-				...[`UV_PYTHON_BIN_DIR=${at.owned}/python-bin`, `UV_PYTHON_INSTALL_DIR=${at.owned}/python`],
-				...['UV_PYTHON_PREFERENCE=only-managed', 'UV_SYSTEM_CERTS=1', `VIRTUAL_ENV=${staged}`],
-				...[at.macos, '']
-			].join('\n')
+			[...environment(at, staged, ['UV_PYTHON_PREFERENCE=only-managed']), at.macos, ''].join('\n')
 		);
 		assert.deepEqual(
 			at.calls('xattr').map((call) => call.at(-1)),
 			[staged, path.join(at.owned, 'python')]
 		);
-	});
-	check('an old uv is told to trust the system by its former name', () => {
-		const at = plantMlx();
-		at.hook(
-			'uv',
-			`[ "$1" != --help ] || exit 0; [ "$1" != venv ] || printf '%s' "$UV_NATIVE_TLS" > '${at.base}/tls'`
-		);
-		assert.equal(at.start().status, 0);
-		assert.equal(fs.readFileSync(path.join(at.base, 'tls'), 'utf8'), '1');
 	});
 }
 
@@ -122,18 +95,7 @@ function laterInstallations() {
 			assert.ok(!at.isEarlier());
 			assert.deepEqual(at.leftovers(), []);
 		});
-	rebuilt('an environment of another project', (at) =>
-		fs.appendFileSync(path.join(at.project, 'pyproject.toml'), 'x')
-	);
-	rebuilt('an environment of another resolution', (at) =>
-		fs.appendFileSync(path.join(at.project, 'uv.lock'), 'x')
-	);
-	rebuilt('an environment without its mark', (at) =>
-		fs.rmSync(path.join(at.venv, '.last_sync_hash'))
-	);
-	rebuilt('an environment without its Python', (at) =>
-		fs.rmSync(path.join(at.venv, 'bin', 'python'))
-	);
+	outdated(rebuilt);
 	for (const name of PACKAGES)
 		rebuilt(
 			`an environment without ${name}`,
@@ -174,27 +136,7 @@ function laterInstallations() {
 }
 
 function installationSources() {
-	check('a resolution changed by the installation is the one that is marked', () => {
-		const at = plantMlx({ bundle: false });
-		at.hook('uv', `[ "$1" != sync ] || printf 'new\\n' > '${at.project}/uv.lock'`);
-		assert.equal(at.start().status, 0);
-		assert.equal(
-			fs.readFileSync(path.join(at.venv, '.last_sync_hash'), 'utf8'),
-			at.fingerprint('project\n', 'new\n')
-		);
-	});
-	check('the network lookup is given the origins of uv, and does without', () => {
-		const at = plantMlx();
-		fs.rmSync(path.join(at.base, 'bundle', 'common', 'core', 'network'), { recursive: true });
-		const run = at.start();
-		assert.equal(run.status, 0);
-		assert.ok(
-			run.stderr.includes(
-				info('The shared origin inventory of the package installer is unreadable.')
-			)
-		);
-		assert.ok(!plantMlx().start().stderr.includes('inventory'));
-	});
+	sources();
 	check('the verified copy of the installer finds its folder', () => {
 		const at = plantMlx();
 		const copy = path.join(at.base, 'copy.sh');
@@ -210,18 +152,6 @@ function installationSources() {
 		assert.equal(start(copy, at.engine).status, 0);
 	});
 }
-
-const stopped = (name, arrange, status, said, options) =>
-	check(name, () => {
-		const at = plantMlx(options);
-		at.installed('old');
-		const env = arrange(at);
-		const run = at.start(env);
-		assert.equal(run.status, status, run.stderr);
-		assert.ok(run.stderr.endsWith(typeof said === 'function' ? said(at) : said), run.stderr);
-		assert.ok(at.isEarlier(), 'the earlier environment is there');
-		assert.deepEqual(at.leftovers(), []);
-	});
 
 /** Whatever fails, the environment of the user stays. */
 function stepFailures() {
@@ -308,39 +238,7 @@ function swapFailures() {
 		1,
 		error('Publication atomique du virtualenv MLX refusée.')
 	);
-	for (const [name, status] of [
-		['INT', 130],
-		['TERM', 143],
-		['HUP', 129]
-	]) {
-		stopped(
-			`a stop by ${name} removes what was begun`,
-			(at) => at.hook('uv', `[ "$1" != venv ] || { mkdir -p "$2"; kill -${name} "$PPID"; }`),
-			status,
-			''
-		);
-		stopped(
-			`a stop by ${name} between the two moves gives the earlier one back`,
-			(at) =>
-				at.stub(
-					'mv',
-					`case "$1" in *.bootstrap.*) kill -${name} "$PPID"; exit 0 ;; esac; exec mv "$@"`
-				),
-			status,
-			''
-		);
-	}
-	check('an earlier environment still there after the swap is only cleaned', () => {
-		const at = plantMlx();
-		at.installed('old');
-		at.stub(
-			'rm',
-			`case "$2" in *.rollback.*) [ -e '${at.base}/once' ] || { : > '${at.base}/once'; kill -TERM "$PPID"; exit 0; } ;; esac; exec rm "$@"`
-		);
-		assert.equal(at.start().status, 143);
-		assert.ok(!at.isEarlier(), 'the new one is published');
-		assert.deepEqual(at.leftovers(), []);
-	});
+	interruptions();
 	for (const kind of ['bootstrap', 'rollback'])
 		check(`a ${kind} folder of the same number is not built upon`, () => {
 			const at = plantMlx();

@@ -17,17 +17,15 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { REPO_ROOT } = require('../../../lib/repo-paths.cjs');
+const { abs } = require('../../../lib/repo-paths.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { movedText, openStandIns, quote } = require('./moved_script.cjs');
+const { DISPLAY } = require('./product_names.cjs');
 
-const SCRIPT = path.join(
-	REPO_ROOT,
-	'packages/services/updater/_generated/macos/adapters/release_stage.sh'
-);
+const SCRIPT = abs('updater.package', '_generated/macos/adapters/release_stage.sh');
 const URL = 'https://example.invalid/release.zip';
 const VERSION = '9.8.7';
-const BUNDLE = 'Ergoptia.app';
+const BUNDLE = `${DISPLAY}.app`;
 const TIMEOUT_MS = 90500;
 const IDLE_MS = 15700;
 
@@ -70,7 +68,7 @@ function plantRelease({ folder, plant }, { format = 'zip', name = 'stage' } = {}
 	if (format === 'zip') plant(payload, 'zipped application\n');
 	else spawnSync('tar', ['-cJf', payload, '-C', tree, BUNDLE]);
 	const running = path.join(base, 'Running.app');
-	const launcher = path.join(running, 'Contents', 'MacOS', 'Ergoptia');
+	const launcher = path.join(running, 'Contents', 'MacOS', DISPLAY);
 	const log = path.join(base, 'launcher');
 	plant(
 		launcher,

@@ -24,9 +24,14 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const { appPath } = require('../../../lib/paths.cjs');
+const { rel } = require('../../../lib/repo-paths.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { openStandIns, quote } = require('./moved_script.cjs');
 const { filesBelow } = require('./planted_files.cjs');
+const { SLUG } = require('./product_names.cjs');
+
+/** Where the layouts are, in a checkout and in what is installed. */
+const REGISTRY = rel('layouts.registry');
 
 // The rights of what is planted and installed must not depend on who runs the test.
 process.umask(0o022);
@@ -112,7 +117,7 @@ function plantDriver(plant, driver, common) {
 	const messages = '_generated/shell_messages/en.msg';
 	plant(path.join(driver, messages), fs.readFileSync(path.join(LINUX, messages), 'utf8'));
 	plant(path.join(driver, 'ergopti_hotstrings.lua'));
-	plant(path.join(driver, 'ergoptia.service'), '[Service]\nExecStart=%h/x --tray\nRestart=no\n');
+	plant(path.join(driver, `${SLUG}.service`), '[Service]\nExecStart=%h/x --tray\nRestart=no\n');
 	plant(path.join(driver, 'deep', 'module.lua'));
 	const hosts = 'core/text/data/identifiers.sh';
 	plant(path.join(common, hosts), fs.readFileSync(path.join(COMMON, hosts), 'utf8'));
@@ -123,7 +128,7 @@ function plantDriver(plant, driver, common) {
 /** What a release bundle carries beside, and a checkout keeps in other folders. */
 function plantBundleParts(plant, driver) {
 	plant(path.join(driver, 'bin', NATIVE), 'released helper\n');
-	plant(path.join(driver, 'packages', 'layout', 'layouts', 'catalog', 'common', 'index.json'));
+	plant(path.join(driver, REGISTRY, 'index.json'));
 	for (const file of [
 		...['key_sym.json', 'xkb_symbols.txt', 'xkb_types.txt'].map((n) => `xkb_generation/data/${n}`),
 		...['user_layout_installer.py', 'layout_package.py', 'desktop_activation.py'].map(
@@ -143,15 +148,18 @@ function plantCheckoutParts(plant, root, driver) {
 		plant(path.join(driver, 'updater', 'native', name));
 	plant(path.join(driver, 'install', 'build_native_luv.sh'), 'exec build_native_luv "$@"\n');
 	plant(
-		path.join(root, 'tools', 'build', 'build-linux-native-output.sh'),
+		path.join(root, rel('tools.build'), 'build-linux-native-output.sh'),
 		'exec build_native_output "$@"\n'
 	);
-	plant(path.join(root, 'tools', 'build', 'write_build_stamp.sh'), 'exec write_build_stamp "$@"\n');
-	plant(path.join(root, 'packages/layout/layouts/catalog/common/index.json'));
-	plant(path.join(root, 'packages/layout/layouts/catalog/common/deep/one.json'));
+	plant(
+		path.join(root, rel('tools.build'), 'write_build_stamp.sh'),
+		'exec write_build_stamp "$@"\n'
+	);
+	plant(path.join(root, REGISTRY, 'index.json'));
+	plant(path.join(root, REGISTRY, 'deep/one.json'));
 	const folders = { LINUX: 'l', LINUX_XKB_GENERATION: 'g', LINUX_XKB_INSTALLATION: 'i' };
 	plant(
-		path.join(root, 'tools', 'lib', '_generated', 'paths.env'),
+		path.join(root, rel('tools.lib', '_generated', 'paths.env')),
 		Object.entries(folders)
 			.map(([key, folder]) => `P_ERGOPTI_${key}=${folder}\n`)
 			.join('')
@@ -239,7 +247,7 @@ function plantInstaller({ folder, plant }, { checkout = false, name = 'case with
 		fs.symlinkSync(`/usr/bin/${program}`, path.join(programs, program));
 	const source = path.join(base, 'source');
 	const at = { ...standIns, base, programs, source, home: path.join(base, 'home') };
-	at.driver = path.join(source, ...(checkout ? ['apps', 'ergoptia', 'src', 'linux'] : ['linux']));
+	at.driver = path.join(source, checkout ? rel('ergoptia.linux') : 'linux');
 	at.common = path.join(at.driver, '..', checkout ? 'common' : '_shared');
 	at.temporary = path.join(base, 'temporary');
 	fs.mkdirSync(at.home);
@@ -258,11 +266,11 @@ function plantInstaller({ folder, plant }, { checkout = false, name = 'case with
 	at.config = path.join(at.home, '.config');
 	at.library = path.join(at.prefix, 'lib', 'ergopti');
 	at.receipt = path.join(at.library, RECEIPT);
-	at.command = path.join(at.prefix, 'bin', 'ergoptia');
+	at.command = path.join(at.prefix, 'bin', SLUG);
 	at.former = path.join(at.prefix, 'bin', 'ergopti-hotstrings');
-	at.service = path.join(at.config, 'systemd', 'user', 'ergoptia.service');
+	at.service = path.join(at.config, 'systemd', 'user', `${SLUG}.service`);
 	at.formerUnit = path.join(at.config, 'systemd', 'user', 'ergopti-hotstrings.service');
-	at.login = path.join(at.config, 'autostart', 'ergoptia-standalone.desktop');
+	at.login = path.join(at.config, 'autostart', `${SLUG}-standalone.desktop`);
 	at.env = {
 		HOME: at.home,
 		LANG: 'C',
@@ -312,7 +320,24 @@ function plantInstalled(cases, options) {
 	return at;
 }
 
+/** The receipt lists every file of the library, once, with its digest. */
+function assertReceipt(at) {
+	const listed = fs
+		.readFileSync(at.receipt, 'utf8')
+		.trim()
+		.split('\n')
+		.map((row) => row.split('\t')[1]);
+	assert.equal(new Set(listed).size, listed.length, 'each path once');
+	const inside = listed.filter((name) => !name.startsWith('@')).sort();
+	const files = Object.keys(at.files(at.library)).filter((name) => name !== '.ergopti-owned-files');
+	assert.deepEqual(inside, files.sort());
+	for (const name of inside)
+		assert.equal(at.rows()[name], digestOf(path.join(at.library, name)), name);
+}
+
 module.exports = {
+	REGISTRY,
+	assertReceipt,
 	QUICK,
 	plantInstalled,
 	COMMANDS,

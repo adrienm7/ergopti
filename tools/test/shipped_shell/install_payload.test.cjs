@@ -18,13 +18,15 @@ const { openCases } = require('../lib/planted-cases.cjs');
 const {
 	QUICK,
 	NATIVE,
-	digestOf,
 	plantInstaller,
 	text,
-	plantInstalled
+	plantInstalled,
+	REGISTRY,
+	assertReceipt
 } = require('./lib/install_world.cjs');
 const { record, refusals } = require('./lib/install_refusal.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
+const { SLUG } = require('./lib/product_names.cjs');
 
 linuxOnly('Linux Install Payload');
 
@@ -36,15 +38,6 @@ const without = (files, pattern) =>
 	Object.fromEntries(Object.entries(files).filter(([name]) => !pattern.test(name)));
 
 const plantEarlier = (options) => plantInstalled(cases, options);
-
-/** Asserts that the receipt lists every file of the library, with its digest, and no other. */
-function assertReceipt(at) {
-	const rows = at.rows();
-	const files = Object.keys(at.files(at.library)).filter((name) => name !== '.ergopti-owned-files');
-	const inside = Object.keys(rows).filter((name) => !name.startsWith('@'));
-	assert.deepEqual(inside.sort(), files.sort());
-	for (const name of inside) assert.equal(rows[name], digestOf(path.join(at.library, name)), name);
-}
 
 function copies() {
 	check('the whole bundle is copied, listed, and nothing else', () => {
@@ -79,7 +72,7 @@ function copies() {
 		assert.deepEqual(at.calls('luajit'), [
 			[path.join(at.library, 'linux', 'install', 'compile_bytecode.lua'), at.library]
 		]);
-		assert.ok(fs.statSync(path.join(at.config, 'ergoptia', 'hotstrings')).isDirectory());
+		assert.ok(fs.statSync(path.join(at.config, SLUG, 'hotstrings')).isDirectory());
 	});
 	check('both commands start the installed driver', () => {
 		const at = plantEarlier({ name: "case with 'quote'" });
@@ -154,14 +147,14 @@ function runtimes() {
 
 /** What a source must hold before the installed driver is touched. */
 function sources() {
-	const layouts = 'packages/layout/layouts/catalog/common';
 	refused(
 		'a source without the layouts is refused',
 		(at) => {
-			fs.rmSync(path.join(at.driver, layouts, 'index.json'));
+			fs.rmSync(path.join(at.driver, REGISTRY, 'index.json'));
 			return quick();
 		},
-		(at) => `${text('layout_registry.not_found', at.driver, `${at.source}/../../../${layouts}`)}\n`
+		(at) =>
+			`${text('layout_registry.not_found', at.driver, `${at.source}/${'../'.repeat(3)}${REGISTRY}`)}\n`
 	);
 	refused(
 		'a source without the keyboard installer is refused',
@@ -273,17 +266,17 @@ function links() {
 	linked('folder of the driver', 'linux/deep');
 	linked('file of the driver', 'linux/deep/module.lua', {}, 'elsewhere/keep');
 	linked('folder of the common part', '_shared/core');
-	linked('dangling file of the driver', 'linux/ergoptia.service', {}, 'nowhere');
+	linked('dangling file of the driver', `linux/${SLUG}.service`, {}, 'nowhere');
 	linked('helper folder', 'linux/bin', source);
 	linked('helper', `linux/bin/${NATIVE}`, source, 'elsewhere/keep');
 	linked('command folder', 'bin');
 	linked('command', 'bin/ergopti-hotstrings', {}, 'elsewhere/keep');
 	for (const folder of [
-		'packages',
-		'packages/layout',
-		'packages/layout/layouts/catalog',
-		'packages/layout/layouts/catalog/common',
-		'packages/layout/layouts/catalog/common/deep'
+		REGISTRY.split('/')[0],
+		path.dirname(path.dirname(REGISTRY)),
+		path.dirname(REGISTRY),
+		REGISTRY,
+		`${REGISTRY}/deep`
 	])
 		linked(`folder of the layouts (${folder})`, `linux/${folder}`, source);
 	check('a link of the user elsewhere in the library stays', () => {
@@ -303,19 +296,12 @@ function links() {
 	refused(
 		'a layout that has another name is not written through',
 		(at) => {
-			const layout = path.join(
-				at.library,
-				'linux/packages/layout/layouts/catalog/common/deep/one.json'
-			);
+			const layout = path.join(at.library, `linux/${REGISTRY}/deep/one.json`);
 			plant(layout, 'mine\n');
 			fs.linkSync(layout, path.join(at.home, 'mine'));
 			return quick();
 		},
-		(at) =>
-			record(
-				'hardlinked-payload',
-				path.join(at.library, 'linux/packages/layout/layouts/catalog/common/deep/one.json')
-			),
+		(at) => record('hardlinked-payload', path.join(at.library, `linux/${REGISTRY}/deep/one.json`)),
 		source
 	);
 	check('a file of the driver that has another name is replaced, the other name kept', () => {

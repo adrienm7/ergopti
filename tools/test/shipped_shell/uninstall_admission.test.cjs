@@ -24,6 +24,7 @@ const {
 	sentence,
 	systemdExec
 } = require('./lib/uninstall_world.cjs');
+const { SLUG } = require('./lib/product_names.cjs');
 
 linuxOnly('Linux Uninstall Admission');
 
@@ -107,9 +108,9 @@ function configurationFolders() {
 		fs.mkdirSync(path.join(other(at), 'deep'), { recursive: true });
 		const alias = path.join(at.base, 'alias');
 		fs.symlinkSync(other(at), alias);
-		plant(path.join(other(at), 'deep', 'autostart', 'ergoptia-standalone.desktop'), 'Exec=x\n');
+		plant(path.join(other(at), 'deep', 'autostart', `${SLUG}-standalone.desktop`), 'Exec=x\n');
 		const run = at.run(['--check'], { XDG_CONFIG_HOME: path.join(alias, 'deep') });
-		const entry = path.join(other(at), 'deep', 'autostart', 'ergoptia-standalone.desktop');
+		const entry = path.join(other(at), 'deep', 'autostart', `${SLUG}-standalone.desktop`);
 		assert.deepEqual([run.status, run.stderr], [1, sentence('foreign_startup_entry', entry)]);
 	});
 }

@@ -27,6 +27,7 @@ const {
 	plain,
 	plantXkb
 } = require('./lib/xkb_world.cjs');
+const { PLUS } = require('./lib/product_names.cjs');
 
 linuxOnly('XKB Installation');
 
@@ -90,7 +91,7 @@ python ${LEGACY}
 	});
 	check('a clean installation names its own files', () => {
 		const at = plantXkb(cases);
-		const run = at.run([...choose('v2_2_1', 'ergopti_plus'), '--installation-method', 'clean']);
+		const run = at.run([...choose('v2_2_1', PLUS), '--installation-method', 'clean']);
 		assert.deepEqual([run.status, run.stderr], [0, '']);
 		assert.ok(
 			from(run, "Préparation de l'installation").startsWith(
@@ -106,9 +107,9 @@ python ${LEGACY}
 			[
 				CLEAN,
 				...files(at, 'v2_2_1', 'Ergopti_v2_2_1_plus'),
-				...['--variant', 'ergopti_plus', '--skip-activation']
+				...['--variant', PLUS, '--skip-activation']
 			],
-			[CLEAN, '--activate-only', '--variant', 'ergopti_plus']
+			[CLEAN, '--activate-only', '--variant', PLUS]
 		]);
 	});
 }

@@ -25,6 +25,7 @@ const {
 	plantStandalone,
 	sentence
 } = require('./lib/uninstall_world.cjs');
+const { DISPLAY } = require('./lib/product_names.cjs');
 
 linuxOnly('Linux Uninstall Package');
 
@@ -56,7 +57,7 @@ const MANAGERS = {
 
 /** The entry the menu of a package writes. */
 const entry = (hidden) =>
-	`[Desktop Entry]\nType=Application\nName=Ergoptia\n${desktopExec(`/usr/bin/${APP}`)}Terminal=false\nHidden=${hidden}\nX-Ergopti-Startup=true\n`;
+	`[Desktop Entry]\nType=Application\nName=${DISPLAY}\n${desktopExec(`/usr/bin/${APP}`)}Terminal=false\nHidden=${hidden}\nX-Ergopti-Startup=true\n`;
 
 /** A package of one manager, whose removal is recorded. */
 function plantOwned(kind, name = APP) {

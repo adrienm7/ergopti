@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
-const { plain, plantXkb } = require('./lib/xkb_world.cjs');
+const { PATHS_ENV, plain, plantXkb } = require('./lib/xkb_world.cjs');
 
 linuxOnly('XKB Download');
 
@@ -46,10 +46,10 @@ function downloads() {
 			`./code/installer/xkb_diagnose.py`,
 			`./code/installer/${CLEAN}`,
 			`./code/installer/${LEGACY}`,
-			'./layouts/linux/v2_2_1/Ergopti_v2_2_1.XCompose',
-			'./layouts/linux/v2_2_1/Ergopti_v2_2_1.xkb',
-			'./layouts/linux/v2_2_1/xkb_types.txt',
-			'./tools/lib/_generated/paths.env'
+			`./${PATHS_ENV}`,
+			'./versions/linux/v2_2_1/Ergopti_v2_2_1.XCompose',
+			'./versions/linux/v2_2_1/Ergopti_v2_2_1.xkb',
+			'./versions/linux/v2_2_1/xkb_types.txt'
 		]);
 		assert.deepEqual(fs.readdirSync(at.temporary), ['ergopti-install.log']);
 		const page = plain(run.stdout);
@@ -124,10 +124,10 @@ function downloadFailures() {
 		(at) =>
 			at.hook(
 				'git',
-				'case "$1" in checkout) git "$@"; echo "P_ERGOPTI_LINUX=x" > tools/lib/_generated/paths.env; exit 0 ;; esac',
+				`case "$1" in checkout) git "$@"; echo "P_ERGOPTI_LINUX=x" > ${PATHS_ENV}; exit 0 ;; esac`,
 				undefined
 			),
-		"❌ La branche main ne nomme pas les dossiers de l'installeur (tools/lib/_generated/paths.env).\n"
+		`❌ La branche main ne nomme pas les dossiers de l'installeur (${PATHS_ENV}).\n`
 	);
 	stopped(
 		'a branch without a version is told',

@@ -16,14 +16,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { REPO_ROOT } = require('../../../lib/repo-paths.cjs');
+const { abs, rel } = require('../../../lib/repo-paths.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { openStandIns, quote } = require('./moved_script.cjs');
 
 process.umask(0o022);
 
-const INSTALLER = path.join(REPO_ROOT, 'apps/ergoptia/src/linux/layouts/adapters/xkb_installation');
-const PATHS_ENV = 'tools/lib/_generated/paths.env';
+const INSTALLER = abs('ergopti.linux.xkb_installation');
+const PATHS_ENV = rel('tools.lib', '_generated', 'paths.env');
 const URL = 'https://github.com/adrienm7/ergopti.git';
 const PROGRAMS = [
 	...['basename', 'bash', 'cat', 'cut', 'dirname', 'env', 'find', 'grep', 'head', 'mkdir'],
@@ -98,10 +98,10 @@ function plantRepository(plant, base) {
 	};
 	plant(
 		path.join(repository, PATHS_ENV),
-		'P_ERGOPTI_LINUX=layouts/linux\nP_ERGOPTI_LINUX_XKB_INSTALLATION=code/installer\n'
+		'P_ERGOPTI_LINUX=versions/linux\nP_ERGOPTI_LINUX_XKB_INSTALLATION=code/installer\n'
 	);
-	plantVersion(plant, path.join(repository, 'layouts/linux'), 'v2_2_1');
-	plantVersion(plant, path.join(repository, 'layouts/linux'), 'v2_10_0');
+	plantVersion(plant, path.join(repository, 'versions/linux'), 'v2_2_1');
+	plantVersion(plant, path.join(repository, 'versions/linux'), 'v2_10_0');
 	plantInstallerFolder(plant, path.join(repository, 'code/installer'), base);
 	plant(path.join(repository, 'unrelated', 'file'));
 	git('init', '-q', '-b', 'main');
@@ -225,6 +225,7 @@ const files = (at, version, name) => [
 ];
 
 module.exports = {
+	PATHS_ENV,
 	CHOSEN,
 	CLEAN,
 	LEGACY,

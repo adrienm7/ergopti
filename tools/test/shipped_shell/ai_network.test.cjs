@@ -19,6 +19,7 @@ const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { sha256 } = require('./lib/ai_world.cjs');
 const { RELAY, both, plantPolicy } = require('./lib/network_world.cjs');
+const { DISPLAY } = require('./lib/product_names.cjs');
 
 linuxOnly('AI Installers Downloads');
 
@@ -253,17 +254,18 @@ function nativeDownloads() {
 		'ERROR The native download input owner is unavailable. No download was started.\n';
 	const launchers = {
 		'that is not the application': (at) => at.launcher(ASKED, 'Contents/MacOS/Other'),
-		'that is gone': (at) => fs.rmSync(path.join(at.base, 'Contents/MacOS/Ergoptia')),
+		'that is gone': (at) => fs.rmSync(path.join(at.base, `Contents/MacOS/${DISPLAY}`)),
 		'that is a folder': (at) => {
-			const file = path.join(at.base, 'Contents/MacOS/Ergoptia');
+			const file = path.join(at.base, `Contents/MacOS/${DISPLAY}`);
 			fs.rmSync(file);
 			fs.mkdirSync(file);
 			const { dev, ino } = fs.statSync(file);
 			return { ERGOPTI_LAUNCHER_DEVICE: `${dev}`, ERGOPTI_LAUNCHER_INODE: `${ino}` };
 		},
-		'that may not run': (at) => fs.chmodSync(path.join(at.base, 'Contents/MacOS/Ergoptia'), 0o644),
+		'that may not run': (at) =>
+			fs.chmodSync(path.join(at.base, `Contents/MacOS/${DISPLAY}`), 0o644),
 		'that is a link': (at) => {
-			const file = path.join(at.base, 'Contents/MacOS/Ergoptia');
+			const file = path.join(at.base, `Contents/MacOS/${DISPLAY}`);
 			fs.renameSync(file, `${file}-real`);
 			fs.symlinkSync(`${file}-real`, file);
 			const { dev, ino } = fs.lstatSync(file);
