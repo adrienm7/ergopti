@@ -170,6 +170,14 @@ _HCEF_PageIsolatedAndCensus() {
 	Extra["invented"] := Map("scope", "x", "state", "ok", "ms", 1)
 	AssertFalse(HealthCheck_PageChecks(Extra, Schema))
 	AssertFalse(HealthCheck_PageChecks("x", Schema))
+	; Even a schema that would share a duration takes none from a check that never ran.
+	Wider := JsonParse(HealthCheck_Config()["raw_schema"])
+	Shared := Wider["share_policy"]["projection"]["fields"]["page_check_observations"]["fields"]["results"]["fields"]
+	Shared["driver_suites"]["fields"]["ms"] := Map("kind", "integer", "minimum", 0)
+	Timed := _HCEF_Results()
+	AssertTrue(HealthCheck_PageChecks(Timed, Wider) is Map)
+	Timed["driver_suites"]["ms"] := 1
+	AssertFalse(HealthCheck_PageChecks(Timed, Wider))
 }
 Test("diagnostics page checks: isolated suites stay unrun and no check is added or missing (healthcheck-page-census)",
 	_HCEF_PageIsolatedAndCensus)

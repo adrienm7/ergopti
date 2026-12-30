@@ -70,6 +70,12 @@ _IPX_Admission() {
 	AssertEqual("paused", Ask((Target) => Suspend(true)))
 	AssertEqual("foreground", Ask((Target) => Target["owner"].Gui := {}))
 	AssertEqual("foreground", Ask((Target) => Target["owner"].Edit := {}))
+	; What was lost before the question is told as such, whatever happens during the reading.
+	for Lose in [(Owner) => Owner.Retired := true, (Owner) => Owner.Gui := {}, (Owner) => Owner.Edit := {}] {
+		Lost := _IPO_Target()
+		Lose.Call(Lost["owner"])
+		AssertEqual("foreground", _IPX_While(() => Suspend(true), () => _IP_TargetAdmission(Lost)), "loss " . A_Index)
+	}
 	Work := _IPO_Work()
 	AssertEqual("paused", _IPX_While(() => Suspend(true), () => _IP_RepAdmission(Work)))
 	AssertEqual("paused", Work.Refusal)
