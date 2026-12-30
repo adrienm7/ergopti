@@ -48,6 +48,30 @@ final class SettingsFinderTests: XCTestCase {
 		XCTAssertNil(finder.behind(line, settings))
 	}
 
+	/// The layout is no row of the catalog, and settings depend on it: looking for one of them stopped the app.
+	func testASettingOfALayoutLeadsToTheLayouts() throws {
+		let catalog = try catalog()
+		var settings = try Settings(catalog)
+		let layouts = SettingsFinder.Line(id: Settings.layoutName, page: "layouts", title: "Disposition", name: "Disposition utilisée")
+		let finder = SettingsFinder(catalog, others: [layouts])
+		let line = try XCTUnwrap(finder.find("Silence qui termine une lettre").first)
+		XCTAssertEqual(line.id, "morsePause")
+		XCTAssertEqual(finder.behind(line, settings)?.id, layouts.id)
+		settings.layout = "board-morse-two"
+		XCTAssertNil(finder.behind(line, settings))
+	}
+
+	/// The search asks of each line it shows what hides it: none may name a setting that is nowhere, which stops the app.
+	func testEveryLineFoundCanBeShown() throws {
+		let catalog = try catalog()
+		let (settings, finder) = (try Settings(catalog), SettingsFinder(catalog))
+		for page in catalog.pages where page.isHidden != true {
+			for row in page.rows {
+				for line in finder.find(row.label) { _ = finder.behind(line, settings) }
+			}
+		}
+	}
+
 	func testLinesOfOtherPagesAreFoundToo() throws {
 		let own = SettingsFinder.Line(id: "backup", page: "backup", title: "Sauvegarde", name: "Sauvegarde")
 		XCTAssertEqual(try SettingsFinder(catalog(), others: [own]).find("sauvegardes").first?.page, "backup")

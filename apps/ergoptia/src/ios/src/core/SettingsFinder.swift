@@ -60,7 +60,7 @@ public struct SettingsFinder: Sendable {
 
 	/// The setting that hides a line for now, or nil for one in sight.
 	public func behind(_ line: Line, _ settings: Settings) -> Line? {
-		guard let condition = line.condition, !condition.holds(settings[condition.id]) else { return nil }
+		guard let condition = line.condition, !settings.holds(condition) else { return nil }
 		return lines.first { $0.id == condition.id }.map { behind($0, settings) ?? $0 }
 	}
 
