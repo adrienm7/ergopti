@@ -13,6 +13,7 @@
 #Include %A_ScriptDir%/support/metrics/journal_home.ahk
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
 #Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
+#Include %A_ScriptDir%/support/metrics/stand_ins.ahk
 
 ; Runs Body over a metrics folder of one device, whose journal takes the rows.
 _KEP_Run(Body, Home) {
@@ -155,6 +156,54 @@ _KEP_PurgeHeldCopy(Home) {
 }
 Test("Export and purge: a copy someone holds is removed later (purge-held-copy)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeHeldCopy)))
+
+; Runs Cleaning when the ledger has just been opened to be read.
+_KEP_WhileRead(Home, Cleaning) {
+	Ran := false
+	Opened(Path, Flags, Encoding*) {
+		File := FileOpen(Path, Flags, Encoding*)
+		if Path = Keystats.data_sql_path && Flags != "r-w" && !Ran
+			Ran := true, Cleaning.Call()
+		return File
+	}
+	Count := StandIns_Run([FSOpenStrict, Opened], _KEP_Count.Bind(Home))
+	AssertTrue(Ran, "the ledger was open")
+	return Count
+}
+
+; The cleaning of data.sql runs on its own a moment after a purge, while a dashboard may
+; be reading it: the history was lost when that reader closed it.
+_KEP_CleanedWhileRead(Home) {
+	Keystats._pending_entries := [_KEP_Typed(10, "2026-01-01 10:00:00.000"), _KEP_Typed(11, "2099-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	KL_LedgerPurge_Ask("2026-01-02 10:00:00.000|2026-01-02 10:00:00.000")
+	Read := _KEP_WhileRead(Home, KL_LedgerPurge_Run)
+	AssertTrue(FSExists(Keystats.data_sql_path), "the history is still there")
+	AssertTrue(Read == 1 || Read == 2, "and what was being read is whole: " . Read)
+	KLR_ResetCache()
+	AssertTrue(KL_LedgerPurge_Run(), "a refused cleaning is done once the reader is gone")
+	AssertEqual(1, _KEP_Count(Home), "what is later than the purge stays")
+}
+Test("Export and purge: a history read while it is cleaned is not lost (purge-cleaned-while-read)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_CleanedWhileRead)))
+
+; Windows may let the move through while the ledger is read: the read then starts again,
+; over the new file. Once: a drive that gives a file no lasting identity would never end.
+_KEP_ReplacedWhileRead(Home) {
+	Ledger := Keystats.data_sql_path
+	Keystats._pending_entries := [_KEP_Typed(10, "2026-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	Old := FileRead(Ledger, "UTF-8")
+	Keystats._pending_entries := [_KEP_Typed(11, "2026-01-02 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	Replace() => (FileMove(Ledger, Ledger . ".old"), FileAppend(Old, Ledger, "UTF-8"))
+	AssertEqual(1, _KEP_WhileRead(Home, Replace), "the statistics of the new file")
+	KLR_ResetCache()
+	Refused := StandIns_Run([KLR_LedgerFileIsSame, (*) => false], KLR_BuildDatabase.Bind(Home.Root))
+	AssertEqual(0, Refused, "a file that is never the same is refused")
+}
+Test("Export and purge: a history replaced while it is read is read again (purge-replaced-while-read)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_ReplacedWhileRead)))
 
 ; A purge the writer cannot store yet is not a failure: the next pass that stores its
 ; row applies it, and removes what was saved in between.
