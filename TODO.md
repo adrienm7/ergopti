@@ -498,6 +498,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         before, its tick follows a click and the notification names it.
   - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
         `ahk-line-sampler.ahk` in front of a running test suite.
+  - [ ] **The settings put back with an older version, on a real Windows** ([page](docs/plans/mutation-lots/updater-windows-b.md)):
+        install another version from the Versions window, change a setting, restore: the former settings return and the
+        replaced ones are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it
+        failed and names the folder of the replaced settings.
   - [ ] **The Go helpers, on a real Windows and a real Mac**: run `tools/mutation/modules/go.mutation.json` there; 246
         mutants of files built for those systems only (`run_windows`, `sspi_windows`, `network_bootstrap_unsupported`,
         `gssapi_stub`, `run_other`, `worker_darwin`) could not be judged on Linux.
