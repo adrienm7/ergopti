@@ -17,9 +17,7 @@ import repoPaths from '../../../lib/repo-paths.cjs';
 
 const host = await load('js/driverWindowHost.js');
 /** Where the site publishes the application's sources. */
-const PUBLIC = repoPaths.manifest.public
-	.find((entry) => entry.path === 'src/_shared/ui')
-	.url.replace('/_shared/ui', '');
+const [PUBLIC] = repoPaths.manifest.public.find((e) => /_shared.ui$/.test(e.url)).url.split('/');
 const I18N = `${PUBLIC}/_shared/core/i18n/data/locales`;
 const MODELS = `${PUBLIC}/_shared/ai/data/models.json`;
 const UI = `/root/${PUBLIC}/_shared/ui`;

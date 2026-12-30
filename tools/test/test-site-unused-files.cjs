@@ -12,7 +12,7 @@
  * 1. Every file of the site's static folder and of its library is named by a
  *    source of a product: a page, a script, an application, a build or codegen
  *    step. A test, a document of the repository or a baseline is not a use, so a
- *    picture only a README shows lives in docs/media.
+ *    picture only a README shows lives with the documentation.
  * 2. A family of files a page names by a pattern (a flag per language) declares
  *    that pattern here, and the pattern still has a file and a user.
  * 3. A document kept without a page of its own is listed with its reason, and a
@@ -127,7 +127,7 @@ function main() {
 	assert.deepEqual(
 		unused.filter((file) => !Object.hasOwn(KEPT, file)),
 		[],
-		'the site holds files nothing uses: delete them, or move to docs/media what only a document shows'
+		'the site holds files nothing uses: delete them, or move what only a document shows beside the documentation'
 	);
 	assert.deepEqual(
 		Object.keys(KEPT).filter((file) => !unused.includes(file)),

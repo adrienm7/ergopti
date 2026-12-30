@@ -8,7 +8,7 @@ Dessine n’importe quelle disposition de clavier au format .keylayout de macOS 
 
 ## Rôle
 
-<!-- translates: 725dc4da6ea8 -->
+<!-- translates: ca29b6d51f97 -->
 
 C’est l’affichage de clavier que partagent le site, le Lab et les WebViews de l’application. Il ne prend en entrée
 qu’un `.keylayout` et n’importe rien du dépôt. La lecture et l’écriture du format source d’Ergopti reviennent aux
@@ -50,7 +50,7 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
 
 ## API publique
 
-<!-- translates: 06584b2a7138 -->
+<!-- translates: b693307eb083 -->
 
 Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est
 `@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte
@@ -186,7 +186,7 @@ Ergopti sont dessinés par keyviz.
 
 ## Comment ajouter…
 
-<!-- translates: b9bbe5713d84 -->
+<!-- translates: 86c34d1cb786 -->
 
 - Pour ajouter une géométrie : l’écrire avec les constructeurs de `build.js`, dans
   `src/common/geometries/staggered.js` (claviers à rangées décalées), `apple.js` ou `ergonomic.js` (claviers en deux

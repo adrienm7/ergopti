@@ -191,10 +191,14 @@ async function sitePublicRoots() {
 
 // 8. The app's own files: what a page fetches, and no driver source or test.
 {
-	const app = urls.filter((url) => url.startsWith('ergopti_plus/_shared/'));
-	const stray = urls.filter((url) =>
-		/^ergopti_plus\/(?!_shared\/|old\/)|^ergopti_plus\/_shared\/.*(\.ahk$|\/tests\/)/.test(url)
+	const locales = '/_shared/core/i18n/data/locales';
+	const { url } = repoPaths.manifest.public.find((entry) => entry.url?.endsWith(locales));
+	const folder = url.slice(0, -locales.length + 1);
+	const app = urls.filter((address) => address.startsWith(folder));
+	const stray = app.filter((address) =>
+		/^(?!_shared\/|old\/)|^_shared\/.*(\.ahk$|\/tests\/)/.test(address.slice(folder.length))
 	);
+	assert.ok(app.length > 100, `the application's files are under ${folder}`);
 	assert.deepEqual(stray, [], 'the site serves application files no page reads');
 	const page = require('node:vm').createContext({});
 	for (const script of ['lua_runner.js', '_generated/kbd_setup_stub.js'])
@@ -209,7 +213,7 @@ async function sitePublicRoots() {
 		'ai/data/models.json',
 		...['en', 'fr'].map((locale) => `core/i18n/data/locales/${locale}.json`)
 	])
-		assert.ok(app.includes(`ergopti_plus/_shared/${file}`), `${file} is fetched, not served`);
+		assert.ok(app.includes(`${folder}_shared/${file}`), `${file} is fetched, not served`);
 }
 
 sitePublicRoots().then(

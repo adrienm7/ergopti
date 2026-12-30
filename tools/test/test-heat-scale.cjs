@@ -28,12 +28,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const toml = require('smol-toml');
 const path = require('node:path');
-const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
 
 const HUES = fs.readFileSync(shared('ui', '_generated', 'subject_hues.css'), 'utf8');
 const KEYVIZ_CSS = fs.readFileSync(shared('ui', 'keyviz.css'), 'utf8');
 const SITE_TOKENS = fs.readFileSync(
-	path.join(REPO_ROOT, 'apps/site/src/web/lib/design/_generated/tokens.css'),
+	path.join(repoPaths.abs('site'), 'lib', 'design', '_generated', 'tokens.css'),
 	'utf8'
 );
 const SCALE = fs.readFileSync(shared('ui', '_generated', 'theme_scale.css'), 'utf8');
