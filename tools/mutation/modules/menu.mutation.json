@@ -1592,6 +1592,102 @@
 			"reason": "pcall swallows the call of a missing toggle, which has the same effect as not calling it"
 		},
 		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The Hotstrings entry without its module: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 4,
+			"reason": "The Hotstrings entry whose submenu is empty: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 6,
+			"reason": "The AI entry without its handler: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 7,
+			"reason": "The AI entry whose handler raised: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 8,
+			"reason": "The AI agent entry without its handler: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 9,
+			"reason": "The AI agent entry whose handler raised: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 10,
+			"reason": "The About entry without its module: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 11,
+			"reason": "The About entry whose module raised: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not receive then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The Hotstrings entry without its parent receiver: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not receive then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The keyboard layout entry without its parent receiver: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "not separator_facade_current()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The check between the header and the reading of the declared rows: the header has just been admitted, and only the table of the section builders is written in between."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The answer of a menu module withdrawn between the header and the reading of the declared rows: only the table of the section builders is written in between, so it is never given."
+		},
+		{
 			"file": "{ergoptia.macos}/menu/ui/builder/canvas_badge.lua",
 			"source": "if pending_canvas == canvas then pending_canvas = nil end",
 			"original": "pending_canvas == canvas",
@@ -2141,6 +2237,54 @@
 			"reason": "Conflict and original return above and moved either returns or becomes linked, so only linked arrives."
 		},
 		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "entry.locks_released == true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Released locks were also forgotten, and an entry without locks is answered the same two lines below."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The mark is absent or true, never false: released locks then fall to the entry without locks below, answered the same."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.existed ~= true then",
+			"original": "entry.existed ~= true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, and both have returned above."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 12,
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, so the refusal of an unexpected pathname is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 15,
+			"reason": "Conflict and original return above and moved either returns or becomes linked, so the refusal of an unknown phase is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "entry.moved = false",
+			"original": "entry.moved = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The state is original here, for which the mark was set to false six lines above."
+		},
+		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "local external_writer_generation = 0",
 			"original": "0",
@@ -2424,6 +2568,38 @@
 			"reason": "Other writers are refused while this token is held, so it is still the external writer."
 		},
 		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": ") ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The step that keeps a reset capability applies a function answering true, so it never ends the loop here."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The answer after a terminal callback raised: both calls of deliver_terminal drop it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 8,
+			"reason": "The answer after the reload was handed off goes back through the terminal callback, whose result both calls of deliver_terminal drop."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "The answer of a refused Karabiner inverse goes back through the terminal callback, whose result both calls of deliver_terminal drop."
+		},
+		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
 			"source": "if not current_path() then return false end",
 			"original": "false",
@@ -2494,6 +2670,30 @@
 			"reason": "The shipped engine has both functions; a missing one raises inside the pcall and refuses alike."
 		},
 		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not current_path() or saved.source.status ~= \"absent\" or type(receipt) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The receipt is only kept once it is a table and only for an absent source, so both sides of this operator are false."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not guard(saved) then return false end",
+			"original": "not guard(saved)",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The guard after the native inverse was released: an owed native inverse means the parameters are already back, so the same guard only reads again before the next step."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "guarded, loaded = guard(saved)",
+			"original": "guarded, loaded = guard(saved)",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The reading after the inverse publication was released: the same guard only reads again two lines below, before the next step."
+		},
+		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
 			"source": "if owner == transaction then fail(\"native worker exited with status \" .. tostring(code)) end",
 			"original": "owner == transaction",
@@ -2520,6 +2720,30 @@
 			"original": "not _lifecycle_active",
 			"replacement": "false",
 			"reason": "fire_reload has one caller, the debounce callback, which has just tested the same flag."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The answer after a timer that could not be armed: every call of arm_reload is a statement and drops it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The answer after the timer was armed: every call of arm_reload is a statement and drops it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "_lifecycle_generation = _lifecycle_generation + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Stop then keeps the number: it has ended the lifecycle two lines above for good, which each callback asks for before the number."
 		}
 	]
 }
