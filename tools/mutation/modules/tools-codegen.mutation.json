@@ -604,6 +604,13 @@
 			"reason": "The label only appears in known()'s error, and every code passed to chatScan was already validated by known() or codeList."
 		},
 		{
+			"file": "{tools.codegen}/actions/codegen-game-keys.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
 			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions-hs.cjs",
 			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
 			"original": "'utf8'",
@@ -3447,6 +3454,43 @@
 		{
 			"file": "{tools.codegen}/actions/codegen-slot-roles.cjs",
 			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-ai-tables-lua.cjs",
+			"source": "const read = (name) => JSON.parse(fs.readFileSync(path.join(CATALOG, `${name}.json`), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-ai-tables-lua.cjs",
+			"source": "fs.writeFileSync(OUTPUT, render(read), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-emulation-defaults-lua.cjs",
+			"source": "fs.writeFileSync(OUTPUT, render(JSON.parse(fs.readFileSync(SOURCE, 'utf8'))), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-emulation-defaults-lua.cjs",
+			"source": "fs.writeFileSync(OUTPUT, render(JSON.parse(fs.readFileSync(SOURCE, 'utf8'))), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-platform-stages.cjs",
+			"source": "if (!check) fs.writeFileSync(file, text, 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
