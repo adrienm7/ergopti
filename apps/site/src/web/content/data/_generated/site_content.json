@@ -9181,6 +9181,30 @@
 						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
 					},
 					{
+						"name": "removeDeadRule",
+						"kind": "function",
+						"signature": "removeDeadRule(doc, id, rule)",
+						"description": "Removes one rule of a dead key, whether it is answered by a text (input)\nor by another dead key (input_dead_key).",
+						"params": [
+							{
+								"name": "doc",
+								"type": "object",
+								"optional": false,
+								"description": "@param {string} id @returns {object}"
+							},
+							{
+								"name": "rule",
+								"type": "{input?: string, input_dead_key?: string}",
+								"optional": false,
+								"description": "The rule to remove."
+							}
+						],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/editor/src/common/layout_editor/editor_model.js"
+					},
+					{
 						"name": "removeDeadKey",
 						"kind": "function",
 						"signature": "removeDeadKey(doc, id)",
@@ -52936,10 +52960,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1463,
-			"windows_ahk_files": 3908,
-			"macos_lua_files": 5466,
-			"linux_lua_files": 3361,
+			"js_checks": 1464,
+			"windows_ahk_files": 3925,
+			"macos_lua_files": 5471,
+			"linux_lua_files": 3388,
 			"shared_lua_files": 4
 		}
 	},

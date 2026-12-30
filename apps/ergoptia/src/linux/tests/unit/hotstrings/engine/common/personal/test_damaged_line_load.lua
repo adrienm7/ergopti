@@ -21,6 +21,10 @@ local DAMAGED = {
 	{ name = "a text going on after its closing apostrophe",
 		line = "'secretword' = { output = 'it''s', is_word = true }" },
 	{ name = "a trigger written twice", line = '"zzfirst" = { output = "secretword" }' },
+	{ name = "a line cut short after its equals sign", line = '"secretword" =' },
+	{ name = "an equals sign without a name", line = "= secretword =" },
+	{ name = "a text without its quotes", line = '"secretword" = by the way' },
+	{ name = "a line that is no assignment", line = "secretword [" },
 }
 
 local function row(trigger)
@@ -98,6 +102,29 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 		end
 		local _, committed = Reader.parse_text(source('"a" = { output = "x" y, is_word = true }'))
 		helpers.assert_eq(committed, false, "the same after a basic text refuses the file")
+	end)
+
+	helpers.it("tells no line that TOML accepts, whoever reads it", function()
+		local Reader = require("core.text.engine.toml_codec.reader")
+		for _, line in ipairs({ '"a" = { is_word = true }', '"a" = 5', '"a" = [1, 2]', '"a" = [\n1,\n2]', '"a" = 2026-12-29',
+			'"a" = 2026-12-29 10:20:30', '"a" = 07:32:00', '"a" = +1_000.5e-3', '"a" = 0x1F', '"a" = -inf', '"a" = nan',
+			'"a" = true # note', "# = = =", '[other.table]\na.b = 5\nkey = 5\nlist = [1]' }) do
+			local document, committed = Reader.parse_text(source(line))
+			helpers.assert_eq(committed, true, line)
+			helpers.assert_nil(document.refused_lines, line)
+		end
+	end)
+
+	helpers.it("names a damaged line of the metadata and of a table nobody reads", function()
+		local Reader = require("core.text.engine.toml_codec.reader")
+		for _, header in ipairs({ "[_meta]", "[_meta.sections]", "[_meta.sections.a]", "[_meta.section_delays]", "[other.table]" }) do
+			for _, junk in ipairs({ "broken", "delay =", "= 5", "delay = soon" }) do
+				local document, committed = Reader.parse_text(header .. "\n" .. junk .. "\n[[a]]\n" .. row("zzlast") .. "\n")
+				helpers.assert_eq(committed, true, header .. " " .. junk)
+				helpers.assert_eq(document.refused_lines, { 2 }, header .. " " .. junk)
+				helpers.assert_eq(#document.sections.a.entries, 1)
+			end
+		end
 	end)
 
 	helpers.it("shows the Studio the other hotstrings, and writes nothing", function()

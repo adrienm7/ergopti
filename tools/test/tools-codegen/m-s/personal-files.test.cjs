@@ -26,6 +26,7 @@ const POLICY = Object.freeze({
 	additional_priority_tier: 'package',
 	additional_default_delay_seconds: 0,
 	additional_scan_max_depth: 4,
+	damaged_lines_told_max: 7,
 	backup_infix: '.save-',
 	label_separator: ' "`;› '
 });
@@ -48,6 +49,7 @@ test('each rule of the identity policy is enforced', () => {
 		additional_priority_tier: ['user'],
 		additional_default_delay_seconds: [1, '0'],
 		additional_scan_max_depth: [0, -1, 1.5, '3', 2 ** 53],
+		damaged_lines_told_max: [0, -1, 1.5, '3', 2 ** 53, undefined],
 		backup_infix: ['backup-', '.backup', '.Backup-', '.-', 'x.backup-', '.backup-x', '.ba9-'],
 		label_separator: [undefined, 3, 'a\nb', '\0', '\x1f', '\x7f', '\ud800']
 	};
@@ -103,7 +105,7 @@ print(with("label", "a"), with("label", "b"), with("id", a), with("extra", 1), w
 	M.is_descriptor({ id = good.id, components = good.components, other = "a" }))
 print(pcall(M.copy, { id = a, components = { "a.toml" }, label = "a" }) == false)
 print(M.additional_default_enabled, M.additional_priority_tier, M.additional_default_delay_seconds,
-	M.additional_scan_max_depth)
+	M.additional_scan_max_depth, M.damaged_lines_told_max)
 `;
 	const out = runLua(t, lua, probe).trimEnd().split('\n');
 	assert.deepEqual(out, [
@@ -115,7 +117,7 @@ print(M.additional_default_enabled, M.additional_priority_tier, M.additional_def
 		'nil '.repeat(12),
 		'true\tfalse\tfalse\tfalse\tfalse\tfalse\tfalse\tfalse\tfalse',
 		'true',
-		'true\tpackage\t0\t4'
+		'true\tpackage\t0\t4\t7'
 	]);
 });
 

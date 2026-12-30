@@ -373,7 +373,7 @@ ConfigTomlReadSnapshot(Path) {
 				&& _ConfigTomlSnapshots.Has(Path) && _ConfigTomlSnapshots[Path] == Previous
 				&& _ParseTomlCache.Has(Path) && _ParseTomlCache[Path] == Previous.Cache
 				&& (!IsSet(_TomlFileCache) || (_TomlFileCache.Has(Path)
-					&& StrCompare(_TomlFileCache[Path], Generation.source, true) == 0)) {
+					&& _TomlFileCache[Path] == Generation.source)) {
 			try {
 				if Generation.admission.Call(Generation.source, Generation.present)
 						&& CompareOwner.Call(Previous, Generation.shadow)
