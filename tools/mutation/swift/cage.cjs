@@ -21,10 +21,24 @@ const ACTIVE = 'mutation-active';
 const REACHED = 'mutation-reached';
 const NEEDS_MAC = 'mutation-needs-mac';
 const OUTPUT_BYTES = 64 * 1024 * 1024;
+// One byte per part of the woven sources, far above the 30,000 of the launcher.
+const REACHED_BYTES = 1024 * 1024;
 
 /** Turns a mutant on, or every mutant off with zero. */
 function activate(folder, id) {
 	fs.writeFileSync(path.join(folder, ACTIVE), String(id));
+}
+
+/** Asks a staged build to note the parts it goes through, from none. */
+function watchReached(folder) {
+	fs.writeFileSync(path.join(folder, REACHED), Buffer.alloc(REACHED_BYTES));
+}
+
+/** The parts a staged build went through since. */
+function readReached(folder) {
+	const parts = [];
+	fs.readFileSync(path.join(folder, REACHED)).forEach((ran, site) => ran && parts.push(site));
+	return parts;
 }
 
 /** Copies the programs of a build beside each other and beside their switch. */
@@ -65,7 +79,7 @@ function caged(folder, tests, timeoutMs, { reach = false } = {}) {
 	const reached = path.join(folder, REACHED);
 	const mark = path.join(folder, NEEDS_MAC);
 	fs.rmSync(mark, { force: true });
-	if (reach) fs.writeFileSync(reached, '');
+	if (reach) watchReached(folder);
 	else fs.rmSync(reached, { force: true });
 	return new Promise((resolve, reject) => {
 		const child = spawn(CAGE, [folder, path.join(folder, TEST_PROGRAM), tests.join(',')], {
@@ -85,16 +99,15 @@ function caged(folder, tests, timeoutMs, { reach = false } = {}) {
 		child.on('error', reject);
 		child.on('close', (status) => {
 			clearTimeout(timer);
-			const sites = reach ? fs.readFileSync(reached, 'utf8').split('\n') : [];
 			resolve({
 				status,
 				timedOut,
 				needsMac: fs.existsSync(mark),
 				output,
-				reached: sites.filter(Boolean).map(Number)
+				reached: reach ? readReached(folder) : []
 			});
 		});
 	});
 }
 
-module.exports = { activate, stage, listTests, caged };
+module.exports = { REACHED, activate, caged, listTests, readReached, stage, watchReached };

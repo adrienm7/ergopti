@@ -28,6 +28,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { REACHED, readReached, watchReached } = require('../mutation/swift/cage.cjs');
 const { MAX_NAMES_BYTES, runsOf } = require('../mutation/swift-lane.cjs');
 const Woven = require('../mutation/swift/woven-build.cjs');
 
@@ -67,6 +68,7 @@ func missing(_ path: String) -> Bool {
 }
 
 func unused() { note("never") }
+func withoutDescriptors() { note("full") }
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
 func onlyForTests() -> Int { return 7 }
 #endif
@@ -79,7 +81,13 @@ func answers() -> String {
 	return (lines + trace).joined(separator: "|")
 }
 `;
-const MAIN = 'print(answers())\n';
+// Its last part runs when no file can be opened any more, as some tests of the launcher do.
+const MAIN = `import Glibc
+print(answers())
+var none = rlimit(rlim_cur: 0, rlim_max: 0)
+setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &none)
+withoutDescriptors()
+`;
 const EXPECTED = [
 	'"é" -> "?" [build]',
 	'trace.append("logged") ->  [woven]',
@@ -146,11 +154,11 @@ function answer(program, active) {
 
 /** The parts of the first program the woven text reaches without any mutant. */
 function reached(program) {
-	const file = path.join(path.dirname(program), 'mutation-reached');
-	fs.writeFileSync(file, '');
+	const folder = path.dirname(program);
+	watchReached(folder);
 	answer(program, 0);
-	const sites = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(Number);
-	fs.rmSync(file);
+	const sites = readReached(folder);
+	fs.rmSync(path.join(folder, REACHED));
 	return new Set(sites);
 }
 
@@ -194,6 +202,7 @@ function checkReach(mutants, program) {
 	const sites = reached(program);
 	const siteOf = (original) => mutants.find((mutant) => mutant.original === original).site;
 	assert.ok(sites.has(siteOf('note("left")')) && sites.has(siteOf('"two"')));
+	assert.ok(sites.has(siteOf('note("full")')), 'a part that runs without a free descriptor');
 	assert.ok(!sites.has(siteOf('note("never")')), 'a part that does not run');
 }
 
