@@ -405,35 +405,47 @@ const typed = (key, drawing) => [
 
 /** The figures of a run are read from the log of the keyboard, each with what was behind the keys. */
 function checkFigures() {
-	const log = [
-		...['a line of iOS', ...opened('first', 'color', 400, [20480, 30720]), ...typed('2.0', '1.0')],
-		...[...opened('again', 'color', 90, [20480, 20480]), ...typed('3.0', '1.5')],
-		...[...opened('again', 'color', 70, [20480, 20480]), ...typed('8.0', '1.2')],
+	const alone = [
+		...['a line of iOS', ...opened('first', 'color', 400, [20480, 30720])],
+		...opened('again', 'color', 90, [20480, 20480]),
+		...opened('again', 'color', 70, [20480, 20480]),
 		...opened('again', 'color', 80, [21504, 20480]),
-		...[...opened('first', 'picture', 600, [40960, 51200]), ...typed('2.5', '3.0')],
+		...opened('first', 'picture', 600, [40960, 51200]),
 		...opened('again', 'picture', 120, [40960, 40960])
 	];
-	const figures = figuresOf(log.join('\n'));
+	// The UI tests load the accessibility of iOS in the keyboard: neither its openings nor its memory count.
+	const tested = [
+		...[...opened('first', 'color', 900, [71680, 81920]), ...typed('2.0', '1.0')],
+		...[
+			...opened('again', 'color', 900, [71680, 81920]),
+			...typed('3.0', '1.5'),
+			...typed('8.0', '1.2')
+		],
+		...[...opened('again', 'picture', 900, [71680, 81920]), ...typed('2.5', '3.0')]
+	];
+	const figures = figuresOf(alone.join('\n'), tested.join('\n'));
 	assert.deepEqual(figures.color, {
 		first: { median: 400, slowest: 400, times: 1 },
 		again: { median: 80, slowest: 90, times: 3 },
 		key: { median: 3, slowest: 9.5, times: 15 },
 		drawing: { median: 1.2, slowest: 4, times: 36 },
-		memory: { rest: 20, most: 30 }
+		memory: { rest: 20, last: 21, most: 30 }
 	});
 	// What a keyboard says before it is drawn goes with its own opening, not with the one before.
-	assert.deepEqual(figures.picture.memory, { rest: 40, most: 50 });
+	assert.deepEqual(figures.picture.memory, { rest: 40, last: 40, most: 50 });
 	assert.match(tableOf(figures), /^\| Later openings \| 80 ms, at most 90 ms \(3\) \| 120 ms, /m);
 	for (const [word, missing] of [
-		['opening first over picture', /over a picture for: first,/],
+		['opening first over picture', /over a picture for: first$/],
 		['pace of drawing', /over a color for: drawing$/],
 		['two seconds later', /over a color for: rest$/]
 	]) {
-		const without = log.filter((line) => !line.includes(word));
-		assert.throws(() => figuresOf(without.join('\n')), missing, word);
+		const without = [alone, tested].map((log) =>
+			log.filter((line) => !line.includes(word)).join('\n')
+		);
+		assert.throws(() => figuresOf(...without), missing, word);
 	}
-	assert.throws(() => figuresOf(''), /no figure over a color/);
-	assert.throws(() => figuresOf('opening first over sand: 3 ms'), /unknown ground: sand/);
+	assert.throws(() => figuresOf('', ''), /no figure over a color/);
+	assert.throws(() => figuresOf('opening first over sand: 3 ms', ''), /unknown ground: sand/);
 }
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */
