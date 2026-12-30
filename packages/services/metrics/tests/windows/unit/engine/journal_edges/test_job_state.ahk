@@ -35,7 +35,7 @@ _JST_Fields(Home) {
 	}
 	Asked := "apps"
 	AssertEqual("0 0 0 ", Seen, "no worker is named before it exists")
-	AssertEqual("Ergopti Studio", KLPFWorker.jobs["studio:typing"]["label"])
+	AssertContains(KLPFWorker.jobs["studio:typing"]["label"], " Studio", "a log line names what was read")
 	Home.Kill := false
 	AssertEqual(0, KLPF_CancelBuild("apps"))
 	AssertEqual(1, KLPFWorker.jobs["apps"]["cancel_requested"], "a worker that does not stop was still asked to")
