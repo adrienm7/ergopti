@@ -23,6 +23,10 @@ if ([System.Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
 	throw 'These doubles stand for a Windows: on a real one a missed call would change it.'
 }
 
+# The proxy of this host is no part of a test.
+foreach ($Name in 'http_proxy', 'https_proxy', 'all_proxy', 'no_proxy') {
+	foreach ($Case in $Name, $Name.ToUpperInvariant()) { [System.Environment]::SetEnvironmentVariable($Case, $null) }
+}
 Import-Module (Join-Path $PSScriptRoot '../../../lib/RepoPaths.psm1')
 $World = @{ Root = Join-Path ([System.IO.Path]::GetTempPath()) ('ergopti-scripts-' + [Guid]::NewGuid().ToString('N')); Case = '' }
 [void][System.IO.Directory]::CreateDirectory($World.Root)
