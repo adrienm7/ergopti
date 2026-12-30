@@ -120,7 +120,7 @@ async function readTopMarker(transcript, toTop, name) {
  * @param {{name: string, leaveField: function(): Promise<void>, toTop: function(): Promise<void>}} reader
  */
 async function readTopUnfocused(page, transcript, { name, leaveField, toTop }) {
-	let focused = '';
+	let focused;
 	for (let attempt = 0; attempt < MAX_FOCUS_ATTEMPTS; attempt++) {
 		await page.evaluate(() => document.activeElement?.blur());
 		await leaveField();
@@ -276,14 +276,13 @@ function focusXWindow(title) {
 			.filter(Boolean);
 	} catch (_) {
 		// xdotool exits 1 when no window matches: the window is not mapped yet.
-		return false;
+		return;
 	}
-	if (ids.length === 0) return false;
+	if (ids.length === 0) return;
 	const id = ids[ids.length - 1];
 	execFileSync('xdotool', ['windowraise', id]);
 	execFileSync('xdotool', ['windowfocus', '--sync', id]);
 	execFileSync('xdotool', ['mousemove', '--window', id, '20', '20']);
-	return true;
 }
 
 /**
@@ -333,7 +332,7 @@ function orcaReader() {
 		async reachTop(page) {
 			const rawTitle = await page.title();
 			const title = cleanTitle(rawTitle);
-			let window = '';
+			let window;
 			for (let attempt = 0; ; attempt++) {
 				focusXWindow(rawTitle);
 				await transcript.quiet();

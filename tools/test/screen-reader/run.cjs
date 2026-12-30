@@ -54,7 +54,6 @@ const {
 } = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('../browser/app-windows-fixtures.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const STATIC_ROOT = APP_SERVE_ROOT;
 const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(
@@ -588,14 +587,13 @@ async function main(args = process.argv.slice(2)) {
 		// misses.
 		let calibration = null;
 		const calibrate = async () => {
-			if (calibration) return calibration;
+			if (calibration) return;
 			calibration = await liveCalibration(reader, browser, origin);
 			report['calibration/live'] = calibration;
 			if (!calibration.measurable)
 				console.log(
 					`  ${readerName}: its transcript held no live-region announcement on the calibration page; live states not measured`
 				);
-			return calibration;
 		};
 		for (const target of targets) {
 			if (target.kind === 'native') {
