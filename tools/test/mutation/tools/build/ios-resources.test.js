@@ -28,7 +28,7 @@ import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 const PACK = pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')).href;
 const { writeLayout } = await import(PACK);
 const TOUCH = path.join('packages', 'features/touch-keyboard');
-const [IOS, ANDROID, COMMON] = ['ergoptia.ios', 'ergoptia.android', 'ergoptia.shared'];
+const [IOS, ANDROID] = ['ergoptia.ios', 'ergoptia.android'];
 const OUT = `${IOS}/out`;
 const CARRIED = `${OUT}/carried`;
 
@@ -50,7 +50,16 @@ const SHARED = {
 		layers: [{ id: 'enter', shift: 'copy', alt: 'none' }]
 	},
 	'settings/choices': { sizes: [choice('big'), choice('small')] },
+	'settings/profiles': {
+		profiles: [
+			{ id: 'plain', name: 'Plain', help: 'As it was', set: ['sound=false', 'height*=7'] },
+			{ id: 'own', name: 'Own', help: 'Of the phone', set: ['theme=light'] }
+		]
+	},
 	hotstrings: { families: [choice('dates')] },
+	themes: { groups: [choice('calm')], ready: [choice('night')] },
+	typing: { accents: { e: 'éè' } },
+	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
 	'settings/pages': {
@@ -73,7 +82,7 @@ const CLIPBOARD = { days: [{ count: 7, name: 'A week' }], usual: 7 };
 const ROWS = [
 	{ id: 'sound', help: 'Heard' },
 	{ id: 'theme' },
-	{ id: 'slot:preview' },
+	{ id: 'slot:preview', label: 'Preview' },
 	{ id: 'height', type: 'slider', default: 5, min: 1, max: 9, step: 1 },
 	{ id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' },
 	{ id: 'size', type: 'choice', default: 'small', choices: 'choices.sizes', without: ['big'] },
@@ -87,7 +96,7 @@ const SKIPPED = { 'iOS does it itself': { left: 'a reason' } };
 
 /** Plants the repository the tool reads. */
 function plant(box, { rows, skipped, shared }) {
-	const settings = { pages: [{ title: 'One', rows }], skipped };
+	const settings = { profiles: { own: 'Of iOS' }, pages: [{ title: 'One', rows }], skipped };
 	box.plant(`${IOS}/data/settings.toml`, stringify(settings));
 	for (const [name, value] of Object.entries({ ...SHARED, ...shared }))
 		box.plant(`${TOUCH}/catalog/common/${name}.json`, value);
@@ -100,9 +109,13 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${ANDROID}/tools/layout-pack.mjs`, `export * from ${JSON.stringify(PACK)};\n`);
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
-		`${COMMON}/core/timing/data/constants.toml`,
-		stringify({ hotstrings: { shifted_signs_per_trigger: 3, other: 1 } })
+		`${ANDROID}/tools/make-data.cjs`,
+		'module.exports = { statistics: () => ({ days: 30 }) };'
 	);
+	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
+	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
+	for (const language of ['french', 'english'])
+		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
@@ -111,14 +124,18 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('dictionary.package/catalog/languages/context.toml', 'weight = 1');
 }
 
-/** What the Android build leaves: two layouts in one file, and a board of big keys. */
+const BIG = { name: 'Big', board: {} };
+const SIGNALS = { name: 'Signals', board: { way: 'morse' } };
+
+/** What the Android build leaves: two layouts in one file, a board of big keys and one of signals. */
 function assets(box) {
 	const out = `${ANDROID}/out`;
 	const layout = { name: 'One', language: 'fr', rows: { KeyA: ['a', null, null, null] }, dead: {} };
 	const lines = [
 		`one\t${writeLayout(layout)}`,
 		`other\t${writeLayout({ ...layout, name: 'Other' })}`,
-		`big\t${JSON.stringify({ name: 'Big', board: {} })}`
+		`big\t${JSON.stringify(BIG)}`,
+		`signals\t${JSON.stringify(SIGNALS)}`
 	];
 	box.plant(`${out}/assets/layouts/o.txt`, `${lines.join('\n')}\n`);
 	box.plant(`${out}/assets/hotstrings/dates.tsv`, 'a\tb');
@@ -127,10 +144,10 @@ function assets(box) {
 		['one', 'One'],
 		['other', 'Other']
 	]);
-	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'emoji-words.txt'])
+	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'braille/fr.json'])
 		box.plant(`${out}/assets/${name}`, name);
 	box.plant(`${out}/assets/emoji-license.txt`, 'who');
-	box.plant(`${out}/cases.tsv`, 'cases');
+	for (const name of ['cases', 'braille', 'braille-likely']) box.plant(`${out}/${name}.tsv`, name);
 }
 
 /** Runs the tool; `settings` is its only argument unless the test gives others. */
@@ -164,28 +181,29 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-		...['boards.json', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt', 'emoji-words.txt'],
-		...[
-			'emoji.json',
-			'families.json',
-			'hotstring_limits.json',
-			'hotstrings',
-			'index.json',
-			'layouts'
-		],
-		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'words', 'wraps.json']
+		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
+		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
+		...['typing.json', 'words', 'wraps.json']
 	]);
-	// The engine's limit alone, out of the constants of every system.
-	assert.deepEqual(box.json(`${CARRIED}/hotstring_limits.json`), { shifted_signs_per_trigger: 3 });
+	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
+	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
 	});
-	// Each layout has its own file again, and a board of big keys stays with Android.
-	assert.deepEqual(fs.readdirSync(box.at(CARRIED, 'layouts')).sort(), ['one.json', 'other.json']);
+	// Each layout has its own file again; a board of signals carries what they mean, and no other does.
+	const own = ['big.json', 'one.json', 'other.json', 'signals.json'];
+	assert.deepEqual(fs.readdirSync(box.at(CARRIED, 'layouts')).sort(), own);
+	assert.deepEqual(box.json(`${CARRIED}/layouts/big.json`), BIG);
+	assert.deepEqual(box.json(`${CARRIED}/layouts/signals.json`), {
+		...SIGNALS,
+		board: { way: 'morse', data: { codes: { a: '.-' } } }
+	});
 	assert.deepEqual(box.json(`${CARRIED}/layouts/one.json`), {
 		...{ name: 'One', language: 'fr', rows: { KeyA: ['a', null, null, null] }, dead: {} }
 	});
 	assert.deepEqual(box.json(`${CARRIED}/index.json`), [
+		['big', 'Big'],
 		['one', 'One'],
 		['other', 'Other']
 	]);
@@ -200,17 +218,20 @@ test('all that the keyboard carries is written, and what an earlier build left i
 		catalog('languages', 'french', 'context.txt')
 	]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED, 'words')).sort(), [
-		...['charset.txt', 'context.toml', 'en.tree', 'en.words', 'fr.tree', 'fr.words']
+		...['charset.txt', 'context.toml', 'en.tree', 'en.words', 'fr.tree', 'fr.words'],
+		...['never_en.txt', 'never_fr.txt']
 	]);
+	assert.equal(box.read(`${CARRIED}/words/never_fr.txt`), 'french');
 });
 
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
 		...['case.json', 'ergol.keylayout', 'ergopti.keylayout', 'learned_vectors.json'],
-		'optimot.keylayout'
+		...['live_wpm_produced_text_vectors.json', 'optimot.keylayout']
 	]);
-	assert.equal(box.read(`${OUT}/cases.tsv`), 'cases');
+	for (const name of ['cases', 'braille', 'braille-likely'])
+		assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);
 	assert.deepEqual(shared.clipboard, { days: [{ id: 7, name: 'A week' }], usual: 7 });
 	assert.deepEqual(shared.shapes, SHARED.shapes);
@@ -237,10 +258,29 @@ test('each row has its choices and its default written out', async (t) => {
 	assert.equal(row.edits.default, 'cut,copy');
 	assert.deepEqual(row.edits.when, { id: 'sound' });
 	assert.deepEqual(row['slot:preview'], {
-		...{ id: 'slot:preview', type: 'slot', label: '', default: '' }
+		...{ id: 'slot:preview', type: 'slot', label: 'Preview', default: '' }
 	});
 	assert.deepEqual(actions, [choice('enter', 'Entrée')], 'what only Android does is left out');
 	assert.deepEqual([bottom, accents], [['enter'], ['blue']]);
+});
+
+test('a profile sets each mode of the keyboard, in the words of iOS where it has its own', async (t) => {
+	const { box } = await made(t, { argv: [] });
+	const { profiles, themeGroups, readyThemes, letterAccents } = box.json(
+		`${CARRIED}/settings.json`
+	);
+	assert.deepEqual(profiles, [
+		{
+			...{ id: 'plain', name: 'Plain', help: 'As it was' },
+			values: { sound: false, heightFold: 7, heightOpen: 7, heightWhole: 7 }
+		},
+		{ id: 'own', name: 'Own', help: 'Of iOS', values: { theme: 'light' } }
+	]);
+	assert.deepEqual([themeGroups, readyThemes], [[choice('calm')], [choice('night')]]);
+	assert.deepEqual(letterAccents, { e: 'éè' });
+	const gone = { 'settings/profiles': { profiles: [] } };
+	const { error } = await made(t, { argv: [], shared: gone });
+	assert.equal(error.message, 'settings.toml: no profile is called own');
 });
 
 test('« each » stands for every gesture and every key of a layer', async (t) => {
@@ -352,17 +392,21 @@ async function project(t, { text = 'id: ${APP_ID}\nteam: "${APP_TEAM}"\n', argv,
 	box.plant(`${IOS}/project.yml`, text);
 	box.plant(`${IOS}/data/release.json`, { name: '1.2.3', code: 45 });
 	const calls = [];
+	const manifest = {
+		reverse_dns: { current: 'org.example' },
+		products: { app: { current: { display: 'Shown', asset_stem: 'shown' } } }
+	};
+	const names = await runModule(t, toolOf('ios', 'app-names.mjs'), {
+		env: { GITHUB_RUN_NUMBER: '', ...env },
+		fakes: { '#paths': { default: box.paths }, '#products': { default: { manifest } } }
+	});
 	const said = await runModule(t, toolOf('ios', 'make-project.mjs'), {
 		...{ argv, env },
 		fakes: {
 			'node:child_process': { execFileSync: (...call) => calls.push(call) },
 			'#paths': { default: box.paths },
-			'#products': {
-				manifest: {
-					reverse_dns: { current: 'org.example' },
-					products: { app: { current: { display: 'Shown' } } }
-				}
-			}
+			'./app-names.mjs': names.module,
+			'./make-icon.mjs': { ICON: 'Icon', writeIcon: async (folder) => calls.push(['icon', folder]) }
 		}
 	});
 	return { ...said, box, calls };
@@ -370,21 +414,27 @@ async function project(t, { text = 'id: ${APP_ID}\nteam: "${APP_TEAM}"\n', argv,
 
 test('the project of Xcode gets the names, the version and the team of its environment', async (t) => {
 	const text =
-		'${APP_ID} ${APP_GROUP} ${APP_NAME} ${APP_VERSION} ${APP_BUILD} [${APP_TEAM}] ${APP_ROOT}';
+		'${APP_ID} ${APP_GROUP} ${APP_NAME} ${APP_VERSION} ${APP_BUILD} ${APP_ICON} [${APP_TEAM}] ${APP_ROOT}';
 	const { error, box, calls } = await project(t, { text });
 	assert.equal(error, undefined);
 	const id = 'org.example.clavier';
-	assert.equal(box.read(`${OUT}/project.yml`), `${id} group.${id} Shown 1.2.3 45 [] ..`);
+	assert.equal(box.read(`${OUT}/project.yml`), `${id} group.${id} Shown 1.2.3 45 Icon [] ..`);
 	assert.equal(box.read(`${OUT}/app-id.txt`), `${id}\n`, 'the simulator finds the app by it');
 	const asked = ['generate', '--spec', box.at(OUT, 'project.yml'), '--project', box.at(OUT)];
-	assert.deepEqual(calls, [['xcodegen', asked, { stdio: 'inherit' }]]);
+	assert.deepEqual(calls, [
+		['icon', box.at(OUT, 'App.xcassets')],
+		['xcodegen', asked, { stdio: 'inherit' }]
+	]);
 	const signed = await project(t, { argv: ['/my/xcodegen'], env: { APPLE_TEAM_ID: 'TEAM' } });
 	assert.match(signed.box.read(`${OUT}/project.yml`), /^team: "TEAM"$/m);
-	assert.equal(signed.calls[0][0], '/my/xcodegen');
+	assert.equal(signed.calls[1][0], '/my/xcodegen');
+	const numbered = { text: '${APP_BUILD}', env: { GITHUB_RUN_NUMBER: '7' } };
+	const { box: run } = await project(t, numbered);
+	assert.equal(run.read(`${OUT}/project.yml`), '45.7', 'who tries an app can say which one');
 });
 
 test('a name of the project without a value stops before Xcode', async (t) => {
 	const { error, calls } = await project(t, { text: '${APP_COLOR}' });
 	assert.equal(error.message, 'project.yml: APP_COLOR has no value');
-	assert.deepEqual(calls, []);
+	assert.ok(!calls.some(([program]) => program === 'xcodegen'));
 });

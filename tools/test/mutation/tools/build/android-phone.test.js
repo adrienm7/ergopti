@@ -286,7 +286,8 @@ function lint(t, issues, left, args = []) {
 				fs,
 				'#paths': { abs: () => root },
 				'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (main) => main() },
-				'./build-apk.cjs': { OUT: out, UBUNTU_SDK: '/sdk', run }
+				'./build-apk.cjs': { UBUNTU_SDK: '/sdk' },
+				'./run-tool.cjs': { ANDROID: root, OUT: out, run }
 			}
 		}).console.out;
 	const project = () => fs.readFileSync(path.join(out, 'lint-project.xml'), 'utf8');

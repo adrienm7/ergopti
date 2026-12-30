@@ -118,12 +118,12 @@ test('the closing step starts from the oldest commit that wrote the common versi
 	const record = recordOf({ one: entry('0', 'a') }, { left: 'blob' });
 	const { calls, written, since, code } = run([], { record, git: { log: 'newer\noldest\n' } });
 	assert.ok(calls.some((argv) => argv[0] === 'log' && argv.includes('--find-object=blob')));
-	assert.deepEqual(since, ['oldest', 'oldest']);
+	assert.deepEqual(since, [['oldest'], ['oldest']]);
 	assert.deepEqual(written.get(FILE), recordOf(record.checks), 'nothing waits any more');
 	assert.deepEqual(calls.at(-1), ['recorder', RECORDER]);
 	assert.equal(code, 0);
 	const told = run(['--since=mine'], { record });
-	assert.deepEqual(told.since, ['mine', 'mine']);
+	assert.deepEqual(told.since, [['mine'], ['mine']]);
 	assert.ok(!told.calls.some(([name]) => name === 'log'));
 });
 

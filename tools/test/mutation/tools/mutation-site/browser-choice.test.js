@@ -59,9 +59,12 @@ test('the browser the test names is started, there or not', () => {
 	]);
 });
 
-test('the one of Playwright is left to Playwright, then one it shares, then the machine’s', () => {
+test('the one of Playwright is started first, then one it shares, then the machine’s', () => {
 	const shared = { PLAYWRIGHT_BROWSERS_PATH: '/shared' };
-	assert.deepEqual(started(['installed', SHARED, OWN], shared), [{}, failure]);
+	assert.deepEqual(started(['installed', SHARED, OWN], shared), [
+		{ executablePath: '/playwright/chromium' },
+		failure
+	]);
 	assert.deepEqual(started([SHARED, OWN], shared), [{ executablePath: SHARED }, failure]);
 	assert.deepEqual(started([OWN, '/usr/bin/chromium'], shared)[0], { executablePath: OWN });
 	assert.deepEqual(started(['/usr/bin/chromium'], shared)[0], {

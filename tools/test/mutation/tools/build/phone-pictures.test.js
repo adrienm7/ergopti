@@ -15,6 +15,7 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { setTimeout as wait } from 'node:timers/promises';
 
@@ -44,6 +45,8 @@ async function ended(done) {
 	}
 	throw new Error('the tool said nothing');
 }
+
+const CLASSES_DRAWN = ['Scenes', 'Themes'].map((name) => `tests/pictures/${name}.java`);
 
 /** make-pictures.cjs, whose java draws these files. */
 async function pictures(t, names) {
@@ -75,9 +78,9 @@ async function pictures(t, names) {
 					}
 				}
 			},
-			'./build-apk.cjs': { OUT: box.at('out'), run },
+			'./run-tool.cjs': { OUT: box.at('out'), run },
 			'./run-tests.cjs': {
-				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => file },
+				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => file, PICTURES: CLASSES_DRAWN },
 				...{ classpath: (...entries) => entries.flat().join(':'), sdkFolder: () => 'sdk' },
 				describeApp: (folder) => calls.push(['describe', folder])
 			}
@@ -101,7 +104,9 @@ test('each scene goes to the site in both looks, in place of all that was there'
 	);
 	assert.equal(calls[0][2], '--test-key');
 	assert.ok(calls[3].includes('-Drobolectric.dependency.dir=sdk'));
-	assert.deepEqual(calls[3].slice(-2), ['org.junit.runner.JUnitCore', 'keyboard.Pictures']);
+	assert.deepEqual(calls[3].slice(-2), ['keyboard.Scenes', 'keyboard.Themes']);
+	const compiled = calls[2].slice(-4).map((file) => path.basename(file, '.java'));
+	assert.deepEqual(compiled, ['Bench', 'BigBench', 'Scenes', 'Themes']);
 });
 
 test('a scene without one of its looks, or no scene, leaves the site as it was', async (t) => {
@@ -109,7 +114,7 @@ test('a scene without one of its looks, or no scene, leaves the site as it was',
 	assert.equal(half.error.message, 'One look is missing: site-list, site-page');
 	assert.deepEqual(half.shown, ['gone-light.png']);
 	const none = await pictures(t, ['other.png']);
-	assert.equal(none.error.message, 'Pictures.java drew nothing for the site');
+	assert.equal(none.error.message, 'tests/pictures drew nothing for the site');
 	assert.deepEqual(none.shown, ['gone-light.png']);
 });
 

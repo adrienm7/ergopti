@@ -189,7 +189,7 @@ class ConsoleTests(RunCase):
         console, _markdown, _document = self.analyse(log)
         lines = console.split("\n")
         self.assertIn(
-            "[field-report] !! multiple_drivers: 2 Ergopti drivers ran at once (None phase): "
+            "[field-report] !! multiple_drivers: 2 app drivers ran at once (None phase): "
             "every key and expansion check of this run is suspect",
             lines,
         )

@@ -35,7 +35,7 @@ class PreconditionTests(Temporary):
         self.assertEqual(second.kwargs, {"capture_output": True, "text": True, "timeout": 10})
         for result in (done([], 1, b"", b"w"), done([], 1, b"1", b"")):
             with self.results(result, self.OSA):
-                self.refuses("running Ergopti", probe.refuse_foreign_running_apps)
+                self.refuses("Foreign running app", probe.refuse_foreign_running_apps)
         for result in (done([], 1, "0\n", ""), done([], 0, "1\n", ""), done([], 0, "0\n", "w")):
             with self.results(self.PGREP, result):
                 self.refuses("bundle identity", probe.refuse_foreign_running_apps)

@@ -21,6 +21,7 @@ import process from 'node:process';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
 const IOS = 'ergoptia.ios';
@@ -28,6 +29,16 @@ const OUT = `${IOS}/out`;
 const APP = 'org.example.clavier';
 const HEAP =
 	' 1  48  48  WordService  Swift  Keyboard\n 2  96  48  KeyboardView  Swift  Keyboard\nother\n';
+/** What a keyboard says of one opening over a ground, then of the keys typed there. */
+const figures = (ground) =>
+	['first', 'again'].map(
+		(when) => `opening ${when} over ${ground}: 80 ms
+memory two seconds later: 20480 KB, at most 30720 KB
+pace of key: 3.0 ms, at most 9.5 ms, 5 times
+pace of drawing: 1.2 ms, at most 4.0 ms, 9 times`
+	);
+const FIGURES = [...figures('color'), ...figures('picture')].join('\n');
+const FIGURES_TOOL = JSON.stringify(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
 const PICTURES = [
 	{
 		attachments: [
@@ -45,6 +56,7 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	const box = sandbox(t);
 	box.plant(`${OUT}/app-id.txt`, `${APP}\n`);
 	box.plant(`${OUT}/shots/old.png`, 'from the last run');
+	box.plant('tools.lib/ios-figures.cjs', `module.exports = require(${FIGURES_TOOL});`);
 	for (const name of reports ?? [])
 		box.plant(`Library/Logs/DiagnosticReports/${name}`, `report ${name}`);
 	const calls = [];
@@ -60,6 +72,7 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	const usual = (line, args) => {
 		if (line.startsWith('xcrun simctl create')) return `ID-${args.at(-1).split(' ')[0]}\n`;
 		if (line.endsWith('launchctl list')) return `12 0 UIKitApplication:${APP}[ab]\n`;
+		if (line.includes('log show') && line.includes('--start')) return FIGURES;
 		if (line.startsWith('pgrep')) return '42\n';
 		if (line.startsWith('sudo footprint')) return 'x\n  phys_footprint: 30 MB\n';
 		if (line.startsWith('sudo heap')) return HEAP;
@@ -79,28 +92,40 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	const real = Object.getOwnPropertyDescriptor(process, 'arch');
 	if (arch) Object.defineProperty(process, 'arch', { ...real, value: arch });
 	const said = await runModule(t, toolOf('ios', 'run-simulator.mjs'), {
-		argv,
+		...{ argv, env: { GITHUB_STEP_SUMMARY: '' } },
 		fakes: {
-			'node:child_process': { execFile, execFileSync: asked },
-			'node:os': { default: { homedir: () => box.at() } },
+			'node:child_process': {
+				...{ execFile, execFileSync: asked },
+				spawnSync: (program, args) => ({ stdout: asked(program, args) })
+			},
+			'node:os': { default: { homedir: () => box.at(), loadavg: () => [0.5], cpus: () => [{}] } },
 			'node:timers/promises': { setTimeout: async (ms) => (clock.now += ms) },
 			'#paths': { default: box.paths }
 		}
 	});
 	Object.defineProperty(process, 'arch', real);
+	// The figures come from a test of their own, after those of the keyboard.
+	const tests = () => about('test-without-building').filter((line) => !/-only-testing/.test(line));
 	const about = (part) => calls.filter((line) => line.includes(part));
 	const read = (name) => box.read(`${OUT}/results/${name}`);
-	return { ...said, box, calls, about, read };
+	return { ...said, box, calls, about, tests, read };
 }
 
 test('the keyboard is tried on both devices, one after the other', async (t) => {
-	const { error, code, calls, about, out, box } = await simulated(t);
+	const { error, code, calls, about, tests, out, box, read } = await simulated(t);
 	assert.equal(error, undefined);
 	assert.equal(code, 0);
 	assert.match(calls[0], /^defaults write .* ConnectHardwareKeyboard -bool NO$/);
 	assert.match(calls[1], /^xcodebuild build-for-testing /);
-	assert.equal(about('build-for-testing').length, 1, 'the app is built once');
-	assert.equal(about('test-without-building').length, 2);
+	assert.deepEqual(
+		about('build-for-testing').map((line) => /-configuration (\w+)/.exec(line)[1]),
+		['Debug', 'Release'],
+		'the app is built once to be tried, and once to be measured'
+	);
+	assert.equal(tests().length, 2);
+	const { mac, grounds } = JSON.parse(read('figures.json'));
+	assert.ok(['Intel', 'Apple silicon'].includes(mac));
+	assert.deepEqual(grounds.picture.memory, { rest: 20, last: 20, most: 30 });
 	const [first, second] = ['ID-iPhone', 'ID-iPad'].map((id) =>
 		calls.indexOf(`xcrun simctl delete ${id}`)
 	);
@@ -173,7 +198,7 @@ test('a build that fails makes no simulator, and shows the errors once', async (
 });
 
 test('an app that ended while the keyboard opened is red, and the next device is tried', async (t) => {
-	const { error, code, err, about, read, calls } = await simulated(t, {
+	const { error, code, err, tests, read, calls } = await simulated(t, {
 		reports: ['Keyboard-1.ips', 'App-2.ips', 'Other-3.ips'],
 		answer: (line) => (line.endsWith('ID-iPhone launchctl list') ? 'nothing\n' : undefined)
 	});
@@ -181,7 +206,7 @@ test('an app that ended while the keyboard opened is red, and the next device is
 	assert.equal(code, 1);
 	assert.match(err[0], /^the app ended while the keyboard was opening/);
 	assert.deepEqual(
-		about('test-without-building').map((line) => /id=(\S+)/.exec(line)[1]),
+		tests().map((line) => /id=(\S+)/.exec(line)[1]),
 		['ID-iPad']
 	);
 	assert.equal(read('iphone-Keyboard-1.ips.log'), 'report Keyboard-1.ips');
@@ -208,6 +233,39 @@ test('tests that fail are red, and their pictures and the log are kept', async (
 	const log = read('iphone-keyboard.log').split('\n\n');
 	assert.equal(log[1], 'defaults: Command failed', 'what is refused is told in its place');
 	assert.deepEqual([log.at(-2).split('\n').length, log.at(-1).split('\n').length], [1600, 1500]);
+});
+
+test('a runner that gave up before the first test is started once more, a failed test never', async (t) => {
+	const NONE = 'KeyboardUITests-Runner failed to initialize for UI testing\n';
+	for (const [said, runs, code] of [
+		[NONE, 2, 0],
+		[`${NONE}Test Case 'first' failed\n`, 1, 1]
+	]) {
+		let first = true;
+		const {
+			code: ended,
+			tests,
+			read
+		} = await simulated(t, {
+			argv: ['iPad'],
+			answer: (line) => {
+				if (!line.includes('test-without-building') || !first) return undefined;
+				first = false;
+				return failure({ stdout: said, stderr: '' });
+			}
+		});
+		assert.deepEqual([tests().length, ended], [runs, code]);
+		if (runs > 1) assert.ok(read('ipad-not-begun.log').startsWith(NONE), 'its log is kept');
+	}
+});
+
+test('figures that are missing are red', async (t) => {
+	const { code, err } = await simulated(t, {
+		argv: ['iPhone 17'],
+		answer: (line) => (line.includes('--start') ? 'nothing\n' : undefined)
+	});
+	assert.equal(code, 1);
+	assert.match(err[0], /^no figures: no figure over a color for: first, again/);
 });
 
 test('a closed keyboard that is still in memory is red', async (t) => {
