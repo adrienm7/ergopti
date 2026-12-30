@@ -5226,6 +5226,120 @@
 			"reason": "The joined names never hold an empty one: no counter gives an empty text, which splits into no name at all, and an unnamed counter joins to nothing; no counter name of the code holds the bar that separates them."
 		},
 		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if ((Depth := Tracker.Depth) >= MaxDepth)",
+			"original": "((Depth := Tracker.Depth) >= MaxDepth)",
+			"replacement": "(true)",
+			"reason": "Tracker.Open does what the two lines below do, with the same check of the depth: every frame then opens through the method, which only costs more time."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (ElapsedMs < NestMinMs && ElapsedMs <= SlowMs && (Depth := Tracker.Depth) > 0",
+			"original": "(ElapsedMs < NestMinMs && ElapsedMs <= SlowMs && (Depth := Tracker.Depth) > 0\n\t\t\t&& Starts[Depth] == StartTicks && !Pending[Depth])",
+			"replacement": "(false)",
+			"reason": "Tracker.Close begins with the same shortcut over the same stamps: every segment then closes through the method, which only costs more time."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (ElapsedMs < NestMinMs && ElapsedMs <= SlowMs && (Depth := Tracker.Depth) > 0",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A segment exactly at its limit then closes through Tracker.Close, whose own shortcut takes it in the same way."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (ElapsedMs < NestMinMs && ElapsedMs <= SlowMs && (Depth := Tracker.Depth) > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The only frame open then closes through Tracker.Close, whose own shortcut takes it in the same way."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "this.Starts.Push(0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A place of the stack is read below its depth only, and opening a frame writes its stamp there first: the filling is never read."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (Ms < this.NestMinMs && LimitMs != \"\" && Ms <= LimitMs && Depth > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The only frame open then takes the long way, which bills no parent, finds no report and judges it not slow: the same answer and the same empty stack. The long way also clears the time billed to the frame, but a frame this short holds none: only a part slow under one millisecond could leave some, and no limit of the driver is under 5 ms."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "this._HandDown([{ Segment: Name, Parent: \"\", TotalMs: TotalUnits * this.MsPerUnit,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_HandDown writes the parent of every report before it lets it out, and nothing reads it while the report waits: the starting text is never seen."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "this.Withheld[Name] := this.Withheld.Get(Name, 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A segment is withheld only once it was logged, and logging it writes its count: the default is never used."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "Gate: HotPathSlowGate(), Culprit: 0, TimerSpan: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The span under way is only read through IsObject and put back as it was: 0 and 1 both mean that no timer runs."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (ElapsedMs < 1 && ElapsedMs <= SlowMs && (Sample := Owner.Stats.Series.Get(Label, 0))",
+			"original": "(ElapsedMs < 1 && ElapsedMs <= SlowMs && (Sample := Owner.Stats.Series.Get(Label, 0))\n\t\t\t&& (Sample.TotalMs += ElapsedMs,\n\t\t\t\t(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,\n\t\t\t\t(ElapsedMs > Sample.MaxMs) ? Sample.MaxMs := ElapsedMs : 0,\n\t\t\t\tSample.Count += 1))",
+			"replacement": "(false)",
+			"reason": "Record adds the same time to the same figures, and counts neither a slow one nor one of a millisecond: every sample then goes through the method, which only costs more time."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (ElapsedMs < 1 && ElapsedMs <= SlowMs && (Sample := Owner.Stats.Series.Get(Label, 0))",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A sample exactly at its limit then goes through Record, which adds the same figures and does not count it as slow."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On equal times the shortest is written again with the value it has."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value of this part of the comma expression is dropped: only its last part, the count, is tested."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "(ElapsedMs > Sample.MaxMs) ? Sample.MaxMs := ElapsedMs : 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equal times the longest is written again with the value it has."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "(ElapsedMs > Sample.MaxMs) ? Sample.MaxMs := ElapsedMs : 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value of this part of the comma expression is dropped: only its last part, the count, is tested."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "local now := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "now is assigned from PerfClockTicks before its only use in PerfStage_End too: the starting value is never read."
+		},
+		{
 			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
 			"source": "Names .= (Names == \"\" ? \"\" : \"`n\") . Family",
 			"original": "\"\"",
