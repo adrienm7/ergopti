@@ -120,16 +120,17 @@ function rootOf(table, segment, isFile) {
 /**
  * Maps the code part of a driver path (tests prefix removed).
  * @param {string} rel e.g. "infra/logger.lua" or "ui/changelog/bridge.lua".
- * @param {string} tree The driver.
  * @returns {string} The target path relative to the driver root.
  */
-function mapCode(rel, tree) {
+function mapCode(rel) {
 	const parts = rel.split('/');
 	const [layer, segment] = parts;
 	if (parts.length < 2) return rel;
 	const isFile = parts.length === 2;
 	const rest = parts.slice(2);
-	const keep = (hit) => (hit.absorb || isFile ? (isFile ? [segment] : rest) : [segment, ...rest]);
+	// What stays of the path once its folder gave the root: all of it, or all
+	// but a folder that is a mere synonym of that root.
+	const keep = (absorb) => (isFile ? [segment] : absorb ? rest : [segment, ...rest]);
 
 	if (layer === 'modules') {
 		// keymap holds the hotstring expander on macOS and the layout code on
@@ -158,14 +159,14 @@ function mapCode(rel, tree) {
 		if (isFile && /^(auto_click|ocr_capture)\.lua$/.test(segment))
 			return place('shortcuts', 'engine', ['actions', segment]);
 		const hit = rootOf(LOGIC_FEATURES, segment, isFile);
-		if (!hit || !hit.root) return rel;
+		if (!hit) return rel;
 		// A flat module file is the feature's entry point and stays at its root.
 		if (isFile && ALIASES[classStem(segment)]) return `${hit.root}/${segment}`;
 		// Inside a feature module, a file whose name says it binds the OS goes
 		// to the feature's adapters/, the rest to its engine/.
 		const leaf = parts[parts.length - 1];
 		const sub = OS_BINDING.test(classStem(leaf)) ? 'adapters' : 'engine';
-		return place(hit.root, sub, keep(hit));
+		return place(hit.root, sub, keep(hit.absorb));
 	}
 	if (layer === 'infra' || layer === 'adapters' || layer === 'platform') {
 		const sub = layer === 'infra' ? 'engine' : 'adapters';
@@ -194,7 +195,7 @@ function mapCode(rel, tree) {
 				root: layer === 'infra' ? 'core/lifecycle' : 'platform/system',
 				absorb: false
 			};
-		return place(hit.root, sub, keep(hit));
+		return place(hit.root, sub, keep(hit.absorb));
 	}
 	if (layer === 'ui') {
 		const stem = isFile ? classStem(segment) : segment;
@@ -207,10 +208,10 @@ function mapCode(rel, tree) {
 			return place('ai', 'ui', ['menu', ...rest.slice(1)]);
 		if (absorbed && root === 'menu' && rest.length === 1) {
 			const section = classStem(rest[0]).replace(/^menu_/, '');
-			const owner = MENU_SECTIONS.find(([, re]) => re.test(section));
-			if (owner) return place(owner[0], 'ui', ['menu', rest[0]]);
+			const owner = classify(MENU_SECTIONS, section);
+			if (owner) return place(owner, 'ui', ['menu', rest[0]]);
 		}
-		return place(root, 'ui', isFile || absorbed ? (isFile ? [segment] : rest) : [segment, ...rest]);
+		return place(root, 'ui', keep(absorbed));
 	}
 	if (layer === 'native') {
 		if (segment === 'keyboard_layout') return ['layouts', 'native', ...parts.slice(1)].join('/');
@@ -247,7 +248,7 @@ function applySplits(rel) {
 	if (!split || /^(README\.md|init\.(lua|ahk)|_index\.ahk)$/.test(name)) return rel;
 	if (split.keep && split.keep.test(name)) return rel;
 	const sub = classify(split.table, classStem(name, split.strip));
-	return sub ? applySplits(`${folder}/${sub}/${name}`) : rel;
+	return sub ? `${folder}/${sub}/${name}` : rel;
 }
 
 /**
@@ -261,9 +262,9 @@ function isTargetShaped(tree, parts) {
 	let p = parts;
 	if (p[0] === 'tests') {
 		if (tree === '_shared')
-			return ['lua', 'corpus', 'fixtures', 'conformance'].includes(p[1]) && p[1] !== 'lua'
-				? true
-				: p[1] === 'lua' && p.length > 3;
+			return (
+				['corpus', 'fixtures', 'conformance'].includes(p[1]) || (p[1] === 'lua' && p.length > 3)
+			);
 		if (!/^(unit|meta|integration|contract|e2e|fixtures|support|hardware)$/.test(p[1] || ''))
 			return false;
 		p = p.slice(2);
@@ -296,22 +297,21 @@ function mapPath(treeRel) {
 	// Linux-only folders folded into their roots (see OS_SPECIFIC).
 	if (tree === 'linux' && rest.startsWith('desktop_focus/')) return `linux/platform/${rest}`;
 	if (tree === 'linux' && rest.startsWith('bin/')) return `linux/install/${rest.slice(4)}`;
-	if (tree === 'macos' && rest.startsWith('apps/')) return `macos/apps/bundled/${rest.slice(5)}`;
 
 	const test = rest.match(/^tests\/(unit|meta|integration|contract|e2e)\/(.+)$/);
-	if (test) return `${tree}/tests/${test[1]}/${mapCode(test[2], tree)}`;
+	if (test) return `${tree}/tests/${test[1]}/${mapCode(test[2])}`;
 	// Support and fixture folders that mirror a code layer follow that layer.
 	const mirrored = rest.match(
 		/^tests\/(fixtures|support)\/((?:infra|adapters|modules|platform|ui)\/.+)$/
 	);
-	if (mirrored) return `${tree}/tests/${mirrored[1]}/${mapCode(mirrored[2], tree)}`;
+	if (mirrored) return `${tree}/tests/${mirrored[1]}/${mapCode(mirrored[2])}`;
 	const data = rest.match(/^tests\/(fixtures|support|hardware)\/([^/]+)$/);
 	if (data) {
 		const feature = classify(TEST_DATA_FEATURES, classStem(data[2]));
 		return feature ? `${tree}/tests/${data[1]}/${feature}/${data[2]}` : treeRel;
 	}
 	if (rest.startsWith('tests/')) return treeRel;
-	return `${tree}/${mapCode(rest, tree)}`;
+	return `${tree}/${mapCode(rest)}`;
 }
 
 /** _shared: the same feature roots; Lua under engine/, pages under ui/, data under data/. */
@@ -328,26 +328,17 @@ function mapShared(rest) {
 				classify(TEST_DATA_FEATURES, classStem(leaf)) || classify(LOGIC_FEATURES, classStem(leaf));
 			return ['tests', 'lua', ...(f ? [f.replace(/\//g, '_')] : []), leaf].join('/');
 		}
-		if (segment === 'test_support' || segment === 'tests') return rest;
 		if (segment === 'keymap' && !isFile) return place('layouts', 'engine', tail);
 		// The same sub-module names the drivers use for these.
 		if (segment === 'dynamic_hotstrings' && !isFile)
 			return place('hotstrings', 'engine', ['dynamic', ...tail]);
 		if (segment === 'hotstring_engine' && !isFile)
 			return place('hotstrings', 'engine', ['matcher', ...tail]);
-		const hit =
-			rootOf(LOGIC_FEATURES, segment, isFile) ||
-			(isFile ? null : rootOf(LOGIC_FEATURES, segment, true));
+		const hit = rootOf(LOGIC_FEATURES, segment, isFile);
 		if (!hit) return rest;
 		const kept = isFile ? [segment] : hit.absorb ? tail : [segment, ...tail];
 		return place(hit.root, 'engine', kept);
 	}
-	// _shared/ui/ is the webview document root: hosts build _shared/ui/<page>
-	// at runtime, pages import ../dom_utils.js, and the WebViews are allowed
-	// to read that one tree. It keeps its place (decided by the coordinator on
-	// 2026-11-11, to review by the maintainer); its page names already name
-	// their feature.
-	if (root === 'ui') return rest;
 	// The hotstring catalogue is read as a directory tree (every pack under it
 	// loads), so it keeps a folder of its own instead of absorbing the
 	// feature's data folder, where personal_info/ and autocorrection/ land.
@@ -383,6 +374,11 @@ function mapShared(rest) {
 		]);
 	if (root === 'go') return place('core/network', 'native', ['go', ...parts.slice(1)]);
 	if (root === 'native') return place('core/network', 'native', parts.slice(2));
+	// _shared/ui/ is the webview document root: hosts build _shared/ui/<page>
+	// at runtime, pages import ../dom_utils.js, and the WebViews are allowed
+	// to read that one tree. It keeps its place (decided by the coordinator on
+	// 2026-11-11, to review by the maintainer); its page names already name
+	// their feature.
 	return rest;
 }
 
@@ -434,10 +430,9 @@ function singular(name) {
  * of that feature (keystats, llm, …), and each folder between the feature
  * and the file. A prefix whose folder was folded away stays: menu_x.lua that
  * lands directly in <feature>/ui/ keeps saying it is a menu section.
- * @param {string} oldRel Path relative to its tree today.
  * @param {string} newRel Path relative to its tree after the move.
  */
-function redundantPrefixes(oldRel, newRel) {
+function redundantPrefixes(newRel) {
 	const target = newRel.split('/');
 	const isTest = target[0] === 'tests';
 	const inner = isTest ? target.slice(2) : target;
@@ -463,14 +458,14 @@ function redundantPrefixes(oldRel, newRel) {
  * caller keeps the old name when the new one is not unique in its folder.
  * @returns {string} The file name, unchanged when nothing applies.
  */
-function strippedName(oldRel, newRel) {
+function strippedName(newRel) {
 	const name = newRel.split('/').pop();
 	const ext = name.slice(name.lastIndexOf('.'));
 	if (!RENAMED_EXTENSIONS.has(ext) || /(^|\/)(_generated|vendor|data)\//.test(newRel)) return name;
 	let stem = name.slice(0, -ext.length);
 	const marker = (stem.match(/^(test_|run_)/) || [''])[0];
 	stem = stem.slice(marker.length);
-	const prefixes = redundantPrefixes(oldRel, newRel);
+	const prefixes = redundantPrefixes(newRel);
 	for (let changed = true; changed; ) {
 		changed = false;
 		for (const p of prefixes) {
@@ -486,12 +481,9 @@ function strippedName(oldRel, newRel) {
 }
 
 module.exports = {
-	FEATURES,
 	PLATFORM_DOMAINS,
 	SUBS,
-	ALIASES,
 	OS_SPECIFIC,
-	SPLITS,
 	strippedName,
 	RUNTIME_PREFIXES,
 	RUNTIME_EDITS,

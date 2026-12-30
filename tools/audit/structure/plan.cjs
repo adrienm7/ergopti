@@ -220,9 +220,7 @@ function renamePrefixes(map) {
 		const stem = path.posix.basename(old).replace(/\.lua$/, '');
 		if (oldName && (pinned.has(`${oldTree}|${oldName}`) || pinned.has(`${oldTree}|stem:${stem}`)))
 			continue;
-		const [tree, ...rest] = target.split('/');
-		const [, ...oldRest] = old.split('/');
-		const name = Rules.strippedName(oldRest.join('/'), rest.join('/'));
+		const name = Rules.strippedName(target.split('/').slice(1).join('/'));
 		proposals.set(old, `${path.posix.dirname(target)}/${name}`);
 	}
 	const count = new Map();
