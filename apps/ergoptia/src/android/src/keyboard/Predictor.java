@@ -171,9 +171,10 @@ final class Predictor {
 			french = uses(c, "fr");
 			WordEngine made = new WordEngine(l, r, offered, offered, keys, u);
 			made.setCoarse(coarse);
-			engine = made;
 			search = new KeySearch(l, r, offered, u);
 			loaded = codes;
+			// The last one: whoever sees an engine then finds its languages too.
+			engine = made;
 			notifyAll();
 		}
 	}
