@@ -1989,14 +1989,6 @@
 			"reason": "process number 1 never exists on Windows, whose numbers are multiples of four: refused here, or by the failed opening just after, the answer is false both ways"
 		},
 		{
-			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
-			"source": "if !(Pid is Integer) || Pid <= 0 || !(Created is Integer) || Created <= 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "a creation time of 1 is a tenth of a microsecond after the year 1601, which no live process has: the comparison with its real creation time answers false just the same"
-		},
-		{
 			"file": "{ai.package}/src/windows/data/api_url_template.ahk",
 			"source": "Position += Found.Len[0]",
 			"original": "0",
