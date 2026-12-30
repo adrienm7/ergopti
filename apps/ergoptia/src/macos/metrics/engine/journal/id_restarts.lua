@@ -28,8 +28,6 @@ local Literal = require("core.fs.engine.sqlite.literal")
 local Plan = require("metrics.engine.privacy.text_migration_core")
 local Statements = require("metrics.engine.journal.ledger_statements")
 
-local UNREADABLE = "row_unreadable"
-
 --- The constants of FNV-1a over 64 bits.
 local FNV_OFFSET, FNV_PRIME = 0xcbf29ce484222325, 0x100000001b3
 
@@ -205,7 +203,7 @@ end
 
 --- Why a ledger read to its end cannot be written again, or nil.
 local function refusal(look)
-	if look.unreadable then return UNREADABLE end
+	if look.unreadable then return "row_unreadable" end
 	local _, code = Statements.split(look.rest)
 	if look.batch or code ~= "" or not (look.rest == "" or look.rest:sub(-1) == "\n") then
 		return "last_batch_cut"
@@ -345,7 +343,7 @@ local function copy_step(job)
 	local copy = job.copy
 	local status = Statements.read(job, copy, job.read_to)
 	if status == "failed" then return "failed", "ledger_unreadable" end
-	if copy.unreadable then return "failed", UNREADABLE end
+	if copy.unreadable then return "failed", "row_unreadable" end
 	if copy.locked then return "failed", "vault_locked" end
 	if status == "end" then
 		copy.out[#copy.out + 1] = copy.rest
