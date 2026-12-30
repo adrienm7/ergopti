@@ -61,13 +61,35 @@ function* walk(node, parents = []) {
 const isRequire = (node) =>
 	node?.type === 'CallExpression' && node.callee.name === 'require' && node.arguments.length === 1;
 
-/** `path.join` or `path.resolve`, called or destructured; never the join of a list. */
-function isJoin(node) {
-	if (node?.type !== 'CallExpression') return false;
-	const { type, name, object, property } = node.callee;
-	if (type === 'Identifier') return /^(?:join|resolve)$/.test(name);
-	const owner = object?.property?.name ?? object?.name;
-	return /^(?:path|posix|win32)$/.test(owner ?? '') && /^(?:join|resolve)$/.test(property.name);
+/**
+ * What joins paths in one source: `path.join` and `path.resolve`, called or destructured, under
+ * the name the source imports `path` by, and a helper of its own that hands every argument to one
+ * of them, `const P = (...parts) => path.join(ROOT, ...parts)`. Never the join of a list.
+ * @param {string} text The source.
+ * @returns {(node: object) => boolean}
+ */
+function makeIsJoin(text) {
+	const names = (pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
+	const owners = new Set(['path', 'posix', 'win32']);
+	for (const name of names(/\b(\w+) = require\('(?:node:)?path'\)/g)) owners.add(name);
+	const functions = new Set(['join', 'resolve']);
+	const helper = /\b(\w+) = \(\.\.\.(\w+)\) =>[^;]*?\b\w+\.(?:join|resolve)\((?:\w+, )?\.\.\.\2\)/g;
+	for (const name of names(helper)) functions.add(name);
+	return (node) => {
+		if (node?.type !== 'CallExpression') return false;
+		const { type, name, object, property } = node.callee;
+		if (type === 'Identifier') return functions.has(name);
+		const owner = object?.property?.name ?? object?.name;
+		return owners.has(owner ?? '') && /^(?:join|resolve)$/.test(property.name);
+	};
+}
+
+/** Whether a node is the folder of the source: `__dirname`, or what an ES module writes for it. */
+function isOwnFolder(node, text) {
+	return (
+		node?.name === '__dirname' ||
+		text.slice(node?.start, node?.end) === 'path.dirname(fileURLToPath(import.meta.url))'
+	);
 }
 
 /** Whether the source runs in Node: a page's script has no manifest to read. */
@@ -184,6 +206,7 @@ function climbEdit(call, context) {
 	const target = path.posix.normalize(path.posix.join(dir, ...values)).replace(/\/$/, '');
 	if (target.startsWith('..')) return { reason: 'climbs above the repository' };
 	const rest = call.arguments.slice(1 + values.length);
+	const owner = call.callee.object?.name ?? 'path';
 	let base;
 	if (target === '.') base = reader.root();
 	else {
@@ -191,7 +214,7 @@ function climbEdit(call, context) {
 		if (template) {
 			const [, id, below] = /^\{([^}]+)\}\/?(.*)$/.exec(template);
 			base = `${reader.abs()}(${[id, ...(below ? [below] : [])].map(quoted).join(', ')})`;
-		} else base = `path.join(${reader.root()}, ${quoted(target)})`;
+		} else base = `${owner}.join(${reader.root()}, ${quoted(target)})`;
 	}
 	if (!rest.length) return { edit: { start: call.start, end: call.end, text: base } };
 	const last = call.arguments[values.length];
@@ -253,7 +276,7 @@ function templateEdits(hits, { reader }) {
 }
 
 /** The edit of folder names among the arguments of a join. */
-function pieceEdit(hit, { node, parents }, { reader }) {
+function pieceEdit(hit, { node, parents }, { reader, isJoin }) {
 	const start = hit.index + hit.match.search(/['"]/);
 	const isArgument = node.type === 'StringLiteral' && node.start === start;
 	if (!isArgument || !isJoin(parents.at(-1))) return { reason: 'folder names outside a path join' };
@@ -295,14 +318,15 @@ function planCode({ rel, text, specifier }, hits, templateOf) {
 	}
 	const nodes = [...walk(ast.program)];
 	const reader = makeReader({ text, ast, specifier });
-	const context = { text, dir: path.posix.dirname(rel), templateOf, reader };
+	const isJoin = makeIsJoin(text);
+	const context = { text, dir: path.posix.dirname(rel), templateOf, reader, isJoin };
 	const edits = [];
 	let done = 0;
 	const groups = new Map();
 	for (const hit of hits) {
 		const names = hit.kind === 'piecewise' ? hit.match.search(/['"]/) : 0;
 		const entry = nodeAt(nodes, hit.index + names);
-		const climb = climbAround(entry, hit);
+		const climb = climbAround(entry, hit, context);
 		const key = climb ?? (hit.kind === 'piecewise' ? hit : entry.node);
 		if (!groups.has(key)) groups.set(key, { entry, hits: [] });
 		groups.get(key).hits.push(hit);
@@ -319,9 +343,9 @@ function planCode({ rel, text, specifier }, hits, templateOf) {
 }
 
 /** The `path.join(__dirname, '..', …)` whose literal part holds a hit. */
-function climbAround({ node, parents }, hit) {
+function climbAround({ node, parents }, hit, { isJoin, text }) {
 	const call = isJoin(node) ? node : parents.findLast(isJoin);
-	if (!call || call.arguments[0]?.name !== '__dirname') return null;
+	if (!call || !isOwnFolder(call.arguments[0], text)) return null;
 	const values = literalRun(call.arguments, 1);
 	const last = call.arguments[values.length];
 	const climbs = values.some((value) => value.split('/').includes('..'));
@@ -332,7 +356,7 @@ function climbAround({ node, parents }, hit) {
 function planGroup(entry, group, context) {
 	const { node, parents } = entry;
 	const parent = parents.at(-1);
-	const climb = climbAround(entry, group[0]);
+	const climb = climbAround(entry, group[0], context);
 	if (climb) return climbEdit(climb, context);
 	const unknown = group.find((hit) => !hit.id && hit.kind !== 'hop');
 	if (unknown) return { reason: 'a former path, kept on purpose or stale' };

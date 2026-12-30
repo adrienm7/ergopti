@@ -81,6 +81,36 @@ test('JavaScript: the rewritten source runs and gives the texts it had', () => {
 	assert.equal(read(text), read(source));
 });
 
+for (const [name, before, after] of [
+	[
+		'path under another name',
+		"const p = require('path');\nconst r = p.resolve(__dirname, '..', '..', 'zz');",
+		"const r = p.join(require('#paths').REPO_ROOT, 'zz');"
+	],
+	[
+		'a helper that joins its arguments',
+		"const P = (...parts) => path.join(ROOT, ...parts);\nf(P('prog', 'app', 'x'));",
+		"f(P(repoPath('{app}'), 'x'));"
+	],
+	[
+		'a helper that reads what it joins',
+		"const read = (...a) => fs.readFileSync(path.join(...a), 'utf8');\nf(read(ROOT, 'prog', 'app'));",
+		"f(read(ROOT, repoPath('{app}')));"
+	]
+])
+	test(`JavaScript: ${name}`, () => {
+		const { text, left } = js(before);
+		assert.equal(body(text), after);
+		assert.deepEqual(left, []);
+	});
+
+test('JavaScript: a module that finds its own folder climbs no more', () => {
+	const here = 'path.dirname(fileURLToPath(import.meta.url))';
+	const source = `import path from 'node:path';\nconst ROOT = path.resolve(${here}, '..', '..');`;
+	const { text } = run('kit/test/a.mjs', source);
+	assert.equal(body(text), 'const ROOT = repoPaths.REPO_ROOT;');
+});
+
 test('JavaScript: a file that reads paths keeps its own names', () => {
 	const start = "'use strict';\n";
 	const whole = run('kit/test/a.cjs', `${start}const p = require('#paths');\nf('kit/test/x')`);
