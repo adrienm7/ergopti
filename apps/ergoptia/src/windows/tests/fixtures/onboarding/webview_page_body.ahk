@@ -79,7 +79,7 @@ _WVB_Suspended() {
 	_WVB_Post('3')
 	_WVB_Sent("paused")
 	_WVP_Say("picks=" . _OnbWeb_PickConfigDir("C:\Now"))
-	_WVP_Say("auto=" . _OnbWeb_RegisterGesturesAuto() . " manual=" . _OnbWeb_RegisterGesturesManual())
+	_WVP_Say("auto=" . _OnbWeb_RegisterGesturesAuto() . " manual=" . _OnbWeb_RegisterGesturesManual(_OnbWeb_SessionEpoch))
 	_OnbWeb_GestureAutoDone(0, true)
 	_WVB_Sent("paused result")
 	Suspend(false)
@@ -101,7 +101,7 @@ _WVB_Replaced() {
 	Shown := { Title: "kept", Destroy: (this) => _WVP_Say("destroyed") }
 	_ob_gui := Shown
 	for Step in [["catalogue", _OnbWeb_InjectInitData], ["reads", _OnbWeb_InjectInitData], ["catalogue", Load],
-		["catalogue", Finish], ["info", Finish], ["error", Refused], ["debug", () => _OnbWeb_PreviewLocale("fr")], ["translate", () => _OnbWeb_PreviewLocale("fr")],
+		["catalogue", Finish], ["info", Finish], ["error", Refused], ["debug", () => _OnbWeb_PreviewLocale("fr", _OnbWeb_SessionEpoch)], ["translate", () => _OnbWeb_PreviewLocale("fr", _OnbWeb_SessionEpoch)],
 		["error", () => _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch)],
 		["told", () => _OnbWeb_OpenFailed("why", _OnbWeb_SessionEpoch)]] {
 		_WVB_Replace(Step[1])
@@ -133,7 +133,7 @@ _WVB_Failures() {
 	_WVP.on["picks"] := () => Raise("no dialog")
 	_OnbWeb_PickConfigDir("C:\Now")
 	_WVP.picked := ""
-	_WVP_Say("cancelled=" . _OnbWeb_PickConfigDir("C:\Now") . " unshipped=" . _OnbWeb_PreviewLocale("xx"))
+	_WVP_Say("cancelled=" . _OnbWeb_PickConfigDir("C:\Now") . " unshipped=" . _OnbWeb_PreviewLocale("xx", _OnbWeb_SessionEpoch))
 	_WVP_Say("finish=" . _OnbWeb_Finish([]) . " " . _OnbWeb_Finish(Map("locale", "xx")))
 	_WVB_Sent("failures")
 }
@@ -141,12 +141,12 @@ _WVB_Failures() {
 _WVB_Titles() {
 	global _ob_gui := { Title: "kept" }
 	for Code in ["de", "fr"] {
-		_OnbWeb_PreviewLocale(Code)
+		_OnbWeb_PreviewLocale(Code, _OnbWeb_SessionEpoch)
 		_WVP_Say(Code . ": " . _ob_gui.Title)
 	}
 	_ob_gui.Title := "kept"
 	_WVP.titles := Map()
-	_OnbWeb_PreviewLocale("fr")
+	_OnbWeb_PreviewLocale("fr", _OnbWeb_SessionEpoch)
 	_WVP_Say("untranslated: " . _ob_gui.Title)
 	_WVB_Sent("previews")
 }
@@ -194,7 +194,7 @@ _WVB_Sessions() {
 	_WVP_Say("failed " . _OnbWeb_OpenFailed("why", 4))
 }
 
-; An entry called without a session serves the wizard on screen.
+; An entry that may be called without a session serves the wizard on screen.
 _WVB_Unnamed() {
 	global _OnbWeb_SessionEpoch := 5
 	_WVP_Say("safety " . _OnbWeb_SafetyFlush())
@@ -203,7 +203,7 @@ _WVB_Unnamed() {
 	_OnbWeb_Eval("kept();")
 	_OnbWeb_RunScript(5, "lost();")
 	_WVP_Say("flush " . _OnbWeb_FlushQueue())
-	_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1))
+	_WVP_Say("metrics " . _OnbWeb_ResolveMetricsPath("D:\M", 1, _OnbWeb_SessionEpoch))
 	_WVB_Sent("metrics")
 	_WVP_Say("load " . _OnbWeb_LoadExistingConfig("D:\L", 1))
 	_WVB_Sent("load")
@@ -211,7 +211,7 @@ _WVB_Unnamed() {
 	_OnbWeb_RegisterGesturesAuto()
 	_WVP.done.Call(true)
 	_WVB_Sent("registered")
-	_OnbWeb_RegisterGesturesManual()
+	_OnbWeb_RegisterGesturesManual(_OnbWeb_SessionEpoch)
 	_WVP_Say("finish " . _OnbWeb_Finish(Map("locale", "fr", "operations", [], "import_now", 0)))
 }
 

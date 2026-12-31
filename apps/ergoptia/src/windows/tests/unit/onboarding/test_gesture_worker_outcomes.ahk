@@ -241,11 +241,10 @@ _OGW_ClickRefused() {
 	AssertFalse(Full.job["starting"], "the next click can try again")
 	AssertEqual(0, Private.ran.Length + Reserve.ran.Length + Taken.ran.Length + Full.ran.Length, "no worker is ever launched")
 	; Another click took the slot while Windows asked for the elevation.
-	Lost := ""
-	try _OGW_Click(_OGW_Job(3, 0), , , (Script) => (FSDelete(Script), _OGW_LoseSlot()))
-	catch as Err
-		Lost := Err.Message
-	AssertContains(Lost, "reservation was lost")
+	Lost := _OGW_Click(_OGW_Job(3, 0), , , (Script) => (FSDelete(Script), _OGW_LoseSlot()))
+	AssertFalse(Lost.started, "the wizard gets its answer")
+	AssertEqual(1, CoreCapturedLogCount(Lost.lines, "[ERROR]", "lost its reservation while its worker started"))
+	AssertEqual(0, Lost.job["pid"], "the worker of the other click is not replaced")
 }
 _OGW_Raise(Why) {
 	throw Error(Why)
