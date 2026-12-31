@@ -25,7 +25,8 @@
  * 4. generated: every generated file sits in a _generated/ folder, which
  *    holds nothing a generator does not write. A public file of the site is the
  *    exception: its folder is its URL. In the application, a file written by hand around a
- *    generated block stays in place.
+ *    generated block stays in place, and so does a file a Go package embeds: the built
+ *    program is published with the hash of its sources and of what they name.
  * ==============================================================================
  */
 
@@ -309,6 +310,24 @@ function hasSpan(text) {
 }
 
 /**
+ * The files the Go packages embed: the compiler reads each beside the source that names it.
+ * @param {string[]} files The module's own files.
+ * @param {(file: string) => string} read The text of a file.
+ * @returns {Set<string>}
+ */
+function goEmbeds(files, read) {
+	return new Set(
+		files
+			.filter((file) => file.endsWith('.go'))
+			.flatMap((file) =>
+				Array.from(read(file).matchAll(/^\/\/go:embed (\S+)$/gm), ([, name]) =>
+					path.posix.join(path.posix.dirname(file), name)
+				)
+			)
+	);
+}
+
+/**
  * Generated files outside _generated/, and other files inside it.
  * @param {string[]} files The module's own files.
  * @param {Set<string>} outputs Every declared generator output.
@@ -336,5 +355,6 @@ module.exports = {
 	parity,
 	entry,
 	generated,
+	goEmbeds,
 	programs
 };

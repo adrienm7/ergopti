@@ -61,7 +61,9 @@ function breaches() {
 		found.purity.push(...template.purity(module, own, read));
 		found.parity.push(...template.parity(module, own));
 		found.entry.push(...template.entry(module, own, mounted));
-		const isPlaced = (file) => isPublic(file) || (inApplication && template.hasSpan(read(file)));
+		const embedded = inApplication ? template.goEmbeds(own, read) : new Set();
+		const isPlaced = (file) =>
+			isPublic(file) || embedded.has(file) || (inApplication && template.hasSpan(read(file)));
 		found.generated.push(...template.generated(own, outputs, isPlaced));
 		found.programs.push(...template.programs(module, own, read, mounted));
 	}
@@ -236,6 +238,17 @@ function spanTest() {
 	assert.ok(!template.hasSpan(['by hand', span[0], 'x'].join('\n')), 'a block that never ends');
 }
 
+/** Proves that only what a Go source embeds stays beside it. */
+function embedTest() {
+	const files = {
+		'm/go/a.go': 'package a\n\n//go:embed policy.json\nvar policy []byte\n// go:embed no.json\n',
+		'm/go/policy.json': '{}',
+		'm/policy.json': '//go:embed other.json\n'
+	};
+	const found = template.goEmbeds(Object.keys(files), (file) => files[file]);
+	assert.deepEqual([...found], ['m/go/policy.json']);
+}
+
 /** Proves that a third-party file is left out only while its bytes are the pinned ones. */
 function pinnedTest() {
 	const files = {
@@ -287,6 +300,7 @@ function main() {
 	testsToMoveTest();
 	pinnedTest();
 	spanTest();
+	embedTest();
 	const problems = Object.entries(breaches()).flatMap(([rule, found]) =>
 		found.map(({ key, detail }) => `${rule}: ${key}: ${detail}`)
 	);

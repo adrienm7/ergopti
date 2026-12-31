@@ -828,7 +828,8 @@ Gates:
   imports the side of an application, so its `module.json` names in `starts` the
   file each system starts;
 - generated files live only in `_generated/`; in the Ergoptia application, a file
-  written by hand around a generated block stays in place, a copy of a package
+  written by hand around a generated block stays in place, as does a file a Go
+  package embeds (its published program is proven by the hash of its sources), a copy of a package
   or a mirror of a published address counts for its package only, and a
   third-party file whose bytes match its pinned hash is not judged as its code;
 - `npm run new:module` scaffolds the template.
