@@ -684,7 +684,12 @@ cleanup() {
     fi
     exit "$exit_code"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+# A signal reaches the trap above with the status of the last command, often 0:
+# an interrupted installation ended with success.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 start_log() {
     if [ -z "$LOG_FILE" ]; then

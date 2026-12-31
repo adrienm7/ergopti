@@ -65,6 +65,16 @@ function plantInstallerFolder(plant, folder, base) {
 				.readFileSync(path.join(INSTALLER, name), 'utf8')
 				.replaceAll('/proc/mounts', quote(`${base}/mounts`))
 				.replaceAll('/usr/share/xkeyboard-config-2', `${base}/versioned`)
+				.replace(':-/etc/os-release}', `:-${base}/own-os-release}`)
+				// Where a removal looks; the messages keep the names of the system.
+				.replace(
+					'extensions_root="${ERGOPTI_XKB_EXTENSIONS_ROOT:-/usr/share/xkeyboard-config.d}"',
+					() => `extensions_root="\${ERGOPTI_XKB_EXTENSIONS_ROOT:-${base}/extensions}"`
+				)
+				.replace(
+					'system_root="${ERGOPTI_XKB_SYSTEM_ROOT:-/usr/share/X11/xkb}"',
+					() => `system_root="\${ERGOPTI_XKB_SYSTEM_ROOT:-${base}/system}"`
+				)
 		);
 	for (const name of [
 		'xkb_files_installer_legacy.py',
@@ -156,10 +166,15 @@ function plantXkb({ folder, plant }, { remote = false } = {}) {
 	if (remote) {
 		fs.rmSync(path.join(at.folder, 'detect_installation_method.sh'));
 		at.repository = plantRepository(plant, base);
-		at.stub(
-			'git',
-			`cd ${quote('$PWD').replaceAll("'", '"')}; GIT_CONFIG_NOSYSTEM=1 HOME=${quote(base)} exec git -c advice.detachedHead=false -c ${quote(`url.file://${at.repository}.insteadOf=${URL}`)} "$@"`
-		);
+		// Git, whose remote is the repository of the case: nothing may reach the network.
+		const GIT = `cd ${quote('$PWD').replaceAll("'", '"')}; GIT_CONFIG_NOSYSTEM=1 HOME=${quote(base)} exec git -c advice.detachedHead=false -c ${quote(`url.file://${at.repository}.insteadOf=${URL}`)} "$@"`;
+		at.stub('git', GIT);
+		/** Runs lines after the calls of Git that match a pattern, which keep their status. */
+		at.afterGit = (pattern, lines) =>
+			at.stub(
+				'git',
+				`case "$*" in ${pattern}) (${GIT}); status=$?; ${lines}; exit "$status" ;; esac; ${GIT}`
+			);
 	} else
 		for (const version of ['v2_2_1', 'v2_10_0', 'v2_9_0']) plantVersion(plant, at.root, version);
 	playPrograms(at, PATH);
@@ -168,6 +183,8 @@ function plantXkb({ folder, plant }, { remote = false } = {}) {
 		TMPDIR: at.temporary,
 		PATH: `${at.tools}:${programs}`,
 		LANG: 'C.UTF-8',
+		// A first-level bash whose input is a socket, as Node gives, reads /etc/bash.bashrc.
+		SHLVL: '1',
 		XDG_SESSION_TYPE: 'wayland',
 		FZF_LIST: path.join(base, 'list'),
 		ERGOPTI_OS_RELEASE_FILE: path.join(base, 'os-release'),

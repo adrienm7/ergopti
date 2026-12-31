@@ -121,12 +121,7 @@ function downloadFailures() {
 	);
 	stopped(
 		'a branch without the paths is told',
-		(at) =>
-			at.hook(
-				'git',
-				`case "$1" in checkout) git "$@"; echo "P_ERGOPTI_LINUX=x" > ${PATHS_ENV}; exit 0 ;; esac`,
-				undefined
-			),
+		(at) => at.afterGit('checkout*', `echo "P_ERGOPTI_LINUX=x" > ${PATHS_ENV}`),
 		`❌ La branche main ne nomme pas les dossiers de l'installeur (${PATHS_ENV}).\n`
 	);
 	stopped(
