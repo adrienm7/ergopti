@@ -1029,19 +1029,6 @@
 		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
 			"text": 4
 		},
-		"apps/ergoptia/src/linux/hotstrings/ui/hotstring_editor/bridge.lua": {
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/hotstrings_config_window/bridge.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/menu/hotstrings.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/personal_info_editor/bridge.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/install/compile_bytecode.lua": {
 			"text": 8
 		},
@@ -1672,28 +1659,6 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/report.lua": {
 			"text": 9
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/init.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/save_validation.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua": {
-			"text": 10,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/personal_info_editor/init.lua": {
-			"text": 1
 		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"number_constant": 2,
@@ -2611,43 +2576,6 @@
 			"regex": 1,
 			"text": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_choice.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_editor_shortcut.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_palette.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk": {
-			"regex": 11
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk": {
-			"regex": 3,
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/webview.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/menu/hotstrings.ahk": {
-			"regex": 2,
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_info_editor/init.ahk": {
-			"number_constant": 1,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor.ahk": {
-			"text": 5
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 4
-		},
 		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
 			"regex": 1,
 			"word_list": 1
@@ -3402,6 +3330,19 @@
 		"packages/features/hotstrings/src/linux/engine/word_reset.lua": {
 			"text": 3
 		},
+		"packages/features/hotstrings/src/linux/ui/hotstring_editor/bridge.lua": {
+			"text": 4,
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/hotstrings_config_window/bridge.lua": {
+			"number_constant": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/menu/hotstrings.lua": {
+			"number_constant": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/personal_info_editor/bridge.lua": {
+			"text": 1
+		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/config.lua": {
 			"text": 21,
 			"word_list": 1
@@ -3480,6 +3421,28 @@
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/template/providers.lua": {
+			"text": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/init.lua": {
+			"text": 8
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/save_validation.lua": {
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/custom.lua": {
+			"text": 8
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/hotstrings.lua": {
+			"text": 8
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/management.lua": {
+			"text": 7
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/scope.lua": {
+			"text": 10,
+			"word_list": 3
+		},
+		"packages/features/hotstrings/src/macos/ui/personal_info_editor/init.lua": {
 			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/adapters/registry_notify.ahk": {
@@ -3701,6 +3664,43 @@
 		},
 		"packages/features/hotstrings/src/windows/engine/text_case.ahk": {
 			"regex": 3
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstring_choice.ahk": {
+			"regex": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstring_editor_shortcut.ahk": {
+			"regex": 1,
+			"text": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstring_palette.ahk": {
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstrings_config_window/hcw_helpers.ahk": {
+			"regex": 11
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstrings_config_window/hcw_mutations.ahk": {
+			"regex": 3,
+			"text": 9
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstrings_config_window/webview.ahk": {
+			"number_constant": 3
+		},
+		"packages/features/hotstrings/src/windows/ui/menu/hotstrings.ahk": {
+			"regex": 2,
+			"text": 9
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_info_editor/init.ahk": {
+			"number_constant": 1,
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor.ahk": {
+			"text": 5
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor_webview.ahk": {
+			"number_constant": 1,
+			"regex": 2,
+			"text": 4
 		},
 		"packages/features/keyboard/src/linux/engine/keys/combination_engine.lua": {
 			"text": 1,

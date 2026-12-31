@@ -71,7 +71,7 @@ global HCWWEB_HOST_ACCESS_ALLOW := 1
 global HCWWEB_WIDTH  := 740
 global HCWWEB_HEIGHT := 660
 
-; Grey applied by the "set all grey" bulk action — kept in sync with the macOS host.
+; Gray applied by the "set all gray" bulk action — kept in sync with the macOS host.
 global HCWWEB_GREY := _HCW_PaletteHex("gray")
 
 ; Shows the config window in a WebView2 window. Returns false only when this
@@ -419,8 +419,8 @@ _HCWWeb_ResetAll() {
 		_HCWWeb_ReportResetSuccess.Bind())
 }
 
-; Force every category/extension to grey at file level and clear per-section
-; colour overrides so the grey cascades down.
+; Force every category/extension to gray at file level and clear per-section
+; color overrides so the gray cascades down.
 _HCWWeb_SetAllGrey() {
 	global _HCW_CATEGORY_LIST, HCWWEB_GREY
 	Writes := []
@@ -521,7 +521,7 @@ _HCWWeb_BuildStateJson() {
 		Groups .= "{" . _HCWWeb_Kv("key", G.Key) . "," . _HCWWeb_Kv("label", G.Label) . "}"
 	}
 
-	; The empty-hex "inherit" preset is dropped here: the frontend clears a colour
+	; The empty-hex "inherit" preset is dropped here: the frontend clears a color
 	; via the reset (↺) button, and a zero-value <option> would be inert.
 	Presets := ""
 	for _, P in _HCW_COLOR_PRESETS {
@@ -627,7 +627,7 @@ _HCWWeb_Bool(V) {
 }
 
 ; JSON number, or null when the value is empty so the frontend treats it as
-; "inherit" (its bindPriority only honours typeof === "number").
+; "inherit" (its bindPriority only honors typeof === "number").
 _HCWWeb_Num(V) {
 	return (V == "") ? "null" : V
 }

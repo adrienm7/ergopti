@@ -794,10 +794,10 @@
 		"apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/init.lua": {
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/init.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstrings_config_window/init.lua": {
+		"packages/features/hotstrings/src/macos/ui/hotstrings_config_window/init.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/init.lua": {
@@ -1064,7 +1064,7 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/field_check/network_check.ahk": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor_webview.ahk": {
 			"slash": 3
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
