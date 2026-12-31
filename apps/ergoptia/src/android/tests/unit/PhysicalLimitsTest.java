@@ -198,13 +198,11 @@ public class PhysicalLimitsTest extends Bench {
 	public void anActionOnTheLayer() throws Exception {
 		begin();
 		role("left_alt", "none", Roles.NAV);
-		Store.prefs(k)
-			.edit()
-			.putString(Navigation.KEY + "KeyG", "copy")
-			.putString(Navigation.KEY + "KeyF", "back")
-			.putString(Navigation.KEY + "KeyE", Navigation.NONE)
-			.putString(Navigation.KEY + "KeyD", Navigation.LETTER)
-			.commit();
+		String layout = k.layout().id;
+		Navigation.change(k, layout, "KeyG", Navigation.what("copy"));
+		Navigation.change(k, layout, "KeyF", Navigation.what("back"));
+		Navigation.change(k, layout, "KeyE", Navigation.what(Gestes.NONE));
+		Navigation.change(k, layout, "KeyD", Navigation.what(Navigation.LETTER));
 		List<Integer> menus = new ArrayList<>();
 		k.f = new Fake(v) {
 			@Override

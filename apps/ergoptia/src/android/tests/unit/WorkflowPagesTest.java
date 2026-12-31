@@ -363,7 +363,9 @@ public class WorkflowPagesTest extends Options {
 		inWindow(line);
 		choose("Écrire un texte…");
 		fill("Texte à écrire", "oui");
-		Assert.assertEquals("text=oui", p.getString(Navigation.KEY + Navigation.keys().get(0), ""));
+		String layout = Store.layout(a).id,
+			code = Navigation.keys(Navigation.of(a, layout)).get(0);
+		Assert.assertEquals("text=oui", Navigation.of(a, layout).of(code, false).action);
 		Assert.assertTrue(
 			inWindow().get(0),
 			inWindow()

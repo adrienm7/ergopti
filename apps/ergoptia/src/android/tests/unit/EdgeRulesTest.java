@@ -68,7 +68,7 @@ public class EdgeRulesTest extends Bench {
 		assertEquals(KeyEvent.KEYCODE_7, Places.sent("Digit7"));
 		assertEquals("as long as the name of a letter", 0, Places.sent("Oops"));
 		assertEquals(0, Places.sent("Nothing"));
-		assertNull("no key of the layer", Navigation.on(prefs(), "KeyInconnue"));
+		assertNull("no key of the layer", new HeldLayer(HeldLayer.read("")).of("KeyInconnue", false));
 	}
 
 	/** The key beside the left Shift: an ANSI keyboard writes it from the corner, an Apple one trades the two. */

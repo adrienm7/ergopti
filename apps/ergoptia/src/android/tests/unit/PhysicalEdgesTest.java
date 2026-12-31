@@ -103,19 +103,19 @@ public class PhysicalEdgesTest extends Bench {
 	@Test
 	public void aKeyOfTheLayerHeld() throws Exception {
 		open();
-		Map<String, String> all = ReflectionHelpers.getStaticField(Navigation.class, "LAYER");
+		HeldLayer all = new HeldLayer(Navigation.advised(k));
 		int once = 0,
 			goes = 0;
-		for (Map.Entry<String, String> x : all.entrySet()) {
-			String what = x.getValue();
-			if (what.startsWith("!") || what.startsWith("#") || what.equals("-")) continue;
+		for (String key : Navigation.keys(all)) {
+			HeldLayer.Deed what = all.of(key, false);
+			if (!what.isSent()) continue;
 			heard.clear();
-			layer(x.getKey(), false);
-			assertFalse(what, heard.isEmpty());
+			layer(Navigation.name(key), false);
+			assertFalse(key, heard.isEmpty());
 			heard.clear();
-			layer(x.getKey(), true);
-			assertEquals(what, what.endsWith("*"), !heard.isEmpty());
-			if (what.endsWith("*")) goes++;
+			layer(Navigation.name(key), true);
+			assertEquals(key, what.repeats, !heard.isEmpty());
+			if (what.repeats) goes++;
 			else once++;
 		}
 		assertTrue(once + " " + goes, once > 0 && goes > 0);

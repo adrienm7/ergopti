@@ -271,15 +271,12 @@ public class MorePartsTest extends Options {
 	@Test
 	public void thePageOfThePhysicalKeyboard() throws Exception {
 		open(1170);
-		Iterator<String> keys = Navigation.keys().iterator();
+		Iterator<String> keys = Navigation.keys(Navigation.of(a, Store.layout(a).id)).iterator();
 		Act none = new Act() {
 			void run() {}
 		};
 		for (int i = 1; i < 3; i++) {
-			prefs()
-				.edit()
-				.putString(Navigation.KEY + keys.next(), "enter")
-				.commit();
+			Navigation.change(a, Store.layout(a).id, keys.next(), Navigation.what("enter"));
 			LinearLayout l = new LinearLayout(a);
 			Ui ui = new Ui(a);
 			ui.begin(l);

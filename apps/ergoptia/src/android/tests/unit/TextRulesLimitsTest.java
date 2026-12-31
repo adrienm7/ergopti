@@ -233,14 +233,14 @@ public class TextRulesLimitsTest {
 		Assert.assertEquals(-1, Layers.kind("selectup"));
 		java.util.Map<String, String> signs = new java.util.LinkedHashMap<>();
 		signs.put("start", Icons.TO_START);
-		signs.put("backtab", Icons.TO_START);
+		signs.put("backtab", Layers.sign("backtab"));
 		signs.put("end", Icons.TO_END);
-		signs.put("selectleft", Icons.SELECT_LEFT);
-		signs.put("selectright", Icons.SELECT_RIGHT);
-		signs.put("selectup", Icons.SELECT_UP);
-		signs.put("selectdown", Icons.SELECT_DOWN);
-		signs.put("lastlayout", Icons.GRID);
-		signs.put("cut", Icons.TYPE);
+		signs.put("selectleft", Layers.sign("left"));
+		signs.put("selectright", Layers.sign("right"));
+		signs.put("selectup", Layers.sign("lineup"));
+		signs.put("selectdown", Layers.sign("linedown"));
+		signs.put("lastlayout", Layers.sign("lastlayout"));
+		signs.put(Needs.WRAP + "=(", Icons.TYPE);
 		for (String a : signs.keySet()) Assert.assertSame(a, signs.get(a), Layers.icon(a));
 	}
 

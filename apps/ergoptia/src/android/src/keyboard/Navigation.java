@@ -195,7 +195,7 @@ final class Navigation {
 				write(c, CONVERTED, advised.changed(Shared.Navigation.LAYER, keys));
 				e.putString(EVERYWHERE, CONVERTED);
 			}
-			e.commit();
+			if (!e.commit()) android.util.Log.e("Clavier", "the layer of an earlier version is read again");
 		} catch (IOException | JSONException x) {
 			throw new IllegalStateException("old layer", x);
 		}

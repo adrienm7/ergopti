@@ -113,7 +113,7 @@ function layouts() {
 	fs.mkdirSync(path.join(ASSETS, 'layers'), { recursive: true });
 	fs.copyFileSync(
 		makeData.advisedLayer,
-		path.join(ASSETS, 'layers', `${makeData.navigation.file}.toml`)
+		path.join(ASSETS, 'layers', `${makeData.navigation().file}.toml`)
 	);
 	boards(data.boards);
 	return index.length;

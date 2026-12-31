@@ -234,7 +234,7 @@ public class WorkflowEdgesTest extends Fingers {
 	/** An action that needs something is no value of a setting without it. */
 	@Test
 	public void anActionWithoutWhatItNeedsIsNoValue() {
-		String key = Navigation.KEY + Navigation.keys().get(0);
+		String key = EditBlock.KEY + Shared.EditBlock.PLACES_ID[0];
 		Assert.assertTrue(Known.takes(key, "copy"));
 		Assert.assertTrue(Known.takes(key, "wrap=("));
 		Assert.assertFalse(Known.takes(key, "wrap"));
