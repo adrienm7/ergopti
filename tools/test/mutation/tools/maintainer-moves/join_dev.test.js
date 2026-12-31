@@ -28,7 +28,7 @@ const tool = (from, to) => `set -e
 moved=
 for file in $(git ls-files); do
 	now="$(echo "$file" | tr '${from}' '${to}')"
-	case "$file" in tools/*) continue ;; esac
+	case "$file" in kit/*) continue ;; esac
 	if [ "$file" != "$now" ]; then git mv "$file" "$now"; moved=1; fi
 done
 if [ -n "$moved" ]; then git commit -q -m renamed -m "\${RENAME_LINE:-Rename-Step}: ${to}"; fi
@@ -64,7 +64,7 @@ function plant(t, { among = false } = {}) {
 	};
 	const rename = (file) => assert.equal(run(bashExecutable(), [file]).status, 0);
 	git('init', '-q', '-b', 'dev');
-	const [names, dashes] = ['tools/renames/app-names.sh', 'tools/underscores/underscores.sh'];
+	const [names, dashes] = ['kit/renames/app-names.sh', 'kit/underscores/underscores.sh'];
 	commit({ 'package.json': '{"private":true}\n', 'a-one.txt': '1\n2\n3\n4\n5\n' }, 'start');
 	git('branch', 'late');
 	commit({ [names]: tool('z', 'y'), [dashes]: tool('-', '_'), 'z.txt': 'z\n' }, 'tools');
