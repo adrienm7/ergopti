@@ -38,6 +38,7 @@ const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
 const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
+const { isolated } = require('./isolate.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { stopTree } = require('./process-tree.cjs');
@@ -91,7 +92,8 @@ function outputTail() {
 }
 
 /**
- * Runs one command in its own process group and ends all it started on timeout.
+ * Runs one command in its own process group and ends all it started on timeout. It
+ * can signal what it started, and never every process of the user (isolate.cjs).
  * @param {{timeoutMs: number, memoryKb?: number}} options Those of spawn too; memoryKb
  *   bounds the addresses each process may reserve.
  */
@@ -100,7 +102,7 @@ function run(command, args, options) {
 		const { memoryKb = MEMORY_KB } = options;
 		const child = spawn(
 			bashExecutable(),
-			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', command, ...args],
+			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', ...isolated([command, ...args])],
 			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
 		);
 		const output = outputTail();
