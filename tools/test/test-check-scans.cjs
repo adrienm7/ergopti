@@ -208,6 +208,13 @@ assert.deepEqual(carriedScans(['planted/*.py'], moved, now), ['planted/*.py'], '
 const outside = standing([['planted/a.py', 'other/a.py']], new Set(['other/a.py']));
 assert.deepEqual(carriedScans(['planted/*.py'], outside, now), ['other/*.py', 'planted/*.py']);
 assert.deepEqual(carriedScans(['planted/lost.py'], moved, now), ['planted/lost.py'], 'seen again');
+const copies = ['planted/x/one.lua', 'planted/y/two.lua', 'planted/mount.lua'];
+assert.deepEqual(
+	carriedScans(['planted/x/*.lua', 'planted/y/*.lua'], moved, now, copies),
+	['planted/mount.lua', 'planted/x/*.lua', 'planted/y/*.lua'],
+	'a check that reads what the mounts write reads a new copy'
+);
+assert.deepEqual(carriedScans(['planted/x/*.lua'], moved, now, copies), ['planted/x/*.lua']);
 const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
 const knew = ['planted/one/*.ahk'];
 assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);

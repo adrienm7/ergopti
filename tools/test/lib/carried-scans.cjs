@@ -19,6 +19,10 @@ const repoPaths = require('#paths');
 const Scans = require('./check-scans.cjs');
 const { loadInventory } = require('./change-features.cjs');
 const { checkSources } = require('./check-sources.cjs');
+const { mountFiles } = require('../../build/build-module-mounts.cjs');
+
+/** From this share of the mounted copies on, a check reads whatever a generator writes. */
+const MOST_COPIES = 0.75;
 
 /** A path from the manifest's most precise place, so that a moved tree keeps its entries. */
 function fromPlace(pattern) {
@@ -48,9 +52,11 @@ function namesGoneFile(scans, known) {
  * @param {string[]} scans What the entry held.
  * @param {Map<string, string[]>} moved Each former path to where it stands now.
  * @param {Set<string>} known Every file of the repository.
+ * @param {string[]} [copies] Every file a mount writes: a check that read most of them
+ *   reads the new ones too, though it never named the file that stood there.
  * @returns {string[]}
  */
-function carriedScans(scans, moved, known) {
+function carriedScans(scans, moved, known, copies = []) {
 	const isFile = (scan) => !Scans.isPattern(scan) && !Scans.isName(scan);
 	const files = new Set(scans.filter(isFile).map((scan) => repoPaths.expand(scan)));
 	const kept = scans.filter((scan) => {
@@ -69,6 +75,10 @@ function carriedScans(scans, moved, known) {
 			added.push(scan);
 		}
 	}
+	const older = copies.filter((copy) => !moved.has(copy));
+	const seen = older.filter((copy) => held.covers(copy)).length;
+	if (older.length && seen >= MOST_COPIES * older.length)
+		added.push(...copies.filter((copy) => !held.covers(copy) && moved.has(copy)).map(fromPlace));
 	return [...new Set([...kept, ...added])].sort();
 }
 
@@ -104,11 +114,12 @@ function standing(moves, known) {
  */
 function carryEntries(entries, { ids, moves }, known) {
 	const moved = standing(moves, known);
+	const copies = mountFiles().map(({ mount }) => mount);
 	const checks = loadInventory(repoPaths.REPO_ROOT).checks.filter(({ id }) => ids.includes(id));
 	for (const check of checks)
 		entries[check.id] = {
 			source: Scans.sourceHash(checkSources(check)),
-			scans: carriedScans(entries[check.id].scans, moved, known)
+			scans: carriedScans(entries[check.id].scans, moved, known, copies)
 		};
 }
 
