@@ -21,9 +21,9 @@ const ctx = require('./context.cjs');
 
 const ROOT = `${ctx.TREES_REL}/`;
 const ACTIONS_TOML = ROOT + 'common/shortcuts/data/actions/actions.toml';
-const MENU_TOML = ROOT + 'catalog/common/menu/menu.toml';
+const MENU_TOML = ctx.repoRel('ergoptia.catalog', 'menu/menu.toml');
 const HOTSTRING_INDEX = ROOT + 'common/hotstrings/data/catalogue/_index.toml';
-const FEATURES_MANIFEST = ROOT + 'catalog/common/settings/manifest.toml';
+const FEATURES_MANIFEST = ctx.repoRel('ergoptia.catalog', 'settings/manifest.toml');
 const TAP_HOLD_DEFAULTS = ROOT + 'common/tap_hold/data/defaults.toml';
 const PROFILES_JSON = ROOT + 'common/ai/data/profiles.json';
 const API_PROVIDERS = ROOT + 'common/ai/data/api_providers.json';

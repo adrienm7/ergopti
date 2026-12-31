@@ -53,6 +53,7 @@ const CALLED = {
 const NAMED = [
 	'named.quoted',
 	'named.back',
+	'named.catalog',
 	'family.one',
 	'built.day_2',
 	'option.fast',
@@ -109,6 +110,7 @@ function plantCheckout(catalogueExtra = {}, baseline = []) {
 	);
 	plant(path.join(repoPaths.abs('site'), 'a.svelte'), '<select data-i18n-option-prefix="option">');
 	plant(path.join(repoPaths.abs('packages'), 'a.json'), '{}');
+	plant(repoPaths.abs('ergoptia.catalog', 'settings/rows.json'), '{"label_key": "named.catalog"}');
 	plant(BASELINE, json(baseline));
 }
 
