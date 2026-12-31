@@ -49,10 +49,13 @@ are those marked `launches` in `packages/features/actions/catalog/common/actions
   last message says in which folder.
 - `backups/restore-unfinished.json` exists from before the first file is written until after
   the last one. A write that fails puts everything back at once. After a power cut, the next
-  start puts everything back before it reads the settings. The settings are then all the old
-  ones or all the new ones.
+  start puts everything back before it reads the settings, then says so once. The settings
+  are then all the old ones or all the new ones.
 - Words and statistics are only ever added, before the settings: a cut can leave them added,
-  and restoring again adds nothing twice.
+  and restoring again adds nothing twice. This is accepted.
+- When the disk refuses to delete that file after everything is back, the error is in the
+  logs and the next start puts everything back again. This is accepted too: what was
+  changed since then is lost, but the settings stay whole.
 
 `packages/services/updater/src/common/engine/config_backup/unfinished.lua` does it, and
 `src/windows/engine/config_backup_unfinished.ahk` on Windows.

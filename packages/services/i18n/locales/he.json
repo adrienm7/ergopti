@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "השחזור מתבצע…",
 	"dialog.backup.restored": "השחזור הושלם. {@app} מופעל מחדש. מילים שנוספו: {words}. יש להזין שוב את המפתחות של שירותי הבינה המלאכותית.",
 	"dialog.backup.restore_failed": "לא ניתן היה לשחזר את הגיבוי. הסיבה מופיעה ביומנים.",
+	"dialog.backup.restore_undone": "השחזור נקטע; הכול חזר להיות כמו קודם.",
 	"dialog.backup.restart_failed": "הגיבוי שוחזר, אבל לא ניתן היה להפעיל מחדש את {@app}. יש לסגור אותו ולפתוח אותו שוב.",
 	"dialog.backup.wrong_secret": "הסיסמה או הקוד שגויים. דבר לא השתנה.",
 	"dialog.backup.damaged": "הקובץ הזה פגום או חלקי. דבר לא השתנה.",

@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Ripristino in corso…",
 	"dialog.backup.restored": "Ripristino completato. {@app} si riavvia. Parole aggiunte: {words}. Le chiavi dei servizi di IA vanno inserite di nuovo.",
 	"dialog.backup.restore_failed": "Impossibile ripristinare il backup. I log ne indicano il motivo.",
+	"dialog.backup.restore_undone": "Il ripristino è stato interrotto; tutto è tornato come prima.",
 	"dialog.backup.restart_failed": "Il backup è ripristinato, ma {@app} non è riuscito a riavviarsi. Chiuderlo e riaprirlo.",
 	"dialog.backup.wrong_secret": "Password o codice errato. Non è cambiato nulla.",
 	"dialog.backup.damaged": "Questo file è danneggiato o incompleto. Non è cambiato nulla.",

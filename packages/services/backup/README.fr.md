@@ -55,16 +55,20 @@ sont celles marquées `launches` dans `packages/features/actions/catalog/common/
 
 ## Une restauration coupée
 
-<!-- translates: 4ab13f73b9d4 -->
+<!-- translates: d9dd1ad9626f -->
 
 - Ce qu’une restauration remplace est d’abord gardé, dans le dossier `backups` des réglages,
   et le dernier message dit dans quel dossier.
 - `backups/restore-unfinished.json` existe depuis l’instant avant le premier fichier écrit
   jusqu’à l’instant après le dernier. Une écriture qui échoue remet tout en place aussitôt.
   Après une coupure de courant, le démarrage suivant remet tout en place avant de lire les
-  réglages. Les réglages sont alors tous les anciens ou tous les nouveaux.
+  réglages, puis le dit une fois. Les réglages sont alors tous les anciens ou tous les
+  nouveaux.
 - Les mots et les statistiques sont seulement ajoutés, avant les réglages : une coupure peut
-  les laisser ajoutés, et une nouvelle restauration n’ajoute rien deux fois.
+  les laisser ajoutés, et une nouvelle restauration n’ajoute rien deux fois. C’est accepté.
+- Quand le disque refuse d’effacer ce fichier alors que tout est revenu, l’erreur est dans les
+  logs et le démarrage suivant remet tout en place une nouvelle fois. C’est accepté aussi : ce
+  qui a changé depuis est perdu, mais les réglages restent entiers.
 
 `packages/services/updater/src/common/engine/config_backup/unfinished.lua` s’en charge, et
 `src/windows/engine/config_backup_unfinished.ahk` sous Windows.

@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Geri yükleniyor…",
 	"dialog.backup.restored": "Geri yükleme tamamlandı. {@app} yeniden başlıyor. Eklenen kelimeler: {words}. Yapay zekâ hizmetlerinin anahtarları yeniden girilmelidir.",
 	"dialog.backup.restore_failed": "Yedek geri yüklenemedi. Nedeni günlüklerde yazar.",
+	"dialog.backup.restore_undone": "Geri yükleme yarıda kesildi; her şey eski hâline döndü.",
 	"dialog.backup.restart_failed": "Yedek geri yüklendi, ancak {@app} yeniden başlatılamadı. Kapatıp yeniden açın.",
 	"dialog.backup.wrong_secret": "Parola veya kod yanlış. Hiçbir şey değişmedi.",
 	"dialog.backup.damaged": "Bu dosya bozuk veya eksik. Hiçbir şey değişmedi.",

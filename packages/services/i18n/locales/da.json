@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Gendanner…",
 	"dialog.backup.restored": "Gendannelsen er færdig. {@app} genstarter. Tilføjede ord: {words}. Nøglerne til AI-tjenester skal indtastes igen.",
 	"dialog.backup.restore_failed": "Sikkerhedskopien kunne ikke gendannes. Logfilerne giver årsagen.",
+	"dialog.backup.restore_undone": "Gendannelsen blev afbrudt; alt er igen som før.",
 	"dialog.backup.restart_failed": "Sikkerhedskopien er gendannet, men {@app} kunne ikke genstarte. Afslut den, og åbn den igen.",
 	"dialog.backup.wrong_secret": "Forkert adgangskode eller kode. Intet er ændret.",
 	"dialog.backup.damaged": "Filen er beskadiget eller ufuldstændig. Intet er ændret.",

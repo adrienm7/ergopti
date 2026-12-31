@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Gjenoppretter…",
 	"dialog.backup.restored": "Gjenopprettingen er ferdig. {@app} starter på nytt. Ord lagt til: {words}. Nøklene til KI-tjenester må skrives inn igjen.",
 	"dialog.backup.restore_failed": "Sikkerhetskopien kunne ikke gjenopprettes. Loggene gir årsaken.",
+	"dialog.backup.restore_undone": "Gjenopprettingen ble avbrutt; alt er som før igjen.",
 	"dialog.backup.restart_failed": "Sikkerhetskopien er gjenopprettet, men {@app} kunne ikke starte på nytt. Avslutt og åpne igjen.",
 	"dialog.backup.wrong_secret": "Feil passord eller kode. Ingenting er endret.",
 	"dialog.backup.damaged": "Filen er skadet eller ufullstendig. Ingenting er endret.",

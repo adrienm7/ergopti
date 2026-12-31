@@ -246,6 +246,13 @@ function M.recover()
 	if type(config_dir) == "string" and config_dir:sub(1, 1) == "/" then _binding.recover(config_dir) end
 end
 
+--- Tells the user once that recover() undid a cut restore.
+function M.tell_undone()
+	_binding.tell_undone(function(key)
+		return require("core.ui.engine.notifications").notify(require("core.i18n.engine.i18n").get(key), nil, "warning")
+	end)
+end
+
 M._list = list
 M._default_roots = default_roots
 

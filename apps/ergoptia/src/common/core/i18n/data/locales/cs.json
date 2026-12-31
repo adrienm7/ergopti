@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Probíhá obnova…",
 	"dialog.backup.restored": "Obnova je hotová. {@app} se restartuje. Přidaná slova: {words}. Klíče služeb AI je třeba zadat znovu.",
 	"dialog.backup.restore_failed": "Zálohu se nepodařilo obnovit. Důvod je v protokolech.",
+	"dialog.backup.restore_undone": "Obnovení bylo přerušeno; vše je zase jako předtím.",
 	"dialog.backup.restart_failed": "Záloha je obnovená, ale {@app} se nepodařilo restartovat. Ukončete ho a znovu otevřete.",
 	"dialog.backup.wrong_secret": "Nesprávné heslo nebo kód. Nic se nezměnilo.",
 	"dialog.backup.damaged": "Soubor je poškozený nebo neúplný. Nic se nezměnilo.",

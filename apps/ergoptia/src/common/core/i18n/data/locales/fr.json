@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Restauration en cours…",
 	"dialog.backup.restored": "Restauration terminée. {@app} redémarre. Mots ajoutés : {words}. Les clés des services d’IA sont à saisir de nouveau.",
 	"dialog.backup.restore_failed": "La sauvegarde n’a pas pu être restaurée. Les logs en donnent la raison.",
+	"dialog.backup.restore_undone": "La restauration a été interrompue ; tout est revenu comme avant.",
 	"dialog.backup.restart_failed": "La sauvegarde est restaurée, mais {@app} n’a pas pu redémarrer. Le quitter, puis le rouvrir.",
 	"dialog.backup.wrong_secret": "Mot de passe ou code incorrect. Rien n’a changé.",
 	"dialog.backup.damaged": "Ce fichier est abîmé ou incomplet. Rien n’a changé.",

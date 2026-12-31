@@ -329,7 +329,7 @@ local function run_isolated(options, assertions)
 			["core.lifecycle.engine.shutdown.emergency_exit"] = { request = function() return true end },
 			["core.lifecycle.engine.startup_transaction"] = {},
 			-- The boot lets config.toml's [script] rows win once the path resolves.
-			["updater.engine.config_backup"] = { recover = function() end },
+			["updater.engine.config_backup"] = { recover = function() end, tell_undone = function() end },
 			["settings.engine.scope.script_scope"] = { adopt_configured = function() return {} end },
 			["settings.engine.paths"] = {
 				init = function() return true end,

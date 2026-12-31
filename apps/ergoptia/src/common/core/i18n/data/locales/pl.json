@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Trwa przywracanie…",
 	"dialog.backup.restored": "Przywracanie zakończone. {@app} uruchamia się ponownie. Dodane słowa: {words}. Klucze usług AI trzeba wpisać ponownie.",
 	"dialog.backup.restore_failed": "Nie udało się przywrócić kopii zapasowej. Dzienniki podają przyczynę.",
+	"dialog.backup.restore_undone": "Przywracanie zostało przerwane; wszystko jest znów jak przedtem.",
 	"dialog.backup.restart_failed": "Kopia zapasowa jest przywrócona, ale {@app} nie mógł uruchomić się ponownie. Zamknij go i otwórz jeszcze raz.",
 	"dialog.backup.wrong_secret": "Nieprawidłowe hasło lub kod. Nic się nie zmieniło.",
 	"dialog.backup.damaged": "Ten plik jest uszkodzony lub niekompletny. Nic się nie zmieniło.",

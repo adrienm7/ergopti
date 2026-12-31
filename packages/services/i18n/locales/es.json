@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Restauración en curso…",
 	"dialog.backup.restored": "Restauración terminada. {@app} se reinicia. Palabras añadidas: {words}. Las claves de los servicios de IA deben introducirse de nuevo.",
 	"dialog.backup.restore_failed": "No se ha podido restaurar la copia de seguridad. Los registros indican el motivo.",
+	"dialog.backup.restore_undone": "La restauración se interrumpió; todo ha vuelto a estar como antes.",
 	"dialog.backup.restart_failed": "La copia de seguridad está restaurada, pero {@app} no ha podido reiniciarse. Hay que cerrarlo y volver a abrirlo.",
 	"dialog.backup.wrong_secret": "Contraseña o código incorrecto. No ha cambiado nada.",
 	"dialog.backup.damaged": "Este archivo está dañado o incompleto. No ha cambiado nada.",

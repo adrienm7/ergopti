@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Restore in progress…",
 	"dialog.backup.restored": "Restore complete. {@app} is restarting. Words added: {words}. The keys of AI services have to be entered again.",
 	"dialog.backup.restore_failed": "The backup could not be restored. The logs give the reason.",
+	"dialog.backup.restore_undone": "The restore was interrupted; everything is back as it was.",
 	"dialog.backup.restart_failed": "The backup is restored, but {@app} could not restart. Quit it and open it again.",
 	"dialog.backup.wrong_secret": "Incorrect password or code. Nothing has changed.",
 	"dialog.backup.damaged": "This file is damaged or incomplete. Nothing has changed.",

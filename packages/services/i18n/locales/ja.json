@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "復元中…",
 	"dialog.backup.restored": "復元が完了しました。{@app} を再起動します。追加された単語: {words}。AI サービスのキーは入力し直す必要があります。",
 	"dialog.backup.restore_failed": "バックアップを復元できませんでした。理由はログにあります。",
+	"dialog.backup.restore_undone": "復元が中断されました。すべて元の状態に戻りました。",
 	"dialog.backup.restart_failed": "バックアップは復元されましたが、{@app} を再起動できませんでした。終了してから、もう一度開いてください。",
 	"dialog.backup.wrong_secret": "パスワードまたはコードが正しくありません。何も変更されていません。",
 	"dialog.backup.damaged": "このファイルは破損しているか不完全です。何も変更されていません。",

@@ -1027,6 +1027,7 @@ I18nPreload()
 BootProfile_StageEnd("i18n", "locale " . I18nGetLocale())
 BootProfile_Mark("i18n locale preloaded")
 ConfigNotifyOlderSchemaAtBoot()
+ConfigBackup_TellUndone()
 
 ; Load tooltip visual constants from common/core/ui/data/tooltip/constants.toml so the
 ; runtime values stay in sync with the TOML single source of truth.

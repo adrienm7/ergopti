@@ -249,6 +249,13 @@ function M.recover()
 	if _binding.recover(ConfigPaths.get_config_dir()) then require("core.fs.adapters.storage").reload() end
 end
 
+--- Tells the user once that recover() undid a cut restore.
+function M.tell_undone()
+	_binding.tell_undone(function(key)
+		return require("platform.system.notifier").send(require("core.i18n.engine.i18n").get(key), { level = "warning" })
+	end)
+end
+
 M._list = list
 M._default_roots = default_roots
 

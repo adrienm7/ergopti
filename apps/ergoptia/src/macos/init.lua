@@ -443,6 +443,7 @@ require("updater.engine.config_backup").recover()
 -- before any menu is built.
 require("settings.engine.scope.script_scope").adopt_configured()
 i18n.adopt_saved_locale()
+require("updater.engine.config_backup").tell_undone()
 -- Configuration consumers may perform reads during require; path ownership comes first.
 local gestures           = require("gestures.engine")
 local keymap             = require("hotstrings.engine.expander")

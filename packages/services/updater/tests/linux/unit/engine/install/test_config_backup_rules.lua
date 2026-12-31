@@ -228,7 +228,11 @@ helpers.describe("configuration backup binding", function()
 		end
 		local ports, lines = binding_ports(change)
 		local binding = Binding.new(ports)
+		local told, sent = {}, true
+		local function notify(key) told[#told + 1] = key; return sent end
 		helpers.assert_eq({ binding.recover("/cfg"), built }, { false, 0 })
+		binding.tell_undone(notify)
+		helpers.assert_eq(told, {}, "nothing was undone")
 		tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"] = "old", nil
 		local pre = assert(binding.owner().create("pre_restore", {}))
 		tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"] = "new", "added"
@@ -236,6 +240,14 @@ helpers.describe("configuration backup binding", function()
 			added = { { root = "config", path = "b.toml" } } })
 		helpers.assert_true(binding.recover("/cfg"), table.concat(lines, "\n"))
 		helpers.assert_eq({ tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"], tree.files["/cfg/backups/cut.json"] }, { "old" })
+		binding.tell_undone(notify)
+		binding.tell_undone(notify)
+		helpers.assert_eq({ told, lines }, { { "dialog.backup.restore_undone" }, {} }, "told once")
+		tree.files["/cfg/backups/cut.json"] = Json.encode({ schema_version = 1, pre = pre.id, added = {} })
+		sent = false
+		helpers.assert_true(binding.recover("/cfg"))
+		binding.tell_undone(notify)
+		helpers.assert_eq(lines, { "tag The notice of an undone restore was not shown: refused." })
 		ports.defaults = function() return nil, "unread" end
 		helpers.assert_eq(Binding.new(ports).recover("/cfg"), false)
 		helpers.assert_contains(lines[#lines], "A cut restore cannot be looked for")

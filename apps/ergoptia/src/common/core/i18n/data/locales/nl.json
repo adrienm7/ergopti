@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Bezig met terugzetten…",
 	"dialog.backup.restored": "Terugzetten klaar. {@app} start opnieuw. Toegevoegde woorden: {words}. De sleutels van AI-diensten moeten opnieuw worden ingevoerd.",
 	"dialog.backup.restore_failed": "De back-up kon niet worden teruggezet. De logboeken geven de reden.",
+	"dialog.backup.restore_undone": "Het terugzetten is onderbroken; alles is weer zoals voorheen.",
 	"dialog.backup.restart_failed": "De back-up is teruggezet, maar {@app} kon niet opnieuw starten. Sluit het af en open het weer.",
 	"dialog.backup.wrong_secret": "Onjuist wachtwoord of onjuiste code. Er is niets veranderd.",
 	"dialog.backup.damaged": "Dit bestand is beschadigd of onvolledig. Er is niets veranderd.",

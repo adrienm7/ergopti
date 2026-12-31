@@ -101,8 +101,9 @@ helpers.describe("configuration backup folder listing (Linux)", function()
 end)
 
 helpers.describe("configuration restore cut in the middle (Linux)", function()
-	helpers.it("(config-cut) undoes at the start a restore the power cut, and reads the store again", function()
+	helpers.it("(config-cut) undoes at the start a restore the power cut, reads the store again and tells it", function()
 		local dir
+		local told = {}
 		with_backup(function(t)
 			dir = t.dir
 			local io_port = t.ports().io
@@ -129,7 +130,13 @@ helpers.describe("configuration restore cut in the middle (Linux)", function()
 			write(config, "mine\n")
 			t.Backup.recover()
 			helpers.assert_eq(read(config), "mine\n", "once only")
-		end, { ["settings.engine.paths"] = setmetatable({ get_config_dir = function() return dir end },
+			t.Backup.recover()
+			helpers.assert_eq(told, {}, "nothing is told before the language is known")
+			t.Backup.tell_undone()
+			t.Backup.tell_undone()
+			helpers.assert_eq(told, { { require("core.i18n.engine.i18n").get("dialog.backup.restore_undone"), { level = "warning" } } })
+		end, { ["platform.system.notifier"] = { send = function(...) told[#told + 1] = { ... }; return true end },
+			 ["settings.engine.paths"] = setmetatable({ get_config_dir = function() return dir end },
 			{ __index = require("settings.engine.paths") }) })
 	end)
 end)

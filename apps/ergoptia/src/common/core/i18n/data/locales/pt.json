@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Restauração em andamento…",
 	"dialog.backup.restored": "Restauração concluída. O {@app} está reiniciando. Palavras adicionadas: {words}. As chaves dos serviços de IA precisam ser digitadas de novo.",
 	"dialog.backup.restore_failed": "Não foi possível restaurar o backup. Os logs informam o motivo.",
+	"dialog.backup.restore_undone": "A restauração foi interrompida; tudo voltou a ser como antes.",
 	"dialog.backup.restart_failed": "O backup foi restaurado, mas o {@app} não conseguiu reiniciar. Feche-o e abra-o de novo.",
 	"dialog.backup.wrong_secret": "Senha ou código incorreto. Nada mudou.",
 	"dialog.backup.damaged": "Este arquivo está danificado ou incompleto. Nada mudou.",

@@ -170,6 +170,8 @@ helpers.describe("once ready", function()
 		helpers.assert_true(world:called("core.i18n.engine.i18n.adopt_saved_locale"))
 		local cut, settings = "updater.engine.config_backup.recover", "settings.engine.scope.script_scope.adopt_configured"
 		helpers.assert_eq(world:order({ settings, cut }), { cut, settings }, "a cut restore is undone first (config-cut)")
+		local locale, told = "core.i18n.engine.i18n.adopt_saved_locale", "updater.engine.config_backup.tell_undone"
+		helpers.assert_eq(world:order({ told, locale }), { locale, told }, "and told in the language of the settings (config-cut)")
 		helpers.assert_true(world:called("tap_hold.ui.tap_holds_status.register_capability"))
 		helpers.assert_true(world:called("layouts.engine.registry.emulation.set_caps_lock_relay"))
 		helpers.assert_true(world:called(KEYMAP .. ".start_layout_emulation"))

@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Wiederherstellung läuft…",
 	"dialog.backup.restored": "Wiederherstellung abgeschlossen. {@app} startet neu. Hinzugefügte Wörter: {words}. Die Schlüssel der KI-Dienste sind neu einzugeben.",
 	"dialog.backup.restore_failed": "Die Sicherung konnte nicht wiederhergestellt werden. Die Logs nennen den Grund.",
+	"dialog.backup.restore_undone": "Die Wiederherstellung wurde unterbrochen; alles ist wieder wie zuvor.",
 	"dialog.backup.restart_failed": "Die Sicherung ist wiederhergestellt, aber {@app} konnte nicht neu starten. Bitte beenden und wieder öffnen.",
 	"dialog.backup.wrong_secret": "Falsches Passwort oder falscher Code. Es wurde nichts geändert.",
 	"dialog.backup.damaged": "Diese Datei ist beschädigt oder unvollständig. Es wurde nichts geändert.",

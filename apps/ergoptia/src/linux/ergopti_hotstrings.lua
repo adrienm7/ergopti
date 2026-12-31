@@ -423,6 +423,7 @@ require("updater.engine.config_backup").recover()
 -- config.toml's [script] rows (locale, log level, error window) win over the
 -- saved values at start, as on Windows: adopted before any of them is read.
 require("settings.engine.scope.script_scope").adopt_configured()
+require("updater.engine.config_backup").tell_undone()
 local ErrorDialog = RuntimeGuard.optional_require("diagnostics.ui.error_dialog")
 if ErrorDialog and ErrorDialog.init() then Logger.set_error_observer(ErrorDialog.on_error) end
 

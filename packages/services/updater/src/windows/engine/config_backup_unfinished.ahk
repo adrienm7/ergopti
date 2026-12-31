@@ -103,5 +103,24 @@ ConfigBackup_Recover(ConfigDir, Rules := ConfigBackup_Rules()) {
 	if !_ConfigBackup_Undo(ConfigDir, Pre, Read["added"], Marker)
 		return false
 	try LoggerSuccess("ConfigBackup", "The settings from before the cut restore are back.")
+	_ConfigBackup_Untold(true)
 	return true
+}
+
+; Whether an undone restore is still to be told. Reading it forgets it.
+_ConfigBackup_Untold(Undone := false) {
+	static Untold := false
+	Was := Untold, Untold := Undone
+	return Was
+}
+
+; Says once that a cut restore was undone. The start calls it later than ConfigBackup_Recover,
+; which runs before the language of the settings is known.
+; @param NotifyFn {Func} Test seam, called like NotifierSend.
+ConfigBackup_TellUndone(NotifyFn := NotifierSend) {
+	if !_ConfigBackup_Untold()
+		return
+	try NotifyFn.Call(t("dialog.backup.restore_undone"), Map("level", "warning"))
+	catch as Err
+		try LoggerError("ConfigBackup", "The notice of an undone restore was not shown: {1}.", RTrim(Err.Message, "."))
 }

@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "복원하는 중…",
 	"dialog.backup.restored": "복원이 끝났습니다. {@app} 앱이 다시 시작됩니다. 추가된 단어: {words}. AI 서비스의 키는 다시 입력해야 합니다.",
 	"dialog.backup.restore_failed": "백업을 복원하지 못했습니다. 이유는 로그에 있습니다.",
+	"dialog.backup.restore_undone": "복원이 중단되었습니다. 모든 것이 이전 상태로 돌아왔습니다.",
 	"dialog.backup.restart_failed": "백업은 복원했지만 {@app} 앱을 다시 시작하지 못했습니다. 종료한 뒤 다시 여세요.",
 	"dialog.backup.wrong_secret": "비밀번호나 코드가 올바르지 않습니다. 아무것도 바뀌지 않았습니다.",
 	"dialog.backup.damaged": "이 파일은 손상되었거나 불완전합니다. 아무것도 바뀌지 않았습니다.",

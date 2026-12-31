@@ -492,6 +492,18 @@ _UpdBkf_Cut(Folder, Rules) {
 	_UpdBkf_Write(Marker, '{"schema_version":1,"pre":"' . Id . '","added":[]}')
 	AssertTrue(_UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
 	AssertEqual(Old, _UpdBkf_Image(Folder))
+	_UpdBkf_Told()
+	; It is told once, and a notice that cannot show is logged
+	_UpdBkf_Write(Marker, '{"schema_version":1,"pre":"' . Id . '","added":[]}')
+	AssertTrue(_UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
+	AssertContains(UpdaterLog_Of(() => ConfigBackup_TellUndone(_UpdBkf_Dies)), "was not shown: power cut.")
+}
+_UpdBkf_Told() {
+	Told := []
+	loop 2
+		ConfigBackup_TellUndone((Message, Options) => Told.Push(Options["level"] . " " . Message))
+	AssertEqual(1, Told.Length)
+	AssertEqual("warning " . t("dialog.backup.restore_undone"), Told[1])
 }
 Test("Settings backup: a restore cut in the middle leaves all the old settings (config-cut)", () => _UpdBkf_With(_UpdBkf_Cut))
 

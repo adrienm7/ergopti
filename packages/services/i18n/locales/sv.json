@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "Återställer…",
 	"dialog.backup.restored": "Återställningen är klar. {@app} startar om. Tillagda ord: {words}. Nycklarna till AI-tjänster måste anges igen.",
 	"dialog.backup.restore_failed": "Säkerhetskopian kunde inte återställas. Loggarna anger orsaken.",
+	"dialog.backup.restore_undone": "Återställningen avbröts; allt är som förut igen.",
 	"dialog.backup.restart_failed": "Säkerhetskopian är återställd, men {@app} kunde inte starta om. Avsluta och öppna igen.",
 	"dialog.backup.wrong_secret": "Fel lösenord eller kod. Inget har ändrats.",
 	"dialog.backup.damaged": "Filen är skadad eller ofullständig. Inget har ändrats.",

@@ -8508,6 +8508,7 @@
 	"dialog.backup.restoring": "正在恢复…",
 	"dialog.backup.restored": "恢复完成。{@app} 正在重新启动。已添加词语：{words}。AI 服务的密钥需要重新输入。",
 	"dialog.backup.restore_failed": "无法恢复备份。原因见日志。",
+	"dialog.backup.restore_undone": "恢复被中断；一切都已回到之前的状态。",
 	"dialog.backup.restart_failed": "备份已恢复，但 {@app} 无法重新启动。请退出后重新打开。",
 	"dialog.backup.wrong_secret": "密码或代码不正确。未做任何更改。",
 	"dialog.backup.damaged": "此文件已损坏或不完整。未做任何更改。",

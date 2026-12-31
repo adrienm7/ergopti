@@ -134,6 +134,12 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 			world.files[CONFIG] = "third"
 			Backup.recover()
 			helpers.assert_eq(world.files[CONFIG], "third")
+			local told = {}
+			package.loaded["core.ui.engine.notifications"] = { notify = function(title, body, kind) told[#told + 1] = { title, body or "-", kind }; return true end }
+			package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "<" .. key .. ">" end }
+			Backup.tell_undone()
+			Backup.tell_undone()
+			helpers.assert_eq(told, { { "<dialog.backup.restore_undone>", "-", "warning" } })
 		end)
 	end)
 

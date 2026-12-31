@@ -25,6 +25,8 @@ local Shared = require("updater.engine.config_backup.core")
 
 local M = {}
 
+M.UNDONE_NOTICE_KEY = "dialog.backup.restore_undone"
+
 
 
 
@@ -47,7 +49,8 @@ local M = {}
 ---                           this driver; log_text is the one error line of a refusal.
 ---   overrides     function  () -> table | nil. Test seam: { roots, io, clock }.
 --- }
---- @return table binding { owner = function() -> owner | nil, reason, recover = function(config_dir) -> undone }
+--- @return table binding { owner = function() -> owner | nil, reason, recover = function(config_dir) -> undone,
+---   tell_undone = function(notify) }
 function M.new(ports)
 	assert(type(ports) == "table" and type(ports.logger) == "table" and type(ports.log) == "string",
 		"config_backup_binding needs a logger and a log tag")
@@ -56,7 +59,7 @@ function M.new(ports)
 		and type(ports.overrides) == "function", "config_backup_binding needs its ports")
 	assert(type(ports.json) == "table", "config_backup_binding needs a JSON codec")
 
-	local binding = {}
+	local binding, untold = {}, false
 
 	--- Builds the owner over the current configuration folder.
 	--- @return table|nil owner
@@ -107,7 +110,20 @@ function M.new(ports)
 		local _, status = ports.file_ports().read(Shared.marker(config_dir, rules))
 		if status == "absent" then return false end
 		local owner = binding.owner()
-		return owner ~= nil and owner.recover()
+		untold = owner ~= nil and owner.recover()
+		return untold
+	end
+
+	--- Says once that a cut restore was undone. The start calls it later than recover(), which
+	--- runs before the language of the settings is known.
+	--- @param notify function (locale key) -> sent, detail
+	function binding.tell_undone(notify)
+		if not untold then return end
+		untold = false
+		local sent, detail = notify(M.UNDONE_NOTICE_KEY)
+		if not sent then
+			ports.logger.error(ports.log, "The notice of an undone restore was not shown: %s.", tostring(detail or "refused"))
+		end
 	end
 
 	return binding
