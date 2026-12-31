@@ -125,8 +125,10 @@ local function scan_table(lines, target_header, field)
 				else
 					open_field_range = nil
 				end
-				-- A line without an equals sign opens no value: every reader passes over it alone.
-				if Scanner.split_assignment(trimmed) then depth, multiline_quote = M.advance_continuation(raw, 0, nil) end
+				-- The reader's own rule: a line without an equals sign opens no value, nor does
+				-- a bracket inside a bare one.
+				local _, _, opened, quote = Scanner.open_assignment(trimmed)
+				depth, multiline_quote = opened, quote
 			end
 		end
 	end
