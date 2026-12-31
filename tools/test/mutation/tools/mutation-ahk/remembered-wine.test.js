@@ -6,11 +6,13 @@
  * DESCRIPTION:
  * A function that remembers its last answer, judged under Wine from the coverage to
  * the report: the value an unchanged run left in memory must not kill a mutant, in
- * a new run or among the kills an earlier tool kept.
+ * a new run or among the kills an earlier tool kept. And what a run remembers of the
+ * tests: a kill lasts while the statements it needs do.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -110,4 +112,79 @@ test('a verdict ends when a fixture its test reads changes', { skip }, () =>
 		writeFiles(root, { [cases]: '9' });
 		assert.equal(state(), 'survived', 'the kill did not outlive its case');
 	})
+);
+
+test(
+	'kept kills outlive a new row of cases, and the statement that ends them is named',
+	{ skip },
+	() =>
+		inFolder((root) => {
+			const cases = (...rows) => [
+				`for Row in [${rows.join(', ')}]`,
+				'\tTest("case " . Row[1], AssertEqual.Bind(Row[2], 1))'
+			];
+			const loops = ['EachCase() {', '\tfor Row in [6]', '\t\tAssertEqual(Limit(Row), 1)', '}'];
+			const tests = (...rows) => ({
+				'test_limit.ahk': [...loops, 'Test("the limit", EachCase)'],
+				'test_table.ahk': cases(...rows)
+			});
+			const source = ['Limit(A) {', '\treturn A > 5 ? 1 : 0', '}'];
+			writeShop(root, source, tests('["one", 1]'));
+			const first = judge(root);
+			assert.ok(first.mutants, first.said);
+			const kills = first.mutants.killed.length;
+			const verdicts = kills + first.mutants.survivors.length;
+			assert.ok(kills > 1, first.said);
+
+			// As an earlier tool left it: under the state that tool gave each test.
+			const cache = path.join(root, '.mutation-cache');
+			const [name] = fs.readdirSync(cache);
+			const lines = fs.readFileSync(path.join(cache, name), 'utf8').split('\n').filter(Boolean);
+			const rows = lines.map((line) => JSON.parse(line));
+			const isCarried = ({ key }) => key?.startsWith('carried:');
+			const names = rows
+				.filter(isCarried)
+				.map(({ key, value }) => [value, key.slice('carried:'.length)]);
+			assert.ok(names.length > 0, 'that tool read a word of the table elsewhere');
+			// A row refers to a judge by the digest of its file and its state.
+			const idOf = (pair) =>
+				createHash('sha256').update(pair.join('\0')).digest('hex').slice(0, 16);
+			const formerly = new Map(names);
+			for (const { judge: pair } of rows.filter((row) => formerly.has(row.judge?.[1])))
+				names.push([idOf(pair), idOf([pair[0], formerly.get(pair[1])])]);
+			const older = names.reduce(
+				(text, [from, to]) => text.replaceAll(from, to),
+				lines.filter((_, at) => !isCarried(rows[at])).join('\n')
+			);
+			fs.writeFileSync(path.join(cache, name), `${older}\n`);
+			const kept = judge(root);
+			assert.match(kept.said, new RegExp(`${verdicts} verdicts were kept`), kept.said);
+			assert.doesNotMatch(
+				kept.said,
+				/measuring what|kept kill\(s\) hold/,
+				'and what each test enters'
+			);
+
+			const file = `${DRIVER}/tests/unit/apps/test_table.ahk`;
+			writeFiles(root, { [file]: cases('["one", 1]', '["two", 1]') });
+			const longer = judge(root);
+			assert.doesNotMatch(longer.said, /kept kill\(s\) hold/, longer.said);
+			assert.match(longer.said, new RegExp(`${verdicts} verdicts were kept`), longer.said);
+
+			const framework = path.join(root, DRIVER, 'tests/test_framework.ahk');
+			const text = fs.readFileSync(framework, 'utf8');
+			const [changed] = text.match(/^AssertEqual\(.*\n/m);
+			fs.writeFileSync(
+				framework,
+				text.replace(changed, () => `${changed}\t; Changed.\n`)
+			);
+			const stopped = judge(root, '--prove-kept');
+			assert.equal(stopped.status, 2, stopped.said);
+			assert.match(stopped.said, new RegExp(`windows: 0 of ${kills} kept kill\\(s\\) hold`));
+			assert.match(
+				stopped.said,
+				new RegExp(`${kills}: test_framework.ahk « AssertEqual\\(.* changed`)
+			);
+			assert.match(stopped.said, /--prove-kept has nothing to prove/);
+		})
 );

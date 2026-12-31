@@ -170,7 +170,7 @@ test('the runner still says which tests a module keeps', async () => {
 test('a kill depends on the data of the fixtures and the support, however deep', async () => {
 	const over = (files) =>
 		inSuite(suite({ [TEST]: 'Test("a", () => Read("data.txt"))\n', ...files }), (tests) =>
-			openRunner(tests).killStates()(TEST)
+			openRunner(tests).killStates().state(TEST)
 		);
 	for (const folder of ['fixtures', 'support', 'fixtures/deep'])
 		assert.notEqual(
