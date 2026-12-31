@@ -581,11 +581,6 @@
 		"new": "\tassert.match(build, /bash tools\\/build\\/macos\\/build_macos_app.sh 2>&1 \\| tee /);"
 	},
 	{
-		"file": "tools/audit/structure/edits.cjs",
-		"old": "\t\t\tconst root = path.resolve(path.dirname(builderPath), '..', '..');",
-		"new": "\t\t\tconst root = repoPaths.findRepoRoot(path.dirname(builderPath));"
-	},
-	{
 		"file": "tools/maintainer/move-folder.cjs",
 		"old": "\t\tconst gen = spawnSync(\n\t\t\tprocess.execPath,\n\t\t\t[repoPaths.abs('tools.build', 'generators/gen-all.cjs')],\n\t\t\t{\n\t\t\t\tcwd: ROOT,\n\t\t\t\tstdio: 'inherit'\n\t\t\t}\n\t\t);",
 		"new": "\t\tconst all = repoPaths.abs('tools.build', 'generators/gen-all.cjs');\n\t\tconst gen = spawnSync(process.execPath, [all], { cwd: ROOT, stdio: 'inherit' });"
