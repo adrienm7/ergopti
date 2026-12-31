@@ -213,7 +213,12 @@ helpers.describe("per-application override rows", function()
 	helpers.it("maps the focused application to the active profile in one setting transaction", function()
 		run(nil, function(world)
 			world.focused = "Slack.exe"
-			helpers.assert_eq(map_row(world).action(), true)
+			local notices = 0
+			package.loaded["ai.ui.menu.save_notice"] = { show = function() notices = notices + 1 end }
+			local saved = map_row(world).action()
+			package.loaded["ai.ui.menu.save_notice"] = nil
+			helpers.assert_eq(saved, true)
+			helpers.assert_eq(notices, 0, "a saved choice shows no notice")
 			helpers.assert_eq(world.setting, {
 				key = "llm_app_profile_overrides", value = Overrides.encode({ slack = "basic" }),
 				runtime_fn = "set_llm_app_profile_overrides", publish_setting = false,

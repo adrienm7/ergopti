@@ -26,6 +26,7 @@ local function recorded(state, body)
 			end
 		end
 		package.loaded["core.logger.engine.logger"] = logger
+		package.loaded["ai.ui.menu.save_notice"] = nil
 		package.loaded["ai.ui.menu.panels.agent_panel"] = nil
 		local Panel = require("ai.ui.menu.panels.agent_panel")
 		local mgr = { apply_setting_transaction = function(options)
@@ -50,6 +51,16 @@ local function local_first()
 end
 
 helpers.describe("AI agent menu diagnostics", function()
+	helpers.it("names the notice that could not be shown", function()
+		recorded(base_state(), function(build, world)
+			world.refuse_write = true
+			local reports = {}
+			package.loaded["core.logger.engine.logger"].callback = function(name, label) reports[#reports + 1] = { name, label } end
+			helpers.assert_eq(row_of(build, "🧠", "Cerebras").fn(), false)
+			helpers.assert_eq(reports, { { "menu_llm.save_notice", "Notice of a choice that was not saved" } })
+		end)
+	end)
+
 	helpers.it("reports a refused setting under the panel", function()
 		recorded(base_state(), function(build, world, lines)
 			world.refuse_write = true
