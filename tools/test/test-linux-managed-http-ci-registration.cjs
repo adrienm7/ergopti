@@ -581,7 +581,7 @@ assert.equal(
 );
 assert.equal(
 	sha256(setupSource),
-	'ebdbdccffab7a17cea7823736f156bb29129e1445aab7bae2d6f33711931f212'
+	'c0bb576c8e4bc3a904839474c50e77e99fc37bc9aebfd489747d291ef1e92a4b'
 );
 const pins = JSON.parse(read('tools/test/fixtures/validation-curl/PINS.json'));
 assert.equal(

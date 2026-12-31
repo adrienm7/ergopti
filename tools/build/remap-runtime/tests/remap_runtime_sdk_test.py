@@ -57,7 +57,7 @@ class SDKRouteControls(unittest.TestCase):
         )
         if sdk:
             record["sdk_supplier_sha256"] = (
-                "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
+                "54ab2ce2b532eb620ed06885523de904a6af820355814e9057f0c70badab59a9"
             )
         if production:
             record["phases"].insert(
@@ -435,8 +435,8 @@ class SDKRouteControls(unittest.TestCase):
             with self.subTest(sdk=sdk):
                 self.report_package_route(sdk=sdk, refuse_source=True)
 
-    QUEUE_BUILD_SHA = "9bb8c0abce403477fce4b8fbc69b88a7296b51a118d927325b818c945adc6af3"
-    PREVIOUS_BUILD_SHA = "24c73867d45d5d708431cd53d49c694affda43e9ebf3b1c1e376421000c16416"
+    QUEUE_BUILD_SHA = "79e111b9d51516f3f7d551269a00ac7f57ee5a7fd8e61a73cd948d7b656e3724"
+    PREVIOUS_BUILD_SHA = "db2af26a54ebfec761f94c3f46cb2021ea6c9a95026582ed06f82579e6c6e742"
 
     def protected_source_fixture(self, root):
         repository = Path(__file__).resolve().parents[4]
@@ -464,8 +464,8 @@ class SDKRouteControls(unittest.TestCase):
             for line in current.splitlines(keepends=True)
             if not any(path in line for path in fixture_paths)
         ).replace(
-            b"afdd012bee750b713d10665e28c35705318bc6f4ae1bb9a54f7e96105912b22a",
-            b"ca54e61d19dd071fc23ce991efc1a9a2798304a6486872261a092019ad97ec58",
+            b"90cc380d4c4d9a410fd69557caf5adea2221df217c76ab887e7fcbafc6d3f92b",
+            b"ba32060cba317d143b8a11292fcd6a60b1a5b4ff7eddea1a1b3719705a71fa99",
         )
         self.assertEqual(BUILD.BASE.digest(previous), self.PREVIOUS_BUILD_SHA)
         return previous
@@ -488,7 +488,7 @@ class SDKRouteControls(unittest.TestCase):
             self.assertIs(build._source_factory(), factory)
             self.assertEqual(
                 build.SOURCE_FACTORY_SHA256,
-                "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47",
+                "0c174db3b883dc25db0b933a9cf3c016bed90e77534735986968d9de4de888c7",
             )
             self.assertFalse(hasattr(build, "DRIVER_UPDATE_OWNED_SOURCE_PROFILE"))
 

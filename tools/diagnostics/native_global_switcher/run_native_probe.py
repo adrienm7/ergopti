@@ -18,8 +18,8 @@ from native_controller_owner import ProbeControllerOwner
 from probe_receipts import qualify
 
 DEPENDENCIES = {
-    "ownership": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "inventory": "661a356497f5ab8130a6c623315e54b34c45d45638a16a436d31a576497374e3",
+    "ownership": "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b",
+    "inventory": "d59e6b2b0a4615db60a8efdb9cf0d824ad5d48c5ba6143c2a6e90a38c8092daf",
 }
 
 

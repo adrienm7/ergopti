@@ -837,5 +837,10 @@
 		"old": "\"file\": \"tools/build/windows_bundle_manifest.json\"",
 		"new": "\"file\": \"tools/build/windows/windows_bundle_manifest.json\"",
 		"all": true
+	},
+	{
+		"file": "packages/analysis/corpus/tests/common/unit/conversion_corpus_mutation_test.py",
+		"old": "sys.path.insert(0, str(ROOT / rel(\"tools.build\")))\nsys.path.insert(0, str(Path(__file__).resolve().parents[6] / \"tools/build/tests\"))\n",
+		"new": "sys.path.insert(0, str(ROOT / rel(\"tools.build\", \"tests\")))\n"
 	}
 ]

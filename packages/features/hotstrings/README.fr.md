@@ -109,7 +109,7 @@ désignent des fichiers `.ts`.
 
 ## Données
 
-<!-- translates: a6e0fe46e8fb -->
+<!-- translates: ffeeb815069c -->
 
 `_generated/engine/` contient deux tables générées à partir du catalogue
 (`catalogue/personal_files.lua` et `personal_info/defaults.lua`), qui ne se modifient jamais à la
@@ -187,7 +187,7 @@ ses sources TypeScript (Node en retire les types).
 
 ## Comment ajouter…
 
-<!-- translates: c6b3e6a4adba -->
+<!-- translates: 8b6cc9aa20d8 -->
 
 - Un cas de conflit ou de développement : l’ajouter à `tests/common/unit/matcher.cases.json`, que
   rejouent tous les moteurs.

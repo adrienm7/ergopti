@@ -43,7 +43,7 @@ for name, path in (
     expected = (
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094"
         if name == "keyboard_geometry_xctest_receipt"
-        else "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"
+        else "8163e2f3794b502a84ab7745592c995efe5d8e7edc9cf38693c84f9b159f302e"
     )
     data = path.read_bytes()
     if path.is_symlink() or not path.is_file() or hashlib.sha256(data).hexdigest() != expected:

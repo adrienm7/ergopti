@@ -103,7 +103,7 @@ repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });
 
 ## Données
 
-<!-- translates: 30d4b67b057f -->
+<!-- translates: 0384d6916235 -->
 
 Aucune n’est écrite à la main. Le dossier `_generated/web/` contient les projections que lit le
 navigateur à la place des fichiers TOML et Lua et des scripts classiques que lisent les pilotes :
@@ -148,7 +148,7 @@ généré correspond à son générateur et à ses sources.
 
 ## Comment ajouter…
 
-<!-- translates: 6f60b676cd2c -->
+<!-- translates: 0d44f1a82f26 -->
 
 - **Un délimiteur, une valeur par défaut de CapsWord ou une famille de la touche magique** :
   modifier la source commune (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), puis

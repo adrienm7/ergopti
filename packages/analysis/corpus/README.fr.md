@@ -44,7 +44,7 @@ téléchargement : il réécrit un dossier de textes avec les raccourcis d’Erg
 
 ## Données
 
-<!-- translates: 44470f203045 -->
+<!-- translates: 4052d12faf03 -->
 
 - `catalog/languages/<language>/original/` : les textes d’une langue (`french`,
   `english`, `german`, `spanish`, `italian`).
@@ -81,7 +81,7 @@ dispositions (`npm run gen`).
 
 ## Comment ajouter…
 
-<!-- translates: c052cabf0283 -->
+<!-- translates: dbd4600cfa32 -->
 
 - Un texte : le placer dans `catalog/languages/<language>/original/` (ou dans
   `catalog/common/code/` pour du code), puis ajouter son entrée à `catalog/common/register.json`

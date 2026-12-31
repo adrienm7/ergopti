@@ -144,7 +144,7 @@ les tests de la base.
 
 ## Enregistreur web
 
-<!-- translates: f110e3a132f1 -->
+<!-- translates: 7ec03928bde7 -->
 
 L’émulation du site enregistre ce que tape un visiteur avec les mêmes mesures que celles d’un pilote. Une session
 simulée montre donc la vitesse, les corrections et l’analyse de la disposition que montrerait l’application. Elle repose

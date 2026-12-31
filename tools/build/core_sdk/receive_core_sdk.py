@@ -16,7 +16,7 @@ import signal
 import sys
 import time
 
-SOURCE_SHA = "baa39bc5f0887e9554b5383b22c410f1d6a3ff3be95cd3bbb18cc8a4a5d9c2ea"
+SOURCE_SHA = "5ff4ec76def82f70bdfd48d617d3a4abe0ab39b5c8a943767e12e133787295e9"
 _source_path = Path(__file__).resolve().with_name("operational_core_source.py")
 _source_info = _source_path.lstat()
 _source_bytes = _source_path.read_bytes()
@@ -46,7 +46,7 @@ source.__file__ = str(_source_path)
 sys.modules[_source_name] = source
 exec(compile(_source_bytes, str(_source_path), "exec"), source.__dict__)
 
-OWNER_SHA = "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98"
+OWNER_SHA = "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b"
 CONTROLS = (
     "real_owned_child_exit",
     "live_child_socket_EOF",

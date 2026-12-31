@@ -89,7 +89,7 @@
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp",
-      "sha256": "1704e06ef5337d6cd0e4c80b28b9bf147a01764e7308995c88de8c54fa6d8e8f"
+      "sha256": "4f5f26584e1d83c901c51bce6de53888304a7f94e7bcfe37f9c922a9eeb54441"
     },
     {
       "git_blob": "66f7612169e2110508a7e21aa758565783424d72",
@@ -759,7 +759,7 @@
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift",
-      "sha256": "408cd3fab2d98f7096ca93e15af27ed634d1893c83305d1e665f86d0a1e2e83c"
+      "sha256": "f2f4ccd7cf780428e4f849dda26f8e871cb552fafc9462f117ca372d349599e4"
     },
     {
       "git_blob": "c807aa9b897de9173744d5724c624f9a6842c5db",
