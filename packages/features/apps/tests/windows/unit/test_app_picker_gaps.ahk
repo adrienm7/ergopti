@@ -292,8 +292,8 @@ TestAppPickerGaps_Escape() {
 		try {
 			; IDCANCEL is what a dialog sends for the Escape key.
 			SendMessage(0x111, 2, 0, , "ahk_id " . Seen.window.Hwnd)
-			Limit := A_TickCount + 5000
-			while Receipt["state"] == "open" && A_TickCount < Limit
+			Started := A_TickCount
+			while Receipt["state"] == "open" && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(5) ; host-bound: the Escape handler runs as its own thread
 		} finally Critical(PreviousCritical)
 		AssertEqual("retired", Receipt["state"], "Escape gives up the choice")
