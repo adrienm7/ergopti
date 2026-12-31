@@ -253,7 +253,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let format = ByteCountFormatter()
 		format.countStyle = .file
 		let title = UILabel()
-		title.text = "\(shelf.clips.all.count) copies, \(format.string(fromByteCount: Int64(ClipStore.weight(shelf.clips))))"
+		title.text = "\(shelf.clips.all.count) copies, \(format.string(fromByteCount: Int64(ClipStore.files.weight(shelf.clips))))"
 		title.textAlignment = .center
 		title.textColor = UIColor(look.palette.inkOnBack)
 		column.addArrangedSubview(title)
@@ -268,7 +268,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 			answer(Texts.Clips.clearImages, "clips-empty-pictures") { [weak self] in self?.change { $0.forgetPictures() } }
 		}
 		answer(Texts.Clips.clear, "clips-empty") { [weak self] in
-			ClipStore.forgetDamaged(Date())
+			ClipStore.files.forgetDamaged(Date())
 			self?.change { $0.clear() }
 		}
 		answer(Texts.Clips.clearNothing, "clips-empty-not") {}

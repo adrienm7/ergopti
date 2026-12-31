@@ -6,8 +6,7 @@ import KeyboardCore
 import UIKit
 import UniformTypeIdentifiers
 
-/// The copies in the folder of the keyboard: the plain ones in a file, the private ones encrypted in another, and each
-/// picture in its own, which is never read whole to be shown.
+/// The copies of iOS, and those the keyboard keeps in its files.
 @MainActor
 enum ClipStore {
 	/// How applications say that a text is private, a convention of the managers of passwords (nspasteboard.org).
@@ -15,59 +14,10 @@ enum ClipStore {
 	/// The count of the copies of iOS when it was read last: a copy is read once, since iOS tells the user each time.
 	private static let counted = "clipCount"
 
-	private static let folder: URL = {
-		let folder = Store.ownFolder.appendingPathComponent("pictures")
-		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		return folder
-	}()
-
-	private static var plainFile: URL { Store.ownFolder.appendingPathComponent("clips.json") }
-	private static var privateFile: URL { Store.ownFolder.appendingPathComponent("private.bin") }
-
-	static func file(_ picture: Clips.Picture) -> URL { folder.appendingPathComponent(picture.file) }
-
-	static func read(_ settings: Settings) throws -> Clips {
-		func list(_ data: Data) throws -> [Clips.Clip] { try JSONDecoder().decode([Clips.Clip].self, from: data) }
-		// Asked in the app since they were written. The plain ones go with their dates, and the pinned ones stay.
-		Store.forget(privateFile, asked: settings.forgottenCopies)
-		for end in [settings.forgottenCopies, Clips.Limits(settings).end(Date())] { forgetDamaged(end) }
-		var kept = Store.kept(plainFile) { try list($0) } ?? []
-		// Closed with a key that is gone, they can be read no more; what opens and holds no list is damaged.
-		kept += Store.kept(privateFile) { try Vault.opened($0).map { try list($0) } ?? [] } ?? []
-		return try Clips(
-			kept.sorted { $0.at > $1.at }, limits: .init(settings), rules: ClipRules(json: Store.data("clipboard.json")), now: now)
-	}
-
-	/// Forgets the damaged lists written before a date: they hold copied texts, and stay no longer than those.
-	static func forgetDamaged(_ end: Date?) {
-		guard let end else { return }
-		for file in [plainFile, privateFile] {
-			do { try UserFile.forgetAside(file, writtenBy: end) } catch { Store.log.error("a damaged list is not forgotten: \(error)") }
-		}
-	}
+	static let files = try! ClipFiles(
+		Store.files, ClipFiles.Vault(closed: Vault.closed, opened: Vault.opened, protection: .completeFileProtection))
 
 	static var now: Double { Date().timeIntervalSinceReferenceDate }
-
-	static func save(_ clips: Clips) throws {
-		let (hidden, plain) = (clips.all.filter { $0.isSensitive == true }, clips.all.filter { $0.isSensitive != true })
-		try JSONEncoder().encode(plain).write(to: plainFile, options: .atomic)
-		if hidden.isEmpty {
-			if FileManager.default.fileExists(atPath: privateFile.path) { try FileManager.default.removeItem(at: privateFile) }
-		} else {
-			try Vault.closed(JSONEncoder().encode(hidden)).write(to: privateFile, options: [.atomic, .completeFileProtection])
-		}
-		// The pictures of a damaged list are not known: they stay with it.
-		if !UserFile.aside(plainFile).isEmpty { return }
-		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !clips.files.contains(file) {
-			try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
-		}
-	}
-
-	/// The bytes the copies take.
-	static func weight(_ clips: Clips) -> Int {
-		let files = [plainFile, privateFile].compactMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }
-		return (files + clips.all.compactMap { $0.picture?.bytes }).reduce(0, +)
-	}
 
 	// ======= Copies of iOS =======
 
@@ -90,7 +40,7 @@ enum ClipStore {
 		guard keepsPictures, board.hasImages, let source = board.itemProviders.first,
 			let type = source.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) ?? false })
 		else { return }
-		let folder = folder
+		let folder = files.folder
 		source.loadFileRepresentation(forTypeIdentifier: type) { @Sendable file, _ in
 			guard let file else { return }
 			// The file of iOS goes with this call.
@@ -105,13 +55,13 @@ enum ClipStore {
 	/// Puts a picture back among the copies of iOS, for the application to paste: a keyboard may insert none itself.
 	static func copy(_ picture: Clips.Picture) throws {
 		// Mapped, its bytes are read as they are taken, not all at once.
-		UIPasteboard.general.setData(try Data(contentsOf: file(picture), options: .alwaysMapped), forPasteboardType: picture.type)
+		UIPasteboard.general.setData(try Data(contentsOf: files.file(picture), options: .alwaysMapped), forPasteboardType: picture.type)
 		UserDefaults.standard.set(UIPasteboard.general.changeCount, forKey: counted)
 	}
 
 	/// A picture as small as its card.
 	static func small(_ picture: Clips.Picture, side: CGFloat) -> UIImage? {
-		guard let source = CGImageSourceCreateWithURL(file(picture) as CFURL, nil) else { return nil }
+		guard let source = CGImageSourceCreateWithURL(files.file(picture) as CFURL, nil) else { return nil }
 		let options: [CFString: Any] = [
 			kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
 			kCGImageSourceThumbnailMaxPixelSize: Int(side)

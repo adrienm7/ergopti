@@ -25,7 +25,7 @@ struct PictureRow: View {
 		if hasPicture {
 			Button("Retirer l’image", role: .destructive) {
 				model.settings.restore("back")
-				do { try Store.save(picture: nil) } catch { model.problem = "Image non retirée : \(error.localizedDescription)" }
+				do { try Store.files.save(picture: nil) } catch { model.problem = "Image non retirée : \(error.localizedDescription)" }
 			}
 			.accessibilityIdentifier("picture-remove")
 		}
@@ -37,7 +37,7 @@ struct PictureRow: View {
 			guard let photo = try await item.loadTransferable(type: Data.self), let picture = GroundView.prepared(photo) else {
 				return model.problem = "Cette image ne se lit pas."
 			}
-			try Store.save(picture: picture)
+			try Store.files.save(picture: picture)
 			if model.settings.number("solid") == 100 { model.settings["solid"] = .number(PictureRow.usualSolid) }
 			model.settings["back"] = .text(PictureRow.kind)
 		} catch {

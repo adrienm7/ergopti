@@ -12,7 +12,7 @@ struct KeysView: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		let whole = try? Store.layout(layout, model.settings)
+		let whole = try? Store.files.layout(layout, model.settings)
 		let keys = model.settings.ownKeys(layout)
 		List {
 			if let board = whole?.big {

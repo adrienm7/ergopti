@@ -11,7 +11,7 @@ struct HeldView: View {
 		let id = model.settings.layout
 		let own = model.settings.held(id)
 		List {
-			if let layout = try? Store.layout(id, model.settings) {
+			if let layout = try? Store.files.layout(id, model.settings) {
 				Section {
 					ForEach(Held.codes(layout), id: \.self) { code in
 						let now = layout.value(code, []) ?? ""

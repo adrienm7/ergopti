@@ -105,7 +105,7 @@ struct LayoutsView: View {
 		}
 		.accessibilityIdentifier("layout-\(item.id)")
 		.swipeActions {
-			if Store.isOwn(item.id) { Button("Retirer", role: .destructive) { model.remove(layout: item.id) } }
+			if KeyboardFiles.isOwn(item.id) { Button("Retirer", role: .destructive) { model.remove(layout: item.id) } }
 		}
 		.contextMenu {
 			// A layout held tells its measures.

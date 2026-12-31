@@ -60,11 +60,11 @@ extension AppModel {
 	}
 
 	/// Reads them again: the keyboard may have closed since, for instance over the field that tries it.
-	func readStatistics() { counted = Store.sharedStatistics() }
+	func readStatistics() { counted = Store.files.sharedStatistics() }
 
 	/// Erases what the keyboard gave the app now, and asks it to erase its own file when it opens.
 	func forgetStatistics() {
 		settings.forgottenStatistics = Date()
-		do { try Store.forgetSharedStatistics() } catch { problem = "Statistiques non effacées : \(error.localizedDescription)" }
+		do { try Store.files.forgetSharedStatistics() } catch { problem = "Statistiques non effacées : \(error.localizedDescription)" }
 	}
 }

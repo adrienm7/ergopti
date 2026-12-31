@@ -412,8 +412,9 @@ final class WordsPage {
 		}
 		l.save();
 		done(
-			added +
-				(added > 1 ? " mots ajoutés" : " mot ajouté") +
+			(added > 1
+				? Shared.Texts.WORDS_BROUGHT.replace("{count}", String.valueOf(added))
+				: Shared.Texts.WORDS_ONE_BROUGHT) +
 				(left == 0
 					? ""
 					: left == 1

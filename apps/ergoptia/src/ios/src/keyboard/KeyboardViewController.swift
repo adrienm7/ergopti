@@ -111,34 +111,34 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		var laps = Laps()
 		Memory.log("at start")
 		do {
-			var settings = try Store.settings(Store.catalog())
-			choices = Store.choices()
+			var settings = try Store.files.settings(Store.catalog())
+			choices = Store.files.choices()
 			settings.follow(choices)
-			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
+			(settingsDate, wishesDate) = (Store.files.settingsDate, Store.files.wishesDate)
 			laps.end("settings")
-			let wasDamaged = Store.hasDamagedWords
-			words = try Self.keptWords.value(for: Chosen(settings: settings, wishes: wishesDate)) { try Store.words(settings) }
-			if Store.hasDamagedWords, !wasDamaged { saying = Texts.Words.damagedNow }
+			let wasDamaged = Store.files.hasDamagedWords
+			words = try Self.keptWords.value(for: Chosen(settings: settings, wishes: wishesDate)) { try Store.files.words(settings, phone: Locale.preferredLanguages) }
+			if Store.files.hasDamagedWords, !wasDamaged { saying = Texts.Words.damagedNow }
 			laps.end("words")
 			hotstrings = Self.keptHotstrings.value(for: settings) { Store.hotstrings(settings) }
 			let typist = Typist(
-				layout: try Store.typed(settings), hotstrings: hotstrings, spaces: try Store.spaces(),
-				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
+				layout: try Store.files.typed(settings), hotstrings: hotstrings, spaces: try Store.carried.spaces(),
+				rules: try Store.carried.rules(), words: words, wraps: try Store.carried.wraps(), target: target)
 			laps.end("layout")
-			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
+			if settings.flag("mail") { typist.addresses = try Store.files.addresses(settings) }
 			if settings.flag("stats") {
-				typist.counter = TypingCounter(Store.statistics(settings), rules: try Store.statisticsRules())
+				typist.counter = TypingCounter(Store.files.statistics(settings), rules: try Store.carried.statisticsRules())
 			}
 			model = try KeyboardModel(
-				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: Store.touches(settings))
-			model.thumbs = Store.thumbs(settings)
+				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: Store.files.touches(settings))
+			model.thumbs = Store.files.thumbs(settings)
 			model.screen = teller
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
 			fatalError("the keyboard cannot read its data: \(error)")
 		}
 		if model.settings.flag("nameContacts") { offerNames() }
-		model.heldUses = Store.heldUses()
+		model.heldUses = Store.files.heldUses()
 		Memory.log("with its data")
 		laps.end("the rest")
 		build()
@@ -173,7 +173,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func offerEmojis() {
 		let all = allEmojis()
-		let uses = Store.emojiUses()
+		let uses = Store.files.emojiUses()
 		model.typist.emojisNamed = { all.named($0, uses: uses, max: $1) }
 	}
 
@@ -182,7 +182,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		do {
 			let started = ProcessInfo.processInfo.systemUptime
 			Memory.log("before the emojis")
-			let every = try Store.emojis()
+			let every = try Store.files.emojis()
 			Memory.log("with the emojis")
 			let all = every.keeping(EmojiFont().draws)
 			Memory.log("with those iOS draws")
@@ -231,7 +231,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func choose(_ value: SettingsCatalog.Value, for id: String) {
 		model.choose(value, for: id, in: &choices)
-		do { try Store.save(choices) } catch { Store.log.error("a choice is not kept: \(error)") }
+		do { try Store.files.save(choices) } catch { Store.log.error("a choice is not kept: \(error)") }
 	}
 
 	private func build() {
@@ -299,7 +299,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		super.viewWillAppear(animated)
 		// Said first: a keyboard that is called and never shown would have stopped in what follows.
 		Memory.log("called")
-		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
+		if (Store.files.settingsDate, Store.files.wishesDate) != (settingsDate, wishesDate) { load() }
 		start()
 		followSteps()
 		keepClip()
@@ -330,17 +330,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		saveStatistics()
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
-			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
-			if let aims = model.aims, aims.hasLearned, now.forgottenTouches == before.forgottenTouches { try Store.save(touches: aims.encoded()) }
-			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), Store.wishesDate == wishesDate
+			let (now, before) = (try Store.files.settings(Store.catalog()), model.settings)
+			if let aims = model.aims, aims.hasLearned, now.forgottenTouches == before.forgottenTouches { try Store.files.save(touches: aims.encoded()) }
+			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), Store.files.wishesDate == wishesDate
 			else { return }
-			try Store.save(learned: words.learned)
-			if model.thumbs.isChanged { try Store.save(model.thumbs) }
+			try Store.files.save(learned: words.learned)
+			if model.thumbs.isChanged { try Store.files.save(model.thumbs) }
 			let addresses = model.typist.addresses
-			if let addresses { try Store.save(addresses) }
+			if let addresses { try Store.files.save(addresses) }
 			if hasFullAccess {
 				let known = words.known
-				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.hasDamagedWords))
+				try Store.files.save(
+					LearnedBook.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.files.hasDamagedWords))
 			}
 		} catch { Store.log.error("what was learned is not kept: \(error)") }
 	}
@@ -363,9 +364,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		slowed?.cancel()
 		guard let counter = model.typist.counter, counter.hasChanged else { return }
 		do {
-			let now = try Store.settings(Store.catalog())
+			let now = try Store.files.settings(Store.catalog())
 			guard now.forgottenStatistics == model.settings.forgottenStatistics else { return }
-			try Store.save(counter.saved(), isShared: hasFullAccess)
+			try Store.files.save(counter.saved(), isShared: hasFullAccess)
 		} catch { Store.log.error("the statistics are not kept: \(error)") }
 	}
 
@@ -628,7 +629,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let before = model.heldUses
 		model.pick(sign, time: view.moment)
 		if model.heldUses != before {
-			do { try Store.save(model.heldUses) } catch { Store.log.error("the signs used most are not kept: \(error)") }
+			do { try Store.files.save(model.heldUses) } catch { Store.log.error("the signs used most are not kept: \(error)") }
 		}
 		changed()
 	}
@@ -823,13 +824,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func emojiPage() -> PageView {
 		do {
 			let page = EmojiPage(
-				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: Store.emojiUses(), tones: Store.emojiTones(), look: look)
+				emojis: allEmojis(), texts: try Store.carried.emojiTexts(), uses: Store.files.emojiUses(), tones: Store.files.emojiTones(), look: look)
 			page.onEmoji = { [weak self] in self?.write($0, as: $1) }
 			page.onTone = { emoji, written in
 				do {
-					var tones = Store.emojiTones()
+					var tones = Store.files.emojiTones()
 					tones[emoji.id] = written == emoji.id ? nil : written
-					try Store.save(emojiTones: tones)
+					try Store.files.save(emojiTones: tones)
 				} catch {
 					Store.log.error("skin tone not kept: \(error)")
 				}
@@ -845,9 +846,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		textDocumentProxy.insertText(written)
 		if target.search == nil { model.typist.moved() }
 		do {
-			var uses = Store.emojiUses()
+			var uses = Store.files.emojiUses()
 			Emojis.use(emoji.id, in: &uses, now: Date().timeIntervalSinceReferenceDate)
-			try Store.save(emojiUses: uses)
+			try Store.files.save(emojiUses: uses)
 		} catch {
 			Store.log.error("emoji not counted: \(error)")
 		}
@@ -856,7 +857,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Types with another layout from now on.
 	private func use(layout id: String) {
 		do {
-			let layout = try Store.layout(id, model.settings)
+			let layout = try Store.files.layout(id, model.settings)
 			closePage()
 			choose(.text(id), for: "layout")
 			startField()
@@ -869,7 +870,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func layoutPage() -> PageView {
 		do {
 			let page = LayoutPage(
-				items: try Store.layouts(), scores: try Store.scores(), current: model.typist.layout.id, settings: model.settings, look: look)
+				items: try Store.files.layouts(), scores: try Store.carried.scores(), current: model.typist.layout.id, settings: model.settings, look: look)
 			page.onChoice = { [weak self] in self?.choose(.number($1), for: $0) }
 			page.onLayout = { [weak self] id in
 				self?.use(layout: id)
@@ -921,7 +922,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var clips: Clips {
 		if let read { return read }
 		do {
-			let clips = try ClipStore.read(model.settings)
+			let clips = try ClipStore.files.read(model.settings, now: Date())
 			read = clips
 			return clips
 		} catch {
@@ -931,7 +932,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func keep(_ clips: Clips) {
 		read = clips
-		do { try ClipStore.save(clips) } catch { Store.log.error("copied texts not kept: \(error)") }
+		do { try ClipStore.files.save(clips) } catch { Store.log.error("copied texts not kept: \(error)") }
 	}
 
 	/// Keeps what was copied last. iOS tells the user that the keyboard read it, so it is read once per copy.

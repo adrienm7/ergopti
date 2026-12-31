@@ -21,19 +21,19 @@ final class AppModel: ObservableObject {
 	let families: [SettingsCatalog.Family]
 	let finder: SettingsFinder
 	/// What the keyboard learned from the user, and when it said so.
-	private(set) var known: (known: Store.Known, date: Date)?
+	private(set) var known: (known: LearnedBook.Known, date: Date)?
 	/// What the keyboard counted, and when it said so.
 	@Published var counted: (statistics: Statistics, date: Date)?
 	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
-			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
+			do { try Store.files.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
 		}
 	}
 	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
 	@Published var wishes: [String: Wish] {
 		didSet {
-			do { try Store.save(wishes) } catch { problem = "Demande non enregistrée : \(error.localizedDescription)" }
+			do { try Store.files.save(wishes) } catch { problem = "Demande non enregistrée : \(error.localizedDescription)" }
 		}
 	}
 	/// Which words may be added by hand.
@@ -44,7 +44,7 @@ final class AppModel: ObservableObject {
 	/// Those before the last replacement, nil before the first one.
 	@Published var previous: Settings?
 	/// What was last asked of the learned words, to take it back.
-	@Published var done: Done?
+	@Published var done: LearnedBook.Done?
 	/// What went well and is worth a word.
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
@@ -56,32 +56,32 @@ final class AppModel: ObservableObject {
 		KeyboardWatch.begin()
 		do {
 			catalog = try Store.catalog()
-			layouts = try Store.layouts()
-			scores = try Store.scores()
-			families = try Store.families()
+			layouts = try Store.files.layouts()
+			scores = try Store.carried.scores()
+			families = try Store.carried.families()
 			finder = AppModel.finder(catalog, families)
-			known = Store.known()
-			let wasDamaged = Store.hasDamagedSettings
-			learnedRules = try Store.learnedRules()
+			known = Store.files.known()
+			let wasDamaged = Store.files.hasDamagedSettings
+			learnedRules = try Store.files.learnedRules()
 			// Those the keyboard has done are of no more use.
-			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
-			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
-			var settings = try Store.settings(catalog)
+			wishes = Wish.left(Store.files.wishes(), since: known?.date, forgotten: nil)
+			(counted, statisticsRules) = (Store.files.sharedStatistics(), try Store.carried.statisticsRules())
+			var settings = try Store.files.settings(catalog)
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
-				try Store.save(settings)
+				try Store.files.save(settings)
 				// iOS reads « -slower 3 » as a setting of the app.
 				let slower = UserDefaults.standard.double(forKey: "slower")
 				try Store.save(slower: slower > 0 ? slower : 1)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
-			previous = Store.previous(catalog)
+			previous = Store.files.previous(catalog)
 			self.settings = settings
 			let size = UIScreen.main.bounds.size
 			let screen = Screen(width: size.width, height: size.height)
 			self.screen = screen
 			mode = screen.mode(isSplit: settings.flag("split"))
-			if Store.hasDamagedSettings, !wasDamaged {
+			if Store.files.hasDamagedSettings, !wasDamaged {
 				problem = Texts.Settings.damaged
 			}
 		} catch {
@@ -107,7 +107,7 @@ final class AppModel: ObservableObject {
 				guard let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: nil) else { return }
 				context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
 			}
-			try Store.save(picture: GroundView.prepared(photo))
+			try Store.files.save(picture: GroundView.prepared(photo))
 		}
 	#endif
 
@@ -128,8 +128,8 @@ final class AppModel: ObservableObject {
 	func add(layout file: Data) {
 		do {
 			let (id, json) = try LayoutFile.read(file)
-			try Store.save(layouts: [id: json])
-			layouts = try Store.layouts()
+			try Store.files.save(layouts: [id: json])
+			layouts = try Store.files.layouts()
 			settings.layout = id
 		} catch {
 			problem = "Fichier refusé : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
@@ -141,12 +141,12 @@ final class AppModel: ObservableObject {
 		do {
 			if settings.layout == id { settings.layout = Settings.usualLayout }
 			settings.forgetKeys(of: id)
-			try Store.remove(layout: id)
-			layouts = try Store.layouts()
+			try Store.files.remove(layout: id)
+			layouts = try Store.files.layouts()
 		} catch { problem = "Disposition non retirée : \(error.localizedDescription)" }
 	}
 
 	// ======= Backup =======
 
-	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }
+	func backup() throws -> Data { try Backup.write(settings, layouts: Store.files.importedLayouts()) }
 }

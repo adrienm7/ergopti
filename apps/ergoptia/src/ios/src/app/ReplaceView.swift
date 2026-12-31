@@ -102,9 +102,9 @@ extension AppModel {
 	/// Keeps the settings of now, then takes the others.
 	func replace(_ replacement: Replacement) {
 		do {
-			try Store.save(layouts: replacement.layouts)
-			layouts = try Store.layouts()
-			try Store.save(previous: settings)
+			try Store.files.save(layouts: replacement.layouts)
+			layouts = try Store.files.layouts()
+			try Store.files.save(previous: settings)
 			previous = settings
 			settings.replace(by: replacement.settings)
 			notice = replacement.done

@@ -60,7 +60,7 @@ final class GroundView: UIView {
 	/// Reads the picture aside: a busy Mac took 2.2 s for it before the first drawing, and iOS shows its own keyboard when
 	/// ours is late. The colors of the theme stand there until it is read, and only the first keyboard of a process waits.
 	private func fetch() {
-		let (file, date) = (Store.pictureFile, Store.date(Store.pictureFile))
+		let (file, date) = (Store.files.pictureFile, Store.files.pictureDate)
 		if let kept = GroundView.kept, kept.date == date { return put(kept.picture) }
 		put(nil)
 		Task { [weak self] in

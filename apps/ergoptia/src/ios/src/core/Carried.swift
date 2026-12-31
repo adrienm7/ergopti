@@ -49,6 +49,15 @@ public struct Carried: Sendable {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
 	}
 
+	/// What is counted, over which days, and how it is told.
+	public func statisticsRules() throws -> StatisticsRules { try StatisticsRules(json: data("statistics.json")) }
+
+	/// How well each layout of the library types.
+	public func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
+
+	/// The names of the groups of emojis and those offered first.
+	public func emojiTexts() throws -> Emojis.Texts { try Emojis.Texts(json: data("emoji.json")) }
+
 	/// Gives the user's own hotstrings, then those of the families that are on.
 	public func fill(_ hotstrings: Hotstrings, _ settings: Settings) throws {
 		for own in settings.hotstrings {

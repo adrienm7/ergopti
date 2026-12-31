@@ -14,7 +14,7 @@ struct WordsRow: View {
 		NavigationLink {
 			WordsView(title: title)
 		} label: {
-			ValueRow(title: title, value: model.known == nil ? "" : "\(model.learned.words.count)")
+			ValueRow(title: title, value: model.book.wordCount)
 		}
 		.accessibilityIdentifier("known-words")
 	}
@@ -29,13 +29,11 @@ struct AddressesRow: View {
 		NavigationLink {
 			AddressesView(title: title)
 		} label: {
-			ValueRow(title: title, value: model.addresses.map { "\($0.count)" } ?? "")
+			ValueRow(title: title, value: model.book.addressCount)
 		}
 		.accessibilityIdentifier("known-addresses")
 	}
 }
-
-private let needsAccess = Texts.Words.needsAccess
 
 /// The learned words: found by a few letters, added, written another way, forgotten, sent away, or put in a file.
 private struct WordsView: View {
@@ -67,13 +65,14 @@ private struct WordsView: View {
 	@State private var isImporting = false
 
 	var body: some View {
-		let learned = model.learned
+		let book = model.book
+		let learned = book.list
 		let found = learned.found(search, order)
 		List {
-			if model.known?.known.isDamaged == true { Section { Text(Texts.Words.damaged) } }
+			if book.isDamaged { Section { Text(Texts.Words.damaged) } }
 			if let done = model.done {
 				Section {
-					Text(done.what)
+					Text(done.said)
 					Button("Annuler") { model.undo(done) }.accessibilityIdentifier("word-undo")
 				}
 			}
@@ -87,18 +86,18 @@ private struct WordsView: View {
 					: Texts.Words.off).aroundRows()
 			}
 			Section {
-				if model.known == nil { Text(needsAccess) }
+				if !book.isTold { Text(Texts.Words.needsAccess) }
 				ForEach(found.prefix(shown)) { row($0) }
 				if found.count > shown { Button(Texts.Keyboard.moreRows) { shown += WordsView.shown } }
 			} header: {
-				Text(said(found.count)).aroundRows()
+				Text(LearnedBook.said(found.count, asked: search)).aroundRows()
 			} footer: {
 				Text(Texts.Words.later).aroundRows()
 			}
 			if !learned.banned.isEmpty {
 				Section {
 					ForEach(learned.banned, id: \.self) { word in
-						Button("Proposer « \(word) »") { model.wish([word: .forgotten], Texts.Words.back.with("word", word)) }
+						Button("Proposer « \(word) »") { model.send(LearnedBook.offerAgain(word)) }
 					}
 				} header: {
 					Text("Jamais proposés").aroundRows()
@@ -125,22 +124,16 @@ private struct WordsView: View {
 		) {
 			TextField(Texts.Words.hint, text: $text).autocorrectionDisabled().textInputAutocapitalization(.never)
 				.accessibilityIdentifier("word-text")
-			Button("Enregistrer") { [edited] in model.write(edited ?? "", as: text) }
+			Button("Enregistrer") { [edited] in model.send(book.write(edited ?? "", as: text, model.learnedRules)) }
 			Button("Annuler", role: .cancel) {}
 		}
 		.fileExporter(isPresented: $isExporting, document: Document(learned.file), contentType: .plainText, defaultFilename: WordsView.file) {
 			if case .failure(let error) = $0 { model.problem = "Mots non exportés : \(error.localizedDescription)" }
 		}
 		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.plainText]) { result in
-			do { model.bring(try model.read(try result.get())) } catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
+			do { model.send(model.book.bring(try model.read(try result.get()), model.learnedRules)) } catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
 		}
 		.onDisappear { model.done = nil }
-	}
-
-	private func said(_ count: Int) -> String {
-		let asked = search.trimmingCharacters(in: .whitespaces)
-		if count == 0 { return asked.isEmpty ? Texts.Words.none : Texts.Words.noneWith.with("asked", asked) }
-		return count == 1 ? "1 mot" : "\(count) mots"
 	}
 
 	private func edit(_ word: String) { (edited, text) = (word, word) }
@@ -155,13 +148,13 @@ private struct WordsView: View {
 		}
 		.accessibilityIdentifier("word-\(word)")
 		.swipeActions {
-			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
-			Button(Texts.Words.ban) { model.wish([word: .banned], Texts.Words.banned.with("word", word)) }
+			Button("Oublier", role: .destructive) { model.send(LearnedBook.forget(word)) }
+			Button(Texts.Words.ban) { model.send(LearnedBook.ban(word)) }
 		}
 		.contextMenu {
 			Button("Corriger") { edit(word) }
-			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
-			Button(Texts.Words.ban) { model.wish([word: .banned], Texts.Words.banned.with("word", word)) }
+			Button("Oublier", role: .destructive) { model.send(LearnedBook.forget(word)) }
+			Button(Texts.Words.ban) { model.send(LearnedBook.ban(word)) }
 		}
 	}
 }
@@ -172,15 +165,12 @@ private struct AddressesView: View {
 	@State private var search = ""
 
 	var body: some View {
-		let known = model.addresses
-		let found = (known ?? []).filter { search.isEmpty || $0.localizedStandardContains(search) }
+		let shown = model.book.addresses(with: search)
 		List {
 			Section {
-				if known == nil { Text(needsAccess) } else if found.isEmpty {
-					Text(search.isEmpty ? Texts.Words.nothingYet : Texts.Words.nothingFound)
-				}
-				ForEach(found, id: \.self) { Text($0) }
-					.onDelete { places in for place in places { model.wishes[found[place]] = Wish(.forgotten) } }
+				if let notice = shown.notice { Text(notice) }
+				ForEach(shown.found, id: \.self) { Text($0) }
+					.onDelete { places in for place in places { model.wishes[shown.found[place]] = Wish(.forgotten) } }
 			} footer: {
 				Text(Texts.Words.longPress).aroundRows()
 			}
@@ -191,77 +181,24 @@ private struct AddressesView: View {
 	}
 }
 
-/// What was just asked of the words, and how to take it back.
-struct Done {
-	let what: String
-	/// What each word was before.
-	let before: [String: Wish.State]
-}
-
 extension AppModel {
-	/// The words the keyboard knew when it last closed, with what was asked since.
-	var learned: LearnedList {
-		let isForgotten = known.map { known in settings.forgotten.map { $0 >= known.date } ?? false } ?? true
-		let left = Wish.left(wishes, since: known?.date, forgotten: settings.forgotten)
-		return LearnedList(
-			words: isForgotten ? [] : known?.known.words ?? [], banned: isForgotten ? [] : known?.known.banned ?? [], wishes: left)
+	/// What the keyboard knew when it last closed, with what was asked since.
+	var book: LearnedBook { LearnedBook(known, wishes, settings, catalog) }
+
+	/// Asks the keyboard for it when it opens, or says why nothing is asked.
+	func send(_ answer: LearnedBook.Answer?) {
+		switch answer {
+		case .asks(let states, let said):
+			done = book.done(states, said: said)
+			wishes.merge(states.mapValues { Wish($0) }) { $1 }
+		case .refused(let why): problem = why
+		case nil: break
+		}
 	}
 
-	/// The addresses typed, without those the user asked to forget since; nil when the keyboard could not tell.
-	var addresses: [String]? {
-		guard let known else { return nil }
-		if let date = settings.forgottenAddresses, date >= known.date { return [] }
-		return known.known.addresses.filter { (wishes[$0]?.date ?? .distantPast) < known.date }
-	}
-
-	/// Asks the keyboard to make these words so when it opens.
-	func wish(_ states: [String: Wish.State], _ what: String) {
-		let before = learned
-		done = Done(what: what, before: Dictionary(uniqueKeysWithValues: states.keys.map { ($0, before.state($0)) }))
-		wishes.merge(states.mapValues { Wish($0) }) { $1 }
-	}
-
-	func undo(_ last: Done) {
+	func undo(_ last: LearnedBook.Done) {
 		wishes.merge(last.before.mapValues { Wish($0) }) { $1 }
 		done = nil
-	}
-
-	/// How many times a word added by hand counts as typed: enough to be offered, whatever the user chooses.
-	private var added: Int {
-		let numbers = (catalog.row("learnTimes")?.values ?? []).compactMap { if case .number(let number) = $0 { return number } else { return nil } }
-		return numbers.max() ?? settings.number("learnTimes")
-	}
-
-	/// Adds a word, or writes one another way; the uses of both add up when the new one was known.
-	/// - Parameter word: The one to write another way, or « » for a new one.
-	func write(_ word: String, as text: String) {
-		let now = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-		if let why = learnedRules.refusal(now) {
-			problem = why
-			return
-		}
-		if now == word { return }
-		let words = learned.words
-		func times(_ word: String) -> Int { words.first { $0.word == word }?.times ?? 0 }
-		if word.isEmpty {
-			wish([now: .known(times: max(times(now), added), isKept: true)], Texts.Words.added.with("word", now))
-		} else {
-			wish([word: .forgotten, now: .known(times: max(1, times(word) + times(now)), isKept: true)], Texts.Words.changed.with("word", word).with("now", now))
-		}
-	}
-
-	/// Adds the words of a file.
-	func bring(_ data: Data) {
-		let (words, left) = learnedRules.read(String(decoding: data, as: UTF8.self), added: added)
-		if words.isEmpty {
-			problem = Texts.Words.readNone
-			return
-		}
-		let known = Dictionary(uniqueKeysWithValues: learned.words.map { ($0.word, $0.times) })
-		let lines = left == 0 ? "" : left == 1 ? Texts.Words.oneLeft : Texts.Words.left.with("count", left)
-		wish(
-			Dictionary(uniqueKeysWithValues: words.map { ($0.key, .known(times: max(known[$0.key] ?? 0, $0.value), isKept: true)) }),
-			"\(words.count) \(words.count == 1 ? "mot ajouté" : "mots ajoutés")\(lines)")
 	}
 
 	/// A file of another application, which is lent for the time of its reading.
