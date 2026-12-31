@@ -784,6 +784,10 @@
 			"name": "Matières"
 		},
 		{
+			"id": "home",
+			"name": "Objets de la maison"
+		},
+		{
 			"id": "nature",
 			"name": "Eau et nature"
 		},
@@ -1626,6 +1630,373 @@
 			"gain": 1.25
 		},
 		{
+			"id": "mech_wooden",
+			"name": "Mécanique, boîtier de bois",
+			"family": "mechanical",
+			"parts": [
+				{
+					"from": 410,
+					"to": 385,
+					"fades": 15,
+					"level": 0.8
+				},
+				{
+					"from": 1130,
+					"to": 1100,
+					"fades": 5,
+					"level": 0.3
+				},
+				{
+					"fades": 2.5,
+					"level": 0.45,
+					"band": 1500,
+					"narrow": 1.2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 2,
+						"level": 0.5,
+						"band": 2200,
+						"narrow": 1.2,
+						"at": 17
+					}
+				],
+				"enter": [
+					{
+						"from": 290,
+						"to": 270,
+						"fades": 22,
+						"level": 0.7,
+						"at": 9
+					}
+				]
+			},
+			"gain": 0.85
+		},
+		{
+			"id": "mech_hollow",
+			"name": "Mécanique, boîtier creux",
+			"family": "mechanical",
+			"parts": [
+				{
+					"from": 158,
+					"to": 150,
+					"fades": 32,
+					"level": 0.75
+				},
+				{
+					"from": 720,
+					"to": 650,
+					"fades": 5,
+					"level": 0.5
+				},
+				{
+					"fades": 2,
+					"level": 0.6,
+					"band": 2300,
+					"narrow": 1.3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.8,
+						"level": 0.6,
+						"band": 1700,
+						"narrow": 1.2,
+						"at": 20
+					}
+				],
+				"enter": [
+					{
+						"from": 122,
+						"to": 116,
+						"fades": 42,
+						"level": 0.7,
+						"at": 8
+					}
+				]
+			},
+			"gain": 1.25,
+			"gains": {
+				"back": 0.73
+			}
+		},
+		{
+			"id": "mech_glasscaps",
+			"name": "Mécanique, touches de verre",
+			"family": "mechanical",
+			"parts": [
+				{
+					"from": 3120,
+					"fades": 8,
+					"level": 0.35
+				},
+				{
+					"from": 1950,
+					"fades": 6,
+					"level": 0.3
+				},
+				{
+					"from": 420,
+					"to": 370,
+					"fades": 6,
+					"level": 0.6
+				},
+				{
+					"fades": 1,
+					"level": 0.4,
+					"band": 3900,
+					"narrow": 1.5
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 3700,
+						"fades": 6,
+						"level": 0.35,
+						"at": 16
+					}
+				],
+				"enter": [
+					{
+						"from": 2400,
+						"fades": 14,
+						"level": 0.35,
+						"at": 14
+					}
+				]
+			},
+			"gain": 1.12,
+			"gains": {
+				"enter": 0.71
+			}
+		},
+		{
+			"id": "mech_double",
+			"name": "Mécanique, double contact",
+			"family": "mechanical",
+			"parts": [
+				{
+					"fades": 1.3,
+					"level": 0.9,
+					"band": 2900,
+					"narrow": 1.5
+				},
+				{
+					"from": 560,
+					"to": 500,
+					"fades": 5,
+					"level": 0.5
+				},
+				{
+					"fades": 1.3,
+					"level": 0.8,
+					"band": 3700,
+					"narrow": 1.5,
+					"at": 26
+				},
+				{
+					"from": 690,
+					"to": 620,
+					"fades": 4,
+					"level": 0.35,
+					"at": 26
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.2,
+						"level": 0.6,
+						"band": 4400,
+						"narrow": 1.5,
+						"at": 46
+					}
+				],
+				"enter": [
+					{
+						"fades": 1.4,
+						"level": 0.7,
+						"band": 2300,
+						"narrow": 1.5,
+						"at": 54
+					},
+					{
+						"from": 430,
+						"to": 380,
+						"fades": 7,
+						"level": 0.4,
+						"at": 54
+					}
+				]
+			},
+			"gain": 1.2
+		},
+		{
+			"id": "mech_gasket",
+			"name": "Mécanique, suspendu",
+			"family": "mechanical",
+			"parts": [
+				{
+					"from": 690,
+					"to": 640,
+					"fades": 9,
+					"level": 0.8,
+					"swells": 2
+				},
+				{
+					"fades": 6,
+					"level": 0.35,
+					"band": 1500,
+					"narrow": 0.8,
+					"at": 1,
+					"swells": 2
+				},
+				{
+					"from": 480,
+					"to": 440,
+					"fades": 12,
+					"level": 0.35,
+					"at": 26,
+					"swells": 2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 4,
+						"level": 0.4,
+						"band": 2300,
+						"narrow": 1,
+						"at": 26,
+						"swells": 1.5
+					}
+				],
+				"enter": [
+					{
+						"from": 500,
+						"to": 455,
+						"fades": 14,
+						"level": 0.6,
+						"at": 12,
+						"swells": 3
+					}
+				]
+			},
+			"gain": 0.67
+		},
+		{
+			"id": "mech_arcade",
+			"name": "Bouton de borne de jeu",
+			"family": "mechanical",
+			"parts": [
+				{
+					"fades": 1.2,
+					"level": 1,
+					"band": 2100,
+					"narrow": 1.7
+				},
+				{
+					"from": 1050,
+					"to": 900,
+					"fades": 4,
+					"level": 0.5
+				},
+				{
+					"from": 205,
+					"to": 165,
+					"fades": 13,
+					"level": 0.5
+				},
+				{
+					"fades": 1.5,
+					"level": 0.5,
+					"band": 1500,
+					"narrow": 1.5,
+					"at": 62
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.3,
+						"level": 0.7,
+						"band": 3100,
+						"narrow": 1.7,
+						"at": 34
+					}
+				],
+				"enter": [
+					{
+						"from": 150,
+						"to": 120,
+						"fades": 22,
+						"level": 0.6,
+						"at": 10
+					},
+					{
+						"fades": 1.5,
+						"level": 0.5,
+						"band": 1200,
+						"narrow": 1.5,
+						"at": 92
+					}
+				]
+			},
+			"gain": 1.25
+		},
+		{
+			"id": "mech_lift",
+			"name": "Bouton d’ascenseur",
+			"family": "mechanical",
+			"parts": [
+				{
+					"from": 620,
+					"to": 560,
+					"fades": 6,
+					"level": 0.7
+				},
+				{
+					"fades": 2,
+					"level": 0.6,
+					"band": 1700,
+					"narrow": 1.3
+				},
+				{
+					"from": 1320,
+					"fades": 34,
+					"level": 0.28,
+					"at": 30,
+					"swells": 3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 990,
+						"fades": 22,
+						"level": 0.3,
+						"at": 34,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"from": 1047,
+						"fades": 55,
+						"level": 0.35,
+						"at": 64,
+						"swells": 3
+					}
+				]
+			},
+			"gain": 0.61
+		},
+		{
 			"id": "typewriter",
 			"name": "Machine à écrire",
 			"family": "typewriters",
@@ -1959,6 +2330,315 @@
 			}
 		},
 		{
+			"id": "type_heavy",
+			"name": "Machine à écrire de bureau",
+			"family": "typewriters",
+			"parts": [
+				{
+					"fades": 1.5,
+					"level": 0.8,
+					"band": 2500,
+					"narrow": 1.4
+				},
+				{
+					"from": 560,
+					"to": 500,
+					"fades": 5,
+					"level": 0.5,
+					"at": 2
+				},
+				{
+					"from": 2960,
+					"fades": 20,
+					"level": 0.24,
+					"at": 2
+				},
+				{
+					"fades": 3,
+					"level": 0.8,
+					"band": 1250,
+					"narrow": 1.2,
+					"at": 30
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 2,
+						"level": 0.7,
+						"band": 2100,
+						"narrow": 1.4,
+						"at": 46
+					}
+				],
+				"enter": [
+					{
+						"fades": 24,
+						"level": 0.5,
+						"band": 1200,
+						"narrow": 1,
+						"at": 26,
+						"swells": 6
+					},
+					{
+						"from": 330,
+						"to": 270,
+						"fades": 18,
+						"level": 0.7,
+						"at": 120
+					}
+				]
+			},
+			"gain": 0.79,
+			"gains": {
+				"enter": 0.68
+			}
+		},
+		{
+			"id": "press",
+			"name": "Presse d’imprimerie",
+			"family": "typewriters",
+			"parts": [
+				{
+					"from": 118,
+					"to": 88,
+					"fades": 24,
+					"level": 1
+				},
+				{
+					"fades": 8,
+					"level": 0.6,
+					"band": 700,
+					"narrow": 0.9,
+					"at": 4,
+					"swells": 1
+				},
+				{
+					"fades": 5,
+					"level": 0.45,
+					"band": 1900,
+					"narrow": 1.1,
+					"at": 52
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 9,
+						"level": 0.55,
+						"band": 1500,
+						"narrow": 0.9,
+						"at": 34,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"fades": 20,
+						"level": 0.5,
+						"band": 1100,
+						"narrow": 0.8,
+						"at": 60,
+						"swells": 8
+					},
+					{
+						"from": 98,
+						"to": 74,
+						"fades": 30,
+						"level": 0.9,
+						"at": 118
+					}
+				]
+			},
+			"gain": 1.25,
+			"gains": {
+				"back": 0.73,
+				"enter": 0.48
+			}
+		},
+		{
+			"id": "stenotype",
+			"name": "Sténotype",
+			"family": "typewriters",
+			"parts": [
+				{
+					"fades": 2.4,
+					"level": 0.8,
+					"band": 1250,
+					"narrow": 1.3
+				},
+				{
+					"from": 610,
+					"to": 520,
+					"fades": 6,
+					"level": 0.5
+				},
+				{
+					"fades": 3,
+					"level": 0.3,
+					"band": 2700,
+					"narrow": 1,
+					"at": 22,
+					"swells": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 2,
+						"level": 0.55,
+						"band": 1750,
+						"narrow": 1.3,
+						"at": 20
+					}
+				],
+				"enter": [
+					{
+						"fades": 12,
+						"level": 0.35,
+						"band": 3300,
+						"narrow": 0.8,
+						"at": 30,
+						"swells": 4
+					}
+				]
+			},
+			"gain": 0.84
+		},
+		{
+			"id": "date_stamp",
+			"name": "Dateur",
+			"family": "typewriters",
+			"parts": [
+				{
+					"from": 275,
+					"to": 215,
+					"fades": 11,
+					"level": 1
+				},
+				{
+					"fades": 3.5,
+					"level": 0.7,
+					"band": 1050,
+					"narrow": 1
+				},
+				{
+					"fades": 1.3,
+					"level": 0.5,
+					"band": 2800,
+					"narrow": 1.5,
+					"at": 18
+				},
+				{
+					"fades": 1.3,
+					"level": 0.45,
+					"band": 3200,
+					"narrow": 1.5,
+					"at": 32
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.3,
+						"level": 0.5,
+						"band": 2500,
+						"narrow": 1.5,
+						"at": 46
+					}
+				],
+				"enter": [
+					{
+						"from": 210,
+						"to": 165,
+						"fades": 19,
+						"level": 0.9,
+						"at": 58
+					},
+					{
+						"fades": 4,
+						"level": 0.5,
+						"band": 850,
+						"narrow": 1,
+						"at": 58
+					}
+				]
+			},
+			"gain": 1.25
+		},
+		{
+			"id": "needle_printer",
+			"name": "Imprimante à aiguilles",
+			"family": "typewriters",
+			"parts": [
+				{
+					"fades": 1,
+					"level": 0.8,
+					"band": 4100,
+					"narrow": 2.4
+				},
+				{
+					"fades": 1,
+					"level": 0.8,
+					"band": 4400,
+					"narrow": 2.4,
+					"at": 5
+				},
+				{
+					"fades": 1,
+					"level": 0.8,
+					"band": 4000,
+					"narrow": 2.4,
+					"at": 10
+				},
+				{
+					"fades": 1,
+					"level": 0.7,
+					"band": 4300,
+					"narrow": 2.4,
+					"at": 15
+				},
+				{
+					"from": 900,
+					"fades": 14,
+					"level": 0.12
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1,
+						"level": 0.7,
+						"band": 3400,
+						"narrow": 2.4,
+						"at": 24
+					},
+					{
+						"fades": 1,
+						"level": 0.7,
+						"band": 3600,
+						"narrow": 2.4,
+						"at": 29
+					}
+				],
+				"enter": [
+					{
+						"fades": 26,
+						"level": 0.45,
+						"band": 1500,
+						"narrow": 2.2,
+						"at": 24,
+						"swells": 8
+					}
+				]
+			},
+			"gain": 1.1,
+			"gains": {
+				"space": 0.78,
+				"enter": 0.5
+			}
+		},
+		{
 			"id": "soft",
 			"name": "Feutrés",
 			"family": "soft",
@@ -2248,6 +2928,251 @@
 				]
 			},
 			"gain": 1.1
+		},
+		{
+			"id": "carpet",
+			"name": "Tapis épais",
+			"family": "soft",
+			"parts": [
+				{
+					"fades": 17,
+					"level": 1,
+					"band": 520,
+					"narrow": 0.9,
+					"swells": 6
+				},
+				{
+					"from": 330,
+					"to": 270,
+					"fades": 8,
+					"level": 0.3,
+					"at": 4,
+					"swells": 3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 11,
+						"level": 0.6,
+						"band": 760,
+						"narrow": 0.9,
+						"at": 26,
+						"swells": 4
+					}
+				],
+				"enter": [
+					{
+						"fades": 25,
+						"level": 0.7,
+						"band": 400,
+						"narrow": 0.9,
+						"at": 20,
+						"swells": 9
+					}
+				]
+			},
+			"gain": 0.87,
+			"gains": {
+				"back": 0.63,
+				"enter": 0.79
+			}
+		},
+		{
+			"id": "rubber_ball",
+			"name": "Balle en mousse",
+			"family": "soft",
+			"parts": [
+				{
+					"from": 260,
+					"to": 390,
+					"fades": 9,
+					"level": 1,
+					"swells": 1
+				},
+				{
+					"from": 250,
+					"to": 360,
+					"fades": 7,
+					"level": 0.35,
+					"at": 44,
+					"swells": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 420,
+						"to": 290,
+						"fades": 8,
+						"level": 0.6
+					}
+				],
+				"enter": [
+					{
+						"from": 210,
+						"to": 320,
+						"fades": 13,
+						"level": 0.7,
+						"at": 84,
+						"swells": 1
+					}
+				]
+			},
+			"gain": 1.15
+		},
+		{
+			"id": "pencil_eraser",
+			"name": "Gomme",
+			"family": "soft",
+			"parts": [
+				{
+					"fades": 9,
+					"level": 0.8,
+					"band": 1050,
+					"narrow": 1.6,
+					"swells": 3
+				},
+				{
+					"fades": 7,
+					"level": 0.6,
+					"band": 1350,
+					"narrow": 1.6,
+					"at": 18,
+					"swells": 3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 8,
+						"level": 0.6,
+						"band": 1700,
+						"narrow": 1.6,
+						"at": 36,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"fades": 14,
+						"level": 0.7,
+						"band": 880,
+						"narrow": 1.5,
+						"at": 40,
+						"swells": 5
+					}
+				]
+			},
+			"gain": 0.54
+		},
+		{
+			"id": "book",
+			"name": "Livre refermé",
+			"family": "soft",
+			"parts": [
+				{
+					"from": 215,
+					"to": 160,
+					"fades": 13,
+					"level": 0.9
+				},
+				{
+					"fades": 9,
+					"level": 0.9,
+					"band": 980,
+					"narrow": 0.6,
+					"swells": 1
+				},
+				{
+					"fades": 16,
+					"level": 0.2,
+					"band": 2200,
+					"narrow": 0.5,
+					"at": 8,
+					"swells": 2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 10,
+						"level": 0.5,
+						"band": 2600,
+						"narrow": 0.6,
+						"at": 18,
+						"swells": 5
+					}
+				],
+				"enter": [
+					{
+						"from": 165,
+						"to": 120,
+						"fades": 20,
+						"level": 0.9,
+						"at": 16
+					},
+					{
+						"fades": 12,
+						"level": 0.6,
+						"band": 760,
+						"narrow": 0.6,
+						"at": 16,
+						"swells": 1
+					}
+				]
+			},
+			"gain": 1.25,
+			"gains": {
+				"enter": 0.65
+			}
+		},
+		{
+			"id": "pillow_air",
+			"name": "Coussin d’air",
+			"family": "soft",
+			"parts": [
+				{
+					"from": 330,
+					"to": 240,
+					"fades": 7,
+					"level": 0.5
+				},
+				{
+					"fades": 20,
+					"level": 0.75,
+					"band": 1250,
+					"narrow": 0.6,
+					"at": 2,
+					"swells": 7
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 12,
+						"level": 0.6,
+						"band": 2100,
+						"narrow": 0.6,
+						"at": 14,
+						"swells": 5
+					}
+				],
+				"enter": [
+					{
+						"fades": 32,
+						"level": 0.6,
+						"band": 900,
+						"narrow": 0.6,
+						"at": 20,
+						"swells": 12
+					}
+				]
+			},
+			"gain": 0.49,
+			"gains": {
+				"back": 1.37
+			}
 		},
 		{
 			"id": "wood",
@@ -2840,6 +3765,1158 @@
 			}
 		},
 		{
+			"id": "porcelain",
+			"name": "Assiettes empilées",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 1490,
+					"fades": 17,
+					"level": 0.5
+				},
+				{
+					"from": 3370,
+					"fades": 8,
+					"level": 0.35
+				},
+				{
+					"from": 1560,
+					"fades": 16,
+					"level": 0.35,
+					"at": 24
+				},
+				{
+					"fades": 1,
+					"level": 0.5,
+					"band": 2700,
+					"narrow": 1.1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1720,
+						"fades": 11,
+						"level": 0.4,
+						"at": 46
+					}
+				],
+				"enter": [
+					{
+						"from": 1380,
+						"fades": 26,
+						"level": 0.45,
+						"at": 56
+					},
+					{
+						"from": 3140,
+						"fades": 10,
+						"level": 0.25,
+						"at": 56
+					}
+				]
+			},
+			"gain": 0.42,
+			"gains": {
+				"enter": 1.26
+			}
+		},
+		{
+			"id": "keys",
+			"name": "Trousseau de clés",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 5900,
+					"fades": 7,
+					"level": 0.4
+				},
+				{
+					"from": 4700,
+					"fades": 9,
+					"level": 0.35,
+					"at": 11
+				},
+				{
+					"from": 6600,
+					"fades": 6,
+					"level": 0.3,
+					"at": 25
+				},
+				{
+					"fades": 1,
+					"level": 0.3,
+					"band": 5200,
+					"narrow": 1.3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 3900,
+						"fades": 7,
+						"level": 0.35,
+						"at": 38
+					}
+				],
+				"enter": [
+					{
+						"from": 5200,
+						"fades": 9,
+						"level": 0.35,
+						"at": 46
+					},
+					{
+						"from": 4300,
+						"fades": 12,
+						"level": 0.35,
+						"at": 62
+					}
+				]
+			},
+			"gain": 0.43
+		},
+		{
+			"id": "slate",
+			"name": "Ardoise",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 1980,
+					"to": 1890,
+					"fades": 4,
+					"level": 0.7
+				},
+				{
+					"fades": 3,
+					"level": 0.8,
+					"band": 2650,
+					"narrow": 1.8
+				},
+				{
+					"from": 860,
+					"to": 830,
+					"fades": 7,
+					"level": 0.4
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 8,
+						"level": 0.4,
+						"band": 3600,
+						"narrow": 1.3,
+						"at": 14,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"from": 640,
+						"to": 615,
+						"fades": 13,
+						"level": 0.7,
+						"at": 14
+					}
+				]
+			},
+			"gain": 1.07,
+			"gains": {
+				"enter": 0.65
+			}
+		},
+		{
+			"id": "rope",
+			"name": "Corde tendue",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 236,
+					"to": 212,
+					"fades": 20,
+					"level": 0.6
+				},
+				{
+					"from": 1290,
+					"to": 1130,
+					"fades": 8,
+					"level": 0.35
+				},
+				{
+					"fades": 9,
+					"level": 0.5,
+					"band": 1450,
+					"narrow": 2.2,
+					"swells": 1.5
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 9,
+						"level": 0.5,
+						"band": 2100,
+						"narrow": 2,
+						"at": 20,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"from": 178,
+						"to": 160,
+						"fades": 30,
+						"level": 0.7,
+						"at": 16
+					},
+					{
+						"from": 980,
+						"to": 880,
+						"fades": 12,
+						"level": 0.35,
+						"at": 16
+					}
+				]
+			},
+			"gain": 0.99
+		},
+		{
+			"id": "tile",
+			"name": "Carrelage",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 1270,
+					"to": 1250,
+					"fades": 7,
+					"level": 0.8
+				},
+				{
+					"from": 3050,
+					"fades": 4,
+					"level": 0.35
+				},
+				{
+					"fades": 1.3,
+					"level": 0.7,
+					"band": 2100,
+					"narrow": 1.1
+				},
+				{
+					"from": 1230,
+					"to": 1210,
+					"fades": 7,
+					"level": 0.16,
+					"at": 58
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1620,
+						"to": 1590,
+						"fades": 5,
+						"level": 0.55,
+						"at": 20
+					}
+				],
+				"enter": [
+					{
+						"from": 930,
+						"to": 915,
+						"fades": 12,
+						"level": 0.8,
+						"at": 18
+					},
+					{
+						"from": 910,
+						"to": 895,
+						"fades": 12,
+						"level": 0.2,
+						"at": 88
+					}
+				]
+			},
+			"gain": 0.75,
+			"gains": {
+				"space": 1.35,
+				"enter": 0.67
+			}
+		},
+		{
+			"id": "drawer",
+			"name": "Tiroir",
+			"family": "materials",
+			"parts": [
+				{
+					"fades": 15,
+					"level": 0.6,
+					"band": 820,
+					"narrow": 1,
+					"swells": 9
+				},
+				{
+					"from": 255,
+					"to": 215,
+					"fades": 9,
+					"level": 0.9,
+					"at": 30
+				},
+				{
+					"fades": 2.5,
+					"level": 0.6,
+					"band": 1600,
+					"narrow": 1.1,
+					"at": 30
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 14,
+						"level": 0.6,
+						"band": 1300,
+						"narrow": 1,
+						"at": 46,
+						"swells": 8
+					}
+				],
+				"enter": [
+					{
+						"fades": 20,
+						"level": 0.5,
+						"band": 620,
+						"narrow": 1,
+						"at": 62,
+						"swells": 11
+					},
+					{
+						"from": 195,
+						"to": 160,
+						"fades": 15,
+						"level": 0.9,
+						"at": 104
+					}
+				]
+			},
+			"gain": 1.25
+		},
+		{
+			"id": "nut",
+			"name": "Noix",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 930,
+					"to": 850,
+					"fades": 4,
+					"level": 0.9
+				},
+				{
+					"fades": 1.6,
+					"level": 0.6,
+					"band": 1750,
+					"narrow": 1.4
+				},
+				{
+					"from": 1120,
+					"to": 1030,
+					"fades": 3.5,
+					"level": 0.6,
+					"at": 21
+				},
+				{
+					"fades": 1.4,
+					"level": 0.35,
+					"band": 2150,
+					"narrow": 1.4,
+					"at": 21
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1350,
+						"to": 1240,
+						"fades": 3,
+						"level": 0.5,
+						"at": 40
+					}
+				],
+				"enter": [
+					{
+						"from": 790,
+						"to": 720,
+						"fades": 6,
+						"level": 0.8,
+						"at": 48
+					}
+				]
+			},
+			"gain": 0.91,
+			"gains": {
+				"space": 0.74,
+				"back": 0.79,
+				"enter": 0.63
+			}
+		},
+		{
+			"id": "sheet_metal",
+			"name": "Tôle",
+			"family": "materials",
+			"parts": [
+				{
+					"from": 212,
+					"to": 236,
+					"fades": 40,
+					"level": 0.45
+				},
+				{
+					"from": 545,
+					"to": 585,
+					"fades": 26,
+					"level": 0.35
+				},
+				{
+					"from": 1330,
+					"fades": 12,
+					"level": 0.2
+				},
+				{
+					"fades": 1.8,
+					"level": 0.6,
+					"band": 1900,
+					"narrow": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 400,
+						"to": 340,
+						"fades": 22,
+						"level": 0.35,
+						"at": 18
+					}
+				],
+				"enter": [
+					{
+						"from": 168,
+						"to": 190,
+						"fades": 55,
+						"level": 0.5,
+						"at": 14
+					}
+				]
+			},
+			"gain": 0.82,
+			"gains": {
+				"back": 0.79,
+				"enter": 1.28
+			}
+		},
+		{
+			"id": "zipper_bag",
+			"name": "Sachet",
+			"family": "materials",
+			"parts": [
+				{
+					"fades": 2,
+					"level": 0.8,
+					"band": 4900,
+					"narrow": 1
+				},
+				{
+					"fades": 3,
+					"level": 0.6,
+					"band": 3900,
+					"narrow": 0.9,
+					"at": 7,
+					"swells": 1
+				},
+				{
+					"fades": 2,
+					"level": 0.7,
+					"band": 6200,
+					"narrow": 1,
+					"at": 16
+				},
+				{
+					"fades": 3,
+					"level": 0.4,
+					"band": 5200,
+					"narrow": 1,
+					"at": 28,
+					"swells": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 4,
+						"level": 0.6,
+						"band": 7000,
+						"narrow": 1,
+						"at": 38,
+						"swells": 2
+					}
+				],
+				"enter": [
+					{
+						"fades": 5,
+						"level": 0.6,
+						"band": 3300,
+						"narrow": 0.8,
+						"at": 44,
+						"swells": 2
+					},
+					{
+						"fades": 3,
+						"level": 0.6,
+						"band": 5700,
+						"narrow": 1,
+						"at": 58,
+						"swells": 1
+					}
+				]
+			},
+			"gain": 1.11,
+			"gains": {
+				"space": 0.69,
+				"enter": 0.55
+			}
+		},
+		{
+			"id": "light_switch",
+			"name": "Interrupteur",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 1.4,
+					"level": 1,
+					"band": 1650,
+					"narrow": 1.7
+				},
+				{
+					"from": 770,
+					"to": 700,
+					"fades": 4.5,
+					"level": 0.7
+				},
+				{
+					"from": 1450,
+					"fades": 3,
+					"level": 0.25
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.3,
+						"level": 0.8,
+						"band": 2300,
+						"narrow": 1.7,
+						"at": 30
+					}
+				],
+				"enter": [
+					{
+						"fades": 1.4,
+						"level": 0.9,
+						"band": 1300,
+						"narrow": 1.7,
+						"at": 70
+					},
+					{
+						"from": 610,
+						"to": 560,
+						"fades": 6,
+						"level": 0.6,
+						"at": 70
+					}
+				]
+			},
+			"gain": 0.93,
+			"gains": {
+				"enter": 1.33
+			}
+		},
+		{
+			"id": "lighter",
+			"name": "Briquet",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 6,
+					"level": 0.9,
+					"band": 4500,
+					"narrow": 1.1,
+					"swells": 2
+				},
+				{
+					"fades": 1.1,
+					"level": 0.8,
+					"band": 2300,
+					"narrow": 1.6,
+					"at": 17
+				},
+				{
+					"fades": 22,
+					"level": 0.18,
+					"band": 900,
+					"narrow": 0.5,
+					"at": 20,
+					"swells": 7
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 5,
+						"level": 0.6,
+						"band": 5400,
+						"narrow": 1.1,
+						"at": 34,
+						"swells": 2
+					}
+				],
+				"enter": [
+					{
+						"from": 3150,
+						"fades": 22,
+						"level": 0.4,
+						"at": 54
+					},
+					{
+						"from": 5300,
+						"fades": 14,
+						"level": 0.25,
+						"at": 54
+					}
+				]
+			},
+			"gain": 0.71
+		},
+		{
+			"id": "cork_pop",
+			"name": "Bouteille débouchée",
+			"family": "home",
+			"parts": [
+				{
+					"from": 360,
+					"to": 1050,
+					"fades": 5,
+					"level": 1
+				},
+				{
+					"fades": 1.4,
+					"level": 0.5,
+					"band": 1300,
+					"narrow": 1
+				},
+				{
+					"fades": 12,
+					"level": 0.25,
+					"band": 2500,
+					"narrow": 0.6,
+					"at": 6,
+					"swells": 3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 620,
+						"to": 1500,
+						"fades": 4,
+						"level": 0.6,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 290,
+						"to": 860,
+						"fades": 8,
+						"level": 0.9,
+						"at": 46
+					},
+					{
+						"fades": 30,
+						"level": 0.22,
+						"band": 4700,
+						"narrow": 0.6,
+						"at": 52,
+						"swells": 8
+					}
+				]
+			},
+			"gain": 0.85
+		},
+		{
+			"id": "pan",
+			"name": "Poêle",
+			"family": "home",
+			"parts": [
+				{
+					"from": 690,
+					"fades": 30,
+					"level": 0.6
+				},
+				{
+					"from": 1545,
+					"fades": 17,
+					"level": 0.45
+				},
+				{
+					"from": 2660,
+					"fades": 9,
+					"level": 0.3
+				},
+				{
+					"fades": 1.6,
+					"level": 0.6,
+					"band": 1500,
+					"narrow": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 20,
+						"level": 0.3,
+						"band": 5600,
+						"narrow": 0.7,
+						"at": 14,
+						"swells": 6
+					}
+				],
+				"enter": [
+					{
+						"from": 520,
+						"fades": 44,
+						"level": 0.55,
+						"at": 40
+					},
+					{
+						"from": 1180,
+						"fades": 24,
+						"level": 0.35,
+						"at": 40
+					}
+				]
+			},
+			"gain": 0.53
+		},
+		{
+			"id": "lock",
+			"name": "Serrure",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 1.8,
+					"level": 0.8,
+					"band": 2050,
+					"narrow": 1.5
+				},
+				{
+					"from": 880,
+					"fades": 6,
+					"level": 0.4
+				},
+				{
+					"fades": 2.2,
+					"level": 1,
+					"band": 1150,
+					"narrow": 1.4,
+					"at": 34
+				},
+				{
+					"from": 345,
+					"to": 300,
+					"fades": 8,
+					"level": 0.7,
+					"at": 34
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.6,
+						"level": 0.7,
+						"band": 2800,
+						"narrow": 1.5,
+						"at": 58
+					}
+				],
+				"enter": [
+					{
+						"fades": 2.6,
+						"level": 1,
+						"band": 900,
+						"narrow": 1.4,
+						"at": 88
+					},
+					{
+						"from": 260,
+						"to": 225,
+						"fades": 14,
+						"level": 0.8,
+						"at": 88
+					}
+				]
+			},
+			"gain": 1.08
+		},
+		{
+			"id": "scissors",
+			"name": "Ciseaux",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 11,
+					"level": 0.8,
+					"band": 5200,
+					"narrow": 1.3,
+					"swells": 7
+				},
+				{
+					"fades": 1.1,
+					"level": 0.9,
+					"band": 3900,
+					"narrow": 1.7,
+					"at": 24
+				},
+				{
+					"from": 4250,
+					"fades": 10,
+					"level": 0.22,
+					"at": 24
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 8,
+						"level": 0.7,
+						"band": 6500,
+						"narrow": 1.3,
+						"at": 34,
+						"swells": 4
+					}
+				],
+				"enter": [
+					{
+						"fades": 14,
+						"level": 0.7,
+						"band": 4500,
+						"narrow": 1.3,
+						"at": 50,
+						"swells": 9
+					},
+					{
+						"fades": 1.2,
+						"level": 0.9,
+						"band": 3400,
+						"narrow": 1.7,
+						"at": 82
+					},
+					{
+						"from": 3600,
+						"fades": 14,
+						"level": 0.22,
+						"at": 82
+					}
+				]
+			},
+			"gain": 0.74,
+			"gains": {
+				"enter": 0.76
+			}
+		},
+		{
+			"id": "broom",
+			"name": "Balai",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 16,
+					"level": 0.9,
+					"band": 2600,
+					"narrow": 2.2,
+					"swells": 11
+				},
+				{
+					"fades": 11,
+					"level": 0.6,
+					"band": 1300,
+					"narrow": 1.6,
+					"at": 26,
+					"swells": 6
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 12,
+						"level": 0.8,
+						"band": 3600,
+						"narrow": 2.2,
+						"at": 46,
+						"swells": 7
+					}
+				],
+				"enter": [
+					{
+						"fades": 18,
+						"level": 0.8,
+						"band": 2000,
+						"narrow": 2.2,
+						"at": 56,
+						"swells": 12
+					},
+					{
+						"fades": 15,
+						"level": 0.6,
+						"band": 1000,
+						"narrow": 1.6,
+						"at": 86,
+						"swells": 8
+					}
+				]
+			},
+			"gain": 0.44,
+			"gains": {
+				"back": 1.41
+			}
+		},
+		{
+			"id": "stapler",
+			"name": "Agrafeuse",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 2,
+					"level": 0.7,
+					"band": 1450,
+					"narrow": 1.4
+				},
+				{
+					"from": 480,
+					"to": 420,
+					"fades": 5,
+					"level": 0.5
+				},
+				{
+					"fades": 1.6,
+					"level": 1,
+					"band": 2850,
+					"narrow": 1.5,
+					"at": 27
+				},
+				{
+					"from": 1720,
+					"fades": 6,
+					"level": 0.35,
+					"at": 27
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.6,
+						"level": 0.7,
+						"band": 3500,
+						"narrow": 1.5,
+						"at": 50
+					}
+				],
+				"enter": [
+					{
+						"fades": 2.2,
+						"level": 0.9,
+						"band": 1100,
+						"narrow": 1.3,
+						"at": 78
+					},
+					{
+						"from": 310,
+						"to": 265,
+						"fades": 12,
+						"level": 0.7,
+						"at": 78
+					}
+				]
+			},
+			"gain": 0.85,
+			"gains": {
+				"back": 1.35
+			}
+		},
+		{
+			"id": "doorbell",
+			"name": "Sonnette de comptoir",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 1.2,
+					"level": 0.6,
+					"band": 2200,
+					"narrow": 1.4
+				},
+				{
+					"from": 2637,
+					"fades": 40,
+					"level": 0.5,
+					"at": 2
+				},
+				{
+					"from": 5290,
+					"fades": 18,
+					"level": 0.2,
+					"at": 2
+				},
+				{
+					"from": 7100,
+					"fades": 9,
+					"level": 0.1,
+					"at": 2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 2637,
+						"fades": 5,
+						"level": 0.5
+					}
+				],
+				"enter": [
+					{
+						"from": 2093,
+						"fades": 70,
+						"level": 0.5,
+						"at": 56
+					},
+					{
+						"from": 4200,
+						"fades": 30,
+						"level": 0.2,
+						"at": 56
+					}
+				]
+			},
+			"gain": 0.36,
+			"gains": {
+				"back": 1.42
+			}
+		},
+		{
+			"id": "spray",
+			"name": "Vaporisateur",
+			"family": "home",
+			"parts": [
+				{
+					"fades": 1.4,
+					"level": 0.5,
+					"band": 1500,
+					"narrow": 1.4
+				},
+				{
+					"fades": 15,
+					"level": 1,
+					"band": 6300,
+					"narrow": 0.6,
+					"at": 6,
+					"swells": 4
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 9,
+						"level": 0.8,
+						"band": 8000,
+						"narrow": 0.7,
+						"at": 30,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"fades": 24,
+						"level": 0.9,
+						"band": 5100,
+						"narrow": 0.6,
+						"at": 44,
+						"swells": 7
+					}
+				]
+			},
+			"gain": 0.95,
+			"gains": {
+				"enter": 0.52
+			}
+		},
+		{
+			"id": "knitting",
+			"name": "Aiguilles à tricoter",
+			"family": "home",
+			"parts": [
+				{
+					"from": 2820,
+					"to": 2780,
+					"fades": 3.5,
+					"level": 0.7
+				},
+				{
+					"from": 3560,
+					"to": 3520,
+					"fades": 3,
+					"level": 0.4,
+					"at": 13
+				},
+				{
+					"fades": 0.8,
+					"level": 0.3,
+					"band": 4600,
+					"narrow": 1.4
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 3900,
+						"to": 3860,
+						"fades": 3,
+						"level": 0.55,
+						"at": 28
+					}
+				],
+				"enter": [
+					{
+						"from": 2240,
+						"to": 2210,
+						"fades": 5,
+						"level": 0.7,
+						"at": 34
+					},
+					{
+						"from": 2820,
+						"to": 2780,
+						"fades": 4,
+						"level": 0.5,
+						"at": 50
+					}
+				]
+			},
+			"gain": 0.68,
+			"gains": {
+				"enter": 0.65
+			}
+		},
+		{
 			"id": "drop",
 			"name": "Gouttes",
 			"family": "nature",
@@ -3344,6 +5421,406 @@
 				]
 			},
 			"gain": 1.2
+		},
+		{
+			"id": "stream",
+			"name": "Ruisseau",
+			"family": "nature",
+			"parts": [
+				{
+					"from": 640,
+					"to": 880,
+					"fades": 7,
+					"level": 0.55,
+					"swells": 2
+				},
+				{
+					"from": 820,
+					"to": 1120,
+					"fades": 6,
+					"level": 0.45,
+					"at": 13,
+					"swells": 2
+				},
+				{
+					"from": 560,
+					"to": 790,
+					"fades": 8,
+					"level": 0.4,
+					"at": 27,
+					"swells": 2
+				},
+				{
+					"fades": 16,
+					"level": 0.12,
+					"band": 2300,
+					"narrow": 0.6,
+					"swells": 6
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 980,
+						"to": 1300,
+						"fades": 6,
+						"level": 0.45,
+						"at": 40,
+						"swells": 2
+					}
+				],
+				"enter": [
+					{
+						"from": 480,
+						"to": 700,
+						"fades": 11,
+						"level": 0.5,
+						"at": 46,
+						"swells": 2
+					},
+					{
+						"from": 700,
+						"to": 960,
+						"fades": 8,
+						"level": 0.4,
+						"at": 62,
+						"swells": 2
+					}
+				]
+			},
+			"gain": 0.44
+		},
+		{
+			"id": "woodpecker",
+			"name": "Pic-vert",
+			"family": "nature",
+			"parts": [
+				{
+					"from": 1010,
+					"to": 960,
+					"fades": 3.5,
+					"level": 0.9
+				},
+				{
+					"from": 990,
+					"to": 940,
+					"fades": 3.5,
+					"level": 0.7,
+					"at": 19
+				},
+				{
+					"from": 970,
+					"to": 920,
+					"fades": 3.5,
+					"level": 0.5,
+					"at": 38
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1240,
+						"to": 1180,
+						"fades": 3,
+						"level": 0.6,
+						"at": 57
+					}
+				],
+				"enter": [
+					{
+						"from": 960,
+						"to": 910,
+						"fades": 3.5,
+						"level": 0.6,
+						"at": 57
+					},
+					{
+						"from": 940,
+						"to": 890,
+						"fades": 4,
+						"level": 0.45,
+						"at": 76
+					},
+					{
+						"from": 920,
+						"to": 870,
+						"fades": 4,
+						"level": 0.35,
+						"at": 95
+					}
+				]
+			},
+			"gain": 0.6
+		},
+		{
+			"id": "owl",
+			"name": "Chouette",
+			"family": "nature",
+			"parts": [
+				{
+					"from": 430,
+					"to": 395,
+					"fades": 34,
+					"level": 1,
+					"swells": 9
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 500,
+						"to": 360,
+						"fades": 20,
+						"level": 0.6,
+						"swells": 6
+					}
+				],
+				"enter": [
+					{
+						"from": 410,
+						"to": 440,
+						"fades": 22,
+						"level": 0.7,
+						"at": 96,
+						"swells": 8
+					},
+					{
+						"from": 430,
+						"to": 385,
+						"fades": 40,
+						"level": 0.8,
+						"at": 150,
+						"swells": 9
+					}
+				]
+			},
+			"gain": 0.47,
+			"gains": {
+				"enter": 1.3
+			}
+		},
+		{
+			"id": "ice",
+			"name": "Glace qui craque",
+			"family": "nature",
+			"parts": [
+				{
+					"from": 3400,
+					"to": 1500,
+					"fades": 4,
+					"level": 0.7
+				},
+				{
+					"fades": 1.2,
+					"level": 0.7,
+					"band": 4300,
+					"narrow": 1.4
+				},
+				{
+					"from": 2500,
+					"to": 1050,
+					"fades": 7,
+					"level": 0.4,
+					"at": 17
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 4400,
+						"to": 2300,
+						"fades": 4,
+						"level": 0.6,
+						"at": 26
+					}
+				],
+				"enter": [
+					{
+						"from": 1900,
+						"to": 620,
+						"fades": 14,
+						"level": 0.6,
+						"at": 40
+					},
+					{
+						"fades": 1.4,
+						"level": 0.5,
+						"band": 3000,
+						"narrow": 1.3,
+						"at": 46
+					}
+				]
+			},
+			"gain": 0.63,
+			"gains": {
+				"back": 1.27,
+				"enter": 0.67
+			}
+		},
+		{
+			"id": "bee",
+			"name": "Abeille",
+			"family": "nature",
+			"parts": [
+				{
+					"from": 218,
+					"to": 232,
+					"fades": 15,
+					"level": 0.55,
+					"swells": 5,
+					"wave": "square"
+				},
+				{
+					"from": 436,
+					"to": 464,
+					"fades": 11,
+					"level": 0.2,
+					"swells": 5
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 262,
+						"to": 300,
+						"fades": 11,
+						"level": 0.45,
+						"swells": 4,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 232,
+						"to": 205,
+						"fades": 26,
+						"level": 0.5,
+						"at": 34,
+						"swells": 7,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 0.86,
+			"gains": {
+				"enter": 0.79
+			}
+		},
+		{
+			"id": "shell",
+			"name": "Coquillage",
+			"family": "nature",
+			"parts": [
+				{
+					"from": 1580,
+					"to": 1560,
+					"fades": 8,
+					"level": 0.6
+				},
+				{
+					"fades": 1.1,
+					"level": 0.5,
+					"band": 3100,
+					"narrow": 1.2
+				},
+				{
+					"fades": 26,
+					"level": 0.22,
+					"band": 900,
+					"narrow": 0.5,
+					"at": 8,
+					"swells": 10
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 2060,
+						"to": 2030,
+						"fades": 6,
+						"level": 0.5,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 1180,
+						"to": 1165,
+						"fades": 12,
+						"level": 0.6,
+						"at": 30
+					},
+					{
+						"fades": 38,
+						"level": 0.22,
+						"band": 700,
+						"narrow": 0.5,
+						"at": 30,
+						"swells": 14
+					}
+				]
+			},
+			"gain": 0.63,
+			"gains": {
+				"back": 0.79,
+				"enter": 0.76
+			}
+		},
+		{
+			"id": "thunder",
+			"name": "Orage au loin",
+			"family": "nature",
+			"parts": [
+				{
+					"fades": 34,
+					"level": 1,
+					"band": 190,
+					"narrow": 0.7,
+					"swells": 4
+				},
+				{
+					"from": 92,
+					"to": 66,
+					"fades": 34,
+					"level": 0.7,
+					"swells": 3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 16,
+						"level": 0.6,
+						"band": 330,
+						"narrow": 0.7,
+						"at": 24,
+						"swells": 4
+					}
+				],
+				"enter": [
+					{
+						"fades": 48,
+						"level": 0.8,
+						"band": 150,
+						"narrow": 0.7,
+						"at": 50,
+						"swells": 8
+					},
+					{
+						"from": 76,
+						"to": 55,
+						"fades": 44,
+						"level": 0.6,
+						"at": 50,
+						"swells": 5
+					}
+				]
+			},
+			"gain": 0.93,
+			"gains": {
+				"space": 1.33,
+				"enter": 1.33
+			}
 		},
 		{
 			"id": "marimba",
@@ -3927,6 +6404,672 @@
 			}
 		},
 		{
+			"id": "organ",
+			"name": "Orgue",
+			"family": "music",
+			"parts": [
+				{
+					"from": 392,
+					"fades": 24,
+					"level": 0.5,
+					"swells": 12
+				},
+				{
+					"from": 784,
+					"fades": 24,
+					"level": 0.5,
+					"swells": 12
+				},
+				{
+					"from": 1568,
+					"fades": 22,
+					"level": 0.4,
+					"swells": 12
+				},
+				{
+					"from": 2352,
+					"fades": 18,
+					"level": 0.25,
+					"swells": 12
+				}
+			],
+			"scale": [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
+			"adds": {
+				"back": [
+					{
+						"from": 294,
+						"fades": 16,
+						"level": 0.5,
+						"at": 40,
+						"swells": 7
+					}
+				],
+				"enter": [
+					{
+						"from": 588,
+						"fades": 34,
+						"level": 0.5,
+						"at": 58,
+						"swells": 12
+					},
+					{
+						"from": 1176,
+						"fades": 34,
+						"level": 0.4,
+						"at": 58,
+						"swells": 12
+					}
+				]
+			},
+			"gain": 0.45
+		},
+		{
+			"id": "accordion",
+			"name": "Accordéon",
+			"family": "music",
+			"parts": [
+				{
+					"from": 440,
+					"fades": 22,
+					"level": 0.35,
+					"swells": 8,
+					"wave": "square"
+				},
+				{
+					"from": 443.5,
+					"fades": 22,
+					"level": 0.3,
+					"swells": 8,
+					"wave": "square"
+				}
+			],
+			"scale": [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
+			"adds": {
+				"back": [
+					{
+						"from": 330,
+						"fades": 14,
+						"level": 0.3,
+						"at": 34,
+						"swells": 5,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 554,
+						"fades": 30,
+						"level": 0.28,
+						"at": 60,
+						"swells": 8,
+						"wave": "square"
+					},
+					{
+						"from": 659,
+						"fades": 30,
+						"level": 0.25,
+						"at": 60,
+						"swells": 8,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 0.41
+		},
+		{
+			"id": "koto",
+			"name": "Koto",
+			"family": "music",
+			"parts": [
+				{
+					"from": 587,
+					"to": 578,
+					"fades": 42,
+					"level": 0.9
+				},
+				{
+					"from": 1174,
+					"to": 1160,
+					"fades": 27,
+					"level": 0.45
+				},
+				{
+					"from": 1761,
+					"to": 1745,
+					"fades": 16,
+					"level": 0.35
+				},
+				{
+					"from": 2935,
+					"fades": 8,
+					"level": 0.15
+				},
+				{
+					"fades": 1.6,
+					"level": 0.4,
+					"band": 2300,
+					"narrow": 1
+				}
+			],
+			"scale": [0, 2, 3, 7, 8, 12, 14, 15, 19, 20],
+			"adds": {
+				"back": [
+					{
+						"from": 392,
+						"to": 386,
+						"fades": 18,
+						"level": 0.5,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 440,
+						"to": 434,
+						"fades": 55,
+						"level": 0.6,
+						"at": 48
+					},
+					{
+						"from": 880,
+						"to": 870,
+						"fades": 30,
+						"level": 0.25,
+						"at": 48
+					}
+				]
+			},
+			"gain": 0.47
+		},
+		{
+			"id": "bass",
+			"name": "Contrebasse",
+			"family": "music",
+			"parts": [
+				{
+					"from": 131,
+					"to": 128,
+					"fades": 44,
+					"level": 0.7
+				},
+				{
+					"from": 262,
+					"to": 258,
+					"fades": 34,
+					"level": 0.8
+				},
+				{
+					"from": 393,
+					"fades": 22,
+					"level": 0.6
+				},
+				{
+					"from": 655,
+					"fades": 10,
+					"level": 0.35
+				},
+				{
+					"fades": 3,
+					"level": 0.35,
+					"band": 1100,
+					"narrow": 1
+				}
+			],
+			"scale": [0, 3, 5, 6, 7, 10, 12, 15, 17, 18],
+			"adds": {
+				"back": [
+					{
+						"fades": 4,
+						"level": 0.6,
+						"band": 820,
+						"narrow": 1,
+						"at": 20
+					}
+				],
+				"enter": [
+					{
+						"from": 196,
+						"to": 193,
+						"fades": 50,
+						"level": 0.7,
+						"at": 60
+					},
+					{
+						"from": 392,
+						"to": 388,
+						"fades": 30,
+						"level": 0.6,
+						"at": 60
+					}
+				]
+			},
+			"gain": 1.19
+		},
+		{
+			"id": "electric_piano",
+			"name": "Piano électrique",
+			"family": "music",
+			"parts": [
+				{
+					"from": 349.2,
+					"fades": 62,
+					"level": 0.9
+				},
+				{
+					"from": 698.5,
+					"fades": 34,
+					"level": 0.25
+				},
+				{
+					"from": 4890,
+					"fades": 7,
+					"level": 0.22
+				},
+				{
+					"from": 2794,
+					"fades": 12,
+					"level": 0.12
+				}
+			],
+			"scale": [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+			"adds": {
+				"back": [
+					{
+						"from": 262,
+						"fades": 24,
+						"level": 0.5,
+						"at": 24
+					}
+				],
+				"enter": [
+					{
+						"from": 440,
+						"fades": 70,
+						"level": 0.5,
+						"at": 46
+					},
+					{
+						"from": 523.3,
+						"fades": 70,
+						"level": 0.4,
+						"at": 46
+					}
+				]
+			},
+			"gain": 0.6,
+			"gains": {
+				"space": 1.27
+			}
+		},
+		{
+			"id": "glass_bells",
+			"name": "Verres chantants",
+			"family": "music",
+			"parts": [
+				{
+					"from": 1244.5,
+					"fades": 54,
+					"level": 0.7,
+					"swells": 20
+				},
+				{
+					"from": 1257,
+					"fades": 54,
+					"level": 0.6,
+					"swells": 20
+				},
+				{
+					"from": 3080,
+					"fades": 24,
+					"level": 0.18,
+					"at": 6,
+					"swells": 14
+				}
+			],
+			"scale": [0, 2, 4, 6, 8, 10, 12, 14, 16, 18],
+			"adds": {
+				"back": [
+					{
+						"from": 932,
+						"fades": 26,
+						"level": 0.5,
+						"at": 34,
+						"swells": 9
+					}
+				],
+				"enter": [
+					{
+						"from": 1661,
+						"fades": 60,
+						"level": 0.6,
+						"at": 70,
+						"swells": 20
+					},
+					{
+						"from": 1678,
+						"fades": 60,
+						"level": 0.4,
+						"at": 70,
+						"swells": 20
+					}
+				]
+			},
+			"gain": 0.31
+		},
+		{
+			"id": "clavichord",
+			"name": "Clavecin",
+			"family": "music",
+			"parts": [
+				{
+					"from": 523.3,
+					"fades": 34,
+					"level": 0.5
+				},
+				{
+					"from": 1046.5,
+					"fades": 30,
+					"level": 0.45
+				},
+				{
+					"from": 1570,
+					"fades": 26,
+					"level": 0.4
+				},
+				{
+					"from": 2093,
+					"fades": 20,
+					"level": 0.32
+				},
+				{
+					"from": 3140,
+					"fades": 13,
+					"level": 0.25
+				},
+				{
+					"fades": 1.2,
+					"level": 0.7,
+					"band": 3600,
+					"narrow": 1.3
+				}
+			],
+			"scale": [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.4,
+						"level": 0.7,
+						"band": 2600,
+						"narrow": 1.3,
+						"at": 26
+					}
+				],
+				"enter": [
+					{
+						"from": 659,
+						"fades": 40,
+						"level": 0.35,
+						"at": 42
+					},
+					{
+						"from": 1318,
+						"fades": 34,
+						"level": 0.3,
+						"at": 42
+					},
+					{
+						"from": 1977,
+						"fades": 22,
+						"level": 0.25,
+						"at": 42
+					}
+				]
+			},
+			"gain": 0.53
+		},
+		{
+			"id": "steel_drum",
+			"name": "Tambour d’acier",
+			"family": "music",
+			"parts": [
+				{
+					"from": 466,
+					"to": 470,
+					"fades": 40,
+					"level": 0.9
+				},
+				{
+					"from": 932,
+					"fades": 32,
+					"level": 0.55
+				},
+				{
+					"from": 1400,
+					"fades": 16,
+					"level": 0.25
+				},
+				{
+					"fades": 1.6,
+					"level": 0.35,
+					"band": 1900,
+					"narrow": 1
+				}
+			],
+			"scale": [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
+			"adds": {
+				"back": [
+					{
+						"from": 349,
+						"fades": 18,
+						"level": 0.5,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 587,
+						"fades": 46,
+						"level": 0.6,
+						"at": 52
+					},
+					{
+						"from": 1174,
+						"fades": 30,
+						"level": 0.3,
+						"at": 52
+					}
+				]
+			},
+			"gain": 0.52
+		},
+		{
+			"id": "panpipes",
+			"name": "Flûte de Pan",
+			"family": "music",
+			"parts": [
+				{
+					"from": 523.3,
+					"fades": 22,
+					"level": 0.9,
+					"swells": 5
+				},
+				{
+					"fades": 16,
+					"level": 0.4,
+					"band": 1100,
+					"narrow": 1.3,
+					"swells": 4
+				},
+				{
+					"from": 1570,
+					"fades": 12,
+					"level": 0.1,
+					"swells": 5
+				}
+			],
+			"scale": [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+			"adds": {
+				"back": [
+					{
+						"from": 440,
+						"fades": 14,
+						"level": 0.6,
+						"at": 32,
+						"swells": 5
+					}
+				],
+				"enter": [
+					{
+						"from": 784,
+						"fades": 30,
+						"level": 0.7,
+						"at": 56,
+						"swells": 6
+					},
+					{
+						"fades": 20,
+						"level": 0.3,
+						"band": 1600,
+						"narrow": 1.3,
+						"at": 56,
+						"swells": 5
+					}
+				]
+			},
+			"gain": 0.55
+		},
+		{
+			"id": "bell_tower",
+			"name": "Clocher",
+			"family": "music",
+			"parts": [
+				{
+					"from": 392,
+					"fades": 62,
+					"level": 0.6
+				},
+				{
+					"from": 470,
+					"fades": 48,
+					"level": 0.6
+				},
+				{
+					"from": 784,
+					"fades": 40,
+					"level": 0.55
+				},
+				{
+					"from": 1175,
+					"fades": 24,
+					"level": 0.4
+				},
+				{
+					"from": 2115,
+					"fades": 12,
+					"level": 0.3
+				},
+				{
+					"fades": 1.5,
+					"level": 0.4,
+					"band": 2900,
+					"narrow": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 587,
+						"fades": 24,
+						"level": 0.4,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 330,
+						"fades": 62,
+						"level": 0.6,
+						"at": 64
+					},
+					{
+						"from": 395,
+						"fades": 48,
+						"level": 0.5,
+						"at": 64
+					},
+					{
+						"from": 660,
+						"fades": 36,
+						"level": 0.4,
+						"at": 64
+					}
+				]
+			},
+			"gain": 0.62,
+			"gains": {
+				"enter": 1.34
+			}
+		},
+		{
+			"id": "blues_walk",
+			"name": "Blues qui avance avec le mot",
+			"family": "music",
+			"parts": [
+				{
+					"from": 294,
+					"fades": 30,
+					"level": 0.35,
+					"swells": 1,
+					"wave": "square"
+				},
+				{
+					"from": 588,
+					"fades": 18,
+					"level": 0.3,
+					"swells": 1
+				},
+				{
+					"fades": 2,
+					"level": 0.35,
+					"band": 1700,
+					"narrow": 1
+				}
+			],
+			"scale": [0, 3, 5, 6, 7, 10, 12, 15, 17, 18],
+			"follows": "word",
+			"adds": {
+				"back": [
+					{
+						"from": 220,
+						"fades": 15,
+						"level": 0.35,
+						"at": 20,
+						"swells": 1,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 370,
+						"fades": 40,
+						"level": 0.25,
+						"at": 54,
+						"swells": 1,
+						"wave": "square"
+					},
+					{
+						"from": 515,
+						"fades": 40,
+						"level": 0.22,
+						"at": 54,
+						"swells": 1,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 0.7
+		},
+		{
 			"id": "bongo",
 			"name": "Bongo",
 			"family": "percussion",
@@ -4219,6 +7362,486 @@
 			"gain": 0.53,
 			"gains": {
 				"enter": 1.32
+			}
+		},
+		{
+			"id": "woodblock",
+			"name": "Bloc de bois",
+			"family": "percussion",
+			"parts": [
+				{
+					"from": 1180,
+					"to": 1150,
+					"fades": 9,
+					"level": 1
+				},
+				{
+					"from": 1790,
+					"to": 1750,
+					"fades": 5,
+					"level": 0.35
+				},
+				{
+					"fades": 0.9,
+					"level": 0.3,
+					"band": 2400,
+					"narrow": 1.2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1450,
+						"to": 1420,
+						"fades": 6,
+						"level": 0.7,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 870,
+						"to": 850,
+						"fades": 13,
+						"level": 0.95,
+						"at": 58
+					}
+				]
+			},
+			"gain": 0.64
+		},
+		{
+			"id": "tabla",
+			"name": "Tabla",
+			"family": "percussion",
+			"parts": [
+				{
+					"from": 262,
+					"to": 318,
+					"fades": 26,
+					"level": 1
+				},
+				{
+					"from": 655,
+					"fades": 13,
+					"level": 0.6
+				},
+				{
+					"fades": 1.8,
+					"level": 0.5,
+					"band": 2000,
+					"narrow": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 880,
+						"to": 860,
+						"fades": 11,
+						"level": 0.7
+					},
+					{
+						"fades": 1.4,
+						"level": 0.4,
+						"band": 2900,
+						"narrow": 1.2
+					}
+				],
+				"enter": [
+					{
+						"from": 205,
+						"to": 285,
+						"fades": 34,
+						"level": 0.9,
+						"at": 56
+					},
+					{
+						"from": 490,
+						"fades": 12,
+						"level": 0.4,
+						"at": 56
+					}
+				]
+			},
+			"gain": 0.93
+		},
+		{
+			"id": "triangle",
+			"name": "Triangle",
+			"family": "percussion",
+			"parts": [
+				{
+					"from": 3960,
+					"fades": 48,
+					"level": 0.45
+				},
+				{
+					"from": 6120,
+					"fades": 34,
+					"level": 0.3
+				},
+				{
+					"from": 8380,
+					"fades": 20,
+					"level": 0.18
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 3960,
+						"fades": 5,
+						"level": 0.4
+					},
+					{
+						"from": 6120,
+						"fades": 4,
+						"level": 0.3
+					}
+				],
+				"enter": [
+					{
+						"from": 3960,
+						"fades": 60,
+						"level": 0.35,
+						"at": 74
+					},
+					{
+						"from": 6120,
+						"fades": 44,
+						"level": 0.25,
+						"at": 74
+					}
+				]
+			},
+			"gain": 0.4,
+			"gains": {
+				"back": 1.4
+			}
+		},
+		{
+			"id": "cowbell",
+			"name": "Cloche de vache",
+			"family": "percussion",
+			"parts": [
+				{
+					"from": 562,
+					"fades": 20,
+					"level": 0.5,
+					"wave": "square"
+				},
+				{
+					"from": 845,
+					"fades": 16,
+					"level": 0.4,
+					"wave": "square"
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 700,
+						"fades": 8,
+						"level": 0.4,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 562,
+						"fades": 30,
+						"level": 0.45,
+						"at": 66,
+						"wave": "square"
+					},
+					{
+						"from": 845,
+						"fades": 24,
+						"level": 0.36,
+						"at": 66,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 0.53
+		},
+		{
+			"id": "timpani",
+			"name": "Timbale",
+			"family": "percussion",
+			"parts": [
+				{
+					"from": 262,
+					"to": 240,
+					"fades": 40,
+					"level": 0.8
+				},
+				{
+					"from": 393,
+					"to": 368,
+					"fades": 32,
+					"level": 0.7
+				},
+				{
+					"from": 524,
+					"fades": 20,
+					"level": 0.6
+				},
+				{
+					"fades": 5,
+					"level": 0.7,
+					"band": 760,
+					"narrow": 0.9
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 494,
+						"to": 440,
+						"fades": 16,
+						"level": 0.7,
+						"at": 24
+					}
+				],
+				"enter": [
+					{
+						"from": 208,
+						"to": 192,
+						"fades": 50,
+						"level": 0.9,
+						"at": 60
+					},
+					{
+						"from": 312,
+						"fades": 38,
+						"level": 0.8,
+						"at": 60
+					},
+					{
+						"from": 416,
+						"fades": 20,
+						"level": 0.5,
+						"at": 60
+					}
+				]
+			},
+			"gain": 0.85,
+			"gains": {
+				"enter": 1.41
+			}
+		},
+		{
+			"id": "guiro",
+			"name": "Guiro",
+			"family": "percussion",
+			"parts": [
+				{
+					"fades": 1.6,
+					"level": 0.7,
+					"band": 2300,
+					"narrow": 1.8
+				},
+				{
+					"fades": 1.6,
+					"level": 0.7,
+					"band": 2500,
+					"narrow": 1.8,
+					"at": 9
+				},
+				{
+					"fades": 1.6,
+					"level": 0.8,
+					"band": 2700,
+					"narrow": 1.8,
+					"at": 18
+				},
+				{
+					"fades": 1.6,
+					"level": 0.8,
+					"band": 2900,
+					"narrow": 1.8,
+					"at": 27
+				},
+				{
+					"fades": 1.6,
+					"level": 0.7,
+					"band": 3100,
+					"narrow": 1.8,
+					"at": 36
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.6,
+						"level": 0.7,
+						"band": 3500,
+						"narrow": 1.8,
+						"at": 46
+					},
+					{
+						"fades": 1.6,
+						"level": 0.6,
+						"band": 3900,
+						"narrow": 1.8,
+						"at": 55
+					}
+				],
+				"enter": [
+					{
+						"fades": 1.8,
+						"level": 0.6,
+						"band": 2000,
+						"narrow": 1.8,
+						"at": 50
+					},
+					{
+						"fades": 1.8,
+						"level": 0.7,
+						"band": 1800,
+						"narrow": 1.8,
+						"at": 62
+					},
+					{
+						"fades": 2,
+						"level": 0.7,
+						"band": 1600,
+						"narrow": 1.8,
+						"at": 75
+					}
+				]
+			},
+			"gain": 0.91,
+			"gains": {
+				"space": 0.74,
+				"back": 0.75
+			}
+		},
+		{
+			"id": "finger_snap",
+			"name": "Claquement de doigts",
+			"family": "percussion",
+			"parts": [
+				{
+					"fades": 3.5,
+					"level": 1,
+					"band": 1950,
+					"narrow": 1.8
+				},
+				{
+					"from": 1520,
+					"to": 1180,
+					"fades": 4,
+					"level": 0.5
+				},
+				{
+					"fades": 9,
+					"level": 0.15,
+					"band": 1500,
+					"narrow": 1,
+					"at": 8,
+					"swells": 2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 2.6,
+						"level": 0.8,
+						"band": 2700,
+						"narrow": 1.8,
+						"at": 20
+					}
+				],
+				"enter": [
+					{
+						"fades": 4.5,
+						"level": 0.9,
+						"band": 1500,
+						"narrow": 1.7,
+						"at": 76
+					},
+					{
+						"from": 1150,
+						"to": 900,
+						"fades": 6,
+						"level": 0.5,
+						"at": 76
+					}
+				]
+			},
+			"gain": 1.09,
+			"gains": {
+				"space": 0.75,
+				"back": 0.66,
+				"enter": 0.79
+			}
+		},
+		{
+			"id": "tambourine",
+			"name": "Tambourin",
+			"family": "percussion",
+			"parts": [
+				{
+					"fades": 3,
+					"level": 0.7,
+					"band": 1200,
+					"narrow": 1
+				},
+				{
+					"from": 6900,
+					"fades": 16,
+					"level": 0.22
+				},
+				{
+					"from": 8100,
+					"fades": 14,
+					"level": 0.2,
+					"at": 4
+				},
+				{
+					"fades": 14,
+					"level": 0.4,
+					"band": 7400,
+					"narrow": 1.1,
+					"at": 2,
+					"swells": 2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 8,
+						"level": 0.5,
+						"band": 9000,
+						"narrow": 1.2,
+						"at": 22,
+						"swells": 2
+					}
+				],
+				"enter": [
+					{
+						"fades": 18,
+						"level": 0.55,
+						"band": 6700,
+						"narrow": 1.1,
+						"at": 56,
+						"swells": 3
+					},
+					{
+						"from": 7300,
+						"fades": 20,
+						"level": 0.2,
+						"at": 56
+					}
+				]
+			},
+			"gain": 0.77,
+			"gains": {
+				"space": 0.78,
+				"enter": 0.75
 			}
 		},
 		{
@@ -4683,6 +8306,353 @@
 			}
 		},
 		{
+			"id": "floppy",
+			"name": "Lecteur de disquettes",
+			"family": "retro",
+			"parts": [
+				{
+					"fades": 3.5,
+					"level": 0.6,
+					"band": 520,
+					"narrow": 2
+				},
+				{
+					"from": 196,
+					"to": 180,
+					"fades": 11,
+					"level": 0.55,
+					"swells": 1,
+					"wave": "square"
+				},
+				{
+					"fades": 2.5,
+					"level": 0.5,
+					"band": 760,
+					"narrow": 2,
+					"at": 26
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 262,
+						"to": 240,
+						"fades": 9,
+						"level": 0.45,
+						"swells": 1,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 147,
+						"fades": 16,
+						"level": 0.5,
+						"at": 44,
+						"swells": 2,
+						"wave": "square"
+					},
+					{
+						"from": 196,
+						"fades": 16,
+						"level": 0.45,
+						"at": 74,
+						"swells": 2,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 1.25,
+			"gains": {
+				"enter": 0.74
+			}
+		},
+		{
+			"id": "bleep_low",
+			"name": "Console de poche",
+			"family": "retro",
+			"parts": [
+				{
+					"from": 262,
+					"fades": 9,
+					"level": 0.6,
+					"wave": "square"
+				},
+				{
+					"from": 524,
+					"fades": 11,
+					"level": 0.5,
+					"at": 13,
+					"wave": "square"
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 196,
+						"fades": 13,
+						"level": 0.5,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 784,
+						"fades": 14,
+						"level": 0.5,
+						"at": 40,
+						"wave": "square"
+					},
+					{
+						"from": 1047,
+						"fades": 20,
+						"level": 0.45,
+						"at": 62,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 0.62,
+			"gains": {
+				"back": 1.32,
+				"enter": 0.68
+			}
+		},
+		{
+			"id": "slide_projector",
+			"name": "Projecteur de diapositives",
+			"family": "retro",
+			"parts": [
+				{
+					"fades": 2.4,
+					"level": 0.9,
+					"band": 1350,
+					"narrow": 1.3
+				},
+				{
+					"fades": 12,
+					"level": 0.4,
+					"band": 900,
+					"narrow": 1.2,
+					"at": 8,
+					"swells": 6
+				},
+				{
+					"fades": 3,
+					"level": 1,
+					"band": 1800,
+					"narrow": 1.3,
+					"at": 48
+				},
+				{
+					"from": 330,
+					"to": 275,
+					"fades": 8,
+					"level": 0.6,
+					"at": 48
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 3,
+						"level": 0.8,
+						"band": 2300,
+						"narrow": 1.3,
+						"at": 70
+					}
+				],
+				"enter": [
+					{
+						"fades": 14,
+						"level": 0.4,
+						"band": 700,
+						"narrow": 1.2,
+						"at": 62,
+						"swells": 7
+					},
+					{
+						"fades": 3,
+						"level": 0.9,
+						"band": 1450,
+						"narrow": 1.3,
+						"at": 112
+					}
+				]
+			},
+			"gain": 1.25,
+			"gains": {
+				"back": 0.78,
+				"enter": 0.7
+			}
+		},
+		{
+			"id": "telegraph",
+			"name": "Télégraphe",
+			"family": "retro",
+			"parts": [
+				{
+					"fades": 1,
+					"level": 0.8,
+					"band": 2600,
+					"narrow": 1.6
+				},
+				{
+					"from": 690,
+					"fades": 26,
+					"level": 0.6,
+					"at": 3,
+					"swells": 4
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 690,
+						"fades": 8,
+						"level": 0.55,
+						"at": 52,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"from": 690,
+						"fades": 26,
+						"level": 0.55,
+						"at": 76,
+						"swells": 4
+					},
+					{
+						"from": 690,
+						"fades": 34,
+						"level": 0.55,
+						"at": 138,
+						"swells": 4
+					}
+				]
+			},
+			"gain": 0.38
+		},
+		{
+			"id": "radio_tuning",
+			"name": "Vieille radio",
+			"family": "retro",
+			"parts": [
+				{
+					"from": 1250,
+					"to": 820,
+					"fades": 13,
+					"level": 0.4,
+					"swells": 3
+				},
+				{
+					"fades": 18,
+					"level": 0.45,
+					"band": 2100,
+					"narrow": 1.4,
+					"swells": 5
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1600,
+						"to": 2200,
+						"fades": 11,
+						"level": 0.35,
+						"at": 14,
+						"swells": 3
+					}
+				],
+				"enter": [
+					{
+						"from": 700,
+						"to": 1480,
+						"fades": 24,
+						"level": 0.4,
+						"at": 30,
+						"swells": 5
+					},
+					{
+						"fades": 26,
+						"level": 0.4,
+						"band": 1500,
+						"narrow": 1.4,
+						"at": 30,
+						"swells": 8
+					}
+				]
+			},
+			"gain": 0.53,
+			"gains": {
+				"enter": 0.79
+			}
+		},
+		{
+			"id": "cash_register",
+			"name": "Caisse enregistreuse",
+			"family": "retro",
+			"parts": [
+				{
+					"fades": 1.8,
+					"level": 0.9,
+					"band": 1600,
+					"narrow": 1.4
+				},
+				{
+					"from": 420,
+					"to": 350,
+					"fades": 7,
+					"level": 0.6
+				},
+				{
+					"fades": 1.5,
+					"level": 0.5,
+					"band": 2500,
+					"narrow": 1.4,
+					"at": 27
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 1.6,
+						"level": 0.7,
+						"band": 2050,
+						"narrow": 1.4,
+						"at": 45
+					}
+				],
+				"enter": [
+					{
+						"from": 2350,
+						"fades": 55,
+						"level": 0.35,
+						"at": 36
+					},
+					{
+						"from": 3530,
+						"fades": 38,
+						"level": 0.25,
+						"at": 36
+					},
+					{
+						"fades": 9,
+						"level": 0.6,
+						"band": 900,
+						"narrow": 1,
+						"at": 110,
+						"swells": 2
+					}
+				]
+			},
+			"gain": 1.0,
+			"gains": {
+				"enter": 0.58
+			}
+		},
+		{
 			"id": "laser",
 			"name": "Rayon laser",
 			"family": "space",
@@ -4902,6 +8872,229 @@
 			"gain": 0.31
 		},
 		{
+			"id": "teleport",
+			"name": "Téléportation",
+			"family": "space",
+			"parts": [
+				{
+					"from": 520,
+					"to": 1560,
+					"fades": 20,
+					"level": 0.55,
+					"swells": 5
+				},
+				{
+					"from": 530,
+					"to": 1590,
+					"fades": 20,
+					"level": 0.45,
+					"swells": 5
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1500,
+						"to": 430,
+						"fades": 20,
+						"level": 0.5,
+						"swells": 4
+					}
+				],
+				"enter": [
+					{
+						"from": 700,
+						"to": 2800,
+						"fades": 34,
+						"level": 0.5,
+						"at": 30,
+						"swells": 9
+					},
+					{
+						"from": 712,
+						"to": 2850,
+						"fades": 34,
+						"level": 0.4,
+						"at": 30,
+						"swells": 9
+					}
+				]
+			},
+			"gain": 0.45
+		},
+		{
+			"id": "robot",
+			"name": "Petit robot",
+			"family": "space",
+			"parts": [
+				{
+					"from": 740,
+					"fades": 9,
+					"level": 0.4,
+					"swells": 1,
+					"wave": "square"
+				},
+				{
+					"from": 990,
+					"fades": 9,
+					"level": 0.35,
+					"at": 19,
+					"swells": 1,
+					"wave": "square"
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 990,
+						"to": 560,
+						"fades": 15,
+						"level": 0.38,
+						"swells": 1,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 660,
+						"fades": 10,
+						"level": 0.35,
+						"at": 44,
+						"swells": 1,
+						"wave": "square"
+					},
+					{
+						"from": 1180,
+						"to": 880,
+						"fades": 16,
+						"level": 0.35,
+						"at": 66,
+						"swells": 1,
+						"wave": "square"
+					}
+				]
+			},
+			"gain": 0.37
+		},
+		{
+			"id": "force_field",
+			"name": "Champ de force",
+			"family": "space",
+			"parts": [
+				{
+					"from": 188,
+					"to": 176,
+					"fades": 30,
+					"level": 0.7,
+					"swells": 6
+				},
+				{
+					"from": 195,
+					"to": 183,
+					"fades": 30,
+					"level": 0.7,
+					"swells": 6
+				},
+				{
+					"fades": 14,
+					"level": 0.35,
+					"band": 3000,
+					"narrow": 1.3,
+					"swells": 3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 282,
+						"to": 240,
+						"fades": 18,
+						"level": 0.6,
+						"at": 10,
+						"swells": 4
+					},
+					{
+						"from": 290,
+						"to": 248,
+						"fades": 18,
+						"level": 0.5,
+						"at": 10,
+						"swells": 4
+					}
+				],
+				"enter": [
+					{
+						"from": 140,
+						"to": 131,
+						"fades": 44,
+						"level": 0.7,
+						"at": 30,
+						"swells": 9
+					},
+					{
+						"from": 146,
+						"to": 137,
+						"fades": 44,
+						"level": 0.7,
+						"at": 30,
+						"swells": 9
+					}
+				]
+			},
+			"gain": 1.23
+		},
+		{
+			"id": "comet",
+			"name": "Comète",
+			"family": "space",
+			"parts": [
+				{
+					"from": 3300,
+					"to": 1650,
+					"fades": 26,
+					"level": 0.4,
+					"swells": 2
+				},
+				{
+					"fades": 26,
+					"level": 0.28,
+					"band": 4600,
+					"narrow": 0.7,
+					"swells": 6
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 1900,
+						"to": 2900,
+						"fades": 14,
+						"level": 0.4,
+						"swells": 4
+					}
+				],
+				"enter": [
+					{
+						"from": 3900,
+						"to": 1200,
+						"fades": 44,
+						"level": 0.4,
+						"at": 40,
+						"swells": 3
+					},
+					{
+						"fades": 36,
+						"level": 0.25,
+						"band": 3700,
+						"narrow": 0.7,
+						"at": 40,
+						"swells": 9
+					}
+				]
+			},
+			"gain": 0.43
+		},
+		{
 			"id": "pencil",
 			"name": "Crayon sur papier",
 			"family": "discreet",
@@ -5109,6 +9302,144 @@
 			"gain": 1.25,
 			"gains": {
 				"enter": 0.62
+			}
+		},
+		{
+			"id": "fingernail",
+			"name": "Ongle",
+			"family": "discreet",
+			"parts": [
+				{
+					"from": 2150,
+					"to": 2050,
+					"fades": 2,
+					"level": 0.6,
+					"swells": 0.4
+				},
+				{
+					"fades": 1,
+					"level": 0.5,
+					"band": 3300,
+					"narrow": 1.3
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 2700,
+						"to": 2600,
+						"fades": 1.8,
+						"level": 0.5,
+						"at": 14,
+						"swells": 0.4
+					}
+				],
+				"enter": [
+					{
+						"from": 1650,
+						"to": 1580,
+						"fades": 3,
+						"level": 0.6,
+						"at": 16,
+						"swells": 0.4
+					}
+				]
+			},
+			"gain": 1.16,
+			"gains": {
+				"enter": 0.53
+			}
+		},
+		{
+			"id": "heartbeat",
+			"name": "Battement",
+			"family": "discreet",
+			"parts": [
+				{
+					"from": 262,
+					"to": 205,
+					"fades": 12,
+					"level": 1,
+					"swells": 2
+				},
+				{
+					"from": 236,
+					"to": 180,
+					"fades": 11,
+					"level": 0.6,
+					"at": 68,
+					"swells": 2
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"from": 340,
+						"to": 275,
+						"fades": 9,
+						"level": 0.7,
+						"swells": 2
+					}
+				],
+				"enter": [
+					{
+						"from": 215,
+						"to": 165,
+						"fades": 17,
+						"level": 0.8,
+						"at": 130,
+						"swells": 3
+					}
+				]
+			},
+			"gain": 1.25
+		},
+		{
+			"id": "page_corner",
+			"name": "Coin de page",
+			"family": "discreet",
+			"parts": [
+				{
+					"fades": 3,
+					"level": 0.8,
+					"band": 3600,
+					"narrow": 0.8,
+					"swells": 1.5
+				},
+				{
+					"fades": 2,
+					"level": 0.4,
+					"band": 5100,
+					"narrow": 1,
+					"at": 9,
+					"swells": 1
+				}
+			],
+			"adds": {
+				"back": [
+					{
+						"fades": 3,
+						"level": 0.7,
+						"band": 4500,
+						"narrow": 0.9,
+						"at": 18,
+						"swells": 1.5
+					}
+				],
+				"enter": [
+					{
+						"fades": 6,
+						"level": 0.7,
+						"band": 2700,
+						"narrow": 0.8,
+						"at": 24,
+						"swells": 3
+					}
+				]
+			},
+			"gain": 0.92,
+			"gains": {
+				"enter": 0.64
 			}
 		},
 		{
@@ -5832,6 +10163,84 @@
 				"soundSet=mech_brass",
 				"soundVolume=50",
 				"sound_events={\"group_words\":\"whoosh\",\"group_hotstrings\":\"two_clicks\",\"group_alerts\":\"buzz\"}"
+			]
+		},
+		{
+			"id": "kitchen",
+			"name": "Dans la cuisine",
+			"help": "Tasse, bouteille et poêle",
+			"set": [
+				"vibrateForce=45",
+				"vibrate_events={\"all\":\"tick\",\"enter\":\"knock\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_short\"}",
+				"sound=true",
+				"soundSet=cup",
+				"soundVolume=40",
+				"sound_events={\"group_words\":\"cork_pop\",\"group_hotstrings\":\"bell\",\"group_alerts\":\"no_soft\"}"
+			]
+		},
+		{
+			"id": "sewing",
+			"name": "Coin couture",
+			"help": "Aiguilles, ciseaux et fermeture éclair",
+			"set": [
+				"vibrateForce=35",
+				"vibrate_events={\"all\":\"tick\",\"enter\":\"scratch\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_short\"}",
+				"sound=true",
+				"soundSet=knitting",
+				"soundVolume=40",
+				"sound_events={\"group_words\":\"scissors\",\"group_hotstrings\":\"zip\",\"group_alerts\":\"no_soft\"}"
+			]
+		},
+		{
+			"id": "arcade_hall",
+			"name": "Salle de jeux",
+			"help": "Gros boutons, bonus et niveaux",
+			"set": [
+				"vibrateForce=65",
+				"vibrate_events={\"all\":\"click\",\"space\":\"thud\",\"enter\":\"roll\",\"group_words\":\"three_up\",\"group_alerts\":\"three_down\"}",
+				"sound=true",
+				"soundSet=mech_arcade",
+				"soundVolume=45",
+				"sound_events={\"layer_changed\":\"layer_up\",\"group_words\":\"prize\",\"group_hotstrings\":\"fanfare\",\"group_alerts\":\"buzz\"}"
+			]
+		},
+		{
+			"id": "jazz",
+			"name": "Club de jazz",
+			"help": "Contrebasse, claquement de doigts et balais",
+			"set": [
+				"vibrateForce=45",
+				"vibrate_events={\"all\":\"tick\",\"enter\":\"waltz\",\"group_words\":\"gallop\",\"group_alerts\":\"two_short\"}",
+				"sound=true",
+				"soundSet=bass",
+				"soundVolume=55",
+				"sound_events={\"group_words\":\"finger_snap\",\"group_hotstrings\":\"finger_snap\",\"group_alerts\":\"no_soft\"}"
+			]
+		},
+		{
+			"id": "mountain_night",
+			"name": "Nuit en montagne",
+			"help": "Ruisseau, chouette et orage au loin",
+			"set": [
+				"vibrateForce=40",
+				"vibrate_events={\"all\":\"tick\",\"enter\":\"wave\",\"group_words\":\"echo\",\"group_alerts\":\"two_short\"}",
+				"sound=true",
+				"soundSet=stream",
+				"soundVolume=45",
+				"sound_events={\"group_words\":\"cricket\",\"group_hotstrings\":\"owl\",\"group_alerts\":\"thunder\"}"
+			]
+		},
+		{
+			"id": "newsroom",
+			"name": "Salle de rédaction",
+			"help": "Machine de bureau, télégraphe et presse",
+			"set": [
+				"vibrateForce=55",
+				"vibrate_events={\"all\":\"tick\",\"enter\":\"stamp\",\"group_words\":\"two_ticks\",\"group_alerts\":\"two_long\"}",
+				"sound=true",
+				"soundSet=type_heavy",
+				"soundVolume=45",
+				"sound_events={\"group_words\":\"telegraph\",\"group_hotstrings\":\"press\",\"group_alerts\":\"buzz\"}"
 			]
 		}
 	]

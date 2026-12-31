@@ -156,7 +156,7 @@ public class FeelRowsTest extends Options {
 		press("Son");
 		Assert.assertEquals("for an event, the signals too", Shared.Feedback.VOICES_ID.length, shown());
 		EditText search = find(window(), EditText.class, Shared.Texts.FEEDBACK_SEARCH);
-		search.setText("piàno");
+		search.setText("cèlesta");
 		Assert.assertEquals(1, shown());
 		search.setText("percussions");
 		int family = 0;
