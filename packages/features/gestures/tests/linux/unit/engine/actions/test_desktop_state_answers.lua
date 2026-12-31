@@ -232,7 +232,7 @@ helpers.describe("linux voice (desktop-state-answers)", function()
 	helpers.it("holds its lock in the driver's session folder", function()
 		with_state(function(State)
 			local _, dir = run_with_stubs(State.speech_command("text"), { ["spd-say"] = "" })
-			local folder = require("core.fs.engine.app_dirs").linux.folder_name
+			local folder = require("core.fs._generated.app_dirs").linux.folder_name
 			local lock = require("luv").fs_stat(dir .. "/" .. folder .. "/speech.lock")
 			os.execute("rm -rf '" .. dir .. "'")
 			helpers.assert_true(lock ~= nil)

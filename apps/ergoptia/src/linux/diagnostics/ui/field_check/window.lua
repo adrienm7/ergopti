@@ -46,7 +46,7 @@ local function native(spec)
 		notify = function(message) return require("platform.focus.application_notifier").send(message, { level = "info" }) end,
 		--- Shows the report; returns true when the user asked to copy it.
 		dialog = function(title, text, copy_label, close_label)
-			local command = require("core.ui.ui.native_dialog").command() .. " --question --no-markup --title=" .. Shell.quote(require("core.ui.engine.window_titles").compose(title))
+			local command = require("core.ui.ui.native_dialog").command() .. " --question --no-markup --title=" .. Shell.quote(require("core.ui._generated.window_titles").compose(title))
 				.. " --text=" .. Shell.quote(text)
 				.. " --ok-label=" .. Shell.quote(copy_label)
 				.. " --cancel-label=" .. Shell.quote(close_label)

@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local with_changelog = require("tests.support.changelog_fixture").with_changelog
 
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP = require("core.text._generated.repo_paths").products["app.file_stem"]
 
 local M = {}
 

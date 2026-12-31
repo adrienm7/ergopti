@@ -140,7 +140,7 @@ local function with_mode_fixture(options, callback)
 		local logger = helpers.make_logger_stub()
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = options.platform or "hs",
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.text.engine.json").decode, i18n = i18n, logger = logger,
 		}))
 		local root = renderer.get_root()
@@ -846,7 +846,7 @@ helpers.describe("Gestures: the Infos row opens the explanation in a dialog", fu
 				helpers.assert_eq(#alerts, 1, "one click opens one alert")
 				-- Titled after macOS's own gestures, behind the product name, not the
 				-- « Gestes » notification title; each text is split into paragraphs.
-				helpers.assert_eq(alerts[1][1], require("core.ui.engine.window_titles").compose(
+				helpers.assert_eq(alerts[1][1], require("core.ui._generated.window_titles").compose(
 					text("menu.gestures.info_title_macos")))
 				for _, key in ipairs({ "menu.gestures.recommended_note", "menu.gestures.recommended_reason_macos",
 					"menu.gestures.recommended_reason_macos_two_fingers" }) do

@@ -25,10 +25,10 @@ helpers.describe("owned runtime uninstall: scope", function()
 		-- The worker names its job labels through the generated identifier enum;
 		-- compare the values that enum holds with the Lua owner's declaration.
 		local identifiers = IsolationSyntax.generated_swift_identifiers(
-			assert(SourceFile.read(launcher .. "Identifiers.generated.swift")))
+			assert(SourceFile.read(launcher .. "_generated/Identifiers.generated.swift")))
 		local source = IsolationSyntax.fold_generated_identifiers(
 			assert(SourceFile.read(launcher .. "UninstallWorker.swift")), identifiers)
-		local AppDirs = require("core.fs.engine.app_dirs")
+		local AppDirs = require("core.fs._generated.app_dirs")
 		helpers.assert_eq(owned.RUNTIME_DIR, "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name .. "/Runtime")
 		helpers.assert_true(source:find('runtimeDirectory = "/Library/Application Support/\\(kOwnedRuntimeSystemFolderName)/Runtime"', 1, true) ~= nil)
 		helpers.assert_true(source:find('("' .. owned.CORE_LABEL .. '", "' .. owned.CORE_JOB_FILE .. '")', 1, true) ~= nil)
@@ -67,7 +67,7 @@ helpers.describe("owned runtime uninstall: scope", function()
 		local owned = require("keyboard.adapters.karabiner.ke_paths").OWNED
 		local source = assert(SourceFile.read(helpers.driver_root() .. "/launcher/Sources/ErgoptiPlus/UninstallWorker.swift"))
 		local folder = assert(owned.RUNTIME_DIR:match("^(.+)/Runtime$"), "the runtime directory sits in the owned folder")
-		local AppDirs = require("core.fs.engine.app_dirs")
+		local AppDirs = require("core.fs._generated.app_dirs")
 		helpers.assert_eq(folder, "/Library/Application Support/" .. AppDirs.owned_runtime.macos_system_folder_name)
 		helpers.assert_true(source:find('ownedFolder = "/Library/Application Support/\\(kOwnedRuntimeSystemFolderName)"', 1, true) ~= nil)
 	end)

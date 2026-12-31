@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.injector_a_world")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local STALE = Errors.PROGRAMMABLE_PUBLICATION_STALE
 --- An application that takes only pastes.

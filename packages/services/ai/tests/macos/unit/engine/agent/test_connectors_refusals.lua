@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 local LogFixture = require("tests.support.ai.agt_log_fixture")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local MODULES = {
 	"ai.engine.agent.connectors", "core.process.adapters.shell_runner",

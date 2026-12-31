@@ -47,7 +47,7 @@ function check(name, body) {
 }
 
 check('the generated Lua and AutoHotkey data carry every declared rule', () => {
-	const lua = fs.readFileSync(appPath('common/core/logger/engine/log_export_data.lua'), 'utf8');
+	const lua = fs.readFileSync(appPath('common/core/logger/_generated/log_export_data.lua'), 'utf8');
 	const ahk = fs.readFileSync(appPath('windows/_generated/log_export_data.ahk'), 'utf8');
 	assert(lua.includes(`days = ${data.archive.days},`), 'Lua days');
 	assert(ahk.includes(`"days", ${data.archive.days},`), 'AHK days');

@@ -15,8 +15,8 @@
 
 local M = {}
 
-local COMMAND = require("settings.engine.keys").COMMAND
-local ConfigKeys = require("settings.engine.keys")
+local COMMAND = require("settings._generated.keys").COMMAND
+local ConfigKeys = require("settings._generated.keys")
 local Manifest = require("menu.engine.manifest_reader")
 local Ports = require("clipboard.engine.ports")
 local Tables = require("core.text.engine.table_util")

@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 
-local MODULES = { "core.ui.adapters.file_panel", "core.logger.engine.logger", "core.ui.engine.window_titles", "hs" }
+local MODULES = { "core.ui.adapters.file_panel", "core.logger.engine.logger", "core.ui._generated.window_titles", "hs" }
 
 local function with_panel(body)
 	helpers.with_fresh_modules(MODULES, function()
@@ -18,7 +18,7 @@ local function with_panel(body)
 			f.modal = f.modal + 1
 			return fn(script)
 		end }
-		package.loaded["core.ui.engine.window_titles"] = { compose = function(title) return "T " .. title end }
+		package.loaded["core.ui._generated.window_titles"] = { compose = function(title) return "T " .. title end }
 		local previous = rawget(_G, "hs")
 		_G.hs = { osascript = { applescript = function(script)
 			f.scripts[#f.scripts + 1] = script

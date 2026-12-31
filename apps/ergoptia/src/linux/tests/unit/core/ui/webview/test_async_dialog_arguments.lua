@@ -15,7 +15,7 @@ local NativeDialog = require("core.ui.ui.native_dialog")
 local Logger = require("core.logger.engine.shim")
 local PrivateFile = require("core.fs.engine.private_file")
 local Paths = require("settings.engine.paths")
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 local TITLE = "--title=" .. WindowTitles.compose("Caption")
 

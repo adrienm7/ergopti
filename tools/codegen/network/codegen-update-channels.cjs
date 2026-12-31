@@ -42,7 +42,7 @@ const SWIFT_OUTPUT = appPath(
 	'launcher',
 	'Sources',
 	'ErgoptiPlus',
-	'UpdateChannels.generated.swift'
+	'_generated/UpdateChannels.generated.swift'
 );
 const RUN_HINT = 'npm run codegen:update-channels';
 
@@ -164,7 +164,7 @@ function emitSwift(registry) {
 		(channel) => `\t${swiftStr(channel.id)}: ${swiftStr(channel.sparkle_feed)},`
 	);
 	return (
-		'// Sources/ErgoptiPlus/UpdateChannels.generated.swift\n' +
+		'// Sources/ErgoptiPlus/_generated/UpdateChannels.generated.swift\n' +
 		'// AUTO-GENERATED from common/updater/data/channels.json.\n' +
 		`// DO NOT EDIT BY HAND -- run \`${RUN_HINT}\` to refresh.\n` +
 		'\n' +

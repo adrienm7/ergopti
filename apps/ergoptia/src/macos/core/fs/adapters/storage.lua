@@ -23,7 +23,7 @@ local json = require("core.text.engine.json")
 
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local _owned_writer = nil
 

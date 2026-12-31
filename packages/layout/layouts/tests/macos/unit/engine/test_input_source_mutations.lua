@@ -17,7 +17,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.layouts.input_source_world")
 
 -- The shown name of the « plus » layout, from the products manifest.
-local PLUS = require("core.text.engine.repo_paths").products["layout.display_plus"]
+local PLUS = require("core.text._generated.repo_paths").products["layout.display_plus"]
 
 local LEGACY = "com.apple.keylayout.ergopti.plus"
 

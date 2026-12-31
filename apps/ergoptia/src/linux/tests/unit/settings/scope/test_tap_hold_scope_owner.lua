@@ -450,7 +450,7 @@ helpers.describe("tap-hold scope: the menu's door (scope-owner)", function()
 		helpers.assert_eq({ w.Scope.apply("other") }, { false, "invalid tap-hold scope mode" })
 		helpers.assert_eq(w.spec, nil)
 		helpers.assert_eq({ w.Scope.apply("clear") }, { true })
-		helpers.assert_eq(w.group, require("settings.engine.keys").KEY.TAP_HOLDS)
+		helpers.assert_eq(w.group, require("settings._generated.keys").KEY.TAP_HOLDS)
 		helpers.assert_eq(w.logs, { "start tap_hold.engine.scope Tap-hold scope clear started.",
 			"success tap_hold.engine.scope Tap-hold scope clear completed." })
 		w.logs, w.apply_answer, w.apply_detail = {}, false, "no"

@@ -159,7 +159,7 @@ helpers.describe("shared Tap-Hold guidance independent locale/platform projectio
 			local strings = read("core/i18n/data/locales/" .. code .. ".json")
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-					manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = Json.decode, i18n = { get = function(key) return assert(strings[key]) end,
 						section = function(key) return assert(strings[key]) end },
 					logger = { error = function() end, warn = function() end, debug = function() end } }))

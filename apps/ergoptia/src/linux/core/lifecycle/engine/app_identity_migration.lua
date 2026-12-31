@@ -27,7 +27,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "core.lifecycle.engine.app_identity_migration"
 

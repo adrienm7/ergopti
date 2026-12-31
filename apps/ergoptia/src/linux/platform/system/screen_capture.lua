@@ -26,7 +26,7 @@
 
 local M = {}
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local SystemCommands = require("core.process.engine.system_commands")

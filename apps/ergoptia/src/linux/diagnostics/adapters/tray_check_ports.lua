@@ -87,7 +87,7 @@ local function expectations()
 	local TrayHints = require("menu.engine.tray_shortcut_hints")
 	local ShortcutHint = require("menu.ui.builder.shortcut_hint")
 	local ScriptChords = require("shortcuts.engine.script_chords")
-	local ConfigKeys = require("settings.engine.keys")
+	local ConfigKeys = require("settings._generated.keys")
 	local top = Manifest.get_array("top_level")
 	local function script_row(id)
 		local base = caption(top, id, t)
@@ -103,7 +103,7 @@ local function expectations()
 	local logs_header = "menu.debug.header_logs"
 	local LevelSetting = require("core.logger.engine.level_setting")
 	local log_entry = require("menu.engine.manifest_reader").find_entry_by_path(
-		require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL)
+		require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL)
 	local dot = nil
 	for _, item in ipairs(top) do
 		if item.id == "llm" and type(item.health_dot) == "table" then dot = item.health_dot.unreachable end

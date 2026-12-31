@@ -43,8 +43,8 @@ local function with_uninstall(body)
 			path = function(name) return "/bin-x/" .. name end,
 			has = function(name) return name == "setsid" and world.has_setsid end,
 		},
-		["core.ui.engine.window_titles"] = { compose = function(title) return "W:" .. title end },
-		["core.fs.engine.app_dirs"] = { linux = { folder_name = "ergo" }, migration = { former_linux = { "old1", "old2" } } },
+		["core.ui._generated.window_titles"] = { compose = function(title) return "W:" .. title end },
+		["core.fs._generated.app_dirs"] = { linux = { folder_name = "ergo" }, migration = { former_linux = { "old1", "old2" } } },
 		["ai.engine.settings.api_token_store"] = { APPLICATION_ATTRIBUTES = { "application", "ergo-secret" } },
 		["core.fs.engine.paths"] = { driver_root = function() return ROOT end },
 	}, function() body(helpers.fresh_module("menu.ui.transactions.uninstall"), world) end)

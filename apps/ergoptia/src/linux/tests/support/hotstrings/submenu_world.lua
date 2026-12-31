@@ -86,7 +86,7 @@ local function renderer(world, i18n, log)
 	local json = require("core.text.engine.json")
 	return assert(require("menu.engine.renderer").new({
 		platform = "linux",
-		manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 		json_decode = function(text)
 			shipped = shipped or json.decode(text)
 			local root = copy(shipped)

@@ -31,7 +31,7 @@ const SOURCE = `${SHARED}/updater/data/channels.json`;
 const MATCHER = `${SHARED}/ui/update_channels.js`;
 const PAGE = `${SHARED}/ui/_generated/update_channel_registry.js`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/update_channels.ahk`;
-const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/UpdateChannels.generated.swift`;
+const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/_generated/UpdateChannels.generated.swift`;
 
 const channel = (id, extra) => ({
 	id,
@@ -117,7 +117,7 @@ const AHK_HEADER = [
 	''
 ].join('\n');
 const SWIFT_HEADER = [
-	`// Sources/${PRODUCTS.products.app.former[0].file_stem}/UpdateChannels.generated.swift`,
+	`// Sources/${PRODUCTS.products.app.former[0].file_stem}/_generated/UpdateChannels.generated.swift`,
 	'// AUTO-GENERATED from common/updater/data/channels.json.',
 	'// DO NOT EDIT BY HAND -- run `npm run codegen:update-channels` to refresh.',
 	'',

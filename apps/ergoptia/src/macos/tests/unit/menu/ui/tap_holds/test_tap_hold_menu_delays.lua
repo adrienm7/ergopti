@@ -41,7 +41,7 @@ end
 
 --- The window title the dialog gets.
 local function titled(title)
-	return require("core.ui.engine.window_titles").compose(title)
+	return require("core.ui._generated.window_titles").compose(title)
 end
 
 helpers.describe("the delay captions", function()
@@ -158,7 +158,7 @@ helpers.describe("a blank delay answer", function()
 	helpers.it("takes a blank answer as the default delay", function()
 		run(function(world)
 			local manifest = require("menu.engine.manifest_reader")
-			local keys = require("settings.engine.keys").KEY
+			local keys = require("settings._generated.keys").KEY
 			world.answer = ""
 			local rows = typed_rows(world)
 			rows.hold.fn(); rows.sticky.fn(); rows.together.fn()

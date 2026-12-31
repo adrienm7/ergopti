@@ -16,7 +16,7 @@
 --- 3. PURE Lua (LuaJIT and 5.4): no driver imports, no io, no OS calls.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local M = {}
 
 local NAME_PATTERN = "^[A-Za-z0-9._-]+$"
@@ -64,6 +64,6 @@ function M.document_url(owner, repo, identity, document)
 end
 
 -- The document that lists every host the application contacts.
-M.NETWORK_DOCUMENT = require("core.text.engine.repo_paths").ids.docs .. "/network-connections.md"
+M.NETWORK_DOCUMENT = require("core.text._generated.repo_paths").ids.docs .. "/network-connections.md"
 
 return M

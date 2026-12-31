@@ -20,7 +20,7 @@ const { sandbox } = require('../helpers/script-tree-lua.cjs');
 
 const SCRIPT = 'network/codegen-managed-bootstrap.cjs';
 const SHARED = repoPath('{ergoptia.shared}');
-const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/ManagedBootstrapPolicy.generated.swift`;
+const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/_generated/ManagedBootstrapPolicy.generated.swift`;
 const GO = `${SHARED}/core/network/native/go/native_http`;
 const INPUTS = {
 	bootstrap: `${SHARED}/ai/data/managed_ollama_bootstrap.json`,

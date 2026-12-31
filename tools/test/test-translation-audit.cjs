@@ -95,7 +95,7 @@ function plantCheckout(catalogueExtra = {}, baseline = []) {
 		'<p data-i18n="s.html" data-i18n-title="s.title" data-i18n-placeholder="s.placeholder">'
 	);
 	plant(
-		shared('menu/data/menu_manifest.json'),
+		shared('menu/_generated/menu_manifest.json'),
 		json({ rows: [null, 1, { i18n: 'manifest.key' }] })
 	);
 	plant(
@@ -223,7 +223,7 @@ try {
 		[app('macos', 'b.lua'), 'tr("absent.mac")']
 	];
 	for (const [file, text] of [...missing, ...others]) plant(file, text);
-	plant(shared('menu/data/menu_manifest.json'), json([{ deep: { i18n: 'absent.menu' } }]));
+	plant(shared('menu/_generated/menu_manifest.json'), json([{ deep: { i18n: 'absent.menu' } }]));
 	plant(
 		shared('updater/data/defaults.json'),
 		json({
@@ -245,7 +245,7 @@ try {
 			'  - absent.html referenced in:',
 			`      ${relative(others[0][0])}`,
 			'  - absent.menu referenced in:',
-			`      ${relative(shared('menu/data/menu_manifest.json')).split(path.sep).join('/')}`,
+			`      ${relative(shared('menu/_generated/menu_manifest.json')).split(path.sep).join('/')}`,
 			'  - menu.about.frequency.monthly referenced in:',
 			'      Dynamic key check',
 			// The manifest no longer names its key, so it has become unused.

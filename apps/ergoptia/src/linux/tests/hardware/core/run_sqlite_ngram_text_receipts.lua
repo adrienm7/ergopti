@@ -17,7 +17,7 @@ end
 require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 assert(uv.fs_mkdir(root .. "/config", 448))
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name -- the application's XDG folder
 assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())

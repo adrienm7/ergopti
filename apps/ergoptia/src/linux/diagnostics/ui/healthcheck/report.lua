@@ -212,7 +212,7 @@ function M.deliver_without_window(info, overrides)
 	local I18n = require("core.i18n.engine.i18n")
 	local component = type(info) == "table" and info.component or nil
 	-- The diagnostics window's own name titles the page and the notice
-	local title = I18n.get(require("core.ui.engine.window_titles").key_for_app("healthcheck"))
+	local title = I18n.get(require("core.ui._generated.window_titles").key_for_app("healthcheck"))
 	return ReportPage.deliver({
 		logger = Logger, log = LOG, title = title, lead = I18n.get("healthcheck.file_fallback.lead"),
 		locale = type(info) == "table" and type(info.locale) == "string" and info.locale or I18n.get_locale(),

@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.prediction_engine_runtime_fixture")
 local AppProfileOverrides = require("ai.engine.policy.app_profile_overrides")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local WHILE_TOOLTIP = ConfigKeys.COMMAND.LLM_WHILE_HOTSTRING_TOOLTIP
 local ON_WORD_END = ConfigKeys.COMMAND.LLM_INSTANT_ON_WORD_END

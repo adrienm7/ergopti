@@ -12,7 +12,7 @@
 --- ==============================================================================
 
 -- The application folder names, from the generated app_dirs table.
-local XDG_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local XDG_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 

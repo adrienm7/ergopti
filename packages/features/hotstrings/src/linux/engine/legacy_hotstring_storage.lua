@@ -38,7 +38,7 @@ local Codec = require("core.text.engine.toml_codec")
 local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
 local NativePath = require("core.fs.engine.native_path")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.legacy_hotstring_storage"

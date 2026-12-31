@@ -13,7 +13,7 @@ local FileHead = require("core.fs.engine.file_head")
 local WholeFile = require("core.fs.engine.whole_file")
 local SharedJson = require("core.fs.engine.shared_json")
 local AppFolderName = require("core.fs.engine.app_folder_name")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 --- Runs body with a scratch file holding `content`.
 local function with_file(content, body)

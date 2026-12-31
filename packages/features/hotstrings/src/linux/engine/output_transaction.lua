@@ -25,7 +25,7 @@
 
 local M = {}
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local ModifierBroker = require("platform.input.modifier_broker")
 
 local VALUE_UP = 0

@@ -23,7 +23,7 @@
 local M = {}
 
 local Aes = require("core.network.engine.openssl_cipher")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local TokenStore = require("ai.engine.settings.api_token_store")
 local Timings = require("core.timing.engine.timings")
 

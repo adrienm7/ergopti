@@ -31,7 +31,7 @@ helpers.describe("hotstrings scope: restoring a capture", function()
 			for key, value in pairs(SCALARS) do helpers.assert_eq(world.state[key], value, key) end
 			local published = world.keymap.published.set_dictionary_settings
 			helpers.assert_eq(published.languages, { "fr" })
-			local Keys = require("settings.engine.keys").LEAF
+			local Keys = require("settings._generated.keys").LEAF
 			helpers.assert_eq({ published.correct, published.correct_send, published.learn_times, published[Keys.COMPLETION],
 				published[Keys.DISABLED_APPS] }, { "auto", false, 3, true, { "app" } })
 		end)

@@ -219,7 +219,7 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 
 	; ── Settings rows ────────────────────────────────────────────────────────
 	; Row ORDER and the disabled-when-off POLICY come from the shared menu manifest
-	; (common/menu/data/menu_manifest.json, key llm_menu), so the Windows and
+	; (common/menu/_generated/menu_manifest.json, key llm_menu), so the Windows and
 	; macOS IA menus can never drift again (a graying mismatch between them was the
 	; bug this prevents).
 	; The per-row native label + submenu builder are dispatched by id inside
@@ -450,7 +450,7 @@ LLM_Menu_Build() {
 
 /**
  * Returns the ordered settings-row list for this platform from the shared menu
- * manifest (common/menu/data/menu_manifest.json, key ``llm_menu``) — the
+ * manifest (common/menu/_generated/menu_manifest.json, key ``llm_menu``) — the
  * SINGLE SOURCE OF TRUTH shared with the macOS renderer so the two IA menus can
  * never drift in row order or graying policy. Cached after the first read (the
  * manifest is static for the session).

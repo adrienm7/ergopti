@@ -19,7 +19,7 @@ local function export(world)
 	local logger, lines = Tagged.new()
 	Doubles.with({
 		["core.logger.engine.shim"] = logger,
-		["core.fs.engine.app_dirs"] = { crash_reports_dir = "crash" },
+		["core.fs._generated.app_dirs"] = { crash_reports_dir = "crash" },
 		["core.fs.engine.native_directory"] = { entries = function(dir)
 			if world.listing then return world.listing(dir) end
 			return {}

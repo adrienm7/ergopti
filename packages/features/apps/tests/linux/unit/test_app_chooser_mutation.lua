@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local with_modules = require("tests.support.apps.module_overrides").with
 local GioWorker = require("tests.support.apps.gio_worker_harness")
 local Chooser = require("apps.ui.chooser")
-local APP = require("core.text.engine.identifiers").product_names.app
+local APP = require("core.text._generated.identifiers").product_names.app
 
 local RESOLUTION = "apps.ui.desktop_application_resolution"
 local WORKER = "apps.ui.desktop_application_resolution_worker"

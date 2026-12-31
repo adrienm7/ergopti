@@ -41,7 +41,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd -P)"
 # The external hosts are declared once in common/core/text/data/identifiers.json.
 # shellcheck source=/dev/null
-. "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+. "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/text/_generated/identifiers.sh"
 BUILD_ROOT="$PROJECT_ROOT/build/linux"
 SELF="${P_TOOLS_BUILD}/linux/appimage/appimage-oldest-lts.sh"
 SMOKE_USER="catalogue"

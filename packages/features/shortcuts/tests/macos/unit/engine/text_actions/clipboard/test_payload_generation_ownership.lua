@@ -45,7 +45,7 @@ local function with_text(kind, callback)
 	helpers.with_stub_scope({
 		"shortcuts.engine.actions.text", "shortcuts.engine.actions.text_continuation",
 		"shortcuts.engine.actions.text_dispatch", "shortcuts.engine.actions.text_transform_grace",
-		"core.text.engine.unicode_case", "core.text.engine.unicode_case.data", "hotstrings.engine.expander.utils",
+		"core.text.engine.unicode_case", "core.text._generated.unicode_case_data", "hotstrings.engine.expander.utils",
 	}, function()
 		with_sender(function(f)
 			Destination.install()

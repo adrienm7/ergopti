@@ -63,7 +63,7 @@ _JsonDecodeFast_AssertSame(Text, Label) {
 
 _JsonDecodeFast_ShippedDocuments() {
 	global _SharedDir
-	Paths := [_SharedDir . "\menu\data\menu_manifest.json", _SharedDir . "\ai\data\api_providers.json"]
+	Paths := [_SharedDir . "\menu\_generated\menu_manifest.json", _SharedDir . "\ai\data\api_providers.json"]
 	for Path in Paths {
 		AssertTrue(FileExist(Path) != "", "the shipped document must exist: " . Path)
 		_JsonDecodeFast_AssertSame(FileRead(Path, "UTF-8"), Path)

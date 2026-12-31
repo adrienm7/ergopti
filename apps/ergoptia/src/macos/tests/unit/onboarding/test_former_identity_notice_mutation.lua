@@ -93,7 +93,7 @@ end
 local function rename_failure_notices()
 helpers.it("a refused rename names the path, the new name and the reason as a warning", function()
 	with_notice(function(Notice, h)
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		h.settings[Notice.RENAME_FAILURE_KEY] = "read only"
 		h.path = "/X/Old.app"
 		helpers.assert_eq(Notice.run_rename_failure(h.deps), true)
@@ -109,7 +109,7 @@ end)
 
 helpers.it("falls back to the former bundle name when the path is unreadable", function()
 	with_notice(function(Notice, h)
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		h.settings[Notice.RENAME_FAILURE_KEY] = "denied"
 		Notice.run_rename_failure(h.deps)
 		helpers.assert_eq(h.lines[1], "error|" .. TAG .. "|The app kept its former name "

@@ -148,7 +148,7 @@ end
 --- @param owners table { install, start, delete_selected, uninstall, installed } functions.
 --- @return table commands, table getters
 function M.handlers(owners)
-	local COMMAND = require("settings.engine.keys").COMMAND
+	local COMMAND = require("settings._generated.keys").COMMAND
 	return {
 		[COMMAND.LLM_OLLAMA_INSTALL] = owners.install,
 		[COMMAND.LLM_OLLAMA_START] = owners.start,

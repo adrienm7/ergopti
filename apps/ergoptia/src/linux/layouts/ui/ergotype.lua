@@ -29,7 +29,7 @@ local ManagerBridge = require("layouts.engine.manager_bridge")
 local LOG = "bridge.ergotype"
 
 -- The page's directory under common/ui, which is its app name.
-local APP_NAME = require("core.ui.engine.window_titles").APP.ERGOTYPE
+local APP_NAME = require("core.ui._generated.window_titles").APP.ERGOTYPE
 
 local M = { bridge_name = APP_NAME .. "_bridge" }
 

@@ -28,7 +28,7 @@ PROVENANCE_SHA256 = "0e354e63b8eb2fc97c6c1dc8b4e0c58cab70b8c7f58f6c8f965b1359f1b
 INPUTS = {
     rel(
         "tools.build", "core_sdk/operational_core_source.py"
-    ): "8f75d8dc071f100dcde1e5d1db7c93d424092b4f91ed9e78fc502fdaabcc016a",
+    ): "7d9aab6fb1d77f2dabeca39dc838a164809f2957394e3cf3764a2f8c7d1a379d",
     rel(
         "tools.build", "core_sdk/installed_cli_frontend.py"
     ): "2196da7a6681dd7b89ba2a6da3f2c819389b4d9b02f133b1db22648e3fbd2b58",

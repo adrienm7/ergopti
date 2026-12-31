@@ -16,7 +16,7 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 -- The running bundle kept its former file name.
 local FORMER = "/Applications/" .. Identifiers.macos_former.bundle
 local NAME = Identifiers.app.display_name

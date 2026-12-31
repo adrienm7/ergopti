@@ -63,7 +63,7 @@ local Focus = require("platform.focus.compositor_focus")
 M.INFO_INTERFACE = "zcosmic_toplevel_info_v1"
 M.HANDLE_INTERFACE = "zcosmic_toplevel_handle_v1"
 -- Version 2's window list (ext-foreign-toplevel-list-v1, wayland-protocols).
-local LinuxDesktop = require("core.text.engine.identifiers").linux_desktop
+local LinuxDesktop = require("core.text._generated.identifiers").linux_desktop
 M.LIST_INTERFACE = LinuxDesktop.wayland_toplevel_list
 M.FOREIGN_HANDLE_INTERFACE = LinuxDesktop.wayland_toplevel_handle
 M.INFO_VERSION_V1 = 1

@@ -31,7 +31,7 @@ local ConfigPaths = require("settings.engine.paths")
 local Shell     = require("core.process.adapters.shell_runner")
 local Model     = require("metrics.engine.wpm_widget_model")
 local Widget    = require("metrics.ui.wpm.widget")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "metrics.ui.wpm.tray_readout"

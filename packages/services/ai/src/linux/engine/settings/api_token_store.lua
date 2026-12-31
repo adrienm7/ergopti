@@ -44,7 +44,7 @@ local M = {}
 
 local Logger      = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "ai.engine.settings.api_token_store"
@@ -424,7 +424,7 @@ local function run_async(program, args, env, timeout_ms, callback)
 	}, function(result)
 		if type(result) ~= "table" then callback(nil, "", "", "no process result") return end
 		local reason = result.error
-		if reason == require("diagnostics.engine.adapter_errors").PROCESS_EXITED_UNSUCCESSFULLY then reason = nil end
+		if reason == require("diagnostics._generated.adapter_errors").PROCESS_EXITED_UNSUCCESSFULLY then reason = nil end
 		callback(reason == nil and result.exit_code or nil, result.stdout or "", result.stderr or "", reason)
 	end)
 	if not called or type(operation) ~= "table" then

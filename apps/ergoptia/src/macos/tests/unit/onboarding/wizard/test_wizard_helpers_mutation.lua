@@ -196,7 +196,7 @@ local function onboarding_number_row_order_cases_1()
 
 	helpers.it("reads the order a batch writes", function()
 		with_wizard(function(wizard)
-			local leaf = require("settings.engine.keys").LEAF.DIRECT_ACCESS_DIGITS
+			local leaf = require("settings._generated.keys").LEAF.DIRECT_ACCESS_DIGITS
 			local row = { section = "layout", key = leaf, value = "digits" }
 			helpers.assert_eq(wizard._number_row_order_written({ { section = "a", key = "b", value = "c" }, row }),
 				"digits")

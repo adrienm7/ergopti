@@ -201,10 +201,13 @@ for (const retired of RETIRED_IDS) {
 // three filters are asserted here — they are the ones that decide whether a
 // keystroke is recorded at all. The driver names each key through the generated
 // constant table, so the constant must be the one that table maps to the key.
-const configKeys = fs.readFileSync(repoAbs('ergoptia.shared', 'settings/engine/keys.lua'), 'utf8');
+const configKeys = fs.readFileSync(
+	repoAbs('ergoptia.shared', 'settings/_generated/keys.lua'),
+	'utf8'
+);
 const keyConstantsBound =
 	hsKeystats !== null &&
-	/^local ConfigKeys = require\("settings.engine.keys"\)$/m.test(hsKeystats) &&
+	/^local ConfigKeys = require\("settings._generated.keys"\)$/m.test(hsKeystats) &&
 	/^local KEY, LEAF = ConfigKeys\.KEY, ConfigKeys\.LEAF$/m.test(hsKeystats);
 for (const id of [
 	'private_filter_enabled',

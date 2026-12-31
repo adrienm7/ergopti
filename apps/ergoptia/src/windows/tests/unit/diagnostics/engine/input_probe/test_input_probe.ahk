@@ -191,7 +191,7 @@ _IPT_EnglishStrings() {
 }
 
 _IPT_MenuRows() {
-	Root := JsonParse(FileRead(_SharedDir . "\menu\data\menu_manifest.json", "UTF-8"))
+	Root := JsonParse(FileRead(_SharedDir . "\menu\_generated\menu_manifest.json", "UTF-8"))
 	Rows := Map()
 	for Row in Root["debug_tests_menu"] {
 		if Row.Has("id")

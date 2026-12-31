@@ -145,7 +145,7 @@ helpers.describe("gestures menu: information dialog", function()
 		menu(nil, function(f, click)
 			f.reply = "button.ok"
 			helpers.assert_eq(click(INFO), true)
-			local title = require("core.ui.engine.window_titles").compose("menu.gestures.info_title_macos")
+			local title = require("core.ui._generated.window_titles").compose("menu.gestures.info_title_macos")
 			helpers.assert_eq(f.dialogs, { { title, body, "button.ok", "menu.gestures.system_settings", "informational" } })
 			helpers.assert_eq(#F.calls(f, "open_system_gestures"), 0)
 		end)

@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 local Spawned = require("tests.lua.platform.spawned_script")
 
 local driver = helpers.driver_root()

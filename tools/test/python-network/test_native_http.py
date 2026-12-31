@@ -24,7 +24,7 @@ from checkout import ROOT, repo, shared  # noqa: E402
 
 native = native_wire.adapter("native_http")
 URL = "https://host.example/é?q=1"
-IDENTIFIERS = native_wire.load("tested_identifiers", shared("core/text/data/identifiers.py"))
+IDENTIFIERS = native_wire.load("tested_identifiers", shared("core/text/_generated/identifiers.py"))
 BUNDLE = IDENTIFIERS.APP["bundle"]
 LAUNCHER = "Contents/MacOS/" + IDENTIFIERS.APP["name"]
 DRIVER = repo("ergoptia.macos").relative_to(ROOT)

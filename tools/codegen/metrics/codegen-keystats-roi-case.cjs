@@ -18,7 +18,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const SOURCE = repoPath('{ergoptia.shared}/metrics/data/keystats_roi_lowercase.json');
-const UNICODE_SOURCE = repoPath('{ergoptia.shared}/core/text/engine/unicode_case/data.lua');
+const UNICODE_SOURCE = repoPath('{ergoptia.shared}/core/text/_generated/unicode_case_data.lua');
 // Written into the metrics package; its mount serves the file at the old engine path.
 const LUA_OUTPUT = require('../../lib/repo-paths.cjs').rel(
 	'metrics',
@@ -27,7 +27,7 @@ const LUA_OUTPUT = require('../../lib/repo-paths.cjs').rel(
 	'roi_case.lua'
 );
 const CORPUS_OUTPUT = repoPath(
-	'{ergoptia.shared}/tests/corpus/keystats/roi_lowercase_vectors.json'
+	'{ergoptia.shared}/tests/corpus/keystats/_generated/roi_lowercase_vectors.json'
 );
 
 /**

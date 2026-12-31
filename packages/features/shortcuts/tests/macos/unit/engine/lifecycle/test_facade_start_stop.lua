@@ -62,7 +62,7 @@ helpers.describe("Shortcuts facade: what it publishes", function()
 			local chords, chords_on = require("keyboard.engine.layers.script_chord_catalogue").defaults()
 			local state = facade.DEFAULT_STATE
 			helpers.assert_eq(state.shortcuts,
-				Manifest.default_for(require("settings.engine.keys").KEY.SHORTCUTS_ENABLED))
+				Manifest.default_for(require("settings._generated.keys").KEY.SHORTCUTS_ENABLED))
 			helpers.assert_eq(state.script_control_enabled, chords_on)
 			helpers.assert_eq(state.script_control_shortcuts, chords)
 			helpers.assert_eq(state.chatgpt_url, "https://example.invalid/")

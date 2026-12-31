@@ -81,7 +81,7 @@ const manifest = fs.readFileSync(
 	'utf8'
 );
 const menuManifest = fs.readFileSync(
-	appPath('common', 'menu', 'data', 'menu_manifest.json'),
+	appPath('common', 'menu', '_generated', 'menu_manifest.json'),
 	'utf8'
 );
 

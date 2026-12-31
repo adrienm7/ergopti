@@ -431,8 +431,8 @@ assert.equal(
 			[]
 		);
 		for (const registry of [
-			'settings/engine/keys.lua',
-			'settings/engine/features/manifest_data.lua'
+			'settings/_generated/keys.lua',
+			'settings/_generated/manifest_data.lua'
 		])
 			assert.ok(!names.shared.includes(shared + registry), `${registry} owns no behaviour`);
 		assert.ok(index[os].driver.some(({ tokens: counts }) => counts.size > 100));

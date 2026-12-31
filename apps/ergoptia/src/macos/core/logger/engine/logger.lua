@@ -131,7 +131,7 @@ local _gettime = (_ok_socket and _socket and _socket.gettime) or os.time
 -- generated from common/core/fs/data/paths/app_dirs.toml. This module is the one
 -- resolver built on them: every consumer asks logs_dir(), today_log_path(),
 -- today_errors_path() or crash_reports_dir() rather than spelling a name.
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local LogFolders = require("core.logger.engine.log_folders")
 local LOG_FILES = AppDirs.files
 

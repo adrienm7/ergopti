@@ -233,7 +233,7 @@ helpers.describe("llm settings: the bounds", function()
 	helpers.it("takes every range from the shared value schema (value-validation)", function()
 		local settings = load_over_storage()
 		local ValueCheck = require("settings.engine.value_check")
-		local KEY = require("settings.engine.keys").KEY
+		local KEY = require("settings._generated.keys").KEY
 		local declared = {
 			temperature = KEY.LLM_GENERATION_TEMPERATURE, context_length = KEY.LLM_GENERATION_CONTEXT_LENGTH,
 			min_words = KEY.LLM_GENERATION_MIN_WORDS, max_words = KEY.LLM_GENERATION_MAX_WORDS,
@@ -301,7 +301,7 @@ local function with_auto_menu(options, callback)
 	profiles._reset()
 	local renderer = assert(require("menu.engine.renderer").new({
 		platform = "linux",
-		manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 		json_decode = function(raw)
 			local root = assert(require("core.text.engine.json").decode(raw))
 			if root.llm_generation_menu then

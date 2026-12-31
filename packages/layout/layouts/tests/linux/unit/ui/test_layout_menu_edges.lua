@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Fixture = require("tests.support.layouts.layout_menu_fixture")
 local build, recording, with_menu = Fixture.build, Fixture.recording, Fixture.with_menu
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 helpers.describe("layout submenu: root and commands", function()
 	helpers.it("answers nothing without the layout group, else the received rows", function()

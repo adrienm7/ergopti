@@ -104,9 +104,9 @@ ai-common-servers	macos	{ai.package}/src/common/engine/ollama/install_errors.lua
 ai-common-servers	macos	{ai.package}/src/common/engine/ollama/local_model_policy.lua
 ai-common-servers	macos	{ai.package}/src/common/engine/runtimes/server_lifecycle.lua
 core-text-a	linux	{ergoptia.shared}/core/text/engine/fold_collation.lua
-core-text-a	linux	{ergoptia.shared}/core/text/engine/identifiers.lua
+core-text-a	linux	{ergoptia.shared}/core/text/_generated/identifiers.lua
 core-text-a	macos	{ergoptia.shared}/core/text/engine/fold_collation.lua
-core-text-a	macos	{ergoptia.shared}/core/text/engine/identifiers.lua
+core-text-a	macos	{ergoptia.shared}/core/text/_generated/identifiers.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/number_policy.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/repo_root.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/table_util.lua

@@ -50,7 +50,7 @@
 
 local M = {}
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Logger    = require("core.logger.engine.shim")
 local Paths     = require("core.fs.engine.paths")
 local Timings   = require("core.timing.engine.timings")
@@ -84,7 +84,7 @@ M._file_digest = FileDigest
 -- Single source of the driver version.
 local DriverVersion = require("updater.engine.version")
 local NativePath = require("core.fs.engine.native_path")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 -- =========================================
 -- =========================================

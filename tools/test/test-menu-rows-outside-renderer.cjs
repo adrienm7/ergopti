@@ -740,7 +740,7 @@ for (const [driver, spec] of Object.entries(DRIVER_SPEC)) {
 // going back into the driver.
 const LIST_PROVIDERS_FLOOR = { linux: 7 };
 
-const MENU_MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MENU_MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const LINUX_SRC = appPath('linux', 'menu', 'ui', 'builder', 'builder.lua');
 if (fs.existsSync(LINUX_SRC) && fs.existsSync(MENU_MANIFEST)) {
 	const menuManifest = JSON.parse(fs.readFileSync(MENU_MANIFEST, 'utf8'));

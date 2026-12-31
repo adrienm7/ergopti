@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 
 local OWNED = { "core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.timing.engine.deferred_work", "core.logger.engine.logger",
 	"core.fs.adapters.json_codec", "core.events.timer_scheduler", "core.i18n.engine.locale", "core.text.engine.json", "core.i18n.engine.core",
-	"core.ui.engine.webview.i18n_seed", "core.ui.engine.webview.presentation", "core.ui.engine.window_titles", "core.ui.adapters.webview_result", "hs.json", "lfs" }
+	"core.ui.engine.webview.i18n_seed", "core.ui.engine.webview.presentation", "core.ui._generated.window_titles", "core.ui.adapters.webview_result", "hs.json", "lfs" }
 
 --- Runs one diagnostic transaction with native messages and completions held apart.
 --- @param scenario function Assertions over the controlled observation.
@@ -22,10 +22,10 @@ local function with_diagnostic(scenario)
 		local output = os.tmpname()
 		assert(os.remove(output)); assert(lfs.mkdir(output))
 		local driver = helpers.driver_root()
-		local root = assert(driver:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/$"))
+		local root = assert(driver:match("^(.*)/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/$"))
 		local h = { now = 0, timers = {}, views = {}, posts = {}, writes = {}, states = {}, sequence = 0 }
 		local config = { output_dir = output, expected_version = "1.1.1", nonce = "execution-owned",
-			source_revision = string.rep("a", 40), production_root = root .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia"] .. "/src" }
+			source_revision = string.rep("a", 40), production_root = root .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia"] .. "/src" }
 		local function timer(delay, callback)
 			h.sequence = h.sequence + 1
 			local t = { due = h.now + delay, sequence = h.sequence, callback = callback, active = false }

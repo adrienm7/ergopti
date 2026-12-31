@@ -145,7 +145,7 @@ local function register_cases(helpers)
 
 		helpers.it("starts from the settings the vectors start from", function()
 			local defaults = {}
-			for _, feature in ipairs(require("settings.engine.features.manifest_data").features) do defaults[feature.path] = feature.default end
+			for _, feature in ipairs(require("settings._generated.manifest_data").features) do defaults[feature.path] = feature.default end
 			local _, usual = Settings.read(function(key) return defaults[key] end)
 			helpers.assert_eq(usual, vectors.settings)
 		end)

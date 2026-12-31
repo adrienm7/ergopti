@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Desk = require("tests.support.shortcuts.scope_owners_desk")
 
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 --- One case over a fresh scope and fresh owners.
 local function case(name, body)
@@ -100,7 +100,7 @@ helpers.describe("the rows the Shortcuts scope applies", function()
 			row(KEY.SHORTCUTS_KEYS, "ctrl_h", true),
 			row(KEY.SHORTCUTS_SCRIPT_CONTROL, "script_altgr_enter", "none"),
 			row(KEY.SHORTCUTS_SCRIPT_CONTROL, "chords_enabled", false),
-			row("shortcuts", require("settings.engine.keys").LEAF.CHATGPT_URL, "https://new.test"),
+			row("shortcuts", require("settings._generated.keys").LEAF.CHATGPT_URL, "https://new.test"),
 			row("shortcuts.personal", "mine", false),
 			row("shortcuts.caps_word.pointer", "click", false),
 			row("shortcuts.caps_word.keys", "arrows", false),

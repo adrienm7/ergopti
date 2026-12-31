@@ -20,7 +20,7 @@ local Manifest = require("menu.engine.manifest_reader")
 
 local MODULE = "hotstrings.engine.dynamic.user_code"
 local PATH = "/cfg/personal_dynamic_hotstrings.lua"
-local TIME_KEY = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
+local TIME_KEY = require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
 
 local SOURCE = [[return function(api)
 	return { { id = "one", suffix = "@a", preview = api.platform,

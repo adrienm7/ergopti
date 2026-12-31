@@ -10,7 +10,7 @@
  * FEATURES & RATIONALE:
  * 1. A dropped test file hands over the production files it includes, at its
  *    own place: some are reached through a test file only, be it one run_all.ahk
- *    names or one a module keeps (support/module_tests.ahk).
+ *    names or one a module keeps (support/_generated/module_tests.ahk).
  * 2. Kept with the wanted files: those defining a name they or the production
  *    code use, and those setting shared state while the script loads. All test
  *    files share one namespace, and a missing helper is no load error.
@@ -36,7 +36,7 @@ const FIXTURES = ['fixtures', 'support'];
 const FRAMEWORK = /^(?:test|assert\w*)$/;
 
 // The list of the tests the modules keep, and the function that names them.
-const MODULE_TESTS = 'support/module_tests.ahk';
+const MODULE_TESTS = 'support/_generated/module_tests.ahk';
 const NAMES_MODULE_TESTS = 'IsModuleTest(*) => true';
 
 /** What a file defines and does at column 0, and every name it uses. */

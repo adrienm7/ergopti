@@ -50,7 +50,7 @@ local JsonCodec     = require("core.fs.adapters.json_codec")
 local ChordCatalogue = require("keyboard.engine.layers.script_chord_catalogue")
 local LOG           = "gestures.actions"
 local Brightness = require("shortcuts.engine.brightness_actions").load()
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 -- Explicit inter-key delay for every simulated keystroke. hs.eventtap.keyStroke()
 -- defaults this argument to 200 000 us and implements it as a BLOCKING usleep on the

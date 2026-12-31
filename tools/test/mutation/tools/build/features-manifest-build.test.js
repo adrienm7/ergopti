@@ -94,7 +94,7 @@ global FEATURES_MANIFEST := Map(
 )
 `;
 
-const LUA_DATA = `--- common/settings/engine/features/manifest_data.lua
+const LUA_DATA = `--- common/settings/_generated/manifest_data.lua
 --- AUTO-GENERATED from common/settings/data/features/manifest.toml.
 --- DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 ---
@@ -194,7 +194,7 @@ const luaDriver = (platform) => `--- _generated/features_manifest.lua
 --- DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 ---
 --- This driver's features manifest: the table the macOS and Linux drivers share
---- (common/settings/engine/features/manifest_data.lua), projected for this driver when it
+--- (common/settings/_generated/manifest_data.lua), projected for this driver when it
 --- loads. Nothing else is declared here.
 
 return require("settings.engine.features.manifest").for_platform("${platform}")
@@ -219,7 +219,7 @@ test('a direct run writes the eight files in order, each folder made first', () 
 		'/shared/_generated/config_template.toml',
 		tree('windows', '_generated/features_manifest.ahk'),
 		tree('windows', '_generated/config_template.toml'),
-		tree('shared', 'settings/engine/features/manifest_data.lua'),
+		tree('shared', 'settings/_generated/manifest_data.lua'),
 		tree('macos', '_generated/features_manifest.lua'),
 		tree('macos', '_generated/config_template.toml'),
 		tree('linux', '_generated/features_manifest.lua'),

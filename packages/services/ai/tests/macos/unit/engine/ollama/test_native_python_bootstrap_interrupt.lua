@@ -11,7 +11,7 @@
 --- the real process group, in both allocation stages.
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 
 local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
@@ -86,7 +86,7 @@ printf 'left=%s\n' "$(ls -A "$FX/tmp")"
 --- @return table The parsed fields plus the fixture root.
 -- The shared identifiers the release pins source, relative to the shared
 -- root: the fixture copies them to the same place under its own root.
-local IDENTIFIERS = "core/text/data/identifiers.sh"
+local IDENTIFIERS = "core/text/_generated/identifiers.sh"
 
 local function run(mode, extra)
 	-- A private root: a parallel suite run must not share the fixture.

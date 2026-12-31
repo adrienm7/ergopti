@@ -16,27 +16,27 @@ COMPANION_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_n
 CORE_PATH = rel("tools", "diagnostics/macos/number-row/number_row_native_causal.py")
 POSITIVE_PATH = rel("tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py")
 FIXED_SOURCE_PINS = {
-    CORE_PATH: "62cf8a65a783ca15086237ba49b42ac2b8d2eb212e14966c68d7b95eb08ad08b",
+    CORE_PATH: "d5deb27c398fd1cf7b207a4d32ac9deb7d1e09266caedae7471f27093180fbd1",
     POSITIVE_PATH: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     rel(
         "tools", "diagnostics/macos/number-row/generate_number_row_source_composition.py"
-    ): "75db6e65f6403a7e14cfe7c2bbe68438287d0d00fcecc964aaa5620e201e4942",
+    ): "ac6c9c4a52de513a9112108ce6921082f7e358667fd07b7325dfff94594ddbee",
     rel(
         "tools", "diagnostics/macos/number-row/prepare_number_row_native_causal.py"
-    ): "5b40e87b5df55767196e45ea7f50728bd1f06c679a295bfc8e861bac85c5e75b",
+    ): "69f9a6aa97df3f4f05eca4b470031c4aba1291c25036b66bc2f957bb3355ca35",
     rel(
         "tools", "diagnostics/macos/number-row/tests/test_number_row_native_causal.py"
-    ): "80cd001e787dd1f8d9a57155f3f3e4cf6f11578d8825439946d8e02ba046b780",
+    ): "845ae0b7e095dc99493e2e5e7f83412e9e71235aac1b23a17ff1a396211b727a",
     rel(
         "tools", "diagnostics/macos/number-row/tests/test_number_row_source_composition.py"
-    ): "d0059a2987705de1a09bd516e19ae23e14ae8cefd0fd179a5eee32426fd51040",
+    ): "512ea5779bf5a50e19eb82ab74b0dadc66ec7c75376330bf794eb5a3dfe3f507",
     rel(
         "tools", "diagnostics/macos/xctest/tis_evidence_transport.cjs"
     ): "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
     rel(
         "tools",
         "diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw",
-    ): "b3f62a4dbf5bdcc216b3854a708bedeaf6b70c9733dd2df1ad30e29185a42a6d",
+    ): "958beba3ccee7309ec6158b0ba25905d78b10b4d10e5d323c38f4a6e9ab3fb63",
     rel(
         "tools", "diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw"
     ): "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e",

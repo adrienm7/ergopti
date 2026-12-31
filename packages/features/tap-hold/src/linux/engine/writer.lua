@@ -55,7 +55,7 @@ local Shapes = require("tap_hold.engine.shapes")
 local KeyCatalog = require("tap_hold.engine.key_catalog")
 local Migration = require("tap_hold.engine.migration")
 local Paths = require("core.fs.engine.paths")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
 local RefusedChange = require("tap_hold.engine.refused_change")
 

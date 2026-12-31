@@ -640,7 +640,7 @@ def build_preload(root):
 
 def config_folder(env):
     return subprocess.run(
-        ["luajit", "-e", 'io.write(require("core.fs.engine.app_dirs").linux.folder_name)'],
+        ["luajit", "-e", 'io.write(require("core.fs._generated.app_dirs").linux.folder_name)'],
         cwd=DRIVER,
         env=env,
         check=True,

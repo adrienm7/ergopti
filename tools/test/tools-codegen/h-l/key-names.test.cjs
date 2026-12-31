@@ -23,7 +23,7 @@ const { sandbox } = require('../helpers/script-tree-icons.cjs');
 const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-key-names.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/layouts/data/keycodes/key_names.json`;
-const LUA = `${SHARED}/platform/input/keycodes/key_names_data.lua`;
+const LUA = `${SHARED}/platform/_generated/key_names_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/key_names.ahk`;
 const JS = `${SHARED}/ui/_generated/key_names.js`;
 
@@ -84,7 +84,7 @@ test('the Lua table resolves each platform and keeps aliases, symbols and legend
 			'physical={legends={Backquote=<`>;Backslash=<\\>;Quote=<">;};numpad=<key_name.numpad>;};' +
 			'platforms={1=<windows>;2=<macos>;3=<linux>;};}'
 	);
-	assert.ok(box.read(LUA).startsWith('--- common/platform/input/keycodes/key_names_data.lua\n'));
+	assert.ok(box.read(LUA).startsWith('--- common/platform/_generated/key_names_data.lua\n'));
 });
 
 test('the JavaScript table is frozen and resolves each platform', (t) => {

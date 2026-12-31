@@ -15,9 +15,9 @@ local helpers = require("tests.helpers")
 local Diagnostic = require("keyboard.adapters.runtime.launcher_identity_diagnostic")
 
 -- The application's names come from the products manifest, so a rename needs no edit here.
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"] .. ".app"
-local EXECUTABLE = require("core.text.engine.repo_paths").products["app.file_stem"]
-local IDENTIFIER = require("core.text.engine.identifiers").bundle_ids.launcher
+local APP = require("core.text._generated.repo_paths").products["app.file_stem"] .. ".app"
+local EXECUTABLE = require("core.text._generated.repo_paths").products["app.file_stem"]
+local IDENTIFIER = require("core.text._generated.identifiers").bundle_ids.launcher
 
 local HOME = "/Users/employee"
 local BUNDLE = HOME .. "/Applications/" .. APP

@@ -1629,7 +1629,7 @@ passed++;
 	const display = require('#products').name('app', 'display');
 	const { rel } = require('#paths');
 	const identifiers = read(
-		require('../lib/paths.cjs').sharedRel('core', 'text', 'data', 'identifiers.sh')
+		require('../lib/paths.cjs').sharedRel('core', 'text', '_generated', 'identifiers.sh')
 	);
 	assert.match(identifiers, new RegExp(`^ERGOPTI_APP_DISPLAY_NAME="${display}"$`, 'm'));
 	const windows = `  0x1 (has no name): ()\n     0x2a00003 "${display}": ("luajit" "Luajit")  400x200+0+0\n`;

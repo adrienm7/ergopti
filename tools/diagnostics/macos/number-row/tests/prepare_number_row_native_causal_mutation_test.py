@@ -33,12 +33,12 @@ RECIPE = (
     f"{DIAGNOSTICS}/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw"
 )
 PINS = {
-    RECIPE: "b3f62a4dbf5bdcc216b3854a708bedeaf6b70c9733dd2df1ad30e29185a42a6d",
-    RECEIVER: "62cf8a65a783ca15086237ba49b42ac2b8d2eb212e14966c68d7b95eb08ad08b",
+    RECIPE: "958beba3ccee7309ec6158b0ba25905d78b10b4d10e5d323c38f4a6e9ab3fb63",
+    RECEIVER: "d5deb27c398fd1cf7b207a4d32ac9deb7d1e09266caedae7471f27093180fbd1",
     POSITIVE: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     f"{DIAGNOSTICS}/macos/xctest/tis_evidence_transport.cjs": "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
-    f"{DIAGNOSTICS}/macos/number-row/tests/test_number_row_native_causal.py": "80cd001e787dd1f8d9a57155f3f3e4cf6f11578d8825439946d8e02ba046b780",
-    f"{DIAGNOSTICS}/fixtures/number-row-native-causal/fixture-manifest.json.raw": "14b126a0b9fcf2386a24cc8163fd16d5efb4a2ca6c741c2893f1275a0f593206",
+    f"{DIAGNOSTICS}/macos/number-row/tests/test_number_row_native_causal.py": "845ae0b7e095dc99493e2e5e7f83412e9e71235aac1b23a17ff1a396211b727a",
+    f"{DIAGNOSTICS}/fixtures/number-row-native-causal/fixture-manifest.json.raw": "37f29867dfe6a92b26f9b79c6e94dd8bd44c335424488477cd2d9c15edde4c61",
 }
 HEAD = "a" * 40
 NEEDLE = b"Data(bytes: currentBytes, count: CFDataGetLength(currentData)) == originalBytes"

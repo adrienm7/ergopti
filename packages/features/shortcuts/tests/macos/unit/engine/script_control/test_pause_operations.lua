@@ -75,12 +75,12 @@ helpers.describe("script control: what a pause stops and a resume restores", fun
 			helpers.assert_eq(desk.sc.pause_all(), true)
 			assert_calls(desk, PAUSE_ORDER, "every running surface stops once")
 			helpers.assert_eq(desk.args["shortcuts.pause_bindings"][1],
-				require("settings.engine.keys").LEAF.SCRIPT_CONTROL, "the claim names script control")
+				require("settings._generated.keys").LEAF.SCRIPT_CONTROL, "the claim names script control")
 			desk.clear()
 			helpers.assert_eq(desk.sc.resume_all(), true)
 			assert_calls(desk, RESUME_ORDER, "only what was reversibly stopped is restored")
 			helpers.assert_eq(desk.args["shortcuts.resume_bindings"][1],
-				require("settings.engine.keys").LEAF.SCRIPT_CONTROL)
+				require("settings._generated.keys").LEAF.SCRIPT_CONTROL)
 			helpers.assert_eq(desk.sc.is_paused(), false)
 		end)
 	end)
@@ -329,7 +329,7 @@ helpers.describe("script control: gestures and shortcut layers", function()
 			desk.fail["shortcuts.release_claim"] = "false"
 			desk.sc.resume_all()
 			helpers.assert_eq(desk.args["shortcuts.release_claim"][1],
-				require("settings.engine.keys").LEAF.SCRIPT_CONTROL)
+				require("settings._generated.keys").LEAF.SCRIPT_CONTROL)
 			helpers.assert_true(desk.logged("error", "shortcuts.release_bindings_pause_claim returned false"))
 		end)
 	end)

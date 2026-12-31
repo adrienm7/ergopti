@@ -105,7 +105,7 @@ function M.receiver(options)
 			"native presentation receiver: " .. owner .. " needs its name and module")
 	end
 	local R = {}
-	local Policy = require("core.ui.engine.window_titles")
+	local Policy = require("core.ui._generated.window_titles")
 	local Shared = M
 	local I18n, Locale, Core = options.i18n.module, options.locale.module, options.core.module
 	local i18n_name, locale_name, core_name = options.i18n.name, options.locale.name, options.core.name
@@ -120,7 +120,7 @@ function M.receiver(options)
 		return getmetatable(R) == nil and getmetatable(Policy) == nil and getmetatable(Shared) == nil
 			and getmetatable(I18n) == nil and getmetatable(Locale) == nil and getmetatable(Core) == nil
 			and rawget(package, "loaded") == Modules and rawget(Modules, name) == R
-			and rawget(Modules, "core.ui.engine.window_titles") == Policy and rawget(Modules, "menu.engine.native_presentation_core") == Shared
+			and rawget(Modules, "core.ui._generated.window_titles") == Policy and rawget(Modules, "menu.engine.native_presentation_core") == Shared
 			and rawget(Modules, i18n_name) == I18n and rawget(Modules, locale_name) == Locale
 			and rawget(Modules, core_name) == Core
 			and rawget(Policy, "native_presentation") == Lookup and rawget(Shared, "prepare") == Prepare

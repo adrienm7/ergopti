@@ -12,7 +12,7 @@ local World = require("tests.support.menu.menu_init_world_mut")
 local ProductNames = require("core.i18n.engine.product_names")
 
 local ACTIVE = "/shared/tray/data/ergopti_tray.png"
-local PAUSED = "/shared/tray/data/ergopti_tray_paused.png"
+local PAUSED = "/shared/tray/_generated/ergopti_tray_paused.png"
 local COMPLEX = "/shared/tray/data/ergopti_tray_white.png"
 
 --- Returns the log line of one missing logo file.
@@ -207,12 +207,12 @@ helpers.describe("menu controller warning sign", function()
 		end)
 	end)
 
-	helpers.it("reports the bare file name when the shared tree is unreachable", function()
+	helpers.it("reports the path below tray when the shared tree is unreachable", function()
 		World.run(function(w)
 			w.mods["core.fs.engine.paths"].shared = function() return nil end
-			w.logo_files["ergopti_tray.png"] = false
+			w.logo_files["data/ergopti_tray.png"] = false
 			w.start()
-			helpers.assert_eq(w.lines("error"), { missing_line("ergopti_tray.png") })
+			helpers.assert_eq(w.lines("error"), { missing_line("data/ergopti_tray.png") })
 		end)
 	end)
 

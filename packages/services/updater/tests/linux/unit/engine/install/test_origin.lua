@@ -16,7 +16,7 @@ local Installer = helpers.load_module("updater.engine.installer")
 local InstallOrigin = helpers.load_module("updater.engine.install_origin")
 local DaemonRestart = helpers.load_module("core.lifecycle.engine.reload.daemon_restart")
 local Restarter = helpers.load_module("updater.engine.restarter")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local MOUNT = "/tmp/.mount_ErgoptMCHmGI"
 local APPIMAGE = "/home/user/Applications/Ergoptia-x86_64.AppImage"
@@ -227,11 +227,11 @@ helpers.describe("installation origin launchers", function()
 			local text = assert(file:read("*a")); assert(file:close())
 			return text
 		end
-		for packager, root in pairs({ [require("core.text.engine.repo_paths").ids["tools.build"] .. "/linux/build-linux-deb.sh"] = "$DEB_ROOT",
-			[require("core.text.engine.repo_paths").ids["tools.build"] .. "/linux/build-linux-rpm.sh"] = "$INSTALL_ROOT", [require("core.text.engine.repo_paths").ids["tools.build"] .. "/linux/PKGBUILD"] = "$pkgdir" }) do
+		for packager, root in pairs({ [require("core.text._generated.repo_paths").ids["tools.build"] .. "/linux/build-linux-deb.sh"] = "$DEB_ROOT",
+			[require("core.text._generated.repo_paths").ids["tools.build"] .. "/linux/build-linux-rpm.sh"] = "$INSTALL_ROOT", [require("core.text._generated.repo_paths").ids["tools.build"] .. "/linux/PKGBUILD"] = "$pkgdir" }) do
 			helpers.assert_contains(read(packager), 'cat > "' .. root .. Installer.PACKAGE_LAUNCHER .. '"', packager)
 		end
-		helpers.assert_contains(read(require("core.text.engine.repo_paths").ids["tools.build"] .. "/linux/build-linux-flatpak.sh"),
+		helpers.assert_contains(read(require("core.text._generated.repo_paths").ids["tools.build"] .. "/linux/build-linux-flatpak.sh"),
 			"install -Dm755 bin/ergoptia " .. Installer.FLATPAK_LAUNCHER .. "\n")
 	end)
 end)

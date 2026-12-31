@@ -28,7 +28,7 @@ local DRIVER_ROOT = helpers.driver_root()
 local REPO_ROOT = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 -- Single source of truth for the shared tree in this meta test; the ports/
 -- domain dirs below derive from it so a future rename of the common/ tree is one edit.
-local SHARED_DIR = REPO_ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"]
+local SHARED_DIR = REPO_ROOT .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"]
 
 
 
@@ -92,7 +92,7 @@ helpers.describe("meta: port-adapter coverage", function()
 	local table_fh = assert(io.open(shared_ports .. "/adapters.json", "r"), "adapters.json is unreadable")
 	local adapters = require("core.text.engine.json").decode(table_fh:read("a")).adapters
 	table_fh:close()
-	local path_ids = require("core.text.engine.repo_paths").ids
+	local path_ids = require("core.text._generated.repo_paths").ids
 	local function adapter_path(port, driver)
 		local homes = adapters[port]
 		local rel = homes and homes[driver]
@@ -189,8 +189,8 @@ end)
 
 helpers.describe("meta: domain spec test coverage", function()
 	local domain_dir = SHARED_DIR .. "/core/text/data/domain"
-	local ahk_tests  = REPO_ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.windows"] .. "/tests"
-	local hs_tests   = REPO_ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/tests"
+	local ahk_tests  = REPO_ROOT .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.windows"] .. "/tests"
+	local hs_tests   = REPO_ROOT .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/tests"
 
 	local domain_specs  = list_files(domain_dir, "js")
 	local all_ahk_tests = list_files(ahk_tests,  "ahk")

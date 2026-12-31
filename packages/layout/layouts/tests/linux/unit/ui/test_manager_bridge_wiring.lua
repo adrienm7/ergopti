@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 
 local MODULE = "layouts.ui.layout_manager.bridge"
-local MANAGER, EDITOR = require("settings.engine.keys").COMMAND.LAYOUT_MANAGER, "layout_editor_window"
+local MANAGER, EDITOR = require("settings._generated.keys").COMMAND.LAYOUT_MANAGER, "layout_editor_window"
 local SOURCE = { source = "[layout]", keylayout = "<keyboard/>" }
 
 --- One message of each kind, with the push that answers it, or what it does.

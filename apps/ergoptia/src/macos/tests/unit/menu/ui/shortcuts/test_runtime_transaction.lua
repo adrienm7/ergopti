@@ -467,7 +467,7 @@ local function with_chord_fixture(mode, body)
 				package.loaded["layouts.ui.menu.keyboard_slots"] = { provide_rows = function() return {} end }
 				package.loaded["tap_hold.ui.menu_tap_keys"] = { provide_rows = function() return {} end }
 				local renderer = assert(require("menu.engine.renderer").new({ platform = "hs",
-					manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.fs.adapters.json_codec").decode, i18n = package.loaded["core.i18n.engine.i18n"], logger = require("core.logger.engine.logger") }))
 				package.loaded["menu.engine.manifest_menu"] = renderer
 				local context = { state = state, shortcuts = {}, script_control = facade, paused = false,

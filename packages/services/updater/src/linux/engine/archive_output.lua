@@ -3,7 +3,7 @@
 --- Parent-only archive output. Children never receive the retained descriptor.
 --- A producer must provide actual stdout EOF and its physical settlement owner.
 --- This module does not authorize pathname reopening, publication or relay policy.
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Feeder = require("updater.engine.archive_tar_feeder")
 local Logger = require("core.logger.engine.shim")
 local LOG = "updater.engine.archive_output"

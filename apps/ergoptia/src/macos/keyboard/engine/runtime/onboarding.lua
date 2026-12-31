@@ -84,7 +84,7 @@ local MANIFEST_PATH = _SELF_DIR .. "../../../vendor/karabiner-elements/manifest.
 
 -- Where the downloaded DMG is cached. Standard macOS cache location for
 -- regenerable, app-specific data.
-local CACHE_DIR = (os.getenv("HOME") or "") .. "/" .. require("core.fs.engine.app_dirs").macos.cache_relative
+local CACHE_DIR = (os.getenv("HOME") or "") .. "/" .. require("core.fs._generated.app_dirs").macos.cache_relative
 	.. "/karabiner-elements/"
 
 -- Filesystem signposts revealing the install state of KE.

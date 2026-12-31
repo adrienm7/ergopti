@@ -62,7 +62,7 @@ assert.deepEqual(
 // ==============================
 
 const WIRING = 'M.WIRING = { { id = "one" }, { id = "two" } }';
-const BOUND = 'local COMMAND = require("settings.engine.keys").COMMAND';
+const BOUND = 'local COMMAND = require("settings._generated.keys").COMMAND';
 const BUILD = 'function M.build()\n\treturn M.WIRING\nend';
 const BUILT = `require("${BUILDER}").build()`;
 const handlers = (shared, natives = [BUILT]) =>

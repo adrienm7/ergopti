@@ -52,7 +52,7 @@ const { REPO_ROOT } = repoPaths;
 /** The path, in this checkout or another, of a file named here. */
 const at = (root, file) => path.join(root, path.relative(REPO_ROOT, file));
 const LOCALE_PATH = shared('core/i18n/data/locales/en.json');
-const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
+const MANIFEST_PATH = shared('menu/_generated/menu_manifest.json');
 const BASELINE_PATH = repoPaths.abs(
 	'tools.lint',
 	'baselines/audit-translations-unused-baseline.json'
@@ -234,7 +234,7 @@ function findMissingKeys(available, root = REPO_ROOT) {
 	const visit = (node) => {
 		if (typeof node === 'object' && node !== null) {
 			if (node.i18n && !available.has(node.i18n)) {
-				note(node.i18n, sharedRel('menu/data/menu_manifest.json'));
+				note(node.i18n, sharedRel('menu/_generated/menu_manifest.json'));
 			}
 			Object.values(node).forEach(visit);
 		}

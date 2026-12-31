@@ -237,7 +237,7 @@ helpers.describe("metrics writer: a media batch nobody saw end", function()
 					end)
 				end)
 				helpers.assert_eq(Store.count(lines, "error", "SQLite write refused: "
-					.. require("diagnostics.engine.adapter_errors").SQLITE_EXIT_RECEIPT_MISSING), 1)
+					.. require("diagnostics._generated.adapter_errors").SQLITE_EXIT_RECEIPT_MISSING), 1)
 				helpers.assert_eq(Store.count(lines, "error", "SQLite error: database is locked"), 1)
 				helpers.assert_eq(Store.count(lines, "error", "Cannot spawn the sqlite3 CLI"), 1)
 				helpers.assert_eq(Store.count(lines, "error", "exited with status 3"), 1)

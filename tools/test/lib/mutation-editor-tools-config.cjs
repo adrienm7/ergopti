@@ -108,7 +108,7 @@ function openWindow({ readyState = 'complete', locale = true } = {}) {
 	if (locale) context._i18n_strings = strings('fr');
 	for (const file of [
 		shared('ui', 'host_bridge.js'),
-		shared('ui', 'value_check.js'),
+		shared('ui', '_generated/value_check.js'),
 		path.join(PAGE, 'script.js')
 	])
 		script(file).runInContext(context);

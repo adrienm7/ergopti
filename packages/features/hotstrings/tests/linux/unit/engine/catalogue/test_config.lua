@@ -5,7 +5,7 @@
 --- config path resolution, edge cases.
 
 local helpers = require("tests.helpers")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local config  = helpers.load_module("hotstrings.engine.catalogue.config")
 local engine_mod = helpers.load_module("hotstrings.engine.engine")
 

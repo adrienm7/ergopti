@@ -77,7 +77,7 @@ helpers.describe("Karabiner isolation: runtime", function()
 
 		local identifier_values
 		for _, unit in ipairs(units) do
-			if unit.path:gsub("\\", "/"):match("/launcher/Sources/ErgoptiPlus/Identifiers%.generated%.swift$") then
+			if unit.path:gsub("\\", "/"):match("/launcher/Sources/ErgoptiPlus/_generated/Identifiers%.generated%.swift$") then
 				assert(identifier_values == nil, "the generated Swift identifiers must be one unit")
 				identifier_values = generated_swift_identifiers(unit.body)
 			end

@@ -57,7 +57,7 @@ const SUBMITS = {
 };
 
 const readText = (relative) => fs.readFileSync(path.join(BASE, relative), 'utf8');
-const manifest = JSON.parse(readText('common/menu/data/menu_manifest.json'));
+const manifest = JSON.parse(readText('common/menu/_generated/menu_manifest.json'));
 let checks = 0;
 
 /** Runs one named check. */

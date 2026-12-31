@@ -39,7 +39,7 @@ local uv = require("luv")
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 local Paths = require("settings.engine.paths")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 local Writer = require("core.text.engine.toml_codec.writer")
 local Clock = require("core.logger.engine.monotonic")
 local config = Paths.config("config.toml")

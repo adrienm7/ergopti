@@ -33,7 +33,7 @@
 
 local M = {}
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Logger      = require("core.logger.engine.logger")
 local Paths       = require("core.fs.engine.paths")
 local NativePath  = require("core.fs.engine.native_path")
@@ -53,7 +53,7 @@ local stage_sequence = 0
 -- The executable inside the app bundle the launcher runs from.
 local EXECUTABLE_SUFFIX = "/Contents/MacOS/Ergoptia"
 -- Where every published build keeps its macOS driver, below its resources.
-local PUBLISHED_MACOS = require("core.text.engine.repo_paths").published_macos
+local PUBLISHED_MACOS = require("core.text._generated.repo_paths").published_macos
 -- The app folder name inside the release archive.
 local APP_NAME = Identifiers.app.bundle
 

@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Fixture = require("tests.support.layouts.layout_menu_fixture")
 local build, recording, with_menu = Fixture.build, Fixture.recording, Fixture.with_menu
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 --- The emulation collaborators behind the switches and the choice.
 --- @param record table
@@ -59,7 +59,7 @@ helpers.describe("layout submenu: emulation switches", function()
 		local record = {}
 		with_menu({ stubs = emulation_stubs(record) }, function(world)
 			build(world)
-			local keys = require("settings.engine.keys").KEY
+			local keys = require("settings._generated.keys").KEY
 			local cases = {
 				{ world.providers.layout_features_base, keys.LAYOUT_ERGOPTI_BASE, "layout.ergoptibase" },
 				{ world.providers.layout_features_altgr, keys.LAYOUT_ERGOPTI_ALT_GR, "layout.ergoptialtgr" },

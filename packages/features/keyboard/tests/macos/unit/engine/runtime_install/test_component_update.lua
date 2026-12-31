@@ -20,7 +20,7 @@ local STUBBED = {
 	"diagnostics.adapters.runtime_owner_ports", "ai.ui.owned_runtime_install", ENGINE,
 }
 
-local RUNTIME = require("core.fs.engine.app_dirs").owned_runtime
+local RUNTIME = require("core.fs._generated.app_dirs").owned_runtime
 
 -- What a start finds, and the block its owner then reports.
 local MACS = {

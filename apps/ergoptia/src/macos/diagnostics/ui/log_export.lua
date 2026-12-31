@@ -27,7 +27,7 @@ local Logger = require("core.logger.engine.logger")
 local Export = require("core.logger.engine.log_export")
 local Redact = require("diagnostics.engine.reports.redact")
 local Zip = require("core.fs.engine.zip_writer")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local LOG = "diagnostics.ui.log_export"
 

@@ -239,7 +239,7 @@ helpers.describe("dynamic hotstrings core: the magic key and the menu (dynamic-c
 	helpers.it("defaults every family to its manifest value (dynamic-core-menu)", function()
 		local w = world()
 		local Manifest = require("menu.engine.manifest_reader")
-		local KEY = require("settings.engine.keys").KEY
+		local KEY = require("settings._generated.keys").KEY
 		local state = w.core.DEFAULT_STATE
 		local features = {
 			personal_info = "HOTSTRINGS_DYNAMIC_TEXT_EXPANSION_PERSONAL_INFORMATION",

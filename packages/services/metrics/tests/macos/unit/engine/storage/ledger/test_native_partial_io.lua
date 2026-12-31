@@ -24,7 +24,7 @@ local function verify(cache_loss)
 import importlib.util,json,os,resource,signal,sqlite3,subprocess,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location("ledger_bridge",root/"]] .. require("core.text.engine.repo_paths").ids["tools"] .. [[/diagnostics/hs274/session/tests/hs274_persistence_test.py")
+spec=importlib.util.spec_from_file_location("ledger_bridge",root/"]] .. require("core.text._generated.repo_paths").ids["tools"] .. [[/diagnostics/hs274/session/tests/hs274_persistence_test.py")
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge);bridge.ROOT=root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"]=str(root)
 limits=resource.getrlimit(resource.RLIMIT_FSIZE)
@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-ledger-partial-") as temporary:
     (device/"device.json").write_text(json.dumps({"device_id":"device","host_signature":"fixture-host-identity"}))
     with sqlite3.connect(database) as db:
         for name in ("schema.sql","media_schema.sql"):
-            db.executescript((root/"]] .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. [[/metrics/data/db"/name).read_text())
+            db.executescript((root/"]] .. require("core.text._generated.repo_paths").ids["ergoptia.shared"] .. [[/metrics/data/db"/name).read_text())
         db.execute("INSERT OR REPLACE INTO meta VALUES('local_data_sql_outbox',?)",(batch,))
     def run(phase):
         os.environ["ERGOPTI_LEDGER_IO_PHASE"]=phase
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-ledger-partial-") as temporary:
     if case=="cache_loss":
         assert result["events"]==101 and result["cursor"]==123 and result["timers"]==1,result
     with sqlite3.connect(":memory:") as db:
-        db.executescript((root/"]] .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. [[/metrics/data/db/schema.sql").read_text())
+        db.executescript((root/"]] .. require("core.text._generated.repo_paths").ids["ergoptia.shared"] .. [[/metrics/data/db/schema.sql").read_text())
         db.executescript(ledger.read_text())
         assert db.execute("SELECT COUNT(*) FROM events_system").fetchone()[0]==101
     assert resource.getrlimit(resource.RLIMIT_FSIZE)==limits,"parent limits changed"

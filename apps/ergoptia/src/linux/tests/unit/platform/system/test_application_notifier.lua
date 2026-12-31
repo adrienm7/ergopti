@@ -23,7 +23,7 @@ helpers.describe("application notification captions", function()
 	helpers.it("composes application labels without changing the generic port (application-caption-policy)", function()
 		local Paths = require("core.fs.engine.paths")
 		local fixture = assert(loadfile(Paths.shared("tests/fixtures/application_notification_titles.lua")))()
-		fixture.run(helpers.assert_eq, "linux", require("core.ui.engine.window_titles").compose, {
+		fixture.run(helpers.assert_eq, "linux", require("core.ui._generated.window_titles").compose, {
 			default = "Ergoptia", named = "Ergoptia — Bare label", decorated = "Ergoptia — ⚠ Bare label",
 		})
 	end)
@@ -45,12 +45,12 @@ end)
 --- @param body function Receives recording ports and actual notice owners.
 local function with_owned_notice(body)
 	local names = { "platform.focus.application_notifier", "platform.system.notifier", "platform.focus.application_notifier_core",
-		"core.ui.engine.window_titles", "core.process.adapters.shell_runner", "core.logger.engine.shim", "core.i18n.engine.i18n", "core.i18n.engine.locale" }
+		"core.ui._generated.window_titles", "core.process.adapters.shell_runner", "core.logger.engine.shim", "core.i18n.engine.i18n", "core.i18n.engine.locale" }
 	local saved, native = {}, nil
 	for _, name in ipairs(names) do saved[name] = { value = package.loaded[name] } end
 	local c = { commands = {}, argv = {}, quoted = {}, available = true, native_result = true }
 	package.loaded["core.logger.engine.shim"] = helpers.make_logger_stub()
-	package.loaded["core.ui.engine.window_titles"] = nil
+	package.loaded["core.ui._generated.window_titles"] = nil
 	package.loaded["core.i18n.engine.i18n"] = {
 		get_locale = function() return "en" end,
 		get = function(key)
@@ -113,7 +113,7 @@ helpers.describe("owned application notifications", function()
 			native.timers[1].expired()
 			native.timers[1].expired()
 			helpers.assert_eq(#c.commands, 1)
-			helpers.assert_eq(c.commands[1], "notify-send --app-name=" .. require("core.text.engine.identifiers").app.display_name
+			helpers.assert_eq(c.commands[1], "notify-send --app-name=" .. require("core.text._generated.identifiers").app.display_name
 				.. " --urgency=normal --expire-time="
 				.. string.format("%d", ttl)
 				.. " -- Ergoptia — ✖ Refusal heading Owned refusal body % ' 😀")
@@ -184,7 +184,7 @@ helpers.describe("owned application notifications", function()
 	end)
 	helpers.it("restores the exact scoped dependency owners after a fixture-body refusal", function()
 		local names = { "platform.focus.application_notifier", "platform.system.notifier", "platform.focus.application_notifier_core",
-			"core.ui.engine.window_titles", "core.process.adapters.shell_runner", "core.logger.engine.shim", "core.i18n.engine.i18n", "core.i18n.engine.locale",
+			"core.ui._generated.window_titles", "core.process.adapters.shell_runner", "core.logger.engine.shim", "core.i18n.engine.i18n", "core.i18n.engine.locale",
 			"lgi", "core.logger.engine.monotonic", "core.timing.engine.timings", "core.network.engine.managed_http_deadline", "core.events.loop",
 			"core.ui.ui.webkit_host", "core.ui.ui.webview_manager", "updater.ui.changelog.bridge" }
 		local previous = {}

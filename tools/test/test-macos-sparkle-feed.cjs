@@ -35,7 +35,7 @@ const launcherSource = readSpelled(
 const menuSource = readSpelled(repoPaths.abs('ergoptia.macos', 'menu', 'ui', 'init.lua'));
 const aboutSource = readSpelled(repoPaths.abs('ergoptia.macos', 'updater', 'ui', 'menu_about.lua'));
 const menuManifest = JSON.parse(
-	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/_generated/menu_manifest.json'), 'utf8')
 );
 const frequencyDeclaration = menuManifest.about_update_frequency_menu?.find(
 	(row) => row.id === 'update_check_interval'
@@ -2287,7 +2287,7 @@ try {
 			repoPaths.expand('{tools.build}/macos/launcher_localizations.py'),
 			repoPaths.rel('tools.build', 'release/release-minimum-system.cjs'),
 			repoPaths.rel('updater', 'data/minimum_system.json'),
-			repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.sh'),
+			repoPaths.expand('{ergoptia.shared}/core/text/_generated/identifiers.sh'),
 			repoPaths.expand('{ergoptia.macos}/ai/engine/network-retry.sh'),
 			repoPaths.expand('{ergoptia.shared}/core/network/data/route_origins.json'),
 			repoPaths.rel('i18n', 'data/locale_order.json'),

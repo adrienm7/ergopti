@@ -110,7 +110,7 @@ end
 local function support_dir()
 	local home = host().getenv("HOME")
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then return nil end
-	return home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+	return home .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative
 end
 
 --- The venv ensure-mtplx-deps.sh publishes: Application Support under the

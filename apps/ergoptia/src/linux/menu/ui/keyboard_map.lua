@@ -22,7 +22,7 @@ local function _build_keyboard_map()
 		Logger.error(LOG, "The menu manifest is unavailable — the keyboard map row is not drawn.")
 		return nil
 	end
-	local command = require("settings.engine.keys").COMMAND.KEYBOARD_MAP
+	local command = require("settings._generated.keys").COMMAND.KEYBOARD_MAP
 	return ManifestMenu.command_row("top_level", command, {
 		[command] = function() return require("core.ui.ui.webview_manager").open_app(command) end,
 	})

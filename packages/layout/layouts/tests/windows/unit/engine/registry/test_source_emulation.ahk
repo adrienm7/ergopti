@@ -30,7 +30,7 @@ _LSE_CorpusDir() => _SharedDir . "\tests\corpus\layouts\source\"
 _LSE_Golden() {
 	static Golden := 0
 	if !(Golden is Map)
-		Golden := JsonParse(FileRead(_LSE_CorpusDir() . "emulation.json", "UTF-8"))
+		Golden := JsonParse(FileRead(_LSE_CorpusDir() . "_generated/emulation.json", "UTF-8"))
 	return Golden
 }
 
@@ -183,7 +183,7 @@ Test("layout source emulation: a layout's repeat and magic keys type from the te
 
 _LSE_ContextKeysCase() {
 	Vectors := JsonParse(FileRead(_LSE_CorpusDir() . "context_vectors.json", "UTF-8"))
-	AssertEqual("context_emulation.json", Vectors["table"], "the vectors are typed on the tables they were written for")
+	AssertEqual("_generated/context_emulation.json", Vectors["table"], "the vectors are typed on the tables they were written for")
 	Tables := JsonParse(FileRead(_LSE_CorpusDir() . Vectors["table"], "UTF-8"))
 	Replayed := 0, Failures := []
 	for Platform in Vectors["platforms"] {
@@ -227,7 +227,7 @@ Test("layout source emulation: the Ergopti layouts leave Caps Lock and AltGr to 
 	_LSE_ErgoptiUnchangedCase)
 
 _LSE_ErgoptiUnchangedCase() {
-	Pinned := JsonParse(FileRead(_LSE_CorpusDir() . "ergopti_emulation.json", "UTF-8"))
+	Pinned := JsonParse(FileRead(_LSE_CorpusDir() . "_generated/ergopti_emulation.json", "UTF-8"))
 	Checked := 0
 	for File, Tables in Pinned
 		for Platform, Table in Tables {
@@ -332,7 +332,7 @@ Test("layout source emulation: Caps Lock and AltGr holding Neo's Mod3 and Mod4 a
 
 _LSE_NeoModifierKeysCase() {
 	Registry := JsonParse(FileRead(_SharedDir . "\layouts\data\keycodes\physical_keys.json", "UTF-8"))
-	Neo := JsonParse(FileRead(_LSE_CorpusDir() . "neo2_emulation.json", "UTF-8"))["windows"]
+	Neo := JsonParse(FileRead(_LSE_CorpusDir() . "_generated/neo2_emulation.json", "UTF-8"))["windows"]
 	Callbacks := Map()
 	KeylayoutEmulation_SourceUnload()
 	try {
@@ -369,7 +369,7 @@ Test("layout source emulation: the Ergopti layouts never take Caps Lock or AltGr
 
 _LSE_ErgoptiModifierKeysCase() {
 	Registry := JsonParse(FileRead(_SharedDir . "\layouts\data\keycodes\physical_keys.json", "UTF-8"))
-	Pinned := JsonParse(FileRead(_LSE_CorpusDir() . "ergopti_emulation.json", "UTF-8"))
+	Pinned := JsonParse(FileRead(_LSE_CorpusDir() . "_generated/ergopti_emulation.json", "UTF-8"))
 	for File, Tables in Pinned {
 		Names := Map()
 		KeylayoutEmulation_SourceUnload()

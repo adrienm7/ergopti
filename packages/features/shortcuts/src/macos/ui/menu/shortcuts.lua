@@ -13,7 +13,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local ParameterLabel = require("shortcuts.engine.actions.parameter_label")
 local hs = hs
 local Logger        = require("core.logger.engine.logger")
@@ -303,19 +303,19 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		return not WrapMutation.pending(state)
 	end }
 	local sub = ManifestMenu.template_rows("wrap_symbols_global_controls", {
-		[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function()
+		[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_ENABLE_ALL] = function()
 			return mutate_wrap(function(candidate)
 				for _, pair in ipairs(_BUILTIN_SYMBOLS) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, true) end
 				return true
 			end)
 		end,
-		[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function()
+		[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_DISABLE_ALL] = function()
 			return mutate_wrap(function(candidate)
 				for _, pair in ipairs(_BUILTIN_SYMBOLS) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, false) end
 				return true
 			end)
 		end,
-		[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_RESTORE] = function()
+		[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_RESTORE] = function()
 			return mutate_wrap(function(candidate)
 				candidate.wrap_symbol_states, candidate.custom_wrap_symbols = {}, {}
 				return true
@@ -336,7 +336,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		end
 
 		local group_items = ManifestMenu.template_rows("wrap_symbols_group_controls", {
-			[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = (function(members)
+			[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_ENABLE_GROUP] = (function(members)
 				return function()
 					return mutate_wrap(function(candidate)
 						for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, true) end
@@ -344,7 +344,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 					end)
 				end
 			end)(group_pairs),
-			[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = (function(members)
+			[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_DISABLE_GROUP] = (function(members)
 				return function()
 					return mutate_wrap(function(candidate)
 						for _, pair in ipairs(members) do WrapPair.set_enabled(candidate.wrap_symbol_states, pair, false) end
@@ -398,7 +398,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			local right   = (type(cs.right) == "string" and cs.right ~= "") and cs.right or cs.left
 			local cs_lbl  = (cs.left == right) and cs.left or (cs.left .. " … " .. right)
 			local del_sub = ManifestMenu.template_rows("wrap_symbols_custom_controls", {
-				[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = (function(i) return function()
+				[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_DELETE_CUSTOM] = (function(i) return function()
 					return mutate_wrap(function(candidate)
 						if i > #candidate.custom_wrap_symbols then return false end
 						table.remove(candidate.custom_wrap_symbols, i)
@@ -414,7 +414,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 
 	-- Add custom symbol button
 	local add_controls = ManifestMenu.template_rows("wrap_symbols_add_controls", {
-		[require("settings.engine.keys").COMMAND.WRAP_SYMBOLS_ADD_CUSTOM] = function()
+		[require("settings._generated.keys").COMMAND.WRAP_SYMBOLS_ADD_CUSTOM] = function()
 			return mutate_wrap(function(candidate)
 				-- 1. Ask for opening symbol
 				local left_char
@@ -601,7 +601,7 @@ function M.build(ctx)
 		local ok, list = pcall(shortcuts.list_shortcuts)
 		if ok and type(list) == "table" then
 			for _, s in ipairs(list) do
-				if type(s) == "table" and s.id == require("settings.engine.keys").LEAF.WRAP_TEXT_IF_SELECTED then
+				if type(s) == "table" and s.id == require("settings._generated.keys").LEAF.WRAP_TEXT_IF_SELECTED then
 					wrap_item = make_wrap_item(s, shortcuts, ctx)
 				end
 			end
@@ -633,7 +633,7 @@ function M.build(ctx)
 			end
 		end
 	local editor_rows = ManifestMenu.template_rows("shortcut_chatgpt_editor_frame", {
-		[require("settings.engine.keys").COMMAND.SHORTCUT_CHATGPT_EDITOR] = chatgpt_action,
+		[require("settings._generated.keys").COMMAND.SHORTCUT_CHATGPT_EDITOR] = chatgpt_action,
 	}, { shortcut_chatgpt_editor_ready = function() return true end }, {})
 	if not editor_rows then return nil end
 	for _, row in ipairs(editor_rows) do ctrl_items[#ctrl_items + 1] = row end
@@ -697,17 +697,17 @@ function M.build(ctx)
 		local render_ctx = {}
 		for key, value in pairs(ctx) do render_ctx[key] = value end
 		render_ctx.commands = {
-			[require("settings.engine.keys").COMMAND.SCRIPT_CONTROL_TOGGLE] = function()
+			[require("settings._generated.keys").COMMAND.SCRIPT_CONTROL_TOGGLE] = function()
 				if type(ctx.commit_script_chords) ~= "function"
 					or ctx.commit_script_chords() ~= true then return false end
 				ctx.updateMenu()
 				return true
 			end,
-			[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
+			[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function()
 				return type(ctx.apply_script_chords_scope) == "function"
 					and ctx.apply_script_chords_scope("recommended") == true
 			end,
-			[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function()
+			[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function()
 				return type(ctx.apply_script_chords_scope) == "function"
 					and ctx.apply_script_chords_scope("clear") == true
 			end,
@@ -820,7 +820,7 @@ function M.build(ctx)
 		["key_combinations"] = function()
 			return require("tap_hold.ui.menu_tap_holds").build_key_combinations(ctx)
 		end,
-		[require("settings.engine.keys").LEAF.SCRIPT_CONTROL] = script_control_group,
+		[require("settings._generated.keys").LEAF.SCRIPT_CONTROL] = script_control_group,
 		-- « Raccourcis personnels », declared by personal_shortcuts_group: one
 		-- switch per part the personal file registered
 		-- (shortcuts/engine/personal_features.lua), or the grayed hint when it
@@ -907,14 +907,14 @@ function M.build(ctx)
 	for key, value in pairs(ctx) do sc_ctx[key] = value end
 	sc_ctx.commands = {}
 	for key, value in pairs(ctx.commands or {}) do sc_ctx.commands[key] = value end
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUTS_TOGGLE] = toggle_shortcuts
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.EDIT_SHORTCUTS] = cmd_edit_shortcuts
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.SHORTCUTS_TOGGLE] = toggle_shortcuts
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.EDIT_SHORTCUTS] = cmd_edit_shortcuts
 	-- The scope's restore and clear: the shortcut preferences and the key
 	-- combinations Karabiner applies, as one composition. A pause does not
 	-- refuse them: a pause stops typing, not configuration (EDD-1).
 	for command, mode in pairs({
-		[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = "recommended",
-		[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = "clear",
+		[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = "recommended",
+		[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = "clear",
 	}) do
 		sc_ctx.commands[command] = function()
 			if type(ctx.apply_shortcuts_scope) ~= "function" then return false end
@@ -924,11 +924,11 @@ function M.build(ctx)
 	sc_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do sc_ctx.state_getters[key] = value end
 	-- The user's workflows open in their shared window (ui/menu/menu_user_workflows).
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.USER_WORKFLOWS_EDITOR] = function()
 		return require("shortcuts.ui.menu.user_workflows").open()
 	end
 	-- The double taps and sequences open in their shared window.
-	sc_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
+	sc_ctx.commands[require("settings._generated.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = function()
 		return require("shortcuts.ui.sequences_editor").open()
 	end
 	sc_ctx.state_getters["shortcuts_enabled"] = function() return state.shortcuts and true or false end

@@ -403,7 +403,7 @@ local function install_interface(w)
 	package.loaded["menu.engine.manifest_reader"] = {
 		find_entry_by_path = function(path) return "entry:" .. path end,
 	}
-	package.loaded["settings.engine.keys"] = { KEY = { SCRIPT_LOG_LEVEL = "script.log_level" } }
+	package.loaded["settings._generated.keys"] = { KEY = { SCRIPT_LOG_LEVEL = "script.log_level" } }
 end
 
 --- Every adapter the diagnostics check, with the two the cases read.

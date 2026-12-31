@@ -169,7 +169,7 @@ helpers.describe("Metrics menu: showing and placing the readouts", function()
 			world.commands.show_apps()
 			helpers.assert_eq(world.made(), { "engine.show_metrics nil" })
 			helpers.assert_eq(world.apps_shown, true)
-			local Command = require("settings.engine.keys").COMMAND
+			local Command = require("settings._generated.keys").COMMAND
 			for id, name in pairs({ [Command.VAULT_SHOW_CODE] = "show_code", [Command.VAULT_TRANSFER] = "transfer",
 				[Command.VAULT_IMPORT] = "import", [Command.METRICS_BACKUP] = "backup" }) do
 				world.commands[id]()

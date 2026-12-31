@@ -39,7 +39,7 @@
 
 local M = {}
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
 local KeyCombinations = require("tap_hold.engine.key_combinations")
 

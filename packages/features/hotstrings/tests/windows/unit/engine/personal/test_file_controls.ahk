@@ -496,7 +496,7 @@ Test("personal-file-controls: native prefixed default colors are valid and exact
 _PFC_ShippedControlDeclarations() {
 	global _SharedDir
 	Declared := []
-	for Entry in JsonParse(FSReadUtf8Exact(_SharedDir . "\menu\data\menu_manifest.json"))["personal_file_controls"]
+	for Entry in JsonParse(FSReadUtf8Exact(_SharedDir . "\menu\_generated\menu_manifest.json"))["personal_file_controls"]
 		if _MR_IsForAhk(Entry)
 			Declared.Push(Entry)
 	Assert(Declared.Length > 0, "the shipped manifest declares the per-file controls")

@@ -23,7 +23,7 @@ test('a hyphenated driver name gives identifiers without punctuation', (t) => {
 	tree.write(`${repoPath('{ergoptia}')}/src/free-bsd/keyboard/adapters/clock.lua`, '');
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
-	const doc = tree.read(`${repoPath('{ergoptia.docs}')}/architecture.md`);
+	const doc = tree.read(`${repoPath('{ergoptia.docs}')}/_generated/architecture.md`);
 	assert.match(doc, /subgraph FREEBSD_Adapters\[/);
 	assert.match(doc, /FREEBSD_clock\["Clock\.lua"\]/);
 });

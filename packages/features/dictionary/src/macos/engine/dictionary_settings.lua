@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local Choices = require("dictionary.engine.choices")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Manifest = require("menu.engine.manifest_reader")
 local ValueCheck = require("settings.engine.value_check")

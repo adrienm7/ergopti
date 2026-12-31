@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Log = require("tests.unit.updater.engine.updater_log_fixture")
 
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"] .. ".app"
+local APP = require("core.text._generated.repo_paths").products["app.file_stem"] .. ".app"
 
 --- A complete set of ports over one exported path.
 local function ports(path, accepted)

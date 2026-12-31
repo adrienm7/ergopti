@@ -104,7 +104,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 # identifiers: a missing file stops it here.
 set -e
 # shellcheck source=/dev/null
-. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/_generated/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
 . "$REPO_ROOT/${P_TOOLS}/dev/field-report/machine/macos-field-shell-checks.sh"
 # shellcheck source=field-report-git.sh

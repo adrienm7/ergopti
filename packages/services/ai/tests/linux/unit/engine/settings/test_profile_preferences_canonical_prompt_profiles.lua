@@ -310,7 +310,7 @@ helpers.describe("shared custom profile child: canonical Linux native owner", fu
 				local names = { "menu.engine.manifest_menu", "menu.ui.builder.builder", "ai.ui.prompt_editor.bridge" }
 				local saved = {}; for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 				local ok, err = pcall(function()
-					local document = read_json("menu/data/menu_manifest.json")
+					local document = read_json("menu/_generated/menu_manifest.json")
 					local header_captions = read_json("core/i18n/data/locales/en.json")
 					local translator = { get = function(key)
 						if key == "menu.builder.active_brand" or key == "menu.builder.title_paused" then
@@ -322,7 +322,7 @@ helpers.describe("shared custom profile child: canonical Linux native owner", fu
 					translator.locale = native_translator.locale
 					translator.section = native_translator.section
 					local renderer = assert(require("menu.engine.renderer").new({ platform = "linux",
-						manifest_path = function() return shared("menu/data/menu_manifest.json") end,
+						manifest_path = function() return shared("menu/_generated/menu_manifest.json") end,
 						json_decode = function() return document end, i18n = translator, logger = require("core.logger.engine.shim"),
 					}))
 					package.loaded["menu.engine.manifest_menu"] = renderer
@@ -540,7 +540,7 @@ helpers.describe("shared profile section headings: actual canonical Linux provid
 			local names={"menu.engine.manifest_menu","core.i18n.engine.i18n","menu.ui.builder.builder"}
 			local saved={};for _,name in ipairs(names) do saved[name]=package.loaded[name] end
 			local ok,err=xpcall(function()
-				local document=read_json("menu/data/menu_manifest.json")
+				local document=read_json("menu/_generated/menu_manifest.json")
 				local native_i18n=require("core.i18n.engine.i18n")
 				local header_captions=read_json("core/i18n/data/locales/en.json")
 				local i18n=setmetatable({get=function(key)
@@ -555,7 +555,7 @@ helpers.describe("shared profile section headings: actual canonical Linux provid
 				i18n.section=function(key) return native_i18n.decorate_section(i18n.get(key)) end
 				package.loaded["core.i18n.engine.i18n"]=i18n
 				local renderer=assert(require("menu.engine.renderer").new({platform="linux",
-					manifest_path=function() return shared("menu/data/menu_manifest.json") end,
+					manifest_path=function() return shared("menu/_generated/menu_manifest.json") end,
 					json_decode=function() return document end,i18n=i18n,logger=require("core.logger.engine.shim")}))
 				package.loaded["menu.engine.manifest_menu"]=renderer
 				local redraws=0

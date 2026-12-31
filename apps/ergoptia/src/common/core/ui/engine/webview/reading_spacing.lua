@@ -8,7 +8,7 @@
 --- Built by reading_preferences.lua, which documents it.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 return require("core.ui.engine.webview.reading_preferences").new_owner(
 	ConfigKeys.KEY.SCRIPT_READING_SPACING, "core.ui.engine.webview.reading_spacing")

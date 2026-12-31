@@ -152,7 +152,7 @@ test('the Swift constants carry every value the launcher reads', () => {
 		const text = box.read(SWIFT);
 		assert.ok(
 			text.startsWith(
-				`// Sources/${PRODUCTS.products.app.former[0].file_stem}/AppDirs.generated.swift\n`
+				`// Sources/${PRODUCTS.products.app.former[0].file_stem}/_generated/AppDirs.generated.swift\n`
 			)
 		);
 		assert.deepEqual(readSwift(text), {

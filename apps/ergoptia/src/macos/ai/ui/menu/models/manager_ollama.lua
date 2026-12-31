@@ -13,7 +13,7 @@
 local M = {}
 
 local hs            = hs
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local notifications = require("core.ui.engine.notifications")
 local Logger        = require("core.logger.engine.logger")
 local i18n          = require("core.i18n.engine.i18n")

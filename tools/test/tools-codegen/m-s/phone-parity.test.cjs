@@ -25,7 +25,7 @@ const { ROOT, load } = require('../helpers/memory-sandbox.cjs');
 const SCRIPT = 'settings/codegen-phone-parity.cjs';
 const KEYBOARD = `${repoPaths.rel('ergoptia.android')}/planted/Keyboard.java`;
 const RULES = repoPaths.abs('ergoptia.shared', 'settings/data/features/phone_parity.toml');
-const TABLE = repoPaths.abs('ergoptia.docs', 'phone-parity-table.md');
+const TABLE = repoPaths.abs('ergoptia.docs', '_generated/phone-parity-table.md');
 const FILES = { [path.join(ROOT, KEYBOARD)]: 'class Keyboard {}' };
 const SOURCES = { android: `${repoPaths.rel('ergoptia.android')}/planted` };
 
@@ -197,10 +197,7 @@ test('the table counts, links and explains each cell', () => {
 		modules: { './codegen-platform-parity.cjs': platform(names) }
 	});
 	const text = own.output();
-	const link = path.posix.relative(
-		path.posix.dirname(repoPaths.rel('ergoptia.docs', 'x')),
-		KEYBOARD
-	);
+	const link = path.posix.relative(repoPaths.rel('ergoptia.docs', '_generated'), KEYBOARD);
 	for (const line of [
 		'| Android | 1 | 0 | 0 | 0 |',
 		'| iOS | 0 | 0 | 1 | 0 |',
@@ -267,7 +264,7 @@ test('the command writes the table, and --check refuses a stale one', () => {
 	const checked = (files) => generator({ files, main: true, argv: ['--check'] });
 	assert.throws(() => checked(stale), {
 		message:
-			`${repoPaths.rel('ergoptia.docs', 'phone-parity-table.md')} is stale; ` +
+			`${repoPaths.rel('ergoptia.docs', '_generated/phone-parity-table.md')} is stale; ` +
 			`run node ${repoPaths.rel('tools.codegen', SCRIPT)}`
 	});
 	assert.equal(checked({ ...stale, [TABLE]: fresh }).writes.size, 0);

@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 
 --- Loads the settings over a recording logger and a manifest without the language.
 local function world()

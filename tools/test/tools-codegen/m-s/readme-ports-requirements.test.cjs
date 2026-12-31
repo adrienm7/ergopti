@@ -194,7 +194,7 @@ test('--check lists every stale README without writing; a run rewrites them', (t
 
 const REQUIREMENTS = 'settings/codegen-feature-requirements.cjs';
 const FEATURES = `${repoPath('{ergoptia.shared}')}/settings/data/features`;
-const TABLE = `${repoPath('{ergoptia.docs}')}/design/feature-requirements.md`;
+const TABLE = `${repoPath('{ergoptia.docs}')}/_generated/feature-requirements.md`;
 
 const requirementsTree = (t, table) =>
 	sandbox(t, [REQUIREMENTS], {

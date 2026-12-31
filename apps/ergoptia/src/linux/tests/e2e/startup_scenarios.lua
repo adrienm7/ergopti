@@ -58,7 +58,7 @@ local function stage_install(driver, root)
 	local installed = lib .. "/linux"
 	-- The registry sits at its manifest path below the installed driver, as the
 	-- packages and install.sh carry it.
-	local registry = require("core.text.engine.repo_paths").ids["layouts.registry"]
+	local registry = require("core.text._generated.repo_paths").ids["layouts.registry"]
 	local registry_parent = installed .. "/" .. registry:match("^(.*)/[^/]+$")
 	run("mkdir -p " .. q(registry_parent) .. " " .. q(lib .. "/_shared"))
 	run("cp -r " .. q(driver .. "/.") .. " " .. q(installed .. "/"))

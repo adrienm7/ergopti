@@ -66,7 +66,7 @@ const folders = Object.fromEntries(
 	)
 );
 const menu = JSON.parse(
-	fs.readFileSync(path.join(SHARED, 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(path.join(SHARED, 'menu', '_generated', 'menu_manifest.json'), 'utf8')
 );
 
 /** Finds the menu row bound to a feature path anywhere in the manifest. */

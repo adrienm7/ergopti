@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 local LogFixture = require("tests.support.ai.agt_log_fixture")
 
 local CHECKER = "ai.engine.local_servers.mlx_deps_checker"
-local SUPPORT = require("core.fs.engine.app_dirs").macos.support_relative
+local SUPPORT = require("core.fs._generated.app_dirs").macos.support_relative
 
 M.HOME = "/Users/fixture"
 M.VENV = M.HOME .. "/" .. SUPPORT .. "/mlx-venv"

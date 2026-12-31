@@ -142,7 +142,7 @@ function wiredCommands(shared) {
 			at(i + 1, 'identifier', 'COMMAND') &&
 			at(i + 2, 'symbol', '=') &&
 			at(i + 3, 'identifier', 'require') &&
-			at(i + 5, 'string', 'settings.engine.keys') &&
+			at(i + 5, 'string', 'settings._generated.keys') &&
 			at(i + 7, 'symbol', '.') &&
 			at(i + 8, 'identifier', 'COMMAND') &&
 			tokens[i + 9]?.value !== '.'

@@ -148,7 +148,7 @@ helpers.describe("installed source port: the closed task set", function()
 		package.loaded["layouts.adapters.installed_physical_source"] = nil
 		local Source = require("layouts.adapters.installed_physical_source")
 		helpers.assert_eq(Source.module_path(LAUNCHER),
-			"/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/adapters/native/installed_physical_source.so")
+			"/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/adapters/native/installed_physical_source.so")
 		helpers.assert_nil(Source.module_path("/usr/local/bin/ErgoptiPlus"))
 		helpers.assert_nil(Source.module_path(nil))
 	end)
@@ -168,7 +168,7 @@ helpers.describe("installed source port: the closed task set", function()
 		local port, world = load_port()
 		for _, case in ipairs({
 			{ "/bin/sh", { "-c", "true" } },
-			{ "/Library/Application Support/" .. require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name
+			{ "/Library/Application Support/" .. require("core.fs._generated.app_dirs").owned_runtime.macos_system_folder_name
 				.. "/Runtime/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", {} },
 			{ LAUNCHER .. "x", { "--installed-physical-source" } },
 			{ LAUNCHER, {} },

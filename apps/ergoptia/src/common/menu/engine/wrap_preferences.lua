@@ -5,7 +5,7 @@ local M = {}
 local Codec = require("core.text.engine.toml_codec.codec")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local WrapSymbolInput = require("keyboard.engine.wrap_symbol_input")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 M.locations = {
 	wrap_symbol_states = { sec = "shortcuts", key = "wrap_symbols.states" },

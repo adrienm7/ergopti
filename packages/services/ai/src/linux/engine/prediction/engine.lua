@@ -258,7 +258,7 @@ end
 
 -- Which backend answers: "ollama" (local) or "api" (a remote provider). The
 -- manifest declares the key and its default for every driver.
-local BACKEND_KEY = require("settings.engine.keys").KEY.LLM_MODELS_SELECTED
+local BACKEND_KEY = require("settings._generated.keys").KEY.LLM_MODELS_SELECTED
 local BACKENDS = { ollama = true, api = true }
 
 -- The backend module serving the request in flight, so dismiss cancels it.
@@ -273,7 +273,7 @@ local _clock_ms = Monotonic.now_ms
 local _debounce = {
 	-- How long an automatic request that found its backend busy waits to ask again.
 	busy_recheck_ms = require("core.timing.engine.timings").ms("llm", "backend_busy_recheck_ms"),
-	plan = require("ai.engine.request_plan.debounce").new(function() return TriggerSettings.get(require("settings.engine.keys").LEAF.MIN_REQUEST_INTERVAL_MS) end),
+	plan = require("ai.engine.request_plan.debounce").new(function() return TriggerSettings.get(require("settings._generated.keys").LEAF.MIN_REQUEST_INTERVAL_MS) end),
 	retired = {}, timer_cancel = {}, retiring = {},
 }
 
@@ -336,7 +336,7 @@ end
 -- The stored setting is the only source: an in-memory override set at boot
 -- once shadowed the menu's choice for the whole session.
 local function max_context_chars()
-	return Settings.get(require("settings.engine.keys").LEAF.CONTEXT_LENGTH) or HttpBridge.DEFAULT_CONTEXT_LENGTH
+	return Settings.get(require("settings._generated.keys").LEAF.CONTEXT_LENGTH) or HttpBridge.DEFAULT_CONTEXT_LENGTH
 end
 
 --- Validates native application identities without accepting labels as a fallback.
@@ -392,8 +392,8 @@ end
 local function _is_secure_context()
 	local blocked, app_id = global_privacy_blocks()
 	if blocked then return true end
-	local secure_enabled = TriggerSettings.get(require("settings.engine.keys").LEAF.SECURE_FILTER_ENABLED)
-	local url_enabled = TriggerSettings.get(require("settings.engine.keys").LEAF.URL_BAR_FILTER_ENABLED)
+	local secure_enabled = TriggerSettings.get(require("settings._generated.keys").LEAF.SECURE_FILTER_ENABLED)
+	local url_enabled = TriggerSettings.get(require("settings._generated.keys").LEAF.URL_BAR_FILTER_ENABLED)
 	if secure_enabled == nil then secure_enabled = HttpBridge.DEFAULT_DISABLE_PASSWORD_FIELDS end
 	if url_enabled == nil then url_enabled = HttpBridge.DEFAULT_DISABLE_URL_BARS end
 	if not secure_enabled and not url_enabled then return false end
@@ -527,7 +527,7 @@ local function live_override()
 	-- Loaded when live mode started, which refuses without it: never nil here.
 	local config = live_config()
 	local decision = require("ai.engine.request_plan.live").decide(
-		config, _live, ProfileSettings.get(require("settings.engine.keys").LEAF.NUM_PREDICTIONS) or 1, binding_profile(_live))
+		config, _live, ProfileSettings.get(require("settings._generated.keys").LEAF.NUM_PREDICTIONS) or 1, binding_profile(_live))
 	if decision.action == "stop" then
 		Logger.warn(LOG, "Live mode stopped: the prompt '%s' no longer exists.", _live.profile_id)
 		M.stop_live(decision.cause, false)
@@ -548,8 +548,8 @@ function _debounce.input(event)
 	local live_config_now = _live and live_config() or nil
 	_debounce.plan:configure({
 		enabled = _enabled,
-		debounce_ms = TriggerSettings.get(require("settings.engine.keys").LEAF.DEBOUNCE_MS),
-		instant_on_word_end = TriggerSettings.get(require("settings.engine.keys").LEAF.INSTANT_ON_WORD_END) == true,
+		debounce_ms = TriggerSettings.get(require("settings._generated.keys").LEAF.DEBOUNCE_MS),
+		instant_on_word_end = TriggerSettings.get(require("settings._generated.keys").LEAF.INSTANT_ON_WORD_END) == true,
 		live_debounce_ms = live_config_now and live_config_now.debounce_ms or false,
 	})
 	return _debounce.plan:on_input(event)
@@ -559,7 +559,7 @@ end
 --- llm.trigger.while_hotstring_tooltip value "both" (the manifest owns the list).
 --- @return boolean
 function M.shows_with_hotstring_rows()
-	return TriggerSettings.get(require("settings.engine.keys").LEAF.WHILE_HOTSTRING_TOOLTIP) == "both"
+	return TriggerSettings.get(require("settings._generated.keys").LEAF.WHILE_HOTSTRING_TOOLTIP) == "both"
 end
 
 --- Whether an automatic or live suggestion must leave the window to the
@@ -862,7 +862,7 @@ function M.on_hotstring_expired(context, output_context)
 		return false
 	end
 	-- Live mode held its request back while the preview was shown (on_char).
-	if not _live and TriggerSettings.get(require("settings.engine.keys").LEAF.AFTER_HOTSTRING) ~= true then
+	if not _live and TriggerSettings.get(require("settings._generated.keys").LEAF.AFTER_HOTSTRING) ~= true then
 		Logger.debug(LOG, "No prediction asked at the preview's expiry: llm.trigger.after_hotstring is off.")
 		return false
 	end
@@ -891,7 +891,7 @@ local function prompt_language()
 	local locale = ok and type(I18n.get_locale) == "function" and I18n.get_locale() or nil
 	if type(locale) == "string" and locale ~= "" then return locale end
 	-- The absent locale's own fallback (the manifest default is "", the system language).
-	return require("core.text.engine.identifiers").locales.system_fallback
+	return require("core.text._generated.identifiers").locales.system_fallback
 end
 
 --- The profile's name as the menu shows it, for the suggestions' info bar:
@@ -1010,11 +1010,11 @@ function M.predict(context, output_context, override, automatic)
 
 	local clean_context, trigger_chars = context_without_trigger(context,
 		type(output_context) == "table" and output_context.input_chars or 0)
-	local requested = override and override.num_predictions or ProfileSettings.get(require("settings.engine.keys").LEAF.NUM_PREDICTIONS) or 1
+	local requested = override and override.num_predictions or ProfileSettings.get(require("settings._generated.keys").LEAF.NUM_PREDICTIONS) or 1
 	-- Inline mode types the finished prediction instead of offering it, as
 	-- Windows does: one variant, since typing several would be chaos. Live
 	-- mode keeps its offer (it rewrites what is typed).
-	local inline = TriggerSettings.get(require("settings.engine.keys").LEAF.INLINE_AUTOTYPE) == true
+	local inline = TriggerSettings.get(require("settings._generated.keys").LEAF.INLINE_AUTOTYPE) == true
 		and not (override ~= nil and override.live == true)
 	if inline then requested = 1 end
 	-- A request naming its own prompt keeps it; otherwise the profile the user mapped
@@ -1024,11 +1024,11 @@ function M.predict(context, output_context, override, automatic)
 		or ProfileSettings.resolve(model)
 	if not profile then Logger.error(LOG, "Prediction profile catalogue is unavailable."); return end
 	local params = PromptBuilder.build_params(clean_context, {
-		max_words = Settings.get(require("settings.engine.keys").LEAF.MAX_WORDS),
-		min_words = override and override.min_words or Settings.get(require("settings.engine.keys").LEAF.MIN_WORDS),
+		max_words = Settings.get(require("settings._generated.keys").LEAF.MAX_WORDS),
+		min_words = override and override.min_words or Settings.get(require("settings._generated.keys").LEAF.MIN_WORDS),
 		num_predictions = requested,
 		temperature = Settings.get("temperature"),
-		auto_raise_temp = Settings.get(require("settings.engine.keys").LEAF.AUTO_RAISE_TEMP),
+		auto_raise_temp = Settings.get(require("settings._generated.keys").LEAF.AUTO_RAISE_TEMP),
 		language = prompt_language(),
 		context_window_chars = max_context_chars(),
 	})
@@ -1051,7 +1051,7 @@ function M.predict(context, output_context, override, automatic)
 	-- mode keep one request after another.
 	local Batching = require("ai.engine.request_plan.batching")
 	local batching = Batching.plan(profile.batch == true, requested,
-		Settings.get(require("settings.engine.keys").LEAF.SEQUENTIAL_MODE),
+		Settings.get(require("settings._generated.keys").LEAF.SEQUENTIAL_MODE),
 		Batching.backend_overlaps(Inference.candidates(), M.get_backend() == "api" and "remote" or "ollama"))
 	local is_batch = batching.mode == "batch"
 	-- Concurrent candidates: the requests still running, the partial each one
@@ -1061,7 +1061,7 @@ function M.predict(context, output_context, override, automatic)
 	local concurrent = { on = batching.concurrent, inflight = 0, streaming = {}, answered = false,
 		stopped = false, group = {} }
 	local base_temperature = Settings.get("temperature")
-	local auto_raise = Settings.get(require("settings.engine.keys").LEAF.AUTO_RAISE_TEMP) == true
+	local auto_raise = Settings.get(require("settings._generated.keys").LEAF.AUTO_RAISE_TEMP) == true
 	local system_prompt = resolve_system_prompt(profile, params, batching.per_call)
 	-- Empty is valid: the raw profile is its context alone, sent as the user turn.
 	if type(system_prompt) ~= "string" then
@@ -1306,7 +1306,7 @@ function M.predict(context, output_context, override, automatic)
 			if not request_current(false) then return end
 			streamed = streamed .. think_filter:feed(delta)
 			if DisplaySettings.get("streaming") ~= true then return end
-			if requested > 1 and DisplaySettings.get(require("settings.engine.keys").LEAF.STREAMING_MULTI) ~= true then return end
+			if requested > 1 and DisplaySettings.get(require("settings._generated.keys").LEAF.STREAMING_MULTI) ~= true then return end
 			local partials = parse_response(streamed, is_batch, trigger_chars)
 			if concurrent.on then
 				concurrent.streaming[dispatch_index] = partials[#partials]
@@ -1360,7 +1360,7 @@ function M.predict(context, output_context, override, automatic)
 				-- What arrived shows while the others run only under progressive
 				-- display, as the sequential variants do; that also withdraws
 				-- the partial a failed candidate streamed.
-				local progressive = DisplaySettings.get(require("settings.engine.keys").LEAF.STREAMING_MULTI) == true
+				local progressive = DisplaySettings.get(require("settings._generated.keys").LEAF.STREAMING_MULTI) == true
 				if not concurrent.stopped and #candidates + concurrent.inflight < requested
 					and request_index < max_attempts then
 					if progressive then publish() end
@@ -1410,7 +1410,7 @@ function M.predict(context, output_context, override, automatic)
 			Logger.info(LOG, "Prediction request complete: %d chars, %d candidates.", #clean, #candidates)
 			if attempts_remain() or (is_batch and request_index < batching.calls) then
 				-- Shown now: the next variant may wait for the backend's interval.
-				if #candidates > 0 and DisplaySettings.get(require("settings.engine.keys").LEAF.STREAMING_MULTI) == true then publish() end
+				if #candidates > 0 and DisplaySettings.get(require("settings._generated.keys").LEAF.STREAMING_MULTI) == true then publish() end
 				dispatch()
 				return
 			end
@@ -1614,7 +1614,7 @@ local function start_live(prompt, source)
 		translation_target = prompt.translation_target }
 	Logger.info(LOG, "Live mode on from %s (prompt %s, count %s).", source, profile.id,
 		prompt.num_predictions and tostring(prompt.num_predictions) or "from the menu")
-	local count = prompt.num_predictions or ProfileSettings.get(require("settings.engine.keys").LEAF.NUM_PREDICTIONS) or 1
+	local count = prompt.num_predictions or ProfileSettings.get(require("settings._generated.keys").LEAF.NUM_PREDICTIONS) or 1
 	local template = i18n.get(LIVE_ON_KEY)
 	local at = template:find("{1}", 1, true)
 	local label = ProfileSettings.menu_label(profile, count)
@@ -1864,8 +1864,8 @@ function M.shift_tone(direction, cycle)
 		local backend, target, model, runtime_response = M.resolve_backend()
 		if not backend then return false end
 		local system_prompt = resolve_system_prompt(profile, {
-			min_words = Settings.get(require("settings.engine.keys").LEAF.MIN_WORDS),
-			max_words = Settings.get(require("settings.engine.keys").LEAF.MAX_WORDS),
+			min_words = Settings.get(require("settings._generated.keys").LEAF.MIN_WORDS),
+			max_words = Settings.get(require("settings._generated.keys").LEAF.MAX_WORDS),
 			language = prompt_language(),
 		}, 1)
 		if type(system_prompt) ~= "string" or system_prompt == "" then
@@ -2593,8 +2593,8 @@ function M._send_test_prediction(sample, on_text, on_fail)
 	local profile = ProfileSettings.resolve(model)
 	if not profile then error("the prediction profile catalogue is unavailable", 0) end
 	local params = PromptBuilder.build_params(sample, {
-		max_words = Settings.get(require("settings.engine.keys").LEAF.MAX_WORDS),
-		min_words = Settings.get(require("settings.engine.keys").LEAF.MIN_WORDS),
+		max_words = Settings.get(require("settings._generated.keys").LEAF.MAX_WORDS),
+		min_words = Settings.get(require("settings._generated.keys").LEAF.MIN_WORDS),
 		num_predictions = 1,
 		temperature = HttpBridge.TEST_PREDICTION_TEMPERATURE,
 		auto_raise_temp = false,
@@ -3163,7 +3163,7 @@ end
 --- @param send function Called when the request may go.
 local function send_when_free(generation, chat, what, send)
 	if _runtime_closed or _scope_owner or generation ~= _agent_generation then return end
-	local interval = TriggerSettings.get(require("settings.engine.keys").LEAF.MIN_REQUEST_INTERVAL_MS)
+	local interval = TriggerSettings.get(require("settings._generated.keys").LEAF.MIN_REQUEST_INTERVAL_MS)
 	local verdict = _debounce.plan:on_dispatch({ explicit = false }, _clock_ms())[1]
 	local wait_ms = verdict.action == "defer" and verdict.delay_ms or 0
 	local busy = type(chat.module.is_active) == "function" and chat.module.is_active() == true
@@ -3953,15 +3953,15 @@ function M.enable(on_changed)
 	local Preferences = require("ai.engine.preferences")
 	local modal_generation_offset = 0
 	local function snapshot()
-		local values, source = Preferences.get_many({ BACKEND_KEY, require("settings.engine.keys").KEY.LLM_MODELS_OLLAMA, require("settings.engine.keys").KEY.LLM_ENABLED })
+		local values, source = Preferences.get_many({ BACKEND_KEY, require("settings._generated.keys").KEY.LLM_MODELS_OLLAMA, require("settings._generated.keys").KEY.LLM_ENABLED })
 		local backend = M.get_backend()
 		return {
-			backend = backend, model = values[require("settings.engine.keys").KEY.LLM_MODELS_OLLAMA], origin = M.get_base_url(),
+			backend = backend, model = values[require("settings._generated.keys").KEY.LLM_MODELS_OLLAMA], origin = M.get_base_url(),
 			generation = Preferences.generation() + _enable_generation
 				- modal_generation_offset, source = source,
-			enabled = values[require("settings.engine.keys").KEY.LLM_ENABLED], paused = _is_paused(),
-			blocked = _scope_owner ~= nil or not Preferences.admit() or _enabled ~= values[require("settings.engine.keys").KEY.LLM_ENABLED]
-				or (backend == "ollama" and M.get_current_model() ~= values[require("settings.engine.keys").KEY.LLM_MODELS_OLLAMA])
+			enabled = values[require("settings._generated.keys").KEY.LLM_ENABLED], paused = _is_paused(),
+			blocked = _scope_owner ~= nil or not Preferences.admit() or _enabled ~= values[require("settings._generated.keys").KEY.LLM_ENABLED]
+				or (backend == "ollama" and M.get_current_model() ~= values[require("settings._generated.keys").KEY.LLM_MODELS_OLLAMA])
 				or _runtime_closed,
 		}
 	end
@@ -4121,7 +4121,7 @@ function M.enable(on_changed)
 				if not result or not result.saved or not result.entry then return nil end
 				local source = Entries.capture_source()
 				local function selection_current(phase)
-					local values, live_source = Preferences.get_many({ BACKEND_KEY, require("settings.engine.keys").KEY.LLM_MODELS_OLLAMA, require("settings.engine.keys").KEY.LLM_ENABLED })
+					local values, live_source = Preferences.get_many({ BACKEND_KEY, require("settings._generated.keys").KEY.LLM_MODELS_OLLAMA, require("settings._generated.keys").KEY.LLM_ENABLED })
 					local active = Entries.active()
 					-- Only the backend owner's second admission observes its one revision
 					-- advance. A reset or preference rewrite during dismissal cannot borrow
@@ -4129,8 +4129,8 @@ function M.enable(on_changed)
 					local expected_revision = selection_revision + (phase == "after" and 1 or 0)
 					return not _is_paused() and M.can_configure_local_servers() and not _enabled
 						and _enable_generation == expected_revision and Preferences.generation() == preference_revision
-						and values[require("settings.engine.keys").KEY.LLM_ENABLED] == false and values[BACKEND_KEY] == captured.backend
-						and values[require("settings.engine.keys").KEY.LLM_MODELS_OLLAMA] == captured.model
+						and values[require("settings._generated.keys").KEY.LLM_ENABLED] == false and values[BACKEND_KEY] == captured.backend
+						and values[require("settings._generated.keys").KEY.LLM_MODELS_OLLAMA] == captured.model
 						and live_source.status == captured.source.status and live_source.content == captured.source.content
 						and source ~= nil and Entries.source_is_current(source)
 						and active ~= nil and active.id == result.entry.id and active.model == replacement.model
@@ -4483,7 +4483,7 @@ function M.set_model(model_name)
 		return not _runtime_closed and _scope_owner == nil
 			and revision == _enable_generation and app_epoch == _runtime_app_epoch
 	end
-	local _, source = require("ai.engine.preferences").get_many({ require("settings.engine.keys").KEY.LLM_MODELS_OLLAMA })
+	local _, source = require("ai.engine.preferences").get_many({ require("settings._generated.keys").KEY.LLM_MODELS_OLLAMA })
 	local profiles = get_profiles()
 	local selected = current() and profiles and type(profiles.set_model) == "function"
 		and profiles.set_model(model_name, source, current) == true and current() or false
@@ -4592,7 +4592,7 @@ function M.set_temperature(value) return Settings.set("temperature", tonumber(va
 function M.get_max_context() return max_context_chars() end
 
 function M.set_max_context(value)
-	return Settings.set(require("settings.engine.keys").LEAF.CONTEXT_LENGTH, value)
+	return Settings.set(require("settings._generated.keys").LEAF.CONTEXT_LENGTH, value)
 end
 
 function M.get_stop_sequences() return {} end

@@ -14,7 +14,7 @@ local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Bom = require("core.text.engine.toml_codec.bom")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local Models = require("settings.engine.publication.user_models")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local operations = setmetatable({}, { __mode = "k" })
 local removals = setmetatable({}, { __mode = "k" })
 local transitions = {}

@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Trace = require("tests.support.menu.native_trace_mut")
 local World = require("tests.support.menu.indicator_world_mut")
-local APP = require("core.text.engine.identifiers").product_names.app
+local APP = require("core.text._generated.identifiers").product_names.app
 local APP_ID = APP:lower()
 
 local TAG = "[tray.adapters.appindicator] "

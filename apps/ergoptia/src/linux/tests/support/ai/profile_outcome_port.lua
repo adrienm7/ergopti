@@ -7,7 +7,7 @@
 --- profile reader decodes, with the user-profile fixtures that go with it.
 --- ==============================================================================
 
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 local Manifest = require("menu.engine.manifest_reader")
 local Registry = require("ai.engine.settings.profile_registry_codec")
 

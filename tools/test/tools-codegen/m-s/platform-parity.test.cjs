@@ -24,7 +24,7 @@ const { REPO, makeTree } = require('../helpers/script-tree-native.cjs');
 const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-platform-parity.cjs`;
 const gen = require(path.join(REPO, SCRIPT));
 const Parity = require(path.join(REPO, `${repoPath('{tools.lib}')}/features/platform-parity.cjs`));
-const OUT = `${repoPath('{ergoptia.docs}')}/platform-parity-table.md`;
+const OUT = `${repoPath('{ergoptia.docs}')}/_generated/platform-parity-table.md`;
 const SHARED = repoPath('{ergoptia.shared}');
 
 // ============================
@@ -106,7 +106,7 @@ const CONTEXT = {
 const kindRow = (kind, count) => `| \`${kind}\`: ${Parity.REASON_KINDS[kind]} | ${count} |`;
 const link = (os, file) => {
 	const target = require('node:path').posix.join('src', os, file);
-	return `[${target}](../${target})`;
+	return `[${target}](../../${target})`;
 };
 
 test('the table is introduced as generated, with how to regenerate and read it', () => {
@@ -151,7 +151,7 @@ test('counts, reason classes, gaps, reasons and one table per kind are rendered'
 			'',
 			'## Declared but unowned',
 			'',
-			'Cells the catalogue declares supported where no production code of that driver reads the entry. Each is a finding of the [parity register](platform-parity-audit.md#platform-parity-table--november-19-2026).',
+			'Cells the catalogue declares supported where no production code of that driver reads the entry. Each is a finding of the [parity register](../platform-parity-audit.md#platform-parity-table--november-19-2026).',
 			'',
 			'- macOS: `actions.two` (PPT-01)',
 			'- Linux: `layers.three` (PPT-02)',
@@ -176,7 +176,7 @@ test('counts, reason classes, gaps, reasons and one table per kind are rendered'
 			'',
 			'| Entry | Label | Windows | macOS | Linux |',
 			'| --- | --- | --- | --- | --- |',
-			`| \`actions.two\` | two | ✓ [${repoPath('{tools}')}/apps/${productName('app', 'slug')}/x.cjs](../../../tools/apps/${productName('app', 'slug')}/x.cjs) +1 | ✓ **no owner** | — \`reason.a\` |`,
+			`| \`actions.two\` | two | ✓ [${repoPath('{tools}')}/apps/${productName('app', 'slug')}/x.cjs](${path.posix.relative(path.posix.dirname(OUT), repoPath('{tools}'))}/apps/${productName('app', 'slug')}/x.cjs) +1 | ✓ **no owner** | — \`reason.a\` |`,
 			'',
 			'## Navigation layer entries (1)',
 			'',
@@ -242,7 +242,7 @@ function plant(t) {
 	);
 	tree.write(`${SHARED}/shortcuts/data/actions/actions.toml`, 'kind = "actions"\n');
 	tree.write(`${SHARED}/layouts/data/layer_actions.toml`, 'kind = "layers"\n');
-	tree.write(`${SHARED}/menu/data/menu_manifest.json`, '{"kind":"menu"}');
+	tree.write(`${SHARED}/menu/_generated/menu_manifest.json`, '{"kind":"menu"}');
 	tree.write(`${SHARED}/menu/data/hidden_row_reasons.json`, '{"kind":"hidden"}');
 	tree.write(
 		`${SHARED}/settings/data/features/platform_parity.toml`,

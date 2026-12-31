@@ -194,7 +194,7 @@ helpers.describe("the real Linux tray reads as text", function()
 	helpers.it("(window-rows-unavailable) greys every window row while the windows are missing", function()
 		local decode = require("core.text.engine.json").decode
 		local catalogue = check.catalogue(SHARED_ROOT, "en", decode)
-		local handle = assert(io.open(SHARED_ROOT .. "/menu/data/menu_manifest.json", "rb"))
+		local handle = assert(io.open(SHARED_ROOT .. "/menu/_generated/menu_manifest.json", "rb"))
 		local manifest = decode(handle:read("*a"))
 		handle:close()
 		local manager = require("core.ui.ui.webview_manager")

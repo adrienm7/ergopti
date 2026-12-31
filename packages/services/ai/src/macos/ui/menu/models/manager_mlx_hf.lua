@@ -21,7 +21,7 @@
 
 local M = {}
 local MlxRepo = require("ai.ui.menu.models.manager_mlx_repo")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local RunningApplication = require("platform.focus.running_application")
 
 local hs            = hs

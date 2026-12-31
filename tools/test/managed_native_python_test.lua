@@ -6,7 +6,7 @@ local repository = arg[1] or root
 local path_ids = dofile(repository .. "/manifest/_generated/paths.lua").ids
 package.path = repository .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
-local APP = require("core.fs.engine.app_dirs").macos.folder_name
+local APP = require("core.fs._generated.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
 local Interpreter = assert(loadfile(repository .. "/" .. path_ids["ergoptia.macos"] .. "/ai/adapters/python_interpreter.lua"))()
 local system = nil
@@ -20,7 +20,7 @@ local Locator = {
 	arm64 = "cpython-3.11.18-macos-aarch64-none/bin/python3.11",
 	x86_64 = "cpython-3.11.18-macos-x86_64-none/bin/python3.11",
 }
-package.loaded["core.lifecycle.engine.core.managed_python_locator"] = Locator
+package.loaded["core.lifecycle._generated.managed_python_locator"] = Locator
 package.loaded["ai.engine.bootstrap.retry_generated"] = { admission_seconds = 30 }
 package.loaded["core.fs.adapters.file_system"] = {
 	read_with_status = function() error("GUI catalogue reads are forbidden") end,

@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local root = assert(helpers.driver_root():match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/$"))
+local root = assert(helpers.driver_root():match("^(.*)/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/$"))
 local Observer = assert(loadfile(root .. "/tools/diagnostics/macos/windows/macos_action_picker_pool_observer.lua"))()
 
 --- Creates userdata type controls with no open file descriptor.

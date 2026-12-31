@@ -404,7 +404,7 @@ for (const language of all.registry.languages)
 const menuRows = (node) =>
 	node && typeof node === 'object' ? [node, ...Object.values(node).flatMap(menuRows)] : [];
 const menu = JSON.parse(
-	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/_generated/menu_manifest.json'), 'utf8')
 );
 const { platforms: drivers } = menuRows(menu).find(({ id }) => id === 'keyboards_editor_open');
 const apart = model.features.find(({ id }) => id === 'keys-per-keyboard');

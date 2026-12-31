@@ -4,7 +4,7 @@
  * ============================================================================
  * MODULE: Platform Parity Table Generator
  * DESCRIPTION:
- * Writes {ergoptia.docs}/platform-parity-table.md, the one table of every user-facing
+ * Writes {ergoptia.docs}/_generated/platform-parity-table.md, the one table of every user-facing
  * feature, bindable action, layer entry and interactive menu row with its
  * status, owner and reasons on Windows, macOS and Linux. `--check` fails when
  * the table is stale or when a parity rule of {tools.lib}/features/platform-parity.cjs is
@@ -28,7 +28,7 @@ const { escapeTableCell } = require('../../lib/text/text-escape.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.expand('{ergoptia.shared}');
-const OUT_MD = repoPaths.rel('ergoptia.docs', 'platform-parity-table.md');
+const OUT_MD = repoPaths.rel('ergoptia.docs', '_generated/platform-parity-table.md');
 const PARITY_FILE = `${SHARED}/settings/data/features/platform_parity.toml`;
 const LOCALES_DIR = `${SHARED}/core/i18n/data/locales`;
 const OS_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
@@ -66,7 +66,7 @@ function loadCatalogues() {
 		features: withSectionReasons(model.features, model.manifest.sections),
 		actions: toml.parse(readText(`${SHARED}/shortcuts/data/actions/actions.toml`)),
 		layers: toml.parse(readText(`${SHARED}/layouts/data/layer_actions.toml`)),
-		menu: JSON.parse(readText(`${SHARED}/menu/data/menu_manifest.json`)),
+		menu: JSON.parse(readText(`${SHARED}/menu/_generated/menu_manifest.json`)),
 		hiddenReasons: JSON.parse(readText(`${SHARED}/menu/data/hidden_row_reasons.json`))
 	};
 }
@@ -151,7 +151,7 @@ function render(table, { parity, locales }) {
 		'',
 		'## Declared but unowned',
 		'',
-		'Cells the catalogue declares supported where no production code of that driver reads the entry. Each is a finding of the [parity register](platform-parity-audit.md#platform-parity-table--november-19-2026).',
+		'Cells the catalogue declares supported where no production code of that driver reads the entry. Each is a finding of the [parity register](../platform-parity-audit.md#platform-parity-table--november-19-2026).',
 		'',
 		...(gaps.length ? gaps : ['None.']),
 		'',

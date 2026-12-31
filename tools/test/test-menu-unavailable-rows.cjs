@@ -43,7 +43,7 @@ const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
 const { appPath } = require('../lib/paths.cjs');
 
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const RENDERERS = [
 	appPath('common', 'menu', 'engine', 'renderer.lua'),

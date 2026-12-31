@@ -2748,7 +2748,7 @@ _LogBootProgress("keystats modules + tests included")
 
 ; The tests the modules of packages/ keep in their own folder.
 #Include support/module_test_files.ahk
-#Include support/module_tests.ahk
+#Include support/_generated/module_tests.ahk
 
 #Include unit/platform/system/test_raw_input_signatures.ahk
 #Include unit/platform/focus/test_window_manager_calls.ahk

@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local native = require("luv")
 local Shell = require("core.process.adapters.shell_runner")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 -- A retired topical name the sweep deletes when it is a regular file.
 local RETIRED_NAME = AppDirs.files.retired_topical_logs[1]
 
@@ -68,7 +68,7 @@ local close_refusals = 0
 if endpoint == "close" then
  local uv = require("luv")
  local open, close, admitted = uv.fs_open, uv.fs_close, nil
- local main = root .. "/logs/" .. require("core.fs.engine.app_dirs").files.unified_prefix .. os.date("%%Y-%%m-%%d") .. require("core.fs.engine.app_dirs").files.extension
+ local main = root .. "/logs/" .. require("core.fs._generated.app_dirs").files.unified_prefix .. os.date("%%Y-%%m-%%d") .. require("core.fs._generated.app_dirs").files.extension
  uv.fs_open = function(path, ...)
   local fd, detail, code = open(path, ...)
   if path == main then admitted = fd end

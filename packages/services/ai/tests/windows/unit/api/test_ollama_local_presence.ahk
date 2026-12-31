@@ -569,7 +569,7 @@ _RWMO_AdmittedTerminal(ProviderModel, ExpectedOffer, State) {
 	Failure := State["failures"][1]
 	AssertTrue(Failure is Map && Failure.Has("reason") && Failure["reason"] is String && Failure["reason"] != "",
 		"the actual typed recovery refusal must carry a nonempty reason code")
-	ReasonCodes := JsonParse(FileRead(_SharedDir . "\core\ports\contracts.json", "UTF-8"))["enums"]["reason"]
+	ReasonCodes := JsonParse(FileRead(_SharedDir . "\core\ports\_generated\contracts.json", "UTF-8"))["enums"]["reason"]
 	AssertTrue(ReasonCodes is Array && ReasonCodes.Length > 0, "the actual generated reason vocabulary must be present")
 	DeclaredReason := false
 	for ReasonCode in ReasonCodes

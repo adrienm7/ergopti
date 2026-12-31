@@ -24,7 +24,7 @@ local Logger = require("core.logger.engine.shim")
 local InputSourceSwitch = require("layouts.adapters.input_source_switch")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local Shell = require("core.process.adapters.shell_runner")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 local LOG = "layouts.ui.menu.active_layout_rows"
 

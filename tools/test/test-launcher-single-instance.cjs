@@ -170,8 +170,10 @@ if (finishAt < 0 || lockAt < 0 || soleAt < lockAt || seedAt < soleAt || startAt 
 // opens the copy once this process has ended, may start one.
 {
 	const folder = path.posix.dirname(LAUNCHER);
-	for (const file of fs.readdirSync(path.join(ROOT, folder)))
+	for (const entry of fs.readdirSync(path.join(ROOT, folder), { recursive: true })) {
+		const file = entry.split(path.sep).join('/');
 		if (
+			file.endsWith('.swift') &&
 			file !== path.basename(LAUNCHER) &&
 			/createsNewApplicationInstance/.test(read(`${folder}/${file}`))
 		)
@@ -179,6 +181,7 @@ if (finishAt < 0 || lockAt < 0 || soleAt < lockAt || seedAt < soleAt || startAt 
 				`${file}: another copy of the app is opened by CopyHandover, never by ` +
 					'NSWorkspace.openApplication, which answers with the running one.'
 			);
+	}
 }
 const ownership = read(
 	repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift')

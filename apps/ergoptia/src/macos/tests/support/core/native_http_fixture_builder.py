@@ -37,7 +37,7 @@ SWIFT_INPUTS = tuple(
         "ManagedHTTPWorker.swift",
         "ManagedPACSource.swift",
         "ManagedCertificateAuthorities.swift",
-        "ManagedBootstrapPolicy.generated.swift",
+        "_generated/ManagedBootstrapPolicy.generated.swift",
     )
 ) + (MAC + "tests/support/core/native_http_fixture_main.swift",)
 HEADER_INPUTS = tuple(

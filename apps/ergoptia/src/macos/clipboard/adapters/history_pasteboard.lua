@@ -21,7 +21,7 @@ local M = {}
 
 local Clipboard = require("clipboard.adapters.clipboard")
 local Logger = require("core.logger.engine.logger")
-local MacosHost = require("core.text.engine.identifiers").macos_host
+local MacosHost = require("core.text._generated.identifiers").macos_host
 
 local LOG = "clipboard.history"
 

@@ -825,11 +825,15 @@ function run() {
 			{
 				old: '/../common/modules/menu/menu_manifest.json',
 				file: `${P}common/lua/test/m_contract.lua`,
-				resolution: { form: 'root', lead: '', newRepo: `${P}common/menu/data/menu_manifest.json` }
+				resolution: {
+					form: 'root',
+					lead: '',
+					newRepo: `${P}common/menu/_generated/menu_manifest.json`
+				}
 			},
 			new Map()
 		),
-		'/../common/menu/data/menu_manifest.json'
+		'/../common/menu/_generated/menu_manifest.json'
 	);
 	// A corpus captured byte for byte (its SHA-256 pinned elsewhere) keeps the
 	// old paths it holds: rewriting its header broke the legacy reader's pin.

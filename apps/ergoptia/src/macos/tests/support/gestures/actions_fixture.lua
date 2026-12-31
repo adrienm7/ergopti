@@ -28,7 +28,7 @@ local OWNERS = {
 	"shortcuts.engine.actions.assignable",
 	-- The chord and sticky labels name their keys through the key name table,
 	-- which loads with its data.
-	"shortcuts.engine.actions.sticky_label", "platform.input.keycodes.key_names", "platform.input.keycodes.key_names_data",
+	"shortcuts.engine.actions.sticky_label", "platform.input.keycodes.key_names", "platform._generated.key_names_data",
 	"_generated.action_catalogue",
 	-- The generated catalogue filters the shared data through this owner.
 	"shortcuts.engine.actions.catalogue",
@@ -46,7 +46,7 @@ local OWNERS = {
 	"settings.engine.publication.binding_publication",
 	"settings.engine.publication.keyboard_publication",
 	-- infra.notifications names the launcher bundle id through this shared table.
-	"core.text.engine.identifiers",
+	"core.text._generated.identifiers",
 	"_generated.gesture_emit_actions",
 	"core.fs.adapters.file_system",
 	"clipboard.adapters.clipboard",
@@ -107,7 +107,7 @@ local OWNERS = {
 	"gestures.engine.sensitivity",
 	-- The sensitivity owner checks a step against the shared value schema.
 	"settings.engine.value_check",
-	"settings.engine.value_schema_data",
+	"settings._generated.value_schema_data",
 	"shortcuts.engine",
 	"shortcuts.engine.actions.apps",
 	"shortcuts.engine.actions.screenshot_save",
@@ -124,7 +124,7 @@ local OWNERS = {
 	"platform.input.send_input",
 	"core.text.engine.utils_core",
 	-- text_utils builds its case tables from this generated data at require time.
-	"core.text.engine.unicode_case.data",
+	"core.text._generated.unicode_case_data",
 	"core.text.engine.toml_codec.basic_string",
 	"core.text.engine.toml_codec.bom",
 	"core.text.engine.toml_codec.damaged_line",

@@ -52,32 +52,32 @@ local LOG = "menu.hotstrings_scope"
 --- is absent where the menu state is the only reader on this driver, and a
 --- getter is present where the native owner can read its value back.
 local OWNERS = {
-	{ key = require("settings.engine.keys").LEAF.REPEAT_KEY_ENABLED, setter = "set_repeat_feature_enabled", getter = "is_repeat_feature_enabled" },
-	{ key = require("settings.engine.keys").LEAF.EXPANSION_DELAY, setter = "set_base_delay", getter = "get_base_delay" },
-	{ key = require("settings.engine.keys").LEAF.IDLE_RESET_SECONDS, setter = "set_idle_reset_seconds", getter = "get_idle_reset_seconds" },
-	{ key = require("settings.engine.keys").LEAF.CASCADE_MAX_ARROWS, setter = "set_cascade_max_arrows", getter = "get_cascade_max_arrows" },
-	{ key = require("settings.engine.keys").LEAF.REMINDER_MODE, setter = "set_reminder_mode", getter = "get_reminder_mode" },
-	{ key = require("settings.engine.keys").LEAF.CLICK_RESETS_WORD, setter = "set_click_resets_word", getter = "is_click_resets_word_enabled" },
-	{ key = require("settings.engine.keys").LEAF.MAGIC_KEY_SPACE_ENABLED, setter = "set_magic_key_space_enabled",
+	{ key = require("settings._generated.keys").LEAF.REPEAT_KEY_ENABLED, setter = "set_repeat_feature_enabled", getter = "is_repeat_feature_enabled" },
+	{ key = require("settings._generated.keys").LEAF.EXPANSION_DELAY, setter = "set_base_delay", getter = "get_base_delay" },
+	{ key = require("settings._generated.keys").LEAF.IDLE_RESET_SECONDS, setter = "set_idle_reset_seconds", getter = "get_idle_reset_seconds" },
+	{ key = require("settings._generated.keys").LEAF.CASCADE_MAX_ARROWS, setter = "set_cascade_max_arrows", getter = "get_cascade_max_arrows" },
+	{ key = require("settings._generated.keys").LEAF.REMINDER_MODE, setter = "set_reminder_mode", getter = "get_reminder_mode" },
+	{ key = require("settings._generated.keys").LEAF.CLICK_RESETS_WORD, setter = "set_click_resets_word", getter = "is_click_resets_word_enabled" },
+	{ key = require("settings._generated.keys").LEAF.MAGIC_KEY_SPACE_ENABLED, setter = "set_magic_key_space_enabled",
 		getter = "is_magic_key_space_enabled" },
-	{ key = require("settings.engine.keys").LEAF.TYPED_SUMS_ENABLED, setter = "set_typed_sums_enabled",
+	{ key = require("settings._generated.keys").LEAF.TYPED_SUMS_ENABLED, setter = "set_typed_sums_enabled",
 		getter = "is_typed_sums_enabled" },
-	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
+	{ key = require("settings._generated.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },
-	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_WINDOW_MS, setter = "set_backspace_restore_window_ms",
+	{ key = require("settings._generated.keys").LEAF.BACKSPACE_RESTORE_WINDOW_MS, setter = "set_backspace_restore_window_ms",
 		getter = "get_backspace_restore_window_ms" },
-	{ key = require("settings.engine.keys").LEAF.ARROW_RESETS_WORD, setter = "set_arrow_resets_word", getter = "is_arrow_resets_word_enabled" },
-	{ key = require("settings.engine.keys").LEAF.SHORTCUT_RESETS_WORD, setter = "set_shortcut_resets_word",
+	{ key = require("settings._generated.keys").LEAF.ARROW_RESETS_WORD, setter = "set_arrow_resets_word", getter = "is_arrow_resets_word_enabled" },
+	{ key = require("settings._generated.keys").LEAF.SHORTCUT_RESETS_WORD, setter = "set_shortcut_resets_word",
 		getter = "is_shortcut_resets_word_enabled" },
-	{ key = require("settings.engine.keys").LEAF.TAP_HOLD_RESETS_WORD, setter = "set_tap_hold_resets_word",
+	{ key = require("settings._generated.keys").LEAF.TAP_HOLD_RESETS_WORD, setter = "set_tap_hold_resets_word",
 		getter = "is_tap_hold_resets_word_enabled" },
-	{ key = require("settings.engine.keys").LEAF.TRIGGER_CHAR, setter = "set_trigger_char", getter = "get_trigger_char" },
-	{ key = require("settings.engine.keys").LEAF.PREVIEW_STAR_ENABLED, setter = "set_preview_star_enabled" },
-	{ key = require("settings.engine.keys").LEAF.PREVIEW_AUTOCORRECT_ENABLED, setter = "set_preview_autocorrect_enabled" },
-	{ key = require("settings.engine.keys").LEAF.PREVIEW_COLORED_TOOLTIPS, setter = "set_preview_colored_tooltips" },
-	{ key = require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS, setter = "set_preview_category_glyphs" },
-	{ key = require("settings.engine.keys").LEAF.PREVIEW_ANNOUNCEMENTS, setter = "set_preview_announcements" },
-	{ key = require("settings.engine.keys").LEAF.PREVIEW_AI_ENABLED, setter = "set_preview_ai_enabled" },
+	{ key = require("settings._generated.keys").LEAF.TRIGGER_CHAR, setter = "set_trigger_char", getter = "get_trigger_char" },
+	{ key = require("settings._generated.keys").LEAF.PREVIEW_STAR_ENABLED, setter = "set_preview_star_enabled" },
+	{ key = require("settings._generated.keys").LEAF.PREVIEW_AUTOCORRECT_ENABLED, setter = "set_preview_autocorrect_enabled" },
+	{ key = require("settings._generated.keys").LEAF.PREVIEW_COLORED_TOOLTIPS, setter = "set_preview_colored_tooltips" },
+	{ key = require("settings._generated.keys").LEAF.PREVIEW_CATEGORY_GLYPHS, setter = "set_preview_category_glyphs" },
+	{ key = require("settings._generated.keys").LEAF.PREVIEW_ANNOUNCEMENTS, setter = "set_preview_announcements" },
+	{ key = require("settings._generated.keys").LEAF.PREVIEW_AI_ENABLED, setter = "set_preview_ai_enabled" },
 	{ key = "dynamichotstrings_enabled" },
 	-- The date feature row's enabled leaf (hotstrings.dynamic.date.enabled since
 	-- the L20 fix); dynamic hotstrings read it from the menu state.
@@ -88,9 +88,9 @@ local OWNERS = {
 		setter = "set_user_code_enabled", getter = "user_code_is_enabled" },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »: the expander
 	-- reads them together, so apply_values publishes them as one.
-	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES, language = true },
-	{ key = require("settings.engine.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
-	{ key = require("settings.engine.keys").LEAF.DISABLED_ENTRIES, language = true },
+	{ key = require("settings._generated.keys").LEAF.TYPED_LANGUAGES, language = true },
+	{ key = require("settings._generated.keys").LEAF.TYPED_LANGUAGES_APPS, language = true },
+	{ key = require("settings._generated.keys").LEAF.DISABLED_ENTRIES, language = true },
 	-- « Applications sans hotstrings », published with them (language_filter.lua).
 	{ key = "hotstrings_disabled_apps", language = true },
 	{ key = "hotstrings_personal_only_apps", language = true },
@@ -256,8 +256,8 @@ function M.new(options)
 		-- The base expansion delay is one of the scope's own scalars: after it the base
 		-- is the recommended value (restore) or the default (clear), and the delays below
 		-- are offsets of THAT base, whatever the user's is today.
-		base_after = mode == "recommended" and Manifest.recommended_for(require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY)
-			or Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY)
+		base_after = mode == "recommended" and Manifest.recommended_for(require("settings._generated.keys").KEY.HOTSTRINGS_EXPANSION_DELAY)
+			or Manifest.default_for(require("settings._generated.keys").KEY.HOTSTRINGS_EXPANSION_DELAY)
 		local inherit = Config.delay_projection({}, base_after)
 		local changes = Planner.plan({ mode = mode, features = Manifest.features(), groups = groups,
 			inherited = function(name, section) return inherit(name, section, registered[name].metadata) end,
@@ -325,7 +325,7 @@ function M.new(options)
 			local value = values[owner.key]
 			if value ~= nil and owner.native ~= "dynamic" and owner.setter and current(owner.key) ~= value then
 				if keymap[owner.setter](value) ~= true then return false end
-				if owner.key == require("settings.engine.keys").LEAF.TRIGGER_CHAR then
+				if owner.key == require("settings._generated.keys").LEAF.TRIGGER_CHAR then
 					-- The dynamic engines hold their own copy of the magic key, which
 					-- only the boot synchronization used to give them: the scope is
 					-- live, so it hands them the new key itself.
@@ -344,7 +344,7 @@ function M.new(options)
 		-- A disabled entry is skipped when its group loads, so a group whose
 		-- entries change state loads again once the new list is published.
 		local language_changed, dictionary_changed, typography_changed, reload = false, false, false, {}
-		local DISABLED = require("settings.engine.keys").LEAF.DISABLED_ENTRIES
+		local DISABLED = require("settings._generated.keys").LEAF.DISABLED_ENTRIES
 		if values[DISABLED] ~= nil then
 			local before, after, groups = {}, {}, {}
 			for _, key in ipairs(state[DISABLED] or {}) do before[key] = true end
@@ -373,7 +373,7 @@ function M.new(options)
 			if keymap.set_dictionary_settings(dictionary) ~= true then return false end
 		end
 		if language_changed then
-			local LEAF = require("settings.engine.keys").LEAF
+			local LEAF = require("settings._generated.keys").LEAF
 			if keymap.set_language_settings({
 				[LEAF.TYPED_LANGUAGES] = state[LEAF.TYPED_LANGUAGES],
 				[LEAF.TYPED_LANGUAGES_APPS] = state[LEAF.TYPED_LANGUAGES_APPS],

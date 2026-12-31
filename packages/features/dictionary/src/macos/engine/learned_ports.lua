@@ -54,7 +54,7 @@ end
 --- @return table learned_file.lua's file
 function M.sealed_file(names)
 	local folder = assert(os.getenv("HOME"), "the learned words need HOME")
-		.. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+		.. "/" .. require("core.fs._generated.app_dirs").macos.support_relative
 	local path = folder .. "/" .. names.file
 	return File.new({
 		read = function() return read_text(path) end,

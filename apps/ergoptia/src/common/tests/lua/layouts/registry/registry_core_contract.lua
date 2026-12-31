@@ -9,7 +9,7 @@
 --- back a layout only when its size and checksum match, answering once.
 --- ==============================================================================
 
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 local Registry = require("layouts.engine.registry.registry_core")
 
 local M = {}

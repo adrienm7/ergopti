@@ -50,7 +50,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ERGOPTI = repoAbs('ergoptia', 'src');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
-const MENU_MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MENU_MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const FEATURES = appPath('windows', '_generated', 'features_manifest.ahk');
 
 const LOCALE_COUNT = 21;

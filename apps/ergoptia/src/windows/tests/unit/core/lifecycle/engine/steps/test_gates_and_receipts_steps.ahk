@@ -15,7 +15,7 @@
 
 ; Texts several lines share.
 class gatesPiece {
-	static Manifest := "exists(S:\menu\data\menu_manifest.json) read(S:\menu\data\menu_manifest.json,UTF-8)"
+	static Manifest := "exists(S:\menu\_generated\menu_manifest.json) read(S:\menu\_generated\menu_manifest.json,UTF-8)"
 	static Skipped := "count(master_gates.manifest_decode_skipped)"
 	static Decode := "count(master_gates.manifest_decode)"
 	static Invalid := "raised Error Master gate manifest contains an invalid sub-category entry."
@@ -57,7 +57,7 @@ _gates_Gates() {
 		"gates, dynamic without switch", "{hotstrings={dynamic={date={enabled=1}}}} {delay=5 keys={a=1}} | " . P.Manifest . " " . P.Skipped . " gate(Layout) emulated(given) " . P.Gates . " gate(TapHolds)",
 		"gates, nothing", "{} {} | " . P.Manifest . " " . P.Skipped . " gate(Layout) emulated(given) " . P.Gates . " gate(TapHolds)",
 		"gates, told", "{hotstrings={flag=1 more={one={enabled=1}} text={one={enabled=0} three=1 two={other=1}} word=chosen}} {delay=5 keys={a=1}} | " . P.Manifest . " " . P.Skipped . " gate(Layout) emulated(given) " . P.Gates . " gate(Text) gate(TapHolds) said([MasterGates ApplyMasterGatesToFeatures done.])",
-		"gates, told without exists1", "raised Error Master gate manifest is missing: S:\menu\data\menu_manifest.json |",
+		"gates, told without exists1", "raised Error Master gate manifest is missing: S:\menu\_generated\menu_manifest.json |",
 		"gates, told without read1", "raised Error Master gate manifest lacks hotstring_category_keys. | known(0) " . P.Decode . " parse(0)",
 		"gates, told without emulated1", "{hotstrings={flag=1 more={one={enabled=1}} text={one={enabled=0} three=1 two={other=1}} word=chosen}} {delay=5 keys={a=1}} | features " . P.Gates . " gate(Text) gate(TapHolds) said([MasterGates ApplyMasterGatesToFeatures done.])",
 		"gates, told without said1", "{hotstrings={flag=1 more={one={enabled=1}} text={one={enabled=0} three=1 two={other=1}} word=chosen}} {delay=5 keys={a=1}} |",
@@ -102,7 +102,7 @@ _gates_Layouts() {
 _gates_Categories() {
 	P := gatesPiece
 	return ["categories", "{Text=text} | " . P.Manifest . " " . P.Skipped,
-		"categories without exists1", "raised Error Master gate manifest is missing: S:\menu\data\menu_manifest.json |",
+		"categories without exists1", "raised Error Master gate manifest is missing: S:\menu\_generated\menu_manifest.json |",
 		"categories without read1", "raised Error Master gate manifest lacks hotstring_category_keys. | known(0) " . P.Decode . " parse(0)",
 		"categories without exists1 raising", "raised Error no exists1 |",
 		"categories without read1 raising", "raised Error Master gate manifest cannot be read: no read1 |",
@@ -110,8 +110,8 @@ _gates_Categories() {
 		"categories elsewhere", "{More=more} | exists(P:\m.json) read(P:\m.json,UTF-8) known(keys=More:more) " . P.Decode . " parse(keys=More:more)",
 		"categories known", "{Known=known}{Known=known} | " . P.Manifest . " known(x) " . P.Skipped . " " . P.Manifest . " " . P.Skipped,
 		"categories after a mark", "{Marked=marked} | " . P.Manifest . " known(keys=Marked:marked) " . P.Decode . " parse(keys=Marked:marked)",
-		"categories of <>", "raised Error Master gate manifest is empty: S:\menu\data\menu_manifest.json | " . P.Manifest,
-		"categories of <mark>", "raised Error Master gate manifest is empty: S:\menu\data\menu_manifest.json | " . P.Manifest,
+		"categories of <>", "raised Error Master gate manifest is empty: S:\menu\_generated\menu_manifest.json | " . P.Manifest,
+		"categories of <mark>", "raised Error Master gate manifest is empty: S:\menu\_generated\menu_manifest.json | " . P.Manifest,
 		"categories of <[]>", "raised Error Master gate manifest lacks hotstring_category_keys. | " . P.Manifest . " known([]) " . P.Decode . " parse([])",
 		"categories of <none>", "raised Error Master gate manifest lacks hotstring_category_keys. | " . P.Manifest . " known(none) " . P.Decode . " parse(none)",
 		"categories of <other=A/b>", "raised Error Master gate manifest lacks hotstring_category_keys. | " . P.Manifest . " known(other=A:b) " . P.Decode . " parse(other=A:b)",

@@ -112,7 +112,7 @@ local function decoding_cases(helpers)
 	end)
 
 	helpers.it("fills product names, and fails a catalogue naming an unknown one", function()
-		local Names = require("core.text.engine.identifiers").product_names
+		local Names = require("core.text._generated.identifiers").product_names
 		with_core(function(Core)
 			started(Core, { fr = { title = "{@app} — {1}" } })
 			helpers.assert_eq(Core.get("title"), Names.app .. " — {1}")

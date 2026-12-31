@@ -15,7 +15,7 @@
 //   {updater}/data/schedule.js  (canonical timing validator)
 //
 // Output:
-//   {ergoptia.shared}/menu/data/menu_manifest.json
+//   {ergoptia.shared}/menu/_generated/menu_manifest.json
 //
 // Both drivers read the generated JSON at runtime unchanged. The emitted data
 // is a verbatim projection of the [menu.*] tables (only the leading _comment
@@ -53,7 +53,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const MANIFEST_PATH = shared(FEATURES_MANIFEST_REL);
 const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);
-const OUT_PATH = shared('menu/data/menu_manifest.json');
+const OUT_PATH = shared('menu/_generated/menu_manifest.json');
 
 // Fixed header comments carried into the emitted JSON. The first line marks the
 // file as generated; the other two document the runtime contract for readers.
@@ -576,7 +576,7 @@ function build() {
 	const out = { ...HEADER, ...parsed.menu };
 	const json = JSON.stringify(out, null, '\t') + '\n';
 	writeFileSync(OUT_PATH, json, 'utf8');
-	writeFileSync(shared('menu/data/startup_tray_projection.ahk'), startupAhk, 'utf8');
+	writeFileSync(shared('menu/_generated/startup_tray_projection.ahk'), startupAhk, 'utf8');
 	console.log(
 		`build-menu-manifest: wrote ${OUT_PATH} (${Object.keys(parsed.menu).length} top-level keys).`
 	);

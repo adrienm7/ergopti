@@ -116,7 +116,7 @@ helpers.describe("macOS template counters (template-counters)", function()
 	helpers.it("names its file after the shared identifier (template-counters)", function()
 		local world = store_over({ status = "absent" })
 		helpers.assert_eq(world.Counters.FILE_NAME,
-			require("core.text.engine.identifiers").hotstring_template.counters_file)
+			require("core.text._generated.identifiers").hotstring_template.counters_file)
 	end)
 
 	helpers.it("starts at 1 with no file and writes nothing by asking (template-counters)", function()

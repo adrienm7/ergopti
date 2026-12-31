@@ -20,9 +20,9 @@ local function fixture(callback, cleanup_failures)
 			"core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.ui.ui.webview_controller_pool", "shortcuts.ui.action_picker", "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
 			"core.logger.engine.logger", "core.fs.engine.paths", "settings.engine.paths", "core.timing.engine.deferred_work",
 			"core.fs.adapters.json_codec", "core.events.timer_scheduler", "core.fs.adapters.storage", "core.ui.engine.webview.i18n_seed",
-			"core.ui.engine.window_titles", "core.ui.engine.webview.presentation", "apps.engine.program_provider_picker",
+			"core.ui._generated.window_titles", "core.ui.engine.webview.presentation", "apps.engine.program_provider_picker",
 			"core.process.adapters.program_providers", "shortcuts.adapters.apple_shortcuts_native", "hs", "tests.stubs.hs",
-			"_generated.locale_table", "core.logger.adapters.log_transport", "core.fs.engine.app_dirs",
+			"_generated.locale_table", "core.logger.adapters.log_transport", "core.fs._generated.app_dirs",
 			"diagnostics.engine.reports.redact", "core.lifecycle.engine.launcher_environment", "core.logger.engine.log_folders", "core.logger.engine", "menu.engine.labels",
 		}, function()
 			local state = { creates = 0, bridges = 0, views = {}, contents = {}, payloads = {}, confirmations = 0 }
@@ -112,7 +112,7 @@ local function fixture(callback, cleanup_failures)
 				package.loaded["shortcuts.ui.action_picker"] = nil
 				local picker = require("shortcuts.ui.action_picker")
 				close_owned_picker = picker.close
-				local titles = require("core.ui.engine.window_titles")
+				local titles = require("core.ui._generated.window_titles")
 				local function open(opts)
 					return picker.open(opts or { presentation_id = "keyboard_slot_selection", items = {} }, function()
 						state.confirmations = state.confirmations + 1

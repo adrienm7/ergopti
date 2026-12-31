@@ -9,7 +9,7 @@
 
 local h = require("tests.helpers")
 local World = require("tests.support.core.process_world")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local with_world = World.run
 

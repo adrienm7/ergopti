@@ -37,7 +37,7 @@
 
 local NativePath = require("core.fs.engine.native_path")
 local Timings = require("core.timing.engine.timings")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local M = {}
 

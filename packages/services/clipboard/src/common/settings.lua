@@ -14,7 +14,7 @@
 
 local M = {}
 
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 local Timings = require("core.timing.engine.timings")
 
 local MEGABYTE = Timings.count("adapters", "clipboard_history_megabyte")

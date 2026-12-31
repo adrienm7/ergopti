@@ -25,7 +25,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local NativeDialog = require("core.ui.ui.native_dialog")
 local Shell = require("core.process.adapters.shell_runner")
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 local LOG = "core.ui.ui.text_prompt"
 

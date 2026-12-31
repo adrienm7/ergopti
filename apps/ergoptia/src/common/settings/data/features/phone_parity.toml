@@ -5,7 +5,7 @@
 # layer_actions.toml) or a prefix of it: the longest rule that names a row
 # owns it, so a whole section is declared once and its exceptions after it.
 # {tools.codegen}/settings/codegen-phone-parity.cjs writes
-# {ergoptia.docs}/phone-parity-table.md from it, and fails when a computer row
+# {ergoptia.docs}/_generated/phone-parity-table.md from it, and fails when a computer row
 # has no rule, a rule owns no row, or a cell lacks its proof.
 #
 # Each phone takes a status:

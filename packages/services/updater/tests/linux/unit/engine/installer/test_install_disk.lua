@@ -127,7 +127,7 @@ helpers.describe("installer disk commands", function()
 
 	helpers.it("(install-disk-bytecode) runs the installed compiler over the installed root", function()
 		with_scratch(function(dir)
-			local compiler = require("core.text.engine.identifiers").bytecode_package.compiler
+			local compiler = require("core.text._generated.identifiers").bytecode_package.compiler
 			make(dir .. "/" .. compiler:match("^(.*)/"))
 			write(dir .. "/" .. compiler, "local root = ... io.open(root .. '/compiled', 'w'):close()\n")
 			helpers.assert_eq(OPS.compile_bytecode(dir), true)

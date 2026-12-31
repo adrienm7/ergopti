@@ -13,7 +13,7 @@ local Share = require("diagnostics.engine.healthcheck.share")
 local MODULE = "diagnostics.ui.healthcheck.report"
 
 -- The application's version field, named after the project's layout brand
-local VERSION_FIELD = require("core.text.engine.identifiers").product_names.layout:lower() .. "_version"
+local VERSION_FIELD = require("core.text._generated.identifiers").product_names.layout:lower() .. "_version"
 
 local SCOPE = {
 	MODULE, "core.logger.engine.logger", "core.process.adapters.shell_runner", "core.events.timer_scheduler",

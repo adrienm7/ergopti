@@ -407,7 +407,9 @@ function checkGeneratedData(defaults) {
 
 /** A notice or no check: an automatic installation is never one of the modes. */
 function checkModeRow() {
-	const menu = JSON.parse(fs.readFileSync(appPath('common/menu/data/menu_manifest.json'), 'utf8'));
+	const menu = JSON.parse(
+		fs.readFileSync(appPath('common/menu/_generated/menu_manifest.json'), 'utf8')
+	);
 	const rows = menu.about_update_mode_menu.map((row) => [row.id, row.path, row.choices]);
 	const expected = [
 		[

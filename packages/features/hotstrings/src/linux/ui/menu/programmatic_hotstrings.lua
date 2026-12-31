@@ -16,8 +16,8 @@ local Shell = require("core.process.adapters.shell_runner")
 local Prompt = require("core.ui.ui.text_prompt")
 local I18n = require("core.i18n.engine.i18n")
 local Logger = require("core.logger.engine.shim")
-local ENABLED = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED
-local TIME = require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
+local ENABLED = require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED
+local TIME = require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS
 local Publication = require("hotstrings.engine.dynamic.menu_publication").new()
 local SystemCommands = require("core.process.engine.system_commands")
 

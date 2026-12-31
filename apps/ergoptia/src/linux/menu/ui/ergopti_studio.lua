@@ -25,7 +25,7 @@ local function _build_ergopti_studio(ctx)
 		Logger.error(LOG, "The menu manifest is unavailable — the Ergopti Studio row is not drawn.")
 		return nil
 	end
-	local command = require("settings.engine.keys").COMMAND.ERGOPTI_STUDIO
+	local command = require("settings._generated.keys").COMMAND.ERGOPTI_STUDIO
 	return ManifestMenu.command_row("top_level", command, {
 		[command] = function()
 			-- Loudly, not silently: a row that cannot open its window must say so.

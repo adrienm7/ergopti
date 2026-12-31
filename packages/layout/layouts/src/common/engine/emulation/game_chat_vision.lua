@@ -30,7 +30,7 @@
 ---    draws or erases its chat box late).
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local GameChat = require("layouts.engine.emulation.game_chat")
 
@@ -112,7 +112,7 @@ function M.resolve(config, default_for, report)
 		end
 	end
 	local entry = nil
-	for _, feature in ipairs(require("settings.engine.features.manifest_data").features) do
+	for _, feature in ipairs(require("settings._generated.manifest_data").features) do
 		if feature.path == KEY.LAYOUT_GAME_CHAT_VISION_INTERVAL_MS then entry = feature end
 	end
 	if entry == nil then error("The manifest declares no layout.game_chat_vision_interval_ms.") end

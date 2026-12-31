@@ -14,7 +14,7 @@ local M = {}
 
 local OWNED = {
 	"gestures.ui.menu.gestures", "gestures.engine", "menu.ui.builder.utils", "menu.ui.builder.accessibility_rows",
-	"menu.ui.title_status", "core.ui.engine.dialog_util", "core.ui.engine.window_titles",
+	"menu.ui.title_status", "core.ui.engine.dialog_util", "core.ui._generated.window_titles",
 	"core.i18n.engine.i18n", "menu.engine.manifest_menu", "menu.engine.renderer",
 	"menu.engine.manifest_reader", "shortcuts.ui.action_picker", "shortcuts.ui.menu.utils",
 	"core.logger.engine.logger", "core.logger.engine.shim", "core.timing.engine.deferred_work",

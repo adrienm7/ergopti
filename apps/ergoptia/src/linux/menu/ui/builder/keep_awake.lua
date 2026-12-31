@@ -19,7 +19,7 @@ if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 local function _build_keep_awake()
 	if not ManifestMenu then return nil end
 	local AutoClick = require("shortcuts.engine.actions.auto_click")
-	local COMMAND = require("settings.engine.keys").COMMAND
+	local COMMAND = require("settings._generated.keys").COMMAND
 	local commands = {
 		[COMMAND.KEEP_AWAKE_SWITCH] = function() return AutoClick.toggle_switch("keep_awake") end,
 		[COMMAND.KEEP_AWAKE_AUTO_CLICK] = function() return AutoClick.toggle_switch("auto_click") end,

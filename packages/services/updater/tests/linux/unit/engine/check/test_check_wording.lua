@@ -16,7 +16,7 @@ local LastCheck = helpers.load_module("updater.engine.last_check")
 local RateLimit = helpers.load_module("updater.engine.rate_limit")
 local ListCache = helpers.load_module("updater.engine.list_cache")
 local Url = helpers.load_module("updater.engine.repository_url")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local TEXTS = {
 	["updater.tray_new_version_body"] = "new {1}", ["updater.up_to_date"] = "current {1}",

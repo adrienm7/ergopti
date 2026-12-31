@@ -76,7 +76,7 @@ local _active_start_token = nil
 local _starting_token = nil
 local ManifestReader = require("menu.engine.manifest_reader")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 -- The magic key as declared in the shared feature manifest. Named once here so
 -- the three sites below cannot drift apart from each other or from the manifest.

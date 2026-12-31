@@ -2,7 +2,7 @@
 // tools/test/test-menu-manifest.cjs
 //
 // Drift gate for the shared tray-menu manifest
-// (common/menu/data/menu_manifest.json). The menu is a single shared file
+// (common/menu/_generated/menu_manifest.json). The menu is a single shared file
 // both drivers read at runtime; its `feature` items reference canonical v2
 // feature paths declared in common/settings/data/features/manifest.toml, and every
 // item label is an i18n key resolved against common/core/i18n/data/locales/*.json. Those
@@ -44,7 +44,7 @@ const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 
 const REPO_ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
-const MENU_REL = repoPaths.rel('ergoptia.shared', 'menu/data/menu_manifest.json');
+const MENU_REL = repoPaths.rel('ergoptia.shared', 'menu/_generated/menu_manifest.json');
 const MENU_PATH = resolve(REPO_ROOT, MENU_REL);
 const MANIFEST_PATH = resolve(SHARED, 'settings/data/features/manifest.toml');
 // The hand-edited tray-menu source: the [menu] tables live here, not in MANIFEST_PATH.
@@ -10036,7 +10036,7 @@ console.log(
 		assert.equal(locales[code]['menu.global.startup_bootstrap'], frozen.expected[code].inert);
 	}
 	assert.equal(
-		readSourceFile(resolve(SHARED, 'menu/data/startup_tray_projection.ahk')),
+		readSourceFile(resolve(SHARED, 'menu/_generated/startup_tray_projection.ahk')),
 		startup.render(root, policy, locales),
 		'genuine shared compiled projection drift'
 	);

@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.ai.profiles_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local case = World.case
 local MODEL, ENABLED = Keys.LLM_MODELS_OLLAMA, Keys.LLM_ENABLED

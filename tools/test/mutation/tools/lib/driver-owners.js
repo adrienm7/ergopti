@@ -29,7 +29,7 @@ const { linuxMenuRootSource } = require('../../../../lib/menu/linux-menu-parts.c
 
 /** The menu manifest that every driver shares. */
 export const MENU = JSON.parse(
-	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/_generated/menu_manifest.json'), 'utf8')
 );
 
 /** The menu manifest with one change made to its own copy. */

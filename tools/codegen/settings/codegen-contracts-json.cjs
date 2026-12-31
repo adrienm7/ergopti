@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Port Contracts JSON Generator
  * DESCRIPTION:
- * Emits {ergoptia.shared}/core/ports/contracts.json from the authoritative
+ * Emits {ergoptia.shared}/core/ports/_generated/contracts.json from the authoritative
  * portContract definitions in common/core/ports/*.spec.js. This collapses the four
  * hand-maintained method/arity mirrors (the macOS PORT_CONTRACTS Lua table, the
  * AHK ADAPTER_* maps, and the JS HS_ADAPTERS stubs) into a single machine
@@ -37,7 +37,7 @@ const { shared, sharedRel } = require('../../lib/paths.cjs');
 const { loadCjsModule } = require('../../lib/host/load-cjs-module.cjs');
 
 const PORTS_DIR = shared('core/ports');
-const OUTPUT_PATH = path.join(PORTS_DIR, 'contracts.json');
+const OUTPUT_PATH = path.join(PORTS_DIR, '_generated/contracts.json');
 const VOCABULARY_REL = 'core/logger/data/vocabulary.json';
 
 // The shape each closed enum's members must have. Reasons, phases and fields

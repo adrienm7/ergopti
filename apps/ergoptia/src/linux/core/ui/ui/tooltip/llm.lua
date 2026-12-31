@@ -14,7 +14,7 @@ local Logger = require("core.logger.engine.shim")
 local Config = require("core.ui.ui.tooltip.config")
 local DisplaySettings = require("ai.engine.settings.display_settings")
 local LlmLine = require("core.ui.engine.tooltip.llm_line")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local InfoBar = require("ai.engine.request_plan.info_bar")
 
 local LOG = "core.ui.ui.tooltip.llm"

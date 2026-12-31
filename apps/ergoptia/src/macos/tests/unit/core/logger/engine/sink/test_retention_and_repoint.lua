@@ -14,7 +14,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local LOG_FILES = require("core.fs.engine.app_dirs").files
+local LOG_FILES = require("core.fs._generated.app_dirs").files
 
 local LOGGER, TRANSPORT = "core.logger.engine.logger", "core.logger.adapters.log_transport"
 local OWNERS = { LOGGER, "core.logger.engine", TRANSPORT, "hs", "tests.stubs.hs" }

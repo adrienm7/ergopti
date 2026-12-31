@@ -84,7 +84,7 @@ package.path = input.source_root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua
     .. input.source_root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path
 local callback_note, nil_note, default_note
 -- The application caption: the current app name of the products manifest.
-local APP = require("core.text.engine.repo_paths").products["app.display"]
+local APP = require("core.text._generated.repo_paths").products["app.display"]
 local callback = function() callback_invocations = callback_invocations + 1 end
 owned_callbacks[callback] = true
 case("authenticated_native_notify_runtime", function()

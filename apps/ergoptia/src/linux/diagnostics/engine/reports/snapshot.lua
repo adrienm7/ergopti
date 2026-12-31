@@ -28,7 +28,7 @@ local LoggerSink    = require("core.logger.engine.sink")
 local Paths         = require("core.fs.engine.paths")
 local DisplayServer = require("core.ui.engine.display_server")
 local FileSystem    = require("core.fs.adapters.file_system")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 M.DRIVER = "linux"
 

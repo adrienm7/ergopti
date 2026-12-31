@@ -256,7 +256,7 @@ end
 --- @return table Provider row.
 function M.all_sections_row(ctx, group_names, set_fn)
 	local all_on = M.all_sections_on(ctx, group_names)
-	local row = ManifestMenu.check_row("hotstring_scope_checkbox", require("settings.engine.keys").COMMAND.HOTSTRING_SCOPE_ALL_SECTIONS,
+	local row = ManifestMenu.check_row("hotstring_scope_checkbox", require("settings._generated.keys").COMMAND.HOTSTRING_SCOPE_ALL_SECTIONS,
 		{ hotstring_scope_all_sections = function() return false end },
 		{ hotstring_scope_all_on = function() return all_on end })
 	if not row then return nil end
@@ -402,8 +402,8 @@ function M.build_custom(ctx, counts)
 					lbl = ctx.applyTriggerChar(lbl)
 					local sname = sec.name
 					local selected = (state.custom_default_section == sname) or nil
-					local choice = ManifestMenu.check_row("hotstring_personal_default_choice", require("settings.engine.keys").COMMAND.PERSONAL_DEFAULT_SECTION, {
-						[require("settings.engine.keys").COMMAND.PERSONAL_DEFAULT_SECTION] = function()
+					local choice = ManifestMenu.check_row("hotstring_personal_default_choice", require("settings._generated.keys").COMMAND.PERSONAL_DEFAULT_SECTION, {
+						[require("settings._generated.keys").COMMAND.PERSONAL_DEFAULT_SECTION] = function()
 							state.custom_default_section = sname
 							if ctx.hotstring_editor and type(ctx.hotstring_editor.set_default_section) == "function" then
 								pcall(ctx.hotstring_editor.set_default_section, sname)
@@ -423,7 +423,7 @@ function M.build_custom(ctx, counts)
 	end
 
 	local cat_menu = ManifestMenu.template_rows("hotstring_personal_default_frame", {
-		[require("settings.engine.keys").COMMAND.PERSONAL_DEFAULT_NONE] = none_action,
+		[require("settings._generated.keys").COMMAND.PERSONAL_DEFAULT_NONE] = none_action,
 	}, {
 		["personal_default_unset"] = function() return not state.custom_default_section end,
 		["personal_default_boundary"] = function() return #cat_choices > 0 end,
@@ -468,7 +468,7 @@ function M.build_custom(ctx, counts)
 				local caption = sec.count ~= nil and (lbl .. " (" .. fmt_count(sec.count) .. ")") or lbl
 				-- The original factory only allocates this closure; native effects run on delivery.
 				local action = toggleSectionFn(ctx, group_name, sec.name, lbl, admission)
-				local row = ManifestMenu.check_row("hotstring_personal_section_choice", require("settings.engine.keys").COMMAND.PERSONAL_SECTION_TOGGLE, {
+				local row = ManifestMenu.check_row("hotstring_personal_section_choice", require("settings._generated.keys").COMMAND.PERSONAL_SECTION_TOGGLE, {
 					personal_section_toggle = action,
 				}, {
 					personal_section_label = function() return caption end,
@@ -499,7 +499,7 @@ function M.build_custom(ctx, counts)
 			if editor_ready() then pcall(ctx.hotstring_editor.open) end
 		end, "menu_hotstrings_custom.open_editor")
 	end
-	local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
+	local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings._generated.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
 		{ personal_hotstring_open_editor = open_editor },
 		{ personal_hotstring_editor_ready = editor_ready })
 	-- « Importer depuis une autre application… » opens the editor on its import dialog.
@@ -508,7 +508,7 @@ function M.build_custom(ctx, counts)
 			if editor_ready() then pcall(ctx.hotstring_editor.open, "import") end
 		end, "menu_hotstrings_custom.open_import")
 	end
-	local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
+	local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings._generated.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
 		{ personal_hotstring_import = open_import },
 		{ personal_hotstring_editor_ready = editor_ready })
 	local close_action = function()
@@ -524,8 +524,8 @@ function M.build_custom(ctx, counts)
 		{ personal_default_caption = function() return cat_menu end })
 	if type(default_parent) ~= "table" or #default_parent ~= 1 then return nil end
 	local controls = ManifestMenu.template_rows("hotstring_personal_controls_frame", {
-		[require("settings.engine.keys").COMMAND.HOTSTRING_FILE_OPEN] = function() return open_toml_path(toml_path_for_group(ctx, "personal")) end,
-		[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = close_action,
+		[require("settings._generated.keys").COMMAND.HOTSTRING_FILE_OPEN] = function() return open_toml_path(toml_path_for_group(ctx, "personal")) end,
+		[require("settings._generated.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = close_action,
 	}, {
 		["hotstring_file_ready"] = function() return true end,
 		["personal_open_present"] = function() return true end,
@@ -533,7 +533,7 @@ function M.build_custom(ctx, counts)
 		["personal_controls_tail_boundary"] = function() return false end,
 		["personal_preferences_present"] = function() return true end,
 		["personal_controls_ready"] = function() return true end,
-		[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return state.custom_close_on_add == true end,
+		[require("settings._generated.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return state.custom_close_on_add == true end,
 	}, {
 		["personal_editor"] = function()
 			local rows = {}
@@ -554,8 +554,8 @@ function M.build_custom(ctx, counts)
 	local function scope_menu(names, file_rows, section_rows)
 		return ManifestMenu.build("hotstring_category_menu", "Hotstrings", nil, nil,
 			{ commands = {
-				[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = M.category_scope_fn(ctx, names, true),
-				[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = M.category_scope_fn(ctx, names, false),
+				[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = M.category_scope_fn(ctx, names, true),
+				[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = M.category_scope_fn(ctx, names, false),
 			} }, {
 				["hotstring_category_file"] = function() return file_rows end,
 				["hotstring_category_sections"] = function() return section_rows end,
@@ -564,7 +564,7 @@ function M.build_custom(ctx, counts)
 	local function file_menu_for_group(gname, rows, check, readonly)
 		local path = toml_path_for_group(ctx, gname)
 		local file_rows = ManifestMenu.template_rows("hotstring_personal_file_frame", {
-			[require("settings.engine.keys").COMMAND.HOTSTRING_FILE_OPEN] = function() return open_toml_path(path) end,
+			[require("settings._generated.keys").COMMAND.HOTSTRING_FILE_OPEN] = function() return open_toml_path(path) end,
 		}, {
 			["hotstring_file_ready"] = function() return true end,
 			["personal_file_open_present"] = function() return path ~= nil end,
@@ -577,8 +577,8 @@ function M.build_custom(ctx, counts)
 
 		local rendered = ManifestMenu.build("hotstring_category_menu", "Hotstrings", nil, nil,
 			{ commands = {
-				[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = M.category_scope_fn(ctx, { gname }, true, check),
-				[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = M.category_scope_fn(ctx, { gname }, false, check),
+				[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = M.category_scope_fn(ctx, { gname }, true, check),
+				[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = M.category_scope_fn(ctx, { gname }, false, check),
 			} }, {
 				["hotstring_category_file"] = function() return file_rows end,
 				["hotstring_category_sections"] = function() return rows end,

@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Session = require("tests.support.platform.system_session")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Shell = require("core.process.adapters.shell_runner")
 local uv = require("luv")
 

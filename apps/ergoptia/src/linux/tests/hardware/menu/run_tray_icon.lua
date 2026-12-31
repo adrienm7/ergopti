@@ -140,7 +140,7 @@ end
 -- Row images reach the panel as dbusmenu icon-data: on a plain row, on a check
 -- row (a language row keeps its tick), on a row of a submenu built when it is
 -- opened, and not on a row whose file is missing, which is still shown.
-local row_image = require("core.fs.engine.paths").shared("menu/data/row_icons/flags/fr.png")
+local row_image = require("core.fs.engine.paths").shared("menu/_generated/row_icons/flags/fr.png")
 local rows = {
 	{ title = "Ergoptia tray probe" },
 	{ title = "-" },

@@ -108,7 +108,7 @@ _TH_BuildKeyDefs() {
 ;
 ; The ids come from common/tap_hold/data/defaults.toml's [tap_hold.hold_picker].
 ; They were a hardcoded array here until 2026-08-08, under a comment claiming it
-; "mirrors common/menu/data/menu_manifest.json hold_options" — a key that has
+; "mirrors common/menu/_generated/menu_manifest.json hold_options" — a key that has
 ; never existed in that file. So the canonical list was a copy pointing at
 ; nothing, and the two Lua drivers offered no hold picker at all. They read the
 ; same table now through common/tap_hold/engine/hold_options.lua, and

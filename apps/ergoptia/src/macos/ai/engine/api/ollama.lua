@@ -17,7 +17,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Logger  = require("core.logger.engine.logger")
 local text_utils = require("core.text.engine.utils")
 local Notifications = require("core.ui.engine.notifications")

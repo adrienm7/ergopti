@@ -12,7 +12,7 @@ local function scenario(platform, body)
 	local Paths = require("core.fs.engine.paths")
 	local strings = read_json(Paths.shared("core/i18n/data/locales/en.json"))
 	local renderer = assert(Renderer.new({platform = platform,
-		manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+		manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 		json_decode = Json.decode, i18n = {get = function(key) return strings[key] or key end,
 			section = function(key) return strings[key] or key end},
 		logger = {error = function() end, warn = function() end}}))

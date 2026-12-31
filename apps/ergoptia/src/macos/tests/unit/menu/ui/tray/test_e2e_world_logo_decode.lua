@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.e2e.boot.world")
 
-local LOGO_DIR = helpers.driver_root() .. "../common/tray/data/"
+local LOGO_DIR = helpers.driver_root() .. "../common/tray/"
 
 --- Writes bytes to a fresh temporary file.
 --- @param bytes string
@@ -38,7 +38,7 @@ end
 helpers.describe("E2E machine: hs.image decodes the shipped logos (tray-05)", function()
 
 	helpers.it("decodes every shipped menu-bar logo at its PNG size", function()
-		for _, name in ipairs({ "ergopti_tray.png", "ergopti_tray_paused.png", "ergopti_tray_white.png", "ergopti_tray_black.png" }) do
+		for _, name in ipairs({ "data/ergopti_tray.png", "_generated/ergopti_tray_paused.png", "data/ergopti_tray_white.png", "_generated/ergopti_tray_black.png" }) do
 			local image = World.image_from_path(LOGO_DIR .. name)
 			helpers.assert_true(image ~= nil, name .. " must decode")
 			local size = image:size()
@@ -47,7 +47,7 @@ helpers.describe("E2E machine: hs.image decodes the shipped logos (tray-05)", fu
 	end)
 
 	helpers.it("resizes an image the way NSImage's setSize does", function()
-		local image = World.image_from_path(LOGO_DIR .. "ergopti_tray.png")
+		local image = World.image_from_path(LOGO_DIR .. "data/ergopti_tray.png")
 		image:setSize({ w = 19, h = 19 })
 		helpers.assert_eq(image:size(), { w = 19, h = 19 })
 	end)

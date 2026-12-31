@@ -101,7 +101,7 @@ local function tray_keys()
 	for key in src:gmatch('i18n%.get%(%s*"([^"]+)"') do seen[key] = true end
 	for key in src:gmatch('i18n%.section%(%s*"([^"]+)"') do seen[key] = true end
 	-- Keys the shared manifest declares for rows this platform renders.
-	local manifest = hs.json.decode(read(helpers.shared("menu/data/menu_manifest.json")))
+	local manifest = hs.json.decode(read(helpers.shared("menu/_generated/menu_manifest.json")))
 	for _, rows in pairs(manifest) do
 		if type(rows) == "table" and rows[1] ~= nil then
 			for _, row in ipairs(rows) do

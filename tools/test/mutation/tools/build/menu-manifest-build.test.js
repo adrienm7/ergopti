@@ -58,17 +58,17 @@ test('the build writes the header and the menu tables, then the startup projecti
 	assert.deepEqual(others, []);
 	assert.deepEqual(
 		[manifest[0], manifest[1], manifest[3]],
-		['write', '/shared/menu/data/menu_manifest.json', 'utf8']
+		['write', '/shared/menu/_generated/menu_manifest.json', 'utf8']
 	);
 	assert.equal(manifest[2], `${JSON.stringify({ ...HEADER, ...menu }, null, '\t')}\n`);
 	assert.deepEqual(startup, [
 		'write',
-		'/shared/menu/data/startup_tray_projection.ahk',
+		'/shared/menu/_generated/startup_tray_projection.ahk',
 		'AHK',
 		'utf8'
 	]);
 	assert.deepEqual(lines, [
-		'log: build-menu-manifest: wrote /shared/menu/data/menu_manifest.json (2 top-level keys).'
+		'log: build-menu-manifest: wrote /shared/menu/_generated/menu_manifest.json (2 top-level keys).'
 	]);
 });
 

@@ -18,9 +18,9 @@ local DevSource = require("core.lifecycle.engine.dev_source")
 local Admission = require("core.lifecycle.engine.reload.instance_admission")
 
 local CLONE = "/Users/maintainer/ergopti"
-local DRIVER = CLONE .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+local DRIVER = CLONE .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"]
 local APP = "/Users/maintainer/ergopti/build/macos/Ergoptia.app"
-local RUNTIME = APP .. "/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
+local RUNTIME = APP .. "/Contents/Frameworks/" .. require("core.text._generated.identifiers").app.engine_bundle
 
 --- An environment reader that answers only the developer root.
 local function env(value)

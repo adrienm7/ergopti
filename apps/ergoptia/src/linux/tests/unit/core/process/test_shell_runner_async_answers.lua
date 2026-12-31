@@ -10,7 +10,7 @@
 
 local h = require("tests.helpers")
 local World = require("tests.support.core.shell_world")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 --- Runs a case over a scripted native owner; w.finish(result) ends its child.
 --- @param operation table Fields of the operation it answers with.

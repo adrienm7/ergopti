@@ -229,7 +229,7 @@ assert.deepStrictEqual(
 );
 // A shared command builder: the driver calls its build, its WIRING names the ids.
 const builder = `local M = {}
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 M.WIRING = {
  { id = COMMAND.METRICS_TOGGLE, group = "collection", port = "toggle" },
  { id = "encryption", group = "encryption", port = "toggle" },
@@ -267,7 +267,7 @@ for (const [broken, why] of [
 	],
 	[
 		builder.replace(
-			'local COMMAND = require("settings.engine.keys").COMMAND',
+			'local COMMAND = require("settings._generated.keys").COMMAND',
 			'local COMMAND = {}'
 		),
 		'an unbound COMMAND'

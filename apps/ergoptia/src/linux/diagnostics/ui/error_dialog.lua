@@ -41,7 +41,7 @@ M.bridge_name = "error_dialog"
 local Logger      = require("core.logger.engine.shim")
 local Policy      = require("diagnostics.engine.reports.error_policy")
 local DialogCore  = require("core.ui.engine.error_dialog_core")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "bridge.error_dialog"
 

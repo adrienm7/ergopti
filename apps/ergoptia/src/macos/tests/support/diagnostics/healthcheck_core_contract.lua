@@ -129,7 +129,7 @@ local COLLABORATORS = {
 	"diagnostics.engine.healthcheck.day_log", "diagnostics.engine.healthcheck.configuration",
 	"core.timing.engine.deferred_work", "core.ui.ui.webview_close_owner", "core.i18n.engine.i18n",
 	"core.i18n.engine.locale", "core.ui.ui.builder", "core.ui.ui.reading_views",
-	"core.logger.engine.level_setting", "menu.engine.manifest_reader", "settings.engine.keys",
+	"core.logger.engine.level_setting", "menu.engine.manifest_reader", "settings._generated.keys",
 }
 
 --- Every module the fixture replaces, once each.

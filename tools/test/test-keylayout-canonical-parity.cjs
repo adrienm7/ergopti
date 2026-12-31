@@ -94,7 +94,9 @@ function realLayouts() {
 	walk(REGISTRY);
 	walk(repoPaths.abs('layouts.macos_bundles'));
 	walk(repoPaths.abs('layouts.kalamine'));
-	found.push(path.join(SHARED, 'tests', 'corpus', 'layouts', 'composer', 'composed.keylayout'));
+	found.push(
+		path.join(SHARED, 'tests', 'corpus', 'layouts', 'composer', '_generated/composed.keylayout')
+	);
 	return found.sort();
 }
 

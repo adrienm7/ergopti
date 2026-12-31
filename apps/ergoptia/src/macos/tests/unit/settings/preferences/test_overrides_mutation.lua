@@ -219,7 +219,7 @@ end
 local function register_native_reads()
 	helpers.it("reads a declared native setting only while its value fits", function()
 		with_overrides(function(f)
-			local path = require("settings.engine.keys").KEY.LLM_ENABLED
+			local path = require("settings._generated.keys").KEY.LLM_ENABLED
 			helpers.assert_nil(f.overrides.read_native_value(path))
 			for _, value in ipairs({ true, false }) do
 				f.cells[path] = value

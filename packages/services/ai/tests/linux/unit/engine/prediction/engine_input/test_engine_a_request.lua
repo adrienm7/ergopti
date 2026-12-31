@@ -152,7 +152,7 @@ for name, reader in pairs({ ["empty"] = function() return "" end, ["missing"] = 
 	World.it("falls back to the system's language when the interface's is " .. name, {}, function(w)
 		use(w, PROBE)
 		with_locale(reader, function() w.engine.predict(TEXT) end)
-		local fallback = require("core.text.engine.identifiers").locales.system_fallback
+		local fallback = require("core.text._generated.identifiers").locales.system_fallback
 		helpers.assert_contains(system_turn(w), "lang=" .. fallback .. " ")
 	end)
 end
@@ -160,7 +160,7 @@ end
 World.it("falls back to the system's language without a catalogue", {}, function(w)
 	use(w, PROBE)
 	w.without("core.i18n.engine.i18n", function() w.engine.predict(TEXT) end)
-	local fallback = require("core.text.engine.identifiers").locales.system_fallback
+	local fallback = require("core.text._generated.identifiers").locales.system_fallback
 	helpers.assert_contains(system_turn(w), "lang=" .. fallback .. " ")
 end)
 

@@ -25,7 +25,7 @@ const { ROOT, load } = require('../helpers/memory-sandbox.cjs');
 
 const SCRIPT = path.join('settings', 'codegen-phone-parity.cjs');
 const RULES = repoPaths.abs('ergoptia.shared', 'settings/data/features/phone_parity.toml');
-const TABLE = repoPaths.abs('ergoptia.docs', 'phone-parity-table.md');
+const TABLE = repoPaths.abs('ergoptia.docs', '_generated/phone-parity-table.md');
 const SELF = repoPaths.rel('tools.codegen', 'settings/codegen-phone-parity.cjs');
 const { build, render } = require(repoPaths.abs('tools.codegen', SCRIPT));
 

@@ -23,8 +23,8 @@
 
 local M = {}
 
-local AppDirs = require("core.fs.engine.app_dirs")
-local Data = require("core.logger.engine.log_export_data")
+local AppDirs = require("core.fs._generated.app_dirs")
+local Data = require("core.logger._generated.log_export_data")
 
 M.DAYS = Data.days
 M.WITHHELD = Data.withheld

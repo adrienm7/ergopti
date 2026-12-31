@@ -3,7 +3,7 @@
 --- The search of GIFs and memes: the shared contract, and its window on macOS.
 require("tests.lua.keyboard.gif_session_contract")
 
-local FOLDER = os.getenv("HOME") .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+local FOLDER = os.getenv("HOME") .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative
 
 require("tests.lua.keyboard.gif_window_contract")({
 	folder = FOLDER,

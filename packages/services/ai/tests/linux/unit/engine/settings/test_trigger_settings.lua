@@ -553,7 +553,7 @@ local function with_trigger_menu(options, body)
 	if options.label or options.first then
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "linux",
-			manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 			json_decode = function(raw)
 				local root = assert(require("core.text.engine.json").decode(raw))
 				if options.label then root.llm_trigger_menu[2].i18n = options.label end

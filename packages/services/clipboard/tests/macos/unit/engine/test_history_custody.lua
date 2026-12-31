@@ -208,7 +208,7 @@ helpers.describe("a clipboard history that cannot be read or kept on macOS", fun
 	helpers.it("lies outside what is backed up, exported and reported", function()
 		World.with(nil, function(world)
 			local folder = require("clipboard.engine.history_owner").folder()
-			local AppDirs = require("core.fs.engine.app_dirs")
+			local AppDirs = require("core.fs._generated.app_dirs")
 			local function covered(root)
 				local whole = world.home .. "/" .. root
 				return folder:sub(1, #whole + 1) == whole .. "/" or whole:sub(1, #folder + 1) == folder .. "/"

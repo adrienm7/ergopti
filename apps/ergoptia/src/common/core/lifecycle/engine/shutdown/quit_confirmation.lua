@@ -16,7 +16,7 @@
 ---    the quit goes on, with an error in the log.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Logger = require("core.logger.engine.shim")
 
 local LOG = "lifecycle.quit_confirmation"

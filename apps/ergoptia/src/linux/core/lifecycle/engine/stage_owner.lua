@@ -25,7 +25,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local LOG = "core.lifecycle.engine.stage_owner"
 

@@ -13,7 +13,7 @@
 
 local Json   = require("core.text.engine.json")
 local Reader = require("core.text.engine.toml_codec.reader")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local M = {}
 
@@ -68,7 +68,7 @@ function M.load(app_root)
 		end)
 	end
 	local corpus = Json.decode(read(shared .. "/tests/corpus/hotstrings/family_samples.json"))
-	local manifest = Json.decode(read(shared .. "/menu/data/menu_manifest.json"))
+	local manifest = Json.decode(read(shared .. "/menu/_generated/menu_manifest.json"))
 	local families = assert(manifest.hotstring_category_keys, "the menu manifest lists no hotstring families")
 	local excluded = corpus.excluded_families or {}
 	assert(type(corpus.samples) == "table" and #corpus.samples > 0, "family_samples.json has no samples")

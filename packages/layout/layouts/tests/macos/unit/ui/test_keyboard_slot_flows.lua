@@ -152,7 +152,7 @@ helpers.describe("keyboard slot menu: applying a choice", function()
 			local mutation = world.prompt.mutation
 			helpers.assert_eq(mutation.publishes_assignment, true)
 			helpers.assert_eq(mutation.key, "secondary_a")
-			helpers.assert_eq(mutation.section, require("settings.engine.keys").KEY.SHORTCUTS_KEYBOARD)
+			helpers.assert_eq(mutation.section, require("settings._generated.keys").KEY.SHORTCUTS_KEYBOARD)
 			helpers.assert_eq(mutation.read(), "lookup")
 			helpers.assert_eq(mutation.apply("e1", "o1"), true)
 			helpers.assert_eq(world.writes[1], { "secondary_a", "open_url", "e1", "o1" })

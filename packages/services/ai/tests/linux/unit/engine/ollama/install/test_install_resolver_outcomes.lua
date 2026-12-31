@@ -340,7 +340,7 @@ helpers.describe("Per-user Ollama install resolver outcomes: created folders", f
 		f.nodes[HOME].mode = 509
 		local private = { answer = true }
 		local getenv = os.getenv
-		local ok, err = pcall(with_module, { luv = f.native, ["core.fs.engine.app_dirs"] = APP_DIRS,
+		local ok, err = pcall(with_module, { luv = f.native, ["core.fs._generated.app_dirs"] = APP_DIRS,
 			["core.fs.engine.user_private_group"] = { is_current_user_private = function(gid) return private.answer and gid == 1000 end } },
 			function(Defaults)
 				local environment = { HOME = HOME }
@@ -359,13 +359,13 @@ helpers.describe("Per-user Ollama install resolver outcomes: created folders", f
 	end)
 
 	helpers.it("(install-resolver-outcomes) unloadable folder names are refused", function()
-		local restore, preload = helpers.keep_loaded({ "core.fs.engine.app_dirs" }), package.preload["core.fs.engine.app_dirs"]
-		package.loaded["core.fs.engine.app_dirs"] = nil
-		package.preload["core.fs.engine.app_dirs"] = function() error("broken install") end
+		local restore, preload = helpers.keep_loaded({ "core.fs._generated.app_dirs" }), package.preload["core.fs._generated.app_dirs"]
+		package.loaded["core.fs._generated.app_dirs"] = nil
+		package.preload["core.fs._generated.app_dirs"] = function() error("broken install") end
 		local f = fixture()
 		f.options.app_dirs = nil
 		local got = pack(f.new())
-		package.preload["core.fs.engine.app_dirs"] = preload
+		package.preload["core.fs._generated.app_dirs"] = preload
 		restore()
 		helpers.assert_eq(got, { n = 2, nil, "application_directory_unreadable" })
 	end)

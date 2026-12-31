@@ -11,8 +11,8 @@
 local helpers = require("tests.helpers")
 -- Stateless generated constants every owner now reads; loaded before any snapshot so they are
 -- not mistaken for residue of the fixture under test.
-require("settings.engine.keys")
-require("diagnostics.engine.adapter_errors") -- the adapters compare its ids
+require("settings._generated.keys")
+require("diagnostics._generated.adapter_errors") -- the adapters compare its ids
 require("core.fs.engine.ports") -- the file-system owner checks itself against it when it loads
 require("core.lifecycle.engine.dev_source") -- the updater identity reads it; it only caches this process's mode
 require("ai.engine.api.url_template") -- pure: the remote backend fills per-account addresses with it

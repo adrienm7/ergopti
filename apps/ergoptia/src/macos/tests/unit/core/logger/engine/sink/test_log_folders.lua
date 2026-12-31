@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 helpers.describe("log_folders", function()
 	helpers.it("names one folder per home, whatever the home's trailing slashes", function()

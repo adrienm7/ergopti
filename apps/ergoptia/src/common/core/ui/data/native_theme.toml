@@ -5,7 +5,7 @@
 # The web pages take their colors from common/ui/theme.css instead; this file
 # exists because a native driver has no stylesheet to read.
 #
-# Generated into common/core/ui/engine/native_theme_data.lua and, for the palette,
+# Generated into common/core/ui/_generated/native_theme_data.lua and, for the palette,
 # windows/_generated/native_theme.ahk by {tools.codegen}/app/codegen-native-theme.cjs.
 # Edit this file, then run `npm run gen`; never edit the generated files by hand.
 

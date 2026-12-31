@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local Policy = require("layouts.engine.layout.number_row_policy")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local M = {}
 

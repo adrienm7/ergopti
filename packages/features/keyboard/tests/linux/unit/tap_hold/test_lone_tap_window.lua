@@ -19,7 +19,7 @@ local helpers, Engine, DOWN, UP, SHIFT, CTRL, CAPS, KEY_A, trail =
 	Fixture.KEY_A, Fixture.trail
 local Loader = require("tap_hold.engine.loader")
 local Manifest = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local SPACE = 57
 local DEFAULTS_PATH = require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml")

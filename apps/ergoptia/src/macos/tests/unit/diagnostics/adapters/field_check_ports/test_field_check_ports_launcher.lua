@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.diagnostics.field_check_ports_fixture")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local with_ports = Fixture.with_ports
 local lease = Fixture.lease

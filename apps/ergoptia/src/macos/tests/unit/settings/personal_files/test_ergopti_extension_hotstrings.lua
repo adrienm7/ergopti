@@ -24,7 +24,7 @@ local function app_dir()
 end
 
 --- The layout registry folder the app ships, from the paths manifest.
-local REGISTRY = require("core.text.engine.repo_paths").ids["layouts.registry"]
+local REGISTRY = require("core.text._generated.repo_paths").ids["layouts.registry"]
 
 --- The registry folder, absolute, with a trailing slash.
 --- @return string

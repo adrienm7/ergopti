@@ -13,7 +13,7 @@ local swapped = require("tests.support.diagnostics.swapped_fields")
 local M = {}
 
 local TARGET = "diagnostics.adapters.runtime_owner_ports"
-local ENV = require("core.text.engine.identifiers").field_report.environment
+local ENV = require("core.text._generated.identifiers").field_report.environment
 local PATHS = { ARTIFACT_HOME = "~/art", CLOSED_OTHER_MARKER = "~/cfg/closed", INSTALL_JOURNAL = "~/art/journal",
 	RUNTIME_DIR = "/lib/current", FORMER_DIRS = { "/lib/former", "/lib/older" } }
 

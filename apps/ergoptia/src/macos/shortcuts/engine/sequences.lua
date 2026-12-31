@@ -141,7 +141,7 @@ end
 --- Builds the session from the current configuration.
 local function build(deps)
 	local I18n = require("core.i18n.engine.i18n")
-	local Keys = require("settings.engine.keys")
+	local Keys = require("settings._generated.keys")
 	local decoded = M.read_config()
 	-- The lone-tap window is read from config.toml, never asked of the keyboard
 	-- module: the shortcuts start before that module is initialized at boot.

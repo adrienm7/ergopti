@@ -154,7 +154,7 @@ end)
 -- =======================================
 -- =======================================
 
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 --- Picks an action that needs a value and runs the deferred prompt.
 local function prompted(options, body)

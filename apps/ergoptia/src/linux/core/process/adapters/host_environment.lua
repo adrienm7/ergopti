@@ -30,7 +30,7 @@ local M = {}
 local LOG = "core.process.adapters.host_environment"
 
 -- The variables network-runtime-env.sh writes (identifiers.json linux_host_environment).
-local Record = require("core.text.engine.identifiers").linux_host_environment
+local Record = require("core.text._generated.identifiers").linux_host_environment
 local TableUtil = require("core.text.engine.table_util")
 local shell_quote = require("core.text.engine.utils_core").shell_quote
 

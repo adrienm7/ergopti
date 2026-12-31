@@ -33,7 +33,7 @@ local function with_factory(callback)
 		helpers.with_stub_scope({
 			"core.ui.ui.builder", "core.ui.ui.webview_close_owner", "core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
 			"core.logger.engine.logger", "core.fs.engine.paths", "core.timing.engine.deferred_work", "core.fs.adapters.json_codec",
-			"core.events.timer_scheduler", "core.fs.adapters.storage", "core.ui.engine.webview.i18n_seed", "core.ui.engine.window_titles",
+			"core.events.timer_scheduler", "core.fs.adapters.storage", "core.ui.engine.webview.i18n_seed", "core.ui._generated.window_titles",
 			"hs", "tests.stubs.hs",
 		}, function()
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()

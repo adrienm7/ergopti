@@ -61,7 +61,7 @@ helpers.describe("dynamic manager start", function()
 
 	helpers.it("refuses a declared magic key that is not one character", function()
 		local Manifest = require("menu.engine.manifest_reader")
-		local key = require("settings.engine.keys").KEY.HOTSTRINGS_TRIGGER_CHAR
+		local key = require("settings._generated.keys").KEY.HOTSTRINGS_TRIGGER_CHAR
 		local declared = Manifest.default_for
 		with_field(Manifest, "default_for", function(path) return path == key and "xx" or declared(path) end, function()
 			World.with({ user_enabled = true, user_count = 1, user_accepts = true }, function(manager, world)

@@ -43,7 +43,7 @@ end
 function M.register(helpers, shared)
 	local Json = require("core.text.engine.json")
 	local Vision = require("layouts.engine.emulation.game_chat_vision")
-	local ConfigKeys = require("settings.engine.keys")
+	local ConfigKeys = require("settings._generated.keys")
 	local default_for = require("menu.engine.manifest_reader").default_for
 	local vectors = Json.decode(read_all(shared("tests/corpus/layouts/game_chat_vision_vectors.json")))
 	local limits = vectors.limits

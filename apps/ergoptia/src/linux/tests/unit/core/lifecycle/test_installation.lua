@@ -18,11 +18,11 @@ helpers.describe("installation: installed build or source run (Linux)", function
 		helpers.assert_eq(Installation.layout("/usr/lib/ergopti"), { system = true })
 		helpers.assert_eq(Installation.layout("/home/u/.local/lib/ergopti/linux"),
 			{ system = false, prefix = "/home/u/.local" })
-		helpers.assert_eq(Installation.layout("/checkout/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"]), { system = false })
+		helpers.assert_eq(Installation.layout("/checkout/" .. require("core.text._generated.repo_paths").ids["ergoptia.linux"]), { system = false })
 	end)
 
 	helpers.it("calls an unstamped checkout, and only that, a source run", function()
-		local checkout = "/checkout/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"]
+		local checkout = "/checkout/" .. require("core.text._generated.repo_paths").ids["ergoptia.linux"]
 		helpers.assert_true(Installation.is_source_run(checkout, Version.SOURCE_LOCAL))
 		helpers.assert_eq(Installation.is_source_run(checkout, Version.SOURCE_BUILD), false,
 			"a stamped build run in place is a build")

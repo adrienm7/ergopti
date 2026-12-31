@@ -20,7 +20,7 @@
 local M = {}
 
 -- The device names are declared once (identifiers.json linux_input).
-local Input = require("core.text.engine.identifiers").linux_input
+local Input = require("core.text._generated.identifiers").linux_input
 
 
 

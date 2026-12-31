@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local TextUtils = require("core.text.engine.utils_core")
 local Shell = require("core.process.adapters.shell_runner")
 
@@ -134,7 +134,7 @@ end
 
 -- Where each origin that owns its own update path keeps the launcher a restart
 -- runs: the system packages' wrapper and the Flatpak's command.
-local Launchers = require("core.text.engine.identifiers").linux_launchers
+local Launchers = require("core.text._generated.identifiers").linux_launchers
 M.PACKAGE_LAUNCHER = Launchers.package
 M.FLATPAK_LAUNCHER = Launchers.flatpak
 
@@ -425,7 +425,7 @@ function DEFAULT_OPS.compile_bytecode(root)
 	local interpreter = running_interpreter()
 	if not interpreter then return false end
 	-- The compiler the activated release ships (core/lifecycle/engine/bytecode_package.lua).
-	local compiler = root .. "/" .. require("core.text.engine.identifiers").bytecode_package.compiler
+	local compiler = root .. "/" .. require("core.text._generated.identifiers").bytecode_package.compiler
 	return run_command(shell_quote(interpreter) .. " " .. shell_quote(compiler)
 		.. " " .. shell_quote(root) .. " >/dev/null 2>&1")
 end

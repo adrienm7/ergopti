@@ -22,8 +22,8 @@ PRODUCT_PLACEHOLDER = re.compile(r"\{@([a-z][a-z0-9_]*)\}")
 
 def product_names(locales_dir):
     """Return the product names of the user texts, read from the generated
-    identifiers beside the locales (common/core/text/data/identifiers.py)."""
-    identifiers = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(locales_dir))), "text", "data", "identifiers.py")
+    identifiers beside the locales (common/core/text/_generated/identifiers.py)."""
+    identifiers = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(locales_dir))), "text", "_generated", "identifiers.py")
     scope = {}
     with open(identifiers, encoding="utf-8") as source:
         exec(compile(source.read(), identifiers, "exec"), scope)

@@ -41,7 +41,7 @@ mkdir -p "${PARENT}" || exit 1
 PROFILE="$(mktemp -d "${PARENT}/profile-XXXXXX")" || exit 1
 trap 'rm -rf "${PROFILE}"' EXIT
 # The application's XDG folder, as the driver resolves it.
-APP_FOLDER="$(luajit -e 'io.write(require("core.fs.engine.app_dirs").linux.folder_name)')" || exit 1
+APP_FOLDER="$(luajit -e 'io.write(require("core.fs._generated.app_dirs").linux.folder_name)')" || exit 1
 for name in "config/${APP_FOLDER}" data state run models; do mkdir -p "${PROFILE}/${name}" || exit 1; done
 printf '[llm]\nenabled = false\n[llm.models]\nselected = "ollama"\nollama = "granite4:350m-h"\n' \
 	> "${PROFILE}/config/${APP_FOLDER}/config.toml"

@@ -66,7 +66,7 @@ local function result_folder()
 		root = home .. "/.cache"
 	end
 	local uv = require("luv")
-	local session = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+	local session = root .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name
 	local folder = session .. "/actions"
 	for _, path in ipairs({ root, session, folder }) do
 		local made, err, code = uv.fs_mkdir(path, 448)

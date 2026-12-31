@@ -76,7 +76,7 @@ function M.languages(ctx)
 		disabled_apps = settings.disabled_apps,
 		waiting = require("dictionary.engine.word_owner").waiting(),
 		set_languages = function(list) return commit(ctx, "languages", list) end,
-		set_disabled_apps = function(list) return commit(ctx, require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
+		set_disabled_apps = function(list) return commit(ctx, require("settings._generated.keys").LEAF.DISABLED_APPS, list) end,
 	})
 end
 

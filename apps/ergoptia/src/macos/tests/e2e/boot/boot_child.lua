@@ -29,7 +29,7 @@ assert(REPO_DRIVER and APP_ROOT and MACHINE_ROOT and HOME and ACTION and ARCH,
 	"usage: boot_child.lua <repo driver> <app root> <machine root> <home> <action> <arch>")
 
 -- The driver of the repository names the folders the bundle keeps below its resources.
-local IDS = dofile(REPO_DRIVER .. "/../common/core/text/engine/repo_paths.lua").ids
+local IDS = dofile(REPO_DRIVER .. "/../common/core/text/_generated/repo_paths.lua").ids
 local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/"
 local DRIVER = RESOURCES .. IDS["ergoptia.macos"]
 local SHARED = RESOURCES .. IDS["ergoptia.shared"]

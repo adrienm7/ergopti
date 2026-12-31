@@ -2,7 +2,7 @@
 --- Actual shared choices and the production adapter; native ports are modeled.
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local TARGET = "/owned/home/Library/Application Support/" .. APP_FOLDER .. "/ollama-native-http"
 local SOURCE = "/Applications/Ollama.app/Contents/Resources/ollama"
@@ -350,7 +350,7 @@ helpers.describe("native installer source and fixed environment receiving", func
 		local worker = read(helpers.driver_root() .. "launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift")
 		local guardian = assert(worker:match("private static func guardian%(.-\n\t}\n"))
 		helpers.assert_true(guardian:find("admittedSources(for: LuaSourceSelection.resolve(", 1, true) ~= nil)
-		helpers.assert_eq(guardian:find("Contents/Resources/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/ai/engine", 1, true), nil)
+		helpers.assert_eq(guardian:find("Contents/Resources/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/ai/engine", 1, true), nil)
 		local names = assert(worker:match("static let admittedSourceNames = (%b[])"))
 		helpers.assert_true(names:find('"ensure-ollama-native-deps.sh"', 1, true) ~= nil)
 	end)

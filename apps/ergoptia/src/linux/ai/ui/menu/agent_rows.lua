@@ -26,7 +26,7 @@ local TextUtils = require("core.text.engine.utils_core")
 local Logger = require("core.logger.engine.shim")
 local AgentSettings = require("ai.engine.settings.agent_settings")
 local AppIdentity = require("ai.engine.policy.app_identity")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 local SaveFailure = require("settings.engine.publication.save_failure")
 
 local LOG = "ai.ui.menu.agent_rows"
@@ -85,7 +85,7 @@ local function system_rows(system, dialogs, changed)
 		changed()
 		return true
 	end
-	local off = require("menu.engine.manifest_menu").check_row("agent_system_controls", require("settings.engine.keys").COMMAND.AGENT_SYSTEM_OFF, {
+	local off = require("menu.engine.manifest_menu").check_row("agent_system_controls", require("settings._generated.keys").COMMAND.AGENT_SYSTEM_OFF, {
 		agent_system_off = function() return store("") end,
 	}, {
 		agent_system_is_off = function() return AgentSettings.get_spec(system) == "" end,
@@ -97,7 +97,7 @@ local function system_rows(system, dialogs, changed)
 		local value, label = choice.value, choice.label
 		local record = ManifestMenu.template_rows("agent_linux_system_backend_record", {
 			-- A new backend starts on its default model.
-			[require("settings.engine.keys").COMMAND.AGENT_SYSTEM_BACKEND] = function() store(value) end,
+			[require("settings._generated.keys").COMMAND.AGENT_SYSTEM_BACKEND] = function() store(value) end,
 		}, {
 			agent_system_backend_label = function() return label end,
 			agent_system_backend_selected = function() return parsed ~= nil and parsed.backend == value end,
@@ -108,7 +108,7 @@ local function system_rows(system, dialogs, changed)
 	local resolved = AgentSettings.resolve(system)
 	local model = resolved and resolved.model or (parsed and parsed.model) or ""
 	local model_rows = ManifestMenu.template_rows("agent_system_model_controls", {
-		[require("settings.engine.keys").COMMAND.AGENT_SYSTEM_MODEL] = function()
+		[require("settings._generated.keys").COMMAND.AGENT_SYSTEM_MODEL] = function()
 			if not parsed then return end
 			local backend = parsed.backend
 			-- Asynchronous: the emulation types the model name in the dialog.
@@ -198,7 +198,7 @@ local function disabled_app_rows(llm, dialogs, changed)
 	local removed = {}
 	for _, app in ipairs(apps) do
 		local rows = ManifestMenu.template_rows("agent_linux_disabled_app_remove", {
-			[require("settings.engine.keys").COMMAND.AGENT_DISABLED_APP_REMOVE] = function()
+			[require("settings._generated.keys").COMMAND.AGENT_DISABLED_APP_REMOVE] = function()
 				local list = {}
 				for _, existing in ipairs(AgentSettings.get_disabled_apps()) do
 					if existing ~= app then list[#list + 1] = existing end
@@ -211,8 +211,8 @@ local function disabled_app_rows(llm, dialogs, changed)
 	end
 	local last = llm and type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app() or nil
 	local rows = ManifestMenu.template_rows("agent_linux_disabled_apps_children", {
-		[require("settings.engine.keys").COMMAND.AGENT_DISABLED_APP_CURRENT] = function() add(last) end,
-		[require("settings.engine.keys").COMMAND.AGENT_DISABLED_APP_ADD] = function()
+		[require("settings._generated.keys").COMMAND.AGENT_DISABLED_APP_CURRENT] = function() add(last) end,
+		[require("settings._generated.keys").COMMAND.AGENT_DISABLED_APP_ADD] = function()
 			return dialogs.prompt(tr("menu.agent.title"), tr("app_picker.search_placeholder"), "", false,
 				running_apps(excluded), function(answer)
 					if answer == nil then return end
@@ -269,25 +269,25 @@ function M.build(ctx, dialogs)
 				frame = ManifestMenu.template_rows("agent_linux_system1_frame", {}, {
 					agent_system_backend_current_caption = function() return current end,
 				}, {
-					[require("settings.engine.keys").LEAF.AGENT_SYSTEM1] = function() return rows end,
+					[require("settings._generated.keys").LEAF.AGENT_SYSTEM1] = function() return rows end,
 				})
 			else
 				frame = ManifestMenu.template_rows("agent_linux_system2_frame", {}, {
 					agent_system_backend_current_caption = function() return current end,
 				}, {
-					[require("settings.engine.keys").LEAF.AGENT_SYSTEM2] = function() return rows end,
+					[require("settings._generated.keys").LEAF.AGENT_SYSTEM2] = function() return rows end,
 				})
 			end
 			return frame or {}
 		end
 	end
-	providers[require("settings.engine.keys").COMMAND.AGENT_DISABLED_APPS] = function()
+	providers[require("settings._generated.keys").COMMAND.AGENT_DISABLED_APPS] = function()
 		local count, rows = disabled_app_rows(llm, dialogs, changed)
 		if not rows then return {} end
 		local frame = ManifestMenu.template_rows("agent_linux_disabled_apps_frame", {}, {
 			agent_disabled_apps_count = function() return tostring(count) end,
 		}, {
-			[require("settings.engine.keys").LEAF.AGENT_DISABLED_APPS] = function() return rows end,
+			[require("settings._generated.keys").LEAF.AGENT_DISABLED_APPS] = function() return rows end,
 		})
 		return frame or {}
 	end
@@ -301,7 +301,7 @@ function M.build(ctx, dialogs)
 			end,
 		},
 		state_getters = {
-			[require("settings.engine.keys").KEY.LLM_AGENT_MODE] = AgentSettings.get_mode,
+			[require("settings._generated.keys").KEY.LLM_AGENT_MODE] = AgentSettings.get_mode,
 			agent_mode_ready = function() return llm ~= nil and type(llm.set_agent_mode) == "function" end,
 		},
 	}

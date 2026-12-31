@@ -337,7 +337,7 @@ local function with_fixture(options, callback)
 	}
 	local display_renderer = assert(require("menu.engine.renderer").new({
 		platform = "hs",
-		manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
+		manifest_path = function() return helpers.driver_root() .. "../common/menu/_generated/menu_manifest.json" end,
 		json_decode = function(raw)
 			local root = assert(require("core.text.engine.json").decode(raw))
 			if options.parent_id then

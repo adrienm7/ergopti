@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 --- Loads a fresh paths module whose XDG config root is `root` and whose
 --- bootstrap storage holds `override` as the configuration folder.
@@ -20,7 +20,7 @@ local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
 --- @param body function Receives the loaded module.
 local function with_paths(root, override, body)
 	local saved_paths, saved_storage = package.loaded["settings.engine.paths"], package.loaded["core.fs.adapters.storage"]
-	local env_name = require("core.fs.engine.app_dirs").linux.config_env
+	local env_name = require("core.fs._generated.app_dirs").linux.config_env
 	local original_getenv = os.getenv
 	local ok, err = xpcall(function()
 		os.getenv = function(name)

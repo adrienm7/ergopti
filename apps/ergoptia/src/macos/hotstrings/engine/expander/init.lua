@@ -61,7 +61,7 @@ local UnicodeCarrier = require("platform.input.unicode_carrier")
 local EventClock = require("core.events.clock")
 local CapsLockChordEvidence = require("keyboard.engine.keys.capslock_chord_evidence")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local M   = {}
 local LOG = "keymap"
@@ -113,7 +113,7 @@ M.DEFAULT_STATE = {
 	typed_sums_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TYPED_SUMS_ENABLED),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
-	cascade_max_arrows          = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),
+	cascade_max_arrows          = Manifest.default_for(require("settings._generated.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),
 	click_resets_word           = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_CLICK_RESETS_WORD),
 	backspace_restore_enabled   = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_ENABLED),
 	backspace_restore_window_ms = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS),
@@ -1316,7 +1316,7 @@ function M.capture_user_hotstring(rule)
 	local destination = km_utils.capture_text_destination()
 	if not destination or CoreState.buffer:sub(-#rule.suffix) ~= rule.suffix
 		or M.has_registered_magic_action(CoreState.buffer) then return nil end
-	if CoreState.mapping_delay_remaining({ group = "dynamichotstrings", section = require("settings.engine.keys").LEAF.USER_CODE },
+	if CoreState.mapping_delay_remaining({ group = "dynamichotstrings", section = require("settings._generated.keys").LEAF.USER_CODE },
 		_user_hotstring_elapsed, 1) ~= true then return nil end
 	return { lifecycle = _user_hotstring_lifecycle, input = _user_hotstring_input,
 		epoch = SyntheticInput.current_action_epoch(), buffer = CoreState.buffer,

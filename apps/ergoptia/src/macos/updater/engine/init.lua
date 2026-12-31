@@ -15,7 +15,7 @@
 local M = {}
 
 local hs         = hs
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Logger     = require("core.logger.engine.logger")
 local Paths      = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")

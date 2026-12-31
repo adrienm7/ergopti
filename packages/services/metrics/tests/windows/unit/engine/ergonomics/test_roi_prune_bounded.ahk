@@ -197,7 +197,7 @@ Test("Keystats ROI word context: synthetic marker without hook callbacks retires
 
 _KROI_LowercaseCorpus() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\keystats\roi_lowercase_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\keystats\_generated\roi_lowercase_vectors.json", "UTF-8"))
 	AssertEqual(1488, Corpus["vectors"].Length)
 	AssertEqual(3, Corpus["context_vectors"].Length)
 	Count := 0

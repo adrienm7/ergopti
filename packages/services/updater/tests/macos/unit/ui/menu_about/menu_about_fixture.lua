@@ -144,7 +144,7 @@ function M.with_menu(case)
 			end
 		end
 		function world.choice_keys()
-			local keys = require("settings.engine.keys")
+			local keys = require("settings._generated.keys")
 			return keys.COMMAND, keys.KEY
 		end
 		case(world, lines)

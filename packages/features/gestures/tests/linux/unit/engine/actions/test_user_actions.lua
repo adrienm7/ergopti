@@ -350,7 +350,7 @@ helpers.describe("the user action editors store one canonical value (Linux)", fu
 		})
 		helpers.assert_eq(value, "/home/me/Docs")
 		-- The caption is the composed window title, like every tray dialog's
-		helpers.assert_true(ran:find(" --title=" .. shell.quote(require("core.ui.engine.window_titles").compose("Title")), 1, true) ~= nil,
+		helpers.assert_true(ran:find(" --title=" .. shell.quote(require("core.ui._generated.window_titles").compose("Title")), 1, true) ~= nil,
 			"the picker's caption is composed through window_titles: " .. tostring(ran))
 		helpers.assert_true(ran:find(" --directory", 1, true) ~= nil, "a folder is picked as a folder")
 	end)

@@ -15,7 +15,7 @@
 
 local M = {}
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Dialog = require("core.ui.engine.dialog_util")
 local i18n = require("core.i18n.engine.i18n")
 local ManifestMenu = require("menu.engine.manifest_menu")

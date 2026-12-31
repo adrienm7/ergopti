@@ -194,7 +194,7 @@ helpers.describe("linux test runner: UTF-8 timing frames", function()
 		helpers.assert_eq(debug.getinfo(native_popen, "S").what, "C", "the capture must use native process I/O")
 		-- A private load cannot inherit another fixture's _set_runner seam.
 		local Shell = helpers.fresh_module("core.process.adapters.shell_runner")
-		local Errors = require("diagnostics.engine.adapter_errors")
+		local Errors = require("diagnostics._generated.adapter_errors")
 		local function validate_output(output)
 			helpers.assert_type(output, "string")
 			helpers.assert_true(#output > 0, "an empty capture cannot prove timing coverage")

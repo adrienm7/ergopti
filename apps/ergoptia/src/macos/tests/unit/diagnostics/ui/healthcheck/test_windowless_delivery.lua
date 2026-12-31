@@ -15,7 +15,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local Json = require("core.text.engine.json")
 local Share = require("diagnostics.engine.healthcheck.share")
 

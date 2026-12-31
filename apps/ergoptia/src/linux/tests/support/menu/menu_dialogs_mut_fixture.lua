@@ -21,7 +21,7 @@ local function with_dialogs(world, body)
 	world.commands, world.modals, world.prompted, world.offered, world.templates = {}, 0, {}, {}, {}
 	local modules = {
 		["core.logger.engine.shim"] = logger,
-		["core.ui.engine.window_titles"] = { compose = function(title) return "W " .. tostring(title) end },
+		["core.ui._generated.window_titles"] = { compose = function(title) return "W " .. tostring(title) end },
 		["core.ui.ui.modal"] = { run = function(fn)
 			world.modals = world.modals + 1
 			world.in_modal = true
@@ -75,7 +75,7 @@ local function with_dialogs(world, body)
 				return (table.unpack or unpack)(world.exec)
 			end,
 		},
-		["diagnostics.engine.adapter_errors"] = { COMMAND_EXITED_NONZERO = "nonzero" },
+		["diagnostics._generated.adapter_errors"] = { COMMAND_EXITED_NONZERO = "nonzero" },
 	}
 	doubles.with_modules(modules, function()
 		doubles.with_fields(os, { execute = function(command)

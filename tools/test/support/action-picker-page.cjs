@@ -24,10 +24,12 @@ const HTML = fs.readFileSync(UI('action_picker', 'index.html'), 'utf8');
 const VOCABULARY = JSON.parse(
 	fs.readFileSync(appPath('common', 'shortcuts', 'data', 'actions', 'send_keys.json'), 'utf8')
 );
-const SOURCES = ['value_check.js', 'program_parameter.js', 'host_bridge.js'].map((name) => ({
-	name: UI(name),
-	text: fs.readFileSync(UI(name), 'utf8')
-}));
+const SOURCES = ['_generated/value_check.js', 'program_parameter.js', 'host_bridge.js'].map(
+	(name) => ({
+		name: UI(name),
+		text: fs.readFileSync(UI(name), 'utf8')
+	})
+);
 
 // ============================================================
 // 1/ What a host sends

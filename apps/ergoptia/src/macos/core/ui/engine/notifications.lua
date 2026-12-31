@@ -10,7 +10,7 @@
 
 local M = {}
 local hs     = hs
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Logger = require("core.logger.engine.logger")
 local TimerScheduler = require("core.events.timer_scheduler")
 local RunningApplication = require("platform.focus.running_application")

@@ -17,7 +17,7 @@
 ---    back to the id it was meant to hide.
 --- ==============================================================================
 
-local Data = require("platform.input.keycodes.key_names_data")
+local Data = require("platform._generated.key_names_data")
 local TableUtil = require("core.text.engine.table_util")
 
 local M = {}

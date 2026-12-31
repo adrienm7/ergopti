@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Port = require("tests.support.ai.profile_outcome_port")
 local World = require("tests.support.ai.settings_outcome_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local ACTIVE = Keys.LLM_PROFILES_ACTIVE
 local COUNT = Keys.LLM_PROFILES_NUM_PREDICTIONS

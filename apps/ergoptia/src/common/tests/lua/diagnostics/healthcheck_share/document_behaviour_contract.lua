@@ -15,7 +15,7 @@ local helpers, make_schema
 --- The readable report of a snapshot, without its title and notice.
 local function report(snapshot, with_day_log)
 	local document = Share.document(snapshot, make_schema(), "ignored", with_day_log)
-	local app = require("core.text.engine.identifiers").app.display_name
+	local app = require("core.text._generated.identifiers").app.display_name
 	local head = "# " .. app .. " diagnostics\n\n<N>\n\n"
 	helpers.assert_eq(document.fields.diagnostics:sub(1, #head), head)
 	return document.fields.diagnostics:sub(#head + 1), document

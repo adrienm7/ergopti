@@ -14,7 +14,7 @@
 --- no io/network, no OS calls — so macOS and Linux share one decision table.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local MinimumSystem = require("updater.engine.minimum_system")
 
 local M = {}

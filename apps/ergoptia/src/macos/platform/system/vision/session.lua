@@ -17,7 +17,7 @@
 
 local M = {}
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local Logger = require("core.logger.engine.logger")
 
 local LOG = "platform.system.vision.session"

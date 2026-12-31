@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local WARNING = "The desktop entry of 'Encryptor' could not be written."
 

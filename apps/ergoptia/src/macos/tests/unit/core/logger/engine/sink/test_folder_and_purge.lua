@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local OWNERS = {
 	"core.logger.engine.logger", "core.logger.engine", "core.logger.adapters.log_transport", "hs", "tests.stubs.hs",

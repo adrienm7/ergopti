@@ -113,7 +113,7 @@ local function own_path(name)
 	if not folder then
 		local home = os.getenv("HOME")
 		if type(home) ~= "string" or home:sub(1, 1) ~= "/" then error("the metrics vault needs an absolute HOME") end
-		folder = home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+		folder = home .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative
 	end
 	return folder .. "/" .. name
 end

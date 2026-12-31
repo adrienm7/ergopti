@@ -112,7 +112,7 @@ helpers.describe("active layout rows", function()
 
 	helpers.it("is declared for every driver and provided by the layout menu owner", function()
 		local Json = require("core.text.engine.json")
-		local manifest = Json.decode(read(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json"))
+		local manifest = Json.decode(read(helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json"))
 		local found
 		for _, row in ipairs(manifest.layout_menu) do
 			if row.id == "active_layouts" then found = row end

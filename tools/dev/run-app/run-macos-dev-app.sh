@@ -27,7 +27,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
 # shellcheck source=/dev/null
-. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/_generated/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 
 fail() { printf '[macos-dev-app] ERROR: %s\n' "$*" >&2; exit 1; }

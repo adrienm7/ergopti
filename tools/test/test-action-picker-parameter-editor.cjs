@@ -208,7 +208,10 @@ function loadPage(host, current, skipInit) {
 	vm.createContext(context);
 	// The page loads the shared value check (window.ErgoptiValueCheck) first.
 	vm.runInContext('var window = this;', context);
-	vm.runInContext(fs.readFileSync(appPath('common', 'ui', 'value_check.js'), 'utf8'), context);
+	vm.runInContext(
+		fs.readFileSync(appPath('common', 'ui', '_generated/value_check.js'), 'utf8'),
+		context
+	);
 	vm.runInContext(
 		fs.readFileSync(appPath('common', 'ui', 'program_parameter.js'), 'utf8'),
 		context

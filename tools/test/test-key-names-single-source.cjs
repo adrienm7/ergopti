@@ -190,7 +190,7 @@ expect('LCtrl', 'windows', 'key_name.left_ctrl');
 // ======= 3/ Projections ==============
 // =====================================
 
-const lua = fs.readFileSync(shared('platform', 'input', 'keycodes', 'key_names_data.lua'), 'utf8');
+const lua = fs.readFileSync(shared('platform', '_generated', 'key_names_data.lua'), 'utf8');
 const ahk = fs.readFileSync(shared('..', 'windows', '_generated', 'key_names.ahk'), 'utf8');
 for (const id of Object.keys(TABLE.keys)) {
 	const row = TABLE.platforms.map((p) => `${p} = "${i18n(id, p)}"`).join(', ');

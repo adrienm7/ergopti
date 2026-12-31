@@ -14,7 +14,7 @@ local OWNED = {
 	"_generated.gesture_emit_actions",
 	"_generated.registry_limits",
 	"shortcuts.engine.actions.assignable",
-	"core.fs.engine.app_dirs",
+	"core.fs._generated.app_dirs",
 	"apps.engine.parameter",
 	"shortcuts.engine.brightness_actions",
 	"shortcuts.engine.brightness_actions_data",
@@ -35,7 +35,7 @@ local OWNED = {
 	"diagnostics.engine.reports.error_description",
 	-- The real manifest reader loads the shared features manifest through these owners.
 	"settings.engine.features.manifest",
-	"settings.engine.features.manifest_data",
+	"settings._generated.manifest_data",
 	-- Path splitting and timer delay admission go through these pure owners.
 	"core.fs.engine.native_path",
 	"core.text.engine.number_policy",
@@ -73,7 +73,7 @@ local OWNED = {
 	"ai.engine.policy.thinking_off",
 	"ai.engine.prediction.tone",
 	"ai.engine.prediction.translate",
-	"core.text.engine.identifiers",
+	"core.text._generated.identifiers",
 	"ai.engine.prediction.vision",
 	"core.logger.engine.shim",
 	"menu.engine.manifest_reader_core",
@@ -162,7 +162,7 @@ local OWNED = {
 	"gestures.engine.sensitivity",
 	-- The sensitivity owner checks a step against the shared value schema.
 	"settings.engine.value_check",
-	"settings.engine.value_schema_data",
+	"settings._generated.value_schema_data",
 	"gestures.engine.sticky_modifiers",
 	"metrics.engine",
 	"hotstrings.engine.expander",

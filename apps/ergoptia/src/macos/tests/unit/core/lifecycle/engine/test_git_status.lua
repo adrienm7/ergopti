@@ -39,7 +39,7 @@ end
 
 -- The driver checkout sits a few levels below the repo root, exactly like the
 -- real base_dir passed by init.lua.
-local DRIVER_DIR = "/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+local DRIVER_DIR = "/repo/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"]
 
 helpers.describe("infra/git_status — operation_in_progress()", function()
 	helpers.it("reports NOT in progress for an idle checkout", function()

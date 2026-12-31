@@ -129,7 +129,7 @@ batches):
 - `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`
 - `core.text.engine.json`, `core.text.engine.toml_codec`,
   `core.text.engine.table_util` and `core.text.engine.unicode_case`
-- `settings.engine.keys` and `settings.engine.value_check`
+- `settings._generated.keys` and `settings.engine.value_check`
 
 ## Data
 

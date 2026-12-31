@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local Command = require("metrics.engine.journal.sqlite_command")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 --- Every value a call returned, a trailing nil included.
 local function answer(...)

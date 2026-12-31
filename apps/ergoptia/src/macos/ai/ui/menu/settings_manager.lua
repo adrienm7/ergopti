@@ -19,7 +19,7 @@ local dialog  = require("core.ui.engine.dialog_util")
 local Notifications = require("core.ui.engine.notifications")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local ContextLimit = require("ai.engine.context_limit")
 
 local LOG = "menu_llm.settings"
@@ -505,7 +505,7 @@ function M.new(deps)
 				-- The typed milliseconds pass the shared value schema first: a
 				-- value between -1 and 0 (other than -1) is no longer admitted.
 				local typed_ms = parse_declared(i18n.get("menu.settings.delay_title"),
-					require("settings.engine.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS, raw)
+					require("settings._generated.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS, raw)
 				if typed_ms == nil then return false end
 				new_val = typed_ms
 				if new_val ~= -1 then new_val = new_val / 1000 end
@@ -547,7 +547,7 @@ function M.new(deps)
 				new_val = llm_mod.DEFAULT_STATE.llm_min_request_interval
 			else
 				local typed_ms = parse_declared(i18n.get("menu.settings.min_interval_title"),
-					require("settings.engine.keys").KEY.LLM_TRIGGER_MIN_REQUEST_INTERVAL_MS, raw)
+					require("settings._generated.keys").KEY.LLM_TRIGGER_MIN_REQUEST_INTERVAL_MS, raw)
 				if typed_ms == nil then return false end
 				new_val = typed_ms / 1000
 			end
@@ -583,7 +583,7 @@ function M.new(deps)
 
 		if ok_p and btn == i18n.get("button.ok") then
 			local new_val = parse_declared(i18n.get("menu.settings.max_words_title"),
-				require("settings.engine.keys").KEY.LLM_GENERATION_MAX_WORDS, raw)
+				require("settings._generated.keys").KEY.LLM_GENERATION_MAX_WORDS, raw)
 			if new_val == nil then return false end
 
 			return obj.apply_setting_transaction({
@@ -613,7 +613,7 @@ function M.new(deps)
 
 		if ok_p and btn == i18n.get("button.ok") then
 			local new_val = parse_declared(i18n.get("menu.settings.min_words_title"),
-				require("settings.engine.keys").KEY.LLM_GENERATION_MIN_WORDS, raw)
+				require("settings._generated.keys").KEY.LLM_GENERATION_MIN_WORDS, raw)
 			if new_val == nil then return false end
 
 			return obj.apply_setting_transaction({
@@ -636,7 +636,7 @@ function M.new(deps)
 			i18n.get("menu.settings.temperature_title"),
 			i18n.get("menu.llm.temperature_prompt"),
 			"llm_temperature", "set_llm_temperature", llm_mod.DEFAULT_STATE.llm_temperature,
-			require("settings.engine.keys").KEY.LLM_GENERATION_TEMPERATURE
+			require("settings._generated.keys").KEY.LLM_GENERATION_TEMPERATURE
 		)
 	end
 	
@@ -657,7 +657,7 @@ function M.new(deps)
 			i18n.get("menu.settings.context_length_title"),
 			i18n.get("menu.llm.context_length_prompt"),
 			"llm_context_length", "set_llm_context_length", llm_mod.DEFAULT_STATE.llm_context_length,
-			require("settings.engine.keys").KEY.LLM_GENERATION_CONTEXT_LENGTH
+			require("settings._generated.keys").KEY.LLM_GENERATION_CONTEXT_LENGTH
 		)
 	end
 	

@@ -65,7 +65,7 @@ on load_catalogue(loc, locales_dir)
 	-- them, on the raw text, which no product name can break as JSON.
 	set raw_text to (current application's NSString's alloc()'s initWithData:json_data encoding:(current application's NSUTF8StringEncoding)) as text
 	if raw_text contains "{@" then
-		set ids_path to locales_dir & "/../../../text/data/identifiers.sh"
+		set ids_path to locales_dir & "/../../../text/_generated/identifiers.sh"
 		set filled to do shell script ". " & quoted form of ids_path & " && ergopti_product_fill < " & quoted form of json_path without altering line endings
 		if filled contains "{@" then error "App Cloner locale catalogue names an unknown product."
 		set json_data to (current application's NSString's stringWithString:filled)'s dataUsingEncoding:(current application's NSUTF8StringEncoding)

@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.core.logger_sink_world")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local MAIN, ERRORS = World.MAIN, World.ERRORS
 local TIMINGS = "core.timing.engine.timings"

@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.preference_world")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local Manifest = require("menu.engine.manifest_reader")
 
 local STAR = Keys.KEY.HOTSTRINGS_PREVIEW_STAR_ENABLED

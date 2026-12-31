@@ -31,7 +31,7 @@ const corpus = shared('tests', 'corpus', 'layouts', 'source');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const fixture = Source.read(read(path.join(corpus, 'emulation_source.toml')));
-const golden = JSON.parse(read(path.join(corpus, 'emulation.json')));
+const golden = JSON.parse(read(path.join(corpus, '_generated/emulation.json')));
 const vectors = JSON.parse(read(path.join(corpus, 'emulation_vectors.json')));
 let checks = 0;
 
@@ -81,7 +81,7 @@ for (const platform of ['macos', 'linux']) {
 				])
 			)
 		),
-		JSON.parse(read(path.join(corpus, 'source_emulation.json'))),
+		JSON.parse(read(path.join(corpus, '_generated/source_emulation.json'))),
 		repoPath('regenerate with node {tools.codegen}/layouts/codegen-layout-source-emulation.cjs')
 	);
 	checks++;
@@ -337,7 +337,7 @@ checks++;
 // and AltGr as on their other keys, ¡ and ¿, and the dead keys of those levels
 // composing with the native base and Shift levels. The table is the compiler's
 // own, and the vectors the Lua and AutoHotkey engines replay too.
-const neoGolden = JSON.parse(read(path.join(corpus, 'neo2_emulation.json')));
+const neoGolden = JSON.parse(read(path.join(corpus, '_generated/neo2_emulation.json')));
 const neoVectors = JSON.parse(read(path.join(corpus, 'neo2_vectors.json')));
 let neoReplayed = 0;
 {
@@ -391,7 +391,7 @@ let neoReplayed = 0;
 // tap-hold cannot tap one, and the engine refuses a press without that text.
 let contextReplayed = 0;
 {
-	const contextGolden = JSON.parse(read(path.join(corpus, 'context_emulation.json')));
+	const contextGolden = JSON.parse(read(path.join(corpus, '_generated/context_emulation.json')));
 	const contextVectors = JSON.parse(read(path.join(corpus, 'context_vectors.json')));
 	const doc = Source.read(read(path.join(corpus, contextVectors.source)));
 	for (const platform of contextVectors.platforms) {
@@ -501,7 +501,7 @@ let contextReplayed = 0;
 // either key, and the engine holds neither key and no dead key for them.
 {
 	const { renderErgopti } = require('../codegen/layouts/codegen-layout-source-emulation.cjs');
-	const pinned = read(path.join(corpus, 'ergopti_emulation.json'));
+	const pinned = read(path.join(corpus, '_generated/ergopti_emulation.json'));
 	assert.equal(renderErgopti(Source), pinned, 'the Ergopti tables are unchanged');
 	for (const [file, tables] of Object.entries(JSON.parse(pinned)))
 		for (const [platform, table] of Object.entries(tables)) {

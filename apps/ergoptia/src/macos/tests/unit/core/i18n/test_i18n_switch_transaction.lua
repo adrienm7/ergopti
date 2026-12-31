@@ -52,7 +52,7 @@ helpers.describe("i18n: a committed switch", function()
 			helpers.assert_eq(names(f), { "acquire", "capture", "rewrite", "path", "encode", "publish",
 				"verify", "release", "forget", "read", "remove" })
 			helpers.assert_eq(last(f, "acquire")[2], { "i18n_locale" })
-			helpers.assert_eq(last(f, "rewrite")[1], require("settings.engine.keys").KEY.SCRIPT_LOCALE)
+			helpers.assert_eq(last(f, "rewrite")[1], require("settings._generated.keys").KEY.SCRIPT_LOCALE)
 			helpers.assert_eq(last(f, "rewrite")[2], "de")
 			helpers.assert_eq(last(f, "path")[1], "ConfigTomlPath")
 			helpers.assert_eq(last(f, "encode")[1].format, "ergopti-owned-settings-v1")

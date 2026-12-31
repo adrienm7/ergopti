@@ -67,7 +67,7 @@ const { launcherVariables } = require('./lib/launcher-variables.cjs');
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
 // The installer sources the shared hosts before its functions; so do the fixtures.
 const IDENTIFIERS_READER = `. ${JSON.stringify(
-	bashPath(repoAbs('ergoptia.shared', 'core', 'text', 'data', 'identifiers.sh'))
+	bashPath(repoAbs('ergoptia.shared', 'core/text/_generated/identifiers.sh'))
 )}\n`;
 const LAUNCHER = path.join(DRIVER, 'install', 'ergopti-hotstrings');
 const INSTALLER = path.join(DRIVER, 'install.sh');

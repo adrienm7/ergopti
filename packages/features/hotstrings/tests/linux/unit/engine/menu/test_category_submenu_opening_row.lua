@@ -26,7 +26,7 @@
 
 package.loaded["tests.support.hotstrings.engine.menu.category_submenu_fixture"] = nil
 local Fixture = require("tests.support.hotstrings.engine.menu.category_submenu_fixture")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local helpers, fake_config, rolls_row, with_file_command =
 	Fixture.helpers, Fixture.fake_config, Fixture.rolls_row, Fixture.with_file_command
 

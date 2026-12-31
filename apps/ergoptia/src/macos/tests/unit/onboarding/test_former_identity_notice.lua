@@ -30,7 +30,7 @@ end
 
 helpers.describe("former identity notice (rename-ergoptia-macos-regrant)", function()
 	helpers.it("reads the launcher's flag name from the shared identifiers", function()
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		helpers.assert_eq(Notice.SETTING_KEY, Identifiers.macos_notifications.former_identity_notice_setting)
 	end)
 
@@ -71,7 +71,7 @@ helpers.describe("former identity notice (rename-ergoptia-macos-regrant)", funct
 
 	helpers.it("a refused rename is told once with the path, the new name and the reason (former-bundle-rename-told)",
 		function()
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		helpers.assert_eq(Notice.RENAME_FAILURE_KEY, Identifiers.macos_notifications.former_bundle_rename_failure_setting)
 		local state = deps_with(nil)
 		state.settings[Notice.RENAME_FAILURE_KEY] = "Permission denied"
@@ -88,7 +88,7 @@ end)
 
 helpers.describe("renamed engine notice (TODO 2026-12-21 runtime names)", function()
 	helpers.it("reads the launcher's flag name from the shared identifiers", function()
-		local Identifiers = require("core.text.engine.identifiers")
+		local Identifiers = require("core.text._generated.identifiers")
 		helpers.assert_eq(Notice.ENGINE_RENAME_KEY, Identifiers.macos_notifications.engine_rename_notice_setting)
 	end)
 

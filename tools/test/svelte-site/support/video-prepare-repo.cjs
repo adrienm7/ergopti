@@ -270,7 +270,7 @@ function filesOf(f) {
 		[`${VIDEO}/catalog/common/demo-script.json`]: json(f.demoScript),
 		[`${SHARED}/core/i18n/data/locales/en.json`]: json(f.en),
 		[`${SHARED}/core/i18n/data/locales/fr.json`]: json(f.fr),
-		[`${SHARED}/menu/data/menu_manifest.json`]: json(f.manifest),
+		[`${SHARED}/menu/_generated/menu_manifest.json`]: json(f.manifest),
 		// Some shared files carry a BOM.
 		[`${SHARED}/settings/data/features/manifest.toml`]: `\uFEFF\uFEFF${json({ features: f.features })}`,
 		[`${SHARED}/tap_hold/data/defaults.toml`]: json(f.tapHold),

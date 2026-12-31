@@ -28,7 +28,7 @@ local PICTURE_BLOCK_BYTES = VaultData.transfer.slice_bytes
 -- An encrypted block: its start, its bytes and the padding CBC always adds.
 local SEALED_PICTURE_BLOCK_BYTES = IV_BYTES + PICTURE_BLOCK_BYTES + IV_BYTES
 -- The first bytes of a picture's file, so that a later format can be told apart.
-local PICTURE_HEADER = require("core.text.engine.identifiers").clipboard_history.picture_format .. "\n"
+local PICTURE_HEADER = require("core.text._generated.identifiers").clipboard_history.picture_format .. "\n"
 
 --- Whether the system's library offers what the cipher needs.
 --- @return boolean

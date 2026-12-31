@@ -134,7 +134,7 @@ function M.detect_system_locale()
 	local raw = ask_locale("current")
 	if type(raw) ~= "string" then raw = nil end
 	-- Declared once in common/core/text/data/identifiers.json (locales.system_fallback).
-	local fallback = require("core.text.engine.identifiers").locales.system_fallback
+	local fallback = require("core.text._generated.identifiers").locales.system_fallback
 	if not raw then
 		Logger.debug(LOG, "detect_system_locale: API unavailable — falling back to '%s'.", fallback)
 		return fallback
@@ -229,7 +229,7 @@ end
 --- @return boolean committed
 local function rewrite_configured(code)
 	local committed, detail, receipt = require("settings.engine.scope.script_scope").rewrite_configured_owned(
-		require("settings.engine.keys").KEY.SCRIPT_LOCALE, code)
+		require("settings._generated.keys").KEY.SCRIPT_LOCALE, code)
 	_locale_rewrite_debt = receipt
 	if committed ~= true then
 		Logger.error(LOG, "Configured locale rewrite was refused: %s.", tostring(detail))

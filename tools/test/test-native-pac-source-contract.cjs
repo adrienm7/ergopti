@@ -249,7 +249,7 @@ loop = unique(generator.generators)
 assert expression(loop.target) == "name" and not loop.ifs and not loop.is_async
 assert ast.literal_eval(loop.iter) == (
     "ManagedHTTPWorker.swift", "ManagedPACSource.swift",
-    "ManagedCertificateAuthorities.swift", "ManagedBootstrapPolicy.generated.swift",
+    "ManagedCertificateAuthorities.swift", "_generated/ManagedBootstrapPolicy.generated.swift",
 )
 assert expression(swift_inputs.right) == "(MAC + 'tests/support/core/native_http_fixture_main.swift',)"
 

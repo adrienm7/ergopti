@@ -36,7 +36,7 @@ local ConfigOutdated = require("settings.engine.migration.outdated")
 local Policy = require("keyboard.engine.caps_word_auto_off")
 local EvdevCodes = require("platform.input.evdev_codes")
 local InputEvent = require("platform.input.event")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "shortcuts.engine.caps_word_auto_off"
 

@@ -254,7 +254,7 @@ end)
 -- =================================
 -- =================================
 
-local TITLES_NAME = "core.ui.engine.window_titles"
+local TITLES_NAME = "core.ui._generated.window_titles"
 local CORE_NAME = "menu.engine.native_presentation_core"
 local NAME, I18N, LOCALE, IMPL = "__mut.receiver", "__mut.i18n", "__mut.locale", "__mut.core"
 

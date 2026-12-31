@@ -35,8 +35,8 @@ end
 --- @return string Absolute repository root.
 local function repository_root()
 	local driver_root = helpers.driver_root():gsub("\\", "/"):gsub("/$", "")
-	local root = driver_root:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "$")
-	helpers.assert_not_nil(root, "driver root must resolve beneath " .. require("core.text.engine.repo_paths").ids["ergoptia.macos"])
+	local root = driver_root:match("^(.*)/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "$")
+	helpers.assert_not_nil(root, "driver root must resolve beneath " .. require("core.text._generated.repo_paths").ids["ergoptia.macos"])
 	return root
 end
 
@@ -44,7 +44,7 @@ end
 helpers.describe("event tap: bundled native contract", function()
 
 	helpers.it("pins the reviewed contract to the build's default runtime", function()
-		local build = read_text(repository_root() .. "/" .. require("core.text.engine.repo_paths").ids["tools.build"] .. "/macos/build_macos_app.sh")
+		local build = read_text(repository_root() .. "/" .. require("core.text._generated.repo_paths").ids["tools.build"] .. "/macos/build_macos_app.sh")
 		local version = build:match(
 			'HAMMERSPOON_VERSION="%$%{HAMMERSPOON_VERSION:%-([^}]+)%}"')
 

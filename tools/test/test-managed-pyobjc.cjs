@@ -36,7 +36,7 @@ const APP_FOLDER = folderName('macos');
 const LLM = repoAbs('ergoptia.macos', 'ai/engine');
 const MANIFEST = path.join(LLM, 'managed-pyobjc.json');
 const SCRIPT = path.join(LLM, 'ensure-managed-pyobjc.sh');
-const LOCATOR = repoAbs('ergoptia.shared', 'core/lifecycle/engine/core/managed_python_locator.lua');
+const LOCATOR = repoAbs('ergoptia.shared', 'core/lifecycle/_generated/managed_python_locator.lua');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The managed PyObjC installer is a macOS shell tool; not run on Windows.');

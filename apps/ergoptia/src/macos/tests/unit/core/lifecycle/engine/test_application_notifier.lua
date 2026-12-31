@@ -23,7 +23,7 @@ helpers.describe("application notification captions", function()
 	helpers.it("composes application labels without changing the generic port (application-caption-policy)", function()
 		local Paths = require("core.fs.engine.paths")
 		local fixture = assert(loadfile(Paths.shared("tests/fixtures/application_notification_titles.lua")))()
-		fixture.run(helpers.assert_eq, "macos", require("core.ui.engine.window_titles").compose, {
+		fixture.run(helpers.assert_eq, "macos", require("core.ui._generated.window_titles").compose, {
 			default = "Ergoptia", named = "Ergoptia — Bare label", decorated = "Ergoptia — ⚠ Bare label",
 		})
 	end)

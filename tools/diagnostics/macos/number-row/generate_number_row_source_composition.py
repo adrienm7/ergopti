@@ -27,13 +27,13 @@ def main():
     pins = {
         rel(
             "tools", "diagnostics/macos/number-row/number_row_native_causal.py"
-        ): "62cf8a65a783ca15086237ba49b42ac2b8d2eb212e14966c68d7b95eb08ad08b",
+        ): "d5deb27c398fd1cf7b207a4d32ac9deb7d1e09266caedae7471f27093180fbd1",
         rel(
             "tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
         ): "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
         rel(
             "tools", "diagnostics/macos/number-row/tests/test_number_row_native_causal.py"
-        ): "80cd001e787dd1f8d9a57155f3f3e4cf6f11578d8825439946d8e02ba046b780",
+        ): "845ae0b7e095dc99493e2e5e7f83412e9e71235aac1b23a17ff1a396211b727a",
         rel(
             "tools", "diagnostics/macos/xctest/tis_evidence_transport.cjs"
         ): "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",

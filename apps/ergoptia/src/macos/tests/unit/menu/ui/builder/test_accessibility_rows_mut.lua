@@ -77,7 +77,7 @@ helpers.describe("accessibility rows while the permission is missing", function(
 			local shown = 0
 			rows.set_steps(function() shown = shown + 1; return "shown" end)
 			helpers.assert_eq(rows.missing_rows(), { { title = "steps" } })
-			helpers.assert_eq(world.asked, { "top_level", require("settings.engine.keys").COMMAND.ACCESSIBILITY_MISSING })
+			helpers.assert_eq(world.asked, { "top_level", require("settings._generated.keys").COMMAND.ACCESSIBILITY_MISSING })
 			helpers.assert_eq(world.click(), "shown")
 			helpers.assert_eq(shown, 1)
 			world.command = nil

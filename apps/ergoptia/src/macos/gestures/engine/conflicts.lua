@@ -70,7 +70,7 @@ local boot_notified = false
 -- Last logged posture per system group ("conflict" or "disabled"). Every menu
 -- rebuild asks for the active conflicts, so only a change is worth a line.
 local logged_posture = {}
-local SYSTEM_SETTINGS = require("core.text.engine.identifiers").macos_host.system_settings_bundle_id
+local SYSTEM_SETTINGS = require("core.text._generated.identifiers").macos_host.system_settings_bundle_id
 local SETTINGS_URL = "x-apple.systempreferences:com.apple.Trackpad-Settings.extension"
 local THREE_FINGER_DRAG_KEYS = { "TrackpadThreeFingerDrag", "com.apple.trackpad.threeFingerDragGesture" }
 -- A two-finger tap is a click only under « Tap to click »: the Trackpad domains

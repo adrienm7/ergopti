@@ -66,7 +66,7 @@ function moduleTests() {
 function renderAlone(output, name) {
 	const { file } = moduleTests().find((test) => test.name === name);
 	return [
-		`\uFEFF; tests/support/${path.posix.basename(output)}`,
+		`\uFEFF; tests/support/_generated/${path.posix.basename(output)}`,
 		'; AUTO-GENERATED from the tests/windows/unit folders of the modules. DO NOT EDIT BY HAND.',
 		`; Refresh with: node ${SCRIPT}`,
 		'#Requires AutoHotkey v2.0',
@@ -92,7 +92,7 @@ function render() {
 		({ file }) => `#Include ${path.posix.relative(path.posix.dirname(OUTPUT), file)}`
 	);
 	return [
-		'\uFEFF; tests/support/module_tests.ahk',
+		'\uFEFF; tests/support/_generated/module_tests.ahk',
 		'; AUTO-GENERATED from the tests/windows/unit folders of the modules. DO NOT EDIT BY HAND.',
 		`; Refresh with: node ${SCRIPT}`,
 		'#Requires AutoHotkey v2.0',
@@ -123,7 +123,7 @@ function render() {
 if (require.main === module) {
 	writeOrCheck({ output: OUTPUT, script: SCRIPT, render });
 	for (const [name, test] of Object.entries(ALONE)) {
-		const output = `${TESTS}/support/${name}`;
+		const output = `${TESTS}/support/_generated/${name}`;
 		writeOrCheck({ output, script: SCRIPT, render: () => renderAlone(output, test) });
 	}
 }

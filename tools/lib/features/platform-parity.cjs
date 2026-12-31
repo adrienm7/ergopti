@@ -62,8 +62,8 @@ const SOURCE_EXTENSIONS = { windows: ['.ahk'], macos: ['.lua'], linux: ['.lua'] 
 // Key registries and the generated feature manifest spell every key once without
 // owning any behavior.
 const NOT_OWNERS = new Set([
-	expand('{ergoptia.shared}/settings/engine/keys.lua'),
-	expand('{ergoptia.shared}/settings/engine/features/manifest_data.lua')
+	expand('{ergoptia.shared}/settings/_generated/keys.lua'),
+	expand('{ergoptia.shared}/settings/_generated/manifest_data.lua')
 ]);
 const SHARED_ROOT = expand('{ergoptia.shared}/');
 

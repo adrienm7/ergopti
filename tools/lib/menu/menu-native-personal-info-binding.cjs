@@ -9,7 +9,7 @@ const SHARED_PATH = repoAbs('ergoptia.shared', 'menu/engine/frames/personal_info
 const SHARED_IMPORT =
 	'local PersonalInfoSource = require("menu.engine.frames.personal_info_source")';
 const PORT_BODY = 'return PersonalInfoSource.read(ManifestMenu)';
-const SHARED_COMMAND_IMPORT = 'local COMMAND = require("settings.engine.keys").COMMAND';
+const SHARED_COMMAND_IMPORT = 'local COMMAND = require("settings._generated.keys").COMMAND';
 const SHARED_PUBLIC_BODY = 'return read_source(renderer)';
 let sharedOverride = null;
 let sharedDisk = null;

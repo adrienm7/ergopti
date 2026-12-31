@@ -34,7 +34,7 @@ local function system(catalog)
 	-- One client per purpose: a new search ends the last one, and no picture being copied.
 	local clients = { search = Http.new(options), picture = Http.new(options) }
 	local folder = assert(os.getenv("HOME"), "the GIF search needs HOME")
-		.. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+		.. "/" .. require("core.fs._generated.app_dirs").macos.support_relative
 	return {
 		folder = folder,
 		write = function(path, text)

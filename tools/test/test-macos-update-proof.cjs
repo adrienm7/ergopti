@@ -55,7 +55,7 @@ assert.match(
 // The proof waits longer than the launcher does before it looks at the copy.
 const delay = Number(
 	/previousCopyRetireDelay = .*milliseconds: (\d+)/.exec(
-		read(path.join(LAUNCHER, 'LauncherTimings.generated.swift'))
+		read(path.join(LAUNCHER, '_generated/LauncherTimings.generated.swift'))
 	)[1]
 );
 assert.ok(Number(/RETIREMENT_SECONDS = (\d+)/.exec(proof)[1]) * 1000 >= 2 * delay);

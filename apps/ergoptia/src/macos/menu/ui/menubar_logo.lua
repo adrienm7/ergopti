@@ -23,13 +23,13 @@ local M = {}
 M.MISSING_TITLE = "⚠︎"
 
 -- The logo of each [ui] menubar_icon variant, by pause state, under the shared
--- tray/data folder: v1 running is a byte copy of the site's logo_simple, v2
+-- tray folder: v1 running is a byte copy of the site's logo_simple, v2
 -- running the only copy of the white logo, the paused ones the site's
 -- logo_simple_disabled and logo_black with a pause badge ({tools}/codegen/menu/codegen-tray-paused-icons.cjs), so the paused
 -- item differs by its outline, not only by its colours.
 local FILES = {
-	v1 = { active = "ergopti_tray.png",       paused = "ergopti_tray_paused.png" },
-	v2 = { active = "ergopti_tray_white.png", paused = "ergopti_tray_black.png" },
+	v1 = { active = "data/ergopti_tray.png",       paused = "_generated/ergopti_tray_paused.png" },
+	v2 = { active = "data/ergopti_tray_white.png", paused = "_generated/ergopti_tray_black.png" },
 }
 
 
@@ -42,7 +42,7 @@ local FILES = {
 -- ==================================
 
 --- The logo file of a variant and a pause state.
---- @param logo_dir string The logo directory, ending with a slash.
+--- @param logo_dir string The shared tree's tray folder, ending with a slash.
 --- @param variant string A [ui] menubar_icon variant ("v1" or "v2").
 --- @param paused boolean Whether the driver is paused.
 --- @param exists function Returns true when a path names a readable file.

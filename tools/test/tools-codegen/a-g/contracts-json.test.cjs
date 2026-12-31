@@ -26,7 +26,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-contracts-json.cjs`;
 const PORTS = `${repoPath('{ergoptia.shared}')}/core/ports`;
 const VOCABULARY = `${repoPath('{ergoptia.shared}')}/core/logger/data/vocabulary.json`;
-const OUTPUT = `${PORTS}/contracts.json`;
+const OUTPUT = `${PORTS}/_generated/contracts.json`;
 
 const spec = (contract) => `module.exports = { portContract: ${JSON.stringify(contract)} };\n`;
 

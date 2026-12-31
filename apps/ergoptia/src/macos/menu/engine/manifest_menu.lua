@@ -31,7 +31,7 @@ local instance, err = Renderer.new({
 	platform      = "hs",
 	-- Resolved on every read, not once here: Paths.shared is what the renderer's
 	-- unit files redirect to a throwaway fixture directory, per case.
-	manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+	manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 	-- Native decoding stays in the adapter, which returns independent tables
 	-- even when the manifest contains equal rows, options or menu arrays.
 	json_decode   = JsonCodec.decode,

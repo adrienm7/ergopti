@@ -30,7 +30,7 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv(variable, root .. "/" .. name:lower()))
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name -- the application's XDG folder
 assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 write(root .. "/config/" .. APP_FOLDER .. "/config.toml", "[metrics]\nenabled = true\n")
 

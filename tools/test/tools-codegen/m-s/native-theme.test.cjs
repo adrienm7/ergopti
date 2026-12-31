@@ -23,7 +23,7 @@ const UI = `${SHARED_REL}/core/ui`;
 const SOURCE = `${UI}/data/native_theme.toml`;
 const TOOLTIP = `${UI}/data/tooltip/constants.toml`;
 const LOCALE = `${SHARED_REL}/core/i18n/data/locales/en.json`;
-const LUA = `${UI}/engine/native_theme_data.lua`;
+const LUA = `${UI}/_generated/native_theme_data.lua`;
 const AHK = `${TREES_REL}/windows/_generated/native_theme.ahk`;
 
 // =================================

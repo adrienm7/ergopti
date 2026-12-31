@@ -9,7 +9,7 @@
 # ({tools}/dev/field-report/collect-macos-field-report.sh, collect-linux-field-report.sh); the
 # Windows collector (collect-windows-field-report.ps1) follows the same steps in
 # PowerShell. The names come from the field_report group of
-# {ergoptia.shared}/core/text/data/identifiers.sh, which the caller sources
+# {ergoptia.shared}/core/text/_generated/identifiers.sh, which the caller sources
 # first, with its own fail() and log().
 #
 # FEATURES & RATIONALE:

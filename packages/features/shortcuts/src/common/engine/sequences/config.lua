@@ -24,7 +24,7 @@
 ---    a trigger off.
 --- ==============================================================================
 
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 
 local M = {}
 

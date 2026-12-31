@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 
 const LAUNCHER = repoPath('{ergoptia.macos}/launcher');
-const GENERATED = `${LAUNCHER}/Sources/ErgoptiPlus/LauncherTimings.generated.swift`;
+const GENERATED = `${LAUNCHER}/Sources/ErgoptiPlus/_generated/LauncherTimings.generated.swift`;
 const BASELINE = path.join(__dirname, 'launcher-sleep-literal-baseline.json');
 const BASELINE_COMMENT =
 	'Launcher Swift files whose sleeps still spell a duration literal ({tools.test}/test-launcher-sleep-registry.cjs). Counts may only go down; lower them with --shrink.';

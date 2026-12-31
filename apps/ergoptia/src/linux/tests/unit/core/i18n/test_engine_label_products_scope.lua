@@ -14,7 +14,7 @@ local LabelValue = dofile(engine .. "label_value.lua")
 local Products = dofile(engine .. "product_names.lua")
 local Scope = dofile(engine .. "scope.lua")
 
-local Names = require("core.text.engine.identifiers").product_names
+local Names = require("core.text._generated.identifiers").product_names
 
 local BACKEND = "core.i18n.engine.locale"
 

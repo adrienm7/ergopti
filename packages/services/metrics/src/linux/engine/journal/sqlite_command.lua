@@ -41,7 +41,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local PrivacyPolicy = require("core.fs.engine.sqlite_privacy_policy")
 
 local Shell = require("core.process.adapters.shell_runner")

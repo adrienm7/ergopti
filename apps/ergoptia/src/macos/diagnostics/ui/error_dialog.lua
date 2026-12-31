@@ -51,7 +51,7 @@ local DeferredWork = require("core.timing.engine.deferred_work")
 local NativeClose = require("core.ui.ui.webview_close_owner").new(DeferredWork, Logger)
 local Storage        = require("core.fs.adapters.storage")
 local WebviewResult  = require("core.ui.adapters.webview_result")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 
 local LOG = "error_dialog"

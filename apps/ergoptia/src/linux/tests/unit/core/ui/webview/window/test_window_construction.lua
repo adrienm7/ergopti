@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Double = require("tests.support.core.ui.webview_double")
-local Titles = require("core.ui.engine.window_titles")
+local Titles = require("core.ui._generated.window_titles")
 
 --- The shared geometry of an app, read independently of the manager.
 --- @param app string

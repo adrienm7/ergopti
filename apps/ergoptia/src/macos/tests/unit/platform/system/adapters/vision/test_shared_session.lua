@@ -12,7 +12,7 @@ local World = require("tests.support.platform.focus_world")
 
 local MODULE = "platform.system.vision.session"
 local SERVICE = "platform.system.vision.screen_vision"
-local DIRS = "core.fs.engine.app_dirs"
+local DIRS = "core.fs._generated.app_dirs"
 
 --- Runs body over a session whose service keeps what was asked of it.
 local function with_session(body)

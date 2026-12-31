@@ -24,7 +24,7 @@ local StartupTransaction = require("core.lifecycle.engine.startup_transaction")
 local Logger             = require("core.logger.engine.logger")
 local Manifest           = require("menu.engine.manifest_reader")
 local ChordCatalogue     = require("keyboard.engine.layers.script_chord_catalogue")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local M = {}
 

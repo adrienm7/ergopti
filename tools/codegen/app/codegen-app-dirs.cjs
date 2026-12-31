@@ -446,7 +446,7 @@ function swiftStr(s) {
 
 function emitLua() {
 	return (
-		'--- common/core/fs/engine/app_dirs.lua\n' +
+		'--- common/core/fs/_generated/app_dirs.lua\n' +
 		'--- AUTO-GENERATED from common/core/fs/data/paths/app_dirs.toml.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:app-dirs` to refresh.\n' +
 		'\n' +
@@ -705,7 +705,7 @@ function emitAhk() {
 function emitSwift() {
 	const constant = (name, value, doc) => `/// ${doc}\nlet ${name} = ${swiftStr(value)}\n`;
 	return (
-		'// Sources/ErgoptiPlus/AppDirs.generated.swift\n' +
+		'// Sources/ErgoptiPlus/_generated/AppDirs.generated.swift\n' +
 		'// AUTO-GENERATED from common/core/fs/data/paths/app_dirs.toml.\n' +
 		'// DO NOT EDIT BY HAND -- run `npm run codegen:app-dirs` to refresh.\n' +
 		'\n' +
@@ -813,9 +813,9 @@ function emitSwift() {
 // ── Write ───────────────────────────────────────────────────────────────────
 
 const targets = [
-	[appPath('common/core/fs/engine/app_dirs.lua'), emitLua()],
+	[appPath('common/core/fs/_generated/app_dirs.lua'), emitLua()],
 	[appPath('windows/_generated/app_dirs.ahk'), emitAhk()],
-	[appPath('macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'), emitSwift()]
+	[appPath('macos/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift'), emitSwift()]
 ];
 
 for (const [abs, content] of targets) {

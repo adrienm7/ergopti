@@ -21,7 +21,7 @@ local assert_true = helpers.assert_true
 
 local Logger     = require("core.logger.engine.shim")
 local RuntimeLog = require("diagnostics.engine.runtime_log")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 --- Runs body with the real shared logger at DEBUG and a capturing sink.
 --- @param body function

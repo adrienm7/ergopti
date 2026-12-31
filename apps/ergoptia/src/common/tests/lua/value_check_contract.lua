@@ -120,7 +120,7 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS, "tap_hold.time_activation_seconds")
 			helpers.assert_eq(ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS, "tap_hold.keys.*.time_activation_seconds")
 			helpers.assert_eq(pcall(function() return ValueCheck.KEY.NO_SUCH_SETTING end), false)
-			for _, key in pairs(require("settings.engine.value_schema_data").keys) do
+			for _, key in pairs(require("settings._generated.value_schema_data").keys) do
 				helpers.assert_eq(type(ValueCheck.declaration(key)), "table")
 			end
 		end)

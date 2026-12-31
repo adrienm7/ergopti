@@ -33,7 +33,7 @@ const assert = require('node:assert/strict');
 const { shared } = require('../lib/paths.cjs');
 const availability = require('../lib/menu/menu-row-availability.cjs');
 
-const manifest = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(shared('menu/_generated/menu_manifest.json'), 'utf8'));
 const REASON_KEY = 'menu.category_off_reason';
 const REASON_HEAD_MAX = 32;
 

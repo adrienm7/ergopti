@@ -27,7 +27,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const SCRIPT = repoPath('{tools}/dev/run-app/run-linux-dev.sh');
-const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/_generated/identifiers.sh');
 const DRIVER = repoPath('{ergoptia.linux}');
 const LIBRARY = `${DRIVER}/bin/libergopti_archive_publication.so`;
 const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');

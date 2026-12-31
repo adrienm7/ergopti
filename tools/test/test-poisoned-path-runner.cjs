@@ -37,7 +37,7 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const SHARED_REL = repoPaths.rel('ergoptia.shared');
 const MACOS_REL = repoPaths.rel('ergoptia.macos');
 const MODULE_REL = path.posix.join(SHARED_REL, 'tests', 'lua', 'core', 'runner_poisoned_path.lua');
-const REPO_PATHS_REL = path.posix.join(SHARED_REL, 'core', 'text', 'engine', 'repo_paths.lua');
+const REPO_PATHS_REL = path.posix.join(SHARED_REL, 'core', 'text', '_generated', 'repo_paths.lua');
 const ALLOWLIST_REL = repoPaths.rel('tools.test', 'absolute-command-paths-allowlist.json');
 const PROBE_REL = path.posix.join(MACOS_REL, 'probe_module.lua');
 
@@ -84,10 +84,7 @@ function scenario(productionCommand, pending = []) {
 	);
 	write(
 		at(REPO_PATHS_REL),
-		fs.readFileSync(
-			repoPaths.abs('ergoptia.shared', 'core', 'text', 'engine', 'repo_paths.lua'),
-			'utf8'
-		)
+		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'core/text/_generated/repo_paths.lua'), 'utf8')
 	);
 	write(
 		at(PROBE_REL),

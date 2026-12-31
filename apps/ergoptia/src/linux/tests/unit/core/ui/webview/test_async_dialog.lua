@@ -42,7 +42,7 @@ h.describe("asynchronous native dialogs (vault-dialog)", function()
 		local folder = assert(os.getenv("TMPDIR") or "/tmp")
 		local seen
 		with_host(function(args)
-			h.assert_eq(args[2], "--title=" .. require("core.ui.engine.window_titles").compose("T"))
+			h.assert_eq(args[2], "--title=" .. require("core.ui._generated.window_titles").compose("T"))
 			for _, word in ipairs(args) do
 				h.assert_nil(word:find("SECRET", 1, true), "the secret is no argument")
 				local path = word:match("^%-%-text%-file=(.*)$")

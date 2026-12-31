@@ -79,7 +79,7 @@ class SharedOwners(BootstrapCase):
         self.assertEqual(self.module._github_host(), "forge.example")
 
     def test_a_missing_identifier_owner_is_unavailable_without_its_path(self):
-        (self.tree.shared / "core/text/data/identifiers.py").unlink()
+        (self.tree.shared / "core/text/_generated/identifiers.py").unlink()
         failure = self.refuses("unavailable", self.module._github_host)
         self.assertIsNone(failure.__cause__)
         self.assertTrue(failure.__suppress_context__)

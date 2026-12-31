@@ -4,7 +4,7 @@
 --- MODULE: Metrics Menu Commands
 --- DESCRIPTION:
 --- The one map from the metrics submenu's command ids
---- (settings.engine.keys COMMAND) to what each does, shared by the macOS and
+--- (settings._generated.keys COMMAND) to what each does, shared by the macOS and
 --- Linux menus. A driver injects only its platform ports, grouped by the thing
 --- they drive (collection, scope, encryption, filters, windows, WPM widget,
 --- WPM readout); this module wires every command id to its port.
@@ -20,7 +20,7 @@
 
 local M = {}
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 --- The port groups a driver supplies, and the functions each group holds.
 M.PORTS = {

@@ -19,7 +19,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
 const SCRIPT = 'menu/codegen-linux-menu-icons.cjs';
-const OUTPUT_DIR = shared('menu', 'data', 'row_icons');
+const OUTPUT_DIR = shared('menu', '_generated', 'row_icons');
 
 /** The generator as it runs where paths are written with backslashes. */
 function onWindows(options = {}) {

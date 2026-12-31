@@ -62,7 +62,7 @@ end
 --- @param drivers_root string Absolute folder of the drivers and the shared tree.
 --- @param driver string The driver's folder, which is also its root in the table.
 function M.install(drivers_root, driver)
-	local paths = require("core.text.engine.repo_paths")
+	local paths = require("core.text._generated.repo_paths")
 	local drivers = assert(paths.ids["ergoptia.shared"]:match("^(.*)/[^/]+$"), "the shared tree has no parent")
 	assert(drivers_root:sub(-#drivers) == drivers, "the unit runner is outside its repository")
 	local repository = drivers_root:sub(1, -#drivers - 2)

@@ -25,7 +25,7 @@ local function with_probe(options, body)
 		hs = {
 			processInfo = { processID = 41, bundlePath = "/owned/Example.app", bundleID = "owned.example",
 				executablePath = "/owned/Example.app/Contents/MacOS/"
-					.. require("core.text.engine.identifiers").app.engine_executable },
+					.. require("core.text._generated.identifiers").app.engine_executable },
 			host = { uuid = function() return NONCE end },
 			timer = { absoluteTime = function() return world.now * 1e6 end },
 			allowAppleScript = function(...)

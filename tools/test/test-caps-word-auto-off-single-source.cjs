@@ -69,7 +69,7 @@ const flattened = toml.parse(
 const feature = (prefix, id) =>
 	(flattened.entries || []).find((entry) => entry.path_prefix === prefix && entry.id === id);
 const menu = JSON.parse(
-	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', '_generated', 'menu_manifest.json'), 'utf8')
 );
 const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));

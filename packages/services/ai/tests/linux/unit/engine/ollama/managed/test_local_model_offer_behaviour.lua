@@ -11,10 +11,10 @@
 local helpers = require("tests.helpers")
 local MODULE = "ai.engine.ollama.local_model_offer"
 local SHELL, MODAL = "core.process.adapters.shell_runner", "core.ui.ui.modal"
-local DIALOG, TITLES = "core.ui.ui.native_dialog", "core.ui.engine.window_titles"
+local DIALOG, TITLES = "core.ui.ui.native_dialog", "core.ui._generated.window_titles"
 local NOTIFIER, DOWNLOAD = "platform.focus.application_notifier", "ai.engine.local_servers.model_download"
 local I18N, LOGGER = "core.i18n.engine.i18n", "core.logger.engine.shim"
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local ORIGIN, OTHER = "http://127.0.0.1:11435", "http://127.0.0.1:11434"
 local TITLE = "[llm.local_model.missing_title {1}]"
 

@@ -27,8 +27,8 @@ local ConfigOutdated = require("settings.engine.migration.outdated")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local AppScope = require("hotstrings.engine.catalogue.app_scope")
 local AppGate = require("hotstrings.engine.matcher.app_gate")
-local KEY = require("settings.engine.keys").KEY
-local LEAF = require("settings.engine.keys").LEAF
+local KEY = require("settings._generated.keys").KEY
+local LEAF = require("settings._generated.keys").LEAF
 
 local LOG = "hotstrings.language_settings"
 

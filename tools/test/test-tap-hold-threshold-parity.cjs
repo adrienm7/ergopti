@@ -195,7 +195,7 @@ if (!retiredBlock) {
 // move an overridden key, moves a key without one, a reset follows the global
 // again); this only pins that each driver offers the three rows.
 
-const MENU = read('common', 'menu', 'data', 'menu_manifest.json');
+const MENU = read('common', 'menu', '_generated', 'menu_manifest.json');
 for (const id of ['tap_hold_global_delay', 'tap_hold_key_delay', 'tap_hold_key_delay_use_global']) {
 	if (!MENU.includes(`"${id}"`)) errors.push(`the tap-hold menu manifest declares no '${id}' row.`);
 }

@@ -117,7 +117,7 @@ end)
 --- Runs engine_icon_facts over scripted bundle files.
 local function icon_facts(script)
 	local facts
-	local Identifiers = require("core.text.engine.identifiers").app
+	local Identifiers = require("core.text._generated.identifiers").app
 	local app = "/Applications/" .. Identifiers.bundle
 	local engine = app .. "/Contents/Frameworks/" .. Identifiers.engine_bundle
 	local plists = {

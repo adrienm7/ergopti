@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local h = require("tests.helpers")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local RUNNER, OWNED, LOGGER = "core.process.adapters.runner", "core.process.adapters.owned_process", "core.logger.engine.shim"
 

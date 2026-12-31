@@ -60,9 +60,9 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = repoPath('{tools}/dev/field-report/collect-linux-field-report.sh');
 const FIELD_GIT = repoPath('{tools}/dev/field-report/field-report-git.sh');
 const MAC_SCRIPT = repoPath('{tools}/dev/field-report/collect-macos-field-report.sh');
-const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/_generated/identifiers.sh');
 const IDENTIFIERS_JSON = repoPath('{ergoptia.shared}/core/text/data/identifiers.json');
-const APP_DIRS = repoPath('{ergoptia.shared}/core/fs/engine/app_dirs.lua');
+const APP_DIRS = repoPath('{ergoptia.shared}/core/fs/_generated/app_dirs.lua');
 const LOG_SCRUB = repoPath('{tools}/dev/field-report/field-log-scrub.py');
 const REPORT_REDACT = repoPath('{tools}/dev/field-report/field-report-redact.py');
 const COLLISIONS = repoPath('{tools}/dev/field-report/hotstring-collisions.py');
@@ -340,7 +340,7 @@ runChecks(
 
 		check("the logs folder and file names are the driver's own", () => {
 			assert.match(collector, /require\("settings\.engine\.paths"\)\.get_logs_dir\(\)/);
-			assert.match(collector, /require\("core.fs.engine.app_dirs"\)/);
+			assert.match(collector, /require\("core.fs._generated.app_dirs"\)/);
 			assert.doesNotMatch(
 				collector.replace(/^\s*#.*$/gm, ''),
 				new RegExp(`${LOG_FILES.main}|\\.local/state|${LOG_FILES.bootstrap.replace('.', '\\.')}`),

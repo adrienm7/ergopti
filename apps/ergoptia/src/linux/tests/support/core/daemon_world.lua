@@ -22,7 +22,7 @@ local KEY_DOWN, KEY_UP = 1, 0
 -- Read-only tables parsed from the shipped manifests: kept between cases,
 -- which every stateful module is not.
 local KEPT = { "menu.engine.manifest_reader", "settings.engine.features.manifest",
-	"settings.engine.features.manifest_data" }
+	"settings._generated.manifest_data" }
 
 --- A shallow copy of a table.
 local function copy(source)

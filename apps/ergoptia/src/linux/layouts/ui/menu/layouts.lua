@@ -106,12 +106,12 @@ local function _build_layouts(ctx)
 	-- Creating a layout is Ergopti Studio's, the tray root's row right above.
 	render_ctx.commands = {}
 	for key, value in pairs(ctx.commands or {}) do render_ctx.commands[key] = value end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.LAYOUT_MANAGER] = function()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.LAYOUT_MANAGER] = function()
 		if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
 			Logger.error(LOG, "No webview manager in the menu context — the layout manager cannot open.")
 			return false
 		end
-		return ctx.webview.show(require("settings.engine.keys").COMMAND.LAYOUT_MANAGER)
+		return ctx.webview.show(require("settings._generated.keys").COMMAND.LAYOUT_MANAGER)
 	end
 
 	local providers = {
@@ -197,7 +197,7 @@ local function _build_layouts(ctx)
 			open_picker = require("layouts.ui.emulation_picker").open,
 			others_rows = function(open)
 				return ManifestMenu.template_rows("layout_emulation_others_commands",
-					{ [require("settings.engine.keys").COMMAND.LAYOUT_EMULATION_OTHERS] = open }, {}, {})
+					{ [require("settings._generated.keys").COMMAND.LAYOUT_EMULATION_OTHERS] = open }, {}, {})
 			end,
 		})
 	end
@@ -210,13 +210,13 @@ local function _build_layouts(ctx)
 		})
 	end
 	providers["layout_features_base"] = function()
-		return { switch_rows(require("settings.engine.keys").KEY.LAYOUT_ERGOPTI_BASE, "layout.ergoptibase") }
+		return { switch_rows(require("settings._generated.keys").KEY.LAYOUT_ERGOPTI_BASE, "layout.ergoptibase") }
 	end
 	providers["layout_features_altgr"] = function()
-		return { switch_rows(require("settings.engine.keys").KEY.LAYOUT_ERGOPTI_ALT_GR, "layout.ergoptialtgr") }
+		return { switch_rows(require("settings._generated.keys").KEY.LAYOUT_ERGOPTI_ALT_GR, "layout.ergoptialtgr") }
 	end
 	-- « Shortcuts of »: whose shortcuts the emulated layout sends, typing nothing else.
-	local ConfigKeys = require("settings.engine.keys")
+	local ConfigKeys = require("settings._generated.keys")
 	render_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
 	render_ctx.state_getters[ConfigKeys.KEY.LAYOUT_SHORTCUT_LAYOUT] = function()
@@ -251,14 +251,14 @@ local function _build_layouts(ctx)
 		-- its refusal is told when it settles.
 		return not settled or committed == true
 	end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function()
 		return apply_layout_scope("recommended")
 	end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_layout_scope("clear") end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_layout_scope("clear") end
 
 	-- Native-only status never acquires a preference or forced-input writer.
-	render_ctx.commands[require("settings.engine.keys").COMMAND.NUMBER_ROW_MODE] = function() return false end
-	render_ctx.commands[require("settings.engine.keys").COMMAND.NUMBER_ROW_EDGES] = function() return false end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.NUMBER_ROW_MODE] = function() return false end
+	render_ctx.commands[require("settings._generated.keys").COMMAND.NUMBER_ROW_EDGES] = function() return false end
 	providers["number_row_policy"] = function()
 		local NumberRowLive = require("layouts.engine.emulation.number_row_live")
 		local available, reason = NumberRowLive.available()

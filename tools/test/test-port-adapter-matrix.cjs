@@ -41,7 +41,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
-const CONTRACTS = appPath('common/core/ports/contracts.json');
+const CONTRACTS = appPath('common/core/ports/_generated/contracts.json');
 
 const EXT = { windows: '.ahk', macos: '.lua', linux: '.lua' };
 

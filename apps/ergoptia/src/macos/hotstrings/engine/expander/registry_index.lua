@@ -20,7 +20,7 @@ local i18n   = require("core.i18n.engine.i18n")
 local ManifestReader = require("menu.engine.manifest_reader")
 local Languages = require("hotstrings.engine.languages")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local SectionKeys = require("hotstrings.engine.expander.section_keys")
 local LOG    = "keymap.registry"
 

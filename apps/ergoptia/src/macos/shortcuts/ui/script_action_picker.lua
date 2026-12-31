@@ -69,7 +69,7 @@ function M.open(ctx, script_control, slot_id, slot_label)
 			end
 			return DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), function()
 				local mutation = {
-					section = require("settings.engine.keys").KEY.SHORTCUTS_SCRIPT_CONTROL, key = slot_id,
+					section = require("settings._generated.keys").KEY.SHORTCUTS_SCRIPT_CONTROL, key = slot_id,
 					read = function()
 						if type(script_control.get_shortcut_actions) ~= "function" then return nil end
 						local actions = script_control.get_shortcut_actions()

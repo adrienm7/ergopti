@@ -42,7 +42,7 @@ from repo_paths import rel, repo_root  # noqa: E402  (the generated path project
 REPO_ROOT = repo_root()
 
 # The GitHub host is declared once in the shared identifiers data.
-_IDENTIFIERS = REPO_ROOT / rel("ergoptia.shared", "core", "text", "data", "identifiers.py")
+_IDENTIFIERS = REPO_ROOT / rel("ergoptia.shared", "core/text/_generated/identifiers.py")
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
 sys.dont_write_bytecode = True  # a cache beside the shared data would ship in the bundles

@@ -20,7 +20,7 @@ local function expect_over(arrays)
 		top[#top + 1] = { id = id, i18n = "top." .. id }
 	end
 	arrays.top_level = top
-	arrays.configuration_menu = { { id = require("settings.engine.keys").COMMAND.READING_FONT, i18n = "font" } }
+	arrays.configuration_menu = { { id = require("settings._generated.keys").COMMAND.READING_FONT, i18n = "font" } }
 	local function echo(key) return key end
 	local expect
 	Doubles.with({

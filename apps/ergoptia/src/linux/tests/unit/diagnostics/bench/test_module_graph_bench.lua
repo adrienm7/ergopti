@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Spawned = require("tests.lua.platform.spawned_script")
 local Fixture = require("tests.support.diagnostics.module_graph_bench_fixture")
 local OpenHandles = require("tests.support.diagnostics.bench_open_handles")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local checkout = Spawned.checkout(helpers.driver_root(), "ergoptia.linux")
 local SCRIPT = Spawned.tool(checkout, "bench/linux-module-graph.lua")

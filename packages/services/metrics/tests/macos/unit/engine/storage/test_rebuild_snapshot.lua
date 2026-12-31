@@ -98,7 +98,7 @@ helpers.describe('SQLite rebuild snapshot', function()
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/']] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/']] .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 os.environ['ERGOPTI_SNAPSHOT_CASE']=sys.argv[4]

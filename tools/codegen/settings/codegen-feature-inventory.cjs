@@ -23,8 +23,8 @@ const { loadFeatureModel } = require('../../build/generators/build-features-mani
 const { loadBehaviors } = require('../../lib/features/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
-const OUT_MD = repoPaths.rel('ergoptia.docs', 'feature-inventory.md');
-const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', 'behavior-inventory.md');
+const OUT_MD = repoPaths.rel('ergoptia.docs', '_generated/feature-inventory.md');
+const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', '_generated/behavior-inventory.md');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
 const OUT_HIDDEN_REASONS = repoPaths.expand('{ergoptia.shared}/menu/data/hidden_row_reasons.json');
@@ -444,7 +444,7 @@ function readSources() {
 		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'shortcuts/data/actions/actions.toml'), 'utf8')
 	);
 	const menu = JSON.parse(
-		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/_generated/menu_manifest.json'), 'utf8')
 	);
 	const layers = toml.parse(
 		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'layouts/data/layer_actions.toml'), 'utf8')

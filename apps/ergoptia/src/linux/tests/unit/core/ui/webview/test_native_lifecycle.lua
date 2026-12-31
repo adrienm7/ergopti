@@ -90,7 +90,7 @@ local run_contract = function(helpers,load_manager)
   package.loaded['metrics.ui.metrics_typing.bridge']={bridge_name='metrics_typing_bridge',on_message=function(...)if controls.message then return controls.message(...)end;return true end,
    on_window_closed=function(epoch)controls.closed[#controls.closed+1]=epoch end}
   local called,detail=pcall(function()
-   local titles=require('core.ui.engine.window_titles');package.loaded['core.ui.engine.window_titles']={compose=titles.compose,key_for_app=titles.key_for_app}
+   local titles=require('core.ui._generated.window_titles');package.loaded['core.ui._generated.window_titles']={compose=titles.compose,key_for_app=titles.key_for_app}
    package.loaded['core.ui.ui.webkit_host']=nil;manager=load_manager();package.loaded['core.ui.ui.webview_manager']=manager;manager.build_page_html=function()return'<html>inert owned page</html>'end
    manager.set_daemon_state({input_capture_gate={release=function(_,epoch)
     controls.release_calls=controls.release_calls+1

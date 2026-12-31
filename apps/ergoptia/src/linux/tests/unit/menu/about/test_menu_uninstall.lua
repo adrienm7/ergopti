@@ -9,15 +9,15 @@
 
 local helpers = require("tests.helpers")
 local Uninstall = require("menu.ui.transactions.uninstall")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 -- The application's names come from the products manifest (generated
 -- identifiers), as the worker's arguments do: the Linux folder name, its former
 -- names, the Secret Service label older builds stored, and the display name.
 local FOLDER = AppDirs.linux.folder_name
 local ERASE_NAMES = table.concat({ FOLDER, (table.unpack or unpack)(AppDirs.migration.former_linux) }, ":")
-local SECRET = require("core.text.engine.identifiers").linux_desktop.secret_service_application
-local RepoPaths = require("core.text.engine.repo_paths")
+local SECRET = require("core.text._generated.identifiers").linux_desktop.secret_service_application
+local RepoPaths = require("core.text._generated.repo_paths")
 local DISPLAY = RepoPaths.products["app.display"]
 
 --- Fills a test text's {F} (folder), {N} (erased names), {S} (secret label) and

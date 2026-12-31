@@ -71,7 +71,7 @@ local function pick(answer, args)
 end
 
 local function command_for(title, filename)
-	local composed = require("core.ui.engine.window_titles").compose(title)
+	local composed = require("core.ui._generated.window_titles").compose(title)
 	return "DIALOG --file-selection --directory --title=<" .. composed .. "> --filename=<" .. filename
 		.. "> 2>/dev/null"
 end

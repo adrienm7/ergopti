@@ -591,7 +591,7 @@ _LCS_MenuCase() {
 	Commands := _LAY_ScopeCommands()
 	AssertFalse(Commands.Has("open_layout_editor"), "the layout menu binds no editor command")
 	AssertTrue(Commands.Has(MenuCommand.LAYOUT_MANAGER), "the layout manager row stays")
-	Manifest := JsonParse(FileRead(_SharedDir . "\menu\data\menu_manifest.json", "UTF-8"))
+	Manifest := JsonParse(FileRead(_SharedDir . "\menu\_generated\menu_manifest.json", "UTF-8"))
 	for Row in Manifest["layout_menu"]
 		AssertFalse(Row.Get("id", "") == "open_layout_editor" || Row.Get("id", "") == "ergopti_studio",
 			"Ergopti Studio is a row of the tray root only")

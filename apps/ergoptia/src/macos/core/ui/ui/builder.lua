@@ -36,7 +36,7 @@ end
 local LOG = "ui_builder"
 
 -- The generated shared policy owns branding for every native host.
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 local WindowTitleKeyOwner = rawget(WindowTitles, "key_for_app")
 local WindowTitleComposeOwner = rawget(WindowTitles, "compose")
 local WindowPresentationOwner = rawget(WindowTitles, "presentation_for_app")
@@ -722,7 +722,7 @@ local function presentation_owners_current()
 		and getmetatable(PresentationI18n) == nil and getmetatable(PresentationLocale) == nil
 		and getmetatable(PresentationLocaleCore) == nil
 		and rawget(package.loaded, "core.ui.ui.builder") == M
-		and rawget(package.loaded, "core.ui.engine.window_titles") == WindowTitles
+		and rawget(package.loaded, "core.ui._generated.window_titles") == WindowTitles
 		and rawget(package.loaded, "core.ui.engine.webview.presentation") == Presentation
 		and rawget(package.loaded, "core.i18n.engine.i18n") == PresentationI18n
 		and rawget(package.loaded, "core.i18n.engine.locale") == PresentationLocale
@@ -866,7 +866,7 @@ local function declared_window_title(opts)
 		return getmetatable(opts) == nil and rawget(opts, "app_id") == app_id
 			and rawget(opts, "title") == nil
 			and getmetatable(WindowTitles) == nil and getmetatable(i18n) == nil
-			and rawget(package.loaded, "core.ui.engine.window_titles") == WindowTitles
+			and rawget(package.loaded, "core.ui._generated.window_titles") == WindowTitles
 			and rawget(package.loaded, "core.i18n.engine.i18n") == i18n
 			and rawget(WindowTitles, "key_for_app") == WindowTitleKeyOwner
 			and rawget(WindowTitles, "compose") == WindowTitleComposeOwner

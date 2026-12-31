@@ -22,7 +22,7 @@
 local M = {}
 
 local NativePath = require("core.fs.engine.native_path")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 M.SUFFIX = ".ergoptiplus-write-lock-v1"
 -- Relative to the home folder, inside the one app root.

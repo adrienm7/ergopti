@@ -149,7 +149,7 @@ local function output_cases()
 	end)
 
 	helpers.it("reads the text typed before at each press and each repeat", function()
-		local M, world = World.build_source({ source = World.composed("context_emulation.json"), before = "book" })
+		local M, world = World.build_source({ source = World.composed("_generated/context_emulation.json"), before = "book" })
 		local consumed, on_repeat = M.on_key(event("IntlBackslash"))
 		helpers.assert_eq(consumed, true)
 		world.before = "sea"
@@ -237,7 +237,7 @@ end
 
 local function modifier_key_cases()
 	--- Neo 2's table holds Mod3 on Caps Lock and Mod4 on AltGr.
-	local function neo() return World.build_source({ source = World.composed("neo2_emulation.json") }) end
+	local function neo() return World.build_source({ source = World.composed("_generated/neo2_emulation.json") }) end
 
 	helpers.it("takes Caps Lock and AltGr only where the source holds a modifier on them", function()
 		local M = neo()

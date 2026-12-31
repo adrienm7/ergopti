@@ -93,7 +93,7 @@ helpers.describe("AI submenu (linux): the trigger rows", function()
 	helpers.it("offers every preset, Never and the free entry of the delay", function()
 		with_menu({}, function(w)
 			local settings = w.settings("trigger_settings")
-			local keys = require("settings.engine.keys")
+			local keys = require("settings._generated.keys")
 			local group = must(w.build(), tr("menu.llm.trigger_menu_title"))
 			local presets = settings.presets(keys.LEAF.DEBOUNCE_MS)
 			local debounce = group.menu[1].menu
@@ -109,7 +109,7 @@ helpers.describe("AI submenu (linux): the trigger rows", function()
 		["menu.llm.disable_password_fields"] = "secure_filter_enabled" }) do
 		helpers.it("ticks " .. config .. " as it is stored", function()
 			with_menu({}, function(w)
-				local keys = require("settings.engine.keys")
+				local keys = require("settings._generated.keys")
 				local leaf = config == "url_bar_filter_enabled" and keys.LEAF.URL_BAR_FILTER_ENABLED
 					or keys.LEAF.SECURE_FILTER_ENABLED
 				local stored = w.settings("trigger_settings").get(leaf)

@@ -373,7 +373,7 @@ local KC_A, KC_SPACE, KC_TAB, KC_HOME, KC_INTL, KC_INSERT, KC_F1, KC_B, KC_END =
 --- fixture's macOS table on top (common/tests/corpus/layouts/source/).
 local function source_fixture(table_)
 	local corpus = "tests/corpus/layouts/source/"
-	local emulation = table_ or Json.decode(read_all(helpers.shared(corpus .. "emulation.json"))).macos
+	local emulation = table_ or Json.decode(read_all(helpers.shared(corpus .. "_generated/emulation.json"))).macos
 	return fixture({ emulated_layout = "composed", ergopti_base = true }, "ansi", function(id)
 		if id ~= "composed" then return nil, "not composed" end
 		return { id = id, text = read_all(helpers.shared(corpus .. "source.keylayout")), convention = "iso",
@@ -386,7 +386,7 @@ helpers.describe("layout emulation (macOS): a layout source's records", function
 	-- from the hotstrings' buffer, the text typed before the key-down.
 	helpers.it("types a layout's repeat and magic keys from the text typed before (layout-context-keys)", function()
 		local corpus = "tests/corpus/layouts/source/"
-		local M, record = source_fixture(Json.decode(read_all(helpers.shared(corpus .. "context_emulation.json"))).macos)
+		local M, record = source_fixture(Json.decode(read_all(helpers.shared(corpus .. "_generated/context_emulation.json"))).macos)
 		helpers.assert_true(M.reload(), "the composed layout and its table load")
 		local KC_QUOTE = 39
 		for _, case in ipairs({ { KC_INTL, "book", "k" }, { KC_QUOTE, "the", "d" }, { KC_QUOTE, "ace", "s" } }) do
@@ -497,7 +497,7 @@ helpers.describe("layout emulation (macOS): a layout source's records", function
 	end)
 
 	helpers.it("refuses a malformed table and drops held state on reset (source-emulation)", function()
-		local bad = Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/emulation.json"))).macos
+		local bad = Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/_generated/emulation.json"))).macos
 		bad.version = 2
 		local refused = source_fixture(bad)
 		helpers.assert_true(not refused.reload(), "the reload fails")
@@ -515,7 +515,7 @@ end)
 -- Neo 2's levels: its emulation table on top of the source fixture's keylayout.
 local KC_Y, KC_EQUAL, KC_RIGHT_OPTION, KC_KEYPAD_EQUAL = 16, 24, 61, 81
 local function neo_table()
-	return Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/neo2_emulation.json"))).macos
+	return Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/_generated/neo2_emulation.json"))).macos
 end
 
 --- Right Option's flagsChanged edge, its device flag set while it is down.
@@ -625,7 +625,7 @@ helpers.describe("layout emulation (macOS): Neo 2's Mod4 on right Option", funct
 		local changes = {}
 		M.set_caps_lock_relay({ relayed = function() return true end,
 			changed = function(holds) changes[#changes + 1] = holds end })
-		current = Json.decode(read_all(helpers.shared(corpus .. "emulation.json"))).macos
+		current = Json.decode(read_all(helpers.shared(corpus .. "_generated/emulation.json"))).macos
 		helpers.assert_true(M.reload())
 		helpers.assert_eq(#changes, 1, "another layout drops the level and asks for new rules")
 		helpers.assert_eq(changes[1], false)
@@ -637,7 +637,7 @@ helpers.describe("layout emulation (macOS): Neo 2's Mod4 on right Option", funct
 	end)
 
 	helpers.it("leaves right Option to macOS for the Ergopti layouts (ergopti-emulation-unchanged)", function()
-		local pinned = Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/ergopti_emulation.json")))
+		local pinned = Json.decode(read_all(helpers.shared("tests/corpus/layouts/source/_generated/ergopti_emulation.json")))
 		for file, tables in pairs(pinned) do
 			local M = source_fixture(tables.macos)
 			helpers.assert_true(M.reload(), file .. ": the table loads")

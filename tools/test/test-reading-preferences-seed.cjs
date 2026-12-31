@@ -248,7 +248,7 @@ const featureList = (manifest.features.script || []).map((entry) => ({
 	...entry,
 	path: `script.${entry.id}`
 }));
-const menu = JSON.parse(read('common/menu/data/menu_manifest.json'));
+const menu = JSON.parse(read('common/menu/_generated/menu_manifest.json'));
 const windows = windowsSources();
 const builders = LUA_BUILDERS.map((file) => [file, read(file)]);
 const scopes = LUA_SCOPES.map((file) => [file, read(file)]);

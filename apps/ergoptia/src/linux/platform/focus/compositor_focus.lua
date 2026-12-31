@@ -42,10 +42,10 @@ M.CALL_TIMEOUT_MS = 500
 -- The GNOME Shell extension's identity, as GNOME Shell's Extensions interface
 -- names it; pinned to the shipped metadata.json and the installer by
 -- tests/unit/platform/focus/compositor_focus/test_assets.lua.
-M.GNOME_EXTENSION_UUID = require("core.text.engine.identifiers").linux_desktop.gnome_extension_uuid
+M.GNOME_EXTENSION_UUID = require("core.text._generated.identifiers").linux_desktop.gnome_extension_uuid
 -- The name the KWin script and the GNOME Shell extension show: their metadata
 -- spells it, and manifest/products.json literal_holders keeps both in step.
-M.FOCUS_NAME = require("core.text.engine.identifiers").product_names.app .. " focus"
+M.FOCUS_NAME = require("core.text._generated.identifiers").product_names.app .. " focus"
 -- What the GNOME worker can say of the extension (an "extension" record).
 M.EXTENSION_STATES = { active = true, inactive = true, error = true, out_of_date = true, absent = true,
 	unanswered = true, unknown = true }

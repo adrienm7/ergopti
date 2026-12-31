@@ -432,7 +432,7 @@ helpers.describe("declared per-key native command", function()
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({
 					platform = platform,
-					manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = Json.decode,
 					i18n = { get = function(key) return assert(strings[key], code .. ": " .. key) end,
 						section = function(key) return assert(strings[key], code .. ": " .. key) end },
@@ -648,7 +648,7 @@ helpers.describe("declared complete per-key head", function()
 			local strings = read("core/i18n/data/locales/" .. code .. ".json")
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-					manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = Json.decode, i18n = { get = function(key) return assert(strings[key]) end,
 						section = function(key) return assert(strings[key]) end },
 					logger = { error = function() end, warn = function() end, debug = function() end } }))
@@ -723,7 +723,7 @@ helpers.describe("declared complete per-key delay tail", function()
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				for _, inherited in ipairs({ false, true }) do
 					local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-						manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+						manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 						json_decode = Json.decode, i18n = { get = function(key) return assert(strings[key]) end,
 							section = function(key) return assert(strings[key]) end },
 						logger = { error = function() end, warn = function() end, debug = function() end } }))

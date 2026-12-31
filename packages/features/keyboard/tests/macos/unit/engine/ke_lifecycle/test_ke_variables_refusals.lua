@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Fixture = require("tests.support.keyboard.engine.ke_variables_fixture")
 
 local TOKEN_A, TOKEN_B = Fixture.TOKEN_A, Fixture.TOKEN_B

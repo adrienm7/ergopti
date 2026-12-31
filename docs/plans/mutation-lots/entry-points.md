@@ -67,7 +67,7 @@ their header says so.
 | `apps/ergoptia/src/common/metrics/engine/queries.lua`                           |    4071 |
 | `apps/ergoptia/src/macos/init.lua`                                              |    2371 |
 | `apps/ergoptia/src/windows/Ergoptia.ahk`                                        |    1304 |
-| `apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk`                |    1203 |
+| `apps/ergoptia/src/common/menu/_generated/startup_tray_projection.ahk`          |    1203 |
 | `apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua`                        |    1192 |
 | `packages/features/apps/src/linux/encryptor_core.lua`                           |     720 |
 | `apps/ergoptia/src/common/settings/data/features/caps_word_auto_off_policy.ahk` |     538 |

@@ -30,7 +30,7 @@ ffi.cdef([[
 ]])
 
 local SCRIPT = debug.getinfo(1, "S").source:sub(2)
-local ROOT = SCRIPT:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/tests/hardware/[^/]+$")
+local ROOT = SCRIPT:match("^(.*)/" .. require("core.text._generated.repo_paths").ids["ergoptia.linux"] .. "/tests/hardware/[^/]+$")
 
 local function setenv(name, value) assert(ffi.C.setenv(name, value, 1) == 0, "setenv " .. name) end
 local function quote(text) return "'" .. text:gsub("'", "'\\''") .. "'" end
@@ -102,7 +102,7 @@ local host = io.popen("luajit " .. quote(SCRIPT) .. " daemon >" .. quote(scratch
 	.. " 2>&1 & echo $!", "r")
 local host_pid = tonumber(host:read("*l"))
 host:close()
-local ready = scratch .. "/run/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/field-run/ready.json"
+local ready = scratch .. "/run/" .. require("core.fs._generated.app_dirs").linux.folder_name .. "/field-run/ready.json"
 for _ = 1, 200 do
 	if read(ready) then break end
 	uv.sleep(50)
@@ -126,7 +126,7 @@ io.write(output)
 -- The run's steps are the Linux steps file's, then its configuration guard; the
 -- collector numbers each result file by its position in that run.
 local spec = require("core.text.engine.json").decode(
-	assert(read(ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/diagnostics/data/field_run_steps.json")))
+	assert(read(ROOT .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.linux"] .. "/diagnostics/data/field_run_steps.json")))
 local steps = {}
 for _, step in ipairs(spec.steps) do steps[#steps + 1] = step.id end
 steps[#steps + 1] = spec.guard_step

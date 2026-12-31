@@ -111,7 +111,7 @@ helpers.describe('dashboard export and purge through the macOS ingest', function
 import importlib.util,os,sys,tempfile,re
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/']=] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [=[/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/']=] .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. [=[/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 with tempfile.TemporaryDirectory(prefix='ergopti-maintenance-') as tmp:

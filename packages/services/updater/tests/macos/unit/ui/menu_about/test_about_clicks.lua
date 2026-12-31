@@ -197,7 +197,7 @@ end)
 helpers.describe("about submenu: the commands below the updates", function()
 	helpers.it("hands the renderer the context, the session's actions and its getters", function()
 		with_menu(function(world)
-			local keys = require("settings.engine.keys")
+			local keys = require("settings._generated.keys")
 			local start, uninstall = function() end, function() end
 			local getters = { mine = function() return "kept" end }
 			local ctx = world.context({ marker = 1, state_getters = getters })
@@ -219,7 +219,7 @@ helpers.describe("about submenu: the commands below the updates", function()
 
 	helpers.it("registers no session command without actions and no getter of a bad table", function()
 		with_menu(function(world)
-			local keys = require("settings.engine.keys")
+			local keys = require("settings._generated.keys")
 			world.local_source = true
 			world.build(world.context({ state_getters = "x" }), "actions")
 			local rendered = world.built.context

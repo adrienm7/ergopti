@@ -72,7 +72,7 @@ function registryConvention(file) {
 		fs.readFileSync(path.join(CORPUS, 'keylayout', 'composed.canonical.json'), 'utf8')
 	).canonical;
 	const composedText = fs.readFileSync(
-		path.join(CORPUS, 'layouts', 'composer', 'composed.keylayout'),
+		path.join(CORPUS, 'layouts', 'composer', '_generated/composed.keylayout'),
 		'utf8'
 	);
 	assert.deepEqual(

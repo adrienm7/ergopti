@@ -238,7 +238,7 @@ function generatorHook(source) {
 		!one('const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;') ||
 		!one('const MANIFEST_PATH = shared(FEATURES_MANIFEST_REL);') ||
 		!one('const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);') ||
-		!one("const OUT_PATH = shared('menu/data/menu_manifest.json');")
+		!one("const OUT_PATH = shared('menu/_generated/menu_manifest.json');")
 	)
 		return false;
 	const owners = program.body.filter(
@@ -265,7 +265,7 @@ function generatorHook(source) {
     const out = { ...HEADER, ...parsed.menu };
     const json = JSON.stringify(out, null, '\\t') + '\\n';
     writeFileSync(OUT_PATH, json, 'utf8');
-    writeFileSync(shared('menu/data/startup_tray_projection.ahk'), startupAhk, 'utf8');
+    writeFileSync(shared('menu/_generated/startup_tray_projection.ahk'), startupAhk, 'utf8');
   `);
 	const actual = shape(owners[0].body.body);
 	// One existing informational console.log remains after all owned writes.
@@ -423,7 +423,7 @@ function nativeStartupRows(inputs, platform) {
 		safe = sources[keys.safe];
 	if (
 		!entry ||
-		!sourceInclude(bootstrap, '../../common/menu/data/startup_tray_projection.ahk') ||
+		!sourceInclude(bootstrap, '../../common/menu/_generated/startup_tray_projection.ahk') ||
 		!sourceInclude(sources[keys.entry], 'tray/adapters/menu.ahk') ||
 		!sourceInclude(sources[keys.entry], 'menu/engine/dispatcher.ahk') ||
 		!sourceInclude(dispatcher, 'startup_commands.ahk') ||
@@ -511,7 +511,7 @@ function startupInputs(repositoryRoot, manifest) {
 		locales: Object.fromEntries(
 			codes.map((code) => [code, JSON.parse(readShared(`core/i18n/data/locales/${code}.json`))])
 		),
-		generated: readShared('menu/data/startup_tray_projection.ahk'),
+		generated: readShared('menu/_generated/startup_tray_projection.ahk'),
 		generator: fs.readFileSync(
 			path.join(repositoryRoot, repoPath('{tools.build}'), 'generators/build-menu-manifest.js'),
 			'utf8'

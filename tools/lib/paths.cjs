@@ -37,7 +37,7 @@ const SHARED_DIR = path.join(REPO_ROOT, SHARED_REL);
 
 /**
  * Resolves an absolute path inside the common/ tree.
- * @param {...string} segments - Path segments under common/, e.g. "ports", "contracts.json".
+ * @param {...string} segments - Path segments under common/, e.g. "ports", "_generated/contracts.json".
  * @returns {string} Absolute filesystem path.
  */
 function shared(...segments) {
@@ -48,7 +48,7 @@ function shared(...segments) {
  * Resolves a repo-relative (forward-slash) path inside the common/ tree. Useful
  * for tools that join against their own REPO_ROOT or print the path verbatim.
  * @param {...string} segments - Path segments under common/.
- * @returns {string} Repo-relative path, e.g. "<shared>/core/ports/contracts.json".
+ * @returns {string} Repo-relative path, e.g. "<shared>/core/ports/_generated/contracts.json".
  */
 function sharedRel(...segments) {
 	return [SHARED_REL, ...segments].join('/');

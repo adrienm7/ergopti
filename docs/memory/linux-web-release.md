@@ -666,7 +666,7 @@ that class is deprecated and cannot be a check item, so a language row would
 lose its tick. The exported item exists only once the widget is in a menu
 already handed to `app_indicator_set_menu`; set the image after the append.
 The XEmbed fallback pops the GtkMenu itself and draws no image. The PNGs are
-generated into `common/menu/data/row_icons/` (every package ships `common`,
+generated into `common/menu/_generated/row_icons/` (every package ships `common`,
 none ships `apps/site/src/web/static/img`). Action: a new row image goes through the provider
 row's `image` and `menu/engine/row_icons.lua`; prove it with
 `sni_host.py --expect-icon-data`.

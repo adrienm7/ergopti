@@ -38,7 +38,7 @@ end
 -- The color palette the window offers, generated from
 -- common/core/ui/data/native_theme.toml like the macOS window's (same colors, same
 -- order). A palette typed here again would be the second source rule 5.2 forbids.
-local COLOR_PRESETS = require("core.ui.engine.native_theme_data").hotstring_palette
+local COLOR_PRESETS = require("core.ui._generated.native_theme_data").hotstring_palette
 
 --- Translates a key, falling back to the key itself.
 ---

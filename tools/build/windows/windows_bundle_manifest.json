@@ -160,7 +160,7 @@
 		{
 			"name": "other-driver-data",
 			"globs": [
-				"{ergoptia.shared}/tray/data/**",
+				"{ergoptia.shared}/tray/**/*.png",
 				"{ai}/adapters/python/**",
 				"{ai}/data/managed_python_release.json",
 				"{ergoptia.shared}/layouts/data/keycodes/evdev.json",

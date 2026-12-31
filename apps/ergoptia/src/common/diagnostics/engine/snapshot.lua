@@ -26,7 +26,7 @@ local M = {}
 local reload_gate = require("core.lifecycle.engine.reload.gate")
 local NativePath = require("core.fs.engine.native_path")
 local TextUtils = require("core.text.engine.utils_core")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 
 

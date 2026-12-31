@@ -20,7 +20,7 @@ local helpers = require("tests.helpers")
 local _     = helpers.load_with_stubs("core.logger.engine.logger")
 local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 local Manifest = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local TimerScheduler = require("core.events.timer_scheduler")
 
 local STAR = "★"

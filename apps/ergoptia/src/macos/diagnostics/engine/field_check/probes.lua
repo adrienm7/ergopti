@@ -53,7 +53,7 @@
 ---    (diagnostics/adapters/field_probe_ports.lua), so the portable suite drives each step.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Json = require("core.text.engine.json")
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")

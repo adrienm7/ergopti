@@ -22,7 +22,7 @@ local function verify(case, strategy, cache)
 import subprocess,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-controller=root/"]] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rollover_marker_campaign.py"
+controller=root/"]] .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rollover_marker_campaign.py"
 with tempfile.TemporaryDirectory(prefix="ergopti-rollover-marker-") as temporary:
     subprocess.run([sys.executable,str(controller),"--root",str(root),"--lua",sys.argv[2],
         "--fixture",sys.argv[3],"--case",sys.argv[4],"--strategy",sys.argv[5],"--cache",sys.argv[6],

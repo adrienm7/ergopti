@@ -69,7 +69,7 @@ helpers.describe("load: what is logged and refused by name", function()
 	end)
 
 	helpers.it("refuses a master default that is not a boolean, naming the setting", function()
-		local path = require("settings.engine.keys").KEY.GESTURES_ENABLED
+		local path = require("settings._generated.keys").KEY.GESTURES_ENABLED
 		local Manifest = require("menu.engine.manifest_reader")
 		local stub = overriding("menu.engine.manifest_reader", { default_for = function(key)
 			if key == path then return "yes" end

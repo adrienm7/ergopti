@@ -30,7 +30,7 @@ local ShellRunner    = require("core.process.adapters.shell_runner")
 local TimerScheduler = require("core.events.timer_scheduler")
 local RunningApplication = require("platform.focus.running_application")
 local text_utils     = require("core.text.engine.utils")
-local WindowTitles   = require("core.ui.engine.window_titles")
+local WindowTitles   = require("core.ui._generated.window_titles")
 local JsonCodec      = require("core.fs.adapters.json_codec")
 local WrapSymbolInput = require("keyboard.engine.wrap_symbol_input")
 

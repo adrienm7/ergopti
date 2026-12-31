@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.ai.agent_outcome_world")
 local Tagged = require("tests.support.ai.local_server_tagged_log")
 local Json = require("core.text.engine.json")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 local NAME = World.NAME
 

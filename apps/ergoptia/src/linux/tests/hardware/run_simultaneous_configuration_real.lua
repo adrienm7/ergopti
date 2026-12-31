@@ -13,7 +13,7 @@
 local ffi = require("ffi")
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 ffi.cdef([[
 	int access(const char *path, int mode);
 	char *mkdtemp(char *template);

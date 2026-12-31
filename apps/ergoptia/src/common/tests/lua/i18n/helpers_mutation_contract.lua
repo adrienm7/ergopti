@@ -11,7 +11,7 @@
 local Scope = require("core.i18n.engine.scope")
 local LabelValue = require("core.i18n.engine.label_value")
 local ProductNames = require("core.i18n.engine.product_names")
-local Names = require("core.text.engine.identifiers").product_names
+local Names = require("core.text._generated.identifiers").product_names
 
 local BACKEND = "core.i18n.engine.locale"
 

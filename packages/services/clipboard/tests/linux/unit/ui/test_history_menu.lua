@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KEY = ConfigKeys.KEY
 
 local MODULE = "clipboard.ui.menu_history"

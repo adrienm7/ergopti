@@ -323,7 +323,7 @@ const swift = (values) =>
 		.join('\n');
 
 test('the zap folders follow the launcher constants', (t) => {
-	const loaded = loadWith(t, [['AppDirs.generated.swift', swift(DIRS)]]);
+	const loaded = loadWith(t, [['_generated/AppDirs.generated.swift', swift(DIRS)]]);
 	assert.deepEqual(loaded.ZAP_FOLDERS, ['~/S/Base/Old', '~/C', '~/L', '~/H', '~/S/Base/Runtime']);
 });
 
@@ -333,7 +333,7 @@ test('a missing or malformed launcher constant is refused', (t) => {
 		'launcher',
 		'Sources',
 		FORMER.file_stem,
-		'AppDirs.generated.swift'
+		'_generated/AppDirs.generated.swift'
 	);
 	const name = 'kMacOSSupportHomeRelativePath';
 	for (const line of [
@@ -345,7 +345,7 @@ test('a missing or malformed launcher constant is refused', (t) => {
 	]) {
 		const text = `${line}\n${swift({ ...DIRS, [name]: undefined }).replace(`let ${name} = "undefined"`, '')}`;
 		refuses(
-			() => loadWith(t, [['AppDirs.generated.swift', text]]),
+			() => loadWith(t, [['_generated/AppDirs.generated.swift', text]]),
 			`homebrew-cask: ${name} is absent from ${file}.`
 		);
 	}

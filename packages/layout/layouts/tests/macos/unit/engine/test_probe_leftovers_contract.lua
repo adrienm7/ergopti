@@ -317,7 +317,7 @@ local function register_production()
 			}, calls)
 			helpers.assert_eq(deps.layouts_dir, home .. "/Library/Keyboard Layouts")
 			helpers.assert_eq(deps.marker_path,
-				home .. "/" .. require("core.fs.engine.app_dirs").macos.cache_relative .. "/tis-probe/keep.plist")
+				home .. "/" .. require("core.fs._generated.app_dirs").macos.cache_relative .. "/tis-probe/keep.plist")
 			helpers.assert_eq({ deps.list_dir, deps.remove }, { "list", "remove" })
 			helpers.assert_eq({ deps.kind("gone") }, {}, "an absent path is no error")
 			helpers.assert_eq({ deps.kind("denied") }, { nil, "Permission denied" })

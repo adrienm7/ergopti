@@ -27,7 +27,7 @@ end
 local function doubles(world, logger)
 	return {
 		["core.logger.engine.shim"] = logger,
-		["core.fs.engine.app_dirs"] = { crash_reports_dir = "crash" },
+		["core.fs._generated.app_dirs"] = { crash_reports_dir = "crash" },
 		["core.fs.engine.native_directory"] = { entries = function(dir)
 			if world.list_raises then error("boom", 0) end
 			local entries = world.listing[dir]

@@ -15,7 +15,7 @@ local Wait = require("tests.support.onboarding.accessibility_wait_mutation_fixtu
 
 local TAG = "accessibility_wait"
 -- The wait's log lines still spell the application's former file name.
-local APP = require("core.text.engine.identifiers").app.display_name
+local APP = require("core.text._generated.identifiers").app.display_name
 
 local with_wait, IDENTITY, BUNDLE = Wait.with_wait, Wait.IDENTITY, Wait.BUNDLE
 

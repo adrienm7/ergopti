@@ -5,7 +5,7 @@
 --- fresh config-module initialization.
 
 local helpers = require("tests.helpers")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 helpers.describe("hotstring priority overrides", function()
 	helpers.it("change an exact-trigger winner immediately and after restart", function()

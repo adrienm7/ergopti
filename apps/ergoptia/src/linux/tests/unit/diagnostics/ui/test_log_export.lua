@@ -15,7 +15,7 @@
 
 local helpers = require("tests.helpers")
 local Shell = require("core.process.adapters.shell_runner")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 --- A fresh private folder.
 local function private_dir()

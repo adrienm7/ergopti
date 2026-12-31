@@ -54,7 +54,7 @@
 
 local M = {}
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 -- The configuration folder, relative to HOME, the boots read their files from.
 local CONFIG_REL = AppDirs.config.macos_relative
@@ -118,7 +118,7 @@ end
 local function stage_app(repo, root)
 	-- Contents/Resources mirrors the repository root: the app folder and the
 	-- registry keep their manifest paths below it (layouts/engine/registry/registry.lua).
-	local ids = require("core.text.engine.repo_paths").ids
+	local ids = require("core.text._generated.repo_paths").ids
 	local resources = root .. "/Ergoptia.app/Contents/Resources/"
 	local app = resources .. ids["ergoptia.shared"]:match("^(.*)/[^/]+$")
 	local static = resources .. ids["ergoptia"]:match("^(.*)/[^/]+$")
@@ -127,14 +127,14 @@ local function stage_app(repo, root)
 	run("mkdir -p " .. q(app) .. " "
 		.. q(registry_parent) .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
 		.. q(root .. "/Ergoptia.app/Contents/MacOS"))
-	run("cp -R " .. q(repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]) .. " " .. q(repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"])
+	run("cp -R " .. q(repo .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"]) .. " " .. q(repo .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"])
 		.. " " .. q(app .. "/"))
 	run("rm -rf " .. q(app .. "/macos/tests") .. " " .. q(app .. "/macos/launcher")
 		.. " " .. q(app .. "/common/tests") .. " " .. q(app .. "/common/tests/lua"))
 	run("find " .. q(app) .. " -name '*.md' -type f -exec rm -f {} +")
 	run("cp -R " .. q(repo .. "/" .. registry) .. " " .. q(registry_parent .. "/"))
 	local newest = nil
-	local bundles = repo .. "/" .. require("core.text.engine.repo_paths").ids["layouts.macos_bundles"]
+	local bundles = repo .. "/" .. require("core.text._generated.repo_paths").ids["layouts.macos_bundles"]
 	local listing = io.popen("ls " .. q(bundles))
 	for name in listing:lines() do
 		if name:match("^Ergopti_v[%d.]+%.bundle$") and (newest == nil or name > newest) then newest = name end
@@ -189,7 +189,7 @@ end
 --- @param ctx table Scenario context.
 local function neutral_defaults(ctx)
 	-- Stamped at the oldest version, so the boot climbs the chain as a release file does.
-	local registry = assert(read(ctx.repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. "/settings/data/config_schema/migrations.toml"),
+	local registry = assert(read(ctx.repo .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"] .. "/settings/data/config_schema/migrations.toml"),
 		"migration registry missing")
 	local version = assert(registry:match("\noldest_version = (%d+)"), "registry has no oldest version")
 	write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config.toml",
@@ -276,7 +276,7 @@ end
 --- @return function setup
 local function older_release(case, extra)
 	return function(ctx)
-		local input = ctx.repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. "/tests/corpus/config_migrations/" .. case .. "/input.toml"
+		local input = ctx.repo .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"] .. "/tests/corpus/config_migrations/" .. case .. "/input.toml"
 		write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config.toml", assert(read(input), "missing " .. input))
 		write_home(ctx.home, CONFIG_REL .. "/wrap_symbols.toml", "")
 		ctx.world.install_karabiner(ctx.root .. "/machine", ctx.home)
@@ -326,7 +326,7 @@ end
 -- shared migration corpus, found by name so a new case boots without an edit
 -- here. An unstamped one predates the namespaced settings, and its release
 -- also left their preference keys and a tilde paths.toml.
-local CORPUS_REL = "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. "/tests/corpus/config_migrations"
+local CORPUS_REL = "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"] .. "/tests/corpus/config_migrations"
 
 --- Reads one key of one table of a flat config.toml (headers, then
 --- `key = value` lines), the shape every corpus input has.
@@ -809,7 +809,7 @@ end
 --- @param json table The shared JSON codec.
 local function check_recommended_layer(check, ctx, json)
 	local layer_rows, entering = navigation_layer(ctx.home, json)
-	local preset_keys = recommended_layer_keys(ctx.repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"], "macos")
+	local preset_keys = recommended_layer_keys(ctx.repo .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"], "macos")
 	if layer_rows >= preset_keys and preset_keys > 0 and entering > 0 then
 		check.pass(string.format("hardening-e-presets (%s): the recommended navigation layer is deployed "
 			.. "(%d rows for %d preset keys) and a key enters it (%d)", ctx.arch, layer_rows, preset_keys, entering))
@@ -854,7 +854,7 @@ function M.run(check, options)
 	local json = dofile(options.driver .. "/../common/core/text/engine/json.lua")
 	-- A source checkout may differ from the harness for a safe red/green replay.
 	-- Normal E2E stages the same checkout that supplies its test support.
-	local repo = options.source_repo or options.driver:gsub("/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/?$", "")
+	local repo = options.source_repo or options.driver:gsub("/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/?$", "")
 	local selected = {}
 	for _, scenario in ipairs(scenarios(repo)) do
 		if options.scenario == nil or scenario.name:find(options.scenario, 1, true) then

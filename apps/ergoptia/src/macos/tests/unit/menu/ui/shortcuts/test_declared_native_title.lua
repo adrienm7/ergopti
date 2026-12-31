@@ -26,7 +26,7 @@ local function fixture(body, secondary)
 	local primary_failed, primary = false, nil
 	local restored, scope_failure = pcall(function()
 		helpers.with_stub_scope({
-			"menu.engine.native_presentation", "menu.engine.native_presentation_core", "core.ui.engine.window_titles", "core.i18n.engine.i18n",
+			"menu.engine.native_presentation", "menu.engine.native_presentation_core", "core.ui._generated.window_titles", "core.i18n.engine.i18n",
 			"core.i18n.engine.locale", "core.i18n.engine.core", "core.fs.engine.paths", "core.logger.engine.logger", "core.fs.adapters.json_codec",
 			"core.fs.adapters.storage", "core.events.timer_scheduler", "core.process.adapters.shell_runner", "core.ui.engine.dialog_util",
 			"shortcuts.ui.menu.utils", "core.text.engine.utils", "platform.input.send_input", "hs", "tests.stubs.hs",
@@ -45,7 +45,7 @@ local function fixture(body, secondary)
 				package.loaded["core.i18n.engine.i18n"] = nil
 				local i18n = require("core.i18n.engine.i18n")
 				local locale = require("core.i18n.engine.locale")
-				policy = require("core.ui.engine.window_titles")
+				policy = require("core.ui._generated.window_titles")
 				lookup = policy.native_presentation
 				local factory = require("menu.engine.native_presentation")
 				dialog = require("core.ui.engine.dialog_util")

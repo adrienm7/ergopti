@@ -199,7 +199,7 @@ try {
 		'the current swap script must look below the published folder'
 	);
 	const [, folder] = /^\tpublished_macos = "([^"]+)",$/m.exec(
-		fs.readFileSync(appPath('common', 'core/text/engine/repo_paths.lua'), 'utf8')
+		fs.readFileSync(appPath('common', 'core/text/_generated/repo_paths.lua'), 'utf8')
 	);
 	const wanted = [...installer.matchAll(/\[ ! -f "\$published\/([^"]+)" \]/g)];
 	assert.ok(wanted.length > 0, 'the current swap script must look for a published file');

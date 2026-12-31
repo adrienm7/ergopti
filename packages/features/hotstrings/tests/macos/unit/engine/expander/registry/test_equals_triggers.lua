@@ -17,7 +17,7 @@ local CHARACTER = "[%z\1-\127\194-\244][\128-\191]*"
 --- The shipped file of a group.
 local function source_of(group)
 	if group == "rolls" then
-		local registry = require("core.text.engine.repo_paths").ids["layouts.registry"]
+		local registry = require("core.text._generated.repo_paths").ids["layouts.registry"]
 		return helpers.driver_root() .. require("core.text.engine.repo_root").from_tree(registry) .. "/ergopti/hotstrings/rolls.toml"
 	end
 	return helpers.shared("hotstrings/data/catalogue/" .. group:gsub("^french_", "french/") .. ".toml")

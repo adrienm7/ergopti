@@ -24,7 +24,7 @@ local M = {}
 -- The udev rule install/setup_permissions.sh installs into the system rules
 -- folder (the packages ship the same path, {tools.test}/test-linux-arch-package.cjs).
 local UDEV_RULES_DIR = "/etc/udev/rules.d/"
-M.UINPUT_RULE = UDEV_RULES_DIR .. require("core.text.engine.identifiers").linux_desktop.uinput_udev_rule_file
+M.UINPUT_RULE = UDEV_RULES_DIR .. require("core.text._generated.identifiers").linux_desktop.uinput_udev_rule_file
 M.UINPUT_PATH = "/dev/uinput"
 M.INPUT_CLASS_DIR = "/sys/class/input"
 

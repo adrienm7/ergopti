@@ -33,7 +33,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local ContextBuffer = require("ai.engine.policy.context_buffer")
 local Settings = require("ai.engine.settings.settings")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "ai.engine.api.context"
 local RESET_ON_NAV = ConfigKeys.LEAF.RESET_ON_NAV

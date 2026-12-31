@@ -35,7 +35,7 @@ const {
 } = require('../codegen/actions/codegen-touchpad-registry.cjs');
 
 const WIN = repoAbs('ergoptia.windows');
-const MENU_MANIFEST = repoAbs('ergoptia.shared', 'menu', 'data', 'menu_manifest.json');
+const MENU_MANIFEST = repoAbs('ergoptia.shared', 'menu/_generated/menu_manifest.json');
 const OWNER = path.join(WIN, 'gestures', 'adapters', 'touchpad_registry.ahk');
 const GENERATED = path.join(WIN, '_generated', 'touchpad_registry.ahk');
 const KEY_TAIL = 'CurrentVersion\\PrecisionTouchPad';

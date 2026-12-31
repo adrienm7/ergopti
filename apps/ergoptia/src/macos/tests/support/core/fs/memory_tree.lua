@@ -12,7 +12,7 @@
 --- 3. An injected clock: every change moves it, no wall clock is read.
 --- ==============================================================================
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local M = {}
 

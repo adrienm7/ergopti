@@ -182,7 +182,7 @@ end)
 helpers.describe("clipboard history: the ways in (Linux)", function()
 	helpers.it("is the page of its tray command and has its bridge", function()
 		local Pages = require("core.ui.ui.tray_command_pages")
-		local COMMAND = require("settings.engine.keys").COMMAND
+		local COMMAND = require("settings._generated.keys").COMMAND
 		helpers.assert_eq(Pages[COMMAND.CLIPBOARD_HISTORY_OPEN], "clipboard_history")
 	end)
 end)

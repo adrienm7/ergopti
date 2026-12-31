@@ -164,7 +164,7 @@ helpers.describe("diagnostics bridge (linux): system and input", function()
 			helpers.assert_eq(developer.ring_lines, #Logger.ring_buffer_snapshot())
 			helpers.assert_eq(developer.detailed_log, require("core.logger.engine.level_setting").is_detailed(
 				developer.log_level, require("menu.engine.manifest_reader").find_entry_by_path(
-					require("settings.engine.keys").KEY.SCRIPT_LOG_LEVEL), Logger))
+					require("settings._generated.keys").KEY.SCRIPT_LOG_LEVEL), Logger))
 		end)
 	end)
 

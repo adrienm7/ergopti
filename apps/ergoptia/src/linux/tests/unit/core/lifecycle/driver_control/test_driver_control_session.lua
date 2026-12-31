@@ -409,7 +409,7 @@ helpers.describe("driver control: daemon start", function()
 		local stream = { read = function() return TEXT end, close = function() return true end }
 		local session, _, levels = start(stream, "/run/user/1")
 		helpers.assert_eq({ session.opts.pid, session.opts.folder }, { PID, "/run/user/1/"
-			.. require("core.fs.engine.app_dirs").linux.folder_name .. "/control" })
+			.. require("core.fs._generated.app_dirs").linux.folder_name .. "/control" })
 		helpers.assert_eq({ levels[1], levels[2], #levels }, { "start", "success", 2 })
 		local refused, detail
 		refused, detail, levels = start(stream, nil)

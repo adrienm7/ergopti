@@ -351,9 +351,9 @@ try:
         for name in ("en.json", "fr.json"):
             shutil.copyfile(locales / name, staged_locales / name)
         # The locale texts name the products through the generated identifiers.
-        staged_identifiers = installed / "common/core/text/data/identifiers.py"
+        staged_identifiers = installed / "common/core/text/_generated/identifiers.py"
         staged_identifiers.parent.mkdir(parents=True)
-        shutil.copyfile(shared / "core/text/data/identifiers.py", staged_identifiers)
+        shutil.copyfile(shared / "core/text/_generated/identifiers.py", staged_identifiers)
         staged = launch(staged_launcher)
         override = launch(staged_launcher, str(locales))
         shutil.rmtree(staged_locales)
@@ -495,11 +495,11 @@ with tempfile.TemporaryDirectory(prefix="ergopti-cloner-startup-{1}-") as fixtur
     # The launcher reads the product names from the generated identifiers
     # beside the locales (core/text/data beside core/i18n/data/locales), so a
     # fixture catalogue keeps that layout around its own locales folder.
-    identifiers = locales.parent.parent.parent / "text" / "data" / "identifiers.py"
+    identifiers = locales.parent.parent.parent / "text" / "_generated" / "identifiers.py"
     def catalogue_dir(name):
         directory = root / name / "core" / "i18n" / "data" / "locales"
         directory.mkdir(parents=True)
-        names = root / name / "core" / "text" / "data"
+        names = root / name / "core" / "text" / "_generated"
         names.mkdir(parents=True)
         shutil.copyfile(identifiers, names / "identifiers.py")
         return directory

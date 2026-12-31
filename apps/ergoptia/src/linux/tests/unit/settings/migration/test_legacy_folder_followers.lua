@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Migration = require("settings.engine.migration.legacy_folder_migration")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local NEWEST, NAME, BACKUP = AppDirs.migration.former_linux[1], AppDirs.linux.folder_name, AppDirs.migration.backup_folder
 local CONFIG_KEY, LOGS_KEY = "paths.config_dir", AppDirs.linux_storage_key

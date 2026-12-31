@@ -1,7 +1,7 @@
 --- packages/services/ai/tests/linux/unit/engine/ollama/test_retained_composition.lua
 --- Receives the actual composition's live installation ports and canonical plan.
 local helpers = require("tests.helpers")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local original_composition = package.loaded["ai.engine.local_servers.runtime_composition"]
 helpers.describe("Retained Ollama runtime composition", function()
  helpers.it("live repair forwards canonical resolver asset and native archive factory without updater metadata", function()

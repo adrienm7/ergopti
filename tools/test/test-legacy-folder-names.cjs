@@ -50,9 +50,11 @@ const ROOT = repoPaths.REPO_ROOT;
 const OWNERS = new Set([
 	repoPaths.expand('{tools.test}/test-macos-config-folder.cjs'),
 	repoPaths.expand('{ergoptia.shared}/core/fs/data/paths/app_dirs.toml'),
-	repoPaths.expand('{ergoptia.shared}/core/fs/engine/app_dirs.lua'),
+	repoPaths.expand('{ergoptia.shared}/core/fs/_generated/app_dirs.lua'),
 	repoPaths.expand('{ergoptia.windows}/_generated/app_dirs.ahk'),
-	repoPaths.expand('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift'
+	),
 	repoPaths.expand('{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua'),
 	repoPaths.expand('{ergoptia.shared}/tests/lua/settings/legacy_folder_migration_contract.lua'),
 	repoPaths.expand('{ergoptia.shared}/tests/corpus/paths/legacy_folder_migration_vectors.json'),

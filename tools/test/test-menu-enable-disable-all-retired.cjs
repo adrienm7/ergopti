@@ -35,7 +35,7 @@ const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // The menus that held the two rows, whichever of them the manifest still has.

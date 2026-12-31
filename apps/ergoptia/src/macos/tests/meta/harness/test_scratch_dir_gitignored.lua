@@ -25,7 +25,7 @@
 local helpers = require("tests.helpers")
 
 -- Path the guard requires an ignore entry for, relative to the repository root.
-local SCRATCH_PATH = require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/tests/scratch_test_dir/"
+local SCRATCH_PATH = require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/tests/scratch_test_dir/"
 
 
 

@@ -14,7 +14,7 @@ local uv = require("luv")
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local ffi = require("ffi")
 local RLIMIT_FSIZE = 1 -- Linux resource ABI; only this fixture's soft limit changes.
 local SIG_IGN, SIG_ERR = 1, -1 -- POSIX signal handler sentinels.
@@ -66,7 +66,7 @@ local function write(path, content)
 end
 
 local function paths(path)
-	local dirs = require("core.fs.engine.app_dirs")
+	local dirs = require("core.fs._generated.app_dirs")
 	local date = os.date("%Y-%m-%d")
 	return path .. "/" .. dirs.files.unified_prefix .. date .. dirs.files.extension,
 		path .. "/" .. dirs.files.errors_prefix .. date .. dirs.files.extension

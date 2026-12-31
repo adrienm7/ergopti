@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Ports = require("tests.support.layouts.keyboard_layout_ports")
 
 local function t(key) return require("core.i18n.engine.i18n").get(key) end
-local function keys() return require("settings.engine.keys") end
+local function keys() return require("settings._generated.keys") end
 
 --- Builds the menu over two sources and answers the rows of the switch.
 local function switching(world, ctx)

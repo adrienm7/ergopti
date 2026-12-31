@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local M = {}
 
-local BUILDER, TITLES = "core.ui.ui.builder", "core.ui.engine.window_titles"
+local BUILDER, TITLES = "core.ui.ui.builder", "core.ui._generated.window_titles"
 local PAGES, I18N = "core.ui.engine.webview.presentation", "core.i18n.engine.i18n"
 local LOCALE, CORE = "core.i18n.engine.locale", "core.i18n.engine.core"
 local OWNERS = { BUILDER, TITLES, PAGES, I18N, LOCALE, CORE, "core.ui.ui.webview_close_owner",

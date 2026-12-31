@@ -11,8 +11,8 @@ local h = require("tests.helpers")
 local with_dialog = require("tests.support.core.ui.blocking_dialog")
 local Prompt = h.load_module("core.ui.ui.choice_prompt")
 local Shell = require("core.process.adapters.shell_runner")
-local Errors = require("diagnostics.engine.adapter_errors")
-local WindowTitles = require("core.ui.engine.window_titles")
+local Errors = require("diagnostics._generated.adapter_errors")
+local WindowTitles = require("core.ui._generated.window_titles")
 
 local CHOICES = { { value = "a", label = "Alpha" }, { value = "b", label = "Beta" }, { value = "c", label = "It's" } }
 

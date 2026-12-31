@@ -418,7 +418,7 @@ NI_IsVpnActive() {
 }
 
 ; Port dispatch map (ADAPTER_NETWORK_INFO) — the single-source-of-truth contract
-; surface, verified against common/core/ports/contracts.json by
+; surface, verified against common/core/ports/_generated/contracts.json by
 ; {tools.test}/test-port-compliance.cjs.
 global ADAPTER_NETWORK_INFO := Map(
     "getSignalStrength", NI_GetSignalStrength,

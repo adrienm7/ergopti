@@ -104,7 +104,7 @@ helpers.describe("open_app parameter chooser (macOS)", function()
 			local template = strings["dialog.gestures.param_title"]
 			local first = assert(template:find("{1}", 1, true))
 			local expected = template:sub(1, first - 1) .. label .. template:sub(first + 3)
-			helpers.with_stub_scope({ "shortcuts.ui.menu.utils", "core.ui.engine.dialog_util", "core.i18n.engine.i18n", "core.ui.engine.window_titles" }, function()
+			helpers.with_stub_scope({ "shortcuts.ui.menu.utils", "core.ui.engine.dialog_util", "core.i18n.engine.i18n", "core.ui._generated.window_titles" }, function()
 				local scripts = {}
 				helpers.load_with_stubs("core.ui.engine.dialog_util", { osascript = { applescript = function(script)
 					scripts[#scripts + 1] = script
@@ -127,9 +127,9 @@ helpers.describe("open_app parameter chooser (macOS)", function()
 
 	helpers.it("uses the shared caption policy before escaping or removing the prefix", function()
 		for _, policy in ipairs({ 'Other "product" C:\\', "" }) do
-			helpers.with_stub_scope({ "core.ui.engine.dialog_util", "core.ui.engine.window_titles" }, function()
+			helpers.with_stub_scope({ "core.ui.engine.dialog_util", "core.ui._generated.window_titles" }, function()
 				local observed = {}
-				package.loaded["core.ui.engine.window_titles"] = { compose = function(title)
+				package.loaded["core.ui._generated.window_titles"] = { compose = function(title)
 					observed[#observed + 1] = title
 					return policy .. title
 				end }

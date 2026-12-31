@@ -486,7 +486,7 @@ end)
 
 helpers.describe("shell runner: exec_checked names a non-zero exit by a closed reason id", function()
 	helpers.it("returns command_exited_nonzero with the status instead of making callers match a sentence", function()
-		local Errors = require("diagnostics.engine.adapter_errors")
+		local Errors = require("diagnostics._generated.adapter_errors")
 		local ok, _, message, reason, status = sh.exec_checked("exit 3")
 		helpers.assert_eq(ok, false)
 		helpers.assert_eq(reason, Errors.COMMAND_EXITED_NONZERO)

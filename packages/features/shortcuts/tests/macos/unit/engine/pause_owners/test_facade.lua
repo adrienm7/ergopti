@@ -428,7 +428,7 @@ helpers.describe("HS-012 real shortcuts facade wiring", function()
 		}
 		local profile_renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = require("core.text.engine.json").decode,
 			i18n = {get = package.loaded["core.i18n.engine.i18n"].get, section = package.loaded["core.i18n.engine.i18n"].get},
 			logger = package.loaded["core.logger.engine.logger"],

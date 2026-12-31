@@ -39,7 +39,7 @@ local instance, err = Renderer.new({
 	-- Resolved on every read rather than once here, matching the macOS binding:
 	-- Paths.shared probes for the shared root and can answer differently before
 	-- and after the daemon has settled its install layout.
-	manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+	manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 	-- Pure Lua, deliberately. macOS injects hs.json.decode because it has a C
 	-- decoder on its boot path; this driver has none and must not pretend to.
 	json_decode   = json.decode,

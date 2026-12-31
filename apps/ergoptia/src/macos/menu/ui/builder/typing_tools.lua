@@ -12,7 +12,7 @@ local M = {}
 --- Gives the menu the commands of these rows and the state they show.
 --- @param context table { commands: table, state_getters: table }
 function M.add(context)
-	local COMMAND = require("settings.engine.keys").COMMAND
+	local COMMAND = require("settings._generated.keys").COMMAND
 	local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 	local opens = require("core.ui.engine.window_opener")
 	-- A search window opens while paused, as the editor does (EDD-1).

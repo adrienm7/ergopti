@@ -66,7 +66,7 @@ local PointerCatalogue = require("shortcuts.engine.actions.pointer_actions")
 local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local SlotReport = require("gestures.engine.slot_report")
 local SystemCommands = require("core.process.engine.system_commands")
 

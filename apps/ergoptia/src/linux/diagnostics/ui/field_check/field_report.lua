@@ -50,7 +50,7 @@ local LOG = "diagnostics.ui.field_check.field_report"
 local APP = M.bridge_name
 
 --- The row and the title of its report (the row's own label).
-M.ROW = require("settings.engine.keys").COMMAND.FIELD_REPORT
+M.ROW = require("settings._generated.keys").COMMAND.FIELD_REPORT
 M.TITLE_KEY = "menu.debug." .. M.ROW
 
 -- The page's actions

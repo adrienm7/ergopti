@@ -24,11 +24,11 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-app-dirs.cjs`;
 
 const TOML_PATH = `${repoPath('{ergoptia.shared}')}/core/fs/data/paths/app_dirs.toml`;
 
-const LUA = `${repoPath('{ergoptia.shared}')}/core/fs/engine/app_dirs.lua`;
+const LUA = `${repoPath('{ergoptia.shared}')}/core/fs/_generated/app_dirs.lua`;
 
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/app_dirs.ahk`;
 
-const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/AppDirs.generated.swift`;
+const SWIFT = `${repoPath('{ergoptia.macos}')}/launcher/Sources/${PRODUCTS.products.app.former[0].file_stem}/_generated/AppDirs.generated.swift`;
 
 const COPY = [
 	SCRIPT,

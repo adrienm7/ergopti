@@ -144,7 +144,7 @@ helpers.describe("what the scope names", function()
 
 	helpers.it("measures delays from the base delay the mode leaves", function()
 		local Manifest = require("menu.engine.manifest_reader")
-		local KEY = require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
+		local KEY = require("settings._generated.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
 		for mode, expected in pairs({ recommended = Manifest.recommended_for(KEY), clear = Manifest.default_for(KEY) }) do
 			World.run(function(world)
 				world.scope.apply("hotstrings", mode)

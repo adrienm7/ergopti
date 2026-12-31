@@ -67,7 +67,7 @@ return function(helpers)
 		for _, vector in ipairs(vectors) do
 			helpers.assert_eq(RepositoryUrl.document_url(OWNER, REPO, vector.identity, RepositoryUrl.NETWORK_DOCUMENT),
 				(vector.expected:gsub("{(%w+)}", {
-					root = ROOT, docs = require("core.text.engine.repo_paths").ids.docs,
+					root = ROOT, docs = require("core.text._generated.repo_paths").ids.docs,
 				})), vector.id)
 		end
 	end)

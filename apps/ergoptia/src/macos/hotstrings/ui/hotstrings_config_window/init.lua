@@ -157,7 +157,7 @@ end
 
 -- Color palette offered in the "couleur" dropdown. The palette is generated from
 -- common/core/ui/data/native_theme.toml, the one list the Linux window reads too.
-local NativeTheme = require("core.ui.engine.native_theme_data")
+local NativeTheme = require("core.ui._generated.native_theme_data")
 local COLOR_PRESETS = {}
 local PRESET_HEX = {}
 for _, preset in ipairs(NativeTheme.hotstring_palette) do

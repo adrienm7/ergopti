@@ -149,7 +149,7 @@ _TMLB_FromFile() {
 	Saved := _SharedDir
 	Dir := A_Temp . "\menu_tmlb_" . A_TickCount
 	DirCreate(Dir . "\menu\data")
-	File := Dir . "\menu\data\menu_manifest.json"
+	File := Dir . "\menu\_generated\menu_manifest.json"
 	try {
 		_SharedDir := Dir
 		_TMLB_WithRoot(false, _TMLB_AssertFile.Bind(File))

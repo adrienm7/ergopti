@@ -69,14 +69,14 @@ local function declared_layouts()
 	end)
 
 	helpers.it("names a paths manifest that lost one of its two folders", function()
-		local RepoPaths = require("core.text.engine.repo_paths")
+		local RepoPaths = require("core.text._generated.repo_paths")
 		for _, lost in ipairs({ "ergoptia.linux", "ergopti.linux.xkb_installation" }) do
 			local ids = {}
 			for id, path in pairs(RepoPaths.ids) do ids[id] = path end
 			ids[lost] = nil
-			package.loaded["core.text.engine.repo_paths"] = { ids = ids }
+			package.loaded["core.text._generated.repo_paths"] = { ids = ids }
 			local loaded, problem = pcall(helpers.fresh_module, "layouts.engine.registry.system_install")
-			package.loaded["core.text.engine.repo_paths"] = RepoPaths
+			package.loaded["core.text._generated.repo_paths"] = RepoPaths
 			helpers.assert_eq(loaded, false, lost)
 			helpers.assert_contains(tostring(problem), "paths manifest", lost)
 		end

@@ -270,7 +270,7 @@ check(
 // The maintainer's first group (2026-09-30): the switch, the restore, the clear,
 // a separator, then the slots; the Shortcuts submenu ticks the group's title
 // from the same getter as the switch, so the tick can always be changed.
-const menu = JSON.parse(read(appPath('common', 'menu', 'data', 'menu_manifest.json')));
+const menu = JSON.parse(read(appPath('common', 'menu', '_generated', 'menu_manifest.json')));
 const group = (menu.script_control_group || []).map((row) => `${row.type}:${row.id || ''}`);
 check(
 	JSON.stringify(group) ===

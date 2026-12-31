@@ -134,7 +134,7 @@ MINIMUM_MACOS="$(node "$REPO_ROOT/${P_TOOLS_BUILD}/release/release-minimum-syste
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
 # The names, bundle ids and hosts are declared once in common/core/text/data/identifiers.json.
 # shellcheck source=/dev/null
-. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/_generated/identifiers.sh"
 # One owner of the file digest: shasum escapes the digest of a name holding a
 # backslash, which sha256_file_digest strips (the checkout path is the user's).
 . "$REPO_ROOT/${P_ERGOPTIA_MACOS}/ai/engine/network-retry.sh"

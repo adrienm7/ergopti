@@ -22,7 +22,7 @@ local function ref(over)
 end
 
 local function presets()
-	for _, feature in ipairs(require("settings.engine.features.manifest_data").features) do
+	for _, feature in ipairs(require("settings._generated.manifest_data").features) do
 		if feature.path == INTERVAL_KEY then return feature.preset_values end
 	end
 end
@@ -103,7 +103,7 @@ local function resolve_cases(helpers)
 	end)
 
 	helpers.it("refuses a manifest that declares no interval", function()
-		local name = "settings.engine.features.manifest_data"
+		local name = "settings._generated.manifest_data"
 		local saved = package.loaded[name]
 		package.loaded[name] = { features = {} }
 		local ok, failure = pcall(Vision.resolve, {}, default_for)

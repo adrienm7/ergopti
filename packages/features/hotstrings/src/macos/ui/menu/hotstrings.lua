@@ -422,7 +422,7 @@ function M.build_extension_bulk_actions(ctx, groups, bound)
 		end
 	end
 	local rows = ManifestMenu.template_rows("hotstring_extension_bulk_controls", {
-		[require("settings.engine.keys").COMMAND.EXTENSION_ALL_SECTIONS] = function()
+		[require("settings._generated.keys").COMMAND.EXTENSION_ALL_SECTIONS] = function()
 			return M.commit_extension_selection(ctx, groups, bound, not all_on)
 		end,
 	}, {
@@ -542,8 +542,8 @@ function M.build_groups(ctx, only, counts)
 			local render_ctx = { commands = {
 				-- The submenu's own sections: an extension's bound ones are drawn,
 				-- and switched, in that extension's submenu (2026-10-17).
-				[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = Custom.category_scope_fn(ctx, { name }, true, nil, bound_by_group),
-				[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = Custom.category_scope_fn(ctx, { name }, false, nil, bound_by_group),
+				[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = Custom.category_scope_fn(ctx, { name }, true, nil, bound_by_group),
+				[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = Custom.category_scope_fn(ctx, { name }, false, nil, bound_by_group),
 			} }
 			-- The renderer owns the head and separator order. A rendered child is
 			-- attached as `submenu` so its native commands are not rendered twice.
@@ -551,7 +551,7 @@ function M.build_groups(ctx, only, counts)
 				render_ctx, {
 					["hotstring_category_file"] = function()
 						if not toml_path then return {} end
-						local row = ManifestMenu.command_row("hotstring_file_commands", require("settings.engine.keys").COMMAND.HOTSTRING_FILE_OPEN,
+						local row = ManifestMenu.command_row("hotstring_file_commands", require("settings._generated.keys").COMMAND.HOTSTRING_FILE_OPEN,
 							{ hotstring_file_open = function() return open_toml_path(toml_path) end },
 							{ hotstring_file_ready = function() return type(ShellRunner.open) == "function" end })
 						return row and { row } or {}

@@ -163,7 +163,7 @@ helpers.describe("System prompt resolution", function()
 	end)
 
 	helpers.it("names the system fallback language when no interface locale is set", function()
-		local fallback = require("core.text.engine.identifiers").locales.system_fallback
+		local fallback = require("core.text._generated.identifiers").locales.system_fallback
 		helpers.assert_eq(resolve({ no_locale = true }), "3|15|" .. fallback .. "|1|")
 	end)
 

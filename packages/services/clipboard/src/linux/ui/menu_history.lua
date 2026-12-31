@@ -15,7 +15,7 @@
 
 local M = {}
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local I18n = require("core.i18n.engine.i18n")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local MenuRows = require("clipboard.engine.menu_rows")

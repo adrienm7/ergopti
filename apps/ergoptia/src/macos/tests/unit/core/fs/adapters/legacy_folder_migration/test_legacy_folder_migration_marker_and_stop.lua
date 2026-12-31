@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Contract = require("tests.lua.settings.legacy_folder_migration_contract")
 local Migration = require("core.fs.adapters.legacy_folder_migration")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local HOME = "/Users/u"
 local SUPPORT = HOME .. "/" .. AppDirs.macos.support_relative

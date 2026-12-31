@@ -30,7 +30,7 @@ const SWIFT = [
 		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift'
 	),
 	repoPaths.expand(
-		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'
+		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/_generated/ManagedBootstrapPolicy.generated.swift'
 	),
 	repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_fixture_main.swift')
 ];

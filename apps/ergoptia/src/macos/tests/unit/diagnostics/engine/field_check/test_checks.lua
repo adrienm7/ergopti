@@ -259,7 +259,7 @@ helpers.describe("lease check", function()
 		local steps = run_on("owned", "lease", ports)
 		helpers.assert_eq(steps.config_present.value, "no", "the shared file says nothing of the owned runtime")
 		world.existing["/Users/jane/Library/Application Support/"
-			.. require("core.fs.engine.app_dirs").owned_runtime.macos_folder_name .. "/karabiner/karabiner.json"] = true
+			.. require("core.fs._generated.app_dirs").owned_runtime.macos_folder_name .. "/karabiner/karabiner.json"] = true
 		helpers.assert_eq(run_on("owned", "lease", ports).config_present.value, "yes")
 		helpers.assert_eq(run("lease", ports).config_present.value, "yes", "the shared runtime keeps its own file")
 	end)
@@ -280,7 +280,7 @@ helpers.describe("owned runtime check", function()
 		world.outputs["/bin/launchctl print system/fr.ergopti.ergoptia.runtime.core"] = { 113, "" }
 		world.outputs["/usr/bin/systemextensionsctl list"] = { 0, "*\t*\tG43BCU2T37\torg.pqrs.Karabiner-DriverKit-VirtualHIDDevice (1.8.0/1.8.0)\tdriver\t[activated enabled]\n" }
 		world.outputs["/usr/bin/pgrep -f org.pqrs/Karabiner"] = { 0, "101\n102\n" }
-		world.outputs["/usr/bin/pgrep -f " .. require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime"] = { 1, "" }
+		world.outputs["/usr/bin/pgrep -f " .. require("core.fs._generated.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime"] = { 1, "" }
 		local steps, result = run("owned_runtime", ports)
 		helpers.assert_true(result.passed)
 		helpers.assert_eq(steps.job_loaded.value, "not_loaded")
@@ -507,7 +507,7 @@ helpers.describe("field check commands are read-only", function()
 			["/bin/launchctl print system/fr.ergopti.ergoptia.runtime.vhid"] = true,
 			["/usr/bin/systemextensionsctl list"] = true,
 			["/usr/bin/pgrep -f org.pqrs/Karabiner"] = true,
-			[ "/usr/bin/pgrep -f " .. require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime" ] = true,
+			[ "/usr/bin/pgrep -f " .. require("core.fs._generated.app_dirs").owned_runtime.macos_system_folder_name .. "/Runtime" ] = true,
 			["/usr/bin/memory_pressure "] = true,
 		}
 		helpers.assert_true(#world.commands >= 5)

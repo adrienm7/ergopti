@@ -9,7 +9,7 @@
 --- follows from installing the verified official runtime archive.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local M = {}
 local owners = {}
 

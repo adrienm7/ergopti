@@ -19,7 +19,7 @@ local helpers = require("tests.helpers")
 local Contract = require("tests.lua.settings.legacy_folder_migration_contract")
 local Migration = require("core.fs.adapters.legacy_folder_migration")
 local Core = require("settings.engine.migration.legacy_folder_migration_core")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local NativePath = require("core.fs.engine.native_path")
 
 Contract.run(helpers, helpers.shared(""))

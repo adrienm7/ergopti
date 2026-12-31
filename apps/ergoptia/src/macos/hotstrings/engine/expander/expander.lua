@@ -54,7 +54,7 @@ local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local TemplateChooser = require("hotstrings.engine.template.chooser")
 local Terminators      = require("hotstrings.engine.expander.terminators")
 local CapsWordOutput   = require("keyboard.engine.capsword_output")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 -- What a Backspace right after an expansion gives back, and until when: the
 -- rule the Linux daemon and the AutoHotkey port replay from the same vectors.
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")

@@ -20,7 +20,7 @@ local FIRST_PAINT = "core.ui.adapters.first_paint"
 local MODULES = {
 	OWN_WINDOW, FILE_PANEL, FIRST_PAINT, "core.ui.adapters.webview_channel", "core.ui.adapters.modal_javascript",
 	"core.logger.engine.logger", "core.timing.engine.timings", "core.timing.engine.deferred_work",
-	"core.ui.engine.window_titles", "platform.focus.running_application",
+	"core.ui._generated.window_titles", "platform.focus.running_application",
 }
 
 --- Runs a scenario with recording ports.
@@ -37,7 +37,7 @@ local function with_ports(body)
 			f.next = fn
 			return not f.refuse
 		end }
-		package.loaded["core.ui.engine.window_titles"] = { compose = function(title) return title end }
+		package.loaded["core.ui._generated.window_titles"] = { compose = function(title) return title end }
 		package.loaded["platform.focus.running_application"] = { current = function() return f.app end }
 		f.app = { allWindows = function() return f.windows end }
 		_G.hs = {

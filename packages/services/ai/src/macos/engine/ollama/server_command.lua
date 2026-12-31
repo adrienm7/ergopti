@@ -24,7 +24,7 @@
 local M = {}
 
 local text_utils = require("core.text.engine.utils")
-local AppDirs    = require("core.fs.engine.app_dirs")
+local AppDirs    = require("core.fs._generated.app_dirs")
 local NetworkEnv = require("ai.engine.api.network_env")
 local NativePath = require("core.fs.engine.native_path")
 local Timings    = require("core.timing.engine.timings")

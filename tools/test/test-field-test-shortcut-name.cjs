@@ -112,7 +112,7 @@ for (const rel of [
 const check = texts[repoPaths.rel(macos, 'diagnostics/engine/field_check/apple_shortcuts.lua')];
 assert.match(
 	check,
-	/M\.TEST_SHORTCUT = require\("core\.text\.engine\.identifiers"\)\.product_names\.app \.\. " Field Test"/,
+	/M\.TEST_SHORTCUT = require\("core\.text\._generated\.identifiers"\)\.product_names\.app \.\. " Field Test"/,
 	'the macOS field check derives the shortcut name from the product names'
 );
 

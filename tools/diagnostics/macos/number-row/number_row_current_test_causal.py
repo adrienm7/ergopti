@@ -14,7 +14,7 @@ from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 OWNER_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_test_causal.py")
 NETWORK_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_network_causal.py")
-NETWORK_SHA = "3c5ae1be91f1e38f21f225d9ecf33b308193a9ce7ff34da4ccbc5d2447d74bfd"
+NETWORK_SHA = "121ac5bfeeeb91129c6a3f1440012282e6f703779eb0cc4557e1240bbdc9ee38"
 TEST_PATH = rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift")
 # Independently reviewed fixture v3 (maintainer review, 2026-12-30); neither a
 # transcript nor an approval may select another test image or move the
@@ -23,7 +23,7 @@ CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c
 CURRENT_TEST_BLOB = "157fee6c27d9640325db55bee2a404ecc39fcc53"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = rel("tools", "diagnostics/fixtures/number-row-current-test/build-inputs.json.raw")
-ROSTER_SHA = "a57b373d19352d0facd682af04680cfd8a04e8ed904e5047c271d9064a6e9cdd"
+ROSTER_SHA = "b061adf9064578fe5a0e5e28d04c3a31dc02b436b0f4a2aff938495f102004e9"
 LAUNCHER = rel("ergoptia.macos", "launcher/")
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",

@@ -21,7 +21,7 @@
 local hs = hs
 
 local Logger = require("core.logger.engine.logger")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local FileSystem = require("core.fs.adapters.file_system")
 local NativePath = require("core.fs.engine.native_path")
 local Paths = require("settings.engine.paths")

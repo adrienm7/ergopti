@@ -10,7 +10,7 @@
 local M = {}
 
 local World = require("tests.support.metrics.module_world")
-local Keys = require("settings.engine.keys").KEY
+local Keys = require("settings._generated.keys").KEY
 
 M.PATHS = {
 	widget_visible = Keys.METRICS_WPM_WIDGET_VISIBLE, widget_colors = Keys.METRICS_WPM_WIDGET_COLORS,

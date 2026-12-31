@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 -- The application folder names, from the generated app_dirs table.
-local APP_FOLDER = require("core.fs.engine.app_dirs").macos.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").macos.folder_name
 local helpers = require("tests.helpers")
 local with_fixture = require("tests.support.ai.ollama.ollama_pull_fixture").with_fixture
 local OWNED = "/fixture/owned-runtime"

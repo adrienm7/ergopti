@@ -5,7 +5,7 @@
  * MODULE: Linux Tray Menu Row Icon Generator
  * DESCRIPTION:
  * Writes the images the Linux tray draws on the left of a menu row, under
- * {ergoptia.shared}/menu/data/row_icons/:
+ * {ergoptia.shared}/menu/_generated/row_icons/:
  *   flags/<code>.png  byte copies of the site image flags/<code>.png, the flag the
  *                     Windows language rows draw (from its .bmp sidecar) and
  *                     the website shows;
@@ -42,7 +42,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const ROOT = repoPaths.REPO_ROOT;
 const FLAGS_SOURCE = repoPaths.abs('site_img', 'flags');
 const LOCALES_DIR = repoPaths.abs('i18n', 'data', 'locales');
-const OUTPUT_DIR = repoPaths.abs('ergoptia.shared', 'menu', 'data', 'row_icons');
+const OUTPUT_DIR = repoPaths.abs('ergoptia.shared', 'menu', '_generated', 'row_icons');
 
 /** Side of an app icon, in pixels (see module header). */
 const APP_ICON_SIZE = 32;

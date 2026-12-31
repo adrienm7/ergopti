@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 --- A config module standing in for hotstrings_config, recording what it is asked.
 --- @param opts table { enabled = boolean, sections_enabled = table, hotstrings_enabled = boolean }
@@ -90,7 +90,7 @@ end
 local function with_file_command(body, change_label)
 	local saved = package.loaded["menu.engine.manifest_menu"]
 	local ok, err = xpcall(function()
-		local path = require("core.fs.engine.paths").shared("menu/data/menu_manifest.json")
+		local path = require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json")
 		local native_captions = require("core.i18n.engine.i18n")
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "linux", manifest_path = function() return path end,

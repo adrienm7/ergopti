@@ -32,7 +32,7 @@
 
 local M = {}
 
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 -- The extensions a built-in corpus text has ({tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs).
 local EXTENSIONS = { txt = true, tsv = true }

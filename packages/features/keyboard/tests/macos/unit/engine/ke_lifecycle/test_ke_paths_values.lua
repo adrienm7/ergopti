@@ -9,10 +9,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 
 local MODULE = "keyboard.adapters.karabiner.ke_paths"
-local MODULES = { MODULE, "core.fs.engine.app_dirs", "core.text.engine.identifiers" }
+local MODULES = { MODULE, "core.fs._generated.app_dirs", "core.text._generated.identifiers" }
 local OFFICIAL = "/Library/Application Support/org.pqrs/Karabiner-Elements/"
 local APP = Identifiers.product_names.app_file
 local USER = "~/Library/Application Support/"
@@ -21,7 +21,7 @@ local USER = "~/Library/Application Support/"
 --- @param scenario function fn(paths).
 local function with_paths(scenario)
 	helpers.with_fresh_modules(MODULES, function()
-		package.loaded["core.fs.engine.app_dirs"] = {
+		package.loaded["core.fs._generated.app_dirs"] = {
 			macos = { support_relative = "Library/Logs/Product" },
 			owned_runtime = {
 				macos_folder_name = "Per User",
@@ -30,7 +30,7 @@ local function with_paths(scenario)
 				macos_former_system_folder_names = { "Older", "Oldest" },
 			},
 		}
-		package.loaded["core.text.engine.identifiers"] = {
+		package.loaded["core.text._generated.identifiers"] = {
 			service_labels = { macos_core = "test.core", macos_virtual_hid = "test.vhid" },
 		}
 		package.loaded[MODULE] = nil

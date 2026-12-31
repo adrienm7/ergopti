@@ -213,13 +213,13 @@ local function shipped_files()
 		local asked = {}
 		helpers.assert_nil(R.bundled_dir("/root", { folder = "a/b", index_file = "index.json" }, function(path) asked[#asked + 1] = path end))
 		helpers.assert_eq(asked[1], "/root/a/b/index.json")
-		local RepoPaths = require("core.text.engine.repo_paths")
+		local RepoPaths = require("core.text._generated.repo_paths")
 		for _, lost in ipairs({ "ergoptia.linux", "ergopti.linux.xkb_generation", "ergopti.linux.xkb_installation" }) do
 			local ids = {}
 			for id, path in pairs(RepoPaths.ids) do if id ~= lost then ids[id] = path end end
-			package.loaded["core.text.engine.repo_paths"] = { ids = ids }
+			package.loaded["core.text._generated.repo_paths"] = { ids = ids }
 			local loaded, problem = pcall(helpers.fresh_module, "layouts.engine.registry.registry")
-			package.loaded["core.text.engine.repo_paths"] = RepoPaths
+			package.loaded["core.text._generated.repo_paths"] = RepoPaths
 			helpers.assert_eq(loaded, false, lost)
 			helpers.assert_contains(tostring(problem), "the paths manifest names no Linux driver or ergopti.linux.xkb_", lost)
 			helpers.assert_contains(tostring(problem), " folder", lost)

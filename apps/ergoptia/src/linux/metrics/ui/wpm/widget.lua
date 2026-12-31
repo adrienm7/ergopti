@@ -34,7 +34,7 @@ local Timings   = require("core.timing.engine.timings")
 local Manifest  = require("menu.engine.manifest_reader")
 local Preferences = require("metrics.engine.preferences")
 local Model     = require("metrics.engine.wpm_widget_model")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "metrics.ui.wpm.widget"
 

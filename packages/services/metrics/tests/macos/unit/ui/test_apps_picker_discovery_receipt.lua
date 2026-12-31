@@ -36,7 +36,7 @@ local PICKER_OWNERS = {
 	"core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.bom",
 	"core.text.engine.toml_codec.basic_string",
-	"core.fs.engine.app_dirs",
+	"core.fs._generated.app_dirs",
 	"core.logger.engine.log_folders",
 	"diagnostics.engine.operation_reporter",
 	"core.fs.engine.dir",

@@ -174,7 +174,7 @@ for (const platform of PLATFORMS) {
 // The pending request has one Storage key, declared with the application's identifiers.
 assert.match(
 	fs.readFileSync(shared('onboarding', 'engine', 'import_request.lua'), 'utf8'),
-	/M\.STORAGE_KEY = require\("core\.text\.engine\.identifiers"\)\.hotstring_import\.request_key/,
+	/M\.STORAGE_KEY = require\("core\.text\._generated\.identifiers"\)\.hotstring_import\.request_key/,
 	'macOS and Linux store the request under the declared key'
 );
 assert.match(

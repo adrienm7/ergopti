@@ -40,7 +40,14 @@ const {
 const WINDOWS = repoAbs('ergoptia.windows');
 const WALKER = path.join(WINDOWS, 'tests', 'fixtures', 'menu', 'tray_rows_walker.ahk');
 const FEATURES = path.join(WINDOWS, '_generated', 'features_manifest.ahk');
-const MENU_MANIFEST = path.join(WINDOWS, '..', 'common', 'menu', 'data', 'menu_manifest.json');
+const MENU_MANIFEST = path.join(
+	WINDOWS,
+	'..',
+	'common',
+	'menu',
+	'_generated',
+	'menu_manifest.json'
+);
 const LOCALES = ['fr', 'en'];
 // A real tray holds hundreds of rows: fewer means the walk stopped early.
 const MIN_ROWS = 200;

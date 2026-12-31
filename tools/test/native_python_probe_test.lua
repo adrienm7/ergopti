@@ -7,7 +7,7 @@ local repository = arg[1] or root
 -- The provider names its folders through the generated app_dirs table.
 package.path = root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
-local APP = require("core.fs.engine.app_dirs").macos.folder_name
+local APP = require("core.fs._generated.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
 local Parser = assert(loadfile(repository .. "/" .. path_ids["ergoptia.macos"] .. "/ai/adapters/python_interpreter.lua"))()
 local locator = assert(loadfile(root .. "/" .. path_ids["ergoptia.shared"] .. "/core/lifecycle/engine/core/managed_python_locator.lua"))()
@@ -30,7 +30,7 @@ local function with_case(options, callback)
 			fixture.clock = fixture.clock + (options.system_delay or 0)
 			return fixture.system
 		end }
-	package.loaded["core.lifecycle.engine.core.managed_python_locator"] = locator
+	package.loaded["core.lifecycle._generated.managed_python_locator"] = locator
 	package.loaded["ai.engine.bootstrap.retry_generated"] = { admission_seconds = 30, idle_seconds = 60, retirement_seconds = 600 }
 	package.loaded["core.logger.engine.logger"] = { error = function() end }
 	package.loaded["core.fs.adapters.file_system"] = {

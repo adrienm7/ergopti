@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Manifest-Driven: Structure (order, separators, sections) is read from
----    ``common/menu/data/menu_manifest.json`` via ``infra/manifest_menu``.
+---    ``common/menu/_generated/menu_manifest.json`` via ``infra/manifest_menu``.
 ---    Native getters and commands supply state and effects; only the app
 ---    exclusion count needs a computed provider label.
 --- 2. Orchestration: Bridges the isolated UI components (menubar, widget) and
@@ -514,7 +514,7 @@ function M.build(ctx)
 	local list_providers = {
 		metrics_accessibility = require("menu.ui.builder.accessibility_rows").provider("metrics_menu", "metrics_accessibility"),
 		exclude_apps = rows_exclude_apps,
-		[require("settings.engine.keys").COMMAND.VAULT_NOTICE] = function()
+		[require("settings._generated.keys").COMMAND.VAULT_NOTICE] = function()
 			return require("metrics.adapters.transfer_host").notice_rows(function(commands, getters)
 				return ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)
 			end)

@@ -13,8 +13,8 @@
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
-local COMMAND = require("settings.engine.keys").COMMAND
+local ConfigKeys = require("settings._generated.keys")
+local COMMAND = require("settings._generated.keys").COMMAND
 local LabelValue = require("core.i18n.engine.label_value")
 local SystemLanguages = require("dictionary.engine.system_languages")
 

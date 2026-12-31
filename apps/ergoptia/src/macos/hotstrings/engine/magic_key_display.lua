@@ -23,7 +23,7 @@ local JsonCodec  = require("core.fs.adapters.json_codec")
 local Keycodes   = require("platform.input.keycodes")
 local Paths      = require("core.fs.engine.paths")
 local Manifest   = require("menu.engine.manifest_reader")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local _rules = nil
 local _registry = nil

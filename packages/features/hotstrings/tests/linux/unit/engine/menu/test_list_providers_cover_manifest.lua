@@ -29,7 +29,7 @@ local Paths = helpers.load_module("core.fs.engine.paths")
 local function declared_lists()
 	local root = Paths.shared_root()
 	helpers.assert_not_nil(root, "the shared tree must be findable")
-	local handle = assert(io.open(root .. "/menu/data/menu_manifest.json", "r"))
+	local handle = assert(io.open(root .. "/menu/_generated/menu_manifest.json", "r"))
 	local body = handle:read("*a")
 	handle:close()
 

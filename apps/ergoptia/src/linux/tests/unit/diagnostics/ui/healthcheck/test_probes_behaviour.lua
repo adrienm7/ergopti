@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local MODULE = "diagnostics.ui.healthcheck.probes"
-local USER_AGENT = require("core.text.engine.identifiers").product_names.app .. "-Diagnostics"
+local USER_AGENT = require("core.text._generated.identifiers").product_names.app .. "-Diagnostics"
 
 local STAT = "cpu  100 0 0 300 0 0 0 0 0 0\n"
 local OWN = "1 (a) S 1 1 1 0 -1 0 0 0 0 0 7 3 0 0 20 0 1 0 1\n"

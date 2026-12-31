@@ -116,7 +116,7 @@ local function register_intents(helpers)
 
 	it("batch shapes store a neutral value the user chose on purpose", function()
 		local Assignment = require("shortcuts.engine.assignment")
-		local Keys = require("settings.engine.keys")
+		local Keys = require("settings._generated.keys")
 		Fixture.with_writer({}, function(writer)
 			writer.set_sparse_defaults(PATH, {
 				has_default = function() return true end,

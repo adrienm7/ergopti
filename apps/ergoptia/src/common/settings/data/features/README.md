@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Single source of truth for every feature toggle and its default value across both drivers. `manifest.toml` is processed by `npm run codegen` to generate `windows/_generated/features_manifest.ahk` and, for macOS and Linux together, `common/settings/engine/features/manifest_data.lua` (each driver's `_generated/features_manifest.lua` projects it). Neither driver edits the generated files by hand. Feature state is read at runtime via `Features["section"]["id"]` (AHK) or `Manifest.feat_enabled("section.id")` (macOS).
+Single source of truth for every feature toggle and its default value across both drivers. `manifest.toml` is processed by `npm run codegen` to generate `windows/_generated/features_manifest.ahk` and, for macOS and Linux together, `common/settings/_generated/manifest_data.lua` (each driver's `_generated/features_manifest.lua` projects it). Neither driver edits the generated files by hand. Feature state is read at runtime via `Features["section"]["id"]` (AHK) or `Manifest.feat_enabled("section.id")` (macOS).
 
 ## Editing rules
 
@@ -19,7 +19,7 @@ The declarations are checked, not trusted: `npm run test:feature-requirements` d
 - macOS `karabiner` comes from `packages/features/keyboard/src/macos/engine/runtime/generator.lua`: `M.REQUIREMENT_STATE_FEATURES` maps each state field the generator reads to the features it feeds, and `M.REQUIREMENT_FACADE_FEATURES` lists each module reaching Karabiner without it (the `_karabiner` facade, `platform.remap.ke_variables`, the physical key ledger). A new `state.<field>` read, or a new facade caller, fails until it is mapped there.
 - Every other id comes from a source signature of `requirements.toml` (the grab ioctl, a spawned program, an owner module named for its runtime). Each file it finds is an owner of named features or plumbing with a reason; an unclassified file, or an owner or plumbing entry that finds nothing, fails.
 
-After changing a declaration or the vocabulary, run `npm run codegen:feature-requirements` to regenerate `apps/ergoptia/docs/design/feature-requirements.md`.
+After changing a declaration or the vocabulary, run `npm run codegen:feature-requirements` to regenerate `apps/ergoptia/docs/_generated/feature-requirements.md`.
 
 ## Key files
 

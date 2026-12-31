@@ -8,7 +8,7 @@
 --- chosen boundary. No desktop I/O and no native input happens here.
 --- ==============================================================================
 local Seams = require("tests.support.hotstrings.seams")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 
 local M = {}
 

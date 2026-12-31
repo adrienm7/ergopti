@@ -80,7 +80,7 @@ local function with_gesture(mode, conflict, scenario)
 					end,
 				})
 				local renderer = assert(require("menu.engine.renderer").new({
-					platform = "hs", manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+					platform = "hs", manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.text.engine.json").decode,
 					i18n = { get = package.loaded["core.i18n.engine.i18n"].get,
 						section = package.loaded["core.i18n.engine.i18n"].get }, logger = logger,

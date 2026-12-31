@@ -36,13 +36,13 @@ local Place = require("clipboard.engine.history_place")
 local Random = require("core.crypto.engine.random_source")
 local RemoteCopy = require("clipboard.adapters.remote_copy")
 local Service = require("clipboard.engine.service")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Settings = require("clipboard.engine.settings")
 local Timings = require("core.timing.engine.timings")
 local TimerScheduler = require("core.events.timer_scheduler")
 local WakeWatcher = require("core.events.wake_watcher")
 local Watcher = require("clipboard.engine.history_watcher")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 local LOG = "clipboard.history"
 
@@ -176,7 +176,7 @@ local KEYS = {
 function M.folder()
 	local home = os.getenv("HOME")
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then error("the clipboard history needs an absolute HOME", 0) end
-	return home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/" .. Identifiers.clipboard_history.store
+	return home .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative .. "/" .. Identifiers.clipboard_history.store
 end
 
 --- Reads the rules every system shares.

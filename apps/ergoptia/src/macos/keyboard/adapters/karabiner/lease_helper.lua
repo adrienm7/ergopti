@@ -28,7 +28,7 @@ local DevSource = require("core.lifecycle.engine.dev_source")
 local HELPER_ENV = "ERGOPTI_LAUNCHER_EXECUTABLE"
 local HELPER_DEVICE_ENV = "ERGOPTI_LAUNCHER_DEVICE"
 local HELPER_INODE_ENV = "ERGOPTI_LAUNCHER_INODE"
-local BUNDLE_CONFIG_SUFFIX = "/Contents/Resources/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+local BUNDLE_CONFIG_SUFFIX = "/Contents/Resources/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"]
 local HELPER_BASENAME = "Ergoptia"
 local MAX_EXACT_FLOAT_INTEGER = 9007199254740991
 

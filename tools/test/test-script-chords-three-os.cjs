@@ -331,7 +331,7 @@ check(
 
 let menu = {};
 try {
-	menu = JSON.parse(read('common', 'menu', 'data', 'menu_manifest.json'));
+	menu = JSON.parse(read('common', 'menu', '_generated', 'menu_manifest.json'));
 } catch (error) {
 	check(false, `menu_manifest.json must parse: ${error.message}`);
 }

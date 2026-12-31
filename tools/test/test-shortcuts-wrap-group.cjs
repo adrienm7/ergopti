@@ -33,7 +33,7 @@ const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const SP = repoAbs('ergoptia', 'src');
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const WRAP_PATH = 'shortcuts.wrap_text_if_selected';

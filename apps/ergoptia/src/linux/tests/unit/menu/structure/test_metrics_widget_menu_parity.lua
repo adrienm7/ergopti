@@ -12,7 +12,7 @@ local Json = require("core.text.engine.json")
 local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/metrics/widget_menu_vectors.json", "rb"))
 local fixture = assert(Json.decode(handle:read("*a")))
 handle:close()
-handle = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "rb"))
+handle = assert(io.open(helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json", "rb"))
 local declared = assert(Json.decode(handle:read("*a"))).metrics_menu
 handle:close()
 
@@ -231,7 +231,7 @@ helpers.describe("declared inert Metrics migration statuses", function()
 			local strings = read("core/i18n/data/locales/" .. code .. ".json")
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-					manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
+					manifest_path = function() return helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json" end,
 					json_decode = Json.decode,
 					i18n = { get = function(key) return assert(strings[key]) end, section = function(key) return assert(strings[key]) end },
 					logger = { error = function() end, warn = function() end, debug = function() end },
@@ -280,7 +280,7 @@ helpers.describe("shared checked and section-header templates", function()
 	local function with_rows(platform, rows, callback)
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = platform,
-			manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
+			manifest_path = function() return helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json" end,
 			json_decode = Json.decode,
 			i18n = {
 				get = function(key) return key end,
@@ -369,7 +369,7 @@ helpers.describe("shared checked and section-header templates", function()
 	end
 
 	helpers.it("retains every existing id-less header declaration (template-header)", function()
-		local file = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json", "rb"))
 		local manifest = assert(Json.decode(file:read("*a")))
 		file:close()
 		-- Every section_header a definition holds, nested ones included: counted
@@ -441,7 +441,7 @@ local function with_group_policy_rows(platform, row, callback)
 	local i18n = { get = function(key) return strings[key] or key end,
 		section = function(key) return strings[key] or key end }
 	local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-		manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
+		manifest_path = function() return helpers.driver_root() .. "/../common/menu/_generated/menu_manifest.json" end,
 		json_decode = function() return { group_policy_probe = { row } } end,
 		i18n = i18n, logger = logger,
 	}))

@@ -52,7 +52,7 @@ local function notice_world(body)
 			if key == "llm.unreachable.body_unconfirmed" then return "{1} at {2}" end
 			return key
 		end },
-		["core.ui.engine.window_titles"] = { compose = function(caption) return "[" .. caption .. "]" end },
+		["core.ui._generated.window_titles"] = { compose = function(caption) return "[" .. caption .. "]" end },
 		["core.ui.ui.native_dialog"] = { command = function() return "dialog-tool" end },
 		["core.process.adapters.shell_runner"] = { quote = Shell.quote, exec_checked = function(command)
 			world.commands[#world.commands + 1] = command

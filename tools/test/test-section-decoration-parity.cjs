@@ -193,7 +193,7 @@ if (handFramed.length === 0) {
 //    writes it).
 const LOCALE_DIR = repoPaths.abs('i18n', 'data/locales');
 const MANIFEST = JSON.parse(
-	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/_generated/menu_manifest.json'), 'utf8')
 );
 // Every section_header row of the manifest, status rows included.
 const headerKeys = new Set();

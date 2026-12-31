@@ -10,7 +10,7 @@ package.loaded["tests.support.core.ui.bridge_handlers_fixture"] = nil
 local Fixture = require("tests.support.core.ui.bridge_handlers_fixture")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local helpers, build_mock_state = Fixture.helpers, Fixture.build_mock_state
 
 

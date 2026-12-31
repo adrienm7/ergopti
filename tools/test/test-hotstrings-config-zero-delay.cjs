@@ -19,7 +19,7 @@ const context = vm.createContext({
 });
 context.window = context;
 // The page reads the shared value contract that its HTML loads first.
-vm.runInContext(fs.readFileSync(repoAbs('lab.ui', 'value_check.js'), 'utf8'), context);
+vm.runInContext(fs.readFileSync(repoAbs('lab.ui', '_generated/value_check.js'), 'utf8'), context);
 vm.runInContext(
 	fs.readFileSync(repoAbs('lab.ui', 'hotstrings_config_window/script.js'), 'utf8'),
 	context

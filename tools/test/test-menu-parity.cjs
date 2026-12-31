@@ -81,7 +81,7 @@ const {
 
 const ROOT = repoPaths.REPO_ROOT;
 const SP = repoPaths.abs('ergoptia', 'src');
-const MENU_PATH = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const MENU_PATH = appPath('common', 'menu', '_generated', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
@@ -3511,16 +3511,16 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 			'withdraw native include',
 			mutateSource(
 				helper,
-				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
-				`; #Include ${up(2)}common/menu/data/startup_tray_projection.ahk`
+				`#Include ${up(2)}common/menu/_generated/startup_tray_projection.ahk`,
+				`; #Include ${up(2)}common/menu/_generated/startup_tray_projection.ahk`
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
-				`QuotedInclude := "#Include ${up(2)}common/menu/data/startup_tray_projection.ahk"`
+				`#Include ${up(2)}common/menu/_generated/startup_tray_projection.ahk`,
+				`QuotedInclude := "#Include ${up(2)}common/menu/_generated/startup_tray_projection.ahk"`
 			)
 		],
 		[
@@ -3611,7 +3611,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		],
 		[
 			'foreign output owner',
-			"shared('menu/data/startup_tray_projection.ahk')",
+			"shared('menu/_generated/startup_tray_projection.ahk')",
 			"shared('menu/data/foreign.ahk')"
 		],
 		[

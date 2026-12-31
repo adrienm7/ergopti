@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local DRIVER_ROOT = "/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+local DRIVER_ROOT = "/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"]
 local EXECUTABLE = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
 
 

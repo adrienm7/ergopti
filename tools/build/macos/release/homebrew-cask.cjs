@@ -89,7 +89,7 @@ const CASK_RENAMES_FILE = 'cask_renames.json';
 // instead of parsing the TOML.
 const APP_DIRS_SWIFT = repoAbs(
 	'ergoptia.macos',
-	'launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'
+	'launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift'
 );
 
 /**

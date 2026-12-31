@@ -30,7 +30,7 @@ end
 --- @param manager table
 --- @return table[] owners { label, table, field }
 local function owner_functions(manager)
-	local titles = require("core.ui.engine.window_titles")
+	local titles = require("core.ui._generated.window_titles")
 	local presentation = require("core.ui.engine.webview.presentation")
 	local i18n, locale = require("core.i18n.engine.i18n"), require("core.i18n.engine.locale")
 	local core = require("core.i18n.engine.core")
@@ -77,7 +77,7 @@ local function while_disguised(owner, check)
 end
 
 local MODULES = {
-	MANAGER, "core.ui.engine.window_titles", "core.ui.engine.webview.presentation",
+	MANAGER, "core.ui._generated.window_titles", "core.ui.engine.webview.presentation",
 	"core.i18n.engine.i18n", "core.i18n.engine.locale", "core.i18n.engine.core",
 }
 

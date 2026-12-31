@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local Settings = require("layouts.engine.emulation.settings")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 
 local M = {}
 

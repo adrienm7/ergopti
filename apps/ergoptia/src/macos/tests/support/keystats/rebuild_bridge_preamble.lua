@@ -10,7 +10,7 @@
 --- 1. One copy: every ingest failure test loads the bridge the same way.
 --- ==============================================================================
 
-local MACOS = require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+local MACOS = require("core.text._generated.repo_paths").ids["ergoptia.macos"]
 
 return [=[
 import importlib.util,os,sys,tempfile,json

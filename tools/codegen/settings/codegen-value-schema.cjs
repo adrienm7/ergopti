@@ -33,9 +33,9 @@ const { appPath } = require('../../lib/paths.cjs');
 const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('common', 'settings', 'data', 'value_schema', 'value_schema.json');
 const OUTPUT = appPath('windows', '_generated', 'value_schema.ahk');
-const LUA_OUTPUT = appPath('common', 'settings', 'engine', 'value_schema_data.lua');
+const LUA_OUTPUT = appPath('common', 'settings', '_generated', 'value_schema_data.lua');
 const CHECK_SOURCE = appPath('common', 'settings', 'data', 'value_schema', 'value_check.js');
-const BROWSER_OUTPUT = appPath('common', 'ui', 'value_check.js');
+const BROWSER_OUTPUT = appPath('common', 'ui', '_generated/value_check.js');
 const RUN_HINT = 'npm run codegen:value-schema';
 
 // ==========================================
@@ -171,7 +171,7 @@ function runtimeSchema() {
 function renderLua() {
 	const schema = runtimeSchema();
 	return (
-		'--- common/settings/engine/value_schema_data.lua\n' +
+		'--- common/settings/_generated/value_schema_data.lua\n' +
 		'--- AUTO-GENERATED from common/settings/data/value_schema/value_schema.json.\n' +
 		`--- DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.\n` +
 		'---\n' +
@@ -203,7 +203,7 @@ function renderBrowser() {
 		.replace(/^'use strict';\n/m, '')
 		.trim();
 	return (
-		'// common/ui/value_check.js\n' +
+		'// common/ui/_generated/value_check.js\n' +
 		'// AUTO-GENERATED from common/settings/data/value_schema/value_check.js and\n' +
 		'// value_schema.json. DO NOT EDIT BY HAND — run `' +
 		RUN_HINT +

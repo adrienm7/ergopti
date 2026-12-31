@@ -26,7 +26,7 @@ const { loadComposer } = require('../../lib/layouts/layout-composer.cjs');
 
 const CORPUS_DIR = shared('tests', 'corpus', 'layouts', 'composer');
 const DECLARATION_PATH = path.join(CORPUS_DIR, 'composition.json');
-const OUT_PATH = path.join(CORPUS_DIR, 'composed.keylayout');
+const OUT_PATH = path.join(CORPUS_DIR, '_generated/composed.keylayout');
 
 /**
  * Compiles the corpus declaration.

@@ -418,7 +418,7 @@ helpers.describe("complete ordered profile frame: actual Linux native owner", fu
 				local names = { "menu.engine.manifest_menu", "core.i18n.engine.i18n", "menu.ui.builder.builder", "ai.ui.prompt_editor.bridge" }
 				local saved = {}; for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 				local ok, err = xpcall(function()
-					local document = read("menu/data/menu_manifest.json")
+					local document = read("menu/_generated/menu_manifest.json")
 					local header_captions = read("core/i18n/data/locales/en.json")
 					local i18n = setmetatable({ get = function(key)
 						if key == "menu.builder.active_brand" or key == "menu.builder.title_paused" then
@@ -431,7 +431,7 @@ helpers.describe("complete ordered profile frame: actual Linux native owner", fu
 					i18n.section = function(key) return i18n.decorate_section(i18n.get(key)) end
 					package.loaded["core.i18n.engine.i18n"] = i18n
 					package.loaded["menu.engine.manifest_menu"] = assert(require("menu.engine.renderer").new({
-						platform = "linux", manifest_path = function() return shared("menu/data/menu_manifest.json") end,
+						platform = "linux", manifest_path = function() return shared("menu/_generated/menu_manifest.json") end,
 						json_decode = function() return document end, i18n = i18n, logger = require("core.logger.engine.shim"),
 					}))
 					local redraws, editors, opened = 0, 0, nil

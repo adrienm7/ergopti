@@ -132,7 +132,7 @@ MCGetMonitorBounds(N) {
 }
 
 ; Port dispatch map (ADAPTER_MOUSE_CONTROL) — the single-source-of-truth contract
-; surface, verified against common/core/ports/contracts.json by
+; surface, verified against common/core/ports/_generated/contracts.json by
 ; {tools.test}/test-port-compliance.cjs.
 global ADAPTER_MOUSE_CONTROL := Map(
     "getMonitorBounds", MCGetMonitorBounds,

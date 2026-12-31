@@ -38,7 +38,7 @@
 const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 
-const MANIFEST = repoAbs('ergoptia.shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = repoAbs('ergoptia.shared', 'menu/_generated/menu_manifest.json');
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 const SEPARATOR = '---';
 

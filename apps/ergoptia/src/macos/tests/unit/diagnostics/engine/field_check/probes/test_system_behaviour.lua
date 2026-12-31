@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Driver = require("tests.support.diagnostics.probe_driver")
 local probe_signed = Driver.probe_signed
 local probe = Driver.probe

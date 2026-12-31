@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local Version = helpers.load_module("updater.engine.version_core")
 local MinimumSystem = helpers.load_module("updater.engine.minimum_system")
 local ReleaseAssets = helpers.load_module("updater.engine.release_assets")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Json = require("core.text.engine.json")
 
 local function shared_json(relative)

@@ -7,7 +7,7 @@
 --- Rendering reads metadata only; source factories run solely on explicit actions.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LabelValue = require("core.i18n.engine.label_value")
 local ValueCheck = require("settings.engine.value_check")
 

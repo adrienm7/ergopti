@@ -16,7 +16,7 @@ local MODULE_NAMES = {
 	"core.process.adapters.task_lifecycle",
 	"core.events.timer_scheduler",
 	-- The onboarding names its download cache from the shared folder table.
-	"core.fs.engine.app_dirs",
+	"core.fs._generated.app_dirs",
 	-- The task lifecycle adapter formats raised errors through the shared owner.
 	"diagnostics.engine.reports.error_description",
 	"hs",

@@ -406,7 +406,7 @@ local function arm_quit_watcher()
 		Logger.error(LOG, "hs.distributednotifications is unavailable — no launcher quit request is heard.")
 		return false
 	end
-	local name = require("core.text.engine.identifiers").macos_notifications.launcher_quit_request
+	local name = require("core.text._generated.identifiers").macos_notifications.launcher_quit_request
 	local ok, start_err = xpcall(function()
 		-- Owned before its start: one that turns it on and then raises must still be
 		-- stopped by release_resources().

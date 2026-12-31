@@ -14,7 +14,7 @@ local Fixture = require("tests.support.ai.agt_runtime_host_fixture")
 local Json = require("core.text.engine.json")
 
 local CONFIG_PATH = "ai/data/mtplx_runtime.json"
-local APP_DIRS = require("core.fs.engine.app_dirs").macos
+local APP_DIRS = require("core.fs._generated.app_dirs").macos
 local SUPPORT = "/Users/me/" .. APP_DIRS.support_relative
 
 --- Starts an install and records every waiter call.

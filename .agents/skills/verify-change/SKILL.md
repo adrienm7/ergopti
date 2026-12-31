@@ -130,7 +130,7 @@ A red that looks random: [references/unstable-tests.md](references/unstable-test
 Both are instant, and both describe bugs that a **passing** suite hides.
 
 - **A test file `run_all.ahk` does not `#Include` never runs** (those beside a
-  module: through `support/module_tests.ahk`), and a pass proves nothing of it.
+  module: through `support/_generated/module_tests.ahk`), and a pass proves nothing of it.
 - **`_DriverFuncBody("Name")` returns `""` for a name it cannot find**, so every
   ABSENCE assertion built on it passes vacuously. AHK v2 makes this sharper than
   it looks: a call to a function that does not exist is _not_ a load-time error —

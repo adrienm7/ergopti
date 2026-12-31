@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Double = require("tests.support.core.ui.webview_double")
-local Titles = require("core.ui.engine.window_titles")
+local Titles = require("core.ui._generated.window_titles")
 
 local APP, BRIDGE = "ergotype", "ergotype_bridge"
 
@@ -84,7 +84,7 @@ helpers.describe("a page's window (Linux)", function()
 	helpers.it("shows the page in the interface's language, else the system's fallback", function()
 		local restore = helpers.keep_loaded({ "core.i18n.engine.i18n" })
 		local real = require("core.i18n.engine.i18n")
-		local fallback = require("core.text.engine.identifiers").locales.system_fallback
+		local fallback = require("core.text._generated.identifiers").locales.system_fallback
 		local cases = {
 			{ "named", "de", "es", "de" }, { "unnamed", nil, "es", "es" }, { "empty", "", "es", "es" },
 			{ "not a name", 3, "es", "es" }, { "none anywhere", nil, nil, fallback }, { "empty everywhere", nil, "", fallback },

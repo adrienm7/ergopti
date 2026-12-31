@@ -16,7 +16,7 @@ local binary, source_kind, authorized = "/canonical/ollama", "native_managed", t
 local built, failure, detail = {}, nil, nil
 -- The extracted body names its refusals by the API's module-level `Errors`
 -- upvalue (the closed adapter error ids); provide the same real module.
-local Errors = assert(loadfile(production .. "/" .. path_ids["ergoptia.shared"] .. "/diagnostics/engine/adapter_errors.lua"))()
+local Errors = assert(loadfile(production .. "/" .. path_ids["ergoptia.shared"] .. "/diagnostics/_generated/adapter_errors.lua"))()
 local environment = setmetatable({
 	Errors = Errors,
 	OllamaBinary = { resolve = function() return binary, "controlled-refusal", source_kind end },

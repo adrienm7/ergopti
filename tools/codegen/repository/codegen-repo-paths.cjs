@@ -32,7 +32,7 @@ const REFRESH = `run \`node ${path.relative(paths.REPO_ROOT, __filename).replace
 // The Lua output sits in the shared tree; its header names it from the
 // driver-tree root above that folder (convention 3).
 const LUA_SHARED = paths.rel('ergoptia.shared');
-const LUA_IN_SHARED = ['core', 'text', 'engine', 'repo_paths.lua'];
+const LUA_IN_SHARED = ['core', 'text', '_generated', 'repo_paths.lua'];
 
 /** Output ids to repository-relative paths, derived from the manifest itself. */
 const OUTPUTS = {

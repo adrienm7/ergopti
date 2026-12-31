@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local Contract = require("keyboard.adapters.karabiner.lease_contract")
 
 local TOKEN = "00112233445566778899aabbccddeeff"

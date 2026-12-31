@@ -6,7 +6,7 @@ local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
 package.path = root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;"
 	.. root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
-local APP = require("core.fs.engine.app_dirs").macos.folder_name
+local APP = require("core.fs._generated.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
 local raw, removed, inode = "", false, 2

@@ -26,7 +26,7 @@ local OWNED_MODULES = {
 	"core.events.timer_scheduler",
 	"tray.adapters.menu",
 	"updater.adapters.update_launcher",
-	"core.fs.engine.app_dirs",
+	"core.fs._generated.app_dirs",
 	"keyboard.engine.caps_word_auto_off",
 	"core.lifecycle.engine.compat.utf8",
 	"settings.engine.publication.binding_identity",
@@ -127,7 +127,7 @@ local OWNED_MODULES = {
 	"menu.ui.transactions.recoverable_file_moves",
 	"menu.ui.transactions.script_chords_transaction",
 	"menu.ui.transactions.session_demotions",
-	"core.ui.engine.window_titles",
+	"core.ui._generated.window_titles",
 }
 
 local EDIT_PATH = "/virtual/user-config/hotstrings_config.toml"

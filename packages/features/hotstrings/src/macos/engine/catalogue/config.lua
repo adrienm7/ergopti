@@ -49,7 +49,7 @@ local Languages = require("hotstrings.engine.languages")
 local HotstringPriority = require("hotstrings.engine.priority")
 local TextUtils = require("core.text.engine.utils_core")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LOG        = "hotstrings_config"
 
 

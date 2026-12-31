@@ -7,7 +7,7 @@ package.path = root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;" .. root ..
 	.. production .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;" .. production .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;"
 	.. production .. "/" .. path_ids["ergoptia.shared"] .. "/?/init.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
-local APP = require("core.fs.engine.app_dirs").macos.folder_name
+local APP = require("core.fs._generated.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
 local Hint = assert(loadfile(root .. "/" .. path_ids["tools.test"] .. "/fixtures/managed_ollama_runtime_hint.lua"))()
 local home = "/private/Owned O'Brien/$home"

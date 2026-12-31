@@ -2,7 +2,7 @@
 
 --- Retains exact synthetic buttons and bounded native helpers through retirement.
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Process = require("core.process.adapters.owned_process")
 local Timings = require("core.timing.engine.timings")
 local Clock = require("core.logger.engine.monotonic")

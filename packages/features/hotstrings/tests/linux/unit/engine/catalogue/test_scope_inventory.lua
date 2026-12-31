@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.scope_world")
 local Codec = require("core.text.engine.toml_codec")
 
-local BASE_KEY = require("settings.engine.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
+local BASE_KEY = require("settings._generated.keys").KEY.HOTSTRINGS_EXPANSION_DELAY
 
 --- One bundled section per group, each with a manifest recommendation.
 local RECOMMENDED = {

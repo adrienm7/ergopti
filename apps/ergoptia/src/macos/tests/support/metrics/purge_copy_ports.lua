@@ -36,7 +36,7 @@ function M.install(world)
 	outcome.copies, outcome.notices = 0, {}
 	local time = os.time
 	os.time = function(...) return select("#", ...) > 0 and time(...) or time() + ahead end
-	local support = os.getenv("HOME") .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
+	local support = os.getenv("HOME") .. "/" .. require("core.fs._generated.app_dirs").macos.support_relative
 	assert(os.execute("mkdir -p " .. quote(support)))
 	local Paths = require("settings.engine.paths")
 	Paths.metrics_dir = function() return world.metrics_dir end

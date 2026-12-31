@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Flow = require("apps.cloner")
 local Core = require("apps.cloner_core")
 local quote = require("core.text.engine.utils_core").shell_quote
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local CATALOGUE = Core.load_families()
 
 

@@ -36,7 +36,7 @@ helpers.describe("configured gesture menu label", function()
 			package.loaded["core.i18n.engine.i18n"] = { get = function(key) return strings[key] or key end, section = function(key) return key end }
 			local renderer = assert(require("menu.engine.renderer").new({
 				platform = "hs",
-				manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end,
+				manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end,
 				json_decode = json.decode,
 				i18n = package.loaded["core.i18n.engine.i18n"], logger = helpers.make_logger_stub(),
 			}))

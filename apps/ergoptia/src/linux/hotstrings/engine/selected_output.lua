@@ -7,7 +7,7 @@
 --- transactions. Cold range observations never hold modifier custody.
 --- ==============================================================================
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Layout = require("layouts.adapters.keyboard_layout")
 local Clipboard = require("clipboard.adapters.clipboard")
 local Broker = require("platform.input.modifier_broker")

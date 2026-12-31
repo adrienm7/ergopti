@@ -47,9 +47,9 @@ const ERRORS = FILES.errors_prefix;
 
 // The generated owners, which are the only files allowed to spell the names.
 const GENERATED_OWNERS = [
-	'common/core/fs/engine/app_dirs.lua',
+	'common/core/fs/_generated/app_dirs.lua',
 	'windows/_generated/app_dirs.ahk',
-	'macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'
+	'macos/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift'
 ];
 
 const SCANNED_ROOTS = [
@@ -407,9 +407,9 @@ function assertManagedWindowsRuntimeContract() {
 	// errors or bootstrap name here would delete a live log on every boot.
 	const retired = declared.logs.files.retired_topical_logs;
 	const generatedLists = {
-		'common/core/fs/engine/app_dirs.lua': `retired_topical_logs = { ${retired.map((n) => `"${n}"`).join(', ')} }`,
+		'common/core/fs/_generated/app_dirs.lua': `retired_topical_logs = { ${retired.map((n) => `"${n}"`).join(', ')} }`,
 		'windows/_generated/app_dirs.ahk': `AppDirsRetiredTopicalLogs() {\n\treturn [${retired.map((n) => `"${n}"`).join(', ')}]\n}`,
-		'macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift': `let kRetiredTopicalLogNames: Set<String> = [\n${retired.map((n) => `\t"${n}",\n`).join('')}]`
+		'macos/launcher/Sources/ErgoptiPlus/_generated/AppDirs.generated.swift': `let kRetiredTopicalLogNames: Set<String> = [\n${retired.map((n) => `\t"${n}",\n`).join('')}]`
 	};
 	for (const [file, expected] of Object.entries(generatedLists)) {
 		assert(

@@ -68,7 +68,7 @@ const SWIFT_FEEDS_PATH = repoAbs(
 	'launcher',
 	'Sources',
 	'ErgoptiPlus',
-	'UpdateChannels.generated.swift'
+	'_generated/UpdateChannels.generated.swift'
 );
 const LOCALE_COUNT = 21;
 const MIN_VECTORS = { tag: 20, resolve: 5, visible: 5, offer: 8, pick: 5, newer_elsewhere: 10 };

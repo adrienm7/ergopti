@@ -24,7 +24,7 @@ local function in_own_folder(case)
 		uv.os_setenv("XDG_RUNTIME_DIR", root)
 		local ok, err = pcall(case)
 		if saved then uv.os_setenv("XDG_RUNTIME_DIR", saved) else uv.os_unsetenv("XDG_RUNTIME_DIR") end
-		local session = root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name
+		local session = root .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name
 		for _, folder in ipairs({ session .. "/actions", session, root }) do uv.fs_rmdir(folder) end
 		if not ok then error(err, 0) end
 	end

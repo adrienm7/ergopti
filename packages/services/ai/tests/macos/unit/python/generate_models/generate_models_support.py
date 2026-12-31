@@ -29,7 +29,7 @@ sys.path.insert(0, str(REPOSITORY))
 from tools.lib.paths import repo, shared  # noqa: E402
 
 SOURCE = repo("ai.package", "src", "macos", "data", "generate_models.py")
-IDENTIFIERS = shared("core", "text", "data", "identifiers.py")
+IDENTIFIERS = shared("core", "text", "_generated", "identifiers.py")
 
 HF = "https://huggingface.co"
 OLLAMA = "https://ollama.com"
@@ -42,7 +42,7 @@ def stage(root):
     """Copies the generator and the identifiers into the shipped layout."""
     source_root = Path(root) / "src"
     script = source_root / "macos/ai/data/generate_models.py"
-    identifiers = source_root / "common/core/text/data/identifiers.py"
+    identifiers = source_root / "common/core/text/_generated/identifiers.py"
     catalogue = source_root / "common/ai/data"
     for directory in (script.parent, identifiers.parent, catalogue):
         directory.mkdir(parents=True)

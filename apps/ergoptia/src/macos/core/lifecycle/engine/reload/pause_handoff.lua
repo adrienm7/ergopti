@@ -29,10 +29,10 @@ local LOG     = "pause_handoff"
 local Storage = require("core.fs.adapters.storage")
 
 --- Persistent-store key holding the pause the next boot restores.
-local PAUSED_KEY = require("core.text.engine.identifiers").macos_host.reload_pause_setting
+local PAUSED_KEY = require("core.text._generated.identifiers").macos_host.reload_pause_setting
 
 --- Persistent-store key holding the script chords that answer during that pause.
-local CHORDS_KEY = require("core.text.engine.identifiers").macos_host.reload_pause_chords_setting
+local CHORDS_KEY = require("core.text._generated.identifiers").macos_host.reload_pause_chords_setting
 
 
 

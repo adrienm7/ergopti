@@ -25,7 +25,7 @@ local BindingPublication = require("settings.engine.publication.binding_publicat
 local Paths        = require("core.fs.engine.paths")
 local Json         = require("core.text.engine.json")
 local ScriptChords = require("keyboard.engine.layers.script_chords")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 -- The shared catalogue, relative to the shared tree.
 local CATALOGUE_REL_PATH = "shortcuts/data/actions/script_chords.json"

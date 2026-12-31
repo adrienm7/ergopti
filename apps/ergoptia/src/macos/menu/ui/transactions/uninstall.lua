@@ -33,7 +33,7 @@ function M.data_locations(paths, home)
 	if type(home) ~= "string" or home:sub(1, 1) ~= "/" then
 		error("uninstall.data_locations: an absolute HOME is required", 2)
 	end
-	local AppDirs = require("core.fs.engine.app_dirs")
+	local AppDirs = require("core.fs._generated.app_dirs")
 	local root = bare(home)
 	local support = root .. "/" .. AppDirs.macos.support_relative
 	local locations = {

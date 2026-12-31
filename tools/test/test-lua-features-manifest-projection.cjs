@@ -5,7 +5,7 @@
  * MODULE: Shared Lua Features Manifest Loads Each Driver's Own Manifest
  * DESCRIPTION:
  * The macOS and Linux drivers load one shared manifest table
- * (common/settings/engine/features/manifest_data.lua) projected at load by
+ * (common/settings/_generated/manifest_data.lua) projected at load by
  * common/settings/engine/features/manifest.lua, instead of a full generated copy each.
  * This test loads every driver's _generated/features_manifest.lua in a real Lua
  * interpreter and compares the table it returns with the generator's model of

@@ -21,7 +21,7 @@ loadEditorPackage();
 const Emulation = vm.runInThisContext('LayoutSourceEmulation');
 const corpus = (name) =>
 	JSON.parse(fs.readFileSync(shared('tests', 'corpus', 'layouts', 'source', name), 'utf8'));
-const tables = corpus('emulation.json');
+const tables = corpus('_generated/emulation.json');
 const { cases, platforms } = corpus('emulation_vectors.json');
 assert.ok(cases.length > 0 && platforms.length > 0, 'the vectors are present');
 

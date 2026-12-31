@@ -299,7 +299,7 @@ helpers.describe("hotstring settings window: bulk changes and the engine", funct
 		with_store(function(world)
 			helpers.assert_eq(world.send({ action = "set_all_grey" }), true)
 			local grey
-			for _, preset in ipairs(require("core.ui.engine.native_theme_data").hotstring_palette) do
+			for _, preset in ipairs(require("core.ui._generated.native_theme_data").hotstring_palette) do
 				if preset.name == "gray" then grey = preset.hex end
 			end
 			local expected = {}

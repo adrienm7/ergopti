@@ -27,7 +27,7 @@ local PreviewSettings = require("hotstrings.engine.preview_settings")
 local RepeatKey = require("hotstrings.engine.repeat_key")
 local ProgrammableHotstrings = require("hotstrings.ui.menu.programmatic_hotstrings")
 local ProgrammableMenuPolicy = require("menu.engine.programmable_hotstrings")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
@@ -336,7 +336,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
 			return false
 		end
-		return ManifestMenu.check_row("hotstring_scope_checkbox", require("settings.engine.keys").COMMAND.HOTSTRING_SCOPE_ALL_SECTIONS,
+		return ManifestMenu.check_row("hotstring_scope_checkbox", require("settings._generated.keys").COMMAND.HOTSTRING_SCOPE_ALL_SECTIONS,
 			{ hotstring_scope_all_sections = action },
 			{ hotstring_scope_all_on = function() return all_on end })
 	end
@@ -441,10 +441,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			return false
 		end
 		local render_ctx = { commands = {
-			[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = function()
+			[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_ENABLE_ALL] = function()
 				return commit_scope(true)
 			end,
-			[require("settings.engine.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = function()
+			[require("settings._generated.keys").COMMAND.HOTSTRING_CATEGORY_DISABLE_ALL] = function()
 				return commit_scope(false)
 			end,
 		} }
@@ -453,7 +453,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				["hotstring_category_file"] = function()
 					if not category or not category.path then return {} end
 					local source = category.path
-					local row = ManifestMenu.command_row("hotstring_file_commands", require("settings.engine.keys").COMMAND.HOTSTRING_FILE_OPEN,
+					local row = ManifestMenu.command_row("hotstring_file_commands", require("settings._generated.keys").COMMAND.HOTSTRING_FILE_OPEN,
 						{ hotstring_file_open = function() return ctx.on_open_file(source) end },
 						{ hotstring_file_ready = function() return type(ctx.on_open_file) == "function" end })
 					return row and { row } or {}
@@ -480,7 +480,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				tooltip_enabled = function() return type(config.resolve) == "function" and config.resolve(id, nil).show_tooltip == true end,
 				tooltip = function(value) return config.set_personal_metadata(id, nil, "show_tooltip", value) == true end,
 				edit = function() return ctx.webview ~= nil and type(ctx.webview.show) == "function"
-					and ctx.webview.show(require("settings.engine.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW) == true end,
+					and ctx.webview.show(require("settings._generated.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW) == true end,
 				metadata_reason = function() return i18n_safe("menu.hotstrings.personal_metadata_unavailable") end,
 				changed = function() if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end end,
 			})
@@ -889,8 +889,8 @@ local function _manifest_hotstring_rows(ctx, config)
 						end,
 					}, key)
 					if def.custom then
-						local delete_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings.engine.keys").COMMAND.WORD_EXPANDER_DELETE, {
-							[require("settings.engine.keys").COMMAND.WORD_EXPANDER_DELETE] = function()
+						local delete_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings._generated.keys").COMMAND.WORD_EXPANDER_DELETE, {
+							[require("settings._generated.keys").COMMAND.WORD_EXPANDER_DELETE] = function()
 								local saved = snapshot()
 								if Terminators.remove_custom_terminator(key) ~= true then return false end
 								return commit(saved) == true
@@ -945,8 +945,8 @@ local function _manifest_hotstring_rows(ctx, config)
 				end
 				return commit(saved) == true
 			end
-			local add_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings.engine.keys").COMMAND.WORD_EXPANDER_ADD, {
-				[require("settings.engine.keys").COMMAND.WORD_EXPANDER_ADD] = function()
+			local add_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings._generated.keys").COMMAND.WORD_EXPANDER_ADD, {
+				[require("settings._generated.keys").COMMAND.WORD_EXPANDER_ADD] = function()
 					-- Asynchronous: the daemon keeps reading the keyboard, so the
 					-- emulation types the delimiter in the dialog like in any window.
 					return prompt_text_async(
@@ -959,9 +959,9 @@ local function _manifest_hotstring_rows(ctx, config)
 
 			local exp_ctx = {
 				commands = {
-					[require("settings.engine.keys").COMMAND.WORD_EXPANDERS_ENABLE_ALL] = set_all(true),
-					[require("settings.engine.keys").COMMAND.WORD_EXPANDERS_DISABLE_ALL] = set_all(false),
-					[require("settings.engine.keys").COMMAND.WORD_EXPANDERS_RESTORE] = reset_terminators,
+					[require("settings._generated.keys").COMMAND.WORD_EXPANDERS_ENABLE_ALL] = set_all(true),
+					[require("settings._generated.keys").COMMAND.WORD_EXPANDERS_DISABLE_ALL] = set_all(false),
+					[require("settings._generated.keys").COMMAND.WORD_EXPANDERS_RESTORE] = reset_terminators,
 				},
 				state_getters = { ["word_expanders_ready"] = word_expanders_ready },
 			}
@@ -1035,7 +1035,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- The values were all there; only the prompts were missing.
 			if not captions then return {} end
 
-			local settings_row = ManifestMenu.command_row("hotstrings_delays_menu", require("settings.engine.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW, {
+			local settings_row = ManifestMenu.command_row("hotstrings_delays_menu", require("settings._generated.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW, {
 				hotstrings_config_window = function()
 					if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
 						Logger.error(LOG, "No webview manager in the menu context — cannot open the hotstrings settings.")
@@ -1045,7 +1045,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					-- bridge but no page, so this row opened a window reading
 					-- "Error: app 'hotstrings_config' not found" — the settings window
 					-- this whole submenu points at had never once opened on Linux.
-					ctx.webview.show(require("settings.engine.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW)
+					ctx.webview.show(require("settings._generated.keys").COMMAND.HOTSTRINGS_CONFIG_WINDOW)
 				end,
 			}, { hotstrings_config_ready = function() return true end })
 			local sub = ManifestMenu.template_rows("hotstrings_delays_frame", {}, {}, {
@@ -1157,7 +1157,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				disabled_apps = settings.disabled_apps,
 				waiting = require("dictionary.engine.word_owner").waiting(),
 				set_languages = function(list) return dictionary_changed("languages", list) end,
-				set_disabled_apps = function(list) return dictionary_changed(require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
+				set_disabled_apps = function(list) return dictionary_changed(require("settings._generated.keys").LEAF.DISABLED_APPS, list) end,
 			})
 		end,
 		-- « Applications sans hotstrings » (hotstrings.disabled_apps) and « Applications
@@ -1370,10 +1370,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			local function editor_ready()
 				return type(ctx.webview) == "table" and type(ctx.webview.show) == "function"
 			end
-			local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
+			local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings._generated.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
 				{ personal_hotstring_open_editor = function() return ctx.webview.show("hotstring_editor") end },
 				{ personal_hotstring_editor_ready = editor_ready })
-			local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
+			local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings._generated.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
 				{ personal_hotstring_import = function()
 					return require("hotstrings.ui.hotstring_editor.bridge").open_import(ctx.webview)
 				end },
@@ -1404,8 +1404,8 @@ local function _manifest_hotstring_rows(ctx, config)
 
 				for _, name in ipairs(personal and personal.sections_order or {}) do
 					local selected = (current == name)
-					local choice = ManifestMenu.check_row("hotstring_personal_default_choice", require("settings.engine.keys").COMMAND.PERSONAL_DEFAULT_SECTION, {
-						[require("settings.engine.keys").COMMAND.PERSONAL_DEFAULT_SECTION] = function()
+					local choice = ManifestMenu.check_row("hotstring_personal_default_choice", require("settings._generated.keys").COMMAND.PERSONAL_DEFAULT_SECTION, {
+						[require("settings._generated.keys").COMMAND.PERSONAL_DEFAULT_SECTION] = function()
 							return save_editor_pref("default_section", name)
 						end,
 					}, {
@@ -1419,7 +1419,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					choices[#choices + 1] = choice
 				end
 				local sub = ManifestMenu.template_rows("hotstring_personal_default_frame", {
-					[require("settings.engine.keys").COMMAND.PERSONAL_DEFAULT_NONE] = none_action,
+					[require("settings._generated.keys").COMMAND.PERSONAL_DEFAULT_NONE] = none_action,
 				}, {
 					["personal_default_unset"] = function() return current == nil or current == "" end,
 					["personal_default_boundary"] = function() return false end,
@@ -1480,14 +1480,14 @@ local function _manifest_hotstring_rows(ctx, config)
 				end
 			end
 			local controls = ManifestMenu.template_rows("hotstring_personal_controls_frame", {
-				[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = close_action,
+				[require("settings._generated.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = close_action,
 			}, {
 				["personal_open_present"] = function() return false end,
 				["personal_controls_head_boundary"] = function() return false end,
 				["personal_controls_tail_boundary"] = function() return true end,
 				["personal_preferences_present"] = function() return preferences_present end,
 				["personal_controls_ready"] = function() return true end,
-				[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return close_on_add end,
+				[require("settings._generated.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return close_on_add end,
 			}, {
 				["personal_editor"] = function()
 					local rows = {}
@@ -1606,8 +1606,8 @@ local function _manifest_hotstring_rows(ctx, config)
 				-- Offered first because it is the action the extension as a unit
 				-- affords; the per-pack rows below are for the user who wants half.
 				local bulk = ManifestMenu.template_rows("hotstring_extension_bulk_controls", {
-					[require("settings.engine.keys").COMMAND.EXTENSION_ENABLE_ALL] = function() return commit_gates(true) end,
-					[require("settings.engine.keys").COMMAND.EXTENSION_DISABLE_ALL] = function() return commit_gates(false) end,
+					[require("settings._generated.keys").COMMAND.EXTENSION_ENABLE_ALL] = function() return commit_gates(true) end,
+					[require("settings._generated.keys").COMMAND.EXTENSION_DISABLE_ALL] = function() return commit_gates(false) end,
 				}, {}, {})
 
 				for _, name in ipairs(packs) do
@@ -1688,15 +1688,15 @@ local function _manifest_hotstring_rows(ctx, config)
 				return false
 			end
 			local choices = {}
-			local row = ManifestMenu.check_row("preview_magic_control", require("settings.engine.keys").LEAF.PREVIEW_STAR_ENABLED, {
-				[require("settings.engine.keys").LEAF.PREVIEW_STAR_ENABLED] = function()
+			local row = ManifestMenu.check_row("preview_magic_control", require("settings._generated.keys").LEAF.PREVIEW_STAR_ENABLED, {
+				[require("settings._generated.keys").LEAF.PREVIEW_STAR_ENABLED] = function()
 					if not toggle_preview("star") then return false end
 					require("menu.ui.builder.feature_notice").feature(i18n_safe("menu.hotstrings.notify_bubble_star"), PreviewSettings.get("star") == true)
 					if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 					return true
 				end,
 			}, {
-				[require("settings.engine.keys").KEY.HOTSTRINGS_PREVIEW_STAR_ENABLED] = function() return PreviewSettings.get("star") == true end,
+				[require("settings._generated.keys").KEY.HOTSTRINGS_PREVIEW_STAR_ENABLED] = function() return PreviewSettings.get("star") == true end,
 				-- Preserve configuration access while the Linux engine is paused.
 				["preview_magic_ready"] = function() return true end,
 			})
@@ -1723,45 +1723,45 @@ local function _manifest_hotstring_rows(ctx, config)
 			end
 			local presence_rows = choices
 			choices = {}
-			local row = ManifestMenu.check_row("preview_colored_control", require("settings.engine.keys").LEAF.PREVIEW_COLORED_TOOLTIPS, {
-				[require("settings.engine.keys").LEAF.PREVIEW_COLORED_TOOLTIPS] = function()
+			local row = ManifestMenu.check_row("preview_colored_control", require("settings._generated.keys").LEAF.PREVIEW_COLORED_TOOLTIPS, {
+				[require("settings._generated.keys").LEAF.PREVIEW_COLORED_TOOLTIPS] = function()
 					if not toggle_preview("colored") then return false end
 					require("menu.ui.builder.feature_notice").feature(i18n_safe("menu.hotstrings.notify_bubble_colored"), PreviewSettings.get("colored") == true)
 					if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 					return true
 				end,
 			}, {
-				[require("settings.engine.keys").KEY.HOTSTRINGS_PREVIEW_COLORED_TOOLTIPS] = function() return PreviewSettings.get("colored") == true end,
+				[require("settings._generated.keys").KEY.HOTSTRINGS_PREVIEW_COLORED_TOOLTIPS] = function() return PreviewSettings.get("colored") == true end,
 				-- Configuring a preview remains allowed while the Linux engine is paused.
 				["preview_colored_ready"] = function() return true end,
 			})
 			if row then choices[#choices + 1] = row end
 			-- The category symbols, a style switch beside the colors (2026-11-19).
 			local glyph_rows = {}
-			local glyph_row = ManifestMenu.check_row("preview_glyphs_control", require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS, {
-				[require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS] = function()
+			local glyph_row = ManifestMenu.check_row("preview_glyphs_control", require("settings._generated.keys").LEAF.PREVIEW_CATEGORY_GLYPHS, {
+				[require("settings._generated.keys").LEAF.PREVIEW_CATEGORY_GLYPHS] = function()
 					if not toggle_preview("glyphs") then return false end
 					require("menu.ui.builder.feature_notice").feature(i18n_safe("menu.hotstrings.notify_bubble_glyphs"), PreviewSettings.get("glyphs") == true)
 					if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 					return true
 				end,
 			}, {
-				[require("settings.engine.keys").KEY.HOTSTRINGS_PREVIEW_CATEGORY_GLYPHS] = function() return PreviewSettings.get("glyphs") == true end,
+				[require("settings._generated.keys").KEY.HOTSTRINGS_PREVIEW_CATEGORY_GLYPHS] = function() return PreviewSettings.get("glyphs") == true end,
 				-- Configuring a preview remains allowed while the Linux engine is paused.
 				["preview_glyphs_ready"] = function() return true end,
 			})
 			if glyph_row then glyph_rows[#glyph_rows + 1] = glyph_row end
 			-- Whether Orca is told the previews (2026-11-21), its own section.
 			local announce_rows = {}
-			local announce_row = ManifestMenu.check_row("preview_announcements_control", require("settings.engine.keys").LEAF.PREVIEW_ANNOUNCEMENTS, {
-				[require("settings.engine.keys").LEAF.PREVIEW_ANNOUNCEMENTS] = function()
+			local announce_row = ManifestMenu.check_row("preview_announcements_control", require("settings._generated.keys").LEAF.PREVIEW_ANNOUNCEMENTS, {
+				[require("settings._generated.keys").LEAF.PREVIEW_ANNOUNCEMENTS] = function()
 					if not toggle_preview("announce") then return false end
 					require("menu.ui.builder.feature_notice").feature(i18n_safe("menu.hotstrings.notify_bubble_announcements"), PreviewSettings.get("announce") == true)
 					if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 					return true
 				end,
 			}, {
-				[require("settings.engine.keys").KEY.HOTSTRINGS_PREVIEW_ANNOUNCEMENTS] = function() return PreviewSettings.get("announce") == true end,
+				[require("settings._generated.keys").KEY.HOTSTRINGS_PREVIEW_ANNOUNCEMENTS] = function() return PreviewSettings.get("announce") == true end,
 				-- Configuring a preview remains allowed while the Linux engine is paused.
 				["preview_announce_ready"] = function() return true end,
 			})
@@ -1829,7 +1829,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			for key, value in pairs(c) do params_ctx[key] = value end
 			params_ctx.commands = {}
 			for key, value in pairs(c.commands or {}) do params_ctx.commands[key] = value end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.REPEAT_KEY] = function()
+			params_ctx.commands[require("settings._generated.keys").COMMAND.REPEAT_KEY] = function()
 				local committed, noticed = RepeatKey.toggle_with_notice()
 				if committed ~= true then
 					Logger.error(LOG, "Repeat setting could not be saved.")
@@ -1856,7 +1856,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				if committed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 				return committed
 			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.IDLE_RESET] = function(seconds)
+			params_ctx.commands[require("settings._generated.keys").COMMAND.IDLE_RESET] = function(seconds)
 				return word_reset_changed(WordReset.set_idle_seconds(seconds))
 			end
 			--- Commits a typed idle delay once its asynchronous prompt answers.
@@ -1890,17 +1890,17 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.commands[COMMAND.REMINDER_MODE] = function(mode)
 				return word_reset_changed(WordReset.set_reminder_mode(mode))
 			end
-			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_REMINDER_MODE] = WordReset.reminder_mode
-			params_ctx.commands[require("settings.engine.keys").COMMAND.CLICK_RESETS_WORD] = function()
+			params_ctx.state_getters[require("settings._generated.keys").KEY.HOTSTRINGS_REMINDER_MODE] = WordReset.reminder_mode
+			params_ctx.commands[require("settings._generated.keys").COMMAND.CLICK_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_click_resets_word())
 			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.ARROW_RESETS_WORD] = function()
+			params_ctx.commands[require("settings._generated.keys").COMMAND.ARROW_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_arrow_resets_word())
 			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.SHORTCUT_RESETS_WORD] = function()
+			params_ctx.commands[require("settings._generated.keys").COMMAND.SHORTCUT_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_shortcut_resets_word())
 			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.TAP_HOLD_RESETS_WORD] = function()
+			params_ctx.commands[require("settings._generated.keys").COMMAND.TAP_HOLD_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_tap_hold_resets_word())
 			end
 			params_ctx.commands[COMMAND.MAGIC_KEY_SPACE] = function()
@@ -1915,10 +1915,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- The Backspace undo of an expansion: its checkbox and its window, a
 			-- `backspace_restore_window` choice (presets plus a free entry) answered
 			-- like the idle reset's, the shared value schema owning the range.
-			params_ctx.commands[require("settings.engine.keys").COMMAND.BACKSPACE_RESTORE] = function()
+			params_ctx.commands[require("settings._generated.keys").COMMAND.BACKSPACE_RESTORE] = function()
 				return word_reset_changed(WordReset.toggle_backspace_restore_enabled())
 			end
-			params_ctx.commands[require("settings.engine.keys").COMMAND.BACKSPACE_RESTORE_WINDOW] = function(window_ms)
+			params_ctx.commands[require("settings._generated.keys").COMMAND.BACKSPACE_RESTORE_WINDOW] = function(window_ms)
 				return word_reset_changed(WordReset.set_backspace_restore_window_ms(window_ms))
 			end
 			--- Commits a typed Backspace undo window once its prompt answers.
@@ -1946,13 +1946,13 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.state_getters["hotstrings_backspace_restore_enabled"] = function()
 				return WordReset.backspace_restore_enabled()
 			end
-			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS] = function()
+			params_ctx.state_getters[require("settings._generated.keys").KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS] = function()
 				return WordReset.backspace_restore_window_ms()
 			end
-			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_IDLE_RESET_SECONDS] = function()
+			params_ctx.state_getters[require("settings._generated.keys").KEY.HOTSTRINGS_IDLE_RESET_SECONDS] = function()
 				return WordReset.idle_seconds()
 			end
-			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = function()
+			params_ctx.state_getters[require("settings._generated.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = function()
 				return WordReset.cascade_max_arrows()
 			end
 			params_ctx.state_getters["hotstrings_click_resets_word"] = function()
@@ -1986,11 +1986,11 @@ local function _manifest_hotstring_rows(ctx, config)
 	end
 
 	hs_ctx.commands = {
-		[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function() return apply_hotstrings_scope("recommended") end,
-		[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_hotstrings_scope("clear") end,
+		[require("settings._generated.keys").COMMAND.SCOPE_RESTORE] = function() return apply_hotstrings_scope("recommended") end,
+		[require("settings._generated.keys").COMMAND.SCOPE_CLEAR] = function() return apply_hotstrings_scope("clear") end,
 		-- The category switch, the submenu's first row. Every driver registers it:
 		-- no tray can switch a category from the row that opens its submenu.
-		[require("settings.engine.keys").COMMAND.HOTSTRINGS_TOGGLE]      = function()
+		[require("settings._generated.keys").COMMAND.HOTSTRINGS_TOGGLE]      = function()
 			-- The batched writers, not a loop of toggle_group: each toggle_group
 			-- ends in a full load_all(), which re-parses every pack — magickey.toml
 			-- alone is 305 KB — once per category, inside a menu callback.
@@ -2014,22 +2014,22 @@ local function _manifest_hotstring_rows(ctx, config)
 		-- Reloading the catalogue from disk: this driver's own affordance, because
 		-- it is the only one whose hotstrings can change under it without a
 		-- restart. Declared with that reason rather than appended unannounced.
-		[require("settings.engine.keys").COMMAND.HOTSTRINGS_RELOAD]      = function()
+		[require("settings._generated.keys").COMMAND.HOTSTRINGS_RELOAD]      = function()
 			if config.reload then config.reload() end
 		end,
 		-- The quick search over the hotstrings: a search window, so it opens while
 		-- paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
+		[require("settings._generated.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
 			return require("hotstrings.ui.hotstring_palette").open()
 		end,
-		[require("settings.engine.keys").COMMAND.LEARNED_WORDS_OPEN]     = function()
+		[require("settings._generated.keys").COMMAND.LEARNED_WORDS_OPEN]     = function()
 			return require("dictionary.engine.learned_words_window").open()
 		end,
-		[require("settings.engine.keys").COMMAND.GIF_SEARCH_OPEN]        = function()
+		[require("settings._generated.keys").COMMAND.GIF_SEARCH_OPEN]        = function()
 			return require("keyboard.engine.gifs.window").open()
 		end,
 		-- « Leave my text alone »: the daemon's listener redraws the menu.
-		[require("settings.engine.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
+		[require("settings._generated.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
 			require("hotstrings.engine.matcher.quiet_typing").toggle()
 			return true
 		end,

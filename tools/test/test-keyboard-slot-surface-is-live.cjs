@@ -42,7 +42,7 @@ const path = require('path');
 const MAC = repoAbs('ergoptia.macos');
 const MODULE_REL = 'shortcuts/engine/keyboard_shortcuts.lua';
 const FACADE_REL = 'shortcuts/engine/init.lua';
-const MANIFEST = repoAbs('ergoptia.shared', 'menu/data/menu_manifest.json');
+const MANIFEST = repoAbs('ergoptia.shared', 'menu/_generated/menu_manifest.json');
 const MENU_ENTRY_ID = 'keyboard_slots';
 
 const errors = [];

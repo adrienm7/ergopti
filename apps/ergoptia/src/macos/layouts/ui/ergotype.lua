@@ -32,7 +32,7 @@ local ManagerBridge = require("layouts.engine.manager_bridge")
 local LOG = "ergotype"
 -- The page's id in apps.manifest.json, which names its folder under common/ui;
 -- the page posts to the bridge named after it.
-local APP_ID = require("core.ui.engine.window_titles").APP.ERGOTYPE
+local APP_ID = require("core.ui._generated.window_titles").APP.ERGOTYPE
 local BRIDGE = APP_ID .. "_bridge"
 
 -- The open window and its message channel; nil while closed.

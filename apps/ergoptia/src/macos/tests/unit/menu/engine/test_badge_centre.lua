@@ -20,9 +20,9 @@ local Json = require("core.text.engine.json")
 
 -- The application's names and folders come from the products manifest (the
 -- generated app_dirs and repo_paths), so a rename needs no edit here.
-local AppDirs = require("core.fs.engine.app_dirs")
-local STEM = require("core.text.engine.repo_paths").products["app.file_stem"]
-local SLUG = require("core.text.engine.repo_paths").products["app.slug"]
+local AppDirs = require("core.fs._generated.app_dirs")
+local STEM = require("core.text._generated.repo_paths").products["app.file_stem"]
+local SLUG = require("core.text._generated.repo_paths").products["app.slug"]
 
 --- Fills a test text's {LOGS}, {CACHE}, {SUPPORT}, {CONFIG} (the macOS
 --- folders), {STEM} and {SLUG} with the application's names.

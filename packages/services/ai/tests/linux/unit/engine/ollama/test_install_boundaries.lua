@@ -15,7 +15,7 @@ local Phase = helpers.load_module("ai.engine.ollama.install_phase")
 local Admission = helpers.load_module("ai.engine.ollama.install_admission")
 local Resolver = helpers.load_module_with_dependency("ai.engine.ollama.install_resolver", "luv", false)
 local fixture = helpers.load_module("tests.support.ai.ollama_archive_fixture")
-local Json, AppDirs = require("core.text.engine.json"), require("core.fs.engine.app_dirs")
+local Json, AppDirs = require("core.text.engine.json"), require("core.fs._generated.app_dirs")
 local source = assert(io.open(assert(require("core.fs.engine.paths").shared("ai/data/ollama_release.json")), "rb"))
 local release_text = assert(source:read("*a")); assert(source:close())
 local function release() return assert(Json.decode_lossless(release_text)) end

@@ -410,7 +410,7 @@ local function with_magic_frame(language, stored, mode, body)
 			return true
 		end
 		local renderer = assert(require("menu.engine.renderer").new({ platform = "linux", json_decode = json.decode,
-			manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 			i18n = native_i18n, logger = { error = function() end, warn = function() end } }))
 		root = renderer.get_root(); frame = root.hotstrings_magic_trigger_frame; first_i18n = frame and frame[1].i18n
 		local template = renderer.template_rows

@@ -38,7 +38,7 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 end
 assert(uv.fs_mkdir(root .. "/config", 448))
 -- The application's XDG folder, as the driver resolves it.
-local app_folder = require("core.fs.engine.app_dirs").linux.folder_name
+local app_folder = require("core.fs._generated.app_dirs").linux.folder_name
 assert(uv.fs_mkdir(root .. "/config/" .. app_folder, 448))
 write(root .. "/config/" .. app_folder .. "/config.toml", "[metrics]\nenabled = true\n")
 

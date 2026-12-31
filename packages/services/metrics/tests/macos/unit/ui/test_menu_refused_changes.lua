@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local with_menu = require("tests.support.metrics.metrics_menu_fixture")
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 --- Records the errors the menu logs, with the source each names.
 local function errors_of()

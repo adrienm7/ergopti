@@ -42,13 +42,13 @@ const XDG = products.name('app', 'folder');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
-const GENERATED_LUA = path.join(SHARED, 'core', 'fs', 'engine', 'app_dirs.lua');
+const GENERATED_LUA = path.join(SHARED, 'core', 'fs', '_generated', 'app_dirs.lua');
 const GENERATED_SWIFT = repoPaths.abs(
 	'ergoptia.macos',
 	'launcher',
 	'Sources',
 	'ErgoptiPlus',
-	'AppDirs.generated.swift'
+	'_generated/AppDirs.generated.swift'
 );
 const GENERATED_AHK = repoPaths.abs('ergoptia.windows', '_generated', 'app_dirs.ahk');
 

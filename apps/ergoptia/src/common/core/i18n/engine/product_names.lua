@@ -15,7 +15,7 @@
 
 local M = {}
 
-local NAMES = require("core.text.engine.identifiers").product_names
+local NAMES = require("core.text._generated.identifiers").product_names
 
 -- {@name}: the « @ » keeps it apart from the runtime {name} and {1} slots.
 local PATTERN = "{@([%l][%w_]*)}"

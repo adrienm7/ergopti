@@ -17,7 +17,7 @@ local Fakes = require("tests.fakes")
 local ProfilesFixture = require("tests.support.ai.profiles_fixture")
 local Json = require("core.text.engine.json")
 local PreferencesFixture = require("tests.support.ai.preferences_fixture")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 -- The key the user stored for Cerebras
 M.ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
@@ -142,7 +142,7 @@ function M.run(opts, body)
 					world.model_offers[#world.model_offers + 1] = { command = command }
 					if type(opts.on_model_confirm) == "function" then opts.on_model_confirm(world) end
 					return opts.download_choice == true, "", opts.download_choice == true and nil or "command exited with status 1",
-						opts.download_choice == true and nil or require("diagnostics.engine.adapter_errors").COMMAND_EXITED_NONZERO,
+						opts.download_choice == true and nil or require("diagnostics._generated.adapter_errors").COMMAND_EXITED_NONZERO,
 						opts.download_choice == true and nil or 1
 				end,
 			}

@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Sources: apps/ergoptia/src/common/settings/data/config_schema/config.schema.json
-//          apps/ergoptia/src/common/menu/data/menu_manifest.json
+//          apps/ergoptia/src/common/menu/_generated/menu_manifest.json
 // Run: npm run codegen:config-keys
 // ==========================================
 

@@ -1,7 +1,7 @@
 --- common/metrics/engine/capture/physical_configuration_observation.lua
 
 --- Bounded configuration receipts only; native context and capture are separate owners.
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local M = {}
 
 --- Shared numeric values must be finite and integral on both Lua54 and LuaJIT.

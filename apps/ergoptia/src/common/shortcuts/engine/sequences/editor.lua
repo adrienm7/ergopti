@@ -26,7 +26,7 @@ local Config = require("shortcuts.engine.sequences.config")
 local EditorSession = require("core.ui.engine.editor_session")
 local Engine = require("shortcuts.engine.sequences.engine")
 local Grammar = require("shortcuts.engine.sequences.grammar")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local ValueCheck = require("settings.engine.value_check")
 
 local M = {}

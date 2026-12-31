@@ -9,7 +9,7 @@ local Transaction = require("settings.engine.scope.transaction")
 local FencedTransaction = require("settings.engine.scope.fenced_transaction")
 local Codec = require("core.text.engine.toml_codec")
 local Logger = require("core.logger.engine.shim")
-local KEY = require("settings.engine.keys").KEY
+local KEY = require("settings._generated.keys").KEY
 local LOG = "metrics.engine.scope"
 local _owner, _sequence = nil, 0
 require("settings.engine.scope.registry").register("metrics_scope", function() return _owner ~= nil and _owner.pending() == true end)

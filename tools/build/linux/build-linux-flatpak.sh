@@ -98,7 +98,7 @@ IFS= read -r -d '' PROJECT_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../../.." &
 SHARED_RELATIVE="$P_ERGOPTIA_SHARED"
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
 # shellcheck source=/dev/null
-. "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+. "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/text/_generated/identifiers.sh"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-$PROJECT_ROOT/build/linux}"
 case "$BUILD_DIR" in

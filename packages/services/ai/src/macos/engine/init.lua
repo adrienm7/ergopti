@@ -25,7 +25,7 @@ local TimerScheduler = require("core.events.timer_scheduler")
 local Storage = require("core.fs.adapters.storage")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local LOG = "llm.core"
 

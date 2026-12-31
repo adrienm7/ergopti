@@ -20,7 +20,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local HOME = "/home/jdoe"
 local ERRORS_FILE = HOME .. "/.local/state/" .. FOLDER .. "/logs/Ergoptia_errors_2026-09-24.log"

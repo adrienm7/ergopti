@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Harness = require("tests.support.keyboard.runtime_ports_harness")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local MODULE = "keyboard.adapters.runtime.vhid_update"
 local FILE = "driver-1.pkg"

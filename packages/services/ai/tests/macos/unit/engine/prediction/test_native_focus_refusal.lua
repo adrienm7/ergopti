@@ -14,7 +14,7 @@ local OWNED = {
 	"platform.focus.secure_field_detector",
 	"core.fs.adapters.storage",
 	"core.events.timer_scheduler",
-	"core.fs.engine.app_dirs",
+	"core.fs._generated.app_dirs",
 	"core.lifecycle.engine.compat.utf8",
 	"diagnostics.engine.operation_reporter",
 	"diagnostics.engine.reports.redact",

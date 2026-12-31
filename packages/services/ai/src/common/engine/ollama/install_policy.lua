@@ -8,7 +8,7 @@
 --- admission, consent and process lifecycle remain driver-owned capabilities.
 --- ==============================================================================
 
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 local M = {}
 local ASSETS = {
 	linux = { x86_64 = "linux-amd64", amd64 = "linux-amd64", aarch64 = "linux-arm64", arm64 = "linux-arm64" },

@@ -57,7 +57,7 @@ def published_folder(source):
         len(re.findall(r"(?m)^(?:local[ \t]+)?PUBLISHED_MACOS\s*=", source)) != 1
     ):
         raise ValueError("The published folder needs one named authority")
-    paths = Path(__file__).resolve().parents[4] / "common/core/text/engine/repo_paths.lua"
+    paths = Path(__file__).resolve().parents[4] / "common/core/text/_generated/repo_paths.lua"
     values = list(
         re.finditer(r"(?m)^\tpublished_macos = (?=\")", paths.read_text(encoding="utf-8"))
     )

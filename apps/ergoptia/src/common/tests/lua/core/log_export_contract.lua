@@ -42,7 +42,7 @@ return function(helpers, json, shared_root)
 
 		helpers.it("never selects a retired topical file or a user file", function()
 			local names = { "notes.txt" }
-			for _, name in ipairs(require("core.fs.engine.app_dirs").files.retired_topical_logs) do
+			for _, name in ipairs(require("core.fs._generated.app_dirs").files.retired_topical_logs) do
 				names[#names + 1] = name
 			end
 			local selected = Export.select({ platform = "linux", today = "2026-11-25", logs = names,

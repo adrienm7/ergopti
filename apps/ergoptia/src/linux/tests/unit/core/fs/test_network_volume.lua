@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 local Volume = require("core.fs.engine.network_volume")
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local MOUNTINFO = table.concat({
 	"22 1 8:2 / / rw,relatime shared:1 - ext4 /dev/sda2 rw",

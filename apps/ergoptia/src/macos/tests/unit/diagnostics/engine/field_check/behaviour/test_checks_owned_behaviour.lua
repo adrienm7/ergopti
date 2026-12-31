@@ -32,10 +32,10 @@ local function owned_ports(readiness, capture_loaded)
 end
 
 helpers.describe("field checks: owned runtime facts", function()
-	local Identifiers = require("core.text.engine.identifiers")
+	local Identifiers = require("core.text._generated.identifiers")
 	local core = Identifiers.service_labels.macos_core
 	local vhid = Identifiers.service_labels.macos_virtual_hid
-	local system = require("core.fs.engine.app_dirs").owned_runtime.macos_system_folder_name
+	local system = require("core.fs._generated.app_dirs").owned_runtime.macos_system_folder_name
 
 	helpers.it("records a bare Mac in order with its exact commands", function()
 		local ports, world = owned_ports({ unpinned = 2, source = true, helper_present = false, active = 0 }, false)

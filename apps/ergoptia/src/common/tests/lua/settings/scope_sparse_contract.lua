@@ -4,7 +4,7 @@
 return function(helpers)
 	local manifest = require("_generated.features_manifest")
 	local defaults = require("settings.engine.publication.defaults").new(manifest)
-	local Keys = require("settings.engine.keys").KEY
+	local Keys = require("settings._generated.keys").KEY
 	local function rows(scope, mode, owned)
 		local indexed = {}
 		for _, operation in ipairs(defaults.scope_operations(scope, mode, owned)) do

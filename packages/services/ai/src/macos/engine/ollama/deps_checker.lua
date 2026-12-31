@@ -41,7 +41,7 @@ local PythonInterpreter = require("ai.adapters.python_interpreter")
 local ExitSignal = require("ai.engine.bootstrap.exit_signal")
 local DevSource = require("core.lifecycle.engine.dev_source")
 local InstallErrorMessages = require("ai.engine.ollama.install_error_messages")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local LOG = "ollama_deps"
 
@@ -161,7 +161,7 @@ local _pause_controller = BootstrapPauseOwner.new({
 local function resolve_project_root()
 	local source = debug.getinfo(1, "S").source
 	source = source:sub(1, 1) == "@" and source:sub(2) or source
-	local root = source:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+	local root = source:match("^(.*)/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"]
 		.. "/ai/engine/ollama/deps_checker%.lua$")
 	if root and root ~= "" and hs.fs.attributes(root, "mode") then
 		return root

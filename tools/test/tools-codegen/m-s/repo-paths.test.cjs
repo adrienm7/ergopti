@@ -23,7 +23,7 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-repo-paths.cjs
 const OUT = {
 	python: 'kit/lib/_generated/repo_paths.py',
 	shell: 'kit/lib/_generated/paths.env',
-	lua: 'app/shared/core/text/engine/repo_paths.lua',
+	lua: 'app/shared/core/text/_generated/repo_paths.lua',
 	lua_root: 'manifest/_generated/paths.lua',
 	shell_root: 'manifest/_generated/paths.env',
 	ahk: 'app/win/_generated/repo_paths.ahk',
@@ -185,7 +185,7 @@ test('the Lua table holds the manifest, the ids and the products', (t) => {
 		/^\tpublished_macos = "first\/app\/mac",$/m,
 		'the first folder the root of the macOS driver ever had'
 	);
-	const shared = '--- shared/core/text/engine/repo_paths.lua\n';
+	const shared = '--- shared/core/text/_generated/repo_paths.lua\n';
 	assert.ok(box.read(OUT.lua).startsWith(shared));
 	assert.equal(
 		box.read(OUT.lua_root),

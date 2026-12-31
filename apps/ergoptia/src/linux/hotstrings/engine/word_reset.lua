@@ -66,7 +66,7 @@ local Monotonic = require("core.logger.engine.monotonic")
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")
 local Reminder = require("hotstrings.engine.matcher.reminder")
 local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
 local LOG = "hotstrings.word_reset"

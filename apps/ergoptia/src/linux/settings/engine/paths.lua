@@ -39,7 +39,7 @@
 
 local M = {}
 
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local NativePath = require("core.fs.engine.native_path")
 local SystemCommands = require("core.process.engine.system_commands")
 

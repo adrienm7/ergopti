@@ -82,7 +82,7 @@ helpers.describe("installer tool output", function()
 	helpers.it("(review-quiet-bytecode) keeps the bytecode compiler's messages to itself", function()
 		local root = os.tmpname()
 		os.remove(root)
-		local compiler = root .. "/" .. require("core.text.engine.identifiers").bytecode_package.compiler
+		local compiler = root .. "/" .. require("core.text._generated.identifiers").bytecode_package.compiler
 		assert(os.execute("mkdir -p '" .. compiler:match("^(.*)/") .. "'"))
 		local file = assert(io.open(compiler, "w"))
 		file:write("io.write('compiling\\n'); io.stderr:write('warning\\n')\n")

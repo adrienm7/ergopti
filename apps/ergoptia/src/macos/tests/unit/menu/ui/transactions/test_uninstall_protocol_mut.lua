@@ -24,8 +24,8 @@ local FAILED = "alert|T:menu.global.uninstall|T:dialog.uninstall.failed|T:button
 
 --- Calls back with the folder names of a made-up application.
 local function with_app_dirs(callback)
-	return helpers.with_fresh_modules({ "core.fs.engine.app_dirs" }, function()
-		package.loaded["core.fs.engine.app_dirs"] = APP_DIRS
+	return helpers.with_fresh_modules({ "core.fs._generated.app_dirs" }, function()
+		package.loaded["core.fs._generated.app_dirs"] = APP_DIRS
 		return callback()
 	end)
 end

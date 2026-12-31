@@ -60,7 +60,7 @@ _TMLE_UnreadableFile() {
 	Saved := _SharedDir
 	Dir := A_Temp . "\menu_tmle_" . A_TickCount
 	DirCreate(Dir . "\menu\data")
-	File := Dir . "\menu\data\menu_manifest.json"
+	File := Dir . "\menu\_generated\menu_manifest.json"
 	try {
 		_SharedDir := Dir
 		Lines := _TMLE_Logged(false, _MM_GetManifestRoot)

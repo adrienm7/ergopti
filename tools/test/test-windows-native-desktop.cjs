@@ -123,7 +123,7 @@ function checkNativeEntry(source) {
 	}
 	assert.deepEqual(code.match(/^#Include (?:unit|support)\/.*$/gm), [
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
-		'#Include support/key_combinations_test.ahk'
+		'#Include support/_generated/key_combinations_test.ahk'
 	]);
 	assert.doesNotMatch(code, /#Include .*run_all\.ahk|#Include .*Ergoptia\.ahk/);
 	assert.match(code, /Arguments\[1\] != "--interactive"/);
@@ -145,7 +145,10 @@ for (const [before, after] of [
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
 		'#Include unit/diagnostics/adapters/test_console_window.ahk\n#Include unit/core/text/toml/test_numeric_strings.ahk'
 	],
-	['#Include support/key_combinations_test.ahk', '#Include unit/missing_key_combinations.ahk'],
+	[
+		'#Include support/_generated/key_combinations_test.ahk',
+		'#Include unit/missing_key_combinations.ahk'
+	],
 	['Arguments[3] != "todo91-altgr-suffix"', 'false'],
 	['global _AHK_INTERACTIVE := true', 'global _AHK_INTERACTIVE := false'],
 	['RunTests()', 'ExitApp(0)']

@@ -20,7 +20,7 @@ _TMLX_WithFolder(Body) {
 	DirCreate(Dir . "\menu\data")
 	try {
 		_SharedDir := Dir
-		_TMLB_WithRoot(false, () => Body.Call(Dir . "\menu\data\menu_manifest.json"))
+		_TMLB_WithRoot(false, () => Body.Call(Dir . "\menu\_generated\menu_manifest.json"))
 	} finally {
 		_SharedDir := Saved
 		DirDelete(Dir, true)

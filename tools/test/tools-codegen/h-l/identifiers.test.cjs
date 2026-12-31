@@ -25,11 +25,11 @@ const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-identifiers.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${SHARED}/core/text/data/identifiers.json`;
 const OUT = {
-	lua: `${SHARED}/core/text/engine/identifiers.lua`,
+	lua: `${SHARED}/core/text/_generated/identifiers.lua`,
 	js: `${SHARED}/ui/_generated/identifiers.js`,
-	sh: `${SHARED}/core/text/data/identifiers.sh`,
-	py: `${SHARED}/core/text/data/identifiers.py`,
-	swift: `${repoPath('{ergoptia.macos}')}/launcher/Sources/${MANIFEST.products.app.former[0].file_stem}/Identifiers.generated.swift`,
+	sh: `${SHARED}/core/text/_generated/identifiers.sh`,
+	py: `${SHARED}/core/text/_generated/identifiers.py`,
+	swift: `${repoPath('{ergoptia.macos}')}/launcher/Sources/${MANIFEST.products.app.former[0].file_stem}/_generated/Identifiers.generated.swift`,
 	ahk: `${repoPath('{ergoptia.windows}')}/_generated/identifiers.ahk`
 };
 

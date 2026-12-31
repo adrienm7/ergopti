@@ -308,7 +308,7 @@ return function(helpers)
 	--- the master flag, the lone modifier tap window and the one-shot timeout. Its runtime marker follows the preset
 	--- candidate's master flag.
 	local function preset_fixture(preset_source)
-		local KEY = require("settings.engine.keys").KEY
+		local KEY = require("settings._generated.keys").KEY
 		local options, files, writes, runtime, controls, original = fixture()
 		files.taps = preset_source
 		options.presets = { tap_hold = {

@@ -27,7 +27,7 @@ end
 helpers.describe("tray icon resolution", function()
 
 	local active = "/root/tray/data/ergopti_tray.png"
-	local paused = "/root/tray/data/ergopti_tray_paused.png"
+	local paused = "/root/tray/_generated/ergopti_tray_paused.png"
 
 	helpers.it("answers the running icon and closes it", function()
 		with_files({ [active] = true, [paused] = true }, function(opened, closed)
@@ -83,6 +83,6 @@ helpers.describe("tray icon resolution", function()
 		local shared = require("core.fs.engine.paths").shared
 		local root = shared("tray/data/ergopti_tray.png"):gsub("/tray/data/ergopti_tray%.png$", "")
 		helpers.assert_eq(Protocol.resolve_tray_icon(root, false), root .. "/tray/data/ergopti_tray.png")
-		helpers.assert_eq(Protocol.resolve_tray_icon(root, true), root .. "/tray/data/ergopti_tray_paused.png")
+		helpers.assert_eq(Protocol.resolve_tray_icon(root, true), root .. "/tray/_generated/ergopti_tray_paused.png")
 	end)
 end)

@@ -1,6 +1,6 @@
 ﻿; _generated/config_keys.ahk
 ; AUTO-GENERATED from common/settings/data/config_schema/config.schema.json and
-; common/menu/data/menu_manifest.json.
+; common/menu/_generated/menu_manifest.json.
 ; DO NOT EDIT BY HAND — run `npm run codegen:config-keys` to refresh.
 #Requires AutoHotkey v2.0
 

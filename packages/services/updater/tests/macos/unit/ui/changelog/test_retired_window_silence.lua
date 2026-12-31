@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local probe = require("tests.support.changelog_probe")
 local with_probe = probe.with_probe
 
-local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP = require("core.text._generated.repo_paths").products["app.file_stem"]
 
 --- Opens a listed window whose download waits for the case to finish it.
 local function downloading(body)

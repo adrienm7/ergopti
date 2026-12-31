@@ -97,7 +97,7 @@ REPO_ROOT="${REPO_ROOT%.}"
 # identifiers: a missing file stops it here.
 set -e
 # shellcheck source=/dev/null
-. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/_generated/identifiers.sh"
 # shellcheck source=field-report-git.sh
 . "$REPO_ROOT/${P_TOOLS}/dev/field-report/field-report-git.sh"
 # shellcheck source=linux-field-shell-checks.sh
@@ -220,13 +220,13 @@ report_field_checks() {
 }
 
 # Prints the logs folder the driver resolves and the log file names of
-# common/core/fs/engine/app_dirs.lua, one per line: folder, unified prefix, errors prefix,
+# common/core/fs/_generated/app_dirs.lua, one per line: folder, unified prefix, errors prefix,
 # extension, bootstrap log, crash reports folder, personal hotstrings file and
 # the Metrics database the guided steps count rows in.
 driver_log_layout() {
 	LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$SHARED_LUA/?.lua;$SHARED_LUA/?/init.lua;;" \
 		luajit -e '
-			local dirs, files = require("core.fs.engine.app_dirs"), require("core.fs.engine.app_dirs").files
+			local dirs, files = require("core.fs._generated.app_dirs"), require("core.fs._generated.app_dirs").files
 			print(require("settings.engine.paths").get_logs_dir())
 			print(files.unified_prefix); print(files.errors_prefix); print(files.extension)
 			print(files.bootstrap_log); print(dirs.crash_reports_dir)

@@ -8,7 +8,7 @@
 --- registered one.
 --- ==============================================================================
 
-local COMMAND = require("settings.engine.keys").COMMAND
+local COMMAND = require("settings._generated.keys").COMMAND
 
 return {
 	about_changelog = "changelog",

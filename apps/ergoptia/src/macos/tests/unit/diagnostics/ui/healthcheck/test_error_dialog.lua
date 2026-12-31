@@ -21,7 +21,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local HOME = "/Users/jdoe"
 local ERRORS_FILE = HOME .. "/" .. AppDirs.macos.relative .. "/Ergoptia_errors_2026-09-24.log"

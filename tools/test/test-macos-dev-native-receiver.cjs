@@ -25,7 +25,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const RECEIVER = repoPath('{ergoptia.macos}/core/network/adapters/native_http.py');
-const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.py');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/_generated/identifiers.py');
 const DEV = JSON.parse(
 	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 ).dev_source;

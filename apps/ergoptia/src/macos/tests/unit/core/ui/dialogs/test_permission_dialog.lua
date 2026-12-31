@@ -19,7 +19,7 @@ local Json = require("core.text.engine.json")
 
 local ACCESSIBILITY_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
 -- The runtime the process reports, and the app the steps name and quote.
-local RUNTIME_PATH = "/Applications/Ergoptia.app/Contents/Frameworks/" .. require("core.text.engine.identifiers").app.engine_bundle
+local RUNTIME_PATH = "/Applications/Ergoptia.app/Contents/Frameworks/" .. require("core.text._generated.identifiers").app.engine_bundle
 local BUNDLE_PATH = "/Applications/Ergoptia.app"
 local COPIES = { "/Users/me/ergopti/build/macos/Ergoptia.app" }
 

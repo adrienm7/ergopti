@@ -11,7 +11,7 @@
 local M = {}
 
 local Native = require("luv")
-local Paths = require("core.text.engine.repo_paths")
+local Paths = require("core.text._generated.repo_paths")
 local RunnerRoots = require("tests.lua.module_roots.runner")
 
 -- Mounted in the shared tree by the actions package, without a dependency.

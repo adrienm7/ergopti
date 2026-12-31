@@ -13,7 +13,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local Transaction = require("settings.engine.scope.transaction")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 --- Builds one recoverable gesture transaction with a unique backup destination.
 --- @param options table Path, backup_path, files and gestures owner.

@@ -37,7 +37,7 @@ function M.run(script, stubs)
 	fh:close()
 	-- install/launch.sh creates the session lock folder the serialized toggles
 	-- flock in; the test provides it rather than depending on the host's home.
-	local session = os.execute("mkdir '" .. dir .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "'")
+	local session = os.execute("mkdir '" .. dir .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name .. "'")
 	helpers.assert_true(session == true or session == 0, "the session lock folder must be created")
 	os.execute("PATH='" .. dir .. ":/usr/bin:/bin' STUBS='" .. dir .. "' XDG_RUNTIME_DIR='" .. dir
 		.. "' sh '" .. script_file .. "' </dev/null >/dev/null 2>&1")

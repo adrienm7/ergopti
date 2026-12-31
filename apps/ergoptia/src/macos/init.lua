@@ -245,7 +245,7 @@ Storage.set(HS_BOOT_READY_SETTING_KEY, false)
 -- (logger parity audit LOG-01; this block used to accept four names and boot at
 -- DEBUG otherwise).
 do
-	local Keys = require("settings.engine.keys")
+	local Keys = require("settings._generated.keys")
 	local entry = require("menu.engine.manifest_reader").find_entry_by_path(Keys.KEY.SCRIPT_LOG_LEVEL)
 	Logger.apply_level_setting(Storage.get(Keys.LEAF.LOG_LEVEL), entry)
 end
@@ -455,7 +455,7 @@ local ManifestReader     = require("menu.engine.manifest_reader")
 -- trap as project-lua-closure-before-local-nil-global.
 locale_mod.set_display_provider(function(text, key)
 	local trigger = keymap.get_trigger_char and keymap.get_trigger_char()
-		or ManifestReader.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_TRIGGER_CHAR)
+		or ManifestReader.default_for(require("settings._generated.keys").KEY.HOTSTRINGS_TRIGGER_CHAR)
 	return require("hotstrings.engine.magic_key_display").display_text(text, trigger, key)
 end)
 -- Expose keymap in the global table so the Hammerspoon console can call
@@ -611,7 +611,7 @@ local TOML_CACHE_DIR = nil
 do
 	local home = os.getenv("HOME")
 	if type(home) == "string" and home ~= "" then
-		TOML_CACHE_DIR = home .. "/" .. require("core.fs.engine.app_dirs").macos.cache_relative .. "/toml_hotstrings"
+		TOML_CACHE_DIR = home .. "/" .. require("core.fs._generated.app_dirs").macos.cache_relative .. "/toml_hotstrings"
 	end
 end
 do
@@ -1477,7 +1477,7 @@ do
 	local home = os.getenv("HOME")
 	local registry_loader = nil
 	if type(home) == "string" and home ~= "" then
-		RegistryCache.init({ cache_path = home .. "/" .. require("core.fs.engine.app_dirs").macos.cache_relative
+		RegistryCache.init({ cache_path = home .. "/" .. require("core.fs._generated.app_dirs").macos.cache_relative
 			.. "/config_registry/migrations.cache" })
 		registry_loader = RegistryCache.load_registry
 	else
@@ -1805,7 +1805,7 @@ config_overrides.apply(config_paths.get("ConfigTomlPath"))
 local Preferences = require("settings.engine.preferences.preferences")
 local ok_core_llm, core_llm = pcall(require, "ai.engine")
 local boot_saved_prefs = Preferences.load(config_paths.get("ConfigTomlPath"))
-local boot_llm_enabled = config_overrides.read_native_value(require("settings.engine.keys").KEY.LLM_ENABLED)
+local boot_llm_enabled = config_overrides.read_native_value(require("settings._generated.keys").KEY.LLM_ENABLED)
 if boot_llm_enabled == nil then
 	if type(boot_saved_prefs.llm_enabled) == "boolean" then
 		boot_llm_enabled = boot_saved_prefs.llm_enabled
@@ -1892,7 +1892,7 @@ Boot.stage("LLM backend bootstrap")
 -- otherwise be written but never consumed. Re-derive and apply it here so the
 -- documented expert override actually takes effect on a reload.
 do
-	local Keys = require("settings.engine.keys")
+	local Keys = require("settings._generated.keys")
 	local entry = require("menu.engine.manifest_reader").find_entry_by_path(Keys.KEY.SCRIPT_LOG_LEVEL)
 	Logger.apply_level_setting(Storage.get(Keys.LEAF.LOG_LEVEL), entry)
 end
@@ -2128,7 +2128,7 @@ end
 -- Magic key (the hotstring trigger character) defaults here; a user's custom
 -- value and per-section enabled states are restored from config.toml by
 -- menu_state during menu start (the v2 config is TOML, not the legacy config.json).
-local magic_key = ManifestReader.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_TRIGGER_CHAR)
+local magic_key = ManifestReader.default_for(require("settings._generated.keys").KEY.HOTSTRINGS_TRIGGER_CHAR)
 
 -- Pass the trigger char to keymap before loading files so magic-key hotstrings
 -- register against the right character.
@@ -2533,7 +2533,7 @@ if ok_karabiner then
 	-- the one the next deploy writes. An unreadable file refuses the deploy instead
 	-- of guessing a product.
 	do
-		local virtual_keyboard_default = require("menu.engine.manifest_reader").default_for(require("settings.engine.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD)
+		local virtual_keyboard_default = require("menu.engine.manifest_reader").default_for(require("settings._generated.keys").KEY.LAYOUT_VIRTUAL_KEYBOARD)
 		local registered = type(karabiner) == "table" and karabiner.set_virtual_keyboard_source(function()
 			-- Read-only: a retired key an older release left is warned and ignored, never a refusal.
 			local flat, _, reason, key_path = Preferences.current_view(config_paths.get("ConfigTomlPath"), true)
@@ -2849,7 +2849,7 @@ require("core.lifecycle.engine.driver_control").start({
 -- for a folder of this user holding the declaration); otherwise a packaged
 -- runtime never even loads the module.
 local field_run_root = require("core.lifecycle.engine.dev_source").is_active() and require("core.lifecycle.engine.dev_source").root()
-	or os.getenv(require("core.text.engine.identifiers").field_report.environment)
+	or os.getenv(require("core.text._generated.identifiers").field_report.environment)
 if type(field_run_root) == "string" and field_run_root ~= "" then
 	require("diagnostics.engine.field_run.field_run").start({
 		root = field_run_root,

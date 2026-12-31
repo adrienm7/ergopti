@@ -28,8 +28,8 @@
 ---    keeps the text route, still typed, simply not bindable (M.held_admissible).
 --- ==============================================================================
 
-local ManifestData = require("settings.engine.features.manifest_data")
-local ConfigKeys = require("settings.engine.keys")
+local ManifestData = require("settings._generated.manifest_data")
+local ConfigKeys = require("settings._generated.keys")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local TextUtils = require("core.text.engine.utils_core")
 local Logger = require("core.logger.engine.shim")

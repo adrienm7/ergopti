@@ -654,7 +654,7 @@ local function fixed_parent_native_cohort(body)
 			local invoked, result = xpcall(function()
 				assert(translator.scope_apply(owner, receipt, "en"))
 				local renderer = assert(require("menu.engine.renderer").new({platform = "hs",
-					manifest_path = function() return require("core.fs.engine.paths").shared("menu/data/menu_manifest.json") end,
+					manifest_path = function() return require("core.fs.engine.paths").shared("menu/_generated/menu_manifest.json") end,
 					json_decode = require("core.text.engine.json").decode, i18n = translator, logger = require("core.logger.engine.logger")}))
 				package.loaded["menu.engine.manifest_menu"] = renderer
 				return body(renderer, translator)

@@ -56,7 +56,7 @@ local _last_win_time        = 0
 -- cannot be one driver's private variable — the Linux driver had no such filter
 -- at all precisely because this list was never shared.
 local PrivateWindow = require("metrics.engine.view.private_window")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local function get_private_keywords()
 	local localized = i18n.get("keystats.category_private")

@@ -20,7 +20,7 @@
 local helpers = require("tests.helpers")
 
 -- The application folder under every XDG base, from the shared registry.
-local FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 local json = require("core.text.engine.json")
 local toml_codec = require("core.text.engine.toml_codec")
 local Layers = require("layouts.engine.layers.layers")

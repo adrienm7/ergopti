@@ -27,9 +27,9 @@
 ---    takes its manifest spelling, as Windows' loader admits it (CFX-001).
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local ConfigOutdated = require("settings.engine.migration.outdated")
-local ManifestData = require("settings.engine.features.manifest_data")
+local ManifestData = require("settings._generated.manifest_data")
 local NumberRowPolicy = require("layouts.engine.layout.number_row_policy")
 local Recents = require("layouts.engine.emulation.recents")
 local RowsPolicy = require("layouts.engine.layout.rows_policy")

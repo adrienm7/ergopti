@@ -16,7 +16,7 @@ local Timings = require("core.timing.engine.timings")
 
 M.CLI = "/usr/bin/shortcuts"
 -- The app's launcher, beside which the helper is signed.
-M.APP = require("core.text.engine.identifiers").product_names.app
+M.APP = require("core.text._generated.identifiers").product_names.app
 M.LAUNCHER = "/owned/" .. M.APP
 M.HELPER = "/owned/ErgoptiAutomationQuery"
 M.ID = "11111111-1111-1111-1111-111111111111"

@@ -5,7 +5,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Receipt = require("core.lifecycle.engine.core.native_pty_receipt")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
-local SOURCE = "/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/ai/engine/ensure-mlx-deps.sh"
+local SOURCE = "/Applications/Ergoptia.app/Contents/Resources/" .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. "/ai/engine/ensure-mlx-deps.sh"
 local RECEIPT_PATH = "/private/owned-bootstrap-receipt"
 
 local function proof(changes)

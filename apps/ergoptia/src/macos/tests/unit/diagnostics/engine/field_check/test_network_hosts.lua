@@ -52,7 +52,7 @@ end
 --- @return table keys
 local function host_keys()
 	local keys = {}
-	for key in pairs(require("core.text.engine.identifiers").hosts) do keys[#keys + 1] = key end
+	for key in pairs(require("core.text._generated.identifiers").hosts) do keys[#keys + 1] = key end
 	table.sort(keys)
 	return keys
 end

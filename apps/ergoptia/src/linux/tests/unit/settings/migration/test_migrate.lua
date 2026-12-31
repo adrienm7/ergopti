@@ -95,7 +95,7 @@ helpers.describe("trusted normal-loader source spelling preserves constructor id
 		-- Packages ship common inside the driver root; matching only the
 		-- checkout layout refused config.toml and killed the packaged daemon.
 		local inside = require("settings.engine.migration.migrate")._native_adapter_in_layout
-		local ids = require("core.text.engine.repo_paths").ids
+		local ids = require("core.text._generated.repo_paths").ids
 		local own_checkout = "@/repo/" .. ids["ergoptia.shared"] .. "/settings/engine/migration/migrate.lua"
 		local own_package = "@/usr/lib/ergopti/_shared/settings/engine/migration/migrate.lua"
 		local own_appimage = "@/tmp/.mount_Ergo12/usr/lib/ergopti/_shared/settings/engine/migration/migrate.lua"

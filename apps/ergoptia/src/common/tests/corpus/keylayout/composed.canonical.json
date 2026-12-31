@@ -1,5 +1,5 @@
 {
-	"description": "The canonical form (schema 1) the real composer layout (../layouts/composer/composed.keylayout) must parse to.",
+	"description": "The canonical form (schema 1) the real composer layout (../layouts/composer/_generated/composed.keylayout) must parse to.",
 	"canonical": {
 		"actions": [
 			{

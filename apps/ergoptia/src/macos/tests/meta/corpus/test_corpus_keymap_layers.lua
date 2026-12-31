@@ -19,7 +19,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 local json = require("core.text.engine.json")
 local toml_codec = require("core.text.engine.toml_codec")
 local Layers = require("layouts.engine.layers.layers")

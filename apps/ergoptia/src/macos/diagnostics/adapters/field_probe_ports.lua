@@ -343,7 +343,7 @@ end
 -- app's or that it runs (its own launcher roles, Hammerspoon, the owned Ollama
 -- and Python runtimes, Karabiner), by the lowercase start of the report name.
 local CRASH_WINDOW_SECONDS = 24 * 3600
-local ENGINE_PROCESS = require("core.text.engine.identifiers").app.engine_executable:lower()
+local ENGINE_PROCESS = require("core.text._generated.identifiers").app.engine_executable:lower()
 local OWNED_CRASH_PROCESSES = {
 	-- The embedded engine first: its executable's name can start with the launcher's.
 	{ "^" .. ENGINE_PROCESS, ENGINE_PROCESS },
@@ -1078,7 +1078,7 @@ function M.new()
 		-- The icon the running engine's bundle declares (engine dialogs show it)
 		engine_icon_facts = function()
 			local bundle = tostring(hs.processInfo.bundlePath or "")
-			local Identifiers = require("core.text.engine.identifiers")
+			local Identifiers = require("core.text._generated.identifiers")
 			local engine_suffix = "/Contents/Frameworks/" .. Identifiers.app.engine_bundle
 			local suffix = "/" .. Identifiers.app.bundle .. engine_suffix
 			if bundle:sub(-#suffix) ~= suffix then

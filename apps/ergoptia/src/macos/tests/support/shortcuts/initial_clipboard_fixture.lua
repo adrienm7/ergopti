@@ -21,7 +21,7 @@ function M.run(kind, options, callback)
 	helpers.with_stub_scope({
 		"shortcuts.engine.actions.text", "shortcuts.engine.actions.text_continuation",
 		"shortcuts.engine.actions.text_dispatch", "shortcuts.engine.actions.text_transform_grace",
-		"core.text.engine.unicode_case", "core.text.engine.unicode_case.data", "keyboard.engine.capsword_output", "hotstrings.engine.expander.utils",
+		"core.text.engine.unicode_case", "core.text._generated.unicode_case_data", "keyboard.engine.capsword_output", "hotstrings.engine.expander.utils",
 	}, function()
 		with_sender(function(f)
 			Destination.install()

@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Ports = require("tests.support.layouts.keyboard_layout_ports")
 
 local function keys()
-	return require("settings.engine.keys")
+	return require("settings._generated.keys")
 end
 
 --- Runs the deferred work named `name`, latest first.

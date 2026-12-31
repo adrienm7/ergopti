@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Timings = require("core.timing.engine.timings")
 local Quote = require("core.text.engine.utils").shell_quote
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 --- Runs a scenario over a fresh builder with a stand-in network prelude. The
 --- prelude defines the one shell function the real one provides to the launch

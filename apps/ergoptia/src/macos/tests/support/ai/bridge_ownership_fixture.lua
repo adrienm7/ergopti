@@ -18,7 +18,7 @@ local LogFixture = require("tests.support.ai.agt_log_fixture")
 
 -- Pure and heavy: read once instead of once per scenario.
 require("core.text.engine.utils_core")
-require("settings.engine.features.manifest_data")
+require("settings._generated.manifest_data")
 
 local M = {}
 

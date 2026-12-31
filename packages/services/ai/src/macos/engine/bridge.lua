@@ -51,7 +51,7 @@ local DrawThrottle     = require("core.ui.engine.tooltip.draw_throttle")
 local ManifestReader = require("menu.engine.manifest_reader")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
 local Timings          = require("core.timing.engine.timings")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LlmContext       = require("ai.engine.api.context")
 local DebouncePlan     = require("ai.engine.request_plan.debounce")  -- shared word-boundary rule of the trigger
 

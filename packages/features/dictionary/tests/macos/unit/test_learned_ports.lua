@@ -20,7 +20,7 @@ local PATHS = "settings.engine.paths"
 local CRYPTO = "core.crypto.crypto"
 local NAMES = { file = "learned.txt", key_entry = "learned_words" }
 local TEXT = "2\t1\tzorblax\n"
-local SUPPORT = require("core.fs.engine.app_dirs").macos.support_relative
+local SUPPORT = require("core.fs._generated.app_dirs").macos.support_relative
 
 require(PORTS)
 

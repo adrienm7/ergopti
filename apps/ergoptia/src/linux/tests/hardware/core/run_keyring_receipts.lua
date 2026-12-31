@@ -29,7 +29,7 @@
 require("tests.support.core.system_commands_init")
 local Store = require("ai.engine.settings.api_token_store")
 local Shell = require("core.process.adapters.shell_runner")
-local Identifiers = require("core.text.engine.identifiers")
+local Identifiers = require("core.text._generated.identifiers")
 -- The item label names the app; its application attribute stays frozen across renames.
 local LABEL = "label = " .. Identifiers.app.name .. " API key live#"
 

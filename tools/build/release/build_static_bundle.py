@@ -55,7 +55,7 @@ from repo_paths import IDS, rel  # noqa: E402  (the generated projection)
 
 # The executable name is declared once in common/core/text/data/identifiers.json.
 _IDENTIFIERS = Path(__file__).resolve().parent.parent.parent.parent / rel(
-    "ergoptia.shared", "core/text/data/identifiers.py"
+    "ergoptia.shared", "core/text/_generated/identifiers.py"
 )
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode

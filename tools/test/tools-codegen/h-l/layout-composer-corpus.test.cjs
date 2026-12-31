@@ -19,7 +19,7 @@ const { makeTree } = require('../helpers/script-tree-site.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-composer-corpus.cjs`;
 const DIR = `${repoPath('{ergoptia.shared}')}/tests/corpus/layouts/composer`;
-const OUTPUT = `${DIR}/composed.keylayout`;
+const OUTPUT = `${DIR}/_generated/composed.keylayout`;
 
 // The model echoes what it is given, so the wiring is visible in the output.
 const COMPOSER = `'use strict';

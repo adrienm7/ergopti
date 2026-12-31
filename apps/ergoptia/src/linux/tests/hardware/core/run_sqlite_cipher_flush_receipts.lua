@@ -16,7 +16,7 @@ local root = assert(uv.fs_mkdtemp("/tmp/ergopti-cipher-flush-XXXXXX"))
 for _, key in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. key .. "_HOME", root .. "/" .. key:lower()))
 end
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the application's XDG folder
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name -- the application's XDG folder
 assert(uv.fs_mkdir(root .. "/config", 448)); assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 local file = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(file:write("[metrics]\nenabled=true\n") and file:close())

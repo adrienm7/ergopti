@@ -276,7 +276,7 @@ helpers.describe("the field run checks the Apple Shortcuts action (macOS)", func
 	end
 
 	-- The field check's texts name the shortcut after the app ({@app} Field Test).
-	local FIELD_TEST = require("core.text.engine.identifiers").product_names.app .. " Field Test"
+	local FIELD_TEST = require("core.text._generated.identifiers").product_names.app .. " Field Test"
 
 	helpers.it("runs the shortcut named after the app's Field Test", function()
 		local steps, ran = run_check({ { id = SHORTCUT_ID, name = FIELD_TEST } }, { true, "completed" })

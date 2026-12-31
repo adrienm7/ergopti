@@ -52,7 +52,7 @@ SWIFT = tuple(
         "ManagedHTTPWorker",
         "ManagedPACSource",
         "ManagedCertificateAuthorities",
-        "ManagedBootstrapPolicy.generated",
+        "_generated/ManagedBootstrapPolicy.generated",
     )
 ) + (f"{rel('ergoptia.macos')}/tests/support/core/native_http_fixture_main.swift",)
 QUALIFICATION = f"{rel('tools', 'diagnostics')}/macos/update/macos_qualified_outgoing_worker.py"

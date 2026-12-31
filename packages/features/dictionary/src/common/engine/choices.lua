@@ -24,7 +24,7 @@
 ---    of a path reaches neither store.
 --- ==============================================================================
 
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local Learned = require("dictionary.engine.learned_owner")
 local LearnedTyping = require("dictionary.engine.learned_typing")
 local Written = require("dictionary.engine.written")

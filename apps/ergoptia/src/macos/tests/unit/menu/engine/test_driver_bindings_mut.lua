@@ -80,7 +80,7 @@ helpers.describe("macOS manifest_menu binding", function()
 			helpers.assert_eq(asked, {}, "binding must not resolve the path")
 			helpers.assert_eq(deps.manifest_path(), "/bundle/1")
 			helpers.assert_eq(deps.manifest_path(), "/bundle/2")
-			helpers.assert_eq(asked, { "menu/data/menu_manifest.json", "menu/data/menu_manifest.json" })
+			helpers.assert_eq(asked, { "menu/_generated/menu_manifest.json", "menu/_generated/menu_manifest.json" })
 		end)
 	end)
 

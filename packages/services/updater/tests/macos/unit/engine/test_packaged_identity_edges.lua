@@ -11,10 +11,10 @@
 local helpers = require("tests.helpers")
 
 -- The application's file name comes from the products manifest.
-local APP_NAME = require("core.text.engine.repo_paths").products["app.file_stem"]
+local APP_NAME = require("core.text._generated.repo_paths").products["app.file_stem"]
 local Log = require("tests.unit.updater.engine.updater_log_fixture")
 
-local BUNDLE = require("core.text.engine.identifiers").bundle_ids.hammerspoon
+local BUNDLE = require("core.text._generated.identifiers").bundle_ids.hammerspoon
 local DEFAULTS = "updater/data/defaults.json"
 
 --- Loads a fresh facade.

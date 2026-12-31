@@ -378,7 +378,7 @@ function M.with(options, body)
 	-- Read with the suite's own hs: these load shared files from the driver root.
 	require("core.timing.engine.timings")
 	require("platform.input.keycodes")
-	require("settings.engine.keys")
+	require("settings._generated.keys")
 	local ok, err = xpcall(function()
 		install(desk)
 		package.loaded[SUBJECT] = nil

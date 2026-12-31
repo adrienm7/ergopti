@@ -330,7 +330,7 @@ helpers.describe("LLM user profiles: tray reachability", function()
 		helpers.assert_eq(settings.list_user()[1].label, "Menu updated")
 		local Paths = require("core.fs.engine.paths")
 		local Json = require("core.text.engine.json")
-		local file = assert(io.open(Paths.shared("menu/data/menu_manifest.json"), "r"))
+		local file = assert(io.open(Paths.shared("menu/_generated/menu_manifest.json"), "r"))
 		local document = Json.decode(file:read("*a"))
 		file:close()
 		local declared = 0
@@ -340,7 +340,7 @@ helpers.describe("LLM user profiles: tray reachability", function()
 		helpers.assert_eq(declared, 1, create_command.id)
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "linux",
-			manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+			manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 			json_decode = function() return document end,
 			i18n = require("core.i18n.engine.i18n"),
 			logger = require("core.logger.engine.shim"),
@@ -522,7 +522,7 @@ helpers.describe("shared Clone Profile command", function()
 			helpers.assert_eq(fresh_clone.fn(), false, "a fresh row still preserves native editor refusal")
 			helpers.assert_eq(calls, 3)
 			local Paths = require("core.fs.engine.paths")
-			local file = assert(io.open(Paths.shared("menu/data/menu_manifest.json"), "r"))
+			local file = assert(io.open(Paths.shared("menu/_generated/menu_manifest.json"), "r"))
 			local manifest = require("core.text.engine.json").decode(file:read("*a"))
 			file:close()
 			local declared = 0
@@ -531,7 +531,7 @@ helpers.describe("shared Clone Profile command", function()
 			end
 			helpers.assert_eq(declared, 1, clone_command.id)
 			replace("menu.engine.manifest_menu", assert(require("menu.engine.renderer").new({
-				platform = "linux", manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,
+				platform = "linux", manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,
 				json_decode = function() return manifest end, i18n = i18n, logger = require("core.logger.engine.shim"),
 			})))
 			builder = helpers.load_module("menu.ui.builder.builder")

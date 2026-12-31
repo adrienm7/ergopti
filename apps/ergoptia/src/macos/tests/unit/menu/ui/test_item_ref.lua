@@ -11,4 +11,4 @@ local helpers = require("tests.helpers")
 
 require("tests.lua.menu.item_ref_contract").register(helpers,
 	helpers.shared("tests/corpus/menu/menu_item_ref_vectors.json"),
-	helpers.shared("menu/data/menu_manifest.json"), "hs")
+	helpers.shared("menu/_generated/menu_manifest.json"), "hs")

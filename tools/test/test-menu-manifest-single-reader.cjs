@@ -153,7 +153,7 @@ function verifyReaderDetection() {
 	const binding = [
 		'local JsonCodec = require("core.fs.adapters.json_codec")',
 		'return {',
-		'  manifest_path = function() return Paths.shared("menu/data/menu_manifest.json") end,',
+		'  manifest_path = function() return Paths.shared("menu/_generated/menu_manifest.json") end,',
 		'  json_decode = JsonCodec.decode,',
 		'}'
 	].join('\n');

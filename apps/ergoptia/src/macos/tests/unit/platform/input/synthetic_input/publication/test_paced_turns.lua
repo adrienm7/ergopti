@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Publication = require("tests.support.platform.synthetic_input_publication_fixture")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Native = require("tests.support.core.synthetic_input_fixture")
 
 local PACE = Publication.PACE_SEC

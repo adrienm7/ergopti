@@ -40,7 +40,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
 const manifest = JSON.parse(
-	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', '_generated', 'menu_manifest.json'), 'utf8')
 );
 
 // The feature submenus whose first row must be the category switch.

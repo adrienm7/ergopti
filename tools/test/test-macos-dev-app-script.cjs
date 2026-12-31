@@ -33,7 +33,7 @@ const GUARDIAN_LABEL = require('../lib/product/identifiers.cjs').service_labels
 	.macos_remap_guardian;
 
 const SCRIPT = repoPath('{tools}/dev/run-app/run-macos-dev-app.sh');
-const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/_generated/identifiers.sh');
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
 	repoPath('{tools}/dev/field-report/field-report-paths.py'),

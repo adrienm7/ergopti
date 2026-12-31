@@ -37,7 +37,7 @@ local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
-M.MENU_INTERFACE = require("core.text.engine.identifiers").linux_desktop.dbusmenu_interface
+M.MENU_INTERFACE = require("core.text._generated.identifiers").linux_desktop.dbusmenu_interface
 M.ITEM_INTERFACE = "org.kde.StatusNotifierItem"
 M.WATCHER_NAME = "org.kde.StatusNotifierWatcher"
 M.WATCHER_PATH = "/StatusNotifierWatcher"

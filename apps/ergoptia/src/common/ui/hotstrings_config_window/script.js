@@ -41,7 +41,7 @@ function _t(key) {
 	return (window._i18n_strings && window._i18n_strings[key]) || key;
 }
 
-// Reads a typed field through the shared value check (common/ui/value_check.js,
+// Reads a typed field through the shared value check (common/ui/_generated/value_check.js,
 // generated from the one schema the three drivers read). A refusal is shown on
 // the field itself with the localized text naming the accepted range, and
 // nothing is sent; an admitted value is returned in the typed unit. Every

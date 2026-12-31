@@ -24,7 +24,7 @@ local Logger = require("core.logger.engine.shim")
 
 local LOG = "menu.ui.compose_input_method_row"
 
-local LinuxDesktop = require("core.text.engine.identifiers").linux_desktop
+local LinuxDesktop = require("core.text._generated.identifiers").linux_desktop
 
 -- Written by user_layout_installer.py (COMPOSE_STATE_NAME) in the user XKB tree.
 M.STATE_FILE = LinuxDesktop.compose_state_file

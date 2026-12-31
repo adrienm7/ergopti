@@ -17,8 +17,8 @@ local M = {}
 --- @param pairs table The shortcuts.engine.key_combinations owner.
 --- @return boolean
 local function chords_declared(pairs)
-	local delay_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
-	local symmetry_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SYMMETRIC)
+	local delay_entry=Features.find_entry_by_path(require("settings._generated.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
+	local symmetry_entry=Features.find_entry_by_path(require("settings._generated.keys").KEY.MOD_COMBOS_SYMMETRIC)
 	return type(delay_entry)=="table" and delay_entry.type=="number"
 		and type(symmetry_entry)=="table" and symmetry_entry.type=="boolean"
 		and type(pairs.get_chord)=="function" and type(pairs.chord_settings)=="function"
@@ -64,7 +64,7 @@ end
 --- @param ui table Shared renderer, translator, picker, prompt and feedback ports.
 --- @return table rows Native submenu rows.
 function M.build(ctx,ui)
-	local declaration = Features.find_entry_by_path(require("settings.engine.keys").KEY.CATEGORY_ENABLED_KEY_COMBINATIONS)
+	local declaration = Features.find_entry_by_path(require("settings._generated.keys").KEY.CATEGORY_ENABLED_KEY_COMBINATIONS)
 	if type(declaration) ~= "table" or declaration.type ~= "boolean" or declaration.default ~= true then return {} end
 	local th,actions = ctx.tap_holds,ctx.gestures
 	local pairs = require("shortcuts.engine.key_combinations")
@@ -72,7 +72,7 @@ function M.build(ctx,ui)
 	local t,renderer = ui.get,ui.manifest
 	if type(th)~="table" or type(actions)~="table" then return {} end
 	local keys,holds = KeyCatalog.combination_keys(th.key_catalog()),th.hold_options()
-	local delay_entry=Features.find_entry_by_path(require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
+	local delay_entry=Features.find_entry_by_path(require("settings._generated.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
 	local chord_declared=chords_declared(pairs)
 	local function feedback(accepted)
 		if accepted~=true then SaveFailure.present(t, function(message) ui.error(message, t("common.error_title")) end) end
@@ -187,7 +187,7 @@ function M.build(ctx,ui)
 						chord=chord_editor(chord_pair,label,chord)}
 					offer_editors(first.id,second.id,editors)
 					local sub=renderer.build("key_combination_pair_menu","KeyCombinations",nil,nil,{
-						commands={[require("settings.engine.keys").COMMAND.KEY_COMBINATION_CLEAR]=function()
+						commands={[require("settings._generated.keys").COMMAND.KEY_COMBINATION_CLEAR]=function()
 							local rows={{section=Shared.TAP_SECTION,key=pair,delete=true},{section=Shared.HOLD_SECTION,key=pair,delete=true}}
 							if chord_pair then rows[#rows+1]={section="mod_combos.config."..chord_pair,key="combo",delete=true} end
 							return edit(rows,snapshot())
@@ -215,33 +215,33 @@ function M.build(ctx,ui)
 		return groups
 	end
 	local render={commands={},state_getters={key_combinations_enabled=function() return pairs.is_enabled()==true end}}
-	render.commands[require("settings.engine.keys").COMMAND.KEY_COMBINATIONS_TOGGLE]=function()
+	render.commands[require("settings._generated.keys").COMMAND.KEY_COMBINATIONS_TOGGLE]=function()
 		local source=snapshot();if not source then return feedback(false) end
 		local desired=not pairs.is_enabled()
 		local committed=feedback(Scope.set_enabled(desired,source))
 		if committed==true then require("menu.ui.builder.feature_notice").feature(t("menu.shortcuts.key_combinations"),desired) end
 		return committed
 	end
-	render.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE]=function()
+	render.commands[require("settings._generated.keys").COMMAND.SCOPE_RESTORE]=function()
 		local source=snapshot();if not source then return feedback(false) end
 		return feedback(Scope.apply("recommended",source))
 	end
-	render.commands[require("settings.engine.keys").COMMAND.SCOPE_CLEAR]=function()
+	render.commands[require("settings._generated.keys").COMMAND.SCOPE_CLEAR]=function()
 		local source=snapshot();if not source then return feedback(false) end
 		return feedback(Scope.apply("clear",source))
 	end
-	render.state_getters[require("settings.engine.keys").COMMAND.COMBO_SYMMETRIC]=function()
+	render.state_getters[require("settings._generated.keys").COMMAND.COMBO_SYMMETRIC]=function()
 		local settings=chord_declared and pairs.chord_settings() or nil
 		return settings~=nil and settings.combo_symmetric==true
 	end
 	if chord_declared then
-	render.commands[require("settings.engine.keys").COMMAND.COMBO_SYMMETRIC]=function()
+	render.commands[require("settings._generated.keys").COMMAND.COMBO_SYMMETRIC]=function()
 		local source=snapshot();local settings=chord_declared and pairs.chord_settings() or nil
 		if not source or not settings then return feedback(false) end
 		settings.combo_symmetric=not settings.combo_symmetric
 		return feedback(Scope.set_chord_settings(settings,source))
 	end
-	render.commands[require("settings.engine.keys").COMMAND.COPY_TAP_TO_COMBO]=function()
+	render.commands[require("settings._generated.keys").COMMAND.COPY_TAP_TO_COMBO]=function()
 		local source=snapshot();if not source or not chord_declared then return feedback(false) end
 		return feedback(Scope.copy_taps_to_chords(source))
 	end
@@ -257,7 +257,7 @@ function M.build(ctx,ui)
 					if selected==nil then return false end
 					-- The shared value check names the accepted range; a refusal writes nothing.
 					local ValueCheck=require("settings.engine.value_check")
-					local key=require("settings.engine.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS
+					local key=require("settings._generated.keys").KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS
 					-- A blank answer resets it to its default (maintainer decision PCK-13).
 					local typed=ValueCheck.parse_entry(ValueCheck.declaration(key),selected,delay_entry.default)
 					if not typed.ok then

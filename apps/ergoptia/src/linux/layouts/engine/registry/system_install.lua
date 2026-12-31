@@ -34,7 +34,7 @@
 
 local M = {}
 
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 local Timings = require("core.timing.engine.timings")
 
 
@@ -60,7 +60,7 @@ M.LAYOUTS = {
 -- identifiers.json linux_desktop.xkb_system_version, which
 -- tests/unit/layouts/engine/registry/test_system_install.lua pins to the
 -- newest folder there).
-M.VERSION = require("core.text.engine.identifiers").linux_desktop.xkb_system_version
+M.VERSION = require("core.text._generated.identifiers").linux_desktop.xkb_system_version
 
 --- Where a source checkout keeps the system installer, relative to the driver
 --- root: back over the driver folder's own depth to the repository root, then

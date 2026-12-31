@@ -37,7 +37,7 @@
 --- ==============================================================================
 
 local M = {}
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local TextUtils = require("core.text.engine.utils_core")
 
 local Logger = require("core.logger.engine.shim")

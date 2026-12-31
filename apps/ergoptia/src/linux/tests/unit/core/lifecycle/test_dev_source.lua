@@ -14,7 +14,7 @@ local DevSource = helpers.load_module("core.lifecycle.engine.dev_source")
 local Restarter = helpers.load_module("updater.engine.restarter")
 
 local ROOT = "/home/dev/ergopti"
-local DRIVER = ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"]
+local DRIVER = ROOT .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.linux"]
 local SESSION_CGROUP = "0::/user.slice/user-1000.slice/session-2.scope\n"
 
 --- An environment reader answering one value for the developer variable.
@@ -29,7 +29,7 @@ end
 
 helpers.describe("Linux developer source mode", function()
 	helpers.it("shares the developer variable with the macOS app", function()
-		helpers.assert_eq(DevSource.ENVIRONMENT, require("core.text.engine.identifiers").dev_source.environment)
+		helpers.assert_eq(DevSource.ENVIRONMENT, require("core.text._generated.identifiers").dev_source.environment)
 	end)
 
 	helpers.it("is inactive without the launcher's root", function()
@@ -47,7 +47,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("watches the driver and the shared Lua of the clone", function()
-		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] })
+		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/" .. require("core.text._generated.repo_paths").ids["ergoptia.shared"] })
 	end)
 
 	helpers.it("(linux-dev-mode-reload) relays the developer launcher on a Reload", function()
@@ -76,7 +76,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("names a launcher that exists in this repository", function()
-		local clone = helpers.driver_root():gsub("/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "$", "")
+		local clone = helpers.driver_root():gsub("/" .. require("core.text._generated.repo_paths").ids["ergoptia.linux"] .. "$", "")
 		local launcher = DevSource.restart_context(clone).wrapper
 		local handle = io.open(launcher, "r")
 		helpers.assert_true(handle ~= nil, "missing developer launcher " .. launcher)

@@ -17,7 +17,7 @@ return function(helpers, json, shared_root)
 	local RULES = assert(json.decode(file:read("*a")))
 	file:close()
 	local CONTEXT = { home = "/Users/workowner", user = "workowner", case_insensitive = true,
-		config_dir = "/Users/workowner/.config/" .. require("core.fs.engine.app_dirs").linux.folder_name }
+		config_dir = "/Users/workowner/.config/" .. require("core.fs._generated.app_dirs").linux.folder_name }
 
 	helpers.describe("Redaction work per line (boot-log-redaction-prepare-2026-11-22)", function()
 		helpers.it("folds an unmatched line once and rebuilds it never", function()

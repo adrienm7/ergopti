@@ -1,6 +1,6 @@
 --- tests/unit/core/process/test_owned_process_running.lua
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local helpers = require("tests.helpers")
 
 --- Creates a controllable native backend with independently acknowledged handles.

@@ -9,7 +9,7 @@
 local helpers = require("tests.helpers")
 -- Stateless modules every owner now reads (generated constants, the window opener); loaded
 -- before any snapshot so they are not mistaken for residue of the fixture under test.
-require("settings.engine.keys")
+require("settings._generated.keys")
 require("keyboard.adapters.event_tap_gate")
 require("core.ui.engine.window_opener")
 require("shortcuts.engine.actions.own_features")
@@ -44,7 +44,7 @@ helpers.describe("Gesture actions fixture ownership", function()
 					if initial == "existing" then sentinel = {} end
 					for _, name in ipairs({ "gestures.engine.actions", "core.ui.engine.notifications",
 						"core.events.timer_scheduler", "_generated.gesture_emit_actions",
-						"_generated.action_catalogue", "settings.engine.publication.binding_identity", "tap_hold.engine.key_combinations", "settings.engine.publication.binding_publication", "settings.engine.publication.keyboard_publication", "core.text.engine.identifiers", "hs", "hs.timer",
+						"_generated.action_catalogue", "settings.engine.publication.binding_identity", "tap_hold.engine.key_combinations", "settings.engine.publication.binding_publication", "settings.engine.publication.keyboard_publication", "core.text._generated.identifiers", "hs", "hs.timer",
 						"ai.engine.prediction.translate", "menu.engine.manifest_reader_core", "core.timing.engine.timings_core", "core.text.engine.toml_codec.record_scanner", "ui.menu.gesture_fixture_unrelated" }) do
 						package.loaded[name] = sentinel
 					end

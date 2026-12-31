@@ -76,7 +76,10 @@ function* rows(node) {
 // 1. No menu declares the rows, their header, their tick or their labels.
 check('menu manifest', () => {
 	const manifest = JSON.parse(
-		fs.readFileSync(shared(path.dirname(MENU_SOURCE_REL), 'menu_manifest.json'), 'utf8')
+		fs.readFileSync(
+			shared(path.dirname(MENU_SOURCE_REL), '..', '_generated', 'menu_manifest.json'),
+			'utf8'
+		)
 	);
 	for (const row of rows(manifest)) {
 		assert(!REMOVED_IDS.includes(row.id), `a menu still declares the row ${row.id}`);

@@ -21,7 +21,7 @@ const profile = JSON.parse(
 	fs.readFileSync(repoAbs('ergoptia.shared', 'metrics/data/keystats_roi_lowercase.json'), 'utf8')
 );
 const unicode = fs.readFileSync(
-	repoAbs('ergoptia.shared', 'core/text/engine/unicode_case/data.lua')
+	repoAbs('ergoptia.shared', 'core/text/_generated/unicode_case_data.lua')
 );
 const projected = Codegen.project(profile, unicode);
 

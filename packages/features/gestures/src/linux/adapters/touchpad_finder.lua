@@ -41,7 +41,7 @@
 
 local M = {}
 
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local Logger = require("core.logger.engine.shim")
 
 local LOG = "gestures.touchpad_finder"

@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local Core = require("apps.cloner_core")
 local Flow = require("apps.cloner")
 local quote = require("core.text.engine.utils_core").shell_quote
-local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name
+local APP_FOLDER = require("core.fs._generated.app_dirs").linux.folder_name
 
 local CATALOGUE = Core.load_families()
 
@@ -74,7 +74,7 @@ helpers.describe("Linux App Cloner", function()
 
 	helpers.it("(second-launch-clone) only a clone of this application tells its launcher that it is one", function()
 		for _, exec in ipairs({ APP_FOLDER .. " --tray", '/bin/bash "/home/u/.local/bin/ergopti-hotstrings" --tray',
-			"/home/u/Apps/" .. require("core.text.engine.identifiers").app.name .. "-1.2.1-x86_64.AppImage" }) do
+			"/home/u/Apps/" .. require("core.text._generated.identifiers").app.name .. "-1.2.1-x86_64.AppImage" }) do
 			helpers.assert_contains(plan_for(exec).launcher_text, "export ERGOPTI_APP_CLONE='work-browser'\n",
 				"a clone of the application must not close the original")
 		end

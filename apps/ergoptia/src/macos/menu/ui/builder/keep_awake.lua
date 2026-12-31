@@ -19,7 +19,7 @@ function M.build()
 	-- create it before i18n is ready.
 	local ManifestMenu = require("menu.engine.manifest_menu")
 	local Mode = require("shortcuts.engine.actions.auto_click")
-	local COMMAND = require("settings.engine.keys").COMMAND
+	local COMMAND = require("settings._generated.keys").COMMAND
 	local commands = {
 		[COMMAND.KEEP_AWAKE_SWITCH] = function() return Mode.toggle_switch("keep_awake") end,
 		[COMMAND.KEEP_AWAKE_AUTO_CLICK] = function() return Mode.toggle_switch("auto_click") end,

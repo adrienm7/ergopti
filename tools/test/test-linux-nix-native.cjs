@@ -365,7 +365,7 @@ check('the pinned help is the daemon print_usage text', () => {
 			[
 				'local app_dirs = dofile(os.getenv("ERGOPTI_APP_DIRS"))',
 				'require = function(name)',
-				'\tassert(name == "core.fs.engine.app_dirs", "print_usage requires " .. name)',
+				'\tassert(name == "core.fs._generated.app_dirs", "print_usage requires " .. name)',
 				'\treturn app_dirs',
 				'end',
 				'local printed = {}',
@@ -379,7 +379,7 @@ check('the pinned help is the daemon print_usage text', () => {
 			encoding: 'utf8',
 			env: {
 				...process.env,
-				ERGOPTI_APP_DIRS: repoPaths.abs('ergoptia.shared', 'core/fs/engine/app_dirs.lua'),
+				ERGOPTI_APP_DIRS: repoPaths.abs('ergoptia.shared', 'core/fs/_generated/app_dirs.lua'),
 				ERGOPTI_USAGE: body[0]
 			}
 		}

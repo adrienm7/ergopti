@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.ui.menu_startup_fixture")
-local Errors = require("diagnostics.engine.adapter_errors")
+local Errors = require("diagnostics._generated.adapter_errors")
 local OllamaEndpoint = require("ai.engine.ollama.endpoint")
 local RequirementRegistry = require("ai.ui.menu.requirement_operation_registry")
 

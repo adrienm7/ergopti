@@ -130,7 +130,7 @@ local function with_numeric_menu(options, exercise)
 		setmetatable(translate, { __index = loaded["core.i18n.engine.i18n"] })
 		package.loaded["core.i18n.engine.i18n"] = translate
 		local renderer = assert(NumericRenderer.new({ platform = options.platform or "linux",
-			manifest_path = function() return NumericRoot .. "menu/data/menu_manifest.json" end, json_decode = NumericJson.decode,
+			manifest_path = function() return NumericRoot .. "menu/_generated/menu_manifest.json" end, json_decode = NumericJson.decode,
 			i18n = translate, logger = require("core.logger.engine.shim") }))
 		local declaration = renderer.get_array("llm_numeric_custom_rows")
 		if options.mutate then options.mutate(declaration) end

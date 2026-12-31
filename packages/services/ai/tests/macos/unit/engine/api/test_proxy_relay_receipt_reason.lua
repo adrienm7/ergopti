@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Receipt = require("ai.engine.api.proxy_relay_receipt")
-local AppDirs = require("core.fs.engine.app_dirs")
+local AppDirs = require("core.fs._generated.app_dirs")
 
 local function with_home(value, callback)
 	local getenv = os.getenv

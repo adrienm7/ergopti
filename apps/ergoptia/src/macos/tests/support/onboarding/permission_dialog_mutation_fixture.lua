@@ -11,8 +11,8 @@ local Fakes = require("tests.support.onboarding.permission_fakes")
 
 local NAME = "onboarding.ui.permission_dialog"
 local TAG = "permission_dialog"
-local APP = require("core.text.engine.identifiers").app.display_name
-local APP_BUNDLE = require("core.text.engine.identifiers").app.bundle
+local APP = require("core.text._generated.identifiers").app.display_name
+local APP_BUNDLE = require("core.text._generated.identifiers").app.bundle
 local BUNDLE = "/Applications/" .. APP_BUNDLE
 
 local FAKED = { NAME, "core.logger.engine.logger", "core.i18n.engine.i18n", "core.ui.ui.builder",

@@ -15,7 +15,7 @@ helpers.describe("rollover settlement survives process restart", function()
 import os,subprocess,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-controller=root/']] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rollover_marker_campaign.py'
+controller=root/']] .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rollover_marker_campaign.py'
 os.environ['ERGOPTI_ROLLOVER_EXTENSION']=sys.argv[4]
 with tempfile.TemporaryDirectory(prefix='ergopti-settlement-restart-') as tmp:
  subprocess.run([sys.executable,str(controller),'--root',str(root),'--lua',sys.argv[2],

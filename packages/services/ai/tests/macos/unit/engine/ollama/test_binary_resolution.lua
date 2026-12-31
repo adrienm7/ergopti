@@ -68,7 +68,7 @@ helpers.describe("Ollama executable resolver", function()
 
 	helpers.it("asks for the metadata of its own install folder under HOME, from the driver root", function()
 		with_binary({}, function(Binary, seen)
-			local Dirs = require("core.fs.engine.app_dirs")
+			local Dirs = require("core.fs._generated.app_dirs")
 			local expected = "/Users/u/" .. Dirs.macos.support_relative .. "/ollama-native-http"
 			helpers.assert_eq(Binary.native_managed_install_dir(), expected, "trailing slashes of HOME are dropped")
 			Binary.native_candidate()
@@ -78,7 +78,7 @@ helpers.describe("Ollama executable resolver", function()
 	end)
 
 	helpers.it("issue-122: tells an installed file without reading its metadata", function()
-		local file = "/Users/u/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/ollama-native-http/ollama"
+		local file = "/Users/u/" .. require("core.fs._generated.app_dirs").macos.support_relative .. "/ollama-native-http/ollama"
 		with_binary({ candidate = file, attributes = EXECUTABLE }, function(Binary, seen)
 			helpers.assert_eq(Binary.has_installed_file(), true)
 			helpers.assert_eq(#seen.asked, 0, "no metadata read, so no process")

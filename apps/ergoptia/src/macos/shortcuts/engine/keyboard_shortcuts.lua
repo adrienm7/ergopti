@@ -52,7 +52,7 @@ local i18n = require("core.i18n.engine.i18n")
 local KeyNames = require("platform.input.keycodes.key_names")
 local AiActions = require("shortcuts.engine.ai_actions")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local RefusalRetry = require("shortcuts.engine.refusal_retry")
 
 local LOG = "shortcuts.keyboard_shortcuts"

@@ -30,6 +30,7 @@ const { unpackIco } = require('../codegen/app/codegen-windows-app-icons.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const TRAY_DATA = path.join(ROOT, SHARED_REL, 'tray', 'data');
+const TRAY_GENERATED = path.join(TRAY_DATA, '..', '_generated');
 const LOGO_DIR = repoPaths.abs('site_img', 'logo');
 
 /** Alpha above which a pixel belongs to the silhouette. */
@@ -71,12 +72,12 @@ async function main() {
 		[
 			'ergopti_tray.png vs ergopti_tray_paused.png',
 			path.join(TRAY_DATA, 'ergopti_tray.png'),
-			path.join(TRAY_DATA, 'ergopti_tray_paused.png')
+			path.join(TRAY_GENERATED, 'ergopti_tray_paused.png')
 		],
 		[
 			'ergopti_tray_white.png vs ergopti_tray_black.png',
 			path.join(TRAY_DATA, 'ergopti_tray_white.png'),
-			path.join(TRAY_DATA, 'ergopti_tray_black.png')
+			path.join(TRAY_GENERATED, 'ergopti_tray_black.png')
 		]
 	];
 	for (const [name, running, paused] of pairs) {

@@ -5,7 +5,7 @@
  * MODULE: Shell Identifiers Are Sourced Fail-Fast
  * DESCRIPTION:
  * The build scripts, installers and bootstrap scripts read the application
- * names, bundle ids and hosts from common/core/text/data/identifiers.sh. This gate keeps
+ * names, bundle ids and hosts from common/core/text/_generated/identifiers.sh. This gate keeps
  * that dependency honest:
  * 1. every script sources the file in one of two recognised forms:
  *    - BUILD: from the checkout root ($REPO_ROOT or $PROJECT_ROOT), for the
@@ -47,7 +47,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { up } = require('./lib/path_spellings.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.sh');
+const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/_generated/identifiers.sh');
 const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia', 'src');
 const BUILD_LINE = matching.m`^\. "\$(?:REPO_ROOT|PROJECT_ROOT)/{ergoptia.shared}/core/text/data/identifiers\.sh"$`;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
@@ -55,7 +55,7 @@ const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{
 // folder's checkout name in a checkout, its package name in a release tarball.
 const COMMON_VARIABLE = '${SRC_COMMON_NAME}';
 const CHECKOUT_NAME = path.posix.basename(repoPaths.rel('ergoptia.shared'));
-const RELATIVE = String.raw`((?:\/\.\.)*(?:\/common|\/\$\{SRC_COMMON_NAME\})?\/core\/text\/data\/identifiers\.sh)`;
+const RELATIVE = String.raw`((?:\/\.\.)*(?:\/common|\/\$\{SRC_COMMON_NAME\})?\/core\/text\/_generated\/identifiers\.sh)`;
 const PROPAGATE = String.raw`( \|\| return [1-9][0-9]*)?`;
 const RUNTIME_LINE = new RegExp(String.raw`^\. "${ANCHOR}${RELATIVE}"${PROPAGATE}$`, 'm');
 const RUNTIME_ASSIGNMENT = new RegExp(String.raw`^IDENTIFIERS_FILE="${ANCHOR}${RELATIVE}"$`, 'm');
@@ -91,35 +91,35 @@ function classify(file, text) {
 for (const [file, line, expected] of [
 	[
 		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
-		`. "$SCRIPT_DIR/${up(3)}common/core/text/data/identifiers.sh"`,
+		`. "$SCRIPT_DIR/${up(3)}common/core/text/_generated/identifiers.sh"`,
 		IDENTIFIERS_REL
 	],
 	[
 		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
-		`. "$SCRIPT_DIR/${up(2)}common/core/text/data/identifiers.sh"`,
-		repoPaths.expand('{ergoptia.macos}/common/core/text/data/identifiers.sh')
+		`. "$SCRIPT_DIR/${up(2)}common/core/text/_generated/identifiers.sh"`,
+		repoPaths.expand('{ergoptia.macos}/common/core/text/_generated/identifiers.sh')
 	],
 	[
 		repoPaths.expand('{ergoptia.shared}/modules/llm/install/x.sh'),
-		`. "$SCRIPT_DIR/${up(3)}core/text/data/identifiers.sh"`,
+		`. "$SCRIPT_DIR/${up(3)}core/text/_generated/identifiers.sh"`,
 		IDENTIFIERS_REL
 	],
 	[
 		repoPaths.expand('{ergoptia.linux}/x.sh'),
-		'. "${DRIVERS_ROOT}/common/core/text/data/identifiers.sh"',
+		'. "${DRIVERS_ROOT}/common/core/text/_generated/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
 		`${repoPaths.rel('ergoptia.linux')}/x.sh`,
-		'. "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/data/identifiers.sh"',
+		'. "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/_generated/identifiers.sh"',
 		IDENTIFIERS_REL
 	]
 ]) {
 	assert.equal(classify(file, `set -e\n${line}\n`).resolved, expected, `${file}: ${line}`);
 }
-assert.equal(classify('x.sh', '. "$HOME/common/core/text/data/identifiers.sh"\n'), null);
+assert.equal(classify('x.sh', '. "$HOME/common/core/text/_generated/identifiers.sh"\n'), null);
 assert.equal(
-	classify('x.sh', '. "$SCRIPT_DIR/../common/core/text/data/identifiers.sh" || true\n'),
+	classify('x.sh', '. "$SCRIPT_DIR/../common/core/text/_generated/identifiers.sh" || true\n'),
 	null,
 	'a tolerated failure is not a recognised form'
 );
@@ -141,7 +141,7 @@ const scripts = execFileSync('git', ['ls-files', '-z', '--', 'tools', DRIVERS_RO
 				(line) =>
 					!/^\s*#/.test(line) &&
 					!/^\s*"[^"$]*"$/.test(line) &&
-					line.includes('core/text/data/identifiers.sh')
+					line.includes('core/text/_generated/identifiers.sh')
 			)
 	);
 
@@ -189,8 +189,8 @@ for (const file of scripts) {
 		if (LINUX_BUNDLED.test(file))
 			assert.match(
 				linuxRequired[1],
-				/^\t"_shared\/core\/text\/data\/identifiers\.sh"$/m,
-				`${file}: build-linux-driver.sh must require _shared/core/text/data/identifiers.sh`
+				/^\t"_shared\/core\/text\/_generated\/identifiers\.sh"$/m,
+				`${file}: build-linux-driver.sh must require _shared/core/text/_generated/identifiers.sh`
 			);
 	}
 

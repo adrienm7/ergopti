@@ -60,7 +60,7 @@ helpers.describe("settlement of naturally separated words", function()
 import importlib.util,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location('bridge',root/']] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rebuild_sqlite_bridge.py')
+spec=importlib.util.spec_from_file_location('bridge',root/']] .. require("core.text._generated.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rebuild_sqlite_bridge.py')
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 with tempfile.TemporaryDirectory(prefix='ergopti-settle-identity-') as tmp:
  result=bridge.run_fixture(sys.argv[2],Path(sys.argv[3]).resolve(),root,tmp)

@@ -366,7 +366,7 @@ helpers.describe("independent complete fixed wrap declaration coverage", functio
 			local Renderer = require("menu.engine.renderer")
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(Renderer.new({ platform = platform,
-					manifest_path = function() return helpers.shared("menu/data/menu_manifest.json") end, json_decode = WrapJson.decode,
+					manifest_path = function() return helpers.shared("menu/_generated/menu_manifest.json") end, json_decode = WrapJson.decode,
 					i18n = package.loaded["core.i18n.engine.i18n"], logger = helpers.make_logger_stub() }))
 				for _, section in ipairs(wrap_expectations.sections) do
 					local definitions = renderer.get_array(section.section)

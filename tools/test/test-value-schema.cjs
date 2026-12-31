@@ -466,8 +466,8 @@ function checkBrowserCopy() {
 	const page = appPath('common', 'ui', 'hotstrings_config_window');
 	const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 	check(
-		html.indexOf('../value_check.js') > 0 &&
-			html.indexOf('../value_check.js') < html.indexOf('"script.js"'),
+		html.indexOf('../_generated/value_check.js') > 0 &&
+			html.indexOf('../_generated/value_check.js') < html.indexOf('"script.js"'),
 		'the hotstrings settings window loads the value check before its script'
 	);
 	const script = fs.readFileSync(path.join(page, 'script.js'), 'utf8');

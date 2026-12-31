@@ -12,7 +12,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local HoldOptions = require("tap_hold.engine.hold_options")
-local Keys = require("settings.engine.keys")
+local Keys = require("settings._generated.keys")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local SettingEditors = require("keyboard.engine.setting_editors")
 

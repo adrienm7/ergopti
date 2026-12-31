@@ -52,7 +52,7 @@ function M.register(helpers)
 		end)
 
 		helpers.it("asks nothing of a policy or a preparation that is not a function", function()
-			local Policy = require("core.ui.engine.window_titles")
+			local Policy = require("core.ui._generated.window_titles")
 			local lookup, prepare = Policy.native_presentation, Shared.prepare
 			local asked = 0
 			local function answer() asked = asked + 1; return { title = "T", current = function() return true end } end

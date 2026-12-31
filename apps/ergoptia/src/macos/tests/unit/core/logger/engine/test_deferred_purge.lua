@@ -195,7 +195,7 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 		-- The retired names go by exact name and only as regular files, whatever
 		-- their age; a link named like one, a file that only shares the prefix and
 		-- today's daily log stay (one daily log only, 2026-11-25).
-		local retired = require("core.fs.engine.app_dirs").files.retired_topical_logs
+		local retired = require("core.fs._generated.app_dirs").files.retired_topical_logs
 		helpers.assert_eq(#retired, 13, "the thirteen retired topical names")
 		local today_log = "Ergoptia_" .. os.date("%Y-%m-%d") .. ".log"
 		local entries = { ".", "..", today_log, "Ergoptia_notes.txt" }
@@ -229,7 +229,7 @@ helpers.describe("logger — old-log purge is deferred AND spawns no subprocess"
 		-- The app was ErgoptiPlus until 1.2.0 (decision D9): its daily logs match
 		-- neither current prefix, so without files.retired_prefixes no purge would
 		-- ever reach them. A link or an undated file under the old prefix stays.
-		local listed = "|" .. table.concat(require("core.fs.engine.app_dirs").files.retired_prefixes, "|") .. "|"
+		local listed = "|" .. table.concat(require("core.fs._generated.app_dirs").files.retired_prefixes, "|") .. "|"
 		helpers.assert_true(listed:find("|ErgoptiPlus_|", 1, true) ~= nil, "the 1.1.x prefix stays retired")
 		helpers.assert_true(listed:find("|ErgoptiPlus_errors_|", 1, true) ~= nil, "the 1.1.x errors prefix stays retired")
 		local today = os.date("%Y-%m-%d")

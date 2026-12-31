@@ -343,7 +343,7 @@ local function onboarding_finish_commit_cases_4()
 
 	helpers.it("lets a later source replace a resolved destination", function()
 		opened(function(wizard, ctx)
-			ctx.rows = { { section = "layout", key = require("settings.engine.keys").LEAF.DIRECT_ACCESS_DIGITS,
+			ctx.rows = { { section = "layout", key = require("settings._generated.keys").LEAF.DIRECT_ACCESS_DIGITS,
 				value = "digits" } }
 			ctx.commit = function() wizard.run(ELSEWHERE); return true end
 			finish(ctx, { config_dir = "/new/" })
@@ -353,7 +353,7 @@ local function onboarding_finish_commit_cases_4()
 
 	helpers.it("applies a stored number-row order before the reload", function()
 		opened(function(_, ctx)
-			ctx.rows = { { section = "layout", key = require("settings.engine.keys").LEAF.DIRECT_ACCESS_DIGITS,
+			ctx.rows = { { section = "layout", key = require("settings._generated.keys").LEAF.DIRECT_ACCESS_DIGITS,
 				value = "digits" } }
 			finish(ctx)
 			helpers.assert_eq(ctx.reads[#ctx.reads], CONFIG)

@@ -9,14 +9,14 @@
 --- ==============================================================================
 
 local M = {}
-local WindowTitles = require("core.ui.engine.window_titles")
+local WindowTitles = require("core.ui._generated.window_titles")
 local I18n = require("core.i18n.engine.i18n")
 local Storage = require("core.fs.adapters.storage")
 local Shell = require("core.process.adapters.shell_runner")
 local Logger = require("core.logger.engine.shim")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local TableUtil = require("core.text.engine.table_util")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 local LOG = "gesture_conflicts"
 local boot_notified = false
 

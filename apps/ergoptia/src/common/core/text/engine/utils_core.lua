@@ -434,7 +434,7 @@ for k, v in pairs(M.UPPER_LETTERS) do M.LOWER_LETTERS[v] = k end
 -- Extend the French overrides with generated Unicode simple case pairs that
 -- preserve one Unicode scalar. Multi-scalar uppercase mappings require a
 -- separate matching path and are not admitted here.
-local unicode_case_data = require("core.text.engine.unicode_case.data")
+local unicode_case_data = require("core.text._generated.unicode_case_data")
 for lower, upper in pairs(unicode_case_data.upper) do
 	if lower:byte(1) > 127 and strict_utf8_lib.len(upper) == 1
 		and M.UPPER_LETTERS[lower] == nil then M.UPPER_LETTERS[lower] = upper end

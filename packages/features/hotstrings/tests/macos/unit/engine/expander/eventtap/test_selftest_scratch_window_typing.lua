@@ -13,7 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local APP_NAME = require("core.text.engine.identifiers").app.name
+local APP_NAME = require("core.text._generated.identifiers").app.name
 
 package.loaded["core.logger.engine.logger"] = nil
 helpers.load_with_stubs("core.logger.engine.logger")

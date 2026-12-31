@@ -203,7 +203,7 @@ if (!assemblyFunction) {
 					`
 set -euo pipefail
 # The builder names the guardian plist through the shared identifiers.
-. "$2/${repoPath('{ergoptia.shared}')}/core/text/data/identifiers.sh"
+. "$2/${repoPath('{ergoptia.shared}')}/core/text/_generated/identifiers.sh"
 REPO_ROOT="$1"
 LAUNCHER_DIR="$1/launcher"
 BUILD_DIR="$1/build"

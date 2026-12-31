@@ -11,12 +11,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local ConfigKeys = require("settings.engine.keys")
+local ConfigKeys = require("settings._generated.keys")
 
 local MODULE = "core.fs.adapters.storage"
 local LOGGER = "core.logger.engine.logger"
 -- The oldest former name of the app, which one historical key starts with.
-local FORMER = require("core.fs.engine.app_dirs").migration.former_macos
+local FORMER = require("core.fs._generated.app_dirs").migration.former_macos
 local OLDEST_NAME = FORMER[#FORMER]
 local MARKER = "ergopti.settings_namespace_migration_v1"
 

@@ -10,7 +10,7 @@
 
 local helpers = require("tests.helpers")
 local Spawned = require("tests.lua.platform.spawned_script")
-local RepoPaths = require("core.text.engine.repo_paths")
+local RepoPaths = require("core.text._generated.repo_paths")
 
 local checkout = Spawned.checkout((helpers.driver_root():gsub("/$", "")), "ergoptia.macos")
 local SCRIPT = Spawned.tool(checkout, "bench/macos-metrics/init.lua")

@@ -90,7 +90,7 @@ local function choose_action_for(id, name, ctx)
 		return DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), function()
 			local committed = ShortcutUtils.prompt_action_parameter(ctx.gestures, TapKeys.binding_id(id), action_id, spec,
 				picked, {
-					publishes_assignment = true, section = require("settings.engine.keys").KEY.SHORTCUTS_TAP_KEYS, key = id,
+					publishes_assignment = true, section = require("settings._generated.keys").KEY.SHORTCUTS_TAP_KEYS, key = id,
 					read = function() return TapKeys.get_action(id) end,
 					apply = function(on_error, publication_observer)
 						if TapKeys.set_action(id, action_id, ctx.gestures.is_assignable, on_error, publication_observer) ~= true then return false end
