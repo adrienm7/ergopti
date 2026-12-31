@@ -309,4 +309,4 @@ async function openShellLane(options) {
 	return lane;
 }
 
-module.exports = { openShellLane, requireGuard, ShellLane };
+module.exports = { guarded, openShellLane, requireGuard, ShellLane };

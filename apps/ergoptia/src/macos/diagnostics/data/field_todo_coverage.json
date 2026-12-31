@@ -1550,6 +1550,12 @@
 			"title": "The test runners on this system",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "launcher_owned_programs",
+			"title": "Programs the app starts end with it, on the installed app",
+			"checks": [],
+			"not_testable": "A person quits and kills the installed signed app and reads the process list; the C decisions are unit-tested under a scripted kernel (CPOSIXCompatibilityTests) and the suspended start, the peer and the mapped image on a hosted Mac (OwnedSuspendedImageTests, ManagedOllamaAPIWorkerTests)."
 		}
 	]
 }

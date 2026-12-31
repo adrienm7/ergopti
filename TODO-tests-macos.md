@@ -524,6 +524,14 @@ Hands needed:
       is readable in `data.sql` or `today.log` once the log says « Metrics ledger sealed ». Restart the Mac: the Keychain
       asks nothing, the totals are the same. Deny the Keychain once (delete the item's access in Keychain Access): the
       statistics go on, the menu says « not encrypted », no password question comes back by itself.
+- [ ] <!-- field-point: launcher_owned_programs --> **Programs the app starts end with it, on the installed signed app:** with a managed Ollama
+      model answering and the remap engine running, note the ids of `pgrep -fl 'ollama|Ergoptia'`. (1) Ask the model
+      something: it answers (the server is recognized by its connection, its file and its birth, never by its port).
+      (2) Turn the local model off: its server and its helpers are gone within a few seconds. (3) Turn it on
+      again, then quit the app normally: nothing of the first list is left but the system services of the remap engine.
+      (4) Start again, then `kill -9` the main process: the server ends too, and the next start of the app works. (5) An
+      `ollama serve` started by hand in a terminal before all this is still running at the end. (6) The Tap-Holds menu
+      reports the virtual keyboard's daemon as running, which proves the signature and the peer read by the kernel.
 
 ### Seen by the mutation campaign (2026-12-30)
 

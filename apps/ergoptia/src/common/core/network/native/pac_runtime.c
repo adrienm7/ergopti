@@ -156,6 +156,31 @@ static void bind_native(duk_context *context, const char *name, int mode)
 	duk_put_global_string(context, name);
 }
 
+typedef struct { const char *url, *host; size_t url_bytes, host_bytes; } question;
+
+/* The interpreter has no way back from an error raised outside a protected call: it
+ * ends the process without a receipt, or overflows the stack when memory ran out.
+ * What allocates and what may run the script therefore goes through duk_safe_call. */
+static duk_ret_t bind_natives(duk_context *context, void *owner)
+{
+	(void)owner;
+	bind_native(context, "__ergoptiDns", 0);
+	bind_native(context, "__ergoptiLocalAddresses", 1);
+	bind_native(context, "__ergoptiSortAddresses", 2);
+	return 0;
+}
+
+/* The script may have made FindProxyForURL a getter: reading it already runs the script. */
+static duk_ret_t ask_script(duk_context *context, void *owner)
+{
+	const question *asked = (const question *)owner;
+	duk_get_global_string(context, "FindProxyForURL");
+	duk_push_lstring(context, asked->url, asked->url_bytes);
+	duk_push_lstring(context, asked->host, asked->host_bytes);
+	duk_call(context, 2);
+	return 1;
+}
+
 ergopti_pac_receipt ergopti_pac_execute(const ergopti_pac_platform *platform,
 	const ergopti_pac_limits *limits, const char *helpers, size_t helper_bytes,
 	const char *script, size_t script_bytes, const char *url, size_t url_bytes,
@@ -165,6 +190,7 @@ ergopti_pac_receipt ergopti_pac_execute(const ergopti_pac_platform *platform,
 	duk_context *context = NULL;
 	const char *selection;
 	duk_size_t selection_bytes;
+	question asked;
 	memset(&state, 0, sizeof(state));
 	state.platform = platform; state.limits = limits;
 	state.receipt.status = ERGOPTI_PAC_INVALID_INPUT;
@@ -180,16 +206,13 @@ ergopti_pac_receipt ergopti_pac_execute(const ergopti_pac_platform *platform,
 	if (ergopti_pac_should_interrupt(&state)) { state.receipt.status = ERGOPTI_PAC_BUDGET_EXPIRED; return state.receipt; }
 	context = duk_create_heap(allocate, resize, release, &state, fatal);
 	if (context == NULL) { state.receipt.status = ERGOPTI_PAC_MEMORY_REFUSED; return state.receipt; }
-	bind_native(context, "__ergoptiDns", 0);
-	bind_native(context, "__ergoptiLocalAddresses", 1);
-	bind_native(context, "__ergoptiSortAddresses", 2);
 	state.receipt.status = ERGOPTI_PAC_SCRIPT_REFUSED;
-	if (duk_peval_lstring_noresult(context, helpers, helper_bytes) != 0 ||
-		duk_peval_lstring_noresult(context, script, script_bytes) != 0) goto finished;
-	duk_get_global_string(context, "FindProxyForURL");
-	duk_push_lstring(context, url, url_bytes);
-	duk_push_lstring(context, host, host_bytes);
-	if (duk_pcall(context, 2) != 0) goto finished;
+	asked.url = url; asked.url_bytes = url_bytes;
+	asked.host = host; asked.host_bytes = host_bytes;
+	if (duk_safe_call(context, bind_natives, NULL, 0, 0) != 0 ||
+		duk_peval_lstring_noresult(context, helpers, helper_bytes) != 0 ||
+		duk_peval_lstring_noresult(context, script, script_bytes) != 0 ||
+		duk_safe_call(context, ask_script, &asked, 0, 1) != 0) goto finished;
 	state.receipt.status = ERGOPTI_PAC_OUTPUT_REFUSED;
 	if (!duk_is_string(context, -1)) goto finished;
 	selection = duk_get_lstring(context, -1, &selection_bytes);

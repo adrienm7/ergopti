@@ -11,6 +11,8 @@
 
 'use strict';
 
+const { openCLane } = require('./c_lane.cjs');
+const { listCMutants } = require('./c_mutants.cjs');
 const { listGoMutants, openGoLane } = require('./go-lane.cjs');
 const { openLuaLane } = require('./lua-lane.cjs');
 const { listMutants } = require('./mutants.cjs');
@@ -29,6 +31,8 @@ const LISTERS = {
 	'.go': (_source, file) => listGoMutants(file),
 	'.sh': listShellMutants,
 	'.ps1': listPowerShellMutants,
+	'.c': listCMutants,
+	'.h': listCMutants,
 	'.cjs': listNodeMutants,
 	'.mjs': listNodeMutants,
 	'.js': listNodeMutants
@@ -40,7 +44,8 @@ const OPENERS = {
 	go: openGoLane,
 	node: openNodeLane,
 	shell: openShellLane,
-	powershell: openPowerShellLane
+	powershell: openPowerShellLane,
+	c: openCLane
 };
 
 /**

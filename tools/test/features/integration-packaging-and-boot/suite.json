@@ -577,7 +577,7 @@
 		},
 		{
 			"id": "shipped-shell-ai",
-			"ordinal": 1486,
+			"ordinal": 1487,
 			"name": "macOS AI installers bring verified programs and publish only a working environment",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=ai"],
@@ -585,7 +585,7 @@
 		},
 		{
 			"id": "shipped-shell-apps",
-			"ordinal": 1490,
+			"ordinal": 1491,
 			"name": "macOS app scripts publish whole files and never replace those of the user",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=apps"],
@@ -593,7 +593,7 @@
 		},
 		{
 			"id": "shipped-shell-cloner",
-			"ordinal": 1494,
+			"ordinal": 1495,
 			"name": "macOS App Cloner makes a whole clone or leaves nothing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-shipped_shell.cjs", "--script=cloner"],

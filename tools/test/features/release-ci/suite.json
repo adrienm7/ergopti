@@ -631,7 +631,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1488,
+			"ordinal": 1489,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "build"],
@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "outside-lots-releases",
-			"ordinal": 1489,
+			"ordinal": 1490,
 			"name": "what a release, an update and a lane leave as proof is refused once one field of it is wrong",
 			"cmd": "node",
 			"args": ["--test", "tools/test/outside_lots/releases/*/*.test.cjs"],
