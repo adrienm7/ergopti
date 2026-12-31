@@ -100,11 +100,13 @@ function outputTail() {
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
 		const { memoryKb = MEMORY_KB } = options;
-		const child = spawn(
-			bashExecutable(),
-			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', ...isolated([command, ...args])],
-			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
-		);
+		const limited = [bashExecutable(), '-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited'];
+		const [program, ...rest] = isolated([...limited, command, ...args]);
+		const child = spawn(program, rest, {
+			...options,
+			detached: true,
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
 		const output = outputTail();
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', output.add);
 		let timedOut = false;

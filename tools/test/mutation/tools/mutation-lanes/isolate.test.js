@@ -83,8 +83,12 @@ test('the run ends as its command does, whatever its PATH and its hooks', { skip
 	const asks = 'console.log(process.env.LUA_INIT)';
 	const { status, output } = await lua.run(process.execPath, ['-e', asks], { ...LIMIT, env });
 	assert.deepEqual([status, output], [0, 'print("hook")\n'], 'the hook is for the command alone');
-	assert.match(
-		(await lua.run('no-such-command', [], LIMIT)).output,
-		/no-such-command: No such file/
-	);
+});
+
+test('the script says which command it cannot run', { skip }, () => {
+	const { status, stderr } = spawnSync('luajit', ['-E', SCRIPT, 'no-such-command'], {
+		encoding: 'utf8'
+	});
+	assert.equal(status, 125);
+	assert.equal(stderr, 'isolate.lua: no-such-command: No such file or directory\n');
 });
