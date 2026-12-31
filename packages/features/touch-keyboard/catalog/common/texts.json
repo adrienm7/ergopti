@@ -93,7 +93,17 @@
 		"send": "Envoyer le thème",
 		"none": "Aucun thème dans le texte copié",
 		"paste": "Coller un thème reçu",
-		"pasteHint": "Le texte copié remplace les couleurs"
+		"pasteHint": "Le texte copié remplace les couleurs",
+		"color": "Couleur du thème",
+		"pale": "Créer un thème clair",
+		"paleHint": "À partir d’une couleur",
+		"deep": "Créer un thème sombre",
+		"deepHint": "À partir d’une couleur",
+		"photo": "Créer un thème depuis une photo",
+		"photoHint": "Elle passe derrière les touches, et les couleurs en viennent",
+		"noPhoto": "cette image ne se lit pas",
+		"change": "Modifier le thème porté",
+		"changeHint": "Ses couleurs se changent ensuite une par une, avec le même dessin"
 	},
 	"backup": {
 		"title": "Profils et sauvegarde",

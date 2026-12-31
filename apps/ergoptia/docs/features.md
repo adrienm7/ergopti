@@ -1347,11 +1347,11 @@ Settings: Two-role keys · Short press up to · Shift for one letter, during
 
 ### Themes and colors
 
-Ready themes, light or dark, change every color at once. Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone. On Android, the night can have a theme of its own, and a theme is shared as one line of text.
+Ready themes, light or dark, change every color at once. More than 150 themes stand by category, each shown on the keyboard itself, with favorites. A theme can also come from a color, from a photo or from another theme, and each color can then be changed. Letters stay readable over every drawing. The night can have a theme of its own, and a theme is shared as one line of text.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Darken the background · Opacity of the keys · Opacity of the keys over a drawing · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Night theme · Top of the background · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture
+Settings: Darken the background · Opacity of the keys · Opacity of the keys over a drawing · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Night theme · Top of the background · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture · Drawing behind the colors
 
 <a id="emoji-style"></a>
 

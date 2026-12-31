@@ -289,6 +289,22 @@
 		"longest": 60,
 		"shortest": 24
 	},
+	"create": {
+		"darkUnder": 128,
+		"deepTop": 70,
+		"deepBack": 80,
+		"deepKey": 66,
+		"deepInk": 94,
+		"deepAccent": 45,
+		"paleTop": 78,
+		"paleBack": 60,
+		"paleKey": 92,
+		"paleInk": 80,
+		"paleAccent": 30,
+		"hues": 12,
+		"gray": 24,
+		"side": 48
+	},
 	"scene": {
 		"width": 1000,
 		"named": 16,

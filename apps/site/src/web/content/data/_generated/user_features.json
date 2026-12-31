@@ -14420,6 +14420,16 @@
 					"systems": [
 						"ios"
 					]
+				},
+				{
+					"id": "ownScene",
+					"name": {
+						"en": "Drawing behind the colors",
+						"fr": "Dessin derrière les couleurs"
+					},
+					"systems": [
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -14431,7 +14441,7 @@
 				"en": {
 					"name": "Themes and colors",
 					"summary": "Ready themes, light or dark, change every color at once.",
-					"details": "Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone. On Android, the night can have a theme of its own, and a theme is shared as one line of text.",
+					"details": "More than 150 themes stand by category, each shown on the keyboard itself, with favorites. A theme can also come from a color, from a photo or from another theme, and each color can then be changed. Letters stay readable over every drawing. The night can have a theme of its own, and a theme is shared as one line of text.",
 					"keywords": [
 						"theme",
 						"colors",
@@ -14442,7 +14452,7 @@
 				"fr": {
 					"name": "Thèmes et couleurs",
 					"summary": "Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.",
-					"details": "Chaque couleur se choisit aussi, et une image peut se placer derrière les touches. Une seule couleur d’accent suffit : les autres teintes en viennent. Le clair et le sombre suivent le téléphone. Sur Android, la nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.",
+					"details": "Plus de 150 thèmes sont rangés par catégorie, chacun montré sur le clavier lui-même, avec des favoris. Un thème se crée aussi à partir d’une couleur, d’une photo ou d’un autre thème, et chaque couleur se change ensuite. Les lettres restent lisibles sur chaque dessin. La nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.",
 					"keywords": [
 						"thème",
 						"couleurs",

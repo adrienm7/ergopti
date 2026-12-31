@@ -1,0 +1,168 @@
+{
+	"_comment": "The theme each phone makes from a color, and the color it takes from the points of a photo.",
+	"themes": [
+		{
+			"color": "#e63946",
+			"deep": true,
+			"top": "#451115",
+			"back": "#2e0b0e",
+			"key": "#4e1318",
+			"ink": "#fef3f4",
+			"accent": "#f19299"
+		},
+		{
+			"color": "#e63946",
+			"deep": false,
+			"top": "#fad3d6",
+			"back": "#f5b0b5",
+			"key": "#fdeff0",
+			"ink": "#2e0b0e",
+			"accent": "#a12831"
+		},
+		{
+			"color": "#ffe000",
+			"deep": true,
+			"top": "#4d4300",
+			"back": "#332d00",
+			"key": "#574c00",
+			"ink": "#fffdf0",
+			"accent": "#ffee73"
+		},
+		{
+			"color": "#ffe000",
+			"deep": false,
+			"top": "#fff8c7",
+			"back": "#fff399",
+			"key": "#fffdeb",
+			"ink": "#332d00",
+			"accent": "#b39d00"
+		},
+		{
+			"color": "#2060ff",
+			"deep": true,
+			"top": "#0a1d4d",
+			"back": "#061333",
+			"key": "#0b2157",
+			"ink": "#f2f5ff",
+			"accent": "#84a8ff"
+		},
+		{
+			"color": "#2060ff",
+			"deep": false,
+			"top": "#cedcff",
+			"back": "#a6bfff",
+			"key": "#edf2ff",
+			"ink": "#061333",
+			"accent": "#1643b3"
+		},
+		{
+			"color": "#808080",
+			"deep": true,
+			"top": "#262626",
+			"back": "#1a1a1a",
+			"key": "#2c2c2c",
+			"ink": "#f7f7f7",
+			"accent": "#b9b9b9"
+		},
+		{
+			"color": "#808080",
+			"deep": false,
+			"top": "#e3e3e3",
+			"back": "#cccccc",
+			"key": "#f5f5f5",
+			"ink": "#1a1a1a",
+			"accent": "#5a5a5a"
+		},
+		{
+			"color": "#000000",
+			"deep": true,
+			"top": "#000000",
+			"back": "#000000",
+			"key": "#000000",
+			"ink": "#f0f0f0",
+			"accent": "#737373"
+		},
+		{
+			"color": "#000000",
+			"deep": false,
+			"top": "#c7c7c7",
+			"back": "#999999",
+			"key": "#ebebeb",
+			"ink": "#000000",
+			"accent": "#000000"
+		},
+		{
+			"color": "#ffffff",
+			"deep": true,
+			"top": "#4d4d4d",
+			"back": "#333333",
+			"key": "#575757",
+			"ink": "#ffffff",
+			"accent": "#ffffff"
+		},
+		{
+			"color": "#ffffff",
+			"deep": false,
+			"top": "#ffffff",
+			"back": "#ffffff",
+			"key": "#ffffff",
+			"ink": "#333333",
+			"accent": "#b3b3b3"
+		},
+		{
+			"color": "#00d4ff",
+			"deep": true,
+			"top": "#00404d",
+			"back": "#002a33",
+			"key": "#004857",
+			"ink": "#f0fcff",
+			"accent": "#73e7ff"
+		},
+		{
+			"color": "#00d4ff",
+			"deep": false,
+			"top": "#c7f6ff",
+			"back": "#99eeff",
+			"key": "#ebfcff",
+			"ink": "#002a33",
+			"accent": "#0094b3"
+		}
+	],
+	"photos": [
+		{
+			"points": ["#103050", "#1a4a80", "#f0f0f0", "#204060"],
+			"color": "#19406a",
+			"deep": true
+		},
+		{
+			"points": ["#ff1010", "#ff1030", "#10ff10"],
+			"color": "#ff1020",
+			"deep": true
+		},
+		{
+			"points": ["#808080", "#828282", "#7e7e7e"],
+			"color": "#808080",
+			"deep": false
+		},
+		{
+			"points": ["#202020", "#202020", "#ff8800"],
+			"color": "#ff8800",
+			"deep": true
+		},
+		{
+			"points": ["#ffe8d0", "#e8c8a0", "#60c060", "#f0f0ff"],
+			"color": "#f1d5b3",
+			"deep": false
+		},
+		{
+			"points": ["#ff00ff", "#ff10ff", "#00ffff"],
+			"color": "#ff08ff",
+			"deep": false
+		},
+		{
+			"points": ["#a01020", "#a02010", "#1020a0"],
+			"color": "#a01818",
+			"deep": true
+		}
+	]
+}

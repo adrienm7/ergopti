@@ -346,6 +346,7 @@ public struct Palette: Sendable {
 		} else {
 			guard let theme = Theme(rawValue: theme) else { preconditionFailure("no theme \(theme)") }
 			self.init(theme, style, star: star, enter: enter, edge: edge, commands: commands, vivid: vivid, own: own, isDark: isDark)
+			if theme == .custom, let drawn = settings.ready[settings.text("ownScene")] { scene = drawn.scene }
 		}
 	}
 

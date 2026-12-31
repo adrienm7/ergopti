@@ -498,9 +498,9 @@ public struct Settings: Equatable, Sendable {
 
 	/// Takes the three colors of a set, and leaves the others to them.
 	public mutating func take(_ set: SettingsCatalog.ColorSet) {
-		self["theme"] = .text(Palette.Theme.custom.rawValue)
+		forgetOwnColors()
 		for (id, color) in [("cBack", set.back), ("cKey", set.key), ("cHot", set.accent)] { self[id] = .text(color) }
-		for id in ["cTop", "cFn", "cText", "cEnter"] { restore(id) }
+		for id in ["cTop", "cText"] { restore(id) }
 	}
 
 	/// When the user asked to forget the words learned. Only the keyboard holds them: it forgets what is older.

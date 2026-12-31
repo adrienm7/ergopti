@@ -172,8 +172,22 @@ final class Dialogues {
 	}
 
 	void color(String name, final String key, int def, final Act then) {
+		color(
+			name,
+			ui.prefs.getInt(key, def),
+			new Ui.Number() {
+				public void chosen(int color) {
+					ui.prefs.edit().putInt(key, color).apply();
+					then.run();
+				}
+			}
+		);
+	}
+
+	/** Asks for a color, from the one given. */
+	void color(String name, int from, final Ui.Number then) {
 		final float[] h = new float[3];
-		Color.colorToHSV(ui.prefs.getInt(key, def), h);
+		Color.colorToHSV(from, h);
 		LinearLayout l = column();
 		final View show = new View(ui.a);
 		show.setBackground(Ui.shape(Color.HSVToColor(h), ui.px(14)));
@@ -207,8 +221,7 @@ final class Dialogues {
 				"Choisir",
 				new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface d, int w) {
-						ui.prefs.edit().putInt(key, Color.HSVToColor(h)).apply();
-						then.run();
+						then.chosen(Color.HSVToColor(h));
 					}
 				}
 			)

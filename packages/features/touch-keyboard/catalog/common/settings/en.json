@@ -888,6 +888,9 @@
 		"back": {
 			"label": "Background picture"
 		},
+		"ownScene": {
+			"label": "Drawing behind the colors"
+		},
 		"pickFilter": {
 			"label": "Filter of the layouts"
 		},

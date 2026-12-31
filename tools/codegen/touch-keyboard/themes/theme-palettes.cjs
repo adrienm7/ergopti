@@ -10,15 +10,7 @@
 
 'use strict';
 
-const fs = require('node:fs');
-const repoPaths = require('../../../lib/repo-paths.cjs');
-
-const { hosts } = JSON.parse(
-	fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'core', 'text', 'data', 'identifiers.json'),
-		'utf8'
-	)
-);
+const { hosts } = require('../../../lib/product/identifiers.cjs');
 
 /** The palettes of others, each under a license that lets anybody use it, with its notice and its repository. */
 const PALETTES = [

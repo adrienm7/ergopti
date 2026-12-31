@@ -93,6 +93,16 @@ public enum Texts {
 		public static let none: String = "Aucun thème dans le texte copié"
 		public static let paste: String = "Coller un thème reçu"
 		public static let pasteHint: String = "Le texte copié remplace les couleurs"
+		public static let color: String = "Couleur du thème"
+		public static let pale: String = "Créer un thème clair"
+		public static let paleHint: String = "À partir d’une couleur"
+		public static let deep: String = "Créer un thème sombre"
+		public static let deepHint: String = "À partir d’une couleur"
+		public static let photo: String = "Créer un thème depuis une photo"
+		public static let photoHint: String = "Elle passe derrière les touches, et les couleurs en viennent"
+		public static let noPhoto: String = "cette image ne se lit pas"
+		public static let change: String = "Modifier le thème porté"
+		public static let changeHint: String = "Ses couleurs se changent ensuite une par une, avec le même dessin"
 	}
 
 	public enum Backup {

@@ -1347,11 +1347,11 @@ Réglages : Activer · Appui court jusqu’à · Majuscule pour une lettre, pend
 
 ### Thèmes et couleurs
 
-Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup. Chaque couleur se choisit aussi, et une image peut se placer derrière les touches. Une seule couleur d’accent suffit : les autres teintes en viennent. Le clair et le sombre suivent le téléphone. Sur Android, la nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.
+Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup. Plus de 150 thèmes sont rangés par catégorie, chacun montré sur le clavier lui-même, avec des favoris. Un thème se crée aussi à partir d’une couleur, d’une photo ou d’un autre thème, et chaque couleur se change ensuite. Les lettres restent lisibles sur chaque dessin. La nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Opacité des touches sur un dessin · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Opacité des touches sur un dessin · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond · Dessin derrière les couleurs
 
 <a id="emoji-style"></a>
 

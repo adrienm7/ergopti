@@ -5,6 +5,7 @@
 		{ "id": "last", "default": "ergopti,azerty,bepo,ergol,qwerty", "platforms": ["android"] },
 		{ "id": "theme", "default": "petrol" },
 		{ "id": "back", "default": "" },
+		{ "id": "ownScene", "default": "" },
 		{ "id": "captures", "default": true, "platforms": ["android"] },
 		{ "id": "center", "default": "", "platforms": ["android"] },
 		{ "id": "nameContacts", "default": false },
@@ -2260,6 +2261,10 @@
 					{
 						"type": "slot",
 						"slot": "themes"
+					},
+					{
+						"type": "slot",
+						"slot": "createTheme"
 					},
 					{
 						"type": "slot",

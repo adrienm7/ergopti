@@ -235,6 +235,8 @@ final class Known {
 		put(ENGINE, "dictation");
 		put(WORKFLOWS, Workflows.KEY);
 		put(one("", "image", "gif", "video"), "back");
+		// A theme of another version is skipped where the colors are read.
+		put(TEXT, Palette.OWN_SCENE);
 		put(one(both(Palette.THEMES, Palette.READY)), "theme");
 		put(one(with(both(Palette.THEMES, Palette.READY), "")), Palette.NIGHT);
 		put(one(Dress.STYLES), "style");

@@ -136,6 +136,7 @@ title = "Thème et touches"
 symbol = "paintpalette"
 rows = [
 	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], also = "themes.ready", default_of = "look.themes.0.id", label = "Thème" },
+	{ id = "slot:createTheme", label = "Créer un thème" },
 	{ id = "slot:readyThemes", label = "Thèmes tout faits" },
 	{ id = "themeNight", without = ["dynamic"], help = "Porté quand iOS passe en sombre" },
 	{ id = "slot:shareTheme", label = "Partager le thème" },
@@ -329,6 +330,7 @@ symbol = "list.bullet"
 isHidden = true
 rows = [
 	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond", setBy = "slot:background" },
+	{ id = "ownScene", type = "choice", default = "", choices = "themes.ready", first = "Aucun", label = "Dessin derrière les couleurs", setBy = "slot:createTheme" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings" },

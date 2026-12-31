@@ -78,6 +78,8 @@ final class Palette {
 	boolean lighter;
 	/** Whether the line is as visible as it takes, where the user chose none of their own. */
 	boolean standsOut;
+	/** The ready-made theme whose drawing stands behind the user's own colors, or nothing. */
+	static final String OWN_SCENE = "ownScene";
 	/** How dark that shade is, on a dark background and on a light one. */
 	private static final float BELOW_DARK = .55f,
 		BELOW_LIGHT = .16f;
@@ -195,6 +197,8 @@ final class Palette {
 			p.special = s.getInt("cFn", mix(p.key, p.back, .45f));
 			p.ink = s.getInt("cText", ink(p.key));
 			p.top = s.getInt(TOP, p.back);
+			int drawn = java.util.Arrays.asList(READY).indexOf(s.getString(OWN_SCENE, Shared.Defaults.OWN_SCENE));
+			if (drawn >= 0) p.scene = Shared.Themes.READY_SCENE[drawn];
 		} else if (ready >= 0) {
 			p.back = Shared.Themes.READY_BACK[ready];
 			p.top = Shared.Themes.READY_TOP[ready];

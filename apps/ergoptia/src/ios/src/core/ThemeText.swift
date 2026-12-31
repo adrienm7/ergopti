@@ -69,7 +69,7 @@ public struct ThemeText: Equatable, Sendable {
 	/// Wears it: a color it does not say goes back to what is derived.
 	public func wear(_ settings: inout Settings) {
 		settings["theme"] = .text(Palette.Theme.custom.rawValue)
-		settings.restore("themeNight")
+		for id in ["themeNight", "ownScene"] { settings.restore(id) }
 		for (_, id) in ThemeText.colors { settings.restore(id) }
 		for (id, value) in values { settings[id] = value }
 	}

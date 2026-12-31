@@ -20,7 +20,10 @@ struct PictureRow: View {
 			.accessibilityIdentifier("picture-choose")
 			.onChange(of: chosen) { item in
 				guard let item else { return }
-				Task { await take(item) }
+				Task {
+					defer { chosen = nil }
+					_ = await PictureRow.take(item, model)
+				}
 			}
 		if hasPicture {
 			Button("Retirer l’image", role: .destructive) {
@@ -31,17 +34,20 @@ struct PictureRow: View {
 		}
 	}
 
-	private func take(_ item: PhotosPickerItem) async {
-		defer { chosen = nil }
+	/// Puts a photo behind the keys, and gives it as it is kept; nil when it is no picture.
+	static func take(_ item: PhotosPickerItem, _ model: AppModel) async -> Data? {
 		do {
 			guard let photo = try await item.loadTransferable(type: Data.self), let picture = GroundView.prepared(photo) else {
-				return model.problem = "Cette image ne se lit pas."
+				model.problem = "Cette image ne se lit pas."
+				return nil
 			}
 			try Store.save(picture: picture)
 			if model.settings.number("solid") == 100 { model.settings["solid"] = .number(PictureRow.usualSolid) }
 			model.settings["back"] = .text(PictureRow.kind)
+			return picture
 		} catch {
 			model.problem = "Image non enregistrée : \(error.localizedDescription)"
+			return nil
 		}
 	}
 }

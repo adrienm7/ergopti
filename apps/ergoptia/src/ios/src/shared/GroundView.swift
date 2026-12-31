@@ -176,6 +176,24 @@ final class GroundView: UIView {
 		return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
 	}
 
+	/// Some points of a picture, spread over all of it, for who makes a theme of it: four bytes each.
+	static func points(_ picture: Data) -> [UInt8]? {
+		let side = Tuning.Create.side
+		var bytes = [UInt8](repeating: 0, count: side * side * 4)
+		guard let source = CGImageSourceCreateWithData(picture as CFData, nil), let image = small(source) else { return nil }
+		let isDrawn = bytes.withUnsafeMutableBytes { memory in
+			guard
+				let context = CGContext(
+					data: memory.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+					space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+			else { return false }
+			context.interpolationQuality = .high
+			context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+			return true
+		}
+		return isDrawn ? bytes : nil
+	}
+
 	/// The picture the keyboard reads, made from a photo; nil when it is none. Nothing of the photo but its points stays:
 	/// neither its place nor its date.
 	static func prepared(_ photo: Data) -> Data? {

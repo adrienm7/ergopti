@@ -132,6 +132,7 @@ struct SettingsPageView: View {
 		case "slot:accents": AccentGrid(title: row.label)
 		case "slot:ownColors": SetGrid(title: row.label)
 		case "slot:background": PictureRow()
+		case "slot:createTheme": ThemeCreation(model.settings)
 		case "slot:readyThemes": ReadyThemes()
 		case "slot:shareTheme": ShareTheme()
 		case "slot:held":

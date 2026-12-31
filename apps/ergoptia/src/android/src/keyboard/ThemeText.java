@@ -102,7 +102,7 @@ final class ThemeText {
 
 	/** Wears a theme that was read: what it does not say goes back to what is derived. */
 	static void wear(SharedPreferences s, Map<String, Object> theme) {
-		SharedPreferences.Editor e = s.edit().putString("theme", "custom").remove(Palette.NIGHT);
+		SharedPreferences.Editor e = s.edit().putString("theme", "custom").remove(Palette.NIGHT).remove(Palette.OWN_SCENE);
 		for (String[] c : COLORS) e.remove(c[1]);
 		for (Map.Entry<String, Object> one : theme.entrySet())
 			if (one.getValue() instanceof Integer) e.putInt(one.getKey(), (Integer) one.getValue());

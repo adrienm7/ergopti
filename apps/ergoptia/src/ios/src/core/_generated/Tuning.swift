@@ -343,6 +343,23 @@ public enum Tuning {
 		public static let shortest: Int = 24
 	}
 
+	public enum Create {
+		public static let darkUnder: Int = 128
+		public static let deepTop: Int = 70
+		public static let deepBack: Int = 80
+		public static let deepKey: Int = 66
+		public static let deepInk: Int = 94
+		public static let deepAccent: Int = 45
+		public static let paleTop: Int = 78
+		public static let paleBack: Int = 60
+		public static let paleKey: Int = 92
+		public static let paleInk: Int = 80
+		public static let paleAccent: Int = 30
+		public static let hues: Int = 12
+		public static let gray: Int = 24
+		public static let side: Int = 48
+	}
+
 	public enum Scene {
 		public static let width: Int = 1000
 		public static let named: Int = 16

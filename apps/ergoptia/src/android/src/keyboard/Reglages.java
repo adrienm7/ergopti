@@ -129,7 +129,8 @@ public final class Reglages
 		CONTACTS = 7,
 		MICRO = 3,
 		LAYOUT = 4,
-		EMOJIS = 7;
+		EMOJIS = 7,
+		PHOTO = 8;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
 	private static final int FILE_MAX = 8 << 20;
@@ -1520,6 +1521,7 @@ public final class Reglages
 							.remove("cText")
 							.remove("cEnter")
 							.remove(Palette.TOP)
+							.remove(Palette.OWN_SCENE)
 							.apply();
 						recreate();
 					}
@@ -1986,6 +1988,13 @@ public final class Reglages
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
+		else if (slot.equals("createTheme")) new ThemeCreation(ui, ask, dressed).rows(
+			new Act() {
+				void run() {
+					startActivityForResult(document("image/*"), PHOTO);
+				}
+			}
+		);
 		else if (slot.equals("readyThemes")) looks.ready();
 		else if (slot.equals("nightTheme")) looks.night();
 		else if (slot.equals("shareTheme")) looks.share();
@@ -2404,7 +2413,12 @@ public final class Reglages
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
-			else if (q == EMOJIS) {
+			else if (q == PHOTO) {
+				ground(d.getData());
+				ThemeCreation.taken(ui, Fond.file(this));
+				recreate();
+				return;
+			} else if (q == EMOJIS) {
 				InputStream in = open(d.getData());
 				try {
 					EmojiStyle.keep(this, in);
