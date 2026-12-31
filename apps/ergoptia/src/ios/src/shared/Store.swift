@@ -368,6 +368,15 @@ enum Store {
 
 	static func emojiUses() -> [String: Double] { json(emojiUsesFile, [String: Double].self) ?? [:] }
 
+	#if DEBUG || MEASURED
+		private static var slowerFile: URL { shared.appendingPathComponent("slower.json") }
+
+		/// How many times longer the silences last, as the tests of a slow Mac ask it (KeyboardUITests.swift).
+		static var slower: Double { json(slowerFile, Double.self, movesAside: false) ?? 1 }
+
+		static func save(slower: Double) throws { try JSONEncoder().encode(slower).write(to: slowerFile, options: .atomic) }
+	#endif
+
 	static func save(emojiUses: [String: Double]) throws {
 		try JSONEncoder().encode(emojiUses).write(to: emojiUsesFile, options: .atomic)
 	}

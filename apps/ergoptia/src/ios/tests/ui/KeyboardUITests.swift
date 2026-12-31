@@ -55,7 +55,7 @@ final class KeyboardUITests: XCTestCase {
 	/// - Parameter layout: The layout of the library to type with, the usual one when nil.
 	private func launch(_ values: String = "", layout: String? = nil) {
 		let chosen = layout.map { "\"layout\": \"\($0)\", " } ?? ""
-		app.launchArguments = ["-settings", "{\(chosen)\"values\": {\(values)}, \"families\": {}}"]
+		app.launchArguments = ["-settings", "{\(chosen)\"values\": {\(values)}, \"families\": {}}", "-slower", "\(KeyboardUITests.slower)"]
 		app.launch()
 	}
 
@@ -381,8 +381,9 @@ final class KeyboardUITests: XCTestCase {
 		picture("board-twelve")
 	}
 
-	/// Presses keys that make one letter, whose silence is the longest there is: a busy Mac may still take longer between two
-	/// of them, which are then two letters. That try says nothing, and is made again.
+	/// Presses keys that make one letter, whose silence is the longest there is, and longer on a slow Mac (Silence.swift): one
+	/// took four seconds for each key. A busy Mac may still take longer between two of them, which are then two letters. That
+	/// try says nothing, and is made again.
 	private func signal(_ keys: String..., opened: () -> XCUIElement) -> XCUIElement {
 		for last in [false, false, true] {
 			let field = opened()
@@ -402,8 +403,8 @@ final class KeyboardUITests: XCTestCase {
 		preconditionFailure("the last try is given whatever it took")
 	}
 
-	/// The most the settings accept, in seconds.
-	private static let longestSilence = 3.0
+	/// The most the settings accept, in seconds, as the builds for the tests wait it.
+	private static let longestSilence = 3.0 * slower
 
 	func testWritesWithSignals() {
 		var field = signal("k0", "k1") {
