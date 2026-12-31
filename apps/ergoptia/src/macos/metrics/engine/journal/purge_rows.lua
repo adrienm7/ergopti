@@ -10,6 +10,7 @@
 
 local M = {}
 
+local LocalTime = require("metrics.engine.local_time")
 local Maintenance = require("metrics.engine.maintenance")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 
@@ -29,7 +30,8 @@ end
 function M.to_aggregate(entries, aggregator)
 	local purged_at = nil
 	for _, item in ipairs(entries) do
-		if item.entry.action == Maintenance.TOMBSTONE_ACTION and type(item.entry.timestamp) == "string"
+		-- A text that is no time sorts after every row, which would all go uncounted
+		if item.entry.action == Maintenance.TOMBSTONE_ACTION and LocalTime.is_time(item.entry.timestamp)
 			and (purged_at == nil or item.entry.timestamp > purged_at) then
 			purged_at = item.entry.timestamp
 		end

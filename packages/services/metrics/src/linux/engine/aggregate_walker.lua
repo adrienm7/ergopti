@@ -315,14 +315,13 @@ function M.batches_for_writer(batch)
 			end
 		end
 		for _, bucket in pairs(grouped) do
-			if next(bucket.ngrams) ~= nil then
-				out[#out + 1] = {
-					table_name = table_name,
-					date       = bucket.date,
-					app        = bucket.app,
-					ngrams     = bucket.ngrams,
-				}
-			end
+			-- A bucket is made with its first token
+			out[#out + 1] = {
+				table_name = table_name,
+				date       = bucket.date,
+				app        = bucket.app,
+				ngrams     = bucket.ngrams,
+			}
 		end
 	end
 	return out

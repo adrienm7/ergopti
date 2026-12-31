@@ -132,6 +132,27 @@ helpers.describe("metrics vault migration across starts (Linux)", function()
 		end)
 	end)
 
+	helpers.it("(vault-migration) stops at a batch with a row it cannot rewrite, and takes it up at the next start", function()
+		with_folder(function(start, folder, create)
+			local keystats, writer, vault = start()
+			insert(writer, keystats.ledger_status().device_id, 2)
+			create(vault)
+			local Plan = require("metrics.engine.privacy.text_migration_core")
+			local update_statements = Plan.update_statements
+			Plan.update_statements = function() return nil, 1 end
+			local ran, failure = pcall(function()
+				assert(keystats.migrate_stored_text())
+				keystats.pump_migration()
+			end)
+			Plan.update_statements = update_statements
+			helpers.assert_true(ran, tostring(failure))
+			helpers.assert_eq(writer.query_rows("SELECT text FROM events_typing ORDER BY id;"),
+				{ SECRET .. " 1", SECRET .. " 2" }, "no row is changed")
+			settle((start()))
+			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
+		end)
+	end)
+
 	helpers.it("(vault-migration) goes on in the table where the daemon stopped", function()
 		with_folder(function(start, folder, create)
 			local keystats, writer, vault = start()

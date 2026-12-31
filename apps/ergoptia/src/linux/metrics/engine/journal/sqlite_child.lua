@@ -58,7 +58,7 @@ local WNOHANG = 1
 -- The FFI bindings, resolved once; false when this runtime has none.
 local _native = nil
 
--- The live child: { pid, stdin, stdout, stderr, db_path }, or nil.
+-- The live child: { pid (nil once waited for), stdin, stdout, stderr, db_path }, or nil.
 local _child = nil
 
 
@@ -132,31 +132,32 @@ local function close_fd(n, fd)
 	if fd and fd >= 0 then n.C.ergopti_sqlite_child_close(fd) end
 end
 
+--- Closes the daemon's ends of a child's three pipes, once.
+local function close_pipes(n, child)
+	close_fd(n, child.stdin)
+	close_fd(n, child.stdout)
+	close_fd(n, child.stderr)
+	child.stdin, child.stdout, child.stderr = -1, -1, -1
+end
+
 --- Decodes a waitpid status: the exit code, or nil for a child a signal ended.
 local function exit_code_of(status)
 	if status % 128 == 0 then return math.floor(status / 256) % 256 end
 	return nil
 end
 
---- Ends the child: kill it when asked, then reap it and close its descriptors.
---- @return number|nil exit_code
-local function reap(n, child, kill)
-	close_fd(n, child.stdin)
-	close_fd(n, child.stdout)
-	close_fd(n, child.stderr)
-	child.stdin, child.stdout, child.stderr = -1, -1, -1
-	if _child == child and child.pid <= 0 then _child = nil end
-	-- Already reaped: waitpid(-1) would reap another of the daemon's children.
-	if child.pid <= 0 then return nil end
-	if kill then n.C.ergopti_sqlite_child_kill(child.pid, SIGKILL) end
-	local status = n.ffi.new("int[1]")
-	local waited
-	repeat
-		waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, 0)
-	until waited ~= -1 or n.ffi.errno() ~= EINTR
+--- Ends the child: kills it unless it was already waited for, then reaps it and
+--- closes its descriptors. Waiting for a child left alive would hold the daemon.
+local function reap(n, child)
+	close_pipes(n, child)
 	if _child == child then _child = nil end
-	if waited ~= child.pid then return nil end
-	return exit_code_of(tonumber(status[0]))
+	-- Already waited for. Its pid is nil, never -1: a signal sent to -1 ends every
+	-- process of the user, and a wait on -1 takes another of the daemon's children.
+	if not child.pid then return end
+	n.C.ergopti_sqlite_child_kill(child.pid, SIGKILL)
+	repeat
+		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, nil, 0)
+	until waited ~= -1 or n.ffi.errno() ~= EINTR
 end
 
 
@@ -252,7 +253,7 @@ end
 --- @return string outcome "ack", "eof" or "deadline".
 --- @return string stdout
 --- @return string stderr
-local function exchange(n, child, payload, token, deadline_ms)
+local function exchange(n, child, payload, token, started, deadline_ms)
 	local ffi, C = n.ffi, n.C
 	local fds = ffi.new("struct ergopti_sqlite_child_pollfd[3]")
 	local sent, out, err = 0, {}, {}
@@ -260,7 +261,6 @@ local function exchange(n, child, payload, token, deadline_ms)
 	local tail, total = "", 0
 	local ack = token .. "\n"
 	local stdout_open, stderr_open = true, true
-	local started = now_ms(n)
 	while true do
 		local remaining = deadline_ms - (now_ms(n) - started)
 		if remaining <= 0 then return "deadline", table.concat(out), table.concat(err) end
@@ -344,6 +344,33 @@ local function drain_now(n, fd)
 	return table.concat(parts), parts.eof == true
 end
 
+--- Lets a child leave, then reaps it, reading meanwhile what it still says. One still
+--- there at the end of the budget is killed: waiting for it would hold the whole daemon.
+--- @return boolean left False when it was killed.
+--- @return number|nil exit_code
+local function await_exit(n, child, budget_ms)
+	local started, status = now_ms(n), n.ffi.new("int[1]")
+	local fds = n.ffi.new("struct ergopti_sqlite_child_pollfd[1]")
+	repeat
+		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
+		if waited == child.pid then
+			child.pid = nil
+			reap(n, child)
+			return true, exit_code_of(tonumber(status[0]))
+		end
+		if waited == -1 and n.ffi.errno() ~= EINTR then
+			reap(n, child)
+			return true -- Another wait took its exit code.
+		end
+		drain_now(n, child.stdout)
+		drain_now(n, child.stderr)
+		-- Pipes already closed are ignored by the kernel, which then only waits
+		fds[0].fd, fds[0].events = child.stdout, POLLIN
+		n.C.ergopti_sqlite_child_poll(fds, 1, 5)
+	until now_ms(n) - started >= budget_ms
+	reap(n, child)
+	return false
+end
 
 
 
@@ -388,14 +415,14 @@ function M.run(program, db_path, script, deadline_ms)
 		-- replaced before this script is sent, so it is not refused for nothing.
 		local status = n.ffi.new("int[1]")
 		if n.C.ergopti_sqlite_child_waitpid(_child.pid, status, WNOHANG) == _child.pid then
-			_child.pid = -1
-			reap(n, _child, false)
+			_child.pid = nil
+			reap(n, _child)
 			Logger.warn(LOG, "The persistent sqlite3 child had ended (status %d); a new one starts.", tonumber(status[0]))
 		else
 			-- Bytes waiting before anything was sent belong to no call.
 			local stale, eof = drain_now(n, _child.stdout)
 			if stale ~= "" or eof then
-				reap(n, _child, true)
+				reap(n, _child)
 				Logger.error(LOG, "The persistent sqlite3 child wrote out of frame; it was ended.")
 			end
 		end
@@ -412,24 +439,30 @@ function M.run(program, db_path, script, deadline_ms)
 	local child = _child
 	local token = Frame.draw_token(script)
 	local payload = Frame.payload(script, token)
-	local outcome, output, stderr = exchange(n, child, payload, token, deadline_ms)
+	local started = now_ms(n)
+	local outcome, output, stderr = exchange(n, child, payload, token, started, deadline_ms)
 	if outcome == "ack" then
 		local trailing, eof = drain_now(n, child.stdout)
 		local late_errors = drain_now(n, child.stderr)
 		if trailing ~= "" or eof then
 			-- Bytes after the acknowledgement: the frame is not this call's.
-			reap(n, child, true)
+			reap(n, child)
 			Logger.error(LOG, "The persistent sqlite3 child answered out of frame; it was ended.")
 			return { status = "lost", detail = "out of frame" }
 		end
 		return { status = "ok", output = output:sub(1, #output - #token - 1), stderr = stderr .. late_errors }
 	end
+	local left, code
 	if outcome == "deadline" then
-		reap(n, child, true)
+		reap(n, child)
+	else
+		close_pipes(n, child)
+		left, code = await_exit(n, child, deadline_ms - (now_ms(n) - started))
+	end
+	if not left then
 		Logger.error(LOG, "The persistent sqlite3 child missed its %d ms deadline; it was ended.", deadline_ms)
 		return { status = "lost", detail = "deadline" }
 	end
-	local code = reap(n, child, false)
 	return { status = "refused", stderr = stderr, exit_code = code }
 end
 
@@ -442,25 +475,11 @@ function M.close(deadline_ms)
 	local child = _child
 	close_fd(n, child.stdin)
 	child.stdin = -1
-	local started, status = now_ms(n), n.ffi.new("int[1]")
-	local budget = deadline_ms or 1000
-	while now_ms(n) - started < budget do
-		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
-		if waited == child.pid then
-			close_fd(n, child.stdout); close_fd(n, child.stderr)
-			_child = nil
-			Logger.debug(LOG, "Persistent sqlite3 child ended.")
-			return true
-		end
-		if waited == -1 and n.ffi.errno() ~= EINTR then break end
-		drain_now(n, child.stdout)
-		drain_now(n, child.stderr)
-		local fds = n.ffi.new("struct ergopti_sqlite_child_pollfd[1]")
-		fds[0].fd, fds[0].events = child.stdout, POLLIN
-		n.C.ergopti_sqlite_child_poll(fds, 1, 5)
+	if await_exit(n, child, deadline_ms or 1000) then
+		Logger.debug(LOG, "Persistent sqlite3 child ended.")
+	else
+		Logger.warn(LOG, "The persistent sqlite3 child did not end at end of input; it was killed.")
 	end
-	reap(n, child, true)
-	Logger.warn(LOG, "The persistent sqlite3 child did not end at end of input; it was killed.")
 	return true
 end
 

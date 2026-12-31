@@ -240,6 +240,29 @@ local function monitor_cases()
 end
 
 local function focus_cases()
+	helpers.it("(metrics-system) counts a monitor afresh once a change is recorded, even one seen meanwhile", function()
+		local Topology = require("metrics.engine.system.window_topology")
+		local rows, reducer = {}, nil
+		local function see(window, monitor)
+			reducer.observe({ window = window, x = 0, y = 0, w = 400, h = 300, state = "normal",
+				monitor = { id = monitor, width = 1000 } }, "App")
+		end
+		reducer = Topology.new(function(_, fields)
+			rows[#rows + 1] = fields.from_monitor .. fields.to_monitor
+			if #rows > 1 then return end
+			reducer.reset()
+			see(2, "B")
+			see(2, "C")
+		end)
+		see(1, "A")
+		see(1, "B")
+		see(1, "B")
+		see(2, "C")
+		helpers.assert_eq(rows, { "AB" }, "one poll since the recorded change")
+		see(2, "C")
+		helpers.assert_eq(rows, { "AB", "BC" })
+	end)
+
 	helpers.it("(metrics-system) records a monitor change held two polls, from a known monitor", function()
 		local see, rows = topology()
 		local B = { id = "B", width = 1000 }

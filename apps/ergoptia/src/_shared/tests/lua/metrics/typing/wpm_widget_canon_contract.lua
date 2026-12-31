@@ -39,13 +39,6 @@ local function refused(message, canon)
 	helpers.assert_eq({ value, reason }, { nil, message })
 end
 
---- A refusal whose first words are enough to name what is wrong.
-local function refused_for(start, canon)
-	local value, reason = Model.validate(canon)
-	helpers.assert_nil(value, start)
-	helpers.assert_eq(tostring(reason):sub(1, #start), start)
-end
-
 local function key_cases()
 	helpers.it("(metrics-widget) requires every key with its type", function()
 		refused("the canon is not a table", nil)
@@ -58,7 +51,7 @@ local function key_cases()
 				refused(string.format("[%s].%s must be a %s", section, key, kind), wrong)
 				if kind == "string" then
 					for _, color in ipairs({ "#12345", "x#123456", "#123456x", "123456" }) do
-						refused_for(string.format("[%s].%s is not a #RRGGBB", section, key), changed(section, key, color))
+						refused(string.format("[%s].%s is not a #RRGGBB color", section, key), changed(section, key, color))
 					end
 				end
 			end
@@ -90,9 +83,9 @@ local function bound_cases()
 		local scale = "[edit].min_scale must be positive and no greater than [edit].max_scale"
 		refused(scale, changed("edit", "min_scale", 0))
 		refused(scale, changed("edit", "max_scale", 0.4))
-		local simulation = "[edit] simulation needs a positive period and a swing no wider than"
-		refused_for(simulation, changed("edit", "simulation_period_s", 0))
-		refused_for(simulation, changed("edit", "simulation_swing_wpm", 61))
+		local simulation = "[edit] simulation needs a positive period and a swing no wider than its center"
+		refused(simulation, changed("edit", "simulation_period_s", 0))
+		refused(simulation, changed("edit", "simulation_swing_wpm", 61))
 		local dock = "[dock] needs a non-negative margin, a positive minimum width and a gap fraction in (0, 1]"
 		refused(dock, changed("dock", "gap_margin", -1))
 		refused(dock, changed("dock", "min_width", 0))

@@ -3550,7 +3550,8 @@ function _maintenance.advance()
 	_maintenance.running = false
 	if not called then
 		Logger.error(LOG, "Metrics %s raised: %s.", request.kind, ErrorDescription.describe(err))
-		return _maintenance.finish(request, false)
+		-- Once the erasure of the files began, the store has lost what was purged
+		return _maintenance.finish(request, false, nil, request.erasing)
 	end
 	if request.tombstone and not request.erasing and _maintenance.request == request and not _flush_state then _maintenance.advance() end
 end

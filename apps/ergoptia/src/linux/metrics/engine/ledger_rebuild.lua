@@ -190,7 +190,7 @@ function M.walk_device(opts)
 			local date = row.date:match("^%d%d%d%d%-%d%d%-%d%d$") and row.date or row.ts:sub(1, 10)
 			contexts[row.app] = contexts[row.app] or {}
 			AggregateWalker.walk(events, date, row.app, batch, {
-				layout = row.layout ~= "" and row.layout or nil, physical_layout = row.layout,
+				layout = row.layout, physical_layout = row.layout,
 				foreign = true, slot = SharedWalker.timestamp_slot(lived(row)),
 			}, contexts[row.app])
 		end

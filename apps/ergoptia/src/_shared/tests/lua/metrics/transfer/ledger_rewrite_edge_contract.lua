@@ -271,6 +271,15 @@ local function setup_cases()
 		end
 	end)
 
+	helpers.it("(ledger-rewrite-edge) leaves no stage behind an abandoned copy", function()
+		local store = disk(row() .. "\n" .. row(nil, nil, nil, 2) .. "\n")
+		store.files.discard = function() store.stage = nil end
+		local rewrite = rewrite_of(store, { budget_ms = 0 })
+		helpers.assert_eq(rewrite.step(), "more")
+		rewrite.cancel()
+		helpers.assert_nil(store.stage)
+	end)
+
 	helpers.it("(ledger-rewrite-edge) refuses to start without its device or a port", function()
 		for _, device in ipairs({ false, "", 4 }) do
 			local ok, why = pcall(Rewrite.new, { device_id = device or nil, cipher = cipher(), files = disk("").files })

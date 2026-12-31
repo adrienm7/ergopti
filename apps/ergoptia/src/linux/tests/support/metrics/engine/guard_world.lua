@@ -56,6 +56,7 @@ local function new_watch(state)
 			state.barriers[#state.barriers + 1] = budget or "input"
 			hook(state, "on_barrier")
 			local shown = shown_field(state)
+			if shown and state.on_shown then shown = state.on_shown(shown) end
 			if state.notify ~= false then state.listener(shown) end
 			state.receipt = shown
 			return shown
@@ -79,7 +80,10 @@ local function new_detector(state, without)
 			hook(state, "on_invalidate")
 			return state.epoch
 		end,
-		currentEpoch = function() return state.epoch end,
+		currentEpoch = function()
+			if state.on_epoch then return state.on_epoch() end
+			return state.epoch
+		end,
 		publishFocus = function(role, epoch, protected)
 			state.focus_published = { role = role, epoch = epoch, protected = protected }
 			local answer = state.accept_focus

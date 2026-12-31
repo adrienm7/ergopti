@@ -45,9 +45,9 @@ end
 --- the same open, creates the current ones.
 --- @return table names
 function M.purge_triggers()
-	local names = { "metrics_purge_apply" }
+	local names = { "metrics_purge_timed_apply" }
 	for _, table_name in ipairs(M.TABLES) do
-		names[#names + 1] = "metrics_purge_guard_" .. table_name:gsub("^events_", "")
+		names[#names + 1] = "metrics_purge_timed_guard_" .. table_name:gsub("^events_", "")
 	end
 	return names
 end

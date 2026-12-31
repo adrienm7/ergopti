@@ -172,6 +172,24 @@ local function word_cases(helpers)
 	end)
 end
 
+--- The word in progress when its place or its text is refused.
+local function refused_word_cases(helpers)
+	helpers.describe("metrics.engine.privacy.trigger_roi: the word a refusal interrupts", function()
+		helpers.it("is dropped by a place it cannot name and by text it cannot read", function()
+			for name, interrupt in pairs({
+				place = function(state) return Roi.observe(state, context({ app = "" })) end,
+				text = function(state) return type_text(state, "\255") end,
+			}) do
+				local state = Roi.new(0, true)
+				type_text(state, "abcd")
+				helpers.assert_eq(interrupt(state), false, name)
+				type_text(state, "efgh ")
+				helpers.assert_eq(state.words, { efgh = 1 }, name)
+			end
+		end)
+	end)
+end
+
 --- Words of one count at the cut of a prune, in the order the Windows owner sorts them.
 local function prune_cases(helpers)
 	local UTF16_ASCENDING = {
@@ -284,6 +302,7 @@ end
 function M.register(helpers)
 	refusal_cases(helpers)
 	word_cases(helpers)
+	refused_word_cases(helpers)
 	prune_cases(helpers)
 	halflife_cases(helpers)
 	purge_cases(helpers)

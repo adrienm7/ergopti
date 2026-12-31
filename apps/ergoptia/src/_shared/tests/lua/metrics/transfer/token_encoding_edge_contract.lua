@@ -40,6 +40,14 @@ function M.register(helpers)
 			end
 		end)
 
+		helpers.it("reads every stray continuation byte of a damaged key by one rule", function()
+			for byte = 0x80, 0xBF do
+				local stray = string.char(byte) .. "a"
+				helpers.assert_eq(Encoding.tokens(stray .. "z"), { stray, "z" })
+				helpers.assert_eq(Encoding.migrate_key(stray .. "[BS]", 2), stray .. "[BS]")
+			end
+		end)
+
 		helpers.it("escapes every bracket of a key no reading fits", function()
 			helpers.assert_eq(Encoding.migrate_key("[BS]", 9), "[[BS]")
 			helpers.assert_eq(Encoding.migrate_key("a[b[", 1), "a[[b[[")

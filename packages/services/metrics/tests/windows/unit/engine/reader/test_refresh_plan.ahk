@@ -155,10 +155,10 @@ _KRP_Apply(Home) {
 	}
 	try {
 		AssertTrue(KLR_LoadSchema(Db))
-		SQLite_Exec(Db, "CREATE TABLE t(x UNIQUE);DROP TRIGGER metrics_purge_apply;")
+		SQLite_Exec(Db, "CREATE TABLE t(x UNIQUE);DROP TRIGGER metrics_purge_timed_apply;")
 		KLRCache.last_sizes := Map("d1", 60)
 		AssertEqual("{incomplete:0 ok:1} KLR incremental: 140 new byte(s) validated", Apply("INSERT INTO t VALUES(1);", "INSERT INTO t VALUES(2);"))
-		AssertEqual("1|2 1", ReaderLedger_Read(Db, "SELECT x FROM t;") . " " . ReaderLedger_Read(Db, "SELECT COUNT(*) FROM sqlite_master WHERE name='metrics_purge_apply';"),
+		AssertEqual("1|2 1", ReaderLedger_Read(Db, "SELECT x FROM t;") . " " . ReaderLedger_Read(Db, "SELECT COUNT(*) FROM sqlite_master WHERE name='metrics_purge_timed_apply';"),
 			"an older store gets the purge rules first")
 		AssertEqual("{incomplete:0 ok:0 retry:1} ", Apply("INSERT INTO t VALUES(1);"))
 		AssertContains(Home.Lines[Home.Lines.Length], "[ERROR] [KLReader] Incremental metrics SQL execution failed; retaining the last-good dashboard projection.")

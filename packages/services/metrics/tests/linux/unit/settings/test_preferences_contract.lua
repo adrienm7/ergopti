@@ -204,6 +204,19 @@ H.describe("statistics preferences writing", function()
 		end)
 	end)
 
+	H.it("what is said of a choice is filed under the preferences' name (prefs-log)", function()
+		with_file("", function(preferences, _, lines)
+			H.assert_eq(preferences.set("metrics.enabled", true), true)
+			H.assert_eq(preferences.set("metrics.enabled", "no"), false)
+			local own = {}
+			for _, line in ipairs(lines) do
+				if line.text:find("Metrics preference '", 1, true) then own[#own + 1] = line end
+			end
+			H.assert_eq(#own, 2)
+			World.assert_tag(own, "metrics.engine.preferences")
+		end)
+	end)
+
 	H.it("a choice is written, logged and answered again (prefs-set)", function()
 		with_file("[keep]\nvalue = 1\n", function(preferences, path, lines)
 			H.assert_eq(preferences.set("metrics.enabled", true), true)

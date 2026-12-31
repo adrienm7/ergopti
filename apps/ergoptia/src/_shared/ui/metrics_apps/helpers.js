@@ -95,7 +95,7 @@ const CATEGORY_ID_MAP = {
 	Video: 'video',
 	Music: 'music',
 	Medical: 'medical',
-	'Health fitness': 'health',
+	'Healthcare fitness': 'health',
 	Lifestyle: 'lifestyle',
 	News: 'news',
 	Weather: 'weather',

@@ -69,10 +69,9 @@ helpers.describe("_shared/metrics/engine/utils.lua", function()
 			end
 		end)
 
-		helpers.it("counts the multiplication and division signs among the signs", function()
-			for _, sign in ipairs({ "×", "÷" }) do
-				helpers.assert_eq(K.char_class(sign), "other", sign)
-			end
+		helpers.it("counts the multiplication and division signs as signs, not as the letters around them", function()
+			for _, sign in ipairs({ "×", "÷" }) do helpers.assert_eq(K.char_class(sign), "other", sign) end
+			for _, letter in ipairs({ "Ö", "Ø", "ö", "ø" }) do helpers.assert_eq(K.char_class(letter), "letter", letter) end
 		end)
 
 		helpers.it("keeps the letters that share a lead byte with those signs", function()
@@ -120,3 +119,4 @@ helpers.describe("_shared/metrics/engine/utils.lua", function()
 		end)
 	end)
 end)
+require("tests.lua.metrics.typing.utils_contract").register(helpers)

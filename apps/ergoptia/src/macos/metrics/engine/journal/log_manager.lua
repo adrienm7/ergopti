@@ -2386,7 +2386,8 @@ local function _answer_purge(db, request, settled, erased)
 	-- local time; its UTC instant, kept in the row's metadata, names it.
 	local found = false
 	for _ in db:nrows("SELECT 1 FROM events_system WHERE action=" .. _sq(Maintenance.TOMBSTONE_ACTION)
-		.. " AND json_extract(metadata_json, '$.utc')=" .. _sq(request.tombstone.metadata.utc) .. " LIMIT 1") do
+		.. " AND CASE WHEN json_valid(metadata_json) THEN json_extract(metadata_json, '$.utc') END="
+		.. _sq(request.tombstone.metadata.utc) .. " LIMIT 1") do
 		found = true
 	end
 	if found then
