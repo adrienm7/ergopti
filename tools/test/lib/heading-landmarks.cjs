@@ -112,6 +112,15 @@ function collectOutline() {
 	return { headings, landmarks, modal: Boolean(modal) };
 }
 
+/** Orca lands on it and says « status bar, blank »: never which landmark it entered. */
+const silentStarts = (landmarks) =>
+	landmarks
+		.filter(({ silentStart }) => silentStart)
+		.map(
+			({ role, id, silentStart }) =>
+				`${role} landmark ${id} begins with the empty live region ${silentStart}`
+		);
+
 /**
  * The problems of an outline, in words a failing assertion can print.
  * @param {Outline} outline
@@ -137,13 +146,9 @@ function outlineProblems(outline) {
 	}
 	const mains = landmarks.filter((landmark) => landmark.role === 'main');
 	if (mains.length !== (modal ? 0 : 1)) problems.push(`${mains.length} main landmarks`);
+	problems.push(...silentStarts(landmarks));
 	const seen = new Map();
 	for (const landmark of landmarks) {
-		// Orca lands on it and says « status bar, blank »: never which landmark it entered.
-		if (landmark.silentStart)
-			problems.push(
-				`${landmark.role} landmark ${landmark.id} begins with the empty live region ${landmark.silentStart}`
-			);
 		if (!NAMED_ROLES.includes(landmark.role)) continue;
 		if (!landmark.name) {
 			problems.push(`${landmark.role} landmark ${landmark.id} has no name`);
