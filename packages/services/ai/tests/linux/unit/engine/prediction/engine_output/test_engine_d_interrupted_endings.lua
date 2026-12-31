@@ -100,7 +100,7 @@ helpers.describe("engine offers: what an ending leaves to others", function()
 		end)
 	end)
 
-	helpers.it("a translation is recorded as chosen only for an output observer", function()
+	helpers.it("an accepted translation is recorded as chosen, whoever observes the output", function()
 		for _, observed in ipairs({ false, true }) do
 			local offered
 			local init = { on_offer = function(context) offered = context end }
@@ -109,7 +109,7 @@ helpers.describe("engine offers: what an ending leaves to others", function()
 				world.offer_translation()
 				helpers.assert_eq(Offers.accept(world, 1), true)
 				helpers.assert_eq(world.completed, { { true } })
-				helpers.assert_eq(offered.acceptance ~= nil, observed)
+				helpers.assert_eq(offered.acceptance.chosen_index, 1, tostring(observed))
 			end)
 		end
 	end)

@@ -54,6 +54,42 @@ helpers.describe("Ollama model download: refused retries", function()
 	end)
 end)
 
+helpers.describe("Ollama model download: a retry its transport takes back", function()
+	--- What the user may do with the pull such a retry left.
+	local NEXT = {
+		["is still offered its retry"] = function(world)
+			helpers.assert_eq(world.Download.retry(), true)
+			helpers.assert_eq(#world.pulls, 2)
+		end,
+		["ends with the shutdown"] = function(world)
+			helpers.assert_eq(world.Download.shutdown(), true)
+			helpers.assert_eq(world.Download.retry(), false, "nothing is left to retry")
+		end,
+	}
+	for name, act in pairs(NEXT) do
+		helpers.it(name, function()
+			World.run(function(world)
+				local confirmations = nil
+				world.on_post = function(pull)
+					function pull.op:is_settled()
+						if confirmations == nil then return self.closed end
+						confirmations = confirmations - 1
+						return confirmations >= 0
+					end
+				end
+				failed_pull(world)
+				-- Closed when the retry asks, no longer when it dispatches.
+				confirmations = 1
+				helpers.assert_eq(world.Download.retry(), false)
+				helpers.assert_eq(confirmations, -1, "the dispatch asked again")
+				helpers.assert_eq(#world.pulls, 1, "nothing is sent beside a transport still open")
+				confirmations = nil
+				act(world)
+			end)
+		end)
+	end
+end)
+
 helpers.describe("Ollama model download: one retirement notice", function()
 	helpers.it("notifies once when the settlement check cancels the same pull again", function()
 		World.run(function(world)

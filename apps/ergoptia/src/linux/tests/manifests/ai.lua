@@ -303,6 +303,7 @@ return {
 	"tests.unit.ai.ui.test_ai_menu_origin_outcomes",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_every_entry_point",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_late_callbacks",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_late_ownership",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_after_the_end",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_interrupted_steps",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_c_agent_dialog",

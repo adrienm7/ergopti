@@ -175,7 +175,7 @@ end
 -- ===============================================
 -- ===============================================
 
-World.it("announces what a backend still streams after its request failed",
+World.it("announces an offer drawn after the one its failure withdrew",
 	{ preferences = { ["llm.display.streaming"] = true } }, function(w)
 		w.engine.predict(WORD, EDITOR)
 		w.chats[1].delta(ANSWER)
@@ -183,5 +183,8 @@ World.it("announces what a backend still streams after its request failed",
 		w.chats[1].done(nil, "cancelled")
 		helpers.assert_eq({ w.rows(), #w.dismissed }, { {}, 1 }, "the failure withdraws the partial")
 		w.chats[1].delta(" pour vous")
-		helpers.assert_eq({ w.rows(), #w.offered }, { { ANSWER .. " pour vous" }, 2 }, "every drawn offer is announced once")
+		helpers.assert_eq({ w.rows(), #w.offered }, { {}, 1 }, "a part of an ended request draws nothing")
+		w.engine.predict(WORD, EDITOR)
+		w.last().delta(ANSWER)
+		helpers.assert_eq({ w.rows(), #w.offered }, { { ANSWER }, 2 }, "every drawn offer is announced once")
 	end)

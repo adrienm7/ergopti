@@ -1301,7 +1301,8 @@ function M.predict(context, output_context, override, automatic)
 			-- Joins the other candidates of this prediction in flight instead of replacing them.
 			candidate = concurrent.on and { group = concurrent.group, index = dispatch_index } or nil,
 		}, function(delta)
-			if not request_current(false) then return end
+			-- A part that comes after the final answer belongs to no request.
+			if terminal_seen or not request_current(false) then return end
 			streamed = streamed .. think_filter:feed(delta)
 			if DisplaySettings.get("streaming") ~= true then return end
 			if requested > 1 and DisplaySettings.get(require("settings.engine.keys").LEAF.STREAMING_MULTI) ~= true then return end
@@ -1949,7 +1950,8 @@ function M.drop_vision(reason)
 	if flow.reading and VisionRequest.cancel() ~= true then
 		Logger.error(LOG, "The vision request could not be withdrawn.")
 	end
-	if flow.shown then clear_offer() end
+	-- A prediction asked for since the tooltip was drawn owns it now.
+	if flow.tooltip_epoch == _request_epoch then clear_offer() end
 	Logger.info(LOG, "Screen reading dropped (%s).", tostring(reason))
 end
 
@@ -2077,12 +2079,13 @@ end
 --- nothing is typed otherwise.
 --- @param spec table The screen action's request (read_screen).
 --- @param screen string The vision model's transcription.
-local function request_screen_answers(spec, screen)
+--- @param take_down function Takes down the tooltip the reading drew.
+local function request_screen_answers(spec, screen, take_down)
 	local config = spec.config
 	local answers = spec.answers
 	local backend, target, model, runtime_response = M.resolve_backend()
 	if not backend then
-		if spec.tooltip_epoch == _request_epoch then clear_offer() end
+		take_down()
 		show_notice(MANUAL_REFUSAL_KEYS.backend_not_ready, "backend_not_ready")
 		return
 	end
@@ -2171,7 +2174,7 @@ local function finish_screen_read(flow, spec, text, err)
 	--- Takes down the tooltip this reading drew. A prediction asked for since then
 	--- owns the tooltip: erasing its offer would leave an answer nobody can accept.
 	local function take_down()
-		if spec.tooltip_epoch == _request_epoch then clear_offer() end
+		if flow.tooltip_epoch == _request_epoch then clear_offer() end
 	end
 	if err then
 		Logger.warn(LOG, "Vision request failed: %s", require("ai.engine.settings.error_log").describe(err))
@@ -2194,7 +2197,7 @@ local function finish_screen_read(flow, spec, text, err)
 		return
 	end
 	Logger.info(LOG, "Screen read (%d byte(s) of transcription).", #screen)
-	request_screen_answers(spec, screen)
+	request_screen_answers(spec, screen, take_down)
 end
 
 --- Sends a finished capture to the vision model, then deletes it.
@@ -2261,9 +2264,8 @@ local function finish_capture(flow, spec, outcome)
 		end
 	end
 	flow.reading = true
-	spec.tooltip_epoch = _request_epoch
 	-- The tooltip says something is coming: reading a screen takes seconds.
-	flow.shown = true
+	flow.tooltip_epoch = _request_epoch
 	_suggestion_context = nil
 	show_candidates({}, {
 		model = spec.model,
@@ -3557,8 +3559,8 @@ local function accept_candidate(index, complete)
 			context.selection_accepting = nil
 			completed = ack == true
 			if not completed then complete(false); return end
+			context.acceptance = { chosen_index = tonumber(index), all_predictions = { candidate.to_type }, deletes = 0 }
 			if _on_output then
-				context.acceptance = { chosen_index = tonumber(index), all_predictions = { candidate.to_type }, deletes = 0 }
 				pcall(_on_output, candidate.to_type, context)
 			end
 			if _suggestion_context ~= context or epoch ~= _request_epoch then complete(true); return end
@@ -3595,11 +3597,12 @@ local function accept_candidate(index, complete)
 		Logger.error(LOG, "Prediction acceptance failed: %s", ok and "commit refused" or tostring(committed))
 		return false
 	end
+	-- What the user took out of what was shown, for the metrics: an accepted offer is
+	-- no dismissal, whether or not something observes the output.
+	local shown = {}
+	for position, offered in ipairs(_suggestions) do shown[position] = offered.to_type end
+	context.acceptance = { chosen_index = tonumber(index), all_predictions = shown, deletes = candidate.deletes }
 	if output then
-		-- What the user took out of what was shown, for the metrics
-		local shown = {}
-		for position, offered in ipairs(_suggestions) do shown[position] = offered.to_type end
-		context.acceptance = { chosen_index = tonumber(index), all_predictions = shown, deletes = candidate.deletes }
 		local observed, observe_err = pcall(output, candidate.to_type, context)
 		if not observed then Logger.warn(LOG, "Prediction output observer failed: %s", require("ai.engine.settings.error_log").describe(observe_err)) end
 	end

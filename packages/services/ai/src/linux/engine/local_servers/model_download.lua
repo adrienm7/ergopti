@@ -263,6 +263,8 @@ end
 
 function dispatch(request)
 	if not settled(request) or request.cancelled or _retained ~= request then return false end
+	-- Reopened only here: a retry its transport takes back stays a failed pull.
+	request.terminal = false
 	request.acquiring = true
 	request.operation, request.retire, request.settled = nil, nil, nil
 	_attempt_serial = _attempt_serial + 1
@@ -538,7 +540,6 @@ function M.retry(expected)
 	request.remote_error = nil
 	request.saw_success = false
 	request.digest_retries = 0
-	request.terminal = false
 	return dispatch(request)
 end
 
