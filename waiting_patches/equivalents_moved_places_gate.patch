@@ -1,0 +1,54 @@
+diff --git a/apps/ergoptia/docs/testing/mutation-testing.md b/apps/ergoptia/docs/testing/mutation-testing.md
+index 23701ce020c..78943b83cd1 100644
+--- a/apps/ergoptia/docs/testing/mutation-testing.md
++++ b/apps/ergoptia/docs/testing/mutation-testing.md
+@@ -114,6 +114,14 @@ npm run test:mutation-drivers -- tools/mutation/modules/shared-dictionary.mutati
+   survivors with the tests that reached them.
+ - Verdicts are kept in `.mutation-cache/`, so a run after a new test replays
+   only what that test can change.
++- An equivalent names one change; `occurrence` counts those that look alike in the
++  file. A line added above moves that number, so `test:driver-mutation-tool` refuses
++  an entry that names another change than the one recorded for it, none, or the same
++  as another entry. Judge the change its reason describes, correct the entry, then
++  run `node tools/mutation/equivalent_places.cjs --write`. A new entry needs that
++  last command too. In a merge that conflicts in `tools/mutation/places/`, keep for
++  each line the side that wrote its entry: a place recorded there still tells where
++  the number went, while one recorded afresh is taken as it stands.
+ - Meta tests never count: they read the source text and would kill a mutant
+   without running the code.
+ - The AutoHotkey lane runs under Wine (skill `verify-change`, section 1b). It
+diff --git a/tools/test/test-driver-mutation.cjs b/tools/test/test-driver-mutation.cjs
+index 9d778eca965..dc26ca2f72b 100644
+--- a/tools/test/test-driver-mutation.cjs
++++ b/tools/test/test-driver-mutation.cjs
+@@ -19,6 +19,8 @@
+  * 4. Every configuration of the repository is read, so a typo in one fails now
+  *    rather than in the next mutation run. A pattern or an equivalent of a file
+  *    that moved away would silently measure less: each must still name a file.
++ * 5. A line added above a change moves its « occurrence », and the entry then excuses
++ *    another change: each entry must still name its own (equivalent_places.cjs).
+  * ==============================================================================
+  */
+ 
+@@ -31,6 +33,7 @@ const path = require('node:path');
+ const { gitPaths } = require('../lib/host/git-paths.cjs');
+ const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
+ const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
++const { checkPlaces } = require('../mutation/equivalent_places.cjs');
+ const { LuaLane } = require('../mutation/lua-lane.cjs');
+ const { cappedByFile, holds } = require('../mutation/verdicts.cjs');
+ const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
+@@ -310,6 +313,13 @@ for (const file of configs) {
+ 	const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
+ 	assert.deepEqual(namesNothing(raw, tracked), [], `${file} names files that are not there`);
+ }
++const { faults } = checkPlaces({ configs: configs.map((file) => path.join(REPO_ROOT, file)) });
++assert.deepEqual(
++	faults,
++	[],
++	'judge the change each reason describes, correct its entry, then run ' +
++		'node tools/mutation/equivalent_places.cjs --write'
++);
+ 
+ Promise.all([checkVerdictLife(), checkKillOrder(), checkLuaCoverage()]).then(
+ 	() =>
