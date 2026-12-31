@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # apps/ergoptia/src/linux/install/ergopti-hotstrings
 #
-# Wrapper shell script for the Ergopti hotstring expansion daemon.
+# Wrapper shell script for the Ergoptia hotstring expansion daemon.
 #
 # Runs the tree it lives in: install/ -> linux/ -> ergopti_plus/, so a run from a
 # clone always runs that clone, even when a package is installed. Packages

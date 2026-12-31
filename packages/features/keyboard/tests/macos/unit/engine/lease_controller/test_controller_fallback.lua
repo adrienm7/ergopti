@@ -264,7 +264,7 @@ helpers.describe("lease controller fallback beside other failures", function()
 				rig.tasks[1].out("HELLO\n")
 				rig:expect("the fence itself goes on", {
 					"cancel 5s", "lease.phase -> phase fencing A", "error | A | HELLO",
-					"exposure a Karabiner lease fence that switched Ergopti's rules off",
+					"exposure a Karabiner lease fence that switched the app's rules off",
 					"counted unknown watchdog protocol line: HELLO",
 					"memory of it", "warn | free memory | port raised",
 					"warn | A | HELLO", "spawn 2 " .. REVOKER, "close 1",

@@ -5,13 +5,15 @@ import KeyboardCore
 import UIKit
 import UniformTypeIdentifiers
 
-/// The user's picture behind the keys, under a veil that darkens it. It lies in the folder that the app and the keyboard
-/// share, already small: decoded, it takes four bytes for each of its points.
+/// What stands behind the keys: the colors of the theme, or the user's picture under a veil that darkens it. The picture
+/// lies in the folder that the app and the keyboard share, already small: decoded, it takes four bytes for each of its
+/// points.
 final class GroundView: UIView {
 	/// The longest side of the picture: at most 6.5 MB once decoded, whatever the photo was.
 	private static let longest = 1280
 	private static let quality = 0.85
 
+	private let shades = Shades()
 	private let picture = UIImageView()
 	private let veil = UIView()
 
@@ -22,7 +24,7 @@ final class GroundView: UIView {
 		isAccessibilityElement = false
 		picture.contentMode = .scaleAspectFill
 		veil.backgroundColor = .black
-		for part in [picture, veil] {
+		for part in [shades, picture, veil] {
 			part.frame = bounds
 			part.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 			addSubview(part)
@@ -33,9 +35,19 @@ final class GroundView: UIView {
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
 	func show(_ look: Look) {
-		isHidden = !look.hasPicture
+		let palette = look.palette
+		isHidden = !look.hasPicture && palette.top == palette.back
+		shades.show([palette.top, palette.back])
+		veil.isHidden = !look.hasPicture
 		veil.alpha = look.veil
 		if !look.hasPicture { picture.image = nil } else if picture.image == nil { picture.image = GroundView.read(Store.pictureFile) }
+	}
+
+	/// A color above that goes to another one below.
+	private final class Shades: UIView {
+		override class var layerClass: AnyClass { CAGradientLayer.self }
+
+		func show(_ tones: [Tone]) { (layer as! CAGradientLayer).colors = tones.map { UIColor($0).cgColor } }
 	}
 
 	private static func read(_ file: URL) -> UIImage? {

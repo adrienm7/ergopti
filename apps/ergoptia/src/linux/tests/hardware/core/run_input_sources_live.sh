@@ -12,7 +12,7 @@
 #              logind on the system bus: python-dbusmock's logind template
 #              runs on a private bus named as the system bus. A RemoteDesktop
 #              session adds the virtual keyboard XWayland needs to receive
-#              mutter's keymap. The Ergopti GNOME Shell extension
+#              mutter's keymap. The app's GNOME Shell extension
 #              (platform/desktop_focus/gnome) is installed and enabled first: the
 #              daemon switches GNOME's layout only through it.
 #   gnome-no-extension  The same session without the extension: every switch

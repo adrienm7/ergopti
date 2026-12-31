@@ -10,7 +10,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One owner of the native events: the clicks go through
 ---    platform/input/synthetic_click.lua and the wheel through
----    platform/input/synthetic_input.lua, which tag them as Ergopti's own.
+---    platform/input/synthetic_input.lua, which tag them as the app's own.
 --- 2. No borrowed modifier: both send their events without modifiers, so the
 ---    Ctrl of the shortcut that fired the action cannot turn a scroll into a
 ---    zoom or a click into a context menu.

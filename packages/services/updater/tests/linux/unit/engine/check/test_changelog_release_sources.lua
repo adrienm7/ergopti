@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 
 local DRIVER_ROOT = helpers.driver_root()
 local SHARED_ROOT = DRIVER_ROOT .. "/../common"
@@ -401,10 +402,7 @@ helpers.describe("changelog_bridge: native fetch push", function()
 		local dir = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/ergopti-changelog-fifo-XXXXXX"))
 		local path = dir .. "/defaults.json"
 		local made = os.execute("mkfifo '" .. path .. "'"); assert(made == 0 or made == true)
-		local exited, code, process = false, nil, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function(result)
-			code, exited = result, true; process:close()
-		end))
+		local writer = FifoWriter.start(path, source)
 		Paths.shared = function(relative)
 			if relative == "updater/data/defaults.json" then return path end
 			return original(relative)
@@ -414,9 +412,9 @@ helpers.describe("changelog_bridge: native fetch push", function()
 		if document_fixture then document_fixture.close(); document_fixture = nil end
 		raw_bridge._reset()
 		os.remove(path); os.remove(dir)
-		while not exited do uv.run("once") end
+		local opened = writer.stop()
 		assert(called, result)
-		helpers.assert_true(code ~= 0, "the changelog opened the FIFO")
+		helpers.assert_eq(opened, false, "the changelog opened the FIFO")
 		helpers.assert_true(result == nil or result.repo_url == nil)
 	end)
 

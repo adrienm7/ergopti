@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Expired Winner Corpus (hcd-1-expired-winner)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/expired_winner_vectors.json through
+; Replays common/tests/corpus/hotstrings/expired_winner.cases.json through
 ; the real matcher and dispatcher. The matcher picks its winner first and asks
 ; only that winner's expansion delay (HSE_TimeGateExpired): an expired winner
 ; fires nothing, and no shorter rule whose delay still allows it fires in its
@@ -25,7 +25,7 @@
 
 _EWV_Vectors() {
 	global _SharedDir
-	Path := _SharedDir . "\tests\corpus\hotstrings\expired_winner_vectors.json"
+	Path := _SharedDir . "\tests\corpus\hotstrings\expired_winner.cases.json"
 	return JsonParse(FileRead(Path, "UTF-8"))["vectors"]
 }
 

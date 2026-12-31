@@ -122,17 +122,11 @@
 		},
 		{
 			"file": "{ai.package}/src/common/adapters/python/managed_ollama_runtime.py",
-			"source": "or any(part in (\".\", \"..\") for part in PurePosixPath(name).parts)",
-			"original": "\".\"",
-			"replacement": "\"\"",
-			"reason": "PurePosixPath drops every '.' component from parts, and parts never holds an empty string, so neither tuple member can ever match."
-		},
-		{
-			"file": "{ai.package}/src/common/adapters/python/managed_ollama_runtime.py",
 			"source": "and url.path.rsplit(\"/\", 1)[-1] == asset[\"filename\"]",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The last element of rsplit is the text after the final slash for any maxsplit of one or more."
+			"occurrence": 1,
+			"reason": "The last segment of a catalogue address is the same after one split from the right or two."
 		},
 		{
 			"file": "{ai.package}/src/common/adapters/python/managed_ollama_sessions.py",
@@ -209,7 +203,8 @@
 			"source": "if key not in self._fds:",
 			"original": "key not in self._fds",
 			"replacement": "False",
-			"reason": "_close is only called for the marker just verified by _same_name and for keys taken from the dictionary itself, so the guarded absent-key branch is unreachable."
+			"occurrence": 2,
+			"reason": "Every caller closes a key it holds: the marker just verified, then the keys listed from the dictionary itself."
 		},
 		{
 			"file": "{ai.package}/src/macos/adapters/source_alias_owner.py",
@@ -237,35 +232,40 @@
 			"source": "if not 1 <= len(payload) <= 4096:",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "The surviving form is the lower bound: the payload is at least three bytes, so 1 < len and 1 <= len agree; the upper bound mutant is killed by the existing 4096-byte test."
+			"occurrence": 1,
+			"reason": "The payload is a JSON object and its line ending, three bytes at least: it never has the one byte that tells the two bounds apart."
 		},
 		{
 			"file": "{ai.package}/src/macos/adapters/suspended_image_owner.py",
 			"source": "if self.image_ready or self._refused is not None or self._retired is not None:",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The survivor is the second 'or' (the first is killed): _refused and _retired are always None here because _parse refuses every line once either is set, so only image_ready matters."
+			"occurrence": 2,
+			"reason": "The last two facts are both None here: a line that follows either one is refused at the top of this method, so only the image proof decides."
 		},
 		{
 			"file": "{ai.package}/src/macos/adapters/suspended_image_owner.py",
 			"source": "if self._retired is not None or self._refused is not None:",
 			"original": "self._retired is not None or self._refused is not None",
 			"replacement": "False",
-			"reason": "Dead code: _parse already raises ImageRefusal('protocol') at its top when _retired or _refused is set, and nothing sets either between that check and this one."
+			"occurrence": 2,
+			"reason": "The same two facts refuse the line at the top of this method, and nothing sets them between that check and this one."
 		},
 		{
 			"file": "{ai.package}/src/macos/adapters/suspended_image_owner.py",
 			"source": "if self._retired is not None or self._refused is not None:",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Dead code: _parse already raises ImageRefusal('protocol') at its top when _retired or _refused is set, and nothing sets either between that check and this one."
+			"occurrence": 2,
+			"reason": "Both facts are None here, or the top of this method had refused the line: joined either way, they refuse nothing."
 		},
 		{
 			"file": "{ai.package}/src/macos/adapters/suspended_image_owner.py",
 			"source": "raise ImageRefusal(\"protocol\")",
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
-			"reason": "Dead code: this raise is unreachable because the identical check at the top of _parse refuses first."
+			"occurrence": 18,
+			"reason": "This refusal is never raised: the same two facts refuse the line at the top of this method."
 		},
 		{
 			"file": "{ai.package}/src/macos/adapters/trusted_native_guardian.py",
@@ -356,7 +356,8 @@
 			"source": "_remaining(deadline)",
 			"original": "_remaining(deadline)",
 			"replacement": "pass",
-			"reason": "The next statement after the file is closed calls _remaining(deadline) again on a monotonic clock, raising the same failure, and the finally block removes the file either way."
+			"occurrence": 3,
+			"reason": "The file is closed and the clock is asked again on the next line; it never goes back, so the same refusal follows, and the file is removed either way."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
@@ -391,14 +392,24 @@
 			"source": "raise BootstrapFailure(\"integrity\")",
 			"original": "\"integrity\"",
 			"replacement": "\"\"",
-			"reason": "Dead code: the raise is unreachable because the loop above accepts only aarch64 or x86_64 and refuses a repeat over exactly two downloads."
+			"occurrence": 12,
+			"reason": "This refusal is never raised: exactly two downloads were read, each of one of the two families and none twice, so both families are there."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
+			"source": "raise BootstrapFailure(\"integrity\")",
+			"original": "\"integrity\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "This refusal is never raised: the address was compared above with one built from the version, the build and the family, whose last segment holds only these characters."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
 			"source": "filename = entry[\"url\"].rsplit(\"/\", 1)[-1].replace(\"%2B\", \"-\")",
 			"original": "1",
 			"replacement": "2",
-			"reason": "rsplit('/', 2)[-1] and rsplit('/', 1)[-1] both give the part after the last slash."
+			"occurrence": 1,
+			"reason": "The archive name is the last segment of its address, the same after one split from the right or two."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
@@ -419,7 +430,8 @@
 			"source": "filename = unquote(urlsplit(wheel[\"url\"]).path.rsplit(\"/\", 1)[-1])",
 			"original": "1",
 			"replacement": "2",
-			"reason": "rsplit('/', 2)[-1] and rsplit('/', 1)[-1] both give the part after the last slash (the neighbouring index mutant is killed by the tests)."
+			"occurrence": 1,
+			"reason": "The wheel name is the last segment of its address, the same after one split from the right or two."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
@@ -496,7 +508,8 @@
 			"source": "return keysym",
 			"original": "keysym",
 			"replacement": "None",
-			"reason": "Every state that dead_trigger can be asked about is a grid cell state, and _run_conversion computes all of them first and ignores the result; later calls return from the cache at the top of the method."
+			"occurrence": 4,
+			"reason": "A conversion is only run by _run_conversion, which first asks for every state the layout holds and ignores the answers: every later call is answered by the table filled on the line above."
 		},
 		{
 			"file": "{generator}/src/linux/xkb_generation/keylayout_to_xkb.py",
@@ -629,14 +642,24 @@
 			"source": "resources_path.mkdir(parents=True, exist_ok=True)",
 			"original": "True",
 			"replacement": "False",
-			"reason": "The exist_ok flag cannot matter here: bundle_path is removed just before when it exists, so the Resources directory never exists when mkdir runs."
+			"occurrence": 2,
+			"reason": "The bundle was removed just above if it was there, so its Resources folder never exists yet."
 		},
 		{
 			"file": "{generator}/src/macos/keylayout_generation/bundle_creation.py",
 			"source": "variant = \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The variant value is only compared with '++' and '+', and every other string takes the same default branch of generate_localizations."
+			"occurrence": 1,
+			"reason": "The variant of an ANSI layout is only compared with « + » and « ++ »: any other text gives the localized names of the plain layout."
+		},
+		{
+			"file": "{generator}/src/macos/keylayout_generation/bundle_creation.py",
+			"source": "variant = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The variant of the standard layout is only compared with « + » and « ++ »: any other text gives the localized names of the plain layout."
 		},
 		{
 			"file": "{generator}/src/macos/keylayout_generation/keylayout_correction.py",
@@ -685,14 +708,32 @@
 			"source": "progress()",
 			"original": "progress()",
 			"replacement": "pass",
-			"reason": "The read that follows calls progress() before anything else, raising the same refusal."
+			"occurrence": 1,
+			"reason": "The read that follows asks the same clock before it opens anything; a clock never goes back, so the same refusal follows."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
 			"source": "raise POLICY.RuntimeRefusal(\"unavailable\")",
 			"original": "\"unavailable\"",
 			"replacement": "\"\"",
-			"reason": "The reason of this refusal is never printed: the line logged names the type and place only."
+			"occurrence": 1,
+			"reason": "Another system than macOS: the refusal is caught by this very function, which prints its type and its place, never its word."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
+			"source": "raise POLICY.RuntimeRefusal(\"unavailable\")",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Another processor than the one asked for: the refusal is caught by this very function, which prints its type and its place, never its word."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
+			"source": "raise POLICY.RuntimeRefusal(\"unavailable\")",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "This refusal is never raised: the processor equals the one asked for, and the arguments only admit the two of the table."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
@@ -748,7 +789,8 @@
 			"source": "raise POLICY.RuntimeRefusal(\"protocol\")",
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
-			"reason": "The handler around this refusal records a status and never reads its reason."
+			"occurrence": 3,
+			"reason": "A request for another receipt or another operation: the handler below prints the type and the place of the refusal, never its word, and records the same status."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
@@ -804,7 +846,8 @@
 			"source": "or parsed.path.rsplit(\"/\", 1)[-1] != asset[\"filename\"]",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Only the split limit changes; the element read afterwards is the same."
+			"occurrence": 1,
+			"reason": "The last segment of the test address is the same after one split from the right or two."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
@@ -818,7 +861,8 @@
 			"source": "if current == expected_receipt or target.is_symlink() or not target.is_dir():",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A linked folder is refused by the earlier-install check with the same reason."
+			"occurrence": 2,
+			"reason": "A linked folder, or a file in its place, goes on to the exchange of an earlier install, which refuses both first, with the same word « runtime » as the check of the install."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_runtime.py",
@@ -850,17 +894,17 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "\"_bootstrap_identifiers\", IDENTIFIERS",
+			"source": "specification = importlib.util.spec_from_file_location(\"_bootstrap_identifiers\", IDENTIFIERS)",
 			"original": "\"_bootstrap_identifiers\"",
 			"replacement": "\"\"",
 			"reason": "A label of the loaded module: nothing looks it up or reads it."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "\"_bootstrap_proxy_policy\", PROXY_POLICY",
+			"source": "specification = importlib.util.spec_from_file_location(\"_bootstrap_proxy_policy\", PROXY_POLICY)",
 			"original": "\"_bootstrap_proxy_policy\"",
 			"replacement": "\"\"",
-			"reason": "A label of the loaded module: nothing looks it up or reads it."
+			"reason": "The label only names the module of its exception class in a traceback: the command line prints a closed set of names, and its callers never read it."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/bootstrap/managed_network_check.py",
@@ -868,6 +912,20 @@
 			"original": "\"_network_check_bootstrap\"",
 			"replacement": "\"\"",
 			"reason": "A label of the loaded module: nothing looks it up or reads it."
+		},
+		{
+			"file": "{generator}/src/linux/xkb_package/xkb_init.py",
+			"source": "parser.add_argument(\"--out\", type=Path, default=Path(\".\"), help=\"folder (default: this one)\")",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "Path of an empty text is the current folder, the same path as Path of a dot."
+		},
+		{
+			"file": "{generator}/src/linux/xkb_generation/upstream_variant.py",
+			"source": "path.write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The file is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		}
 	]
 }

@@ -1,0 +1,83 @@
+{
+	"_comment": "What the emoji picker's host admits from its page and from its state file (common/ui/emoji_picker). keyboard/engine/emoji_picker_session.lua and the Windows keyboard/ui/emoji_picker.ahk replay each table.",
+	"emojis": [
+		{ "id": "one-character", "text": "😀", "admitted": true },
+		{ "id": "with-a-tone", "text": "👋🏽", "admitted": true },
+		{ "id": "keycap-of-a-digit", "text": "1️⃣", "admitted": true },
+		{ "id": "keycap-of-a-sign", "text": "#️⃣", "admitted": true },
+		{ "id": "keycap-of-a-star", "text": "*️⃣", "admitted": true },
+		{ "id": "a-country", "text": "🇫🇷", "admitted": true },
+		{ "id": "a-couple-with-two-tones", "text": "👩🏻‍❤️‍💋‍👨🏿", "admitted": true },
+		{ "id": "a-region", "text": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "admitted": true },
+		{ "id": "nothing", "text": "", "admitted": false },
+		{ "id": "a-digit-alone", "text": "1", "admitted": false },
+		{ "id": "a-word", "text": "rm", "admitted": false },
+		{ "id": "an-emoji-then-a-word", "text": "😀rm", "admitted": false },
+		{ "id": "an-emoji-then-a-line", "text": "😀\n", "admitted": false },
+		{ "id": "two-digits", "text": "11️⃣", "admitted": false },
+		{ "id": "a-space", "text": "😀 😀", "admitted": false },
+		{
+			"id": "a-long-row",
+			"text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+			"admitted": false
+		}
+	],
+	"states": [
+		{
+			"id": "kept",
+			"text": "{\"version\":1,\"recents\":[\"👍🏽\",\"😀\"],\"tone\":3}",
+			"recents": ["👍🏽", "😀"],
+			"tone": 3
+		},
+		{
+			"id": "without-emojis",
+			"text": "{\"version\":1,\"recents\":[],\"tone\":5}",
+			"recents": [],
+			"tone": 5
+		},
+		{ "id": "not-json", "text": "{\"version\":1,", "recents": [], "tone": 0 },
+		{ "id": "not-an-object", "text": "4", "recents": [], "tone": 0 },
+		{
+			"id": "of-another-version",
+			"text": "{\"version\":2,\"recents\":[\"😀\"],\"tone\":1}",
+			"recents": [],
+			"tone": 0
+		},
+		{
+			"id": "a-text-among-the-emojis",
+			"text": "{\"version\":1,\"recents\":[\"😀\",\"rm\"],\"tone\":1}",
+			"recents": [],
+			"tone": 0
+		},
+		{
+			"id": "a-number-among-the-emojis",
+			"text": "{\"version\":1,\"recents\":[4],\"tone\":1}",
+			"recents": [],
+			"tone": 0
+		},
+		{
+			"id": "without-recents",
+			"text": "{\"version\":1,\"tone\":1}",
+			"recents": [],
+			"tone": 0
+		},
+		{
+			"id": "a-tone-too-high",
+			"text": "{\"version\":1,\"recents\":[\"😀\"],\"tone\":6}",
+			"recents": [],
+			"tone": 0
+		},
+		{
+			"id": "a-tone-below-none",
+			"text": "{\"version\":1,\"recents\":[\"😀\"],\"tone\":-1}",
+			"recents": [],
+			"tone": 0
+		},
+		{
+			"id": "half-a-tone",
+			"text": "{\"version\":1,\"recents\":[\"😀\"],\"tone\":1.5}",
+			"recents": [],
+			"tone": 0
+		}
+	]
+}

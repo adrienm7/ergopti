@@ -63,7 +63,7 @@ end
 --- Reads the shared corpus through the hs stub's JSON decoder.
 --- @return table|nil
 local function load_corpus()
-	local fh = io.open(helpers.shared("tests/corpus/hotstrings/vectors.json"), "r")
+	local fh = io.open(helpers.shared("tests/corpus/hotstrings/matcher.cases.json"), "r")
 	if not fh then return nil end
 	local raw = fh:read("*a")
 	fh:close()

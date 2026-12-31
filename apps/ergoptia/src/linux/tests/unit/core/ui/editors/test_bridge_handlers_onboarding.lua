@@ -665,7 +665,7 @@ helpers.describe("ui.bridge_handlers", function()
 			return text
 		end
 
-		helpers.it("(nav-layer-fresh-install-default) the key holding the layer brings Ergopti's layer into a new folder", function()
+		helpers.it("(nav-layer-fresh-install-default) the key holding the layer brings the app's layer into a new folder", function()
 			local state, _, captured = onboarding_state()
 			local target = scratch_dir()
 			local result = import_left_alt(state, target)

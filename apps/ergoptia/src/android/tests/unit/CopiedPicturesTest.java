@@ -283,4 +283,146 @@ public class CopiedPicturesTest extends Bench {
 			if (x[1] != null) Assert.assertTrue(ClipPictures.mime("a." + x[1]).startsWith("image/"));
 		}
 	}
+
+	/** What the field received, in order: its texts, then « [type] » for a picture it could read. */
+	private final java.util.List<String> got = new java.util.ArrayList<>();
+
+	/** A field that takes `most` pictures, then refuses. */
+	private void taking(final int most) {
+		got.clear();
+		k.f = new Fake(new View(k)) {
+			int left = most;
+
+			public boolean commitText(CharSequence s, int at) {
+				got.add(s.toString());
+				return super.commitText(s, at);
+			}
+
+			public boolean commitContent(android.view.inputmethod.InputContentInfo x, int f, android.os.Bundle o) {
+				if (left-- <= 0) return false;
+				got.add(x.getContentUri().getLastPathSegment());
+				return true;
+			}
+		};
+	}
+
+	/** Chooses the copies in this order on the page, those out of sight too, and gives them. */
+	private void together(String button, int... order) throws Exception {
+		ClipPage p = clipPage();
+		p.actions(clips.all.get(order[0]), p);
+		settle();
+		press(p, "En choisir plusieurs");
+		for (int i = 1; i < order.length; i++) {
+			p.take(clips.all.get(order[i]));
+			settle();
+		}
+		shot(fr, "clip_pictures_together");
+		press(p, button);
+	}
+
+	private ClipData clipboard() {
+		return k.getSystemService(ClipboardManager.class).getPrimaryClip();
+	}
+
+	private void three() throws Exception {
+		open(true);
+		copy("a", "image/png", png(0x2266cc, 255));
+		copy("b", "image/png", png(0xcc6622, 255));
+		copy("c", "image/png", png(0x22cc66, 255));
+		clips.add("un");
+		clips.add("deux");
+	}
+
+	/** Pictures and texts are chosen together, and all of them reach the field in the order of the choice. */
+	@Test
+	public void severalGiven() throws Exception {
+		three();
+		k.i.contentMimeTypes = new String[] { "image/*" };
+		taking(9);
+		String[] files = { clips.all.get(2).picture, clips.all.get(3).picture, clips.all.get(4).picture };
+		together("Coller les 5", 4, 1, 0, 2, 3);
+		Assert.assertEquals(java.util.Arrays.asList(files[2], "un\ndeux", files[0], files[1]), got);
+		// A touch gives one again: nothing stays chosen.
+		got.clear();
+		clipCells(clipPage()).get(2).performClick();
+		Assert.assertEquals(java.util.Arrays.asList(files[0]), got);
+	}
+
+	/** Turned into another form for the field, each one can still be read after the last was given. */
+	@Test
+	public void severalTurned() throws Exception {
+		three();
+		k.i.contentMimeTypes = new String[] { "image/jpeg" };
+		taking(9);
+		together("Coller les 3", 2, 3, 4);
+		for (int i = 0; i < 500 && got.size() < 3; i++) {
+			Thread.sleep(10);
+			ShadowLooper.idleMainLooper();
+		}
+		Assert.assertEquals(got.toString(), 3, new java.util.HashSet<>(got).size());
+		int[] colors = { 0x22cc66, 0xcc6622, 0x2266cc };
+		for (int i = 0; i < 3; i++) {
+			Assert.assertTrue(got.get(i), got.get(i).endsWith(".jpg"));
+			int c = BitmapFactory.decodeFile(new File(k.getCacheDir(), got.get(i)).getPath()).getPixel(5, 5);
+			for (int shift = 0; shift < 24; shift += 8) Assert.assertEquals(
+				(colors[i] >> shift) & 255,
+				(c >> shift) & 255,
+				8
+			);
+		}
+		// The next ones take their place.
+		k.i.contentMimeTypes = new String[] { "image/jpeg" };
+		got.clear();
+		together("Coller", 2);
+		for (int i = 0; i < 500 && got.isEmpty(); i++) {
+			Thread.sleep(10);
+			ShadowLooper.idleMainLooper();
+		}
+		int given = 0;
+		for (String n : k.getCacheDir().list()) if (n.startsWith("given-")) given++;
+		Assert.assertEquals(1, given);
+	}
+
+	/** The field stops taking them, or never did: those left are in the clipboard together, and none is kept twice. */
+	@Test
+	public void severalLeft() throws Exception {
+		three();
+		k.i.contentMimeTypes = new String[] { "image/*" };
+		taking(1);
+		together("Coller les 4", 2, 3, 0, 4);
+		Assert.assertEquals(java.util.Arrays.asList(clips.all.get(2).picture, "deux"), got);
+		Assert.assertEquals(2, clipboard().getItemCount());
+		Assert.assertEquals(clips.all.get(3).picture, clipboard().getItemAt(0).getUri().getLastPathSegment());
+		Assert.assertEquals(clips.all.get(4).picture, clipboard().getItemAt(1).getUri().getLastPathSegment());
+		Assert.assertEquals("2 images copiées : à coller dans le champ", f(k, "notice"));
+		k.i.contentMimeTypes = null;
+		together("Coller les 3", 2, 3, 4);
+		done();
+		Assert.assertEquals(3, clipboard().getItemCount());
+		Assert.assertEquals(5, clips.all.size());
+		together("Coller", 3);
+		Assert.assertEquals(1, clipboard().getItemCount());
+		Assert.assertEquals("Image copiée : à coller dans le champ", f(k, "notice"));
+	}
+
+	/** Between pictures alone nothing is asked, and a screen reader is told what will be given. */
+	@Test
+	public void severalSaid() throws Exception {
+		three();
+		ClipPage p = clipPage();
+		clipCells(p).get(2).performLongClick();
+		settle();
+		press(p, "En choisir plusieurs");
+		Assert.assertEquals("Coller l’image choisie", says(p, "Coller").getContentDescription().toString());
+		named(p, "Autres actions sur les copies choisies").performClick();
+		settle();
+		Assert.assertNull(says(p, "Coller ensemble"));
+		Assert.assertNotNull(says(p, "Ranger"));
+		clipCells(p).get(0).performClick();
+		settle();
+		Assert.assertEquals("Coller les 2 copies choisies", says(p, "Coller les 2").getContentDescription().toString());
+		named(p, "Autres actions sur les copies choisies").performClick();
+		settle();
+		Assert.assertNotNull(says(p, "Coller ensemble"));
+	}
 }

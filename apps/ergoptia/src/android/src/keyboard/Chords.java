@@ -11,16 +11,7 @@ final class Chords extends Way {
 	static final String ID = "chords";
 	private static final String[] TEXTS = Shared.Chords.SIGNS_TEXT,
 		FINGERS = Shared.Chords.SIGNS_FINGERS;
-	private static final String[] NAMES = {
-		"auriculaire gauche",
-		"annulaire gauche",
-		"majeur gauche",
-		"index gauche",
-		"index droit",
-		"majeur droit",
-		"annulaire droit",
-		"auriculaire droit",
-	};
+	private static final String[] NAMES = Shared.Texts.CHORDS_FINGERS;
 
 	Chords(Host host) {
 		super(host);

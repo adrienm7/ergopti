@@ -101,7 +101,7 @@ helpers.describe("gestures picker: what each row carries", function()
 		end)
 	end)
 
-	local CHECKED = { "text", "key", "shortcut", "llm_prompt", "llm_vision", "llm_language", "program" }
+	local CHECKED = { "text", "key", "shortcut", "llm_prompt", "llm_vision", "program" }
 	for _, kind in ipairs(CHECKED) do
 		helpers.it("sends the prompt and the refusal of a " .. kind .. " parameter", function()
 			with_picker(function(manager)
@@ -115,13 +115,16 @@ helpers.describe("gestures picker: what each row carries", function()
 		end)
 	end
 
-	helpers.it("sends no prompt for a parameter the page words itself", function()
-		with_picker(function(manager)
-			local fields = manager.get_picker_parameter_fields({ { type = "action", id = "open_url" } }, "tap_3")
-			helpers.assert_eq(fields.parameter_strings.prompts, {})
-			helpers.assert_eq(fields.parameter_strings.errors, {})
+	for _, action in ipairs({ "open_url", "llm_translate_selection" }) do
+		helpers.it("sends no prompt for the parameter of " .. action .. ", which the native prompt asks for", function()
+			with_picker(function(manager)
+				local fields = manager.get_picker_parameter_fields({ { type = "action", id = action } }, "tap_3")
+				helpers.assert_eq(fields.parameter_strings.prompts, {})
+				helpers.assert_eq(fields.parameter_strings.errors, {})
+				helpers.assert_nil(fields.language_choices)
+			end)
 		end)
-	end)
+	end
 
 	helpers.it("words every control of the page", function()
 		with_picker(function(manager)
@@ -141,7 +144,6 @@ helpers.describe("gestures picker: what each row carries", function()
 				visionModelLabel = "dialog.action_picker.vision_model_label",
 				visionModelDefault = "dialog.action_picker.vision_model_default",
 				visionModelRequired = "dialog.action_picker.vision_model_required",
-				languageLabel = "dialog.action_picker.language_label",
 				programExecutableLabel = "dialog.action_picker.program_executable",
 				programArgumentsLabel = "dialog.action_picker.program_arguments",
 				programAddLabel = "dialog.action_picker.program_add_argument",

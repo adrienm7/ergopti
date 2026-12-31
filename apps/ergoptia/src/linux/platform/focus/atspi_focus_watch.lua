@@ -396,10 +396,10 @@ function M.new(options)
 		local retired = retire()
 		if switched_on then
 			switched_on = false
-			Logger.info(LOG, "Turning the session's accessibility switch back off: Ergopti turned it on.")
+			Logger.info(LOG, "Turning the session's accessibility switch back off: the app turned it on.")
 			local called, restored, reason = pcall(restore_accessibility)
 			if called and restored == true then
-				Logger.success(LOG, "The session's accessibility switch is off again, as Ergopti found it.")
+				Logger.success(LOG, "The session's accessibility switch is off again, as the app found it.")
 			else
 				Logger.warn(LOG, "The session's accessibility switch stays on: %s.",
 					called and tostring(reason or "not restored") or ErrorDescription.describe(restored))

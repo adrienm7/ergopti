@@ -53,10 +53,10 @@ local TEMPLATE = [[
 --- ==============================================================================
 --- MODULE: Personal Shortcuts (User)
 --- DESCRIPTION:
---- User-defined Hammerspoon hotkeys layered on top of the Ergopti driver.
+--- User-defined Hammerspoon hotkeys layered on top of the app's driver.
 --- This file is loaded at boot via dofile() and lives at:
 ---     <config_dir>/personal_shortcuts.lua
---- It survives Ergopti updates because it is *not* part of the repo.
+--- It survives the app updates because it is *not* part of the repo.
 ---
 --- Add your own hs.hotkey.bind / hs.urlevent / hs.application bindings
 --- below. Any error here is logged in the Hammerspoon console — the

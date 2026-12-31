@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Application Scope Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/app_scope_vectors.json through
+--- Replays common/tests/corpus/hotstrings/app_scope.cases.json through
 --- `hotstrings.engine.catalogue.app_scope` on macOS and Linux: the scope of an application,
 --- and the owner of each source of hotstrings from the fields a loaded entry
 --- carries. The driver's own suites tie its gates to the rule; the Windows suite
@@ -20,7 +20,7 @@ end
 
 --- @param helpers table Driver test helpers.
 return function(helpers)
-	local corpus = shared_json("tests/corpus/hotstrings/app_scope_vectors.json")
+	local corpus = shared_json("tests/corpus/hotstrings/app_scope.cases.json")
 	local AppScope = require("hotstrings.engine.catalogue.app_scope")
 	local Personal = require("hotstrings.engine.catalogue.personal_files")
 	local extra = Personal.describe({ "work", "mail.toml" })

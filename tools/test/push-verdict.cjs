@@ -22,8 +22,10 @@
  *    upstream touched none of them and the plan is unchanged, nothing runs.
  * 3. overlap tells the hook whether a remote that moved during the run
  *    touched the patch's files, so it can rebase and push instead of failing.
- * 4. The store lives in the Git common directory, never in the tree.
- * 5. The patch of the range goes through a file, never through memory: one commit
+ * 4. base names the pushed commit a working branch is measured from
+ *    (lib/push-base.cjs).
+ * 5. The store lives in the Git common directory, never in the tree.
+ * 6. The patch of the range goes through a file, never through memory: one commit
  *    of word data weighed 512 MB, more than any one git call may give.
  * ==============================================================================
  */
@@ -37,6 +39,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { pushBase } = require('./lib/push-base.cjs');
 
 // Verdicts kept per checkout; the oldest go first.
 const MAX_VERDICTS = 50;
@@ -305,7 +308,9 @@ function overlap(cwd, oldRemote, newRemote, base, head) {
 function verifyChangeSelector(range, files, textRange) {
 	const Verify = require('./verify-change.cjs');
 	const changed = files === null ? Verify.changedFiles(range) : files;
-	return [...Verify.selectGates(changed, { changedText: Verify.diffTextReader(textRange) }).keys()];
+	return [
+		...Verify.selectPushGates(changed, { changedText: Verify.diffTextReader(textRange) }).keys()
+	];
 }
 
 function main(argv, cwd, out) {
@@ -321,11 +326,18 @@ function main(argv, cwd, out) {
 	} else if (command === 'record' && rest.length === 3) {
 		const { gates } = JSON.parse(fs.readFileSync(rest[2], 'utf8'));
 		record(cwd, rest[0], rest[1], gates);
+	} else if (command === 'base' && rest.length === 3) {
+		const { base, files, fallbackFiles } = pushBase(cwd, ...rest);
+		if (base !== rest[2])
+			console.error(
+				`pre-push: compared with ${base.slice(0, 10)}, already pushed: ${files} file(s) differ, not ${fallbackFiles}.`
+			);
+		out(base + '\n');
 	} else if (command === 'overlap' && rest.length === 4) {
 		out(overlap(cwd, ...rest).join('\n') + '\n');
 	} else {
 		throw new Error(
-			'Usage: push-verdict plan <base> <head> | record <base> <head> <gates.json> | overlap <old-remote> <new-remote> <base> <head>'
+			'Usage: push-verdict base <remote> <head> <fallback> | plan <base> <head> | record <base> <head> <gates.json> | overlap <old-remote> <new-remote> <base> <head>'
 		);
 	}
 }

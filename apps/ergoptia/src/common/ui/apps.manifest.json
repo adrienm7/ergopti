@@ -35,6 +35,14 @@
 			"min_height": 320,
 			"vhost": "ergopti.hotstringpalette"
 		},
+		"emoji_picker": {
+			"title_key": "emoji_picker.title",
+			"width": 560,
+			"height": 600,
+			"min_width": 400,
+			"min_height": 320,
+			"vhost": "ergopti.emojipicker"
+		},
 		"home_row": {
 			"title_key": "home_row.title",
 			"width": 960,

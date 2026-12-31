@@ -59,7 +59,7 @@ local function new_checker(installed, refuses_while_completing)
 		end
 		return settle_or_queue(on_complete)
 	end
-	-- Ergopti's own Ollama is installed through the issued owned choice (issue #104).
+	-- The app's own Ollama is installed through the issued owned choice (issue #104).
 	checker.install_native_for_selection = function(_, _, _, _, _, on_complete)
 		return checker.install_for_selection(on_complete)
 	end

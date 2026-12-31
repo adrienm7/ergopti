@@ -72,6 +72,7 @@ for (const release of [false, true])
 			run_id: '1',
 			event_name,
 			release,
+			complete: true,
 			scenarios: ['clean']
 		});
 		assert.deepEqual(

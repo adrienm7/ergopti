@@ -1,0 +1,2671 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/menu/engine/**/*.ahk"],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "Bytes := Buffer(Size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One spare byte more in the buffer: the loop reads only the bytes of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the presence of the handle is ever asked (Has), until it is deleted; its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "FoundPosition := -1",
+			"original": "FoundPosition := -1",
+			"replacement": "",
+			"reason": "The position is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "FoundPosition := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "The position is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "FoundPosition := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The position is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "MenuReloadReplay_Consume(FilePath := \"\", NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port sends the notice the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "MenuReloadReplay_Run(Path, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port sends the notice the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields[\"reason_key\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"states\", StatePorts, \"owners\", Owners, \"getters\", Getters)",
+			"original": "\"getters\"",
+			"replacement": "\"\"",
+			"reason": "Nothing reads this field of a numbered cohort: its state readers go through the `states` receipt, and `getters` is read only from the cohort of a declared parent."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Selected := false",
+			"original": "Selected := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "`Matches` counts the same assignments: with none, the refusal on `Matches != 1` comes first and the unset value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "_MR_CaptionFormat(Label, \"\", &SourceSlot)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The call is made for `SourceSlot` alone: the caption it returns is discarded, so the value put in the slot is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "ItemType := Item.Get(\"type\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A row without a type is compared with the three known types and equals none of them in either spelling, so it is refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true, \"present_when\", true, \"on_refusal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known include field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"unavailable\", true, \"reason_key\", true, \"caption_getter\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "At := InStr(Text, Mark, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Neither colon has a letter case, so a search that ignores case finds the same position."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Rows := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The provider either replaces the rows or throws, and the failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Matches := 0, CaptionMatches := 0, Position := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "The position is only read when exactly one row matched, and matching assigned it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Positions.Count != 4 || Positions[\"admit_markers\"] > Positions[\"allocate_owned_menu\"]",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The steps are distinct entries of one list, so two positions are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Rows := Node is Map ? Node.Get(\"rows\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "`Rows is Array` is asked next and neither false nor true is one, so an absent list raises the same named error."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Rows := Node is Map ? Node.Get(\"rows\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when the declaration is no Map: the next line asks `Rows is Array`, which true answers like false, and raises the same named error."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if ProbeToken",
+			"original": "ProbeToken",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "MenuDeferred_ProbeStep returns at once on a zero token, so timing the render of a list outside a deferred build does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "global MR_BUILD_MEMO_GETTERS := Map(\"llm_toggle_ready\", true, \"llm_scope_ready\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The table is read through Has alone, so the value stored beside a getter name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Map(\"id\", _MR_Get(Item, \"id\"), \"i18n\", _MR_Get(Item, \"i18n\"),",
+			"original": "\"id\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_MR_RenderGreyedStandIn names the row only in the log of a missing label or reason, and both are present here: the row data carries the reason and _MR_CommandRowData refused an empty key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Def := Statuses is Map ? Statuses.Get(Status, false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The default is only asked `is Array`, which true answers like false, and the same log line refuses the status."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Def := Statuses is Map ? Statuses.Get(Status, false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when no status Map was obtained, whether the provider row was not found or declares none: the next line asks `Def is Array`, which true answers like false, and refuses the status with the same log line."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "&& Item.Get(\"i18n\", false) is String && Item[\"i18n\"] != \"\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The default is only asked `is String`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known field name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 8,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
+			"original": "\"section_header\"",
+			"replacement": "\"\"",
+			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known policy field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Argument > Values.Length || !Values.Has(Argument)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The values are a dense list built by the renderer and its receipts, so an argument past the length is also an absent index and the two questions have one answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (Item == false or _MR_Get(Item, \"type\") != \"toggle\") {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An absent row is false, whose type _MR_Get reads as the empty string, so the second half of the same condition refuses it with the same log line."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (_MR_Get(Item, \"checked_when\", 0) is Array) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only asked `is Array`, which 1 answers like 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"label\", true, \"separator\", true, \"action\", true, \"items\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Matches := 0, CaptionMatches := 0, Position := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The position is only read when exactly one row matched, and matching assigned it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"kind\", true, \"platform\", true, \"program\", true, \"result_frame\", true, \"append_outcomes\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known recipe field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"kind\", true, \"platform\", true, \"program\", true, \"result_frame\", true, \"append_outcomes\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known recipe field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Results := Map(\"failed\", true, \"empty\", true, \"missing\", true, \"populated\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Results` is a set read through Has alone, so the value stored beside a known outcome is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Observed := \"populated\", Native := false",
+			"original": "\"populated\"",
+			"replacement": "\"\"",
+			"reason": "Before the builder is observed this value is only compared with the three marker outcomes, which neither spelling equals."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if ProbeToken",
+			"original": "ProbeToken",
+			"replacement": "(true)",
+			"occurrence": 4,
+			"reason": "MenuDeferred_ProbeStep returns at once on a zero token, so timing the epilogue outside a deferred build does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(Part is String) || (Index <= 3 && Part == \"\")",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The fourth part exists only for a choice and is the type name of its value, String, Integer or Float, never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Selected := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "With no matching row the refusal on `Matches != 1` comes before anything reads this value; with one it has been replaced."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known list field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Map(\"id\", _MR_Get(Item, \"id\"), \"i18n\", _MR_Get(Item, \"i18n\"),",
+			"original": "\"id\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "_MR_RenderGreyedStandIn reads the identity only to log a missing label or reason, which this branch has just proved present."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true, \"present_when\", true, \"on_refusal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known include field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"unavailable\", true, \"reason_key\", true, \"caption_getter\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Selected := false, Matches := 0",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "`Matches` counts the same assignments, so when no row matched the refusal on `Matches != 1` comes before anything reads this value."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Type(Entry.Get(\"i18n\", \"\")) != \"String\" || Entry.Get(\"i18n\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "This default is only asked for its type, and both are String; the empty text of the second read is what refuses the entry."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !NewRow.Get(\"checked\", false)",
+			"original": "\"checked\"",
+			"replacement": "\"\"",
+			"reason": "The row is made without any state reader, so it is never ticked and the caption is unchecked in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Positions[\"observe_native_builder\"] > Positions[\"place_observed_result\"]",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The steps are distinct entries of one list, so two positions are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Observed := \"populated\", Native := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The allocation step assigns the menu before any later step uses it, and the declared order was checked."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "global MR_BUILD_MEMO_GETTERS := Map(\"llm_toggle_ready\", true, \"llm_scope_ready\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The table is read through Has alone, so the value stored beside a getter name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Keys := _MR_Get(Item, \"checked_when\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only asked `is Array`, which 1 answers like 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "MenuCapability_Read(Name, &Err := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first statement of the function sets `Err` to the empty string, so the default value of the omitted reference is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !_MR_DeclaredParentCallable(Getter)",
+			"original": "!_MR_DeclaredParentCallable(Getter)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "The getter is recorded in `callables` two lines below and _MR_DeclaredParentCurrent asks _MR_DeclaredParentCallable of each before any of them runs."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Label := _MR_Get(Selected, \"caption_source\") == \"native\" ? \"\" : t(_MR_Get(Selected, \"i18n\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A native caption source is read by _MR_ReadNativeCaption, which replaces the label or refuses the row, so the starting text is never shown."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known field name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "PresentationValid := !Omit || (Item.Has(\"row_id\")",
+			"original": "\"row_id\"",
+			"replacement": "\"\"",
+			"reason": "Both forms check the whole section; the one with an identity adds that exactly one row carries it, which the block above has just proved on the same rows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 9,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The layout and its joiner are declared together or the row was refused by _MR_CaptionLayoutMetadata earlier, so one and both are the same question."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known policy field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known policy field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Formatter.Call(Policy[\"nonpositive_format\"], [\"\"], &NonpositiveProbe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The format is tried on one text to count its slot; the formatted probe is discarded, so the text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "CaseKey := (ReasonCase is Map) ? _MR_Get(ReasonCase, \"reason_key\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A case that is no record has an empty `when` too, so it is refused before this text is used, and the log names the `when` alone."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"label\", true, \"separator\", true, \"action\", true, \"items\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"kind\", true, \"platform\", true, \"program\", true, \"result_frame\", true, \"append_outcomes\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known recipe field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Results := Map(\"failed\", true, \"empty\", true, \"missing\", true, \"populated\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Results` is a set read through Has alone, so the value stored beside a known outcome is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Eligible[Outcome] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "`Eligible` is a set read through Has alone, so the value stored beside an outcome is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Seen[Row[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "`Seen` is a set: the code only asks `Seen.Has(id)`, which is true for a stored false as for a stored true."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "GroupBuilders := Map()",
+			"original": "GroupBuilders := Map()",
+			"replacement": "",
+			"reason": "Left as the empty string, the builders are read only behind `GroupBuilders is Map` or through a snapshot that admits a string, so a group finds no builder either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "The only caller asks `Missing is Map`, which no string is, so the menu gets the category rule in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known list field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "global _MR_BuildMemoActive := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is only asked `is Map`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "_MR_CaptionFormat(Caption, \"\", &SourceSlot)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The call is made for `SourceSlot` alone: its formatted caption is discarded, so the value put in the slot is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "NextUnit := Ord(SubStr(Caption, Position + 1, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first character of the text it is given; two units starting with a low half read as that half, and starting with a high half read as a value above 0xDFFF or as that half, both refused as before."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Map(\"id\", _MR_Get(Item, \"id\"), \"i18n\", _MR_Get(Item, \"i18n\"),",
+			"original": "\"id\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "_MR_RenderGreyedStandIn names the row only in the log of a missing label or reason; the reason is what selected this branch and _MR_CommandRowData refused an empty key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !Cohort[\"getters\"].Has(Key) || Cohort[\"getters\"][Key] != Owner || !_MR_DeclaredParentCallable(Owner)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A reader removed or replaced is already refused by the `states` receipt on the line above, which compares every key and value of the same Map."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Selected := false",
+			"original": "Selected := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "`Matches` counts the same assignments: with none, the refusal on `Matches != 1` comes first and the unset value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true, \"present_when\", true, \"on_refusal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known include field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"unavailable\", true, \"reason_key\", true, \"caption_getter\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
+			"original": "(ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot",
+			"replacement": "(false)",
+			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "try LoggerError(\"MenuRenderer\", \"Invalid inert caption format in template '{1}' — provider rows refused.\", ManifestKey)",
+			"original": "LoggerError(\"MenuRenderer\", \"Invalid inert caption format in template '{1}' — provider rows refused.\", ManifestKey)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "This branch is never entered: `HasSlot` repeats the `SourceSlot` the row was refused without, or was set to true by the layout just above."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Formatter.Call(Policy[\"format\"], [\"\", \"\"], &Probe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the first text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return _MR_RenderGroup(TargetMenu, Selected, \"LLM\", GroupBuilders, ManifestKey, \"\", Disabled)",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "The category is only handed to _MR_BuildBuiltinGroup, which never reads that parameter, and only for a group without a builder, which the refusal above excludes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Label := _MR_Get(Item, \"caption_source\") == \"native\" ? \"\" : t(I18nKey)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A native caption source is read by _MR_ReadNativeCaption, which replaces the label or refuses the group, so the starting text is never shown."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Type(Entry.Get(\"reason_key\", \"\")) != \"String\" || Entry.Get(\"reason_key\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "This default is only asked for its type, and both are String; the empty text of the second read is what refuses the entry."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Active[Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "`Active` is a set read through Has alone, so the value stored for a list being checked is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "OffRule := Map(\"reason_key\", \"\", \"roles\", Map(), \"settled\", 0, \"item\", 0)",
+			"original": "\"settled\"",
+			"replacement": "\"\"",
+			"reason": "The key is written by the first _MR_OffRuleSettle of the loop before anything reads it: its `item` is still 0 there, so the reading branch is skipped."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Visiting[ManifestKey] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "`Visiting` is a set read through Has alone, so the value stored for a template being drawn is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Map(\"id\", _MR_Get(Item, \"id\"), \"i18n\", _MR_Get(Item, \"i18n\"),",
+			"original": "\"id\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "_MR_RenderGreyedStandIn reads the identity only to log a missing label or reason, and this branch is entered with both present."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Selected := false, Matches := 0",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "`Matches` counts the same assignments, so when no row matched the refusal on `Matches != 1` comes before anything reads this value."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(Item is Map)",
+			"original": "!(Item is Map)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "_MR_Get answers the empty string for anything that is not a Map, and no kind of row is spelled so, so the entry reaches the final `else` and is refused with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known field name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known field name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Selected := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "With no matching row the refusal on `Matches != 1` comes before anything reads this value; with one it has been replaced."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Value := CaptionLayout == \"\" ? StateGetters[CaptionGetter].Call() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "With a layout, the caption formatted from this value is replaced by _MR_ExplicitCaption or the template is refused, so the text is never shown."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 108,
+			"reason": "This branch is never entered: `HasSlot` repeats the `SourceSlot` the row was refused without, or was set to true by the layout just above."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known policy field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known policy field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Type(CountFormat) != \"String\" || !_MR_PlainUnicodeCaption(CountFormat) || !_MR_CaptionValues(CountFormat, [\"\", \"\"], &Probe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the first text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Type(Title) != \"String\" || Title == \"\" || Title == Item[\"i18n\"] || !_MR_PlainUnicodeCaption(Title)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A title that is no text is refused by _MR_PlainUnicodeCaption on the same line, and t() never answers an empty one for a nonempty key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Formatter.Call(Policy[\"format\"], [\"\", \"\"], &Probe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the second text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return _MR_RenderGroup(TargetMenu, Selected, \"LLM\", GroupBuilders, ManifestKey, \"\", Disabled)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "State readers that are no Map answer nothing in either spelling: every reader of them asks `is Map` first and the text itself is never shown."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Seen[Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Seen` is a set read through Has alone, so the value stored for a receipt already compared is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"label\", true, \"separator\", true, \"action\", true, \"items\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "this._checks := Map()",
+			"original": "this._checks := Map()",
+			"replacement": "",
+			"reason": "The ticks are read by the repaint alone, once the child is published, and publishing assigns them."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if CheckPosition",
+			"original": "CheckPosition",
+			"replacement": "(true)",
+			"reason": "The positions are loop indexes of the drawn rows, which start at one, so none is zero."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Position := A_Index - 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The position is only asked to be at least zero, and an index from one gives that with either sign."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"kind\", true, \"platform\", true, \"program\", true, \"result_frame\", true, \"append_outcomes\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known recipe field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Results := Map(\"failed\", true, \"empty\", true, \"missing\", true, \"populated\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Results` is a set read through Has alone, so the value stored beside a known outcome is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Positions[\"allocate_owned_menu\"] > Positions[\"observe_native_builder\"]",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The steps are distinct entries of one list, so two positions are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Node := Root is Map ? Root.Get(\"dynamic_hotstring_families\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The default is only asked `Node is Map` on the next line, which true answers like false, so no rows are read and the same named error is raised."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Node := Root is Map ? Root.Get(\"dynamic_hotstring_families\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when the manifest root is no Map: the next line asks `Node is Map`, which true answers like false, so no row is read and the same named error is raised."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "PendingSep := false  ; separator deferred until next real item",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A pending line is drawn only when a row was already counted, and none is at the first entry, so the flag is reset without drawing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "OffRule := Map(\"reason_key\", \"\", \"roles\", Map(), \"settled\", 0, \"item\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The starting `settled` count is overwritten by the first _MR_OffRuleSettle, whose reading branch is skipped because `item` is not a Map yet."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known list field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Keys := _MR_Get(Item, \"disabled_when\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only asked `is Array`, which 1 answers like 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Position == StrLen(Caption)",
+			"original": "Position == StrLen(Caption)",
+			"replacement": "(false)",
+			"reason": "Past the end SubStr answers the empty string and Ord of it is 0, below 0xDC00, so the next check refuses the lone half with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Seen[Platform] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "`Seen` is a set read through Has alone, so the value stored beside a platform is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true, \"present_when\", true, \"on_refusal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known include field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true, \"present_when\", true, \"on_refusal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known include field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known header field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
+			"original": "\"label\"",
+			"replacement": "\"\"",
+			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Policy := _MR_Get(Item, \"caption_count_policy\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The default is only asked `is Map`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Type(CountFormat) != \"String\" || !_MR_PlainUnicodeCaption(CountFormat) || !_MR_CaptionValues(CountFormat, [\"\", \"\"], &Probe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the second text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Formatter.Call(Policy[\"positive_format\"], [\"\", \"\"], &PositiveProbe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the first text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(Parent is Map) || Type(Parent.Get(\"label\", 0)) != \"String\" || Parent[\"label\"] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An absent label is an Integer in both cases, and the type check of the same line refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Choices := _MR_Get(Item, \"choices\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only asked `is Array`, which 1 answers like 0, and the same log line refuses the choice."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(State & 1) || OffRule[\"roles\"].Get(Position, \"plain\") == \"unreasoned\"\t; MF_GRAYED",
+			"original": "\"plain\"",
+			"replacement": "\"\"",
+			"reason": "The default is only compared with \"unreasoned\", which neither the word nor the empty string equals."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if _MR_Get(Selected, \"checked_when\", 0) is Array",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only asked `is Array`, which 1 answers like 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Statuses := Owner is Map ? Owner.Get(\"status_rows\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The default is only asked `is Map` on the next line, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Statuses := Owner is Map ? Owner.Get(\"status_rows\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This is the value kept when no single visible provider row was found: the next line asks `Statuses is Map`, which true answers like false, so the status is refused the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Checking[ManifestKey] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "`Checking` is a set read through Has alone, so the value stored for a section being checked is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known field name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"i18n\", true, \"platforms\", true, \"unavailable\", true, \"caption_getter\", true, \"caption_getters\", true, \"caption_layout\", true, \"caption_joiner\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "_MR_CaptionFormat(RawTitle, \"\", &SourceSlot)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The call is made for `SourceSlot` alone: the caption it returns is discarded, so the value put in the slot is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Remainder := StrReplace(Title, \"{1}\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The remainder is only searched for braces, and the replacement text has none, so the same titles are refused."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"value_getter\", true, \"present_getter\", true, \"visibility\", true, \"style\", true, \"format\", true, \"maximum\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known policy field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Formatter.Call(Policy[\"positive_format\"], [\"\", \"\"], &PositiveProbe)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the second text is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return _MR_RenderRows(ResultMenu, [Row], Id, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The one row of a category switch has no nested rows, so its depth is only compared with the limit of eight, which one and two both respect."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if At && (Cut == 0 || At < Cut)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two marks are different characters, so their first positions are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Rows := \"\"",
+			"original": "Rows := \"\"",
+			"replacement": "",
+			"reason": "The provider either assigns the rows or throws, and the failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"label\", true, \"separator\", true, \"action\", true, \"items\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"submenu\", true, \"checked\", true, \"disabled\", true, \"disabled_reason_key\", true, \"icon\", true, \"replay_id\", true, \"replay_group\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "\"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known row field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Parent.Get(\"submenu\", 0) != NativeMenu",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An absent submenu is compared with a Menu object, which neither integer is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical with an empty text turns the state on exactly like \"On\" and answers the same previous value."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !NewRow.Get(\"checked\", false)",
+			"original": "!NewRow.Get(\"checked\", false)",
+			"replacement": "(true)",
+			"reason": "The row is made without any state reader, so its tick always reads false and this is always true."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Seen[Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "`Seen` is a set read through Has alone, so the value stored for a receipt already walked is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"kind\", true, \"platform\", true, \"program\", true, \"result_frame\", true, \"append_outcomes\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known recipe field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Results := Map(\"failed\", true, \"empty\", true, \"missing\", true, \"populated\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "`Results` is a set read through Has alone, so the value stored beside a known outcome is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "OffRule := Map(\"reason_key\", \"\", \"roles\", Map(), \"settled\", 0, \"item\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The starting `item` is only asked `is Map`, which 1 answers like 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"id\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known list field is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (GroupBuilders == \"\") {",
+			"original": "(GroupBuilders == \"\")",
+			"replacement": "(false)",
+			"reason": "Left as the empty string, the builders are read only behind `GroupBuilders is Map` or through a snapshot that admits a string, so a group finds no builder either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The first half of the condition just proved both members of the pair to be one object, so the guard is asked about the same owner."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !(NewRow is Map) || NewRow.Get(\"submenu\", false) != NativeChild",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A moved source is refused by the SlotLive that ends this same condition, and an unmoved one made this very row at admission."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| NewRow.Get(\"label\", \"\") != Caption || NewRow.Get(\"disabled\", false) || !SlotLive()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A drawn parent row always carries its label, so the default of an absent one is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || Count < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A destination without any row runs no turn of the loop and leaves no match, so the slot is refused by the final comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return _MR_RenderRows(ResultMenu, [Row], _MR_Get(Item, \"id\"), 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The one row of a command has no nested rows, so its depth is only compared with the limit of eight, which one and two both respect."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "&& (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\"))) {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The layout and its joiner are declared together or the row was refused by _MR_CaptionLayoutMetadata earlier, so one and both are the same question."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 8,
+			"reason": "The first half of the condition just proved both members of the pair to be one object, so the guard is asked about the same owner."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !(NewRow is Map) || NewRow.Get(\"submenu\", false) != NativeChild",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The row is a Map whose submenu is the child just given: GroupRow copies it there, and a moved source is refused by the other terms."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if RenderOwner.Call(TargetMenu, [NewRow], ManifestKey, 1) != 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The one row opens an already built menu, so its depth is only compared with the limit of eight, which one and two both respect."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 9,
+			"reason": "Both members of every pair name one global function, which AutoHotkey never rebinds, so the comparison is false in either form."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (GroupBuilders == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Omitted builders then stay the empty string, which every reader refuses behind `GroupBuilders is Map` exactly like an empty Map."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The first half of the condition just proved both members of the pair to be one object, so the guard is asked about the same owner."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || Count < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A destination without any row runs no turn of the loop and leaves no match, so the slot is refused by the final comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| NewRow.Get(\"label\", \"\") != Caption || NewRow.Get(\"disabled\", false) || !SlotLive()",
+			"original": "\"disabled\"",
+			"replacement": "\"\"",
+			"reason": "The row is made without any state reader, so a parent that could be disabled already was at admission, where it is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset, DeclaredFrames := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An omitted value that is no Map finds no builder: every reader of the builders asks `GroupBuilders is Map` first or snapshots a plain text."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The first half of the condition just proved both members of the pair to be one object, so the guard is asked about the same owner."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !(NewRow is Map) || NewRow.Get(\"submenu\", false) != NativeChild",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A drawn parent row always carries its submenu, so the default of an absent one is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return _MR_RenderRows(ResultMenu, [Row], ManifestKey, 1) == 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The one row of a group opens an already built menu, so its depth is only compared with the limit of eight, which one and two both respect."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 10,
+			"reason": "Both members of every pair name one global function, so the guard is asked about the same owner."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "loop Count - OffRule[\"settled\"] {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The extra positions lie past the last row: a later entry writes its own role over them, and both graying passes skip a position that holds no row."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Key := \"\"",
+			"original": "Key := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey 2.0 starts `.=` on an unset local from the empty string, so the first part gives the same text; run under Wine on 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Row.Has(\"disabled_reason_key\") && (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") || Item.Has(\"label_prefix\") || Item.Has(\"caption_getters\"))",
+			"original": "\"caption_layout\"",
+			"replacement": "\"\"",
+			"reason": "_MR_CommandRowData already refused this row unless the layout and its joiner are declared together, so asking for the joiner alone gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (Count > 0 and PreviousWasSep) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The loop above deletes a leading line, so a menu of one item ends with an item that is no line and nothing is deleted at either bound."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Recipe.Get(\"platform\", \"\") != \"ahk\" || !(Recipe.Get(\"program\", false) is Array)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent platform is compared with \"ahk\", which neither default equals."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !BuiltIn",
+			"original": "!SourceLive() || !BuiltIn",
+			"replacement": "(false)",
+			"reason": "A factory that is not built in cannot be named Menu.Call, because a script may not declare a class named Menu, so the final name comparison refuses it, and the same statement asks SourceLive again."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Row.Has(\"disabled_reason_key\") && (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") || Item.Has(\"label_prefix\") || Item.Has(\"caption_getters\"))",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The layout and its joiner are declared together or _MR_CommandRowData already refused the row, so one and both are the same question."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Row.Has(\"disabled_reason_key\") && (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") || Item.Has(\"label_prefix\") || Item.Has(\"caption_getters\"))",
+			"original": "\"caption_joiner\"",
+			"replacement": "\"\"",
+			"reason": "_MR_CommandRowData already refused this row unless the joiner and its layout are declared together, so asking for the layout alone gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Recipe.Count != 5 || Recipe.Get(\"kind\", \"\") != \"owned_native_menu\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent kind is compared with the one accepted word, which neither default equals."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !(Recipe.Get(\"append_outcomes\", false) is Array)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Absent outcomes are only asked `is Array`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Recipe.Get(\"platform\", \"\") != \"ahk\" || !(Recipe.Get(\"program\", false) is Array)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An absent program is only asked `is Array`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Type(Recipe.Get(\"result_frame\", false)) != \"String\" || Recipe[\"result_frame\"] == \"\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An absent frame name is only asked for its type, and true is no String either."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if TemplateOwner != MenuRenderer_TemplateRows || Admission != _MR_AppendTemplateRowsAdmitted",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Both comparisons set a static against the global function it was made from, which AutoHotkey never rebinds, so both are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !Current() || TemplateOwner != MenuRenderer_TemplateRows || Admission != _MR_AppendTemplateRowsAdmitted",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Both comparisons set a static against the global function it was made from, which AutoHotkey never rebinds, so both are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !OwnersLive() || !(NativeChild is Menu) || TargetMenu == NativeChild || PreviousChild == NativeChild",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Replaced owners are refused by the SlotLive that opens the publication, and a child that is no Menu by the comparison of its base on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| ObserveNative != NativeObserver || NativeObserver != _SC_ObserveExtensionMenu",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Another observer is refused by OwnersLive, whose last line compares it with the same two owners before anything is read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(ErrorRows is Array) || ErrorRows.Length == 0 || !Admission.Call(ErrorRows, 1, Map())",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The marker rows come from a template drawn without children, so none is nested and the depth is only compared with the limit of eight."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !(EmptyRows is Array) || EmptyRows.Length == 0 || !Admission.Call(EmptyRows, 1, Map())",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The marker rows come from a template drawn without children, so none is nested and the depth is only compared with the limit of eight."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !BuiltIn",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A factory that is not built in cannot be named Menu.Call, because a script may not declare a class named Menu, so the final name comparison refuses it, and the same statement asks SourceLive again."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Label := unset",
+			"original": "Label := unset",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Nothing assigns the local before this line, so it is already unset when the caption readers are asked."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Guard.Call(TemplateOwner) || !Guard.Call(Admission)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "The template owner is guarded again just before its next call, and only the admission of the rows already read runs in between."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Type(RowId) != \"String\" || RowId == \"\" || Matches != 1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A name that is no text or is empty was refused by the first statement of the function, so this repeated check never meets one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := \"\", StateGetters := \"\", Disabled := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Omitted readers are no Map in either spelling: every reader of them asks `is Map` before using them and logs none of their value, and a snapshot of a plain text is admitted alike."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !OwnersLive() || !(Row is Map) || Row.Get(\"submenu\", false) != PreviousChild || Row.Get(\"disabled\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The default is only compared with the previous child, a Menu, from which true differs as false does; and a row that GroupRow answers always carries its submenu."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Supplied := Children.Has(Id) ? _MR_TemplateNativeChildren(Id, Children[Id]) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This is the value kept when the caller supplies no children for the list: the next line asks only `Supplied is Array`, which true answers like false, so the template is refused with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Id and Id != 0xFFFFFFFF) {",
+			"original": "(Id and Id != 0xFFFFFFFF)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Every registration takes its identifier from a reading that refuses 0 and 0xFFFFFFFF, so neither value in the living set keeps anything."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Id and Id != 0xFFFFFFFF) {",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Every registration takes its identifier from a reading that refuses 0 and 0xFFFFFFFF, so neither value in the living set keeps anything."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Id and Id != 0xFFFFFFFF) {",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"occurrence": 1,
+			"reason": "Every registration takes its identifier from a reading that refuses 0 and 0xFFFFFFFF, so neither value in the living set keeps anything."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "LiveIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the identifier is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Seen[HMENU] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "LiveSet[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the identifier is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Critical \"On\"",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Shown := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign is read: any negative value says that the native row gave no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Shown := (Flags & MENU_DISPATCH_MF_CHECKED) ? 1 : 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The value is only read as true or false once it is not negative."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "try Shown := CheckedFn.Call() ? 1 : 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The value is only read as true or false once it is not negative."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(TrackedObj.Callback, Args, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(TrackedObj.Callback, Args, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, Args, Attempt := 0, BusyFn := 0, ArmFn := 0, Registration := 0, HeldKey := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port asks the real busy test either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, Args, Attempt := 0, BusyFn := 0, ArmFn := 0, Registration := 0, HeldKey := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port arms the real timer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "RefusedPath := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array is read from it, and the hold call sets it before that when it has one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (!HMENU) {",
+			"original": "(!HMENU)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A handle of 0 counts -1 rows, so every index is refused as beyond the last one and the answer is 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Index < 0 or Index >= Count) {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Windows answers 0xFFFFFFFF for the row after the last one, which the next test turns into 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (!HMENU) {",
+			"original": "(!HMENU)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A handle of 0 counts -1 rows, so the search makes no turn and the answer is 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "FoundId := 0",
+			"original": "FoundId := 0",
+			"replacement": "",
+			"reason": "It is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "FoundId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "With a length of 0 Windows only answers the number of characters and never writes to the address."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Without an address Windows only answers the number of characters, whatever the length."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
+			"original": "0x0400",
+			"replacement": "1025",
+			"reason": "Only the « by position » bit is read here; the added bit is the grayed state, which this call ignores."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Buf := Buffer((Required + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One spare character more in the buffer; the text ends at its own terminator."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Buf := Buffer((Required + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Spare bytes in the buffer; the text ends at its own terminator."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Buf := Buffer((Required + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call writes the whole text and its terminator over the fill."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", Buf, \"int\", Required + 1, \"uint\", 0x0400)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Windows writes the characters of the caption and one terminator, never up to the length it is allowed."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", Buf, \"int\", Required + 1, \"uint\", 0x0400)",
+			"original": "0x0400",
+			"replacement": "1025",
+			"reason": "Only the « by position » bit is read here; the added bit is the grayed state, which this call ignores."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Matches > 1) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "One match has already returned above, so at least one means more than one here."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "? _MenuDispatchClickRegistration(ItemId, _MenuDispatchTokens[ItemId], [\"\", 0, 0]) : 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The name a click carries is not read to build its registration."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "? _MenuDispatchClickRegistration(ItemId, _MenuDispatchTokens[ItemId], [\"\", 0, 0]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The position is read only beside a native Menu, and this click has none."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "? _MenuDispatchClickRegistration(ItemId, _MenuDispatchTokens[ItemId], [\"\", 0, 0]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is a native Menu, so the predicate answers either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "MenuItemRef_Parse(Text, &Code := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An omitted output is overwritten by the first statement and read by nobody."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > TimingsGet(\"limits\", \"menu_item_ref_bytes\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a slash, so the grammar just below refuses both with the same code."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Name := Item.Get(\"type\", \"\") == \"feature\" ? Item.Get(\"path\", \"\") : Item.Get(\"id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default is only compared with \"feature\", which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "MenuItemRef_Resolve(Root, Platform, Text, &Code := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An omitted output is overwritten by the parser before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Rows := (Root is Map && Root.Has(Ref[\"menu_key\"])) ? Root[Ref[\"menu_key\"]] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is a Map or an Array, so no row is found either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if Other.Get(\"unavailable\", \"\") == \"grey\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with \"grey\", which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Kind := Item.Get(\"type\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a kind a reference can name, so the row is refused as not bindable either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Resolved[\"reason_key\"] := Item.Get(\"unavailable\", \"\") == \"grey\" && Item.Get(\"reason_key\", \"\") != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default is only compared with \"grey\", which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Checked := (Target.Flags & 0x8) ? true : false",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "The added bit is the grayed state, and a grayed row has already been refused just above."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "MenuItemRef_Run(Reference, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port notifies the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if !(Item is Map) || !MENU_ITEM_REF_BINDABLE.Has(Item.Get(\"type\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a kind a reference can name, so the row is left out either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Visited[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if Identity != \"\" && ByIdentity.Has(Identity)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A row without an identity is then looked up under an empty key, and every key of the table is a composed identity, never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "__New(ReadyFn, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port arms the real timer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A handed-over entry is run and handed on by its row path alone; its callback is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A handed-over entry is run and handed on by its row path alone, and never joins a repeat; its identity is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "A repeat first compares the declared toggle, which a handed-over entry does not have; its repeat callback is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only compared with the identifier of the AI toggle, which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "Path := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only an Array is read from it, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "Retain(Callback, Args, Registration := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A registration is only read when it is an object, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "RepeatCallback := Callback is MenuStartupRepeatableToggleCommand ? Callback.Callback : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is compared only for the declared AI toggle, which always has a callback of its own."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "MenuCommandRun(Entry.Callback, Entry.Args, 0, 0, 0, Identity)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "MenuCommandRun(Entry.Callback, Entry.Args, 0, 0, 0, Identity)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "MenuStartupCommands_Defer(Callback, Args, Registration := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A registration is only read when it is an object, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if IsSet(MenuDispatcher_PruneMenu)",
+			"original": "IsSet(MenuDispatcher_PruneMenu)",
+			"replacement": "(true)",
+			"reason": "The dispatcher is part of every script that loads this file, so the function is always there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Child.Add(Label, (*) => 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The row is disabled and nobody reads what its callback returns."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.Totals := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array counts as totals, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Held[Child.Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "static Slots := Map(), Serial := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A stamp is compared with an earlier stamp and with 0 only; the first number given does not matter."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Serial += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Stamps only have to differ from one another and from 0; the step between two does not matter."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MenuSealedRows_Copy(Value, Objects := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array collects the objects, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.Timer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The timer is only used once it is callable, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MR_RenderRows(MenuObj, Rows, ListId, Depth, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a MenuPopulation can own the nested leaves, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if _MR_RenderRows(MenuObj, [Row], ListId, Depth, 0, true) > 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only a MenuPopulation can own the nested leaves, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MR_RenderRows(Entry.MenuObj, Batch, Entry.ListId, Entry.Depth, 0, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a MenuPopulation can own the nested leaves, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Complete(Handle, Reason := \"navigation\", RenderFn := 0, MaxRows := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port draws the rows the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.Complete(Handle, \"background\", 0, MENU_POPULATION_BATCH_ROWS)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This is the drawing port of Complete: neither 0 nor 1 is callable, so the rows are drawn the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if LiveHandles.Has(Handle)",
+			"original": "LiveHandles.Has(Handle)",
+			"replacement": "(true)",
+			"reason": "A leaf taken over without being reachable is retired by the loop a few lines below, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "if (CurSec != \"\" and Trimmed != \"\" and SubStr(Trimmed, 1, 1) != \"#\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A blank line, or one that reads « mutated », is no « key = value » line and is not counted by the test just below."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "if (CurSec != \"\" and Trimmed != \"\" and SubStr(Trimmed, 1, 1) != \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A comment line then reaches the test just below, which no line starting with a number sign passes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "if (CurSec != \"\" and Trimmed != \"\" and SubStr(Trimmed, 1, 1) != \"#\") {",
+			"original": "\"#\"",
+			"replacement": "\"\"",
+			"reason": "A comment line then reaches the test just below, which no line starting with a number sign passes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "SectionCounts[CurSec] := SectionCounts.Get(CurSec, 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The section got its count of 0 when its header was read, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "Seen[SecKey] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the section is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "_HS_BubbleSort(OtherSections)",
+			"original": "_HS_BubbleSort(OtherSections)",
+			"replacement": "",
+			"reason": "The sections come out of a Map keyed by their lower-case names, which already lists them in the order the sort gives."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "Loop n - 1 {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The two turns added have an inner loop of no turn, so they compare nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "Used[Candidate] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the label is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(Prefix, \".\", true, -1)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(Prefix, \".\", true, -1)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(V2Path, \".\", true, -1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Parts := TOML_ParseKeyPath(V2Path, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The line above has just read the same path strictly, so only a path both readings cut alike comes here."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Visiting[ScopeId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the scope is ever asked (Has), until it is deleted; its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "ParameterDomains[Domain] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the domain is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Definitions[Definition] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the definition is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Emitted[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the path is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Emitted[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the presence of the path is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Found[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the path is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "while Position <= Paths.Length && StrCompare(Paths[Position], Path, true) < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A path already found is not inserted again, so two compared paths are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "while Position <= Paths.Length && StrCompare(Paths[Position], Path, true) < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A comparison answers a whole number, never 0 for two different paths, and two compared paths always differ: below 1 means below 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "global _MM_MANIFEST_STAMP := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The hotstring groups load the manifest while the script itself loads, which sets the stamp; a time that cannot be read there stops the script."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "Root := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text that cannot be decoded leaves this value, and neither one is the Map asked just below."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "_MM_MANIFEST_STAMP := FileGetTime(FilePath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"reason": "Without a choice of time, AutoHotkey answers the time of the last change, which « M » names."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "if !(Root is Map)",
+			"original": "!(Root is Map)",
+			"replacement": "(false)",
+			"reason": "A root that is no Map holds no debug menu, so the next test gives the same built-in order."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "if !(Entry is Map)",
+			"original": "!(Entry is Map)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "An entry that is no Map has an empty identifier, for which the next test leaves it out as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "Platforms := _MM_MapGet(Entry, \"platforms\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array of platforms filters the row, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "Dots := Entry.Get(\"health_dot\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Map of glyphs is read, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_order.ahk",
+			"source": "Unlisted := Rank.Count + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No rule lists a name twice, so the count is the last rank given, and any rank above it puts the unlisted names after, in the same order."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_order.ahk",
+			"source": "if PreviousRank < ItemRank || (PreviousRank == ItemRank && StrCompare(Previous, Item, true) <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Every name is a text, so only two identical texts are then exchanged, which leaves the same list."
+		}
+	]
+}

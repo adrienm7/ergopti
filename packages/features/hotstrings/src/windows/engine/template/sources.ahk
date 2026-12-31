@@ -183,7 +183,7 @@ _HsTplPersonalInfoEnabled() {
 }
 
 _HsTplSourceClipboard(Argument, Request, Answer) {
-	; While a paste or a text action borrows the clipboard it holds Ergopti's own
+	; While a paste or a text action borrows the clipboard it holds the app's own
 	; payload, never the user's: the value would be a lie.
 	if CB_IsDriverPasteActive()
 		return Answer.Call(Map("reason", "unavailable"))

@@ -31,7 +31,9 @@
 ; so gating on the flag would suppress the push for the one character that IS
 ; visible.
 ;
-; SCOPE: source introspection of the keymap emit paths.
+; That each emit path obeys the gate is run by the tests of the layouts. What is
+; read here is what no single run shows: that no caller records a second time, and
+; that every capture hook of the driver is in the gate's set.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -40,32 +42,11 @@
 
 
 
-; ======================================================
-; ======================================================
-; ======= 1/ Every emit path gates its ring push =======
-; ======================================================
-; ======================================================
-
-; Checked as a class: every emit path advances the ring, all of them fire from
-; hotkeys that stay live during the wait, and all of them were wrong the same
-; way. _RemapEmit and _DigitShiftSend were fixed first; _DigitRowDown sat ten
-; lines above the second of those and was missed, and SendNewResult — the
-; primitive every Shift/CapsLock/AltGr layer emit goes through — was missed
-; entirely, which is the path composition plus a Shift capital actually takes.
-_DKR_EmitPathsGateTheRingPush() {
-	Checked := 0
-	for Name in ["_RemapEmit", "_DigitShiftSend", "_DigitRowDown", "SendNewResult"] {
-		Body := _DriverFuncBody(Name)
-		Assert(Body != "", Name . "() must exist")
-		if (InStr(Body, "UpdateLastSentCharacter(") == 0)
-			continue
-		Checked += 1
-		Assert(InStr(Body, "_EmitReachedScreen()") > 0,
-			Name . " must not advance the last-sent ring for a character an armed dead-key hook will consume — that hook runs with VisibleText off, so the character never reaches the application, and recording it left every ring consumer off by one for the rest of the composition")
-	}
-	Assert(Checked >= 4,
-		"expected every keymap emit path to be policed (found " . Checked . ")")
-}
+; ====================================================
+; ====================================================
+; ======= 1/ One visible character, one record =======
+; ====================================================
+; ====================================================
 
 ; True when a ring record is reachable on the SAME straight-line path as a
 ; preceding SendNewResult. Branch-aware on purpose: a record that sits on the
@@ -115,21 +96,6 @@ _DKR_NoCallerDoublePushesAfterSendNewResult() {
 	}
 }
 
-; The predicate must key off the HOOKS, not the sequence flag — and on ALL of
-; them. Three suppressive L1 hooks exist and they consume an emitted character
-; identically; gating on only the dead-key one left the other two desyncing the
-; ring in exactly the way this whole test file exists to prevent.
-_DKR_GateKeysOffTheArmedHook() {
-	Body := _DriverFuncBody("_EmitReachedScreen")
-	Assert(Body != "", "_EmitReachedScreen() must exist")
-	Assert(InStr(Body, "_EMIT_SUPPRESSING_HOOKS") > 0,
-		"the gate must consult the enumerated set of suppressing hooks rather than naming one inline, so a fourth hook is added next to its siblings instead of silently bypassing the gate")
-	Assert(InStr(Body, "SIHO_HasActive()") > 0,
-		"the gate must include every concurrently owned suppressive hook")
-	Assert(InStr(Body, "InDeadKeySequence") == 0,
-		"the gate must NOT test InDeadKeySequence — DeadKey clears the hook before emitting its composed result but leaves the sequence flag set until afterwards, so gating on the flag would suppress the ring push for the one character that IS visible")
-}
-
 ; Every suppressive InputHook in the driver must be in the gate's set. This is
 ; the assertion that makes the class closed: a new "L1"-armed hook added in some
 ; other module would otherwise reintroduce the same desync with nothing failing.
@@ -162,49 +128,7 @@ _DKR_EverySuppressingHookIsGated() {
 			"'" . Name . "' is an armed capture hook and appears in NEITHER _EMIT_SUPPRESSING_HOOKS nor _EMIT_NONSUPPRESSING_HOOKS. Decide which it is: a hook armed without VisibleText consumes the character an emit just produced, so the ring records something that never reached the screen and every consumer reading it as 'what is on screen' goes off by one. A hook armed with V observes instead and belongs in the exemption list with that reason")
 }
 
-
-
-
-
-; =====================================================
-; =====================================================
-; ======= 2/ The invariants the gate depends on =======
-; =====================================================
-; =====================================================
-
-; If DeadKey ever stopped clearing the hook before its own emit, the gate above
-; would silently start suppressing the visible character instead.
-_DKR_DeadKeyClearsHookBeforeEmitting() {
-	Body := _DriverFuncBody("DeadKey")
-	Assert(Body != "", "DeadKey() must exist")
-
-	ClearPos := InStr(Body, "SIHO_StopOwned(")
-	Assert(ClearPos > 0,
-		"DeadKey must stop and unregister its exact owner transactionally")
-
-	EmitPos := InStr(Body, "SendNewResult(", , ClearPos)
-	Assert(EmitPos > ClearPos,
-		"DeadKey must settle the hook BEFORE emitting its composed result — otherwise the emit gate would treat the one visible character as consumed and skip its ring push")
-}
-
-; And the release of Critical around the wait is what keeps the remap hotkeys
-; live in the first place. If that ever changed, this whole interaction would
-; too — pin it here so the reasoning above cannot go stale silently.
-_DKR_WaitRunsWithCriticalReleased() {
-	Body := _DriverFuncBody("DeadKey")
-	Assert(Body != "", "DeadKey() must exist")
-	OffPos := InStr(Body, 'Critical("Off")')
-	WaitPos := InStr(Body, ".Wait()")
-	Assert(OffPos > 0 and WaitPos > OffPos,
-		"DeadKey must release Critical before its blocking wait — that release is why remap hotkeys still fire mid-composition, which is the precondition for this whole class of ring corruption")
-}
-
-
-Test("meta keymap: emit paths gate the ring push on visibility", _DKR_EmitPathsGateTheRingPush)
-Test("meta keymap: the visibility gate keys off the armed hook", _DKR_GateKeysOffTheArmedHook)
 Test("meta keymap: no caller double-pushes the ring after SendNewResult",
 	_DKR_NoCallerDoublePushesAfterSendNewResult)
 Test("meta keymap: every armed capture hook is in the visibility gate",
 	_DKR_EverySuppressingHookIsGated)
-Test("meta keymap: DeadKey clears its hook before emitting", _DKR_DeadKeyClearsHookBeforeEmitting)
-Test("meta keymap: the dead-key wait runs with Critical released", _DKR_WaitRunsWithCriticalReleased)

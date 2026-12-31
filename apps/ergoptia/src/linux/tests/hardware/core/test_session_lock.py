@@ -477,6 +477,46 @@ class SessionLockTests(unittest.TestCase):
                     reader.wait(timeout=5)
         self.assertEqual(output, "work\n")
 
+    def test_a_program_that_leaves_is_not_another_copy(self):
+        """Two readings of a program that is ending can be cut at the same place
+        and agree, without the clone's name. Only a copy that is still there a
+        moment later is another one (second-launch-clone)."""
+        launcher = pathlib.Path(__file__).resolve().parents[3] / "install/launch.sh"
+        source = launcher.read_text(encoding="utf-8")
+        name = "ergopti_holder_is_another_copy"
+        functions = ""
+        for function in ("ergopti_holder_clone", name):
+            start = source.index(function + "() {")
+            functions += source[start : source.index("\n}\n", start) + 3]
+        original = {"PATH": "/usr/bin:/bin"}
+        for environment, seconds, another in (
+            ({}, "30", False),
+            (original, "0.05", False),
+            (original, "30", True),
+            ({"ERGOPTI_APP_CLONE": "home"}, "30", True),
+            ({"ERGOPTI_APP_CLONE": "work"}, "30", False),
+        ):
+            with self.subTest(environment=environment, seconds=seconds):
+                # Popen returns once the program runs with its own environment.
+                holder = subprocess.Popen([shutil.which("sleep"), seconds], env=environment)
+                try:
+                    judged = subprocess.run(
+                        [
+                            "bash",
+                            "-c",
+                            functions + name + ' "/proc/$1/environ"',
+                            "bash",
+                            str(holder.pid),
+                        ],
+                        env=dict(os.environ, APP_CLONE="work"),
+                        check=False,
+                        timeout=SETTLE_SECONDS,
+                    )
+                finally:
+                    holder.kill()
+                    holder.wait(timeout=SETTLE_SECONDS)
+                self.assertEqual(judged.returncode, 0 if another else 1)
+
     def test_child_outlives_daemon_without_retaining_lock(self):
         driver = pathlib.Path(__file__).resolve().parents[3]
         runtime = shutil.which("luajit")

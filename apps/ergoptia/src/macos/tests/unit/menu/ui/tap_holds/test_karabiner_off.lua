@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tap-Holds Say Why They Are Unavailable
 --- DESCRIPTION:
---- With « Ergopti uses Karabiner » off, the macOS tap-hold and chord rows are
+--- With « The app uses Karabiner » off, the macOS tap-hold and chord rows are
 --- greyed: nothing can deploy them. The Tap-Holds submenu must say why, right
 --- above the greyed key rows, and the key-combinations group under Shortcuts
 --- again above its chord rows, so the user knows where to turn the integration
@@ -15,7 +15,7 @@ local helpers = require("tests.helpers")
 local HINT = "menu.tapholds.karabiner_off_hint"
 
 --- Loads the menu module over a fresh picker cache and a remap double.
---- @param integration_enabled boolean « Ergopti uses Karabiner ».
+--- @param integration_enabled boolean « The app uses Karabiner ».
 --- @return table menu
 --- @return table karabiner
 local function menu_over_double(integration_enabled)
@@ -55,7 +55,7 @@ local function menu_over_double(integration_enabled)
 end
 
 --- Builds the Tap-Holds submenu over a remap double.
---- @param integration_enabled boolean « Ergopti uses Karabiner ».
+--- @param integration_enabled boolean « The app uses Karabiner ».
 --- @return table rows
 local function tap_hold_rows(integration_enabled)
 	local menu, karabiner = menu_over_double(integration_enabled)
@@ -67,7 +67,7 @@ end
 
 --- Builds the key-combinations group of the Shortcuts submenu, where the chord
 --- rows live, over the same remap double.
---- @param integration_enabled boolean « Ergopti uses Karabiner ».
+--- @param integration_enabled boolean « The app uses Karabiner ».
 --- @return table rows
 local function key_combination_rows(integration_enabled)
 	local menu, karabiner = menu_over_double(integration_enabled)
@@ -98,7 +98,7 @@ local function assert_hint_leads(rows, needle)
 	helpers.assert_nil(rows[at].fn)
 end
 
-helpers.describe("the macOS Tap-Holds submenu when Ergopti does not use Karabiner", function()
+helpers.describe("the macOS Tap-Holds submenu when the app does not use Karabiner", function()
 	helpers.it("draws a disabled hint right above the greyed key rows", function()
 		local rows = tap_hold_rows(false)
 		helpers.assert_eq(rows[1].title, "menu.tapholds.enable", "the switch stays the first row")

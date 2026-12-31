@@ -175,7 +175,7 @@ helpers.describe("lease controller READY without a heartbeat", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | could not arm sequenced heartbeat timer: invalid handle",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted could not arm sequenced heartbeat timer: invalid handle",
 				"memory of it",
 				"warn | A | could not arm sequenced heartbeat timer: invalid handle",

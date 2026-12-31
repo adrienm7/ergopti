@@ -232,7 +232,7 @@ helpers.describe("shared fixed LLM group declarations", function()
 			end
 		end
 		helpers.assert_eq(count, 3)
-		helpers.assert_eq(additional_groups, 2, "the generation settings and Ergopti's Ollama (OLL-11)")
+		helpers.assert_eq(additional_groups, 2, "the generation settings and the app's Ollama (OLL-11)")
 	end)
 end)
 

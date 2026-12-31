@@ -104,7 +104,7 @@ local bus_address, bus_pid = bus:match("^(%S+)\n(%d+)")
 if not bus_address then abort("dbus-daemon did not start a session bus: " .. bus) end
 _bus_pid = bus_pid
 setenv("DBUS_SESSION_BUS_ADDRESS", bus_address)
--- The installer runs on the runner's interpreter; Ergopti's own Python download
+-- The installer runs on the runner's interpreter; the app's own Python download
 -- on consent has its own live probe (../core/run_managed_python_live.lua).
 local runner_python = (capture("command -v python3 2>/dev/null"):gsub("%s+$", ""))
 package.loaded["layouts.engine.managed_python"] = { ensure = function(_, done) done(true, runner_python) end }

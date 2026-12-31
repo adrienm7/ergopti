@@ -24,8 +24,20 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const planted = require('./fixtures/planted-checkout.cjs');
 
-const { APP, LANES, SCRIPTS, WEB, commit, plantCheckout, planner, remove, tool, workflow, write } =
-	planted;
+const {
+	APP,
+	LANES,
+	SCRIPTS,
+	WEB,
+	commit,
+	plantCheckout,
+	planner,
+	remove,
+	root,
+	tool,
+	workflow,
+	write
+} = planted;
 const { rel } = repoPaths;
 
 const sorted = (set) => [...set].sort();
@@ -40,6 +52,7 @@ function closures(Impact) {
 			...common,
 			tool('build/win.cjs'),
 			tool('test/check.cjs'),
+			tool('build/before-mac.cjs'),
 			tool('test/browser/common.cjs')
 		])
 	);
@@ -113,6 +126,22 @@ function searches(Impact) {
 	assert.deepEqual(readers('notes/nobody'), []);
 }
 
+/** Builds the site read port; two planners of one host each keep their own file of patterns. */
+function readWithOwnPatterns(Impact, changed, closure) {
+	const names = [];
+	const real = fs.writeFileSync;
+	fs.writeFileSync = (file, ...rest) => {
+		if (path.dirname(String(file)) === os.tmpdir()) names.push(path.basename(file));
+		return real(file, ...rest);
+	};
+	try {
+		return Impact.siteReadPort(changed, closure);
+	} finally {
+		fs.writeFileSync = real;
+		assert.deepEqual(names, [`change-impact-site-${process.pid}.txt`], 'one file per planner');
+	}
+}
+
 /** Which web, shared and build sources quote a changed file. */
 function siteReads(Impact) {
 	const app = `${APP}/linux/feature/page.lua`;
@@ -152,7 +181,7 @@ function siteReads(Impact) {
 		rel('docs.memory') + '/a.md',
 		app
 	];
-	const read = Impact.siteReadPort(changed, new Set(closure));
+	const read = readWithOwnPatterns(Impact, changed, new Set(closure));
 	assert.deepEqual(changed.filter(read), [
 		'notes/by-ts',
 		'notes/by-svelte',
@@ -211,6 +240,27 @@ function ports(Impact, base) {
 	assert.equal(given.siteScripts, undefined);
 }
 
+/** Site data where the number of tests alone changed is no change of a page. */
+function testCounts(Impact) {
+	const file = rel('site', 'content/data/_generated/site_content.json');
+	const say = (tests, actions) =>
+		write(file, JSON.stringify({ counts: { actions, tests: { js: tests } } }));
+	const start = commit('before the data');
+	const of = (base) => Impact.repositoryPorts([file], base).testCounts;
+	say(1, 1);
+	const base = commit('data');
+	assert.deepEqual(of(start), [], 'a new file');
+	say(2, 1);
+	commit('a test more');
+	assert.deepEqual(of(base), [file]);
+	assert.deepEqual(of(null), [], 'no base to compare with');
+	say(2, 2);
+	commit('an action more');
+	assert.deepEqual(of(base), []);
+	fs.rmSync(path.join(root, file));
+	assert.deepEqual(of(base), [], 'a removed file');
+}
+
 /** A package.json whose scripts alone changed reaches only what runs them. */
 function scripts(Impact) {
 	const change = (more) =>
@@ -221,6 +271,8 @@ function scripts(Impact) {
 		const { scriptLanes, siteScripts } = Impact.repositoryPorts(['package.json'], base);
 		return { scriptLanes, siteScripts };
 	};
+	// A base Git does not know is refused in Git's own words.
+	assert.throws(() => Impact.repositoryPorts(['package.json'], 'no-such-base'), /\n.*no-such-base/);
 	change({ mac: 'echo other' });
 	commit('mac script');
 	assert.deepEqual(of(), { scriptLanes: ['macos'], siteScripts: false });
@@ -243,6 +295,7 @@ try {
 	siteReads(Impact);
 	ports(Impact, base);
 	scripts(Impact);
+	testCounts(Impact);
 } finally {
 	remove();
 }

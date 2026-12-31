@@ -7,6 +7,10 @@ import android.os.SystemClock;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.inputmethod.InputConnection;
+import ergopti.shortcuts.ReleaseChord;
+import ergopti.shortcuts.Sequences;
+import ergopti.shortcuts.Session;
+import ergopti.taphold.Binding;
 import ergopti.taphold.Event;
 import ergopti.taphold.HomeRow;
 import ergopti.taphold.Host;
@@ -23,13 +27,17 @@ import java.util.Set;
  * layout, or reaches the application: untouched when nothing changed it, so that its shortcuts stay its own; made anew
  * when a hold gives it a modifier the finger is not on.
  */
-final class Physical implements Host, HomeRow.Host {
+final class Physical implements Host, HomeRow.Host, Session.Host {
 
 	private final Clavier k;
 	private final Handler hand = new Handler(Looper.getMainLooper());
 	private TapHold engine;
 	/** The letters that hold a modifier, in front of the engine; null while they are letters. */
 	private HomeRow row;
+	/** The shortcuts struck several times or in a row, or null without any. */
+	private Session strikes;
+	/** What the keys with two roles do. */
+	private Map<String, Binding> roles;
 	/** The keyboard that gave the last key: its own layout, or nothing, and its shape. */
 	private String own = Keyboards.SAME,
 		shape = Places.ISO;
@@ -56,6 +64,8 @@ final class Physical implements Host, HomeRow.Host {
 	private int system;
 	/** The lock of capitals of Android, and ours when a tap is that key. */
 	private boolean caps, lock;
+	/** Two modifiers pressed and released with nothing between them, which may have an action of their own. */
+	private ReleaseChord pair;
 	/** How many times the next key of the layer acts. */
 	private int times = 1;
 	private long last;
@@ -65,6 +75,15 @@ final class Physical implements Host, HomeRow.Host {
 			wake();
 		}
 	};
+
+	/** What may follow is shown once the next key is late. */
+	private final Runnable hint = new Runnable() {
+		public void run() {
+			hinted = true;
+			k.follows(Strikes.hint(k, strikes.engine()));
+		}
+	};
+	private boolean hinted;
 
 	Physical(Clavier k) {
 		this.k = k;
@@ -87,8 +106,10 @@ final class Physical implements Host, HomeRow.Host {
 	void field() {
 		if (engine == null) return;
 		play(engine.releaseAll());
+		pair = Shortcuts.pairs(Store.prefs(k));
 		down.clear();
 		hand.removeCallbacks(due);
+		if (strikes != null) strikes.stop();
 		if (row == null) return;
 		// A letter that waited belongs to the field it was struck in: it is not written in the next one.
 		for (String key : row.down()) if (!given.containsKey(key)) given.put(key, To.HERE);
@@ -98,18 +119,22 @@ final class Physical implements Host, HomeRow.Host {
 	/** A setting changed: the next key makes the engine again. */
 	void changed(String key) {
 		if (key == null || key.startsWith(Keyboards.KEY)) leave();
-		if (engine == null || (key != null && !Roles.isKey(key))) return;
+		if (engine == null || (key != null && !Roles.isKey(key) && !Strikes.isKey(key))) return;
 		field();
 		engine = null;
 		row = null;
+		strikes = null;
 		lock = false;
 	}
 
 	private void use(KeyEvent e) {
 		if (engine == null) {
 			SharedPreferences p = Store.prefs(k);
-			engine = new TapHold(this, Roles.bindings(p), TapHoldData.LONE_TAP_MAX_MS, Roles.once(p));
+			roles = Roles.bindings(p);
+			engine = new TapHold(this, roles, TapHoldData.LONE_TAP_MAX_MS, Roles.once(p));
 			row = HomeKeys.machine(p, this);
+			strikes = Strikes.session(k, this);
+			pair = Shortcuts.pairs(p);
 		}
 		if (e.getDeviceId() == from) return;
 		SharedPreferences p = Store.prefs(k);
@@ -132,8 +157,10 @@ final class Physical implements Host, HomeRow.Host {
 	/** Comes back when time alone decides something. */
 	private void wake() {
 		long at = engine.due(),
-			first = row == null ? -1 : row.deadline();
+			first = row == null ? -1 : row.deadline(),
+			struck = strikes == null ? -1 : strikes.due();
 		if (at < 0 || (first >= 0 && first < at)) at = first;
+		if (at < 0 || (struck >= 0 && struck < at)) at = struck;
 		hand.removeCallbacks(due);
 		if (at >= 0) hand.postAtTime(due, at);
 	}
@@ -142,6 +169,7 @@ final class Physical implements Host, HomeRow.Host {
 	private void pass(long at) {
 		if (row != null) row.tick(at);
 		play(engine.tick(at));
+		if (strikes != null) strikes.tick(at);
 	}
 
 	/** One event; whether it is ours, or the application's as it stands. */
@@ -149,22 +177,47 @@ final class Physical implements Host, HomeRow.Host {
 		String name = Places.name(e.getScanCode());
 		if (name == null) return false;
 		if (edge == Event.Type.UP && engine == null) return given.remove(name) == To.HERE;
+		if (edge == Event.Type.DOWN && e.getKeyCode() == KeyEvent.KEYCODE_ESCAPE && k.stopped()) {
+			given.put(name, To.HERE);
+			return true;
+		}
 		use(e);
 		k.lay();
 		told(name, e);
 		seen.put(name, e);
 		long at = now(e.getEventTime());
 		pass(at);
-		if (row != null && row.event(edge, name, at)) {
-			wake();
-			return true;
+		// Neither of two modifiers together was tapped alone: what the engine kept for that is let go.
+		if (edge == Event.Type.UP && pair.waits(at)) play(engine.releaseAll());
+		boolean ours = decided(edge, name, e, at);
+		if (Strikes.role(name) != null && edge != Event.Type.REPEAT) modifier(edge == Event.Type.DOWN, name, at);
+		wake();
+		return ours;
+	}
+
+	private boolean decided(Event.Type edge, String name, KeyEvent e, long at) {
+		if (edge == Event.Type.DOWN && Strikes.role(name) == null) {
+			pair.spoil();
+			if (strikes != null) strikes.used();
 		}
+		if (row != null && row.event(edge, name, at)) return true;
 		List<Event> out = engine.process(edge, name, at);
 		boolean same = out.size() == 1 && out.get(0).type == edge && name.equals(out.get(0).what),
 			ours = !same || own(name, edge, e.getRepeatCount());
 		if (!same) play(out);
-		wake();
 		return ours;
+	}
+
+	/** A modifier alone, or two together, once what each does by itself is done. */
+	private void modifier(boolean falls, String name, long at) {
+		boolean waits = strikes != null && strikes.engine().waits();
+		if (strikes != null) strikes.modifier(name, Strikes.role(name), falls, at, null, Strikes.claims(roles, name));
+		if (falls) {
+			pair.down(name, at);
+			return;
+		}
+		List<String> both = pair.up(name, at);
+		if (both != null && !waits) act(Shortcuts.together(Store.prefs(k), both.get(0), both.get(1)));
 	}
 
 	/**
@@ -279,6 +332,12 @@ final class Physical implements Host, HomeRow.Host {
 
 	private boolean here(String name, boolean again) {
 		int state = state();
+		if (strikes != null && strikes.press(step(name, state), last, null, again)) return true;
+		String shortcut = commands(state) ? Shortcuts.struck(Store.prefs(k), name, state) : null;
+		if (shortcut != null) {
+			if (!again || Layers.repeats(shortcut)) act(shortcut);
+			return true;
+		}
 		if (k.picked(name, state, again)) return true;
 		if (commands(state)) return false;
 		if (name.equals("caps_lock") && engine.handles(name)) {
@@ -292,6 +351,21 @@ final class Physical implements Host, HomeRow.Host {
 		// Held down, a letter comes again; a dead key would end itself, and ★ would write its text again.
 		if (!again || !(Layout.isDead(text) || text.equals(Hotstrings.MAGIC))) k.struck(text);
 		return true;
+	}
+
+	/** What a key is in a shortcut: with the modifiers of a command the letter the application gets, else the one it writes. */
+	private String step(String name, int state) {
+		if ((state & KeyEvent.META_ALT_RIGHT_ON) != 0) return null;
+		KeyEvent e = seen.get(name);
+		int key = e == null ? Places.sent(name) : e.getKeyCode();
+		int[] letter = letter(name);
+		if (letter == null && !commands(state) && Places.writes(name)) {
+			Layout l = k.layout();
+			String v = l.at(Places.code(name, shape, l), 0);
+			letter = v == null || Layout.isDead(v) ? null : Modifiers.key(v);
+			if (letter == null && !name.equals("space")) return null;
+		}
+		return Strikes.step(letter == null ? key : letter[0], state);
 	}
 
 	/** What a key writes in the layout with the modifiers held now, or null. */
@@ -308,11 +382,15 @@ final class Physical implements Host, HomeRow.Host {
 
 	/** The key event of the letter the layout has there, for a shortcut the user wants to follow it; else null. */
 	private int[] letter(String name) {
-		int state = state();
-		if (!commands(state) || Places.state(name) != 0) return null;
-		if (!Store.prefs(k).getString(Clavier.PHYSICAL_SHORTCUTS, "place").equals("layout")) return null;
+		if (!commands(state()) || Places.state(name) != 0) return null;
 		Layout l = k.layout();
-		String v = l.at(Places.code(name, shape, l), 0);
+		return letter(Store.prefs(k), l, Places.code(name, shape, l));
+	}
+
+	/** The key an application gets for one at this place, or null when it gets the key itself. */
+	static int[] letter(SharedPreferences p, Layout l, String place) {
+		if (!p.getString(Clavier.PHYSICAL_SHORTCUTS, "place").equals("layout")) return null;
+		String v = l.at(place, 0);
 		return v == null || Layout.isDead(v) ? null : Modifiers.key(v);
 	}
 
@@ -367,6 +445,39 @@ final class Physical implements Host, HomeRow.Host {
 		int key = Places.sent(f[f.length - 1]);
 		emit(KeyEvent.ACTION_DOWN, key, 0, state, 0);
 		emit(KeyEvent.ACTION_UP, key, 0, state, 0);
+	}
+
+	// ----- What the shortcuts struck in a row ask -----
+
+	@Override
+	public void fire(String action) {
+		act(action);
+	}
+
+	@Override
+	public void waits(boolean waiting) {
+		hand.removeCallbacks(hint);
+		if (hinted) {
+			hinted = false;
+			k.follows("");
+		}
+		if (waiting) hand.postDelayed(hint, Shared.Sequences.HINT_MS);
+	}
+
+	/** Puts the keys that may follow in the bar, where a finger strikes them too; false when nothing waits. */
+	boolean offers(List<Tip> bar) {
+		if (!hinted) return false;
+		for (final Sequences.Hint h : strikes.engine().hints(null)) {
+			Tip t = new Tip("", Strikes.hint(k, h), null) {
+				public void run() {
+					strikes.press(h.step, now(SystemClock.uptimeMillis()), null, false);
+					wake();
+				}
+			};
+			t.change = true;
+			bar.add(t);
+		}
+		return true;
 	}
 
 	// ----- What the engine asks -----

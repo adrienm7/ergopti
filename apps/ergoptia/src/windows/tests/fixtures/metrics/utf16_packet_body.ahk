@@ -28,7 +28,7 @@ _KSP_Filter() {
 
 _KSP_Exercise() {
 	global _KID, _KSD, _KSP
-	_KID.Window := Gui(, "Ergopti owned Unicode scalar roundtrip")
+	_KID.Window := Gui(, "App-owned Unicode scalar roundtrip")
 	_KID.Edit := _KID.Window.AddEdit("w340 r4 Multi WantReturn WantTab", "")
 	Hook := 0
 	PreviousLevel := A_SendLevel

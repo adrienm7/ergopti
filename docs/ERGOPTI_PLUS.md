@@ -8,7 +8,7 @@
 > **Honnêteté.** Ce document décrit le code **tel qu'il est** au 2026-07-30, pièges inclus.
 > Là où la procédure actuelle est douloureuse, les runbooks du §10 donnent **deux** réponses :
 > `Aujourd'hui` (ce qu'il faut réellement faire) et `Cible` (ce que ce sera après le lot
-> correspondant de [TODO.md](../TODO.md) §0). Si les deux diffèrent
+> correspondant de [TODO.md](../TODO.md)). Si les deux diffèrent
 > beaucoup, c'est le sujet du plan, pas une fatalité.
 >
 > **Règles du projet** (obligatoires, non négociées ici) :
@@ -339,7 +339,7 @@ plus haute, ou à priorité égale par un déclencheur strictement plus long
 end-char `final_result` de priorité strictement plus haute, quelle que soit sa longueur
 (`_HSE_FinalEndOutranks`, `final_end_outranks`). Une règle identité (`prochaine` >
 `prochaine`) est un **masque** : elle gagne sans édition et bloque toute règle plus basse,
-tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json`.
+tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority.cases.json`.
 
 **Le seul composant du moteur qui n'a jamais dérivé** est le catalogue de terminateurs :
 une source (`common/core/text/data/domain/Terminators.spec.js`), un générateur qui émet **les deux
@@ -378,7 +378,7 @@ le lecteur macOS ignore chaque `[tap_hold.*]`, et rien ne les recoupe.
 > sémantique et les seuils par touche de Windows, lus depuis `[tap_hold.*]`.
 
 > **Décidé le 2026-09-29 ([ADR 011](../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)).**
-> Sur macOS, le tap-hold ne passera plus par l'application Karabiner-Elements : Ergopti
+> Sur macOS, le tap-hold ne passera plus par l'application Karabiner-Elements : Ergoptia
 > lancera son propre runtime en arrière-plan (le VirtualHIDDevice de pqrs non modifié et un
 > fork headless de Karabiner-Elements 16.3.0), seulement quand le Tap-Hold est activé, avec
 > une option activée par défaut qui ferme les autres instances de Karabiner. Le mode
@@ -889,7 +889,7 @@ chacun :
    ici n'atteint pas macOS, malgré ce que dit sa propre docstring.
 
 **Étendre le corpus est obligatoire** (règle du projet : tout bug corrigé part avec son test
-de régression). Ajoutez le vecteur dans `packages/features/hotstrings/tests/common/unit/vectors.json`
+de régression). Ajoutez le vecteur dans `packages/features/hotstrings/tests/common/unit/matcher.cases.json`
 (`vectors` pour un comportement simple, `collision_vectors` pour un départage) et **fixez
 `is_word` explicitement** : les consommateurs ne s'accordent pas sur le défaut (le
 consommateur AHK suppose `true`, le Linux et le moteur partagé supposent `false`).
@@ -1108,7 +1108,7 @@ Ce sont ceux qui ont réellement mordu, avec leur symptôme. Liste complète dan
 ## 13. Les pièges transverses à connaître avant de toucher au code
 
 Douze défauts vivants, mesurés. Ils sont détaillés avec preuves dans le
-[registre des blocages](../TODO.md#04-the-remaining-blockers) ; ils sont
+registre des blocages (`git log --follow -p -- TODO.md`) ; ils sont
 répétés ici parce qu'ils changent la façon de lire le code.
 
 **Linux, quatre blocages :**
@@ -1146,7 +1146,7 @@ renommage.**
 
 | Question                                                      | Document                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — §0 porte le programme de simplification complet                                                                                                                                                                                                                                                                    |
+| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md), le travail qui reste                                                                                                                                                                                                                                                                                                |
 | « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../apps/ergoptia/src/common/core/logger/data/SPEC.md)                                                                                                                                                                                    |
 | « Ce piège a-t-il déjà mordu quelqu'un ? »                    | [memory/README.md](memory/README.md)                                                                                                                                                                                                                                                                                                       |
 | « Comment lancer quoi ? »                                     | [TESTING.md](TESTING.md)                                                                                                                                                                                                                                                                                                                   |

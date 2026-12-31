@@ -21,6 +21,7 @@ import { registerHooks, stripTypeScriptTypes } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import repoPaths from '../../../lib/repo-paths.cjs';
+import { withGlob } from './site-vite-imports.mjs';
 
 export const ROOT = repoPaths.REPO_ROOT;
 export const LIB = repoPaths.abs('site.lib');
@@ -98,7 +99,7 @@ registerHooks({
 				? serve(read(), 'json')
 				: serve(`export default ${read()};`);
 		if (file === path.join(LIB, 'js/getVersions.js'))
-			return serve(read().replaceAll('import.meta.glob(', 'globalThis.__siteGlob('));
+			return serve(withGlob(read(), 'globalThis.__siteGlob'));
 		return nextLoad(url, context);
 	}
 });

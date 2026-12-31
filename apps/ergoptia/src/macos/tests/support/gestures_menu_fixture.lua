@@ -153,7 +153,7 @@ local function install_boundaries(f)
 			f.fields[#f.fields + 1] = { gestures = gestures, items = items, slot = slot }
 			return {
 				send_vocabulary = "vocabulary", parameter_strings = "strings", prompt_choices = "choices",
-				default_count = 3, vision_choices = "vision", language_choices = "languages",
+				default_count = 3, vision_choices = "vision",
 				edit_current_label = "edit",
 			}
 		end,

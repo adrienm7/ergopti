@@ -1,5 +1,5 @@
 # tools/test/test-linux-native-dialog-titles.py
-"""Real public captions, cancellation and results of Ergopti's own dialog host
+"""Real public captions, cancellation and results of the app's own dialog host
 (apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua) on an owned X11 display.
 
 Requires Node 22, LuaJIT, GTK 3, Xvfb and libXtst. Run inside dbus-run-session;

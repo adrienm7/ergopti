@@ -101,7 +101,7 @@ local function install(world)
 		picker_parameter_fields = function(_, items, binding)
 			world.editor_binding, world.editor_items = binding, items
 			return { send_vocabulary = "v", parameter_strings = "s", prompt_choices = "p", default_count = "d",
-				vision_choices = "i", language_choices = "l", edit_current_label = "e" }
+				vision_choices = "i", edit_current_label = "e" }
 		end,
 		prompt_action_parameter = function(_, binding, action, spec, picked, mutation, transaction)
 			world.prompt = { binding = binding, action = action, spec = spec, picked = picked,

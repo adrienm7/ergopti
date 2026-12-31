@@ -48,7 +48,7 @@ function overrides() {
 			assert.deepEqual([run.status, run.given], [0, plainly('*')]);
 			assert.equal(
 				run.said,
-				'INFO Downloads go direct: the proxy override in the Ergopti settings says so.\n'
+				'INFO Downloads go direct: the proxy override in the Ergoptia settings says so.\n'
 			);
 		});
 		for (const relay of [RELAY, 'https://r:1', 'socks5://r:1', 'socks5h://r:1'])
@@ -61,7 +61,7 @@ function overrides() {
 				assert.deepEqual([run.status, run.given], [0, { ...route, ...plainly() }]);
 				assert.equal(
 					run.said,
-					'INFO Downloads use the relay the proxy override in the Ergopti settings names.\n'
+					'INFO Downloads use the relay the proxy override in the Ergoptia settings names.\n'
 				);
 			});
 		check(`another word is refused${mode}`, () => {
@@ -72,7 +72,7 @@ function overrides() {
 			assert.equal(run.stdout, '78 verified unavailable\n');
 			assert.equal(
 				run.stderr,
-				'ERROR The proxy override in the Ergopti settings is not valid. No download was started.\n'
+				'ERROR The proxy override in the Ergoptia settings is not valid. No download was started.\n'
 			);
 		});
 	}

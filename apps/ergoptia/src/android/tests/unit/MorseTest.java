@@ -250,6 +250,6 @@ public class MorseTest extends BigBench {
 
 	@Test(expected = IllegalArgumentException.class)
 	public void anUnknownWayIsRefused() {
-		Way.of("smoke", RuntimeEnvironment.getApplication(), null, null);
+		Way.of("smoke", RuntimeEnvironment.getApplication(), null, null, null);
 	}
 }

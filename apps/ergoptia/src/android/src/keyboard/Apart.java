@@ -2,7 +2,7 @@ package keyboard;
 
 /**
  * The space written by itself after a hotstring of the magic key and after a suggestion: when it is, and what the next key
- * does with it. The text alone decides. The rule is the same on every system, which replays automatic_space_vectors.json.
+ * does with it. The text alone decides. The rule is the same on every system, which replays automatic_space.cases.json.
  */
 final class Apart {
 
@@ -12,9 +12,9 @@ final class Apart {
 		STICKS = ".,…)]}”’'-\u2010\u2011/",
 		NO_BREAK = "\u00a0\u202f";
 
-	/** The signs before which French leaves a space, then those before which Canada does: « Oui! », but « Oui : ». */
-	static final String FRENCH = "!?;:»",
-		CANADIAN = ":»";
+	/** The signs before which Canada leaves a space, then those before which French does: « Oui! », but « Oui : ». */
+	static final String CANADIAN = String.join("", Shared.Typing.TIED_SIGNS),
+		FRENCH = CANADIAN + String.join("", Shared.Typing.NARROW_SIGNS);
 
 	private Apart() {}
 

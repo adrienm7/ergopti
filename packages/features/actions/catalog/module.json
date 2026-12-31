@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "actions-catalog",
 	"kind": "catalog",
-	"description": "The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them.",
+	"description": "The actions any app binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them.",
 	"entry": "common/actions.toml",
 	"test": "npm run test:action-catalogue-codegen",
 	"platforms": {

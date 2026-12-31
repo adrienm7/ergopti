@@ -7,14 +7,16 @@
  * DESCRIPTION:
  * Writes the emojis of the touch-keyboard package from the emoji list of Unicode
  * and the names and keywords of CLDR. Run by hand when either publishes a new
- * version: the build of the keyboard reads the two committed files and needs no
- * network.
+ * version: the builds of the keyboards and the emoji picker of the computers read
+ * the committed files and need no network.
  *
  * FEATURES & RATIONALE:
  * 1. The groups and the order are those of Unicode, components left out.
  * 2. A skin tone is no emoji of its own: it stays on the line of its emoji.
  * 3. The names and keywords of seven languages are merged, without accents, so a
  *    search finds an emoji whatever the language typed.
+ * 4. The emoji picker names each emoji in the language of the application: one
+ *    file for each of its languages, with the words of those the search lacks.
  * ==============================================================================
  */
 
@@ -36,6 +38,11 @@ const UNICODE = '18.0.0';
 const CLDR = '49.1.0';
 /** The first language names the emojis for a screen reader. */
 const LANGUAGES = ['fr', 'en', 'de', 'es', 'it', 'pt', 'nl'];
+/** The languages of the application, one file of names each. */
+const LOCALES = fs
+	.readdirSync(repoPaths.abs('i18n.package', 'locales'))
+	.map((file) => path.basename(file, '.json'))
+	.sort();
 const SOURCES = {
 	list: {
 		url: `https://unicode.org/Public/${UNICODE}/emoji/emoji-test.txt`,
@@ -48,8 +55,22 @@ const SOURCES = {
 	annotationsDerived: {
 		url: `https://registry.npmjs.org/cldr-annotations-derived-full/-/cldr-annotations-derived-full-${CLDR}.tgz`,
 		hash: 'sha512-Axx0vO3XCganAG6WRBQPah0WedIIYTCoGHwuH2Uj+F85N8+k8VOPcC1w/V+s3GhvvZkMmZQgUHmV2hkbvS9arw=='
+	},
+	misc: {
+		url: `https://registry.npmjs.org/cldr-misc-full/-/cldr-misc-full-${CLDR}.tgz`,
+		hash: 'sha512-J62HFsal5m7E5x7Ck02wYwcp5gaIBUesWC9sELeTY4WMSC9Q7UxeLdxYgczs7up4vknDoDLJdgONYtePwJsPbA=='
+	},
+	localenames: {
+		url: `https://registry.npmjs.org/cldr-localenames-full/-/cldr-localenames-full-${CLDR}.tgz`,
+		hash: 'sha512-j5G/ryAIP61afGgDe51g75yJibjsX02VyjEJ5zTvt0QHk5nOI41QCBGMReL1O384wDTrXLJJwXcXXv9BTcbdug=='
+	},
+	subdivisions: {
+		url: `https://registry.npmjs.org/cldr-subdivisions-full/-/cldr-subdivisions-full-${CLDR}.tgz`,
+		hash: 'sha512-m/0sZ8ny5/vF/3Bpy4xl7ety32Ip2U/baGOmgHRRFEBIQdw5W5CRPTkKA5XwioM70bgzYSQJiReKrZ4tpPMBXg=='
 	}
 };
+/** The packages of CLDR, unpacked each in its folder. */
+const PACKAGES = Object.keys(SOURCES).filter((kind) => kind !== 'list');
 
 /**
  * Downloads a source with curl, which follows the proxy settings, and checks it.
@@ -143,6 +164,82 @@ function annotations(folder, language) {
 	);
 }
 
+/** The key CLDR gives an emoji: without its variation selectors. @param {string} emoji @returns {string} */
+const annotationKey = (emoji) => emoji.replaceAll('\uFE0F', '');
+
+/** Regional indicators spell a country, tag characters a part of one. */
+const COUNTRY = /^[\u{1F1E6}-\u{1F1FF}]{2}$/u;
+const PART = /^\u{1F3F4}([\u{E0061}-\u{E007A}]+)\u{E007F}$/u;
+const KEYCAP = /^([#*0-9])\uFE0F?\u20E3$/u;
+const TEN = '🔟';
+const FIRST_INDICATOR = '\u{1F1E6}'.codePointAt(0);
+const FIRST_TAG = '\u{E0061}'.codePointAt(0);
+
+/**
+ * Gives the name CLDR composes for a flag or a keycap its files leave out in a
+ * language (« flag: Danmark »): the label of the kind, then what it shows.
+ * @param {string} folder - Where the packages were unpacked.
+ * @param {string} locale
+ * @returns {(emoji: string) => string|undefined}
+ */
+function composer(folder, locale) {
+	const read = (...file) => JSON.parse(fs.readFileSync(path.join(folder, ...file), 'utf8'));
+	const main = (kind, file) => read(kind, 'package', 'main', locale, file).main[locale];
+	const labels = main('misc', 'characterLabels.json').characterLabels;
+	const countries = main('localenames', 'territories.json').localeDisplayNames.territories;
+	const parts = read('subdivisions', 'package', 'subdivisions', locale, `${locale}.json`)
+		.subdivisions.localeDisplayNames.subdivisions;
+	const letters = (text, first, a) =>
+		[...text]
+			.map((c) => String.fromCodePoint(c.codePointAt(0) - first + a.codePointAt(0)))
+			.join('');
+	const labeled = (label, shown) => shown && `${label}: ${shown}`;
+	return (emoji) => {
+		if (COUNTRY.test(emoji))
+			return labeled(labels.flag, countries[letters(emoji, FIRST_INDICATOR, 'A')]);
+		const part = PART.exec(emoji);
+		if (part) return labeled(labels.flag, parts[letters(part[1], FIRST_TAG, 'a')]);
+		if (emoji === TEN) return labeled(labels.keycap, '10');
+		return labeled(labels.keycap, KEYCAP.exec(emoji)?.[1]);
+	};
+}
+
+/**
+ * The names of every emoji in one language, one line for each emoji of the list. What
+ * the search already has is not written again: a language of words.txt starts with
+ * « # » and its place among the names there, and leaves the line of an emoji empty when
+ * its name reads there as it is written; another one adds « | » and its own keywords.
+ * @param {string[]} emojis
+ * @param {string[]} search The lines of words.txt.
+ * @param {Record<string, any>} found The annotations of the language.
+ * @param {(emoji: string) => string|undefined} composed The names CLDR composes.
+ * @param {string} locale
+ * @returns {string}
+ */
+function namesFile(emojis, search, found, composed, locale) {
+	const place = LANGUAGES.indexOf(locale);
+	const lines = emojis.map((emoji, at) => {
+		const known = found[annotationKey(emoji)];
+		const name = known?.tts?.[0] ?? composed(emoji);
+		if (!name) throw new Error(`${emoji} has no name in ${locale}`);
+		const [plain, keywords] = search[at].split('|');
+		const plainNames = plain.split(';');
+		if (place >= 0) {
+			// Two languages with one name share it: the places are no longer theirs.
+			const told = plainNames.length === LANGUAGES.length && plainNames[place] === name;
+			return told ? '' : name;
+		}
+		const has = new Set([
+			...words(name),
+			...plainNames.flatMap((n) => n.split(' ')),
+			...keywords.split(' ')
+		]);
+		const more = new Set((known?.default ?? []).flatMap(words).filter((w) => !has.has(w)));
+		return `${name}|${[...more].join(' ')}`;
+	});
+	return `${[...(place < 0 ? [] : [`# ${place}`]), ...lines].join('\n')}\n`;
+}
+
 // =============================
 // =============================
 // ======= 4/ The files =======
@@ -152,7 +249,7 @@ function annotations(folder, language) {
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-emoji-'));
 try {
 	const list = groups(fs.readFileSync(fetched('list', folder), 'utf8'));
-	for (const kind of ['annotations', 'annotationsDerived']) {
+	for (const kind of PACKAGES) {
 		fs.mkdirSync(path.join(folder, kind));
 		execFileSync('tar', ['-xzf', fetched(kind, folder), '-C', path.join(folder, kind)]);
 	}
@@ -162,7 +259,7 @@ try {
 	for (const group of list) {
 		lines.push(`# ${group.name}`);
 		for (const { emoji, tones } of group.emojis) {
-			const found = languages.map((l) => l[emoji.replaceAll('\uFE0F', '')]);
+			const found = languages.map((l) => l[annotationKey(emoji)]);
 			const missing = LANGUAGES.filter((_, i) => !found[i]?.tts);
 			if (missing.length) throw new Error(`${emoji} has no name in ${missing}`);
 			const names = new Set(found.map((f) => words(f.tts[0]).join(' ')));
@@ -176,6 +273,14 @@ try {
 	}
 	fs.writeFileSync(path.join(DATA, 'list.txt'), `${lines.join('\n')}\n`);
 	fs.writeFileSync(path.join(DATA, 'words.txt'), `${search.join('\n')}\n`);
+	const names = path.join(DATA, 'names');
+	fs.mkdirSync(names, { recursive: true });
+	const emojis = list.flatMap((group) => group.emojis.map(({ emoji }) => emoji));
+	for (const locale of LOCALES)
+		fs.writeFileSync(
+			path.join(names, `${locale}.txt`),
+			namesFile(emojis, search, annotations(folder, locale), composer(folder, locale), locale)
+		);
 	console.log(`${search.length} emojis in ${list.length} groups.`);
 } finally {
 	fs.rmSync(folder, { recursive: true, force: true });

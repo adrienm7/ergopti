@@ -4,7 +4,7 @@
 --- MODULE: Atomic-Write Stage Ownership (Linux)
 --- DESCRIPTION:
 --- Names each atomic-write staging file after the process that writes it and
---- removes, at start, the stages a dead Ergopti process left behind (CFD-1,
+--- removes, at start, the stages a dead app process left behind (CFD-1,
 --- decided by the maintainer on 2026-11-11), as Windows names its stages per
 --- process and reaps them (toml_helpers.ahk _TOML_ReapStaleTemps).
 ---
@@ -123,7 +123,7 @@ end
 -- =================================
 -- =================================
 
---- Removes the stages a dead Ergopti process left in one directory.
+--- Removes the stages a dead app process left in one directory.
 --- @param directory string
 --- @param opts table|nil { now = seconds, max_age_ms = number, directory = native_directory }
 --- @return number removed

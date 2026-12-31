@@ -20,6 +20,7 @@
 ;    called on every processed keystroke — kept tight and inline.
 ; ==============================================================================
 
+#Include ../../../_generated/finger_map.ahk
 #Include ../../../_generated/keystats_tokens.ahk
 
 
@@ -107,18 +108,6 @@ KLW_StringToLogicalCharacters(Text) {
 		}
 		return Characters
 }
-
-; QWERTY VK → finger column. Modifiers + thumb keys absent on purpose so
-; they cannot break a streak when interleaved. Override via KLW_VK_FINGER
-; before KL_Init() if your layout differs.
-global KLW_VK_FINGER := Map(
-		0x41, "l_pinky", 0x53, "l_ring", 0x44, "l_mid", 0x46, "l_idx", 0x47, "l_idx",   ; A S D F G
-		0x48, "r_idx",   0x4A, "r_idx",  0x4B, "r_mid", 0x4C, "r_ring", 0xBA, "r_pinky", ; H J K L ;
-		0x51, "l_pinky", 0x57, "l_ring", 0x45, "l_mid", 0x52, "l_idx", 0x54, "l_idx",   ; Q W E R T
-		0x59, "r_idx",   0x55, "r_idx",  0x49, "r_mid", 0x4F, "r_ring", 0x50, "r_pinky", ; Y U I O P
-		0x5A, "l_pinky", 0x58, "l_ring", 0x43, "l_mid", 0x56, "l_idx", 0x42, "l_idx",   ; Z X C V B
-		0x4E, "r_idx",   0x4D, "r_idx",  0xBC, "r_mid", 0xBE, "r_ring", 0xBF, "r_pinky"  ; N M , . /
-)
 
 
 

@@ -40,9 +40,11 @@
 ; Splits a "YYYY-MM-DD HH:MM:SS[.fff]" metrics timestamp.
 ; @param Ts {String} The timestamp.
 ; @returns {Map|Integer} year, month, day, hour, min, sec (Integers) and fraction
-;   (the text after the seconds), or 0 when Ts is no metrics timestamp.
+;   (the text after the seconds), or 0 when Ts is no metrics timestamp: a day or an hour
+;   that does not exist is none.
 KL_TimestampFields(Ts) {
 	if !(Ts is String) || !RegExMatch(Ts, "^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})(.*)$", &Found)
+			|| !IsTime(Found[1] . Found[2] . Found[3] . Found[4] . Found[5] . Found[6])
 		return 0
 	return Map("year", Integer(Found[1]), "month", Integer(Found[2]), "day", Integer(Found[3]),
 		"hour", Integer(Found[4]), "min", Integer(Found[5]), "sec", Integer(Found[6]), "fraction", Found[7])
@@ -118,12 +120,14 @@ KL_TimestampFromLocal(LocalTs, Zone := 0) {
 ; A timestamp moved by whole minutes, its fraction kept.
 ; @param Ts {String} "YYYY-MM-DD HH:MM:SS[.fff]".
 ; @param Minutes {Integer} The shift.
-; @returns {String} The shifted timestamp, "" when Ts is no metrics timestamp.
+; @returns {String} The shifted timestamp, "" when Ts is no metrics timestamp or the shift
+;   leaves the calendar.
 KL_TimestampShift(Ts, Minutes) {
 	Fields := KL_TimestampFields(Ts)
 	if !Fields
 		return ""
-	return _KL_StampTimestamp(DateAdd(_KL_FieldsStamp(Fields), Minutes, "Minutes"), Fields["fraction"])
+	Moved := DateAdd(_KL_FieldsStamp(Fields), Minutes, "Minutes")
+	return IsTime(Moved) ? _KL_StampTimestamp(Moved, Fields["fraction"]) : ""
 }
 
 ; The local time a row's user lived: its UTC `ts` plus its recorded offset. A

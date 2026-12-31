@@ -45,6 +45,8 @@ _WPMR_ChildSource() {
 	Code := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n#Warn VarUnset, Off`n"
 	; The genuine state class names its config keys through the generated constants.
 	Code .= "#Include " . _DriverDir . "\_generated\config_keys.ahk`n"
+	; The speed is the driver's one formula, in the constants every metrics part reads.
+	Code .= "#Include " . _DriverProductionFileForSymbol("KL_Wpm", _DriverDir) . "`n"
 	for Name in ["WPMWidgetConst", "WPMWidget"] {
 		Pattern := "ms)^class " . Name . " \{.*?^\}"
 		AssertTrue(RegExMatch(Source, Pattern, &State) > 0, "The actual state class must exist: " . Name)

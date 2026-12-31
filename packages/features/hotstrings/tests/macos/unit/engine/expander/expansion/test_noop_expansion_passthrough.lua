@@ -75,6 +75,7 @@ local function load_fixture(buffer)
 	package.loaded["hs"] = hs_stub
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["core.timing.engine.timings"] = {
+		count = function() return 1 end,
 		-- The hot-path profiler, loaded through the expander, reads its slow threshold.
 		ms = function(_, key)
 			assert(key == "hotpath_slow_ms", "unexpected millisecond timing " .. tostring(key))

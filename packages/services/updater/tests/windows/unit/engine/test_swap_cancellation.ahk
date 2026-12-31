@@ -110,7 +110,7 @@ _USTX_AbortReservationBeforePublish(State, TransactionId, Owner, ProcessId) {
 		UPDATER_SWAP_SYNCHRONIZE, "Int", false, "UInt", ProcessId, "Ptr")
 	Current := _Updater_CurrentSwapOwner(TransactionId)
 	State.ClaimedExact := Current is Map and Current == Owner
-	State.CancelResult := _Updater_CancelSelfUpdateForSuspend()
+	State.CancelResult := _Updater_CancelSelfUpdateTransaction("canceled by the test")
 	State.TerminatedInsideCallback := State.ObservationHandle
 		and _USTX_WaitForEvent(State.ObservationHandle, TEST_NATIVE_SETTLE_TIMEOUT_MS)
 }
@@ -168,9 +168,9 @@ _USTX_CreateProcessCancellationCannotOrphanSuspendedChild(BeforeCleanupFn := uns
 		Assert(!(_UpdaterSwapOwner is Map),
 			"cancellation must leave no process-global owner behind")
 		Assert(!_Updater_SelfUpdateEpochIsCurrent(StagingEpoch),
-			"a queued READY callback from before Pause must stay stale after immediate Resume")
-		Assert(!_Updater_CancelSelfUpdateForSuspend(),
-			"a second rapid suspend transition must be an idempotent no-op")
+			"a queued READY callback must stay stale after the cancellation")
+		Assert(!_Updater_CancelSelfUpdateTransaction("canceled by the test"),
+			"a second cancellation must be an idempotent no-op")
 		if IsSet(BeforeCleanupFn)
 			BeforeCleanupFn.Call(TestDir)
 	} catch as Err {

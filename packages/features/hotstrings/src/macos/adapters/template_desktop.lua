@@ -146,7 +146,7 @@ function M.locale()
 	return probe(function() return hs.host.locale.current() end)
 end
 
---- @return string|nil code The Ergopti driver language (`fr`).
+--- @return string|nil code The app's driver language (`fr`).
 function M.lang()
 	return require("core.i18n.engine.i18n").get_locale()
 end

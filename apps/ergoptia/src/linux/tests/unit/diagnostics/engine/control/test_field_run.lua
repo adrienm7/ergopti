@@ -266,7 +266,7 @@ helpers.describe("Linux field run (linux-field-run)", function()
 	end)
 
 	helpers.it("records a check whose prerequisite was missing as a skip with its code", function()
-		-- The composer check without Ergopti's Python did not run: never a pass.
+		-- The composer check without the app's Python did not run: never a pass.
 		local not_run = { check = "composer", passed = true, not_run = "python_not_installed",
 			steps = { { id = "composer_install", state = "skip", value = "python_download_failed" } } }
 		local _, w = started({ checks = { composer = not_run } })

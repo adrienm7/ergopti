@@ -324,7 +324,7 @@ helpers.describe("hotstring category scope: runtime and persistence acknowledgme
 		end
 	end
 
-	-- hotstrings-submenu-live-2026-10-17: Ergopti binds magic key's « replace »
+	-- hotstrings-submenu-live-2026-10-17: the app binds magic key's « replace »
 	-- and repeat corrections; they are drawn, and switched, in its own submenu,
 	-- so the category's « check all » never reaches them.
 	helpers.it("(hotstring-category-owner) excluded bound sections keep their own choice", function()

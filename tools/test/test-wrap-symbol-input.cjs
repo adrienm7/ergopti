@@ -33,7 +33,7 @@ const CORPUS = paths.abs(
 	'tests',
 	'corpus',
 	'hotstrings',
-	'caret_steps_vectors.json'
+	'caret_steps.cases.json'
 );
 
 const errors = [];

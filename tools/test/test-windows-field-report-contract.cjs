@@ -40,6 +40,7 @@ const path = require('node:path');
 const { GUARD, offWindows, startNamesake } = require('./lib/windows-collector-copy.cjs');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -49,6 +50,8 @@ const APP_DIRS = 'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml';
 const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
 const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+// The TOML reader the scrubber and the collisions share.
+const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
 // The analyser and the declarations it reads its budgets from.
 const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
 // The machine facts and timeline builder the analysis reads first.
@@ -485,6 +488,7 @@ function fixture(name, start = 'dev') {
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,
+		TOML_READER,
 		BUNDLED_SAMPLE,
 		ANALYSER,
 		FACTS,

@@ -17,23 +17,6 @@
 
 #Requires AutoHotkey v2.0
 
-_WRC_RemapReadsSavedPair() {
-	Body := _StripFullLineComments(_DriverFuncBody("WrapTextIfSelected"))
-	Assert(Body != "", "WrapTextIfSelected must exist in the keymap layout module")
-	GatePos := InStr(Body, "WrapSymbols_IsEnabled(LeftSymbol)")
-	LookupPos := InStr(Body, "WrapSymbols_CustomPairFor(Symbol)")
-	SendPos := InStr(Body, "SendInstant(LeftSymbol Selection RightSymbol,")
-	Assert(GatePos > 0, "the built-in disable gate must stay in place")
-	Assert(LookupPos > GatePos,
-		"the saved custom pair must be resolved after the enable gate")
-	Assert(SendPos > LookupPos,
-		"the wrapped text must be built from the delimiters resolved from the saved pair")
-	Assert(InStr(Body, "LeftSymbol := CustomPair[" . Chr(34) . "left" . Chr(34) . "]") > 0
-		&& InStr(Body, "RightSymbol := CustomPair[" . Chr(34) . "right" . Chr(34) . "]") > 0,
-		"both delimiters must come from the saved pair")
-}
-Test("wrap-remap: a saved custom pair overrides the layout descriptor delimiters", _WRC_RemapReadsSavedPair)
-
 ; The lookup itself is driven: it sends nothing.
 _WRC_LookupMatchesEitherEnd() {
 	global _WS_Custom

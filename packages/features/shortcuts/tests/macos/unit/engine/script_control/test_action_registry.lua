@@ -392,7 +392,7 @@ end)
 helpers.describe("Karabiner layout-change must respect pause (« pause = tout éteint » regression)", function()
 	-- Regression: the pause-layout feature switches the macOS layout on every pause,
 	-- which fires the karabiner input-source watcher. That handler would M.regenerate()
-	-- the FULL Ergopti config and re-arm the binding hotkeys — silently undoing the
+	-- the FULL app config and re-arm the binding hotkeys — silently undoing the
 	-- pause (full remapping back, user-facing shortcuts live mid-pause). It may
 	-- re-resolve the in-memory layout cache for the later resume, but must return
 	-- before deploy/rebind while the script is paused. The behavioral wake/layout

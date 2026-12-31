@@ -6,15 +6,16 @@
  * DESCRIPTION:
  * Proves on every CI run that the repository survives a folder move (restructure
  * plan section 1.8): exports HEAD to a scratch folder, makes it a Git
- * repository, moves every movable root that no file outside the literal
- * holders spells any more to a throwaway name with tools/maintainer/move-folder.cjs,
- * regenerates, then runs the path ratchet, the site build and a fast subset of
- * Node gates in the scratch copy.
+ * repository, moves every movable root to a throwaway place with
+ * tools/maintainer/move-folder.cjs, regenerates, then runs the path ratchet, the
+ * site build and a fast subset of Node gates in the scratch copy.
  *
- * WHY ONLY THE ROOTS AT ZERO:
- * A root that code still spells literally would break on the move by design;
- * the path ratchet already tracks those. The drill's reach grows as the
- * baseline shrinks, and phase 1 is done when every movable root is in it.
+ * TWO WAYS TO MOVE:
+ * A root that no file outside the literal holders spells moves with the
+ * manifest alone: a reader that spells it again breaks here. The others move as
+ * the mover moves them for good, with --rewrite-literals; until 2026-12-29 the
+ * drill left them out, so the largest one, the application, was never moved.
+ * A root that cannot move by itself is listed with its reason (fixedRoots).
  *
  * PLATFORM GATES:
  * `--platform windows` also builds the native helpers with the PowerShell
@@ -51,9 +52,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { scannedFiles, readText } = require('../../lib/quality/literal-ratchet.cjs');
-const { makeCounter } = require('../../test/test-repo-path-literals.cjs');
-const { allOutputs } = require('../../build/generators.cjs');
+const { drillTarget, fixedRoots, readyRoots } = require('./rename-drill-roots.cjs');
 
 /** The Node gates run in the moved copy: fast, and each reads the manifest. */
 const FAST_SUBSET = [
@@ -223,71 +222,6 @@ function runPlatformGates(scratch, platform, gates = PLATFORM_GATES) {
 	}
 }
 
-/**
- * The movable roots nothing outside the literal holders spells any more: no
- * literal of the root or of an anchor inside it, and no hop out of it.
- * @returns {{ready: string[], blocked: Record<string, number>}}
- */
-function readyRoots() {
-	const { manifest, ids } = repoPaths;
-	const files = scannedFiles({
-		exemptGlobs: [
-			`${path.posix.dirname(repoPaths.MANIFEST_REL)}/**`,
-			...manifest.literal_holders,
-			...manifest.history,
-			'**/package-lock.json',
-			'uv.lock',
-			'.claude/**'
-		],
-		exemptFiles: allOutputs()
-	});
-	const texts = files.map((f) => [f, readText(f)]).filter(([, t]) => t !== null);
-	const rootValues = Object.keys(manifest.roots).map((id) => ids[id]);
-	const ready = [];
-	const blocked = {};
-	for (const id of manifest.movable) {
-		const root = ids[id];
-		const values = Object.values(ids).filter((v) => v === root || v.startsWith(`${root}/`));
-		const count = makeCounter(values, rootValues, manifest.independent_projects);
-		let total = 0;
-		for (const [file, text] of texts) {
-			const counts = count(file, text);
-			// A hop only matters when it leaves this root.
-			if (!file.startsWith(`${root}/`)) delete counts.hop;
-			total += Object.values(counts).reduce((a, b) => a + b, 0);
-		}
-		if (total === 0) ready.push(id);
-		else blocked[id] = total;
-	}
-	return { ready, blocked };
-}
-
-/**
- * The throwaway path a root moves to. A root the public map serves moves
- * inside the folder that serves it, so it stays published (at a new URL) and
- * the generators that derive its URLs from the map still resolve it; any other
- * root moves under zz_drill/. A module root never moves: its folder is its
- * name.
- * @param {string} id A movable root id.
- * @param {string} suffix The run's unique suffix.
- * @returns {string} Repository-relative target path.
- */
-function drillTarget(id, suffix) {
-	const name = `zz_drill_${id.replace(/\W/g, '_')}_${suffix}`;
-	const root = repoPaths.rel(id);
-	// A module's folder is its name (the module manifest check): moving it renames
-	// the npm package, which is a module rename, not a path move.
-	if (fs.existsSync(path.join(repoPaths.REPO_ROOT, root, 'module.json')))
-		throw new Error(
-			`${id} (${root}) is a module root; remove it from the manifest's movable list.`
-		);
-	const servers = repoPaths.manifest.public
-		.map((entry) => repoPaths.rel(entry.from))
-		.filter((from) => root.startsWith(`${from}/`))
-		.sort((a, b) => b.length - a.length);
-	return servers.length ? `${servers[0]}/${name}` : `zz_drill/${name}`;
-}
-
 function run(cwd, cmd, args, env = {}) {
 	console.log(`$ ${cmd} ${args.join(' ')}`);
 	const result = spawnSync(cmd, args, {
@@ -347,25 +281,78 @@ function linkPackages(scratch) {
 	);
 }
 
+/**
+ * A copy of HEAD in its own repository of one commit, with the installed packages.
+ * @param {string|null} given --scratch value.
+ * @returns {string} Absolute path.
+ */
+function headCopy(given) {
+	const scratch = emptyScratch(given);
+	// git archive writes exactly the tracked tree of HEAD.
+	const archive = path.join(path.dirname(scratch), `rename-drill-head-${process.pid}.tar`);
+	run(repoPaths.REPO_ROOT, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
+	extractInto(archive, scratch);
+	fs.rmSync(archive);
+	run(scratch, 'git', ['init', '-q']);
+	// Forced: HEAD tracks some files an ignore rule covers, and links name them.
+	run(scratch, 'git', ['add', '-Af']);
+	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
+	linkPackages(scratch);
+	return scratch;
+}
+
+/**
+ * Runs the gates of this OS in the tree a Linux drill moved and regenerated.
+ * @param {ReturnType<typeof parseArgs>} opts
+ */
+function movedDrill(opts) {
+	const scratch = emptyScratch(opts.scratch);
+	extractInto(opts.moved, scratch);
+	// The gates read Git as in a checkout: one commit, with origin/dev on it,
+	// so the history checks see no new commit instead of no repository.
+	run(scratch, 'git', ['init', '-q']);
+	run(scratch, 'git', ['add', '-A']);
+	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill moved']);
+	run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
+	linkPackages(scratch);
+	runPlatformGates(scratch, opts.platform, opts.product ? PRODUCT_PLATFORM_GATES : PLATFORM_GATES);
+	console.log(`Rename drill passed the ${opts.platform} gates in the moved tree.`);
+}
+
+/**
+ * Moves every movable root of a copy to its throwaway place.
+ * @param {string} scratch Absolute path of the copy.
+ * @param {string[]} ready The roots that move with the manifest alone.
+ * @param {string[]} blocked Those whose literals the mover rewrites.
+ * @returns {{id: string, to: string}[]} The moves made.
+ */
+function moveRoots(scratch, ready, blocked) {
+	const suffix = process.env.GITHUB_RUN_ID || String(process.pid);
+	const planOf = (ids) => ids.map((id) => ({ id, to: drillTarget(id, suffix) }));
+	const plan = [...planOf(ready), ...planOf(blocked)];
+	const mover = path.join(scratch, repoPaths.rel('tools.maintainer', 'move-folder.cjs'));
+	const move = (moves, ...options) => {
+		const planFile = path.join(scratch, '..', `rename-drill-plan-${suffix}.json`);
+		fs.writeFileSync(planFile, JSON.stringify(moves));
+		const always = ['--plan', planFile, '--apply', '--allow-remote-break'];
+		run(scratch, process.execPath, [mover, ...always, ...options]);
+		fs.rmSync(planFile);
+	};
+	const rest = plan.slice(ready.length);
+	// The generators read the whole tree: they run once, after the last move.
+	if (ready.length) move(plan.slice(0, ready.length), ...(rest.length ? ['--no-gen'] : []));
+	if (rest.length) {
+		// The mover refuses a folder that holds uncommitted changes.
+		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill: roots at zero']);
+		move(rest, '--rewrite-literals');
+	}
+	return plan;
+}
+
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
 	if (opts.moved) {
-		// The tree a Linux drill moved and regenerated: only this OS's gates run.
-		const scratch = emptyScratch(opts.scratch);
-		extractInto(opts.moved, scratch);
-		// The gates read Git as in a checkout: one commit, with origin/dev on it,
-		// so the history checks see no new commit instead of no repository.
-		run(scratch, 'git', ['init', '-q']);
-		run(scratch, 'git', ['add', '-A']);
-		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill moved']);
-		run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
-		linkPackages(scratch);
-		runPlatformGates(
-			scratch,
-			opts.platform,
-			opts.product ? PRODUCT_PLATFORM_GATES : PLATFORM_GATES
-		);
-		console.log(`Rename drill passed the ${opts.platform} gates in the moved tree.`);
+		movedDrill(opts);
 		return;
 	}
 	if (opts.product) {
@@ -373,34 +360,14 @@ function main() {
 		return;
 	}
 	const { ready, blocked } = readyRoots();
-	console.log(`Movable roots ready for the drill: ${ready.join(', ') || '(none)'}`);
+	console.log(`Roots that move with the manifest alone: ${ready.join(', ') || '(none)'}`);
 	for (const [id, n] of Object.entries(blocked))
-		console.log(`  not yet: ${id} (${n} literal(s) left)`);
+		console.log(`  moves with its literals rewritten: ${id} (${n} left)`);
+	for (const [id, why] of Object.entries(fixedRoots())) console.log(`  stays: ${id} (${why})`);
 	if (opts.list) return;
-	if (!ready.length) {
-		console.log('No root is ready yet; the drill has nothing to move.');
-		return;
-	}
 
-	const scratch = emptyScratch(opts.scratch);
-	const root = repoPaths.REPO_ROOT;
-	// git archive writes exactly the tracked tree of HEAD.
-	const archive = path.join(path.dirname(scratch), `rename-drill-head-${process.pid}.tar`);
-	run(root, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
-	extractInto(archive, scratch);
-	fs.rmSync(archive);
-	run(scratch, 'git', ['init', '-q']);
-	run(scratch, 'git', ['add', '-A']);
-	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
-	// The site build and the gates need the installed packages, not a second npm ci.
-	linkPackages(scratch);
-
-	const suffix = process.env.GITHUB_RUN_ID || String(process.pid);
-	const plan = ready.map((id) => ({ id, to: drillTarget(id, suffix) }));
-	const planFile = path.join(scratch, '..', `rename-drill-plan-${suffix}.json`);
-	fs.writeFileSync(planFile, JSON.stringify(plan));
-	const mover = path.join(scratch, repoPaths.rel('tools.maintainer', 'move-folder.cjs'));
-	run(scratch, process.execPath, [mover, '--plan', planFile, '--apply', '--allow-remote-break']);
+	const scratch = headCopy(opts.scratch);
+	const plan = moveRoots(scratch, ready, Object.keys(blocked));
 	for (const [id, file, ...args] of FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
 	if (opts.platform) runPlatformGates(scratch, opts.platform);
@@ -412,14 +379,15 @@ function main() {
 		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill moved']);
 		run(scratch, 'git', ['archive', '--format=tar', '-o', opts.emit, 'HEAD']);
 	}
-	// A root the site serves keeps its URL only through the public map of
-	// restructure batch M2; until then a moved served root would 404 at
-	// prerender, so the build proves only moves of unserved roots.
+	// A served root that moves takes a new address, and the pages link some of these
+	// files by their address: the build proves only moves of unserved roots.
 	const servedRoot = repoPaths.rel('site.assets');
-	const served = ready.filter((id) => repoPaths.rel(id).startsWith(`${servedRoot}/`));
+	const served = plan
+		.map(({ id }) => id)
+		.filter((id) => repoPaths.rel(id).startsWith(`${servedRoot}/`));
 	if (opts.build && served.length)
 		console.log(
-			`Site build skipped: ${served.join(', ')} is served by the site and has no public map yet (batch M2).`
+			`Site build skipped: ${served.join(', ')} is served by the site, whose pages link it by its address.`
 		);
 	else if (opts.build) run(scratch, 'npm', ['run', 'build']);
 	console.log(`Rename drill passed: ${plan.map((m) => `${m.id} -> ${m.to}`).join(', ')}`);
@@ -431,18 +399,8 @@ function main() {
  * @param {ReturnType<typeof parseArgs>} opts
  */
 function productDrill(opts) {
-	const scratch = emptyScratch(opts.scratch);
-	const root = repoPaths.REPO_ROOT;
-	const archive = path.join(path.dirname(scratch), `rename-drill-head-${process.pid}.tar`);
-	run(root, 'git', ['archive', '--format=tar', '-o', archive, 'HEAD']);
-	extractInto(archive, scratch);
-	fs.rmSync(archive);
-	run(scratch, 'git', ['init', '-q']);
-	// Forced: HEAD tracks some files an ignore rule covers, and links name them.
-	run(scratch, 'git', ['add', '-Af']);
-	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
+	const scratch = headCopy(opts.scratch);
 	run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
-	linkPackages(scratch);
 	// The rename needs a clean tree, and the ignore rule names a folder, not this link.
 	fs.appendFileSync(path.join(scratch, '.git', 'info', 'exclude'), 'node_modules\n');
 	// The current name reversed: a real word in no file, so every hit the
@@ -474,4 +432,4 @@ function productDrill(opts) {
 
 if (require.main === module) main();
 
-module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES };
+module.exports = { parseArgs, PLATFORM_GATES };

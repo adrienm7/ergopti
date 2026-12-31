@@ -22,7 +22,7 @@ end
 
 local GNOME_SOURCES = "[('xkb', 'fr'), ('xkb', 'fr+ergopti'), ('ibus', 'mozc-jp')]\n"
 local GNOME_MRU = "[('xkb', 'fr+ergopti'), ('xkb', 'fr')]\n"
--- The call the Ergopti GNOME Shell extension answers (platform/desktop_focus/gnome/extension.js).
+-- The call the app's GNOME Shell extension answers (platform/desktop_focus/gnome/extension.js).
 local function activate(id)
 	return "gdbus call --session --dest org.gnome.Shell --object-path /fr/ergopti/InputSource --method "
 		.. "fr.ergopti.InputSource1.Activate '" .. id .. "'"
@@ -122,8 +122,8 @@ end)
 helpers.describe("input source switch: plans", function()
 	-- GNOME Shell 46 ignores runtime writes of mru-sources and current and keeps
 	-- its in-memory recent list on a sources change (container proof, 2026-11-10):
-	-- the Ergopti Shell extension activates the source the way the Shell does.
-	helpers.it("switches GNOME through the Ergopti Shell extension, never the sources list (gnome-runtime-switch)", function()
+	-- the app's Shell extension activates the source the way the Shell does.
+	helpers.it("switches GNOME through the app's Shell extension, never the sources list (gnome-runtime-switch)", function()
 		local listing = {
 			backend = Switch.GNOME,
 			sources = Switch.parse_gnome_sources(GNOME_SOURCES),

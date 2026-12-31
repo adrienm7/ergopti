@@ -41,6 +41,14 @@ _KLSP_Published(Home) {
 	AssertFalse(FileExist(Home.Stage))
 	AssertEqual(1, JournalHome_Logged(Home,
 		"[ERROR] [Keystats] At-rest migration could not validate and publish the converted ledger - data.sql is unchanged."))
+	; A dashboard reads the history at that moment
+	_KLSP_Pending(Home)
+	Reader := FileOpen(Home.Ledger, "r-d")
+	try AssertTrue(_KL_Mig_ContinueFinish() == false)
+	finally Reader.Close()
+	AssertEqual("old", VaultHome_Text(Home.Ledger), "a refused replacement keeps the history")
+	AssertFalse(FileExist(Home.Stage))
+	AssertEqual(1, JournalHome_Logged(Home, "publish the converted ledger (Win32 "), "and names the error of Windows")
 	_KLSP_Pending(Home)
 	KLMigration.marker_commit_fn := (*) => false
 	AssertTrue(_KL_Mig_ContinueFinish() == false)

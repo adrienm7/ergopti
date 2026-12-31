@@ -97,8 +97,8 @@ The resolve helpers of the canonical form (`key_map_index`, `key_entry`,
 
 JavaScript only (`analysis_engine.js`, `analyser_scores.js`,
 `optimizer_core.js`): no measure has a second copy. The drivers' same-finger
-streaks (`walker.lua`, `events.ahk`) are a metrics engine, with two finger
-tables; they belong to the metrics owner.
+streaks (`walker.lua`, `events.ahk`) are a metrics engine; both take a key's
+finger from `azerty.json`, Windows through the generated `finger_map.ahk`.
 
 ## 2. Shared vectors
 

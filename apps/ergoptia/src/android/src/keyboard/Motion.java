@@ -20,9 +20,9 @@ final class Motion {
 		POP = "pop",
 		WAVE = "wave";
 	/** How long a key moves once its finger has left. */
-	static final int LASTS_MS = 180;
+	static final int LASTS_MS = Shared.Tuning.MOTION_LASTS_MS;
 	/** Keys that may move at once: more fingers than that lift within the time of one. */
-	private static final int MOST = 8;
+	private static final int MOST = Shared.Tuning.MOTION_MOST;
 	/** How much smaller a key becomes, how strong its color stays, and how far its wave goes, in dp. */
 	private static final float SMALLER = .12f,
 		STRONG = 150,

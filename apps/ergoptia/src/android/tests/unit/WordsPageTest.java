@@ -88,6 +88,30 @@ public class WordsPageTest extends Options {
 		Assert.assertNull("nothing left to take back", says(root(), "Annuler"));
 	}
 
+	/** A damaged list is said to be, and can be forgotten though it gives no word. */
+	@Test
+	public void damaged() throws Exception {
+		open(1170);
+		Store.write(Learned.file(k), "{");
+		new Learned(k);
+		a.show(Reglages.WORDS);
+		settle(a);
+		Assert.assertNotNull(says(root(), Shared.Texts.WORDS_DAMAGED));
+		press(root(), "Ajouter un mot");
+		answer("Quuxville", DialogInterface.BUTTON_POSITIVE);
+		press(root(), "Annuler");
+		Assert.assertEquals("[]", known());
+		Assert.assertTrue("only the user forgets it", Damaged.any(Learned.file(k)));
+		press(root(), "Tout oublier");
+		settle();
+		Assert.assertFalse(Damaged.any(Learned.file(k)));
+		Assert.assertNull(says(root(), Shared.Texts.WORDS_DAMAGED));
+		Assert.assertNull("nothing more to forget", says(root(), "Tout oublier"));
+		press(root(), "Annuler");
+		Assert.assertEquals("[]", known());
+		Assert.assertFalse("an empty list is no damage", Damaged.any(Learned.file(k)));
+	}
+
 	/** The keyboard follows at once: it offers a word added here, and no longer the one that was wrong. */
 	@Test
 	public void addedAndCorrected() throws Exception {

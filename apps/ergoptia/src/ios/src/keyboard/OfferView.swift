@@ -6,17 +6,19 @@ import UIKit
 /// One offer of the bar: its text, after the key that would write it right now.
 final class OfferView: UIControl {
 	private enum Size {
-		static let text: CGFloat = 16
+		static let text = CGFloat(Tuning.Bar.text)
 		/// What stands at both sides of the text, and the least of it once the offer is cut.
-		static let margin: CGFloat = 12
-		static let leastMargin: CGFloat = 6
+		static let margin = CGFloat(Tuning.Bar.margin)
+		static let leastMargin = CGFloat(Tuning.Bar.leastMargin)
 		/// The width of the part of the key, and of a sign alone.
-		static let part: CGFloat = 32
-		static let sign: CGFloat = 20
+		static let part = CGFloat(Tuning.Bar.part)
+		static let sign = CGFloat(Tuning.Bar.sign)
 		/// How far a small key stands from the edges of its offer, and how round it may be.
-		static let capInset: CGFloat = 4
-		static let capCorner: CGFloat = 0.25
-		static let capShadow: CGFloat = 1
+		static let capInset = CGFloat(Tuning.Bar.capInset)
+		static let capCorner = CGFloat(Tuning.Bar.capCorner)
+		static let capShadow = CGFloat(Tuning.Bar.capShadow)
+		/// The ring of an offer the light is on.
+		static let lit = CGFloat(Tuning.Bar.lit)
 	}
 
 	private static let space = "␣"
@@ -48,12 +50,12 @@ final class OfferView: UIControl {
 	init(tip: Tip, look: Look, choices: BarChoices) {
 		(self.tip, self.look, key) = (tip, look, choices.tipKey)
 		// Only what a key writes right now shows that key: the star before a hotstring, Space before a correction.
-		if case .hotstring(let left) = tip.kind {
-			recalled = choices.recalls ? "\(tip.removed)\(left) → " : ""
-			isStar = left == Hotstrings.magic && !choices.recalls ? true : nil
+		if case .hotstring(let left) = tip.kind, choices.recalls {
+			recalled = "\(tip.removed)\(left) → "
+			isStar = nil
 		} else {
 			recalled = ""
-			isStar = tip.kind == .correction ? false : nil
+			isStar = tip.writer.map { $0 == .star }
 		}
 		super.init(frame: .zero)
 		isOpaque = false
@@ -70,6 +72,9 @@ final class OfferView: UIControl {
 
 	override var isHighlighted: Bool { didSet { alpha = isHighlighted ? 0.6 : 1 } }
 
+	/// Whether the light of the writing with one button is on it.
+	var isLit = false { didSet { if isLit != oldValue { setNeedsDisplay() } } }
+
 	/// The room of the key at the left of the text.
 	private func signWidth(_ height: CGFloat) -> CGFloat {
 		if isStar == nil { return 0 }
@@ -83,15 +88,17 @@ final class OfferView: UIControl {
 			string: text, attributes: [.font: UIFont.systemFont(ofSize: Size.text), .foregroundColor: UIColor(ink), .paragraphStyle: style])
 	}
 
-	private func text(_ ink: Tone) -> NSAttributedString {
+	private func text(_ dress: Palette.Dress) -> NSAttributedString {
 		let text = NSMutableAttributedString(attributedString: written(recalled, look.palette.dim))
-		text.append(written(tip.label, ink))
+		let (typed, left) = tip.parts
+		text.append(written(typed, dress.ink))
+		if !left.isEmpty { text.append(written(left, look.palette.left(on: dress))) }
 		return text
 	}
 
 	/// What it takes to show everything, in a bar of this height.
 	func width(_ height: CGFloat) -> CGFloat {
-		ceil(signWidth(height) + text(look.palette.ink).size().width + 2 * Size.margin)
+		ceil(signWidth(height) + text(look.palette.dress(.character)).size().width + 2 * Size.margin)
 	}
 
 	override func draw(_ rect: CGRect) {
@@ -112,7 +119,14 @@ final class OfferView: UIControl {
 			UIColor(edge).setStroke()
 			line.stroke()
 		}
-		let text = text(whole.ink)
+		if isLit {
+			let inset = Size.lit / 2
+			let ring = UIBezierPath(roundedRect: bounds.insetBy(dx: inset, dy: inset), cornerRadius: max(0, corner - inset))
+			ring.lineWidth = Size.lit
+			UIColor(palette.mark).setStroke()
+			ring.stroke()
+		}
+		let text = text(whole)
 		let box = text.size()
 		let room = bounds.width - side - 2 * Size.leastMargin
 		let width = min(ceil(box.width), room)

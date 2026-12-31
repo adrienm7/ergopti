@@ -302,7 +302,7 @@ _NLT_Toggled(Log, Label, Mode) {
 ; An enabled #HotIf variant on the wheel makes AutoHotkey's hook thread wait
 ; for the script thread on every notch, so a busy driver delayed scrolling in
 ; every application (tester report on 1.1.5: a PDF scrolled smoothly only once
-; Ergopti quit). The layer's pointer rows are registered Off and turned On only
+; the app quit). The layer's pointer rows are registered Off and turned On only
 ; while the layer is active.
 _NLT_PointerRowsAreOffOutsideTheLayer() {
 	global LayerEnabled, _TH_LayerOwner

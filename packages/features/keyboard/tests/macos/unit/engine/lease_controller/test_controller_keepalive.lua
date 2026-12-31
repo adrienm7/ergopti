@@ -132,7 +132,7 @@ helpers.describe("lease controller keepalive failures", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | unknown watchdog protocol line: HELLO",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted unknown watchdog protocol line: HELLO",
 				"memory of it",
 				"warn | A | unknown watchdog protocol line: HELLO",

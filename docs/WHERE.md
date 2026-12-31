@@ -44,7 +44,7 @@ Runs the actions a shortcut, a gesture, a held key or a hotstring starts: window
 
 ### actions-catalog
 
-The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
+The actions any app binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
 
 - The module: [`packages/features/actions/catalog`](../packages/features/actions/catalog)
 - Add or change a bindable action: [`packages/features/actions/catalog/common/actions.toml`](../packages/features/actions/catalog/common/actions.toml)
@@ -143,7 +143,7 @@ Composes the web adapters into one live emulation of the app that turns physical
 
 ### ergopti-core
 
-The one implementation of every engine the systems share, in Rust: the sums first, called by JNI, a static library, a DLL, a Lua module, LuaJIT FFI and WebAssembly. (package, `@ergopti/ergopti-core`)
+The engines the systems share, written once, in Rust. (package, `@ergopti/ergopti-core`)
 
 - The module: [`packages/core/ergopti-core`](../packages/core/ergopti-core)
 
@@ -195,7 +195,7 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a driver types an expansion: [`packages/features/hotstrings/src`](../packages/features/hotstrings/src)
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
-- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/matcher.cases.json`](../packages/features/hotstrings/tests/common/unit/matcher.cases.json)
 - Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
@@ -309,6 +309,7 @@ Runs an action from the keys the user chose: single shortcuts, double taps and s
 
 - The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
 - Change how a shortcut sequence is recognized: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change a shortcut of a physical keyboard on Android: [`packages/features/shortcuts/src/android/engine/Session.java`](../packages/features/shortcuts/src/android/engine/Session.java)
 - Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
 - Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
 - Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
@@ -330,9 +331,10 @@ Tap-hold keys for the browser: one key that does one thing when tapped and anoth
 
 ### touch-keyboard
 
-What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer. (package, `@ergopti/touch-keyboard`)
+What the phone keyboards share: the emojis and their search words, the shapes, colors and themes of the keyboard, and its settings. The computers use its emojis. (package, `@ergopti/touch-keyboard`)
 
 - The module: [`packages/features/touch-keyboard`](../packages/features/touch-keyboard)
+- Change how a search ranks the emojis: [`packages/features/touch-keyboard/src/common/emoji_catalogue.js`](../packages/features/touch-keyboard/src/common/emoji_catalogue.js)
 - Update the emojis and their search words: [`packages/features/touch-keyboard/catalog/common/emoji/list.txt`](../packages/features/touch-keyboard/catalog/common/emoji/list.txt)
 - Change the shapes and the rows of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/shapes.json`](../packages/features/touch-keyboard/catalog/common/shapes.json)
 - Change the ready-made rows and centers of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/arrangements.json`](../packages/features/touch-keyboard/catalog/common/arrangements.json)
@@ -342,6 +344,7 @@ What the phone keyboards share: the emojis and their search words, the shapes of
 - Name what ends with a dot without ending a sentence: [`packages/features/touch-keyboard/catalog/common/typing.json`](../packages/features/touch-keyboard/catalog/common/typing.json)
 - Teach the dictation a sign or an order, in one of its languages: [`packages/features/touch-keyboard/catalog/common/dictation.json`](../packages/features/touch-keyboard/catalog/common/dictation.json)
 - Add a setting to the phone keyboards or change its default: [`packages/features/touch-keyboard/catalog/common/settings/pages.json`](../packages/features/touch-keyboard/catalog/common/settings/pages.json)
+- Change what a ready-made profile of the phone keyboards sets: [`packages/features/touch-keyboard/catalog/common/settings/profiles.json`](../packages/features/touch-keyboard/catalog/common/settings/profiles.json)
 
 ### updater
 
@@ -371,4 +374,6 @@ Runs the sequences of steps a user builds: keys, text, clicks, waits, screen che
 - Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
 - Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
 - Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Change which steps a phone runs, or why not: [`packages/features/workflows/catalog/common/phone.json`](../packages/features/workflows/catalog/common/phone.json)
+- Change how a workflow runs on Android: [`packages/features/workflows/src/android/engine/Run.java`](../packages/features/workflows/src/android/engine/Run.java)
 - Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)

@@ -43,7 +43,7 @@ final class SearchBox {
 			inside = new LinearLayout(ui.a);
 		inside.setOrientation(LinearLayout.VERTICAL);
 		ui.into(inside);
-		field = ui.field("Chercher un réglage", false);
+		field = ui.field(Shared.Texts.FINDER_SEARCH, false);
 		ui.into(column);
 		field.setBackground(Ui.shape(ui.card, ui.px(18)));
 		field.setPadding(ui.px(48), ui.px(12), ui.px(Ui.TARGET), ui.px(12));
@@ -132,7 +132,7 @@ final class SearchBox {
 		List<Finder.Line> l = finder.find(field.getText().toString());
 		TextView count = ui.note(
 			l.isEmpty()
-				? "Aucun réglage trouvé"
+				? Shared.Texts.FINDER_NONE
 				: l.size() == 1
 					? "1 réglage"
 					: (l.size() == Finder.MOST ? "Les " : "") + l.size() + " réglages"
