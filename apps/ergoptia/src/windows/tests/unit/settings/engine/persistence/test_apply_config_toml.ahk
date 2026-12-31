@@ -553,12 +553,12 @@ TestFMv2_PersonalEditorPreferencesKeepTheirOwner() {
 		Path := _FM_WriteFixture("personal_editor_section",
 			"[personal_editor]`r`n"
 			. 'default_section = "code"' . "`r`n"
-			. 'compact_view = "1"' . "`r`n"
+			. 'side_form = "1"' . "`r`n"
 			. 'close_on_add = "0"' . "`r`n")
 		Applied := ApplyConfigToml(Features, Path)
 		AssertEqual(0, Applied, "editor-owned preferences never enter the Features tree")
 		AssertTrue(!Features.Has("personal_editor"))
-		for Key in ["compact_view", "close_on_add", "default_section"] {
+		for Key in ["side_form", "close_on_add", "default_section"] {
 			AssertEqual("PersonalEditor", TomlConfigForeignOwner("personal_editor", Key))
 			AssertEqual("", TomlConfigUnknownKind(Features, "personal_editor", Key))
 		}
@@ -573,7 +573,7 @@ TestFMv2_PersonalEditorPreferencesKeepTheirOwner() {
 		AssertTrue(TOML_BatchWrite(Path, Updates), "the collected full save must publish")
 		Prefs := TOML_ParseFreshFile(Path)["personal_editor"]
 		AssertEqual("code", Prefs["default_section"])
-		AssertEqual("1", Prefs["compact_view"])
+		AssertEqual("1", Prefs["side_form"])
 		AssertEqual("0", Prefs["close_on_add"])
 	} finally {
 		if IsSet(Path) && FileExist(Path)

@@ -12,19 +12,16 @@
 --- only thing that can differ is the bridge. This one differed completely.
 ---
 --- It answered `ready` with `{hotstrings, groups, config_dir}`. The shared script
---- reads `{sections, trigger_char, star, compact_view, auto_close,
+--- reads `{sections, trigger_char, star, view, side_form, auto_close,
 --- default_section, default_priority, open_mode}` and not one of the three keys
 --- it was sent — `window.initData` assigns the payload to `D` and `render()` walks
 --- `D.sections`, which was nil. **The editor opened empty on Linux, every time.**
 --- It also called `state.config.get_all_hotstrings()`, a function that does not
 --- exist on this driver, through a `:` on a module of flat functions.
 ---
---- It had no branch for `save_pref` or `window_focus`, so the compact-view toggle
+--- It had no branch for `save_pref` or `window_focus`, so the choice of a display
 --- and the focus tracking silently did nothing. And it dispatched on `refresh`,
---- `delete`, `test` and `duplicate` — four actions the shared UI never sends. The
---- `delete` branch persisted to disk and could not be reached, which is exactly
---- the kind of thing that answers "does Linux support deleting a hotstring?" with
---- a yes it has not earned.
+--- `delete`, `test` and `duplicate`, four actions the shared UI never sends.
 ---
 --- The contract below is macOS's, because macOS is the driver whose editor works.
 ---
@@ -36,7 +33,7 @@
 --- 2. Whole-file writes. The UI sends its entire model on every save — that is
 ---    what `persist()` in the shared script builds — so the file is replaced, not
 ---    merged. Merging would resurrect entries the user just deleted.
---- 3. Preferences persist. `compact_view` and the rest come back to a window that
+--- 3. Preferences persist. `view` and the rest come back to a window that
 ---    reopens the way it was left; a preference that resets is a preference the
 ---    user sets once and then works around.
 --- ==============================================================================
@@ -69,7 +66,9 @@ local PERSONAL_CATEGORY = "personal"
 -- set so an unknown key from the UI is refused rather than written: the bridge is
 -- a storage boundary and the page is the least trusted thing on the other side.
 local PREF_DEFAULTS = {
-	compact_view    = false,
+	-- The display of the list; the page draws its first one for a name it does not know.
+	view            = "",
+	side_form       = true, -- The form beside the list, in a wide window.
 	auto_close      = false,
 	default_section = "",
 }
@@ -162,8 +161,8 @@ end
 ---
 --- Published so the tray menu reads the same store the page does. Both drivers
 --- expose these two preferences as menu rows; on this one they were readable
---- only from inside the page, which sends `save_pref` for the compact-view
---- toggle alone — so "default section" and "close after adding" were frozen at
+--- only from inside the page, which sends `save_pref` for its display
+--- alone — so "default section" and "close after adding" were frozen at
 --- their declared defaults with no way to reach them.
 --- @param key string One of the PREF_DEFAULTS keys.
 --- @return boolean|string|nil
@@ -341,7 +340,8 @@ local function build_payload(state, open_mode, parsed, opening)
 		-- symbol palette, and that must not drift when someone rebinds the trigger.
 		trigger_char     = MagicKey.get(),
 		star             = star,
-		compact_view     = pref("compact_view") == true,
+		view             = pref("view"),
+		side_form        = pref("side_form"),
 		auto_close       = pref("auto_close") == true,
 		default_section  = pref("default_section"),
 		default_priority = default_priority,

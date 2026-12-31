@@ -89,8 +89,18 @@ function globals(doc, time, host, options) {
 		HTMLButtonElement: { [Symbol.hasInstance]: (node) => !!node && node.tagName === 'BUTTON' },
 		CSS: { escape: (s) => String(s).replace(/["\\]/g, '\\$&') },
 		getSelection: () => doc.selection,
+		innerWidth: 800,
+		innerHeight: 600,
 		getComputedStyle: () => ({ getPropertyValue: (name) => ` colour-of(${name}) ` }),
-		matchMedia: () => ({ matches: false, addEventListener() {} }),
+		// Told of a new size by the test alone (`resize`).
+		ResizeObserver: class {
+			constructor(told) {
+				this.told = told;
+			}
+			observe(element) {
+				element.resized = this.told;
+			}
+		},
 		localStorage: {
 			getItem: (k) => (storage.has(k) ? storage.get(k) : null),
 			setItem: (k, v) => storage.set(k, String(v))
@@ -151,6 +161,13 @@ function actions(doc, win, time) {
 		if (detail) node.focus();
 		node.click(detail);
 	};
+	/** Opens a « … » and takes one of its lines, named by its icon. */
+	const choose = (more, icon) => {
+		click(more, 0);
+		const line = $(`#row-menu .icon-${icon}`);
+		assert.ok(line, 'the menu has a line ' + icon);
+		click(line, 0);
+	};
 	const caret = (node, offset) => {
 		const range = doc.createRange();
 		range.setStart(node, offset);
@@ -179,6 +196,7 @@ function actions(doc, win, time) {
 		fire,
 		press,
 		click,
+		choose,
 		caret,
 		type,
 		tick: (ms) => time.tick(ms),

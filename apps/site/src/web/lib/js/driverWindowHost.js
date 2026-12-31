@@ -160,7 +160,8 @@ async function injectModelBrowser(win, asset, locale) {
  * @typedef {{
  *   trigger_char: string,
  *   star: string,
- *   compact_view: boolean,
+ *   view: string,
+ *   side_form: boolean,
  *   auto_close: boolean,
  *   open_mode: string,
  *   sections: Array<{name: string, description: string, _exp: boolean, entries: HotstringEntry[]}>
@@ -189,7 +190,8 @@ export function hotstringEditorDemo(locale) {
 		platform: 'windows',
 		trigger_char: '★',
 		star: '★',
-		compact_view: false,
+		view: '',
+		side_form: true,
 		auto_close: false,
 		open_mode: 'menu',
 		sections: [

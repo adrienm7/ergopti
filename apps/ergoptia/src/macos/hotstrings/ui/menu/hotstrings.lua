@@ -73,6 +73,8 @@ M.DEFAULT_STATE = {
 	-- Editor & UI preferences — owned by this menu module.
 	custom_close_on_add           = false,
 	custom_default_section        = nil,
+	custom_editor_view            = "",
+	custom_editor_side_form       = true,
 	terminator_states             = {},
 	terminator_consume            = {},
 	custom_terminators            = {},

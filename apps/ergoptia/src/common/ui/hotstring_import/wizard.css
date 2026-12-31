@@ -44,7 +44,7 @@
 .import-modal textarea {
 	background: var(--bg);
 	border: 0.0625rem solid var(--sub);
-	border-radius: 0.375rem;
+	border-radius: 0.75rem;
 	color: var(--text);
 	font: inherit;
 	max-inline-size: 100%;

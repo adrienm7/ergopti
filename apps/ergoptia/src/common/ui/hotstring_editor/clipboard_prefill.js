@@ -83,7 +83,7 @@ var CLIPBOARD_PREFILL = (function () {
 	function fill(text, message) {
 		waiting = null;
 		filled = spell(text);
-		setEditorContent(document.getElementById('e-out'), filled, false);
+		SIDE_FORM.fill(() => setEditorContent(document.getElementById('e-out'), filled, false));
 		TRIGGER_INSIGHT.showVerdict();
 		note(message, true);
 	}
@@ -115,7 +115,7 @@ var CLIPBOARD_PREFILL = (function () {
 	/** Empties the field the clipboard filled and gives it the focus. */
 	function clear() {
 		const field = document.getElementById('e-out');
-		setEditorContent(field, '', isTemplateMode());
+		SIDE_FORM.fill(() => setEditorContent(field, '', isTemplateMode()));
 		reset();
 		TRIGGER_INSIGHT.showVerdict();
 		field.focus();

@@ -40,12 +40,13 @@ function element() {
 		style: {},
 		dataset: {},
 		textContent: '',
-		classList: { add() {}, remove() {} },
+		classList: { add() {}, remove() {}, toggle() {} },
 		setAttribute() {},
 		addEventListener() {},
 		focus() {},
 		// The Undo and Redo group the page builds into the header.
 		append() {},
+		prepend() {},
 		replaceChildren() {},
 		remove() {},
 		insertBefore() {},
@@ -78,6 +79,7 @@ function loadEditor(data) {
 			querySelectorAll: () => [],
 			addEventListener() {},
 			documentElement: { lang: 'en' },
+			body: element(),
 			createElement: () => element()
 		},
 		makeHostBridge: () => () => {},
@@ -125,7 +127,8 @@ const entry = (trigger, output) => ({ trigger, output });
 const DATA = {
 	trigger_char: '★',
 	star: '★',
-	compact_view: false,
+	view: '',
+	side_form: true,
 	auto_close: false,
 	open_mode: 'menu',
 	sections: [
@@ -152,8 +155,8 @@ test('every category opens collapsed', () => {
 	const html = container.innerHTML;
 	assert.equal(rowsIn(html, 0), 0);
 	assert.equal(rowsIn(html, 1), 0);
-	assert.equal(html.split('aria-expanded="true"').length - 1, 0);
-	assert.equal(html.split('aria-expanded="false"').length - 1, 2);
+	assert.equal(html.split('class="caret open ').length - 1, 0);
+	assert.equal(html.split('class="caret icon icon-forward" aria-expanded="false"').length - 1, 2);
 });
 
 test('the fold button opens one category, then closes it again', () => {

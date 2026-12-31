@@ -97,7 +97,7 @@ var LIST_KEYS = (function () {
 		if (target !== null) focusAt(target);
 		else if (event.key === 'Delete' || (event.metaKey && event.key === 'Backspace'))
 			delEntry(si, ei, () => focusAt(at));
-		else if (mod && event.key.toLowerCase() === 'd') duplicate(si, ei);
+		else if (mod && event.key.toLowerCase() === 'd') SIDE_FORM.leave(() => duplicate(si, ei));
 		else return;
 		event.preventDefault();
 	}

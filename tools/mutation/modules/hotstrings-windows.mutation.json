@@ -6063,13 +6063,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
-			"source": "compact   := (_EditorPrefGet(\"compact_view\", \"0\") == \"1\") ? \"true\" : \"false\"",
-			"original": "\"0\"",
-			"replacement": "\"\"",
-			"reason": "The default comes back as it is for a preference never chosen, and is only compared with « 1 »: tried without the preference."
-		},
-		{
-			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk",
 			"source": "if IsSet(_HsEdWeb_Controller)",
 			"original": "IsSet(_HsEdWeb_Controller)",
 			"replacement": "(true)",

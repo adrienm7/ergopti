@@ -8,7 +8,9 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=20" />
+		<link rel="stylesheet" href="../search_field.css" />
+		<link rel="stylesheet" href="../page_icons.css" />
+		<link rel="stylesheet" href="style.css?v=21" />
 		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
@@ -19,80 +21,117 @@
 		<!-- The spinner is drawn before the words; both say the page is loading. -->
 		<p id="loading" role="status" data-i18n="common.loading"></p>
 
-		<main id="app" style="display: none">
-			<header id="hdr">
-				<h1 data-i18n="editor.hotstrings.page_title"></h1>
-				<!-- The hotstrings opened before (places.js). -->
+		<hr id="room-unit" class="room-unit" aria-hidden="true" />
+		<main id="app" class="app" style="display: none">
+			<header id="hdr" class="hdr">
+				<h1 data-i18n="editor.hotstrings.window_title"></h1>
+				<search id="search-bar" class="search-bar search-field" aria-labelledby="search-label">
+					<!-- A shown label names the field: a placeholder vanishes as one
+					     types (WCAG 3.3.2, 2.5.3). -->
+					<label id="search-label" for="search-input" data-i18n="common.search"></label>
+					<input
+						id="search-input"
+						class="search-input"
+						type="text"
+						autocomplete="off"
+						spellcheck="false"
+						oninput="onSearch(this.value)"
+					/>
+					<button
+						id="search-clear"
+						class="search-clear icon-btn icon icon-close"
+						type="button"
+						data-i18n-title="editor.hotstrings.search_clear"
+						onclick="clearSearch()"
+						style="display: none"
+					></button>
+				</search>
 				<button
-					id="nav-back"
-					class="btn btn-sm btn-s"
+					id="view-btn"
+					class="icon-btn icon icon-view"
 					type="button"
-					data-i18n-title="editor.hotstrings.nav_back"
-					aria-keyshortcuts="Alt+ArrowLeft Meta+["
-					disabled
-				>
-					←
-				</button>
-				<button
-					id="nav-forward"
-					class="btn btn-sm btn-s"
-					type="button"
-					data-i18n-title="editor.hotstrings.nav_forward"
-					aria-keyshortcuts="Alt+ArrowRight Meta+]"
-					disabled
-				>
-					→
-				</button>
-				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
-				<button
-					id="import-btn"
-					class="btn btn-sm btn-s"
-					type="button"
-					onclick="HotstringImportWizard.open()"
-					data-i18n="import.button"
+					aria-expanded="false"
+					aria-controls="view-menu"
+					data-i18n-title="editor.hotstrings.view_menu"
 				></button>
 				<button
-					id="backup-btn"
-					class="btn btn-sm btn-s backup-btn"
+					id="more-btn"
+					class="icon-btn icon icon-more"
 					type="button"
-					data-i18n="editor.hotstrings.backup_now"
-					data-i18n-title="editor.hotstrings.backup_title"
+					aria-expanded="false"
+					aria-controls="more-menu"
+					data-i18n-title="editor.hotstrings.more_actions"
 				></button>
 				<button
-					class="btn btn-sm btn-p"
-					onclick="showAddSec()"
-					data-i18n="editor.hotstrings.btn_add_section"
+					id="add-btn"
+					class="icon-btn btn-p icon icon-add"
+					type="button"
+					onclick="SIDE_FORM.add()"
+					data-i18n-title="editor.hotstrings.entry_modal_title_new"
 				></button>
+				<section id="view-menu" class="menu" role="dialog" aria-labelledby="view-title" hidden>
+					<fieldset>
+						<legend id="view-title" data-i18n="editor.hotstrings.view_menu"></legend>
+						<p id="view-choices" class="menu-choices"></p>
+					</fieldset>
+					<label class="side-choice"
+						><input type="checkbox" id="side-form" /><span
+							data-i18n="editor.hotstrings.side_form"
+						></span
+					></label>
+				</section>
+				<section id="more-menu" class="menu" role="dialog" aria-labelledby="more-btn" hidden>
+					<!-- The hotstrings opened before (places.js). -->
+					<button
+						id="nav-back"
+						class="menu-item icon icon-back"
+						type="button"
+						aria-keyshortcuts="Alt+ArrowLeft Meta+["
+						disabled
+						data-i18n="editor.hotstrings.nav_back"
+					></button>
+					<button
+						id="nav-forward"
+						class="menu-item icon icon-forward"
+						type="button"
+						aria-keyshortcuts="Alt+ArrowRight Meta+]"
+						disabled
+						data-i18n="editor.hotstrings.nav_forward"
+					></button>
+					<button
+						id="select-btn"
+						class="select-btn menu-item icon icon-select"
+						type="button"
+						aria-pressed="false"
+						data-i18n="editor.hotstrings.select_entry"
+					></button>
+					<button
+						class="menu-item icon icon-section"
+						type="button"
+						onclick="showAddSec()"
+						data-i18n="editor.hotstrings.sec_modal_title_new"
+					></button>
+					<button
+						id="import-btn"
+						class="menu-item icon icon-import"
+						type="button"
+						onclick="HotstringImportWizard.open()"
+						data-i18n="import.button"
+					></button>
+					<button
+						id="backup-btn"
+						class="menu-item backup-btn icon icon-backup"
+						type="button"
+						data-i18n-title="editor.hotstrings.backup_title"
+						data-i18n="editor.hotstrings.backup_now"
+					></button>
+				</section>
 			</header>
 			<!-- Says how a backup ended (backup.js). Always rendered, as the export's
 			     line is. -->
 			<p id="backup-note" class="hint page-note" role="status"></p>
-			<search id="search-bar" aria-labelledby="search-label">
-				<!-- A shown label names the field: a placeholder vanishes as one
-				     types (WCAG 3.3.2, 2.5.3). -->
-				<label
-					id="search-label"
-					class="search-label"
-					for="search-input"
-					data-i18n="common.search"
-				></label>
-				<input
-					id="search-input"
-					class="search-input"
-					type="text"
-					autocomplete="off"
-					spellcheck="false"
-					data-i18n-placeholder="editor.hotstrings.search_placeholder"
-					oninput="onSearch(this.value)"
-				/>
-				<button
-					id="search-clear"
-					class="search-clear"
-					type="button"
-					data-i18n-title="editor.hotstrings.search_clear"
-					onclick="clearSearch()"
-					style="display: none"
-				></button>
+			<section id="list-tools" class="list-tools" role="region" aria-labelledby="list-count">
+				<p id="list-count" class="list-count" role="status"></p>
 				<!-- Shown only while some rows can never fire (trigger_insight.js). -->
 				<button
 					id="conflicts-filter"
@@ -101,18 +140,17 @@
 					aria-pressed="false"
 					hidden
 				></button>
-				<p id="list-count" class="list-count" role="status"></p>
 				<!-- One chip per category, which narrows the list to it (places.js). -->
 				<ul id="category-chips" class="category-chips" hidden></ul>
-			</search>
-			<div id="content">
+			</section>
+			<div id="content" class="content">
 				<!-- Replacements without a trigger yet, which no engine sees (editor_store.js). -->
 				<section role="region" id="drafts" class="drafts" aria-labelledby="drafts-title" hidden>
 					<p class="hint" data-i18n="editor.hotstrings.drafts_hint"></p>
 					<ul id="drafts-list"></ul>
 				</section>
 				<!-- The sections in their order, which the user changes. -->
-				<ol id="secs-container"></ol>
+				<ol id="secs-container" class="secs-container"></ol>
 				<p
 					id="empty"
 					class="empty"
@@ -139,6 +177,9 @@
 			     count, which names the bar, is hidden from the reader. -->
 			<p id="bulk-status" class="theme-sr-only" role="status"></p>
 		</main>
+
+		<!-- The « … » of a row or of a section (menus.js). -->
+		<section id="row-menu" class="menu" role="dialog" aria-labelledby="more-btn" hidden></section>
 
 		<aside id="bulk-bar" aria-labelledby="bulk-cnt">
 			<strong id="bulk-cnt" class="bulk-cnt" aria-hidden="true"></strong>
@@ -183,7 +224,7 @@
 		<!-- The suggestions for the token being typed in the output. -->
 		<ul id="ac-popup" role="listbox" aria-labelledby="e-out-label"></ul>
 
-		<div class="overlay" id="msg-modal">
+		<div class="overlay notice-overlay" id="msg-modal">
 			<section class="modal" role="alertdialog" aria-modal="true" aria-describedby="msg-text">
 				<p id="msg-text"></p>
 				<footer class="modal-foot" style="justify-content: flex-end">
@@ -195,7 +236,7 @@
 				</footer>
 			</section>
 		</div>
-		<div class="overlay" id="confirm-modal">
+		<div class="overlay notice-overlay" id="confirm-modal">
 			<section
 				class="modal"
 				role="alertdialog"
@@ -214,7 +255,7 @@
 				</footer>
 			</section>
 		</div>
-		<div class="overlay" id="sec-modal">
+		<div class="overlay form-overlay" id="sec-modal">
 			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="sec-modal-title">
 				<h2 id="sec-modal-title" data-i18n="editor.hotstrings.sec_modal_title_new"></h2>
 				<p class="fg">
@@ -258,7 +299,8 @@
 				</footer>
 			</section>
 		</div>
-		<div class="overlay" id="entry-modal">
+		<div class="form-overlay entry-form overlay" id="entry-modal">
+			<p class="side-empty" data-i18n="editor.hotstrings.side_empty"></p>
 			<section class="modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
 				<h2 id="entry-modal-title" data-i18n="editor.hotstrings.entry_modal_title_new"></h2>
 				<!-- Says what changes in the open form (sayInForm). -->
@@ -679,20 +721,23 @@
 		<script src="../hotstring_import/wizard/preview.js"></script>
 		<script src="../hotstring_import/wizard/finish.js"></script>
 		<script src="../hotstring_import/wizard.js"></script>
+		<script src="look/views.js?v=1"></script>
+		<script src="look/menus.js?v=1"></script>
+		<script src="look/side_form.js?v=1"></script>
 		<script src="trigger_insight.js?v=2"></script>
 		<script src="space_marks.js?v=2"></script>
 		<script src="test_zone.js?v=1"></script>
-		<script src="list_keys.js?v=2"></script>
+		<script src="list_keys.js?v=3"></script>
 		<script src="clipboard_prefill.js?v=1"></script>
 		<script src="selected_text.js?v=1"></script>
 		<script src="library_export.js?v=1"></script>
 		<script src="backup.js?v=1"></script>
-		<script src="entry_row.js?v=1"></script>
+		<script src="entry_row.js?v=2"></script>
 		<script src="entry_form.js?v=1"></script>
 		<script src="editor_store.js?v=1"></script>
-		<script src="places.js?v=1"></script>
+		<script src="places.js?v=2"></script>
 		<script src="../edit_history.js"></script>
-		<script src="library_history.js?v=1"></script>
-		<script src="script.js?v=14"></script>
+		<script src="library_history.js?v=2"></script>
+		<script src="script.js?v=15"></script>
 	</body>
 </html>

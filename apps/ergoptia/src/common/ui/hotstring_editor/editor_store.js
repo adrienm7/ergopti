@@ -273,10 +273,12 @@ var EDITOR_STORE = (function () {
 	function openDraft(draft) {
 		const at = D.sections.findIndex((section) => section.name === draft.section);
 		if (!D.sections.length) return showAddSec();
-		showAddEntry(Math.max(at, 0), false);
-		fillEntryForm(draft.entry, { trigger: true });
-		editing = draft;
-		refreshDraftButton();
+		SIDE_FORM.leave(() => {
+			showAddEntry(Math.max(at, 0), false);
+			fillEntryForm(draft.entry, { trigger: true });
+			editing = draft;
+			refreshDraftButton();
+		});
 	}
 
 	/** Removes a draft. */

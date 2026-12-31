@@ -43,6 +43,7 @@ checkEditor('undo and redo', async ({ openEditor, label, modifier }) => {
 
 	// Undo brings it back and saves the library as it was.
 	const savedBefore = await saves(page);
+	await page.click('#more-btn');
 	await page.click('#hs-undo');
 	assert.deepEqual(await triggers(page), before, `${label}: Undo restores the entry`);
 	assert.equal(await saves(page), savedBefore + 1, `${label}: and saves it`);
@@ -51,7 +52,7 @@ checkEditor('undo and redo', async ({ openEditor, label, modifier }) => {
 		new RegExp(deleted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
 	);
 
-	// Redo deletes it again; Ctrl+Z (Cmd+Z) outside a field undoes once more.
+	// The menu stays open for the next step. Redo deletes it again; Ctrl+Z (Cmd+Z) outside a field undoes once more.
 	await page.click('#hs-redo');
 	assert.equal((await triggers(page)).length, before.length - 1, `${label}: Redo replays it`);
 	await page.locator('#search-input').blur();

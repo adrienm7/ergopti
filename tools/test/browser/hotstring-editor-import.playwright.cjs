@@ -64,6 +64,7 @@ const preview = (page) =>
 
 /** Drops three exports and reads what the dialog makes of them. */
 async function checkPreview(page, label) {
+	await page.click('#more-btn');
 	await page.click('#import-btn');
 	await page.locator('#import-modal.on').waitFor();
 	await page.setInputFiles('#import-files', [

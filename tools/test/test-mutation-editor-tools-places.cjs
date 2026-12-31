@@ -257,7 +257,7 @@ for (const [name, init, expected] of [
 	visit(page, 1, 0);
 	visit(page, 2, 0);
 	page.click('#nav-back');
-	page.$('#compact-btn').focus();
+	page.$('#view-btn').focus();
 	const event = page.key(name, init);
 	assert.equal(event.defaultPrevented, true, name);
 	assert.equal(focusedRow(page), expected, name);
@@ -273,7 +273,7 @@ for (const [name, init, expected] of [
 		assert.equal(event.defaultPrevented, false, `${name} ${JSON.stringify(init)}`);
 		assert.equal(!back(page).disabled, true, 'still at the latest place');
 	};
-	page.$('#compact-btn').focus();
+	page.$('#view-btn').focus();
 	kept('ArrowLeft', {});
 	kept('[', { altKey: true });
 	kept('ArrowLeft', { metaKey: true });
@@ -283,7 +283,7 @@ for (const [name, init, expected] of [
 	kept('ArrowLeft', { altKey: true }, '#bulk-sec-sel');
 	kept('ArrowLeft', { altKey: true }, '#test-input');
 	page.run('showAddSec()');
-	kept('ArrowLeft', { altKey: true }, '#compact-btn');
+	kept('ArrowLeft', { altKey: true }, '#view-btn');
 }
 
 console.log('[OK] categories narrow the list and Back and Forward return to hotstrings.');

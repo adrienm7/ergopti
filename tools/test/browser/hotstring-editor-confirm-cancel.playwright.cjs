@@ -103,7 +103,8 @@ async function checkRedefine({ openEditor, label }) {
 /** Enter on the section form's focused Cancel creates no section. */
 async function checkSectionCancel({ openEditor, label }) {
 	const page = await openEditor();
-	await page.click('#hdr .btn-p');
+	await page.click('#more-btn');
+	await page.click('#more-menu button[onclick="showAddSec()"]');
 	await page.locator('#sec-modal.on').waitFor();
 	await page.fill('#sec-id', 'brouillon');
 	await page.focus('#sec-modal button[onclick="closeModal(\'sec-modal\')"]');

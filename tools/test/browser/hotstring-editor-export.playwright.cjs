@@ -23,7 +23,8 @@ const lastFile = async (page) => (await sent(page, 'export_file')).at(-1);
 checkEditor('export', async ({ openEditor, label }) => {
 	const page = await openEditor();
 	const note = page.locator('#export-note');
-	await page.locator('.sec-export').first().click();
+	await page.locator('.sec-more').first().click();
+	await page.click('#row-menu .icon-export');
 	const file = await lastFile(page);
 	assert.equal(file.name, 'Signatures.json');
 	assert.deepEqual(
@@ -55,6 +56,7 @@ checkEditor('export', async ({ openEditor, label }) => {
 	);
 
 	// The dialog of the same page recognizes the file it wrote.
+	await page.click('#more-btn');
 	await page.click('#import-btn');
 	await page.setInputFiles('#import-files', [
 		{ name: both.name, mimeType: 'application/json', buffer: Buffer.from(both.content) }
@@ -69,7 +71,8 @@ checkEditor('export', async ({ openEditor, label }) => {
 	await other.evaluate((results) => {
 		Object.assign(D.sections[0].entries[0], { output: 'Hello', template: true }, results);
 	}, several);
-	await other.locator('.sec-export').first().click();
+	await other.locator('.sec-more').first().click();
+	await other.click('#row-menu .icon-export');
 	const { content } = await lastFile(other);
 	const [first] = JSON.parse(content).sections[0].entries;
 	assert.deepEqual([first.alternatives, first.pick], [several.alternatives, several.pick]);

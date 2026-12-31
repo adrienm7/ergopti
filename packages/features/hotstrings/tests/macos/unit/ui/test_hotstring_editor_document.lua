@@ -154,7 +154,7 @@ helpers.describe("hotstring editor: the document the page receives (2)", functio
 			local data = world.ready()
 			helpers.assert_eq(data.trigger_char, "★")
 			helpers.assert_eq(data.star, "★")
-			helpers.assert_eq(data.compact_view, false)
+			helpers.assert_eq({ data.view, data.side_form }, { "", true })
 			helpers.assert_eq(data.auto_close, false)
 			helpers.assert_eq(data.default_section, nil)
 			helpers.assert_eq(data.open_mode, "menu")

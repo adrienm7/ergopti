@@ -562,15 +562,17 @@ _HsEdWeb_EnableAdded(Added) {
 }
 
 ; Persists a single UI preference. The frontend uses its own key names
-; (compact_view / auto_close / default_section); map them onto the
+; (view / side_form / auto_close / default_section); map them onto the
 ; [personal_editor] keys the tray menu also reads.
 _HsEdWeb_SavePref(Data) {
 	if (!(Data is Map) || !Data.Has("key"))
 		return
 	key := Data["key"]
 	val := Data.Has("value") ? Data["value"] : ""
-	if (key == "compact_view") {
-		_EditorPrefSet("compact_view", _HsEdWeb_Truthy(val) ? "1" : "0")
+	if (key == "view") {
+		_EditorPrefSet("view", String(val))
+	} else if (key == "side_form") {
+		_EditorPrefSet("side_form", _HsEdWeb_Truthy(val) ? "1" : "0")
 	} else if (key == "auto_close") {
 		_EditorPrefSet("close_on_add", _HsEdWeb_Truthy(val) ? "1" : "0")
 	} else if (key == "default_section") {
@@ -830,7 +832,9 @@ _HsEdWeb_InitDataJs() {
 		firstSec := false
 	}
 
-	compact   := (_EditorPrefGet("compact_view", "0") == "1") ? "true" : "false"
+	; The page knows its displays, and draws its first one for a name it does not know.
+	view      := _EditorPrefGet("view", "")
+	sideForm  := (_EditorPrefGet("side_form", "1") == "1") ? "true" : "false"
 	autoClose := _EditorCloseOnAddEnabled() ? "true" : "false"
 	defSec    := _EditorPrefGet("default_section", "")
 	defSecJs  := (defSec == "") ? "null" : _HsEdWeb_JsStr(defSec)
@@ -840,7 +844,8 @@ _HsEdWeb_InitDataJs() {
 	js := "window.initData({sections:[" . secsJs . "]"
 		. ",trigger_char:" . _HsEdWeb_JsStr(_HsEdWeb_TriggerChar())
 		. ",star:" . _HsEdWeb_JsStr(Chr(0x2605))
-		. ",compact_view:" . compact
+		. ",view:" . _HsEdWeb_JsStr(view)
+		. ",side_form:" . sideForm
 		. ",auto_close:" . autoClose
 		. ",default_section:" . defSecJs
 		. ",default_priority:" . defPrioJs

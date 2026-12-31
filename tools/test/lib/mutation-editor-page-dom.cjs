@@ -157,7 +157,11 @@ class Element extends Node {
 		this.tagName = tag.toUpperCase();
 		this.attributes = new Map();
 		this.listeners = [];
-		this.style = {};
+		this.style = Object.create({
+			setProperty(name, value) {
+				this[name] = value;
+			}
+		});
 		this.offsetHeight = 20;
 		this.offsetWidth = 100;
 		this.clientHeight = 0;
@@ -308,7 +312,8 @@ class Element extends Node {
 	}
 	click(detail = 0) {
 		if (this.disabled) return true;
-		const box = this.tagName === 'INPUT' && this.getAttribute('type') === 'checkbox';
+		const kind = this.tagName === 'INPUT' ? this.getAttribute('type') : '';
+		const box = kind === 'checkbox' || (kind === 'radio' && !this.checked);
 		if (box) this.checked = !this.checked;
 		const event = { type: 'click', detail, clientX: 0, clientY: 0 };
 		const done = this.dispatchEvent(event);
@@ -316,7 +321,7 @@ class Element extends Node {
 		return done;
 	}
 	getBoundingClientRect() {
-		return { left: 10, top: 20, right: 30, bottom: 40 };
+		return { left: 10, top: 20, right: 30, bottom: 40, width: 20, height: 20 };
 	}
 }
 
@@ -329,6 +334,7 @@ Object.defineProperties(Element.prototype, {
 	className: text('className', 'class'),
 	title: text('title'),
 	type: text('type'),
+	name: text('name'),
 	htmlFor: text('htmlFor', 'for'),
 	contentEditable: text('contentEditable', 'contenteditable')
 });

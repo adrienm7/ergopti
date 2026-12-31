@@ -53,7 +53,7 @@ _PEP_Document() {
 		. ',priority:7,template:true,enabled:false,alternatives:["x","y\""],pick:"random",action:"run_workflow",workflow:"w1",erase_trigger:false},'
 		. '{trigger:"",output:""' . Off . ',alternatives:["z"],action:"copy"}]},{name:"gone",description:"gone",entries:[]},'
 		. '{name:"two",description:"two",entries:[{trigger:"",output:""' . Off . '}]}'
-	Preferences := Map("compact_view", "1", "close_on_add", "1", "default_section", 'se"c')
+	Preferences := Map("view", 'te"xt', "side_form", "0", "close_on_add", "1", "default_section", 'se"c')
 	Priority := 50, During := 0
 	Tail := ',platform:"windows",actions:[{value:"a",label:"A\""},{value:"b",label:"B"}],workflows:[],import_detected:["tool"]})'
 	Extra := [_PEP_Preferences(Preferences), [ReadPersonalToml, (Fresh, Source) => (AssertTrue(Fresh == false), During ? During.Call() : 0, Document)], [_GetSharedPersonalDefault, () => Priority],
@@ -62,14 +62,14 @@ _PEP_Document() {
 	Body() {
 		global _HsEdWeb_OpenMode, _HsEdWeb_PendingIntentJs, _HsEdWeb_OpeningSource, _HsEdWeb_Gui, _HsEdWeb_SessionEpoch
 		_HsEdWeb_OpenMode := "import", _HsEdWeb_PendingIntentJs := '{"kind":"edit"}'
-		AssertEqual("window.initData({sections:[" . Rows . '],trigger_char:"ù",star:"★",compact_view:true,auto_close:true,default_section:"se\"c",'
+		AssertEqual("window.initData({sections:[" . Rows . '],trigger_char:"ù",star:"★",view:"te\"xt",side_form:false,auto_close:true,default_section:"se\"c",'
 			. 'default_priority:50,open_mode:"import",intent:{"kind":"edit"}' . Tail, _HsEdWeb_InitDataJs())
 		Source := _HsEdWeb_OpeningSource
 		AssertEqual("webview 7 0", Source["kind"] . " " . Source["epoch"] . " " . Source["ready"], "this window alone may save what it was shown")
 		AssertTrue(Source["window"] == _HsEdWeb_Gui)
 		Document := Map(), Priority := "none"
 		Preferences.Clear()
-		AssertEqual('window.initData({sections:[],trigger_char:"ù",star:"★",compact_view:false,auto_close:false,default_section:null,'
+		AssertEqual('window.initData({sections:[],trigger_char:"ù",star:"★",view:"",side_form:true,auto_close:false,default_section:null,'
 			. 'default_priority:null,open_mode:"menu",intent:null' . Tail, _HsEdWeb_InitDataJs(), "one request opens one form")
 		Priority := ""
 		AssertContains(_HsEdWeb_InitDataJs(), ",default_priority:null,")
@@ -224,7 +224,7 @@ _PEP_SavePreference() {
 		_HUI_With([[_EditorPrefSet, _HUI_Note(Calls, "set")]], () => _HsEdWeb_SavePref(Data))
 		return _HUI_Join(Calls)
 	}
-	for Row in [["compact_view", true, "compact_view|1"], ["compact_view", 0, "compact_view|0"], ["auto_close", "true", "close_on_add|1"],
+	for Row in [["view", "text", "view|text"], ["side_form", true, "side_form|1"], ["side_form", 0, "side_form|0"], ["auto_close", "true", "close_on_add|1"],
 			["auto_close", "false", "close_on_add|0"], ["default_section", "main", "default_section|main"], ["default_section", "", "default_section|"]]
 		AssertEqual("set:" . Row[3], Save(Map("key", Row[1], "value", Row[2])))
 	AssertEqual("set:default_section|", Save(Map("key", "default_section")))
@@ -246,13 +246,13 @@ _PEP_StoredPreference() {
 	Body() {
 		global ConfigurationFile
 		ConfigurationFile := "c.toml"
-		AssertEqual("saved", _EditorPrefSet("compact_view", "1"))
-		AssertEqual("c.toml|personal_editor|compact_view|1|the personal-editor preference 'compact_view'|0|0|1", Calls[1])
-		AssertEqual("absent", _EditorPrefGet("compact_view", "absent"), "a configuration not written yet")
+		AssertEqual("saved", _EditorPrefSet("view", "1"))
+		AssertEqual("c.toml|personal_editor|view|1|the personal-editor preference 'view'|0|0|1", Calls[1])
+		AssertEqual("absent", _EditorPrefGet("view", "absent"), "a configuration not written yet")
 		ConfigurationFile := unset
-		AssertEqual("told", _EditorPrefSet("compact_view", "1", 0, "notify"))
+		AssertEqual("told", _EditorPrefSet("view", "1", 0, "notify"))
 		AssertEqual("report:the personal-editor preference|notify|ConfigurationFile is not initialized", Calls[2])
-		AssertEqual("absent", _EditorPrefGet("compact_view", "absent"))
+		AssertEqual("absent", _EditorPrefGet("view", "absent"))
 	}
 	try _HUI_With([[ConfigCommitUpdates, Commit], [ConfigReportPersistenceFailure, _HUI_Note(Calls, "report", "told")]], Body)
 	finally ConfigurationFile := Saved
@@ -280,7 +280,7 @@ _PEP_ReadPreference() {
 		AssertFalse(_EditorCloseOnAddEnabled(), "off until the user turns it on")
 		FileAppend('[other]`ndefault_section = "x"`n[personal_editor]`nclose_on_add = "1"`ndefault_section = "mine"`n', ConfigurationFile, "UTF-8-RAW")
 		AssertEqual("mine", _EditorPrefGet("default_section", "none"))
-		AssertEqual("none", _EditorPrefGet("compact_view", "none"), "a preference never chosen")
+		AssertEqual("none", _EditorPrefGet("view", "none"), "a preference never chosen")
 		AssertTrue(_EditorCloseOnAddEnabled())
 	}
 }

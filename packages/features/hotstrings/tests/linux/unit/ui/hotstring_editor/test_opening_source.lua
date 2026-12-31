@@ -177,14 +177,14 @@ helpers.describe("hotstring editor payload of a model", function()
 
 	helpers.it("sends the host's settings beside the sections", function()
 		World.with(function(w)
-			w.stored["hotstring_editor.compact_view"] = true
+			w.stored["hotstring_editor.view"] = "text"
 			w.stored["hotstring_editor.auto_close"] = true
 			w.stored["hotstring_editor.default_section"] = "english"
 			w.workflows = { { value = "wf" } }
 			helpers.assert_true(w.ready())
 			local payload = w.payload()
 			payload.sections = nil
-			helpers.assert_eq(payload, { row_identity = true, trigger_char = "K", star = "M", compact_view = true,
+			helpers.assert_eq(payload, { row_identity = true, trigger_char = "K", star = "M", view = "text", side_form = true,
 				auto_close = true, default_section = "english", default_priority = 42, open_mode = "menu",
 				platform = "linux", actions = { { value = "select_all" } }, workflows = { { value = "wf" } },
 				import_detected = { "tool" } })
@@ -202,7 +202,7 @@ helpers.describe("hotstring editor payload of a model", function()
 				helpers.assert_true(w.ready())
 				local payload = w.payload()
 				helpers.assert_eq(payload.default_priority, nil)
-				helpers.assert_eq({ payload.compact_view, payload.auto_close, payload.workflows }, { false, false, {} })
+				helpers.assert_eq({ payload.view, payload.side_form, payload.auto_close, payload.workflows }, { "", true, false, {} })
 			end)
 		end
 	end)

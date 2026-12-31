@@ -6,6 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 const script = path.resolve(
 	__dirname,
 	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
@@ -20,16 +21,17 @@ const context = vm.createContext({
 	clearTimeout() {}
 });
 context.window = context;
+loadCompanions(context);
 vm.runInContext(source.slice(0, marker), context);
 vm.runInContext(
 	`
  D = { sections: [{ name: 'Draft', entries: [{ trigger: 'unsaved' }] }] };
  updateHints = function () {};
- updateCompactBtn = function () {};
+ VIEWS = { take(kept) { taken = kept; } };
  render = function () {};
- window.updatePreferences({ trigger_char: '#', compact_view: true, auto_close: false });
+ window.updatePreferences({ trigger_char: '#', view: 'compact', auto_close: false });
  if (D.sections[0].entries[0].trigger !== 'unsaved') throw new Error('draft lost');
- if (TRIGGER_CHAR !== '#' || compactView !== true) throw new Error('preferences not applied');
+ if (TRIGGER_CHAR !== '#' || taken.view !== 'compact') throw new Error('preferences not applied');
 `,
 	context
 );

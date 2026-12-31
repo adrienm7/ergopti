@@ -535,6 +535,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 	if type(hotstring_editor.set_trigger_char) == "function"    then try("hotstring_editor", "hotstring_editor.set_trigger_char", hotstring_editor.set_trigger_char, state.trigger_char) end
 	if type(hotstring_editor.set_default_section) == "function" then try("hotstring_editor", "hotstring_editor.set_default_section", hotstring_editor.set_default_section, state.custom_default_section) end
 	if type(hotstring_editor.set_close_on_add) == "function"    then try("hotstring_editor", "hotstring_editor.set_close_on_add", hotstring_editor.set_close_on_add, state.custom_close_on_add) end
+	if type(hotstring_editor.set_display) == "function"         then try("hotstring_editor", "hotstring_editor.set_display", hotstring_editor.set_display, state.custom_editor_view, state.custom_editor_side_form) end
 
 	-- Sync the dynamic-hotstrings RulesEngine's trigger char too — without this
 	-- it only ever sees the value captured once at boot, orphaning every

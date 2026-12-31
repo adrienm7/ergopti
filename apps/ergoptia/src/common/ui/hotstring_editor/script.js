@@ -35,7 +35,6 @@ let edSec = null;
 let edEntry = null;
 let dragSrcIdx = null;
 
-let compactView = false;
 let autoClose = false;
 let defaultSec = null;
 let defaultPrio = null;
@@ -259,6 +258,23 @@ function syncModalInertness() {
 }
 
 /**
+ * Shows or hides a dialog. The form beside the list holds neither the keyboard nor
+ * the rest of the page: it is not one of the open dialogs.
+ * @param {string} id - The modal container ID.
+ * @param {boolean} on - Whether it shows.
+ * @returns {{id: string, opener: Element}|null} What closed, with what opened it.
+ */
+function setDialogOpen(id, on) {
+	document.getElementById(id).classList.toggle('on', on);
+	const index = openModals.findIndex((entry) => entry.id === id);
+	if (on && index < 0 && !SIDE_FORM.holds(id))
+		openModals.push({ id, opener: document.activeElement });
+	const closed = !on && index >= 0 ? openModals.splice(index, 1)[0] : null;
+	syncModalInertness();
+	return closed;
+}
+
+/**
  * Shows a dialog, keeps the keyboard inside it, and moves the focus into it
  * unless the caller already did: a dialog opened from the keyboard was
  * unreachable behind its overlay, and its Enter and Escape keys never fired.
@@ -266,10 +282,7 @@ function syncModalInertness() {
  */
 function openModal(id) {
 	const modal = document.getElementById(id);
-	if (!openModals.some((entry) => entry.id === id))
-		openModals.push({ id, opener: document.activeElement });
-	modal.classList.add('on');
-	syncModalInertness();
+	setDialogOpen(id, true);
 	if (!modal.contains(document.activeElement)) {
 		const first = modal.querySelector(MODAL_FOCUSABLE);
 		if (first) first.focus();
@@ -296,13 +309,13 @@ function focusUnlessMoved(give, delay) {
  * @param {string} id - The modal container ID.
  */
 function closeModal(id) {
-	document.getElementById(id).classList.remove('on');
-	const index = openModals.findIndex((entry) => entry.id === id);
-	const closed = index >= 0 ? openModals.splice(index, 1)[0] : null;
-	syncModalInertness();
+	const closed = setDialogOpen(id, false);
 	if (closed && closed.opener && closed.opener.isConnected && !closed.opener.closest('[inert]'))
 		closed.opener.focus();
-	if (id === 'entry-modal') clearEntryErrors();
+	if (id === 'entry-modal') {
+		clearEntryErrors();
+		SIDE_FORM.closed();
+	}
 	if (id === 'sec-modal') clearSecErrors();
 }
 
@@ -432,23 +445,15 @@ function updateCbDescs() {
 /** Shows the configured magic key on its button and in the form, which may be open. */
 function updateHints() {
 	const mb = document.getElementById('magic-btn');
-	if (mb) mb.textContent = magicKeyDisplay(TRIGGER_CHAR);
+	if (mb) {
+		const name = _t('editor.hotstrings.add_magic_key').replace('{key}', () =>
+			magicKeyDisplay(TRIGGER_CHAR)
+		);
+		mb.textContent = magicKeyDisplay(TRIGGER_CHAR);
+		mb.setAttribute('aria-label', name);
+		mb.title = name;
+	}
 	updateAutoDesc();
-}
-
-function updateCompactBtn() {
-	const b = document.getElementById('compact-btn');
-	if (b)
-		b.textContent = compactView
-			? _t('editor.hotstrings.btn_view_expanded')
-			: _t('editor.hotstrings.btn_view_compact');
-}
-
-function toggleCompact() {
-	compactView = !compactView;
-	updateCompactBtn();
-	render();
-	toLua('save_pref', { key: 'compact_view', value: compactView });
 }
 
 function checkPh() {
@@ -988,7 +993,7 @@ function dispTrig(s) {
 
 function dispOutput(s, template) {
 	if (!s) return '';
-	const display = toShown(s);
+	const display = VIEWS.shorten(toShown(s));
 	// A template shows as the text it is: its braces are not command chips.
 	if (template) return SPACE_MARKS.html(escapeHtml(display));
 	const tokens = /\{([^}]+)\}/g;
@@ -1002,10 +1007,7 @@ function dispOutput(s, template) {
 		last = tokens.lastIndex;
 	}
 	out += SPACE_MARKS.html(escapeHtml(display.slice(last)));
-	if (!compactView) {
-		out = out.replace(/<kbd class="tc" data-tok="Enter">Enter<\/kbd>/g, '<br>');
-	}
-	return out;
+	return out.replace(/<kbd class="tc" data-tok="Enter">Enter<\/kbd>/g, '<br>');
 }
 
 let _rowMouseDownX = 0,
@@ -1051,7 +1053,7 @@ function handleRowClick(e, si, ei) {
 		}
 		target = target.parentElement;
 	}
-	showEditEntry(si, ei, field);
+	SIDE_FORM.leave(() => showEditEntry(si, ei, field));
 }
 
 /**
@@ -1216,20 +1218,18 @@ function render(first = Infinity) {
 				'{name}',
 				() => s.description || s.name
 			);
-			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
+			html += `<button type="button" class="drag-handle icon icon-grip" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown"></button>`;
 		}
-		const remove = escapeHtml(_t('common.delete'));
-		const exportLabel = escapeHtml(_t('editor.hotstrings.export'));
+		const more = escapeHtml(_t('editor.hotstrings.more_actions'));
 		html +=
-			`<button type="button" class="caret${open}" aria-expanded="${exp}" aria-label="${secName}" onclick="togSec(${si})">▶</button>` +
+			`<button type="button" class="caret${open} icon icon-forward" aria-expanded="${exp}" aria-label="${secName}" onclick="togSec(${si})"></button>` +
 			`<h2 class="sec-heading"><button type="button" class="sec-title" title="${escapeHtml(_t('editor.hotstrings.click_to_edit'))}" onmousedown="onRowMouseDown(event)" onclick="handleSecTitleClick(event,${si})">${secName}</button></h2>` +
-			`<small class="sec-cnt">(${searching ? idx.length : cnt})</small>` +
-			`<button type="button" class="sec-export btn btn-sm btn-s" aria-label="${exportLabel} ${secName}" onclick="LIBRARY_EXPORT.section(${si})" onmousedown="event.stopPropagation()">${exportLabel}</button>` +
-			`<button type="button" class="sec-del" aria-label="${remove} ${secName}" title="${remove}" onclick="delSec(${si})" onmousedown="event.stopPropagation()">✕</button>`;
+			`<small class="sec-cnt">${searching ? idx.length : cnt}</small>` +
+			`<button type="button" class="sec-more icon-btn icon icon-more" aria-haspopup="dialog" aria-expanded="false" aria-label="${more} : ${secName}" title="${more}" onclick="MENUS.section(event,${si})"></button>`;
 		html += '</header>';
 
 		if (exp) {
-			html += '<ul class="entries ' + (compactView ? 'compact' : 'expanded') + '">';
+			html += '<ul class="entries">';
 			const now = Math.max(0, first - drawn);
 			html += idx
 				.slice(0, now)
@@ -1242,16 +1242,14 @@ function render(first = Infinity) {
 			// a section the user is only browsing through search results.
 			if (!searching)
 				html +=
-					'<button class="btn-add" onclick="showAddEntry(' +
-					si +
-					')">' +
-					(_t('editor.hotstrings.btn_add_entry') || '＋ Add a hotstring') +
-					'</button>';
+					`<button type="button" class="btn-add icon icon-add" onclick="SIDE_FORM.add(${si})">` +
+					`${escapeHtml(_t('editor.hotstrings.btn_add_entry') || 'Add a hotstring')}</button>`;
 		}
 		html += '</li>';
 	});
 
 	TRIGGER_INSIGHT.afterRender(shownRows, totalRows);
+	SIDE_FORM.follow();
 	if (narrowed && shownSections === 0) {
 		cont.innerHTML = '';
 		if (noRes) noRes.style.display = 'block';
@@ -1259,6 +1257,7 @@ function render(first = Infinity) {
 	}
 
 	cont.innerHTML = html;
+	SIDE_FORM.mark();
 	if (left.length) drawRowsLeft(left, drawing);
 
 	// Drag-to-reorder is only wired in the unfiltered view (handles aren't rendered
@@ -1520,6 +1519,7 @@ function showAddEntry(si, fromClipboard = true) {
 	EDITOR_STORE.showVersions(null);
 	EDITOR_STORE.formOpened();
 	openModal('entry-modal');
+	SIDE_FORM.opened();
 	if (fromClipboard) CLIPBOARD_PREFILL.request();
 	focusUnlessMoved(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
@@ -1539,13 +1539,9 @@ function showEditEntry(si, ei, focusField) {
 	EDITOR_STORE.formOpened();
 	PLACES.visit(si, ei);
 	openModal('entry-modal');
+	SIDE_FORM.opened();
 
 	focusUnlessMoved(() => focusEntryField(focusField), FOCUS_DELAY_MS);
-}
-
-function delEntryStop(e, si, ei) {
-	e.stopPropagation();
-	delEntry(si, ei);
 }
 
 /**
@@ -1752,7 +1748,6 @@ window.initData = function (d) {
 	D = d;
 	TRIGGER_CHAR = d.trigger_char || '★';
 	STAR = d.star || '★';
-	compactView = !!d.compact_view;
 	autoClose = !!d.auto_close;
 	defaultSec = d.default_section || null;
 	openMode = d.open_mode || 'menu';
@@ -1761,7 +1756,8 @@ window.initData = function (d) {
 	buildCmdGrid();
 	fillActionSelect();
 	updateHints();
-	updateCompactBtn();
+	VIEWS.build();
+	VIEWS.take(d);
 
 	document.getElementById('loading').style.display = 'none';
 	document.getElementById('app').style.display = 'flex';
@@ -1804,20 +1800,21 @@ function openIntent(intent) {
 		for (let si = 0; si < D.sections.length; si += 1) {
 			const ei = D.sections[si].entries.findIndex((entry) => entry.trigger === intent.trigger);
 			if (ei >= 0) {
-				setTimeout(() => showEditEntry(si, ei), ADD_ENTRY_DELAY_MS);
+				setTimeout(() => SIDE_FORM.leave(() => showEditEntry(si, ei)), ADD_ENTRY_DELAY_MS);
 				return true;
 			}
 		}
 		return false;
 	}
 	if (intent.kind !== 'create' || typeof intent.output !== 'string') return false;
-	setTimeout(() => {
+	const create = () => {
 		showAddEntry(newEntrySection());
 		setTrigContent(document.getElementById('e-trig'), intent.trigger);
 		setEditorContent(document.getElementById('e-out'), intent.output, false);
 		updateHints();
 		checkPh();
-	}, ADD_ENTRY_DELAY_MS);
+	};
+	setTimeout(() => SIDE_FORM.leave(create), ADD_ENTRY_DELAY_MS);
 	return true;
 }
 
@@ -1825,11 +1822,10 @@ function openIntent(intent) {
 window.updatePreferences = function (d) {
 	if (!d) return;
 	TRIGGER_CHAR = d.trigger_char || TRIGGER_CHAR;
-	compactView = !!d.compact_view;
 	autoClose = !!d.auto_close;
 	defaultSec = d.default_section || null;
 	updateHints();
-	updateCompactBtn();
+	VIEWS.take(d);
 	render();
 };
 
@@ -1843,12 +1839,12 @@ window.updateData = function (d) {
 	}
 	D = d;
 	TRIGGER_CHAR = d.trigger_char || TRIGGER_CHAR;
-	compactView = !!d.compact_view;
 	autoClose = !!d.auto_close;
 	defaultSec = d.default_section || null;
 	setDefaultPrio(d.default_priority);
 
 	updateHints();
+	VIEWS.take(d);
 	render();
 };
 
@@ -2255,14 +2251,13 @@ function isFromButton(e) {
 	return e.target instanceof HTMLButtonElement;
 }
 
-document.querySelectorAll('.overlay').forEach((el) => {
-	el.addEventListener('click', (e) => {
-		if (e.target !== el) return;
-		// A click beside the confirmation cancels it: a dismissed question must
-		// not leave its action pending.
-		if (el.id === 'confirm-modal') cancelConfirm();
-		else closeModal(el.id);
-	});
+// A click beside a dialog closes it; the form beside the list is no dialog.
+document.addEventListener('click', ({ target }) => {
+	if (!target.classList.contains('overlay') || SIDE_FORM.holds(target.id)) return;
+	// A click beside the confirmation cancels it: a dismissed question must
+	// not leave its action pending.
+	if (target.id === 'confirm-modal') cancelConfirm();
+	else closeModal(target.id);
 });
 
 document.getElementById('msg-modal').addEventListener('keydown', (e) => {
@@ -2334,7 +2329,7 @@ document.getElementById('sec-modal').addEventListener('keydown', (e) => {
 document.getElementById('entry-modal').addEventListener('keydown', (e) => {
 	if (imeComposing || e.isComposing || e.keyCode === 229) return;
 	// An Escape the replacement field used to close its suggestions stops there.
-	if (e.key === 'Escape' && !e.defaultPrevented) closeModal('entry-modal');
+	if (e.key === 'Escape' && !e.defaultPrevented) SIDE_FORM.leave(() => closeModal('entry-modal'));
 });
 
 document.getElementById('sec-id').addEventListener('input', function () {
@@ -2687,6 +2682,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIBRARY_BACKUP.wire();
 	EDITOR_STORE.wire();
 	PLACES.wire();
+	VIEWS.wire();
+	MENUS.wire();
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

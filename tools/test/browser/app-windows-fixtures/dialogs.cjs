@@ -15,14 +15,8 @@
 const assert = require('node:assert/strict');
 // The application's folder names (manifest/products.json via app_dirs).
 const { folderName } = require('../../lib/app-dirs.cjs');
+const { stringsLoaded } = require('../../lib/app-window-host.cjs');
 const APP_FOLDER = folderName('windows');
-
-/** Waits until the page's locale strings have landed, as a host's late calls do. */
-function stringsLoaded(page) {
-	return page.waitForFunction(
-		() => window._i18n_strings && Object.keys(window._i18n_strings).length > 100
-	);
-}
 
 /** A model download half way through, as models_manager pushes it. */
 async function downloading(page) {

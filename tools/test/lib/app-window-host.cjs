@@ -153,4 +153,18 @@ function bindHostGlobals(globals, targets) {
 	return targets;
 }
 
-module.exports = { APP_SERVE_ROOT, APP_FOLDER, serveStatic, installFakeHost, bindHostGlobals };
+/** Waits until the page's locale strings have landed, as a host's late calls do. */
+function stringsLoaded(page) {
+	return page.waitForFunction(
+		() => window._i18n_strings && Object.keys(window._i18n_strings).length > 100
+	);
+}
+
+module.exports = {
+	stringsLoaded,
+	APP_SERVE_ROOT,
+	APP_FOLDER,
+	serveStatic,
+	installFakeHost,
+	bindHostGlobals
+};

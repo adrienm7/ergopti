@@ -56,7 +56,8 @@ function fill([sections, entries]) {
 	window.initData({
 		trigger_char: '★',
 		star: '★',
-		compact_view: false,
+		view: '',
+		side_form: true,
 		auto_close: false,
 		default_priority: 50,
 		open_mode: 'menu',
@@ -78,7 +79,7 @@ function fill([sections, entries]) {
 function allRowsDrawn() {
 	return [...document.querySelectorAll('.sec-card')].every((card) => {
 		const list = card.querySelector('.entries');
-		const announced = Number(card.querySelector('.sec-cnt').textContent.slice(1, -1));
+		const announced = Number(card.querySelector('.sec-cnt').textContent);
 		return !list || list.children.length === announced;
 	});
 }
@@ -113,7 +114,7 @@ async function exerciseKeys(page, name) {
 				() => {
 					const view = document.getElementById('content');
 					const cards = [...document.querySelectorAll('.sec-card')];
-					const count = (card) => Number(card.querySelector('.sec-cnt').textContent.slice(1, -1));
+					const count = (card) => Number(card.querySelector('.sec-cnt').textContent);
 					window.__drawn = {
 						rows: document.querySelectorAll('.entry-row').length,
 						announced: cards

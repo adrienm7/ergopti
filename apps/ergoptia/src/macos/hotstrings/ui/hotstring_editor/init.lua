@@ -30,6 +30,7 @@ local FileSystem    = require("core.fs.adapters.file_system")
 local DeferredWork  = require("core.timing.engine.deferred_work")
 local ActionEntry   = require("hotstrings.engine.matcher.action_entry")
 local SaveValidation = require("hotstrings.ui.hotstring_editor.save_validation")
+local PagePreferences = require("hotstrings.ui.hotstring_editor.page_preferences")
 local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
 local Clipboard     = require("clipboard.adapters.clipboard")
 local FilePanel     = require("core.ui.adapters.file_panel")
@@ -163,12 +164,7 @@ local function publish_focus(focused)
 end
 
 -- UI Preferences
-local _prefs = {
-	trigger_char    = STAR_CANONICAL,
-	compact_view    = false,
-	auto_close      = false,
-	default_section = nil,
-}
+local _prefs = PagePreferences.new(STAR_CANONICAL)
 
 
 
@@ -362,7 +358,8 @@ local function load_js_data(open_mode)
 		sections         = sections,
 		trigger_char     = _prefs.trigger_char,
 		star             = STAR_CANONICAL,
-		compact_view     = _prefs.compact_view,
+		view             = _prefs.view,
+		side_form        = _prefs.side_form,
 		auto_close       = _prefs.auto_close,
 		default_section  = _prefs.default_section,
 		default_priority = default_priority,
@@ -455,7 +452,8 @@ local function push_update_to_webview()
 	if not owner_is_current(owner) or not webview then return end
 	submit_data(owner, webview, "updatePreferences", {
 		trigger_char = _prefs.trigger_char,
-		compact_view = _prefs.compact_view,
+		view = _prefs.view,
+		side_form = _prefs.side_form,
 		auto_close = _prefs.auto_close,
 		default_section = _prefs.default_section,
 	})
@@ -564,12 +562,7 @@ local function handle_message(msg, owner)
 
 	if action == "save_pref" then
 		if type(data) ~= "table" then return false end
-		local key, value = data.key, data.value
-		if (key == "compact_view" or key == "auto_close") and type(value) == "boolean" then
-			_prefs[key] = value
-		elseif key == "default_section" and (value == nil or type(value) == "string") then
-			_prefs.default_section = value
-		else
+		if not PagePreferences.take(_prefs, data.key, data.value) then
 			Logger.warn(LOG, "Hotstring editor preference message was malformed; no change applied.")
 			return false
 		end
@@ -885,15 +878,20 @@ function M.set_close_on_add(bool)
 	push_update_to_webview()
 end
 
+--- Sets how the page draws its list, and whether its form stands beside it.
+--- @param view string The display's name.
+--- @param side_form boolean True for the form beside the list.
+function M.set_display(view, side_form)
+	_prefs.view = type(view) == "string" and view or ""
+	_prefs.side_form = side_form ~= false
+	push_update_to_webview()
+end
+
 --- Batch sets the UI preferences.
---- @param prefs table A table containing compact_view, auto_close, and default_section.
+--- @param prefs table A table containing view, side_form, auto_close, and default_section.
 function M.set_ui_prefs(prefs)
 	if type(prefs) ~= "table" then return end
-	if type(prefs.compact_view) == "boolean" then _prefs.compact_view    = prefs.compact_view    end
-	if type(prefs.auto_close)   == "boolean" then _prefs.auto_close      = prefs.auto_close      end
-	if type(prefs.default_section) == "string" or prefs.default_section == nil then 
-		_prefs.default_section = prefs.default_section 
-	end
+	for _, key in ipairs(PagePreferences.KEYS) do PagePreferences.take(_prefs, key, prefs[key]) end
 end
 
 return M

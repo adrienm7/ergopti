@@ -167,14 +167,15 @@ end)
 -- =================================================
 
 helpers.describe("menu state sync: editor", function()
-	helpers.it("sends the editor its three options", function()
+	helpers.it("sends the editor its options", function()
 		Fixture.with_state(function(f)
-			local methods = { "set_trigger_char", "set_default_section", "set_close_on_add" }
+			local methods = { "set_trigger_char", "set_default_section", "set_close_on_add", "set_display" }
 			f.deps.hotstring_editor = f.owner("hotstring_editor", methods)
 			f.state.trigger_char, f.state.custom_default_section, f.state.custom_close_on_add = "*", "mine", false
+			f.state.custom_editor_view, f.state.custom_editor_side_form = "text", false
 			helpers.assert_eq(f.sync(), true)
 			helpers.assert_eq(f.lines(), { "hotstring_editor.set_trigger_char *", "hotstring_editor.set_default_section mine",
-				"hotstring_editor.set_close_on_add false" })
+				"hotstring_editor.set_close_on_add false", "hotstring_editor.set_display text false" })
 			local expected = {}
 			for index, method in ipairs(methods) do
 				f.answers["hotstring_editor." .. method] = { raises = "boom" }

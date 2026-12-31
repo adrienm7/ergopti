@@ -56,13 +56,10 @@ function step(page, label, apply) {
 
 {
 	const page = openEditor();
-	const order = page.byId('hdr').children.map((child) => child.className || child.id);
-	const group = order.indexOf('hs-history');
-	assert.ok(group > 0);
-	assert.equal(page.byId('hdr').children[group + 1].id, 'compact-btn');
+	assert.equal(page.byId('more-menu').children[0].className, 'hs-history', 'first in the menu');
 	for (const which of ['undo', 'redo']) {
 		const button = page.byId('hs-' + which);
-		for (const wanted of ['hs-history-button', 'btn', 'btn-sm', 'btn-s'])
+		for (const wanted of ['hs-history-button', 'menu-item'])
 			assert.ok(button.classList.contains(wanted), wanted);
 		assert.equal(off(page, which), true, 'nothing to take back yet');
 	}

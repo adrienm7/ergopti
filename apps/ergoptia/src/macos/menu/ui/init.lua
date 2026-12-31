@@ -975,7 +975,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 	
 	if type(llm_handler) == "table" and type(llm_handler.check_startup) == "function" then pcall(llm_handler.check_startup) end
-	if type(hotstring_editor.set_update_menu) == "function" then pcall(hotstring_editor.set_update_menu, function() if type(updateMenu) == "function" then updateMenu() end end) end
+	require("hotstrings.ui.menu.editor_choices").connect(hotstring_editor, state, save_prefs, function() if type(updateMenu) == "function" then updateMenu() end end)
 
 	-- Honour the live pause state once KE's first deploy/prime has settled. The
 	-- callback runs four seconds after this code, so capturing the boot-time

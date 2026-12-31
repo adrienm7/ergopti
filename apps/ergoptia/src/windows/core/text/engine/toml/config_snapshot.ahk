@@ -476,7 +476,8 @@ TomlConfigStaticForeignOwnershipRegistry() {
 		"gestures", Map(
 			"auto_configure_on_next_start", "Gestures"),
 		"personal_editor", Map(
-			"compact_view", "PersonalEditor",
+			"view", "PersonalEditor",
+			"side_form", "PersonalEditor",
 			"close_on_add", "PersonalEditor",
 			"default_section", "PersonalEditor"),
 		"llm", Map(

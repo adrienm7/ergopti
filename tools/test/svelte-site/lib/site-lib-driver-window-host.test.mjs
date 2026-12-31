@@ -88,8 +88,7 @@ const PEOPLE = {
 		labels: ['First name', 'Last name', 'Email', 'Phone', 'Address', 'IBAN']
 	}
 };
-const PHONE = '+33 6 12 34 56 78';
-const ADDRESS = '15 rue Lafayette, 75009 Paris';
+const [PHONE, ADDRESS] = ['+33 6 12 34 56 78', '15 rue Lafayette, 75009 Paris'];
 const IBAN = 'FR76 1234 5678 9012 3456 789';
 
 /** The editor's demo rows of a locale. */
@@ -99,7 +98,8 @@ function editorData(locale) {
 		platform: 'windows',
 		trigger_char: '★',
 		star: '★',
-		compact_view: false,
+		view: '',
+		side_form: true,
 		auto_close: false,
 		open_mode: 'menu',
 		sections: [

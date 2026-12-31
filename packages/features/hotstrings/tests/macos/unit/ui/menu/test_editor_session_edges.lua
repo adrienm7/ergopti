@@ -178,11 +178,11 @@ helpers.describe("hotstring editor session: before and outside a window", functi
 
 	helpers.it("ignores preferences that are not a table", function()
 		Window.with_factory(function(w)
-			w.editor.set_ui_prefs({ compact_view = true })
+			w.editor.set_ui_prefs({ view = "text" })
 			w.editor.set_ui_prefs(nil)
 			w.editor.set_ui_prefs("compact")
 			helpers.assert_true(w.editor.open())
-			helpers.assert_eq(w.ready().compact_view, true)
+			helpers.assert_eq(w.ready().view, "text")
 		end)
 	end)
 end)

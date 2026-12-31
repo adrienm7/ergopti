@@ -196,8 +196,7 @@ var PLACES = (function () {
 
 	/** Handles the browser's own Back and Forward chords. */
 	function onKey(event) {
-		if (document.querySelector('.overlay.on') || event.target.closest('input, textarea, select'))
-			return;
+		if (openModals.length || event.target.closest('input, textarea, select')) return;
 		// The modifiers held, and no other, then the key.
 		const held = ['ctrlKey', 'altKey', 'metaKey', 'shiftKey'].filter((name) => event[name]);
 		const step = STEPS[[...held, event.key].join(' ')];

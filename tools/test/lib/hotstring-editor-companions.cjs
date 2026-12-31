@@ -46,6 +46,10 @@ function companions() {
  * @param {object} context - A vm context.
  */
 function loadCompanions(context) {
+	// A window of the usual, narrow size: the form is over the list.
+	context.ResizeObserver ??= class {
+		observe() {}
+	};
 	companions().forEach((file) =>
 		vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file })
 	);

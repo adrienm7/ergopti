@@ -43,7 +43,8 @@ async function openLibrary(openEditor) {
 			window.initData({
 				trigger_char: '★',
 				star: '★',
-				compact_view: false,
+				view: '',
+				side_form: true,
 				auto_close: false,
 				default_priority: 50,
 				open_mode: 'menu',

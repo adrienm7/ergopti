@@ -17,7 +17,7 @@ const { openPage, payload, strings } = require('./lib/mutation-editor-page.cjs')
 
 const NAME = '<img src="x" onerror="x()"> & co';
 const p = openPage().open(payload([{ name: 'one', description: NAME, entries: [] }]));
-p.click(p.$('.sec-del'), 0);
+p.choose(p.$('.sec-more'), 'delete');
 
 assert.equal(p.byId('confirm-text').querySelectorAll('img').length, 0, 'no element from a name');
 assert.equal(

@@ -54,7 +54,7 @@ const fillNew = (p, trigger, output) => {
 	assert.equal(p.sent('save').length, 1);
 	assert.deepEqual(library(p), [['b', 'c', 'd'], ['n1']]);
 	assert.deepEqual(rows(p), ['b', 'c', 'd', 'n1']);
-	assert.deepEqual(counts(p), ['(3)', '(1)']);
+	assert.deepEqual(counts(p), ['3', '1']);
 	assert.equal(p.sent('close').length, 0);
 }
 // A section without a description is named by its identifier.
@@ -326,10 +326,10 @@ for (const [alternative, mine, other] of [
 	assert.equal(p.byId('confirm-ok').textContent, 'Redefine');
 	cancel(p);
 	button(p, "closeModal('entry-modal')");
-	p.click(p.$('.e-del'), 0);
+	p.choose(p.$('.e-more'), 'delete');
 	assert.equal(p.byId('confirm-text').textContent, 'Delete « <b>$& »?');
 	cancel(p);
-	p.click(p.$('.sec-del'), 0);
+	p.choose(p.$('.sec-more'), 'delete');
 	assert.equal(p.byId('confirm-text').textContent, 'Delete « <i>A</i> » and all its hotstrings?');
 }
 
@@ -338,7 +338,7 @@ for (const [alternative, mine, other] of [
 	const p = page([{ name: 'a', entries: [entry('a★', '1'), entry('z', '2')], _exp: true }], {
 		trigger_char: '<'
 	});
-	const bin = () => p.click(p.$$('.e-del')[0], 0);
+	const bin = () => p.choose(p.$$('.e-more')[0], 'delete');
 	bin();
 	assert.equal(isOpen(p, 'confirm-modal'), true);
 	assert.equal(isOpen(p, 'entry-modal'), false, 'the click stays on the button');

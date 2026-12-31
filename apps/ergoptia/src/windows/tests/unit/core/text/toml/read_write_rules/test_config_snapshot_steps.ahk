@@ -214,7 +214,7 @@ _ConfigSnapshot_Same() {
 		"same as (a:[2])", " (a:[2]) |",
 		"made twice", "1000100 |",
 		"readers counted", "{a=3,b=2}{} | |",
-		"foreign settings", "{category_enabled={autocorrection='FeatureState',distances_reduction='FeatureState',magic_key='FeatureState',rolls='FeatureState',sfbs_reduction='FeatureState'},gestures={auto_configure_on_next_start='Gestures'},hotstrings={terminator_consume='TerminatorRecords',terminator_states='TerminatorRecords',terminators='TerminatorRecords'},llm={api_entry_id='LLMMenu',ollama_port='LLMMenu'},llm.navigation={nav_modifiers='LLMMenu'},llm.trigger={disabled_apps='LLMMenu'},personal_editor={close_on_add='PersonalEditor',compact_view='PersonalEditor',default_section='PersonalEditor'}} | |",
+		"foreign settings", "{category_enabled={autocorrection='FeatureState',distances_reduction='FeatureState',magic_key='FeatureState',rolls='FeatureState',sfbs_reduction='FeatureState'},gestures={auto_configure_on_next_start='Gestures'},hotstrings={terminator_consume='TerminatorRecords',terminator_states='TerminatorRecords',terminators='TerminatorRecords'},llm={api_entry_id='LLMMenu',ollama_port='LLMMenu'},llm.navigation={nav_modifiers='LLMMenu'},llm.trigger={disabled_apps='LLMMenu'},personal_editor={close_on_add='PersonalEditor',default_section='PersonalEditor',side_form='PersonalEditor',view='PersonalEditor'}} | |",
 		"read again after a refusal under another spelling", "0 | cached text | " . P.Unadmitted . " " . P.Whole,
 		"two values for one place", "refused Configuration paths alias one native cache slot | |"]
 }

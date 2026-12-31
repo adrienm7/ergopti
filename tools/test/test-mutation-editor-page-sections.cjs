@@ -27,7 +27,7 @@ const ok = (p) => p.click('confirm-ok', 0);
 const cancel = (p) => p.click('confirm-cancel', 0);
 const order = (p) => p.sent('save').at(-1).sections_order;
 const titles = (p) => p.$$('.sec-title').map((b) => b.textContent);
-const addSection = (p) => p.click(p.$('#hdr button[onclick="showAddSec()"]'));
+const addSection = (p) => p.click(p.$('#more-menu button[onclick="showAddSec()"]'));
 const saveSection = (p) => p.click(p.$('#sec-modal button[onclick="saveSec()"]'));
 
 // A new section: an empty form, the identifier first.
@@ -186,25 +186,24 @@ const saveSection = (p) => p.click(p.$('#sec-modal button[onclick="saveSec()"]')
 // Deleting a section asks first.
 {
 	const p = page();
-	p.click(p.$$('.sec-del')[1], 0);
+	p.choose(p.$$('.sec-more')[1], 'delete');
 	assert.equal(
 		p.byId('confirm-text').textContent,
 		said('confirm_del_section').replace('%s', 'Beta')
 	);
 	cancel(p);
 	assert.equal(p.sent('save').length, 0);
-	p.click(p.$$('.sec-del')[2], 0);
+	p.choose(p.$$('.sec-more')[2], 'delete');
 	assert.equal(p.byId('confirm-text').textContent, said('confirm_del_section').replace('%s', 'c'));
 	ok(p);
 	assert.deepEqual(order(p), ['a', 'b']);
 }
-// The delete button does not start a drag.
+// Its « … » opens no form: the click stays on the button.
 {
 	const p = page();
-	for (const selector of ['.sec-del', '.sec-export']) {
-		const event = p.fire(p.$(selector), 'mousedown', {});
-		assert.equal(event.stopped, true, selector);
-	}
+	p.click(p.$('.sec-more'), 0);
+	assert.equal(p.byId('row-menu').hidden, false);
+	assert.equal(isOpen(p, 'sec-modal'), false);
 }
 
 // The Up and Down arrows of a handle move its section and say where it went.

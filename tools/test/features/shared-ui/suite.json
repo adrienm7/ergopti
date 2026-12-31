@@ -1882,6 +1882,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-personal-file.cjs"],
 			"repro": "npm run test:hotstring-personal-file"
+		},
+		{
+			"id": "hotstring-editor-look",
+			"ordinal": 1507,
+			"name": "the personal hotstring editor's displays, menus and form beside the list: one markup, the choice kept by the host, a question before a change is lost",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-editor-look.cjs"],
+			"repro": "npm run test:hotstring-editor-look"
 		}
 	]
 }

@@ -141,6 +141,7 @@ async function checkPlaces(page, label) {
 	await visit('cl');
 	await page.click('#search-clear');
 	await visit('fn');
+	await page.click('#more-btn');
 	await back.click();
 	assert.equal(await focused(), 'cl★', `${label}: Back focuses the row`);
 	assert.equal(await page.inputValue('#search-input'), 'console', 'with the search it had');

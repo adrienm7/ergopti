@@ -175,6 +175,8 @@ local KEY_MAP = {
 	-- Editor sub-section (scalars only; tables go through NESTED_KEY_MAP)
 	custom_close_on_add                  = { sec = "hotstrings", path = "editor", key = "close_on_add"   },
 	custom_default_section               = { sec = "hotstrings", path = "editor", key = "default_section" },
+	custom_editor_view                   = { sec = "hotstrings", path = "editor", key = "view"           },
+	custom_editor_side_form              = { sec = "hotstrings", path = "editor", key = "side_form"      },
 
 	-- ── Metrics (formerly Keystats) ───────────────────────────────────────
 	[MetricsState.ENABLED]                    = { sec = "metrics", key = "enabled"                       },

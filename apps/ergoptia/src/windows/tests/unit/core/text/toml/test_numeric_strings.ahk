@@ -19,7 +19,7 @@ for Value in ["0", "1", "001", "1.25", "1e3", ""]
 
 _TNS_WholeFileRoundtrip(BuildOnly) {
 	Path := _CTU_NewPath()
-	Original := '[personal_editor]`ndefault_section = "001"`ncompact_view = "0"`n'
+	Original := '[personal_editor]`ndefault_section = "001"`nview = "0"`n'
 	Updates := [{ Section: "personal_editor", Key: "close_on_add", Value: "1" }]
 	try {
 		AssertTrue(FSWrite(Path, Original))
@@ -33,7 +33,7 @@ _TNS_WholeFileRoundtrip(BuildOnly) {
 			AssertTrue(TOML_BatchWrite(Path, Updates))
 		}
 		Parsed := TOML_ParseFreshFile(Path)["personal_editor"]
-		for Key, Expected in Map("default_section", "001", "compact_view", "0", "close_on_add", "1") {
+		for Key, Expected in Map("default_section", "001", "view", "0", "close_on_add", "1") {
 			AssertTrue(Parsed[Key] is String, Key . " must remain text after an unrelated write")
 			AssertEqual(Expected, Parsed[Key])
 		}

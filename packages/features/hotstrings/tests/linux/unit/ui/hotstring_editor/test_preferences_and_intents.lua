@@ -14,13 +14,13 @@ helpers.describe("hotstring editor preferences", function()
 	helpers.it("answers the declared defaults for unset or mistyped values", function()
 		World.with(function(w)
 			helpers.assert_eq(w.bridge.bridge_name, "hsEditor")
-			helpers.assert_eq(w.bridge.get_pref("compact_view"), false)
+			helpers.assert_eq(w.bridge.get_pref("side_form"), true)
 			helpers.assert_eq(w.bridge.get_pref("auto_close"), false)
 			helpers.assert_eq(w.bridge.get_pref("default_section"), "")
-			w.stored["hotstring_editor.compact_view"] = "false"
-			helpers.assert_eq(w.bridge.get_pref("compact_view"), false, "a text is not a switch")
-			w.stored["hotstring_editor.compact_view"] = true
-			helpers.assert_eq(w.bridge.get_pref("compact_view"), true)
+			w.stored["hotstring_editor.side_form"] = "false"
+			helpers.assert_eq(w.bridge.get_pref("side_form"), true, "a text is not a switch")
+			w.stored["hotstring_editor.side_form"] = false
+			helpers.assert_eq(w.bridge.get_pref("side_form"), false)
 		end)
 	end)
 
@@ -52,9 +52,9 @@ helpers.describe("hotstring editor preferences", function()
 
 	helpers.it("saves only declared preferences sent by the page", function()
 		World.with(function(w)
-			helpers.assert_eq(w.send("save_pref", { key = "compact_view", value = true }), { saved = true })
-			helpers.assert_eq(w.stored["hotstring_editor.compact_view"], true)
-			helpers.assert_eq(w.send("save_pref", { key = "compact_view", value = 1 }), { saved = false })
+			helpers.assert_eq(w.send("save_pref", { key = "view", value = "text" }), { saved = true })
+			helpers.assert_eq(w.stored["hotstring_editor.view"], "text")
+			helpers.assert_eq(w.send("save_pref", { key = "view", value = 1 }), { saved = false })
 			helpers.assert_eq(w.send("save_pref", { key = "evil", value = true }), { saved = false })
 			helpers.assert_true(w.logged("warn bridge.hsEditor Refusing unknown editor preference 'evil'."))
 			helpers.assert_eq(w.stored["hotstring_editor.evil"], nil)

@@ -47,7 +47,8 @@ function editor(sections, defaultSection) {
 		setTrigContent = function (el, text) { calls.push(['trigger', el.id, text]); };
 		setEditorContent = function (el, text, plain) { calls.push(['output', el.id, text, plain]); };
 		updateHints = function () {};
-		checkPh = function () {};`,
+		checkPh = function () {};
+		SIDE_FORM = { leave: (then) => then() };`,
 		context
 	);
 	return { run: (intent) => context.openIntent(intent), calls };

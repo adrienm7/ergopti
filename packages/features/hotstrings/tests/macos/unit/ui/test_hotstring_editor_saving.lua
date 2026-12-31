@@ -313,27 +313,27 @@ end)
 helpers.describe("hotstring editor: what the page asks of the Mac (2)", function()
 	helpers.it("stores a preference the page changed and passes it on", function()
 		with_page(function(world)
-			world.send("save_pref", { key = "compact_view", value = true })
+			world.send("save_pref", { key = "view", value = "text" })
 			world.send("save_pref", { key = "auto_close", value = true })
 			world.send("save_pref", { key = "default_section", value = "main" })
 			world.state.callbacks[1]({ body = { action = "ready" } })
 			local sent = world.state.encoded
-			helpers.assert_eq({ sent.compact_view, sent.auto_close, sent.default_section }, { true, true, "main" })
+			helpers.assert_eq({ sent.view, sent.side_form, sent.auto_close, sent.default_section }, { "text", true, true, "main" })
 			world.send("save_pref", { key = "default_section" })
-			world.send("save_pref", { key = "compact_view", value = false })
+			world.send("save_pref", { key = "side_form", value = false })
 			world.state.callbacks[1]({ body = { action = "ready" } })
 			sent = world.state.encoded
-			helpers.assert_eq({ sent.compact_view, sent.auto_close }, { false, true })
+			helpers.assert_eq({ sent.view, sent.side_form, sent.auto_close }, { "text", false, true })
 			helpers.assert_eq(sent.default_section, nil)
 			helpers.assert_eq(#world.prefs, 5)
-			helpers.assert_eq(world.prefs[1], { key = "compact_view", value = true })
+			helpers.assert_eq(world.prefs[1], { key = "view", value = "text" })
 			helpers.assert_eq(world.warnings, 0)
 		end)
 	end)
 
 	helpers.it("refuses a malformed preference without changing anything", function()
 		with_page(function(world)
-			for _, data in ipairs({ "x", { key = "compact_view", value = "yes" }, { key = "auto_close" },
+			for _, data in ipairs({ "x", { key = "side_form", value = "yes" }, { key = "view", value = true }, { key = "auto_close" },
 				{ key = "default_section", value = 3 }, { key = "trigger_char", value = "x" } }) do
 				world.send("save_pref", data)
 			end
@@ -342,7 +342,7 @@ helpers.describe("hotstring editor: what the page asks of the Mac (2)", function
 			helpers.assert_eq(world.warnings, 4)
 			world.state.callbacks[1]({ body = { action = "ready" } })
 			local sent = world.state.encoded
-			helpers.assert_eq({ sent.compact_view, sent.auto_close, sent.trigger_char }, { false, false, "★" })
+			helpers.assert_eq({ sent.view, sent.side_form, sent.auto_close, sent.trigger_char }, { "", true, false, "★" })
 		end)
 	end)
 

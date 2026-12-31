@@ -106,7 +106,9 @@ function loadPage() {
 		navigator: { userAgent: 'test', platform: 'Linux', language: 'en' },
 		location: { href: 'file:///editor/index.html', search: '', hash: '' },
 		getSelection: () => null,
-		matchMedia: () => ({ matches: false, addEventListener() {} }),
+		ResizeObserver: class {
+			observe() {}
+		},
 		getComputedStyle: () => ({ getPropertyValue: () => '' }),
 		addEventListener: view.addEventListener.bind(view),
 		removeEventListener: view.removeEventListener.bind(view),

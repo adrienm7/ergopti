@@ -69,7 +69,7 @@ const addEntry = (p) => p.click(p.$$('.btn-add')[0]);
 	assert.deepEqual([open.className, folded.className], ['sec-head open', 'sec-head']);
 	assert.deepEqual(
 		p.$$('.caret').map((c) => c.className),
-		['caret open', 'caret']
+		['caret open icon icon-forward', 'caret icon icon-forward']
 	);
 	assert.equal(p.$('.drag-handle').getAttribute('title'), said('drag_handle_title'));
 	assert.equal(p.$('.btn-add').textContent, said('btn_add_entry'));
@@ -108,7 +108,7 @@ const addEntry = (p) => p.click(p.$$('.btn-add')[0]);
 // Deleting one entry asks by its trigger.
 {
 	const p = page();
-	p.click(p.$('.e-del'), 0);
+	p.choose(p.$('.e-more'), 'delete');
 	assert.equal(p.text('confirm-text'), said('confirm_del_entry').replace('%s', 'b'));
 }
 

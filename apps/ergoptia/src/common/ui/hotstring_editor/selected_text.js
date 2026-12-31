@@ -67,8 +67,9 @@ var SELECTED_TEXT = (function () {
 	 */
 	function formIsFree() {
 		return (
-			openModals.length === 1 &&
-			openModals[0].id === 'entry-modal' &&
+			(openModals.length ? openModals.length === 1 && openModals[0].id : SIDE_FORM.ID) ===
+				SIDE_FORM.ID &&
+			SIDE_FORM.isOpen() &&
 			edEntry.ei === null &&
 			serializeTrigEditor(document.getElementById('e-trig')) === '' &&
 			!isTemplateMode() &&
@@ -102,12 +103,12 @@ var SELECTED_TEXT = (function () {
 	 * @returns {boolean} Whether the opening is settled: false for a word no form took.
 	 */
 	function receive(intent) {
-		if (D.sections.length && !openModals.length)
+		if (D.sections.length && formIsFree()) fillForm(intent);
+		else if (D.sections.length && !openModals.length && !SIDE_FORM.isChanged())
 			setTimeout(() => {
 				showAddEntry(newEntrySection(), false);
 				fillForm(intent);
 			}, ADD_ENTRY_DELAY_MS);
-		else if (D.sections.length && formIsFree()) fillForm(intent);
 		else if (intent.source !== 'selection') return false;
 		else keepAside(intent);
 		return true;

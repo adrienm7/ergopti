@@ -151,6 +151,9 @@ function globals(document, time, sent, extra) {
 			setItem: (key, value) => stored.set(key, String(value))
 		},
 		getSelection: () => selection,
+		ResizeObserver: class {
+			observe() {}
+		},
 		addEventListener: win.addEventListener.bind(win),
 		removeEventListener: win.removeEventListener.bind(win),
 		location: { href: 'file:///editor/index.html' },

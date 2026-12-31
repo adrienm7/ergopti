@@ -112,7 +112,7 @@ const newForm = (p) => {
 {
 	const p = page();
 	const dialog = p.$('[role="alertdialog"][aria-describedby="confirm-text"]');
-	p.click(p.$('.sec-del'));
+	p.choose(p.$('.sec-more'), 'delete');
 	assert.equal(dialog.getAttribute('aria-labelledby'), null);
 	p.click('confirm-cancel');
 	newForm(p);

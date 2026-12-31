@@ -55,20 +55,22 @@ const shown = (p, id) => p.byId(id).classList.contains('on');
 	assert.equal(Boolean(p.byId('app').inert), false, 'one close gives the page back');
 }
 
-// The view button names the other view and follows each click.
+// Every display has its choice, with its name, and only one is taken.
 {
 	const p = open();
-	const label = () => p.text('compact-btn');
-	const compact = p.strings['editor.hotstrings.btn_view_compact'];
-	const expanded = p.strings['editor.hotstrings.btn_view_expanded'];
-	const first = label();
-	assert.ok(first === compact || first === expanded, first);
-	const other = first === compact ? expanded : compact;
-	p.click('compact-btn');
-	assert.equal(label(), other);
-	assert.equal(Boolean(p.$('ul.entries.compact')), other === expanded);
-	p.click('compact-btn');
-	assert.equal(label(), first);
+	const choices = p.$$('input[name="view"]');
+	assert.deepEqual(
+		choices.map((choice) => choice.parentNode.textContent),
+		['list', 'text', 'compact', 'full'].map((name) => p.strings['editor.hotstrings.view_' + name])
+	);
+	for (const choice of [...choices, choices[0]]) {
+		p.click(choice);
+		assert.equal(p.doc.body.dataset.view, choice.value);
+		assert.deepEqual(
+			choices.filter((each) => each.checked).map((each) => each.value),
+			[choice.value]
+		);
+	}
 }
 
 // Editing a hotstring hides the placeholder; the next new form shows it again

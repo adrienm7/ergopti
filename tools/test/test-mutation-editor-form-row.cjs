@@ -31,7 +31,9 @@ function open() {
 			return `[out ${output}]`;
 		},
 		TRIGGER_INSIGHT: { badge: (entry) => `[badge ${entry.trigger}]` },
-		LIST_KEYS: { SHORTCUTS: 'Delete Enter' }
+		LIST_KEYS: { SHORTCUTS: 'Delete Enter' },
+		STAR: '★',
+		toShown: (text) => text
 	});
 	vm.runInContext(read('dom_utils.js'), context);
 	vm.runInContext(read('hotstring_editor', 'entry_row.js'), context);
@@ -44,11 +46,18 @@ function open() {
 	const tags = (entry) => context.entryTagsHtml(entry);
 	const tag = (field, key) =>
 		`<li class="tag on" data-f="${field}">&lt;editor.hotstrings.${key}&gt;</li>`;
-	assert.equal(tags({ trigger: 'a' }), '<ul class="e-tags">[badge a]</ul>');
+	const signs = (...shown) => `<ul class="e-tags">${shown.join('')}</ul>`;
+	// The usual hotstring: a whole word, which expands at once when it ends with ★.
+	assert.equal(tags({ trigger: 'a', is_word: true }), signs('[badge a]'));
+	assert.equal(tags({ trigger: 'a★', is_word: true, auto_expand: true }), signs('[badge a★]'));
+	assert.equal(
+		tags({ trigger: 'a★', is_word: true }),
+		signs(tag('cb-auto', 'tag_waits'), '[badge a★]')
+	);
 	assert.equal(
 		tags({
 			trigger: 'all',
-			is_word: true,
+			is_word: false,
 			auto_expand: true,
 			is_case_sensitive: true,
 			final_result: true,
@@ -58,7 +67,7 @@ function open() {
 			priority: 0
 		}),
 		'<ul class="e-tags">' +
-			tag('cb-word', 'tag_word') +
+			tag('cb-word', 'tag_inside') +
 			tag('cb-auto', 'tag_auto') +
 			tag('cb-case', 'tag_case') +
 			tag('cb-final', 'tag_final') +
@@ -69,31 +78,30 @@ function open() {
 			'[badge all]</ul>'
 	);
 	assert.equal(
-		tags({ trigger: 'n', template: 'yes', enabled: true, priority: '5' }),
+		tags({ trigger: 'n', is_word: true, template: 'yes', enabled: true, priority: '5' }),
 		'<ul class="e-tags">[badge n]</ul>'
-	);
-	assert.equal(
-		tags({ trigger: 'w', is_word: true }),
-		'<ul class="e-tags">' + tag('cb-word', 'tag_word') + '[badge w]</ul>'
 	);
 }
 
 // The whole row: where it is, what a click and a key do, and the names said.
 {
 	const { context, drawn } = open();
-	const row = context.entryRowHtml({ trigger: 'a"<b>', output: 'out', template: 1 }, 2, 5);
+	const row = context.entryRowHtml(
+		{ trigger: 'a"<b>', output: 'out', is_word: true, template: 1 },
+		2,
+		5
+	);
 	const edit = '&lt;editor.hotstrings.click_to_edit&gt;';
 	const select = '&lt;editor.hotstrings.select_entry&gt; a&quot;&lt;b&gt;';
-	const remove = '&lt;common.delete&gt;';
+	const more = '&lt;editor.hotstrings.more_actions&gt;';
 	assert.equal(
 		row,
 		'<li class="entry-row" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,2,5)">' +
 			`<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="2" data-ei="5" aria-label="${select}" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>` +
 			`<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" aria-keyshortcuts="Delete Enter" title="${edit}">[trig a"<b>]</button></div>` +
-			'<span class="e-arrow" aria-hidden="true">→</span>' +
 			`<div class="e-out-cell"><p class="e-out" data-f="out" title="${edit}">[out out]</p></div>` +
 			'<ul class="e-tags">[badge a"<b>]</ul>' +
-			`<button type="button" class="e-del" aria-label="${remove} a&quot;&lt;b&gt;" title="${remove}" onclick="delEntryStop(event,2,5)">✕</button>` +
+			`<button type="button" class="e-more icon-btn icon icon-more" aria-haspopup="dialog" aria-expanded="false" aria-label="${more} : a&quot;&lt;b&gt;" title="${more}" onclick="MENUS.entry(event,2,5)"></button>` +
 			'</li>'
 	);
 	assert.deepEqual(drawn, [['out', false]], 'only a template is drawn as one');

@@ -447,10 +447,6 @@
 			"reason": "brand-or-feature-name",
 			"locales": ["da", "de", "es", "fr", "nl", "no", "pl", "pt", "sv", "tr"]
 		},
-		"editor.hotstrings.btn_add_section": {
-			"reason": "loanword-or-cognate",
-			"locales": ["fr"]
-		},
 		"editor.hotstrings.cmd_escape": {
 			"reason": "keyboard-key-name",
 			"locales": [

@@ -815,7 +815,7 @@ helpers.describe("ui.bridge_handlers", function()
     end)
     helpers.it("'save_pref' stores a declared preference and refuses an unknown key", function()
       local ok = handler.on_message(
-        { action = "save_pref", data = { key = "compact_view", value = true } }, state)
+        { action = "save_pref", data = { key = "side_form", value = true } }, state)
       helpers.assert_true(ok ~= nil and ok.saved == true, "a declared preference must be stored")
 
       -- The page is the least trusted input the daemon has, and these share
@@ -829,14 +829,14 @@ helpers.describe("ui.bridge_handlers", function()
     helpers.it("(hotstring-pref-invalid) falls back for mistyped stored preferences", function()
       local previous_storage = package.loaded["core.fs.adapters.storage"]
       local previous_handler = package.loaded["hotstrings.ui.hotstring_editor.bridge"]
-      local values = { ["hotstring_editor.compact_view"] = "false",
+      local values = { ["hotstring_editor.side_form"] = "false",
         ["hotstring_editor.auto_close"] = 1, ["hotstring_editor.default_section"] = { "foreign" } }
       package.loaded["core.fs.adapters.storage"] = { get = function(key) return values[key] end }
       package.loaded["hotstrings.ui.hotstring_editor.bridge"] = nil
       local bridge = require("hotstrings.ui.hotstring_editor.bridge")
-      local observed = { bridge.get_pref("compact_view"), bridge.get_pref("auto_close"), bridge.get_pref("default_section") }
+      local observed = { bridge.get_pref("side_form"), bridge.get_pref("auto_close"), bridge.get_pref("default_section") }
       package.loaded["core.fs.adapters.storage"], package.loaded["hotstrings.ui.hotstring_editor.bridge"] = previous_storage, previous_handler
-      helpers.assert_eq(observed, { false, false, "" })
+      helpers.assert_eq(observed, { true, false, "" })
     end)
     helpers.it("'save_pref' reports a storage failure and rejects the wrong value type", function()
       local previous_storage = package.loaded["core.fs.adapters.storage"]
@@ -849,9 +849,9 @@ helpers.describe("ui.bridge_handlers", function()
       local failing = require("hotstrings.ui.hotstring_editor.bridge")
 
       local failed = failing.on_message(
-        { action = "save_pref", data = { key = "compact_view", value = true } }, state)
+        { action = "save_pref", data = { key = "side_form", value = true } }, state)
       local mistyped = failing.on_message(
-        { action = "save_pref", data = { key = "compact_view", value = "true" } }, state)
+        { action = "save_pref", data = { key = "side_form", value = "true" } }, state)
 
       package.loaded["core.fs.adapters.storage"] = previous_storage
       package.loaded["hotstrings.ui.hotstring_editor.bridge"] = previous_handler

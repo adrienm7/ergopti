@@ -45,8 +45,8 @@ const rows = (p) => p.$$('.entry-row').length;
 	assert.deepEqual(
 		others.map((node) => [node.draggable, node.getAttribute('class')]),
 		[
-			[undefined, null],
-			[undefined, null]
+			[undefined, 'app'],
+			[undefined, 'secs-container']
 		],
 		'the cleanup touches the cards only'
 	);

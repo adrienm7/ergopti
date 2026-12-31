@@ -51,7 +51,7 @@ _TCLR_ForeignOwners() {
 	_TLSB_Rows(TomlConfigForeignOwner, [
 		["s:FeatureState", "category_enabled", "autocorrection"], ["s:FeatureState", "category_enabled", "distances_reduction"], ["s:FeatureState", "category_enabled", "magic_key"],
 		["s:FeatureState", "category_enabled", "sfbs_reduction"], ["s:TerminatorRecords", "hotstrings", "terminators"], ["s:TerminatorRecords", "hotstrings", "terminator_states"],
-		["s:TerminatorRecords", "hotstrings", "terminator_consume"], ["s:PersonalEditor", "personal_editor", "compact_view"], ["s:PersonalEditor", "personal_editor", "close_on_add"],
+		["s:TerminatorRecords", "hotstrings", "terminator_consume"], ["s:PersonalEditor", "personal_editor", "view"], ["s:PersonalEditor", "personal_editor", "close_on_add"],
 		["s:PersonalEditor", "personal_editor", "default_section"], ["s:LLMMenu", "llm", "api_entry_id"], ["s:LLMMenu", "llm", "ollama_port"],
 		["s:LLMMenu", "llm.navigation", "nav_modifiers"], ["s:LLMMenu", "llm.trigger", "disabled_apps"], ["s:LLMMenu", 'llm."trigger"', "disabled_apps"], ["s:", "llm.trigger", "nav_modifiers"],
 		["s:", "llm", "zz"], ["s:", "zz", "ollama_port"], ["s:Gestures", "action_parameters", "gesture__tap_4__open_url"], ["s:", "action_parameters", "gesture__tap_4__none"],

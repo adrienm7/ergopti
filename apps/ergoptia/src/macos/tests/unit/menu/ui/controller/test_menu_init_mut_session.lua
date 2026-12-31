@@ -218,6 +218,16 @@ helpers.describe("menu controller hotstring editor", function()
 		end)
 	end)
 
+	helpers.it("keeps the display chosen in the editor's page", function()
+		World.run(function(w)
+			local keep
+			w.mods["hotstrings.ui.hotstring_editor"].set_update_pref = function(callback) keep = callback end
+			w.start()
+			helpers.assert_eq(keep({ key = "view", value = "text" }), true)
+			helpers.assert_eq(keep({ key = "colour", value = "red" }), false)
+		end)
+	end)
+
 	helpers.it("boots over an editor that takes no redraw", function()
 		World.run(function(w)
 			w.on["editor.set_update_menu"] = function() error("refused", 0) end

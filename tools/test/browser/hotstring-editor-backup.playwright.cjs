@@ -37,15 +37,22 @@ checkEditor('backup', async ({ openEditor, label }) => {
 	const requests = async () => (await sent(page, 'metrics.backup_now')).length;
 	const answer = (result) => page.evaluate((r) => window.metricsBackupResult(r), result);
 
-	await button.focus();
-	await page.keyboard.press('Enter');
+	// The button lies in the bar's menu, which each choice closes.
+	const press = async () => {
+		await page.focus('#more-btn');
+		await page.keyboard.press('Enter');
+		await button.focus();
+		await page.keyboard.press('Enter');
+	};
+
+	await press();
 	assert.equal(await note.textContent(), 'Copying…', `${label}: the press is answered`);
 	assert.equal(await button.getAttribute('aria-disabled'), 'true');
-	await page.keyboard.press('Enter');
+	await press();
 	assert.equal(await requests(), 1, `${label}: one copy at a time`);
 	assert.ok(
-		await button.evaluate((element) => element === document.activeElement),
-		`${label}: the focus stays on the button`
+		await page.evaluate(() => document.activeElement.id === 'more-btn'),
+		`${label}: the focus goes back to the menu's button`
 	);
 
 	await answer({
@@ -58,7 +65,7 @@ checkEditor('backup', async ({ openEditor, label }) => {
 		await note.textContent(),
 		'The statistics and the personal hotstrings were copied into /mnt/$&. Files: 2.'
 	);
-	await button.click();
+	await press();
 	assert.equal(await requests(), 2, `${label}: an answer frees the button`);
 
 	for (const [reason, words] of REFUSALS) {

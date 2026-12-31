@@ -31,7 +31,7 @@ const live = (p) =>
 	p.doc.body.children.filter((c) => c.tagName !== 'SCRIPT' && !c.inert).map((c) => c.id);
 const focused = (p, node, message) =>
 	assert.ok(p.focused() === (typeof node === 'string' ? p.byId(node) : node), message);
-const addSection = (p) => p.click(p.$('#hdr button[onclick="showAddSec()"]'));
+const addSection = (p) => p.click(p.$('#more-menu button[onclick="showAddSec()"]'));
 
 // Behind the form everything is inert, the suggestion list aside; closing it
 // makes the page live again and gives the focus back to what opened it.
@@ -78,7 +78,7 @@ const addSection = (p) => p.click(p.$('#hdr button[onclick="showAddSec()"]'));
 // A dialog opened twice is closed once, and its first opener gets the focus.
 {
 	const p = page();
-	const opener = p.$('#hdr button[onclick="showAddSec()"]');
+	const opener = p.$('#more-menu button[onclick="showAddSec()"]');
 	p.click(opener);
 	p.run("openModal('sec-modal')");
 	p.run("closeModal('sec-modal')");
@@ -135,11 +135,11 @@ for (const [part, field, extra] of [
 	['[data-f="trig"]', 'e-trig'],
 	['[data-f="out"]', 'e-out'],
 	['[data-f="prio"]', 'e-prio', { priority: 4 }],
-	['[data-f="cb-word"]', 'cb-word'],
+	['[data-f="cb-word"]', 'cb-word', { is_word: false }],
 	['[data-f="cb-auto"]', 'cb-auto'],
 	['[data-f="cb-final"]', 'cb-final', { final_result: true }],
 	['[data-f="e-action"]', 'e-trig', { action: 'x' }],
-	['.e-arrow', 'e-trig']
+	['.e-out-cell', 'e-trig']
 ]) {
 	const p = openPage().open(
 		payload([{ name: 'a', entries: [entry('bb', 'out', extra)], _exp: true }])
@@ -180,7 +180,7 @@ for (const [key, held, closes] of [
 // The confirmation: Escape cancels, Enter answers yes outside its buttons.
 const asked = () => {
 	const p = page();
-	p.click(p.$('.e-del'), 0);
+	p.choose(p.$('.e-more'), 'delete');
 	return p;
 };
 {
@@ -212,7 +212,7 @@ for (const id of ['msg-modal', 'sec-modal', 'entry-modal', 'confirm-modal']) {
 		'msg-modal': () => p.run("showAlert('m')"),
 		'sec-modal': () => addSection(p),
 		'entry-modal': () => p.click(p.$('.btn-add')),
-		'confirm-modal': () => p.click(p.$('.e-del'), 0)
+		'confirm-modal': () => p.choose(p.$('.e-more'), 'delete')
 	};
 	opened[id]();
 	p.click(p.byId(id).querySelector('.modal'), 0);

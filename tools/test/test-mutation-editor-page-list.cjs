@@ -5,7 +5,7 @@
  * MODULE: Hotstring Editor — The List, its Search and its Views
  * DESCRIPTION:
  * Runs the whole editor page: how each row and section is drawn, folding, the
- * search and its cross, the compact view, the magic key shown as configured, a
+ * search and its cross, the compact display, the magic key shown as configured, a
  * click that ends a selection, and a long list drawn in slices.
  * ==============================================================================
  */
@@ -52,15 +52,15 @@ const library = () => [
 {
 	const p = page(library());
 	assert.deepEqual(titles(p), ['Alpha', 'Beta', 'c']);
-	assert.deepEqual(counts(p), ['(2)', '(1)', '(0)']);
+	assert.deepEqual(counts(p), ['2', '1', '0']);
 	assert.deepEqual(rows(p), ['btw', 'omg']);
 	const carets = p.$$('.caret');
 	assert.deepEqual(
 		carets.map((c) => [c.getAttribute('aria-expanded'), c.className, c.getAttribute('aria-label')]),
 		[
-			['true', 'caret open', 'Alpha'],
-			['false', 'caret', 'Beta'],
-			['true', 'caret open', 'c']
+			['true', 'caret open icon icon-forward', 'Alpha'],
+			['false', 'caret icon icon-forward', 'Beta'],
+			['true', 'caret open icon icon-forward', 'c']
 		]
 	);
 	assert.deepEqual(
@@ -69,17 +69,25 @@ const library = () => [
 	);
 	assert.equal(p.$$('.btn-add').length, 2, 'the add button shows under an open section');
 	assert.equal(p.$('.btn-add').textContent, said('btn_add_entry'));
-	assert.equal(p.$('.entries').className, 'entries expanded');
+	assert.equal(p.$('.entries').className, 'entries');
 	assert.equal(p.$('.drag-handle').title, said('drag_handle_title'));
 	assert.equal(
 		p.$('.drag-handle').getAttribute('aria-label'),
 		said('move_section').replace('{name}', 'Alpha')
 	);
 	assert.equal(p.$('.sec-title').title, said('click_to_edit'));
-	assert.equal(p.$('.sec-del').getAttribute('aria-label'), strings['common.delete'] + ' Alpha');
-	assert.equal(p.$('.sec-del').title, strings['common.delete']);
-	assert.equal(p.$('.sec-export').textContent, said('export'));
-	assert.equal(p.$('.sec-export').getAttribute('aria-label'), said('export') + ' Alpha');
+	assert.equal(p.$('.sec-more').getAttribute('aria-label'), said('more_actions') + ' : Alpha');
+	assert.equal(p.$('.sec-more').title, said('more_actions'));
+	p.click(p.$('.sec-more'), 0);
+	assert.deepEqual(
+		p.$$('#row-menu .menu-item').map((line) => line.textContent),
+		[
+			said('sec_modal_title_rename'),
+			strings['workflows.editor.move_down'],
+			said('export'),
+			strings['common.delete']
+		]
+	);
 	p.click(carets[1]);
 	assert.deepEqual(rows(p), ['btw', 'omg', 'tel']);
 	p.click(p.$$('.caret')[0]);
@@ -93,7 +101,7 @@ const library = () => [
 		Object.entries(strings).filter(([key]) => !/btn_add_entry|drag_handle_title/.test(key))
 	);
 	const p = openPage({ strings: bare }).open(payload(library()));
-	assert.equal(p.$('.btn-add').textContent, '＋ Add a hotstring');
+	assert.equal(p.$('.btn-add').textContent, 'Add a hotstring');
 	assert.equal(p.$('.drag-handle').title, 'Drag');
 }
 // Names holding markup are shown as text.
@@ -135,23 +143,32 @@ const library = () => [
 	assert.equal(outs[1].textContent, '{clipboard}{enter}<', 'a template shows as written');
 	assert.equal(outs[1].querySelectorAll('kbd').length, 0);
 
-	// Compact: the same rows, a line break shown as its key.
-	const button = p.byId('compact-btn');
-	assert.equal(button.textContent, said('btn_view_compact'));
-	p.click(button);
-	assert.equal(button.textContent, said('btn_view_expanded'));
-	assert.equal(p.$('.entries').className, 'entries compact');
+	// Compact: the same rows, the first line of each.
+	const display = (value) => p.$$('input[name="view"]').find((choice) => choice.value === value);
+	assert.equal(display('list').checked, true, 'abbreviations first, unless chosen otherwise');
+	p.click(display('compact'));
+	assert.equal(p.doc.body.dataset.view, 'compact');
 	assert.equal(p.$$('.e-out')[0].querySelectorAll('br').length, 0);
-	assert.equal(p.$$('.e-out')[0].querySelectorAll('kbd').length, 3);
-	assert.deepEqual(p.sent('save_pref'), [{ key: 'compact_view', value: true }]);
-	p.click(button);
-	assert.equal(button.textContent, said('btn_view_compact'));
-	assert.deepEqual(p.sent('save_pref').at(-1), { key: 'compact_view', value: false });
+	assert.match(p.$$('.e-out')[0].textContent, / …$/);
+	assert.deepEqual(p.sent('save_pref'), [{ key: 'view', value: 'compact' }]);
+	p.click(display('full'));
+	assert.equal(p.doc.body.dataset.view, 'full');
+	assert.equal(p.$$('.e-out')[0].querySelectorAll('br').length, 1);
+	assert.deepEqual(p.sent('save_pref').at(-1), { key: 'view', value: 'full' });
 }
 {
-	const p = page(library(), { compact_view: true });
-	assert.equal(p.byId('compact-btn').textContent, said('btn_view_expanded'));
-	assert.equal(p.$('.entries').className, 'entries compact');
+	const p = page(library(), { view: 'compact' });
+	assert.equal(p.doc.body.dataset.view, 'compact');
+	assert.deepEqual(
+		p.$$('input[name="view"]').map((choice) => [choice.value, choice.checked]),
+		[
+			['list', false],
+			['text', false],
+			['compact', true],
+			['full', false]
+		]
+	);
+	assert.equal(page(library(), { view: 'constructor' }).doc.body.dataset.view, 'list');
 }
 
 // The search keeps the entries holding the text, in any case, in open sections.
@@ -161,7 +178,7 @@ const library = () => [
 	search(p, '  THE way ');
 	assert.deepEqual(rows(p), ['btw']);
 	assert.deepEqual(titles(p), ['Alpha']);
-	assert.deepEqual(counts(p), ['(1)']);
+	assert.deepEqual(counts(p), ['1']);
 	assert.equal(cross.style.display, 'flex');
 	assert.equal(p.$$('.btn-add').length, 0, 'nothing is added to a filtered view');
 	assert.equal(p.$$('.drag-handle').length, 0, 'nor moved');
@@ -214,11 +231,11 @@ for (const [down, up, detail, selected, opens] of [
 	[[0, 0], [90, 90], 0, true, true],
 	[[10, 10], [10, 10], 1, true, false]
 ]) {
-	for (const target of ['.e-arrow', '.sec-title']) {
+	for (const target of ['.e-out-cell', '.sec-title']) {
 		const p = page(library());
 		if (selected) {
 			const node = p.$('.sec-cnt').firstChild;
-			p.caret(node, 0).setEnd(node, 2);
+			p.caret(node, 0).setEnd(node, 1);
 		}
 		const host = target === '.sec-title' ? p.$(target) : p.$('.entry-row');
 		p.fire(host, 'mousedown', { clientX: down[0], clientY: down[1] });

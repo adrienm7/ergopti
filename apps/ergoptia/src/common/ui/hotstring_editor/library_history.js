@@ -101,11 +101,11 @@ var LIBRARY_HISTORY = (function () {
 			describe,
 			onChange: () => ui && ui.refresh()
 		});
-		// The buttons sit in the header, before the view toggle.
+		// The buttons head the « … » of the bar.
 		if (ui) ui.node.remove();
 		ui = ERGOPTI_EDIT_HISTORY.controls(history, t, 'hs');
-		document.getElementById('hdr').insertBefore(ui.node, document.getElementById('compact-btn'));
-		ui.node.querySelectorAll('button').forEach((b) => b.classList.add('btn', 'btn-sm', 'btn-s'));
+		document.getElementById('more-menu').prepend(ui.node);
+		ui.node.querySelectorAll('button').forEach((b) => b.classList.add('menu-item'));
 		history.start();
 	}
 
@@ -119,7 +119,7 @@ var LIBRARY_HISTORY = (function () {
 		ERGOPTI_EDIT_HISTORY.bindKeys(
 			document,
 			(which) => ui && ui.run(which),
-			() => !document.querySelector('.overlay.on')
+			() => !openModals.length
 		);
 	}
 

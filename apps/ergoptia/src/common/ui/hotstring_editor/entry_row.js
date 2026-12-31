@@ -5,16 +5,21 @@
  * MODULE: Personal Hotstring Editor — Entry Row
  * DESCRIPTION:
  * The markup of one hotstring of the list: its box, its trigger, its replacement,
- * the options it has and its delete button. script.js draws the sections and
+ * what it does otherwise than usual and its « … » button. script.js draws the sections and
  * handles the clicks.
  * ==============================================================================
  */
 
-// The options shown as a tag: the form field that sets it, whether an entry has
-// it, and its label.
+/** Whether the magic key ends an entry's trigger. */
+const endsWithStar = (e) => e.trigger.endsWith(STAR);
+
+// What an entry does otherwise than usual, shown as a sign: the form field that
+// sets it, whether it is so, and its label. A whole word that expands at once
+// after ★, and at its end otherwise, is the usual hotstring and shows nothing.
 const ENTRY_TAGS = [
-	['cb-word', (e) => e.is_word, 'editor.hotstrings.tag_word'],
-	['cb-auto', (e) => e.auto_expand, 'editor.hotstrings.tag_auto'],
+	['cb-word', (e) => !e.is_word, 'editor.hotstrings.tag_inside'],
+	['cb-auto', (e) => e.auto_expand && !endsWithStar(e), 'editor.hotstrings.tag_auto'],
+	['cb-auto', (e) => !e.auto_expand && endsWithStar(e), 'editor.hotstrings.tag_waits'],
 	['cb-case', (e) => e.is_case_sensitive, 'editor.hotstrings.tag_case'],
 	['cb-final', (e) => e.final_result, 'editor.hotstrings.tag_final'],
 	['cb-template', (e) => e.template === true, 'editor.hotstrings.tag_template'],
@@ -46,15 +51,14 @@ function entryTagsHtml(e) {
 function entryRowHtml(e, si, ei) {
 	const edit = escapeHtml(_t('editor.hotstrings.click_to_edit'));
 	const select = escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger);
-	const remove = _t('common.delete');
+	const more = escapeHtml(_t('editor.hotstrings.more_actions'));
 	return (
 		`<li class="entry-row${e.enabled === false ? ' off' : ''}" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,${si},${ei})">` +
 		`<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="${si}" data-ei="${ei}" aria-label="${select}" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>` +
 		`<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" aria-keyshortcuts="${LIST_KEYS.SHORTCUTS}" title="${edit}">${dispTrig(e.trigger)}</button></div>` +
-		'<span class="e-arrow" aria-hidden="true">→</span>' +
 		`<div class="e-out-cell"><p class="e-out" data-f="out" title="${edit}">${dispOutput(e.output, e.template === true)}</p></div>` +
 		entryTagsHtml(e) +
-		`<button type="button" class="e-del" aria-label="${escapeHtml(remove + ' ' + e.trigger)}" title="${escapeHtml(remove)}" onclick="delEntryStop(event,${si},${ei})">✕</button>` +
+		`<button type="button" class="e-more icon-btn icon icon-more" aria-haspopup="dialog" aria-expanded="false" aria-label="${more} : ${escapeHtml(toShown(e.trigger))}" title="${more}" onclick="MENUS.entry(event,${si},${ei})"></button>` +
 		'</li>'
 	);
 }

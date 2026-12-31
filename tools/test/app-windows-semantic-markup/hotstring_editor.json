@@ -16,7 +16,7 @@
 			{
 				"tag": "span",
 				"where": "data-i18n=\"editor.hotstrings.",
-				"count": 10,
+				"count": 11,
 				"reason": "A label's own words beside its hint or its checkbox inside one label element: i18n.js writes an element's whole text, and no phrasing element means plain text."
 			},
 			{
@@ -56,12 +56,6 @@
 				"where": "class=\"e-trig\"",
 				"count": 1,
 				"reason": "The trigger button's cell in an entry row, with its own width bounds; the button inside names the trigger and edits it."
-			},
-			{
-				"tag": "span",
-				"where": "class=\"e-arrow\"",
-				"count": 1,
-				"reason": "The arrow drawn between a trigger and its output, hidden from assistive technology: it only shows the direction the row reads."
 			},
 			{
 				"tag": "div",

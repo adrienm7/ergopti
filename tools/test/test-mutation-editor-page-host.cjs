@@ -121,6 +121,9 @@ for (const intent of [
 	assert.deepEqual(fields(p), ['', 'picked']);
 }
 
+/** The display on the screen, and whether the form is chosen beside the list. */
+const shown = (p) => [p.doc.body.dataset.view, p.byId('side-form').checked];
+
 // A preference changed by the host redraws without touching the open form.
 {
 	const p = page({ trigger_char: '!' });
@@ -129,10 +132,14 @@ for (const intent of [
 	p.byId('e-trig').textContent = 'typed';
 	p.win.updatePreferences();
 	p.win.updatePreferences(null);
-	p.win.updatePreferences({ compact_view: true, auto_close: true, default_section: 'b' });
+	p.win.updatePreferences({
+		view: 'text',
+		side_form: false,
+		auto_close: true,
+		default_section: 'b'
+	});
 	assert.equal(p.byId('magic-btn').textContent, '★ (!)', 'the magic key is kept');
-	assert.equal(p.byId('compact-btn').textContent, p.strings['editor.hotstrings.btn_view_expanded']);
-	assert.equal(p.$('.entries').className, 'entries compact');
+	assert.deepEqual(shown(p), ['text', false]);
 	assert.equal(p.byId('e-trig').textContent, 'typed');
 	assert.equal(isOpen(p, 'entry-modal'), true);
 	assert.deepEqual(p.read('[autoClose, defaultSec]'), [true, 'b']);
@@ -143,15 +150,15 @@ for (const intent of [
 	p.win.updateData(p.read(`(${JSON.stringify(payload(library(), { trigger_char: 'ç' }))})`));
 	assert.ok(p.byId('desc-auto').textContent.includes('★ (ç)'), p.byId('desc-auto').textContent);
 	assert.equal(p.byId('e-trig').textContent, 'typed');
-	assert.equal(p.byId('compact-btn').textContent, p.strings['editor.hotstrings.btn_view_compact']);
-	assert.deepEqual(p.read('[autoClose, defaultSec, compactView]'), [false, null, false]);
+	assert.deepEqual(shown(p), ['list', true]);
+	assert.deepEqual(p.read('[autoClose, defaultSec]'), [false, null]);
 }
 // What the first payload sets, or its defaults.
 {
-	const set = page({ compact_view: 1, auto_close: 1, default_section: 'b', open_mode: 'x' });
-	const read = (p) => p.read('[compactView, autoClose, defaultSec, openMode]');
-	assert.deepEqual(read(set), [true, true, 'b', 'x']);
-	assert.deepEqual(read(page()), [false, false, null, 'menu']);
+	const set = page({ view: 1, auto_close: 1, default_section: 'b', open_mode: 'x' });
+	const read = (p) => [...shown(p), ...p.read('[autoClose, defaultSec, openMode]')];
+	assert.deepEqual(read(set), ['list', true, true, 'b', 'x']);
+	assert.deepEqual(read(page()), ['list', true, false, null, 'menu']);
 	const bare = openPage().open({ sections: [], platform: 'linux' });
 	assert.deepEqual(bare.read('[TRIGGER_CHAR, STAR]'), ['★', '★']);
 }
@@ -170,19 +177,22 @@ const update = (p, sections, extra = {}) =>
 			{ name: 'a', description: 'Alpha', entries: [entry('new', 'n')] },
 			{ name: 'c', description: 'Gamma', entries: [entry('z', 'z')] }
 		],
-		{ compact_view: true, auto_close: true, default_section: 'c', default_priority: 8 }
+		{ view: 'text', side_form: false, auto_close: true, default_section: 'c', default_priority: 8 }
 	);
 	assert.deepEqual(
 		p.$$('.trig-lbl').map((b) => b.textContent),
 		['new']
 	);
-	assert.deepEqual(p.read('[autoClose, defaultSec, compactView]'), [true, 'c', true]);
+	assert.deepEqual([...shown(p), ...p.read('[autoClose, defaultSec]')], ['text', false, true, 'c']);
 	assert.equal(p.byId('e-prio').placeholder, '8');
 	assert.equal(p.sent('save').length, 0);
 	update(p, library(), { trigger_char: '§' });
 	assert.equal(p.byId('magic-btn').textContent, '★ (§)');
 	assert.equal(p.byId('e-prio').placeholder, '');
-	assert.deepEqual(p.read('[autoClose, defaultSec, compactView]'), [false, null, false]);
+	assert.deepEqual(
+		[...shown(p), ...p.read('[autoClose, defaultSec]')],
+		['list', true, false, null]
+	);
 	update(p, library());
 	assert.equal(p.byId('magic-btn').textContent, '★', 'the host states it again');
 }

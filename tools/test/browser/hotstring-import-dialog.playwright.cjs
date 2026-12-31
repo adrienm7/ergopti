@@ -99,6 +99,7 @@ const CASES = {
 	},
 	'one script gets both reports and the focus is kept': async (open) => {
 		const { page } = await open();
+		await page.click('#more-btn');
 		await page.focus('#import-btn');
 		await page.keyboard.press('Enter');
 		await page.locator('#import-modal.on').waitFor();
@@ -141,8 +142,8 @@ const CASES = {
 		await page.locator('#import-modal:not(.on)').waitFor({ state: 'attached' });
 		assert.equal(
 			await focused(page),
-			'import-btn',
-			'the button that opened it gets the focus back'
+			'more-btn',
+			'the button still shown after the menu gets the focus back'
 		);
 		assert.equal(await saves(page), 0);
 		return page;

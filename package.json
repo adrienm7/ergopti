@@ -1190,6 +1190,7 @@
 		"test:hotstring-editor-preference-update": "node ./tools/test/test-hotstring-editor-preference-update.cjs",
 		"test:hotstring-editor-trigger-capture": "node ./tools/test/test-hotstring-editor-trigger-capture.cjs",
 		"test:hotstring-editor-collapsed-sections": "node ./tools/test/test-hotstring-editor-collapsed-sections.cjs",
+		"test:hotstring-editor-look": "node ./tools/test/test-hotstring-editor-look.cjs",
 		"test:hotstring-editor-trigger-sort": "node ./tools/test/test-hotstring-editor-trigger-sort.cjs",
 		"test:generators-registered": "node ./tools/test/test-generators-registered.cjs",
 		"test:run-writer-in-private-copy": "node ./tools/test/run-writer-in-private-copy.cjs",
