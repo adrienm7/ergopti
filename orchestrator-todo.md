@@ -23,6 +23,42 @@ Every session was told to push all its work with a file RESUME of ten lines on i
 - **Not started, asked by the maintainer**: quick answers on phones; personal layouts on the computers under the same name; one offer for one screenshot; short
   titled paragraphs, justified on a wide screen, no technical trace; one column for every list of names (the last three: `phone_settings`).
 
+- **To go on in a new session**: read this section, then each branch's RESUME file. Every session was asked on 1 January, 00:40, to push its work through the hook
+  and to put a `git bundle` of all its commits in its own conversation (a card to download), in case the quota ends before its push. Archived with all their work on
+  GitHub: `shared-cases-rest` 48c8d26d30, `phone_feedback` a859060f7d.
+- **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
+  has a newer head than the one written. `ios` and `android` are ios-keyboard.yml and android-emulator.yml; `ci-*` is ci.yml. If the main session has stopped, start them by hand.
+
+```
+batch-5 ios,android eccbeba9ee
+common_search ci-changed -
+feature_guides ci-changed -
+feature-packages ci-complete 2542ad2b89
+unstable-tests-causes ci-windows c15fa2e3fe
+computers-joined ci-changed 337fde8edb
+words-languages-rest ci-changed 80a84793ef
+mutation/swift-fin ci-macos 6b7221081b
+computer_widgets ci-changed -
+phone_widgets_android android d4b029533f
+phone_widgets_ios ios 143ab2aa94
+phone_settings android,ios -
+phone_keyboards ios,android 9d497990a5
+phone_layout_lab android,ios -
+personal_layouts android,ios -
+phone_edit_block android,ios -
+phone_accessibility android,ios -
+phone_logs android,ios a75cd541ff
+phone_metrics android,ios -
+phone_screen_time android,ios 39f94f6b53
+phone_notifications android,ios 55179b9df5
+phone_handwriting android,ios -
+android-actions-rest android 3d846360b1
+ios-boards-rest ios,android -
+coverage-phones ios d271843784
+android-typing-rest android,ios -
+search_phones android,ios -
+```
+
 ### What each session left (branches without a RESUME file)
 
 - **Linux bundle guard** (the red « Generators and parity »): commit 9688734b48 of `unstable-tests-causes` (local on b4c43c9bae, comes with its push); then
