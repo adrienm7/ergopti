@@ -424,29 +424,22 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         `tap-hold-windows`, `layouts-windows`, and the word engine (`dictionary/engine/words`, but for `packed.lua`). The 100 % the 2.0 waits for does not count them (decided on 30 December).
   - [ ] **Judge again the equivalents that cover several mutants** (`node tools/mutation/broad-equivalents.cjs` counts
         them), and the Windows lots called finished, with `--rejudge-unnamed`.
-  - [ ] **`tap-hold` on macOS, older than this work:** a modifier that stays on once every key is up (two paths), a
-        letter typed late, a slow roll taken for a shortcut. Only the grave ones are repaired (decided on 29
-        December).
   - [ ] **`swift` is not on `dev` before the trial on a real Mac** its page describes.
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
         ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
-        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, the prediction
-        engine and the model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
+        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, an
+        offer drawn after its last answer and the retry of a model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
   - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
         of exiting. With the lot `entry-points`.
-  - [ ] **Seen by `ai-linux`, not repaired:** with the AI off, the grayed rows of the trigger, the display, the
-        navigation, Ollama and the number of suggestions give no reason (Linux; the two others not looked at); a
-        prompt chosen for one application and the agent's list of excluded applications say nothing when they are
-        not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
-        `a02a2915c1`; a test holds that macOS hands each reply over once).
+  - [ ] **The AI menu on Windows:** with the AI off, its gray rows give no reason (`RowDisabled` of `menu_main.ahk`; Linux
+        and macOS leave the graying to the shared rule, which says why); check there the reply of a provider that
+        comes twice, and the notice of an application's prompt or an excluded application that is not saved.
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
         `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
         file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
         that ends with a backslash and spaces.
-  - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
-        preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
-        of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
-        the table », and the text typed and not applied over a redraw.
+  - [ ] **The layout editor, for the maintainer to decide** ([page](docs/plans/mutation-lots/web-layout-editor.md)): under
+        « Every OS », must the preview type a key set for this computer's system alone, as the board shows it?
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
