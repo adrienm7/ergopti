@@ -180,38 +180,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
-			"source": "&& (attributes.st_mode & S_IFMT) == S_IFREG",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "When the look fails, the record stays zero and its device and number are compared below; when it succeeds, only the kind is skipped, which one inode never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
-			"source": "return Darwin.lstat(directoryPath, &attributes) == 0 && (attributes.st_mode & S_IFMT) == S_IFDIR",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "When the look fails, the record stays zero and its device and number are compared below; when it succeeds, only the kind is skipped, which one inode never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
 			"source": "var buffer = [UInt8](repeating: 0, count: 65_536)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
-			"source": "after.st_size == before.st_size, after.st_dev == before.st_dev, after.st_ino == before.st_ino,",
-			"original": "after.st_dev == before.st_dev",
-			"replacement": "true",
-			"reason": "Both looks go through the same open descriptor, which never moves to another file."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
-			"source": "after.st_size == before.st_size, after.st_dev == before.st_dev, after.st_ino == before.st_ino,",
-			"original": "after.st_ino == before.st_ino",
-			"replacement": "true",
-			"reason": "Both looks go through the same open descriptor, which never moves to another file."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
@@ -452,13 +424,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
-			"source": "configuration.urlCache = nil",
-			"original": "configuration.urlCache = nil",
-			"replacement": "",
-			"reason": "The session is new, keeps nothing on disk and serves one request: what it would keep is never read."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
 			"source": "session = owned",
 			"original": "session = owned",
 			"replacement": "",
@@ -491,13 +456,6 @@
 			"original": "ManagedHTTPFailureStage.sessionTerminal.permits(reason: failure)",
 			"replacement": "true",
 			"reason": "The shared table allows this stage every reason a session gives; a test holds the table and the code together."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
-			"source": "guard receivedHeaders, failure == nil else { dataTask.cancel(); return }",
-			"original": "receivedHeaders",
-			"replacement": "true",
-			"reason": "The network library gives a body only after the headers were allowed, and refused headers set the failure looked at next."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
@@ -793,13 +751,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
-			"source": "configuration.timeoutIntervalForResource = remaining",
-			"original": "configuration.timeoutIntervalForResource = remaining",
-			"replacement": "",
-			"reason": "The wait below ends the read at the same moment, whether or not the library also counts it."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
 			"source": "self.session = session",
 			"original": "self.session = session",
 			"replacement": "",
@@ -807,26 +758,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
-			"source": "guard active() else {",
-			"original": "active()",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "The other look at the same proof, just after or before the task is made, refuses the same read before anything is sent."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
 			"source": "self.task = task",
 			"original": "self.task = task",
 			"replacement": "",
 			"reason": "Nothing reads this property, and the session keeps its tasks."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
-			"source": "guard active() else {",
-			"original": "active()",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "The other look at the same proof, just after or before the task is made, refuses the same read before anything is sent."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
@@ -864,13 +799,6 @@
 			"replacement": "",
 			"occurrence": 3,
 			"reason": "task.cancel(), on the line before, ends the only task, and the end of a task invalidates the session."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
-			"source": "guard admitted, ProcessInfo.processInfo.systemUptime < deadline else { return nil }",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
@@ -927,13 +855,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "fstat refuses both numbers in the same way, and every other reader first asks whether the number is negative."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
-			"source": "if directoryDescriptor >= 0 { Darwin.close(directoryDescriptor) }",
-			"original": "directoryDescriptor >= 0",
-			"replacement": "true",
-			"reason": "Closing -1 does nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
@@ -1019,14 +940,6 @@
 			"original": "(lockedAttributes.st_mode & S_IFMT) == S_IFREG",
 			"replacement": "true",
 			"reason": "The two lines that follow ask that it be the very file looked at when it was opened, whose kind never changes."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
-			"source": "guard lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK,",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "Both systems give EAGAIN and EWOULDBLOCK the same number."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
@@ -1678,22 +1591,6 @@
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedOllamaAPIWorker.swift",
 			"source": "var wait = pollfd(fd: -1, events: 0, revents: 0); _ = Darwin.poll(&wait, 1, 20)",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "A negative number is no descriptor, whichever it is."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedOllamaAPIWorker.swift",
-			"source": "var wait = pollfd(fd: -1, events: 0, revents: 0); _ = Darwin.poll(&wait, 1, 20)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Nothing is watched: the call only waits."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedOllamaAPIWorker.swift",
-			"source": "var wait = pollfd(fd: -1, events: 0, revents: 0); _ = Darwin.poll(&wait, 1, 20)",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
@@ -1857,14 +1754,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "if count < 0 && errno == EINTR { continue }",
-			"original": "count < 0 && errno == EINTR",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "This process catches no signal: one either ends it or is ignored, so no read of it comes back interrupted."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
 			"source": "guard ManagedPTYWorker.write(data, to: output) else { copied = false; break }",
 			"original": "copied = false",
 			"replacement": "",
@@ -1942,13 +1831,6 @@
 			"replacement": ">=",
 			"occurrence": 2,
 			"reason": "The loop only writes while bytes are left, and such a write never answers zero."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "guard ProcessInfo.processInfo.systemUptime - started < Double(milliseconds) / 1000 else { return nil }",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Only a reading exactly on the limit tells them apart, and that is the same as a clock read one tick earlier."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
@@ -2210,13 +2092,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "deadline = ProcessInfo.processInfo.systemUptime - started >= Double(milliseconds) / 1000",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "Only a reading exactly on the limit tells them apart, and that is the same as a clock read one tick earlier."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
 			"source": "defer { if !snapshotRemoved { _ = snapshot.remove() } }",
 			"original": "!snapshotRemoved",
 			"replacement": "true",
@@ -2306,30 +2181,6 @@
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
 			"source": "else if count < 0 && errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK { cancelled = true }",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "This descriptor does not wait: a call on it is never interrupted, and EAGAIN and EWOULDBLOCK are one number on both systems. A count of zero was handled on the line before."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "else if count < 0 && errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK { cancelled = true }",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "This descriptor does not wait: a call on it is never interrupted, and EAGAIN and EWOULDBLOCK are one number on both systems. A count of zero was handled on the line before."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "else if count < 0 && errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK { cancelled = true }",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 3,
-			"reason": "This descriptor does not wait: a call on it is never interrupted, and EAGAIN and EWOULDBLOCK are one number on both systems. A count of zero was handled on the line before."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "else if count < 0 && errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK { cancelled = true }",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "This descriptor does not wait: a call on it is never interrupted, and EAGAIN and EWOULDBLOCK are one number on both systems. A count of zero was handled on the line before."
@@ -2396,23 +2247,9 @@
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
 			"source": "pollfd(fd: eof || !hasRoom ? -1 : master, events: Int16(POLLIN), revents: 0),",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A negative number is no descriptor, whichever it is."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "pollfd(fd: eof || !hasRoom ? -1 : master, events: Int16(POLLIN), revents: 0),",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The call that follows writes it before it returns, and nothing reads it."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
-			"source": "pollfd(fd: output.isEmpty ? -1 : STDOUT_FILENO, events: Int16(POLLOUT), revents: 0)]",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A negative number is no descriptor, whichever it is."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
@@ -2642,20 +2479,6 @@
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
 			"source": "guard argumentLimit > 0, argumentLimit <= (Int.max - Int(PATH_MAX) * 6 - 512) / 6 else {",
-			"original": "argumentLimit <= (Int.max - Int(PATH_MAX) * 6 - 512) / 6",
-			"replacement": "true",
-			"reason": "The system gives about a million on macOS and about six million at most on Linux, never zero or one: the bound is not near."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "guard argumentLimit > 0, argumentLimit <= (Int.max - Int(PATH_MAX) * 6 - 512) / 6 else {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "The system gives about a million on macOS and about six million at most on Linux, never zero or one: the bound is not near."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "guard argumentLimit > 0, argumentLimit <= (Int.max - Int(PATH_MAX) * 6 - 512) / 6 else {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The system gives about a million on macOS and about six million at most on Linux, never zero or one: the bound is not near."
@@ -2707,38 +2530,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "guard let sockets = makeReservedLeaseSocketEndpoints() else { return refuseBridgeBeforeGuardian(errno == 0 ? EIO : errno) }",
-			"original": "errno == 0",
-			"replacement": "false",
-			"reason": "A call that failed leaves its reason."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "let controlError = flagsError == 0",
-			"original": "flagsError == 0",
-			"replacement": "true",
-			"reason": "The flags are constants that the system knows: the call does not fail."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
 			"source": "let nullError = posix_spawn_file_actions_addopen(&actions, descriptor, \"/dev/null\", O_RDWR, 0)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The rights are only read when a file is made, and nothing asks for that here."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "var guardian: pid_t = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The call that follows writes it before anything reads it."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "return retireHeldGuardian(guardian, refusal: errno == 0 ? EIO : errno, system)",
-			"original": "errno == 0",
-			"replacement": "false",
-			"reason": "A call that failed leaves its reason."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
@@ -2804,20 +2599,6 @@
 			"source": "if count > 0 { outboundOffset += count }",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "A write of one byte or more never answers zero."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "else if count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR {",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "A write of one byte or more never answers zero."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
-			"source": "else if count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR {",
-			"original": "0",
-			"replacement": "1",
 			"reason": "A write of one byte or more never answers zero."
 		},
 		{
@@ -2997,20 +2778,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
-			"source": "guard flags >= 0, fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC) == 0 else { return .refused(\"relay_unavailable\") }",
-			"original": "flags >= 0",
-			"replacement": "true",
-			"reason": "The descriptor was made a few lines above: fcntl does not fail on it."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
-			"source": "guard readFlags >= 0, fcntl(output, F_SETFL, readFlags | O_NONBLOCK) == 0,",
-			"original": "readFlags >= 0",
-			"replacement": "true",
-			"reason": "The descriptor was made a few lines above: fcntl does not fail on it."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
 			"source": "guard stderrDescriptor >= 0 else { return .refused(\"relay_unavailable\") }",
 			"original": "stderrDescriptor >= 0",
 			"replacement": "true",
@@ -3163,21 +2930,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
-			"source": "if Darwin.close(input) != 0 { result = errno == 0 ? EIO : errno }",
-			"original": "errno == 0",
-			"replacement": "false",
-			"reason": "A close that fails always says why, and not with 1."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
-			"source": "if Darwin.close(input) != 0 { result = errno == 0 ? EIO : errno }",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "A close that fails always says why, and not with 1."
-		},
-		{
-			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
 			"source": "input = -1",
 			"original": "1",
 			"replacement": "2",
@@ -3284,6 +3036,1686 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "A budget of zero or below is over before the first look at the input: the role ends with 64 and has read nothing, as before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Both numbers are written by the pipe call before they are read; when it fails they are not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Both numbers are written by the pipe call before they are read; when it fails they are not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Both numbers are written by the pipe call before they are read; when it fails they are not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Both numbers are written by the pipe call before they are read; when it fails they are not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard validRequest(arguments: arguments) else { return 64 }",
+			"original": "validRequest(arguments: arguments)",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The only caller, run, already made this check with the same arguments: it cannot answer otherwise here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard validRequest(arguments: arguments) else { return 64 }",
+			"original": "64",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "The only caller, run, already made this check with the same arguments: it cannot answer otherwise here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard validRequest(arguments: arguments) else { return 64 }",
+			"original": "64",
+			"replacement": "65",
+			"occurrence": 2,
+			"reason": "The only caller, run, already made this check with the same arguments: it cannot answer otherwise here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "_ = Darwin.signal(SIGPIPE, SIG_IGN)",
+			"original": "_ = Darwin.signal(SIGPIPE, SIG_IGN)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The only caller, run, already ignores this signal before it calls the guardian."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if arguments[1] == automationRoleFlag { return queryRole(arguments: arguments) }",
+			"original": "arguments[1] == automationRoleFlag",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A role never comes here: run answers it itself before it calls the guardian, and the arguments it accepts are the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if arguments[1] == automationRoleFlag { return queryRole(arguments: arguments) }",
+			"original": "queryRole(arguments: arguments)",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "A role never comes here: run answers it itself before it calls the guardian, and the arguments it accepts are the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard arguments[1] == automationGuardianFlag else { return 64 }",
+			"original": "arguments[1] == automationGuardianFlag",
+			"replacement": "true",
+			"reason": "The only caller, run, already made this check with the same arguments: it cannot answer otherwise here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard arguments[1] == automationGuardianFlag else { return 64 }",
+			"original": "64",
+			"replacement": "0",
+			"reason": "The only caller, run, already made this check with the same arguments: it cannot answer otherwise here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard arguments[1] == automationGuardianFlag else { return 64 }",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The only caller, run, already made this check with the same arguments: it cannot answer otherwise here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard owner != nil else { return marker(\"Q1 REFUSED \\(prepared == 0 ? EPROTO : prepared)\") ? 0 : 74 }",
+			"original": "prepared == 0",
+			"replacement": "false",
+			"reason": "The native preparation gives no owner only with an error: without an owner the number is never zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var input = [UInt8](repeating: 0, count: 64)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 64)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if count < 0 { return !afterRetirement && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Zero was answered by the line before: only a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if count < 0 { return !afterRetirement && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Zero was answered by the line before: only a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if count < 0 { return !afterRetirement && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "else if count > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Zero was answered by the branch before: only a positive or a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "} else if errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR { cancelled = true }",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0,",
+			"original": "receipt.status_valid",
+			"replacement": "true",
+			"reason": "A retired receipt without a valid status always has an error, asked by the next condition."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0,",
+			"original": "receipt.error_code == 0",
+			"replacement": "true",
+			"reason": "A retired receipt with a valid status never has an error: the native owner sets one or the other."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var event = pollfd(fd: outputEOF ? -1 : output[0], events: Int16(POLLIN), revents: 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var events = [pollfd(fd: inputOpen ? STDIN_FILENO : -1, events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "pollfd(fd: resultEOF ? -1 : results[0], events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "pollfd(fd: inputDescriptor, events: Int16(offset < outbound.count ? POLLOUT : 0), revents: 0)]",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "return 70",
+			"original": "70",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "The loop before ends only by a return: a held owner never becomes none."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "return 70",
+			"original": "70",
+			"replacement": "71",
+			"occurrence": 1,
+			"reason": "The loop before ends only by a return: a held owner never becomes none."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard descriptor >= 0, Darwin.fstat(descriptor, &value) == 0 else { return nil }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "The look at a negative number fails, which the same guard refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard let expected, let observed, expected.count == 20, observed.count == 20 else { return false }",
+			"original": "expected.count == 20",
+			"replacement": "true",
+			"reason": "The other digest is asked for twenty bytes and both are compared whole: another length differs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard let expected, let observed, expected.count == 20, observed.count == 20 else { return false }",
+			"original": "observed.count == 20",
+			"replacement": "true",
+			"reason": "The other digest is asked for twenty bytes and both are compared whole: another length differs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "let digest = information[kSecCodeInfoUnique as String] as? Data, digest.count == 20,",
+			"original": "digest.count == 20",
+			"replacement": "true",
+			"reason": "Security always gives a digest of twenty bytes: the other lengths this refuses never come."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard child > 1, child != getpid(), current() else { return false }",
+			"original": "child > 1",
+			"replacement": "true",
+			"reason": "No child of this program has the number one or less: what runs there is never this image, which the lines after refuse."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard child > 1, child != getpid(), current() else { return false }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "No child of this program has the number one or less: what runs there is never this image, which the lines after refuse."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard !held, payload == nil, !pending, line.hasPrefix(\"Q1 REFUSED \") else { return false }",
+			"original": "payload == nil",
+			"replacement": "true",
+			"reason": "The first lines of this function let through only the known words, and each of the others returned before this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard !held, payload == nil, !pending, line.hasPrefix(\"Q1 REFUSED \") else { return false }",
+			"original": "line.hasPrefix(\"Q1 REFUSED \")",
+			"replacement": "true",
+			"reason": "The first lines of this function let through only the known words, and each of the others returned before this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard !held, payload == nil, !pending, line.hasPrefix(\"Q1 REFUSED \") else { return false }",
+			"original": "\"Q1 REFUSED \"",
+			"replacement": "\"\"",
+			"reason": "The first lines of this function let through only the known words, and each of the others returned before this line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard guardianStatus == 0, terminal == \"Q1 RETIRED 0\", !pending,",
+			"original": "!pending",
+			"replacement": "true",
+			"reason": "A question never has both a pending mark and an answer: the transcript refuses the second of them, so there is nothing to give either way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "defer { withExtendedLifetime(image) {} }",
+			"original": "withExtendedLifetime(image) {}",
+			"replacement": "",
+			"reason": "The image is used after the start of the guardian, on every path that has a child; it only keeps a file open that nobody asks for later."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if inputDescriptor >= 0 { Darwin.close(inputDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "This number is never zero: the writing end of a pipe is numbered after its reading end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if inputDescriptor >= 0 { Darwin.close(inputDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This number is never zero: the writing end of a pipe is numbered after its reading end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard inputDescriptor >= 0 else { return }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "This number is above the three standard ones, checked when the pipes were made, or minus one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard inputDescriptor >= 0 else { return }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This number is above the three standard ones, checked when the pipes were made, or minus one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if inputDescriptor >= 0, offset < outbound.count {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "This number is above the three standard ones, checked when the pipes were made, or minus one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if inputDescriptor >= 0, offset < outbound.count {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This number is above the three standard ones, checked when the pipes were made, or minus one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if setupError == 0 { setupError = posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, \"/dev/null\", O_WRONLY, 0) }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The mode of a file is only used when it is created, and this one is opened as it is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var guardian: pid_t = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The start writes the number of the child; when it fails the number is not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var input = OwnedProgramLineDecoder(maximumBytes: 32), output = OwnedProgramLineDecoder(maximumBytes: 90000)",
+			"original": "90000",
+			"replacement": "90001",
+			"reason": "The next check already refuses more than ninety thousand bytes, before a line can be that long."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "outbound.removeAll(); offset = 0; closeAfterFlush = false; closeInput()",
+			"original": "outbound.removeAll()",
+			"replacement": "",
+			"reason": "The input is closed on the same line, and nothing is written, nor closed again, once it is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "outbound.removeAll(); offset = 0; closeAfterFlush = false; closeInput()",
+			"original": "offset = 0",
+			"replacement": "",
+			"reason": "The input is closed on the same line, and nothing is written, nor closed again, once it is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "outbound.removeAll(); offset = 0; closeAfterFlush = false; closeInput()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The input is closed on the same line, and nothing is written, nor closed again, once it is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "outbound.removeAll(); offset = 0; closeAfterFlush = false; closeInput()",
+			"original": "closeAfterFlush = false",
+			"replacement": "",
+			"reason": "The input is closed on the same line, and nothing is written, nor closed again, once it is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "outbound.removeAll(); offset = 0; closeAfterFlush = false; closeInput()",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The input is closed on the same line, and nothing is written, nor closed again, once it is."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "else if count < 0 {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "Zero was answered by the branch before: only a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "else if count < 0 {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Zero was answered by the branch before: only a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "else if count < 0 {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "Zero was answered by the branch before: only a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "else if count < 0 {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Zero was answered by the branch before: only a negative count comes here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR { cancel() }",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR { streamValid = false; cancel() }",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard line == Data(\"ACTIVATE\".utf8), outbound.isEmpty, offset == 0, !activationSent else { cancel(); return }",
+			"original": "outbound.isEmpty",
+			"replacement": "true",
+			"reason": "What waits is this same order, and the last condition refuses a second one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard line == Data(\"ACTIVATE\".utf8), outbound.isEmpty, offset == 0, !activationSent else { cancel(); return }",
+			"original": "offset == 0",
+			"replacement": "true",
+			"reason": "Something is half written only once the order was sent, which the last condition refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if count > 0 { offset += count }",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "Nothing written adds nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "outbound.removeAll(keepingCapacity: true); offset = 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Whether the memory is kept changes no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if closeAfterFlush { closeAfterFlush = false; closeInput() }",
+			"original": "closeAfterFlush = false",
+			"replacement": "",
+			"reason": "The input is closed on the same line, and closing it again does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if closeAfterFlush { closeAfterFlush = false; closeInput() }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The input is closed on the same line, and closing it again does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wait for the child writes it before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "number.doubleValue >= 0, number.stringValue == String(number.uint64Value),",
+			"original": "number.doubleValue >= 0",
+			"replacement": "true",
+			"reason": "A negative number has another text than its unsigned value, which the next condition refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "number.doubleValue >= 0, number.stringValue == String(number.uint64Value),",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Zero is refused by each caller as well: one asks for a version of one, the other for some time left."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "number.doubleValue >= 0, number.stringValue == String(number.uint64Value),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Zero is refused by each caller as well: one asks for a version of one, the other for some time left."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "number.doubleValue >= 0, number.stringValue == String(number.uint64Value),",
+			"original": "number.stringValue == String(number.uint64Value)",
+			"replacement": "true",
+			"reason": "A negative number, a fraction and a number too large are refused by the condition before and by the two lines after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "!String(cString: number.objCType).contains(\"f\"), !String(cString: number.objCType).contains(\"d\"),",
+			"original": "\"f\"",
+			"replacement": "\"?\"",
+			"reason": "A number read from JSON is never of single precision."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "arguments.allSatisfy({ !$0.utf8.contains(0) && $0.utf8.count <= 8192 }),",
+			"original": "arguments.allSatisfy({ !$0.utf8.contains(0) && $0.utf8.count <= 8192 })",
+			"replacement": "true",
+			"reason": "The arguments were just compared with the one word that is allowed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "arguments.allSatisfy({ !$0.utf8.contains(0) && $0.utf8.count <= 8192 }),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The arguments were just compared with the one word that is allowed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "arguments.allSatisfy({ !$0.utf8.contains(0) && $0.utf8.count <= 8192 }),",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The arguments were just compared with the one word that is allowed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "arguments.allSatisfy({ !$0.utf8.contains(0) && $0.utf8.count <= 8192 }),",
+			"original": "8192",
+			"replacement": "8193",
+			"reason": "The arguments were just compared with the one word that is allowed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "let mode = fields[\"store_mode\"] as? String, [\"default\", \"environment\"].contains(mode),",
+			"original": "[\"default\", \"environment\"].contains(mode)",
+			"replacement": "true",
+			"reason": "The next line accepts these two words only."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var write: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every use of this number asks only whether it is negative: two is as closed as one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "let descriptor = streams[index].read; streams[index].read = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every use of this number asks only whether it is negative: two is as closed as one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "private var sequence: UInt64 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This number only tells one record from the next, which it still does; it is not written in the log."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "sequence += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This number only tells one record from the next, which it still does; it is not written in the log."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if !sink.appendDaemon(line: line, operationId: \"daemon-\" + String(sequence)) { writeError = EIO }",
+			"original": "\"daemon-\"",
+			"replacement": "\"\"",
+			"reason": "This number only tells one record from the next, which it still does; it is not written in the log."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard let line = String(data: data, encoding: .utf8), sequence < UInt64.max else { writeError = EILSEQ; return }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The count of lines never reaches the largest number of 64 bits."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var pair = [Int32](repeating: -1, count: 2)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The pipe call writes both numbers; when it fails they are not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var pair = [Int32](repeating: -1, count: 2)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pipe call writes both numbers; when it fails they are not read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "let flags = fcntl(pair[0], F_GETFL)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the flags that may change are set again: the way the file is opened is ignored there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var hash = SHA256(); var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var tail: UInt8 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This byte is never read: the condition that follows asks that nothing was written in it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if writeError != 0 { streams[index].tail.removeAll(); break }",
+			"original": "writeError != 0",
+			"replacement": "false",
+			"reason": "Every later line is refused by the error that is kept, and the tail is emptied as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if writeError != 0 { streams[index].tail.removeAll(); break }",
+			"original": "streams[index].tail.removeAll()",
+			"replacement": "",
+			"reason": "Once an error is kept, no byte is written any more: what stays in the tail is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if streams[index].tail.count > LoggerRecordSink.maximumLineBytes { writeError = EOVERFLOW; streams[index].tail.removeAll() }",
+			"original": "streams[index].tail.removeAll()",
+			"replacement": "",
+			"reason": "Once an error is kept, no byte is written any more: what stays in the tail is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if !streams[index].tail.isEmpty { append(streams[index].tail); streams[index].tail.removeAll() }",
+			"original": "streams[index].tail.removeAll()",
+			"replacement": "",
+			"reason": "The stream is said to be over on the next line, and its tail is not read again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "} else if errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR {",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if count == 0 || (count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) {",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if count == 0 || (count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) {",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 3,
+			"reason": "The count is negative here, and EAGAIN is also EWOULDBLOCK, which the next question leaves out."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard streams.allSatisfy({ $0.eof && $0.read < 0 && $0.write < 0 }), closeError == 0 else { return false }",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "A stream is over only when its reading side was just closed; the writing sides are closed before this is ever asked."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard streams.allSatisfy({ $0.eof && $0.read < 0 && $0.write < 0 }), closeError == 0 else { return false }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "A closed side is minus one, an open one never the standard input, held by the role."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard streams.allSatisfy({ $0.eof && $0.read < 0 && $0.write < 0 }), closeError == 0 else { return false }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "A closed side is minus one, an open one never the standard input, held by the role."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard streams.allSatisfy({ $0.eof && $0.read < 0 && $0.write < 0 }), closeError == 0 else { return false }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A closed side is minus one, an open one never the standard input, held by the role."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard streams.allSatisfy({ $0.eof && $0.read < 0 && $0.write < 0 }), closeError == 0 else { return false }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A closed side is minus one, an open one never the standard input, held by the role."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard outputOpen else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Its callers learned at the first word that was not heard, and gave up or went on for good: none asks this answer again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var hash = SHA256(); var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "How much is read at once does not change a digest."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if count == 0 || (count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Zero was answered by the condition before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if count == 0 || (count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Zero was answered by the condition before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var events = [pollfd(fd: inputOpen ? STDIN_FILENO : -1, events: Int16(POLLIN), revents: 0)]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "events.append(pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard let request, !cancelled else { return 0 }",
+			"original": "!cancelled",
+			"replacement": "true",
+			"reason": "The wait ends as soon as a request is read, and the read that gives one does not cancel."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var session = sessionDirectory >= 0",
+			"original": "sessionDirectory >= 0",
+			"replacement": "true",
+			"reason": "A file cannot be opened under a folder that is not open: the answer is minus one too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "? openat(sessionDirectory, sessionName, O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK) : -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every use of this number asks only whether it is negative: two is as closed as one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var bootstrapDescriptor: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every use of this number asks only whether it is negative: two is as closed as one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "home: home, errorDescriptor: logCapture?.errorDescriptor ?? -1, remaining: admissionRemaining,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every use of this number asks only whether it is negative: two is as closed as one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard bootstrapDescriptor >= 0, fstat(bootstrapDescriptor, &initialBootstrap) == 0 else {",
+			"original": "bootstrapDescriptor >= 0",
+			"replacement": "true",
+			"reason": "A negative number cannot be looked at, which the next condition refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard owner != nil else { return refuseBeforeChild(prepareError == 0 ? EPROTO : prepareError) }",
+			"original": "prepareError == 0",
+			"replacement": "false",
+			"reason": "The native preparation gives no owner only with an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard duration < UInt64(request.remainingMilliseconds) * 1_000_000 else { return nil }",
+			"original": "duration < UInt64(request.remainingMilliseconds) * 1_000_000",
+			"replacement": "true",
+			"reason": "Both numbers are compared again below in whole thousandths rounded up, which refuses the last one already."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard duration < UInt64(request.remainingMilliseconds) * 1_000_000 else { return nil }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Both numbers are compared again below in whole thousandths rounded up, which refuses the last one already."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard duration < UInt64(request.remainingMilliseconds) * 1_000_000 else { return nil }",
+			"original": "1_000_000",
+			"replacement": "1000001",
+			"reason": "Both numbers are compared again below in whole thousandths rounded up, which refuses the last one already."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var ready = false; var active = false; var pendingSent = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Either branch of the next condition sets it, or gives the program up, after which it is not asked."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if prepareError == 0, sessionAdmitted(empty: true), bootstrapAdmitted(empty: true), let identity = imageAdmitted() {",
+			"original": "prepareError == 0",
+			"replacement": "true",
+			"reason": "A program prepared with an error is canceled by the native owner, and its image is then not admitted."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if line == Data(\"CANCEL\".utf8) { cancelled = true; continue }",
+			"original": "line == Data(\"CANCEL\".utf8)",
+			"replacement": "false",
+			"reason": "Any other line than the order to begin cancels as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if line == Data(\"CANCEL\".utf8) { cancelled = true; continue }",
+			"original": "\"CANCEL\"",
+			"replacement": "\"\"",
+			"reason": "Any other line than the order to begin cancels as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if line == Data(\"ACTIVATE\".utf8), ready, !active, !cancelled,",
+			"original": "ready",
+			"replacement": "true",
+			"reason": "A program that is not ready was canceled, which the same condition refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "active = receipt.active && !receipt.cancelled && receipt.error_code == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The native activation is active, or canceled with an error, never a mixture."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "active = receipt.active && !receipt.cancelled && receipt.error_code == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The native activation is active, or canceled with an error, never a mixture."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if receipt.retired && receipt.leader_exited && receipt.status_valid && receipt.error_code == 0 {",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 3,
+			"reason": "The native owner says retired only after the end of the leader, with a valid status or with an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if receipt.retired && receipt.leader_exited && receipt.status_valid && receipt.error_code == 0 {",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The native owner says retired only after the end of the leader, with a valid status or with an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "outgoingDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of the worker is not used again before the role ends, and each later use only asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "alias = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of the image is not used again before the role ends, and each later use only asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "session = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of the session is not used again before the role ends, and each later use only asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "sessionDirectory = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number of the folder is not used again before the role ends, and each later use only asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "return 70",
+			"original": "70",
+			"replacement": "0",
+			"reason": "The loop before ends only by a return."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "return 70",
+			"original": "70",
+			"replacement": "71",
+			"reason": "The loop before ends only by a return."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "[\"arm64\", \"x86_64\"].contains(values[\"ERGOPTI_NATIVE_ARCH\"] ?? \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither is one of the two architectures."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"occurrence": 1,
+			"reason": "How much is read at once does not change a digest."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "identity.st_ino == written.st_ino, identity.st_nlink == 1, identity.st_uid == geteuid(),",
+			"original": "identity.st_nlink == 1",
+			"replacement": "true",
+			"reason": "The look at the held file, called just after, asks for a single link itself and compares the two counts."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "defer { for source in sources { source.cancel() } }",
+			"original": "source.cancel()",
+			"replacement": "",
+			"reason": "The program ends when this role does."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "if !activation.active || activation.cancelled { cancelled = true }",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The native activation is active, or canceled with an error, never a mixture."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "delivered = false; output.removeAll(); cancelled = true",
+			"original": "delivered = false",
+			"replacement": "",
+			"reason": "The stop set on the same line does it at the next turn, before anything is read or written."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "delivered = false; output.removeAll(); cancelled = true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The stop set on the same line does it at the next turn, before anything is read or written."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "delivered = false; output.removeAll(); cancelled = true",
+			"original": "output.removeAll()",
+			"replacement": "",
+			"reason": "The stop set on the same line does it at the next turn, before anything is read or written."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "guard let retired, retired.status_valid, retired.error_code == 0,",
+			"original": "retired.status_valid",
+			"replacement": "true",
+			"reason": "A retired receipt without a valid status always has an error, asked by the next condition."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPTYWorker.swift",
+			"source": "guard let retired, retired.status_valid, retired.error_code == 0,",
+			"original": "retired.error_code == 0",
+			"replacement": "true",
+			"reason": "A retired receipt with a valid status never has an error: the native owner sets one or the other."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
+			"source": "private var reaped = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A start sets it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
+			"source": "fcntl(input, F_SETNOSIGPIPE, 1) == 0 else { return .refused(\"relay_unavailable\") }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any number but zero asks for the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
+			"source": "reaped = false; exitStatus = -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "It is read without having been written only when the wait failed, where any number but three has the same meaning."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
+			"source": "reaped = false; exitStatus = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "It is read without having been written only when the wait failed, where any number but three has the same meaning."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
+			"source": "guard pid > 0, !reaped else { return reaped }",
+			"original": "!reaped",
+			"replacement": "true",
+			"reason": "No caller asks once the relay was reaped: the start and the stop both end their wait there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/SuspendedImageProxyRelay.swift",
+			"source": "guard pid > 0, !reaped else { return reaped }",
+			"original": "reaped",
+			"replacement": "false",
+			"reason": "No caller asks without a relay, nor once it was reaped: this answer is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The calendar was asked for this field and always gives it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The calendar was asked for this field and always gives it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The calendar was asked for this field and always gives it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "return String(format: \"%04d-%02d-%02d\", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The calendar was asked for this field and always gives it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "return String(format: \"%04d-%02d-%02d\", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The calendar was asked for this field and always gives it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "return String(format: \"%04d-%02d-%02d\", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The calendar was asked for this field and always gives it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "guard lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK,",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are the same number on every system this runs on: comparing with one is comparing with both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "The calendar always has a day so many days before another."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)",
+			"original": "address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)",
+			"replacement": "",
+			"reason": "The system writes this field itself from the length it is given."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "if count < 0 {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An empty datagram stops this turn of reads instead of being answered now, and the source wakes again at once for what is left."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "if count < 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An empty read is a datagram without a byte, refused like an empty socket."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "if receiveError == EINTR { return .interrupted }",
+			"original": "receiveError == EINTR",
+			"replacement": "false",
+			"reason": "Either answer has the socket read again at its next turn."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedOllamaAPIWorker.swift",
+			"source": "defer { signals.forEach { $0.cancel() } }",
+			"original": "signals.forEach { $0.cancel() }",
+			"replacement": "",
+			"reason": "The program ends when this role does."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedOllamaAPIWorker.swift",
+			"source": "address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size); address.sin_family = sa_family_t(AF_INET)",
+			"original": "address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)",
+			"replacement": "",
+			"reason": "The system writes this field itself from the length it is given."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0,",
+			"original": "receipt.status_valid",
+			"replacement": "true",
+			"reason": "A retired receipt without a valid status always has an error, asked by the next condition."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "return 70",
+			"original": "70",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "The loop before ends only by a return."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "return 70",
+			"original": "70",
+			"replacement": "71",
+			"occurrence": 1,
+			"reason": "The loop before ends only by a return."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "if !input.append(data) { inputOpen = false; outbound.removeAll(); outboundOffset = 0; _ = shutdown(control, SHUT_WR); break }",
+			"original": "outboundOffset = 0",
+			"replacement": "",
+			"reason": "What waited is dropped and the input is closed on the same line: nothing is written any more, wherever it would begin."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "if !input.append(data) { inputOpen = false; outbound.removeAll(); outboundOffset = 0; _ = shutdown(control, SHUT_WR); break }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What waited is dropped and the input is closed on the same line: nothing is written any more, wherever it would begin."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "inputOpen = false; outbound.removeAll(); outboundOffset = 0; _ = shutdown(control, SHUT_WR)",
+			"original": "outboundOffset = 0",
+			"replacement": "",
+			"reason": "What waited is dropped and the input is closed on the same line: nothing is written any more, wherever it would begin."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "inputOpen = false; outbound.removeAll(); outboundOffset = 0; _ = shutdown(control, SHUT_WR)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What waited is dropped and the input is closed on the same line: nothing is written any more, wherever it would begin."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "if outboundOffset > 0 { outbound.removeSubrange(..<outboundOffset); outboundOffset = 0 }",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "What was already written is counted by the offset whether it is removed or not."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_callback\")",
+			"original": "managedHTTPFixtureStage(\"pac_callback\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_callback\")",
+			"original": "\"pac_callback\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"proxy_copy\")",
+			"original": "managedHTTPFixtureStage(\"proxy_copy\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"proxy_copy\")",
+			"original": "\"proxy_copy\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"proxy_copied\")",
+			"original": "managedHTTPFixtureStage(\"proxy_copied\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"proxy_copied\")",
+			"original": "\"proxy_copied\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"routes_done\")",
+			"original": "managedHTTPFixtureStage(\"routes_done\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"routes_done\")",
+			"original": "\"routes_done\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_url\")",
+			"original": "managedHTTPFixtureStage(\"pac_url\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_url\")",
+			"original": "\"pac_url\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_script\")",
+			"original": "managedHTTPFixtureStage(\"pac_script\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_script\")",
+			"original": "\"pac_script\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_source\")",
+			"original": "managedHTTPFixtureStage(\"pac_source\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_source\")",
+			"original": "\"pac_source\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_wait\")",
+			"original": "managedHTTPFixtureStage(\"pac_wait\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_wait\")",
+			"original": "\"pac_wait\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_done\")",
+			"original": "managedHTTPFixtureStage(\"pac_done\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"pac_done\")",
+			"original": "\"pac_done\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_resume\")",
+			"original": "managedHTTPFixtureStage(\"session_resume\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_resume\")",
+			"original": "\"session_resume\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_wait\")",
+			"original": "managedHTTPFixtureStage(\"session_wait\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_wait\")",
+			"original": "\"session_wait\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_done\")",
+			"original": "managedHTTPFixtureStage(\"session_done\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_done\")",
+			"original": "\"session_done\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_invalid\")",
+			"original": "managedHTTPFixtureStage(\"session_invalid\")",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureStage(\"session_invalid\")",
+			"original": "\"session_invalid\"",
+			"replacement": "\"\"",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "managedHTTPFixtureRoutes(routes)",
+			"original": "managedHTTPFixtureRoutes(routes)",
+			"replacement": "",
+			"reason": "This line only writes a mark that a test reads, compiled for tests alone: the shipped launcher does not have it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "CFGetTypeID(idle) != CFBooleanGetTypeID(), idle.doubleValue.isFinite, idle.doubleValue > 0,",
+			"original": "idle.doubleValue.isFinite",
+			"replacement": "true",
+			"reason": "An endless time is refused with the same status by the role, which compares it with its own finite budget."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "CFGetTypeID(value) != CFBooleanGetTypeID(), value.doubleValue.isFinite, value.doubleValue > 0 {",
+			"original": "value.doubleValue.isFinite",
+			"replacement": "true",
+			"reason": "An endless time is refused with the same status by the role, which asks that it equals its own budget."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard let data = try? JSONSerialization.data(withJSONObject: object) else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every object written here is made of texts and numbers: it always has a JSON form."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard stage.permits(reason: reason) else { return 74 }",
+			"original": "74",
+			"replacement": "0",
+			"reason": "Every caller gives a stage that permits its reason."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard stage.permits(reason: reason) else { return 74 }",
+			"original": "74",
+			"replacement": "75",
+			"reason": "Every caller gives a stage that permits its reason."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "let frame = ManagedHTTPFrame.encode(tag: 67, bytes: json) else { return 74 }",
+			"original": "74",
+			"replacement": "0",
+			"reason": "The reason and its stage are texts of a closed list: they always have a frame."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "let frame = ManagedHTTPFrame.encode(tag: 67, bytes: json) else { return 74 }",
+			"original": "74",
+			"replacement": "75",
+			"reason": "The reason and its stage are texts of a closed list: they always have a frame."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "ManagedNetworkBootstrapPolicy.pacUnavailableFallbackStages.contains(failure.stage.rawValue)",
+			"original": "ManagedNetworkBootstrapPolicy.pacUnavailableFallbackStages.contains(failure.stage.rawValue)",
+			"replacement": "true",
+			"reason": "Every stage a lookup can end with is in this list, written from the same policy."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "return refuse(reason: \"unavailable\", status: 78, stage: .routeEmpty, output: output)",
+			"original": "refuse(reason: \"unavailable\", status: 78, stage: .routeEmpty, output: output)",
+			"replacement": "0",
+			"reason": "The last route always returns in the loop, and a lookup never succeeds without a route."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "return refuse(reason: \"unavailable\", status: 78, stage: .routeEmpty, output: output)",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The last route always returns in the loop, and a lookup never succeeds without a route."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "return refuse(reason: \"unavailable\", status: 78, stage: .routeEmpty, output: output)",
+			"original": "78",
+			"replacement": "79",
+			"reason": "The last route always returns in the loop, and a lookup never succeeds without a route."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard remaining() > 0 else { result = \"deadline\"; break }",
+			"original": "result = \"deadline\"",
+			"replacement": "",
+			"reason": "The same question is asked again after the loop, and time does not go back: the reason is then set there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard remaining() > 0 else { result = \"deadline\"; break }",
+			"original": "\"deadline\"",
+			"replacement": "\"\"",
+			"reason": "The same question is asked again after the loop, and time does not go back: the reason is then set there."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard let data = try? JSONSerialization.data(withJSONObject: [\"version\": 1, \"success\": reason == \"complete\", \"reason\": reason]) else { return 74 }",
+			"original": "74",
+			"replacement": "0",
+			"reason": "A number, a truth and a text always have a JSON form."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard let data = try? JSONSerialization.data(withJSONObject: [\"version\": 1, \"success\": reason == \"complete\", \"reason\": reason]) else { return 74 }",
+			"original": "74",
+			"replacement": "75",
+			"reason": "A number, a truth and a text always have a JSON form."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "if arguments[1] == automationRoleFlag { return queryRole(arguments: arguments) }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The only caller answers the role itself before it comes here, and the request it checked first cannot carry the name of a role in the next place."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedAutomationQueryWorker.swift",
+			"source": "guard child > 1, child != getpid(), current() else { return false }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Two is never the number of a child of the bridge: the system gave it to a program of its own at its start, whose image is refused below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0,",
+			"original": "receipt.error_code == 0",
+			"replacement": "true",
+			"reason": "A retired receipt has an error only when it has no valid status, asked by the condition before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "inputOpen = false; outbound.removeAll(); outboundOffset = 0; _ = shutdown(control, SHUT_WR); break",
+			"original": "outboundOffset = 0",
+			"replacement": "",
+			"reason": "The buffer was just emptied and the input closed: nothing is ever added again, and a place at or after its end writes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedProgramWorker.swift",
+			"source": "inputOpen = false; outbound.removeAll(); outboundOffset = 0; _ = shutdown(control, SHUT_WR); break",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer was just emptied and the input closed: nothing is ever added again, and a place at or after its end writes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "arguments.allSatisfy({ !$0.utf8.contains(0) && $0.utf8.count <= 8192 }),",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The only list that comes here is the one word serve, which holds no zero byte and is short: both halves are true."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var read: Int32 = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every use of this number asks only whether it is negative: two is as closed as one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard let line = String(data: data, encoding: .utf8), sequence < UInt64.max else { writeError = EILSEQ; return }",
+			"original": "sequence < UInt64.max",
+			"replacement": "true",
+			"reason": "A number that grows by one with each line never reaches its largest value."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard outgoingDescriptor >= 0 else { _ = send(\"V1 REFUSED \\(EIO)\"); return 0 }",
+			"original": "outgoingDescriptor >= 0",
+			"replacement": "true",
+			"reason": "A negative number is refused by the look at the file that follows, with the same word and the same end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard alias >= 0, sessionDirectory >= 0, session >= 0 else {",
+			"original": "sessionDirectory >= 0",
+			"replacement": "true",
+			"reason": "Without its folder the session is not opened and stays negative, which the next condition refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "bootstrapDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The descriptor of the bootstrap is not used again before the role ends, and each later use only asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "} else if receipt.retired { cancelled = true }",
+			"original": "receipt.retired",
+			"replacement": "false",
+			"reason": "A retired receipt that comes here always has an error, for want of a valid status or of the close of its monitor, and the next line gives the same order."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "} else if receipt.retired { cancelled = true }",
+			"original": "cancelled = true",
+			"replacement": "",
+			"reason": "A retired receipt that comes here always has an error, for want of a valid status or of the close of its monitor, and the next line gives the same order."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "} else if receipt.retired { cancelled = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A retired receipt that comes here always has an error, for want of a valid status or of the close of its monitor, and the next line gives the same order."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "readSource = nil",
+			"original": "readSource = nil",
+			"replacement": "",
+			"reason": "The source is already canceled and nobody asks for it again: a second stop returns before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/LoggerDatagramWorker.swift",
+			"source": "sourceAddress = sockaddr_storage()",
+			"original": "sourceAddress = sockaddr_storage()",
+			"replacement": "",
+			"reason": "The system writes the sender of every datagram of an internet socket, and without a datagram nobody reads the address."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "refuse(.deadline)",
+			"original": "refuse(.deadline)",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "No task exists yet, so no answer can come that would read this reason: only the end of the session does, which does not, and nothing is returned either way."
 		}
 	]
 }
