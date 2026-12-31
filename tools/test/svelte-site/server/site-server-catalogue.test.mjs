@@ -104,6 +104,7 @@ test('the products of a category, by name, the presentation module left out', ()
 			price: null,
 			read: 'day',
 			note: null,
+			answers: [],
 			sources: []
 		},
 		{
@@ -116,7 +117,8 @@ test('the products of a category, by name, the presentation module left out', ()
 			price: 'Free',
 			read: '2026-02-02',
 			note: { summary: 'Short', better: ['Faster', 'Smaller'], differ: ['Open'] },
-			sources: ['https://a.test', 'http://b.test', 'https://c.test']
+			answers: [{ id: 'dead_key_x', support: 'yes', source: 'https://c.test' }],
+			sources: ['https://a.test', 'http://b.test']
 		}
 	]);
 });

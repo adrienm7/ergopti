@@ -1001,6 +1001,7 @@
 			"differences": "Seulement les différences"
 		},
 		"read_on": "Lu le {date}",
+		"answer": "{feature} : {answer}",
 		"undated": "sans numéro de version",
 		"released": "{version}, {date}",
 		"better": "Ce qu’elle fait mieux",

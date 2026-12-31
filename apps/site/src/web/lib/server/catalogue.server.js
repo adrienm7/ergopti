@@ -60,6 +60,15 @@ function sourcesOf(product, features) {
 	return [...new Set(read)].filter((source) => WEB_ADDRESS.test(source));
 }
 
+/** The answers of a product the page shows, each with the page it was read on. */
+function answersOf(features, shown) {
+	const read = new Map(features.map((feature) => [wordKey(feature.key), feature]));
+	return shown.flatMap((id) => {
+		const { support, source } = read.get(id) ?? {};
+		return source && WEB_ADDRESS.test(source) ? [{ id, support, source }] : [];
+	});
+}
+
 /** What the modules say of a product, null when they say nothing. */
 function noteOf(modules, say) {
 	const summary = modules.find((module) => module.summary)?.summary;
@@ -93,6 +102,8 @@ export function catalogueEntries(lang, categories, shown = []) {
 		const features = modules.flatMap((module) => module.features);
 		const support = new Map(features.map((feature) => [wordKey(feature.key), feature.support]));
 		support.set(OPEN_SOURCE, openSource(product.licence));
+		const answers = answersOf(features, shown);
+		const said = new Set(answers.map(({ source }) => source));
 		return {
 			id: product.id,
 			name: product.name,
@@ -103,7 +114,8 @@ export function catalogueEntries(lang, categories, shown = []) {
 			price: product.price ? say(product.price) : null,
 			read: product.checked,
 			note: noteOf(modules, say),
-			sources: sourcesOf(product, features)
+			answers,
+			sources: sourcesOf(product, features).filter((source) => !said.has(source))
 		};
 	});
 	const lost = shown.find((id) => entries.every(({ features }) => features[id] === null));

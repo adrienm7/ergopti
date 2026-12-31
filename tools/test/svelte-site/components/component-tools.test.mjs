@@ -134,6 +134,7 @@ const ENTRIES = [
 		released: null,
 		price: null,
 		read: '2026-05-01',
+		answers: [],
 		sources: ['https://p.test']
 	},
 	{
@@ -143,6 +144,7 @@ const ENTRIES = [
 		released: '2026-01-31',
 		price: 'Paid',
 		read: '2026-05-01',
+		answers: [{ id: 'layers', support: 'yes', source: 'https://layers.test' }],
 		sources: ['https://n.test'],
 		note: { summary: 'Sum', better: ['B1'], differ: ['D1', 'D2'] }
 	},
@@ -153,6 +155,7 @@ const ENTRIES = [
 		released: null,
 		price: '',
 		read: '2026-05-01',
+		answers: [],
 		sources: [],
 		note: { summary: '', better: ['B2'], differ: [] }
 	}
@@ -195,6 +198,12 @@ function catalogueDetails(noted, plain, t) {
 	assert.equal(only(plain.inner, 'a').attributes.rel, 'external');
 	const lists = elements(only(noted.inner, 'details').inner, 'ul');
 	assert.deepEqual(texts(lists[0].inner, 'li'), ['D1', 'D2']);
+	const answer = only(lists[1].inner, 'a');
+	assert.equal(answer.attributes.href, 'https://layers.test', 'an answer leads to its source');
+	assert.equal(
+		answer.text,
+		t('compare.answer', { feature: t('compare.features.layers'), answer: t('compare.table.yes') })
+	);
 	const marked = elements(noted.inner, 'ul').filter((list) => classes(list).includes('marked'));
 	assert.deepEqual(texts(marked[0].inner, 'li'), ['B1']);
 	assert.equal(only(marked[0].inner, 'svg').attributes.class, 'good');

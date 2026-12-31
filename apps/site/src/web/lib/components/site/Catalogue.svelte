@@ -52,6 +52,20 @@ request, how we differ, with the version read and its sources.
 					{/if}
 					<h4 class="side">{t('compare.source')}</h4>
 				{/if}
+				{#if entry.answers.length > 0}
+					<ul>
+						{#each entry.answers as { id, support, source } (id)}
+							<li>
+								<a href={source} rel="external"
+									>{t('compare.answer', {
+										feature: t(`compare.features.${id}`),
+										answer: t(`compare.table.${support}`)
+									})}</a
+								>
+							</li>
+						{/each}
+					</ul>
+				{/if}
 				<ul>
 					{#each entry.sources as url (url)}<li><a href={url} rel="external">{url}</a></li>{/each}
 				</ul>

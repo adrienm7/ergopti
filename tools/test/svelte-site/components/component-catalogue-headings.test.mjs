@@ -20,6 +20,7 @@ const ENTRY = {
 	released: null,
 	price: '',
 	read: '2026-05-01',
+	answers: [],
 	sources: ['https://a.test']
 };
 
