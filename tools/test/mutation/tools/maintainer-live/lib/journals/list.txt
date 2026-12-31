@@ -47,3 +47,5 @@ emulation-live  Layouts: the base-layer row and the category switch act at the n
 metrics-live  Metrics: switched off and on twice without a restart, then a clean end
 typography-while-typing  French typography while typing: the shared vectors through real keys, and its undo
 logs-export  Debug > Export the logs: one archive in Downloads, with no typed text
+private-windows-chrome  The private windows of Chrome are not recorded, its ordinary ones are
+private-windows-edge  The private windows of Edge are not recorded, its ordinary ones are

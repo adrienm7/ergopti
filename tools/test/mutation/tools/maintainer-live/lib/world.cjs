@@ -24,6 +24,7 @@ const MODULES = {
 	typing: 'maintainer/windows-live-checks-typing.cjs',
 	tray: 'maintainer/windows-live-checks-tray.cjs',
 	use: 'maintainer/windows-live-checks-use.cjs',
+	browsers: 'maintainer/windows-live-checks-browsers.cjs',
 	list: 'maintainer/windows-live-checks-list.cjs'
 };
 const DEFAULT_TIMEOUT = 180000;
@@ -226,6 +227,7 @@ function makeWorld(options = {}) {
 	world.typing = use('typing');
 	world.tray = use('tray');
 	world.useChecks = use('use');
+	world.browsers = use('browsers');
 	world.list = use('list');
 	world.context = {
 		ahk: 'ahk.exe',

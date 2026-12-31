@@ -27,7 +27,7 @@ const {
 } = require('../test/lib/ahk-startup-fixture.cjs');
 
 const WINDOWS = repoPaths.abs('ergoptia.windows');
-const LIVE_SOURCES = ['live_harness.ahk', 'live_checks.ahk'];
+const LIVE_SOURCES = ['live_harness.ahk', 'live_checks.ahk', 'live_browsers.ahk'];
 // A driver runs as its script under AutoHotkey or as its own executable; an
 // installed one may still carry a name the application had before.
 const DRIVER_FILES = [app.name, ...formerFolders().map((former) => former.file_stem)].flatMap(

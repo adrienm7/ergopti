@@ -93,7 +93,7 @@ test(
 			text,
 			'﻿#Requires AutoHotkey v2.0+\n_DriverStartupSmokeInspect := LiveServe\n' +
 				'_DriverStartupSmokeInspectShell := LiveShellHook\n' +
-				`${live('live_harness.ahk')}\n${live('live_checks.ahk')}\n#Include ${app.ahk}\n`
+				`${live('live_harness.ahk')}\n${live('live_checks.ahk')}\n${live('live_browsers.ahk')}\n#Include ${app.ahk}\n`
 		);
 		assert.deepEqual(world.included, { windows: made.windows, config: session.config });
 		const [spawned] = world.spawned;

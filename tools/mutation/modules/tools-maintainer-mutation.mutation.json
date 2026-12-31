@@ -38,6 +38,7 @@
 				"{tools}/mutation/modules/analyzer-comparer.stryker.cjs",
 				"{tools.maintainer}/new-module.cjs",
 				"{tools.maintainer}/windows-live-checks-use.cjs",
+				"{tools.maintainer}/windows-live-checks-browsers.cjs",
 				"{tools}/mutation/modules/svelte-site/compile.mjs",
 				"{tools.maintainer}/scaffold-lib.cjs",
 				"{tools}/mutation/modules/svelte-site/run-tests.mjs",
