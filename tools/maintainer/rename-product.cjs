@@ -33,6 +33,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
 const { BASELINES, readText, scannedFiles } = require('../lib/quality/literal-ratchet.cjs');
 const { followDigests } = require('../lib/digest-follow.cjs');
+const { followIdentities } = require('../lib/source-identities.cjs');
 const { restampTranslations } = require('../lib/translation-prints.cjs');
 const { rewriter } = require('../lib/product-rewrite.cjs');
 
@@ -231,6 +232,7 @@ function planTree(manifest, pairs) {
 	}
 	restampTranslations(texts, originals);
 	followDigests(texts, originals);
+	followIdentities(texts, originals, rewrite);
 	for (const [rel, text] of movedBaselines(moves)) texts.set(rel, text);
 	return { texts, moves, rewrite };
 }

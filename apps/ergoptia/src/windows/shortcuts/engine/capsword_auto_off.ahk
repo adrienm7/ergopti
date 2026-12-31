@@ -123,25 +123,12 @@ CapsWordAutoOffPointerKinds() {
 	return _CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.pointer")
 }
 
-; The shared policy admits finite seconds; Windows can arm only its native
-; timer domain. Zero alone disables the timer; a smaller positive duration
-; still receives the native minimum one millisecond.
+; The shared policy admits 0 (no timer) and the range a native timer holds: at
+; least half a millisecond, which rounds to one, and at most an hour.
 _CapsWordAutoOffNativeIdleMs(Seconds, &Reason := "") {
 	if !CapsWordAutoOffValidateIdleTimeout(Seconds, &Reason)
 		return ""
-	if Seconds == 0
-		return 0
-	Milliseconds := TimerDelayMsFromSeconds(Seconds)
-	if Milliseconds is Number {
-		try {
-			TimerRequireDelayMs(Milliseconds, "CapsWord auto-off")
-			return Max(1, Round(Milliseconds))
-		} catch ValueError {
-			; An unsupported native period is refused before publication.
-		}
-	}
-	Reason := "invalid_idle_timeout"
-	return ""
+	return Round(Seconds * 1000)
 }
 
 ; Validates the Windows period before the shared compiler's arithmetic, then

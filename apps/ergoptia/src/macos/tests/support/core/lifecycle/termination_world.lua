@@ -94,13 +94,14 @@ local function dependencies(world, options)
 		end,
 		schedule = function(...) return schedule(world, ...) end,
 		capture_publication_admission = options.admission,
+		capture_pause = options.capture_pause,
 		report_update_quit = options.report,
 	}
 end
 
 --- Runs a case over a fresh coordinator.
 --- @param options table|nil { init = false to leave it uninitialized,
----   admission = capture_publication_admission function, report = report_update_quit }.
+---   capture_pause = function, admission = capture_publication_admission function, report = report_update_quit }.
 --- @param callback function Receives (coordinator, world). world.trace holds the
 ---   ordered stages and calls, world.log the "level text" lines, world.lease,
 ---   world.input, world.ready and world.drained the retained callbacks, and

@@ -78,6 +78,35 @@
 	width: 100%;
 }
 
+/* The scale of the board's key colors, its ramp between its two ends. */
+.la-panel-heat-legend {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	font-variant-numeric: tabular-nums;
+	gap: 0.25rem 0.5rem;
+	margin: 0 0 0.5rem;
+}
+
+.la-panel-heat-legend[hidden] {
+	display: none;
+}
+
+.la-panel-heat-ramp {
+	background: linear-gradient(
+		to right,
+		var(--subject-heat-0),
+		var(--subject-heat-1),
+		var(--subject-heat-2),
+		var(--subject-heat-3),
+		var(--subject-heat-5)
+	);
+	block-size: 0.625rem;
+	border: 0.0625rem solid var(--theme-chart-ramp-edge);
+	border-radius: 0.1875rem;
+	inline-size: 7.5rem;
+}
+
 /* Each button takes its own row, so its length never widens the label column. */
 .la-panel-compare,
 .la-panel-optimize {

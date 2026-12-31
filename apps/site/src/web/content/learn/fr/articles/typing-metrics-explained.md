@@ -2,7 +2,7 @@
 type: article
 slug: typing-metrics-explained
 locale: fr
-translates: '03e7d05c4a06'
+translates: '6da2dd4b4132'
 title: Que veulent dire SFB, roulement et les autres mesures de frappe ?
 summary: Un analyseur compte les mouvements des doigts sur un texte. Un bigramme de même doigt (SFB), ce sont deux touches de suite pour un seul doigt ; un roulement s’enchaîne sur une main. Ciseaux et extensions écartent les doigts. La plupart des mesures sont des pourcentages, et leur poids dans une note est un choix.
 description: 'Les mesures d’une disposition de clavier en mots simples : SFB, SFS, roulements, redirections, ciseaux, charge des doigts, distance, mots par minute.'
@@ -67,8 +67,8 @@ déplace pas.
 doit-il coûter plus cher qu’un SFB entre deux touches voisines ? Les analyseurs ne
 sont pas d’accord. Certains tiennent compte de la distance
 ([distance de même doigt](term:same-finger-travel)). Ergopti Lab classe les SFB selon
-le nombre de rangées franchies et y ajoute un terme de distance. Le billet
-[sur notre mesure des SFB](post:how-we-measure-sfb) entre dans le détail.
+le nombre de rangées franchies et y ajoute un terme de distance. L’article
+[sur notre mesure des SFB](article:how-we-measure-sfb) entre dans le détail.
 
 ::demo{name="sfb-highlighter"}
 
@@ -225,7 +225,7 @@ les réglages d’origine, un SFB pèse {{data:analysis.weights.sfb}} points, un
 {{data:analysis.weights.sfs}} et un roulement vers l’intérieur
 {{data:analysis.weights.roll_in}} (c’est une récompense). Tous ces poids se modifient
 dans le [comparateur](page:lab-compare), où l’on voit aussitôt le classement bouger.
-Le billet [sur la note d’une disposition](post:how-ergopti-scores-a-layout) explique le
+L’article [sur la note d’une disposition](article:how-ergopti-scores-a-layout) explique le
 modèle en entier.
 
 ## Comment mesure-t-on les mots par minute et la précision ?

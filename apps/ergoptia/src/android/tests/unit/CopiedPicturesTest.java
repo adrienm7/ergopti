@@ -176,7 +176,7 @@ public class CopiedPicturesTest extends Bench {
 		copy("c", "application/pdf", png(1, 255));
 		byte[] cut = java.util.Arrays.copyOf(png(1, 255), 20);
 		copy("d", "image/png", cut);
-		copy("e", "image/png", java.util.Arrays.copyOf(png(1, 255), Shared.Clipboard.PICTURES_HEAVIEST + 1));
+		copy("e", "image/png", java.util.Arrays.copyOf(png(1, 255), (Shared.Defaults.CLIP_PICTURES_EACH << 20) + 1));
 		// An address nobody answers for, a file of ours and a plain file.
 		put(ClipData.newRawUri("", Uri.parse("file:///data/data/x.png")));
 		ClipData secret = new ClipData(

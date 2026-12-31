@@ -281,6 +281,9 @@ function M.register(helpers, options)
 		end)
 	end)
 
+	require("tests.lua.shortcuts.auto_click_refusal_contract").register(helpers, options.driver,
+		load(options.shared, "auto_click_refusal_vectors.json"))
+
 	helpers.describe("text target vectors: " .. options.driver, function()
 		for _, vector in ipairs(text_corpus.normalize) do
 			helpers.it("normalize " .. vector.id, function()

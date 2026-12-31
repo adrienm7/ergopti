@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { validateFeatureJournals } = require('../../test/lib/js-feature-results.cjs');
 const { stageOf } = require('../scope/js-feature-matrix.cjs');
+const { withoutPhantomJobs } = require('../runner/phantom-jobs.cjs');
 
 // The rendered name of each Common stage's matrix job and the step that writes
 // its feature journal: a lot runs in exactly one of them.
@@ -117,8 +118,9 @@ function selectUnitJobs(plan, jobs, identity) {
 			fail(expected.has(job.name), 'foreign Unit name or writer');
 	}
 	const selected = {};
+	const counted = withoutPhantomJobs(jobs);
 	for (const [name, row] of expected) {
-		const found = jobs.filter((job) => job.name === name);
+		const found = counted.filter((job) => job.name === name);
 		fail(found.length > 0, 'missing Unit lot ' + name);
 		for (const job of found)
 			fail(

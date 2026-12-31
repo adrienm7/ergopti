@@ -22,6 +22,7 @@ import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
+import { adbLink } from './lib/phone-tools.js';
 
 const script = (name) => repoPaths.rel('ergoptia.android', 'tools', name);
 /** A wait that ends at once, and says how long it was asked. */
@@ -46,6 +47,8 @@ function phone(answers = {}) {
 		assert.ok(options.timeout > 0, 'a frozen phone must not hold the run');
 		const line = args.join(' ');
 		asked.push(line);
+		if (line === 'get-state') return { status: 0, stdout: Buffer.from('device\n') };
+		if (line.endsWith('get global boot_count')) return { status: 0, stdout: Buffer.from('1\n') };
 		const key = Object.keys(answers).find((start) => line.startsWith(start));
 		const answer = typeof answers[key] === 'function' ? answers[key](line) : (answers[key] ?? '');
 		return typeof answer === 'string'
@@ -53,7 +56,7 @@ function phone(answers = {}) {
 			: { status: 1, stdout: '', stderr: '', ...answer };
 	};
 	const { exports } = load(script('phone.cjs'), {
-		fakes: { fs, child_process: { spawnSync } },
+		fakes: { fs, ...adbLink(spawnSync, repoPaths) },
 		globals: { Atomics: waits(slept) }
 	});
 	return { ...exports, asked, slept };

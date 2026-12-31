@@ -148,7 +148,7 @@ final class Web {
 	private Web() {}
 
 	static boolean on(SharedPreferences p) {
-		return p.getBoolean(ON, false);
+		return p.getBoolean(ON, Shared.Defaults.GIFS);
 	}
 
 	/** Whether the page of pictures has something to show: a site, or a picture of the user's own. */
@@ -169,7 +169,7 @@ final class Web {
 	static String address(Source s, SharedPreferences p, String asked) throws IOException {
 		String q = URLEncoder.encode(asked, "UTF-8"),
 			key = s.key == null ? "" : URLEncoder.encode(p.getString(KEY + s.key, ""), "UTF-8");
-		boolean safe = p.getBoolean(SAFE, true);
+		boolean safe = p.getBoolean(SAFE, Shared.Defaults.GIF_SAFE);
 		Locale l = Locale.getDefault();
 		if (s == Source.IMGFLIP) return "https://api.imgflip.com/get_memes?type=image,gif";
 		if (s == Source.GIPHY) return (

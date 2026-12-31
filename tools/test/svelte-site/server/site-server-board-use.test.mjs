@@ -198,6 +198,11 @@ const layers = await loadServerModule('board-layers.server.js', {
 			return words;
 		}
 	},
+	'#lib/navigation.js': { ROUTES: { layout: '/layout' } },
+	'./board-states.server.js': {
+		boardWords: (t, names) => ({ said: t('x'), names }),
+		startButtons: (model, given) => [{ model, given }]
+	},
 	'./board-use.server.js': {
 		useBoards: () => workBoards,
 		useGroups: (given) => {
@@ -207,12 +212,22 @@ const layers = await loadServerModule('board-layers.server.js', {
 	},
 	'./data.server.js': {
 		boardLayers: () => LAYERS,
+		deadKeyNames: () => ({ s1_grave: 'grave' }),
+		drawnLayers: () => [...LAYERS.map(({ id }) => id), 'dead-grave-base'],
+		layoutModel: () => 'model',
 		layerBoard: (id) => (LAYERS.some((layer) => layer.id === id) ? `layer ${id}` : undefined)
 	}
 });
 
 test('drawingIds and drawing cover the layers then the layout at work', () => {
-	assert.deepEqual(layers.drawingIds(), ['base', 'shift', 'dead-grave', 'all', 'roll-ab']);
+	assert.deepEqual(layers.drawingIds(), [
+		'base',
+		'shift',
+		'dead-grave',
+		'all',
+		'dead-grave-base',
+		'roll-ab'
+	]);
 	assert.equal(layers.drawing('shift'), 'layer shift');
 	assert.equal(layers.drawing('roll-ab'), 'roll svg');
 	assert.equal(layers.drawing('nothing'), undefined);
@@ -239,7 +254,18 @@ test('layeredBoard sorts the layers into their groups', () => {
 			{ id: 'dead', layers: [dead] },
 			{ id: 'whole', layers: [plain('all')] },
 			{ id: 'use', layers: [] }
-		]
+		],
+		pressed: layers.pressedKeys('fr')
 	});
 	assert.equal(language, 'fr');
+});
+
+test('the keys to press have the drawings of the layout, their words and their buttons', () => {
+	const said = { said: 'x', names: { s1_grave: 'board.dead.grave' } };
+	assert.deepEqual(layers.pressedKeys('en'), {
+		source: '/layout/layers',
+		words: said,
+		buttons: [{ model: 'model', given: said }]
+	});
+	assert.equal(language, 'en');
 });

@@ -103,6 +103,22 @@ global Features := Map(
     "gestures", Map(
         "enabled", false,
     ),
+    "clipboard", Map(
+        "history_enabled",    true,
+        "days",               30,
+        "most",               1000,
+        "longest",            100000,
+        "heaviest",           4000000,
+        "code_minutes",       60,
+        "sensitive_minutes",  60,
+        "private_windows",    true,
+        "pictures_enabled",   true,
+        "pictures_most",      50,
+        "pictures_days",      7,
+        "picture_megabytes",  16,
+        "pictures_megabytes", 256,
+        "clean_links",        false,
+    ),
     "shortcuts", Map(
         ; Plain bools (default = true|false in the manifest).
         "wrap_text_if_selected",    true,

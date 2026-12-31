@@ -52,7 +52,10 @@ plant(
 	`module.exports = require(${JSON.stringify(toolSource('libraries.cjs'))});\n`
 );
 plant('tools.lib/app-logo.cjs', "module.exports = { LOGO: 'logo.svg' };\n");
-plant('tools.lib/android-app.cjs', 'module.exports = { NETWORK_EXIT: 75 };\n');
+plant(
+	'tools.lib/android-app.cjs',
+	"module.exports = { NETWORK_EXIT: 75, jarArguments: (folder) => ['of', folder] };\n"
+);
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 plant(`${APP}/tests/device/AndroidManifest.xml`, '<probe package="{application_id}"/>\n');
 plant(`${APP}/tests/device/Probe.java`, '');
@@ -86,7 +89,7 @@ if (name === 'keytool' && argv[0] === '-list') {
 if (name === 'jarsigner' && argv[0] === '-verify') console.log(process.env.VERIFIED);
 else if (name === 'jarsigner') fs.writeFileSync(after('-signedjar'), 'signed');
 `;
-const TOOLS = ['aapt', 'apksigner', 'dalvik-exchange', 'jarsigner', 'java', 'javac', 'keytool'];
+const TOOLS = ['aapt', 'apksigner', 'jar', 'jarsigner', 'java', 'javac', 'keytool'];
 for (const name of [...TOOLS, 'unzip', 'zip', 'zipalign']) plant(`bin/${name}`, STAND_IN, 0o755);
 
 /** Runs a tool of the app after a build of the APK; answers the child and the calls. */
@@ -147,7 +150,12 @@ const PACKING = [
 		argv: ['-q', '-r', path.join(FOLDER, 'base.zip'), '.'],
 		cwd: path.join(FOLDER, 'base')
 	},
-	bundletool('build-bundle', `--modules=${FOLDER}/base.zip`, `--output=${UNSIGNED}`),
+	bundletool(
+		'build-bundle',
+		`--modules=${FOLDER}/base.zip`,
+		`--metadata-file=com.android.tools.build.obfuscation/proguard.map:${path.join(OUT, 'mapping.txt')}`,
+		`--output=${UNSIGNED}`
+	),
 	bundletool('validate', `--bundle=${UNSIGNED}`)
 ];
 const listing = (key) => ({
@@ -229,16 +237,17 @@ assert.equal(probe.stdout, 'probe.apk, test.apk and test.apks, signed with one k
 const testKey = path.join(OUT, 'test.jks');
 const DEVICE = at(APP, 'tests', 'device');
 assert.deepEqual(
-	probe.calls.slice(0, 5).map(({ name, argv }) => [name, ...argv].join(' ')),
+	probe.calls.slice(0, 6).map(({ name, argv }) => [name, ...argv].join(' ')),
 	[
 		`aapt package -f -M AndroidManifest.xml -S ${DEVICE}/res -I ${library('api')} -F raw.apk`,
 		`javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath ${library('api')} -d classes ${DEVICE}/Probe.java`,
-		'dalvik-exchange --dex --min-sdk-version=26 --output=classes.dex classes',
+		'jar of classes',
+		`java -cp ${library('r8')[0]} com.android.tools.r8.D8 --min-api 26 --lib ${library('api')} --output . classes.jar`,
 		'aapt add raw.apk classes.dex',
 		`zipalign -f -p 4 raw.apk ${OUT}/probe.apk`
 	]
 );
-assert.ok(probe.calls.slice(0, 5).every(({ cwd }) => cwd === path.join(OUT, 'probe')));
+assert.ok(probe.calls.slice(0, 6).every(({ cwd }) => cwd === path.join(OUT, 'probe')));
 assert.equal(
 	read(`${APP}/out/probe/AndroidManifest.xml`),
 	'<probe package="org.example.clavier"/>\n'

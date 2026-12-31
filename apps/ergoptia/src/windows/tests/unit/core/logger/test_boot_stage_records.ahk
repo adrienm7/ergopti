@@ -96,11 +96,13 @@ _LgBt_Wait(Ms) {
 }
 
 _LgBt_Stamps(Probe) {
+	; Near enough to hold on a computer that has just started, whose clock is near 0.
+	ProcessStart := A_TickCount - 1000
 	BootProfile_Stamp("one"), _LgBt_Wait(20), BootProfile_Stamp("two")
-	_BootProfileReplayStamps(A_TickCount - 100000)
+	_BootProfileReplayStamps(ProcessStart)
 	AssertEqual(4, Probe.Lines.Length)
 	First := _LgBt_Match(Probe, 1, "\[INFO\] \[BootProfile\] \(pre-logger\) one: \+(\d+) ms \(at (\d+) ms since process start\)\.")
-	_LgBt_Near(100000 - _LgBt_SlackMs(), Integer(First[1]), "from the process start")
+	_LgBt_Near(1000, Integer(First[1]), "from the process start")
 	AssertEqual(First[1], First[2])
 	_LgBt_Match(Probe, 2, "\[INFO\] \[BootProfile\] Process CPU at first boot stamp: \d+\.\d{3} ms\.")
 	Second := _LgBt_Match(Probe, 3, "\[INFO\] \[BootProfile\] \(pre-logger\) two: \+(\d+) ms \(at (\d+) ms since process start\)\.")

@@ -8,7 +8,7 @@ made_for: [en]
 summary: APT is an English keyboard layout published by Apsu in 2021. Its third version, APTv3, keeps consonants on the left and vowels on the right, and favors inward rolls. A variant adapts it to ordinary keyboards.
 description: Where the APTv3 keyboard layout comes from, how Apsu refined it swap by swap, what it does well, and what it costs.
 related_terms: [angle-mod, roll, row-stagger, same-finger-bigram]
-related: [post:row-stagger-canary-apt-angle-mod]
+related: [article:row-stagger-canary-apt-angle-mod]
 sources:
   - title: APTv3 Layout README
     url: https://github.com/Apsu/APT

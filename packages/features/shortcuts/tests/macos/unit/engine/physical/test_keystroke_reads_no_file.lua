@@ -114,6 +114,7 @@ local function load_owner()
 	package.loaded["shortcuts.engine.keyboard_shortcuts"] = nil
 	local subject = require("shortcuts.engine.keyboard_shortcuts")
 	fixture.subject = subject
+	subject.start = require("tests.support.shortcuts.user_slots").only(subject.start)
 	return fixture
 end
 

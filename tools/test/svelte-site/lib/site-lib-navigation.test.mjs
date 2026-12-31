@@ -69,7 +69,8 @@ function tables(navigation) {
 			windows: '/download/windows',
 			macos: '/download/macos',
 			linux: '/download/linux',
-			android: '/download/android'
+			android: '/download/android',
+			ios: '/download/ios'
 		}
 	);
 	assert.deepEqual(
@@ -88,12 +89,13 @@ function tables(navigation) {
 /** The header, the footer and the addresses outside the site. */
 function menus(navigation) {
 	const { ROUTES } = navigation;
-	assert.deepEqual([...navigation.HEADER], ['layout', 'app', 'lab', 'learn', 'compare', 'search']);
+	assert.deepEqual([...navigation.HEADER], ['app', 'layout', 'lab', 'learn', 'compare']);
 	assert.deepEqual(
 		[...navigation.FOOTER],
 		[
-			'layout',
 			'app',
+			'phone',
+			'layout',
 			'lab',
 			'trainer',
 			'playground',

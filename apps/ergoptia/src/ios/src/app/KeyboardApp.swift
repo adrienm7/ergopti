@@ -53,6 +53,7 @@ final class AppModel: ObservableObject {
 	@Published private(set) var screen: Screen
 
 	init() {
+		KeyboardWatch.begin()
 		do {
 			catalog = try Store.catalog()
 			layouts = try Store.layouts()
@@ -71,6 +72,7 @@ final class AppModel: ObservableObject {
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
+			Store.followBackups(settings)
 			previous = Store.previous(catalog)
 			self.settings = settings
 			let size = UIScreen.main.bounds.size

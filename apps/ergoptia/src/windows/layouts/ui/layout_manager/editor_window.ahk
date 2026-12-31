@@ -629,36 +629,15 @@ _LayEdWin_PushRefusal(Deps, Code) {
 }
 
 /**
- * The editor's export step host this build ships (windows/platform/script_native/ergopti_lua_export.c,
+ * The editor's export step host this build ships (windows/platform/script_native/lua_host.c, use « export »,
  * committed with its identity in vendor/ by the same path as the PAC evaluator),
  * checked against that identity's SHA-256 before it is offered or run.
  * @param {String} VendorDir - The driver's vendor folder.
  * @returns {Map|String} Map("exe", Path), or why the host is not offered.
  */
 LayoutEditorWindow_LuaExportHost(VendorDir) {
-	IdentityPath := VendorDir . "\" . Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY
-	; Until the Windows CI's executable is committed, this build has no host: the
-	; page then builds its downloads with fengari, as before.
-	if !FileExist(IdentityPath)
-		return "this build ships no export step host (" . Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY . " is absent)"
-	Text := FSRead(IdentityPath)
-	if !(Text is String)
-		return "the export step host identity cannot be read"
-	try Identity := JsonParse(Text)
-	catch as Err
-		return "the export step host identity is not JSON: " . Err.Message
-	Digest := Identity is Map ? Identity.Get("exe_sha256", "") : ""
-	if !(Digest is String) || !RegExMatch(Digest, "D)^[0-9a-f]{64}$")
-		return "the export step host identity names no executable digest"
-	ExePath := VendorDir . "\" . Identifiers.WindowsVendor.LUA_EXPORT_EXE
-	if !FileExist(ExePath)
-		return "the export step host executable is missing"
-	try Actual := CryptoSha256Bytes(FSReadBytesStrict(ExePath))
-	catch as Err
-		return "the export step host executable cannot be read: " . Err.Message
-	if (Actual !== Digest)
-		return "the export step host executable does not match its identity"
-	return Map("exe", ExePath)
+	return VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_HOST_EXE,
+		Identifiers.WindowsVendor.LUA_HOST_IDENTITY)
 }
 
 /**
@@ -729,7 +708,7 @@ LayoutEditorWindow_LuaExport(Payload, Deps) {
 		return Answer(false, Map("code", Failure, "detail", "the export step did not end in time"))
 	}
 	LoggerInfo("LayoutEditorWindow", "Export step {1} started.", Step)
-	State["handle"] := Deps["spawn"].Call(HostExe["exe"], [Deps["shared_dir"], Step, InputPath], Finish)
+	State["handle"] := Deps["spawn"].Call(HostExe["exe"], ["export", Deps["shared_dir"], Step, InputPath], Finish)
 	if !State["handle"].start() {
 		State["done"] := true
 		Deps["remove_input"].Call(InputPath)

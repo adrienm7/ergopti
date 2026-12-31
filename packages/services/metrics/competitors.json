@@ -3,7 +3,7 @@
 	"ergopti": [
 		{
 			"key": "privacy-controls",
-			"support": "yes",
+			"user_features": ["private-statistics"],
 			"fact": "Metrics stay on the machine and can be switched off from the Métriques switch.",
 			"source": "{metrics}"
 		}

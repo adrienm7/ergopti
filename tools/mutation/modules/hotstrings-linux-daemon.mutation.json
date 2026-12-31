@@ -56,27 +56,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
-			"original": "input_capture_gate ~= nil",
-			"replacement": "false",
-			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
-			"original": "error(\"input capture gate already initialised\")",
-			"replacement": "do end",
-			"reason": "unreachable guard: main() runs once per process"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
-			"original": "\"input capture gate already initialised\"",
-			"replacement": "\"\"",
-			"reason": "message of an unreachable guard"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
 			"source": "{ trigger = MagicKey.get(), expander_gap_ms = (engine:tail_timing_receipt(2) or {}).expander_gap_ms,",
 			"original": "2",
 			"replacement": "3",
@@ -123,13 +102,6 @@
 			"original": "_undoable = nil",
 			"replacement": "do end",
 			"reason": "same: _undoable is already nil on this path"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))",
-			"original": "0",
-			"replacement": "1",
-			"reason": "backspace_count is always a number (the debug line just above formats it with %d), so the fallback is never read"
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
@@ -378,20 +350,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
-			"original": "error(\"input capture gate already initialised\")",
-			"replacement": "do end",
-			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
-			"original": "\"input capture gate already initialised\"",
-			"replacement": "\"\"",
-			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
 			"source": "{ trigger = MagicKey.get(), expander_gap_ms = (engine:tail_timing_receipt(2) or {}).expander_gap_ms,",
 			"original": "2",
 			"replacement": "3",
@@ -438,13 +396,6 @@
 			"original": "_undoable = nil",
 			"replacement": "do end",
 			"reason": "input a template that fails or succeeds, then Backspace: _undoable is already nil since the key began"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))",
-			"original": "0",
-			"replacement": "1",
-			"reason": "input an expansion then Backspace: every matcher, repeat and dictionary result carries a numeric backspace_count, so the fallback is never read"
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",

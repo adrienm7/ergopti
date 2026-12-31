@@ -263,8 +263,8 @@ export const Menu: React.FC = () => {
 							top: bubbleY + ROW_H / 2 - (ROW_H - 8) / 2,
 							height: ROW_H - 8,
 							borderRadius: 999,
-							background: 'linear-gradient(90deg, #3088ed, #02c9db)',
-							boxShadow: '0 0 30px rgba(2,201,219,0.55)',
+							background: 'var(--accent-blue)',
+							boxShadow: '0 0 30px color-mix(in srgb, var(--accent-blue) 55%, transparent)',
 							opacity: bubbleIn,
 							transform: `scale(${1 / Math.sqrt(stretch)}, ${stretch})`
 						}}
@@ -304,7 +304,7 @@ export const Menu: React.FC = () => {
 								gap: 12,
 								fontSize: 23,
 								fontWeight: hovered ? 700 : 500,
-								color: hovered ? '#fff' : 'rgba(255,255,255,0.86)',
+								color: hovered ? 'var(--on-action)' : 'rgba(255,255,255,0.86)',
 								opacity: enter,
 								transform: `translateX(${(1 - enter) * 30 + (hovered ? 8 : 0)}px)`
 							}}

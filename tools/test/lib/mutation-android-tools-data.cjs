@@ -65,6 +65,7 @@ const SHARED = {
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {
+	stored: [{ id: 'wallpaper', default: '' }],
 	pages: {
 		main: [
 			{

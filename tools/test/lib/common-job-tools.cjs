@@ -126,4 +126,4 @@ function mustRefuseUnprovidedTools(source, checks) {
 	}
 }
 
-module.exports = { commonGeneratorToolProblems, mustRefuseUnprovidedTools };
+module.exports = { RUNNER_IMAGE, commonGeneratorToolProblems, mustRefuseUnprovidedTools };

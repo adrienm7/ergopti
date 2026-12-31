@@ -43,6 +43,9 @@
 ---    previous worker's stdin EOF lets the guardian fence its exact lease. An
 ---    unowned reload whose fence is refused reloads natively the same way: the
 ---    revocation already stopped its remaps and cannot be undone in this VM.
+--- 11. Pause Kept: the pause state is read when the reload is requested and handed
+---    to `mark_reload`. Read later, a resume that reloads on purpose would have
+---    been refused by its own fence and would start the next state paused.
 --- ==============================================================================
 
 local M = {}
@@ -468,7 +471,7 @@ end
 local function begin_terminal_sequence(transaction)
 	if transaction.settled then return end
 	if transaction.kind == "reload" and not transaction.reload_marked then
-		local marked_ok, marked_or_err = xpcall(_deps.mark_reload, debug.traceback)
+		local marked_ok, marked_or_err = xpcall(_deps.mark_reload, debug.traceback, transaction.paused)
 		if not marked_ok or marked_or_err ~= true then
 			return teardown_then_fail_after_fence(transaction,
 				"reload sentinel could not be committed: " .. ErrorDescription.describe(marked_or_err))
@@ -557,7 +560,7 @@ reload_natively = function(transaction, stage, message)
 	transaction.settled = true
 	-- Once the drain started, a log line would reopen the synchronous sink
 	if not transaction.drain_started then pcall(Logger.error, LOG, "%s", message) end
-	if not transaction.reload_marked then xpcall(_deps.mark_reload, debug.traceback) end
+	if not transaction.reload_marked then xpcall(_deps.mark_reload, debug.traceback, transaction.paused) end
 	breadcrumb(transaction, "hs_reload_called")
 	local reload_ok = xpcall(function()
 		return _deps.reload(table.unpack(transaction.arguments, 1, transaction.arguments.n))
@@ -596,6 +599,16 @@ local function arm_reload_deadline(transaction)
 		pcall(Logger.error, LOG, "Controlled reload deadline could not be armed: %s.", ErrorDescription.describe(timer))
 	end
 	return usable
+end
+
+--- Reads the pause state a reload must carry to the next Lua state.
+--- @return boolean paused False when it cannot be read: the next state starts awake.
+local function capture_pause()
+	if _deps.capture_pause == nil then return false end
+	local captured, paused = pcall(_deps.capture_pause)
+	if captured and type(paused) == "boolean" then return paused end
+	pcall(Logger.error, LOG, "The pause state could not be read before the reload: %s.", ErrorDescription.describe(paused))
+	return false
 end
 
 local function request(kind, reason, arguments, exit_code, on_aborted, require_fresh, prepared_admission)
@@ -659,6 +672,7 @@ local function request(kind, reason, arguments, exit_code, on_aborted, require_f
 		completion_ok = nil,
 		on_aborted = on_aborted,
 		admission = admission,
+		paused = kind == "reload" and capture_pause(),
 	}
 	_transaction = transaction
 	breadcrumb(transaction, "accepted")
@@ -747,6 +761,10 @@ function M.init(deps)
 	end
 	if deps.capture_publication_admission ~= nil and type(deps.capture_publication_admission) ~= "function" then
 		Logger.error(LOG, "M.init(): optional publication admission must be a function.")
+		return false
+	end
+	if deps.capture_pause ~= nil and type(deps.capture_pause) ~= "function" then
+		Logger.error(LOG, "M.init(): optional capture_pause must be a function.")
 		return false
 	end
 	if deps.record_stage ~= nil and type(deps.record_stage) ~= "function" then

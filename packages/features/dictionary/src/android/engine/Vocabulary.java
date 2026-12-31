@@ -858,10 +858,6 @@ public final class Vocabulary {
 	}
 
 	/** Whether a position exists and its folded word starts with a prefix. */
-	boolean foldStarts(int position, byte[] prefix) {
-		return foldStarts(position, prefix, prefix.length);
-	}
-
 	boolean foldStarts(int position, byte[] prefix, int length) {
 		return position < folds.count && folds.startsWith(position, prefix, length);
 	}

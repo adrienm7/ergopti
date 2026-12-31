@@ -12,6 +12,7 @@
 		"signsPage": "Chiffres et signes",
 		"closeSearch": "Fermer la recherche",
 		"changeNothing": "Ne rien changer",
+		"wordCapitals": "Changer les majuscules du mot",
 		"perMinute": "{count} mots par minute"
 	},
 	"signs": {
@@ -74,7 +75,7 @@
 	"statistics": {
 		"how": "Comment c’est compté",
 		"forget": "Effacer les statistiques",
-		"stays": "Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
+		"stays": "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
 		"needsAccess": "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	},
 	"themes": {
@@ -87,6 +88,10 @@
 	},
 	"backup": {
 		"title": "Profils et sauvegarde",
+		"systemTitle": "Sauvegardes du téléphone",
+		"system": "Inclure dans les sauvegardes d’{system}",
+		"systemHint": "Réglages, mots appris, adresses, statistiques et copies reviennent ainsi sur un nouveau téléphone. Les copies privées, les mots de passe et les clés des sites n’en font jamais partie",
+		"androidUnencrypted": "Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : les mots, les adresses, les copies et les images n’y vont pas.",
 		"profiles": "Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas.",
 		"profile": "Profil « {name} »",
 		"back": "Revenir aux réglages d’avant",
@@ -110,7 +115,7 @@
 	},
 	"words": {
 		"needsAccess": "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet.",
-		"intro": "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil.",
+		"intro": "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes d’iOS peuvent la contenir.",
 		"off": "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.",
 		"damaged": "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi.",
 		"damagedNow": "Mots appris abîmés : gardés à part, le clavier apprend de nouveau",
@@ -236,5 +241,13 @@
 	"settings": {
 		"damaged": "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début.",
 		"more": "Plus de réglages ({count})"
+	},
+	"hotstrings": {
+		"find": "Chercher dans les hotstrings actives",
+		"findHint": "Par abréviation ou par texte",
+		"active": "{count} hotstrings actives",
+		"none": "Aucune hotstring",
+		"others": "… et {count} autres",
+		"offered": "{key} écrit {text}"
 	}
 }

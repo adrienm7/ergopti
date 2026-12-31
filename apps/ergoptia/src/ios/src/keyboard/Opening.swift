@@ -35,3 +35,23 @@ struct Opening {
 		}
 	#endif
 }
+
+/// How long each part of a work took, for the log.
+struct Laps {
+	private var last = ProcessInfo.processInfo.systemUptime
+	private var parts: [(name: String, seconds: Double)] = []
+
+	/// Ends a part, which began with the one before it.
+	mutating func end(_ name: String) {
+		let now = ProcessInfo.processInfo.systemUptime
+		parts.append((name, now - last))
+		last = now
+	}
+
+	/// « 120 ms: settings 30, words 90 ».
+	var text: String {
+		func milliseconds(_ seconds: Double) -> Int { Int(seconds * 1000) }
+		let each = parts.map { "\($0.name) \(milliseconds($0.seconds))" }.joined(separator: ", ")
+		return "\(milliseconds(parts.reduce(0) { $0 + $1.seconds })) ms: \(each)"
+	}
+}

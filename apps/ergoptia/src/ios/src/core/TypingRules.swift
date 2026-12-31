@@ -42,7 +42,8 @@ public struct TypingRules: Decodable, Sendable {
 
 	/// What to write instead of the end of a text when a key ends a unit after its number, « 5 km »; or nil.
 	func unit(_ before: String, _ key: String) -> (removed: String, text: String)? {
-		guard let next = key.unicodeScalars.first else { return nil }
+		// A key that writes nothing never comes here: each sign it writes is asked about in turn.
+		let next = key.unicodeScalars.first!
 		for unit in units {
 			// A sign is a unit at once, letters only when their word ends: « 5 m » may still be « 5 maisons », or « 5 m/s ».
 			let isSign = unit.unicodeScalars.last?.isLetterOrDigit == false

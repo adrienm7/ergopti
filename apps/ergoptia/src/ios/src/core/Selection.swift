@@ -38,7 +38,7 @@ enum Selection {
 	/// Puts a text between guillemets, or takes them away.
 	static func quoted(_ text: String) -> String {
 		let scalars = text.unicodeScalars
-		let inside = trimmed(scalars[...])
+		let inside = trimmed(Substring(text).unicodeScalars)
 		if inside.count > 1, inside.first == "«", inside.last == "»" { return String(trimmed(inside.dropFirst().dropLast())) }
 		return String(scalars[..<inside.startIndex]) + "«\u{00A0}" + String(inside) + "\u{00A0}»" + String(scalars[inside.endIndex...])
 	}

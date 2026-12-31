@@ -129,6 +129,8 @@ fn glide() {
 // ======= Clipboard history =======
 
 const CATALOG: &str = "services/clipboard/catalog/common/clipboard.json";
+/// Where each limit has its default: the settings pages of the phones.
+const SETTINGS: &str = "features/touch-keyboard/catalog/common/settings/pages.json";
 const VECTORS: &str = "services/clipboard/tests/common/unit/history_vectors.json";
 
 fn rules() -> clipboard::Rules {
@@ -159,18 +161,33 @@ fn settings(base: &Value, more: &[&Value]) -> Settings {
     }
 }
 
-#[test]
-fn clipboard_defaults_are_those_of_the_catalog() {
-    let v = json(VECTORS);
-    let r = json(CATALOG);
-    let s = &v["settings"];
-    assert_eq!(s["days"], r["usualDays"]);
-    for key in ["longest", "most", "heaviest"] {
-        assert_eq!(s[key], r[key], "{key}");
+/// The default of a setting, wherever its row stands in the pages.
+fn default_of(pages: &Value, id: &str) -> Option<Value> {
+    match pages {
+        Value::Object(o) if o.get("id").and_then(Value::as_str) == Some(id) && o.contains_key("default") => {
+            Some(o["default"].clone())
+        }
+        Value::Object(o) => o.values().find_map(|v| default_of(v, id)),
+        Value::Array(a) => a.iter().find_map(|v| default_of(v, id)),
+        _ => None,
     }
-    assert_eq!(s["codeMinutes"].as_i64().unwrap() * 60_000, r["codeMs"].as_i64().unwrap());
-    assert_eq!(s["sensitiveMinutes"].as_i64().unwrap() * 60_000, r["sensitiveMs"].as_i64().unwrap());
-    assert_eq!(s["pictureDays"], r["pictures"]["usualDays"]);
+}
+
+#[test]
+fn clipboard_defaults_are_those_of_the_settings() {
+    let v = json(VECTORS);
+    let pages = json(SETTINGS);
+    for (key, id) in [
+        ("days", "clipDays"),
+        ("longest", "clipLongest"),
+        ("most", "clipMost"),
+        ("heaviest", "clipWeight"),
+        ("codeMinutes", "clipCodes"),
+        ("sensitiveMinutes", "clipSensitive"),
+        ("pictureDays", "clipPicturesDays"),
+    ] {
+        assert_eq!(Some(v["settings"][key].clone()), default_of(&pages, id), "{id}");
+    }
 }
 
 #[test]

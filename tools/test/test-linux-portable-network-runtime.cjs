@@ -1143,7 +1143,11 @@ print('PASS PPID owner/view controls: 12 passed; 0 skipped; native authority unq
 		],
 		{ cwd: '/', encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }
 	);
-	assert.equal(censusControls.status, 0, 'Independent PPID census controls refused');
+	assert.equal(
+		censusControls.status,
+		0,
+		`Independent PPID census controls refused: ${censusControls.stderr}`
+	);
 	assert.equal(censusControls.stderr, '');
 	assert.equal(
 		censusControls.stdout,

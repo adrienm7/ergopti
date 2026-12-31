@@ -72,9 +72,14 @@ _KSI_Enter() {
 	More := _KSI_Itself("enter", "SC01C", "Enter")
 	More.Push(
 		["the end of a hotstring", "on=hotstring", "SC01C", "expand(Enter)"],
-		["a hotstring that does not expand", "on=hotstring;deny=expand", "SC01C", "expand(Enter) tapkey(Enter)"],
+		["a hotstring that does not expand", "on=hotstring;deny=expand", "SC01C", "expand(Enter) passed(Enter) tapkey(Enter)"],
 		["Enter as its own action ends a hotstring", "tap.enter=enter;on=hotstring", "SC01C", "expand(Enter)"],
 		["an action wins over a hotstring", "tap.enter=launch;on=hotstring", "SC01C", "tap(enter) action:launch"],
+		["a shortcut that sends, its word to correct", "on=correction", "^SC01C", "corrects(Ctrl)"],
+		["a new line, its word to correct", "on=correction", "+SC01C", "corrects(Shift)"],
+		["a shortcut that sends, nothing to correct", "", "^SC01C", "native"],
+		["a shortcut that sends, with the layer on", "on=correction,layer", "^SC01C", "native"],
+		["a shortcut that sends, under a Kana AltGr", "on=correction,kana", "^SC01C", "native"],
 		["a hotstring with the layer on", "on=hotstring,layer", "SC01C", "native"],
 		["a hotstring under a Kana AltGr", "on=hotstring,kana", "SC01C", "native"])
 	_KSI_Expect("_EnterDispatch", "enter", "SC01C", "Enter", More, "key_world_end_key.ahk")

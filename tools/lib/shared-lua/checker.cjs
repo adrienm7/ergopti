@@ -30,9 +30,11 @@ class Checker {
 	 * @param {object} module A parsed module.
 	 * @param {Map<string, object>} host What the languages provide.
 	 * @param {object} fn The function.
+	 * @param {Record<string, object>} uses The checked modules it calls, by the name it gives them.
 	 */
-	constructor(module, host, fn) {
+	constructor(module, host, fn, uses) {
 		this.module = module;
+		this.uses = uses;
 		this.host = host;
 		this.fn = fn;
 		const constants = module.constants.map(({ name, value }) => [
@@ -115,9 +117,16 @@ class Checker {
 	}
 
 	fields(type, node) {
-		const fields = type.kind === 'record' && this.module.records[type.name];
+		const fields =
+			type.kind === 'record' && (this.module.records[type.name] ?? this.borrowed(type));
 		if (!fields?.length) this.refuse(`${showType(type)} has no field`, node);
 		return fields;
+	}
+
+	/** The fields of a record that belongs to a module this one uses. */
+	borrowed({ name }) {
+		const owner = this.module.borrowed[name];
+		return owner && this.uses[owner].records[name];
 	}
 
 	fieldType(node) {
@@ -163,7 +172,10 @@ class Checker {
 		const own = this.module.functions.find(
 			({ name, isPrivate }) => name === of.name && owner === (isPrivate ? '' : 'M.')
 		);
-		const called = owner === 'Host.' ? this.host.get(of.name) : own;
+		const theirs = this.uses[owner.slice(0, -1)]?.functions.find(
+			({ name, isPrivate }) => name === of.name && !isPrivate
+		);
+		const called = owner === 'Host.' ? this.host.get(of.name) : (own ?? theirs);
 		if (!called) this.refuse(`${owner}${of.name}() is unknown`, node);
 		if (called.params.length !== values.length)
 			this.refuse(`${owner}${of.name}() takes ${called.params.length} values`, node);
@@ -245,10 +257,15 @@ class Checker {
  * Checks a module and notes the type of each value on it.
  * @param {object} module What parse() read.
  * @param {Map<string, object>} host What signatures() read.
- * @returns {object} The same module.
+ * @param {Record<string, object>} [uses] The checked modules it calls, by the name it gives them.
+ * @returns {object} The same module, with the owner of each record it borrows.
  */
-function check(module, host) {
-	for (const fn of module.functions) new Checker(module, host, fn).block(fn.body);
+function check(module, host, uses = {}) {
+	module.borrowed = {};
+	for (const [owner, { records }] of Object.entries(uses))
+		for (const [name, fields] of Object.entries(records))
+			if (fields.length && !module.records[name]) module.borrowed[name] = owner;
+	for (const fn of module.functions) new Checker(module, host, fn, uses).block(fn.body);
 	return module;
 }
 

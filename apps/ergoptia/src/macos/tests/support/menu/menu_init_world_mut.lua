@@ -31,6 +31,7 @@ local REAL = {
 	"menu.ui.transactions.session_demotions",
 	"core.lifecycle.engine.shutdown.quit_admission",
 	"menu.ui.menubar_logo",
+	"settings.ui.save_notice",
 	"menu.ui.init",
 }
 

@@ -175,7 +175,7 @@ _AFFH_AloneSource(Output) => '#Requires AutoHotkey v2.0' . "`n" . '#NoTrayIcon' 
 	. 'OnError((*) => ExitApp(3))' . "`n" . '_AltGrFamilyOnForeground(0, 0, 0, 0, 0, 0, 0)' . "`n"
 	. 'FileAppend(_ALTGR_LAYOUT_PROBE["hkl"] . " " . _ALTGR_KANA_FIXUP, "' . Output . '", "UTF-8-RAW")' . "`n"
 	. 'Front := 3, Held := true, AltGrFamilyFollow(3), Held := false, Began := A_TickCount' . "`n"
-	. 'while _ALTGR_LAYOUT_PROBE["hkl"] != 3 && A_TickCount - Began < 10000' . "`n" . 'Sleep(10)' . "`n"
+	. 'while _ALTGR_LAYOUT_PROBE["hkl"] != 3 && A_TickCount - Began < ' . TEST_NATIVE_SETTLE_TIMEOUT_MS . "`n" . 'Sleep(10)' . "`n"
 	. 'FileAppend(" then " _ALTGR_LAYOUT_PROBE["hkl"], "' . Output . '", "UTF-8-RAW")' . "`n" . 'ExitApp(0)' . "`n"
 
 _AFFH_FollowsWithoutTheOthers() {

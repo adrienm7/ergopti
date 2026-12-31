@@ -46,6 +46,17 @@ try {
 			''
 		].join('\n')
 	);
+	// Root cause: every run followed the runner's whole include graph, 1.7 s of a 7 s
+	// run with nothing left to do, even when no AHK file had changed.
+	const { existsSync } = fs;
+	const looked = [];
+	fs.existsSync = (file) => looked.push(file) && existsSync(file);
+	try {
+		assert.deepEqual(checkTestsAreRegistered(['index.js'], root), []);
+		assert.deepEqual(looked, [], 'no AHK file changed, so the runner is not followed');
+	} finally {
+		fs.existsSync = existsSync;
+	}
 	const check = (relative) => checkTestsAreRegistered([prefix + relative], root);
 
 	assert.equal(

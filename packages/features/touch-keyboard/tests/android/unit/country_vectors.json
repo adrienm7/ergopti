@@ -1,0 +1,15 @@
+{
+	"_comment": "What the keyboard writes for a word, as the country of the user writes the language. country: the choice of the setting; before: the text up to the cursor, its last word finished; next: the word after it, once it is known; answer: what that word becomes, null when it stays. The dictionaries hold one spelling: each word of an answer takes that of the country, two words that lost their space and a comma typed as the letter beside it on the Ergopti keys included.",
+	"language": "en",
+	"cases": [
+		{ "country": "us", "before": "I think this is their favorit", "answer": "favorite" },
+		{ "country": "gb", "before": "I think this is their favorit", "answer": "favourite" },
+		{ "country": "gb", "before": "I think this is their favorite", "answer": null },
+		{ "country": "us", "before": "we walked to thecenter", "answer": "the center" },
+		{ "country": "gb", "before": "we walked to thecenter", "answer": "the centre" },
+		{ "country": "gb", "before": "I like thecolor", "answer": "the colour" },
+		{ "country": "gb", "before": "I went tothe", "answer": "to the" },
+		{ "country": "gb", "before": "I love the colorj", "next": "and", "answer": "colour," },
+		{ "country": "us", "before": "I love the colorj", "next": "and", "answer": "color," }
+	]
+}

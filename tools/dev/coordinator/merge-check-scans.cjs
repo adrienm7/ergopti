@@ -48,11 +48,6 @@ const ROOT = repoPaths.REPO_ROOT;
 const RECORD = path.relative(ROOT, Scans.RECORD).replaceAll(path.sep, '/');
 const DRIVER = 'check-scans';
 const CLOSING = 'npm run merge:check-scans';
-// A check that reads half the places of a kind, or half of all places, looks at the
-// tree and not at files it knows: it reads the next place as well. Over the history of
-// dev, this and the judgment by the sources found 25 of the 26 entries that gained a
-// place; the check of the last one had changed itself.
-const LOOKS_AT_ALL = 0.5;
 
 /** Runs Git and returns what it prints; a refusal is an error. */
 function git(args) {
@@ -70,11 +65,6 @@ const union = (one, other) => [...new Set([...one, ...other])].sort();
 const without = (one, other) => {
 	const left = new Set(other);
 	return one.filter((item) => !left.has(item));
-};
-const coverageOf = (scans) => {
-	const held = new Scans.Coverage();
-	for (const scan of scans) held.add(scan);
-	return held;
 };
 
 /** What an entry says, whether it waits for the closing step or not. */
@@ -137,32 +127,6 @@ function mergeRecords(base, ours, theirs, baseBlob) {
 }
 
 /**
- * Whether a check that reads these files reads the places it never saw as well.
- * @param {{scans: string[]}} entry What it was seen reading.
- * @param {{source: string}[]} sources Its sources.
- * @param {string[]} unseen Places added on the other side.
- * @param {string[]} known Every place of the record.
- * @returns {boolean}
- */
-function mayReadUnseen({ scans }, sources, unseen, known) {
-	const held = coverageOf(scans);
-	const isHeld = (place) => held.ownersOf(repoPaths.expand(place)) !== null;
-	const open = unseen.filter((place) => !isHeld(place));
-	if (open.length === 0) return false;
-	const seen = without(known, unseen);
-	const looksAtAll = (places) =>
-		places.length > 0 && places.filter(isHeld).length >= LOOKS_AT_ALL * places.length;
-	return (
-		Recorder.mayReadAdded(sources, open, scans) ||
-		looksAtAll(seen) ||
-		open.some((place) => {
-			const kind = path.posix.extname(place);
-			return looksAtAll(seen.filter((one) => path.posix.extname(one) === kind));
-		})
-	);
-}
-
-/**
  * Judges the entries that wait: one that says what its check reads in the merged tree
  * gets its source back, the others keep none and are observed again.
  * @param {object} record A merged record.
@@ -184,7 +148,7 @@ function settle(record, checks, branch, sourcesOf = checkSources) {
 		const kept = { source: entry.was, scans };
 		if (!Scans.isRecorded(check, sourcesOf, { checks: { [id]: kept } })) return redo;
 		const sources = sourcesOf(check);
-		if (mayReadUnseen(kept, sources, entry.unseen, known)) return redo;
+		if (Recorder.mayReadUnseen(kept, sources, entry.unseen, known)) return redo;
 		// A file added to a folder it reads file by file is one it reads.
 		const missing = Modules.unrecorded(kept, sources, branch).map(Recorder.fromPlace);
 		return [id, { source: entry.was, scans: union(scans, missing) }];

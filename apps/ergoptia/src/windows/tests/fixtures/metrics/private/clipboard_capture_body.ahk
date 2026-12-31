@@ -44,7 +44,7 @@ class HookDispatcher {
 }
 
 DllCall(Name, Args*) => Called(Name, Args*)
-OnClipboardChange(Callback, Count := 1) => Called("watch", Callback, Count, A_IsCritical ? "alone" : "open")
+CB_Listen(Callback, Count := 1) => Called("watch", Callback, Count, A_IsCritical ? "alone" : "open")
 GetKeyState(Name) => Child.answers.Get("key " . Name, 0)
 CB_ConsumeOwnedChange() => (Called("consume"), Child.answers.Get("owned", 0))
 CB_TryOpenClipboard(Hwnd) => Called("open", Hwnd == A_ScriptHwnd)

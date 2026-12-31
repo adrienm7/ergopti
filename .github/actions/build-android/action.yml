@@ -4,7 +4,8 @@
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
 # floor. For a release it then signs the APK with the one key of the app and
-# uploads it with its checksum, and the languages it downloads, as assets-android.
+# uploads it with its checksum, the languages it downloads, and the lines that its
+# crash reports need, as assets-android.
 # The App Bundle of the same build, signed with the same key, stays with the run
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
@@ -64,7 +65,13 @@ runs:
         # The Java the budgets were counted with (tests/budgets.json): bench.cjs refuses another.
         java-version: '21'
 
-    # The three steps below are the only ones that download: a red one is the
+    - name: Restore the Android tools' Ubuntu archives
+      id: archives
+      uses: ./.github/actions/restore-ubuntu-archives
+      with:
+        set: android
+
+    # The steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
     - name: Install the Android build tools
       shell: bash
@@ -72,6 +79,13 @@ runs:
         set -euo pipefail
         read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
         sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+
+    - name: Keep the Android tools' Ubuntu archives
+      if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+      uses: ./.github/actions/save-ubuntu-archives
+      with:
+        set: android
+        matched_key: ${{ steps.archives.outputs.matched_key }}
 
     - name: Keep the libraries between runs
       uses: actions/cache@v4
@@ -131,6 +145,7 @@ runs:
           ${{ runner.temp }}/android-apk/*-android.apk
           ${{ runner.temp }}/android-apk/*-android.apk.sha256
           ${{ runner.temp }}/android-apk/*-android-words-*.gz
+          ${{ runner.temp }}/android-apk/*-android-mapping.txt.gz
         if-no-files-found: error
         retention-days: 7
 

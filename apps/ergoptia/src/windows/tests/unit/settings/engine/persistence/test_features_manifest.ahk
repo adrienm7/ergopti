@@ -98,16 +98,17 @@ Test("manifest_v2: version is 2.0.0", TestFMv2_ManifestVersion)
 TestFMv2_SectionOrder() {
 	Order := ManifestSectionOrder()
 	AssertEqual("Array", Type(Order))
-	AssertEqual(9, Order.Length)
+	AssertEqual(10, Order.Length)
 	AssertEqual("script", Order[1])
 	AssertEqual("hotstrings", Order[2])
 	AssertEqual("llm", Order[3])
 	AssertEqual("metrics", Order[4])
 	AssertEqual("shortcuts", Order[5])
-	AssertEqual("gestures", Order[6])
-	AssertEqual("layout", Order[7])
-	AssertEqual("category_enabled", Order[8])
-	AssertEqual("ui", Order[9])
+	AssertEqual("clipboard", Order[6])
+	AssertEqual("gestures", Order[7])
+	AssertEqual("layout", Order[8])
+	AssertEqual("category_enabled", Order[9])
+	AssertEqual("ui", Order[10])
 	for Name in Order {
 		AssertTrue(Name != "ahk" and Name != "hs" and Name != "linux",
 			"section_order must not name a driver — it orders what is configured, not who implements it")
@@ -159,7 +160,7 @@ TestFMv2_BuildHasSectionOrder() {
 	Built := ManifestBuildFeaturesMap()
 	AssertTrue(Built.Has("section_order"))
 	AssertEqual("Array", Type(Built["section_order"]))
-	AssertEqual(9, Built["section_order"].Length)
+	AssertEqual(10, Built["section_order"].Length)
 }
 Test("ManifestBuildFeaturesMap: exposes section_order from the manifest",
 	TestFMv2_BuildHasSectionOrder)

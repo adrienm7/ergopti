@@ -55,6 +55,7 @@ local function downloads(change)
 		read = function() return letters_packed(4) end,
 		write = function(_, text) state.written[#state.written + 1] = text; return true end,
 		defer = function(fn) state.later[#state.later + 1] = fn end,
+		later = function() end,
 		rename = function(_, to) state.placed[#state.placed + 1] = to:match("[^/]+$"); return true end,
 		delete = function() return true end,
 		arrived = function(code) state.arrived[#state.arrived + 1] = code end,
@@ -87,19 +88,23 @@ local function owner_world()
 	local world = { stored = false, later = {} }
 	local Owner = Recorder.with_modules({ [WORD_OWNER] = false }, function() return require(WORD_OWNER) end)
 	local data = { ["charset.txt"] = shared_text("charset.txt"), ["context.toml"] = shared_text("context.toml"),
-		["word_keyboards.json"] = "keyboards", ["words-fr.txt"] = small_language() }
+		["word_keyboards.json"] = "keyboards", ["coarse_words.json"] = "coarse", ["word_downloads.json"] = "downloads",
+		["words-fr.txt"] = small_language() }
 	Owner.init({
 		shared_dir = "/shared",
 		read = function(path) return data[path:match("[^/]+$")] end,
-		write = function() return true end,
-		decode_json = function() return { layouts = {} } end,
+		decode_json = function() return { layouts = {}, board = {}, languages = {} } end,
 		defer = function(fn) world.later[#world.later + 1] = fn end,
 		now_ms = function() return 0 end,
 		keyboard = function() return nil end,
+		key_text = function() return nil end,
+		changed = function() end,
+		locales = function() return {} end,
 		files = function(arrived)
 			world.arrived = arrived
 			return { stored = function(_, code) return world.stored and code == "fr" and "/words/words-fr.txt" or nil end,
-				sync = function() end }
+				expects = function(_, code) return code == "fr" end, sync = function() end, stop = function() end,
+				failed = function() return false end, follow_failures = function() end }
 		end,
 	})
 	--- Runs the loop turns waiting, those they ask for included.

@@ -40,10 +40,10 @@ const typeName = ({ kind, optional }) =>
 
 /** Writes one module. */
 class AutoHotkeyWriter {
-	constructor(module, { prefix, host }) {
+	constructor(module, { prefix, host, uses = {} }) {
 		this.module = module;
 		this.prefix = prefix;
-		this.host = host;
+		this.uses = { ...uses, Host: host };
 		this.lines = [];
 		this.depth = 0;
 	}
@@ -100,7 +100,7 @@ class AutoHotkeyWriter {
 
 	call({ of, values }) {
 		const own = of.of ? this.prefix : `_${this.prefix}`;
-		const prefix = of.of?.name === 'Host' ? this.host : own;
+		const prefix = this.uses[of.of?.name] ?? own;
 		const list = values.map((value) => this.value(value)).join(', ');
 		return `${prefix}_${pascal(of.name)}(${list})`;
 	}
@@ -187,7 +187,8 @@ class AutoHotkeyWriter {
 
 /**
  * @param {object} module A checked module.
- * @param {{prefix: string, host: string}} names The prefix of its functions, and of what the language provides.
+ * @param {{prefix: string, host: string, uses?: Record<string, string>}} names The prefix of its functions, of what
+ *   the language provides, and of the modules it uses.
  * @returns {string} The functions, without the header of the file.
  */
 const writeAutoHotkey = (module, names) => new AutoHotkeyWriter(module, names).write();

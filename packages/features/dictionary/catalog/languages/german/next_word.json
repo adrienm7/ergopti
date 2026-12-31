@@ -1,0 +1,28 @@
+{
+	"language": "de",
+	"steps": 20000,
+	"weights": 1786155,
+	"bytes": 1969740,
+	"sha256": "da5bf1e71c22cdf67f7ba983f6539616c768d38c95e4ff8a7828c5ff0ed593b9",
+	"context_sha256": "18b47fc51c1dbdedb68d868f7ccdde7bd98360fd1af3885b00ac01bd5afa27bf",
+	"figures": {
+		"model": {
+			"first": 18.9,
+			"three": 31.0
+		},
+		"counts": {
+			"first": 15.7,
+			"three": 29.7
+		},
+		"mixed": {
+			"first": 18.6,
+			"three": 33.5
+		},
+		"words": 13712,
+		"step_ms": {
+			"median": 0.97,
+			"99": 1.55
+		}
+	},
+	"torch": "2.16.0+cpu"
+}

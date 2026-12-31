@@ -138,7 +138,7 @@ const refuses = (action) => {
 		mode: 'scoped',
 		rows: ['input', 'ui', 'alpine'],
 		whole: ['ui', 'alpine'],
-		files: ['tests/unit/hotstrings/test_a.lua']
+		files: ['tests/unit/hotstrings/engine/test_a.lua']
 	});
 	// A row an older run left red runs whole beside a row that runs its files.
 	for (const row of ['ui', 'alpine'])
@@ -153,7 +153,7 @@ const refuses = (action) => {
 	assert.equal(UnitScope.rowDecision('linux', 'meta', scoped, list).run, false);
 	const runs = UnitScope.rowDecision('linux', 'input', scoped, list);
 	assert.equal(runs.files, list);
-	assert.equal(fs.readFileSync(list, 'utf8'), 'tests/unit/hotstrings/test_a.lua\n');
+	assert.equal(fs.readFileSync(list, 'utf8'), 'tests/unit/hotstrings/engine/test_a.lua\n');
 	fs.rmSync(list, { force: true });
 	checks++;
 	refuses(() => UnitScope.rowDecision('linux', 'other', scoped, list));

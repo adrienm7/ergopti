@@ -1270,9 +1270,12 @@ Ergopti_OnShutdown(reason, code) {
 		try KeyInterrupted := _LifecycleReloadMayInterruptKey(reason)
 		catch as Err
 			try LoggerError("Lifecycle", "The key the exit may interrupt could not be looked for: {1}.", Err.Message)
-		if KeyInterrupted {
+		; A successor whose launch has not returned cannot be claimed yet, and asks only once:
+		; its request is always kept, so the gate below names the key alone.
+		if KeyInterrupted || ReloadTerminalHandoffLaunching(reason) {
 			_LifecycleShutdownReason := reason
-			try LoggerInfo("Lifecycle", "Reload asked again once the key it may have interrupted is served.")
+			if KeyInterrupted
+				try LoggerInfo("Lifecycle", "Reload asked again once the key it may have interrupted is served.")
 			return _LifecycleRefuseShutdown("a key it may have interrupted is not served yet", false,
 				_LifecycleReloadRetry(() => true, code))
 		}
@@ -1702,6 +1705,9 @@ Ergopti_OnShutdown(reason, code) {
 		try StopActivitySimulation(false)
 		catch as Err
 			try LoggerError("Lifecycle", "Keep-awake shutdown stop failed: {1}.", Err.Message)
+		try ClipboardHistory_Stop()
+		catch as Err
+			try LoggerError("Lifecycle", "The clipboard history could not be written at the stop: {1}.", Err.Message)
 		KeystatsStopped := false
 		try KL_LetNextDriverIngest(TerminalHandoff is Map)
 		try KeystatsStopped := KL_Stop()

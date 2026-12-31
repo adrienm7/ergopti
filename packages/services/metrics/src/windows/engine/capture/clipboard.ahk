@@ -377,7 +377,7 @@ KL_Clip_Start() {
 				PreviousCritical := Critical("On")
 				try {
 						CB_DiscardOwnedNotifications()
-						OnClipboardChange(Handler)
+						CB_Listen(Handler)
 						ClipboardRegistered := true
 						CB_SetOwnershipObserverActive(true)
 						OwnershipObserverActive := true
@@ -396,7 +396,7 @@ KL_Clip_Start() {
 				PreviousCritical := Critical("On")
 				try {
 						if ClipboardRegistered
-								try OnClipboardChange(Handler, 0)
+								try CB_Listen(Handler, 0)
 						if OwnershipObserverActive
 								CB_SetOwnershipObserverActive(false)
 				} finally {
@@ -411,7 +411,7 @@ KL_Clip_Stop() {
 		PreviousCritical := Critical("On")
 		try {
 				if KLClip.HasOwnProp("clip_handler") && IsObject(KLClip.clip_handler) {
-						try OnClipboardChange(KLClip.clip_handler, 0)
+						try CB_Listen(KLClip.clip_handler, 0)
 						KLClip.clip_handler := unset
 				}
 				CB_SetOwnershipObserverActive(false)

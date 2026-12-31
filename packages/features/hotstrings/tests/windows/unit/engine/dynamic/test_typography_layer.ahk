@@ -179,6 +179,14 @@ TestTypographyLayer_PersonalOnly() {
 	try _TypographyWith((Screen) => AssertEqual(Text, Screen.Type(Text)))
 	finally HotstringScopePublish(false)
 }
+TestTypographyLayer_QuietTyping() {
+	global HSE_QuietTyping
+	Text := "l'eau " . '"vive" ? Oui...'
+	HSE_QuietTyping := true
+	try _TypographyWith((Screen) => AssertEqual(Text, Screen.Type(Text)))
+	finally HSE_QuietTyping := false
+}
+Test("(leave-text-alone) the typography changes nothing", TestTypographyLayer_QuietTyping)
 Test("(typography) an application that runs the personal hotstrings only changes nothing",
 	TestTypographyLayer_PersonalOnly)
 Test("(typography) terminals, editors, remote desktops, passwords and the switch off change nothing",
