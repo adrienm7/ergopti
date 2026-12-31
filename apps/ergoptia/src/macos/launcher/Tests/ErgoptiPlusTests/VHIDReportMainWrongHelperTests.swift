@@ -44,14 +44,17 @@ final class VHIDReportMainWrongHelperTests: XCTestCase {
 		XCTAssertEqual(try desk.poll(), "unavailable")
 	}
 
-	/// This thread asks whether the place has ended; another one then uses it.
-	func testAskingWhetherThePlaceHasEndedKeepsNobodyOut() throws {
+	/// This thread asks something of the place; another one then uses it.
+	func testAskingWhetherThePlaceHasEndedKeepsNobodyOut() throws { try assertFree(after: "ended") { XCTAssertFalse($0.retired()) } }
+	func testAskingWhetherThePlaceHasFailedKeepsNobodyOut() throws { try assertFree(after: "failed") { XCTAssertFalse($0.failed()) } }
+	func testAskingWhetherSomebodyCameKeepsNobodyOut() throws { try assertFree(after: "accepted") { XCTAssertFalse($0.hasAcceptedPeer()) } }
+	private func assertFree(after name: String, line: UInt = #line, _ ask: (Desk.Channel) -> Void) throws {
 		desk.fixture.prompted = { _ in nil }
 		try desk.meet()
 		let channel = desk.channel!, answered = DispatchSemaphore(value: 0)
-		XCTAssertFalse(channel.retired())
+		ask(channel)
 		Thread.detachNewThread { _ = channel.failed(); answered.signal() }
-		XCTAssertEqual(answered.wait(timeout: .now() + 10), .success)
+		XCTAssertEqual(answered.wait(timeout: .now() + 10), .success, name, line: line)
 	}
 }
 #endif
