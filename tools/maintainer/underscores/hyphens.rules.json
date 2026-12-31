@@ -563,5 +563,8 @@
 		"{tools}/mutation/modules/ui-pages.stryker.mjs",
 		"{tools.test}/mutation/tools/mutation-lanes/stryker-lots.test.js"
 	],
-	"read_history": ["{docs}/design/structure-plan/*/edits.json"]
+	"read_history": [
+		"{docs}/design/structure-plan/*/edits.json",
+		"{tools.maintainer}/moves/groups.json"
+	]
 }
