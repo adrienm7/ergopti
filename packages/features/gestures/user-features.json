@@ -22,7 +22,9 @@
 				"android": {
 					"see": "phone-gestures"
 				},
-				"ios": "planned"
+				"ios": {
+					"see": "phone-gestures"
+				}
 			},
 			"page": "keys",
 			"clip": "gestures",

@@ -78,6 +78,30 @@
 			"name": "Fin de ligne"
 		},
 		{
+			"id": "paraprev",
+			"name": "Paragraphe précédent"
+		},
+		{
+			"id": "paranext",
+			"name": "Paragraphe suivant"
+		},
+		{
+			"id": "docstart",
+			"name": "Début du texte"
+		},
+		{
+			"id": "docend",
+			"name": "Fin du texte"
+		},
+		{
+			"id": "deletestart",
+			"name": "Effacer jusqu’au début de la ligne"
+		},
+		{
+			"id": "deleteend",
+			"name": "Supprimer jusqu’à la fin de la ligne"
+		},
+		{
 			"id": "lock",
 			"name": "Bloquer les majuscules"
 		},

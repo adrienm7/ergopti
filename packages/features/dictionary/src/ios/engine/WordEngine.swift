@@ -719,6 +719,13 @@ public final class WordEngine {
 	/// Whether a lower-case word exists for this user.
 	public func knows(_ word: Units) -> Bool { user.knows(word) || names.contains(word) || isListed(word) }
 
+	private static func alone(_ vocabulary: Vocabulary, _ word: Units) -> Int { vocabulary.place(of: word).map(vocabulary.alone) ?? 0 }
+
+	/// How likely a lower-case word is without its sentence, in zipf10; 1 when no text shows it, 0 when it does not exist.
+	public func likely(_ word: Units) -> Int {
+		knows(word) ? languages.reduce(1) { max($0, WordEngine.alone($1, word)) } : 0
+	}
+
 	/// Whether the user alone writes a lower-case word, often enough to be one.
 	private func isOwn(_ word: Units) -> Bool { user.knows(word) && !isListed(word) }
 
@@ -1470,11 +1477,10 @@ public final class WordEngine {
 		var contest = Contest()
 		for place in places { compareAccents(place, typed, plain, &contest) }
 		guard let best = contest.best else { return nil }
-		func alone(_ vocabulary: Vocabulary, _ word: Units) -> Int { vocabulary.place(of: word).map(vocabulary.alone) ?? 0 }
-		let common = languages.map { alone($0, best.word) }.max()!
+		let common = languages.map { WordEngine.alone($0, best.word) }.max()!
 		for vocabulary in guards where vocabulary.knows(typed) {
 			guard let place = places.first(where: { $0.vocabulary === vocabulary }) else {
-				if common < alone(vocabulary, typed) - foreignAccent { return nil }
+				if common < WordEngine.alone(vocabulary, typed) - foreignAccent { return nil }
 				continue
 			}
 			// A rare word with no known frequency (« anticipe ») cannot be weighed: it is left alone, but beside a usual one

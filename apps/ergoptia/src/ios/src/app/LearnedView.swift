@@ -174,6 +174,9 @@ private struct AddressesView: View {
 		let known = model.addresses
 		let found = (known ?? []).filter { search.isEmpty || $0.localizedStandardContains(search) }
 		List {
+			if kind == .words, model.known?.known.isDamaged == true {
+				Text(Texts.Words.damaged)
+			}
 			Section {
 				if known == nil { Text(needsAccess) } else if found.isEmpty {
 					Text(search.isEmpty ? Texts.Words.nothingYet : Texts.Words.nothingFound)

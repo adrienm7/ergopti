@@ -94,6 +94,11 @@ function refuseLambdas(classes) {
 		);
 }
 
+/** Compiles sources for the Java that R8 reads. */
+function compile(rest) {
+	run('javac', ['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8', ...rest]);
+}
+
 /** The manifest and the strings, with the names and the version of the manifests. */
 function resources() {
 	const values = {
@@ -222,8 +227,7 @@ function main() {
 		path.join(OUT, 'gen', 'keyboard'),
 		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
-	run('javac', [
-		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
+	compile([
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
 		...sources
 	]);

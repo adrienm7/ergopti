@@ -66,8 +66,9 @@ final class WordsPage {
 		Learned learned = new Learned(ui.a);
 		all = learned.all();
 		shown = SHOWN;
-		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone et dans ses sauvegardes.");
+		ui.note(Shared.Texts.WORDS_INTRO);
 		if (!ui.prefs.getBoolean(Learned.ON, Shared.Defaults.LEARN)) ui.note(Shared.Texts.WORDS_OFF);
+		if (Damaged.any(Learned.file(ui.a))) ui.note(Shared.Texts.WORDS_DAMAGED);
 		ui.card("Chercher");
 		EditText q = ui.field(Shared.Texts.WORDS_SEARCH, false);
 		quiet(q);
@@ -351,7 +352,7 @@ final class WordsPage {
 				}
 			}
 		);
-		if (!all.isEmpty()) ui.button(
+		if (!all.isEmpty() || Damaged.any(Learned.file(ui.a))) ui.button(
 			"Tout oublier",
 			false,
 			new Act() {
@@ -365,7 +366,7 @@ final class WordsPage {
 	/** Forgets every word, those sent away too. */
 	void forgetAll() {
 		String was = Learned.text(ui.a);
-		if (was.isEmpty()) {
+		if (was.isEmpty() && !Damaged.any(Learned.file(ui.a))) {
 			ui.say("Aucun mot appris pour l’instant");
 			return;
 		}

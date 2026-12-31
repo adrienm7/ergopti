@@ -10,7 +10,7 @@ final class TypistTests: XCTestCase {
 	private func typist(_ layout: String = "ergopti", learned: String = "") throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout(layout), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), words: try Fixtures.words(learned: learned), target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(learned: learned), target: field)
 	}
 
 	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }
@@ -34,6 +34,25 @@ final class TypistTests: XCTestCase {
 		typist.back()
 		type(" ", typist)
 		XCTAssertEqual(field.before, "Ma regle ", "a word given back is not corrected again")
+	}
+
+	/// A word given back is not written by the correction, nor by a hotstring that only gives it its accents.
+	func testAWordGivenBackIsNotExpandedAgain() throws {
+		let hotstrings = Hotstrings()
+		hotstrings.add("regle", "règle", [], priority: 0)
+		let typist = Typist(
+			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(),
+			words: try Fixtures.words(learned: ""), target: field)
+		type("ma regle ", typist)
+		XCTAssertEqual(field.before, "ma règle ")
+		typist.back()
+		typist.back()
+		type(" ", typist)
+		XCTAssertEqual(field.before, "ma regle ")
+		typist.startField()
+		field.before = ""
+		type("ma regle ", typist)
+		XCTAssertEqual(field.before, "ma règle ", "another field starts anew")
 	}
 
 	/// The next word tells more of the one before, which Space then judges again; one Backspace gives back both.
@@ -210,6 +229,36 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
 		_ = try written("bjr★", .star)
 		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+	}
+
+	/// The bar shows which key would write the learned word, with what it adds to the letters typed.
+	func testTheBarShowsWhatTheKeyWouldAdd() throws {
+		let words = try Fixtures.words()
+		for _ in 0..<3 { words.learn("je vois zorblax") }
+		for _ in 0..<3 { words.learn("je vois étagerbo") }
+		let learned = words.learned
+		func offers(_ text: String, _ taker: Typist.Options.Taker) throws -> (typist: Typist, tips: [Tip]) {
+			let typist = try self.typist(learned: learned)
+			typist.options.taker = taker
+			field.before = text
+			return (typist, typist.tips())
+		}
+		for taker in [Typist.Options.Taker.star, .space] {
+			let (typist, tips) = try offers("Zor", taker)
+			let first = try XCTUnwrap(tips.first)
+			XCTAssertEqual(first.label, "Zorblax")
+			XCTAssertEqual(first.writer, taker)
+			XCTAssertEqual([first.parts.typed, first.parts.left], ["Zor", "blax"])
+			XCTAssertEqual(tips.filter { $0.writer == taker }.count, 1, "one key writes one offer")
+			typist.type(try XCTUnwrap(taker.key))
+			XCTAssertEqual(field.before.trimmingCharacters(in: .whitespaces), first.label, "the key does what the bar says")
+		}
+		let tapped = try offers("Zor", .tap).tips
+		XCTAssertTrue(tapped.contains { $0.label == "Zorblax" && $0.writer == nil && $0.parts.left.isEmpty })
+		let bare = try XCTUnwrap(offers("etager", .star).tips.first)
+		XCTAssertEqual([bare.parts.typed, bare.parts.left], ["étager", "bo"], "the accents come with the word")
+		XCTAssertEqual(try offers("bjr", .star).tips.first?.kind, .hotstring(left: Hotstrings.magic), "a hotstring comes first")
+		XCTAssertFalse(try offers("vert", .space).tips.contains { $0.writer == .space }, "Space leaves a whole word alone")
 	}
 
 	func testTheNextWordIsOfferedUnlessTurnedOff() throws {

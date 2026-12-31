@@ -61,7 +61,7 @@ final class Store {
 	}
 
 	/** From this width in dp the screen counts as open. */
-	static final int WIDE = 580;
+	static final int WIDE = Shared.Tuning.KEYBOARD_WIDE;
 	static final String[] SHAPES = Shared.Shapes.KEYBOARDS_ID;
 	static final String[] SHAPE_NAMES = Shared.Shapes.KEYBOARDS_NAME;
 	private static JSONObject boards;

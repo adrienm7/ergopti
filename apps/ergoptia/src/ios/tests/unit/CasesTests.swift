@@ -11,7 +11,7 @@ final class CasesTests: XCTestCase {
 	private func typist() throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), words: try Fixtures.words(), target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(), target: field)
 	}
 
 	func testTheWordAroundTheCursorGoesThroughTheCases() throws {

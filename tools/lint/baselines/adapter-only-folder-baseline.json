@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1536,
-		"total": 14756,
-		"number_constant": 2027,
-		"word_list": 687,
-		"text": 10982,
+		"files": 1535,
+		"total": 14743,
+		"number_constant": 2022,
+		"word_list": 684,
+		"text": 10977,
 		"regex": 1060
 	},
 	"files": {
@@ -153,7 +153,6 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Extras.java": {
-			"number_constant": 1,
 			"regex": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Feel.java": {
@@ -197,7 +196,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/KeyboardView.java": {
 			"number_constant": 12,
-			"text": 21,
+			"text": 20,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Keylayout.java": {
@@ -222,9 +221,6 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Lecture.java": {
 			"text": 4
-		},
-		"apps/ergoptia/src/android/src/keyboard/Lessons.java": {
-			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Loop.java": {
 			"number_constant": 1
@@ -320,8 +316,8 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Reglages.java": {
-			"number_constant": 7,
-			"text": 148,
+			"number_constant": 6,
+			"text": 145,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Roles.java": {
@@ -341,7 +337,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Selected.java": {
-			"number_constant": 2,
+			"number_constant": 1,
 			"text": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Sorted.java": {
@@ -380,7 +376,7 @@
 			"number_constant": 6
 		},
 		"apps/ergoptia/src/android/src/keyboard/Store.java": {
-			"number_constant": 3,
+			"number_constant": 2,
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stroke.java": {
@@ -434,7 +430,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/WordsPage.java": {
 			"number_constant": 2,
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/android/tools/bench.cjs": {
 			"number_constant": 3,
@@ -442,7 +438,7 @@
 		},
 		"apps/ergoptia/src/android/tools/build-apk.cjs": {
 			"text": 3,
-			"word_list": 4
+			"word_list": 3
 		},
 		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
 			"word_list": 1
@@ -673,11 +669,11 @@
 		},
 		"apps/ergoptia/src/ios/tools/make-resources.mjs": {
 			"text": 1,
-			"word_list": 2
+			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
 			"text": 2,
-			"word_list": 2
+			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/ai/ui/enable_refusal.lua": {
 			"text": 1

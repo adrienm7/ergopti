@@ -27,7 +27,7 @@ final class AutomaticSpaceTests: XCTestCase {
 				hotstring.trigger + Hotstrings.magic, hotstring.output, [.wordStart, .immediate], priority: Hotstrings.ownPriority)
 		}
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(),
+			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(),
 			words: try Fixtures.words(offered: [isFrench ? "fr" : "en"]), target: field)
 		typist.options.correction = .off
 		return typist

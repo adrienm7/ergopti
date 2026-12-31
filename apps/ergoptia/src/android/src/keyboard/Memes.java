@@ -103,11 +103,16 @@ final class Memes {
 		return l;
 	}
 
-	/** The words cannot be read: the pictures are still there, without them. */
+	/** The words cannot be read, and are set aside: the pictures are still there, without them. */
 	private static List<Meme> lost(Context c) {
-		Log.w("Clavier", "words of the pictures unreadable");
+		Damaged.aside(list(c));
 		List<Meme> l = new ArrayList<Meme>();
 		for (String n : folder(c).list()) if (n.matches("meme-\\d+\\.[a-z]+")) l.add(new Meme(n, ""));
+		try {
+			save(c, l);
+		} catch (IOException e) {
+			Log.w("Clavier", "pictures without words not saved", e);
+		}
 		return l;
 	}
 
@@ -177,6 +182,7 @@ final class Memes {
 			if (!m.file.equals(file)) left.add(m);
 			else if (!file(c, m).delete() | !small(c, m).delete()) Log.w("Clavier", "picture not deleted");
 		}
+		if (left.isEmpty()) Damaged.forget(list(c));
 		save(c, left);
 	}
 

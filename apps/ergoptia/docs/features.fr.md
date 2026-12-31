@@ -30,7 +30,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Oui |
 | [Un pavé numérique](#number-pad) | Non | Non | Non | Oui | Oui |
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
-| [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Pas encore |
+| [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Oui |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -95,7 +95,7 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.
 
 Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».
 
@@ -326,7 +326,7 @@ Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre
 
 Par exemple : bjr★ écrit « bonjour ».
 
-Réglages : Effacer annule un remplacement · Montrer l’abréviation · Hotstrings dans les champs sans aide
+Réglages : Effacer annule un remplacement · Montrer l’abréviation · Hotstrings dans les champs sans aide · Hotstrings en chaîne · Entraînement
 
 <a id="word-suggestions"></a>
 
@@ -428,7 +428,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil et dans les sauvegardes du téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil et dans les sauvegardes du téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -610,7 +610,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Un interrupteur qui laisse le texte tranquille](#leave-my-text) | Oui | Oui | Oui | Oui | Oui |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
-| [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
+| [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Oui |
 | [Les mots collés ou coupés](#glued-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [La fin de la phrase](#sentence-end) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Les mots d’avant](#earlier-words) | Non | Non | Non | Oui | Oui |
@@ -901,7 +901,7 @@ Réglages : Touches de jeu · Touches de jeu par application · Touches qui ouvr
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Déplacer et ranger les fenêtres](#window-actions) | Oui | Oui | Oui | Impossible | Impossible |
-| [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
+| [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des raccourcis personnels](#keyboard-shortcuts) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Déplacer, sélectionner et changer du texte](#text-actions) | Oui | Oui | Oui | Impossible | Impossible |
 | [Captures, et texte lu à l’écran](#screenshots) | Oui | Oui | Oui | Impossible | Impossible |
@@ -1296,7 +1296,7 @@ Réglages : Tailles à part, écran couché · Hauteur des touches · Largeur du
 L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres. Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Sur un iPad.
+- iOS : Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai.
 
 Réglages : Tailles à part, écran déplié ou tablette · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre · Marges des touches du milieu, écran déplié ou tablette
 
@@ -1422,7 +1422,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | --- | --- | --- | --- | --- | --- |
 | [L’application en 21 langues](#interface-languages) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Lecteurs d’écran](#phone-screen-reader) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Le clavier revient sur un nouveau téléphone](#phone-system-backup) | Non | Non | Non | Oui | Pas encore |
+| [Le clavier revient sur un nouveau téléphone](#phone-system-backup) | Non | Non | Non | Oui | Oui |
 | [Une pause en un raccourci](#pause-everything) | Oui | Oui | Oui | Non | Non |
 | [Des fenêtres plus faciles à lire](#readable-windows) | Oui | Oui | Oui | Non | Non |
 | [Une batterie faible](#low-battery) | Non | Non | Non | Oui | Oui |
@@ -1456,6 +1456,8 @@ Chaque touche a un nom qu’un lecteur d’écran prononce. Cela vaut pour les l
 Les sauvegardes du téléphone prennent les réglages, les mots appris et les copies. Les adresses, les statistiques, les zones apprises et les images suivent aussi, dans la limite d’Android. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : seuls les réglages et les nombres y vont alors. Un seul réglage retire le clavier des sauvegardes.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+
+Réglages : Inclure dans les sauvegardes d’iOS
 
 <a id="pause-everything"></a>
 

@@ -57,6 +57,52 @@ public class ExtrasTest extends Bench {
 			Assert.assertNull(none, Extras.item(none));
 	}
 
+	/** The cases both phones replay. */
+	static org.json.JSONArray shared(String file, String list) throws Exception {
+		return new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(System.getProperty("ergopti.touch"), file)),
+				"UTF-8"
+			)
+		).getJSONArray(list);
+	}
+
+	@Test
+	public void everyNoBreakSpaceOfTheSharedCases() throws Exception {
+		org.json.JSONArray units = shared("no_break_vectors.json", "units");
+		Assert.assertTrue(units.length() > 15);
+		for (int i = 0; i < units.length(); i++) {
+			org.json.JSONObject x = units.getJSONObject(i);
+			String before = x.getString("before"),
+				key = x.getString("key"),
+				text = Extras.unit(before, key);
+			String made = text == null ? null : before.substring(0, before.length() - text.length() + key.length()) + text;
+			Assert.assertEquals(x.toString(), x.isNull("after") ? null : x.getString("after"), made);
+		}
+		org.json.JSONArray signs = shared("no_break_vectors.json", "signs");
+		Assert.assertTrue(signs.length() > 12);
+		for (int i = 0; i < signs.length(); i++) {
+			org.json.JSONObject x = signs.getJSONObject(i);
+			String before = x.getString("before"),
+				key = x.getString("key");
+			char tie = Extras.tie(before, key, Apart.FRENCH);
+			String made =
+				tie == 0 ? null : key.equals(" ") ? before + tie : before.substring(0, before.length() - 1) + tie + key;
+			Assert.assertEquals(x.toString(), x.isNull("after") ? null : x.getString("after"), made);
+		}
+	}
+
+	@Test
+	public void everyItemOfTheSharedCases() throws Exception {
+		org.json.JSONArray cases = shared("list_vectors.json", "cases");
+		Assert.assertTrue(cases.length() > 15);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			Object expected = x.isNull("capital") ? null : x.getBoolean("capital");
+			Assert.assertEquals(x.toString(), expected, Extras.item(x.getString("before")));
+		}
+	}
+
 	@Test
 	public void aUnitStaysWithItsNumber() throws Exception {
 		open();
@@ -126,6 +172,24 @@ public class ExtrasTest extends Bench {
 		eq("etat; bonjour");
 	}
 
+	/** How many hotstrings follow one another is a setting, and Backspace gives back what was typed before them all. */
+	@Test
+	public void hotstringsInAChainStopWhereTheSettingSays() throws Exception {
+		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
+			.edit()
+			.putString("mine", "zq = zqa\nzqa = zqb\nzqb = zqc\n")
+			.putBoolean("caps", false)
+			.commit();
+		open();
+		typed("zq ", "zqc ");
+		k.back();
+		eq("zq ");
+		Store.prefs(k).edit().putInt(Hotstrings.LINKS, 1).commit();
+		typed("zq ", "zqa ");
+		Store.prefs(k).edit().putInt(Hotstrings.LINKS, 2).commit();
+		typed("zq ", "zqb ");
+	}
+
 	@Test
 	public void aWordSpelledSlowlyIsMeant() throws Exception {
 		open();
@@ -138,6 +202,12 @@ public class ExtrasTest extends Bench {
 			}
 			k.value(" ");
 			eq(on ? "maisno " : "maison ");
+			field(SENTENCES);
+			for (String c : "fiare,".split("")) {
+				android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 1000);
+				k.touched(c, 0, 0);
+			}
+			eq(on ? "fiare," : "faire,");
 		}
 		// At the usual pace the word is corrected, even then.
 		field(SENTENCES);

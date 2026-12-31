@@ -185,8 +185,7 @@
 						"label": "Code",
 						"help": "En abrégé, le mot se lit au fur et à mesure et se fixe avec l’espace",
 						"choices": "choices.brailleCode",
-						"default": "fr",
-						"platforms": ["android"]
+						"default": "fr"
 					},
 					{
 						"type": "slider",
@@ -1188,6 +1187,22 @@
 						"label": "Hotstrings dans les champs sans aide",
 						"help": "Code, identifiants ; ★ y marche toujours",
 						"default": true
+					},
+					{
+						"type": "choice",
+						"id": "hotLinks",
+						"more": true,
+						"label": "Hotstrings en chaîne",
+						"help": "Le texte écrit par une hotstring peut en déclencher une autre, comme sur ordinateur",
+						"choices": "choices.hotLinks",
+						"default": 3
+					},
+					{
+						"type": "switch",
+						"id": "lessons",
+						"label": "Entraînement",
+						"help": "Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
+						"default": false
 					},
 					{
 						"type": "switch",

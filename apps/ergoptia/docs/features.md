@@ -30,7 +30,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Writing with one button](#one-button) | No | No | No | Yes | Yes |
 | [A number pad](#number-pad) | No | No | No | Yes | Yes |
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
-| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
+| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Yes |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
 | [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |
@@ -95,7 +95,7 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
 
 For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.
 
@@ -326,7 +326,7 @@ A few letters and the ★ key write the whole word, and the bar shows it first. 
 
 For example: bjr★ writes “bonjour”.
 
-Settings: Backspace undoes a replacement · Show the abbreviation · Hotstrings in fields without help
+Settings: Backspace undoes a replacement · Show the abbreviation · Hotstrings in fields without help · Hotstrings in a chain · Training
 
 <a id="word-suggestions"></a>
 
@@ -428,7 +428,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device and in the backups of the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device and in the backups of the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -610,7 +610,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [A switch that leaves the text alone](#leave-my-text) | Yes | Yes | Yes | Yes | Yes |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
-| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
+| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Yes |
 | [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
 | [The end of the sentence](#sentence-end) | Not yet | In another form | In another form | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
@@ -901,7 +901,7 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Move and arrange windows](#window-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | Not yet |
+| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | In another form |
 | [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | In another form | Not possible |
 | [Move, select and change text](#text-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |
@@ -1296,7 +1296,7 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: On an iPad.
+- iOS: On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.
 
 Settings: Sizes of their own, open screen or tablet · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar · Margins of the middle keys, open screen or tablet
 
@@ -1422,7 +1422,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | --- | --- | --- | --- | --- | --- |
 | [The app in 21 languages](#interface-languages) | Yes | Yes | Yes | Not yet | Not yet |
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
-| [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Not yet |
+| [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Yes |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
 | [A low battery](#low-battery) | No | No | No | Yes | Yes |
@@ -1456,6 +1456,8 @@ Every key has a name that a screen reader says. This holds for the letters, the 
 The backups of the phone take the settings, the learned words and the copies. The addresses, the statistics, the touch areas and the pictures follow too, as far as the limit of Android allows. Private copies, passwords and the keys of the sites never go. Without a screen lock, Android does not encrypt the online backup: only the settings and the numbers go then. One switch takes the keyboard out of the backups.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
+
+Settings: Include in the backups of iOS
 
 <a id="pause-everything"></a>
 
