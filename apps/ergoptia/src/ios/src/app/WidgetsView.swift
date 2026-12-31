@@ -88,7 +88,7 @@ private struct WidgetSample: View {
 				.padding(.vertical, 4)
 			}
 			if isExample { Text(say("page.example")).font(.footnote).foregroundStyle(Color.beside) }
-			if row.private { Text(say("page.private")).font(.footnote).foregroundStyle(Color.beside) }
+			if row.private { Text(say("page.private_ios")).font(.footnote).foregroundStyle(Color.beside) }
 			if row.isCounted { Text(say("page.counting")).font(.footnote).foregroundStyle(Color.beside) }
 		}
 		.accessibilityIdentifier("widget-\(row.id)")

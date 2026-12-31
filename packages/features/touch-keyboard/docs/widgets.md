@@ -27,7 +27,8 @@ Turning the statistics off, or erasing them, does the same to all of these.
 - `off`: the statistics are turned off and the widget reads them. It says so and opens the setting.
 - `empty`: nothing to show yet. It says so and never shows a zero in the place of a number that is not known.
 - `ready`: the content below.
-- A `private` widget hides its content while the phone is locked, on every system that can show it there.
+- A `private` widget hides its content while the phone is locked, on every system that can show it there. On iOS the
+  settings of the phone decide: the widget is only marked as private, and the page of the app says that iOS may hide it.
 
 ## How each number is computed
 
