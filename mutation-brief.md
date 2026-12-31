@@ -155,3 +155,8 @@ Kills are sound. A `survived` verdict or a checked equivalent given since 3a73a8
 « not believed, <file>, <file>…: fails without any mutant too » with TWO OR MORE files (or when the log is lost). The repair is on
 `mutation/tools-maintainer-mutation-fin`: d06cc7883dcf6b660c1f517ebe04506cc674182f. Merge it, then run
 `--check-equivalents --rejudge-survivors` until the line on unsure kept survivors is gone. Closed lots are judged again by `mutation/lua_go_equivalents_again`.
+
+## Hosts need zsh (31 December)
+
+The checks of the App Cloner (`test:shipped_shell -- --script=cloner`) run its script with zsh, as the CI does: `apt-get install -y zsh`
+before a push that reaches them, else 34 reds « spawnSync /usr/bin/zsh ENOENT ».
