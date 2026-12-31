@@ -357,32 +357,6 @@ function Conjugations:heard_forms(language, vocabulary, person, mood, typed, sta
 	end
 end
 
---- Whether a verb's own line holds one of these forms: « wir ware » is « waren », that the endings make.
-local function is_listed(language, forms)
-	for _, form in ipairs(forms) do
-		if language.verbs[form] ~= nil then return true end
-	end
-	return false
-end
-
---- The forms for a person on the lines of the verbs that differ from the typed word by their accents only.
-function Conjugations:accented_forms(language, vocabulary, person, mood, typed)
-	local found = no_forms()
-	vocabulary:each_folded(self.letters:fold(typed), function(place)
-		local other = vocabulary:word(place)
-		local whole = language.verbs[other]
-		-- « ich wüssten » is no « wussten »: an accent typed is meant.
-		if other == typed or whole == nil or not U.keeps_accents(self.letters, typed, other) then return end
-		local state = no_forms()
-		for _, line in ipairs(whole) do self:forms_of(line, person, mood, other, "", state) end
-		-- « lui e » is « è », that the accent alone writes.
-		if not state.agrees then
-			for _, form in ipairs(state.list) do add_form(found, form) end
-		end
-	end, 0)
-	return found.list
-end
-
 local function reason_of(mood, is_noun, is_opened)
 	if mood == SECOND then return M.CALLED end
 	if is_noun then return M.NOUN end
@@ -447,16 +421,7 @@ function Conjugations:judge(vocabulary, context, typed, next_word)
 	if not state.agrees and self:is_object(language, vocabulary, asked, typed) then return false end
 	local is_heard = asked.is_opened and not state.is_held
 	if is_heard then self:heard_forms(language, vocabulary, asked.person, asked.mood, typed, state) end
-	-- « yo esta aquí » is « estoy »: the endings read « esta » as « estar », and make it « esto », a word but no form
-	-- of that verb; with its accent left out, « esta » is « está », whose own line tells the person.
-	local accented = {}
-	if not state.agrees and state.is_held and language.verbs[typed] == nil and not is_listed(language, state.list) then
-		accented = self:accented_forms(language, vocabulary, asked.person, asked.mood, typed)
-	end
-	if #accented > 0 then
-		state.list, state.has = {}, {}
-		for _, form in ipairs(accented) do add_form(state, form) end
-	end
+	require("dictionary.engine.words.grammar.accented_verbs").mend(self, language, vocabulary, asked, typed, state)
 	if not self:is_elided_right(language, context.second, typed) and is_cut(language, typed) then return false end
 	if state.agrees then
 		local is_second = self:is_second(language, vocabulary, asked, typed)

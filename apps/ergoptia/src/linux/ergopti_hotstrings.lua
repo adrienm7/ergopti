@@ -195,10 +195,7 @@ else
 	package.loaded["core.lifecycle.engine.bytecode_package"] = BytecodePackage
 	BytecodePackage.install(SCRIPT_DIR)
 end
-
--- Before a module of the word engine loads: LuaJIT interprets the engine, whose
--- traces made a word slower than none (dictionary/engine/word_interpreted.lua).
-require("dictionary.engine.word_interpreted").apply()
+require("dictionary.engine.word_interpreted").apply() -- before the word engine loads: its traces slowed it
 
 -- Before anything can load WebKit: its collector would otherwise take SIGUSR1,
 -- the reload request's signal, and a reload with a WebView open crashed us.
