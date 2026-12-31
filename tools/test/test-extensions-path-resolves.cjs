@@ -30,7 +30,9 @@
  * 3. Single-resolver rule: the AHK driver must reach the tree through the one
  *    _ExtensionsDir global. Three independent derivations is what let the sites
  *    drift apart in the first place.
- * 4. Ratchet: the pre-reorg literal may not reappear anywhere in the driver or
+ * 4. An example, not a feature: the demo pack documents how to write an
+ *    extension, so no package of the three systems may carry it.
+ * 5. Ratchet: the pre-reorg literal may not reappear anywhere in the driver or
  *    the build tooling.
  * ==============================================================================
  */
@@ -357,38 +359,63 @@ for (const rel of LUA_DISCOVERY_OWNERS) {
 	assertIsExtensionsTree(`${rel} ("${matches[0][1]}")`, appPath('common', matches[0][1]));
 }
 
-// ─── 4. The Windows bundler ships the tree ───────────────────────────────────
+// ─── 4. The demo pack is an example: no application ships it ─────────────────
 
-const bundler = read('tools/build/build_static_bundle.py');
-const bundleManifest = read('tools/build/windows_bundle_manifest.json');
-if (!bundler || !bundleManifest) {
-	errors.push('tools/build/build_static_bundle.py or windows_bundle_manifest.json is unreadable.');
-} else {
-	const trees = JSON.parse(bundleManifest).include.filter((entry) =>
-		/(?:^|\/)extensions$/.test(entry.source)
+// The documentation shows it (maintainer, 2026-12-31). Each package is built from
+// a list of repository trees; none of them may hold the pack or lie inside it.
+const EXAMPLE_REL = repoPaths.rel('ergoptia.extensions', path.dirname(ANCHOR_REL));
+
+/** The trees that would put the example into a package. */
+function shipsExample(trees) {
+	const within = (inner, outer) => `${inner}/`.startsWith(`${outer.replace(/\/+$/, '')}/`);
+	return trees.filter((tree) => within(EXAMPLE_REL, tree) || within(tree, EXAMPLE_REL));
+}
+
+/** What Ahk2Exe compiles: the source without the blocks it is told to leave out. */
+const compiledSource = (source) =>
+	source.replace(/^;@Ahk2Exe-IgnoreBegin$[\s\S]*?^;@Ahk2Exe-IgnoreEnd$/gm, '');
+
+/** Every tree the Linux builder copies, its variables resolved. */
+function linuxTrees(script) {
+	const roots = { LINUX_SRC: 'ergoptia.linux', SHARED_SRC: 'ergoptia.shared' };
+	return [...script.matchAll(/^\s*copy_tree "\$\{(\w+)\}\/([^"]*)"/gm)].map(([, name, rest]) =>
+		name === 'REPO_ROOT' ? rest : `${repoPaths.rel(roots[name])}/${rest}`
 	);
-	if (trees.length !== 1) {
-		errors.push(
-			`windows_bundle_manifest.json declares ${trees.length} extensions trees — the .exe must ship exactly one.`
-		);
-	} else {
-		assertIsExtensionsTree('bundle manifest include', path.join(ROOT, trees[0].source));
-		if (trees[0].dest !== trees[0].source) {
-			errors.push(
-				`windows_bundle_manifest.json ships the extensions tree at ${trees[0].dest}, ` +
-					`not at ${trees[0].source} where _ExtensionsDir resolves it.`
-			);
-		}
-	}
+}
 
-	// The bundler must not silently skip a declared tree: that is what kept CI green.
-	if (/WARN: missing/.test(bundler) || !/include source '.*' does not exist/.test(bundler)) {
+const packages = {
+	Windows: JSON.parse(read('tools/build/windows_bundle_manifest.json')).include.map(({ source }) =>
+		repoPaths.expand(source)
+	),
+	macOS: JSON.parse(read('tools/build/macos-bundle-manifest.json')).trees.map(
+		({ source }) => source
+	),
+	Linux: linuxTrees(read('tools/build/build-linux-driver.sh'))
+};
+for (const [system, trees] of Object.entries(packages)) {
+	if (
+		!trees.some((tree) => `${tree.replace(/\/+$/, '')}/` === `${repoPaths.rel('ergoptia.shared')}/`)
+	)
 		errors.push(
-			'build_static_bundle.py must refuse a missing include source instead of ' +
-				'warning and continuing. A declared tree is a runtime dependency of the ' +
-				'compiled driver, so a missing one must fail the build.'
+			`${system}: the package no longer lists the shared tree; this check reads the wrong list.`
 		);
-	}
+	for (const tree of shipsExample(trees))
+		errors.push(`${system}: the package ships ${tree}, which holds the example extension.`);
+	if (shipsExample([...trees, 'apps/ergoptia/src']).length === shipsExample(trees).length)
+		errors.push(`${system}: a tree that holds the example extension is not seen.`);
+}
+if (/#Include[^\r\n]*extensions[\\/]/.test(compiledSource(entry || '')))
+	errors.push('windows/Ergoptia.ahk: the compiled application includes an extension menu.');
+notes.push('no application ships the example extension');
+
+// The bundler must not silently skip a declared tree: that is what kept CI green.
+const bundler = read('tools/build/build_static_bundle.py') || '';
+if (/WARN: missing/.test(bundler) || !/include source '.*' does not exist/.test(bundler)) {
+	errors.push(
+		'build_static_bundle.py must refuse a missing include source instead of ' +
+			'warning and continuing. A declared tree is a runtime dependency of the ' +
+			'compiled driver, so a missing one must fail the build.'
+	);
 }
 
 // ─── 5. Ratchet: the pre-reorg literal must not come back ────────────────────
