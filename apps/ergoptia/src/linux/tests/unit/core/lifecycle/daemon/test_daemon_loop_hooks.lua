@@ -67,7 +67,7 @@ local function supervised(names, facts, body)
 		local supervisor = require("platform.input.hook_supervisor")
 		local new = supervisor.new
 		package.loaded["platform.input.hook_supervisor"] = setmetatable({ new = function(options)
-			world.restart = options.restart
+			world.restart, world.restored = options.restart, options.restored
 			return new(options)
 		end }, { __index = supervisor })
 	end)
@@ -91,11 +91,36 @@ helpers.describe("the restart of a stopped hook", function()
 		end
 	end)
 
+	helpers.it("ends the new capture when its publication raises, so that the next attempt starts clean", function()
+		supervised(nil, {}, function(world)
+			local stopped = {}
+			port("platform.input.keyboard_hook").emergency_stop = function(reason) stopped[#stopped + 1] = reason end
+			world.capture_published = nil
+			setmetatable(world, { __index = function(_, name)
+				if name == "capture_published" then error("XKB went away", 0) end
+			end })
+			helpers.assert_eq({ world.restart() }, { false, "capture publication refused: XKB went away" })
+			helpers.assert_eq(stopped, { "capture publication refused after a restart" })
+		end)
+	end)
+
+	helpers.it("forgets the line even when a window on it cannot close", function()
+		supervised({ "preview" }, { mappings = { World.mapping("ab", "word", { is_word = true }) } }, function(world)
+			world.type("x ")
+			package.loaded["core.ui.ui.tooltip.preview"].hide = function() error("no display", 0) end
+			helpers.assert_eq({ world.restart() }, { true })
+			pcall(world.restored)
+			world.type("ab")
+			helpers.assert_eq(#world.injected, 0, "the line is unknown all the same")
+		end)
+	end)
+
 	helpers.it("forwards through the reopened channel and forgets what was typed", function()
 		supervised({ "preview", "prediction" }, {}, function(world)
 			port("hotstrings.engine.injector").output_broker = function() return { id = "reopened" } end
 			world.forget()
 			helpers.assert_eq({ world.restart() }, { true })
+			world.restored()
 			helpers.assert_eq(world.called("hook.start")[1][1].outputBroker, { id = "reopened" })
 			helpers.assert_eq(world.count("preview.hide"), 1)
 			helpers.assert_eq(world.count("prediction.cancel"), 1)

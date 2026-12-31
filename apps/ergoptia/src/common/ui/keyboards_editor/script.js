@@ -356,7 +356,7 @@
 		if (state && next.session !== state.session) return;
 		const before = state;
 		state = next;
-		say = speaker({ os: next.platform, levels: next.levels, layers: {} }, () => []);
+		say = speaker({ os: next.platform, levels: next.levels, layers: {} });
 		if (chosen.form === null) {
 			chosen.form = KEYVIZ.platformGeometry(next.platform);
 			fill(

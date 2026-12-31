@@ -299,22 +299,9 @@ ${productRows((name, value) => `\t\t${name}: '${value}'`).join(',\n')}
 });
 `;
 
-/** Swift enum name of a group. */
-const SWIFT_ENUM = {
-	app: 'App',
-	bundle_ids: 'BundleIds',
-	signing_ids: 'SigningIds',
-	service_labels: 'ServiceLabels',
-	hosts: 'Hosts',
-	dev_source: 'DevSource',
-	field_report: 'FieldReport',
-	macos_notifications: 'MacosNotifications',
-	macos_former: 'MacosFormer',
-	macos_host: 'MacosHost'
-};
-for (const group of SWIFT_GROUPS)
-	if (!SWIFT_ENUM[group]) fail(`group "${group}" has no Swift enum name.`);
 const camel = (key) => key.replace(/_([a-z0-9])/g, (_m, c) => c.toUpperCase());
+/** Swift enum and AutoHotkey class name of a group. */
+const typeName = (group) => camel(`_${group}`);
 const swift = `${BANNER('//')}
 
 /// Application names, bundle ids, service labels and external hosts. Hosts are
@@ -324,7 +311,7 @@ ${SWIFT_GROUPS.map((group) => {
 	const rows = Object.entries(source[group]).map(
 		([key, value]) => `\t\tstatic let ${camel(key)} = "${value}"`
 	);
-	return `\tenum ${SWIFT_ENUM[group]} {\n${rows.join('\n')}\n\t}`;
+	return `\tenum ${typeName(group)} {\n${rows.join('\n')}\n\t}`;
 }).join('\n')}
 	/// The product names of the user texts, by {@name} placeholder.
 	enum ProductNames {
@@ -335,14 +322,6 @@ ${productRows((name, value) => `\t\t\t"${name}": "${value}",`).join('\n')}
 }
 `;
 
-/** AutoHotkey class name of a group. */
-const AHK_CLASS = {
-	...SWIFT_ENUM,
-	hotstring_template: 'HotstringTemplate',
-	hotstring_import: 'HotstringImport',
-	locales: 'Locales',
-	windows_vendor: 'WindowsVendor'
-};
 const ahk = `\uFEFF; _generated/identifiers.ahk
 ${BANNER(';')}
 #Requires AutoHotkey v2.0
@@ -361,7 +340,7 @@ ${AHK_GROUPS.map((group) => {
 	const rows = Object.entries(source[group]).map(
 		([key, value]) => `\t\tstatic ${key.toUpperCase()} := "${value}"`
 	);
-	return `\tclass ${AHK_CLASS[group]} {\n${rows.join('\n')}\n\t}`;
+	return `\tclass ${typeName(group)} {\n${rows.join('\n')}\n\t}`;
 }).join('\n')}
 	; The product names of the user texts, by {@name} placeholder.
 	class ProductNames {

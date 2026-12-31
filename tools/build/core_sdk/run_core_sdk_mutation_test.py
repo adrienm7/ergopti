@@ -142,6 +142,31 @@ class Main(unittest.TestCase):
 
 
 class Script(unittest.TestCase):
+    def test_run_as_a_script_a_received_sdk_exits_zero(self):
+        receipts = []
+        attempt = SimpleNamespace(
+            receipt={"version": 1},
+            module=SimpleNamespace(exclusive_receipt=lambda *given: receipts.append(given)),
+        )
+
+        def receiver(_code, space):
+            # Stands for running the pinned receiver, which needs the SDK of a Mac.
+            space["receive"] = lambda *_: attempt
+
+        out = io.StringIO()
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.dict(os.environ, {"RUNNER_TEMP": str(Path(folder).resolve())}),
+            mock.patch.object(sys, "argv", [str(TOOL)]),
+            mock.patch.dict(sys.modules),
+            contextlib.redirect_stdout(out),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(str(TOOL), init_globals={"exec": receiver}, run_name="__main__")
+        self.assertEqual(caught.exception.code, 0)
+        self.assertEqual(out.getvalue(), PASS)
+        self.assertEqual([receipt for _, receipt in receipts], [{"version": 1}])
+
     def test_run_as_a_script_a_refusal_exits_one_and_names_only_its_class(self):
         out, err = io.StringIO(), io.StringIO()
         with (

@@ -109,7 +109,23 @@ _TOML_ParseCacheReadCurrent(Owner) {
 	return Owners.Get(Owner.key, 0) == Owner && _ParseTomlCache == Owner.cache
 }
 
+/**
+ * Removes from a cache every entry of one file: Windows takes « C:/A.toml » and
+ * « c:\a.toml » for the same one, and each reader keeps the spelling it was given.
+ * @param {Map} Cache Entries by path.
+ * @param {String} Key The file, as _TOML_WriteRefusalKey names it.
+ */
+_TOML_ForgetFile(Cache, Key) {
+	Spellings := []
+	for Path in Cache
+		if _TOML_WriteRefusalKey(Path) == Key
+			Spellings.Push(Path)
+	for Path in Spellings
+		Cache.Delete(Path)
+}
+
 ; Every production invalidator uses this even when the cache key is absent.
+; It retires the snapshot of config.toml too: one without its cache serves nothing.
 _TOML_InvalidateParseCache(Path) {
 	global _ParseTomlCache
 	Key := _TOML_WriteRefusalKey(Path)
@@ -118,8 +134,7 @@ _TOML_InvalidateParseCache(Path) {
 	try {
 		if Owners.Has(Key)
 			Owners.Delete(Key)
-		if _ParseTomlCache.Has(Path)
-			_ParseTomlCache.Delete(Path)
+		_TOML_ForgetFile(_ParseTomlCache, Key)
 	} finally Critical(PreviousCritical)
 }
 

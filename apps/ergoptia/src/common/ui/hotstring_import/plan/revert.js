@@ -47,7 +47,7 @@
 	/** Drops a category the import created, once it is empty. */
 	function takeBackSection(next, change) {
 		const index = next.sections.findIndex((section) => section.name === change.name);
-		if (index >= 0 && !(next.sections[index].entries || []).length) next.sections.splice(index, 1);
+		if (index >= 0 && !next.sections[index].entries.length) next.sections.splice(index, 1);
 		return false;
 	}
 

@@ -10,6 +10,8 @@
  * installed toolchain only. A missing toolchain or a run in which a required
  * test did not pass is a failure: "no test files" is never green. The real
  * GSS-API test needs cgo and the host's libgssapi_krb5; it must pass, not skip.
+ * On Windows it runs the tests only that system builds: the sign-in through SSPI
+ * and what stands there for the features of macOS and Linux.
  * ==============================================================================
  */
 
@@ -52,30 +54,59 @@ const REQUIRED_TESTS = [
 	'TestProbeLineMatchesTheSharedVectors'
 ];
 
+// What Windows alone builds. The others are proven above, on the systems they were
+// written for.
+const WINDOWS_PACKAGES = ['./', './proxyrelay/'];
+const WINDOWS_TESTS = [
+	'TestListenerEventIsUnavailable',
+	'TestCertificateFilesAreUnavailable',
+	'TestForwardEndsTheChild',
+	'TestSSPIProceduresExist',
+	'TestSSPIAnswersBothSchemes',
+	'TestSSPIExchange',
+	'TestSSPIClosesAContextThatNeverStarted',
+	'TestSSPITokens',
+	'TestSSPICompletesWhatWindowsAsksToComplete',
+	'TestSSPIRefusals'
+];
+
+/** What each kind of host runs. The race detector needs a C compiler, which Windows has not. */
+const PLANS = {
+	posix: { args: ['-race', ...PACKAGES], cgo: '1', tests: REQUIRED_TESTS },
+	windows: {
+		args: [`-run=^(?:${WINDOWS_TESTS.join('|')})$`, ...WINDOWS_PACKAGES],
+		cgo: '0',
+		tests: WINDOWS_TESTS
+	}
+};
+
 /**
  * Lists the required tests a verbose `go test` transcript does not report as passed.
  * @param {string} transcript Combined stdout and stderr of `go test -v`.
+ * @param {string[]} [tests] The required tests.
  * @returns {string[]} Missing test names, empty when every one passed.
  */
-function missingPasses(transcript) {
-	return REQUIRED_TESTS.filter((name) => !transcript.includes(`--- PASS: ${name} (`));
+function missingPasses(transcript, tests = REQUIRED_TESTS) {
+	return tests.filter((name) => !transcript.includes(`--- PASS: ${name} (`));
 }
 
 /**
  * Runs the twin and returns the process exit code.
  * @param {object} [options]
  * @param {Function} [options.spawn] Injected spawnSync for the gate's own tests.
+ * @param {string} [options.platform] The host, for the gate's own tests.
  * @returns {number}
  */
-function run({ spawn = spawnSync } = {}) {
+function run({ spawn = spawnSync, platform = process.platform } = {}) {
+	const { args, cgo, tests } = PLANS[platform === 'win32' ? 'windows' : 'posix'];
 	// GOTOOLCHAIN=local never downloads a toolchain and GOPROXY=off never
 	// fetches a module: the relay is standard-library only and CI stays offline.
-	const result = spawn('go', ['test', '-race', '-count=1', '-v', ...PACKAGES], {
+	const result = spawn('go', ['test', '-count=1', '-v', ...args], {
 		cwd: MODULE,
 		encoding: 'utf8',
 		env: {
 			...process.env,
-			CGO_ENABLED: '1',
+			CGO_ENABLED: cgo,
 			GOTOOLCHAIN: 'local',
 			GOPROXY: 'off',
 			GOFLAGS: '-mod=readonly'
@@ -91,16 +122,16 @@ function run({ spawn = spawnSync } = {}) {
 		console.error(`[FAIL] Go proxy relay: go test exited with ${result.status}.`);
 		return 1;
 	}
-	const missing = missingPasses(transcript);
+	const missing = missingPasses(transcript, tests);
 	if (missing.length > 0) {
 		process.stderr.write(transcript);
 		console.error(`[FAIL] Go proxy relay: no passing run of ${missing.join(', ')}.`);
 		return 1;
 	}
-	console.log(`[OK] Go proxy relay: ${REQUIRED_TESTS.length} required tests passed.`);
+	console.log(`[OK] Go proxy relay: ${tests.length} required tests passed.`);
 	return 0;
 }
 
 if (require.main === module) process.exitCode = run();
 
-module.exports = { run, missingPasses, REQUIRED_TESTS };
+module.exports = { run, missingPasses, REQUIRED_TESTS, WINDOWS_TESTS };

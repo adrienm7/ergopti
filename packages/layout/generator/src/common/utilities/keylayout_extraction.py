@@ -5,11 +5,6 @@ Utility for extracting information from keylayout files.
 import html
 import re
 
-try:
-    from lxml import etree as LET
-except ImportError:
-    LET = None
-
 from .logger import logger
 
 LOGS_INDENTATION = "\t"

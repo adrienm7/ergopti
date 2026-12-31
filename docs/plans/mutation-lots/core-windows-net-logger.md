@@ -25,6 +25,9 @@ One file at a time, reports outside the checkout:
 - `i18n.ahk`: a text asked for before the configuration was read marked both fallback tables as
   loaded, and `I18nInit` then changed the language without loading them again: a key missing from
   the chosen language showed the raw key. `I18nInit` now loads them anew.
+- `logger.ahk`: a repeat streak opened by a hotkey between the reading of the clock and the closing of
+  the due streaks started after that reading. Its age wrapped to 49 days, it closed at once, and the
+  repeated line was written again. A start later than the reading now has no age.
 
 ## Added at the request of another lot
 
@@ -81,10 +84,6 @@ stays listed: see the next section.
   key, then takes that minute for the one it kept. Alone in its process this mutant passes the 291
   tests of `core/logger`, three times out of three. Other kills of mutants that stop writing a
   remembered value may be false in the same way; none was looked for.
-- `logger.ahk`: a repeat streak that opens between the reading of the clock and the closing of the
-  due streaks (a hotkey logging inside a flush or another line) has a start after that reading. Its
-  age then wraps to 49 days, and it closes at once. At worst one repeated line is written once more.
-  The wrap itself is the tested answer to the turn of the 32-bit counter.
 
 ## To try on a real machine
 

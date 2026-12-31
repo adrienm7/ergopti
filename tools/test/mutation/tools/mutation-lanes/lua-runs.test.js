@@ -48,6 +48,8 @@ async function withRunner(runner, tests, body) {
 		for (const [index, name] of names.entries())
 			lane.coverage.set(name, { ms: index + 1, sets: {} });
 		await body({ lane, base, root, names, entries });
+		// As the command does with every lane once it has judged.
+		lane.dispose();
 	} finally {
 		fs.rmSync(base, { recursive: true, force: true });
 	}
@@ -226,10 +228,52 @@ test('files stopped before any of them started are doubted together', { skip }, 
 	return withRunner(deaf, { test_a: '', test_b: '', test_c: '' }, async ({ lane, names }) => {
 		const { said } = await toldJudge(lane, names);
 		assert.deepEqual(said, [
-			`  not believed, ${names[1]}, ${names[2]}: fails without any mutant too`
+			`  not believed, ${names[1]}, ${names[2]}: fails without any mutant too`,
+			`  not believed, ${names[1]}: fails without any mutant too`
 		]);
 	});
 });
+
+test('a file behind one that is red by itself judges all the same', { skip }, () => {
+	// Nothing says which file the run stopped in, so the whole run is doubted.
+	const silent = RUNNER.replace(/print\(.*\n/, '\n');
+	const tests = { test_a: '', test_b: 'error("always")', test_c: NOTICES };
+	return withRunner(silent, tests, async ({ lane, names }) => {
+		assert.deepEqual((await toldJudge(lane, names)).verdict, {
+			state: 'killed',
+			tests: [names[2]]
+		});
+	});
+});
+
+test('the output of every run is whole when several end at once', { skip }, async () => {
+	const line = 'print(">>> Loading tests.unit.test_a") os.exit(1)';
+	const outputs = [];
+	await Promise.all(
+		Array.from({ length: 4 }, async () => {
+			for (let turn = 0; turn < 20; turn += 1)
+				outputs.push((await run('luajit', ['-e', line], { timeoutMs: 20000 })).output);
+		})
+	);
+	assert.deepEqual(new Set(outputs), new Set(['>>> Loading tests.unit.test_a\n']));
+});
+
+test(
+	'a process that left the group with the output open delays the run a second',
+	{ skip },
+	async () => {
+		const word = `held-${process.pid}`;
+		const script = `echo said; setsid bash -c 'sleep 20; exit' ${word} & sleep 0.2`;
+		const started = Date.now();
+		try {
+			const { status, output } = await run('bash', ['-c', script], { timeoutMs: 20000 });
+			assert.deepEqual([status, output], [0, 'said\n']);
+			assert.ok(Date.now() - started < 10000, 'it is not waited for');
+		} finally {
+			spawnSync('pkill', ['-f', `${word}$`]);
+		}
+	}
+);
 
 test('a file red once on the unchanged source still kills what it notices', { skip }, () => {
 	const unlucky = `if dofile("mod.lua") == 2 then error("noticed") end

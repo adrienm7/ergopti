@@ -76,12 +76,12 @@ const WORKFLOWS = Object.freeze(
 function liveCheckProblems(jobs) {
 	const live = jobs['windows-live'] || {};
 	const drives = (live.steps || []).filter((step) =>
-		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run)
 	);
 	const unconditional = [live, ...drives].every(
 		(part) => part.if === undefined && part['continue-on-error'] === undefined
 	);
-	return /^windows-/.test(live['runs-on'] || '') && drives.length === 1 && unconditional
+	return /^windows-/.test(live['runs-on']) && drives.length === 1 && unconditional
 		? []
 		: ['a release must wait for the live checks of the real Windows driver'];
 }

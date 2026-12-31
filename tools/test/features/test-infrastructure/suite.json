@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1473,
+			"ordinal": 1477,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2349,8 +2349,40 @@
 			"requires": ["lua", "luajit", "cc"]
 		},
 		{
+			"id": "coverage-measure",
+			"ordinal": 1478,
+			"name": "the coverage measure counts what ran, no more and no less",
+			"cmd": "node",
+			"args": ["tools/test/test-coverage-measure.cjs"],
+			"repro": "npm run test:coverage-measure",
+			"platforms": ["linux"],
+			"requires": ["python"]
+		},
+		{
+			"id": "python-rest",
+			"ordinal": 1480,
+			"name": "every Python test of the packages, the applications and the tools passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "rest"],
+			"repro": "node tools/test/run-python-tests.cjs rest",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
+		},
+		{
+			"id": "python-diagnostics",
+			"ordinal": 1482,
+			"name": "every Python test of the diagnostics passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
+			"repro": "node tools/test/run-python-tests.cjs diagnostics",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
+		},
+		{
 			"id": "push-gates",
-			"ordinal": 1474,
+			"ordinal": 1483,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
@@ -2359,11 +2391,21 @@
 		},
 		{
 			"id": "ci-readers",
-			"ordinal": 1475,
+			"ordinal": 1484,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
 			"repro": "npm run test:ci-readers"
+		},
+		{
+			"id": "c-tests",
+			"ordinal": 1485,
+			"name": "the C test programs no other gate runs pass, under the address and undefined behavior sanitizers",
+			"cmd": "node",
+			"args": ["tools/test/run_c_tests.cjs"],
+			"repro": "npm run test:c",
+			"platforms": ["linux"],
+			"requires": ["cc"]
 		}
 	]
 }

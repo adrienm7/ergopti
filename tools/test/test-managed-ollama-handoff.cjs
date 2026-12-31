@@ -252,6 +252,14 @@ refuses(
 	/one sealed asset/
 );
 refuses(
+	'a catalogue without its assets',
+	(directory) =>
+		editJson(directory, 'managed_ollama_release.json', (value) => {
+			delete value.assets;
+		}),
+	/one sealed asset/
+);
+refuses(
 	'an unsealed manifest field',
 	(directory) =>
 		editJson(directory, Handoff.MANIFEST, (value) => {

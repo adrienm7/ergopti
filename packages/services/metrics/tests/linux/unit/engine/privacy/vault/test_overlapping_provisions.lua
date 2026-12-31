@@ -10,12 +10,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Isolated = require("tests.support.metrics.mutation.isolated")
 local World = require("tests.support.metrics.mutation.vault_world")
 
 --- Runs a case over a Secret Service that answers only when told to.
---- @param body function fn(vault, world, service); service = { pending, stores, answer(index), drain() }
+--- @param body function fn(vault, world, service, log_lines); service = { pending, stores, answer(index), drain() }
 local function with_service(body)
-	World.with(nil, function(Vault, world)
+	World.with(nil, function(Vault, world, lines)
 		local service = { pending = {}, stores = 0 }
 		local function later(answer) service.pending[#service.pending + 1] = answer end
 		function service.answer(index) table.remove(service.pending, index)() end
@@ -36,7 +37,7 @@ local function with_service(body)
 			end,
 		}, world.folder .. "/state")
 		World.open(Vault, world)
-		body(Vault, world, service)
+		body(Vault, world, service, lines)
 	end)
 end
 
@@ -93,6 +94,21 @@ helpers.describe("two overlapping requests for the device key", function()
 			ask(Vault, answers)
 			service.drain()
 			helpers.assert_eq(answers, { { true } })
+		end)
+	end)
+
+	helpers.it("leave in the log the one follow-up that raised, and nothing of the other", function()
+		with_service(function(Vault, _, service, lines)
+			ask(Vault, {})
+			service.drain()
+			helpers.assert_eq(Isolated.count(lines, "error"), 0)
+			Vault._reset_for_test()
+			Vault.provision(function() error("follow-up broke", 0) end)
+			ask(Vault, {})
+			service.drain()
+			helpers.assert_eq(Isolated.count(lines, "error"), 1)
+			helpers.assert_eq(Isolated.count(lines, "error",
+				"What follows the device key failed: follow-up broke. [metrics.engine.privacy.vault]"), 1)
 		end)
 	end)
 end)

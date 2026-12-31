@@ -1,0 +1,26 @@
+{
+	"_comment": "For each source, how many lines, functions and branches no check executes. A file that is not here is executed whole. Written by « npm run coverage -- --report --shrink » after a measure; the counts only fall.",
+	"totals": {
+		"files": 3,
+		"total": 226,
+		"branches": 73,
+		"lines": 120,
+		"functions": 33
+	},
+	"files": {
+		"tools/diagnostics/number_row_current_network_causal.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"tools/prototypes/shared-core/core-tap-hold/tools/gen-data.cjs": {
+			"branches": 21,
+			"functions": 23,
+			"lines": 50
+		},
+		"tools/prototypes/shared-core/layouts/gen.cjs": {
+			"branches": 51,
+			"functions": 10,
+			"lines": 69
+		}
+	}
+}

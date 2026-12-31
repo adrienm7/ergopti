@@ -52,7 +52,7 @@ const WINDOWS_BUDGET_S = 7200;
 
 /** Reads --part=<k>/<n>. */
 function parsePart(value) {
-	const [index, count] = (/^[1-9]\d*\/[1-9]\d*$/.exec(value)?.[0] ?? '').split('/').map(Number);
+	const [, index, count] = (/^([1-9]\d*)\/([1-9]\d*)$/.exec(value) ?? []).map(Number);
 	if (!count || index > count) throw new Error(`there is no part ${value}`);
 	return { index, count };
 }
@@ -69,7 +69,7 @@ function parseArguments(argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		const key = name.replace(/^--/, '');
 		if (key === 'suite' && SUITES.includes(value)) options.suite = value;
-		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value || ''))
+		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value))
 			options[key] = Number(value);
 		else if (['files', 'report'].includes(key) && value) options[key] = path.resolve(value);
 		else if (key === 'part') options.part = parsePart(value);
@@ -181,9 +181,7 @@ async function windowsRound(options, plan, host, folder) {
 		],
 		host
 	);
-	const { tests, unlisted, stale, loadFailures, notRun } = JSON.parse(
-		fs.readFileSync(report, 'utf8')
-	);
+	const { tests, unlisted, stale, loadFailures, notRun } = JSON.parse(fs.readFileSync(report));
 	if (loadFailures.length > 0 || notRun.length > 0)
 		throw new Error(
 			`round ${plan.round} did not run whole: ${JSON.stringify({ loadFailures, notRun })}`
@@ -278,7 +276,7 @@ async function main(argv) {
 			const interrupt = () => {
 				running?.kill('SIGINT');
 				host.close();
-				fs.rmSync(folder, { recursive: true, force: true });
+				fs.rmSync(folder, { recursive: true });
 				process.exit(130);
 			};
 			for (const signal of SIGNALS) process.once(signal, interrupt);
@@ -296,7 +294,7 @@ async function main(argv) {
 				console.log(`  red ${unit}\n      ${detail.replace(/\s+/g, ' ').slice(0, 300)}`);
 		}
 	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 	// A green case leaves no name: it ran wherever its file did.
 	const units = [...new Set(rounds.flatMap((round) => [...round.red.keys()]))];

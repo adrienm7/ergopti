@@ -61,6 +61,12 @@ assert.throws(
 	/both go to/
 );
 
+// A file at the new place that the * row does not name was never at the old one.
+assert.deepEqual(
+	[...planSplit(rows, [...tracked, 'kit/box/lists/y-list.json', 'kit/box/lists/notes.md']).places],
+	[...places, ['kit/box/y-list.json', 'kit/box/lists/y-list.json']]
+);
+
 // Every spelling of a moved file, from a file that stays.
 const patterns = rootedPatterns(places, ids);
 const context = { places, patterns, exists: folders(tracked) };
@@ -95,6 +101,8 @@ for (const same of [
 	'kit/box/b.cjs',
 	'other/kit/box/a.cjs',
 	'kit/box/a.cjs.bak',
+	'/^node kit\\/box\\/b\\.cjs$/',
+	'. "$here\\kit\\box\\b.cjs"',
 	"rel('kit.boxes', 'a.cjs')",
 	'https://example.org/kit/box/a.cjs',
 	'kit/box/a.cjs // move-folder: history'
@@ -119,6 +127,7 @@ for (const [before, after] of [
 	[`write('sources = "${UP}/${UP}/text/a"')`, `write('sources = "${UP}/${UP}/text/a"')`],
 	[`resolve(__dirname, '${UP}', '${UP}')`, `resolve(__dirname, '${UP}', '${UP}', '${UP}')`],
 	[`resolve(__dirname, '${UP}/${UP}')`, `resolve(__dirname, '${UP}/${UP}/${UP}')`],
+	[`resolve(__dirname, '${UP}/')`, `resolve(__dirname, '${UP}/${UP}/')`],
 	[
 		`resolve(__dirname, '${UP}/${UP}/out/new.txt')`,
 		`resolve(__dirname, '${UP}/${UP}/${UP}/out/new.txt')`
@@ -138,6 +147,31 @@ assert.equal(
 	'os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))'
 );
 assert.equal(moved(`$PSScriptRoot '${UP}\\${UP}'`, 'p.ps1'), `$PSScriptRoot '${UP}\\${UP}\\${UP}'`);
+assert.equal(moved(`$PSScriptRoot '${UP}\\gone'`, 'p.ps1'), `$PSScriptRoot '${UP}\\gone'`);
+// A file that goes into the folder it names reaches it as its own.
+const inside = { ...context, exists: folders([...tracked, 'kit/box/one/c.cjs']) };
+assert.equal(
+	rewriteFile("list('./one/')", 'kit/box/a.cjs', 'kit/box/one/a.cjs', inside),
+	"list('./')"
+);
+// A Python file that goes up counts one folder less.
+assert.equal(
+	rewriteFile('Path(__file__).parent.parent.parent', 'kit/box/deep/p.py', 'kit/box/p.py', context),
+	'Path(__file__).parent.parent'
+);
+// So does a chain of os.path.dirname, which never goes below the file's own folder.
+const climbs = (count) =>
+	`insert(0, ${'os.path.dirname('.repeat(count)}os.path.abspath(__file__)${')'.repeat(count)})`;
+for (const [before, up] of [
+	[4, 3],
+	[2, 1],
+	[1, 1]
+])
+	assert.equal(
+		rewriteFile(climbs(before), 'kit/box/deep/p.py', 'kit/box/p.py', context),
+		climbs(up)
+	);
+assert.equal(rewriteFile(climbs(2), 'kit/box/deep/er/p.py', 'kit/p.py', context), climbs(1));
 // Another module's file, or a program held in a string, is not counted from here.
 for (const same of [
 	`Path(owner.__file__)${above(2)}`,

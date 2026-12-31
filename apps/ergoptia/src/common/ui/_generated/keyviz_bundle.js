@@ -4874,7 +4874,6 @@ var KEYVIZ = (function(exports) {
 			if (keepFocus && focusId) refocus(keyElement(focusId));
 		}
 		function refocus(button) {
-			if (!button) return;
 			if (document.activeElement === button) onFocusIn({ target: button });
 			else button.focus();
 		}

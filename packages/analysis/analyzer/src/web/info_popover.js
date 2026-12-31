@@ -641,7 +641,7 @@ var LAYOUT_ANALYSIS_INFO = (function () {
 		if (!owner || owner.isConnected || !ownerPlace) return owner;
 		const place = ownerPlace.find((candidate) => candidate.scope.isConnected);
 		if (!place) return null;
-		return twinsIn(place.scope, owner)[place.rank] || null;
+		return twinsIn(place.scope, owner)[place.rank];
 	}
 
 	/** The triggers of a scope like this one, in document order. */

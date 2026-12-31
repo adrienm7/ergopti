@@ -102,6 +102,20 @@ for (const spelling of ['graphics_design', 'Graphics design', 'Design graphique'
 		`translateCategory("${spelling}") must name the category graphics_design`
 	);
 
+// The categories macOS declares, as it spells them. The driver stores « healthcare-fitness » as
+// « Healthcare fitness »: the list once said « Health fitness », and the page showed the English name.
+const DECLARED_BY_MACOS = {
+	'social-networking': 'social',
+	'graphics-design': 'graphics_design',
+	'healthcare-fitness': 'health',
+	'developer-tools': 'development'
+};
+for (const [declared, id] of Object.entries(DECLARED_BY_MACOS)) {
+	const words = declared.replaceAll('-', ' ');
+	const stored = words[0].toUpperCase() + words.slice(1);
+	check(categoryToId(stored) === id, `"${stored}", stored by macOS, must resolve to "${id}"`);
+}
+
 // 4. A category keeps ONE name across spellings, so a chart draws it once.
 for (const [english, id] of Object.entries(CATEGORY_ID_MAP))
 	check(

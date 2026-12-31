@@ -425,20 +425,20 @@ local function hide_overlay()
 end
 
 local function clear_offer(defer_hide)
-	-- An offer that was shown and not taken is a dismissal for the metrics.
-	if _observers.dismiss and _offer_notified and #_suggestions > 0 and _suggestion_context
-		and _suggestion_context.acceptance == nil and _suggestion_context.agent == nil then
-		local shown = {}
-		for index, candidate in ipairs(_suggestions) do shown[index] = candidate.to_type end
-		local ok, err = pcall(_observers.dismiss, _suggestion_context, shown)
-		if not ok then Logger.warn(LOG, "Prediction dismissal observer failed: %s", require("ai.engine.settings.error_log").describe(err)) end
-	end
-	-- Revoke the old offer before a native hide callback can publish a successor.
+	local offered, context, notified = _suggestions, _suggestion_context, _offer_notified
+	-- Revoke the old offer before the observer or a native hide callback can publish a successor.
 	-- Accepted output defers that callback until its transport has been retired.
 	_suggestions = {}
 	_suggestion_context = nil
 	_offer_notified = false
 	if not defer_hide then hide_overlay() end
+	-- An offer that was shown and not taken is a dismissal for the metrics.
+	if _observers.dismiss and notified and #offered > 0 and context and context.acceptance == nil and context.agent == nil then
+		local shown = {}
+		for index, candidate in ipairs(offered) do shown[index] = candidate.to_type end
+		local ok, err = pcall(_observers.dismiss, context, shown)
+		if not ok then Logger.warn(LOG, "Prediction dismissal observer failed: %s", require("ai.engine.settings.error_log").describe(err)) end
+	end
 end
 
 local function show_candidates(candidates, meta)

@@ -25,6 +25,7 @@ _EB_Workers() {
 		_EB_Fact(Boot, "worker_suspended", "1")
 		_EB_Fact(Boot, "worker_title", _EB_App() . " detached worker " . Boot["facts"]["worker_pid"])
 		_EB_Fact(Boot, "worker_priority", String(_EB_DefaultPriority()))
+		_EB_Fact(Boot, "error_net", "DetachedWorkerErrorHandler")
 		Assert(!Boot["facts"].Has("boot_commands"), Flag . " builds no driver tray")
 	}
 }
@@ -83,7 +84,10 @@ _EB_Rejected() {
 	Boot := _EB_Boot("rejected", Map("config\autohotkey\config.toml", "[metrics]`nenabled = true`n"))
 	AssertEqual(3, Boot["code"])
 	_EB_Fact(Boot, "exit_requested", "1,1,1,1")
-	_EB_Fact(Boot, "message_box", "manifest missing|OK Iconx")
+	_EB_Fact(Boot, "saves_blocked", "1")
+	Assert(RegExMatch(Boot["facts"]["message_box"], "^[^|]+\|OK Iconx\|\S"), "the window says what is missing: "
+		. Boot["facts"]["message_box"])
+	_EB_Fact(Boot, "startup_layout", "0")
 	_EB_Fact(Boot, "uncaught_first", "The startup smoke could not make its diagnostic logs durable.")
 	_EB_RejectedLog(Boot["log"])
 }
@@ -98,6 +102,10 @@ _EB_RejectedLog(Log) {
 			"No keyboard layout could be read at boot; AltGr is handled as a standard AltGr layout until the next layout change, _ALTGR_KANA_FIXUP=false.",
 			"Shortcut sequences not started: sequences refused",
 			"Startup aborted: unified keyboard hook could not start.",
+			"Initialization failed: metrics refused.",
+			"identity refused",
+			"The metrics ingest could not start after ready: keystats is not initialized.",
+			"The startup keyboard layout switch was refused.",
 			"Startup aborted because keystats persistence is unavailable.",
 			"Common autocorrection is unavailable after override admission refusal; unrelated hotstrings were registered.",
 			"Hotstrings registered (common autocorrection unavailable)",
@@ -113,4 +121,5 @@ _EB_RejectedLog(Log) {
 			"Developer source mode refused: source refused.",
 			"The interrupted field report notice failed: notice refused."]
 		AssertContains(Log, Line, "a refusal is told")
+	Assert(!InStr(Log, "Startup smoke quarantined"), "only a quarantined smoke is told it is one")
 }

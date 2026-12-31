@@ -56,7 +56,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @returns {string[]} One element per code point.
 	 */
 	function chars(text) {
-		return Array.from(text || '');
+		return Array.from(text);
 	}
 
 	/**

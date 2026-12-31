@@ -116,7 +116,6 @@ end
 
 local function store_get()
 	if _device_key then return _device_key end
-	if _device_key == false then return nil end
 	return nil, _device_reason
 end
 

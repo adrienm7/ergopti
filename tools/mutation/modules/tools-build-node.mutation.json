@@ -520,14 +520,14 @@
 		},
 		{
 			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
 		},
 		{
 			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 3,
@@ -535,62 +535,10 @@
 		},
 		{
 			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": "a[0] > b[0]",
-			"replacement": "true",
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": "a[0] > b[0]",
-			"replacement": "false",
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": ">",
-			"replacement": "<=",
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
+			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 4,
-			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
-		},
-		{
-			"file": "{tools.build}/build-word-context.cjs",
-			"source": "const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 5,
 			"reason": "Compared keys are distinct Map keys, so after a[0] < b[0] is false a[0] > b[0] holds; V8 TimSort and insertion only test result < 0, so 0, 1 and 2 behave alike, and -2 like -1. The mutated part never turns a non-negative result negative or back."
 		},
 		{

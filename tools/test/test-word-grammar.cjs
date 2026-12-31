@@ -94,6 +94,33 @@ for (const noun of NOUNS) {
 
 assert.deepEqual(grammarSections(sentences(), predicted, frequent, RULES), lines, 'same bytes');
 
+// The texts write « cœur » and the dictionary « coeur »: the engine reads one class for both.
+{
+	const texts = sentences().map(({ tokens, weight }) => ({
+		tokens: tokens.map((token) => (token === 'chat' ? 'cœur' : token)),
+		weight
+	}));
+	const joined = [...predicted, { word: 'cœur', score: 50 }];
+	const spelled = new Map([
+		['pontons', 30],
+		['coeur', 30]
+	]);
+	const all = grammarSections(texts, joined, spelled, RULES);
+	const [heart, unseen, bare] = bytes(all.slice(1, all.indexOf('@grammar'))).slice(-3);
+	assert.equal(bare, heart);
+	assert.notEqual(unseen, heart, 'a word no text has is in a class of its own kind');
+	// Without a « pœsie », « poesie » keeps the class it has as the word it is.
+	const last = (word) =>
+		bytes(
+			grammarSections(texts, joined, new Map([...spelled, [word, 30]]), RULES).slice(
+				1,
+				all.indexOf('@grammar')
+			)
+		).at(-1);
+	assert.ok(last('poesie') >= FIRST_CLASS);
+	assert.equal(last('poesie'), last('pavise'));
+}
+
 // What stands before a number or a quote says nothing of the word after it.
 const parted = sentences().map(({ tokens: [start, article, noun], weight }) => ({
 	tokens: [start, article, BREAK, noun],

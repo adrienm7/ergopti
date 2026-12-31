@@ -99,12 +99,14 @@ helpers.describe("number row: a digit let go by a callback", function()
 		end)
 	end)
 
-	helpers.it("ends the capture when its own release then finds the row gone", function()
+	helpers.it("goes up once and leaves the capture running when its own release finds the row gone", function()
 		local session
 		Rows.session({ start = { onPhysical = function(_, _, _, value) if value == 0 then session.hook.release_remapped() end end } }, function(s)
 			session = s
 			s.type({ 2, 1 }, { 2, 0 })
-			assert_eq({ s.wire, s.hook.isRunning() }, { { "42:1", "2:1", "42:0", "2:0" }, false })
+			assert_eq({ s.wire, s.hook.isRunning() }, { { "42:1", "2:1", "42:0", "2:0" }, true })
+			s.type({ A, 1 }, { A, 0 })
+			assert_eq({ #s.wire, s.wire[5], s.wire[6] }, { 6, "30:1", "30:0" }, "the next keys still come")
 		end)
 	end)
 end)

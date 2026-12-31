@@ -25,7 +25,7 @@ const MORE_ROWS_MARGIN = '0px 0px 100% 0px';
 
 // The rows of the last drawing: the view they are of (tab, sort, search), how
 // many there are, how many are drawn, and the markup of a run of them.
-let table_rows = { view: '', count: 0, drawn: 0, rows_html: () => '' };
+let table_rows = { view: '', count: 0, drawn: 0, rows_html: null };
 let more_rows_observer = null;
 
 /**

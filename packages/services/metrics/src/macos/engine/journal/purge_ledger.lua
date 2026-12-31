@@ -68,11 +68,8 @@ end
 
 local function known_purges(db)
 	local purges = {}
-	for row in db:nrows("SELECT ts, utc_offset_min, json_extract(metadata_json, '$.utc') AS utc FROM events_system"
-		.. " WHERE action='" .. Literal.escape(Maintenance.TOMBSTONE_ACTION) .. "'") do
-		if type(row.ts) == "string" and type(row.utc) == "string" then
-			purges[#purges + 1] = Entries.purge(row.ts, row.utc, tonumber(row.utc_offset_min))
-		end
+	for row in db:nrows(Queries.render("ledger.purges", "native", { action = Maintenance.TOMBSTONE_ACTION })) do
+		purges[#purges + 1] = Entries.purge(row.ts, row.utc, tonumber(row.utc_offset_min))
 	end
 	return purges
 end

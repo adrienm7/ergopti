@@ -148,6 +148,12 @@ function M.register(helpers, registry_path)
 			helpers.assert_eq(position.pos, 4, "the position of the offending tag")
 			helpers.assert_eq(position.name, "nope", "the offending name")
 		end)
+
+		helpers.it("(template-entry) a registry that cannot be read is named", function()
+			local ok, problem = pcall(Entry.load_engine, "/gone/variables.json", function() return nil end)
+			helpers.assert_eq(ok, false)
+			helpers.assert_eq(problem:gsub("^.-:%d+: ", ""), "template registry is unreadable: /gone/variables.json")
+		end)
 	end)
 end
 

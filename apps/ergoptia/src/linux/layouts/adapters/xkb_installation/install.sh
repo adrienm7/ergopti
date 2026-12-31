@@ -193,7 +193,9 @@ confirm() {
         return 0
     fi
     local answer="" LC_ALL=C
-    if [ -r /dev/tty ] && [ -w /dev/tty ]; then
+    # Opened, not only looked at: without a controlling terminal its rights say yes
+    # and every use of it fails with an error of the shell.
+    if { : > /dev/tty; } 2>/dev/null; then
         printf "%s [O/n] " "$1" > /dev/tty
         read -r answer < /dev/tty || answer="n"
     else
@@ -684,13 +686,20 @@ cleanup() {
     fi
     exit "$exit_code"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+# A signal reaches the trap above with the status of the last command, often 0:
+# an interrupted installation ended with success.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 start_log() {
     if [ -z "$LOG_FILE" ]; then
         return 0
     fi
-    if : > "$LOG_FILE" 2>/dev/null; then
+    # In braces: the refusal of the redirection itself is said by the shell, before
+    # a `2>/dev/null` written after it applies.
+    if { : > "$LOG_FILE"; } 2>/dev/null; then
         exec 3>&1 4>&2
         exec > >(tee -a "$LOG_FILE") 2>&1
         LOG_TEE_PID=$!
@@ -1075,7 +1084,7 @@ fi
 # package name used by the clean method.
 LEGACY_LAYOUT_ID=""
 if [ "$INSTALLER_SCRIPT" = "$SCRIPT_NAME_LEGACY" ]; then
-    LEGACY_SYMBOL_NAME=$(grep -m1 'xkb_symbols' "$XKB_FULL_PATH" | cut -d'"' -f2)
+    LEGACY_SYMBOL_NAME=$(grep -m1 'xkb_symbols' "$XKB_FULL_PATH" | cut -d'"' -f2 || true)
     if [ -z "$LEGACY_SYMBOL_NAME" ]; then
         fail "Erreur interne : section xkb_symbols illisible dans $XKB_FULL_PATH"
     fi

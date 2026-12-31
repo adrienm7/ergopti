@@ -313,7 +313,7 @@ function buildAggregatedData() {
 			rsys.night_wake_count += sysEntry.night_wake_count || 0;
 			if (sysEntry.battery_count) {
 				rsys.battery_sum += sysEntry.battery_sum || 0;
-				rsys.battery_count += sysEntry.battery_count || 0;
+				rsys.battery_count += sysEntry.battery_count;
 				if (
 					sysEntry.battery_min != null &&
 					(rsys.battery_min == null || sysEntry.battery_min < rsys.battery_min)
@@ -352,7 +352,7 @@ function buildAggregatedData() {
 
 			// #53 category filter — skip apps not in the allowed set
 			if (currentCategoryFilter) {
-				const _cat = getAppCategory(appName, appData.category).type || 'Général';
+				const _cat = getAppCategory(appName, appData.category).type;
 				if (!currentCategoryFilter.has(_cat)) continue;
 			}
 
@@ -418,14 +418,14 @@ function buildAggregatedData() {
 			appOut.session_total_active_ms =
 				(appOut.session_total_active_ms || 0) + (Number(appData.session_total_active_ms) || 0);
 			if ((Number(appData.session_longest_ms) || 0) > (appOut.session_longest_ms || 0)) {
-				appOut.session_longest_ms = Number(appData.session_longest_ms) || 0;
+				appOut.session_longest_ms = Number(appData.session_longest_ms);
 			}
 			appOut.session_longest_chars = Math.max(
 				appOut.session_longest_chars || 0,
 				Number(appData.session_longest_chars) || 0
 			);
 			if ((Number(appData.burst_max_cpm) || 0) > (appOut.burst_max_cpm || 0)) {
-				appOut.burst_max_cpm = Number(appData.burst_max_cpm) || 0;
+				appOut.burst_max_cpm = Number(appData.burst_max_cpm);
 			}
 			appOut.focus_latency_sum_ms =
 				(appOut.focus_latency_sum_ms || 0) + (Number(appData.focus_to_first_key_sum_ms) || 0);
@@ -602,7 +602,7 @@ function buildAggregatedData() {
 					// Ribbon (#25) per-day per-hour per-category accumulation
 					const ribDay = r.ribbon[d.key] || (r.ribbon[d.key] = {});
 					const ribHour = ribDay[hour] || (ribDay[hour] = Object.create(null));
-					const ribCat = _hourCat.type || 'Général';
+					const ribCat = _hourCat.type;
 					ribHour[ribCat] = (ribHour[ribCat] || 0) + hMs;
 					// Hour × weekday cell — same dow as the day this app/day row
 					// belongs to. Drives the heatmap.
@@ -627,7 +627,7 @@ function buildAggregatedData() {
 
 			// Category rollup uses the resolved category (user override aware)
 			const catData = getAppCategory(appName, appData.category);
-			const cat = catData.type || 'Général';
+			const cat = catData.type;
 			const catSlot =
 				r.by_category[cat] || (r.by_category[cat] = { time_ms: 0, chars: 0, active_ms: 0 });
 			const appMs = _appMsEff;

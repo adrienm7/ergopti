@@ -56,10 +56,7 @@ The page is one for the website, Windows, macOS and Linux. Each has its commit a
 ### Seen, not fixed
 
 - Under « Every OS » the board shows a key set for this computer's system alone, but the preview types nothing for it.
-- The modifier field suggests `ScrollLock`, a key no driver sees: such a modifier holds nothing.
-- Where the page knows no system (the website), the Win/⌘ key is named by its code, « MetaLeft ».
-- « Create the table » in the key panel puts the kind back to « Types text ».
-- Text typed in some panels and not applied is lost on a redraw; « Compare » names a saved version's dead keys from the current layout.
+- What is typed in a panel and not applied stays over a redraw of the same layout, but an edit applied elsewhere empties it.
 
 ### To try on a real machine
 

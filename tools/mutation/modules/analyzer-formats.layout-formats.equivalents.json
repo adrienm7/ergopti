@@ -531,14 +531,6 @@
 		},
 		{
 			"file": "layout_formats.js",
-			"line": 2525,
-			"source": "const declared = new Map((doc.modifiers || []).map((m) => [m.id, m]));",
-			"original": "[]",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "fromSource only goes on when doc.modifiers holds a held modifier"
-		},
-		{
-			"file": "layout_formats.js",
 			"line": 2526,
 			"source": "const hand = (code) => String(fingering[code] || '')[0];",
 			"original": "''",
@@ -560,14 +552,6 @@
 			"original": "name === ALTGR_MODIFIER",
 			"replacement": "true",
 			"reason": "every non-AltGr name of a set is a declared held modifier"
-		},
-		{
-			"file": "layout_formats.js",
-			"line": 2574,
-			"source": "const shortcuts = (doc.layers || []).find(",
-			"original": "[]",
-			"replacement": "[\"Stryker was here\"]",
-			"reason": "sourceHoldSets returned non-null, so doc.layers is present"
 		},
 		{
 			"file": "layout_formats.js",

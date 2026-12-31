@@ -80,6 +80,7 @@ const PRIVATE = ['/tmp/', '/var/tmp/', '/dev/shm/'];
 function commandOf(file) {
 	if (file.endsWith('.sh')) return [bashExecutable(), file];
 	if (file.endsWith('.py')) return [pythonExecutable(), file];
+	if (file.endsWith('.ps1')) return ['pwsh', '-NoProfile', '-NonInteractive', '-File', file];
 	return [process.execPath, file];
 }
 
@@ -179,19 +180,25 @@ class ShellLane {
 		return texts.map((input) => spawnSync(bashExecutable(), ['-n'], { input }).status === 0);
 	}
 
-	/** Runs one check in a worker's sandbox; its whole process group ends with it. */
-	run(worker, file, timeoutMs) {
+	/**
+	 * Runs one check in a worker's sandbox; its whole process group ends with it.
+	 * @param {string[]} [folders] What else must stay visible to it.
+	 * @param {Record<string, string>} [variables] What else it finds in its environment.
+	 */
+	run(worker, file, timeoutMs, folders = [], variables = {}) {
 		const sandbox = this.sandboxes[worker];
 		const [program, args] = guarded(commandOf(file), [
 			this.tree,
 			sandbox.root,
 			sandbox.home,
 			sandbox.temporary,
-			this.barred
+			this.barred,
+			...folders
 		]);
 		const env = sandbox.environment({
 			NODE_OPTIONS: '',
-			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`
+			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`,
+			...variables
 		});
 		return new Promise((resolve, reject) => {
 			const started = Date.now();
@@ -213,13 +220,19 @@ class ShellLane {
 				timedOut = true;
 				stop();
 			}, timeoutMs);
+			// A run that is interrupted must not leave a mutant looping on the machine.
+			process.once('exit', stop);
+			const settle = () => {
+				clearTimeout(timer);
+				process.off('exit', stop);
+			};
 			// Nothing started: the time limit must not fire on a process that never was.
 			child.on('error', (error) => {
-				clearTimeout(timer);
+				settle();
 				reject(error);
 			});
 			child.on('exit', (status) => {
-				clearTimeout(timer);
+				settle();
 				stop();
 				resolve({ status, timedOut, ms: Date.now() - started });
 			});
@@ -247,7 +260,8 @@ class ShellLane {
 				const again = () => {
 					this.sandboxes[worker].clean();
 					const text = applyMutant(mutant.source, mutant);
-					fs.writeFileSync(path.join(this.roots[worker], mutant.file), text);
+					for (const copy of mutant.paths ?? [mutant.file])
+						fs.writeFileSync(path.join(this.roots[worker], copy), text);
 					return attack(file);
 				};
 				const state = await this.confirmations.confirm(file, again, () => true);
@@ -295,4 +309,4 @@ async function openShellLane(options) {
 	return lane;
 }
 
-module.exports = { openShellLane };
+module.exports = { guarded, openShellLane, requireGuard, ShellLane };

@@ -61,7 +61,8 @@ HOTSTRING_IMPORT.registerSyntax('textexpander', (body, ctx) => {
 			builder.key(KEYS[key.toLowerCase()]);
 		} else if (fill !== undefined) return ctx.SKIP.FORM;
 		else if (whole.startsWith('%snippet:')) return ctx.SKIP.NESTED_SNIPPET;
-		else if (dates !== undefined) {
+		else {
+			// Only a run of date codes is left, with the offsets before it.
 			const translated = ctx.translateDate(dates, 'strftime');
 			translated.lookalikes.forEach((code) => builder.lookalike(code));
 			const offset = [...(adjustments || '').matchAll(/%@([+-]\d+)([YMDhms])/g)]

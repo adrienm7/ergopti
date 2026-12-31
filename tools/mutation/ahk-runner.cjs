@@ -24,7 +24,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { readIncludes } = require('./ahk-includes.cjs');
-const { isDefinition, isMember, isTest, killStates, namesInTest } = require('./ahk-kill-state.cjs');
+const {
+	isDefinition,
+	isMember,
+	isTest,
+	namesInTest,
+	readKillStates
+} = require('./ahk-kill-state.cjs');
 const { opensLine } = require('./ahk-syntax.cjs');
 const { fixtureStates } = require('./fixtures.cjs');
 const { memo } = require('./memo.cjs');
@@ -116,11 +122,11 @@ function alwaysKept(files, production, owner) {
  * Reads the suite of one checkout.
  * @param {string} tests Its windows/tests folder.
  * @param {string[]} [extra] Test files run_all.ahk may not include yet.
- * @returns {{write: (selected: string[]) => string, dependencies: (file: string) => string[], killStates: () => (file: string) => string, fixtures: () => (file: string) => string, registering: Set<string>}}
+ * @returns {{write: (selected: string[]) => string, dependencies: (file: string) => string[], killStates: () => ReturnType<typeof readKillStates>, fixtures: () => (file: string) => string, registering: Set<string>}}
  *   write() gives the text of a runner holding the selected files, paths below
  *   tests/; dependencies() lists what a test file runs with, itself included:
  *   the test files kept beside it and the suite's own framework and support;
- *   killStates() tells what a kill by a test file depends on;
+ *   killStates() reads what a kill by a test file depends on;
  *   fixtures() tells the state of the fixtures a test file names, itself or in a test file
  *   it brings, empty without any: those of the files every runner keeps are left out;
  *   registering holds the listed test files that register tests, whatever their name.
@@ -187,7 +193,7 @@ function openRunner(tests, extra = []) {
 	const states = () => {
 		const text = (file) => fs.readFileSync(path.join(tests, file), 'utf8');
 		const texts = new Map([...files.keys()].map((file) => [file, text(file)]));
-		return killStates(texts, RUNNER, [...always], readFixtures(tests));
+		return readKillStates(texts, RUNNER, [...always], readFixtures(tests));
 	};
 	const fixtures = () => {
 		const statesOf = fixtureStates(readFixtures(tests), namesInTest);

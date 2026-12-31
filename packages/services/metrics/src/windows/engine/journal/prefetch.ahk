@@ -641,11 +641,11 @@ KLPF_RequestBuild(which, metrics_dir, mode := "full", epoch := 0, on_terminal :=
 				}
 		}
 		executable := A_IsCompiled ? A_ScriptFullPath : A_AhkPath
-		args := A_IsCompiled
-				? ["/force", "/ErrorStdOut", "--keystats-prefetch-worker", which, metrics_dir, mode, stage, _ConfigDir]
-				: ["/force", "/ErrorStdOut", A_ScriptFullPath, "--keystats-prefetch-worker", which, metrics_dir, mode, stage, _ConfigDir]
-		for TimingArg in KLPF_WorkerTimingArgs()
-				args.Push(TimingArg)
+		args := ["/force", "/ErrorStdOut"]
+		; A compiled driver is its own program and names no script
+		if !A_IsCompiled
+				args.Push(A_ScriptFullPath)
+		args.Push("--keystats-prefetch-worker", which, metrics_dir, mode, stage, _ConfigDir, KLPF_WorkerTimingArgs()*)
 		if job["request"] != "" || IsObject(Foreground)
 				args.Push(job["request"])
 		if IsObject(Foreground) {
@@ -762,11 +762,11 @@ KLPF_RequestRange(which, metrics_dir, query, epoch := 0, on_terminal := unset) {
 				|| KLPFWorker.jobs[job_key]["generation"] != generation
 				return false
 		executable := A_IsCompiled ? A_ScriptFullPath : A_AhkPath
-		args := A_IsCompiled
-				? ["/force", "/ErrorStdOut", "--keystats-prefetch-worker", which, metrics_dir, "range", stage, _ConfigDir]
-				: ["/force", "/ErrorStdOut", A_ScriptFullPath, "--keystats-prefetch-worker", which, metrics_dir, "range", stage, _ConfigDir]
-		for TimingArg in KLPF_WorkerTimingArgs()
-				args.Push(TimingArg)
+		args := ["/force", "/ErrorStdOut"]
+		; A compiled driver is its own program and names no script
+		if !A_IsCompiled
+				args.Push(A_ScriptFullPath)
+		args.Push("--keystats-prefetch-worker", which, metrics_dir, "range", stage, _ConfigDir, KLPF_WorkerTimingArgs()*)
 		args.Push(query["start_date"], query["end_date"], apps_json)
 		done := KLPF_OnWorkerDone.Bind(job_key, generation)
 		spawn := IsObject(KLPFWorker.spawn_fn)
@@ -868,11 +868,11 @@ _KLPF_RequestPrivateRead(mode, label, stage_name, metrics_dir, extra_args, on_te
 				return false
 		}
 		executable := A_IsCompiled ? A_ScriptFullPath : A_AhkPath
-		args := A_IsCompiled
-				? ["/force", "/ErrorStdOut", "--keystats-prefetch-worker", "typing", metrics_dir, mode, stage, _ConfigDir]
-				: ["/force", "/ErrorStdOut", A_ScriptFullPath, "--keystats-prefetch-worker", "typing", metrics_dir, mode, stage, _ConfigDir]
-		for TimingArg in KLPF_WorkerTimingArgs()
-				args.Push(TimingArg)
+		args := ["/force", "/ErrorStdOut"]
+		; A compiled driver is its own program and names no script
+		if !A_IsCompiled
+				args.Push(A_ScriptFullPath)
+		args.Push("--keystats-prefetch-worker", "typing", metrics_dir, mode, stage, _ConfigDir, KLPF_WorkerTimingArgs()*)
 		args.Push(extra_args*)
 		done := KLPF_OnWorkerDone.Bind(job_key, generation)
 		spawn := IsObject(KLPFWorker.spawn_fn) ? KLPFWorker.spawn_fn : ShellRunner_SpawnTreeOwned
@@ -2034,9 +2034,12 @@ KLPF_KeycodeLayout() {
 
 ; What the Windows layout in use types unshifted, scancode → character, whatever
 ; the emulation does: the part of KLPF_KeycodeLayout() without it.
+; @param MapFn {Func} Test seam taking (Code, MapType, Hkl), MapVirtualKeyExW by default.
 ; @returns {Map} Scan code, as text -> character.
-KLPF_SystemKeycodeLayout() {
+KLPF_SystemKeycodeLayout(MapFn := 0) {
 		out := Map()
+		if !IsObject(MapFn)
+				MapFn := (Code, MapType, Layout) => DllCall("MapVirtualKeyExW", "UInt", Code, "UInt", MapType, "Ptr", Layout, "UInt")
 		; The layout the user types with in the foreground window, through the
 		; driver's one resolver (the focused control's thread, then the script
 		; thread's layout, then the system default).
@@ -2050,14 +2053,14 @@ KLPF_SystemKeycodeLayout() {
 						|| sc = 42 || sc = 54 || sc = 56 || sc = 57 || sc = 58
 						|| (sc >= 59 && sc <= 68) || sc = 87 || sc = 88)
 						continue
-				vk := DllCall("MapVirtualKeyExW", "uint", sc, "uint", 3, "ptr", hkl, "uint")
+				vk := MapFn.Call(sc, 3, hkl)
 				if !vk
 						continue
 				; MAPVK_VK_TO_CHAR (uMapType=2) — returns the unshifted Unicode
 				; codepoint in the low 16 bits. The top bit signals a dead key
 				; (¨, ^, …). The next-higher bits encode the dead-key class on
 				; some layouts; mask them all to keep the literal codepoint.
-				raw := DllCall("MapVirtualKeyExW", "uint", vk, "uint", 2, "ptr", hkl, "uint")
+				raw := MapFn.Call(vk, 2, hkl)
 				if !raw
 						continue
 				cp := raw & 0xFFFF

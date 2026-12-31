@@ -206,10 +206,11 @@
 		return sections;
 	}
 
-	/** Index of the last non-blank line at or before start, or -1. */
+	/** Index of the last non-blank line at or before start; there must be one. */
 	function _nextContentBackward(lines, start) {
-		for (var i = start; i >= 0; i--) if (!BLANK.test(lines[i])) return i;
-		return -1;
+		var i = start;
+		while (BLANK.test(lines[i])) i--;
+		return i;
 	}
 
 	// =========================================

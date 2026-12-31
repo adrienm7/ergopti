@@ -124,7 +124,7 @@ test('a target the compiler refuses is unavailable, with the refusal', async () 
 			IO.capabilities(structured())
 		);
 	const coded = await reported(
-		Object.assign(new Error('refused'), { code: 'source_import_modifier', path: 'layers[2]' })
+		Object.assign(new Error('refused'), { code: 'source_action_conflict', path: 'layers[2]' })
 	);
 	const unavailable = (target, artifact, reason, blocker) => ({
 		target,
@@ -144,7 +144,7 @@ test('a target the compiler refuses is unavailable, with the refusal', async () 
 	])
 		assert.deepEqual(
 			row(coded, target),
-			unavailable(target, artifact, 'source_import_modifier', 'layers[2]')
+			unavailable(target, artifact, 'source_action_conflict', 'layers[2]')
 		);
 	// A failure with no code is still said, by its message.
 	for (const [error, blocker] of [

@@ -70,7 +70,7 @@ REMAP_IMPORT_PARTS.KANATA_MODS = {
 	const TAP_HOLD =
 		/^tap-hold(-press|-release|-next|-next-release|-press-timeout|-release-timeout)?$/;
 	const LAYER_HOLD = /^layer-(while-held|toggle|switch)$/;
-	const tapOf = (value) => (typeof value === 'string' ? parts.KANATA_KEYS[value] || value : null);
+	const tapOf = (name) => parts.KANATA_KEYS[name] || name;
 
 	/** What a hold action does: a layer, or the modifiers it names. */
 	function holdOf(hold) {

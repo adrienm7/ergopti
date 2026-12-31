@@ -71,7 +71,12 @@ helpers.describe("AI submenu", function()
 			helpers.assert_eq(item.checked, nil)
 			local greyed = {}
 			for _, row in ipairs(item.submenu) do
-				if row.disabled then greyed[#greyed + 1] = row.title:match("^[^ ]+") end
+				if row.disabled then
+					greyed[#greyed + 1] = row.title:match("^[^ ]+")
+					-- A caption is no choice: it owes no reason
+					local why = greyed[#greyed] == "menu.llm.header_settings" and "" or " — menu.category_off_reason"
+					helpers.assert_eq(row.title, greyed[#greyed] .. why)
+				end
 			end
 			helpers.assert_eq(greyed, { "common.restore_recommended", "page-caption", "profile-label",
 				"menu.llm.test_prediction", "menu.llm.header_settings", "menu.llm.trigger_menu_title", "menu.llm.generation_menu_title", "menu.llm.display_menu_title",
@@ -85,12 +90,12 @@ helpers.describe("AI submenu", function()
 		end)
 	end)
 
-	helpers.it("asks the row policy about each row with the switch and the pause", function()
+	helpers.it("asks the row policy about each row with the pause", function()
 		local asked = {}
 		with_root({ prepare = function()
 			package.loaded["ai.ui.menu.layout"] = {
-				row_disabled = function(id, is_disabled, paused)
-					asked[#asked + 1] = { id, is_disabled, paused }
+				row_disabled = function(id, paused)
+					asked[#asked + 1] = { id, paused }
 					return nil
 				end,
 				title_health_dot = function() return "dot" end,
@@ -100,12 +105,12 @@ helpers.describe("AI submenu", function()
 			world.build()
 			local expected = {}
 			for _, id in ipairs({ "llm_model", "llm_profile", "llm_trigger", "llm_generation_settings", "llm_display",
-				"llm_navigation", "llm_ollama_runtime" }) do expected[#expected + 1] = { id, true, true } end
+				"llm_navigation", "llm_ollama_runtime" }) do expected[#expected + 1] = { id, true } end
 			helpers.assert_eq(asked, expected)
 			world.answers["control.is_paused"] = nil
 			world.state.llm_enabled, world.deps.script_control = true, nil
 			world.build()
-			helpers.assert_eq(asked[8], { "llm_model", false, false })
+			helpers.assert_eq(asked[8], { "llm_model", false })
 		end)
 	end)
 end)
@@ -302,7 +307,7 @@ helpers.describe("AI generation submenu: limits and graying", function()
 		with_root({ state = { llm_num_predictions = 5 } }, function(world)
 			world.build()
 			local group = world.hand_off.groups.llm_generation_settings()
-			helpers.assert_eq(group.disabled, true)
+			helpers.assert_nil(group.disabled, "the shared renderer grays it, with the reason")
 			local rows = group.items
 			for _, index in ipairs({ 1, 2, 3, 4, #rows - 1, #rows }) do
 				helpers.assert_eq(rows[index].disabled, true, "row " .. index)
@@ -392,7 +397,7 @@ helpers.describe("AI navigation submenu", function()
 			world.build()
 			local rows = world.hand_off.groups.llm_navigation().items
 			helpers.assert_eq({ rows[1].disabled, rows[2].disabled }, { true, true })
-			helpers.assert_eq(world.hand_off.lists.llm_profile()[1].disabled, true)
+			helpers.assert_nil(world.hand_off.lists.llm_profile()[1].disabled, "the shared renderer grays it, with the reason")
 			helpers.assert_eq(world.hand_off.lists.llm_profile()[1].disabled_reason_key, nil)
 		end)
 	end)

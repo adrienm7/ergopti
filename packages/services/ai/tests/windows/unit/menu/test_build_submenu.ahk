@@ -12,6 +12,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/core/thread_cycles.ahk
 
 _LBMS_Fixture() {
 	global _LLM_Menu
@@ -100,7 +101,7 @@ _LBMS_SubmenuBuiltAtFirstOpen() {
 	}
 }
 Test("llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)",
-	_LBMS_SubmenuBuiltAtFirstOpen)
+	TestWithThreadCycles.Bind(_LBMS_SubmenuBuiltAtFirstOpen))
 
 ; The text of every row of a native menu, top to bottom.
 _LBMS_Labels(TargetMenu) {

@@ -36,7 +36,7 @@
 	function pauseMinutes(query, words) {
 		var parts = fold(query).trim().split(BLANKS);
 		if (parts.length !== 2) return null;
-		var accepted = (words || []).map(fold);
+		var accepted = words.map(fold);
 		if (accepted.indexOf(parts[0]) < 0) return null;
 		var match = /^(\d{1,4})(m|min|h)?$/.exec(parts[1]);
 		if (!match) return null;
@@ -53,7 +53,7 @@
 	 */
 	function remember(history, query) {
 		var text = String(query || '').trim();
-		var kept = (history || []).filter(function (past) {
+		var kept = history.filter(function (past) {
 			return typeof past === 'string' && past !== text && past.trim() !== '';
 		});
 		if (text !== '') kept.unshift(text);

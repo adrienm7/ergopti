@@ -420,13 +420,17 @@ check(
 check('unknown step conditions stay visible to existing mandatory guards', () => {
 	const name = 'Admit the canonical native toolchain and public inputs';
 	const before = Raw.step(Raw.job('e2e-hs'), name);
-	const after = before.replace(
-		'        if: ' + macRole.condition('managed-ollama-native'),
-		'        if: false'
-	);
-	assert.notEqual(after, before);
-	const view = Full.fromFiles(changed(MAC, before, after));
-	assert.equal(view.stepField(view.step(view.job('e2e-hs'), name), 'if'), 'false');
+	const admitted = (condition) => {
+		const listed = '        if: ' + macRole.condition('managed-ollama-native');
+		const after = before.replace(listed, `        if: ${condition}`);
+		assert.notEqual(after, before);
+		return Full.fromFiles(changed(MAC, before, after));
+	};
+	const view = admitted('inputs.release');
+	assert.equal(view.stepField(view.step(view.job('e2e-hs'), name), 'if'), 'inputs.release');
+	assert.throws(() => admitted('false'), {
+		message: `[ci-full-default] ${MAC} e2e-hs/${name} never runs`
+	});
 });
 check('release keeps real full predicates and implicit successful dependency admission', () => {
 	const expression = Raw.field(Raw.job('release'), 'if');

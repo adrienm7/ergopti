@@ -1,6 +1,6 @@
 """What the trainer of the next word learns, measures and writes, without torch.
 
-Covers: Counts, Figures, Written, Read, Windows, Layers, Command of train-next-word.py. The
+Covers: Refusals, Counts, Figures, Written, Read, Windows, Layers, Command of train-next-word.py. The
 operations are those of tiny_torch.py. Where torch is installed, NEXT_WORD_TORCH=real holds
 the same figures to it: the stand-in and torch 2.16.0 gave the same answers.
 """
@@ -76,6 +76,41 @@ TORCH = TRAINER.torch
 def numbers(tensor):
     """The numbers of a row, to five decimals: torch keeps seven digits."""
     return [round(float(one), 5) for one in tensor.tolist()]
+
+
+class Refusals(unittest.TestCase):
+    """What torch would do otherwise, the stand-in refuses instead of answering wrong."""
+
+    def test_sides_that_do_not_go_together_are_refused(self):
+        row, matrix = tiny_torch.Tensor([1.0, 2.0]), tiny_torch.Tensor([[1.0, 2.0], [3.0, 4.0]])
+        self.assertEqual((matrix * row).tolist(), [[1.0, 4.0], [3.0, 8.0]])
+        with self.assertRaisesRegex(ValueError, r"sides \[2\] before \[2, 2\]"):
+            row * matrix
+        with self.assertRaisesRegex(ValueError, "sides of 2 and 3"):
+            row + tiny_torch.Tensor([1.0, 2.0, 3.0])
+
+    def test_numbers_take_only_sides_that_hold_them_all(self):
+        six = tiny_torch.Tensor([1, 2, 3, 4, 5, 6])
+        self.assertEqual(six.reshape(2, -1).tolist(), [[1, 2, 3], [4, 5, 6]])
+        self.assertEqual(six.reshape(3, 2).tolist(), [[1, 2], [3, 4], [5, 6]])
+        for sides in ((4, -1), (2, 2), (-2, 3)):
+            with self.subTest(sides=sides), self.assertRaisesRegex(ValueError, "6 numbers are no"):
+                six.reshape(*sides)
+
+    def test_only_the_side_the_trainer_asks_for_is_known(self):
+        matrix = tiny_torch.Tensor([[1.0, 5.0], [7.0, 2.0]])
+        self.assertEqual(matrix.amax(1).tolist(), [5.0, 7.0])
+        with self.assertRaisesRegex(ValueError, "only the rows of a matrix"):
+            matrix.amax(0)
+        for tensor, side in ((matrix, -1), (tiny_torch.Tensor([1.0, 2.0]), 0)):
+            with self.subTest(side=side), self.assertRaisesRegex(ValueError, "only one row"):
+                tiny_torch.softmax(tensor, side)
+
+    def test_the_bytes_are_those_of_four_byte_floats(self):
+        row = tiny_torch.Tensor([1.0, 2.0])
+        self.assertEqual(row.astype("<f4").tobytes(), struct.pack("<2f", 1.0, 2.0))
+        with self.assertRaisesRegex(ValueError, "<f8"):
+            row.astype("<f8")
 
 
 class Counts(unittest.TestCase):

@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { removeLeftRunners } = require('./private-runners.cjs');
+const { putBackEntryBoot, removeLeftRunners } = require('./private-runners.cjs');
 
 /**
  * A stopped batch leaves the private runner of its test in the checkout: it once stayed
@@ -34,7 +34,11 @@ async function checkLeftRunners(runFiles) {
 		const left = '.ergopti_native_retirement_child_';
 		fs.writeFileSync(
 			path.join(folder, 'wine'),
-			`#!/bin/sh\n: > "${left}\${ERGOPTI_TEST_RUN_OWNER}_1_2_3.ahk"\n`,
+			`#!/bin/sh\n: > "${left}\${ERGOPTI_TEST_RUN_OWNER}_1_2_3.ahk"\n` +
+				'cd ../_generated && mkdir entry_boot.lock && : > ../.ergopti_entry_probe.tmp\n' +
+				'mv personal_shortcuts.ahk personal_shortcuts.ahk.kept\n' +
+				'echo "; Private test forwarding include." > personal_shortcuts.ahk\n' +
+				'printf %s "$ERGOPTI_TEST_RUN_OWNER" > entry_boot.lock/owner\n',
 			{ mode: 0o755 }
 		);
 		// No process has the id 0; the parent of this one lives.
@@ -49,11 +53,36 @@ async function checkLeftRunners(runFiles) {
 		assert.deepEqual(removeLeftRunners(tests).sort(), dead.sort());
 		assert.deepEqual(inTests(), others, 'a runner in use, or another file, stays');
 		put(dead);
+		const generated = path.join(folder, '_generated');
+		const stub = path.join(generated, 'personal_shortcuts.ahk');
+		const lock = path.join(generated, 'entry_boot.lock');
+		const probe = path.join(folder, '.ergopti_entry_probe.tmp');
+		fs.mkdirSync(lock, { recursive: true });
+		fs.writeFileSync(stub, '; Private test forwarding include.\n');
+		fs.writeFileSync(probe, '');
+		assert.equal(putBackEntryBoot(folder), false, 'a boot that has not said whose it is');
+		for (const owner of [`wine${process.ppid}-0`, `wine${process.pid}-0`, '1234']) {
+			fs.writeFileSync(path.join(lock, 'owner'), owner);
+			assert.equal(putBackEntryBoot(folder, { index: 1 }), false, `a boot in use: ${owner}`);
+		}
+		assert.ok(fs.existsSync(probe) && fs.existsSync(stub));
+		fs.writeFileSync(path.join(lock, 'owner'), 'wine0-3');
+		assert.equal(putBackEntryBoot(folder), true);
+		assert.deepEqual(fs.readdirSync(generated), [], 'the user had no such file');
+		assert.ok(!fs.existsSync(probe));
+		fs.writeFileSync(stub, 'mine');
 		const desktop = { index: 0, env: { PATH: `${folder}${path.delimiter}${PATH}` } };
 		process.env.PATH = desktop.env.PATH;
 		const session = { root: folder, ahk: 'AutoHotkey64.exe', stop() {} };
 		await runFiles(session, desktop, tests, ['unit/a.ahk'], null, 0);
 		assert.deepEqual(inTests(), others, 'neither this batch nor a dead run leaves one');
+		assert.equal(
+			fs.readFileSync(stub, 'utf8'),
+			'mine',
+			"a stopped boot gives the user's file back"
+		);
+		assert.deepEqual(fs.readdirSync(generated), ['personal_shortcuts.ahk']);
+		assert.ok(!fs.existsSync(probe), 'nor the script of a boot');
 	} finally {
 		process.env.PATH = PATH;
 		fs.rmSync(folder, { recursive: true, force: true });

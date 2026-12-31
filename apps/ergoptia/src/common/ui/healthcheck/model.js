@@ -1361,7 +1361,7 @@
 									')'
 								: label('healthcheck.value.unknown'))
 					);
-					(recent.events || []).forEach(function (event) {
+					recent.events.forEach(function (event) {
 						var keys = Object.keys(event)
 							.sort()
 							.filter(function (key) {
@@ -1439,9 +1439,7 @@
 				);
 			},
 			report: function () {
-				var lines = [
-					label('healthcheck.export.driver') + ': ' + (SHARE_OS_NAMES[safe.driver] || safe.driver)
-				];
+				var lines = [label('healthcheck.export.driver') + ': ' + SHARE_OS_NAMES[safe.driver]];
 				if (safe.generated_at !== undefined)
 					lines.push(label('healthcheck.export.generated') + ': ' + safe.generated_at);
 				if (safe.schema_version !== undefined)

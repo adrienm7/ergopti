@@ -18,6 +18,29 @@
 const LayoutEditorView = (function () {
 	'use strict';
 
+	// The panels whose fields wait for their own button. The other fields either
+	// act as they change or are kept by the page's state.
+	const WAITING_PANELS = [
+		'#le-magic',
+		'#le-group-key',
+		'#le-group-tap_hold',
+		'#le-windows',
+		'#le-modifiers',
+		'#le-dead-keys'
+	];
+
+	/** Whether two lists name the same things, in the same order. */
+	const sameParts = (before, now) => before.every((part, index) => part === now[index]);
+
+	/** What a field holds. */
+	const held = (control) => (control.type === 'checkbox' ? control.checked : control.value);
+
+	/** Gives a field back what it held. */
+	function restore(control, value) {
+		if (control.type === 'checkbox') control.checked = value;
+		else control.value = value;
+	}
+
 	/**
 	 * The usual level a layer of the document holds, or undefined. Matched by id:
 	 * the model hands out a fresh copy of its layers on every call.
@@ -60,24 +83,62 @@ const LayoutEditorView = (function () {
 	}
 
 	/**
+	 * How one mounted editor draws itself again without losing what was typed in
+	 * its panels.
+	 * @returns {function(Element, object, object, function(): void): void}
+	 */
+	function redrawer() {
+		// What the panels last drawn edit.
+		let last = null;
+
+		// A panel of the same thing draws the same fields. A file cannot be set.
+		const fields = (root, id) =>
+			[...root.querySelectorAll(`${id} input, ${id} select`)].filter((c) => c.type !== 'file');
+
+		/**
+		 * Draws the page again, and gives the fields of the waiting panels what
+		 * they held, unless they now edit another document, key or dead key.
+		 * @param {Element} root - The editor's element.
+		 * @param {object} doc - The document shown.
+		 * @param {object} state - The page's state.
+		 * @param {function(): void} draw - Draws the page from both.
+		 */
+		return function redraw(root, doc, state, draw) {
+			const of = [doc, state.selected, state.layer, state.platform, state.deadKey];
+			const same = last && sameParts(last, of);
+			last = of;
+			const typed = same ? WAITING_PANELS.map((id) => [id, fields(root, id).map(held)]) : [];
+			draw();
+			for (const [id, values] of typed)
+				fields(root, id).forEach((control, index) => {
+					if (index < values.length) restore(control, values[index]);
+				});
+		};
+	}
+
+	/**
 	 * What one mounted editor keeps over its redraws.
-	 * @returns {{keyDraft: Function, fillSelects: Function}}
+	 * @returns {{keyDraft: Function, redraw: Function, fillSelects: Function}}
 	 */
 	function create() {
 		// The key editor last drawn: what it edits and how to read its fields.
 		let drawn = null;
+		// Whether the edit under way leaves the key editor's own fields to apply.
+		let crossing = false;
 		const fill = { source: null, level: null };
 
 		/**
 		 * The draft of a key editor about to be drawn.
 		 * @param {Array<*>} of - Document, key, layer and platform edited: another
 		 *   one starts from its own mapping.
-		 * @returns {{kind: (string|undefined), keep: Function}} The kind left
-		 *   chosen, and keep(kindNow, area, fields), to call once the fields are
-		 *   drawn: it gives them back what they held.
+		 * @returns {{kind: (string|undefined), keep: Function, across: Function}} The kind left
+		 *   chosen, keep(kindNow, area, fields), to call once the fields are
+		 *   drawn: it gives them back what they held, and across(edit), which
+		 *   makes an edit of the document that leaves the key as it is.
 		 */
 		function keyDraft(of) {
-			const same = drawn && drawn.of.every((part, index) => part === of[index]);
+			if (drawn && crossing) drawn.of[0] = of[0];
+			const same = drawn && sameParts(drawn.of, of);
 			const kept = same ? drawn.read() : null;
 			return {
 				kind: kept ? kept.kind : undefined,
@@ -91,12 +152,18 @@ const LayoutEditorView = (function () {
 					];
 					if (kept)
 						controls().forEach((control, index) => {
-							const held = kept.values[index];
-							if (typeof held === 'boolean') control.checked = held;
-							else control.value = held;
+							restore(control, kept.values[index]);
 						});
-					const values = () => controls().map((c) => (c.type === 'checkbox' ? c.checked : c.value));
+					const values = () => controls().map(held);
 					drawn = { of, read: () => ({ kind: kindNow(), values: values() }) };
+				},
+				across(edit) {
+					crossing = true;
+					try {
+						edit();
+					} finally {
+						crossing = false;
+					}
 				}
 			};
 		}
@@ -124,7 +191,7 @@ const LayoutEditorView = (function () {
 			];
 		}
 
-		return { keyDraft, fillSelects };
+		return { keyDraft, redraw: redrawer(), fillSelects };
 	}
 
 	return { create, levelOf, ruleInput, typedMapping };

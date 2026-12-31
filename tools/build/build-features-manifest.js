@@ -234,7 +234,7 @@ function validate(features) {
 			if (f.active_by_default !== true) {
 				throw new Error(`feature ${f.path}: active_by_default is only "true"`);
 			}
-			for (const platform of f.platforms || PLATFORMS) {
+			for (const platform of f.platforms) {
 				if (
 					JSON.stringify(resolveDefault(f, platform)) !==
 					JSON.stringify(resolveRecommended(f, platform))
@@ -349,7 +349,7 @@ function validate(features) {
 			if (entries.length === 0)
 				throw new Error(`feature ${f.path} has an empty or invalid degraded table`);
 			for (const [os, key] of entries) {
-				if (!driverOf[os] || !(f.platforms || PLATFORMS).includes(driverOf[os]))
+				if (!driverOf[os] || !f.platforms.includes(driverOf[os]))
 					throw new Error(`feature ${f.path} is degraded on ${os}, which it is not declared for`);
 				if (typeof key !== 'string' || !/^[a-z][a-z0-9_.]*$/.test(key))
 					throw new Error(`feature ${f.path} has an invalid degraded reason for ${os}`);

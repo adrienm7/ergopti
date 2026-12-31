@@ -221,7 +221,10 @@ function M.new(options)
 				pending = pending:sub(newline + 1)
 				frames = frames + 1
 				local ok, message = pcall(Json.decode, line)
-				if not ok or not consume(message) then fail("invalid native receipt"); break end
+				local admitted = ok and consume(message)
+				-- A listener told of that frame may have stopped this watcher.
+				if not active then return false end
+				if not admitted then fail("invalid native receipt"); break end
 			end
 			if failed then break end
 			if frames == MAX_FRAMES then exhausted = true; break end

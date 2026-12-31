@@ -31,6 +31,7 @@ Module._load = (name, ...rest) =>
 		: real(name, ...rest);
 const spawnSync = childProcess.spawnSync;
 childProcess.spawnSync = (command, args, options) => {
+	if (process.env.TELL_OPTIONS) console.log('started', command === 'git', options.encoding, options.windowsHide, options.stdio);
 	if (command !== 'git') return spawnSync(process.env.PLANTED_NODE || command, args, options);
 	if (process.env.PLANTED_GIT) return JSON.parse(process.env.PLANTED_GIT);
 	console.log('git', args.join(' '), options.cwd);
@@ -88,6 +89,14 @@ test('the command is as red as the generator, and says why it has no status', (t
 	const absent = run(t, [], { PLANTED_NODE: path.join(os.tmpdir(), 'no-such-node') });
 	assert.equal(absent.status, 1);
 	assert.match(absent.stderr, /^\[ERROR\] gen-all\.cjs did not run: .*ENOENT\n$/);
+});
+
+test('neither program opens a window, and the commit is read as text', (t) => {
+	const { stdout } = run(t, [], { TELL_OPTIONS: '1' });
+	assert.deepEqual(stdout.match(/^started .*$/gm), [
+		'started true utf8 true undefined',
+		'started false undefined true inherit'
+	]);
 });
 
 test('without the current commit nothing is run', (t) => {

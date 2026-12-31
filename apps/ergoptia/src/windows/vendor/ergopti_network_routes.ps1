@@ -91,8 +91,7 @@ function Test-ErgoptiAddressRange {
     if (-not [Net.IPAddress]::TryParse($Parts[0], [ref]$Base)) { throw 'Canonical address range was refused.' }
     $Bits = [int]$Parts[1]
     $BaseBytes = $Base.GetAddressBytes()
-    if ($BaseBytes.Length -eq 4 -and ($Parts[0] -notmatch '^(?:0|[1-9][0-9]{0,2})(?:\.(?:0|[1-9][0-9]{0,2})){3}$' -or
-        $Parts[0] -cne $Base.ToString())) { throw 'Canonical numeric address range was refused.' }
+    if ($BaseBytes.Length -eq 4 -and $Parts[0] -cne $Base.ToString()) { throw 'Canonical numeric address range was refused.' }
     if ($Bits -lt 0 -or $Bits -gt $BaseBytes.Length * 8) { throw 'Canonical address range was refused.' }
     if (-not [Net.IPAddress]::TryParse($HostName, [ref]$Address)) { return $false }
     $AddressBytes = $Address.GetAddressBytes()
@@ -218,8 +217,7 @@ function Test-ErgoptiEnvironmentBypass {
             # IPAddress accepts historical IPv4 aliases that curl NO_PROXY does
             # not necessarily interpret alike. Refuse them rather than bypass.
             if ($Address.AddressFamily -eq [Net.Sockets.AddressFamily]::InterNetwork -and
-                ($Numeric -notmatch '^(?:0|[1-9][0-9]{0,2})(?:\.(?:0|[1-9][0-9]{0,2})){3}$' -or
-                $Numeric -cne $Address.ToString())) { throw 'Environment numeric bypass was refused.' }
+                $Numeric -cne $Address.ToString()) { throw 'Environment numeric bypass was refused.' }
             [Net.IPAddress]$Target = $null
             if ([Net.IPAddress]::TryParse($HostName, [ref]$Target) -and $Target.Equals($Address)) { $Matched = $true }
             continue
@@ -301,7 +299,7 @@ function Resolve-ErgoptiNativeNetworkRoutes {
         }
         $LookupBudget *= 1000
         $Destination = Get-ErgoptiDestination $DestinationUrl
-        if ($BudgetMs -le 0 -or $Clock.ElapsedMilliseconds -ge $BudgetMs) { return New-ErgoptiRouteRefusal }
+        if ($Clock.ElapsedMilliseconds -ge $BudgetMs) { return New-ErgoptiRouteRefusal }
         if (Test-ErgoptiLoopback $Destination $Policy) {
             if ($Clock.ElapsedMilliseconds -ge $BudgetMs) { return New-ErgoptiRouteRefusal }
             return @{ Ok = $true; MaxRoutes = $Policy.max_selections; MaxRedirects = $Policy.redirects.max_hops; Routes = @(@{ Kind = 'direct'; Endpoint = ''; Source = 'loopback'; Authentication = 'none' }) }
@@ -334,7 +332,6 @@ function Resolve-ErgoptiNativeNetworkRoutes {
                     if ($null -ne $Candidate -and $Candidate -isnot [string]) { throw 'Explicit environment bypass was refused.' }
                     if ($null -ne $Candidate -and $Candidate -ne '') { $Bypass = $Candidate; break }
                 }
-                if ($Bypass -isnot [string]) { throw 'Explicit environment bypass was refused.' }
                 if ($Clock.ElapsedMilliseconds -ge $BudgetMs) { return New-ErgoptiRouteRefusal }
                 $EnvironmentBypassed = Test-ErgoptiEnvironmentBypass $Destination $Bypass $Policy
                 if ($Clock.ElapsedMilliseconds -ge $BudgetMs) { return New-ErgoptiRouteRefusal }
@@ -366,7 +363,7 @@ function Resolve-ErgoptiNativeNetworkRoutes {
                     -Deadline ([ErgoptiNetworkPac]::CurrentTick() + $Remaining) -Policy $Policy
                 if (-not $Native.OwnersRetired) {
                     $Status = if ($Config.PacUrl -ne '') { 'pac_failed' } else { 'wpad_failed' }
-                    $Refusal = New-ErgoptiRouteRefusal $Native.Backend $Status $Native.NativeError ($Native.FailureOrigin -ceq 'native') $(if($Native.NativeErrorDomain -cin @('win32','winsock','posix')){$Native.NativeErrorDomain}else{'win32'})
+                    $Refusal = New-ErgoptiRouteRefusal $Native.Backend $Status $Native.NativeError ($Native.FailureOrigin -ceq 'native') $(if($Native.NativeErrorDomain -cin @('winsock','posix')){$Native.NativeErrorDomain}else{'win32'})
                     $Refusal.CleanupDebt = $true
                     return $Refusal
                 }
@@ -377,7 +374,7 @@ function Resolve-ErgoptiNativeNetworkRoutes {
                     $Fallback = New-ErgoptiPacDirectFallback $Policy (Get-ErgoptiPacFailureStage $Native)
                     if ($null -ne $Fallback) { return $Fallback }
                     $Status = if ($Config.PacUrl -ne '') { 'pac_failed' } else { 'wpad_failed' }
-                    return New-ErgoptiRouteRefusal $Native.Backend $Status $Native.NativeError ($Native.FailureOrigin -ceq 'native') $(if($Native.NativeErrorDomain -cin @('win32','winsock','posix')){$Native.NativeErrorDomain}else{'win32'})
+                    return New-ErgoptiRouteRefusal $Native.Backend $Status $Native.NativeError ($Native.FailureOrigin -ceq 'native') $(if($Native.NativeErrorDomain -cin @('winsock','posix')){$Native.NativeErrorDomain}else{'win32'})
                 } else {
                     $Routes = ConvertFrom-ErgoptiPacRoutes $Native.Proxy $Policy
                 }

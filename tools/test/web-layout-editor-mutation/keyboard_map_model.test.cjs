@@ -89,6 +89,18 @@ test('a modifier pressed alone is its keys on both sides', () => {
 		const steps = [{ modifiers: [id] }, { modifiers: [id] }];
 		assert.deepEqual(read([row('taps', undefined, { steps })]).entries[0].codes, codes, id);
 	}
+	const steps = [{ modifiers: ['ctrl', 'fn'] }];
+	const [entry] = read([row('taps', undefined, { steps })]).entries;
+	assert.deepEqual(entry.codes, expected.ctrl, 'a modifier no key is known for adds none');
+	assert.deepEqual(entry.steps[0].modifiers, ['ctrl', 'fn'], 'it is still named');
+});
+
+test('a snapshot without labels is read, and refuses the action it does not name', () => {
+	const { entries } = read([holder()], { labels: undefined });
+	assert.deepEqual([entries[0].opens, entries[0].label], ['nav', null]);
+	refused([row('key', ['KeyA'])], /rows\[0\] runs « copy », which has no label/, {
+		labels: undefined
+	});
 });
 
 test('a driver id is read as its physical key, anything else as none', () => {

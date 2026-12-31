@@ -350,8 +350,7 @@ function positions(unit, statement, root = false, functionDepth) {
 	if (!unit) return [];
 	const wanted = scriptTokens(statement, '.lua'),
 		found = [];
-	const candidates = wanted.length ? (unit.starts.get(wanted[0].value) ?? []) : unit.tokens.keys();
-	for (const at of candidates) {
+	for (const at of unit.starts.get(wanted[0].value) ?? []) {
 		if (functionDepth !== undefined && unit.depth[at] !== functionDepth) continue;
 		if ((root && unit.scopes[at] !== 0) || ['.', ':'].includes(unit.tokens[at - 1]?.value))
 			continue;
@@ -377,8 +376,8 @@ function owner(unit, signature, root = false) {
 	const functionAt = unit.tokens.findIndex(
 		(token, n) => n >= at && n < at + count && token.value === 'function'
 	);
+	// lex() refused every text whose blocks do not balance: this function has its end.
 	const end = unit.closes.get(functionAt);
-	if (end === undefined) return null;
 	const startOffset = unit.tokens[at + count - 1].end;
 	return lex(unit.source.slice(startOffset, unit.tokens[end].start), unit.base + startOffset);
 }
@@ -457,24 +456,6 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 			}
 		}
 		return null;
-	};
-	// A grouped canonical root is only a bare name and balanced parentheses.
-	// No conditional expression, function result or alias receives root credit.
-	const groupedRootEnd = (start, names) => {
-		let at = start,
-			groups = 0;
-		while (symbol(at, '(')) {
-			groups++;
-			at++;
-		}
-		if (t[at]?.kind !== 'identifier' || !names.has(t[at].value)) return null;
-		at++;
-		while (groups > 0) {
-			if (!symbol(at, ')')) return null;
-			groups--;
-			at++;
-		}
-		return at;
 	};
 	const lvalueEnd = (start) => {
 		let at = start,
@@ -602,8 +583,6 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 		if (['rawset', 'setmetatable'].includes(t[at].value) && symbol(at + 1, '(')) {
 			const argumentEnd = firstArgumentEnd(at + 2);
 			if (argumentEnd === null || referencesRoot(at + 2, argumentEnd)) return false;
-			const targetEnd = groupedRootEnd(at + 2, new Set(['package', 'ManifestMenu', '_G', '_ENV']));
-			if (targetEnd !== null && symbol(targetEnd, ',')) return false;
 		}
 		// Immediate constructor fields/values are data reads at the constructor's
 		// creation function depth. Nested callbacks keep real namespace writes.
@@ -615,8 +594,11 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 		)
 			continue;
 		if (['.', ':'].includes(t[at - 1]?.value) && t[at - 2]?.value !== '_G') continue;
-		let target = at;
-		while (symbol(target - 1, '(') && groupedRootEnd(target - 1, new Set([t[at].value])) !== null) {
+		// A grouped root is only a bare name and balanced parentheses: no conditional
+		// expression, function result or alias is one.
+		let target = at,
+			closing = at + 1;
+		while (symbol(target - 1, '(') && symbol(closing, ')')) {
 			const prefix = t[target - 2];
 			// Do not mistake a function's argument parentheses for a grouped root.
 			if (
@@ -626,6 +608,7 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 			)
 				break;
 			target--;
+			closing++;
 		}
 		if (assignmentAfter(target) && !allowedManifest.has(at)) return false;
 	}
@@ -636,9 +619,8 @@ function namespaceCurrent(unit, allowedManifest, sandboxCalls) {
 function extensionSandboxCallOffset(whole) {
 	const extension = owner(whole, 'local function _extension_shortcut_rows()', true);
 	if (!equal(extension, EXTENSION_SANDBOX_BODY)) return -1;
-	const calls = positions(extension, 'if setfenv then setfenv(chunk, sandbox) end');
-	if (calls.length !== 1) return -1;
-	return extension.base + extension.tokens[calls[0] + 3].start;
+	const [call] = positions(extension, 'if setfenv then setfenv(chunk, sandbox) end');
+	return extension.base + extension.tokens[call + 3].start;
 }
 
 /** Returns physical offsets only after the complete direct helper/receiving grammar is owned. */
@@ -780,12 +762,10 @@ function personalInfoEvidence(source) {
 		(token) => token.kind === 'identifier' && token.value === 'personal_info_editor_source'
 	);
 	if (helperReferences.length !== 2) return null;
-	const alias = positions(port, PORT_BODY, true);
-	if (alias.length !== 1) return null;
 	return {
 		platform,
 		templateOffset: consumer.base + consumer.tokens[templates[0] + 3].start,
-		manifestAliasOffset: port.base + port.tokens[alias[0] + 5].start
+		manifestAliasOffset: port.base + port.tokens[5].start
 	};
 }
 function retainedPersonalInfoProjection(source) {

@@ -184,31 +184,24 @@ helpers.describe("a sealed paste that still waits", function()
 end)
 
 helpers.describe("an end that fails while it reports a sibling", function()
-	--- Makes the next error line raise, as a full disk does.
-	local function break_next_error_line(world)
-		local write = world.native.logger.error
-		world.native.logger.error = function(...)
-			world.native.logger.error = write
-			error("disk full", 0)
-		end
+	--- Queues two batches; the end of the second one cannot be counted.
+	local function queue_with_uncountable_sibling(world)
+		world:deferred("a")
+		local _, sibling = world:deferred("b")
+		sibling.pending_batches = 0
+		world:tick(0)
 	end
 
 	helpers.it("is named in the log, confirmed or not", function()
 		with_world(nil, function(world)
-			world:deferred("a")
-			world:deferred("b")
-			world:tick(0)
-			break_next_error_line(world)
+			queue_with_uncountable_sibling(world)
 			world.native.fail_next_do_after = true
 			world:tick(0)
 			world:settle()
 			assert_eq(world:logged("error", "Synthetic dispatch confirmation failed - "), 1)
 		end)
 		with_world({ deliver_trigger = false }, function(world)
-			world:deferred("a")
-			world:deferred("b")
-			world:tick(0)
-			break_next_error_line(world)
+			queue_with_uncountable_sibling(world)
 			-- The confirmation's timer, then the one of the next turn, are refused.
 			world.native.options.do_after_failures = 1
 			world.native.options.fail_on_do_after_call = world.native.do_after_calls + 3

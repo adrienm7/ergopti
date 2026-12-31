@@ -382,13 +382,6 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "if set(selections) != {\"aarch64\", \"x86_64\"}:",
-			"original": "set(selections) != {\"aarch64\", \"x86_64\"}",
-			"replacement": "False",
-			"reason": "Dead code: the loop above accepts only aarch64 or x86_64 and refuses a repeat, and the document must hold exactly two downloads, so selections always holds both."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
 			"source": "raise BootstrapFailure(\"integrity\")",
 			"original": "\"integrity\"",
 			"replacement": "\"\"",
@@ -417,13 +410,6 @@
 			"original": "-",
 			"replacement": "",
 			"reason": "The URL was already compared to a literal https address with slashes, so rsplit('/', 1) has two parts and index 1 is the last one."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "if re.fullmatch(r\"[a-zA-Z0-9_.-]+\", filename) is None:",
-			"original": "re.fullmatch(r\"[a-zA-Z0-9_.-]+\", filename) is None",
-			"replacement": "False",
-			"reason": "The URL was already compared to a fixed address whose last part is made of a validated patch number, an eight digit build and a known architecture, so the name always matches the pattern."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
@@ -734,13 +720,6 @@
 			"replacement": "\"\"",
 			"occurrence": 3,
 			"reason": "This refusal is never raised: the processor equals the one asked for, and the arguments only admit the two of the table."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
-			"source": "if host is None:",
-			"original": "host is None",
-			"replacement": "False",
-			"reason": "argparse restricts the architecture to the two keys of the table, so host is never None."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_proxy_relay.py",

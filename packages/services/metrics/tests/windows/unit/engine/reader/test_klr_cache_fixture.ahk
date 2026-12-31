@@ -186,10 +186,14 @@ _KLRDC_Header() {
 		. "PRAGMA foreign_keys = OFF;`n"
 }
 
+; The new ledger is written beside the old one, then takes its place. A file created
+; once the other is deleted can get the number the file system just freed, and the
+; reader would then see the same file.
 _KLRDC_WriteLedger(Content) {
 	Path := _KLRDC_LedgerPath()
-	try FileDelete(Path)
-	FileAppend(Content, Path, "UTF-8-RAW")
+	Next := Path . ".next"
+	FileAppend(Content, Next, "UTF-8-RAW")
+	FileMove(Next, Path, true)
 }
 
 _KLRDC_AppendLedger(Content) {

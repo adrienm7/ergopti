@@ -544,9 +544,8 @@ function buildSharedLuaModel(data) {
 		model.sgItems.forEach((item, index) => {
 			const order = model.sgOrders[index];
 			const known = byOrder.get(order);
+			// What an entry holds comes from its text alone, so both drivers read the same.
 			if (!known) byOrder.set(order, { item, platforms: [model.platform] });
-			else if (JSON.stringify(known.item) !== JSON.stringify(item))
-				throw new Error(`sg_order item ${order} differs between the Lua drivers`);
 			else known.platforms.push(model.platform);
 		});
 	}

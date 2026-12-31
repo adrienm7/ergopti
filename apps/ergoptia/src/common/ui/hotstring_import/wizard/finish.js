@@ -16,7 +16,6 @@
 	const { state, t } = parts;
 
 	function onConfirm() {
-		if (!state.planned) return;
 		const applied = HOTSTRING_IMPORT.apply(
 			state.planned,
 			HotstringEditorPort.data(),

@@ -12,22 +12,11 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/script.js	200	condition	!s	false	callers always pass a string (entries carry trigger and output); empty string gives the same result
 {lab.ui}/hotstring_editor/script.js	210	condition	!s || TRIGGER_CHAR === STAR	false	replacing STAR by STAR is the identity and callers pass field text (a string): tried empty and both keys
 {lab.ui}/hotstring_editor/script.js	210	logic	||	&&	replacing STAR by STAR is the identity and callers pass field text (a string): tried empty and both keys
-{lab.ui}/hotstring_editor/script.js	275	condition	first	true	every dialog of the page has an enabled button, so first is never null
-{lab.ui}/hotstring_editor/script.js	364	condition	field	true	the only callers pass e-trig, e-out or sec-id, which the page always has
 {lab.ui}/hotstring_editor/script.js	365	statement	field.classList.remove('field-error')	void 0	both callers (saveEntry, saveSec) clear the error class first, so the removal changes nothing
-{lab.ui}/hotstring_editor/script.js	369	condition	err && msg	true	the error line always exists and every message has a non-empty fallback
-{lab.ui}/hotstring_editor/script.js	369	logic	&&	||	the error line always exists and every message has a non-empty fallback
-{lab.ui}/hotstring_editor/script.js	378	condition	field	true	the only callers pass ids the page always has
-{lab.ui}/hotstring_editor/script.js	379	condition	err	true	the only callers pass ids the page always has
-{lab.ui}/hotstring_editor/script.js	435	condition	mb	true	magic-btn is static markup, always present
-{lab.ui}/hotstring_editor/script.js	441	condition	b	true	compact-btn is static markup, always present
 {lab.ui}/hotstring_editor/script.js	492	condition	!text	false	for '', null and undefined toDisplay gives '' and nothing is appended
 {lab.ui}/hotstring_editor/script.js	504	condition	n.nodeType === 3	false	a text node in the last branch gives toCanonical(textContent), the same string
 {lab.ui}/hotstring_editor/script.js	504	number	3	4	a text node in the last branch gives toCanonical(textContent), the same string
 {lab.ui}/hotstring_editor/script.js	527	condition	part	true	SPACE_MARKS.nodes('') returns [], so pushing an empty part adds nothing
-{lab.ui}/hotstring_editor/script.js	529	condition	nodes.length > 0	true	a non-empty template text always yields a text or a line break, so nodes is never empty
-{lab.ui}/hotstring_editor/script.js	529	comparison	>	>=	a non-empty template text always yields a text or a line break, so nodes is never empty
-{lab.ui}/hotstring_editor/script.js	529	string	''	'mutated'	a non-empty template text always yields a text or a line break, so nodes is never empty
 {lab.ui}/hotstring_editor/script.js	535	condition	m.index > last	true	slice(last, last) is empty and yields no node
 {lab.ui}/hotstring_editor/script.js	535	comparison	>	>=	slice(last, last) is empty and yields no node
 {lab.ui}/hotstring_editor/script.js	541	condition	last < text.length	true	slice(length) is empty and yields no node
@@ -36,51 +25,29 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/script.js	562	condition	n.nodeType === 3	false	a text node in the last branch gives toCanonical(textContent), the same string
 {lab.ui}/hotstring_editor/script.js	562	number	3	4	a text node in the last branch gives toCanonical(textContent), the same string
 {lab.ui}/hotstring_editor/script.js	634	statement	nr.collapse(true)	void 0	per DOM, setStartAfter past the end of a new range already collapses it
-{lab.ui}/hotstring_editor/script.js	636	condition	sel	true	window.getSelection() is never null in a shown document
-{lab.ui}/hotstring_editor/script.js	666	condition	sel	true	window.getSelection() is never null in a shown document
-{lab.ui}/hotstring_editor/script.js	700	condition	!br.nextSibling	false	insertNode into a text node always splits it, so br.nextSibling always exists and the branch never runs
-{lab.ui}/hotstring_editor/script.js	700	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0	insertNode into a text node always splits it, so br.nextSibling always exists and the branch never runs
-{lab.ui}/hotstring_editor/script.js	700	string	''	'mutated'	insertNode into a text node always splits it, so br.nextSibling always exists and the branch never runs
 {lab.ui}/hotstring_editor/script.js	706	statement	checkPh()	void 0	both callers of tryConvertToken (input, keyup) call checkPh right after
 {lab.ui}/hotstring_editor/script.js	717	statement	checkPh()	void 0	both callers of tryConvertToken (input, keyup) call checkPh right after
-{lab.ui}/hotstring_editor/script.js	722	condition	_ejecting	false	selectionchange is queued, never fired inside addRange, so _ejecting is never true on entry
-{lab.ui}/hotstring_editor/script.js	729	boolean	true	false	selectionchange is queued, never fired inside addRange, so the guard is never read while set
 {lab.ui}/hotstring_editor/script.js	732	statement	nr.collapse(true)	void 0	per DOM, setStartAfter past the end of a new range already collapses it
 {lab.ui}/hotstring_editor/script.js	746	number	0	1	showAc sets acIdx to 0 before anything reads it
-{lab.ui}/hotstring_editor/script.js	767	condition	!sel || !sel.rangeCount	false	showAc is only called after getAcCtx proved there is a range, so the branch never runs
-{lab.ui}/hotstring_editor/script.js	767	logic	||	&&	showAc is only called after getAcCtx proved there is a range, so the branch never runs
-{lab.ui}/hotstring_editor/script.js	768	statement	hideAc()	void 0	showAc is only called after getAcCtx proved there is a range, so the branch never runs
-{lab.ui}/hotstring_editor/script.js	829	condition	!br.nextSibling	false	the caret is in a text node, which insertNode splits: br.nextSibling always exists
-{lab.ui}/hotstring_editor/script.js	829	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0	the caret is in a text node, which insertNode splits: br.nextSibling always exists
-{lab.ui}/hotstring_editor/script.js	829	string	''	'mutated'	the caret is in a text node, which insertNode splits: br.nextSibling always exists
 {lab.ui}/hotstring_editor/script.js	847	statement	checkPh()	void 0	the field already hides its placeholder, it held text through a path that ran checkPh, and no break can end it after a chip, so checkPh has nothing left to do
-{lab.ui}/hotstring_editor/script.js	893	condition	c	true	the drop listener sits on #sc-si itself, so that element exists when a drop reaches it
-{lab.ui}/hotstring_editor/script.js	922	condition	handle	true	the handle that was pressed exists, so the unnarrowed redraw makes dh-to for an index in range
 {lab.ui}/hotstring_editor/script.js	974	string	'</kbd>'	''	the HTML parser closes the open kbd at the end of the button: same tree
 {lab.ui}/hotstring_editor/script.js	983	condition	!s	false	for '', null and undefined the result is '' either way
 {lab.ui}/hotstring_editor/script.js	990	condition	!s	false	for '', null and undefined the result is '' either way
 {lab.ui}/hotstring_editor/script.js	1011	number	0	1	every pointer click on a row or title follows its own mousedown, which overwrites this; keyboard clicks return first
 {lab.ui}/hotstring_editor/script.js	1012	number	0	1	every pointer click on a row or title follows its own mousedown, which overwrites this; keyboard clicks return first
 {lab.ui}/hotstring_editor/script.js	1084	condition	!searchQuery	false	hay.indexOf('') is 0, so an empty query matches all either way
-{lab.ui}/hotstring_editor/script.js	1101	condition	clr	true	search-clear is static markup, always present
 {lab.ui}/hotstring_editor/script.js	1113	number	0	1	Math.max(FIRST_ROWS, 0 or 1) is FIRST_ROWS
-{lab.ui}/hotstring_editor/script.js	1119	condition	inp	true	search-input is static markup, always present
-{lab.ui}/hotstring_editor/script.js	1122	condition	clr	true	search-clear is static markup, always present
 {lab.ui}/hotstring_editor/script.js	1137	comparison	<	<=	an extra empty batch inserts '' and changes nothing
 {lab.ui}/hotstring_editor/script.js	1169	arithmetic	++	--	lastDrawing is only compared for identity; a decreasing counter is as unique. Tried a slow search drawing replaced by a redraw.
-{lab.ui}/hotstring_editor/script.js	1172	condition	noRes	true	#no-results is part of index.html, so the guard is always true. Tried empty, narrowed and full renders.
 {lab.ui}/hotstring_editor/script.js	1200	arithmetic	++	--	shownSections is only compared with 0; -n is as non-zero as n. Tried a category and a search with and without hits.
 {lab.ui}/hotstring_editor/script.js	1226	condition	searching	true	Without a search or the conflicts filter every entry matches, so idx.length equals cnt. Tried plain, folded and category-narrowed lists.
 {lab.ui}/hotstring_editor/script.js	1239	comparison	>	>=	An extra item with from == idx.length cuts into no batch: a page turn that draws nothing. Tried a drawing of exactly FIRST_ROWS rows.
-{lab.ui}/hotstring_editor/script.js	1257	condition	noRes	true	#no-results is part of index.html, so the guard is always true. Tried empty, narrowed and full renders.
 {lab.ui}/hotstring_editor/script.js	1266	condition	narrowed	false	A narrowed list has no drag handle, so the loop returns on !handle for every section.
 {lab.ui}/hotstring_editor/script.js	1270	condition	!handle || !card	false	Not narrowed means every section is admitted and drawn with its handle: both nodes always exist.
 {lab.ui}/hotstring_editor/script.js	1270	logic	||	&&	Not narrowed means every section is admitted and drawn with its handle: both nodes always exist.
 {lab.ui}/hotstring_editor/script.js	1302	statement	clearSecErrors()	void 0	closeModal(sec-modal) already clears these errors and the dialog opens only after a close; failed saves overwrite them. Tried error, close, reopen as new and rename.
 {lab.ui}/hotstring_editor/script.js	1317	statement	clearSecErrors()	void 0	closeModal(sec-modal) already clears these errors and the dialog opens only after a close; failed saves overwrite them. Tried error, close, reopen as new and rename.
 {lab.ui}/hotstring_editor/script.js	1325	statement	clearSecErrors()	void 0	closeModal(sec-modal) already clears these errors and the dialog opens only after a close; failed saves overwrite them. Tried error, close, reopen as new and rename.
-{lab.ui}/hotstring_editor/script.js	1392	condition	raw == null	false	parsePrio: parseInt of the replacement text (null, undefined, mutated or empty) is NaN, which returns null as the guard does. Tried empty, blank, text and missing priorities.
-{lab.ui}/hotstring_editor/script.js	1392	string	''	'mutated'	parsePrio: parseInt of the replacement text (null, undefined, mutated or empty) is NaN, which returns null as the guard does. Tried empty, blank, text and missing priorities.
 {lab.ui}/hotstring_editor/script.js	1393	condition	s === ''	false	parsePrio: parseInt of the replacement text (null, undefined, mutated or empty) is NaN, which returns null as the guard does. Tried empty, blank, text and missing priorities.
 {lab.ui}/hotstring_editor/script.js	1393	string	''	'mutated'	parsePrio: parseInt of the replacement text (null, undefined, mutated or empty) is NaN, which returns null as the guard does. Tried empty, blank, text and missing priorities.
 {lab.ui}/hotstring_editor/script.js	1458	string	''	'mutated'	Picker values are empty, w:… or a:…, never mutated, and the empty option always exists.
@@ -95,11 +62,8 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/script.js	1646	string	''	'mutated'	The list is hidden once the selection is cleared and is rebuilt before it shows again.
 {lab.ui}/hotstring_editor/script.js	1818	statement	updateHints()	void 0	Every writer of TRIGGER_CHAR (initData, updateData, updatePreferences) already calls updateHints.
 {lab.ui}/hotstring_editor/script.js	1819	statement	checkPh()	void 0	setEditorContent, called just before, already ran checkPh and nothing changes the field in between.
-{lab.ui}/hotstring_editor/script.js	1864	condition	pe	true	#e-prio is part of index.html, so the element always exists.
 {lab.ui}/hotstring_editor/script.js	1935	condition	disabled	true	_t returns null for the missing key reason.null, and textContent = null empties the hidden note like an empty string.
 {lab.ui}/hotstring_editor/script.js	2009	statement	updateCbDescs()	void 0	every description it writes is already current: desc-auto follows the magic key through updateHints whenever the host changes it, each box rewrites its own description, and refreshTemplateState rewrites desc-template; tried a host key change with the form open, then the template box
-{lab.ui}/hotstring_editor/script.js	2128	condition	entry.reason	true	Every partial or unavailable item of the registry has a reason (checked over variables; filters only when pending, which sets one).
-{lab.ui}/hotstring_editor/script.js	2128	string	''	'mutated'	Every partial or unavailable item of the registry has a reason (checked over variables; filters only when pending, which sets one).
 {lab.ui}/hotstring_editor/script.js	2229	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true	While e-trig holds the focus no other element can fire focusout; otherwise the flag is already false and setting false is a no-op.
 {lab.ui}/hotstring_editor/script.js	2229	logic	&&	||	While e-trig holds the focus no other element can fire focusout; otherwise the flag is already false and setting false is a no-op.
 {lab.ui}/hotstring_editor/script.js	2363	string	'Enter'	''	Any Enter in the section id is already prevented by the dialog handler, which also saves; preventing twice changes nothing.
@@ -124,30 +88,18 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/script.js	2607	comparison	>	>=	Outside the guarded case childNodes[offset] or [offset-1] is undefined (text node, offset 0 or length), so next/prev stays empty. Tried arrows at both ends of texts and of the field.
 {lab.ui}/hotstring_editor/script.js	2612	statement	nr.collapse(true)	void 0	A new DOM range sits at (document, 0): setting its start after or before a chip of the body moves the end with it, so it is already collapsed (DOM Range; the small test tree does not model this).
 {lab.ui}/hotstring_editor/script.js	2659	statement	sel.removeAllRanges()	void 0	getRangeAt returns the live range of the selection; removing and adding it back changes nothing.; holds where getRangeAt returns the live range of the selection (Chromium, WebView2, recent WebKit); on an engine that returns a copy the caret could stay before the paste: to try on the oldest supported WebKit
-{lab.ui}/hotstring_editor/script.js	2673	condition	!pe	false	#e-prio is part of index.html, so the element always exists.
 {lab.ui}/hotstring_template.js	48	number	1e21	1e+21	1e+21 is the same number as 1e21; tried {calc:10^21}
 {lab.ui}/hotstring_template.js	114	boolean	true	false	COMPLEX is only compared by identity (failure === COMPLEX), its property is never read
 {lab.ui}/hotstring_template.js	134	comparison	<	<=	at first === last, list[last] is past the end or first is already there; isWhitespace(undefined) is false; tried empty and all-blank values
 {lab.ui}/hotstring_template.js	135	comparison	>	>=	an all-blank text ends with last below first and slice still gives the empty string; otherwise the scan stops at a non-blank before reaching first
 {lab.ui}/hotstring_template.js	156	comparison	<	<=	the extra turn reads undefined, which equals no separator, and pushes nothing
-{lab.ui}/hotstring_template.js	160	comparison	<	<=	split is private and no caller passes limit, so the comparison after limit === undefined is never evaluated
-{lab.ui}/hotstring_template.js	160	comparison	<	>=	split is private and no caller passes limit, so the comparison after limit === undefined is never evaluated
-{lab.ui}/hotstring_template.js	160	arithmetic	-	+	split is private and no caller passes limit, so the comparison after limit === undefined is never evaluated
-{lab.ui}/hotstring_template.js	160	number	1	2	split is private and no caller passes limit, so the comparison after limit === undefined is never evaluated
 {lab.ui}/hotstring_template.js	175	comparison	<	<=	the extra turn reads undefined; no searched set contains the text "undefined"
 {lab.ui}/hotstring_template.js	181	number	1	2	every caller only tests the sign (>= 0 or < 0), -2 reads as -1
 {lab.ui}/hotstring_template.js	237	comparison	<	<=	the digit pattern does not match the undefined past the end
-{lab.ui}/hotstring_template.js	282	condition	list[index + 1] === undefined	false	escapeNode(undefined) is null too, and list[index-1] / index+2 change nothing: a class needs a ] after the escape, so tried [\ and [\d at the end both refuse
-{lab.ui}/hotstring_template.js	282	arithmetic	+	-	escapeNode(undefined) is null too, and list[index-1] / index+2 change nothing: a class needs a ] after the escape, so tried [\ and [\d at the end both refuse
-{lab.ui}/hotstring_template.js	282	number	1	2	escapeNode(undefined) is null too, and list[index-1] / index+2 change nothing: a class needs a ] after the escape, so tried [\ and [\d at the end both refuse
 {lab.ui}/hotstring_template.js	293	number	1	2	differs only when nothing follows the upper bound, and then the class has no ] and is refused either way; tried [a-z and [a-
-{lab.ui}/hotstring_template.js	296	condition	list[index + 2] === undefined	false	escapeNode(undefined) is null and index-2 is always defined; a range ending the pattern is refused for lack of ]; D, W, S give a class node refused by t !== char anyway
-{lab.ui}/hotstring_template.js	296	arithmetic	+	-	escapeNode(undefined) is null and index-2 is always defined; a range ending the pattern is refused for lack of ]; D, W, S give a class node refused by t !== char anyway
-{lab.ui}/hotstring_template.js	296	number	2	3	escapeNode(undefined) is null and index-2 is always defined; a range ending the pattern is refused for lack of ]; D, W, S give a class node refused by t !== char anyway
 {lab.ui}/hotstring_template.js	296	boolean	true	false	escapeNode(undefined) is null and index-2 is always defined; a range ending the pattern is refused for lack of ]; D, W, S give a class node refused by t !== char anyway
 {lab.ui}/hotstring_template.js	322	condition	list[index] === '?'	false	without the early return, ? is read as the first atom of the group, which refuses it; tried (?:a)
 {lab.ui}/hotstring_template.js	322	string	'?'	''	without the early return, ? is read as the first atom of the group, which refuses it; tried (?:a)
-{lab.ui}/hotstring_template.js	340	condition	list[index] === undefined	false	escapeNode(undefined, false) answers null as well; tried a trailing backslash
 {lab.ui}/hotstring_template.js	341	condition	!node	false	a null node is returned as null either way, the moved index is discarded with the failed pattern
 {lab.ui}/hotstring_template.js	369	condition	after === '?' || after === '+' || after === '*'	false	the next atom read is that same ?, + or *, which parseAtom refuses; tried a*?, a++, a?*
 {lab.ui}/hotstring_template.js	369	string	'?'	''	the next atom read is that same ?, + or *, which parseAtom refuses; tried a*?, a++, a?*
@@ -173,11 +125,8 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_template.js	805	comparison	>=	>	startsOffset makes text[0] a sign, so a comma is never at index 0
 {lab.ui}/hotstring_template.js	805	number	0	1	startsOffset makes text[0] a sign, so a comma is never at index 0
 {lab.ui}/hotstring_template.js	853	string	'/'	''	a leading slash still gives an empty first segment, refused with the same reason and position
-{lab.ui}/hotstring_template.js	892	condition	options.length < 1	false	split returns at least one piece, the branch is unreachable
-{lab.ui}/hotstring_template.js	892	statement	fail('bad_argument', pos)	void 0	split returns at least one piece, the branch is unreachable
 {lab.ui}/hotstring_template.js	901	comparison	>=	>	a colon at 0 means an empty filter name, refused before this line: the registry has no filter with an empty id
 {lab.ui}/hotstring_template.js	901	number	0	1	a colon at 0 means an empty filter name, refused before this line: the registry has no filter with an empty id
-{lab.ui}/hotstring_template.js	937	condition	kind === 'name'	true	name is the only filter argument kind left after the other branches (all registry kinds listed)
 {lab.ui}/hotstring_template.js	951	condition	limit >= 0	true	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
 {lab.ui}/hotstring_template.js	951	comparison	>=	>	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
 {lab.ui}/hotstring_template.js	951	number	0	1	a colon or pipe at 0 is refused as empty_tag above; with limit -1, body[-1] is no separator and rest is unused
@@ -233,7 +182,6 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_template_text.js	441	comparison	<	<=	the extra turn pushes undefined, which join writes as nothing
 {lab.ui}/hotstring_template_text.js	450	string	''	'mutated'	neither "" nor "mutated" is between "0" and "9"
 {lab.ui}/hotstring_trigger_conflicts.js	42	string	/\p{M}/gu	/(?!)/	a combining mark never lowers to a-z or 0-9, so the next replace removes it anyway (checked over every code point)
-{lab.ui}/hotstring_trigger_conflicts.js	59	string	''	'mutated'	chars is only given non-empty triggers (hasTrigger guards every entry)
 {lab.ui}/hotstring_trigger_conflicts.js	136	condition	!typedText.includes(foldTyped(other.trigger, caseSensitive))	false	a shortcut: a trigger that ends a typed prefix, folded per code point, is always part of the typed text folded the same way
 {lab.ui}/hotstring_trigger_conflicts.js	147	comparison	>	>=	at k = 1 the prefix before the end character is empty, which no trigger ends
 {lab.ui}/hotstring_template_text.js	59	condition	isUpper(character)	true	A character that is not upper case lowers to itself, and the fold map was already asked for it, so the lookup stays undefined. Tried accented, Æ, Ω, ẞ, Þ inputs.
@@ -295,28 +243,20 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_template_transform.js	52	number	0	1	endOfTag answers -1 or at least 1, never below 1. Tried {abc.
 {lab.ui}/hotstring_template_transform.js	82	number	1	2	Only placeholder < 0 is tested; -2 passes like -1. Tried select null.
 {lab.ui}/hotstring_trigger_conflicts.js	42	string	/\p{M}/gu	/(?!)/	The next step drops everything but a-z and 0-9, combining marks included. Tried e + U+0301, U+0300 and straße.
-{lab.ui}/hotstring_trigger_conflicts.js	59	string	''	'mutated'	Every caller of chars passes a non-empty trigger (hasTrigger), so the fallback never runs. Tried entries with empty, missing and numeric triggers.
 {lab.ui}/hotstrings_config_window/script.js	17	number	750	751	the initial state is replaced by setData before any category exists, so bindDelay never reads this 750
 {lab.ui}/hotstrings_config_window/script.js	29	string	''	'mutated'	filler of a missing ext_id in a fold identity; differs only for an extension id spelled exactly like the filler
 {lab.ui}/hotstrings_config_window/script.js	29	string	''	'mutated'	filler of a missing personal_path in a fold identity; a personal file path is never the bare filler word
 {lab.ui}/hotstrings_config_window/script.js	50	boolean	true	false	INHERITED is compared by identity only; its property is never read
 {lab.ui}/hotstrings_config_window/script.js	57	string	'NaN'	''	a numeric entry shows its range message whatever the refusal reason ('' is empty, 'NaN' is wrong_type): tried badInput on delay and priority
-{lab.ui}/hotstrings_config_window/script.js	58	condition	override	true	every caller of checkedField passes override = true
 {lab.ui}/hotstrings_config_window/script.js	67	string	'.'	''	the delay and priority entries are typed integers (INTEGER_TEXT refuses a comma), so no admitted text holds one: tried '1,5'
 {lab.ui}/hotstrings_config_window/script.js	82	number	0	1	field ids only need to be unique; the counter start is not observable behavior
-{lab.ui}/hotstrings_config_window/script.js	105	condition	!reset	false	guard: every field of both templates has a reset button
 {lab.ui}/hotstrings_config_window/script.js	141	statement	renderGroupSelector()	void 0	group options show the host labels, never a translated string; setData already drew them
-{lab.ui}/hotstrings_config_window/script.js	163	condition	!sel	false	guard: #group-select is in the page
-{lab.ui}/hotstrings_config_window/script.js	176	condition	sel	true	guard: #group-select is in the page
-{lab.ui}/hotstrings_config_window/script.js	292	condition	!field	false	guard: every field named by the four selectors exists in both templates
 {lab.ui}/hotstrings_config_window/script.js	327	condition	sec	true	hotstrings_config.*.delay and *.*.delay are identical declarations: tried -5 and 12.5 at both levels
 {lab.ui}/hotstrings_config_window/script.js	327	condition	sec	false	hotstrings_config.*.delay and *.*.delay are identical declarations: tried -5 and 12.5 at both levels
-{lab.ui}/hotstrings_config_window/script.js	358	condition	!field	false	guard: every priority field exists in both templates
 {lab.ui}/hotstrings_config_window/script.js	365	string	''	'mutated'	a number input sanitizes non-numeric text to '' (browser and test DOM)
 {lab.ui}/hotstrings_config_window/script.js	383	condition	sec	true	hotstrings_config.*.priority and *.*.priority are identical declarations: tried 101 and -1 at both levels
 {lab.ui}/hotstrings_config_window/script.js	383	condition	sec	false	hotstrings_config.*.priority and *.*.priority are identical declarations: tried 101 and -1 at both levels
 {lab.ui}/hotstrings_config_window/script.js	421	string	''	'mutated'	the compared color is a non-empty hex (or the result is unused), which neither filler equals
-{lab.ui}/hotstrings_config_window/script.js	463	condition	!field	false	guard: every tooltip field exists in both templates
 {lab.ui}/hotstring_editor/places.js	110	sign	-		with no place yet every loop from at = 1 or -1 finds nothing, and the first visit sets at = 0
 {lab.ui}/hotstring_editor/places.js	110	number	1	2	with no place yet at = -2 behaves as -1: slice of an empty list, loops find nothing
 {lab.ui}/hotstring_editor/places.js	116	number	1	2	find() only tests ei < 0; -2 and -1 give the same null
@@ -324,14 +264,9 @@ file	line	operator	original	replacement	reason
 {lab.ui}/hotstring_editor/places.js	134	comparison	<	<=	next(1) is -1 or at + 1 >= 1 (places empty when at = -1), so it is never 0
 {lab.ui}/hotstring_editor/places.js	134	number	0	1	next(1) is -1 or >= 1, so < 0 and < 1 agree
 {lab.ui}/hotstring_editor/places.js	186	statement	refresh()	void 0	render() in go() already called PLACES.refresh() with the new position
-{lab.ui}/hotstring_editor/trigger_insight.js	46	condition	suffix	true	options() has no caller that passes a suffix; an undefined or absent suffix reads as none
-{lab.ui}/hotstring_editor/trigger_insight.js	46	condition	suffix	false	options() has no caller that passes a suffix; an undefined or absent suffix reads as none
-{lab.ui}/hotstring_editor/trigger_insight.js	69	condition	row	true	every entry given to sectionOf comes from rows(), so it is always found
-{lab.ui}/hotstring_editor/trigger_insight.js	69	string	''	'mutated'	every entry given to sectionOf comes from rows(), so the fallback is never used
 {lab.ui}/hotstring_editor/trigger_insight.js	164	comparison	>	>=	with no lost row the button is hidden and refresh() in render() resets conflictsOnly to false
 {lab.ui}/hotstring_editor/template_tools.js	31	logic	||	&&	getSelection() gives an object; without a range focusNode is null and contains(null) returns anyway
 {lab.ui}/hotstring_editor/template_tools.js	39	condition	!tplTransformCache	true	create() only closes over the engine and the model; a new instance answers the same
-{lab.ui}/hotstring_editor/template_tools.js	108	condition	resultsFormCache	true	the results form calls changed() only after create() returned, so the cache is always set
 {lab.ui}/hotstring_editor/clipboard_prefill.js	105	logic	||	&&	every assignment of edEntry is followed by reset(), which clears waiting, so asked is null or edEntry; a null edEntry leaves the modal closed
 {lab.ui}/hotstring_editor/clipboard_prefill.js	110	boolean	false	true	the field is compared with empty only; the spelling flag never turns content into an empty string
 {lab.ui}/hotstring_editor/list_keys.js	95	arithmetic	-	+	focusAt clamps the last row to the list length

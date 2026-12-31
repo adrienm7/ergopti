@@ -125,6 +125,17 @@ function absent(fixture) {
 	});
 }
 
+/** A bare repository named after the scope has neither a branch nor a commit to show. */
+function bareNeighbour(fixture) {
+	const bare = path.join(fixture.parent, 'store_fix_ahk');
+	fixture.git('clone', '-q', '--bare', fixture.root, bare);
+	const checkout = path.join(fixture.parent, 'checkout');
+	fixture.git('-C', bare, 'worktree', 'add', '-q', '-b', 'topic/x', checkout);
+	const asked = Workflow.run(['preflight', '--scope', 'ahk', '--root', checkout]);
+	assert.equal(asked.reason, 'another_scope_worktree_is_active');
+	assert.deepEqual(asked.competing, [{ path: bare, branch: null, head: null }]);
+}
+
 /** Folder names that claim the Hammerspoon scope, and names that only look like it. */
 function competing(fixture) {
 	const state = () => run(fixture, 'preflight', '--scope', 'hs').state;
@@ -429,6 +440,7 @@ listing();
 branches();
 for (const scenario of [
 	absent,
+	bareNeighbour,
 	competing,
 	canonical,
 	casing,

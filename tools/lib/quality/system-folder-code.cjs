@@ -218,7 +218,7 @@ function lineAt(code, offset) {
 
 /**
  * What a system-folder file holds that skill shared-first keeps out of it.
- * @param {string} rel Repository-relative path.
+ * @param {string} rel Repository-relative path of a file systemOf() names.
  * @param {string} text Its content.
  * @returns {{lists: string[][], constants: {name: string, value: string}[], texts: string[], regexes: string[]}}
  */
@@ -233,7 +233,7 @@ function findings(rel, text) {
 	const lists = [...code.matchAll(readers.list)]
 		.filter(kept)
 		.map((match) => [...match[1].matchAll(readers.string)].map(([literal]) => unquote(literal)));
-	const constants = [...code.matchAll(CONSTANTS[family] ?? /$^/g)]
+	const constants = [...code.matchAll(CONSTANTS[family])]
 		.filter(kept)
 		.map((match) => ({ name: match[1], value: match[2].replace(/[fFL]$/, '') }));
 	const texts = layers

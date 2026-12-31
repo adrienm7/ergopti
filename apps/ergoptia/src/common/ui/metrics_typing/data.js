@@ -57,8 +57,6 @@ function lowercase_metric_key(key, tab_name) {
 		lowered_index += width;
 		return result;
 	});
-	if (lowered_index !== lowered_chars.length)
-		throw new Error('Metric lowercase mapping lost Unicode scalar alignment');
 	return projected.join('');
 }
 
@@ -270,7 +268,7 @@ function update_manifest_scope() {
 	});
 
 	const previous_selection = new Set(app_state.selected_apps);
-	const previous_mode = app_state.app_selection_mode || APP_SELECTION_MODE.UNINITIALIZED;
+	const previous_mode = app_state.app_selection_mode;
 
 	app_state.available_apps = Array.from(app_set).sort((a, b) => a.localeCompare(b));
 
@@ -327,10 +325,6 @@ function process_manifest() {
 	if (!app_state.did_apply_initial_reset) {
 		app_state.did_apply_initial_reset = true;
 		ensure_live_refresh();
-		if (app_state.app_selection_mode === APP_SELECTION_MODE.UNINITIALIZED) {
-			app_state.selected_apps = new Set(app_state.available_apps);
-			app_state.app_selection_mode = APP_SELECTION_MODE.ALL;
-		}
 		update_app_btn_text();
 		compute_manifest_metrics();
 		request_range_data();
@@ -465,7 +459,6 @@ function compute_manifest_metrics() {
 						app_state.hourly_series[hour].es += hour_data.es || 0;
 						// Merge bucketed manual-error counts so the hourly precision
 						// chart honours the same UI threshold as the daily view.
-						app_state.hourly_series[hour].e_buckets = app_state.hourly_series[hour].e_buckets || {};
 						const src_eb = hour_data.e_buckets || {};
 						Object.keys(src_eb).forEach((k) => {
 							app_state.hourly_series[hour].e_buckets[k] =
@@ -1300,7 +1293,7 @@ function render_sfb_kpi() {
 	Object.entries(bg_dict).forEach(([k, item]) => {
 		const chars = key_chars(k);
 		if (chars.length !== 2) return;
-		const count = item.count || 0;
+		const count = item.count;
 		bigram_total += count;
 
 		const kc_a = char_to_kc[chars[0].toLowerCase()];
@@ -1309,10 +1302,8 @@ function render_sfb_kpi() {
 
 		const col_a = SFB_COLUMNS[kc_a];
 		const col_b = SFB_COLUMNS[kc_b];
-		// Keys not assigned to a column (modifier-only or unmapped) are ignored
+		// Keys not assigned to a column (thumb, modifier-only or unmapped) are ignored
 		if (!col_a || !col_b) return;
-		// Thumb keys never produce SFBs — they produce space/modifiers, not content chars
-		if (col_a.includes('thumb') || col_b.includes('thumb')) return;
 		// SFB only when both chars share the same finger column
 		if (col_a !== col_b) return;
 
@@ -1345,12 +1336,9 @@ function render_sfb_kpi() {
 		const strings = window._i18n_strings || {};
 		const left = strings['ui_typing.finger.hand_l'];
 		const right = strings['ui_typing.finger.hand_r'];
-		const otherKey = col_a.startsWith('l_')
-			? `r_${col_a.slice(2)}`
-			: col_a.startsWith('r_')
-				? `l_${col_a.slice(2)}`
-				: null;
-		const other = otherKey && _finger_label(otherKey);
+		const other = _finger_label(
+			col_a.startsWith('l_') ? `r_${col_a.slice(2)}` : `l_${col_a.slice(2)}`
+		);
 		let hand = '—';
 		if (
 			typeof left === 'string' &&
@@ -1405,7 +1393,7 @@ function render_sfb_kpi() {
 	Object.entries(hs_bg).forEach(([k, item]) => {
 		const chars = key_chars(k);
 		if (chars.length !== 2) return;
-		const count = item.count || 0;
+		const count = item.count;
 		bg_hs_total += count;
 		const kc_a = char_to_kc[chars[0].toLowerCase()];
 		const kc_b = char_to_kc[chars[1].toLowerCase()];
@@ -1413,7 +1401,6 @@ function render_sfb_kpi() {
 		const col_a2 = SFB_COLUMNS[kc_a];
 		const col_b2 = SFB_COLUMNS[kc_b];
 		if (!col_a2 || !col_b2) return;
-		if (col_a2.includes('thumb') || col_b2.includes('thumb')) return;
 		if (col_a2 !== col_b2) return;
 		if (!_sfb_include_same_key && kc_a === kc_b) return;
 		sfb_avoided_hs += count;
@@ -1466,14 +1453,14 @@ function render_sfb_kpi() {
  */
 function _render_sfb_heatmap_with_toggle() {
 	if (typeof render_sfb_heatmap !== 'function') return;
-	const full = _sfb_heatmap_full || { sfb_by_kc: {}, sfb_pairs_by_kc: {} };
+	const full = _sfb_heatmap_full;
 	if (_sfb_heatmap_include_same_key) {
 		render_sfb_heatmap(full.sfb_by_kc, full.sfb_pairs_by_kc, app_state.data.kc || {});
 		return;
 	}
 	// Subtract each same-key pair once from the full per-key totals.
 	const adjusted = {};
-	const same = (_sfb_heatmap_same_only && _sfb_heatmap_same_only.sfb_by_kc) || {};
+	const same = _sfb_heatmap_same_only.sfb_by_kc;
 	Object.entries(full.sfb_by_kc).forEach(([kc_str, n]) => {
 		const dup = same[kc_str] || 0;
 		const v = n - dup;
@@ -1676,7 +1663,6 @@ function render_distance_kpi() {
 		const pos = KEY_POSITIONS[kc_str];
 		if (!finger || !pos) return;
 		const home = FINGER_HOME[finger];
-		if (!home) return;
 		const total = item.count || 0;
 		if (total === 0) return;
 
@@ -1960,14 +1946,14 @@ function _classify_bigram_ergo(kc_a, kc_b) {
 	const ra = FINGER_RANK[fa.split('_')[1]];
 	const rb = FINGER_RANK[fb.split('_')[1]];
 	if (ra < rb) out.roll_in = true;
-	else if (ra > rb) out.roll_out = true;
+	else out.roll_out = true;
 
 	// LSB : at least one of the keys is laterally extended from its finger's
 	// home column. We look at column distance from the finger's home (x).
 	const home_a = FINGER_HOME[fa];
 	const home_b = FINGER_HOME[fb];
-	const ext_a = home_a ? Math.abs(pa.x - home_a.x) : 0;
-	const ext_b = home_b ? Math.abs(pb.x - home_b.x) : 0;
+	const ext_a = Math.abs(pa.x - home_a.x);
+	const ext_b = Math.abs(pb.x - home_b.x);
 	if (ext_a >= 1.5 || ext_b >= 1.5) out.lsb = true;
 
 	// Scissor : row delta ≥ 1.5 (= crossing two rows) and the lower-row finger
@@ -2598,7 +2584,7 @@ function render_lexical_kpi() {
 	const bars_html = [];
 	for (let l = 2; l <= 15; l++) {
 		const n = length_buckets[l] || 0;
-		const pct = max_count > 0 ? (n / max_count) * 100 : 0;
+		const pct = (n / max_count) * 100;
 		const label = l === 15 ? '15+' : String(l);
 		bars_html.push(
 			`<tr>` +
@@ -2725,7 +2711,7 @@ function render_rhythm_kpi() {
 	const bars = order
 		.map((k) => {
 			const n = length_buckets[k] || 0;
-			const pct = max_bucket > 0 ? (n / max_bucket) * 100 : 0;
+			const pct = (n / max_bucket) * 100;
 			const label = `${k === '500+' ? '> 500' : `≤ ${k}`} ${escape_html(_t('ui_typing.col_chars'))}`;
 			return (
 				`<tr>` +
@@ -3078,9 +3064,7 @@ function render_apps_kpi() {
 	const top_vol = _apps_data.slice().sort((a, b) => b.chars - a.chars)[0];
 	set_html(
 		'apps_top_volume',
-		top_vol
-			? `${escape_html(top_vol.name)} (${format_number(top_vol.chars)} ${escape_html(_t('ui_typing.col_chars'))})`
-			: '—'
+		`${escape_html(top_vol.name)} (${format_number(top_vol.chars)} ${escape_html(_t('ui_typing.col_chars'))})`
 	);
 
 	// Build symmetric app-pair affinity: both directions of switching count.
@@ -3117,7 +3101,6 @@ function render_apps_kpi() {
 
 	// Modifier with the highest mean hold — only consider entries with ≥ 5
 	// samples to avoid crowning a single 800 ms outlier.
-	const KC_LABELS_LOCAL = (typeof KEYCODE_NAMES === 'object' && KEYCODE_NAMES) || {};
 	let top_mod = null,
 		top_mean = 0;
 	Object.entries(kc_hold_total).forEach(([kc_str, h]) => {
@@ -3129,7 +3112,7 @@ function render_apps_kpi() {
 		}
 	});
 	if (top_mod) {
-		const label = KC_LABELS_LOCAL[top_mod.kc] || `kc${top_mod.kc}`;
+		const label = KEYCODE_NAMES[top_mod.kc] || `kc${top_mod.kc}`;
 		set_html(
 			'apps_top_mod_hold',
 			`${escape_html(label)} <span style="color:var(--text-muted);font-weight:400;">${Math.round(top_mod.mean)} ms (max ${top_mod.m})</span>`
@@ -3164,7 +3147,7 @@ function render_apps_table() {
 	const max_chars = Math.max(...sorted.map((d) => d.chars));
 	const rows = sorted
 		.map((d) => {
-			const bar_pct = max_chars > 0 ? Math.round((d.chars / max_chars) * 100) : 0;
+			const bar_pct = Math.round((d.chars / max_chars) * 100);
 			return (
 				`<tr>` +
 				`<td>${escape_html(d.name)}</td>` +
@@ -3349,7 +3332,7 @@ function render_wellness_kpi() {
 	const max_load = Math.max(...FINGER_ORDER.map((f) => finger_load[f] || 0));
 	const rows = FINGER_ORDER.map((f) => {
 		const n = finger_load[f] || 0;
-		const pct = total_strokes > 0 ? (n / total_strokes) * 100 : 0;
+		const pct = (n / total_strokes) * 100;
 		const bar_pct = max_load > 0 ? (n / max_load) * 100 : 0;
 		const label = finger_bare_name(f);
 		const hand_color = finger_hand(f) === 'left' ? 'var(--subject-mark)' : 'var(--subject-second)';
@@ -3741,8 +3724,6 @@ function receive_range_data(payload, request_id = null) {
 		throw new TypeError('Invalid partial today table metadata.');
 	if ((has_day || kinds.length) && (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)))
 		throw new TypeError('Invalid today snapshot date.');
-	if (kinds.length && !has_day)
-		throw new TypeError('Partial today data requires its captured date.');
 	const partial_types = [...new Set(kinds)];
 	const serial = Number.isSafeInteger(payload?.historical_serial)
 		? payload.historical_serial
@@ -3752,9 +3733,7 @@ function receive_range_data(payload, request_id = null) {
 		payload?.historical_reused === true &&
 		(serial === null || serial !== app_state.historical_serial || !app_state.historical_cache);
 	const usable = Boolean(payload) && !reuse_refused;
-	if (request_id !== null && !complete_range_request(request_id, usable ? 'ok' : 'failed')) {
-		return false;
-	}
+	if (request_id !== null) complete_range_request(request_id, usable ? 'ok' : 'failed');
 	if (reuse_refused) {
 		app_state.historical_serial = null;
 		console.error('receive_range_data: the host reused a history this page does not hold.');

@@ -41,13 +41,6 @@ nothing: no kill of this lot rests on it.
   already closed it, the retry closed a session without its times and raised an error. It now
   leaves the session alone. Windows only: nothing interrupts the Lua of the other two systems there.
 
-## Seen, not changed
-
-- `network.ahk` (its header and the note on its constants) and `network_transitions.lua` still say that
-  Windows looks a name up; no Windows code reads `KLNetConst.NCSI_HOST`.
-- `removeDeadSessions` (`tools/test/lib/wine-host.cjs`) stops with EACCES when an interrupted run left a
-  folder a test had closed for writing; every later run fails until the folder is removed by hand.
-
 ## To try on a real machine
 
 Nothing here ran on a real Windows. Worth one try each: lock and unlock, then sleep and wake, and

@@ -183,7 +183,7 @@ function countWords(sentences) {
 
 const PER_BILLION = 1e9;
 const score = (probability) => Math.round(10 * Math.log10(probability * PER_BILLION));
-const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+const byScore = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);
 
 /**
  * The most frequent spelling of a word inside a sentence, for the words nearly

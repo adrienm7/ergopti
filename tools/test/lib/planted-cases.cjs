@@ -6,6 +6,8 @@
  * DESCRIPTION:
  * The frame of a test that runs a script on planted files: one temporary folder
  * for the whole run, cases that all run even after a failure, and one report.
+ * ERGOPTI_PLANTED_FAIL_FAST=1 ends the run at the first failure instead: a
+ * mutation run asks only whether one case fails.
  * ==============================================================================
  */
 
@@ -36,7 +38,7 @@ function openCases(label) {
 	const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'planted-')));
 	const failures = [];
 	let planted = 0;
-	return {
+	const cases = {
 		/**
 		 * Records one failed case without stopping the others.
 		 * @param {string} name What a developer sees when it fails.
@@ -47,6 +49,10 @@ function openCases(label) {
 				fn();
 			} catch (error) {
 				failures.push(`${name}: ${error.message}`);
+				if (process.env.ERGOPTI_PLANTED_FAIL_FAST === '1') {
+					cases.finish();
+					process.exit(1);
+				}
 			}
 		},
 		/**
@@ -78,6 +84,7 @@ function openCases(label) {
 			process.exitCode = 1;
 		}
 	};
+	return cases;
 }
 
 module.exports = { openCases, posixOnly };

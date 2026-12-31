@@ -7,13 +7,6 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { cleanTranscript } = require('./swift_xctest_evidence.cjs');
-// Self-contained (fixtures copy this reader alone): Node's path stat on Windows
-// 11 leaves st_dev at 0 while the handle stat names the volume, so there the
-// named identity rests on the file index; elsewhere devices compare exactly.
-// Windows may give no volume for a file named by its path: 0 then matches any.
-function sameNamedDevice(named, acquired, platform = process.platform) {
-	return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);
-}
 const { parseClosedJson } = require('../lib/closed-json.cjs');
 const { readBoundedRegular } = require('./native_pac_source_evidence.cjs');
 const SUITE = 'KarabinerLeaseWorkerTests';
@@ -143,7 +136,10 @@ function context(candidate, runID, attempt, architecture) {
 	return { candidate, run_id: runID, run_attempt: attempt, architecture };
 }
 
-/** Hashes exact regular compiler input bytes without following links or unbounded reads. */
+/**
+ * Hashes exact regular compiler input bytes without following links or unbounded reads.
+ * Only a Mac gets here (sourceReceipt), so a named path always has its volume.
+ */
 function inputHash(file) {
 	const fd = fs.openSync(
 		file,
@@ -155,7 +151,7 @@ function inputHash(file) {
 		if (
 			!before.isFile() ||
 			before.size > 1048576 ||
-			!sameNamedDevice(named, before) ||
+			named.dev !== before.dev ||
 			before.ino !== named.ino
 		)
 			throw new Error('Lease silence compiler input refused.');
@@ -172,7 +168,7 @@ function inputHash(file) {
 			length !== before.size ||
 			after.size !== before.size ||
 			after.mtimeMs !== before.mtimeMs ||
-			!sameNamedDevice(final, after) ||
+			final.dev !== after.dev ||
 			after.ino !== final.ino
 		)
 			throw new Error('Lease silence compiler input changed.');

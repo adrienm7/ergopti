@@ -915,8 +915,8 @@ var LayoutComposer = (function () {
 		const edgesStored = Boolean(rows && rows.edges === true);
 		const levelsOf = (codes) =>
 			codes.map((code) => ({
-				plain: cells[code] ? cells[code].base : null,
-				shift: cells[code] ? cells[code].shift : null
+				plain: cells[code].base,
+				shift: cells[code].shift
 			}));
 		const complete = (codes) => codes.every((code) => hasOwn(cells, code));
 		if (!complete(ROW_DIGIT_CODES) || !complete(ROW_EDGE_CODES))

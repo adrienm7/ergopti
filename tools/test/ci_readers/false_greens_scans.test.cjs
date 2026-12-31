@@ -312,7 +312,6 @@ test('a guard that fails, comes late or is about something else is honest', () =
 	assert.deepEqual(after('a()', 'b()', 'c()', 'if not data then return end'), [
 		'5: if not data then return end'
 	]);
-	assert.deepEqual(after('if not data then', 'a()', 'b()', 'c()', 'return', 'end'), []);
 	// The first guard decides.
 	assert.deepEqual(
 		after('if not data then error("a") end', '', '', 'if not data then return end'),
@@ -327,4 +326,38 @@ test('a guard that fails, comes late or is about something else is honest', () =
 		[]
 	);
 	assert.deepEqual(skipsLua('local data = load_corpus()'), []);
+});
+
+test('what a guard does is read in its own block, however long, and not after it', () => {
+	const lua = (...lines) => skipsLua('local data = load_corpus()', ...lines);
+	const ahk = (...lines) => skipsAhk('Data := Corpus()', ...lines);
+	assert.deepEqual(lua('if not data then return end', 'assert_eq(data.a, 1)'), [
+		'2: if not data then return end'
+	]);
+	assert.deepEqual(lua('if not data then', 'a()', 'b()', 'c()', 'return', 'end'), [
+		'2: if not data then'
+	]);
+	assert.deepEqual(lua('if not data then', '-- error("a")', 'return "assert(x)"', 'end').length, 1);
+	assert.deepEqual(lua('if not data then x() end', 'return'), []);
+	assert.deepEqual(lua('', '', 'if x then y() end', 'if not data then return end'), [
+		'5: if not data then return end'
+	]);
+	for (const guard of [
+		['if !Data {', 'return', '}'],
+		['if !Data {', 'A()', 'B()', 'C()', 'return', '}'],
+		['if !Data { return }'],
+		['if !Data', '{', '	return', '}'],
+		['if !Data', '', '; why', '	return'],
+		['if !Data {', '; Assert(X)', 'return "Assert(X)"', '}']
+	])
+		assert.deepEqual(ahk(...guard, 'Assert(Data)'), [`2: ${guard[0]}`], guard.join('|'));
+	for (const guard of [
+		['if !Data {', 'X()', '}', 'return'],
+		['if !Data', '	X()', 'return'],
+		['if !Data', '	X := {a: 1}', 'return'],
+		['if !Data', '	for A in B {', '		C(A)', '	}', 'return'],
+		['if !Data {', 'X := 1', 'Assert(X)', 'return', '}'],
+		['if !Data']
+	])
+		assert.deepEqual(ahk(...guard), [], guard.join('|'));
 });

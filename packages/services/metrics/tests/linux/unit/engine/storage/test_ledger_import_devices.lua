@@ -209,6 +209,15 @@ helpers.describe("Rebuilding a caught-up device, continued", function()
 		helpers.assert_eq(#world.warnings, 2)
 	end)
 
+	it("records the sealed rows even when the rebuilt statistics end with a comment", function()
+		local world = World.new({ rebuild = function() return "SELECT 1; -- no row could be read", 1 end })
+		world.keys = "aaaa"
+		device(world, OTHER)
+		world.drain()
+		helpers.assert_eq(world.value(UNREAD), "aaaa")
+		helpers.assert_eq(world.value(PENDING), "0")
+	end)
+
 	it("reads sealed devices again only when this device holds other keys", function()
 		local world = World.new({ rebuild = function(id) return "SELECT 1;", id == OTHER and 1 or 0 end })
 		world.keys = "aaaa"
@@ -255,5 +264,15 @@ helpers.describe("The importer's own requirements", function()
 		helpers.assert_nil(ports.stat(dir .. "/absent"))
 		os.remove(path)
 		os.remove(dir)
+	end)
+
+	it("measures a ledger on a file system that dates nothing", function()
+		local real = require("luv")
+		local undated = setmetatable({ fs_stat = function() return { type = "file", size = 3, ino = 7 } end }, { __index = real })
+		package.loaded.luv = undated
+		local ok, stat = pcall(function() return Import.native_ports().stat("data.sql") end)
+		package.loaded.luv = real
+		assert(ok, stat)
+		helpers.assert_eq(stat, { size = 3, ino = 7, mtime = "" })
 	end)
 end)

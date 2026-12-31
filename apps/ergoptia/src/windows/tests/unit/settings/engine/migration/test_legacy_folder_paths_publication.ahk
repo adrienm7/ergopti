@@ -239,6 +239,16 @@ _LFU_KeptEntriesStayNamed() {
 }
 Test("legacy paths.toml: an entry that stayed keeps the name the file gives it", _LFU_KeptEntriesStayNamed)
 
+; The rule of the folder itself: emptied, it holds nothing the file could still name.
+_LFU_EmptiedFolderLeavesTheFile() {
+	Rule := Map("key", "K", "old", ["C:\old"], "new", "C:\new", "source", "C:\old")
+	for Reason, Count in Map("remove_failed", 1, "list_failed", 0, "rename_failed", 0) {
+		Report := Map("moved", [], "backed_up", [], "kept", [Map("from", "C:\OLD", "to", "C:\old", "reason", Reason)])
+		AssertEqual(Count, LegacyFolderSettleRewrites([Rule], Report).Length, Reason)
+	}
+}
+Test("legacy paths.toml: an emptied folder that could not be removed leaves the file", _LFU_EmptiedFolderLeavesTheFile)
+
 
 
 

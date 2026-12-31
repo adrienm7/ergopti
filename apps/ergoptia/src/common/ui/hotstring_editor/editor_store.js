@@ -109,7 +109,7 @@ var EDITOR_STORE = (function () {
 	/** @returns {Map<string, {json: string, entry: Object}>} The library by trigger. */
 	function library() {
 		const out = new Map();
-		((D && D.sections) || []).forEach((section) =>
+		D.sections.forEach((section) =>
 			(section.entries || []).forEach((entry) => {
 				const copy = plain(entry);
 				// Of two equal triggers the first one fires.

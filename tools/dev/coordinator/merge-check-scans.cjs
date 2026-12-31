@@ -198,8 +198,7 @@ const isWaiting = (record) =>
 
 /** The merged record as text: what the recorder writes, and the version the sides left. */
 function mergedText({ left, ...record }) {
-	const text = Recorder.recordText(record);
-	return left ? text.replace('{\n', `{\n\t"left": ${JSON.stringify(left)},\n`) : text;
+	return Recorder.recordText(record).replace('{\n', `{\n\t"left": ${JSON.stringify(left)},\n`);
 }
 
 /** The commit that wrote the version of the record the two sides left. */

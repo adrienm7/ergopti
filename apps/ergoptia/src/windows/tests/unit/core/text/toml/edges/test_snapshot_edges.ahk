@@ -62,3 +62,42 @@ _TSNE_EmptyNames() {
 	AssertEqual(Before + 1, _ConfigTomlSnapshotReads, "each read counts once")
 }
 Test("config snapshot: an empty name is a name of its own (snapshot-edges)", _TSNE_EmptyNames)
+
+; Windows takes « C:/A.TOML » and « c:\a.toml » for one file: a save under one name
+; may leave nothing kept under the other.
+_TSNE_Spellings() {
+	global ConfigurationFile, _ParseTomlCache, _ConfigTomlSnapshots, _TomlFileCache, _TomlFileSectionCounts
+	Saved := [ConfigurationFile, _ParseTomlCache, _ConfigTomlSnapshots, _TomlFileCache, _TomlFileSectionCounts]
+	Path := "C:\Edges\Snapshot.toml", Other := "c:/edges/SNAPSHOT.toml", Beside := "C:\Edges\Snapshot.toml.bak"
+	Kept() {
+		Text := ""
+		for Held in [_ParseTomlCache, _ConfigTomlSnapshots, _TomlFileCache, _TomlFileSectionCounts] {
+			for Name in Held
+				Text .= (Name == Path ? "path " : Name == Other ? "other " : "beside ")
+			Text .= "| "
+		}
+		return Text
+	}
+	Fill() {
+		_ParseTomlCache := Map(), _ConfigTomlSnapshots := Map(), _TomlFileCache := Map(), _TomlFileSectionCounts := Map()
+		for Name in [Path, Other, Beside] {
+			Cache := Map()
+			_ParseTomlCache[Name] := Cache, _ConfigTomlSnapshots[Name] := { Cache: Cache, Source: "a = 1", Document: Cache }
+			_TomlFileCache[Name] := "a = 1", _TomlFileSectionCounts[Name] := Map()
+		}
+	}
+	try {
+		ConfigurationFile := Path
+		Fill()
+		_TOML_InvalidateParseCache(Other)
+		AssertEqual("beside | path beside other | path beside other | path beside other | ", Kept(), "what was parsed of the file")
+		Fill()
+		_ParseTomlGroupConfig_InvalidatePath(Other)
+		AssertEqual("path beside other | path beside other | beside | beside | ", Kept(), "what was read of the file")
+		Fill(), Stale := _ConfigTomlSnapshots[Path].Document
+		AssertTrue(ConfigTomlSourceDocument("a = 1") == Stale, "a published snapshot is served")
+		_TOML_InvalidateParseCache(Other)
+		AssertFalse(ConfigTomlSourceDocument("a = 1") == Stale, "and no more after a save under another name")
+	} finally ConfigurationFile := Saved[1], _ParseTomlCache := Saved[2], _ConfigTomlSnapshots := Saved[3], _TomlFileCache := Saved[4], _TomlFileSectionCounts := Saved[5]
+}
+Test("config snapshot: a file is forgotten under every spelling of its path (snapshot-edges)", _TSNE_Spellings)

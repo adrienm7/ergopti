@@ -14,7 +14,14 @@
 
 const os = require('node:os');
 
-const FLAGS = ['--list', '--quick', '--check-equivalents', '--rejudge-unnamed', '--prove-kept'];
+const FLAGS = [
+	'--list',
+	'--quick',
+	'--check-equivalents',
+	'--rejudge-unnamed',
+	'--rejudge-survivors',
+	'--prove-kept'
+];
 
 /** Parses the command line. */
 function parseArguments(argv) {

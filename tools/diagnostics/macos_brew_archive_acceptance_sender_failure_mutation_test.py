@@ -211,6 +211,21 @@ class Observation(Temporary):
             self.notes(), ["Owned AppleEvent optional sender observation publication was refused."]
         )
 
+    def test_a_cancellation_is_never_an_optional_refusal(self):
+        cancelled = probe.OwnedProcessInterrupted("cancelled")
+        with (
+            mock.patch.object(probe, "appleevent_sender_identity_frame", side_effect=cancelled),
+            self.assertRaises(probe.OwnedProcessInterrupted) as caught,
+        ):
+            self.observe(diagnostic(sender()))
+        self.assertIs(caught.exception, cancelled)
+        self.assertEqual(self.records, [], "nothing is published after it")
+        self.children.evidence.record = mock.Mock(side_effect=cancelled)
+        with self.assertRaises(probe.OwnedProcessInterrupted) as caught:
+            self.observe()
+        self.assertIs(caught.exception, cancelled)
+        self.assertEqual(self.notes(), [])
+
     def test_an_impossible_receiver_identity_is_refused_even_without_evidence(self):
         self.receiver.pid = 0
         self.children = SimpleNamespace(groups={self.receiver: self.group})

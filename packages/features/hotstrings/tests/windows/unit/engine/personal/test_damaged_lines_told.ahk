@@ -98,6 +98,9 @@ _DLT_Lines() {
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r`n")), "a file of Windows")
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r")), "lines that end in a return")
 	AssertExact("3", Lines(Chr(0xFEFF) . _DLT_Text()), "a mark of the encoding")
+	Text(Source) => HotstringReadableSource.Read(Source).text
+	AssertExact(_DLT_Text(, ""), Text(StrReplace(_DLT_Text(), "`n", "`r`n")), "what reads ends its lines one way")
+	AssertExact(Chr(0xFEFF) . _DLT_Text(, ""), Text(Chr(0xFEFF) . _DLT_Text()), "the mark stays where it was")
 	AssertExact("4", Lines('[notes]`nlong = """one`ntwo"""`nbroken`n' . _DLT_Text(, "# a note")), "after a text on two lines")
 	AssertExact("2", Lines('[notes]`nlong = """never closed`n' . _DLT_Text(, "# a note")), "a text that never closes keeps the next lines")
 }
@@ -232,6 +235,47 @@ _DLT_Shipped(Folder) {
 	_DLT_Told(Body)
 }
 Test("damaged lines: a file the program ships is told to nobody (damaged-lines-told)", () => _TLCR_WithCatalogue(_DLT_Shipped))
+
+; A NUL ends a text for most functions of AutoHotkey: every hotstring after it used
+; to be lost, without a word.
+_DLT_Nul() {
+	None := Chr(0), Text := _DLT_Text(, _DLT_Row("secretword" . None))
+	Readable := HotstringReadableSource.Read(Text)
+	AssertExact("3", _HUI_Join(Readable.lines, ","))
+	AssertExact(_DLT_Text(, ""), Readable.text, "the others keep their place")
+	AssertExact(false, Readable.exact)
+	AssertExact("3,4", _HUI_Join(HotstringReadableSource.Read(_DLT_Text(, _DLT_Row("a" . None) . "`nbroken")).lines, ","), "beside a line TOML refuses")
+	Commented := HotstringReadableSource.Read(_DLT_Text(, "# c" . None))
+	AssertExact("", _HUI_Join(Commented.lines, ","), "a comment is nobody's hotstring")
+	AssertExact(false, Commented.exact, "and yet the text read is not the file's")
+	Body(Told, Logged) {
+		Load(Path, *) {
+			AssertExact("zzfirst zzlast", _DLT_Loaded(() => LoadHotstringsSection("personal", "near", { Enabled: true })))
+			AssertExact(_DLT_Notice("words.toml", "3"), _HUI_Join(Told, " / "))
+			AssertEqual(2, CountTomlSection("personal", "near"), "the menu counts what fires")
+		}
+		_PRS_WithFile(Text, Load)
+	}
+	_DLT_Told(Body)
+}
+Test("damaged lines: the hotstrings after a NUL load, and its line is told (damaged-lines-told)", _DLT_Nul)
+
+_DLT_NulEdited() {
+	Text := "[[near]]`n" . _PSV_Line("zzfirst", "b") . "`n" . _PSV_Line("cut" . Chr(0), "b") . "`n" . _PSV_Line("zzlast", "b") . "`n"
+	Body(Told, Logged) {
+		Edit(Path, *) {
+			Model := ReadPersonalToml(), Rows := ""
+			for Row in Model["sections"]["near"]["entries"]
+				Rows .= Row["trigger"] . " "
+			AssertExact("zzfirst zzlast ", Rows, "the editor lists them")
+			AssertExact(false, WritePersonalToml(Model), "and saves nothing over the damaged line")
+			AssertTrue(FileRead(Path, "UTF-8") == Text, "the file is left as it is")
+		}
+		_PRS_WithFile(Text, Edit)
+	}
+	_DLT_Told(Body)
+}
+Test("damaged lines: the editor lists what follows a NUL and saves nothing over it (damaged-lines-told)", _DLT_NulEdited)
 
 _DLT_LongList() {
 	Text := "[[near]]`n"

@@ -9,6 +9,7 @@ Decision and shape:
 Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](docs/plans/core-hotstrings.md),
 [tap-hold](docs/plans/core-tap-hold.md), [layouts](docs/plans/shared-core-layouts.md).
 
+- [ ] **Cover or remove `tools/prototypes`**: 224 places no check runs.
 - [ ] **Engines in one Rust core,** in this order. The tested prototypes go under
       `packages/core/ergopti-core/src/common/`; each passes every shared case on a system before the copy there is
       deleted.
@@ -59,3 +60,6 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
 - [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
+- [ ] **Test runners:** key the ledger of `ahk-parallel` on the working tree; state the limits and the heading levels of the
+      screen reader walk; have the Go relay and route-plan runners refuse a skipped test; find what depends on the order in
+      `test_keyboard_layout_load_behaviour` under Wine.

@@ -375,7 +375,7 @@ function answer_source(source, used, unit) {
 /** The months that hold data, whatever the period chosen: this view is the store's. */
 function answer_store() {
 	const months = {};
-	Object.keys(window.metrics_manifest || {}).forEach((day) => {
+	Object.keys(window.metrics_manifest).forEach((day) => {
 		if (/^\d{4}-\d{2}-\d{2}$/.test(day))
 			months[day.slice(0, 7)] = (months[day.slice(0, 7)] || 0) + 1;
 	});

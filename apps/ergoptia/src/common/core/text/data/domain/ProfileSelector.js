@@ -5,14 +5,12 @@
  * DOMAIN: ProfileSelector — Reference Implementation
  * DESCRIPTION:
  * Canonical pure-JS implementation of the LLM profile registry and prompt
- * variable injector. Loads the built-in profile catalogue from
- * common/ai/data/profiles.json, merges user-defined overrides, resolves the
- * active profile by ID, and performs template variable substitution.
+ * variable injector. Merges the profiles a driver gives, resolves the active
+ * profile by ID, and performs template variable substitution.
  *
  * FEATURES & RATIONALE:
  * 1. Shared JSON source: profiles.json is the single source of truth for both
- *    AHK and HS. This module reads it directly; driver adapters use the same
- *    file path (resolved relative to the common/ai/data/ folder).
+ *    AHK and HS. Each driver reads it through its adapter and gives its profiles.
  * 2. User overrides: callers may pass an array of user-defined profiles that
  *    extend or replace built-in ones. User profiles with the same id as a
  *    built-in profile take precedence.
@@ -27,53 +25,24 @@
 
 'use strict';
 
-// NOTE: This module is shared pure logic. No direct FS/OS requires (fs, path, hs, etc.)
-// are allowed here — enforced by the meta purity test in macOS unit tests.
-// Drivers (AHK/HS) must load common/ai/data/profiles.json themselves (via port/adapter)
-// and supply the data to the pure functions below.
+// No access to a file or to the system is allowed here: the purity test of the macOS
+// driver refuses it. Each driver reads its profiles and gives them to these functions.
 
 // ==================================================
 // ==================================================
-// ======= 1/ Built-in Profile Path (driver-provided) =======
-// ==================================================
-// ==================================================
-
-// Informational path only (no fs/path require in this pure module; drivers do the read).
-const PROFILES_JSON_PATH = '../llm/profiles.json';
-
-// ==================================================
-// ==================================================
-// ======= 2/ Profile Loading & Merging =======
+// ======= 1/ Profile Merging =======
 // ==================================================
 // ==================================================
 
 /**
- * Loads the built-in profiles from profiles.json.
- * In the shared pure module this is a no-op (returns []); the driver layer
- * performs the actual FS read using its port and passes the parsed array in.
- * @returns {object[]}
- */
-function loadBuiltInProfiles() {
-	return [];
-}
-
-/**
- * Returns the merged profile catalogue: user profiles take precedence over
- * built-in profiles with the same id.
+ * Returns the profile catalogue: the last profile of an id wins, so a driver gives
+ * its built-in profiles first, then those of the user.
  *
- * @param {object[]} [userProfiles=[]]  User-defined profile overrides.
+ * @param {object[]} [userProfiles=[]]  The profiles, the built-in ones first.
  * @returns {object[]} Merged catalogue.
  */
 function getAllProfiles(userProfiles = []) {
-	const builtIn = loadBuiltInProfiles();
-
-	// Index built-in profiles by id
 	const byId = new Map();
-	for (const p of builtIn) {
-		if (p.id) byId.set(p.id, p);
-	}
-
-	// User profiles override built-in ones with the same id
 	for (const p of userProfiles) {
 		if (p.id) byId.set(p.id, p);
 	}
@@ -83,7 +52,7 @@ function getAllProfiles(userProfiles = []) {
 
 // ==================================================
 // ==================================================
-// ======= 3/ Profile Resolution =======
+// ======= 2/ Profile Resolution =======
 // ==================================================
 // ==================================================
 
@@ -107,7 +76,7 @@ function getActiveProfile(profileId, userProfiles = []) {
 
 // ==================================================
 // ==================================================
-// ======= 4/ Template Variable Injection =======
+// ======= 3/ Template Variable Injection =======
 // ==================================================
 // ==================================================
 
@@ -196,7 +165,7 @@ function resolveSystemPrompt(profile, vars = {}) {
 
 // ==================================================
 // ==================================================
-// ======= 5/ Test Vectors =======
+// ======= 4/ Test Vectors =======
 // ==================================================
 // ==================================================
 
@@ -323,8 +292,6 @@ function profileSelectorTestVectors() {
 }
 
 module.exports = {
-	PROFILES_JSON_PATH,
-	loadBuiltInProfiles,
 	getAllProfiles,
 	getActiveProfile,
 	resolveSystemPrompt,

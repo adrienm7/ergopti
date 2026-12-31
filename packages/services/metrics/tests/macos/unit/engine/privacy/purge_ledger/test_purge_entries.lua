@@ -73,9 +73,25 @@ helpers.describe("a statement of data.sql read by a purge", function()
 			{ "action", "'metrics_purge'" }, { "metadata_json", '\'{"utc":"' .. UTC .. '"}\'' } })) }, { { ts = TS } })
 	end)
 
-	helpers.it("erases nothing as a tombstone whose UTC instant cannot be read", function()
-		for _, metadata in ipairs({ "NULL", "'{'", "'7'", "'{}'", "'{\"utc\":7}'" }) do
-			helpers.assert_eq(system_row(quoted(TS), "'metrics_purge'", metadata), { UNPARSABLE }, metadata)
+	helpers.it("is a tombstone at its own time when its UTC instant cannot be read", function()
+		local own = { ts = TS, utc = TS, utc_offset_min = 60 }
+		for _, metadata in ipairs({ "NULL", "'{'", "'7'", "'{}'", "'{\"utc\":7}'", "'{\"utc\":\"z\"}'" }) do
+			helpers.assert_eq(system_row(quoted(TS), "'metrics_purge'", metadata), { { tombstone = own }, own }, metadata)
+		end
+	end)
+
+	helpers.it("is a tombstone at its UTC instant when its own time cannot be read", function()
+		local utc = { ts = UTC, utc = UTC }
+		for _, ts in ipairs({ "NULL", "5", "'z'", "'2027-02-30 10:00:00.000'" }) do
+			helpers.assert_eq(system_row(ts, "'metrics_purge'", '\'{"utc":"' .. UTC .. '"}\''), { { tombstone = utc }, utc }, ts)
+		end
+	end)
+
+	helpers.it("erases nothing as a tombstone that tells no time", function()
+		for _, ts in ipairs({ "NULL", "5", "'z'", "'2027-02-30 10:00:00.000'" }) do
+			for _, metadata in ipairs({ "NULL", "'{'", "'{\"utc\":\"z\"}'" }) do
+				helpers.assert_eq(system_row(ts, "'metrics_purge'", metadata), { UNPARSABLE }, ts .. " " .. metadata)
+			end
 		end
 	end)
 end)
@@ -99,9 +115,28 @@ helpers.describe("a journal line read by a purge", function()
 			ZONE) }, { { tombstone = purge }, purge })
 	end)
 
-	helpers.it("is an ordinary row without the purge action or without its UTC instant", function()
-		for _, fields in ipairs({ '"action":"metrics_purge"', '"action":"metrics_purge","utc":7',
-			'"action":"wake","utc":"' .. UTC .. '"', '"utc":"' .. UTC .. '"' }) do
+	helpers.it("is a tombstone at the time that can be read", function()
+		local own = { ts = UTC, utc = UTC, utc_offset_min = 60 }
+		for _, utc in ipairs({ "", ',"utc":7', ',"utc":"z"' }) do
+			helpers.assert_eq({ Entries.journal_line('{"action":"metrics_purge","timestamp":"' .. TS .. '"' .. utc .. "}", ZONE) },
+				{ { tombstone = own }, own }, utc)
+		end
+		local told = { ts = UTC, utc = UTC }
+		for _, stamp in ipairs({ "", '"timestamp":"z",', '"timestamp":7,', '"timestamp":"2026-14-26 11:00:00.000",' }) do
+			helpers.assert_eq({ Entries.journal_line("{" .. stamp .. '"action":"metrics_purge","utc":"' .. UTC .. '"}', ZONE) },
+				{ { tombstone = told }, told }, stamp)
+		end
+	end)
+
+	helpers.it("erases nothing as a tombstone that tells no time", function()
+		for _, stamp in ipairs({ "", '"timestamp":"z",', '"timestamp":"2026-14-26 11:00:00.000",' }) do
+			helpers.assert_eq({ Entries.journal_line("{" .. stamp .. '"action":"metrics_purge","utc":"z"}', ZONE) },
+				{ UNPARSABLE }, stamp)
+		end
+	end)
+
+	helpers.it("is an ordinary row without the purge action", function()
+		for _, fields in ipairs({ '"action":"wake","utc":"' .. UTC .. '"', '"utc":"' .. UTC .. '"' }) do
 			helpers.assert_eq({ Entries.journal_line('{"timestamp":"' .. TS .. '",' .. fields .. "}", ZONE) },
 				{ { ts = UTC, utc_offset_min = 60 } }, fields)
 		end

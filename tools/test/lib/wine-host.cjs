@@ -356,13 +356,28 @@ function sameDevice(left, right) {
 }
 
 /**
+ * Removes the folder of one session. Some tests leave a folder nobody may list, and a
+ * cut run every folder a test had closed; only the copied profiles are opened again,
+ * never the system files hard-linked from the cached prefix.
+ * @param {string} session Folder holding the prefixes of the session.
+ */
+function removeSession(session) {
+	// Another run may have cleared it since it was listed.
+	for (const entry of fs.existsSync(session) ? fs.readdirSync(session) : [])
+		spawnSync('chmod', ['-R', 'u+rwX', path.join(session, entry, 'drive_c', 'users')], {
+			stdio: 'ignore'
+		});
+	fs.rmSync(session, { recursive: true, force: true, maxRetries: 5 });
+}
+
+/**
  * Removes the sessions a killed run left behind; a live owner keeps its own.
  * @param {string} sessions Folder of the sessions, named after their owner's pid.
  */
 function removeDeadSessions(sessions) {
 	for (const entry of fs.readdirSync(sessions))
 		if (!fs.existsSync(path.join('/proc', String(parseInt(entry, 10)))))
-			fs.rmSync(path.join(sessions, entry), { recursive: true, force: true });
+			removeSession(path.join(sessions, entry));
 }
 
 /**
@@ -388,13 +403,7 @@ function openSession(count) {
 	const dispose = () => {
 		for (const desktop of desktops) stop(desktop);
 		for (const server of servers) server.kill();
-		// Some tests leave a folder nobody may list; only the copied profile is
-		// touched, never the system files hard-linked from the cached prefix.
-		for (const desktop of desktops)
-			spawnSync('chmod', ['-R', 'u+rwX', path.join(desktop.env.WINEPREFIX, 'drive_c', 'users')], {
-				stdio: 'ignore'
-			});
-		fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 });
+		removeSession(root);
 	};
 	try {
 		must('unzip', ['-q', path.join(cacheDir(), pinnedRuntime().asset), INTERPRETER, '-d', root]);
@@ -429,6 +438,7 @@ module.exports = {
 	wineVersion,
 	wineServer,
 	unavailable,
+	removeDeadSessions,
 	openSession,
 	windowsPath
 };

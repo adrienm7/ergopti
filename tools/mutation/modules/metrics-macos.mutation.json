@@ -6645,7 +6645,7 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": ".. \" AND json_extract(metadata_json, '$.utc')=\" .. _sq(request.tombstone.metadata.utc) .. \" LIMIT 1\") do",
+			"source": ".. _sq(request.tombstone.metadata.utc) .. \" LIMIT 1\") do",
 			"original": "\" LIMIT 1\"",
 			"replacement": "\"\"",
 			"reason": "The answer only says whether a row exists, and one row or several say the same."

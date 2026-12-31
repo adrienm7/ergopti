@@ -63,11 +63,11 @@ function validateFeatureJournals(inventory, journals, context) {
 		['linux', 'darwin', 'win32'].includes(context.platform),
 		'Invalid execution platform'
 	);
-	requireEvidence(/^[a-f0-9]{40}$/.test(context.source || ''), 'Invalid CI source identity');
+	requireEvidence(/^[a-f0-9]{40}$/.test(context.source), 'Invalid CI source identity');
 	for (const key of ['run_id', 'run_attempt'])
-		requireEvidence(/^[1-9][0-9]*$/.test(context[key] || ''), `Invalid CI ${key}`);
+		requireEvidence(/^[1-9][0-9]*$/.test(context[key]), `Invalid CI ${key}`);
 	const receivingAttempt = attempt(context.run_attempt);
-	requireEvidence(/^[a-f0-9]{64}$/.test(inventory.digest || ''), 'Invalid inventory digest');
+	requireEvidence(/^[a-f0-9]{64}$/.test(inventory.digest), 'Invalid inventory digest');
 	requireEvidence(
 		Array.isArray(inventory.features) && inventory.features.length > 0,
 		'Empty feature inventory'

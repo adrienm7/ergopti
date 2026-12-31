@@ -13,65 +13,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const test = require('node:test');
-const Finder = require('../find-false-greens.cjs');
+const { COUNTS, run } = require('./support/false_greens_run.cjs');
 
-const BASELINE = path.join(__dirname, '..', 'false-greens-baseline.json');
-const COUNTS = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
-const EXTENSIONS = { windows: '.ahk', macos: '.lua', linux: '.lua' };
 const TAUTOLOGY = 'assert_true(true)\n';
 
-/**
- * Runs the command over three small trees and a baseline of its own.
- * @param {object} t The test.
- * @param {{args?: string[], baseline?: string|null, macos?: string|null}} [options] The arguments,
- *   the baseline's text, null for none, and the text of the one macOS test, null for none.
- * @returns {{status: number, output: string, written: string|null}}
- */
-function run(t, { args = [], baseline = JSON.stringify(COUNTS), macos = '-- a\n' } = {}) {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-false-greens-'));
-	const trees = Finder.TREES.map((tree) => ({ ...tree }));
-	const [read, exists, write] = [fs.readFileSync, fs.existsSync, fs.writeFileSync];
-	const kept = [console.log, console.error];
-	const lines = [];
-	let written = null;
-	try {
-		for (const tree of Finder.TREES) {
-			tree.dir = path.join(root, tree.name);
-			fs.mkdirSync(tree.dir);
-			const text = tree.name === 'macos' ? macos : '\n';
-			if (text !== null) write(path.join(tree.dir, `test_a${EXTENSIONS[tree.name]}`), text);
-		}
-		fs.readFileSync = (file, ...rest) => {
-			if (file !== BASELINE) return read(file, ...rest);
-			if (baseline === null) throw Object.assign(new Error('no such file'), { code: 'ENOENT' });
-			return baseline;
-		};
-		fs.existsSync = (file) => (file === BASELINE ? baseline !== null : exists(file));
-		fs.writeFileSync = (file, text, ...rest) => {
-			if (file !== BASELINE) return write(file, text, ...rest);
-			written = text;
-		};
-		console.log = (text) => lines.push(text);
-		console.error = (text) => lines.push(text);
-		const status = Finder.main(args);
-		return { status, output: lines.join('\n'), written };
-	} finally {
-		[fs.readFileSync, fs.existsSync, fs.writeFileSync] = [read, exists, write];
-		[console.log, console.error] = kept;
-		Finder.TREES.forEach((tree, at) => Object.assign(tree, trees[at]));
-		fs.rmSync(root, { recursive: true, force: true });
-	}
-}
-
-test('a clean tree is within its baseline, and a new occurrence is over it', (t) => {
-	const clean = run(t);
+test('a clean tree is within its baseline, and a new occurrence is over it', () => {
+	const clean = run();
 	assert.equal(clean.status, 0);
 	assert.match(clean.output, /within baseline \(0 vs 0\)/);
-	const over = run(t, { macos: TAUTOLOGY });
+	const over = run({ macos: TAUTOLOGY });
 	assert.equal(over.status, 1);
 	assert.match(over.output, /1 new occurrence\(s\) above baseline/);
 	assert.match(over.output, /macos\/test_a\.lua:1/);
@@ -93,32 +44,56 @@ for (const [name, baseline, message] of [
 		/no count of bare-try/
 	]
 ])
-	test(`a baseline that ${name} is refused, though nothing is over it`, (t) => {
-		assert.throws(() => run(t, { baseline, macos: TAUTOLOGY }), message);
+	test(`a baseline that ${name} is refused, though nothing is over it`, () => {
+		assert.throws(() => run({ baseline, macos: TAUTOLOGY }), message);
 	});
 
-test('an argument the command does not know is refused', (t) => {
+test('an argument the command does not know is refused', () => {
 	for (const argument of ['--pattern=tautologies', '--pattern=', '--lists', 'tautology'])
-		assert.throws(() => run(t, { args: [argument], macos: TAUTOLOGY }), {
+		assert.throws(() => run({ args: [argument], macos: TAUTOLOGY }), {
 			message: `unknown argument ${argument}`
 		});
 });
 
-test('one pattern is judged alone', (t) => {
-	assert.equal(run(t, { args: ['--pattern=tautology'], macos: TAUTOLOGY }).status, 1);
-	assert.equal(run(t, { args: ['--pattern=dead-test'], macos: TAUTOLOGY }).status, 0);
+test('one pattern is judged alone', () => {
+	assert.equal(run({ args: ['--pattern=tautology'], macos: TAUTOLOGY }).status, 1);
+	assert.equal(run({ args: ['--pattern=dead-test'], macos: TAUTOLOGY }).status, 0);
 });
 
-test('a tree without a test is refused', (t) => {
-	assert.throws(() => run(t, { macos: null }), { message: /no test of macos in / });
+test('a tree without a test is refused', () => {
+	assert.throws(() => run({ macos: null }), { message: /no test of macos in / });
 });
 
-test('the baseline is written with the counts of the scan', (t) => {
-	const { status, written } = run(t, {
+test('the baseline is written with the counts of the scan', () => {
+	const { status, written } = run({
 		args: ['--update-baseline'],
 		macos: TAUTOLOGY,
-		baseline: null
+		baseline: JSON.stringify({ ...COUNTS, tautology: 2 })
 	});
 	assert.equal(status, 0);
 	assert.equal(written, `${JSON.stringify({ ...COUNTS, tautology: 1 }, null, '\t')}\n`);
+});
+
+test('the same count is written again', () => {
+	const baseline = JSON.stringify({ ...COUNTS, tautology: 1 });
+	assert.equal(run({ args: ['--update-baseline'], macos: TAUTOLOGY, baseline }).status, 0);
+});
+
+test('a count that rises is said and not written', () => {
+	const macos = `${TAUTOLOGY}it("a", function() end)\n`;
+	assert.deepEqual(run({ args: ['--update-baseline'], macos }), {
+		status: 1,
+		output:
+			'find-false-greens: a count only goes down, nothing written: tautology 0 -> 1, dead-test 0 -> 1',
+		written: null
+	});
+	const alone = run({ args: ['--update-baseline'], macos: TAUTOLOGY });
+	assert.equal(alone.status, 1, 'one count that rises is enough');
+	assert.equal(alone.written, null);
+});
+
+test('no baseline is written over one that is missing', () => {
+	assert.throws(() => run({ args: ['--update-baseline'], baseline: null }), {
+		message: 'no such file'
+	});
 });

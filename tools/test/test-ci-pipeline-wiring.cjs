@@ -619,6 +619,13 @@ const STEP_CONDITIONS = [
 		owner.condition
 	]),
 	...MACOS_NATIVE_STEP_CONDITIONS,
+	// The only two lots whose checks start run-python-tests.cjs.
+	[
+		COMMON_BOX,
+		'shared-validation',
+		'Install the packages the Python tests import',
+		`steps.common-lot.outputs.suite == 'js' && contains(fromJSON('["release-ci", "test-infrastructure"]'), steps.common-lot.outputs.feature)`
+	],
 	[COMMON_BOX, 'shared-validation', TIMINGS_STEP.name, TIMINGS_STEP.condition],
 	[
 		WINDOWS_BOX,
@@ -955,14 +962,12 @@ const STEP_CONDITIONS = [
 	[WINDOWS_BOX, 'integration-ahk', 'Run native desktop AHK cohorts', WINDOWS_NATIVE_LOT],
 	[WINDOWS_BOX, 'integration-ahk', 'Receive the recovery and flow scenarios', WINDOWS_NATIVE_LOT],
 	// The proxy relay runs end to end once, in the native lot, with its Go pin.
-	[WINDOWS_BOX, 'integration-ahk', 'Read the pinned Go toolchain', WINDOWS_NATIVE_LOT],
-	[WINDOWS_BOX, 'integration-ahk', 'Install the pinned Go toolchain', WINDOWS_NATIVE_LOT],
-	[
-		WINDOWS_BOX,
-		'integration-ahk',
-		'Run the proxy relay end to end through the fake network',
-		WINDOWS_NATIVE_LOT
-	],
+	...[
+		'Read the pinned Go toolchain',
+		'Install the pinned Go toolchain',
+		'Run the native Go tests',
+		'Run the proxy relay end to end through the fake network'
+	].map((step) => [WINDOWS_BOX, 'integration-ahk', step, WINDOWS_NATIVE_LOT]),
 	[
 		WINDOWS_BOX,
 		'integration-ahk',

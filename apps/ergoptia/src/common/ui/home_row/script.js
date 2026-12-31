@@ -280,7 +280,7 @@
 		if (next.decision) return state && showDecision(next.decision);
 		if ('deadline' in next) return wait(next.deadline);
 		state = next;
-		say = speaker({ os: next.platform, levels: next.levels, layers: {} }, () => []);
+		say = speaker({ os: next.platform, levels: next.levels, layers: {} });
 		draw();
 		if (next.notice) announce(t(NOTICES[next.notice]));
 	};

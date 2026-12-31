@@ -54,6 +54,13 @@ test('checks of every kind judge, the quickest first', { skip }, () =>
 	)
 );
 
+test('closing the lane leaves its sandboxes to the run that opened them', { skip }, () =>
+	withLane({ 'checks/test-run.sh': RUNS }, async ({ lane, root }) => {
+		lane.dispose();
+		assert.equal(fs.readFileSync(path.join(root, 'install.sh'), 'utf8'), SCRIPT);
+	})
+);
+
 test('a check that hangs on a mutant is a timeout', { skip }, () =>
 	withLane(
 		{ 'checks/test-run.sh': RUNS },

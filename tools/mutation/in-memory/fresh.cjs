@@ -72,7 +72,7 @@ function runFresh({ root, file }, text, tests, limitMs = LIMIT_MS) {
 		child.once('close', (code, signal) => {
 			clearTimeout(timer);
 			running.delete(child.pid);
-			fs.rmSync(folder, { recursive: true, force: true });
+			fs.rmSync(folder, { recursive: true });
 			const named = FIRST_RED.exec(said);
 			resolve({ red: code !== 0, by: named ? named[1] : `ended by ${signal || code}` });
 		});

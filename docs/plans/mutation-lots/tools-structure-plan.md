@@ -27,6 +27,12 @@ rule was removed. Its dead checks were.
 - `runPlan` of that file runs the command itself and keeps what it prints and writes.
 - Each file `plan-*.test.js` states one theme; the configuration takes them all with its pattern.
 
+## Coverage
+
+On 31 December 2026 the checks run every line, function and branch of the eight tools of the folder. The
+mutation run had left five branches unseen, because no mutant exists for the right side of `x || []`: three were
+fallbacks no input reaches and are gone, two are real cases and have their test.
+
 ## How the simplifications were checked
 
 Before and after each one, the original file and the new one planned two made-up move maps of the real

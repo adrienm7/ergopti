@@ -15,9 +15,8 @@
  *     locales behind, so both columns are generated now.
  *   - The Windows locale table (windows/_generated/locale_table.ahk) is emitted in
  *     that order.
- *   - The presentation film (driver-facts.mjs) and the Linux
- *     driver (linux/core/i18n/engine/i18n.lua) read locale_order.json at runtime rather
- *     than sorting on their own.
+ *   - The Linux driver (linux/core/i18n/engine/i18n.lua) reads locale_order.json at
+ *     runtime rather than sorting on its own.
  *
  * ROOT CAUSE ENCODED:
  * The four surfaces each computed their own order (macOS: name in UTF-8 byte
@@ -95,13 +94,7 @@ if (order.length > 0) {
 	}
 }
 
-// ── 5. The film + Linux read the shared file (do not roll their own order) ───────
-const film = read(repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'));
-if (!/locale_order\.json/.test(film)) {
-	errors.push(
-		'driver-facts.mjs does not read locale_order.json — it must single-source the order.'
-	);
-}
+// ── 5. Linux reads the shared file (does not roll its own order) ─────────────────
 const linux = read('apps/ergoptia/src/linux/core/i18n/engine/i18n.lua');
 if (!/locale_order\.json/.test(linux)) {
 	errors.push(
@@ -133,5 +126,5 @@ if (errors.length) {
 	process.exit(1);
 }
 console.log(
-	`✓ locale display order single-sourced from locale_order.json (${order.length} locales, 4 surfaces pinned).`
+	`✓ locale display order single-sourced from locale_order.json (${order.length} locales, 3 surfaces pinned).`
 );

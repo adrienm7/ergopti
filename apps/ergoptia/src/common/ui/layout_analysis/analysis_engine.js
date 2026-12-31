@@ -236,8 +236,9 @@ var LAYOUT_ANALYSIS = (function () {
 	// Separates a character from the repeat and magic keys that type it in a
 	// context token (contextTable; no layout types this control character).
 	const CONTEXT_SEP = '\u0002';
-	// The largest stamp a Uint32Array holds: a stamp counter starts over below it.
-	const UINT32_LAST = 0xffffffff;
+	// The largest stamp the arrays of stamps (Uint32Array) hold: a stamp counter
+	// starts over at it.
+	const LAST_STAMP = 2 ** (8 * Uint32Array.BYTES_PER_ELEMENT) - 1;
 	// How many times over the key stream may count a table's whole total (a
 	// character's keys, both keys of a pair): its sums must stay exact.
 	const WHOLE_SUM_MARGIN = 64;
@@ -1091,14 +1092,14 @@ var LAYOUT_ANALYSIS = (function () {
 
 	// Equal costs are settled the same way whatever order the file lists its
 	// keys in: fewer AltGr presses (the lower level, as Kalamine prefers), then
-	// fewer keys, then the lower key indexes, then fewer Shift presses.
+	// fewer keys, then the lower key indexes (the Shift presses are then the
+	// same: the cost counts them with those three).
 	function betterWay(a, b) {
 		if (a.cost !== b.cost) return a.cost < b.cost;
 		if (a.altgr !== b.altgr) return a.altgr < b.altgr;
 		if (a.keys.length !== b.keys.length) return a.keys.length < b.keys.length;
 		for (let i = 0; i < a.keys.length; i++)
 			if (a.keys[i] !== b.keys[i]) return a.keys[i] < b.keys[i];
-		if (a.shift !== b.shift) return a.shift < b.shift;
 		return false;
 	}
 
@@ -1318,14 +1319,13 @@ var LAYOUT_ANALYSIS = (function () {
 	/**
 	 * Which of two offers of a way on the same keys a whole compile makes
 	 * first: the earlier pass, then the earlier rule, then (one rule's loop)
-	 * the better prefix, then the better tail.
+	 * the better prefix. Two equal prefixes leave the same keys to the tails.
 	 * @returns {number} Negative when a comes first, 0 when they tie.
 	 */
 	function compareTimes(a, b) {
 		if (a.d !== b.d) return a.d - b.d;
 		if (a.r !== b.r) return a.r - b.r;
 		if (!sameWayKeys(a.p, b.p)) return betterWay(a.p, b.p) ? -1 : 1;
-		if (!sameWayKeys(a.t, b.t)) return betterWay(a.t, b.t) ? -1 : 1;
 		return 0;
 	}
 
@@ -1388,7 +1388,6 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {object} board - From keyboard().
 	 */
 	function completeJoin(way, time, board) {
-		if (way.layers !== null) return;
 		way.layers = joined(time.p.layers, time.t.layers);
 		way.held = joinHeld(time.p.held, time.t.held);
 		way.level = `${way.state}/${time.t.level}`;
@@ -1635,7 +1634,6 @@ var LAYOUT_ANALYSIS = (function () {
 		spares.ways.mark(changed);
 		spares.best.mark(changed);
 		const out = { ways, texts: core.texts, best, distinct, changed };
-		if (!previous.accents) previous.accents = accentCounts(previous.ways);
 		let { accented, mnemonic } = previous.accents;
 		const recount = new Set(changed);
 		for (const char of changed) {
@@ -1825,8 +1823,6 @@ var LAYOUT_ANALYSIS = (function () {
 	/** textTokenTable's work, uncached. */
 	function buildTextTokenTable(table, texts) {
 		const maps = ngramMaps(table);
-		const uniMap = new Map(table.uni.map(([t, n]) => [t, n]));
-		const U = (a) => uniMap.get(a) || 0;
 		const B = (a, b) => maps.bi.get(a + TOKEN_SEP + b) || 0;
 		const T3 = (a, b, c) => maps.tri.get(a + TOKEN_SEP + b + TOKEN_SEP + c) || 0;
 		// Who follows a pair, and who precedes a pair or a single character.
@@ -1837,9 +1833,8 @@ var LAYOUT_ANALYSIS = (function () {
 			push(after, a + TOKEN_SEP + b, [c, n]);
 			push(before, b + TOKEN_SEP + c, [a, n]);
 		}
-		// The count of a string of characters.
+		// The count of a string of two characters or more.
 		const estimate = (s) => {
-			if (s.length === 1) return U(s[0]);
 			if (s.length === 2) return B(s[0], s[1]);
 			let n = T3(s[0], s[1], s[2]);
 			for (let i = 3; i < s.length && n > 0; i++) {
@@ -2066,11 +2061,8 @@ var LAYOUT_ANALYSIS = (function () {
 			return dist;
 		};
 		// The tokens of all of t's occurrences.
-		const anyMemo = new Map();
 		const anywhere = (t, total) => {
 			if (!capable(t)) return [[t, 1]];
-			let dist = anyMemo.get(t);
-			if (dist) return dist;
 			const counts = new Map();
 			let rest = total;
 			for (const [p, m] of biBefore.get(t) || []) {
@@ -2078,8 +2070,7 @@ var LAYOUT_ANALYSIS = (function () {
 				rest -= m;
 			}
 			addRest(counts, tokenOf(t), rest, total);
-			anyMemo.set(t, (dist = normal(counts)));
-			return dist;
+			return normal(counts);
 		};
 		const uni = [];
 		for (const entry of table.uni) {
@@ -3674,10 +3665,9 @@ var LAYOUT_ANALYSIS = (function () {
 		const pct = (part, whole) => (whole > 0 ? (100 * part) / whole : 0);
 		const parts = {};
 		for (const metric of COUNTED_GRADES) {
-			const whole = METRICS[metric].of === 'trigrams' ? c.trigrams : c.bigrams;
 			parts[metric] = {};
 			GRADE_CELLS[metric].forEach((cell, i) => {
-				parts[metric][cell.join('_')] = pct(c[GRADE_COUNTERS[metric][i]], whole);
+				parts[metric][cell.join('_')] = pct(c[GRADE_COUNTERS[metric][i]], c.bigrams);
 			});
 		}
 		parts.hand_run = handRunLinks(c);
@@ -3903,7 +3893,7 @@ var LAYOUT_ANALYSIS = (function () {
 					const keys = [];
 					for (let i = 0, rest = id; i < EVENT_KEYS[event]; i++, rest = Math.floor(rest / KEY_BASE))
 						keys.unshift(board.codes[rest % KEY_BASE]);
-					return { keys, count: n, share: whole > 0 ? (100 * n) / whole : 0 };
+					return { keys, count: n, share: (100 * n) / whole };
 				});
 		}
 		return out;
@@ -4014,38 +4004,30 @@ var LAYOUT_ANALYSIS = (function () {
 			}
 			count = 0;
 		}
-		let clean = false;
-		try {
-			// walkPair: the pair across, then the triples across.
-			const { biA, biB, biN } = t;
-			for (let j = 0; j < bi.length; j++) {
-				const i = bi[j];
-				const a = biA[i];
-				const b = biB[i];
-				if (first[a] < 0 || first[b] < 0) continue;
-				const n = biN[i];
-				add(last[a] * K + first[b], n);
-				if (penult[a] >= 0) add(K2 + (penult[a] * K + last[a]) * K + first[b], n);
-				if (second[b] >= 0) add(K2 + (last[a] * K + first[b]) * K + second[b], n);
+		// walkPair: the pair across, then the triples across.
+		const { biA, biB, biN } = t;
+		for (let j = 0; j < bi.length; j++) {
+			const i = bi[j];
+			const a = biA[i];
+			const b = biB[i];
+			if (first[a] < 0 || first[b] < 0) continue;
+			const n = biN[i];
+			add(last[a] * K + first[b], n);
+			if (penult[a] >= 0) add(K2 + (penult[a] * K + last[a]) * K + first[b], n);
+			if (second[b] >= 0) add(K2 + (last[a] * K + first[b]) * K + second[b], n);
+		}
+		flush();
+		// walkTriple: the key trigram across a one-key middle.
+		if (!visit.triples || !visit.triples(t, tri, { first, last, single }, s)) {
+			const { triA, triB, triC, triN } = t;
+			for (let j = 0; j < tri.length; j++) {
+				const i = tri[j];
+				const b = triB[i];
+				if (single[b] === 0) continue;
+				if (first[triA[i]] < 0 || first[triC[i]] < 0) continue;
+				add(K2 + (last[triA[i]] * K + first[b]) * K + first[triC[i]], triN[i]);
 			}
 			flush();
-			// walkTriple: the key trigram across a one-key middle.
-			if (!visit.triples || !visit.triples(t, tri, { first, last, single }, s)) {
-				const { triA, triB, triC, triN } = t;
-				for (let j = 0; j < tri.length; j++) {
-					const i = tri[j];
-					const b = triB[i];
-					if (single[b] === 0) continue;
-					if (first[triA[i]] < 0 || first[triC[i]] < 0) continue;
-					add(K2 + (last[triA[i]] * K + first[b]) * K + first[triC[i]], triN[i]);
-				}
-				flush();
-			}
-			clean = true;
-		} finally {
-			// A visitor that threw leaves sums behind: those buffers are dropped.
-			if (!clean && summingCache.get(board) === s) summingCache.delete(board);
-			s.busy = false;
 		}
 	}
 
@@ -4063,7 +4045,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 */
 	function summingBuffers(board) {
 		let s = summingCache.get(board);
-		if (!s || s.busy) {
+		if (!s) {
 			const K = board.codes.length;
 			s = {
 				K,
@@ -4071,9 +4053,8 @@ var LAYOUT_ANALYSIS = (function () {
 				ids: new Int32Array(SUM_SLOTS + 1),
 				sums: new Float64Array(SUM_SLOTS + 1)
 			};
-			if (!summingCache.has(board)) summingCache.set(board, s);
+			summingCache.set(board, s);
 		}
-		s.busy = true;
 		return s;
 	}
 
@@ -4377,7 +4358,6 @@ var LAYOUT_ANALYSIS = (function () {
 		}
 		// An entry already walked in this trial carries the trial's stamp.
 		const stamps = {
-			uni: new Uint32Array(table.uni.length),
 			bi: new Uint32Array(table.bi.length),
 			tri: new Uint32Array(table.tri.length)
 		};
@@ -4401,8 +4381,6 @@ var LAYOUT_ANALYSIS = (function () {
 			const by = [];
 			names.forEach((name, j) => {
 				if (counts[name] === 0) return;
-				if (counts[name] !== 1 && !WEIGHTED_COUNTS.has(name))
-					throw new Error(`layout_analysis: ${name} is not a plain count of the key stream`);
 				raised.push(j);
 				by.push(counts[name]);
 			});
@@ -4679,14 +4657,13 @@ var LAYOUT_ANALYSIS = (function () {
 		 */
 		function walkChanged(old, seqs) {
 			const visit = startDelta();
-			stamp += 1;
+			stamp = stamp === LAST_STAMP ? 1 : stamp + 1;
+			if (stamp === 1) for (const list of [stamps.bi, stamps.tri]) list.fill(0);
 			let changed = 0;
 			for (let ch = 0; ch < chars.length; ch++) {
 				if (sameSequence(old[ch], seqs[ch])) continue;
 				changed += 1;
 				for (const i of uniOf[ch]) {
-					if (stamps.uni[i] === stamp) continue;
-					stamps.uni[i] = stamp;
 					const u = uniIds[i];
 					const n = uniN[i];
 					walkChar(board, old[u], chars[u], -n, visit);
@@ -4733,7 +4710,7 @@ var LAYOUT_ANALYSIS = (function () {
 			const t = m.t;
 			// One stamp per entry of the partition: each entry is walked once.
 			const rest = restLists(m);
-			m.walkStamp = m.walkStamp === UINT32_LAST ? 1 : m.walkStamp + 1;
+			m.walkStamp = m.walkStamp === LAST_STAMP ? 1 : m.walkStamp + 1;
 			if (m.walkStamp === 1)
 				for (const list of [m.walkUni, rest.walkBi, rest.walkTri, m.walkBi, m.walkTri])
 					list.fill(0);
@@ -4980,10 +4957,10 @@ var LAYOUT_ANALYSIS = (function () {
 			// Every graded event is a pair of keys, shared between both.
 			const grades = {};
 			for (const metric of COUNTED_GRADES) {
-				const of = METRICS[metric].of === 'trigrams' ? c.trigrams : c.bigrams;
 				grades[metric] = {};
 				GRADE_CELLS[metric].forEach((cell, i) => {
-					grades[metric][cell.join('_')] = pct(m.perKey[GRADE_COUNTERS[metric][i]][k], of) / 2;
+					grades[metric][cell.join('_')] =
+						pct(m.perKey[GRADE_COUNTERS[metric][i]][k], c.bigrams) / 2;
 				});
 			}
 			keys[code] = {
@@ -5294,7 +5271,7 @@ var LAYOUT_ANALYSIS = (function () {
 			busy[k1] += n;
 			busy[k2] += n;
 			const events = classOf(k1, k2);
-			const share = total > 0 ? (100 * n) / total : 0;
+			const share = (100 * n) / total;
 			const grade = pairGrades.get(at);
 			const points =
 				events.reduce((sum, id) => sum + signed(id) * share * (id in grade ? grade[id] : 1), 0) +
@@ -5348,7 +5325,7 @@ var LAYOUT_ANALYSIS = (function () {
 	function wordTable(counts) {
 		return Object.fromEntries(
 			Object.entries(counts)
-				.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+				.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
 				.slice(0, WORD_TABLE_SIZE)
 		);
 	}
@@ -5428,10 +5405,7 @@ var LAYOUT_ANALYSIS = (function () {
 			occurrences += count;
 			sum += count * effort;
 		}
-		out.sort(
-			(x, y) =>
-				y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)
-		);
+		out.sort((x, y) => y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : 1));
 		return { words: out, unsupported, mean: occurrences > 0 ? sum / occurrences : 0 };
 	}
 
@@ -6175,7 +6149,7 @@ var LAYOUT_ANALYSIS = (function () {
 			out.push({ word, count });
 			occurrences += count;
 		}
-		out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0));
+		out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : 1));
 		return {
 			words: opts.limit === undefined ? out : out.slice(0, opts.limit),
 			occurrences
@@ -6470,7 +6444,6 @@ var LAYOUT_ANALYSIS = (function () {
 		for (let current = 1; remaining.length > 0; current++) {
 			// Dominance is a strict order: some remaining point is always free.
 			const peel = remaining.filter((i) => dominatedBy[i].every((j) => layer[j] !== 0));
-			if (peel.length === 0) throw new Error('layout_analysis: pareto found a dominance cycle');
 			for (const i of peel) layer[i] = current;
 			remaining = remaining.filter((i) => layer[i] === 0);
 		}
@@ -6824,7 +6797,6 @@ var LAYOUT_ANALYSIS = (function () {
 		};
 		const [lower, upper] = letter;
 		for (const way of list) {
-			if (way.substituted) continue;
 			const k = way.keys[way.keys.length - 1];
 			if (baseKey(lower, k) || baseKey(upper, k)) return ACCENT_MNEMONIC;
 		}
@@ -7416,7 +7388,6 @@ var LAYOUT_ANALYSIS = (function () {
 			const [x, y] = textPoints(chord);
 			const key = x + TOKEN_SEP + y;
 			const total = bi(x, y);
-			if (!(total > 0)) continue;
 			for (const [w, nw] of before.get(key) || [])
 				for (const [c, nc] of after.get(key) || [])
 					for (const [tw, pw] of leftSplit(w, x))
@@ -7572,15 +7543,7 @@ var LAYOUT_ANALYSIS = (function () {
 				});
 		}
 		candidates.sort((p, q) =>
-			p.gain !== q.gain
-				? q.gain > p.gain
-					? 1
-					: -1
-				: p.text < q.text
-					? -1
-					: p.text > q.text
-						? 1
-						: 0
+			p.gain !== q.gain ? (q.gain > p.gain ? 1 : -1) : p.text < q.text ? -1 : 1
 		);
 		const starts = new Set();
 		const ends = new Set();
@@ -7833,12 +7796,7 @@ var LAYOUT_ANALYSIS = (function () {
 		let cost = wayPair(pc, ka[la - 1], kb[0]);
 		for (let i = la < 2 ? 0 : la - 2; i < la; i++)
 			if (i + 2 < length)
-				cost += wayTriple(
-					pc,
-					ka[i],
-					i + 1 < la ? ka[i + 1] : kb[i + 1 - la],
-					i + 2 < la ? ka[i + 2] : kb[i + 2 - la]
-				);
+				cost += wayTriple(pc, ka[i], i + 1 < la ? ka[i + 1] : kb[i + 1 - la], kb[i + 2 - la]);
 		return cost;
 	}
 
@@ -7856,7 +7814,7 @@ var LAYOUT_ANALYSIS = (function () {
 		clear() {
 			this.size = 0;
 			this.tag += 1;
-			if (this.tag === UINT32_LAST) {
+			if (this.tag === LAST_STAMP) {
 				this.mark.fill(0);
 				this.tag = 1;
 			}
@@ -8171,7 +8129,7 @@ var LAYOUT_ANALYSIS = (function () {
 			for (const name of CONTEXT_ARRAYS) st[name].set(prev[name]);
 			st.spare = prev;
 		} else st = contextState(model);
-		model.stamp = model.stamp === UINT32_LAST ? 1 : model.stamp + 1;
+		model.stamp = model.stamp === LAST_STAMP ? 1 : model.stamp + 1;
 		if (model.stamp === 1) {
 			model.leftStamp.fill(0);
 			model.rightStamp.fill(0);
@@ -8181,8 +8139,6 @@ var LAYOUT_ANALYSIS = (function () {
 		const wl = st.wl;
 		for (let u = 0; u < T; u++) {
 			const list = ways.get(tokens[u]);
-			if (list && list.length > W)
-				throw new Error(`layout_analysis: ${tokens[u]} has more than ${W} ways`);
 			wl[u] = list;
 		}
 		const { dirty, touched, dirtyBefore, dirtyAfter, repick, moved } = model;

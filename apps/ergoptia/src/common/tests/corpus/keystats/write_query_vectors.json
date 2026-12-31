@@ -1353,6 +1353,66 @@
 				"device_id": "Mac d'été"
 			},
 			"sql": "UPDATE events_system SET id=-rowid WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.row",
+			"dialect": "native",
+			"values": {
+				"table": "events_session",
+				"columns": "device_id, id, kind",
+				"literals": "'Mac d''été', 7, 'start'"
+			},
+			"sql": "INSERT OR IGNORE INTO events_session (device_id, id, kind) VALUES ('Mac d''été', 7, 'start');"
+		},
+		{
+			"name": "ledger.row",
+			"dialect": "cli_json",
+			"values": {
+				"table": "events_session",
+				"columns": "device_id, id, kind",
+				"literals": "'Mac d''été', 7, 'start'"
+			},
+			"sql": "INSERT OR IGNORE INTO events_session (device_id, id, kind) VALUES ('Mac d''été', 7, 'start');"
+		},
+		{
+			"name": "ledger.purge_once",
+			"dialect": "native",
+			"values": {
+				"columns": "device_id, id, ts, action",
+				"literals": "'Mac d''été', 7, '2026-10-01T10:00:00', 'metrics_purge'",
+				"device_id": "Mac d'été",
+				"action": "metrics_purge",
+				"ts": "'2026-10-01T10:00:00'"
+			},
+			"sql": "INSERT OR IGNORE INTO events_system (device_id, id, ts, action) SELECT 'Mac d''été', 7, '2026-10-01T10:00:00', 'metrics_purge' WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id='Mac d''été' AND action='metrics_purge' AND ts='2026-10-01T10:00:00');"
+		},
+		{
+			"name": "ledger.purge_once",
+			"dialect": "cli_json",
+			"values": {
+				"columns": "device_id, id, ts, action",
+				"literals": "'Mac d''été', 7, '2026-10-01T10:00:00', 'metrics_purge'",
+				"device_id": "Mac d'été",
+				"action": "metrics_purge",
+				"ts": "'2026-10-01T10:00:00'"
+			},
+			"sql": "INSERT OR IGNORE INTO events_system (device_id, id, ts, action) SELECT 'Mac d''été', 7, '2026-10-01T10:00:00', 'metrics_purge' WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id='Mac d''été' AND action='metrics_purge' AND ts='2026-10-01T10:00:00');"
+		},
+		{
+			"name": "ledger.purges",
+			"dialect": "native",
+			"values": {
+				"action": "metrics_purge"
+			},
+			"sql": "SELECT ts, utc_offset_min, CASE WHEN json_valid(metadata_json) THEN json_extract(metadata_json, '$.utc') END AS utc FROM events_system WHERE action='metrics_purge';"
+		},
+		{
+			"name": "ledger.purges",
+			"dialect": "cli_json",
+			"values": {
+				"action": "metrics_purge"
+			},
+			"sql": "SELECT ts, utc_offset_min, CASE WHEN json_valid(metadata_json) THEN json_extract(metadata_json, '$.utc') END AS utc FROM events_system WHERE action='metrics_purge';"
 		}
 	]
 }

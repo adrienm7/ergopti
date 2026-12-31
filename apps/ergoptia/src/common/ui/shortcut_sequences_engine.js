@@ -70,7 +70,7 @@
 		}
 	}
 
-	const pick = (list, app) => (list || []).find((binding) => inScope(binding.scope, app)) || null;
+	const pick = (list, app) => list.find((binding) => inScope(binding.scope, app)) || null;
 	const live = (node, app) => node !== undefined && pick(node.leaves, app) !== null;
 
 	/** The engine (engine.lua): decisions for a timed stream of steps. */

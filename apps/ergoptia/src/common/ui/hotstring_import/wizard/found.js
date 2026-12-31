@@ -57,7 +57,7 @@
 		const platform = HotstringEditorPort.platform();
 		const items = HOTSTRING_IMPORT.formats.map((format) => {
 			const row = HOTSTRING_IMPORT.catalogueEntry(format.id);
-			const locations = (row.locations || {})[platform] || [];
+			const locations = row.locations[platform] || [];
 			const shown = locations.map((location) =>
 				[location.base === 'HOME' ? '~' : `%${location.base}%`.replace(/^%(XDG_\w+)%$/, '$$$1')]
 					.concat(location.segments)

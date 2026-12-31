@@ -33,11 +33,14 @@ const list = (extension, source) =>
 test('every language of the tool has a lister for its extension', () => {
 	assert.deepEqual(Object.keys(LISTERS).sort(), [
 		'.ahk',
+		'.c',
 		'.cjs',
 		'.go',
+		'.h',
 		'.js',
 		'.lua',
 		'.mjs',
+		'.ps1',
 		'.py',
 		'.sh'
 	]);
@@ -121,7 +124,8 @@ test('the Windows lane is opened by its name', async () => {
 	}
 });
 
-test('the Go and shell lanes are opened by their names', async () => {
+test('the Go, shell and PowerShell lanes are opened by their names', async () => {
+	assert.match(await refusal('powershell'), /the (?:shell|powershell) lane/);
 	assert.match(await refusal('go'), /the go lane|Go toolchain|go /);
 	assert.match(await refusal('shell'), /shell lane/);
 });

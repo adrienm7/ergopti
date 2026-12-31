@@ -378,7 +378,7 @@ function main() {
 			receipts.push(receipt);
 			console.log(`[phase2] ${key}: ${receipt.commit || 'applied'} — ${receipt.summary}`);
 		} catch (error) {
-			receipts.push({ key, error: error.message, ...(error.receipt || {}) });
+			receipts.push({ key, error: error.message, ...error.receipt });
 			save();
 			console.error(`[phase2] stopped at ${key}:\n${error.message}`);
 			process.exit(1);

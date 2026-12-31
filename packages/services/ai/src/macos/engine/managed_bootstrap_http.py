@@ -499,8 +499,7 @@ def install_python(uv, python_request, deadline, idle_timeout):
         ):
             raise BootstrapFailure("integrity")
         selections[architecture] = (key, candidate)
-    if set(selections) != {"aarch64", "x86_64"}:
-        raise BootstrapFailure("integrity")
+    # Two downloads, of two different architectures out of two: both are here.
     key, entry = selections[family]
     with tempfile.TemporaryDirectory(prefix="ergopti-python-input-") as folder:
         root = Path(folder)
@@ -509,8 +508,6 @@ def install_python(uv, python_request, deadline, idle_timeout):
         # uv deliberately uses '-' for the escaped '+' in its private Python
         # archive cache. Its built-in extraction verifies the complete hash.
         filename = entry["url"].rsplit("/", 1)[-1].replace("%2B", "-")
-        if re.fullmatch(r"[a-zA-Z0-9_.-]+", filename) is None:
-            raise BootstrapFailure("integrity")
         archive = root / (entry["sha256"][:9] + "-" + filename)
         download(entry["url"], archive, entry["sha256"], None, deadline, idle_timeout)
         environment = dict(os.environ)

@@ -66,6 +66,5 @@ function ConvertFrom-ErgoptiPacRoutes {
         } else { throw 'Unsupported PAC route cannot be discarded.' }
         if ($Routes.Count -gt $Policy.max_selections) { throw 'Complete PAC selection bound was refused.' }
     }
-    if ($Routes.Count -eq 0) { throw 'Empty PAC route list was refused.' }
     return ,$Routes
 }

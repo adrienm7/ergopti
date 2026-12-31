@@ -40,8 +40,8 @@ def mapped(operation, one, other):
         not isinstance(other, list) or len(shape(one)) > len(shape(other))
     ):
         return [mapped(operation, row, other) for row in one]
-    if not isinstance(one, list) or len(shape(one)) < len(shape(other)):
-        return [mapped(operation, one, row) for row in other]
+    if len(shape(one)) < len(shape(other)):
+        raise ValueError(f"sides {shape(one)} before {shape(other)}")
     if len(other) == 1 and len(one) > 1:
         other = other * len(one)
     if len(one) != len(other):
@@ -63,8 +63,6 @@ class Tensor:
             if not keys:
                 return values
             first, *rest = keys
-            if first is None:
-                return [taken(value, rest) for value in map(lambda one: [one], values)]
             if isinstance(first, slice):
                 picked = [taken(value, rest) for value in values[first]]
                 return picked
@@ -98,8 +96,6 @@ class Tensor:
         return self._with(lambda a, b: a / b, other)
 
     def __matmul__(self, other):
-        if isinstance(self.values[0][0], list):
-            return Tensor([(Tensor(row) @ other).values for row in self.values])
         columns = list(zip(*other.values))
         return Tensor(
             [[sum(a * b for a, b in zip(row, column)) for column in columns] for row in self.values]
@@ -107,9 +103,6 @@ class Tensor:
 
     def __float__(self):
         return float(self.values)
-
-    def __gt__(self, other):
-        return float(self) > float(other)
 
     def __lt__(self, other):
         return float(self) < float(other)

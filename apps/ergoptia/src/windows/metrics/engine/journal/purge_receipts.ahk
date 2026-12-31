@@ -18,13 +18,15 @@ KLPF_PurgeListPath(metrics_dir, Kind) {
 	return RegExReplace(KLPF_PrefetchPath("typing", metrics_dir), "_typing\.json$", "_purges_" . Kind . ".txt")
 }
 
-; The purges a store holds, one "device id instant" line each.
+; The purges a store holds, one "device id instant" line each. A row so damaged that it
+; tells no time is none.
 KLPF_PurgesOf(db) {
 	Text := ""
-	for Row in SQLite_Query(db, "SELECT device_id,id,ts,utc_offset_min,json_extract(metadata_json,'$.utc') AS utc FROM events_system WHERE action="
+	for Row in SQLite_Query(db, "SELECT device_id,id,ts,utc_offset_min,metadata_json FROM events_system WHERE action="
 			. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " ORDER BY device_id,id;") {
-		LocalTs := Row["utc_offset_min"] is Integer ? KL_TimestampShift(Row["ts"], Row["utc_offset_min"]) : Row["ts"]
-		Text .= Row["device_id"] . " " . Row["id"] . " " . KL_LedgerPurge_Instant(Row["utc"] || Row["ts"], LocalTs) . "`n"
+		Instant := KL_LedgerPurge_OfTimes(Row["ts"], Row["utc_offset_min"], Row["metadata_json"])
+		if Instant != ""
+			Text .= Row["device_id"] . " " . Row["id"] . " " . Instant . "`n"
 	}
 	return Text
 }

@@ -1301,13 +1301,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
-			"source": "return (Now - Since + 0x100000000) & 0xFFFFFFFF",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Adding or removing the whole range leaves the low 32 bits alone."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "Date := SubStr(Stamp, 1, 10)",
 			"original": "10",
 			"replacement": "11",
