@@ -78,6 +78,9 @@ const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
 const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
 const PERCENT = 100;
+const KEYS = ['lines', 'branches'];
+/** The lines or branches of one class that may run or not from one run to the next. */
+const VARYING = 2;
 /** The packages of the app: the keyboard, and the engines of the dictionary, tap-hold, shortcuts and workflows modules. */
 const OURS =
 	'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';

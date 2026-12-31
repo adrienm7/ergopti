@@ -18,16 +18,20 @@
 ; a letter apart: Overrides replaces some of them.
 _MagicSpaceLetters(Overrides := Map()) {
 	Data := Map("space", " ", "quote", "q", "blanks", " ", "word_goes_on", "x", "sticks", "s",
-		"no_break", "n", "spaced_signs", "p", "spaced_language", "fr")
+		"no_break", "n", "spaced_signs", "p")
 	for Name, Value in Overrides
 		Data[Name] := Value
 	return Data
 }
 
+; The typography of two languages: French parts « p » from the word, English nothing.
+_MagicSpaceProfiles() => Map("fr", Map("quote_space", " ", "quote_close", ">", "sign_spaces", Map("p", " ")),
+	"en", Map("quote_space", "", "quote_close", ">", "sign_spaces", Map()))
+
 ; What MagicKeySpace_New refuses Data and IsCodeApp with, "" when it accepts them.
 ; Any error other than its ValueError reaches the test.
-_MagicSpaceRefusal(Data, IsCodeApp := (Exe) => false) {
-	try MagicKeySpace_New(Data, IsCodeApp)
+_MagicSpaceRefusal(Data, IsCodeApp := (Exe) => false, Profiles := _MagicSpaceProfiles()) {
+	try MagicKeySpace_New(Data, Profiles, IsCodeApp)
 	catch ValueError as Err
 		return Err.Message
 	return ""
@@ -61,6 +65,8 @@ TestMagicKeySpaceEdges_DataRefused() {
 		"the data must be a Map")
 	AssertExact("magic_key_space: the shared data is missing.", _MagicSpaceRefusal(_MagicSpaceLetters(), ""),
 		"the code applications must be callable")
+	AssertExact("magic_key_space: the shared data is missing.", _MagicSpaceRefusal(_MagicSpaceLetters(), , ""),
+		"the typography of the languages must be a Map")
 	AssertExact("", _MagicSpaceRefusal(_MagicSpaceLetters()), "the complete data is accepted")
 	AssertExact("magic_key_space: quote must list characters.", _MagicSpaceRefusal(_MagicSpaceLetters(Map("quote", ""))),
 		"an empty set is refused")
@@ -73,7 +79,7 @@ TestMagicKeySpaceEdges_DataRefused() {
 Test("(magic-key-space) the rule refuses incomplete data", TestMagicKeySpaceEdges_DataRefused)
 
 TestMagicKeySpaceEdges_RuleCase() {
-	Rules := MagicKeySpace_New(_MagicSpaceLetters(), (Exe) => Exe == "code.exe")
+	Rules := MagicKeySpace_New(_MagicSpaceLetters(), _MagicSpaceProfiles(), (Exe) => Exe == "code.exe")
 	AssertFalse(MagicKeySpace_Follows(Rules, "", "winword.exe"), "an empty expansion gets no space")
 	AssertFalse(MagicKeySpace_Follows(Rules, "box", "winword.exe"), "the word goes on after its own character")
 	AssertTrue(MagicKeySpace_Follows(Rules, "boX", "winword.exe"), "the sets are read with their case")
@@ -83,6 +89,7 @@ TestMagicKeySpaceEdges_RuleCase() {
 		AssertTrue(MagicKeySpace_TakesBack(Rules, Row[1], "", "en"), Row[2] . " takes it back")
 		AssertFalse(MagicKeySpace_TakesBack(Rules, StrUpper(Row[1]), "", "en"), Row[2] . " is read with its case")
 	}
+	AssertFalse(MagicKeySpace_TakesBack(Rules, "p", "", "fr"), "the language that parts the sign keeps the space")
 	AssertTrue(MagicKeySpace_TakesBack(Rules, "q", "a q", "en"), "the quote closes the one opened")
 	AssertFalse(MagicKeySpace_TakesBack(Rules, "q", "a Q", "en"), "the quotes are counted with their case")
 }
@@ -105,7 +112,7 @@ Test("(magic-key-space) the shipped signs take the space back", TestMagicKeySpac
 TestMagicKeySpaceEdges_ReadOnce() {
 	global _MagicKeySpaceRules
 	Saved := _MagicKeySpaceRules
-	Underscore := MagicKeySpace_New(_MagicSpaceLetters(Map("space", "_")), (Exe) => false)
+	Underscore := MagicKeySpace_New(_MagicSpaceLetters(Map("space", "_")), _MagicSpaceProfiles(), (Exe) => false)
 	_MagicKeySpaceRules := Underscore
 	try
 		AssertExact("Facebook_", _MagicSpaceTyped("fb★"), "the rule already read is the one typed")

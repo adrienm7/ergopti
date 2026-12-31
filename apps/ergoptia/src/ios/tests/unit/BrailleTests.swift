@@ -188,6 +188,31 @@ final class BrailleTests: XCTestCase {
 		XCTAssertNoThrow(try Fixtures.layout("board-morse-two").braille("fr") { _ in throw KeyboardDataError("never asked") })
 	}
 
+	/// A code whose cells are no dots, or whose words stand nowhere, is a fault of the build: it is refused whole, and named.
+	func testACodeAtFaultIsRefused() throws {
+		func code(_ id: String, _ change: (inout [String: Any]) -> Void) throws -> String {
+			do {
+				_ = try BrailleCode(id) { name in
+					let file = Fixtures.resources.appendingPathComponent("braille/\(name).json")
+					guard name == id, var json = try JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any]
+					else { return try Data(contentsOf: file) }
+					change(&json)
+					return try JSONSerialization.data(withJSONObject: json)
+				}
+				return "read"
+			} catch let error as KeyboardDataError { return "\(error)" }
+		}
+		XCTAssertEqual(try code("fr") { _ in }, "read")
+		for dots in ["7", "1a", ""] {
+			XCTAssertTrue(try code("fr") { $0["capital"] = dots }.contains("« \(dots) » is no cell"), dots)
+		}
+		XCTAssertTrue(
+			try code("en_contracted") { $0["apostrophe"] = ["elided": false, "after": ["s"], "short": [Any]()] as [String: Any] }
+				.contains("« s » has no apostrophe"))
+		XCTAssertTrue(
+			try code("fr_contracted") { $0["groups"] = [["text": "ch", "dots": "1", "left": "under", "right": "any"]] }.contains("« under »"))
+	}
+
 	/// A file with a mistake is refused, and the error names it.
 	func testAMistakeInACodeIsNamed() throws {
 		func refusal(_ changed: String, _ change: (inout [String: Any]) -> Void) -> String? {
@@ -281,6 +306,17 @@ final class BrailleTests: XCTestCase {
 		try cells("45")
 		try press(.space)
 		XCTAssertEqual(field.before, " ", "cells without a meaning are let go")
+		// The word that stands in the text needs no other place, and stays while the next cell means nothing.
+		try open("fr_contracted")
+		try cells("1", "3")
+		XCTAssertEqual(field.before, "a'")
+		XCTAssertFalse(model.tips().contains { $0.kind == .signals })
+		try cells("45")
+		XCTAssertEqual(field.before, "a'")
+		XCTAssertEqual(model.tips().map(\.label), ["1", "3", "4 5"])
+		try press(.back)
+		XCTAssertEqual(field.before, "a'")
+		XCTAssertFalse(model.tips().contains { $0.kind == .signals })
 	}
 
 	/// Taken back, such a cell leaves nothing: neither in the text nor in the bar.
@@ -371,6 +407,16 @@ final class BrailleTests: XCTestCase {
 				XCTAssertEqual(field.before, pair[1], "\(item.code), \(pair[0]) at \(place)")
 			}
 		}
+	}
+
+	/// Keys kept by a screen after their keyboard is gone hold no Shift.
+	func testTheKeysOutliveTheirKeyboard() throws {
+		try open("fr_contracted")
+		try press(.shift)
+		let keys = try XCTUnwrap(model.big)
+		XCTAssertEqual(keys.shift, .once)
+		model = nil
+		XCTAssertEqual(keys.shift, .off)
 	}
 
 	/// A cell is one key; the letters it wrote besides are the work of the keyboard.

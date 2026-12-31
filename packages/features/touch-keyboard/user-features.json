@@ -1077,14 +1077,14 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
+					"details": "Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": ["learn", "vocabulary", "personal"]
 				},
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
+					"details": "Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": ["apprentissage", "vocabulaire", "personnel"]
 				}
@@ -1438,6 +1438,7 @@
 					"slot:microphone",
 					"dictationLanguage",
 					"dictationGoesOn",
+					"dictationSilence",
 					"dictationSigns",
 					"dictationOrders",
 					"dictationSound"
@@ -1457,13 +1458,13 @@
 				"en": {
 					"name": "Dictation",
 					"summary": "What is said aloud is written.",
-					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": ["dictation", "voice", "microphone", "speech"]
 				},
 				"fr": {
 					"name": "Dictée",
 					"summary": "Ce qui est dit à voix haute s’écrit.",
-					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": ["dictée", "voix", "micro", "parole"]
 				}
 			}

@@ -190,6 +190,7 @@ TestTypedSum_On() {
 	AssertEqual("12 + 30 = 42", _TypedSumTyped("12 + 30 ="), "the result after the space before « = »")
 	AssertEqual("12+30=42", _TypedSumTyped("12+30="), "none when « = » sticks to the sum")
 	AssertEqual("10/4=2,5", _TypedSumTyped("10/4="), "French parts the decimals with a comma")
+	AssertEqual("10/4=2,5", _TypedSumTyped("10/4=", Map("language", "fr-CA")), "French of Canada with a comma")
 	AssertEqual("10/4=2.5", _TypedSumTyped("10/4=", Map("language", "en")), "English with a point")
 	Check(Screen) {
 		AssertEqual("2*3=6", Screen.Type("2*3="))

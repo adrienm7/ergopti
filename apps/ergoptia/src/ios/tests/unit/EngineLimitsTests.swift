@@ -5,7 +5,7 @@ import XCTest
 
 @testable import ErgoptiDictionary
 
-/// What the word engine does with a text that holds no word, a word nobody may offer, and what few sentences show.
+/// What only the phones ask of the word engine; what every engine answers alike is in the limits of context.cases.json.
 final class EngineLimitsTests: XCTestCase {
 	private static let french = try! Vocabulary(WordFile(path: Fixtures.resources.appendingPathComponent("words/fr.words").path))
 
@@ -36,16 +36,6 @@ final class EngineLimitsTests: XCTestCase {
 		XCTAssertNotEqual(engine.nextLetters(try Tiny.place("je c")), first)
 	}
 
-	/// A word that is never offered is written by no correction either.
-	func testAWordNeverOfferedIsNoCorrection() throws {
-		let engine = try french()
-		XCTAssertEqual(engine.correct(try Tiny.place("Ma regle"), .normal)?.text, "règle")
-		engine.setCoarse(["fr": [units("règle")]])
-		XCTAssertNil(engine.correct(try Tiny.place("Ma regle"), .normal))
-		XCTAssertEqual(engine.correct(try Tiny.place("Ma maisno"), .normal)?.text, "maison", "the others are")
-		XCTAssertEqual(engine.correct(try Tiny.place("Je mange desbananes"), .normal)?.text, "des bananes", "two words as well")
-	}
-
 	func testAWordThatLacksItsAccents() throws {
 		let engine = try french()
 		XCTAssertTrue(engine.lacksAccents(units("regle")))
@@ -55,13 +45,15 @@ final class EngineLimitsTests: XCTestCase {
 
 	// ======= Corrections =======
 
-	/// A word that only the user has is right, whatever comes next.
-	func testAWordOfTheUserStays() throws {
-		let (letters, rules) = (try Tiny.letters(), try Rules(Fixtures.text("words/context.toml")))
-		let user = try UserWords(letters, rules)
-		XCTAssertNotNil(try french(user).correct(Tiny.place("la maisno"), next: units("est"), .eager))
-		for _ in 0..<5 { user.learn(try Tiny.place(""), units("maisno")) }
-		XCTAssertNil(try french(user).correct(Tiny.place("la maisno"), next: units("est"), .eager))
+	/// Two words are enough for a subject right before its verb.
+	func testTwoWordsOfText() throws {
+		let engine = try french()
+		func corrected(_ first: String, _ second: String, _ typed: String, _ next: String) -> String? {
+			engine.correct(Context(units(first), units(second), units(typed)), next: units(next), .normal)?.text
+		}
+		XCTAssertEqual(corrected("", "tu", "a", "fait"), "as")
+		XCTAssertEqual(corrected("il", "me", "parles", "fort"), "parle")
+		XCTAssertNil(corrected("", "me", "parle", "fort"))
 	}
 
 	/// A touch that wrote nothing gives its letter only inside the word it is told of.
@@ -76,25 +68,6 @@ final class EngineLimitsTests: XCTestCase {
 			XCTAssertEqual(engine.correct(place, .normal, strays: [stray])?.text, alone)
 		}
 		XCTAssertNotNil(try french(nil, qwerty.dropLast()).correct(place, .normal, strays: [Stray(at: 2, x: 3.5, y: 0.2)]), "without a space bar")
-	}
-
-	/// Of two letters that may be doubled by mistake, none says which: the word is left as it is.
-	func testTwoDoubledLettersAreNotGuessed() throws {
-		let engine = try Tiny.engine(dictionary: Tiny.dictionary(frequent: "60\tballote balotte", lexicon: "ba\tballote balotte"), context: Tiny.context(others: 2))
-		XCTAssertNil(engine.correct(try Tiny.place("mot ballotte"), .quiet))
-		let one = try Tiny.engine(dictionary: Tiny.dictionary(frequent: "60\tballote", lexicon: "ba\tballote"), context: Tiny.context(others: 1))
-		XCTAssertEqual(one.correct(try Tiny.place("mot ballotte"), .quiet)?.text, "ballote")
-	}
-
-	/// « cote » is « coté » or « cotes »: what a list alone says of the first weighs less than the word seen there.
-	func testAFormSeenThereIsLikelierThanAnAccentOnlyListed() throws {
-		func made(_ pairs: String) throws -> String? {
-			let engine = try Tiny.engine(
-				dictionary: Tiny.dictionary(frequent: "60\tcotes", lexicon: "co\tcote cotes", accents: "cote\tcoté"),
-				context: Tiny.context(words: "70:les est\n60:cotes\n0:cote", pairs: pairs))
-			return engine.correct(try Tiny.place("les cote"), next: units("est"), .eager)?.text
-		}
-		XCTAssertEqual(try made("^\t60:0\n0\t80:2\n2\t80:1"), "cotes")
 	}
 
 	// ======= Keys =======

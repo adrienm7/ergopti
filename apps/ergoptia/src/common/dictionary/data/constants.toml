@@ -45,8 +45,9 @@ completion_bucket_length = 3
 
 [learned]
 # The words the user types often, learned on this computer: owned, and offered
-# first, from `times` times on. Those of Android (Learned.java), whose numbers
-# test-word-engine-host.cjs keeps equal; no address is learned on a computer.
+# first, from `times` times on. The phones read these numbers, but the
+# first, a setting of theirs whose default test-word-engine-host.cjs keeps equal;
+# no address is learned on a computer.
 times = 2
 shortest = 3
 longest = 40

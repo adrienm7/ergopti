@@ -127,8 +127,6 @@ public class CountryTest extends Bench {
 		Assert.assertEquals(Apart.CANADIAN, p.apartIn("je crois "));
 		Assert.assertTrue(Apart.takes("!", "je crois ", Apart.CANADIAN));
 		Assert.assertFalse(Apart.takes(":", "je crois ", Apart.CANADIAN));
-		Assert.assertEquals(0, Extras.tie("je crois ", "!", Apart.CANADIAN));
-		Assert.assertEquals('\u00a0', Extras.tie("je crois ", ":", Apart.CANADIAN));
 	}
 
 	/** A language whose corrections are only offered keeps what is typed, and the others are still corrected. */

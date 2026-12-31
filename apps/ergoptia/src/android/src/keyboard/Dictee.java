@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.speech.RecognitionListener;
 import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
@@ -19,6 +20,7 @@ final class Dictee implements RecognitionListener {
 
 	/** Goes on listening after a pause; a sound when it starts. */
 	static final String GOES_ON = "dictationGoesOn",
+		SILENCE = "dictationSilence",
 		CHIME = "dictationSound";
 	/** Said while an engine listens that may send the voice away. */
 	static final String AWAY = "Parle… (moteur d’Android, qui peut passer par Internet)";
@@ -45,10 +47,11 @@ final class Dictee implements RecognitionListener {
 	private boolean on;
 	/** Whether the user asked it to end: what was just said still comes, and nothing after it. */
 	private boolean ends;
-	/** The pauses without a word since the last ones heard, or -1 while none was. */
-	private int silences;
-	/** It stops by itself after so many: a microphone left open is a worry, and drains the battery. */
-	private static final int SILENCES = 2;
+	/** Whether a word was heard since the start, when the last one was, and when the engine was asked last. */
+	private boolean heard;
+	private long heardAt, askedAt;
+	/** The silences in a row that came at once: an engine that hears nothing any more would be asked without end. */
+	private int hasty;
 	private Intent asked;
 
 	Dictee(Context c, Host host) {
@@ -115,7 +118,9 @@ final class Dictee implements RecognitionListener {
 		r.setRecognitionListener(this);
 		on = true;
 		ends = false;
-		silences = -1;
+		heard = false;
+		heardAt = SystemClock.elapsedRealtime();
+		hasty = 0;
 		tried = false;
 		asked = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
 			.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -127,25 +132,24 @@ final class Dictee implements RecognitionListener {
 			.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
 			.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
 		if (goesOn() && Build.VERSION.SDK_INT >= 33) asked
-			.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, SILENCE)
-			.putExtra(SILENCE, SILENCE_MS);
+			.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, ENDS_AFTER)
+			.putExtra(ENDS_AFTER, silence() > 0 ? silence() : Shared.Tuning.DICTATION_ENDLESS_MS);
 		// Before the microphone opens, which would hear it.
 		if (Store.prefs(c).getBoolean(CHIME, Shared.Defaults.DICTATION_SOUND)) Sounds.once(
 			"drop",
 			Feel.Touch.SPACE,
 			CHIME_VOLUME
 		);
-		r.startListening(asked);
+		ask();
 		host.said(e.equals(LOCAL) ? "Parle…" : AWAY);
 	}
 
 	private static final float CHIME_VOLUME = .5f;
 	/**
-	 * What ends a session that goes on through the pauses, from Android 13 on: a silence as long as the two that end the
-	 * other way of listening. An engine that knows nothing of it answers at each pause, and is asked again.
+	 * What ends a session that goes on through the pauses, from Android 13 on: the silence of the setting. An engine
+	 * that knows nothing of it answers at each pause, and is asked again until that silence has passed.
 	 */
-	private static final String SILENCE = RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS;
-	static final int SILENCE_MS = 10_000;
+	private static final String ENDS_AFTER = RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS;
 	/** Whether an engine that refused such a session was asked for an ordinary one. */
 	private boolean tried;
 
@@ -153,11 +157,35 @@ final class Dictee implements RecognitionListener {
 		return Store.prefs(c).getBoolean(GOES_ON, Shared.Defaults.DICTATION_GOES_ON);
 	}
 
+	/** The silence that ends a dictation, in milliseconds; 0 when none does. */
+	private int silence() {
+		return Store.prefs(c).getInt(SILENCE, Shared.Defaults.DICTATION_SILENCE) * 1000;
+	}
+
+	private void ask() {
+		askedAt = SystemClock.elapsedRealtime();
+		r.startListening(asked);
+	}
+
 	/** Listens again after a pause; whether it does. */
 	private boolean again() {
 		if (ends || !goesOn()) return false;
-		r.startListening(asked);
+		ask();
 		return true;
+	}
+
+	/** Notes that words came. */
+	private void hears() {
+		heard = true;
+		heardAt = SystemClock.elapsedRealtime();
+		hasty = 0;
+	}
+
+	/** Listens again after a silence, while less than so many milliseconds passed without a word; whether it does. */
+	private boolean waits(int most) {
+		long now = SystemClock.elapsedRealtime();
+		hasty = now - askedAt < Shared.Tuning.DICTATION_HASTY_MS ? hasty + 1 : 0;
+		return hasty < Shared.Tuning.DICTATION_HASTY_MOST && (silence() == 0 || now - heardAt < most) && again();
 	}
 
 	void stop() {
@@ -181,7 +209,7 @@ final class Dictee implements RecognitionListener {
 	@Override
 	public void onResults(Bundle b) {
 		if (!on) return;
-		silences = 0;
+		hears();
 		boolean more = again();
 		if (!more) stop();
 		give(b, true);
@@ -193,29 +221,37 @@ final class Dictee implements RecognitionListener {
 	@Override
 	public void onSegmentResults(Bundle b) {
 		if (!on) return;
-		silences = 0;
+		hears();
 		give(b, true);
 		// The words heard may have been the order to stop.
 		if (!on) host.said("");
 	}
 
-	/** A long silence, or the user, ended the session. */
+	/**
+	 * A long silence, or the user, ended the session. An engine counts from the end of the last word, which it gives
+	 * later: half of the silence is enough to know that it waited, and less means that it has a limit of its own.
+	 */
 	@Override
 	public void onEndOfSegmentedSession() {
-		if (!on) return;
-		stop();
+		if (on) silent(silence() / 2);
+	}
+
+	/** Nothing was said for a while: it listens again, or ends. */
+	private void silent(int most) {
+		boolean more = waits(most);
+		if (!more) stop();
 		host.heard("", true);
-		host.said(silences < 0 ? "Rien entendu" : "");
+		if (!more) host.said(heard ? "" : "Rien entendu");
 	}
 
 	/** Asks an engine for an ordinary session when it refused the long one before a word was heard; whether it does. */
 	private boolean shorter(int e) {
-		if (tried || ends || silences >= 0 || !asked.hasExtra(SILENCE)) return false;
+		if (tried || ends || heard || !asked.hasExtra(ENDS_AFTER)) return false;
 		if (e != SpeechRecognizer.ERROR_CLIENT && e != SpeechRecognizer.ERROR_SERVER) return false;
 		tried = true;
-		asked.removeExtra(SILENCE);
+		asked.removeExtra(ENDS_AFTER);
 		asked.removeExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION);
-		r.startListening(asked);
+		ask();
 		return true;
 	}
 
@@ -224,12 +260,8 @@ final class Dictee implements RecognitionListener {
 		// An engine already stopped may still answer: the keyboard is closed by then, or listens to another one.
 		if (!on) return;
 		if (shorter(e)) return;
-		boolean silent = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
-		if (silent && silences >= 0) {
-			host.heard("", true);
-			if (++silences < SILENCES && again()) return;
-			stop();
-			host.said("");
+		if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+			silent(silence());
 			return;
 		}
 		stop();
@@ -249,13 +281,11 @@ final class Dictee implements RecognitionListener {
 			return;
 		}
 		host.said(
-			silent
-				? "Rien entendu"
-				: e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
-					? "Ce moteur demande le réseau"
-					: e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
-						? "Ce moteur n’a pas accès au micro"
-						: "Dictée interrompue (erreur " + e + ")"
+			e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
+				? "Ce moteur demande le réseau"
+				: e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
+					? "Ce moteur n’a pas accès au micro"
+					: "Dictée interrompue (erreur " + e + ")"
 		);
 	}
 

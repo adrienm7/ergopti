@@ -191,17 +191,20 @@ helpers.describe("the typography group", function()
 	helpers.it("offers one row per language and saves the chosen one", function()
 		with_typography(function(_, ctx, applied, items, Settings)
 			local Languages = require("hotstrings.engine.languages")
-			local Locales = require("_generated.locale_table")
+			local Locales, Variants = require("_generated.locale_table"), require("_generated.locale_variants")
 			local parent = Rows.get(items(), "menu.hotstrings.typography.language")
 			local current = Settings.current().language
 			helpers.assert_eq(Rows.title(parent),
 				"menu.hotstrings.typography.language: " .. Languages.name(current, Locales))
 			local codes = Settings.languages()
 			helpers.assert_eq(#Rows.children(parent), #codes)
+			local seen = {}
 			for index, code in ipairs(codes) do
-				helpers.assert_eq(Rows.title(Rows.children(parent)[index]), Languages.label(code, Locales))
+				helpers.assert_eq(Rows.title(Rows.children(parent)[index]), Languages.label(code, Locales, Variants))
+				seen[code] = Rows.title(Rows.children(parent)[index])
 				helpers.assert_eq(Rows.children(parent)[index].checked == true, code == current, code)
 			end
+			helpers.assert_eq(seen["fr-CA"], "🇨🇦 Français (Canada)", "a variant is offered under its own name")
 			Rows.click(Rows.children(parent)[#codes])
 			helpers.assert_eq(ctx.state.typography_language, codes[#codes])
 			helpers.assert_eq(applied[1].language, codes[#codes])

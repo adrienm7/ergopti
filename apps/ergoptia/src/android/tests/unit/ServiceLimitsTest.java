@@ -580,7 +580,7 @@ public class ServiceLimitsTest extends Bench {
 			write(how.equals("star") ? "★" : " ");
 			Assert.assertEquals(
 				how,
-				how.equals("none") || how.equals(Shared.Defaults.LEARN_TAKE) ? "le zorgl " : "le zorgluque ",
+				how.equals("none") || how.equals(Shared.Choices.LEARN_TAKE_ID[0]) ? "le zorgl " : "le zorgluque ",
 				k.f.e.toString()
 			);
 		}

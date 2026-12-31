@@ -459,4 +459,21 @@ public class WorkflowEdgesTest extends Fingers {
 		Assert.assertEquals(1, Workflows.all(k).length());
 		Assert.assertEquals("wf_1", Workflows.all(k).getJSONObject(0).getString("id"));
 	}
+
+	/** Two quick taps: Android had the second one waiting when the first one took the page away. */
+	@Test
+	public void twoTapsDeleteOne() throws Exception {
+		open();
+		stored(
+			"{'id':'wf_1','name':'Un','origin':'local','steps':[]}",
+			"{'id':'wf_2','name':'Deux','origin':'local','steps':[]}"
+		);
+		listed();
+		row(all, "Un");
+		View button = says(all, Shared.Texts.WORKFLOWS_DELETE);
+		for (int i = 0; i < 2; i++) button.post(() -> button.performClick());
+		settle();
+		Assert.assertEquals(1, Workflows.all(k).length());
+		Assert.assertEquals("wf_2", Workflows.all(k).getJSONObject(0).getString("id"));
+	}
 }

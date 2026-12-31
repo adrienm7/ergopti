@@ -29,9 +29,9 @@ public struct Carried: Sendable {
 
 	/// - Parameters:
 	///   - settings: Those that hold the keys the user changed in it.
-	///   - own: The file of a layout the user imported; nil for one of the library.
-	public func layout(_ id: String, _ settings: Settings, own: Data? = nil) throws -> Layout {
-		try Layout(id: id, json: own ?? data("layouts/\(id).json")).changed(settings.ownKeys(id))
+	///   - own: A layout the user imported, as its file has it; nil for one of the library.
+	public func layout(_ id: String, _ settings: Settings, own: Layout? = nil) throws -> Layout {
+		try (own ?? Layout(id: id, json: data("layouts/\(id).json"))).changed(settings.ownKeys(id))
 			.braille(settings.text("brailleCode")) { try data("braille/\($0).json") }
 	}
 

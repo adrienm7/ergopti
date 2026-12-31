@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Assert;
 import org.junit.Test;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.util.ReflectionHelpers;
 
 /** The « Send » button of an application: the last word is corrected when the finger touches it, and only lent until then. */
 public class LeavingTest extends Bench {
@@ -194,108 +195,99 @@ public class LeavingTest extends Bench {
 		eq("il faut fiare");
 	}
 
-	/** An application that answers what it wants of its field, and counts what is written there. */
-	private static final class Told extends BaseInputConnection {
+	/** A field that tells what an application chose to tell of it. */
+	private static final class Telling extends BaseInputConnection {
 
-		private ExtractedText said;
-		private int writes;
+		ExtractedText told;
+		int writes;
 
-		Told(View v) {
+		Telling(View v) {
 			super(v, true);
 		}
 
-		Told says(String text, int from, int to) {
-			said = new ExtractedText();
-			said.text = text;
-			said.selectionStart = from;
-			said.selectionEnd = to;
+		Telling tells(String text, int from, int start, int end) {
+			told = new ExtractedText();
+			told.text = text;
+			told.startOffset = from;
+			told.selectionStart = start;
+			told.selectionEnd = end;
 			return this;
 		}
 
 		@Override
-		public ExtractedText getExtractedText(ExtractedTextRequest asked, int flags) {
-			return said;
+		public ExtractedText getExtractedText(ExtractedTextRequest r, int flags) {
+			return told;
 		}
 
 		@Override
-		public boolean commitText(CharSequence text, int at) {
+		public boolean commitText(CharSequence t, int at) {
 			writes++;
 			return true;
 		}
 	}
 
-	/** A field that is gone, tells nothing or tells another text than the one read is never written in. */
+	/** Nothing is lent, or taken back, unless the field says that the text is there, whole, before its cursor. */
 	@Test
-	public void aFieldThatTellsAnotherTextIsNotWritten() throws Exception {
+	public void aFieldThatTellsLittleIsLeftAlone() throws Exception {
 		message("");
-		Told c = new Told(k.getWindow().getWindow().getDecorView());
-		Assert.assertNull(Leaving.lend(null, "fiare", "faire"));
-		Assert.assertNull("it tells nothing", Leaving.lend(c, "fiare", "faire"));
-		Assert.assertNull("no text", Leaving.lend(c.says(null, 0, 0), "fiare", "faire"));
-		Assert.assertNull("a selection", Leaving.lend(c.says("fiare", 0, 5), "fiare", "faire"));
-		Assert.assertNull("the cursor is not at the end", Leaving.lend(c.says("fiare", 2, 2), "fiare", "faire"));
-		Assert.assertNull("too short", Leaving.lend(c.says("are", 3, 3), "fiare", "faire"));
-		Assert.assertNull("another word", Leaving.lend(c.says("autre", 5, 5), "fiare", "faire"));
-		Assert.assertFalse(Leaving.isSent(null));
+		Telling c = new Telling(new View(k));
+		Assert.assertNull(Leaving.lend(null, "ab", "ba"));
+		Assert.assertNull(Leaving.lend(c, "ab", "ba"));
+		Assert.assertFalse(Leaving.isSent(c));
+		Assert.assertNull("no text", Leaving.lend(c.tells(null, 0, 0, 0), "ab", "ba"));
+		Assert.assertNull("a selection", Leaving.lend(c.tells("ab", 0, 0, 2), "ab", "ba"));
+		Assert.assertNull("more after", Leaving.lend(c.tells("abc", 0, 2, 2), "ab", "ba"));
+		Assert.assertNull("too short", Leaving.lend(c.tells("b", 0, 1, 1), "ab", "ba"));
+		Assert.assertNull("another text", Leaving.lend(c.tells("xy", 0, 2, 2), "ab", "ba"));
 		Assert.assertEquals(0, c.writes);
-		Leaving lent = Leaving.lend(c.says("fiare", 5, 5), "fiare", "faire");
+		Leaving lent = Leaving.lend(c.tells("ab", 4, 2, 2), "ab", "ba");
 		Assert.assertEquals(1, c.writes);
-		lent.takeBack(null);
-		lent.takeBack(c.says("fai", 3, 3));
-		lent.takeBack(c.says("autre", 5, 5));
-		c.says("faire", 5, 5).said.startOffset = 3;
+		Assert.assertTrue(Leaving.isSent(c.tells("", 0, 0, 0)));
+		c.told = null;
 		lent.takeBack(c);
-		Assert.assertEquals("nothing to take back there", 1, c.writes);
-		lent.takeBack(c.says("faire", 5, 5));
+		lent.takeBack(c.tells("a", 9, 1, 1));
+		lent.takeBack(c.tells("b", 4, 1, 1));
+		lent.takeBack(c.tells("xy", 4, 2, 2));
+		Assert.assertEquals("the text went elsewhere", 1, c.writes);
+		lent.takeBack(c.tells("ba", 4, 2, 2));
 		Assert.assertEquals(2, c.writes);
 	}
 
-	/** The application is touched when nothing may be lent: the text stays as it was typed. */
-	private void lendsNothing(String why) {
-		org.robolectric.util.ReflectionHelpers.callInstanceMethod(Clavier.class, k, "touched");
-		Assert.assertEquals(why, "il faut fiare", k.f.e.toString());
-	}
-
-	/** While text is selected or the user types elsewhere, speaks or guesses, a finger on the application lends nothing. */
+	/** Nothing is lent while the keys write elsewhere or while the text is being made: hidden keys, a search, a voice. */
 	@Test
-	public void nothingIsLentWhileSomethingElseGoesOn() throws Exception {
-		message("il faut fiare");
-		Selection.setSelection(k.f.e, 3, 7);
-		k.onUpdateSelection(13, 13, 3, 7, -1, -1);
-		lendsNothing("a selection");
+	public void nothingIsLentWhileTheKeysWriteElsewhere() throws Exception {
 		message("il faut fiare");
 		k.shown = false;
-		lendsNothing("the keyboard is away");
+		touched();
 		k.shown = true;
-		EditorInfo was = k.i;
+		EditorInfo usual = k.i;
 		k.i = null;
-		lendsNothing("no field");
-		k.i = was;
-		for (Object[] c : new Object[][] {
-			{ "view", null },
-			{ "typing", new PageInput(v, null) },
-			{ "hearing", true },
-			{ "numbers", true },
-		}) {
-			Object before = org.robolectric.util.ReflectionHelpers.getField(k, (String) c[0]);
-			org.robolectric.util.ReflectionHelpers.setField(k, (String) c[0], c[1]);
-			lendsNothing((String) c[0]);
-			org.robolectric.util.ReflectionHelpers.setField(k, (String) c[0], before);
+		touched();
+		k.i = usual;
+		for (String name : new String[] { "typing", "hearing", "view", "chosen", "numbers", "secret", "mailField" }) {
+			Object was = ReflectionHelpers.getField(k, name);
+			ReflectionHelpers.setField(
+				k,
+				name,
+				name.equals("view") ? null : name.equals("typing") ? new PageInput(v, () -> {}) : (Object) true
+			);
+			touched();
+			ReflectionHelpers.setField(k, name, was);
 		}
-		touch();
-		eq("il faut faire");
-		later();
 		eq("il faut fiare");
+		// Keys of several letters: the word is not chosen yet.
+		Layout large = ReflectionHelpers.getField(k, "layout");
+		Layout guesses = new Layout();
+		guesses.big = new Big(new org.json.JSONObject("{'columns':1,'rows':1,'row':50,'most':50,'guess':true,'keys':[]}"));
+		ReflectionHelpers.setField(k, "layout", guesses);
+		touched();
+		ReflectionHelpers.setField(k, "layout", large);
+		eq("il faut fiare");
+		touched();
+		eq("il faut faire");
 	}
 
-	/** Nine keys that guess the word have no last word to correct yet. */
-	@Test
-	public void nothingIsLentWhereAWordIsGuessed() throws Exception {
-		message("");
-		Store.choose(k, "board-nine");
-		ready();
-		message("");
-		k.f.e.append("il faut fiare");
-		lendsNothing("a word is guessed");
+	private void touched() {
+		ReflectionHelpers.callInstanceMethod(k, "touched");
 	}
 }
