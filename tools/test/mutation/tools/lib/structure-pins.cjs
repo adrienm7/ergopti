@@ -13,7 +13,7 @@
 'use strict';
 
 const { sha256 } = require('./structure-tree.cjs');
-const { currentPath, rel } = require('../../../../lib/repo-paths.cjs');
+const { currentPath, manifest, MANIFEST_REL, rel } = require('../../../../lib/repo-paths.cjs');
 const { DERIVED_PINS } = require('../../../../audit/structure/edits.cjs');
 
 // The places the entries give, in the order of the table.
@@ -76,6 +76,8 @@ const ownerManifest = (files, pin) =>
 	JSON.stringify({ fingerprint_files: files, build_recipe: RECIPE, pin });
 
 const FILES = {
+	// What marks the root of a checkout.
+	[MANIFEST_REL]: JSON.stringify(manifest),
 	[MENU.source]: PRODUCER,
 	[MENU.holder]: `const ORIGINAL_SECTION_ROW = \`${ROW}\`;\nconst PIN = '${MENU_PIN}';\n`,
 	[rel('tools.lib', 'drivers', 'config-key-tokens.cjs')]:
