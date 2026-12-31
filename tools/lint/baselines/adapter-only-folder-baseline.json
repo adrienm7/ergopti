@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1536,
-		"total": 14679,
-		"number_constant": 2031,
-		"word_list": 684,
-		"text": 10904,
+		"files": 1534,
+		"total": 14642,
+		"number_constant": 2019,
+		"word_list": 680,
+		"text": 10883,
 		"regex": 1060
 	},
 	"files": {
@@ -1023,7 +1023,7 @@
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"number_constant": 2,
-			"text": 81,
+			"text": 79,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
@@ -2182,12 +2182,6 @@
 			"regex": 1,
 			"text": 57
 		},
-		"apps/ergoptia/src/windows/ai/adapters/nav_event_owner.ahk": {
-			"number_constant": 4,
-			"regex": 6,
-			"text": 87,
-			"word_list": 7
-		},
 		"apps/ergoptia/src/windows/ai/ui/menu/_index.ahk": {
 			"number_constant": 4
 		},
@@ -2694,12 +2688,6 @@
 			"regex": 2,
 			"text": 4
 		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/combinations.ahk": {
-			"number_constant": 2,
-			"regex": 3,
-			"text": 5,
-			"word_list": 1
-		},
 		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
 			"regex": 1,
 			"word_list": 1
@@ -2998,11 +2986,6 @@
 		"apps/ergoptia/src/windows/settings/ui/paths_editor/init.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/capsword_auto_off.ahk": {
-			"regex": 1,
-			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk": {
