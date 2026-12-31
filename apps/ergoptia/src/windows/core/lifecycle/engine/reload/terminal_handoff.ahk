@@ -69,7 +69,7 @@ ReloadTerminalHandoffPrepare(Bundle, SuccessFn := 0, CommitFn := 0,
 			"compensation_ok", false, "resume_exit", 0, "resume_armed", false,
 			"delivery_armed", false, "delivery_done", false,
 			"close_attempted", false, "close_acknowledged", false,
-			"retry_started", 0, "retry_deferred", false, "retry_armed", false)
+			"early_request", 0, "retry_started", 0, "retry_deferred", false, "retry_armed", false)
 		_ReloadTerminalHandoff := Record
 		return Record
 	} finally Critical(PreviousCritical)
@@ -98,6 +98,21 @@ ReloadTerminalHandoffClaim(ExitReason) {
 		try LoggerSuccess("Lifecycle", "Reload successor pid {1} asked this instance to close after {2} ms.",
 			Record["successor"]["pid"], Record["port"]["now"].Call() - Record["launch_tick"])
 	return Record
+}
+
+/**
+ * Whether a close request comes from a successor whose launch has not returned: on a
+ * busy machine it can load, and ask, while this instance still waits for its descriptor.
+ * @param {String} ExitReason The OnExit reason.
+ * @returns {Boolean}
+ */
+ReloadTerminalHandoffLaunching(ExitReason) {
+	global _ReloadTerminalHandoff
+	if !(ExitReason is String) || StrCompare(ExitReason, "Reload", true) != 0
+		return false
+	PreviousCritical := Critical("On")
+	try return (_ReloadTerminalHandoff is Map) && _ReloadTerminalHandoff["state"] == "launching"
+	finally Critical(PreviousCritical)
 }
 
 /**
@@ -367,6 +382,16 @@ _ReloadTerminalInvokeNonCritical(Bundle, SuccessFn, LaunchFn, Port, CommitFn,
 			"the successor launch clock failed: " . Err.Message)
 		return true
 	}
+	; It asked while its launch had not returned: the request it does not repeat is served now.
+	if Record["early_request"] is Object {
+		try LoggerInfo("Lifecycle", "Reload successor pid {1} asked this instance to close before its launch returned.",
+			Successor["pid"])
+		Record["retry_deferred"] := true
+		Record["retry_started"] := Record["launch_tick"]
+		_ReloadTerminalHandoffArmWatch(Record)
+		_ReloadTerminalHandoffRetryLater(Record, Record["early_request"])
+		return true
+	}
 	; The claim closes this wait, a refusal ends it in an error.
 	try LoggerStart("Lifecycle", "Waiting up to {2} ms for reload successor pid {1} to ask this instance to close…",
 		Successor["pid"], ReloadSuccessorDeadlineMs())
@@ -484,7 +509,8 @@ _ReloadTerminalHandoffExitDetail(Successor) {
 ; returns, so nothing inside OnExit can wait for it. The successor is still blocked
 ; on this window, polling for it to close, and asks only once: the record goes back
 ; to pending, the successor is left alone, and the same exit is retried here when
-; the gate's state settles. Only a claim, before any commit, can be returned.
+; the gate's state settles. Only a claim, before any commit, can be returned. A request
+; that came while the launch had not returned is kept, and retried once it has.
 ; @param Retry {Object} Settled() -> Boolean, Run() re-enters OnExit, BudgetMs, PollMs.
 ; @returns {Boolean} False when the caller must refuse the reload for real.
 ReloadTerminalHandoffDeferClaim(ExitReason, Retry) {
@@ -494,6 +520,10 @@ ReloadTerminalHandoffDeferClaim(ExitReason, Retry) {
 	PreviousCritical := Critical("On")
 	try {
 		Record := _ReloadTerminalHandoff
+		if ReloadTerminalHandoffLaunching(ExitReason) {
+			Record["early_request"] := Retry
+			return true
+		}
 		if !(Record is Map) || Record["state"] != "claimed"
 			return false
 		Port := Record["port"]
@@ -571,9 +601,14 @@ _ReloadTerminalHandoffRetryPoll(Record, Retry, *) {
 	if TickExpired(Record["retry_started"], Retry.BudgetMs, Port["now"].Call())
 		return ReloadTerminalHandoffRefuse(Record,
 			"the interrupted work did not settle within " . Retry.BudgetMs . " ms")
-	if !_ReloadTerminalHandoffArmRetry(Record, Retry)
-		return ReloadTerminalHandoffRefuse(Record, "the retry of the reload could not be armed")
-	return false
+	return _ReloadTerminalHandoffRetryLater(Record, Retry)
+}
+
+; Asks again later, or hands the reload back when no timer can be armed.
+; @returns {Boolean} False when it asks again, else what the hand-back answered.
+_ReloadTerminalHandoffRetryLater(Record, Retry) {
+	return !_ReloadTerminalHandoffArmRetry(Record, Retry)
+		&& ReloadTerminalHandoffRefuse(Record, "the retry of the reload could not be armed")
 }
 
 ; Withdraws a launched reload. The successor is stopped first, while this code
