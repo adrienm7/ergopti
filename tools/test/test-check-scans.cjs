@@ -29,8 +29,8 @@ const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { carriedScans, census, filesRead, knownPlaces } = Recorder;
-const { mayReadAdded, namesGoneFile, readEntries, standing } = Recorder;
+const { carriedScans, namesGoneFile, standing } = require('./lib/carried-scans.cjs');
+const { census, filesRead, knownPlaces, mayReadAdded, readEntries } = Recorder;
 
 const record = Scans.readRecord();
 const checks = loadInventory(REPO_ROOT).checks.filter((check) => check.always !== true);

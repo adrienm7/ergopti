@@ -50,6 +50,7 @@ const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
 const Modules = require('./lib/module-reads.cjs');
+const { carryEntries, fromPlace, namesGoneFile } = require('./lib/carried-scans.cjs');
 
 const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
@@ -76,15 +77,6 @@ function census(files) {
 		}
 	}
 	return counts;
-}
-
-/** A path from the manifest's most precise place, so that a moved tree keeps its entries. */
-function fromPlace(pattern) {
-	const place = Object.keys(repoPaths.ids)
-		.map((id) => [id, repoPaths.rel(id)])
-		.filter(([, folder]) => pattern.startsWith(`${folder}/`))
-		.sort((one, other) => other[1].length - one[1].length || (one[0] < other[0] ? -1 : 1))[0];
-	return place ? `{${place[0]}}${pattern.slice(place[1].length)}` : pattern;
 }
 
 /**
@@ -167,72 +159,6 @@ const knownPlaces = (tracked) =>
 function addedPlaces(tracked, before, moved) {
 	const fresh = new Set(knownPlaces(tracked.filter((file) => !moved.has(file))));
 	return [...fresh].filter((place) => !before.includes(place));
-}
-
-/**
- * Whether an entry names a file that is there no more: a move left the entry on the
- * old path, and the guard refused 26 checks of one push for it (2026-12-31).
- * @param {string[]} scans What the entry holds.
- * @param {Set<string>} known Every file of the repository.
- * @returns {boolean}
- */
-function namesGoneFile(scans, known) {
-	return scans.some(
-		(scan) => !Scans.isPattern(scan) && !Scans.isName(scan) && !known.has(repoPaths.expand(scan))
-	);
-}
-
-/**
- * What an entry holds once files moved: the check reads the same files where they
- * stand now. A file a mount still serves at its old place is read at both.
- * @param {string[]} scans What the entry held.
- * @param {Map<string, string[]>} moved Each former path to where it stands now.
- * @param {Set<string>} known Every file of the repository.
- * @returns {string[]}
- */
-function carriedScans(scans, moved, known) {
-	const isFile = (scan) => !Scans.isPattern(scan) && !Scans.isName(scan);
-	const files = new Set(scans.filter(isFile).map((scan) => repoPaths.expand(scan)));
-	const kept = scans.filter((scan) => {
-		const file = isFile(scan) && repoPaths.expand(scan);
-		return !file || known.has(file) || !moved.has(file);
-	});
-	const held = new Scans.Coverage();
-	for (const scan of scans) held.add(scan);
-	const added = [];
-	for (const [from, places] of moved) {
-		if (!held.covers(from)) continue;
-		for (const to of places.filter((place) => !held.covers(place))) {
-			const isWhole = !files.has(from) && path.posix.extname(to);
-			const scan = fromPlace(isWhole ? Scans.placeOf(to) : to);
-			held.add(scan);
-			added.push(scan);
-		}
-	}
-	return [...new Set([...kept, ...added])].sort();
-}
-
-/**
- * Where each moved file stands after every group: a later group may move it again.
- * @param {[string, string][]} moves Former and new path, in the order they were made.
- * @param {Set<string>} known Every file of the repository.
- * @returns {Map<string, string[]>} Each former path to the places that exist now.
- */
-function standing(moves, known) {
-	const next = new Map();
-	for (const [from, to] of moves) next.set(from, [...(next.get(from) ?? []), to]);
-	const reach = (file, seen) => {
-		if (seen.has(file)) return seen;
-		seen.add(file);
-		for (const to of next.get(file) ?? []) reach(to, seen);
-		return seen;
-	};
-	return new Map(
-		[...next.keys()].map((from) => [
-			from,
-			[...reach(from, new Set())].filter((file) => known.has(file))
-		])
-	);
 }
 
 /** The files renamed since a commit, by their present path. */
@@ -413,18 +339,7 @@ async function main() {
 	const all = census(tracked);
 	const { checks: old, known: before } = Scans.readRecord();
 	const carriedFile = cliOption('carried');
-	if (carriedFile) {
-		const { ids, moves } = JSON.parse(fs.readFileSync(carriedFile, 'utf8'));
-		const moved = standing(moves, known);
-		const sourceOf = new Map(
-			loadInventory(ROOT).checks.map((check) => [check.id, Scans.sourceHash(checkSources(check))])
-		);
-		for (const id of ids.filter((name) => sourceOf.has(name)))
-			old[id] = {
-				source: sourceOf.get(id),
-				scans: carriedScans(old[id].scans, moved, known)
-			};
-	}
+	if (carriedFile) carryEntries(old, JSON.parse(fs.readFileSync(carriedFile, 'utf8')), known);
 	const places = knownPlaces(tracked);
 	const entries = new Map();
 	const waiting = [];
@@ -484,16 +399,13 @@ async function main() {
 module.exports = {
 	addedPlaces,
 	byName,
-	carriedScans,
 	census,
 	filesRead,
 	fromPlace,
 	knownPlaces,
 	mayReadAdded,
-	namesGoneFile,
 	readEntries,
 	recordText,
-	standing,
 	withNames
 };
 
