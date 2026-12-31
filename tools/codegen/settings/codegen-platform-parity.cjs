@@ -241,7 +241,10 @@ function check() {
 
 if (require.main === module) {
 	if (process.argv.includes('--check')) check();
-	else fs.writeFileSync(path.join(ROOT, OUT_MD), output());
+	else {
+		fs.mkdirSync(path.dirname(path.join(ROOT, OUT_MD)), { recursive: true });
+		fs.writeFileSync(path.join(ROOT, OUT_MD), output());
+	}
 }
 
 module.exports = { build, check, format, output, render };

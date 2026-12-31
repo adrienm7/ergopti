@@ -124,7 +124,6 @@ test('the script writes the module from the vocabulary', (t) => {
 		`${SHARED}/core/logger/data/vocabulary.json`,
 		JSON.stringify(vocabulary(Object.fromEntries([['timeout', entry('reason', 'Late.')]])))
 	);
-	tree.write(`${SHARED}/diagnostics/engine/.keep`, '');
 	const run = tree.run(SCRIPT);
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(run.stdout, '[OK] Generated 1 adapter error id(s).\n');

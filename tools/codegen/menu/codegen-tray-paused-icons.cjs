@@ -218,6 +218,7 @@ async function main() {
 			continue;
 		}
 		const bytes = entry.kind === 'ico' ? packIco(rendered) : rendered[0].png;
+		fs.mkdirSync(path.dirname(entry.output), { recursive: true });
 		fs.writeFileSync(entry.output, bytes);
 		console.log(`[OK] Generated ${relative}.`);
 	}

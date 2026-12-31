@@ -206,7 +206,10 @@ function generate() {
 	for (const [file, bytes] of outputs) {
 		if (process.argv.includes('--check')) {
 			if (!fs.readFileSync(file).equals(bytes)) throw new Error('Bootstrap policy drift.');
-		} else fs.writeFileSync(file, bytes);
+		} else {
+			fs.mkdirSync(path.dirname(file), { recursive: true });
+			fs.writeFileSync(file, bytes);
+		}
 	}
 }
 

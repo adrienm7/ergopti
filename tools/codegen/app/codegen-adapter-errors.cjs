@@ -25,6 +25,7 @@
 const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
 
 const VOCABULARY = shared('core', 'logger', 'data', 'vocabulary.json');
@@ -111,6 +112,7 @@ function emitLua(items) {
 
 if (require.main === module) {
 	const items = entries(JSON.parse(fs.readFileSync(VOCABULARY, 'utf8')));
+	fs.mkdirSync(path.dirname(TARGET), { recursive: true });
 	fs.writeFileSync(TARGET, emitLua(items), 'utf8');
 	console.log(`[OK] Generated ${items.length} adapter error id(s).`);
 }

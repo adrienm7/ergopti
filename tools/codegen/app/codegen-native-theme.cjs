@@ -24,6 +24,7 @@
 
 const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
+const path = require('path');
 const toml = require('smol-toml');
 const { shared } = require('../../lib/paths.cjs');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
@@ -158,6 +159,8 @@ function emitAhk(theme, accentColors) {
 const theme = toml.parse(fs.readFileSync(SOURCE, 'utf8'));
 const accentColors = toml.parse(fs.readFileSync(TOOLTIP_SOURCE, 'utf8')).accent_colors;
 validate(theme, fillCatalogue(JSON.parse(fs.readFileSync(LOCALE_SOURCE, 'utf8'))), accentColors);
+fs.mkdirSync(path.dirname(TARGET), { recursive: true });
 fs.writeFileSync(TARGET, emit(theme, accentColors), 'utf8');
+fs.mkdirSync(path.dirname(AHK_TARGET), { recursive: true });
 fs.writeFileSync(AHK_TARGET, emitAhk(theme, accentColors), 'utf8');
 console.log('[OK] Generated the shared native theme data.');

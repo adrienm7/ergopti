@@ -87,7 +87,10 @@ if (require.main === module) {
 				throw new Error(
 					`${output} is stale: run node ${repoPaths.expand('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs.`
 				);
-		} else fs.writeFileSync(target, result);
+		} else {
+			fs.mkdirSync(path.dirname(target), { recursive: true });
+			fs.writeFileSync(target, result);
+		}
 	}
 	console.log('[OK] Layout source emulation tables match the compiler.');
 }

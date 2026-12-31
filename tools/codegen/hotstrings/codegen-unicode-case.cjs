@@ -219,6 +219,7 @@ const ahk = [
 	'}',
 	''
 ].join('\n');
+fs.mkdirSync(path.dirname(AHK_OUT), { recursive: true });
 fs.writeFileSync(AHK_OUT, ahk, 'utf8');
 console.log(`  wrote ${path.relative(ROOT, AHK_OUT).split(path.sep).join('/')}`);
 console.log(

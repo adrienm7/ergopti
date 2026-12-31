@@ -39,6 +39,7 @@ if (check) {
 	}
 	console.log(`${relative} is up to date.`);
 } else {
+	fs.mkdirSync(path.dirname(Requirements.TABLE_PATH), { recursive: true });
 	fs.writeFileSync(Requirements.TABLE_PATH, rendered, 'utf8');
 	console.log(`Wrote ${relative}.`);
 }

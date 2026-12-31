@@ -481,8 +481,10 @@ function check() {
 if (require.main === module) {
 	if (process.argv.includes('--check')) check();
 	else
-		for (const [name, content] of Object.entries(outputs()))
+		for (const [name, content] of Object.entries(outputs())) {
+			fs.mkdirSync(path.dirname(path.join(ROOT, name)), { recursive: true });
 			fs.writeFileSync(path.join(ROOT, name), content);
+		}
 }
 
 module.exports = { project, readSources, render, check, linkFrom, withSectionReasons };
