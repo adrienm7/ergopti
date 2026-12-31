@@ -1023,6 +1023,7 @@
 		"test:hotstring-english-misspellings": "node ./tools/test/test-hotstring-english-misspellings.cjs",
 		"test:hotstring-forgotten-accents": "node ./tools/test/test-hotstring-forgotten-accents.cjs",
 		"test:hotstring-trigger-conflicts": "node ./tools/test/test-hotstring-trigger-conflicts.cjs",
+		"test:hotstring-personal-file": "node ./tools/test/test-hotstring-personal-file.cjs",
 		"test:dictionaries": "node ./tools/test/test-dictionaries.cjs",
 		"test:next-word-models": "node ./tools/test/test-next-word-models.cjs",
 		"test:word-two-mistakes-bench": "node ./tools/test/test-word-two-mistakes-bench.cjs",

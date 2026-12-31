@@ -1874,6 +1874,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
 			"repro": "npm run test:clipboard-history-page"
+		},
+		{
+			"id": "hotstring-personal-file",
+			"ordinal": 1506,
+			"name": "the page of the phones writes the personal hotstrings file as the computers' editor does, and loses no addition the keyboard makes while it is open",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-personal-file.cjs"],
+			"repro": "npm run test:hotstring-personal-file"
 		}
 	]
 }
