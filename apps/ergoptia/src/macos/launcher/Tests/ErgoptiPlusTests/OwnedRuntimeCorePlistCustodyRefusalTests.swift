@@ -78,11 +78,17 @@ final class OwnedRuntimeCorePlistCustodyRefusalTests: XCTestCase {
 		}
 	}
 
-	func testALedgerThatIsNotAPlainFileIsRefusedAsUnprotected() throws {
+	func testALedgerThatIsNotAPlainFileIsRefused() throws {
 		XCTAssertEqual(mkfifo(ledger, 0o600), 0)
 		XCTAssertEqual(chmod(ledger, 0o600), 0)
+		// A Mac refuses to lock a pipe, so it stops there; Linux locks it, then refuses what it is.
+		#if os(Linux)
+		let refusal = OwnedRuntimeInstallFailure.protection
+		#else
+		let refusal = OwnedRuntimeInstallFailure.cleanupPending
+		#endif
 		XCTAssertThrowsError(try open()) {
-			XCTAssertEqual($0 as? OwnedRuntimeInstallFailure, .protection)
+			XCTAssertEqual($0 as? OwnedRuntimeInstallFailure, refusal)
 		}
 		XCTAssertTrue(exists(ledger))
 		XCTAssertFalse(exists(plist))
