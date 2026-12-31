@@ -103,7 +103,7 @@ class ScriptedPhone {
 	}
 
 	isOurs() {
-		return this.chosen !== OTHER;
+		return this.chosen === this.keyboards[1];
 	}
 
 	/** Changes the state as one command does; its answer. */
@@ -161,7 +161,7 @@ export function scriptedPhone(t, { api = 34, fault = () => undefined, env = {} }
 		fakes: { fs, ...linkOver(spawnSync, box.paths), '#paths': box.paths },
 		globals: { Atomics: { wait: (_, __, ___, ms) => phone.slept.push(ms) } }
 	});
-	phone.keyboards.push(Phone.SERVICE);
+	phone.keyboards.push(Phone.SERVICE, Phone.OTHER);
 	/** Runs another tool on this phone; `fakes` answers for the modules it adds. */
 	const run = (name, { main = true, fakes = {} } = {}) =>
 		load(toolOf('android', name), {

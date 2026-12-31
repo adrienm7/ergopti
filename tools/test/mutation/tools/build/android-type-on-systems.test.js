@@ -162,7 +162,12 @@ test('the crash of the keyboard is red whatever was typed', (t) => {
 
 test('a phone without another keyboard, or whose keyboard does not float, is told', (t) => {
 	const alone = typed(t, {
-		fault: (line, phone) => (line.includes('ime list') ? phone.keyboards[1] : undefined)
+		// The probe's own keyboard is there to be chosen before ours, then is gone too.
+		fault: (line, { asked, keyboards }) => {
+			if (!line.includes('ime list')) return undefined;
+			const isIn = asked.some((one) => one.includes('am instrument'));
+			return keyboards.slice(1, isIn ? 2 : 3).join('\n');
+		}
 	});
 	assert.match(alone.problems['34-gestures-upright'][0], /^no other keyboard among /);
 	const fixed = typed(t, {

@@ -100,7 +100,7 @@ test('every line is typed once by a plugged keyboard, after the settings it need
 	const chosen = phone.asked.filter((line) => line.startsWith('shell ime set'));
 	assert.deepEqual(
 		chosen,
-		[OTHER, Phone.SERVICE].map((id) => `shell ime set ${id}`)
+		[OTHER, Phone.OTHER, Phone.SERVICE].map((id) => `shell ime set ${id}`)
 	);
 	const first = phone.asked.find((line) => line.startsWith('shell uinput')).split('\n');
 	assert.equal(JSON.parse(first[1]).command, 'register');
@@ -193,7 +193,8 @@ test('a crash is red, and a phone without another keyboard is typed on all the s
 	const { told, red, phone, out } = typed(t, {
 		fault: (line, { keyboards }) => {
 			if (line.startsWith('logcat')) return `x >>> ${keyboards[1].split('/')[0]} <<<\n`;
-			return line.includes('ime list') ? keyboards[1] : undefined;
+			// The probe brings one that shows nothing; the phone has none of its own.
+			return line.includes('ime list') ? keyboards.slice(1).join('\n') : undefined;
 		}
 	});
 	assert.equal(red, true);
