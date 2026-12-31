@@ -107,8 +107,11 @@ _LRAW_Until(Ready, Message) {
 ; Lets every timer due within Ms run.
 _LRAW_Elapse(Ms) {
 	Started := A_TickCount
-	while (A_TickCount - Started < Ms)
-		Sleep(1)
+	TestTimersAwait(Wait)
+	Wait() {
+		while (A_TickCount - Started < Ms)
+			Sleep(1)
+	}
 }
 
 
