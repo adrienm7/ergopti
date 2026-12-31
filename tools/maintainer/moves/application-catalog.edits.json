@@ -251,12 +251,12 @@
 	},
 	{
 		"file": "manifest/paths.json",
-		"old": "\t\t\t\"path\": \"{ergoptia.catalog}/menu/menu.toml\"",
+		"old": "\t\t\t\"path\": \"{ergoptia.shared}/menu/data/menu.toml\"",
 		"new": "\t\t\t\"path\": \"{ergoptia.catalog}/menu/menu.toml\""
 	},
 	{
 		"file": "manifest/paths.json",
-		"old": "\t\t\t\"path\": \"{ergoptia.catalog}/settings/manifest.toml\"",
+		"old": "\t\t\t\"path\": \"{ergoptia.shared}/settings/data/features/manifest.toml\"",
 		"new": "\t\t\t\"path\": \"{ergoptia.catalog}/settings/manifest.toml\""
 	},
 	{
@@ -286,7 +286,7 @@
 	},
 	{
 		"file": "packages/features/gestures/competitors.json",
-		"old": "\t\t\t\"source\": \"{ergoptia.catalog}/settings/manifest.toml\"",
+		"old": "\t\t\t\"source\": \"{ergoptia.shared}/settings/data/features/manifest.toml\"",
 		"new": "\t\t\t\"source\": \"{ergoptia.catalog}/settings/manifest.toml\""
 	},
 	{
@@ -406,7 +406,7 @@
 	},
 	{
 		"file": "tools/build/generators/web-generators.cjs",
-		"old": "\t\t\t'{ergoptia.catalog}/settings/manifest.toml',",
+		"old": "\t\t\t'{ergoptia.shared}/settings/data/features/manifest.toml',",
 		"new": "\t\t\t'{ergoptia.catalog}/settings/manifest.toml',"
 	},
 	{
@@ -446,12 +446,12 @@
 	},
 	{
 		"file": "tools/build/windows/windows_bundle_manifest.json",
-		"old": "\t\t},\n\t\t{\n\t\t\t\"name\": \"behavior-review-metadata\",\n\t\t\t\"globs\": [\n\t\t\t\t\"{ergoptia.catalog}/settings/behaviors.json\",\n\t\t\t\t\"**/common/settings/data/features/phone_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/platform_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/requirements.toml\"\n\t\t\t],\n\t\t\t\"why\": \"Reviewed source-owner declarations and the parity and requirement tables feed the website and documentation generators only; the driver never reads this contributor metadata.\"\n\t\t},",
+		"old": "\t\t},\n\t\t{\n\t\t\t\"name\": \"behavior-review-metadata\",\n\t\t\t\"globs\": [\n\t\t\t\t\"{ergoptia.shared}/settings/data/features/behaviors.json\",\n\t\t\t\t\"**/common/settings/data/features/phone_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/platform_parity.toml\",\n\t\t\t\t\"**/common/settings/data/features/requirements.toml\"\n\t\t\t],\n\t\t\t\"why\": \"Reviewed source-owner declarations and the parity and requirement tables feed the website and documentation generators only; the driver never reads this contributor metadata.\"\n\t\t},",
 		"new": "\t\t},"
 	},
 	{
 		"file": "tools/build/windows/windows_bundle_manifest.json",
-		"old": "\t\t\t\t\"{ergoptia.shared}/layouts/data/keycodes/hid_usages.json\",\n\t\t\t\t\"{ergoptia.catalog}/settings/linux_evidence.json\",",
+		"old": "\t\t\t\t\"{ergoptia.shared}/layouts/data/keycodes/hid_usages.json\",\n\t\t\t\t\"{ergoptia.shared}/settings/data/features/linux_evidence.json\",",
 		"new": "\t\t\t\t\"{ergoptia.shared}/layouts/data/keycodes/hid_usages.json\","
 	},
 	{
@@ -1595,17 +1595,37 @@
 		"new": "$1ergoptia.catalog}/menu/$2"
 	},
 	{
-		"files": "**/*.json",
+		"files": "tools/ci/windows/*.json",
 		"pattern": "(\\{)ergoptia\\.shared\\}/settings/data/features/((?:manifest|phone_parity|platform_parity|requirements|shortcuts)\\.toml|(?:behaviors|linux_evidence)\\.json)",
 		"new": "$1ergoptia.catalog}/settings/$2"
 	},
 	{
-		"files": "**/*.json",
+		"files": "tools/ci/windows/*.json",
 		"pattern": "(\\{)ergoptia\\.shared\\}/menu/data/((?:menu|startup_tray)\\.toml|hidden_row_reasons\\.json)",
 		"new": "$1ergoptia.catalog}/menu/$2"
 	},
 	{
-		"files": "**/*.json",
+		"files": "tools/maintainer/renames/*.json",
+		"pattern": "(\\{)ergoptia\\.shared\\}/settings/data/features/((?:manifest|phone_parity|platform_parity|requirements|shortcuts)\\.toml|(?:behaviors|linux_evidence)\\.json)",
+		"new": "$1ergoptia.catalog}/settings/$2"
+	},
+	{
+		"files": "packages/features/gestures/*.json",
+		"pattern": "(\\{)ergoptia\\.shared\\}/settings/data/features/((?:manifest|phone_parity|platform_parity|requirements|shortcuts)\\.toml|(?:behaviors|linux_evidence)\\.json)",
+		"new": "$1ergoptia.catalog}/settings/$2"
+	},
+	{
+		"files": "tools/lint/baselines/*.json",
+		"pattern": "(\\{)ergoptia\\.shared\\}/settings/data/features/((?:manifest|phone_parity|platform_parity|requirements|shortcuts)\\.toml|(?:behaviors|linux_evidence)\\.json)",
+		"new": "$1ergoptia.catalog}/settings/$2"
+	},
+	{
+		"files": "tools/lint/baselines/*.json",
+		"pattern": "(\\{)ergoptia\\.shared\\}/menu/data/((?:menu|startup_tray)\\.toml|hidden_row_reasons\\.json)",
+		"new": "$1ergoptia.catalog}/menu/$2"
+	},
+	{
+		"files": "tools/lint/baselines/*.json",
 		"pattern": "(\\{)ergoptia\\.shared\\}/settings/data/features/(manifest\\.schema\\.json)",
 		"new": "$1ergoptia.schema}/$2"
 	},
