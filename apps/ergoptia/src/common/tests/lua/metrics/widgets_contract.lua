@@ -5,14 +5,14 @@
 --- drawings, the widgets put, moved, resized and read from their file, and the page.
 --- The AutoHotkey generated from the same Lua reads the same file.
 local Json = require("core.text.engine.json")
-local Host = require("metrics.engine.widgets.widget_host")
-local Board = require("metrics.engine.widgets.widget_board")
-local Catalogue = require("metrics.engine.widgets.widget_catalogue")
-local Drawing = require("metrics.engine.widgets.widget_drawing")
-local Facts = require("metrics.engine.widgets.widget_facts")
-local Figures = require("metrics.engine.widgets.widget_figures")
-local Owner = require("metrics.engine.widgets.widget_owner")
-local Page = require("metrics.engine.widgets.widget_page")
+local Host = require("metrics.engine.view.widgets.widget_host")
+local Board = require("metrics.engine.view.widgets.widget_board")
+local Catalogue = require("metrics.engine.view.widgets.widget_catalogue")
+local Shapes = require("metrics.engine.view.widgets.widget_shapes")
+local Facts = require("metrics.engine.view.widgets.widget_facts")
+local Figures = require("metrics.engine.view.widgets.widget_figures")
+local Owner = require("metrics.engine.view.widgets.widget_owner")
+local Page = require("metrics.engine.view.widgets.widget_page")
 local NativePath = require("core.fs.engine.native_path")
 local shared = debug.getinfo(1, "S").source:gsub("^@", "")
 for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
@@ -93,95 +93,105 @@ local function answer(board, step, screens)
 	return Page.act(board, step.act, step.id, step.a, step.b, screens)
 end
 
+-- What each test plays, from the vectors and the statistics they hold.
+local PLAYS = {}
+
+PLAYS["counts as the statistics windows do"] = function(helpers, document, stats)
+	helpers.assert_true(#document.figures > 0 and #document.runs > 0)
+	for _, case in ipairs(document.figures) do
+		local name = case.metric .. " over " .. case.days
+		helpers.assert_eq(Figures.value(Figures.sum(stats.days, case.days - 1, 0), case.metric), case.value, name)
+		helpers.assert_eq(Figures.change(stats.days, case.days, case.metric), case.change, name .. ", compared")
+	end
+	for _, case in ipairs(document.runs) do
+		helpers.assert_eq(Figures.run(stats.days, case.metric, case.goal), case.run)
+		helpers.assert_eq(Figures.longest_run(stats.days, case.metric, case.goal), case.longest)
+	end
+end
+
+PLAYS["draws every form"] = function(helpers, document, stats)
+	helpers.assert_true(#document.drawings > 0)
+	for _, case in ipairs(document.drawings) do
+		stats.state = case.state
+		local widget = Board.read(HEADER .. case.widget .. "\n").widgets[1]
+		helpers.assert_eq(Shapes.json(Board.drawing(widget, stats, case.mirrored)), case.drawing, case.widget)
+	end
+end
+
+PLAYS["puts, moves, resizes and keeps the widgets"] = function(helpers, document, stats)
+	helpers.assert_true(#document.desks > 0)
+	for _, desk in ipairs(document.desks) do
+		local board, screens = Board.read(desk.start), screens_of(desk.screens)
+		for i, step in ipairs(desk.steps) do
+			helpers.assert_eq(answer(board, step, screens), step.answer, desk.name .. ", step " .. i)
+		end
+		helpers.assert_eq(Board.text(board), desk.text, desk.name)
+		helpers.assert_eq(#board.widgets, #desk.areas, desk.name)
+		for i, widget in ipairs(board.widgets) do
+			local at = Board.area(widget, screens)
+			helpers.assert_eq(table.concat({ at.x, at.y, at.w, at.h }, ","), desk.areas[i], desk.name)
+		end
+		local needs = {}
+		for i, need in ipairs(Board.needs(board)) do needs[i] = need.what .. ":" .. need.days end
+		helpers.assert_eq(table.concat(needs, " "), desk.needs, desk.name)
+		helpers.assert_eq(Board.is_live(board), desk.is_live, desk.name)
+	end
+end
+
+PLAYS["reads only when it is time to"] = function(helpers, document, stats)
+	helpers.assert_true(#document.rounds > 0)
+	for _, round in ipairs(document.rounds) do
+		local owner = Owner.fresh(round.start)
+		for i, step in ipairs(round.steps) do
+			local name = round.name .. ", step " .. i
+			helpers.assert_eq(owner_answer(helpers, owner, step, round.every), step.answer, name)
+			helpers.assert_eq(owner.stats.state, step.state, name)
+			helpers.assert_eq(Owner.is_shown(owner), step.shown, name)
+		end
+	end
+end
+
+PLAYS["tells the page everything as JSON"] = function(helpers, document, stats)
+	local state = Page.state(Board.read(document.page.file), stats, false, "token", "changed")
+	helpers.assert_eq(state, document.page.state)
+	local decoded = Json.decode(state)
+	helpers.assert_eq(#decoded.kinds, #Catalogue.kinds())
+	helpers.assert_eq(decoded.widgets[1].size, "2x2")
+end
+
+PLAYS["never adds a widget past the most, nor shows a typed word unasked"] = function(helpers, document, stats)
+	local board = Board.empty()
+	local screens = { { name = "A", zoom = 100, area = { x = 0, y = 0, w = 1000, h = 700 } } }
+	for _ = 1, Catalogue.most() do helpers.assert_eq(Page.act(board, "add", 0, "speed", "", screens), "added") end
+	helpers.assert_eq(Page.act(board, "add", 0, "speed", "", screens), "full")
+	for _, kind in ipairs(Catalogue.kinds()) do
+		helpers.assert_eq(kind.private, kind.needs == "words", kind.id)
+	end
+end
+
+-- The tests in the order they are written above.
+local ORDER = {
+	"counts as the statistics windows do",
+	"draws every form",
+	"puts, moves, resizes and keeps the widgets",
+	"reads only when it is time to",
+	"tells the page everything as JSON",
+	"never adds a widget past the most, nor shows a typed word unasked",
+}
+
 return function(helpers)
 	local document = assert(Json.decode(read(shared .. "/tests/corpus/metrics/widget_vectors.json")))
-	local stats
-
 	helpers.describe("the engine of the desktop widgets", function()
-		--- A test whose texts are their keys, which are the system's again afterwards.
-		local function it(name, run)
+		for _, name in ipairs(ORDER) do
 			helpers.it(name, function()
+				-- The texts are their keys during the test, and nobody's afterwards.
 				Host.set_texts(text_of(document))
 				Host.set_system(function(stored) return "<" .. stored .. ">" end, function(stored) return "[" .. stored .. "]" end)
-				stats = stats_of(document)
-				local passed, failure = pcall(run)
+				local passed, failure = pcall(PLAYS[name], helpers, document, stats_of(document))
 				Host.set_texts(nil)
 				Host.set_system(nil, nil)
 				if not passed then error(failure, 0) end
 			end)
 		end
-
-		it("counts as the statistics windows do", function()
-			helpers.assert_true(#document.figures > 0 and #document.runs > 0)
-			for _, case in ipairs(document.figures) do
-				local name = case.metric .. " over " .. case.days
-				helpers.assert_eq(Figures.value(Figures.sum(stats.days, case.days - 1, 0), case.metric), case.value, name)
-				helpers.assert_eq(Figures.change(stats.days, case.days, case.metric), case.change, name .. ", compared")
-			end
-			for _, case in ipairs(document.runs) do
-				helpers.assert_eq(Figures.run(stats.days, case.metric, case.goal), case.run)
-				helpers.assert_eq(Figures.longest_run(stats.days, case.metric, case.goal), case.longest)
-			end
-		end)
-
-		it("draws every form", function()
-			helpers.assert_true(#document.drawings > 0)
-			for _, case in ipairs(document.drawings) do
-				stats.state = case.state
-				local widget = Board.read(HEADER .. case.widget .. "\n").widgets[1]
-				helpers.assert_eq(Drawing.json(Board.drawing(widget, stats, case.mirrored)), case.drawing, case.widget)
-			end
-		end)
-
-		it("puts, moves, resizes and keeps the widgets", function()
-			helpers.assert_true(#document.desks > 0)
-			for _, desk in ipairs(document.desks) do
-				local board, screens = Board.read(desk.start), screens_of(desk.screens)
-				for i, step in ipairs(desk.steps) do
-					helpers.assert_eq(answer(board, step, screens), step.answer, desk.name .. ", step " .. i)
-				end
-				helpers.assert_eq(Board.text(board), desk.text, desk.name)
-				helpers.assert_eq(#board.widgets, #desk.areas, desk.name)
-				for i, widget in ipairs(board.widgets) do
-					local at = Board.area(widget, screens)
-					helpers.assert_eq(table.concat({ at.x, at.y, at.w, at.h }, ","), desk.areas[i], desk.name)
-				end
-				local needs = {}
-				for i, need in ipairs(Board.needs(board)) do needs[i] = need.what .. ":" .. need.days end
-				helpers.assert_eq(table.concat(needs, " "), desk.needs, desk.name)
-				helpers.assert_eq(Board.is_live(board), desk.is_live, desk.name)
-			end
-		end)
-
-		it("reads only when it is time to", function()
-			helpers.assert_true(#document.rounds > 0)
-			for _, round in ipairs(document.rounds) do
-				local owner = Owner.fresh(round.start)
-				for i, step in ipairs(round.steps) do
-					local name = round.name .. ", step " .. i
-					helpers.assert_eq(owner_answer(helpers, owner, step, round.every), step.answer, name)
-					helpers.assert_eq(owner.stats.state, step.state, name)
-					helpers.assert_eq(Owner.is_shown(owner), step.shown, name)
-				end
-			end
-		end)
-
-		it("tells the page everything as JSON", function()
-			local state = Page.state(Board.read(document.page.file), stats, false, "token", "changed")
-			helpers.assert_eq(state, document.page.state)
-			local decoded = Json.decode(state)
-			helpers.assert_eq(#decoded.kinds, #Catalogue.kinds())
-			helpers.assert_eq(decoded.widgets[1].size, "2x2")
-		end)
-
-		it("never adds a widget past the most, nor shows a typed word unasked", function()
-			local board = Board.empty()
-			local screens = { { name = "A", zoom = 100, area = { x = 0, y = 0, w = 1000, h = 700 } } }
-			for _ = 1, Catalogue.most() do helpers.assert_eq(Page.act(board, "add", 0, "speed", "", screens), "added") end
-			helpers.assert_eq(Page.act(board, "add", 0, "speed", "", screens), "full")
-			for _, kind in ipairs(Catalogue.kinds()) do
-				helpers.assert_eq(kind.private, kind.needs == "words", kind.id)
-			end
-		end)
 	end)
 end

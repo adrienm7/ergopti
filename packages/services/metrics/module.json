@@ -22,9 +22,9 @@
 		},
 		{
 			"task": "Change the widgets of the desktop: which there are, their sizes, goals and colors",
-			"path": "catalog/common/widgets/widgets.toml"
+			"path": "catalog/common/widgets.toml"
 		},
-		{ "task": "Change what a desktop widget shows", "path": "src/common/widgets" },
+		{ "task": "Change what a desktop widget shows", "path": "src/common/view/widgets" },
 		{ "task": "Change a metrics dashboard helper script", "path": "src/web" }
 	]
 }

@@ -1301,6 +1301,11 @@ KLPF_WorkerRefuse(reason) {
 		ExitApp(2)
 }
 
+; Refuses a mode that was given too few arguments.
+KLPF_WorkerNeeds(mode, count, received) {
+		KLPF_WorkerRefuse(mode . " mode expects at least " . count . " arguments after the flag, received " . received)
+}
+
 ; Render a caught worker failure without disclosing Exception.Message, Extra,
 ; arguments, SQL, paths, app names or typed text. The detached process has no
 ; logger ownership; its one-line stdout transcript is intentionally structural.
@@ -1441,8 +1446,7 @@ KLPF_WorkerMain() {
 				} else if (mode = "usage") {
 						phase := "projection"
 						if (A_Args.Length < flag + 14)
-								KLPF_WorkerRefuse("usage mode expects at least 14 arguments after "
-										. "the flag, received " . (A_Args.Length - flag))
+								KLPF_WorkerNeeds(mode, 14, A_Args.Length - flag)
 						apps := KL_JsonDecode(A_Args[flag + 14])
 						if !(apps is Array)
 								KLPF_WorkerRefuse("usage mode received a non-array app filter")
@@ -1460,8 +1464,7 @@ KLPF_WorkerMain() {
 				} else if (mode = "widgets") {
 						phase := "projection"
 						if (A_Args.Length < flag + 13)
-								KLPF_WorkerRefuse("widgets mode expects at least 13 arguments after "
-										. "the flag, received " . (A_Args.Length - flag))
+								KLPF_WorkerNeeds(mode, 13, A_Args.Length - flag)
 						db := KLR_BuildDatabase(metrics_dir)
 						if !db
 								KLPF_WorkerFail(stage, phase)
@@ -1476,8 +1479,7 @@ KLPF_WorkerMain() {
 				} else if (mode = "range") {
 						phase := "range projection"
 						if (A_Args.Length < flag + 14)
-								KLPF_WorkerRefuse("range mode expects at least 14 arguments after "
-										. "the flag, received " . (A_Args.Length - flag))
+								KLPF_WorkerNeeds(mode, 14, A_Args.Length - flag)
 						apps := KL_JsonDecode(A_Args[flag + 14])
 						if !(apps is Array)
 								KLPF_WorkerRefuse("range mode received a non-array app filter")

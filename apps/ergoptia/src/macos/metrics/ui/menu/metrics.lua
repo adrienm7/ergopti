@@ -340,7 +340,7 @@ function M.build(ctx)
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
 	}
-	STATE_GETTERS["desktop_widgets_visible"] = require("metrics.engine.widgets.widget_service").is_visible
+	STATE_GETTERS["desktop_widgets_visible"] = require("metrics.engine.view.widgets.widget_service").is_visible
 
 	-- `command` rows since 2026-08-07: the label and the greying are the
 	-- manifest's, so these supply only the click.

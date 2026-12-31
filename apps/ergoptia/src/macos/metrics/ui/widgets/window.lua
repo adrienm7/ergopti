@@ -4,13 +4,13 @@
 --- MODULE: Desktop Widgets Window (macOS)
 --- DESCRIPTION:
 --- Presents the shared page of the widgets (common/ui/widgets) and binds it to the
---- shared session (metrics/engine/widgets/widget_session.lua). Works while paused, as
+--- shared session (metrics/engine/view/widgets/widget_session.lua). Works while paused, as
 --- every configuration window does (EDD-1).
 --- ==============================================================================
 
 local M = {}
 
-local Session = require("metrics.engine.widgets.widget_session")
+local Session = require("metrics.engine.view.widgets.widget_session")
 local SessionWindow = require("core.ui.ui.session_window")
 
 local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRIDGE_NAME, receive = Session.RECEIVE,

@@ -22,9 +22,9 @@ const path = require('node:path');
 
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { writeAutoHotkey } = require('../../lib/shared-lua/autohotkey.cjs');
-const { check } = require('../../lib/shared-lua/checker.cjs');
 const { writeJava } = require('../../lib/shared-lua/java.cjs');
-const { parse, signatures } = require('../../lib/shared-lua/parser.cjs');
+const { checkModules } = require('../../lib/shared-lua/modules.cjs');
+const { signatures } = require('../../lib/shared-lua/parser.cjs');
 
 const PACKAGE = 'dictionary.package';
 const ENGINE = ['src', 'common', 'engine'];
@@ -103,34 +103,19 @@ function main() {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, text);
 	};
-	const done = new Map();
-	for (const names of MODULES) {
-		const parsed = parse(read(repoPaths.rel(PACKAGE, ...ENGINE, names.source)));
-		/** What each module it uses is to this one: `of` picks it. */
-		const used = (of) =>
-			Object.fromEntries(
-				Object.entries(parsed.uses).map(([name, lua]) => [
-					name,
-					of(done.get(lua.split('.').at(-1)))
-				])
-			);
-		const module = check(
-			parsed,
-			host,
-			used((other) => other.module)
-		);
-		done.set(path.basename(names.source, '.lua'), { ...names, module });
+	const source = (name) => read(repoPaths.rel(PACKAGE, ...ENGINE, name));
+	for (const { names, module, uses } of checkModules(MODULES, source, host)) {
 		const ahk = writeAutoHotkey(module, {
 			prefix: names.prefix,
 			host: '_LearnedHost',
-			uses: used((other) => other.prefix)
+			uses: uses((other) => other.prefix)
 		});
 		write('windows', names.ahk, BOM + ahkHeader(names) + ahk);
 		if (!names.java) continue;
 		const java = writeJava(module, {
 			name: names.java,
 			host: 'LearnedHost',
-			uses: used((other) => other.java)
+			uses: uses((other) => other.java)
 		});
 		write('android', `${names.java}.java`, javaHeader(names) + java);
 	}

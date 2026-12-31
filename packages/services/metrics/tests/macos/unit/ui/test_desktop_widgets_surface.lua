@@ -3,6 +3,8 @@
 --- The canvases of the desktop widgets: what each shape becomes, the level and the
 --- mouse of a widget, its drag and its resize, and the end of its canvas.
 local helpers = require("tests.helpers")
+local Contract = require("tests.lua.metrics.widget_surface_contract")
+local spec_of, shape_of = Contract.spec_of, Contract.shape_of
 
 -- What the stand-in measures: each letter is this share of its size, a line this one.
 local LETTER = 0.5
@@ -46,21 +48,7 @@ local function surface()
 	return module, world
 end
 
-local function spec_of(shapes, more)
-	local spec = { drawing = { shapes = shapes, said = "Words: 12" }, area = { x = 100, y = 50, w = 200, h = 100 },
-		colors = { ground = "#102030", ink = "#ffffff" }, ground = 80, zoom = 0.1, grip = 16, above = false, locked = false }
-	for name, value in pairs(more or {}) do spec[name] = value end
-	return spec
-end
-
-local function shape_of(kind, more)
-	local shape = { kind = kind, color = "ink", x = 0, y = 0, w = 1000, h = 500, size = 100, text = "", align = "start",
-		strong = false, points = {}, turn = 0, sweep = 0, foot = 0, least = 0, step = 5 }
-	for name, value in pairs(more or {}) do shape[name] = value end
-	return shape
-end
-
-helpers.describe("the canvases of the desktop widgets", function()
+local function paints()
 	helpers.it("paints only the ground translucent, so no text loses its contrast", function()
 		local module = surface()
 		local elements = module.elements(spec_of({ shape_of("box", { color = "ground" }), shape_of("box") }))
@@ -92,16 +80,11 @@ helpers.describe("the canvases of the desktop widgets", function()
 
 	helpers.it("makes a note smaller until its lines and its longest word fit, down to its least size", function()
 		local module = surface()
-		local function size_of(text, more)
-			more.text, more.least = text, more.least or 40
-			return module.elements(spec_of({ shape_of("note", more) }))[1].textSize
-		end
-		helpers.assert_eq(size_of("one two", { w = 1000, h = 100 }), 10)
-		helpers.assert_true(size_of("one two three four", { w = 400, h = 150 }) < 10, "too many lines")
-		helpers.assert_true(size_of("statistics", { w = 400, h = 1000 }) <= 8, "a word too wide")
-		helpers.assert_eq(size_of(("a"):rep(99), { w = 400, h = 1000 }), 4)
+		Contract.note(helpers, function(shape) return module.elements(spec_of({ shape }))[1].textSize end, 0.1)
 	end)
+end
 
+local function stands()
 	helpers.it("lies on the desktop or above the windows, and lets the mouse through once locked", function()
 		local module, world = surface()
 		module.show(1, spec_of({}))
@@ -117,30 +100,24 @@ helpers.describe("the canvases of the desktop widgets", function()
 
 	helpers.it("follows the mouse: moved, dropped, resized by its corner", function()
 		local module, world = surface()
-		local told = {}
-		module.listen({
-			moving = function(id, x, y)
-				told[#told + 1] = ("moving %d %d %d"):format(id, x, y)
-				return { x = x + 1, y = y }
+		local function tell(message, x, y)
+			local canvas = world.canvases[1]
+			canvas.callback(canvas, message, nil, x or 5, y or 5)
+		end
+		Contract.drag(helpers, module, {
+			down = function(x, y)
+				world.mouse = { x = 0, y = 0 }
+				tell("mouseDown", x, y)
 			end,
-			dropped = function(id, x, y) told[#told + 1] = ("dropped %d %d %d"):format(id, x, y) end,
-			stretched = function(id, w, h) told[#told + 1] = ("stretched %d %d %d"):format(id, w, h) end,
+			move = function(dx, dy)
+				world.mouse = { x = dx, y = dy }
+				tell("mouseMove")
+			end,
+			up = function() tell("mouseUp") end,
+			moved_to = function() return world.canvases[1].moved.x end,
 		})
-		module.show(7, spec_of({}))
-		local canvas = world.canvases[1]
-		canvas.callback(canvas, "mouseMove", nil, 5, 5)
-		canvas.callback(canvas, "mouseDown", nil, 5, 5)
-		world.mouse = { x = 30, y = 10 }
-		canvas.callback(canvas, "mouseMove", nil, 35, 15)
-		helpers.assert_eq(canvas.moved.x, 131)
-		canvas.callback(canvas, "mouseUp", nil, 35, 15)
-		world.mouse = { x = 0, y = 0 }
-		canvas.callback(canvas, "mouseDown", nil, 195, 95)
-		world.mouse = { x = 40, y = 20 }
-		canvas.callback(canvas, "mouseMove", nil, 195, 95)
-		canvas.callback(canvas, "mouseUp", nil, 195, 95)
-		helpers.assert_eq(table.concat(told, ", "), "moving 7 130 60, dropped 7 130 60, stretched 7 240 120")
 	end)
+
 
 	helpers.it("ends with its widget: a late event of its canvas does nothing", function()
 		local module, world = surface()
@@ -171,4 +148,9 @@ helpers.describe("the canvases of the desktop widgets", function()
 		world.hs.screen.allScreens = function() return nil end
 		helpers.assert_eq(#module.screens(), 0)
 	end)
+end
+
+helpers.describe("the canvases of the desktop widgets", function()
+	paints()
+	stands()
 end)

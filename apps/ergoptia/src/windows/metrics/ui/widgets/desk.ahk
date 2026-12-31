@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Desktop Widgets (Windows)
 ; DESCRIPTION:
-; Gives the desk of the widgets (metrics/engine/widgets/widget_desk.ahk) what only the
+; Gives the desk of the widgets (metrics/engine/view/widgets/widget_desk.ahk) what only the
 ; driver knows: its windows, its worker that reads the statistics, the speed as it is
 ; typed, the look of Windows, and where the widgets are kept.
 ;
@@ -18,7 +18,7 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\adapters\widget_surface.ahk
-#Include %A_LineFile%\..\..\..\engine\widgets\widget_desk.ahk
+#Include %A_LineFile%\..\..\..\engine\view\widgets\widget_desk.ahk
 
 class WidgetDesk {
 	static Desk := 0
@@ -73,13 +73,20 @@ _WidgetDesk_Appearance() {
 WidgetDesk_ShortcutLabel(Stored) {
 	Out := ""
 	; The key of « ctrl++ » is the sign that separates the others.
-	for Part in StrSplit(RegExReplace(Stored, "\+\+$", "+plus"), ["+", " "]) {
+	Named := SubStr(Stored, -2) == "++" ? SubStr(Stored, 1, -2) . "+plus" : Stored
+	for Part in StrSplit(Named, ["+", " "]) {
 		if Part == ""
 			continue
 		Label := Part == "plus" ? "+" : KeyNameCanonical(Part) != "" ? KeyNameLabel(Part) : StrUpper(Part)
 		Out .= (Out == "" ? "" : " + ") . Label
 	}
 	return Out
+}
+
+; The name of an application, from the program it is stored under.
+_WidgetDesk_Application(Stored) {
+	SplitPath(Stored, , , &Extension, &Name)
+	return Extension = "exe" ? Name : Stored
 }
 
 _WidgetDesk_Today() {
@@ -92,14 +99,14 @@ _WidgetDesk_Today() {
 WidgetDesk_Desk() {
 	if WidgetDesk.Desk
 		return WidgetDesk.Desk
-	WidgetHost_SetPorts(t, WidgetDesk_ShortcutLabel, (Stored) => RegExReplace(Stored, "i)\.exe$"))
+	WidgetHost_SetPorts(t, WidgetDesk_ShortcutLabel, _WidgetDesk_Application)
 	WidgetSurface_Follow({ Moving: (Id, X, Y) => WidgetDesk_Desk().Moving(Id, X, Y),
 		Dropped: (Id, X, Y) => WidgetDesk_Desk().Dropped(Id, X, Y), Stretched: (Id, W, H) => WidgetDesk_Desk().Stretched(Id, W, H) })
-	WidgetDesk.Desk := WidgetDeskOwner(Map("Read", _WidgetDesk_Kept, "Write", (Text) => ST_Set(WidgetBoard_KeptAs(), Text),
-		"Screens", WidgetSurface_Screens, "Show", WidgetSurface_Show, "Close", WidgetSurface_Close,
-		"Appearance", _WidgetDesk_Appearance, "IsOn", () => MetricsShortcuts.enabled, "Query", _WidgetDesk_Query,
-		"Typed", _WidgetDesk_Typed, "Live", () => WPMWidget_Calc()["wpm"], "IsShared", WidgetSurface_IsPresented,
-		"Language", I18nGetLocale, "Now", () => A_TickCount, "Today", _WidgetDesk_Today),
+	WidgetDesk.Desk := WidgetDeskOwner(Map("read", _WidgetDesk_Kept, "write", (Text) => ST_Set(WidgetBoard_KeptAs(), Text),
+		"screens", WidgetSurface_Screens, "show", WidgetSurface_Show, "close", WidgetSurface_Close,
+		"appearance", _WidgetDesk_Appearance, "is_on", () => MetricsShortcuts.enabled, "query", _WidgetDesk_Query,
+		"typed", _WidgetDesk_Typed, "live", () => WPMWidget_Calc()["wpm"], "is_shared", WidgetSurface_IsPresented,
+		"language", I18nGetLocale, "now_ms", () => A_TickCount, "today", _WidgetDesk_Today),
 		Map("read_ms", TimingsGet("ui", "widgets_worker_read_ms"), "watch_ms", TimingsGet("ui", "widgets_watch_ms"),
 			"live_ms", TimingsGet("ui", "widgets_live_ms")), (*) => _MET_RebuildWidgetMenu(0))
 	LoggerInfo("Widgets", "The desktop widgets are ready.")
@@ -144,7 +151,7 @@ _WidgetDesk_FrontClass() {
 ; @returns {Boolean} Whether there are widgets.
 WidgetDesk_BootStart() {
 	; The first line is the state of the desk; each other one is a widget.
-	if !RegExMatch(_WidgetDesk_Kept(), "`n.")
+	if StrSplit(RTrim(_WidgetDesk_Kept(), "`n"), "`n").Length < 2
 		return false
 	WidgetDesk_Desk()
 	_WidgetDesk_Turn()

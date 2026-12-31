@@ -18,13 +18,13 @@ class _WidgetDeskTest_World {
 
 	__New(Story, Document) {
 		this.Env := Document["env"].Clone(), this.Screens := Document["screens"]
-		this.Ports := Map("Read", () => Story["start"], "Write", (Text) => (this.Note("write"), this.Env["writes"]),
-			"Screens", () => this.List(), "Show", (Id, Spec) => this.Show(Id, Spec), "Close", (Id) => this.Note("close " . Id),
-			"Appearance", () => this.Env["appearance"], "IsOn", () => this.Env["is_on"],
-			"Query", (Needs, Today, Done) => (this.Note("query " . StrReplace(WidgetReading_Ask(Needs), ",", " ")),
+		this.Ports := Map("read", () => Story["start"], "write", (Text) => (this.Note("write"), this.Env["writes"]),
+			"screens", () => this.List(), "show", (Id, Spec) => this.Show(Id, Spec), "close", (Id) => this.Note("close " . Id),
+			"appearance", () => this.Env["appearance"], "is_on", () => this.Env["is_on"],
+			"query", (Needs, Today, Done) => (this.Note("query " . StrReplace(WidgetReading_Ask(Needs), ",", " ")),
 				this.Asked := { Count: Needs.Length, Done: Done }),
-			"Typed", () => this.Env["typed"], "Live", () => this.Env["live"], "IsShared", () => this.Env["is_shared"],
-			"Language", () => this.Env["language"], "Now", () => this.Now, "Today", () => [this.Env["day"], 4])
+			"typed", () => this.Env["typed"], "live", () => this.Env["live"], "is_shared", () => this.Env["is_shared"],
+			"language", () => this.Env["language"], "now_ms", () => this.Now, "today", () => [this.Env["day"], 4])
 	}
 
 	Note(Text) => this.Lines.Push(Text)

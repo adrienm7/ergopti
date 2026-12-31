@@ -4,7 +4,7 @@
 ; MODULE: Desktop Widgets, Their Windows (Windows)
 ; DESCRIPTION:
 ; One layered window for each widget, painted with GDI+ from the shapes of the shared
-; engine (metrics/engine/widgets/widget_drawing.ahk), and the mouse that moves and
+; engine (metrics/engine/view/widgets/widget_drawing.ahk), and the mouse that moves and
 ; resizes it.
 ;
 ; FEATURES & RATIONALE:
@@ -33,11 +33,11 @@ class _WidgetGdipStart extends _WPMGdipNative {
 ; What GDI+ does here and not for the speed widget.
 class _WidgetGdip extends _WPMGdipFrameNative {
 	; A length in the units of the drawing, which the size of the widget magnifies.
-	static UNIT_WORLD := 0
-	static ROUND_END := 2
+	static UNIT_WORLD := 0 ; system-api: UnitWorld
+	static ROUND_END := 2 ; system-api: LineCapRound
 	; GDI+ gives no line break and no clipping, so a text measured at a width is drawn whole.
 	static ONE_LINE := 0x1000 | 0x4000
-	static RIGHT_TO_LEFT := 0x1
+	static RIGHT_TO_LEFT := 0x1 ; system-api: StringFormatFlagsDirectionRightToLeft
 
 	static CreateFont(Family, Size, IsStrong, &Font) => DllCall("gdiplus\GdipCreateFont", "Ptr", Family, "Float", Size,
 		"Int", IsStrong ? 1 : 0, "Int", this.UNIT_WORLD, "Ptr*", &Font := 0)
@@ -87,8 +87,7 @@ class WidgetSurface {
 	; What GDI+ keeps while there is a widget (_WPMGdipAcquire), 0 without one.
 	static Gdip := 0
 	static WasCaptureRefused := false
-	static PERCENT := 100
-	static OPAQUE := 255
+	static OPAQUE := 255 ; system-api: the alpha of a full color
 	; Hebrew and Arabic: a text whose first letter is one of theirs starts at the right.
 	static RIGHT_TO_LEFT := "^[^A-Za-z]*[\x{0590}-\x{08FF}]"
 	; WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_LBUTTONUP, WM_CAPTURECHANGED, WM_SETCURSOR.
@@ -113,14 +112,14 @@ _WidgetSurface_Color(Hex, Opacity) {
 _WidgetSurface_Brush(Receipt, Native, Color) {
 	Brush := 0
 	Status := Native.CreateBrush(Color, &Brush)
-	return _WPMGdipFrameRequireCreated(Receipt, "brush", Status, Brush, "The brush of a widget")
+	return _WPMGdipFrameRequireCreated(Receipt, "brush", Status, Brush, "widget brush")
 }
 
 _WidgetSurface_Pen(Receipt, Native, Color, Width) {
 	Pen := 0
 	Status := Native.CreatePen(Color, Width, &Pen)
-	_WPMGdipFrameRequireCreated(Receipt, "pen", Status, Pen, "The pen of a widget")
-	_WPMGdipFrameRequireOk(Native.RoundPen(Pen), "The round ends of a widget's line")
+	_WPMGdipFrameRequireCreated(Receipt, "pen", Status, Pen, "widget pen")
+	_WPMGdipFrameRequireOk(Native.RoundPen(Pen), "line ends")
 	return Pen
 }
 
@@ -142,58 +141,56 @@ _WidgetSurface_Box(Gfx, Receipt, Native, Shape, Color) {
 	Brush := _WidgetSurface_Brush(Receipt, Native, Color)
 	Radius := Min(Shape.Size, Shape.W / 2, Shape.H / 2)
 	if Radius <= 0 {
-		_WPMGdipFrameRequireOk(Native.FillRectangle(Gfx, Brush, Shape.X, Shape.Y, Shape.W, Shape.H), "A box of a widget")
+		_WPMGdipFrameRequireOk(Native.FillRectangle(Gfx, Brush, Shape.X, Shape.Y, Shape.W, Shape.H), "widget box")
 		return
 	}
 	Path := WPMWidget_MakeRoundRectPath(Shape.X, Shape.Y, Shape.W, Shape.H, Radius, Receipt, Native)
-	_WPMGdipFrameRequireOk(Native.FillPath(Gfx, Brush, Path), "A round box of a widget")
+	_WPMGdipFrameRequireOk(Native.FillPath(Gfx, Brush, Path), "round box")
 }
 
 _WidgetSurface_Ring(Gfx, Receipt, Native, Shape, Color) {
 	Pen := _WidgetSurface_Pen(Receipt, Native, Color, Shape.Size)
 	_WPMGdipFrameRequireOk(Native.DrawArc(Gfx, Pen, Shape.X + Shape.Size / 2, Shape.Y + Shape.Size / 2,
-		Shape.W - Shape.Size, Shape.Turn, Shape.Sweep), "A ring of a widget")
+		Shape.W - Shape.Size, Shape.Turn, Shape.Sweep), "widget ring")
 }
 
 _WidgetSurface_Line(Gfx, Receipt, Native, Shape, Color) {
 	_WPMGdipFrameRequireOk(Native.DrawLines(Gfx, _WidgetSurface_Pen(Receipt, Native, Color, Shape.Size),
-		_WidgetSurface_Points(Shape.Points), Shape.Points.Length // 2), "A line of a widget")
+		_WidgetSurface_Points(Shape.Points), Shape.Points.Length // 2), "widget line")
 }
 
 _WidgetSurface_Area(Gfx, Receipt, Native, Shape, Color) {
 	_WPMGdipFrameRequireOk(Native.FillPolygon(Gfx, _WidgetSurface_Brush(Receipt, Native, Color),
-		_WidgetSurface_Points(Shape.Points), Shape.Points.Length // 2), "An area of a widget")
+		_WidgetSurface_Points(Shape.Points), Shape.Points.Length // 2), "widget area")
 }
 
 ; Letters of a size with what lays them out.
 _WidgetSurface_Letters(Gfx, Receipt, Native, Shape, Size, Flags) {
 	Font := 0, Format_ := 0
 	Status := Native.CreateFont(WidgetSurface.Gdip["family"], Size, Shape.Strong, &Font)
-	_WPMGdipFrameRequireCreated(Receipt, "font", Status, Font, "The letters of a widget")
+	_WPMGdipFrameRequireCreated(Receipt, "font", Status, Font, "widget letters")
 	if RegExMatch(Shape.Text, WidgetSurface.RIGHT_TO_LEFT)
 		Flags |= Native.RIGHT_TO_LEFT
 	Status := Native.CreateFormat(Flags, &Format_)
-	_WPMGdipFrameRequireCreated(Receipt, "format", Status, Format_, "The layout of a widget's text")
+	_WPMGdipFrameRequireCreated(Receipt, "format", Status, Format_, "text layout")
 	return { Font: Font, Format: Format_, Size: Size }
 }
 
-; The size a text takes in a box.
-_WidgetSurface_Measure(Gfx, Native, Text, Letters, W, H) {
+; The size a text takes in a box; GDI+ reads a box of no size as one without an end.
+_WidgetSurface_Measure(Gfx, Native, Text, Letters, W := 0, H := 0) {
 	Bounds := Buffer(16, 0)
 	_WPMGdipFrameRequireOk(Native.MeasureString(Gfx, Text, Letters.Font, _WidgetSurface_Rect(0, 0, W, H), Letters.Format,
-		Bounds), "The width of a widget's text")
+		Bounds), "text width")
 	return { W: NumGet(Bounds, 8, "Float"), H: NumGet(Bounds, 12, "Float") }
 }
 
 ; One line of text, its letters made smaller when it is wider than its box.
 _WidgetSurface_Text(Gfx, Receipt, Native, Shape, Color) {
-	; Wide enough for any line: the width is what is asked.
-	static ANY := 100000
 	Letters := _WidgetSurface_Letters(Gfx, Receipt, Native, Shape, Shape.Size, Native.ONE_LINE)
-	Room := _WidgetSurface_Measure(Gfx, Native, Shape.Text, Letters, ANY, ANY)
+	Room := _WidgetSurface_Measure(Gfx, Native, Shape.Text, Letters)
 	if Room.W > Shape.W {
 		Letters := _WidgetSurface_Letters(Gfx, Receipt, Native, Shape, Shape.Size * Shape.W / Room.W, Native.ONE_LINE)
-		Room := _WidgetSurface_Measure(Gfx, Native, Shape.Text, Letters, ANY, ANY)
+		Room := _WidgetSurface_Measure(Gfx, Native, Shape.Text, Letters)
 	}
 	X := Shape.X
 	if Shape.Align == "center"
@@ -201,17 +198,16 @@ _WidgetSurface_Text(Gfx, Receipt, Native, Shape, Color) {
 	else if Shape.Align == "end"
 		X += Shape.W - Room.W
 	Ratio := 0
-	_WPMGdipFrameRequireOk(Native.Baseline(WidgetSurface.Gdip["family"], Shape.Strong, &Ratio), "The baseline of a widget's text")
+	_WPMGdipFrameRequireOk(Native.Baseline(WidgetSurface.Gdip["family"], Shape.Strong, &Ratio), "text baseline")
 	_WPMGdipFrameRequireOk(Native.DrawString(Gfx, Shape.Text, Letters.Font,
 		_WidgetSurface_Rect(X, Shape.Foot - Letters.Size * Ratio, Room.W, Room.H), Letters.Format,
-		_WidgetSurface_Brush(Receipt, Native, Color)), "A text of a widget")
+		_WidgetSurface_Brush(Receipt, Native, Color)), "widget text")
 }
 
 ; Whether a word is wider than a width: it would be cut in two.
 _WidgetSurface_CutsAWord(Gfx, Native, Text, Letters, W) {
-	static ANY := 100000
 	loop parse Text, " "
-		if A_LoopField != "" && _WidgetSurface_Measure(Gfx, Native, A_LoopField, Letters, ANY, ANY).W > W
+		if A_LoopField != "" && _WidgetSurface_Measure(Gfx, Native, A_LoopField, Letters).W > W
 			return true
 	return false
 }
@@ -228,7 +224,7 @@ _WidgetSurface_Note(Gfx, Receipt, Native, Shape, Color) {
 	} until Room.H <= Shape.H && !IsCut || Size < Shape.Least
 	_WPMGdipFrameRequireOk(Native.DrawString(Gfx, Shape.Text, Letters.Font,
 		_WidgetSurface_Rect(Shape.X, Shape.Y, Shape.W, Shape.H), Letters.Format,
-		_WidgetSurface_Brush(Receipt, Native, Color)), "A note of a widget")
+		_WidgetSurface_Brush(Receipt, Native, Color)), "widget note")
 }
 
 ; Paints a widget. The live test paints into an image and reads its pixels back.
@@ -236,9 +232,9 @@ _WidgetSurface_Note(Gfx, Receipt, Native, Shape, Color) {
 _WidgetSurface_Paint(Spec, Gfx, Receipt, Native) {
 	static PAINT := Map("box", _WidgetSurface_Box, "ring", _WidgetSurface_Ring, "line", _WidgetSurface_Line,
 		"area", _WidgetSurface_Area, "text", _WidgetSurface_Text, "note", _WidgetSurface_Note)
-	_WPMGdipFrameRequireOk(Native.ScaleWorld(Gfx, Spec.Zoom), "The size of a widget")
+	_WPMGdipFrameRequireOk(Native.ScaleWorld(Gfx, Spec.Zoom), "widget scale")
 	for Shape in Spec.Drawing.Shapes {
-		Opacity := Shape.Color == "ground" ? Round(WidgetSurface.OPAQUE * Spec.Ground / WidgetSurface.PERCENT)
+		Opacity := Shape.Color == "ground" ? Round(WidgetSurface.OPAQUE * Spec.Ground / WidgetChoices_Full())
 			: WidgetSurface.OPAQUE
 		PAINT[Shape.Kind].Call(Gfx, Receipt, Native, Shape, _WidgetSurface_Color(Spec.Colors.%Shape.Color%, Opacity))
 	}
@@ -474,7 +470,7 @@ _WidgetSurface_Zoom(X, Y) {
 	Refused := DllCall("Shcore\GetDpiForMonitor", "Ptr", Monitor, "Int", EFFECTIVE, "UInt*", &Dpi := 0, "UInt*", &DpiY := 0, "Int")
 	if Refused
 		throw OSError(Refused, -1, "GetDpiForMonitor")
-	return Round(Dpi * WidgetSurface.PERCENT / ONE)
+	return Round(Dpi * WidgetChoices_Full() / ONE)
 }
 
 ; Whether Windows says that something takes the whole screen or is presented.

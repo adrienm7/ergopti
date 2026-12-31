@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Desktop Widgets (macOS)
 --- DESCRIPTION:
---- Gives the shared desk of the widgets (metrics/engine/widgets/widget_service.lua)
+--- Gives the shared desk of the widgets (metrics/engine/view/widgets/widget_service.lua)
 --- what only macOS knows: its canvases, its screens, its history of the statistics, its
 --- appearance and the applications that record the screen. Runs the desk's turns.
 ---
@@ -17,10 +17,9 @@
 
 local M = {}
 
-local hs = hs
-
 local Logger = require("core.logger.engine.logger")
-local Service = require("metrics.engine.widgets.widget_service")
+local Service = require("metrics.engine.view.widgets.widget_service")
+local System = require("metrics.adapters.widget_system")
 local TimerScheduler = require("core.events.timer_scheduler")
 local Timings = require("core.timing.engine.timings")
 
@@ -40,15 +39,9 @@ local function database()
 	return require("metrics.engine.journal.log_manager").get_sqlite_path()
 end
 
---- When a file last changed, in seconds; 0 without one.
-local function changed_at(file)
-	local attributes = file and hs.fs.attributes(file)
-	return attributes and attributes.modification or 0
-end
-
 --- Reads the statements, one a turn.
 local function query(statements, done)
-	local Reader = require("metrics.engine.reader.sqlite_reader")
+	local Reader = require("metrics.engine.reader.statement_reader")
 	local answers = {}
 	local function next_one()
 		local read = Reader.answers(database(), { statements[#answers + 1] })
@@ -60,14 +53,19 @@ local function query(statements, done)
 	TimerScheduler.after(0, next_one)
 end
 
+--- A clock that never goes back: a change of the date of the Mac delays no turn.
+local function now_ms()
+	return TimerScheduler.now_ns() / 1000000
+end
+
 --- Whether an application that records the screen runs, asked no more often than the
 --- statistics ask it.
 local function is_shared()
-	local now = hs.timer.absoluteTime() / 1000000
+	local now = now_ms()
 	if now < _scan.at then return _scan.is_shared end
 	_scan.at = now + Timings.ms("keystats", "av_state_slow_tick_ms")
 	_scan.is_shared = false
-	for _, id in ipairs(require("metrics.engine.widgets.widget_catalogue").sharing("macos")) do
+	for _, id in ipairs(require("metrics.engine.view.widgets.widget_catalogue").sharing("macos")) do
 		if require("platform.focus.running_application").by_bundle_id(id) then _scan.is_shared = true end
 	end
 	return _scan.is_shared
@@ -75,11 +73,12 @@ end
 
 local function appearance()
 	if require("core.ui.adapters.system_accessibility").display_settings().increase_contrast then return "contrast" end
-	return hs.host.interfaceStyle() == "Dark" and "dark" or "light"
+	return System.is_dark() and "dark" or "light"
 end
 
 local function ports()
 	local Surface = require("metrics.adapters.widget_surface")
+	local I18n = require("core.i18n.engine.i18n")
 	Surface.listen({
 		moving = function(...) return Service.desk():moving(...) end,
 		dropped = function(...) Service.desk():dropped(...) end,
@@ -87,13 +86,13 @@ local function ports()
 	})
 	return {
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
-		is_shared = is_shared, language = require("core.i18n.engine.i18n").get_locale,
+		is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
 		is_on = function() return _menu.is_on() end,
 		live = function() return math.floor(require("metrics.engine").get_live_stats().wpm or 0) end,
-		typed = function() return changed_at(database()) end,
-		now_ms = function() return hs.timer.absoluteTime() / 1000000 end,
+		typed = function() return System.changed_at(database()) end,
+		now_ms = now_ms,
 		today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end,
-		shortcut = function(stored) return require("metrics.engine.widgets.widget_desk").shortcut_label(stored, "macos") end,
+		shortcut = function(stored) return require("metrics.engine.view.widgets.widget_desk").shortcut_label(stored, "macos", I18n.get) end,
 		application = function(stored) return stored end,
 	}
 end
@@ -130,6 +129,7 @@ function M.start(menu)
 				return require("settings.engine.paths").ensure_dir(folder) == true and FileSystem.write(path(), text) == true
 			end,
 			ports = ports,
+			timings = Timings,
 			on_change = function()
 				M.follow()
 				_menu.on_change()

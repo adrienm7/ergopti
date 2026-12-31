@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Hosts the shared page of the widgets (common/ui/widgets) on WebView2: the gallery, and
 ; the settings of each widget on the desktop. The twin of
-; common/metrics/engine/widgets/widget_session.lua.
+; common/metrics/engine/view/widgets/widget_session.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Every answer is the whole state, so the page never shows a widget that is gone.

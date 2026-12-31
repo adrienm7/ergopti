@@ -4,7 +4,7 @@
 --- MODULE: Desktop Widgets, Their Windows (Linux)
 --- DESCRIPTION:
 --- One undecorated GTK window for each widget of the desktop, painted with cairo from
---- the shapes the shared engine computed (metrics/engine/widgets/widget_drawing.lua).
+--- the shapes the shared engine computed (metrics/engine/view/widgets/widget_drawing.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Paints a drawing, decides nothing: the lengths, the colors and the texts are the
@@ -19,17 +19,17 @@
 
 local M = {}
 
+local Choices = require("metrics.engine.view.widgets.widget_choices")
 local GuiStack = require("core.ui.engine.gui_stack")
-local Host = require("metrics.engine.widgets.widget_host")
+local Host = require("metrics.engine.view.widgets.widget_host")
 local Logger = require("core.logger.engine.shim")
 local SystemA11y = require("core.ui.adapters.system_accessibility")
 
 local LOG = "metrics.adapters.widget_surface"
 local FONT_FAMILY = "Sans"
 -- Pango works in its own units; a pixel size is multiplied by this to get them.
-local PANGO_SCALE = 1024
-local PRIMARY_BUTTON = 1
-local PERCENT = 100
+local PANGO_SCALE = 1024 -- system-api: PANGO_SCALE
+local PRIMARY_BUTTON = 1 -- system-api: GDK_BUTTON_PRIMARY
 
 -- nil until probed; false when this machine cannot draw.
 local _gtk = nil
@@ -216,7 +216,7 @@ function M.paint(cr, spec)
 	cr:save()
 	cr:scale(spec.zoom, spec.zoom)
 	for _, shape in ipairs(spec.drawing.shapes) do
-		set_color(cr, spec.colors[shape.color], shape.color == "ground" and spec.ground / PERCENT or 1)
+		set_color(cr, spec.colors[shape.color], shape.color == "ground" and spec.ground / Choices.full() or 1)
 		local paint = PAINT[shape.kind]
 		if shape.kind == "text" or shape.kind == "note" then paint(cr, g, shape) else paint(cr, shape) end
 	end

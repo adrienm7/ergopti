@@ -330,7 +330,7 @@
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.shared}/metrics/engine/widgets/widget_catalogue.lua",
+			"to": "{ergoptia.shared}/metrics/engine/view/widgets/widget_catalogue.lua",
 			"from": ["{metrics}/_generated/widgets/widget_catalogue.lua"],
 			"generated": true
 		},
@@ -672,42 +672,62 @@
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_catalogue.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_catalogue.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_catalogue.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_figures.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_figures.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_figures.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_drawing.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_shapes.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_shapes.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_words.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_words.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_charts.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_charts.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_drawing.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_drawing.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_places.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_places.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_places.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_facts.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_facts.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_facts.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_board.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_choices.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_choices.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_board.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_board.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_page.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_page.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_page.ahk"],
 			"generated": true
 		},
 		{
-			"to": "{ergoptia.windows}/metrics/engine/widgets/widget_owner.ahk",
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_owner.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_owner.ahk"],
 			"generated": true
 		},

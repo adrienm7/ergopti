@@ -1,69 +1,72 @@
 --- common/tests/lua/metrics/widget_service_contract.lua
 
 --- What the service of the desktop widgets costs and does on macOS and Linux
---- (metrics/engine/widgets/widget_service.lua), and the contract of the session of
+--- (metrics/engine/view/widgets/widget_service.lua), and the contract of the session of
 --- their page (widget_session.lua). Windows tests its own twins.
 local Json = require("core.text.engine.json")
-local Host = require("metrics.engine.widgets.widget_host")
+local Host = require("metrics.engine.view.widgets.widget_host")
 
 local HEADER = "ergopti-widgets\t1\t0\t0\t1\n"
 local WIDGET = "speed\tspeed\t2\t1\t7\t60\tblue\t100\t100\t0\t\t1\t0\t12\t12\n"
+local Service = require("metrics.engine.view.widgets.widget_service")
+local Session = require("metrics.engine.view.widgets.widget_session")
 
-return function(helpers)
-	local Service = require("metrics.engine.widgets.widget_service")
-	local Session = require("metrics.engine.widgets.widget_session")
+--- A computer whose widgets are the ones of a file.
+local function computer(text)
+	local world = { ports = 0, shown = {}, written = nil, screens = nil, changes = 0 }
+	Service._reset()
+	Service.bind({
+		read = function() return text end,
+		write = function(written)
+			world.written = written
+			return true
+		end,
+		timings = { ms = function() return 0 end },
+		on_change = function() world.changes = world.changes + 1 end,
+		ports = function()
+			world.ports = world.ports + 1
+			return {
+				screens = function()
+					if world.screens then error(world.screens) end
+					return { { name = "A", zoom = 100, area = { x = 0, y = 0, w = 1000, h = 700 } } }
+				end,
+				show = function(id, spec) world.shown[id] = spec end,
+				close = function(id) world.shown[id] = nil end,
+				appearance = function() return "light" end,
+				is_on = function() return true end,
+				query = function() end,
+				typed = function() return 1 end,
+				live = function() return 0 end,
+				is_shared = function() return false end,
+				language = function() return "en" end,
+				text = function(key) return key end,
+				now_ms = function() return 0 end,
+				today = function() return "2027-01-01", 5 end,
+				shortcut = function(stored) return stored end,
+				application = function(stored) return stored end,
+			}
+		end,
+	})
+	return world
+end
 
-	--- A computer whose widgets are the ones of a file.
-	local function computer(text)
-		local world = { ports = 0, shown = {}, written = nil, screens = nil, changes = 0 }
-		Service._reset()
-		Service.bind({
-			read = function() return text end,
-			write = function(written)
-				world.written = written
-				return true
-			end,
-			on_change = function() world.changes = world.changes + 1 end,
-			ports = function()
-				world.ports = world.ports + 1
-				return {
-					screens = function()
-						if world.screens then error(world.screens) end
-						return { { name = "A", zoom = 100, area = { x = 0, y = 0, w = 1000, h = 700 } } }
-					end,
-					show = function(id, spec) world.shown[id] = spec end,
-					close = function(id) world.shown[id] = nil end,
-					appearance = function() return "light" end,
-					is_on = function() return true end,
-					query = function() end,
-					typed = function() return 1 end,
-					live = function() return 0 end,
-					is_shared = function() return false end,
-					language = function() return "en" end,
-					now_ms = function() return 0 end,
-					today = function() return "2027-01-01", 5 end,
-					shortcut = function(stored) return stored end,
-					application = function(stored) return stored end,
-				}
-			end,
-		})
-		return world
-	end
-
-	--- A test whose texts are their keys, and whose service is forgotten afterwards.
-	local function it(name, run)
+--- A test that forgets the service afterwards.
+local function tester(helpers)
+	return function(name, run)
 		helpers.it(name, function()
-			Host.set_texts(function(key) return key end)
 			local passed, failure = pcall(run)
 			Host.set_texts(nil)
 			Service._reset()
 			if not passed then error(failure, 0) end
 		end)
 	end
+end
 
+local function service(helpers)
+	local it = tester(helpers)
 	helpers.describe("the service of the desktop widgets", function()
 		it("keeps the widgets under the name every system uses", function()
-			helpers.assert_eq(Service.FILE, require("metrics.engine.widgets.widget_board").kept_as() .. ".txt")
+			helpers.assert_eq(Service.FILE, require("metrics.engine.view.widgets.widget_board").kept_as() .. ".txt")
 		end)
 		it("loads nothing for a user without a widget", function()
 			for _, text in ipairs({ false, "", HEADER }) do
@@ -119,7 +122,10 @@ return function(helpers)
 			helpers.assert_eq(pcall(Service.bind, {}), false)
 		end)
 	end)
+end
 
+local function session_of_the_page(helpers)
+	local it = tester(helpers)
 	helpers.describe("the session of the page of the desktop widgets", function()
 		local function ask(session, action, more)
 			local message = { session = session.token, action = action }
@@ -174,4 +180,9 @@ return function(helpers)
 			helpers.assert_eq(Service.is_needed(), false, "nothing runs for a page that is gone")
 		end)
 	end)
+end
+
+return function(helpers)
+	service(helpers)
+	session_of_the_page(helpers)
 end

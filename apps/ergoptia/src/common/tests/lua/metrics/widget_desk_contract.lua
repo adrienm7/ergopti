@@ -4,9 +4,9 @@
 --- common/tests/corpus/metrics/widget_desk_vectors.json: what it reads, shows, closes,
 --- writes and tells, turn after turn. The desk of Windows plays the same stories.
 local Json = require("core.text.engine.json")
-local Board = require("metrics.engine.widgets.widget_board")
-local Desk = require("metrics.engine.widgets.widget_desk")
-local Host = require("metrics.engine.widgets.widget_host")
+local Board = require("metrics.engine.view.widgets.widget_board")
+local Desk = require("metrics.engine.view.widgets.widget_desk")
+local Host = require("metrics.engine.view.widgets.widget_host")
 local NativePath = require("core.fs.engine.native_path")
 local shared = debug.getinfo(1, "S").source:gsub("^@", "")
 for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
@@ -49,31 +49,39 @@ local function system(story, document)
 		language = function() return world.env.language end,
 		now_ms = function() return world.now end,
 		today = function() return world.env.day, 4 end,
+		text = function(key) return key end,
 		shortcut = function(stored) return stored end,
 		application = function(stored) return stored end,
 	}
 	return world
 end
 
---- Plays one step.
-local function play(desk, world, step)
-	local id, a, b = step.id or 0, step.a or "", step.b or ""
-	if step.act == "tick" then desk:tick()
-	elseif step.act == "toggle" then return tostring(desk:toggle())
-	elseif step.act == "follow" then desk:follow(function() world.log[#world.log + 1] = "tell" end)
-	elseif step.act == "leave" then desk:follow(nil)
-	elseif step.act == "answer" then
+-- What each step of a story does, from its id and its two values; what it answers, if anything.
+local STEPS = {
+	tick = function(desk) desk:tick() end,
+	toggle = function(desk) return tostring(desk:toggle()) end,
+	follow = function(desk, world) desk:follow(function() world.log[#world.log + 1] = "tell" end) end,
+	leave = function(desk) desk:follow(nil) end,
+	answer = function(_, world)
 		local answers = {}
 		for i = 1, world.asked.count do answers[i] = "[]" end
 		world.asked.done(answers)
-	elseif step.act == "fail" then world.asked.done(nil)
-	elseif step.act == "drag" then
+	end,
+	fail = function(_, world) world.asked.done(nil) end,
+	drag = function(desk, _, id, a, b)
 		local at = desk:moving(id, tonumber(a), tonumber(b))
 		return at and at.x .. "," .. at.y or ""
-	elseif step.act == "drop" then desk:dropped(id, tonumber(a), tonumber(b))
-	elseif step.act == "stretch" then desk:stretched(id, tonumber(a), tonumber(b))
-	else return desk:act(step.act, id, a, b) end
-	return ""
+	end,
+	drop = function(desk, _, id, a, b) desk:dropped(id, tonumber(a), tonumber(b)) end,
+	stretch = function(desk, _, id, a, b) desk:stretched(id, tonumber(a), tonumber(b)) end,
+}
+
+--- Plays one step: what the mouse, the system or the page does.
+local function play(desk, world, step)
+	local id, a, b = step.id or 0, step.a or "", step.b or ""
+	local known = STEPS[step.act]
+	if known then return known(desk, world, id, a, b) or "" end
+	return desk:act(step.act, id, a, b)
 end
 
 --- Plays a story and hands each step what it did.
@@ -109,8 +117,8 @@ end
 -- Each drawing asks for the texts of the interface: none is asked by a turn that computes nothing.
 local function idle_turn(helpers, document)
 	local asked = 0
-	Host.set_texts(function(key) asked = asked + 1 return key end)
 	local world = system({ start = "ergopti-widgets\t1\t0\t0\t1\nspeed\tspeed\t2\t2\t7\t60\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n" }, document)
+	world.ports.text = function(key) asked = asked + 1 return key end
 	local desk = Desk.new(world.ports, document.timings, function() end)
 	desk:tick()
 	world.asked.done({ "[]" })
@@ -131,7 +139,6 @@ function M.run(helpers)
 		helpers.it("computes no drawing in a turn after which nothing changed", function() idle_turn(helpers, document) end)
 		for _, story in ipairs(document.stories) do
 			helpers.it(story.name, function()
-				Host.set_texts(function(key) return key end)
 				local played = 0
 				local text = M.play(story, document, function(index, step, log, answer, is_visible)
 					local name = story.name .. ", step " .. index

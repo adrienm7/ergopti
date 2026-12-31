@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The widgets on the desktop with the settings of each, and the gallery of those that
  * can be added. The host owns them: the page sends one message per change and draws the
- * state the host answers with (metrics/engine/widgets/widget_session.lua, and
+ * state the host answers with (metrics/engine/view/widgets/widget_session.lua, and
  * metrics/ui/widgets/window.ahk on Windows).
  *
  * FEATURES & RATIONALE:
@@ -74,7 +74,9 @@
 	/** The cards on the page, by the id of their widget and by the kind they offer. */
 	const cards = { mine: new Map(), gallery: new Map() };
 
-	const send = (action, more = {}) => post({ session: state.session, action, ...more });
+	/** A page that never received its session may still close. */
+	const send = (action, more = {}) =>
+		post({ session: state ? state.session : '', action, ...more });
 
 	/** The active locale's text of a key, its {names} filled in. */
 	function t(key, values = {}) {
@@ -332,7 +334,7 @@
 		look.addEventListener('change', () => {
 			if (state) draw();
 		});
-	const close = () => post({ action: 'cancel', session: state ? state.session : '' });
+	const close = () => send('cancel');
 	$('close').addEventListener('click', close);
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape' && !event.isComposing) close();

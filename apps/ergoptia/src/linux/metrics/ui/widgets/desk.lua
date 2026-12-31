@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Desktop Widgets (Linux)
 --- DESCRIPTION:
---- Gives the shared desk of the widgets (metrics/engine/widgets/widget_service.lua)
+--- Gives the shared desk of the widgets (metrics/engine/view/widgets/widget_service.lua)
 --- what only Linux knows: its windows, its screens, the sqlite3 program that reads the
 --- statistics, the desktop's appearance and the programs that record the screen.
 ---
@@ -16,7 +16,7 @@
 
 local M = {}
 
-local Service = require("metrics.engine.widgets.widget_service")
+local Service = require("metrics.engine.view.widgets.widget_service")
 local Timings = require("core.timing.engine.timings")
 
 local SHELL = "/bin/sh"
@@ -62,7 +62,7 @@ local function is_shared()
 	local names = Processes.running_names()
 	if not names then return _scan.is_shared end
 	local listed = {}
-	for _, name in ipairs(require("metrics.engine.widgets.widget_catalogue").sharing("linux")) do listed[name] = true end
+	for _, name in ipairs(require("metrics.engine.view.widgets.widget_catalogue").sharing("linux")) do listed[name] = true end
 	_scan.is_shared = false
 	for _, name in ipairs(names) do
 		if listed[name] then _scan.is_shared = true end
@@ -91,13 +91,13 @@ local function ports()
 	local database = require("settings.engine.paths").metrics_path()
 	return {
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
-		is_shared = is_shared, language = I18n.get_locale,
+		is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
 		is_on = function() return _daemon.is_on() end,
 		live = function() return _daemon.live() end,
 		typed = function() return changed_at(database) + changed_at(database .. "-wal") end,
 		now_ms = function() return require("core.logger.engine.monotonic").now_ms() end,
 		today = function() return os.date("%Y-%m-%d"), tonumber(os.date("%u")) end,
-		shortcut = function(stored) return require("metrics.engine.widgets.widget_desk").shortcut_label(stored, "linux") end,
+		shortcut = function(stored) return require("metrics.engine.view.widgets.widget_desk").shortcut_label(stored, "linux", I18n.get) end,
 		application = function(stored) return stored end,
 	}
 end
@@ -111,6 +111,7 @@ function M.start(daemon)
 		read = function() return require("core.fs.adapters.file_system").read_bounded(path(), Timings.count("limits", "widgets_file_bytes")) end,
 		write = function(text) return require("core.fs.engine.private_file").replace(path(), text) == true end,
 		ports = ports,
+		timings = Timings,
 		on_change = daemon.on_change,
 	})
 	Service.restore()

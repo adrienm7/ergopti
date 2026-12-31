@@ -112,7 +112,7 @@ Test_DesktopWidgets_Engine() {
 		for Case_ in Document["drawings"] {
 			Stats.State := Case_["state"]
 			Widget := WidgetBoard_Read("ergopti-widgets`t1`t0`t0`t1`n" . Case_["widget"] . "`n").Widgets[1]
-			AssertEqual(Case_["drawing"], WidgetDrawing_Json(WidgetBoard_Drawing(Widget, Stats, Case_["mirrored"])),
+			AssertEqual(Case_["drawing"], WidgetShapes_Json(WidgetBoard_Drawing(Widget, Stats, Case_["mirrored"])),
 				Case_["widget"])
 		}
 		Stats.State := "ok"

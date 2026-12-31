@@ -3,6 +3,8 @@
 --- The windows of the desktop widgets: what each shape paints, the level and the
 --- mouse of a widget, its drag and its resize, and a machine that cannot draw.
 local helpers = require("tests.helpers")
+local Contract = require("tests.lua.metrics.widget_surface_contract")
+local spec_of, shape_of = Contract.spec_of, Contract.shape_of
 
 -- What the stand-in measures: each letter is this share of its size, a line this one.
 local LETTER = 0.5
@@ -71,27 +73,13 @@ local function surface()
 	return module, world
 end
 
-local function spec_of(shapes, more)
-	local spec = { drawing = { shapes = shapes, said = "Words: 12" }, area = { x = 100, y = 50, w = 200, h = 100 },
-		colors = { ground = "#102030", ink = "#ffffff" }, ground = 80, zoom = 0.1, grip = 16, above = false, locked = false }
-	for name, value in pairs(more or {}) do spec[name] = value end
-	return spec
-end
-
-local function shape_of(kind, more)
-	local shape = { kind = kind, color = "ink", x = 0, y = 0, w = 1000, h = 500, size = 100, text = "", align = "start",
-		strong = false, points = {}, turn = 0, sweep = 0, foot = 0, least = 0, step = 5 }
-	for name, value in pairs(more or {}) do shape[name] = value end
-	return shape
-end
-
 local function painted(shapes)
 	local module, world = surface()
 	module.paint(recorder(world), spec_of(shapes))
 	return world
 end
 
-helpers.describe("the windows of the desktop widgets", function()
+local function paints()
 	helpers.it("paints only the ground translucent, so no text loses its contrast", function()
 		local color = last(painted({ shape_of("box", { color = "ground" }) }), "set_source_rgba")
 		helpers.assert_eq(color[4], 0.8)
@@ -117,16 +105,11 @@ helpers.describe("the windows of the desktop widgets", function()
 	end)
 
 	helpers.it("makes a note smaller until its lines and its longest word fit, down to its least size", function()
-		local function size_of(text, more)
-			more.text, more.least = text, 40
-			return painted({ shape_of("note", more) }).shown.size
-		end
-		helpers.assert_eq(size_of("one two", { w = 1000, h = 100 }), 100)
-		helpers.assert_true(size_of("one two three four", { w = 400, h = 150 }) < 100, "too many lines")
-		helpers.assert_eq(size_of("statistics", { w = 400, h = 1000 }), 80)
-		helpers.assert_eq(size_of(("a"):rep(99), { w = 400, h = 100000 }), 40)
+		Contract.note(helpers, function(shape) return painted({ shape }).shown.size end, 1)
 	end)
+end
 
+local function stands()
 	helpers.it("lies under the windows or above them, and lets the mouse through once locked", function()
 		local module, world = surface()
 		module.show(1, spec_of({}))
@@ -142,32 +125,31 @@ helpers.describe("the windows of the desktop widgets", function()
 
 	helpers.it("follows the mouse: moved, dropped, resized by its corner", function()
 		local module, world = surface()
-		local told = {}
-		module.listen({
-			moving = function(id, x, y)
-				told[#told + 1] = ("moving %d %d %d"):format(id, x, y)
-				return { x = x + 1, y = y }
-			end,
-			dropped = function(id, x, y) told[#told + 1] = ("dropped %d %d %d"):format(id, x, y) end,
-			stretched = function(id, w, h) told[#told + 1] = ("stretched %d %d %d"):format(id, w, h) end,
-		})
-		module.show(7, spec_of({}))
-		local window = world.windows[1]
-		local function event(x, y, root_x, root_y, button)
-			return { x = x, y = y, x_root = root_x, y_root = root_y, button = button or 1 }
+		local at = nil
+		--- Hands the window an event where the mouse went down, moved by dx and dy.
+		local function send(name, dx, dy, button)
+			local window = world.windows[1]
+			return window[name](window, { x = at.x + dx, y = at.y + dy, x_root = dx, y_root = dy, button = button or 1 })
 		end
-		helpers.assert_eq(window.on_button_press_event(window, event(5, 5, 0, 0, 3)), false)
-		window.on_button_press_event(window, event(5, 5, 0, 0))
-		window.on_motion_notify_event(window, event(35, 15, 30, 10))
-		helpers.assert_eq(last(world, "move")[1], 131)
-		window.on_button_release_event(window, event(35, 15, 30, 10))
-		window.on_button_press_event(window, event(195, 95, 0, 0))
-		window.on_motion_notify_event(window, event(235, 115, 40, 20))
-		window.on_button_release_event(window, event(235, 115, 40, 20))
-		helpers.assert_eq(table.concat(told, ", "), "moving 7 130 60, dropped 7 130 60, stretched 7 240 120")
+		local moved = { x = 0, y = 0 }
+		Contract.drag(helpers, module, {
+			down = function(x, y)
+				at = { x = x, y = y }
+				helpers.assert_eq(send("on_button_press_event", 0, 0, 3), false, "another button does nothing")
+				send("on_button_press_event", 0, 0)
+			end,
+			move = function(dx, dy)
+				at = at or { x = 0, y = 0 }
+				moved = { x = dx, y = dy }
+				send("on_motion_notify_event", dx, dy)
+			end,
+			up = function() send("on_button_release_event", moved.x, moved.y) end,
+			moved_to = function() return last(world, "move")[1] end,
+		})
 		module.show(7, spec_of({}, { locked = true }))
-		helpers.assert_eq(window.on_button_press_event(window, event(5, 5, 0, 0)), false)
+		helpers.assert_eq(send("on_button_press_event", 0, 0), false)
 	end)
+
 
 	helpers.it("ends with its widget, and nothing is left to run", function()
 		local module, world = surface()
@@ -189,4 +171,9 @@ helpers.describe("the windows of the desktop widgets", function()
 		helpers.assert_eq(module.is_open(), false)
 		helpers.assert_eq(#module.screens(), 0)
 	end)
+end
+
+helpers.describe("the windows of the desktop widgets", function()
+	paints()
+	stands()
 end)

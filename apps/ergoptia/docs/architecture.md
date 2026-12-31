@@ -239,6 +239,7 @@ graph TD
         MACOS_webview_channel["WebviewChannel.lua"]
         MACOS_webview_result["WebviewResult.lua"]
         MACOS_widget_surface["WidgetSurface.lua"]
+        MACOS_widget_system["WidgetSystem.lua"]
         MACOS_write_lock_path["WriteLockPath.lua"]
     end
 

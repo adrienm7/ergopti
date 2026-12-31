@@ -3234,6 +3234,9 @@
 			"readable_when_off": true
 		},
 		{
+			"type": "---"
+		},
+		{
 			"type": "command",
 			"id": "desktop_widgets_open",
 			"i18n": "menu.metrics.widgets",

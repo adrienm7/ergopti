@@ -1,0 +1,223 @@
+# common/metrics/data/widgets.toml
+
+# ==============================================================================
+# SCHEMA: Desktop Widgets — Catalogue
+# DESCRIPTION:
+# The widgets a computer can put on its desktop: what each shows, the sizes it
+# takes and what it is asked when it is added. codegen-widgets.cjs checks this file
+# and writes it, with the colors derived from the theme of the windows, as
+# widget_catalogue.lua and, for Windows, widget_catalogue.ahk.
+#
+# A size is [columns, rows] in cells of the desktop's grid (widget_drawing.lua gives
+# the length of a cell). The texts are widgets.widget_<id> in the locales.
+# ==============================================================================
+
+# The days a figure can add up, today included.
+periods = [1, 7, 30, 365]
+
+[limits]
+# How many widgets can stand at once, and the sizes offered, in percent.
+most = 24
+scales = [75, 100, 125, 150, 200]
+# The ground of a widget, in percent; the least is raised to what the contrast needs.
+opacities = [100, 95, 90, 85, 80, 75, 70]
+# The space between two widgets and how near an edge pulls one, in logical pixels.
+gap = 12
+reach = 14
+# The side of the corner that resizes a widget, in logical pixels: the least a pointer
+# is asked to reach (WCAG 2.5.8).
+grip = 24
+# How many applications, shortcuts or words are read, and the letters a word needs.
+ranks = 12
+shortest_word = 4
+# The pause after which the time is no longer typing: the one the statistics windows
+# start with (common/ui/metrics_typing/filters.js).
+pause_ms = 5000
+
+# What a system gives the desk of the widgets (widget_desk.lua, and widget_desk.ahk on
+# Windows): a system that forgets one is refused at the start.
+[desk]
+ports = [
+	"read", "write", "screens", "show", "close", "appearance", "is_on", "query", "typed", "live",
+	"is_shared", "language", "now_ms", "today",
+]
+
+# The programs that run only while the screen is recorded or shared, as each system
+# names a process or an application. A meeting program that stays open all day is not
+# one: it would hide the widgets for good. Windows needs no list, it leaves them out of
+# what is captured.
+[sharing]
+macos = ["us.zoom.CptHost", "com.apple.screencaptureui", "com.obsproject.obs-studio", "com.wulkano.kap"]
+linux = ["obs", "simplescreenrec", "kazam", "peek", "vokoscreenng", "kooha", "gpu-screen-reco", "wf-recorder", "wl-screenrec"]
+
+# What a figure counts, and what a day is asked to reach before the user chooses.
+[metric]
+speed = { goal = 60, goals = [30, 40, 50, 60, 70, 80, 90, 100, 120, 150] }
+words = { goal = 1000, goals = [250, 500, 1000, 1500, 2000, 3000, 5000, 10000] }
+clean = { goal = 95, goals = [85, 90, 92, 94, 95, 96, 97, 98, 99] }
+time = { goal = 60, goals = [15, 30, 45, 60, 90, 120, 180, 240] }
+saved = { goal = 500, goals = [100, 250, 500, 1000, 2000, 5000] }
+expansions = { goal = 50, goals = [10, 25, 50, 100, 200, 500] }
+shortcuts = { goal = 100, goals = [25, 50, 100, 200, 500, 1000] }
+keys = { goal = 5000, goals = [1000, 2500, 5000, 10000, 20000, 50000] }
+
+# form: a drawing of widget_drawing.lua. needs: what is read for it, one of days,
+# hours, applications, shortcuts, words, live. private: shows what was typed, so it
+# is never added without saying so.
+
+[[widget]]
+id = "speed"
+form = "figure"
+needs = "days"
+metrics = ["speed"]
+sizes = [[2, 1], [1, 1], [2, 2]]
+days = 7
+hue = "blue"
+
+[[widget]]
+id = "live"
+form = "dial"
+needs = "live"
+metrics = ["speed"]
+sizes = [[2, 2]]
+days = 1
+hue = "cyan"
+
+[[widget]]
+id = "figure"
+form = "figure"
+needs = "days"
+metrics = ["words", "time", "clean", "saved", "expansions", "shortcuts", "keys"]
+sizes = [[2, 1], [1, 1], [2, 2]]
+days = 1
+hue = "teal"
+
+[[widget]]
+id = "goal"
+form = "goal"
+needs = "days"
+metrics = ["words", "time", "speed", "clean", "shortcuts"]
+sizes = [[2, 2], [4, 2]]
+days = 1
+hue = "green"
+
+[[widget]]
+id = "run"
+form = "run"
+needs = "days"
+metrics = ["words", "time", "keys"]
+sizes = [[2, 1], [2, 2]]
+days = 365
+hue = "orange"
+
+[[widget]]
+id = "bars"
+form = "bars"
+needs = "days"
+metrics = ["words", "time", "speed", "clean", "saved", "expansions", "shortcuts"]
+sizes = [[4, 2], [2, 2]]
+days = 7
+hue = "purple"
+
+[[widget]]
+id = "curve"
+form = "curve"
+needs = "days"
+metrics = ["speed", "clean", "words", "time"]
+sizes = [[4, 2], [2, 2]]
+days = 30
+hue = "blue"
+
+[[widget]]
+id = "calendar"
+form = "calendar"
+needs = "days"
+metrics = ["words", "time", "keys", "shortcuts"]
+sizes = [[4, 2], [2, 2], [6, 2]]
+days = 365
+hue = "green"
+
+[[widget]]
+id = "hours"
+form = "hours"
+needs = "hours"
+metrics = ["keys"]
+sizes = [[4, 2]]
+days = 30
+hue = "amber"
+
+[[widget]]
+id = "records"
+form = "records"
+needs = "days"
+metrics = ["words"]
+sizes = [[2, 2]]
+days = 365
+hue = "pink"
+
+# What only a computer knows.
+
+[[widget]]
+id = "applications"
+form = "ranking"
+needs = "applications"
+metrics = ["applications"]
+sizes = [[2, 2], [4, 2], [2, 4]]
+days = 7
+hue = "indigo"
+
+[[widget]]
+id = "shortcuts"
+form = "ranking"
+needs = "shortcuts"
+metrics = ["shortcuts"]
+sizes = [[2, 2], [2, 4]]
+days = 7
+hue = "fuchsia"
+
+[[widget]]
+id = "tap_hold"
+form = "split"
+needs = "days"
+metrics = ["taps"]
+sizes = [[2, 1]]
+days = 7
+hue = "teal"
+
+[[widget]]
+id = "words"
+form = "ranking"
+needs = "words"
+metrics = ["words"]
+sizes = [[2, 2], [2, 4]]
+days = 30
+hue = "red"
+private = true
+
+# How the colors of a widget are derived from the theme of the windows
+# (web_theme_scale.toml). A share is how much of the color covers the ground.
+[palette]
+heat = [0.28, 0.46, 0.64, 0.82, 1.0]
+text_contrast = 7
+mark_contrast = 3
+
+# theme: the appearance of the windows it starts from. is_black: black and white, for
+# a system set to a high contrast.
+[[palette.appearance]]
+name = "light"
+theme = "light"
+track = 0.09
+wash = 0.16
+
+[[palette.appearance]]
+name = "dark"
+theme = "dark"
+track = 0.14
+wash = 0.24
+
+[[palette.appearance]]
+name = "contrast"
+theme = "dark"
+is_black = true
+track = 0.25
+wash = 0.25

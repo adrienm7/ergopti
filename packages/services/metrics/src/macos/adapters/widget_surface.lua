@@ -4,7 +4,7 @@
 --- MODULE: Desktop Widgets, Their Windows (macOS)
 --- DESCRIPTION:
 --- One hs.canvas for each widget of the desktop, filled with the shapes the shared
---- engine computed (metrics/engine/widgets/widget_drawing.lua).
+--- engine computed (metrics/engine/view/widgets/widget_drawing.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Paints a drawing, decides nothing: the lengths, the colors and the texts are the
@@ -20,14 +20,12 @@ local M = {}
 
 local hs = hs
 
-local Host = require("metrics.engine.widgets.widget_host")
+local Choices = require("metrics.engine.view.widgets.widget_choices")
+local Host = require("metrics.engine.view.widgets.widget_host")
 local Logger = require("core.logger.engine.logger")
 local TooltipConfig = require("core.ui.ui.tooltip.config")
 
 local LOG = "metrics.adapters.widget_surface"
-local PERCENT = 100
--- How far apart the points of a ring are, in degrees: closer than an eye sees.
-local RING_STEP = 3
 -- What a canvas tells of the mouse: the button down, up, entering, moving.
 local FOLLOWED = { true, true, false, true }
 local IGNORED = { false, false, false, false }
@@ -99,7 +97,7 @@ end
 --- A part of a circle, clockwise.
 local function ring(shape, color, zoom)
 	local radius, center = (shape.w - shape.size) / 2, shape.w / 2
-	local steps = math.max(1, math.ceil(shape.sweep / RING_STEP))
+	local steps = math.max(1, math.ceil(shape.sweep / shape.step))
 	local points = {}
 	for i = 0, steps do
 		local angle = math.rad(shape.turn + shape.sweep * i / steps)
@@ -160,7 +158,7 @@ local PAINT = { box = box, ring = ring, line = line, area = area, text = text, n
 function M.elements(spec)
 	local out = {}
 	for i, shape in ipairs(spec.drawing.shapes) do
-		local color = { hex = spec.colors[shape.color], alpha = shape.color == "ground" and spec.ground / PERCENT or 1 }
+		local color = { hex = spec.colors[shape.color], alpha = shape.color == "ground" and spec.ground / Choices.full() or 1 }
 		out[i] = PAINT[shape.kind](shape, color, spec.zoom)
 	end
 	return out

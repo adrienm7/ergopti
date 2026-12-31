@@ -582,9 +582,13 @@ const GENERATORS = [
 			'{metrics}/_generated/widgets/widget_catalogue.lua',
 			'{metrics}/_generated/widgets/widget_catalogue.ahk',
 			'{metrics}/_generated/widgets/widget_figures.ahk',
+			'{metrics}/_generated/widgets/widget_shapes.ahk',
+			'{metrics}/_generated/widgets/widget_words.ahk',
+			'{metrics}/_generated/widgets/widget_charts.ahk',
 			'{metrics}/_generated/widgets/widget_drawing.ahk',
 			'{metrics}/_generated/widgets/widget_places.ahk',
 			'{metrics}/_generated/widgets/widget_facts.ahk',
+			'{metrics}/_generated/widgets/widget_choices.ahk',
 			'{metrics}/_generated/widgets/widget_board.ahk',
 			'{metrics}/_generated/widgets/widget_page.ahk',
 			'{metrics}/_generated/widgets/widget_owner.ahk'
