@@ -53860,7 +53860,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1488,
+			"js_checks": 1489,
 			"windows_ahk_files": 3979,
 			"macos_lua_files": 5719,
 			"linux_lua_files": 3460,

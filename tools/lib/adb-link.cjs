@@ -22,9 +22,6 @@ const { spawnSync } = require('node:child_process');
 const FROZEN_MS = 120000;
 /** How long the link to the phone may take to come back; it took 0.7 s the day it broke. */
 const BACK_MS = 60000;
-/** What a phone notes when it starts: another value is another start, with an empty log. */
-const STARTED = 'ro.boottime.init';
-
 /** Whether adb no longer reaches the phone: what it failed to do then says nothing of the keyboard. */
 function isCut() {
 	const { status, stdout } = spawnSync('adb', ['get-state'], { timeout: FROZEN_MS });
@@ -67,4 +64,15 @@ function read(args) {
 	}
 }
 
-module.exports = Object.freeze({ STARTED, adb, read });
+/**
+ * How many times the phone has started: another count is another start, with an empty log. The property
+ * ro.boottime.init says it too, but Android 8 hides it until « adb root »: an empty answer then became a
+ * value, and a phone that had never stopped was said to have started again.
+ */
+function starts() {
+	const said = read(['shell', 'settings', 'get', 'global', 'boot_count']).trim();
+	if (!/^\d+$/.test(said)) throw new Error(`The phone does not say how often it started: ${said}`);
+	return Number(said);
+}
+
+module.exports = Object.freeze({ adb, read, starts });

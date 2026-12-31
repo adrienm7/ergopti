@@ -74,11 +74,15 @@ function put(file, text) {
 	const from = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'backup-')), 'file');
 	fs.writeFileSync(from, text);
 	const at = `${DATA}/${file}`;
-	shell(`mkdir -p ${path.posix.dirname(at)}`);
+	const folder = path.posix.dirname(at);
+	shell(`mkdir -p ${folder}`);
 	adb(['push', from, at]);
 	fs.rmSync(path.dirname(from), { recursive: true });
-	shell(`chown -R $(stat -c %u:%g ${DATA}) ${path.posix.dirname(at)}`);
-	shell('restorecon', '-R', DATA);
+	shell(`chown -R $(stat -c %u:%g ${DATA}) ${folder}`);
+	// Since Android 9 each installation has a label of its own. The phone gives a pushed file that of the first
+	// one it met: the application could not read it, and its backup was empty.
+	const [label] = /\bu:object_r:\S+/.exec(shell('ls', '-dZ', DATA));
+	shell('chcon', '-R', label, folder);
 }
 
 /** Opens the settings, then leaves them: Android backs up no application that was never started. */
@@ -157,4 +161,4 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ localTransport });
+module.exports = Object.freeze({ DATA, localTransport, put });

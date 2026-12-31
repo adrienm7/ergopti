@@ -22,6 +22,7 @@ import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
+import { linkOver } from './lib/phone-tools.js';
 
 const script = (name) => repoPaths.rel('ergoptia.android', 'tools', name);
 /** A wait that ends at once, and says how long it was asked. */
@@ -47,13 +48,15 @@ function phone(answers = {}) {
 		const line = args.join(' ');
 		asked.push(line);
 		const key = Object.keys(answers).find((start) => line.startsWith(start));
+		if (line === 'get-state') return { status: 0, stdout: 'device\n' };
+		if (line.endsWith('get global boot_count')) return { status: 0, stdout: '1\n' };
 		const answer = typeof answers[key] === 'function' ? answers[key](line) : (answers[key] ?? '');
 		return typeof answer === 'string'
 			? { status: 0, stdout: Buffer.from(answer), stderr: '' }
 			: { status: 1, stdout: '', stderr: '', ...answer };
 	};
 	const { exports } = load(script('phone.cjs'), {
-		fakes: { fs, child_process: { spawnSync } },
+		fakes: { fs, ...linkOver(spawnSync) },
 		globals: { Atomics: waits(slept) }
 	});
 	return { ...exports, asked, slept };

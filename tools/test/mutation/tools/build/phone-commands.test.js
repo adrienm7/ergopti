@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import zlib from 'node:zlib';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { exitCode, fakeProcess, load, tool } from '../lib/load-source.js';
@@ -45,6 +46,7 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 	let loaded;
 	const code = exitCode(() => {
 		loaded = load(tool('build', name), {
+			main: true,
 			process,
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});
@@ -97,11 +99,16 @@ test('an Android release holds the signed file, its checksum, its languages and 
 	const out = path.join(root, 'out');
 	const to = path.join(root, 'new', 'release');
 	fs.mkdirSync(path.join(out, 'languages'), { recursive: true });
-	const planted = { 'app.apk': 'signed', 'app.aab': 'bundle', 'languages/fr.gz': 'words' };
+	const planted = {
+		'app.apk': 'signed',
+		'app.aab': 'bundle',
+		'map.txt': 'lines',
+		'languages/fr.gz': 'words'
+	};
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	const fakes = {
 		fs,
-		[ANDROID('build-apk.cjs')]: { APK: 'app.apk', VERSION_NAME: '1.2.3' },
+		[ANDROID('build-apk.cjs')]: { APK: 'app.apk', MAPPING: 'map.txt', VERSION_NAME: '1.2.3' },
 		[ANDROID('run-tool.cjs')]: { OUT: out },
 		[ANDROID('build-bundle.cjs')]: { BUNDLE: 'app.aab' }
 	};
@@ -111,6 +118,9 @@ test('an Android release holds the signed file, its checksum, its languages and 
 		['/bin/node', ANDROID('build-bundle.cjs')]
 	]);
 	const digest = crypto.createHash('sha256').update('signed').digest('hex');
+	const mapping = path.join(to, 'app-map.txt.gz');
+	assert.equal(zlib.gunzipSync(fs.readFileSync(mapping)).toString(), 'lines');
+	fs.rmSync(mapping);
 	const released = fs
 		.readdirSync(to)
 		.map((file) => [file, fs.readFileSync(path.join(to, file), 'utf8')]);

@@ -124,7 +124,7 @@ GifSearch_Copy(Folder, Name, Catalog) {
 		Loop Files Folder . PictureName . ".*"
 			FSDelete(A_LoopFileFullPath)
 		Path := Folder . PictureName . "." . Kind
-		if !FSMove(Folder . Name, Path, true)
+		if !FSAtomicMoveReplace(Folder . Name, Path)
 			throw Error("the picture could not take its name")
 		return CB_WriteFile(Path)
 	} catch as Err {
