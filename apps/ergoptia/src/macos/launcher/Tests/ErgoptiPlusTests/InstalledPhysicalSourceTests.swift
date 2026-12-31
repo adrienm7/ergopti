@@ -96,7 +96,8 @@ final class InstalledPhysicalSourceTests: XCTestCase {
 		]
 		for (name, script) in ends {
 			let (_, exit) = try run(script)
-			XCTAssertEqual(exit, 70, name)
+			// Without « start » the runtime was no longer its own before the program; with it, the program was not made.
+			XCTAssertEqual(exit, 70, "\(name): \(asked)")
 			XCTAssertEqual(asked.last, "stop", name)
 			try renew()
 		}

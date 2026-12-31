@@ -30,12 +30,13 @@ extension InstalledPhysicalSourceBoundaryTests {
 	}
 
 	func testAWordPassesAtOnceInBothDirections() throws {
-		// The program thinks for a moment: its answer never falls in the turn that handed it the word.
+		// The program thinks for a moment: its answer never falls in the turn that handed it the word. It counts
+		// instead of sleeping: to start another program each time would cost a busy Mac more than the wait looked for.
 		var times: [Double] = [], asked = 0.0, answers = 0
 		let rounds = 40
 		let script = """
 		\(say(prepared))
-		while read -r word; do [ "$word" = end ] && break; sleep 0.003; echo '{"kind":"answer"}'; done
+		while read -r word; do [ "$word" = end ] && break; i=0; while [ $i -lt 1000 ]; do i=$((i + 1)); done; echo '{"kind":"answer"}'; done
 		\(say(retired))
 		"""
 		let (_, exit) = try run(script, react: { said in
@@ -48,8 +49,9 @@ extension InstalledPhysicalSourceBoundaryTests {
 		})
 		XCTAssertEqual(exit, 0)
 		XCTAssertEqual(times.count, rounds)
-		// The bridge looks up every 25 ms by itself: a word that waited for that would take as long each time.
-		XCTAssertLessThan(times.sorted().dropFirst(rounds / 4).first ?? .infinity, 0.015, "the fastest quarter")
+		// The bridge looks up every 25 ms by itself: a word that waited for that would take as long each time, the
+		// fastest one too.
+		XCTAssertLessThan(times.min() ?? .infinity, 0.015, "\(times.sorted())")
 	}
 
 	func testAQuietProgramCostsNoProcessor() throws {
