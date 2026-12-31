@@ -1,4 +1,4 @@
-# static/extensions/ergopti-demo/manifest.toml
+# extensions/ergopti-demo/manifest.toml
 
 [extension]
 id          = "ergopti-demo"

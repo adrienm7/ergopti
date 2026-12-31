@@ -1,29 +1,29 @@
---- static/extensions/ergopti-demo/shortcuts/menu.lua
+--- extensions/ergopti-demo/shortcuts/menu.lua
 ---
---- Demo extension shortcut menu — Hammerspoon driver.
---- This file is loaded in a sandboxed context. The function `add_item(item)`
---- must be called for each menu entry. `ext_name` holds the extension display
---- name. `t` (i18n) and Logger functions are available.
+--- The demo's own submenu in the Shortcuts menu, on macOS and Linux.
+--- Ergoptia runs this file when it builds the menu. Two names are ready to use:
+--- `add_item(row)` adds one row, and `ext_name` is the name of the manifest.
 
-add_item({
-	title   = t("ext.demo.open_demo_gui"),
-	fn      = function()
-		hs.dialog.alert(ext_name, t("ext.demo.gui_message"), "OK")
-	end,
-})
+local WEBSITE = "https://ergopti.fr"
 
-add_item({
-	title   = t("ext.demo.show_info"),
-	fn      = function()
-		hs.dialog.alert("Info", "Extension : " .. ext_name .. "\nVersion : 1.0.0", "OK")
-	end,
-})
+--- Shows a message in a window: Hammerspoon's on macOS, the desktop's on Linux.
+local function show(text)
+	if hs then
+		hs.dialog.blockAlert(ext_name, text, "OK")
+	else
+		require("core.ui.ui.async_dialog").message("info", ext_name, text)
+	end
+end
 
-add_item({ title = "-" })   -- separator
+--- Opens an address in the browser.
+local function browse(address)
+	if hs then
+		hs.urlevent.openURL(address)
+	else
+		require("apps.adapters.desktop_opener").open(address, function() end)
+	end
+end
 
-add_item({
-	title   = t("ext.demo.visit_docs"),
-	fn      = function()
-		hs.urlevent.openURL("https://github.com/adrienm7/ergopti")
-	end,
-})
+add_item({ title = "Say hello", fn = function() show("Hello from " .. ext_name .. "!") end })
+add_item({ title = "-" }) -- a line between two groups of rows
+add_item({ title = "Open the website", fn = function() browse(WEBSITE) end })

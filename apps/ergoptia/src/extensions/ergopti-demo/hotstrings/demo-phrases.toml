@@ -1,4 +1,4 @@
-# static/extensions/ergopti-demo/hotstrings/demo-phrases.toml
+# extensions/ergopti-demo/hotstrings/demo-phrases.toml
 
 # ====================
 # ====================
@@ -32,10 +32,10 @@ farewells  = { fr = "Formules de congé",      en = "Farewell phrases",  de = "A
 # ========================
 
 [[greetings]]
-"helo★"   = { output = "Hello, world!",              is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
-"bonjr★"  = { output = "Bonjour à tous !",           is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
-"hiall★"  = { output = "Hi everyone, hope you're well!", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
-"hola★"   = { output = "¡Hola a todos!",             is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
+"helo★"   = { output = "Hello, world!",              is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"bonjr★"  = { output = "Bonjour à tous !",           is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hiall★"  = { output = "Hi everyone, hope you're well!", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"hola★"   = { output = "¡Hola a todos!",             is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
 
 
 
@@ -47,6 +47,6 @@ farewells  = { fr = "Formules de congé",      en = "Farewell phrases",  de = "A
 # =======================
 
 [[farewells]]
-"bye★"    = { output = "Goodbye, see you soon!",   is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
-"ciao★"   = { output = "Ciao, à bientôt !",        is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
-"tschüs★" = { output = "Tschüss, bis bald!",       is_word = false, auto_expand = false, is_case_sensitive = false, final_result = true }
+"bye★"    = { output = "Goodbye, see you soon!",   is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"ciao★"   = { output = "Ciao, à bientôt !",        is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+"tschüs★" = { output = "Tschüss, bis bald!",       is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
