@@ -19,7 +19,7 @@
 				"{ergoptia.linux}/tests/unit/settings/scope/test_keyboard_layout_scope.lua",
 				"{ergoptia.linux}/tests/unit/diagnostics/{engine,ui}/field_check/**/*.lua",
 				"{ergoptia.linux}/tests/unit/diagnostics/bench/test_layout_export_steps.lua",
-				"{ergoptia.linux}/tests/unit/hotstrings/engine/matcher/**/*.lua",
+				"{hotstrings}/tests/linux/unit/engine/matcher/**/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/test_word_expander_consumption_rows.lua"
 			]
 		},

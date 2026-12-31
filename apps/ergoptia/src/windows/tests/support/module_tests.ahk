@@ -2117,6 +2117,27 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_version_label_vectors.ahk"] := true
 		Names["unit/updater/engine/test_version_order.ahk"] := true
 		Names["unit/updater/test_global_config_admission.ahk"] := true
+		Names["unit/updater/versions/test_versions_bridge.ahk"] := true
+		Names["unit/updater/versions/test_versions_fetch.ahk"] := true
+		Names["unit/updater/versions/test_versions_install.ahk"] := true
+		Names["unit/updater/versions/test_versions_loads.ahk"] := true
+		Names["unit/updater/versions/test_versions_overlaps.ahk"] := true
+		Names["unit/updater/versions/test_versions_poll.ahk"] := true
+		Names["unit/updater/versions/test_versions_reopened.ahk"] := true
+		Names["unit/updater/versions/test_versions_restore.ahk"] := true
+		Names["unit/updater/versions/test_versions_window.ahk"] := true
+		Names["unit/updater/windows/test_failure_session.ahk"] := true
+		Names["unit/updater/windows/test_failure_window.ahk"] := true
+		Names["unit/updater/windows/test_failure_window_ends.ahk"] := true
+		Names["unit/updater/windows/test_failure_window_owners.ahk"] := true
+		Names["unit/updater/windows/test_failure_window_page.ahk"] := true
+		Names["unit/updater/windows/test_terminal_failure.ahk"] := true
+		Names["unit/updater/windows/test_update_check_answers.ahk"] := true
+		Names["unit/updater/windows/test_update_check_ends.ahk"] := true
+		Names["unit/updater/windows/test_update_check_page.ahk"] := true
+		Names["unit/updater/windows/test_update_check_states.ahk"] := true
+		Names["unit/updater/windows/test_update_check_window.ahk"] := true
+		Names["unit/updater/windows/test_windows_at_start.ahk"] := true
 	}
 	return Names.Has(Name)
 }
@@ -4225,3 +4246,24 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_label_vectors.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_version_order.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/test_global_config_admission.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_bridge.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_fetch.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_install.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_loads.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_overlaps.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_poll.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_reopened.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_restore.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/versions/test_versions_window.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_failure_session.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_failure_window.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_failure_window_ends.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_failure_window_owners.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_failure_window_page.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_terminal_failure.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_update_check_answers.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_update_check_ends.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_update_check_page.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_update_check_states.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_update_check_window.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/windows/test_windows_at_start.ahk
