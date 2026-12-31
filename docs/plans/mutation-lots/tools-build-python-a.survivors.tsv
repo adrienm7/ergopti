@@ -1314,10 +1314,6 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_build.py	484	survived	negation	not	
 {tools.build}/remap_runtime_build.py	484	survived	logic	or	and
 {tools.build}/remap_runtime_build.py	484	survived	comparison	!=	==
-{tools.build}/remap_runtime_build.py	486	survived	condition	self.owner.resolve(strict=True) != self.owner	True
-{tools.build}/remap_runtime_build.py	486	survived	condition	self.owner.resolve(strict=True) != self.owner	False
-{tools.build}/remap_runtime_build.py	486	survived	boolean	True	False
-{tools.build}/remap_runtime_build.py	486	survived	comparison	!=	==
 {tools.build}/remap_runtime_build.py	490	survived	statement	self._ancestors_current()	pass
 {tools.build}/remap_runtime_build.py	494	survived	condition	not stat.S_ISREG(actual.st_mode)\n            or actual.st_uid != os.getuid()\n            or stat.S_IMODE(actual.st_mode) != 0o600\n            or actual.st_nlink != 1\n            or _identity(actual) != self.stamp\n            or _identity(named) != self.stamp\n            or actual.st_size != len(self.data)	True
 {tools.build}/remap_runtime_build.py	494	survived	condition	not stat.S_ISREG(actual.st_mode)\n            or actual.st_uid != os.getuid()\n            or stat.S_IMODE(actual.st_mode) != 0o600\n            or actual.st_nlink != 1\n            or _identity(actual) != self.stamp\n            or _identity(named) != self.stamp\n            or actual.st_size != len(self.data)	False
@@ -2618,56 +2614,19 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_build.py	2382	uncovered	string	"io"	""
 {tools.build}/remap_runtime_build.py	2384	uncovered	assignment	active = False	pass
 {tools.build}/remap_runtime_build.py	2384	uncovered	boolean	False	True
-{tools.build}/remap_runtime_build.py	2388	uncovered	condition	self.exported is None or type(result.signing) is SigningFailure	True
-{tools.build}/remap_runtime_build.py	2388	uncovered	condition	self.exported is None or type(result.signing) is SigningFailure	False
-{tools.build}/remap_runtime_build.py	2388	uncovered	comparison	is	is not
-{tools.build}/remap_runtime_build.py	2388	uncovered	logic	or	and
-{tools.build}/remap_runtime_build.py	2388	uncovered	comparison	is	is not
-{tools.build}/remap_runtime_build.py	2389	uncovered	assignment	self.exported = DistributionFailure(getattr(result.signing, "code", "signing_refused"))	pass
-{tools.build}/remap_runtime_build.py	2389	uncovered	string	"code"	""
-{tools.build}/remap_runtime_build.py	2389	uncovered	string	"signing_refused"	""
 {tools.build}/remap_runtime_build.py	2390	uncovered	return	CompilationDistribution(\n            result.compilation, result.preparation, result.signing, self.exported\n        )	None
 {tools.build}/remap_runtime_build.py	2454	survived	statement	_preparation_current(shipping_sink, retained, deadline)	pass
-{tools.build}/remap_runtime_build.py	2465	uncovered	arithmetic	/	*
-{tools.build}/remap_runtime_build.py	2465	uncovered	string	"project.yml"	""
-{tools.build}/remap_runtime_build.py	2468	uncovered	number	6	7
-{tools.build}/remap_runtime_build.py	2469	uncovered	string	"utf-8"	""
-{tools.build}/remap_runtime_build.py	2470	uncovered	condition	line.startswith("name: ")	True
-{tools.build}/remap_runtime_build.py	2470	uncovered	condition	line.startswith("name: ")	False
-{tools.build}/remap_runtime_build.py	2470	uncovered	string	"name: "	""
-{tools.build}/remap_runtime_build.py	2472	uncovered	statement	_REQUIRE(\n                    len(name_rows) == 1 and re.fullmatch(r"[A-Za-z0-9_-]+", name_rows[0]),\n                    "source_identity",\n                    "The actual verified project name is not closed",\n                )	pass
-{tools.build}/remap_runtime_build.py	2473	uncovered	comparison	==	!=
-{tools.build}/remap_runtime_build.py	2473	uncovered	number	1	2
-{tools.build}/remap_runtime_build.py	2473	uncovered	logic	and	or
-{tools.build}/remap_runtime_build.py	2473	uncovered	string	r"[A-Za-z0-9_-]+"	""
-{tools.build}/remap_runtime_build.py	2473	uncovered	number	0	1
-{tools.build}/remap_runtime_build.py	2474	uncovered	string	"source_identity"	""
-{tools.build}/remap_runtime_build.py	2475	uncovered	string	"The actual verified project name is not closed"	""
-{tools.build}/remap_runtime_build.py	2477	uncovered	arithmetic	/	*
-{tools.build}/remap_runtime_build.py	2477	uncovered	number	0	1
-{tools.build}/remap_runtime_build.py	2477	uncovered	arithmetic	+	-
-{tools.build}/remap_runtime_build.py	2477	uncovered	string	".xcodeproj"	""
-{tools.build}/remap_runtime_build.py	2477	uncovered	arithmetic	/	*
-{tools.build}/remap_runtime_build.py	2477	uncovered	string	"project.pbxproj"	""
-{tools.build}/remap_runtime_build.py	2479	uncovered	statement	retained.append((native_recipe, source_snapshot.root))	pass
 {tools.build}/remap_runtime_build.py	2483	uncovered	statement	shipping_sink.capture(label, source_snapshot.root, deadline)	pass
 {tools.build}/remap_runtime_build.py	2536	uncovered	statement	check_deadline(deadline)	pass
 {tools.build}/remap_runtime_build.py	2537	uncovered	statement	current_product(previous, root)	pass
 {tools.build}/remap_runtime_build.py	2538	uncovered	statement	check_deadline(deadline)	pass
 {tools.build}/remap_runtime_build.py	2539	uncovered	statement	_current_build_inputs(source_snapshot, deadline, staged_image)	pass
-{tools.build}/remap_runtime_build.py	2541	uncovered	condition	staged_image is not None	True
-{tools.build}/remap_runtime_build.py	2541	uncovered	condition	staged_image is not None	False
-{tools.build}/remap_runtime_build.py	2541	uncovered	comparison	is not	is
-{tools.build}/remap_runtime_build.py	2542	uncovered	return	observed, tuple(phases), tuple(retained)	None
-{tools.build}/remap_runtime_build.py	2543	uncovered	return	observed, tuple(phases)	None
 {tools.build}/remap_runtime_build.py	2581	uncovered	statement	_report_identity_change("native tool", path, (identity, b""), (observed, b""))	pass
 {tools.build}/remap_runtime_build.py	2581	uncovered	string	"native tool"	""
 {tools.build}/remap_runtime_build.py	2581	uncovered	string	b""	b"mutated"
 {tools.build}/remap_runtime_build.py	2581	uncovered	string	b""	b"mutated"
 {tools.build}/remap_runtime_build.py	2588	survived	statement	check_deadline(deadline)	pass
 {tools.build}/remap_runtime_build.py	2677	uncovered	statement	_finish_dispatch_span(token, error)	pass
-{tools.build}/remap_runtime_build.py	2707	uncovered	statement	complete(entry, observations=True)	pass
-{tools.build}/remap_runtime_build.py	2707	uncovered	boolean	True	False
 {tools.build}/remap_runtime_build.py	2713	survived	string	"phase_failed"	""
 {tools.build}/remap_runtime_build.py	2735	uncovered	condition	not registered	True
 {tools.build}/remap_runtime_build.py	2735	uncovered	condition	not registered	False
@@ -2675,11 +2634,6 @@ file	line	state	operator	original	replacement
 {tools.build}/remap_runtime_build.py	2736	uncovered	statement	_finish_dispatch_span(token, error)	pass
 {tools.build}/remap_runtime_build.py	2751	uncovered	statement	complete(entry, observations=False)	pass
 {tools.build}/remap_runtime_build.py	2751	uncovered	boolean	False	True
-{tools.build}/remap_runtime_build.py	2753	uncovered	condition	primary is None	True
-{tools.build}/remap_runtime_build.py	2753	uncovered	condition	primary is None	False
-{tools.build}/remap_runtime_build.py	2753	uncovered	comparison	is	is not
-{tools.build}/remap_runtime_build.py	2754	uncovered	assignment	primary = error	pass
-{tools.build}/remap_runtime_build.py	2756	uncovered	statement	secondary_failures.append(error)	pass
 {tools.build}/remap_runtime_build.py	2797	uncovered	string	"source_identity"	""
 {tools.build}/remap_runtime_build.py	2797	uncovered	string	"Receipt is not strict JSON"	""
 {tools.build}/remap_runtime_build.py	3077	uncovered	string	"baseline_refused"	""

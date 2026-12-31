@@ -366,7 +366,7 @@ class BatchJudge {
 		const result = await this.launch(worker, mutant, text, listed, mutants, learn);
 		if (result.suspect !== null) fitness.suspect(mutant, known[result.suspect]);
 		else if (this.isStuck(mutant, result))
-			for (const index of mutants.find(({ number }) => number === result.stopped)?.tests || [])
+			for (const index of mutants.find(({ number }) => number === result.stopped).tests)
 				fitness.doubt(mutant, known[index]);
 		if (result.trying !== null)
 			fitness.note(mutant, known[result.trying], 'endless', '', result.states.size === 0);
@@ -395,8 +395,11 @@ class BatchJudge {
 		return { judge, named: { file, test } };
 	}
 
-	/** Runs a woven source once beside the test files it needs, and puts the source back. */
-	async launch(worker, mutant, text, listed, mutants, learn = () => {}) {
+	/**
+	 * Runs a woven source once beside the test files it needs, and puts the source back.
+	 * A probe has no mutants, tries no test, and gives nothing to learn.
+	 */
+	async launch(worker, mutant, text, listed, mutants, learn) {
 		const at = (file) => path.join(this.roots[worker], file);
 		const runner = at(path.posix.join(this.suite, `mutation_batch_${worker}.ahk`));
 		const files = [...new Set(listed.map(({ file }) => file))].sort();

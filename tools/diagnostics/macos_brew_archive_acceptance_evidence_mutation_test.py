@@ -28,6 +28,21 @@ class EvidenceTests(Temporary):
         with mock.patch.object(probe.os, "getuid", return_value=os.getuid() + 1):
             self.refuses("exclusively owned", probe.PhaseEvidence, folder)
 
+    def test_a_failed_release_does_not_hide_why_the_directory_was_refused(self):
+        folder = self.root / "open"
+        folder.mkdir()
+        folder.chmod(0o755)
+        real, released = os.close, []
+
+        def close(descriptor):
+            released.append(descriptor)
+            real(descriptor)
+            raise OSError("release")
+
+        with mock.patch.object(probe.os, "close", close):
+            self.refuses("exclusively owned", probe.PhaseEvidence, folder)
+        self.assertEqual(len(released), 1)
+
     def test_no_directory_records_nothing_successfully(self):
         evidence = probe.PhaseEvidence(None)
         self.assertTrue(evidence.record("!!"))
@@ -188,6 +203,19 @@ class EvidenceTests(Temporary):
         )
         self.assertFalse(evidence.retain_timeout({}))
         self.assertTrue(evidence.failed)
+
+    def test_a_cancellation_is_not_a_failed_timeout_record(self):
+        evidence, _ = self.evidence()
+        fact = {"schema": 1, "budget_seconds": 1, "started_ns": 0, "expired_ns": 1, "spent_ns": 1}
+        cancelled = probe.OwnedProcessInterrupted("cancelled")
+        with (
+            mock.patch.object(evidence, "record", side_effect=cancelled),
+            self.assertRaises(probe.OwnedProcessInterrupted) as caught,
+        ):
+            evidence.retain_timeout(fact)
+        self.assertIs(caught.exception, cancelled)
+        self.assertFalse(evidence.failed)
+        self.assertEqual(evidence.first_timeout, fact, "the timeout it saw is kept")
 
     def test_close_releases_once(self):
         evidence, _ = self.evidence()

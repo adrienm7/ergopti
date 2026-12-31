@@ -17,6 +17,7 @@ import test from 'node:test';
 
 import { copyTree, repository, write } from './lib/repository.js';
 import { SCRIPT, SOURCE, openSumLane, subtraction } from './lib/sum-lane.js';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const GOOD = "if (require('./sample/sum.cjs')(1, 2) !== 3) process.exit(1);\n";
 
@@ -141,6 +142,41 @@ test('a lane no check reaches is refused, and checks can be filtered', async () 
 		/the node lane selects no check/
 	);
 	await assert.rejects(laneOf({ 'good.cjs': 'process.exit(0);\n' }), /selects no check/);
+});
+
+test('without a list of checks, the lane takes those of its repository', async () => {
+	const known = `${repoPaths.rel('tools.test')}/test-known.cjs`;
+	const suite = {
+		schema_version: 1,
+		feature: 'sample',
+		checks: [
+			{ id: 'sum', ordinal: 1, name: 'sum', cmd: 'node', args: ['sum.cjs'], repro: 'node sum.cjs' }
+		]
+	};
+	const asked = [];
+	const opened = laneOf(
+		{ 'sum.cjs': GOOD },
+		{
+			files: {
+				[known]: `require('../../${SCRIPT}');\n`,
+				[`${repoPaths.rel('tools.test')}/features/sample/suite.json`]: JSON.stringify(suite)
+			},
+			options: { checks: undefined, tests: (script) => asked.push(script) && false }
+		}
+	);
+	await assert.rejects(opened, /the node lane selects no check/);
+	assert.deepEqual(asked, ['sum.cjs', known], 'a registered check, then a test file not yet one');
+});
+
+test('closing the lane leaves the sandboxes the other lanes still use', async () => {
+	const made = await laneOf({ 'good.cjs': GOOD });
+	try {
+		made.lane.dispose();
+		assert.equal(fs.readFileSync(path.join(made.root, SCRIPT), 'utf8'), SOURCE);
+		assert.equal((await made.lane.judgeMutant(0, subtraction(), ['good.cjs'])).state, 'killed');
+	} finally {
+		made.dispose();
+	}
 });
 
 test('a measure is kept while every script it ran is the same', async () => {
