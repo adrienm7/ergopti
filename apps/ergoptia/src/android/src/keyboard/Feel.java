@@ -153,6 +153,12 @@ final class Feel {
 		return -1;
 	}
 
+	/** The rhythm an event gives: what the keys have, the name of one, or NONE. */
+	private String rhythm(int event) {
+		String first = Shared.Feedback.EVENTS_FIRST[event];
+		return Choices.of(felt, event, base(event) >= 0 ? Choices.MAIN : first.isEmpty() ? Choices.NONE : first, rhythms);
+	}
+
 	private static boolean sounds(int event) {
 		int base = base(event);
 		return base >= 0 && Shared.Feedback.BASES_HEARD[base];
@@ -164,7 +170,7 @@ final class Feel {
 
 	/** The voice an event speaks with: the one of the keys, one of its own, or NONE. */
 	private String voice(int event) {
-		String v = Choices.of(heard, event, sounds(event), voices);
+		String v = Choices.of(heard, event, sounds(event) ? Choices.MAIN : Choices.NONE, voices);
 		if (!v.equals(Choices.MAIN)) return v;
 		String set = prefs.getString(SET, Shared.Defaults.SOUND_SET);
 		// A sound of the user's own whose file is gone leaves its place to those of the phone.
@@ -197,7 +203,7 @@ final class Feel {
 			step = secret ? 0 : Timbre.climbed(step, event);
 		}
 		if (prefs.getBoolean(VIBRATE, Shared.Defaults.VIBRATE)) {
-			String rhythm = Choices.of(felt, event, base(event) >= 0, rhythms);
+			String rhythm = rhythm(event);
 			if (!rhythm.equals(Choices.NONE) && hand.takes(event, now)) vibrate(event, rhythm);
 		}
 	}
@@ -210,7 +216,7 @@ final class Feel {
 			if (!voice.equals(Choices.NONE)) sound(voice, role(event), 0, 0, true);
 		}
 		if (prefs.getBoolean(VIBRATE, Shared.Defaults.VIBRATE)) {
-			String rhythm = Choices.of(felt, event, base(event) >= 0, rhythms);
+			String rhythm = rhythm(event);
 			if (!rhythm.equals(Choices.NONE)) vibrate(event, rhythm);
 		}
 	}

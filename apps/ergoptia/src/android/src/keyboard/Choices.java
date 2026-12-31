@@ -57,19 +57,18 @@ final class Choices {
 
 	/**
 	 * What an event gives.
-	 * @param usually Whether it gives something until the user chooses.
+	 * @param usually What it gives until the user chooses: MAIN, NONE or a name.
 	 * @return NONE, MAIN, or the name of a pattern or of a voice.
 	 */
-	static String of(Map<String, String> choices, int event, boolean usually, Exists exists) {
+	static String of(Map<String, String> choices, int event, String usually, Exists exists) {
 		String chosen = choices.get(Shared.Feedback.EVENTS_ID[event]),
 			own = kept(chosen, exists);
 		// « usual » said of one event keeps it out of what its group does.
 		if (own == null && !USUAL.equals(chosen)) own = kept(choices.get(GROUPS[event]), exists);
-		if (own == null) {
-			if (!usually) return NONE;
-			own = kept(choices.get(ALL), exists);
-		}
-		return own == null ? MAIN : own;
+		if (own != null || usually.equals(NONE)) return own == null ? NONE : own;
+		String all = kept(choices.get(ALL), exists);
+		// What the keys have says nothing of an event with a name of its own, unless nothing at all is wanted.
+		return usually.equals(MAIN) ? (all == null ? MAIN : all) : NONE.equals(all) ? NONE : usually;
 	}
 
 	/** A choice that decides, or null for one that leaves it to the next. */

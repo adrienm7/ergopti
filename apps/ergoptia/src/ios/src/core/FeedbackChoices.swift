@@ -36,8 +36,8 @@ public struct FeedbackChoices: Equatable, Sendable {
 	public var text: String { FeedbackStyle.text(chosen) }
 
 	/// What an event gives: nothing, what the keys have, or the name of a vibration or of a sound.
-	/// - Parameter usually: Whether it gives something until the user chooses.
-	func of(_ event: FeedbackCatalog.Event, usually: Bool, exists: (String) -> Bool) -> String {
+	/// - Parameter usually: What it gives until the user chooses: `main`, `none` or a name.
+	func of(_ event: FeedbackCatalog.Event, usually: String, exists: (String) -> Bool) -> String {
 		func kept(_ choice: String?) -> String? {
 			guard let choice, choice != FeedbackChoices.group, choice != FeedbackChoices.usual else { return nil }
 			return choice == FeedbackChoices.none || choice == FeedbackChoices.main || exists(choice) ? choice : nil
@@ -46,8 +46,10 @@ public struct FeedbackChoices: Equatable, Sendable {
 		if let choice = kept(own) { return choice }
 		// « usual » said of one event keeps it out of what its group does.
 		if own != FeedbackChoices.usual, let choice = kept(chosen[FeedbackChoices.ofGroup + event.group]) { return choice }
-		guard usually else { return FeedbackChoices.none }
-		return kept(chosen[FeedbackChoices.all]) ?? FeedbackChoices.main
+		if usually == FeedbackChoices.none { return usually }
+		let all = kept(chosen[FeedbackChoices.all])
+		// What the keys have says nothing of an event with a name of its own, unless nothing at all is wanted.
+		return usually == FeedbackChoices.main || all == FeedbackChoices.none ? all ?? usually : usually
 	}
 }
 

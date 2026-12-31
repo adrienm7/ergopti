@@ -100,7 +100,7 @@ public struct FeedbackAnswers: Sendable {
 
 	private func taps(of event: FeedbackCatalog.Event, _ settings: FeedbackSettings) -> [Rhythm.Tap]? {
 		let base = base(of: event)
-		let choice = settings.felt.of(event, usually: base != nil) { rhythm(named: $0, settings) != nil }
+		let choice = settings.felt.of(event, usually: base != nil ? FeedbackChoices.main : event.first.isEmpty ? FeedbackChoices.none : event.first) { rhythm(named: $0, settings) != nil }
 		if choice == FeedbackChoices.none { return nil }
 		guard choice == FeedbackChoices.main else { return rhythm(named: choice, settings)?.taps(overall: settings.force, catalog) }
 		let letter = catalog.bases[0]
@@ -115,7 +115,7 @@ public struct FeedbackAnswers: Sendable {
 		func exists(_ id: String) -> Bool {
 			id == catalog.sounds.own.id ? settings.hasOwnSound : catalog.voices.contains { $0.id == id }
 		}
-		let choice = settings.heard.of(event, usually: base(of: event)?.heard ?? false, exists: exists)
+		let choice = settings.heard.of(event, usually: base(of: event)?.heard == true ? FeedbackChoices.main : FeedbackChoices.none, exists: exists)
 		if choice == FeedbackChoices.none { return nil }
 		guard choice == FeedbackChoices.main else { return choice }
 		return exists(settings.voice) ? settings.voice : catalog.sounds.phone.id

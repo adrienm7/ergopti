@@ -100,6 +100,22 @@ public class FeelTest extends Bench {
 		Assert.assertEquals("no motor", 36, motor().getMilliseconds());
 	}
 
+	/** What the keyboard did by itself is felt from the first day, discreetly; what the hand does by itself is not. */
+	@Test
+	public void feltFromTheFirstDay() throws Exception {
+		start(1080);
+		motor().setHasAmplitudeControl(false);
+		v.feel.at(Shared.Happens.CORRECTION_MADE);
+		Assert.assertArrayEquals(Rhythm.ready("two_ticks").plain(Shared.Defaults.VIBRATE_FORCE), motor().getPattern());
+		later();
+		v.feel.at(Shared.Happens.IMPOSSIBLE);
+		long[] refused = Rhythm.ready("two_short").plain(Shared.Defaults.VIBRATE_FORCE);
+		Assert.assertArrayEquals(refused, motor().getPattern());
+		later();
+		v.feel.at(Shared.Happens.CURSOR_MOVED);
+		Assert.assertArrayEquals(refused, motor().getPattern());
+	}
+
 	/** The sounds of Android, kept to be told; it has none to hear in a test. */
 	@Implements(AudioManager.class)
 	public static class Ears extends ShadowAudioManager {

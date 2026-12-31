@@ -22,7 +22,10 @@ final class FeedbackAnswersTests: XCTestCase {
 		XCTAssertEqual(
 			answers.give("letter", now: 0, settings), .init(taps: [.init(at: 0, weight: .light, force: 0.4)], sound: .phone))
 		XCTAssertEqual(answers.give("hold_opened", now: 400, settings), .init(taps: [.init(at: 0, weight: .medium, force: 0.56)], sound: nil))
-		XCTAssertEqual(answers.give("correction_made", now: 900, settings), .init())
+		let made = answers.give("correction_made", now: 900, settings)
+		XCTAssertEqual(made.taps.map(\.weight), [.light, .light], "a word that changed by itself is felt from the first day")
+		XCTAssertNil(made.sound)
+		XCTAssertEqual(answers.give("cursor_moved", now: 1400, settings), .init())
 	}
 
 	func testOffIsOff() throws {

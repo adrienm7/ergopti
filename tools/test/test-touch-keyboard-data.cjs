@@ -296,9 +296,13 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 			`feedback: ${what} has a twin`
 		);
 	const named = (list, id) => list.some((it) => it.id === id);
-	for (const { id, group, base, role } of events) {
+	for (const { id, group, base, first, role } of events) {
 		assert.ok(named(groups, group), `feedback: ${id} is in no group`);
 		assert.ok(base === '' || named(bases, base), `feedback: ${id} has no base`);
+		assert.ok(
+			first === '' || (base === '' && named(patterns, first)),
+			`feedback: ${id} has no first vibration`
+		);
 		assert.ok(named(roles, role), `feedback: ${id} has no role`);
 	}
 	/** A key told before what it does would hide it: what ranks first is what matters most. */

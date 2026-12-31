@@ -1,5 +1,5 @@
 {
-	"_comment": "What the phone keyboards give back to the hand and to the ear. « events »: what may happen, the first of the list winning when several meet (« meets »); « base » is what each gives while the user chose nothing, by its place in « bases », and an empty one gives nothing. « patterns »: vibrations, each stroke being its length and the pause after it in milliseconds, then its force in percent; « crisp » is the same in the ready effects of a motor that has them (name, force, pause before). « voices »: sounds computed on the phone from their parts, never recorded, so none has an owner: a tone from one pitch to another, or a breath of noise when it has no pitch, around « band » when it names one; « fades » is how fast it dies and « at » when it begins, in milliseconds. « styles » set everything at once, « setting=value » as in profiles.json.",
+	"_comment": "What the phone keyboards give back to the hand and to the ear. « events »: what may happen, the first of the list winning when several meet (« meets »); « base » is what each gives while the user chose nothing, by its place in « bases », and an empty one gives the hand its « first » vibration, or nothing when that is empty too, and the ear nothing. « patterns »: vibrations, each stroke being its length and the pause after it in milliseconds, then its force in percent; « crisp » is the same in the ready effects of a motor that has them (name, force, pause before). « voices »: sounds computed on the phone from their parts, never recorded, so none has an owner: a tone from one pitch to another, or a breath of noise when it has no pitch, around « band » when it names one; « fades » is how fast it dies and « at » when it begins, in milliseconds. « styles » set everything at once, « setting=value » as in profiles.json.",
 	"meets": {
 		"_comment": "Signals nearer than this, in milliseconds, are one moment: only the first in the order of the events is given. Two keys never wait for each other.",
 		"window": 90
@@ -196,6 +196,7 @@
 			"group": "alerts",
 			"name": "Action impossible",
 			"base": "",
+			"first": "two_short",
 			"role": "letter"
 		},
 		{
@@ -203,6 +204,7 @@
 			"group": "signals",
 			"name": "Signaux qui ne sont aucune lettre",
 			"base": "hold",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -210,6 +212,7 @@
 			"group": "words",
 			"name": "Correction refusée ou reprise",
 			"base": "",
+			"first": "click",
 			"role": "back"
 		},
 		{
@@ -217,6 +220,7 @@
 			"group": "words",
 			"name": "Correction faite toute seule",
 			"base": "",
+			"first": "two_ticks",
 			"role": "letter"
 		},
 		{
@@ -224,6 +228,7 @@
 			"group": "words",
 			"name": "Correction acceptée",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -231,6 +236,7 @@
 			"group": "hotstrings",
 			"name": "★ ne trouve rien",
 			"base": "",
+			"first": "two_short",
 			"role": "back"
 		},
 		{
@@ -238,6 +244,7 @@
 			"group": "hotstrings",
 			"name": "Hotstring personnelle",
 			"base": "",
+			"first": "two_ticks",
 			"role": "letter"
 		},
 		{
@@ -245,6 +252,7 @@
 			"group": "hotstrings",
 			"name": "Hotstring fournie",
 			"base": "",
+			"first": "two_ticks",
 			"role": "letter"
 		},
 		{
@@ -252,6 +260,7 @@
 			"group": "words",
 			"name": "Proposition choisie",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -259,6 +268,7 @@
 			"group": "words",
 			"name": "Mot tracé",
 			"base": "",
+			"first": "tick",
 			"role": "letter"
 		},
 		{
@@ -266,6 +276,7 @@
 			"group": "changes",
 			"name": "Début de la dictée",
 			"base": "",
+			"first": "rising",
 			"role": "space"
 		},
 		{
@@ -273,6 +284,7 @@
 			"group": "changes",
 			"name": "Fin de la dictée",
 			"base": "",
+			"first": "falling",
 			"role": "space"
 		},
 		{
@@ -280,6 +292,7 @@
 			"group": "changes",
 			"name": "Disposition, clavier ou mode changé",
 			"base": "",
+			"first": "click",
 			"role": "space"
 		},
 		{
@@ -287,6 +300,7 @@
 			"group": "changes",
 			"name": "Copier ou couper",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -294,6 +308,7 @@
 			"group": "changes",
 			"name": "Coller",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -301,6 +316,7 @@
 			"group": "changes",
 			"name": "Couche changée",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -308,6 +324,7 @@
 			"group": "moves",
 			"name": "Geste reconnu",
 			"base": "hold",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -315,6 +332,7 @@
 			"group": "moves",
 			"name": "Appui long ouvert",
 			"base": "hold",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -322,6 +340,7 @@
 			"group": "moves",
 			"name": "Signe choisi par appui long",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -329,6 +348,7 @@
 			"group": "moves",
 			"name": "Glissé sur une touche",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -336,6 +356,7 @@
 			"group": "moves",
 			"name": "Glissé depuis ?123",
 			"base": "step",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -343,6 +364,7 @@
 			"group": "moves",
 			"name": "Mot effacé en glissant",
 			"base": "step",
+			"first": "",
 			"role": "back"
 		},
 		{
@@ -350,6 +372,7 @@
 			"group": "moves",
 			"name": "Curseur déplacé par Espace",
 			"base": "",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -357,6 +380,7 @@
 			"group": "signals",
 			"name": "Lettre écrite par des signaux",
 			"base": "letter",
+			"first": "",
 			"role": "letter"
 		},
 		{
@@ -364,6 +388,7 @@
 			"group": "keys",
 			"name": "Effacer maintenu",
 			"base": "",
+			"first": "",
 			"role": "back"
 		},
 		{
@@ -371,6 +396,7 @@
 			"group": "hotstrings",
 			"name": "Touche ★",
 			"base": "letter",
+			"first": "",
 			"role": "letter",
 			"key": true
 		},
@@ -379,6 +405,7 @@
 			"group": "keys",
 			"name": "Entrée",
 			"base": "enter",
+			"first": "",
 			"role": "enter",
 			"key": true
 		},
@@ -387,6 +414,7 @@
 			"group": "keys",
 			"name": "Espace",
 			"base": "space",
+			"first": "",
 			"role": "space",
 			"key": true
 		},
@@ -395,6 +423,7 @@
 			"group": "keys",
 			"name": "Effacer",
 			"base": "back",
+			"first": "",
 			"role": "back",
 			"key": true
 		},
@@ -403,6 +432,7 @@
 			"group": "keys",
 			"name": "Majuscule et autres touches",
 			"base": "letter",
+			"first": "",
 			"role": "letter",
 			"key": true
 		},
@@ -411,6 +441,7 @@
 			"group": "keys",
 			"name": "Chiffre et signe",
 			"base": "letter",
+			"first": "",
 			"role": "letter",
 			"key": true
 		},
@@ -419,6 +450,7 @@
 			"group": "keys",
 			"name": "Barre du haut",
 			"base": "letter",
+			"first": "",
 			"role": "letter",
 			"key": true
 		},
@@ -427,6 +459,7 @@
 			"group": "keys",
 			"name": "Lettre",
 			"base": "letter",
+			"first": "",
 			"role": "letter",
 			"key": true
 		}

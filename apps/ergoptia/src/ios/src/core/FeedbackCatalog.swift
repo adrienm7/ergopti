@@ -15,6 +15,8 @@ public struct FeedbackCatalog: Decodable, Sendable {
 		public let id, group, name: String
 		/// What it gives while the user chose nothing: a base, or nothing when it is empty.
 		let base, role: String
+		/// The vibration of an event without a base, while the user chose nothing; or nothing when it is empty.
+		let first: String
 		/// A key going down: two of them never wait for each other.
 		let key: Bool?
 

@@ -1,17 +1,17 @@
 {
-	"_comment": "What both phone keyboards do of a vibration, of a sound and of the events that meet (feedback.json). The only names that stand for something here are those of « known »; « usually » is whether the event gives something until the user chooses. « climbs »: the step of the scale at the moment of each event, for a sound that follows the word.",
+	"_comment": "What both phone keyboards do of a vibration, of a sound and of the events that meet (feedback.json). The only names that stand for something here are those of « known »; « usually » is what the event gives until the user chooses: what the keys have, nothing, or a name. « climbs »: the step of the scale at the moment of each event, for a sound that follows the word.",
 	"known": ["tick", "short", "long", "own_1"],
 	"choices": [
 		{
 			"choices": {},
 			"event": "letter",
-			"usually": true,
+			"usually": "main",
 			"gives": "main"
 		},
 		{
 			"choices": {},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "none"
 		},
 		{
@@ -19,7 +19,7 @@
 				"all": "tick"
 			},
 			"event": "letter",
-			"usually": true,
+			"usually": "main",
 			"gives": "tick"
 		},
 		{
@@ -27,7 +27,7 @@
 				"all": "tick"
 			},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "none"
 		},
 		{
@@ -36,7 +36,7 @@
 				"group_words": "short"
 			},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "short"
 		},
 		{
@@ -45,7 +45,7 @@
 				"correction_made": "long"
 			},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "long"
 		},
 		{
@@ -54,7 +54,7 @@
 				"correction_made": "none"
 			},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "none"
 		},
 		{
@@ -63,7 +63,7 @@
 				"correction_made": "usual"
 			},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "none"
 		},
 		{
@@ -72,7 +72,7 @@
 				"correction_made": "group"
 			},
 			"event": "correction_made",
-			"usually": false,
+			"usually": "none",
 			"gives": "short"
 		},
 		{
@@ -80,7 +80,7 @@
 				"group_words": "main"
 			},
 			"event": "word_drawn",
-			"usually": false,
+			"usually": "none",
 			"gives": "main"
 		},
 		{
@@ -88,7 +88,7 @@
 				"group_keys": "none"
 			},
 			"event": "space",
-			"usually": true,
+			"usually": "main",
 			"gives": "none"
 		},
 		{
@@ -97,7 +97,7 @@
 				"space": "usual"
 			},
 			"event": "space",
-			"usually": true,
+			"usually": "main",
 			"gives": "main"
 		},
 		{
@@ -107,7 +107,7 @@
 				"all": "long"
 			},
 			"event": "space",
-			"usually": true,
+			"usually": "main",
 			"gives": "long"
 		},
 		{
@@ -115,7 +115,7 @@
 				"space": "own_1"
 			},
 			"event": "space",
-			"usually": true,
+			"usually": "main",
 			"gives": "own_1"
 		},
 		{
@@ -124,7 +124,7 @@
 				"group_keys": "short"
 			},
 			"event": "space",
-			"usually": true,
+			"usually": "main",
 			"gives": "short"
 		},
 		{
@@ -134,8 +134,55 @@
 				"all": "gone"
 			},
 			"event": "space",
-			"usually": true,
+			"usually": "main",
 			"gives": "main"
+		},
+		{
+			"choices": {},
+			"event": "correction_made",
+			"usually": "tick",
+			"gives": "tick"
+		},
+		{
+			"choices": {
+				"all": "long"
+			},
+			"event": "correction_made",
+			"usually": "tick",
+			"gives": "tick"
+		},
+		{
+			"choices": {
+				"all": "none"
+			},
+			"event": "correction_made",
+			"usually": "tick",
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"group_words": "none"
+			},
+			"event": "correction_made",
+			"usually": "tick",
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"group_words": "none",
+				"correction_made": "usual"
+			},
+			"event": "correction_made",
+			"usually": "tick",
+			"gives": "tick"
+		},
+		{
+			"choices": {
+				"correction_made": "gone"
+			},
+			"event": "correction_made",
+			"usually": "tick",
+			"gives": "tick"
 		}
 	],
 	"meetings": [

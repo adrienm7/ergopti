@@ -10,8 +10,7 @@ final class FeedbackTests: XCTestCase {
 	private struct Cases: Decodable {
 		struct Choice: Decodable {
 			let choices: [String: String]
-			let event, gives: String
-			let usually: Bool
+			let event, usually, gives: String
 		}
 		struct Moment: Decodable {
 			let event: String

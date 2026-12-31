@@ -258,7 +258,7 @@ Settings: Layer only while the key is held · Back to the letters after a sign
 
 ### Vibration and sound
 
-Each key, correction or hotstring can have its own vibration and its own sound. Ready-made styles set everything at once: discreet, typewriter, mechanical, game, silent, accessible… Then each event, from a letter to a refused correction, takes one of dozens of vibrations and of more than a hundred sounds, or none. A sound is found by its name, its family, a favorite mark or at random. Own vibrations are drawn stroke by stroke or tapped with the finger, one sound can come from the phone, and a style is shared as a file. In a password, every key feels and sounds the same.
+Each key, correction or hotstring can have its own vibration and its own sound. From the first day, a correction made by itself or a refusal is felt under the finger. Ready-made styles set everything at once: discreet, typewriter, mechanical, game, silent, accessible… Then each event, from a letter to a refused correction, takes one of dozens of vibrations and of more than a hundred sounds, or none. A sound is found by its name, its family, a favorite mark or at random. Own vibrations are drawn stroke by stroke or tapped with the finger, one sound can come from the phone, and a style is shared as a file. In a password, every key feels and sounds the same.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 

@@ -67,7 +67,7 @@ public class FeedbackVectorsTest extends Bench {
 			Assert.assertEquals(
 				x.toString(),
 				x.getString("gives"),
-				Choices.of(choices, EVENTS.indexOf(x.getString("event")), x.getBoolean("usually"), exists)
+				Choices.of(choices, EVENTS.indexOf(x.getString("event")), x.getString("usually"), exists)
 			);
 		}
 	}

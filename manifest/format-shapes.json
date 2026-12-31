@@ -6172,6 +6172,7 @@
 				"events": ["list"],
 				"events[]": ["table"],
 				"events[].base": ["string"],
+				"events[].first": ["string"],
 				"events[].group": ["string"],
 				"events[].id": ["string"],
 				"events[].key": ["boolean"],
