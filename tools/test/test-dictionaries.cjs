@@ -64,9 +64,12 @@ for (const source of [...shipped, ...listed]) {
 	const [folder, file] = source.path.split('/').slice(-2);
 	const named = folder === 'dictionaries' ? file : `${folder}/${file}`;
 	assert.ok(notice.includes(`${named} (`), `NOTICE.txt does not attribute ${named}`);
-	const header = fs
+	const [title, generator, header] = fs
 		.readFileSync(path.join(ROOT, repoPaths.expand(source.path)), 'utf8')
-		.split('\n', 3)[2];
+		.split('\n', 3);
+	// A release publishes these files with their hash: a folder named here would make
+	// every computer download the same words again the day that folder moves.
+	assert.doesNotMatch(title + generator, /\//, `${source.path} names a folder of the repository`);
 	assert.ok(
 		header.includes(source.spdx),
 		`${source.language}.txt does not state its licence in its header`

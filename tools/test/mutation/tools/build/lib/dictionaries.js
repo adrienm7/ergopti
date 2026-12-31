@@ -103,7 +103,7 @@ function render(entries, constants = constantsOf()) {
 	return tool.internals.renderDictionary(
 		'xx',
 		new Map(entries),
-		SOURCE,
+		{ ...SOURCE, path: 'out/xx.txt' },
 		charsetOf(tool),
 		constants
 	);
