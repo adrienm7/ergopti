@@ -11,6 +11,7 @@
 .heightAnchor
 .isHidden
 .isLowPowerModeEnabled
+.isSelected
 .isUserInteractionEnabled
 .item
 .keyboardKey
