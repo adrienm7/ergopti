@@ -27,6 +27,7 @@
 				"{packages}/layout/layout-optimot/src/common/index.js"
 			],
 			"tests": [
+				"{tools.test}/outside_lots/pages/*.test.cjs",
 				"{tools.test}/test-*{import,palette,remap,home-row,keyboard-map,keyboards-use,studio-try,metrics,wpm}*.cjs",
 				"{tools.test}/test-hotstrings-web-catalogue.cjs",
 				"{tools.test}/ui-pages/{pages,fixes}/{metrics,hotstring_palette,import_}*.test.cjs",

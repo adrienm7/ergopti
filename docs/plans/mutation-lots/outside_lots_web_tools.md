@@ -40,8 +40,9 @@ lister of `tools/mutation/run.cjs`; the scripts of the pages are counted the sam
 ## Results of parts A and B
 
 Measured on 30 and 31 December 2026, part by part, with `node tools/mutation/run.cjs <configuration>`; the
-configuration of both parts is `tools/mutation/modules/outside_lots_web_tools.mutation.json`. The score counts every
-mutant, the equivalent ones included.
+configuration of both parts was `tools/mutation/modules/outside_lots_web_tools.mutation.json`. The score counts every
+mutant, the equivalent ones included. Since 31 December the pages of part A are measured once, by
+`outside_lots_pages.mutation.json`; only `touch-keyboard/src/node/index.js`, which that lot leaves out, stays here.
 
 | Part measured             |    Mutants |       Score | Equivalent |    Open |
 | ------------------------- | ---------: | ----------: | ---------: | ------: |
