@@ -21,6 +21,11 @@ local M = {}
 
 M.MAX_BYTES = 1048576
 
+--- The function an embedded engine calls to ask a script. FindProxyForURL may be a
+--- getter, so reading it already runs the script: read in here, inside the protected
+--- call, an error of it is caught like any other.
+M.ASK = "(function(url,host){return FindProxyForURL(url,host);})"
+
 --- Whether `text` is strictly valid UTF-8 (no overlong form, no surrogate).
 --- @param text string
 --- @return boolean

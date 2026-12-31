@@ -19,14 +19,20 @@ if jit then jit.off(true, true) end
 local MODULE, URL = Ports.MODULE, Ports.URL
 -- duktape.h 2.x: EVAL | SAFE | NORESULT | NOSOURCE | NOFILENAME.
 local EVAL_FLAGS = 0xB88
+-- The same without NORESULT: the function that asks the script stays on the stack.
+local ASK_FLAGS = 0xA88
+local ASK = "(function(url,host){return FindProxyForURL(url,host);})"
 
 helpers.describe("PAC engine calls: what is evaluated", function()
-	helpers.it("(pac-engine-calls) evaluates the helpers, then the script, then asks for the one destination", function()
+	helpers.it("(pac-engine-calls) stacks the question, evaluates the helpers, then the script, then asks for the one destination", function()
 		local proxies, refusal, world = Ports.evaluate(Ports.answering(function() end, "PROXY a:1; HTTP b:65535; DIRECT"))
 		helpers.assert_nil(refusal)
 		helpers.assert_eq(proxies, { "http://a:1", "http://b:65535", "direct://" })
-		helpers.assert_eq(world.evals, { { "the helpers", 11, EVAL_FLAGS }, { "the script", 10, EVAL_FLAGS } })
-		helpers.assert_eq(world.called, "FindProxyForURL")
+		-- The question and its two texts are there before any line of the script runs: it may
+		-- leave no memory, or make FindProxyForURL a getter that throws.
+		helpers.assert_eq(world.evals, { { ASK, #ASK, ASK_FLAGS, stacked = 0 },
+			{ "the helpers", 11, EVAL_FLAGS, stacked = 3 }, { "the script", 10, EVAL_FLAGS, stacked = 3 } })
+		helpers.assert_eq(world.called, { source = ASK })
 		helpers.assert_eq(world.arguments, { { text = URL, length = #URL }, { text = "relay.example", length = 13 } })
 		helpers.assert_eq(world.pushed_functions, { -1, -1, -1 }, "each helper takes any number of arguments")
 		helpers.assert_eq(world.destroyed, 1)
@@ -36,9 +42,10 @@ helpers.describe("PAC engine calls: what is evaluated", function()
 	helpers.it("(pac-engine-calls) refuses every engine failure with the one closed code", function()
 		local function fine() return "DIRECT" end
 		local cases = {
-			{ fine, { eval_status = { 1 } }, 1 }, { fine, { eval_status = { 0, 1 } }, 2 }, { fine, { call_status = 1 }, 2 },
-			{ function() return 7 end, {}, 2 }, { function() return "" end, {}, 2 }, { function() return "FTP a:1" end, {}, 2 },
-			{ fine, { no_text = true }, 2 }, { fine, { no_heap = true }, 0 },
+			{ fine, { eval_status = { 1 } }, 1 }, { fine, { eval_status = { 0, 1 } }, 2 }, { fine, { eval_status = { 0, 0, 1 } }, 3 },
+			{ fine, { call_status = 1 }, 3 },
+			{ function() return 7 end, {}, 3 }, { function() return "" end, {}, 3 }, { function() return "FTP a:1" end, {}, 3 },
+			{ fine, { no_text = true }, 3 }, { fine, { no_heap = true }, 0 },
 		}
 		for index, case in ipairs(cases) do
 			local proxies, refusal, world, Runtime = Ports.evaluate(case[1], { world = case[2] })
