@@ -104,6 +104,9 @@ test('the statement that ended most kills comes first, five are named', () => {
 			'    and 2 other change(s)'
 		]
 	);
+	const five = counted([kill(['b', before.state('b')]), false]);
+	const lines = five.lines('windows', cache, () => [['table', '1']]);
+	assert.deepEqual([lines.length, lines.at(-1)], [6, '    1: b4 left'], 'five leave no other');
 });
 
 test('a test file that is gone and a kill nobody noted are said as such', () => {

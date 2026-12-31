@@ -64,9 +64,8 @@ export function createLiveWpm(opts, wpm) {
 
 	// Drops the stamps that left the window.
 	const prune = (nowMs) => {
-		let keepFrom = 0;
-		while (keepFrom < stamps.length && nowMs - stamps[keepFrom] > windowMs) keepFrom++;
-		if (keepFrom > 0) stamps = stamps.slice(keepFrom);
+		const keepFrom = stamps.findIndex((stamp) => nowMs - stamp <= windowMs);
+		stamps = keepFrom < 0 ? [] : stamps.slice(keepFrom);
 	};
 
 	return Object.freeze({
@@ -92,12 +91,11 @@ export function createLiveWpm(opts, wpm) {
 		retract(count, nowMs) {
 			requireCount(count, 'retract');
 			let left = count;
-			for (let index = stamps.length - 1; left > 0 && index >= 0; index--) {
-				if (stamps[index] <= nowMs) {
-					stamps.splice(index, 1);
-					left--;
-				}
-			}
+			// From the newest to the oldest.
+			stamps = stamps
+				.reverse()
+				.filter((stamp) => stamp > nowMs || left-- <= 0)
+				.reverse();
 		},
 
 		/**

@@ -255,12 +255,11 @@ class BatchJudge {
 			);
 		});
 		const isLate = () => deadline && Date.now() > deadline;
-		const turn = TURN * this.roots.length;
-		for (let from = 0; from < batches.length; from += turn) {
+		while (batches.length > 0) {
 			const alleged = [];
 			const note = (job, state, capped, killer) =>
 				state === 'killed' ? alleged.push({ job, killer }) : record(job, state, capped);
-			await this.each(batches.slice(from, from + turn), async (batch, worker) => {
+			await this.each(batches.splice(0, TURN * this.roots.length), async (batch, worker) => {
 				const left = [batch];
 				while (left.length > 0 && !isLate())
 					left.unshift(...(await this.settleOnce(worker, left.shift(), choose, note)));
