@@ -125,9 +125,10 @@ test('a method is called behind a dot, a function without one, a quoted name is 
 	assert.deepEqual(order(bare, ['+Go() {']), ['near', 'quoted', 'part', 'far', 'wrong']);
 });
 
-test('a test the runner appends is listed only when it is near, and once', () => {
+test('a test the runner appends is listed before those that name nothing, and once', () => {
 	const sources = { a: 'x', near: 'Go()', far: 'x' };
-	assert.deepEqual(order(sources, ['+Go() {'], { appended: ['near', 'far'] }), ['near', 'a']);
+	const appended = { appended: ['near', 'far'] };
+	assert.deepEqual(order(sources, ['+Go() {'], appended), ['near', 'far', 'a']);
 	const read = (file) => sources[file];
 	const given = { changed: new Set(), names: changedNames('+Go() {'), read };
 	assert.deepEqual(nearestFirst(['near', 'a'], ['near'], given), ['near', 'a']);
@@ -181,6 +182,7 @@ test('the change is read from git, in the range or the working tree', () => {
 			'unit/b.ahk',
 			'meta/test_near.ahk',
 			'meta/sub/test_in.ahk',
+			'meta/test_far.ahk',
 			'unit/gone.ahk',
 			'unit/a.ahk'
 		]

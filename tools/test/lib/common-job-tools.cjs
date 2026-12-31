@@ -52,7 +52,8 @@ const PACKAGES = {
 	makensis: ['nsis'],
 	xmllint: ['libxml2-utils'],
 	'7z': ['p7zip-full'],
-	llvm: ['clang', 'lld', 'llvm']
+	llvm: ['clang', 'lld', 'llvm'],
+	zsh: ['zsh']
 };
 // What the lots reach without a check that declares it. npm run gen, which the no-drift
 // and drift-guard gates start, generates the installer stub with makensis. The replays of

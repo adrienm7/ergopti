@@ -290,12 +290,12 @@ test('a runner is given its files and its receipt, and both go away', async () =
 	});
 	const [{ command: program, args, options, list, files }] = world.spawned;
 	assert.deepEqual(
-		[program, args[0], args.length, list],
-		['luajit', 'tests/run.lua', 3, 'tests/a.lua\ntests/b.lua\n']
+		[program, args[0], args.length, list, options.cwd],
+		['luajit', 'tests/run.lua', 3, 'tests/a.lua\ntests/b.lua\n', '/driver']
 	);
 	assert.deepEqual(
-		[options.cwd, options.env, options.stdio, options.windowsHide],
-		['/driver', { HOSTS: 'own' }, ['ignore', 'pipe', 'pipe'], true]
+		[options.env, options.stdio, options.windowsHide],
+		[{ HOSTS: 'own', TMPDIR: path.join(files, '../tmp') }, ['ignore', 'pipe', 'pipe'], true]
 	);
 	assert.ok(!fs.existsSync(path.dirname(files)));
 	assert.deepEqual(
