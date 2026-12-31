@@ -558,7 +558,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreLaunchctl.swift	122	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreLaunchctl.swift	134	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreLaunchctl.swift	150	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	121	survived	string	"\0"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	138	uncovered	statement	acl_free(UnsafeMutableRawPointer(acl))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	140	uncovered	condition	acl_valid(acl) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	140	uncovered	condition	acl_valid(acl) == 0	false
@@ -614,12 +613,10 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	condition	SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	62	uncovered	string	""	"mutated"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	29	survived	string	"identifier \""	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	29	survived	string	"\""	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	31	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	31	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	32	uncovered	condition	SecRequirementCreateWithString(expression as CFString, [], &requirement) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	32	uncovered	condition	SecRequirementCreateWithString(expression as CFString, [], &requirement) == errSecSuccess	false
@@ -831,7 +828,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	81	uncovered	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	81	uncovered	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	81	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	118	survived	string	"\0"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift	110	survived	statement	lock.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift	114	survived	statement	lock.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportWorker.swift	117	survived	statement	lock.lock()	
