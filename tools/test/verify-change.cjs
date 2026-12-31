@@ -39,6 +39,7 @@ const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots
 const { basePath, baselineContext, inDriver } = require('./lib/change-baseline.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
+const { unrecordedChanges } = require('../optitest/src/tree_changes.cjs');
 const { runStaticFirst, thenRelease } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
@@ -1917,6 +1918,7 @@ const carriedSelection = () =>
 		sourcesOf: checkSources,
 		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
 		readFile: readTracked,
+		unrecordedChanges: (range) => unrecordedChanges(REPO_ROOT, range),
 		changedFiles,
 		diffTextReader,
 		selectPushGates,

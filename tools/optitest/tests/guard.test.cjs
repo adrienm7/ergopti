@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const {
@@ -99,6 +100,11 @@ test('a check is refused for a tracked file whose change would not run it', (t) 
 	);
 	assert.equal(refused(check('always', { always: true }), 'unseen.txt'), null);
 	assert.deepEqual(fs.readdirSync(path.join(folder, 'reads')), ['always'], 'a judged list goes');
+	fs.mkdirSync(path.join(root, 'packages'));
+	fs.symlinkSync(root, path.join(root, 'packages', 'own'), 'junction');
+	fs.symlinkSync(os.tmpdir(), path.join(root, 'packages', 'other'), 'junction');
+	assert.match(refused(check('linked'), 'packages/own/unseen.txt'), /\n  unseen\.txt\n/);
+	assert.equal(refused(check('beside'), 'packages/own/known.txt', 'packages/other'), null);
 	repo.commit({ 'later.txt': '' });
 	assert.equal(refused(check('late'), 'later.txt'), null, 'Git lists the files once a run');
 });

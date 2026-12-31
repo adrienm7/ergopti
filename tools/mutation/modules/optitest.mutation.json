@@ -20,6 +20,7 @@
 				"{tools}/optitest/src/runner.cjs",
 				"{tools}/optitest/src/selection.cjs",
 				"{tools}/optitest/src/strace_reads.cjs",
+				"{tools}/optitest/src/tree_changes.cjs",
 				"{tools}/optitest/src/verdict.cjs",
 				"{tools}/optitest/src/watch.cjs"
 			],

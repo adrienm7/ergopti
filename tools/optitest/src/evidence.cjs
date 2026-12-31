@@ -17,8 +17,9 @@
  *    unit bound to its range (it looks at the changed files alone, or at the history
  *    from the integration ref) holds for no more files and the same start alone.
  * 4. The host is its platform, runtime, user and every PATH folder with its
- *    modification time: installing or removing a tool starts afresh. The folders Git
- *    and npm add around a hook or a script are no part of it.
+ *    modification time: installing or removing a tool starts afresh. So does another
+ *    value of an environment variable the runtimes read or the repository says its
+ *    checks name. What Git and npm add around a hook or a script is no part of it.
  * 5. Records older than MAX_AGE_MS are ignored: some checks read the date.
  * 6. The store lives in the Git common directory, never in the tree.
  * ==============================================================================
@@ -56,26 +57,52 @@ function git(cwd, args) {
 // packages come from the lockfile, which the commit under test already names.
 const NPM_FOLDER = /[\\/](?:node_modules[\\/]\.bin|node-gyp-bin)[\\/]*$/;
 
+/** When a folder last changed, undefined for an absent one, null for one closed to this user. */
+function changedAt(folder) {
+	try {
+		return fs.statSync(folder, { throwIfNoEntry: false })?.mtimeMs;
+	} catch {
+		return null;
+	}
+}
+
 /**
  * The PATH folders the host itself provides, each once, in order.
  * @param {string} value PATH.
- * @returns {Array<[string, number]>} Folder and modification time.
+ * @returns {Array<[string, number|null]>} Folder and modification time.
  */
 function hostFolders(value) {
 	// Git puts its own programs in front of PATH for a hook.
 	const own = path.resolve(git(os.tmpdir(), ['--exec-path']));
 	return [...new Set(value.split(path.delimiter).filter(Boolean))]
 		.filter((folder) => !NPM_FOLDER.test(folder) && path.resolve(folder) !== own)
-		.map((folder) => [folder, fs.statSync(folder, { throwIfNoEntry: false })?.mtimeMs])
-		.filter(([, changedAt]) => changedAt !== undefined);
+		.map((folder) => [folder, changedAt(folder)])
+		.filter(([, at]) => at !== undefined);
+}
+
+// What the runtimes and the common libraries read, whatever the checks name.
+const RUNTIME_VARIABLE =
+	/^(?:CI|HOME|LANG|LANGUAGE|TE?MP|TMPDIR|TZ|LC_\w+|(?:_?JAVA|LUA|NODE)_\w+|PYTHON\w+|\w+_PROXY)$/i;
+// Set by Git around a hook, by npm around a script, or by a shell for each command;
+// PATH is read folder by folder.
+const PASSING_VARIABLE =
+	/^(?:GIT_\w+|npm_\w+|COLOR|EDITOR|INIT_CWD|NODE|OLDPWD|PATH|Path|PWD|SHLVL|_)$/;
+
+/** The variables a verdict may depend on, in order, with their values. */
+function readVariables(environment, isNamed) {
+	return Object.entries(environment)
+		.filter(([name]) => !PASSING_VARIABLE.test(name))
+		.filter(([name]) => RUNTIME_VARIABLE.test(name) || isNamed(name))
+		.sort(([a], [b]) => (a < b ? -1 : 1));
 }
 
 /**
- * The identity of this host's tools.
- * @param {Record<string, string|undefined>} [environment] Where PATH is read.
+ * The identity of this host: its tools, its user and what its environment tells them.
+ * @param {Record<string, string|undefined>} [environment]
+ * @param {(name: string) => boolean} [isNamed] Whether the checks name a variable.
  * @returns {string}
  */
-function hostFingerprint(environment = process.env) {
+function hostFingerprint(environment = process.env, isNamed = () => false) {
 	const name = Object.keys(environment).find((key) => key.toUpperCase() === 'PATH');
 	const facts = [
 		process.platform,
@@ -83,7 +110,8 @@ function hostFingerprint(environment = process.env) {
 		os.release(),
 		process.version,
 		typeof process.getuid === 'function' ? process.getuid() : null,
-		hostFolders(name ? environment[name] : '')
+		hostFolders(name ? environment[name] : ''),
+		readVariables(environment, isNamed)
 	];
 	return crypto.createHash('sha256').update(JSON.stringify(facts)).digest('hex');
 }

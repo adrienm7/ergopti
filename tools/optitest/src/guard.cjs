@@ -14,7 +14,8 @@
  *    takes other branches and would ask for other files.
  * 3. Node reads every package.json above a script to load it, which says nothing of
  *    the check; one that judges the manifest names it, so its source picks it.
- * 4. A worktree often links the node_modules of the main checkout, whose workspace
+ * 4. A file read through a link is the one the link leads to: that one is changed.
+ * 5. A worktree often links the node_modules of the main checkout, whose workspace
  *    links lead to that checkout's packages: such a path is the same file here.
  * ==============================================================================
  */
@@ -30,7 +31,7 @@ const { watchedEnvironment, watchedReads } = require('./watch.cjs');
 const SHOWN = 5;
 
 /**
- * The folders whose files are the repository's: the checkout, and rationale 4.
+ * The folders whose files are the repository's: the checkout, and rationale 5.
  * @param {string} root Root of the checkout.
  * @returns {string[]}
  */
@@ -53,6 +54,31 @@ function trackedFiles(root, kinds = []) {
 		maxBuffer: Number.POSITIVE_INFINITY
 	});
 	return new Set(listed.split('\0').filter(Boolean));
+}
+
+/**
+ * The files some paths lead to, the links of the repository followed.
+ * @param {string[]} files Repository-relative paths.
+ * @param {string[]} roots Folders that hold the repository's files.
+ * @param {Set<string>} tracked A tracked path is its own file.
+ * @returns {string[]}
+ */
+function followed(files, roots, tracked) {
+	return files.flatMap((file) => {
+		if (tracked.has(file)) return [file];
+		const present = roots.map((root) => path.join(root, file)).find((at) => fs.existsSync(at));
+		if (!present) return [file];
+		const real = fs.realpathSync(present);
+		const root = roots.find((folder) => real.startsWith(folder + path.sep));
+		return root
+			? [
+					real
+						.slice(root.length + 1)
+						.split(path.sep)
+						.join('/')
+				]
+			: [];
+	});
 }
 
 /** Whether reading a file says something of the check (rationale 3). */
@@ -103,7 +129,8 @@ function createGuard({ root, folder, selects, recordCommand, platform = process.
 			const reads = watchedReads(folderOf(check));
 			fs.rmSync(folderOf(check), { recursive: true });
 			tracked ??= trackedFiles(root);
-			const omitted = omittedReads(check, reads, { tracked, selects });
+			const files = followed(reads, linkedCheckouts(root), tracked);
+			const omitted = omittedReads(check, files, { tracked, selects });
 			if (omitted.length === 0) return null;
 			return [
 				`${check.id} read files whose change would not run it:`,

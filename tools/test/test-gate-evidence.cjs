@@ -27,7 +27,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
-const { createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
+const { createCarrier, reachOf, readsUnseen } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst, staticPart, thenRelease } = require('./lib/static-gates.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
 
@@ -216,15 +216,14 @@ function carriedUnits() {
 	});
 	assert.deepEqual([...twice('js', ['reads-a'])], [['reads-a', second]]);
 
-	const sources = (source) => () => [{ source }];
 	for (const text of [
 		"git(root, ['merge-base', 'HEAD', base])",
 		"execFileSync('git', ['log', '-1'])",
 		'process.env.VERIFY_CHANGE_SCOPE'
 	])
-		assert.ok(readsHistory({}, sources(text)), text);
+		assert.ok(readsUnseen(text), text);
 	for (const text of ["['log', 'info'].map(f)", ' * With a range: git log -1 says when.'])
-		assert.ok(!readsHistory({}, sources(text)), text);
+		assert.ok(!readsUnseen(text), text);
 }
 
 /** The store hands the earlier commits of this host over, the newest first. */

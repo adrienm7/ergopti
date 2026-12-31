@@ -21,15 +21,42 @@
 
 const { windowsTestName } = require('../../lib/drivers/driver-tests.cjs');
 const Store = require('../../optitest/src/evidence.cjs');
+const repoPaths = require('#paths');
+const { loadInventory } = require('./change-features.cjs');
+const { checkSources } = require('./check-sources.cjs');
 const { checksFromJournals } = require('./change-verdict.cjs');
 
-const { MAX_AGE_MS, MAX_RECORDS, STORE_NAME, describeReuse, hostFingerprint, openBaseResults } =
-	Store;
+const { MAX_AGE_MS, MAX_RECORDS, STORE_NAME, describeReuse } = Store;
 // The branch every change joins.
 const INTEGRATION = 'refs/remotes/origin/dev';
 
+/** The variables the sources of the checks name, and those of the drivers' own tools. */
+function namedVariables() {
+	const names = new Set();
+	for (const check of loadInventory(repoPaths.REPO_ROOT).checks)
+		for (const { source } of checkSources(check))
+			for (const [name] of source.matchAll(/\b[A-Za-z_][A-Z0-9_]{2,}\b/g)) names.add(name);
+	return (name) => name.startsWith('ERGOPTI_') || names.has(name);
+}
+
+let host = null;
+/**
+ * This host, with the variables the checks name (evidence.cjs); read once a run.
+ * @param {Record<string, string|undefined>} [environment]
+ * @returns {string}
+ */
+function hostFingerprint(environment) {
+	if (environment) return Store.hostFingerprint(environment, namedVariables());
+	host ??= Store.hostFingerprint(process.env, namedVariables());
+	return host;
+}
+
 /** The evidence of the commit under test (evidence.cjs), against dev. */
-const openEvidence = (options) => Store.openEvidence({ integration: INTEGRATION, ...options });
+const openEvidence = (options) =>
+	Store.openEvidence({ integration: INTEGRATION, host: hostFingerprint(), ...options });
+
+/** The results of a base commit (evidence.cjs) on this host. */
+const openBaseResults = (options) => Store.openBaseResults({ host: hostFingerprint(), ...options });
 
 // The gates that run JS checks share one namespace of check ids.
 const JS_GATES = new Set(['js', 'cross-cutting', 'feature-js']);

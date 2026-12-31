@@ -48,6 +48,19 @@ test('a folder named twice, absent or empty in PATH changes nothing', (t) => {
 	assert.equal(of(one, '', two, one, path.join(one, 'absent')), of(one, two));
 });
 
+test('a folder closed to this user is part of the host, and stops nothing', (t) => {
+	const [one] = folders(t, 'one');
+	const real = fs.statSync;
+	const closed = path.join(one, 'closed');
+	t.mock.method(fs, 'statSync', (file, options) => {
+		if (file === closed) throw Object.assign(new Error('EACCES'), { code: 'EACCES' });
+		return real(file, options);
+	});
+	const seen = of(one, closed);
+	assert.equal(of(one, closed), seen);
+	assert.notEqual(seen, of(one));
+});
+
 test('what npm and Git put before PATH is not the host', (t) => {
 	const [one, bin, gyp, near] = folders(
 		t,
@@ -71,10 +84,56 @@ test('Git is asked from a folder of no repository, without a window', () => {
 
 test('PATH is read whatever its case, and an environment without one still has a host', (t) => {
 	const [one] = folders(t, 'one');
-	assert.equal(hostFingerprint({ HOME: 'x', Path: one }), of(one));
+	assert.equal(hostFingerprint({ OTHER: 'x', Path: one }), of(one));
 	assert.equal(hostFingerprint({}), of(''));
 	assert.notEqual(hostFingerprint({}), of(one));
 	assert.equal(hostFingerprint(), hostFingerprint(process.env));
+});
+
+test('a variable the runtimes read, or the checks name, is part of the host', () => {
+	const none = hostFingerprint({});
+	for (const name of [
+		...['CI', 'HOME', 'LANG', 'LANGUAGE', 'TEMP', 'TMP', 'TMPDIR', 'TZ', 'LC_ALL'],
+		...['_JAVA_OPTIONS', 'JAVA_HOME', 'LUA_PATH', 'NODE_OPTIONS', 'PYTHONPATH', 'https_proxy']
+	]) {
+		const one = hostFingerprint({ [name]: 'one' });
+		assert.notEqual(one, none, name);
+		assert.notEqual(hostFingerprint({ [name]: 'two' }), one, name);
+	}
+	const isNamed = (name) => name === 'SHOP_TOOL';
+	const named = (value) => hostFingerprint({ SHOP_TOOL: value }, isNamed);
+	assert.notEqual(named('one'), named('two'));
+	assert.notEqual(named('one'), none);
+	assert.equal(hostFingerprint({ OTHER_TOOL: 'one' }, isNamed), none);
+	assert.equal(
+		hostFingerprint({ A: '1', B: '2' }, () => true),
+		hostFingerprint({ B: '2', A: '1' }, () => true)
+	);
+});
+
+test('what Git, npm and a shell set for one command is not the host, even named', () => {
+	const none = hostFingerprint({});
+	for (const name of [
+		...['GIT_DIR', 'npm_config_cache', 'COLOR', 'EDITOR', 'INIT_CWD', 'NODE'],
+		...['OLDPWD', 'PWD', 'SHLVL', '_']
+	])
+		assert.equal(
+			hostFingerprint({ [name]: 'one' }, () => true),
+			none,
+			name
+		);
+	for (const name of ['PATH', 'Path'])
+		assert.equal(
+			hostFingerprint({ [name]: '/absent' }, () => true),
+			none,
+			name
+		);
+	for (const name of ['XGIT_DIR', 'NODES', 'xCI', 'CIx', 'MY_npm_a'])
+		assert.equal(hostFingerprint({ [name]: 'one' }), none, name);
+	assert.notEqual(
+		hostFingerprint({ XGIT_DIR: 'one' }, () => true),
+		none
+	);
 });
 
 test('another user of the same machine is another host', { skip: !process.getuid }, (t) => {
