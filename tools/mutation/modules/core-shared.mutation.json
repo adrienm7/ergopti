@@ -251,13 +251,6 @@
 		{
 			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
 			"source": "local top = math.ceil(x.n / k) - 1",
-			"original": "/",
-			"replacement": "*",
-			"reason": "The extra chunks are all zero and leave the residue unchanged."
-		},
-		{
-			"file": "{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua",
-			"source": "local top = math.ceil(x.n / k) - 1",
 			"original": "-",
 			"replacement": "+",
 			"reason": "The extra chunks are all zero and leave the residue unchanged."
@@ -1502,13 +1495,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "dns_host refuses an empty authority too."
-		},
-		{
-			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
-			"source": "acquisition_valid = false,",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every read of the flag follows an assignment by the acquisition or a cancellation."
 		},
 		{
 			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",

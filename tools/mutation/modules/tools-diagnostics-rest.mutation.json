@@ -1045,14 +1045,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run.",
-			"occurrence": 1
-		},
-		{
-			"file": "{tools}/diagnostics/hs274-context-probe.lua",
-			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
-			"original": "0",
-			"replacement": "1",
-			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run.",
 			"occurrence": 2
 		},
 		{
