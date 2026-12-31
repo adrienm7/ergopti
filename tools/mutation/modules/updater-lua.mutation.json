@@ -77,20 +77,6 @@
 			"reason": "Phase 0 names nothing (names[0] is nil) and a nil name is refused beside it."
 		},
 		{
-			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
-			"source": "run.cancelled = true",
-			"original": "run.cancelled = true",
-			"replacement": "do end",
-			"reason": "cancel() also clears active in the same block, so alive() already answers false."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
-			"source": "run.cancelled = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "cancel() also clears active in the same block, so alive() already answers false."
-		},
-		{
 			"file": "{updater.package}/src/linux/engine/config_backup.lua",
 			"source": "if not ok then return nil, tostring(value) end",
 			"original": "not ok",
@@ -313,20 +299,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only equality is read: counting down or by two still gives a new value each time."
-		},
-		{
-			"file": "{updater.package}/src/common/engine/release_install.lua",
-			"source": "failure_serial = failure_serial + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A serial only names an operation for equality: its first value and step are never read."
-		},
-		{
-			"file": "{updater.package}/src/common/engine/release_install.lua",
-			"source": "operation_serial = operation_serial + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A serial only names an operation for equality: its first value and step are never read."
 		},
 		{
 			"file": "{updater.package}/src/common/engine/release_install.lua",
@@ -599,13 +571,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "if not page_current(work) or work.answered then return end",
-			"original": "not page_current(work) or work.answered",
-			"replacement": "false",
-			"reason": "publish_page applies page_current and delivered itself, and answered of a replaced or delivered page is never read."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/manager.lua",
 			"source": "terminal = true",
 			"original": "terminal = true",
 			"replacement": "do end",
@@ -633,13 +598,6 @@
 			"original": "\"feed HTTP operation unavailable\"",
 			"replacement": "\"\"",
 			"reason": "Calling a missing get raises inside the same pcall; the message is kept only in work.sent, which is compared with true and never shown."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "if terminal or work.answered then return end",
-			"original": "terminal or work.answered",
-			"replacement": "false",
-			"reason": "publish applies terminal and delivered itself, and answered is not read once the result is delivered."
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/manager.lua",
@@ -2310,62 +2268,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "return active == txn and not txn.finished and not txn.cancelled and txn.constructing == 0 and not owned.delivered",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "intact() only saves a callback from what admitted() (current or adoption_current) refuses again: it re-reads active, canceled and finished, and a refusal revokes exactly as the cancel already did. Tried cancels from the settlement question and from the source."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "return active == txn and not txn.finished and not txn.cancelled and txn.constructing == 0 and not owned.delivered",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 2,
-			"reason": "intact() only saves a callback from what admitted() (current or adoption_current) refuses again: it re-reads active, canceled and finished, and a refusal revokes exactly as the cancel already did. Tried cancels from the settlement question and from the source."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "return active == txn and not txn.finished and not txn.cancelled and txn.constructing == 0 and not owned.delivered",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 3,
-			"reason": "intact() only saves a callback from what admitted() (current or adoption_current) refuses again: it re-reads active, canceled and finished, and a refusal revokes exactly as the cancel already did. Tried cancels from the settlement question and from the source."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "return active == txn and not txn.finished and not txn.cancelled and txn.constructing == 0 and not owned.delivered",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 4,
-			"reason": "intact() only saves a callback from what admitted() (current or adoption_current) refuses again: it re-reads active, canceled and finished, and a refusal revokes exactly as the cancel already did. Tried cancels from the settlement question and from the source."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "and rawequal(owned.operation, operation) and rawequal(owned.result, result) and rawequal(owned.completion, completion)",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "owned.operation, result and completion are assigned once per request and never replaced."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "and rawequal(owned.operation, operation) and rawequal(owned.result, result) and rawequal(owned.completion, completion)",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 2,
-			"reason": "owned.operation, result and completion are assigned once per request and never replaced."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
-			"source": "and rawequal(owned.operation, operation) and rawequal(owned.result, result) and rawequal(owned.completion, completion)",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 3,
-			"reason": "owned.operation, result and completion are assigned once per request and never replaced."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_transfer.lua",
 			"source": "if txn.unknown then fail(\"owned update transport unavailable\", \"download\")",
 			"original": "\"owned update transport unavailable\"",
 			"replacement": "\"\"",
@@ -2662,13 +2564,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "actor and its methods are always assigned together."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "if state.timer then",
-			"original": "state.timer",
-			"replacement": "true",
-			"reason": "Without a timer the true branch indexes nil inside drain's pcall, which ends in the same never-delivered failure with the process already canceled."
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",

@@ -358,13 +358,6 @@
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "local written = tonumber(call(buffer, required + 1)) or 0",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The library writes required bytes and a terminator, and the size passed is at least that; the result length is taken from the return value."
-		},
-		{
-			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
-			"source": "local written = tonumber(call(buffer, required + 1)) or 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
