@@ -269,11 +269,14 @@ for (const group of groups.filter(({ kind }) => kind === 'split')) {
 	assert.ok(rows.length > 0, `${group.map} places something`);
 }
 for (const group of groups.filter(({ edits }) => edits)) {
-	for (const edit of JSON.parse(fs.readFileSync(path.join(moves, group.edits), 'utf8')))
-		assert.ok(
-			edit.files ? edit.pattern : edit.old && edit.old !== edit.new,
-			`${group.edits}: ${edit.file || edit.files}`
-		);
+	for (const edit of JSON.parse(fs.readFileSync(path.join(moves, group.edits), 'utf8'))) {
+		const [needed] = [
+			edit.files && edit.pattern,
+			edit.sort && edit.by,
+			edit.old !== edit.new && edit.old
+		].filter(Boolean);
+		assert.ok(needed, `${group.edits}: ${edit.file || edit.files}`);
+	}
 }
 
 const tool = fs.readFileSync(repoPaths.abs('tools', 'maintainer/replay-moves.cjs'), 'utf8');
