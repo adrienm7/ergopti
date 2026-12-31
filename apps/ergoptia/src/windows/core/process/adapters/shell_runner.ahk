@@ -3,33 +3,32 @@
 ; ==============================================================================
 ; MODULE: ShellRunner Adapter (AutoHotkey)
 ; DESCRIPTION:
-; Wraps RunWait (synchronous shell) and Run + SetTimer polling (async subprocess)
-; behind a stable adapter surface so domain modules can execute shell commands
-; and spawn subprocesses without a direct dependency on those AHK primitives.
+; Starts subprocesses and follows them by SetTimer polling behind a stable
+; adapter surface, so domain modules spawn programs without a direct dependency
+; on the native process calls.
 ;
 ; FEATURES & RATIONALE:
-; 1. ShellRunner_Exec(): synchronous shell execution via RunWait + temp file.
-;    Returns the stdout string. Best-effort — failures return "".
-; 2. ShellRunner_Spawn(): async subprocess via native process-handle polling. Calls
+; 1. ShellRunner_Spawn(): async subprocess via native process-handle polling. Calls
 ;    OnDone(exit_code, stdout, stderr) when the process exits. OnChunk streaming
 ;    is unsupported on AHK (no native stdout pipe interception); a nil-check on
 ;    the callback makes the parameter accepted but silently ignored.
-; 3. ShellRunner_SpawnTreeOwned(): async subprocess whose cmd.exe wrapper is
+; 2. ShellRunner_SpawnTreeOwned(): async subprocess whose cmd.exe wrapper is
 ;    assigned to a kill-on-close Job Object before its first instruction. Its
 ;    exact process HANDLE is reaped before Job accounting is polled;
 ;    terminate() returns true only after ActiveProcesses reaches zero.
-; 4. All Run/RunWait invocations are wrapped in try/catch so a launch failure
+; 3. Every launch is wrapped in try/catch so a launch failure
 ;    never propagates to the caller as an unhandled exception.
-; 5. A child inherits its own standard streams and nothing else, and a capture
+; 4. A child inherits its own standard streams and nothing else, and a capture
 ;    that another process still holds once its task has ended is retried, then
 ;    left to the next process's sweep, never reported as an error.
 ;
 ; SYMMETRY NOTE:
 ; This adapter mirrors macos/core/process/adapters/shell_runner.lua (Hammerspoon). The surface
-; (exec / spawn + handle.start / handle.terminate) is intentionally identical so
-; modules that need to be ported can rely on the same contract. Windows handles
-; additionally expose optional detach(), requestTerminate(), and terminateAsync()
-; helpers. requestTerminate() keeps completion ownership while asking Windows to
+; (spawn + handle.start / handle.terminate) is intentionally identical so
+; modules that need to be ported can rely on the same contract. The exec of macOS
+; and Linux has no counterpart here: no Windows module runs a command to its end
+; and waits for its text. Windows handles additionally expose optional detach(),
+; requestTerminate(), and terminateAsync() helpers. requestTerminate() keeps completion ownership while asking Windows to
 ; kill the process tree, which lets a canceled owner reap private staging output
 ; even when the kill request fails. None is part of the shared surface.
 ; ShellRunner is an OS-infrastructure helper, not a formal port contract — it has
@@ -250,86 +249,9 @@ _SR_DeferLogError(FormatString, Args*) {
 
 
 
-; ====================================
-; ====================================
-; ======= 2/ Synchronous Shell =======
-; ====================================
-; ====================================
-
-/**
- * Executes a shell command synchronously and returns its stdout.
- * Stdout and stderr are both captured. The command is executed via cmd.exe.
- * Failures return an empty string — the adapter never raises.
- * @param {string} Cmd Shell command string (passed to cmd.exe /c).
- * @return {string} stdout+stderr output, or "" on any error.
- */
-ShellRunner_Exec(Cmd) {
-	if (Type(Cmd) != "String" or Cmd = "") {
-		return ""
-	}
-	; Run passes a NUL-terminated command line: the prefix would run without
-	; the capture redirection that follows it.
-	if _SR_HasNul(Cmd) {
-		_SR_LogError("exec() refused for '{1}': the command contains NUL, which a native command line cannot carry.",
-			_SR_ProgramName(Cmd))
-		return ""
-	}
-
-	CaptureDir := ""
-	try CaptureDir := _SR_AcquireCaptureDirectory()
-	catch as Err {
-		_SR_LogError("exec() capture allocation failed: {1}", Err.Message)
-		return ""
-	}
-	TmpFile := CaptureDir . "output.tmp"
-	Result := ""
-
-	try {
-		; /c closes cmd.exe after the command; "Hide" avoids a console flash.
-		; Stdout and stderr are both redirected so callers can inspect errors.
-		;
-		; The whole "Cmd > TmpFile 2>&1" tail must be wrapped in ONE extra pair
-		; of quotes. cmd.exe's /c argument only strips a quote pair when the
-		; FIRST and LAST character of the text following /c are both a quote;
-		; quoting only Cmd (leaving the redirection outside) makes the last
-		; character `1` instead, so the strip never fires and cmd.exe tries to
-		; run the literal quoted token as a command name — the redirection is
-		; silently never applied and TmpFile is never created (reproduced with
-		; a standalone probe: identical RunWait call, only the extra outer
-		; quote pair differs between a silent no-op and a working capture).
-		Started := A_TickCount
-		ExitCode := RunWait(ShellRunner_SystemProgramCommand("cmd.exe", '/c "' . Cmd . ' > "' . TmpFile . '" 2>&1"'), , "Hide")
-		_SR_RecordExit(_SR_ProgramName(Cmd), ExitCode, A_TickCount - Started)
-	} catch as Err {
-		; The program name only: the command line can carry user text.
-		_SR_LogError("exec() failed for '{1}': {2}", _SR_ProgramName(Cmd), Err.Message)
-	} finally {
-		if FileExist(TmpFile) {
-			try Result := FileRead(TmpFile)
-			catch as Err
-				_SR_LogError("exec() capture read failed: {1}", Err.Message)
-		}
-		; RunWait returns on cmd.exe's exit alone; a foreign handle that outlives
-		; it leaves the folder to the next process's sweep.
-		try {
-			Refusal := _SR_CaptureRemove(Map("TmpFile", TmpFile, "CaptureDir", CaptureDir))
-			if Refusal
-				_SR_LogAt("Warn", "exec() capture is still locked by another process (Win32 {1}); the next start's sweep removes it.",
-					Refusal)
-		} catch as Err
-			_SR_LogError("exec() capture cleanup failed: {1}", Err.Message)
-	}
-
-	return Trim(Result, "`r`n")
-}
-
-
-
-
-
 ; ===================================
 ; ===================================
-; ======= 3/ Async Subprocess =======
+; ======= 2/ Async Subprocess =======
 ; ===================================
 ; ===================================
 
@@ -2364,7 +2286,8 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 				if !job_empty
 					errors.Push("Natural completion lacked an atomic ActiveProcesses=0 claim; refusing to report completion.")
 			}
-		} else if process_handle && TerminateTree {
+		} else if process_handle {
+			; Only a forced stop still holds its process: a natural end is refused above.
 			; CreateProcessW succeeded but assignment failed. The suspended root
 			; has no descendants yet, so terminating that exact HANDLE is complete.
 			try {
@@ -2378,19 +2301,10 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 
 		if process_handle && !assigned {
 			local process_diagnostic := ""
-			if TerminateTree && !assigned {
-				process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
-					: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
-				if process_diagnostic != ""
-					errors.Push(process_diagnostic)
-			} else {
-				process_exited := _SR_TreeProcessHasExited(process_handle,
-					&process_diagnostic)
-				if process_diagnostic != ""
-					errors.Push(process_diagnostic)
-				else if !process_exited
-					errors.Push("Process HANDLE was not signaled after accounting reached zero.")
-			}
+			process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
+				: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
+			if process_diagnostic != ""
+				errors.Push(process_diagnostic)
 			if process_exited {
 				local final_observed_code := 0
 				local final_exit_diagnostic := ""

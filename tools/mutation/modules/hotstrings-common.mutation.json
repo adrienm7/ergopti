@@ -23,7 +23,8 @@
 				"{ergoptia.macos}/tests/unit/hotstrings/**",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/shared_modules/test_contracts.lua",
 				"{hotstrings}/tests/macos/unit/**/*.lua",
-				"{ergoptia.macos}/tests/unit/settings/personal_files/**/*.lua"
+				"{ergoptia.macos}/tests/unit/settings/personal_files/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/ui/editors/lifecycle/test_native_close_release.lua"
 			]
 		},
 		{

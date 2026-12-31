@@ -252,13 +252,6 @@ _UFP_MessageRefusals(State, Browser) {
 	AssertEqual(1, Timers.Length, "a message of the greatest length is read")
 	AssertEqual(-1, Timers[1].Period, "and handled once, out of the browser's callback")
 	AssertEqual(0, State["retries"])
-	WasSuspended := A_IsSuspended
-	try {
-		Suspend(true)
-		Page.Post(Retry)
-		AssertEqual(1, Timers.Length, "nothing is heard while paused")
-		AssertEqual(false, Host.Deliver(Host.Epoch, JsonParse(Retry)))
-	} finally Suspend(WasSuspended)
 	AssertEqual(false, Host.Deliver(Host.Epoch + 1, JsonParse(Retry)), "a message kept from another opening is refused")
 	AssertEqual(false, Host.Deliver(Host.Epoch, JsonParse(Retry), UpdaterBrowserPage(Browser)))
 	AssertEqual(0, State["retries"])

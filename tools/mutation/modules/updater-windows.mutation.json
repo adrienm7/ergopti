@@ -503,10 +503,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
-			"source": "return Admitted && this.Owners.Get(Scope, 0) == Owner && !A_IsSuspended",
+			"source": "return Admitted && this.Owners.Get(Scope, 0) == Owner",
 			"original": "0",
 			"replacement": "1",
-			"reason": "compared with an owner object: asked a failure already given up"
+			"reason": "compared with an owner whose CurrentFn has just been called, so an object: an owner retired by that call leaves 0 or 1, and neither equals it"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
@@ -2307,13 +2307,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "Updater_ConfigureManagedFailurePresenter(Contract, Presenter, RetireFn := (*) => 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",

@@ -84,6 +84,22 @@ test('a path spelled with an empty or a dot segment still selects its file', () 
 	assert.equal(mutate('a/e.cjs'), false);
 });
 
+test('a pattern that leaves the folder it opens with still selects its file', () => {
+	for (const [glob, file] of [
+		['a/{..,b}/c.cjs', 'c.cjs'],
+		['a/b{/..,}/c.cjs', 'a/c.cjs'],
+		['a/{b,..}/c.cjs', 'c.cjs'],
+		['a/{.,b}{.,c}/d.cjs', 'd.cjs'],
+		['a/b{/.,}./c.cjs', 'a/c.cjs'],
+		['a/{b,c}/..', 'a'],
+		['a\\..\\*.cjs', 'b.cjs'],
+		['a//*.cjs', 'a/b.cjs']
+	]) {
+		const [{ mutate }] = read(config({ targets: [target({ mutate: [glob] })] })).targets;
+		assert.equal(mutate(file), true, glob);
+	}
+});
+
 test('a `!` inside a glob is not an exclusion', () => {
 	const [{ mutate }] = read(config({ targets: [target({ mutate: ['a!.cjs'] })] })).targets;
 	assert.equal(mutate('a!.cjs'), true);

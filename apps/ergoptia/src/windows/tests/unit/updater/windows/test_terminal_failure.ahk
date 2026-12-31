@@ -226,9 +226,8 @@ _UTF_CurrentAnswers(State, Browser) {
 	WasSuspended := A_IsSuspended
 	try {
 		Suspend(true)
-		AssertEqual(false, Current.Call(), "nothing is current while paused")
+		AssertEqual(true, Current.Call(), "a pause alone ends no request")
 	} finally Suspend(WasSuspended)
-	AssertTrue(Current.Call())
 	for Answer in [false, "1", true] {
 		Answers.Length := 1
 		Answers.Push(Answer)

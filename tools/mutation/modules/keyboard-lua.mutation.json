@@ -104,7 +104,10 @@
 				"{layouts}/tests/macos/unit/engine/registry/*.lua",
 				"{layouts}/tests/macos/unit/engine/registry/registry/*.lua",
 				"{layouts}/tests/macos/unit/ui/*.lua",
-				"{ergoptia.macos}/tests/unit/onboarding/**/*.lua"
+				"{ergoptia.macos}/tests/unit/onboarding/**/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/keyboard_menus/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/legacy_release/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/rule_modules/*.lua"
 			]
 		}
 	],

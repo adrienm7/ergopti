@@ -98,7 +98,8 @@
 				"{shortcuts}/tests/macos/unit/engine/system_actions/*.lua",
 				"{shortcuts}/tests/macos/unit/ui/*.lua",
 				"{updater.package}/tests/macos/unit/engine/*.lua",
-				"{updater.package}/tests/macos/unit/ui/download_window/*.lua"
+				"{updater.package}/tests/macos/unit/ui/download_window/*.lua",
+				"{metrics}/tests/macos/unit/engine/privacy/purge_ledger/test_purge_offline_steps.lua"
 			]
 		},
 		{

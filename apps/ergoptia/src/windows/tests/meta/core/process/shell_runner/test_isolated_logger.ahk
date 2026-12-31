@@ -264,7 +264,7 @@ _SRIL_DoesNotUseTheThrowingFuncClass() {
 ; The original purpose of this file: the adapter must stay parse-clean when
 ; validated on its own, so no call site may reference LoggerError statically.
 _SRIL_NoStaticLoggerDependency() {
-	for Name in ["ShellRunner_Exec", "_SR_HandleStart"] {
+	for Name in ["_SR_HandleStart"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "", Name . "() must exist in the driver source")
 		Assert(InStr(Body, "_SR_LogError(") > 0,

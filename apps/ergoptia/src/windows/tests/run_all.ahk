@@ -795,6 +795,7 @@ InstallSendNoOps()
 #Include unit/updater/windows/test_failure_window_page.ahk
 #Include unit/updater/windows/test_terminal_failure.ahk
 #Include unit/updater/windows/test_failure_window_ends.ahk
+#Include unit/updater/windows/test_failure_window_paused.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_source_run.ahk
 #Include unit/core/lifecycle/engine/test_start_at_login.ahk

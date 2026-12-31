@@ -62,6 +62,9 @@ global _OllamaWV_OnRetry    := unset
 ; A close/reopen must never let an old auto-close, safety flush, or script timer
 ; mutate the replacement window.
 global _OllamaWV_Epoch      := 0
+; Whether what the window shows goes on through a pause: only an update of the app
+; does, as on Linux; the downloads of the AI stop with the driver.
+global _OllamaWV_ThroughPause := false
 
 
 
@@ -75,14 +78,15 @@ global _OllamaWV_Epoch      := 0
 
 /**
  * Opens (or focuses) the download window in bootstrap mode.
- * @param {string} kind      - "ollama_install" or "ollama_model".
+ * @param {string} kind      - "ollama_install", "ollama_model" or "app_update".
  * @param {string} subtitle  - Subtitle shown in bootstrap mode (unused in download mode).
  * @param {Func}   on_cancel - Optional callback fired when the user clicks Cancel.
  * @param {Func}   on_retry  - Optional callback fired when the user clicks Retry.
  */
 OllamaWV_Show(kind := "ollama_install", subtitle := "", on_cancel := unset, on_retry := unset) {
-	global _OllamaWV_OnCancel, _OllamaWV_OnRetry
+	global _OllamaWV_OnCancel, _OllamaWV_OnRetry, _OllamaWV_ThroughPause
 
+	_OllamaWV_ThroughPause := kind == "app_update"
 	if IsSet(on_cancel)
 		_OllamaWV_OnCancel := on_cancel
 	if IsSet(on_retry)
@@ -472,6 +476,12 @@ OllamaWV_EvalJS(js) {
 	_OllamaWV_ScheduleDelivery(Owner)
 }
 
+/** Whether a pause holds the page of the open window: its scripts and its buttons. */
+_OllamaWV_PauseFenced() {
+	global _OllamaWV_ThroughPause
+	return A_IsSuspended && !_OllamaWV_ThroughPause
+}
+
 _OllamaWV_DeliveryCurrent(Owner) {
 	global _OllamaWV_Delivery, _OllamaWV_Epoch, _OllamaWV_WebView, _OllamaWV_Ready
 	return Owner is Map && Owner == _OllamaWV_Delivery && !Owner["retired"]
@@ -496,7 +506,7 @@ _OllamaWV_RetireDelivery(Owner) {
 _OllamaWV_ScheduleDelivery(Owner) {
 	PreviousCritical := Critical("On")
 	try {
-		if !_OllamaWV_DeliveryCurrent(Owner) || A_IsSuspended
+		if !_OllamaWV_DeliveryCurrent(Owner) || _OllamaWV_PauseFenced()
 				|| Owner["scheduled"] || Owner["running"] || !_OllamaWV_DeliveryHasWork(Owner)
 			return
 		Owner["scheduled"] := true
@@ -530,7 +540,7 @@ OllamaWV_RunScript(captured_epoch) {
 		if !_OllamaWV_DeliveryCurrent(Owner)
 			return
 		Owner["scheduled"] := false
-		if Owner["running"] || A_IsSuspended || !_OllamaWV_DeliveryHasWork(Owner)
+		if Owner["running"] || _OllamaWV_PauseFenced() || !_OllamaWV_DeliveryHasWork(Owner)
 			return
 		Owner["running"] := true
 		Head := Owner["head"]
@@ -541,7 +551,7 @@ OllamaWV_RunScript(captured_epoch) {
 	try {
 		; Restore the scheduler before this final RAM-only fence. Admission is
 		; irreversible: implicit interruption after it cannot retract a COM call.
-		if !_OllamaWV_DeliveryCurrent(Owner) || A_IsSuspended
+		if !_OllamaWV_DeliveryCurrent(Owner) || _OllamaWV_PauseFenced()
 			return
 		Owner["head"] := Head + 1
 		Admitted := true
@@ -621,7 +631,7 @@ _OllamaWV_FlushOwned(Owner, ExpectedPending) {
 		}
 		if !(Owner["queue"] == _OllamaWV_Queue)
 			return
-		if A_IsSuspended {
+		if _OllamaWV_PauseFenced() {
 			_OllamaWV_PendingFlush := Owner
 			return
 		}
@@ -639,7 +649,7 @@ _OllamaWV_FlushOwned(Owner, ExpectedPending) {
 			return
 		if !(Owner["queue"] == _OllamaWV_Queue)
 			return
-		if A_IsSuspended {
+		if _OllamaWV_PauseFenced() {
 			; A reentrant delivery may already have installed a newer receipt.
 			if _OllamaWV_PendingFlush == ExpectedPending
 				_OllamaWV_PendingFlush := Owner
@@ -664,24 +674,24 @@ _OllamaWV_FlushOwned(Owner, ExpectedPending) {
  */
 OllamaWV_OnWebMessage(sender, args) {
 	global _OllamaWV_OnCancel, _OllamaWV_OnRetry, _OllamaWV_WebView, _OllamaWV_Epoch
-	if A_IsSuspended or !IsSet(_OllamaWV_WebView)
+	if _OllamaWV_PauseFenced() or !IsSet(_OllamaWV_WebView)
 		return
 	captured_epoch := _OllamaWV_Epoch
 	captured_view := _OllamaWV_WebView
 	if !WebView_SameCore(sender, captured_view)
 		return
-	if A_IsSuspended or captured_epoch != _OllamaWV_Epoch
+	if _OllamaWV_PauseFenced() or captured_epoch != _OllamaWV_Epoch
 			or !IsSet(_OllamaWV_WebView) or !(captured_view == _OllamaWV_WebView)
 		return
 	msg := ""
 	try msg := args.TryGetWebMessageAsString()
 	; COM payload reads and logger I/O can both resume after this page closes.
 	; A retired callback cannot borrow the replacement window's globals.
-	if A_IsSuspended or captured_epoch != _OllamaWV_Epoch
+	if _OllamaWV_PauseFenced() or captured_epoch != _OllamaWV_Epoch
 			or !IsSet(_OllamaWV_WebView) or !(captured_view == _OllamaWV_WebView)
 		return
 	LoggerInfo("LLM", "WebView message: '" msg "'.")
-	if A_IsSuspended or captured_epoch != _OllamaWV_Epoch
+	if _OllamaWV_PauseFenced() or captured_epoch != _OllamaWV_Epoch
 			or !IsSet(_OllamaWV_WebView) or !(captured_view == _OllamaWV_WebView)
 		return
 	switch msg {

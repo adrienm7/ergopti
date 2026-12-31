@@ -19,7 +19,7 @@ _FailOpen_Child() {
 		"policy without a limit", "TypeError: The managed failure rendering deadline must be a positive signed 32-bit integer",
 		"port missing", "TypeError: Windows managed network failure native port is missing: proxy_available",
 		"meanwhile", Twice, "production", "<1>", "twice", Twice, "limit", "<5000>",
-		"offered", "<download_folder,diagnostics+proxy_settings,diagnostics> | " . Seen . Folder . " " . Seen . Folder, "offered while paused", "<+>",
+		"offered", "<download_folder,diagnostics+proxy_settings,diagnostics> | " . Seen . Folder . " " . Seen . Folder, "offered while paused", "<download_folder,diagnostics+proxy_settings,diagnostics> | " . Seen . Folder . " " . Seen . Folder,
 		"offered without settings", "<diagnostics+diagnostics> | " . Seen . " " . Seen, "offered without a log", "<+proxy_settings> | " . NoLog . " " . NoLog,
 		"settings opened", "<1> | " . Seen . " run ms-settings:network-proxy",
 		"log opened", "<1> | " . Seen . ' run "windows\System32\notepad.exe" "C:\today.log"',

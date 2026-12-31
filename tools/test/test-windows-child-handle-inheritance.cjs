@@ -281,7 +281,6 @@ check(
 	JSON.stringify([...removeCallers].sort()) ===
 		JSON.stringify(
 			[
-				'ShellRunner_Exec',
 				'_SR_CaptureSweepStale',
 				'_SR_LegacyCleanupCaptureDirectory',
 				'_SR_TreeCleanupCapture'
