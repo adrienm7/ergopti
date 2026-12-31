@@ -5893,6 +5893,7 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
+				"crashes": ["number"],
 				"files": ["list"],
 				"files[]": ["table"],
 				"files[].ending": ["string"],
