@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Driver Tree Parity Ledger
  * DESCRIPTION:
- * Runs the real tools/test/test-driver-tree-parity.cjs in an isolated Git
+ * Runs the real {tools.test}/test-driver-tree-parity.cjs in an isolated Git
  * repository whose staged driver trees the test chooses, against a ledger it
  * writes. The gate used to compare five counts; a new one-driver directory and
  * an unrelated removed one-driver directory kept the union at its recorded
@@ -25,9 +25,9 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const GATE = 'tools/test/test-driver-tree-parity.cjs';
-const LEDGER = 'tools/test/driver-tree-parity-baseline.json';
+const ROOT = repoPaths.REPO_ROOT;
+const GATE = repoPaths.expand('{tools.test}/test-driver-tree-parity.cjs');
+const LEDGER = repoPaths.expand('{tools.test}/driver-tree-parity-baseline.json');
 const FEATURES = repoPaths.rel('ergoptia.shared', 'core/features.json');
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tree-parity-ledger-'));
@@ -60,7 +60,7 @@ const readLedger = () => JSON.parse(fs.readFileSync(path.join(fixture, LEDGER), 
 
 try {
 	git('init', '-q');
-	fs.mkdirSync(path.join(fixture, 'tools/test'), { recursive: true });
+	fs.mkdirSync(path.join(fixture, repoPaths.expand('{tools.test}')), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, GATE), path.join(fixture, GATE));
 	// The gate finds the driver trees through the path helper and its manifest.
 	for (const file of [

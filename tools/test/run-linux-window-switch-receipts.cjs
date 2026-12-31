@@ -11,12 +11,11 @@
 
 'use strict';
 
-const path = require('node:path');
+const { abs: repoAbs } = require('#paths');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
+const DRIVER = repoAbs('ergoptia.linux');
 const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 const UNRESOLVED = new Map();
 const FIXTURES = [

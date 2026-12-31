@@ -16,12 +16,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const root = path.resolve(__dirname, '..', '..');
-const plus = path.join(root, 'apps', 'ergoptia', 'src');
+const plus = repoAbs('ergoptia', 'src');
 const read = (...parts) => fs.readFileSync(path.join(plus, ...parts), 'utf8');
 
 /** The Lua FIELDS table, as tag → field. */

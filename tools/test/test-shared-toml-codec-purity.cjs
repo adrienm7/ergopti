@@ -22,11 +22,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CODEC_DIR = path.join(ROOT, 'apps/ergoptia/src/common/core/text/engine/toml_codec');
+const CODEC_DIR = repoAbs('ergoptia.shared', 'core/text/engine/toml_codec');
 const FILES = ['reader.lua', 'writer.lua', 'codec.lua', 'init.lua'];
 
 // A HARD require is the call form `require("infra.foo")` / `require('hs')`.

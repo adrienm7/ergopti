@@ -1,5 +1,5 @@
 /**
- * tools/test/test-metrics-filter-cache.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Metrics Filter Projection Cache Regression Tests
  * DESCRIPTION:

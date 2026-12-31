@@ -22,9 +22,12 @@ import unittest
 import urllib.request
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "apps/ergoptia/src/macos/tests/support/core"
+
+ROOT = repo_root()
+SUPPORT = ROOT / rel("ergoptia.macos", "tests/support/core")
 WORKER = SUPPORT.parents[2] / "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"
 
 
@@ -44,7 +47,7 @@ CLIENT = load("receiving_fact_client", SUPPORT / "native_http_wire_client_receiv
 # historical whole-source oracles remain unchanged after this first projection.
 NATIVE_FAILURE_STAGE_INVERSE = (
     (
-        "// BEGIN GENERATED NATIVE HTTP FAILURE STAGES\n// Generated from apps/ergoptia/src/common/core/network/data/native_http_failure_stages.json; do not edit this span.\n"
+        f"// BEGIN GENERATED NATIVE HTTP FAILURE STAGES\n// Generated from {rel('ergoptia.shared')}/core/network/data/native_http_failure_stages.json; do not edit this span.\n"
         'enum ManagedHTTPFailureStage: String, CaseIterable {\n\tcase policyLoad = "native_policy_load"\n\tcase selectionBound = "native_selection_bound"\n\tcase proxyLookup = "native_proxy_lookup"\n\tcase proxyDictionary = "native_proxy_dictionary"\n\tcase routeEmpty = "native_route_empty"\n\tcase certificateLoad = "native_certificate_load"\n\tcase lookupDeadline = "native_lookup_deadline"\n\tcase dispatchDeadline = "native_dispatch_deadline"\n\tcase sessionTerminal = "native_session_terminal"\n\n\tfunc permits(reason: String) -> Bool {\n\t\tswitch self {\n\t\tcase .policyLoad: return ["unavailable"].contains(reason)\n\t\tcase .selectionBound: return ["unavailable"].contains(reason)\n\t\tcase .proxyLookup: return ["unavailable"].contains(reason)\n\t\tcase .proxyDictionary: return ["proxy"].contains(reason)\n\t\tcase .routeEmpty: return ["unavailable"].contains(reason)\n\t\tcase .certificateLoad: return ["certificate"].contains(reason)\n\t\tcase .lookupDeadline: return ["deadline"].contains(reason)\n\t\tcase .dispatchDeadline: return ["deadline"].contains(reason)\n\t\tcase .sessionTerminal: return ["deadline", "cancelled", "offline", "certificate", "proxy", "connect", "unavailable", "protocol", "content_encoding"].contains(reason)\n\t\t}\n\t}\n}\n// END GENERATED NATIVE HTTP FAILURE STAGES\n\n',
         "",
     ),
@@ -909,7 +912,7 @@ class NativeHTTPStageReceiptTests(unittest.TestCase):
         # A separate diagnostic channel is ineffective if the native parent discards it.
         swift = (
             ROOT
-            / "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
+            / rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift")
         ).read_text(encoding="utf-8")
         active = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", swift)
         startup = re.search(
@@ -2409,7 +2412,7 @@ class NativeCommandGuardTests(unittest.TestCase):
 # missing/extra controls; no native clock/factory role is activated by these tests.
 NATIVE_FIXTURE_BUILD_CONTROLS = load(
     "native_http_fixture_builder_controls",
-    ROOT / "tools/test/macos_native_http_fixture_builder_controls.py",
+    ROOT / rel("tools.test", "macos_native_http_fixture_builder_controls.py"),
 )
 (
     NativeFixtureBuilderControls,
@@ -2421,7 +2424,7 @@ NATIVE_FIXTURE_BUILD_CONTROLS = load(
 # unchanged; these software controls confer no native execution qualification.
 NATIVE_CLIENT_ROOT_CONTROLS = load(
     "native_http_client_root_controls",
-    ROOT / "tools/test/macos_native_http_client_root_controls.py",
+    ROOT / rel("tools.test", "macos_native_http_client_root_controls.py"),
 )
 (
     NativeClientRootReplacementControls,
@@ -2433,7 +2436,7 @@ NATIVE_CLIENT_ROOT_CONTROLS = load(
 # execute the native TestCase or qualify Darwin samples, recipe or clock epoch.
 NATIVE_FIXTURE_CLOCK_CONTROLS = load(
     "macos_native_http_clock_contract_controls",
-    ROOT / "tools/test/macos_native_http_clock_contract_controls.py",
+    ROOT / rel("tools.test", "macos_native_http_clock_contract_controls.py"),
 )
 (
     NativeFixtureClockFrameContractControls,

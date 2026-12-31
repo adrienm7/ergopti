@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 
 const failures = [];

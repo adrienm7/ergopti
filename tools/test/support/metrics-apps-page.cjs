@@ -1,5 +1,5 @@
 /**
- * tools/test/support/metrics-apps-page.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Loaded Metrics Dashboard Page Fixture
  * DESCRIPTION:
@@ -9,12 +9,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui');
+const uiRoot = repoAbs('lab.ui');
 const { computedProperty, themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');

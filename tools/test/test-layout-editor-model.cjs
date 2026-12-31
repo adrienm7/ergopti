@@ -25,7 +25,7 @@ const repoPaths = require('#paths');
 const { shared } = require('../lib/paths.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const UI = shared('ui');
 const PAGE_SCRIPTS = [
 	'layer_editor/_generated/layer_data.js',
@@ -91,10 +91,7 @@ function loadEditor() {
 const { IO, M, Start, Zip, W, LayerModel, LayoutComposer, DATA, COMPOSER, STUB } = loadEditor();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const registry = (id) =>
-	fs.readFileSync(
-		path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', id, `${id}.keylayout`),
-		'utf8'
-	);
+	fs.readFileSync(repoPaths.abs('layouts.registry', id, `${id}.keylayout`), 'utf8');
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 const refuses = (fn, code) =>
@@ -273,7 +270,7 @@ test('a Kawalyzer « Clever Keys » file fills a magic table that saves and read
 	const F = vm.runInContext('LAYOUT_FORMATS', formats);
 	const read = F.fromKawalyzerRules(
 		fs.readFileSync(
-			path.join(ROOT, 'tools', 'test', 'fixtures', 'layout-formats', 'kawalyzer-clever-keys.json'),
+			repoPaths.abs('tools.test', 'fixtures', 'layout-formats', 'kawalyzer-clever-keys.json'),
 			'utf8'
 		)
 	);
@@ -452,7 +449,7 @@ test('the repository tool writes the payload « Install and use » sends', () =>
 			[
 				'--require',
 				guard,
-				path.join(ROOT, 'tools', 'layout-source.cjs'),
+				repoPaths.abs('tools', 'layout-source.cjs'),
 				'install-payload',
 				file,
 				'linux',

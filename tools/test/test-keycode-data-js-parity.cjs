@@ -30,9 +30,7 @@ const { spawnSync } = require('child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { characterKeyFingers } = require('../lib/layouts/character-key-fingers.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-
-const AZERTY_JSON = path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/keycodes/azerty.json');
+const AZERTY_JSON = repoPaths.abs('ergoptia.shared', 'layouts/data/keycodes/azerty.json');
 const GENERATED_JS = repoPaths.abs('lab.ui', 'metrics_typing/_generated/keycode_data.js');
 const STATE_JS = repoPaths.abs('lab.ui', 'metrics_typing/state.js');
 const INDEX_HTML = repoPaths.abs('lab.ui', 'metrics_typing/index.html');

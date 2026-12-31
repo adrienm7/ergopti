@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 // Files allowed to create frameless windows, per driver, with the reason.
 const FRAMELESS_BY_DESIGN = {

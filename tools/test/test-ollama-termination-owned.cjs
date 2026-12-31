@@ -30,12 +30,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PRODUCT = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const PRODUCT = repoAbs('ergoptia', 'src');
 const SCOPES = ['macos', 'linux', 'windows', 'common'];
 const EXTENSIONS = new Set(['.lua', '.sh', '.py', '.ahk', '.ps1', '.swift']);
 const SKIPPED_DIRECTORIES = new Set(['tests', 'node_modules', '.git']);

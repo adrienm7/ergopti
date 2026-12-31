@@ -17,11 +17,13 @@ import threading
 import unittest
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = (
-    ROOT
-    / "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift"
+
+ROOT = repo_root()
+SOURCE = ROOT / rel(
+    "ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift"
 )
 
 

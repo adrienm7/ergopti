@@ -5,7 +5,7 @@
  * MODULE: Structure Folder Bounds Ratchet (Rule B)
  * DESCRIPTION:
  * Holds the shape of the driver trees to the named ledger of folders admitted
- * when the structure plan was written (docs/design/structure-plan.md),
+ * when the structure plan was written ({docs}/design/structure-plan.md),
  * structure-folder-bounds-ledger.json: folders outside
  * the 2..20 entry bounds (40 in tests), per tree, and the top-level folders
  * (features, core, platform, today's layers) present on one or two drivers
@@ -22,7 +22,7 @@
  * one thing that must not happen is a new oversized or single-entry folder,
  * or a new folder on one driver only, making the plan longer while it waits.
  *
- * The measurement is tools/audit/structure/census.cjs, which reads the Git
+ * The measurement is {tools}/audit/structure/census.cjs, which reads the Git
  * index only. `--update-baseline` drops the entries of fixed folders and
  * refuses while any folder is new; with `--allow-rise`, under
  * ERGOPTI_STRUCTURE_PHASE=2 only, it records the new folders of a structure
@@ -32,6 +32,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -49,7 +50,7 @@ function offenders(census) {
 		// A one-entry folder whose counterpart on another driver is a real
 		// folder is not listed: the feature-first tree gives every feature the
 		// same sub-folders (engine/, adapters/, ui/, data/) on every driver, and
-		// Rule B's "same tree" wins over "no singleton" (docs/design/
+		// Rule B's "same tree" wins over "no singleton" ({docs}/design/
 		// structure-plan.md, decisions). The census still reports them.
 		if (f.violation !== 'oversized' && f.violation !== 'singleton') continue;
 		out[`${f.tree}.${f.tests ? 'tests' : 'code'}_${f.violation}`].push(`${f.tree}/${f.folder}`);
@@ -197,7 +198,9 @@ function main() {
 		console.error('\x1b[31m[ERROR] structure folder bounds (Rule B):\x1b[0m');
 		for (const f of failures) console.error('    - ' + f);
 		console.error(
-			'    See docs/design/structure-plan.md; `node tools/audit/structure/census.cjs` measures the tree.'
+			repoPath(
+				'    See {docs}/design/structure-plan.md; `node {tools}/audit/structure/census.cjs` measures the tree.'
+			)
 		);
 		process.exit(1);
 	}

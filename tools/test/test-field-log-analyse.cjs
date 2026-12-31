@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Field Log Analyser Tests
  * DESCRIPTION:
- * Runs the real tools/dev/field-report/field-log-analyse.py, the one analyser every field
+ * Runs the real {tools}/dev/field-report/field-log-analyse.py, the one analyzer every field
  * report collector (macOS, Linux, Windows) runs on its scrubbed day logs:
- * 1. every vector of tools/test/fixtures/field-log-analyse/vectors.json still
+ * 1. every vector of {tools.test}/fixtures/field-log-analyse/vectors.json still
  *    names a template its driver source writes, and the analyser reads the
  *    vector's line as the vector expects; each driver has vectors, and every
  *    measured-event pattern is exercised by one;
@@ -32,8 +32,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const ANALYSER = path.join(ROOT, 'tools/dev/field-report/field-log-analyse.py');
-const VECTORS = path.join(ROOT, 'tools/test/fixtures/field-log-analyse/vectors.json');
+const ANALYSER = repoPaths.abs('tools', 'dev/field-report/field-log-analyse.py');
+const VECTORS = repoPaths.abs('tools.test', 'fixtures/field-log-analyse/vectors.json');
 const DRIVERS = ['macos', 'linux', 'windows'];
 
 /** The first Python that runs on this host, or null. */
@@ -168,14 +168,14 @@ check('the lifecycle categories without a driver vector still read their lines',
 
 check('every budget is the value its declaration holds', () => {
 	const read = (relative) => readSpelled(path.join(ROOT, relative));
-	const toml = read('apps/ergoptia/src/common/core/timing/data/constants.toml');
+	const toml = read(repoPaths.expand('{ergoptia.shared}/core/timing/data/constants.toml'));
 	const logger = toml.slice(toml.indexOf('\n[logger]'));
 	const hotpath = Number(logger.match(/^hotpath_slow_ms = (\d+)/m)[1]);
 	assert.equal(described.budgets['hotpath:'], hotpath);
 	assert.equal(
 		described.budgets['main_thread.hold'],
 		Number(
-			read('apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua').match(
+			read(repoPaths.expand('{ergoptia.macos}/core/lifecycle/engine/main_thread_hold.lua')).match(
 				/^\s*COUNT_MS = (\d+)/m
 			)[1]
 		)
@@ -183,7 +183,7 @@ check('every budget is the value its declaration holds', () => {
 	assert.equal(
 		described.budgets['preferences.save'],
 		Number(
-			read('apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua').match(
+			read(repoPaths.expand('{ergoptia.macos}/settings/engine/preferences/preferences.lua')).match(
 				/^local SLOW_SAVE_REPORT_MS = (\d+)/m
 			)[1]
 		)
@@ -191,7 +191,7 @@ check('every budget is the value its declaration holds', () => {
 	assert.equal(
 		described.budgets['keystats.ingest'],
 		Number(
-			read('apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua').match(
+			read(repoPaths.expand('{ergoptia.macos}/metrics/engine/journal/ingest_trace.lua')).match(
 				/^M\.REPORT_THRESHOLD_MS = (\d+)/m
 			)[1]
 		)
@@ -209,7 +209,9 @@ check('every budget is the value its declaration holds', () => {
 		['llm.ttft', 'prediction_display_ms']
 	])
 		assert.equal(described.budgets[prefix], key(name), `${prefix} reads [budgets] ${name}`);
-	const windows = read('apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk');
+	const windows = read(
+		repoPaths.expand('{ergoptia.windows}/metrics/engine/perf/hotpath_profiler.ahk')
+	);
 	assert.equal(
 		described.segments['UIA.SelectionPoll'],
 		Number(windows.match(/"UIA\.SelectionPoll", (\d+(?:\.\d+)?)/)[1])
@@ -224,13 +226,13 @@ try {
 			fs.mkdirSync(path.dirname(path.join(repo, relative)), { recursive: true });
 			fs.writeFileSync(path.join(repo, relative), edit(readSpelled(path.join(ROOT, relative))));
 		};
-		copy('apps/ergoptia/src/common/core/timing/data/constants.toml');
-		copy('apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua');
-		copy('apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua', (text) =>
+		copy(repoPaths.expand('{ergoptia.shared}/core/timing/data/constants.toml'));
+		copy(repoPaths.expand('{ergoptia.macos}/core/lifecycle/engine/main_thread_hold.lua'));
+		copy(repoPaths.expand('{ergoptia.macos}/settings/engine/preferences/preferences.lua'), (text) =>
 			text.replace(/^local SLOW_SAVE_REPORT_MS = /m, 'local SAVE_REPORT_MS = ')
 		);
-		copy('apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua');
-		copy('apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk');
+		copy(repoPaths.expand('{ergoptia.macos}/metrics/engine/journal/ingest_trace.lua'));
+		copy(repoPaths.expand('{ergoptia.windows}/metrics/engine/perf/hotpath_profiler.ahk'));
 		const run = analyse(['--repo', repo, '--describe']);
 		assert.notEqual(run.status, 0, 'a moved declaration must fail the run');
 		assert.match(run.stderr, /preferences\.lua no longer declares the preferences\.save budget/);
@@ -394,12 +396,12 @@ check('the analyser is Python 3.8 syntax with the standard library only', () => 
 	assert.doesNotMatch(source, /removeprefix|removesuffix|tomllib|\bmatch \w+:\n/);
 });
 
-// The machine facts (tools/dev/field-report/field-report-facts.py): the 2026-11-15 macOS
+// The machine facts ({tools}/dev/field-report/field-report-facts.py): the 2026-11-15 macOS
 // report could not tell whether a release and a developer app ran at once,
 // nor which process spent the 785 ms of idle CPU no timer explained. A report
 // folder with the collectors' fact lines, step timings and field run results
 // must give env.json, the timeline and the analysis findings that say so.
-const FACTS = path.join(ROOT, 'tools/dev/field-report/field-report-facts.py');
+const FACTS = repoPaths.abs('tools', 'dev/field-report/field-report-facts.py');
 
 /** Writes a report folder holding fact lines, step timings and results. */
 function factsFolder() {

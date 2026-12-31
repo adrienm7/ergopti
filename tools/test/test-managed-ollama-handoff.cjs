@@ -522,7 +522,7 @@ const producerSteps = producerJob.steps.filter((step) =>
 assert.ok(producerSteps.length >= 4, 'the build job runs the clean build');
 assert.equal(producerSteps[0].uses, `./${repoPaths.rel('github')}/actions/build-managed-ollama`);
 const producerAction = YAML.parse(
-	readSpelled(path.resolve(__dirname, '../../.github/actions/build-managed-ollama/action.yml'))
+	readSpelled(repoPaths.abs('github', 'actions/build-managed-ollama/action.yml'))
 ).runs.steps;
 assert.ok(
 	![...producerSteps, ...producerAction].some(

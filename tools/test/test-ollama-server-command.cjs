@@ -2,6 +2,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -9,9 +10,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
-const SHARED_LUA_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const MACOS_ROOT = repoAbs('ergoptia.macos');
+const SHARED_LUA_ROOT = repoAbs('ergoptia.shared');
 const PORT = 45678;
 
 function toBashPath(filePath) {
@@ -28,17 +28,7 @@ function shellQuote(value) {
 /** The [adapters] proxy relay deadlines of the real timings registry, as a Lua table literal. */
 function luaTimings() {
 	const toml = fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'core',
-			'timing',
-			'data',
-			'constants.toml'
-		),
+		repoAbs('ergoptia.shared', 'core', 'timing', 'data', 'constants.toml'),
 		'utf8'
 	);
 	const section = toml.split(/^\[adapters\]$/m)[1].split(/^\[/m)[0];

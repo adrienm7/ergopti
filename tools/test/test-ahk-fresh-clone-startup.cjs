@@ -37,7 +37,7 @@ fs.mkdirSync(probe);
 
 /** Reports only passive evidence bound to this exact observer invocation. */
 function reportSourceObserverStages(args) {
-	if (!args.includes(path.join(root, 'tools/test/fixtures/observe_ahk_source_boot.ps1'))) return;
+	if (!args.includes(repoPaths.abs('tools.test', 'fixtures/observe_ahk_source_boot.ps1'))) return;
 	const stages = path.join(probe, 'observer-stages.json');
 	if (!fs.existsSync(stages)) return;
 	try {
@@ -103,9 +103,9 @@ try {
 		'-NoProfile',
 		'-NonInteractive',
 		'-File',
-		path.join(root, 'tools/test/fixtures/test_source_boot_ownership.ps1'),
+		repoPaths.abs('tools.test', 'fixtures/test_source_boot_ownership.ps1'),
 		'-Observer',
-		path.join(root, 'tools/test/fixtures/observe_ahk_source_boot.ps1'),
+		repoPaths.abs('tools.test', 'fixtures/observe_ahk_source_boot.ps1'),
 		'-Ahk',
 		interpreter,
 		'-Root',
@@ -150,7 +150,7 @@ try {
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(source, destination);
 	}
-	const windows = path.join(clone, 'apps/ergoptia/src/windows');
+	const windows = path.join(clone, repoPaths.expand('{ergoptia.windows}'));
 	const entry = path.join(windows, 'Ergoptia.ahk');
 	const forwarder = path.join(windows, '_generated/personal_shortcuts.ahk');
 	const personal = path.join(probe, 'config/autohotkey/personal_shortcuts.ahk');
@@ -171,7 +171,7 @@ try {
 			'-NoProfile',
 			'-NonInteractive',
 			'-File',
-			path.join(root, 'tools/test/fixtures/observe_ahk_source_boot.ps1'),
+			repoPaths.abs('tools.test', 'fixtures/observe_ahk_source_boot.ps1'),
 			'-Entry',
 			entry,
 			'-Ahk',

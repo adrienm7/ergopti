@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: format_toml CLI — Behavioral / Importability Guard
  * DESCRIPTION:
- * tools/format_toml.py is a load-bearing dev tool: the pre-commit hook and the
+ * {tools}/format_toml.py is a load-bearing dev tool: the pre-commit hook and the
  * "Validate · hotstrings" CI job shell out to it, and any silent breakage (an
  * import error from the tools.lib.paths SSOT, a mangled CLI contract) surfaces
  * only when a contributor tries to commit. Nothing in the JS validation layer
@@ -44,8 +44,8 @@ const { isDeepStrictEqual } = require('util');
 const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(ROOT, 'tools', 'format_toml.py');
+const ROOT = repoPaths.REPO_ROOT;
+const SCRIPT = repoPaths.abs('tools', 'format_toml.py');
 
 // python3 first (ubuntu CI), python second (Windows dev — its Store python3 shim
 // exits non-zero on --version and is skipped by the status check below).
@@ -366,7 +366,7 @@ try {
 	};
 	walk(catalogue);
 	walk(languages);
-	const registry = path.join(ROOT, 'packages/layout/layouts/catalog/common');
+	const registry = repoPaths.abs('layouts.registry');
 	for (const layout of fs.readdirSync(registry, { withFileTypes: true })) {
 		const folder = path.join(registry, layout.name, 'hotstrings');
 		if (!layout.isDirectory() || !fs.existsSync(folder)) continue;

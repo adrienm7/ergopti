@@ -3,6 +3,7 @@
 /** Portable resolver and recorded browser controls; these do not qualify a real site or browser. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const { PATH_READERS } = require('../lib/planted-paths.cjs');
 const path = require('node:path');
@@ -689,7 +690,7 @@ async function run() {
 		assert.deepEqual(options, { serviceWorkers: 'block', viewport: { width: 1440, height: 900 } });
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
 		const styles = fs.readFileSync(
-			path.join(sourceRoot, 'apps/site/src/web/lib/design/components.css'),
+			path.join(sourceRoot, repoPath('{site.lib}/design/components.css')),
 			'utf8'
 		);
 		// The menu of a narrow window: its links are behind a button there.
@@ -705,7 +706,7 @@ async function run() {
 		const sourceFile = path.join(__dirname, '../browser/site-artifact-smoke.playwright.cjs');
 		const source = fs.readFileSync(sourceFile, 'utf8');
 		const sourceRoot = path.resolve(path.dirname(sourceFile), '../../..');
-		const html = fs.readFileSync(path.join(sourceRoot, 'apps/site/src/web/app.html'), 'utf8');
+		const html = fs.readFileSync(path.join(sourceRoot, repoPath('{site.app_html}')), 'utf8');
 		const { startTags } = require('../lib/html-scan.cjs');
 		const authored = [];
 		for (const element of startTags(html, ['link', 'script'])) {

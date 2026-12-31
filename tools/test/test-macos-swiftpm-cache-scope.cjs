@@ -24,14 +24,14 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WORKFLOWS = path.join(ROOT, '.github', 'workflows');
+const WORKFLOWS = repoAbs('github.workflows');
 const GUARD =
 	"steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native'";
 const KEY = '${{ steps.swiftpm-xctest-key.outputs.key }}';
@@ -104,7 +104,7 @@ const naming = YAML.parse(texts['ci-macos.yml']).jobs['e2e-hs'].steps.find(
 );
 assert.ok(naming, 'the cache key has one naming step');
 for (const input of [
-	'git ls-files -s apps/ergoptia/src/macos/launcher .github/ci',
+	repoPath('git ls-files -s {ergoptia.macos}/launcher {github}/ci'),
 	'"$ImageOS" "$ImageVersion"',
 	'swift --version',
 	'"$ERGOPTI_DEV_RELEASE_RELEASE"'
@@ -139,7 +139,9 @@ for (const [what, changed] of [
 			/^  package-macos:\n([\s\S]*?)^    steps:\n/m,
 			(block) =>
 				block +
-				'      - uses: actions/cache@v4\n        with:\n          path: apps/ergoptia/src/macos/launcher/.build\n          key: swift-build\n'
+				repoPath(
+					'      - uses: actions/cache@v4\n        with:\n          path: {ergoptia.macos}/launcher/.build\n          key: swift-build\n'
+				)
 		)
 	]
 ]) {

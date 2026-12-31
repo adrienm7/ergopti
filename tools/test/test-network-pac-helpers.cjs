@@ -1,12 +1,12 @@
 // Independent standard PAC vectors; expected results are handwritten.
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/src/common/core/network/data/pac_helpers.js'),
+	repoAbs('ergoptia.shared', 'core/network/data/pac_helpers.js'),
 	'utf8'
 );
 const clock = Date.parse('2026-01-02T23:30:15Z');

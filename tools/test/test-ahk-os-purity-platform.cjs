@@ -17,16 +17,15 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const Rules = require('../audit/structure/rules.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-
 function ratchetSource() {
-	const tracked = execFileSync('git', ['ls-files', 'apps/ergoptia/src/windows/tests'], {
+	const tracked = execFileSync('git', ['ls-files', repoPath('{ergoptia.windows}/tests')], {
 		maxBuffer: 64 * 1024 * 1024,
 		cwd: ROOT,
 		encoding: 'utf8'

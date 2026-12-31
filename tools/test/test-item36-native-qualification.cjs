@@ -1,6 +1,8 @@
 // tools/test/test-item36-native-qualification.cjs
 'use strict';
 
+const { expand: repoPath } = require('#paths');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -30,7 +32,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 	// The oracle is the unchanged independent existing Swift test definitions,
 	// with fixed class/census boundaries, never the new reader's method table.
 	const definitions = classes.map((suite, index) => {
-		const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
+		const relative = `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
 		const bytes = fs.readFileSync(path.join(repository, relative));
 		const methods = [...bytes.toString('utf8').matchAll(/\bfunc (test\w+)\(/g)].map(
 			(match) => match[1]
@@ -181,8 +183,12 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 		],
 		[
 			'late-dependencies',
-			'          npm ci --ignore-scripts\n          node tools/test/test-macos-native-selectors.cjs\n',
-			'          node tools/test/test-macos-native-selectors.cjs\n          npm ci --ignore-scripts\n'
+			repoPath(
+				'          npm ci --ignore-scripts\n          node {tools.test}/test-macos-native-selectors.cjs\n'
+			),
+			repoPath(
+				'          node {tools.test}/test-macos-native-selectors.cjs\n          npm ci --ignore-scripts\n'
+			)
 		],
 		['wrong-filter', ITEM36_FILTER, "--filter 'HomebrewArchiveAcceptanceTests'"],
 		['foreign-job', '  e2e-hs:\n', '  unrelated-native:\n'],
@@ -235,7 +241,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 			fs.writeFileSync(file, bytes);
 		}
 		git(['init', '--quiet']);
-		git(['add', '--', 'apps/ergoptia/src/macos/launcher']);
+		git(['add', '--', repoPath('{ergoptia.macos}/launcher')]);
 		git([
 			'-c',
 			'user.name=Item36 control',
@@ -265,7 +271,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 		check('same-original-source-restored', () =>
 			assert.deepEqual(reader.sourceReceipt(temporary, candidate), before)
 		);
-		const launcher = 'apps/ergoptia/src/macos/launcher';
+		const launcher = repoPath('{ergoptia.macos}/launcher');
 		for (const [label, relative, ignored] of [
 			['untracked-Swift-source-refused', `${launcher}/Sources/ErgoptiPlus/Unbound.swift`, false],
 			['ignored-Swift-source-refused', `${launcher}/Sources/ErgoptiPlus/Ignored.swift`, true],
@@ -296,7 +302,7 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 			});
 		check('ignored-interpreter-and-external-cache-permitted', () => {
 			const caches = [
-				'tools/diagnostics/__pycache__/owned.cpython-313.pyc',
+				repoPath('{tools}/diagnostics/__pycache__/owned.cpython-313.pyc'),
 				'runner-temp/swift-launcher-ci/cache.o'
 			];
 			for (const relative of caches) {

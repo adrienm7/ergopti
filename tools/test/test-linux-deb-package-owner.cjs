@@ -11,7 +11,7 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: ROOT, abs: repoAbs, expand: repoPath } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -51,7 +51,7 @@ function archiveRows(archive, env) {
 		});
 }
 
-const packager = path.join(ROOT, 'tools/build/linux/build-linux-deb.sh');
+const packager = path.join(ROOT, repoPath('{tools.build}/linux/build-linux-deb.sh'));
 
 try {
 	assert.equal(process.platform, 'linux', 'native DEB attributes require Linux');

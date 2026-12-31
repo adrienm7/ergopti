@@ -4,6 +4,7 @@
 /** Pins the parallel runner's reading of results: a wrong mapping would mark the wrong test green. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { abs: repoAbs } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { testPath } = require('../lib/drivers/driver-tests.cjs');
@@ -181,7 +182,7 @@ withTests(
 
 // The gate on the real suite: every session fixture is reached, and each test
 // file that failed among neighbours on 2026-11-01 stays exclusive.
-const TESTS_DIR = path.resolve(__dirname, '../../apps/ergoptia/src/windows/tests');
+const TESTS_DIR = repoAbs('ergoptia.windows', 'tests');
 assert.deepEqual(unreachedSessionFixtures(TESTS_DIR), []);
 const fixtures = readFixtures(TESTS_DIR);
 for (const file of [

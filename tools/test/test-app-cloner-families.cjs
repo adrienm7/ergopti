@@ -15,11 +15,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const plus = path.resolve(__dirname, '../../apps/ergoptia/src');
+const plus = repoAbs('ergoptia', 'src');
 const catalogue = JSON.parse(
 	fs.readFileSync(path.join(plus, 'common/apps/data/app_cloner/families.json'), 'utf8')
 );

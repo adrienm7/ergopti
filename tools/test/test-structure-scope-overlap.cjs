@@ -17,11 +17,12 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'tools/lint/zz_probe.js';
-const line = (folder) => `\tjoin(REPO_ROOT, 'apps/ergoptia/src/macos/${folder}'),`;
+const FILE = repoPath('{tools.lint}/zz_probe.js');
+const line = (folder) => `\tjoin(REPO_ROOT, '${repoPath('{ergoptia.macos}')}/${folder}'),`;
 
 function run() {
 	const text = ['const roots = [', line('adapters'), line('ui'), line('platform'), '];', ''].join(

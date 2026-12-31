@@ -7,8 +7,8 @@
  * Every script a git hook invokes must exist at the path the hook names.
  *
  * ROOT CAUSE ENCODED:
- * `.husky/pre-commit` called `python tools/dev/format_toml.py` to sort staged
- * hotstring TOMLs. The script had moved to `tools/format_toml.py`, and the hook
+ * `.husky/pre-commit` called `python {tools}/dev/format_toml.py` to sort staged
+ * hotstring TOMLs. The script had moved to `{tools}/format_toml.py`, and the hook
  * kept the old path. Nothing noticed, because the hook only reaches that line
  * when a commit actually stages a file matching
  * `common/hotstrings/data/catalogue/*.toml` — so the breakage sat dormant until the
@@ -31,7 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const HUSKY = path.join(ROOT, '.husky');
 
 // An interpreter followed by a repo-relative script path.

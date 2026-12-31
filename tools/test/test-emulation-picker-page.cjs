@@ -28,7 +28,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const Dom = require('./support/listbox-page-dom.cjs');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common');
+const shared = repoPaths.abs('ergoptia.shared');
 const page = path.join(shared, 'ui/emulation_picker');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');

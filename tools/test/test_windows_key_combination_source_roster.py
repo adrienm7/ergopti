@@ -1,4 +1,4 @@
-"""tools/test/test_windows_key_combination_source_roster.py
+"""{tools.test}/test_windows_key_combination_source_roster.py
 
 Independently receive source provenance and exercise malformed/stale refusals.
 This command reads Git/disk and writes only an explicitly supplied receipt.
@@ -18,37 +18,40 @@ import sys
 import tempfile
 import types
 
-OLD = "1fc4c2cbb10206f8f226d7f76a3033ea585d417e170b493dbb9f9d140dc715e0"
-HELPER = "8ffa9ac99ad4f3e1ad0424186f08b73509c997bc157163dc42084057b62186ee"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+OLD = "a5a51687493d2102edf5f534bf71a9e74e9aa8a576951b63dd9d76cd20306dae"
+HELPER = "825b8b9b88e89201c79d10c2c6063700d2747a22ee3c7104068f82c6e03df436"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
-W = "apps/ergoptia/src/windows/"
-S = "apps/ergoptia/src/common/"
+W = f"{rel('ergoptia.windows')}/"
+S = f"{rel('ergoptia.shared')}/"
 PAC = sorted(
     W + "vendor/ergopti_network_pac" + suffix for suffix in (".exe", ".json", ".LICENSE.txt")
 )
 ENROLLMENT = {
-    "tools/ci/windows/run-windows-key-combination-cohorts.cjs",
-    "tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py",
-    "tools/test/test-windows-key-combination-cohorts.cjs",
-    "tools/test/test_windows_key_combination_source_roster.py",
-    "tools/test/validate-ahk-suite-manifest.cjs",
-    "tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
-    "tools/test/portable-control-inputs.json",
+    rel("tools.ci", "windows/run-windows-key-combination-cohorts.cjs"),
+    rel("tools.ci", "windows/prepare_windows_key_combination_cohort_inputs.py"),
+    rel("tools.test", "test-windows-key-combination-cohorts.cjs"),
+    rel("tools.test", "test_windows_key_combination_source_roster.py"),
+    rel("tools.test", "validate-ahk-suite-manifest.cjs"),
+    rel("tools.ci", "windows/windows-key-combination-cohort-original-inputs.json"),
+    rel("tools.test", "portable-control-inputs.json"),
 }
 BUILDS = {
-    ".github/workflows/ci-windows.yml",
+    rel("github.workflows", "ci-windows.yml"),
     ".node-version",
     "package.json",
     "package-lock.json",
-    "tools/build/release/build_static_bundle.py",
-    "tools/build/windows/windows_bundle_manifest.json",
-    "tools/build/generators/build-features-manifest.js",
-    "tools/lib/paths.cjs",
-    "tools/lib/features/configuration-scopes.cjs",
-    "tools/build/windows/build_windows_nav_owner.ps1",
-    "tools/build/windows/build_windows_network_pac.ps1",
-    "tools/build/release/prepare_network_pac_sources.py",
+    rel("tools.build", "release/build_static_bundle.py"),
+    rel("tools.build", "windows/windows_bundle_manifest.json"),
+    rel("tools.build", "generators/build-features-manifest.js"),
+    rel("tools.lib", "paths.cjs"),
+    rel("tools.lib", "features/configuration-scopes.cjs"),
+    rel("tools.build", "windows/build_windows_nav_owner.ps1"),
+    rel("tools.build", "windows/build_windows_network_pac.ps1"),
+    rel("tools.build", "release/prepare_network_pac_sources.py"),
     S + "core/network/data/linux_native_runtime.json",
     S + "core/network/data/pac_helpers.js",
 }
@@ -389,7 +392,10 @@ def preparer_controls(root, commit, legacy, source, expected_sha, private_parent
         dangling.symlink_to(temp / "absent")
         refused("dangling output symlink", lambda: invoke(args(dangling)))
         refused("unsafe source traversal", lambda: model.disk_image(temp, "../escape"))
-        real_name = "packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk"
+        real_name = rel(
+            "keyboard.package",
+            "tests/windows/unit/engine/key_combinations/test_key_combinations.ahk",
+        )
         real_image = git(root, "show", commit + ":" + real_name)
         changed = temp / "changed-source"
         changed.write_bytes(real_image + b"; private altered source\n")
@@ -442,7 +448,10 @@ def receive(
     require(receipt["generated_inputs_sha256"] == sha(current_bytes), "Wrong generated input bytes")
     rows = tree(root, commit)
     manifest_blob = git(
-        root, "cat-file", "blob", rows["tools/build/windows/windows_bundle_manifest.json"][2]
+        root,
+        "cat-file",
+        "blob",
+        rows[rel("tools.build", "windows/windows_bundle_manifest.json")][2],
     )
     require(
         (generated / "committed-windows-bundle-manifest.json").read_bytes() == manifest_blob,

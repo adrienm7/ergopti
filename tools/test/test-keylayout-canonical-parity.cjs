@@ -28,18 +28,10 @@ const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
-const GENERATION = path.join(
-	ROOT,
-	'packages',
-	'layout',
-	'generator',
-	'src',
-	'linux',
-	'xkb_generation'
-);
-const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const ROOT = repoPaths.REPO_ROOT;
+const SHARED = repoPaths.abs('ergoptia.shared');
+const GENERATION = repoPaths.abs('ergopti.linux.xkb_generation');
+const REGISTRY = repoPaths.abs('layouts.registry');
 const KEYCODES = path.join(SHARED, 'layouts', 'data', 'mac_keycodes.json');
 
 const LUA_DUMP = path.join(__dirname, 'fixtures', 'keylayout-canonical-dump.lua');

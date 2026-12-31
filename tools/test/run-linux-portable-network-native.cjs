@@ -13,10 +13,9 @@
 
 'use strict';
 
-const path = require('node:path');
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
 const WITNESSES = [
 	'PASS actual staged AppDir network runtime: 7 native groups; real AppImage/Flatpak delivery unqualified.',
 	'Actual PPID census controls: 2 passed; 0 skipped; native-7 credit unchanged.'
@@ -37,7 +36,7 @@ function run({
 	}
 	const result = spawn(
 		process.execPath,
-		[path.join(ROOT, 'tools/test/test-linux-portable-network-runtime.cjs'), '--native'],
+		[repoAbs('tools.test', 'test-linux-portable-network-runtime.cjs'), '--native'],
 		{ cwd: ROOT, env: process.env, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }
 	);
 	const stdout = String(result.stdout || '');

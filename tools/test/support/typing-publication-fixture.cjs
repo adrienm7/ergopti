@@ -1,5 +1,5 @@
 /**
- * tools/test/support/typing-publication-fixture.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Typing Publication Producer Fixture
  * DESCRIPTION:
@@ -9,10 +9,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const root = path.resolve(__dirname, '../../../apps/ergoptia/src');
+const root = repoAbs('ergoptia', 'src');
 
 function actualLuaPublications(empty = false, applicationName) {
 	const lua = spawnSync('lua', ['-'], {

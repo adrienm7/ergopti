@@ -17,7 +17,7 @@
  * These defects surfaced only after every functional CI job had passed.
  *
  * The pipeline now spans ci.yml and one reusable workflow per OS. Each step is
- * looked up through tools/test/ci-pipeline.cjs and must exist exactly once, in
+ * looked up through {tools.test}/ci-pipeline.cjs and must exist exactly once, in
  * the package job of the OS box that builds that artifact, so a moved or
  * duplicated release step fails here instead of silently escaping the check.
  * The Windows exe job must also wait for test-ahk and never run its suites or
@@ -149,7 +149,7 @@ for (const token of ['run_all.ahk', 'run_e2e.ahk', 'MpPreference']) {
 // job still runs every step and ships `__BUNDLE_VERSION__` placeholders, which
 // the updater reads as a dev build, or an unsigned or unsmoked exe. That no
 // step of the job can be skipped is pinned pipeline-wide by
-// tools/test/test-ci-pipeline-wiring.cjs.
+// {tools.test}/test-ci-pipeline-wiring.cjs.
 const WINDOWS_ORDER = [
 	`Build static asset bundle`,
 	'Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL',

@@ -36,12 +36,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LIFECYCLE = path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/tooltip/lifecycle.js');
-const AHK_RENDERER = path.join(ROOT, 'apps/ergoptia/src/windows/core/ui/ui/tooltip/helpers.ahk');
+const LIFECYCLE = repoAbs('ergoptia.shared', 'core/ui/data/tooltip/lifecycle.js');
+const AHK_RENDERER = repoAbs('ergoptia.windows', 'core/ui/ui/tooltip/helpers.ahk');
 
 const errors = [];
 

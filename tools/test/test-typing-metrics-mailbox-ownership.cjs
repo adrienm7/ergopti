@@ -1,5 +1,5 @@
 /**
- * tools/test/test-typing-metrics-mailbox-ownership.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Typing Metrics Mailbox Ownership
  * DESCRIPTION:
@@ -9,13 +9,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { spawnSync } = require('node:child_process');
-const root = path.resolve(__dirname, '../../apps/ergoptia/src');
+const root = repoAbs('ergoptia', 'src');
 let passed = 0;
 let failed = 0;
 

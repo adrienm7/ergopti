@@ -5,7 +5,7 @@
  * MODULE: Screen Reader Phrase Matching
  * DESCRIPTION:
  * Judges what a real screen reader said (NVDA, VoiceOver or Orca, driven by
- * Guidepup in tools/test/screen-reader/run.cjs) against what the page's
+ * Guidepup in {tools.test}/screen-reader/run.cjs) against what the page's
  * accessibility tree says it should hear: each heading with its level, each
  * landmark with its name, each focused control with its name, role and state,
  * and each live region's new text. Pure, so test-screen-reader-phrases.cjs

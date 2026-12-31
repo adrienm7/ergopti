@@ -27,7 +27,7 @@ const {
 	OWNED_ELSEWHERE
 } = require('../codegen/network/codegen-proxy-precedence.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 generate(ROOT, { check: true });
 
 const policy = JSON.parse(fs.readFileSync(path.join(ROOT, SOURCE), 'utf8'));

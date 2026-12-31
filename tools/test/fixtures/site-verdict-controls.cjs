@@ -429,7 +429,7 @@ async function run(owner = subject, artifact = require('../../ci/release/site-ar
 		[
 			'foreign CI workflow',
 			(v) => {
-				v.model.workflow.path = '.github/workflows/other.yml';
+				v.model.workflow.path = repoPaths.expand('{github.workflows}/other.yml');
 			},
 			/not canonical CI/
 		],

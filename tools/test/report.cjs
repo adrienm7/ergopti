@@ -23,12 +23,13 @@
  * final line) group thousands; the JSON keeps plain numbers for tools.
  *
  * USAGE:
- *   node tools/test/report.cjs --name <label> [--json out.json] -- <cmd> [args…]
+ *   node <this file> --name <label> [--json out.json] -- <cmd> [args…]
  * ==============================================================================
  */
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const { StringDecoder } = require('node:string_decoder');
@@ -414,7 +415,9 @@ function main() {
 	const opts = parseArgs(process.argv.slice(2));
 	if (opts.cmd.length === 0) {
 		process.stderr.write(
-			'Usage: node tools/test/report.cjs --name <label> [--json out.json] -- <cmd> [args…]\n'
+			repoPath(
+				'Usage: node {tools.test}/report.cjs --name <label> [--json out.json] -- <cmd> [args…]\n'
+			)
 		);
 		process.exitCode = 2;
 		return;

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Every feature of common/settings/data/features/manifest.toml declares, per OS it
  * is available on, what it needs outside its driver. This gate derives the same
- * lists from the drivers (tools/lib/features/feature-requirements.cjs) and fails, per
+ * lists from the drivers ({tools.lib}/features/feature-requirements.cjs) and fails, per
  * OS, in both directions: a feature that reaches a requirement without
  * declaring it, and a declared requirement nothing reaches. It also fails when
  * {ergoptia.docs}/design/feature-requirements.md is not the generated table.
@@ -101,7 +101,9 @@ check('{ergoptia.docs}/design/feature-requirements.md is the generated table', (
 	assert.equal(
 		current,
 		Requirements.renderTable(sources),
-		'stale table: run node tools/codegen/settings/codegen-feature-requirements.cjs'
+		repoPaths.expand(
+			'stale table: run node {tools.codegen}/settings/codegen-feature-requirements.cjs'
+		)
 	);
 });
 

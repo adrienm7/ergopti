@@ -6,6 +6,7 @@
 param([string]$Mode, [string]$Launcher, [string]$Scratch, [string]$Case)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../../lib/RepoPaths.psm1')
 
 function Write-ControlReceipt([string]$Path, $Value) {
 	[IO.File]::WriteAllText($Path, ($Value | ConvertTo-Json -Depth 8), [Text.UTF8Encoding]::new($false))
@@ -90,17 +91,16 @@ if ($Mode -ne 'entry' -and $Mode -ne 'host-entry') { throw 'An entry control mod
 $nativeWindows = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 if (($Mode -eq 'entry') -ne $nativeWindows) { throw 'Entry mode must match the real operating system.' }
 $fixture = Join-Path $Scratch ('clone space ' + [char]0xe9)
-$developer = Join-Path $fixture 'tools\dev\run-app'
+$developer = Join-Path $fixture (Get-RepoRel -Id 'tools' -Child 'dev/run-app')
 # The clone holds the shared identifiers where the checkout does; their folder
 # comes from their own path, so it follows wherever the shared tree keeps them.
-$identifiersRelative = 'apps\ergoptia\src\common\core\text\data\identifiers.json'
+$identifiersRelative = (Get-RepoRel -Id 'ergoptia.shared' -Child 'core/text/data/identifiers.json')
 $cloneIdentifiers = Join-Path $fixture $identifiersRelative
 [void][IO.Directory]::CreateDirectory($developer)
 [void][IO.Directory]::CreateDirectory((Split-Path $cloneIdentifiers))
 $checkout = [IO.Path]::GetFullPath((Join-Path (Split-Path (Split-Path (Split-Path $Launcher))) '..'))
 $identifiersPath = Join-Path $checkout $identifiersRelative
 # The launcher reads its folders through the shared module and the manifest.
-Import-Module (Join-Path $PSScriptRoot '../../lib/RepoPaths.psm1') -Force
 $readers = @(
 	(Join-Path 'manifest' 'paths.json')
 	(Join-Path 'manifest' 'products.json')
@@ -113,7 +113,7 @@ foreach ($reader in $readers) {
 }
 [IO.File]::Copy($identifiersPath, $cloneIdentifiers, $false)
 $identifiers = [IO.File]::ReadAllText($cloneIdentifiers) | ConvertFrom-Json
-$driver = Join-Path $fixture 'apps\ergoptia\src\windows'
+$driver = Join-Path $fixture (Get-RepoRel -Id 'ergoptia.windows')
 [void][IO.Directory]::CreateDirectory($driver)
 $entry = Join-Path $driver $identifiers.app.ahk
 [IO.File]::WriteAllText($entry, 'inert private driver fixture')

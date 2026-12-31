@@ -46,14 +46,14 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO_ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
-const REPO_ROOT = path.resolve(__dirname, '../..');
-const WINDOWS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS_DIR = repoAbs('ergoptia.windows');
 
 // A WebView2 controller being closed. Keep its complete property path so
 // Host.controller cannot borrow releases from an unrelated local Controller.

@@ -23,11 +23,10 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const CORPUS = appPath('common', 'tests', 'corpus', 'desktop_navigation', 'vectors.json');
 
 const errors = [];

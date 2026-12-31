@@ -5,7 +5,7 @@
  * ==============================================================================
  * MODULE: Field Log Scrubber Tests
  * DESCRIPTION:
- * A field report is pushed to a public repository, so tools/dev/field-report/field-log-scrub.py
+ * A field report is pushed to a public repository, so {tools}/dev/field-report/field-log-scrub.py
  * must remove the user's typed text from every driver's log. The lines below are
  * built from the log templates of the driver sources, read here: a template that
  * changes fails this gate, because the scrubber matches its spelling. No line comes
@@ -18,6 +18,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -25,11 +26,10 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
-const BUNDLED = path.join(ROOT, 'apps/ergoptia/src/common/hotstrings/data/catalogue');
-const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
-const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
+const SCRUB = repoAbs('tools', 'dev/field-report/field-log-scrub.py');
+const BUNDLED = repoAbs('ergoptia.hotstrings_catalogue');
+const WINDOWS = repoAbs('ergoptia.windows');
+const LINUX = repoAbs('ergoptia.linux');
 const CANARY = 'TYPEDCANARY';
 const STAMP = '2026-10-30 10:00:00:000';
 
@@ -290,7 +290,7 @@ check('a log with CRLF and a BOM is scrubbed and stored as LF', () => {
 
 check('the collectors copy logs through the scrubber only', () => {
 	const windows = fs.readFileSync(
-		path.join(ROOT, 'tools/dev/field-report/collect-windows-field-report.ps1'),
+		repoAbs('tools', 'dev/field-report/collect-windows-field-report.ps1'),
 		'utf8'
 	);
 	assert.doesNotMatch(windows, /Copy-Item -LiteralPath \$Source/, 'a raw copy of a log');
@@ -303,7 +303,7 @@ check('the collectors copy logs through the scrubber only', () => {
 		'the updated collector keeps the folder'
 	);
 	const linux = fs.readFileSync(
-		path.join(ROOT, 'tools/dev/field-report/collect-linux-field-report.sh'),
+		repoAbs('tools', 'dev/field-report/collect-linux-field-report.sh'),
 		'utf8'
 	);
 	assert.doesNotMatch(linux, /\bcp "\$\{f\}"/, 'a raw copy of a log');

@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { kbdDll } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -29,12 +30,12 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
 const Composer = Source.composer;
-const registry = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const registry = path.join(REPO_ROOT, repoPath('{layouts.registry}'));
 const corpus = shared('tests', 'corpus', 'layouts', 'source');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const registryXml = (id) => read(path.join(registry, id, `${id}.keylayout`));
 const clone = (value) => JSON.parse(JSON.stringify(value));
-// The ISO -> ANSI rule of packages/layout/generator/src/macos/keylayout_generation/keylayout_ansi_creation.py.
+// The ISO -> ANSI rule of {generator}/src/macos/keylayout_generation/keylayout_ansi_creation.py.
 const ERGOPTI_ANSI_SWAPS = [['Backslash', 'BracketRight']];
 const PAIRS = [
 	['ergopti', 'ergopti_ansi'],
@@ -700,9 +701,13 @@ const golden = read(path.join(corpus, 'source.keylayout'));
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-source-compiler-'));
 	try {
 		const cli = (...args) =>
-			spawnSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'layout-source.cjs'), ...args], {
-				encoding: 'utf8'
-			});
+			spawnSync(
+				process.execPath,
+				[path.join(REPO_ROOT, repoPath('{tools}'), 'layout-source.cjs'), ...args],
+				{
+					encoding: 'utf8'
+				}
+			);
 		const toml = path.join(temporary, 'ergopti.toml');
 		const input = path.join(registry, 'ergopti', 'ergopti.keylayout');
 		assert.equal(cli('import-structured', 'ergopti', 'iso', input, toml).status, 0);

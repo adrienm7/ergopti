@@ -5,7 +5,7 @@
  * MODULE: Relay Hop SOCKS Method Negotiation Test
  * DESCRIPTION:
  * Builds the real ergopti_relay_hop.cs and replays RFC 1928 method negotiation
- * against it (tools/test/fixtures/relay-hop-socks-methods.ps1): the hop offers
+ * against it ({tools.test}/fixtures/relay-hop-socks-methods.ps1): the hop offers
  * "no authentication", plus the RFC 1929 username method only when it holds
  * credentials, and goes on only with a method it offered. A proxy that picks
  * the username method of a hop without credentials, an unoffered method or

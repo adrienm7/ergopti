@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Managed PyObjC Pins And Installer
  * DESCRIPTION:
- * Pins apps/ergoptia/src/macos/ai/engine/managed-pyobjc.json, the wheels
+ * Pins {ergoptia.macos}/ai/engine/managed-pyobjc.json, the wheels
  * the App Cloner helpers need in the app's managed Python, and runs
  * ensure-managed-pyobjc.sh against fake bootstrap, download and uv ports: the
  * wheels are fetched with their pinned digest and size, installed offline and
@@ -22,6 +22,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -32,14 +33,10 @@ const { spawnSync } = require('node:child_process');
 const { folderName } = require('./lib/app-dirs.cjs');
 const APP_FOLDER = folderName('macos');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LLM = path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine');
+const LLM = repoAbs('ergoptia.macos', 'ai/engine');
 const MANIFEST = path.join(LLM, 'managed-pyobjc.json');
 const SCRIPT = path.join(LLM, 'ensure-managed-pyobjc.sh');
-const LOCATOR = path.join(
-	ROOT,
-	'apps/ergoptia/src/common/core/lifecycle/engine/core/managed_python_locator.lua'
-);
+const LOCATOR = repoAbs('ergoptia.shared', 'core/lifecycle/engine/core/managed_python_locator.lua');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The managed PyObjC installer is a macOS shell tool; not run on Windows.');

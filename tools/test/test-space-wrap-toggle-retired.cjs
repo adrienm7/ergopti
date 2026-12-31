@@ -27,7 +27,7 @@
  * gate while checking nothing.
  *
  * USAGE:
- *   node tools/test/test-space-wrap-toggle-retired.cjs [repository root]
+ *   node <this file> [repository root]
  * ==============================================================================
  */
 
@@ -41,7 +41,7 @@ const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const ROOT = path.resolve(process.argv[2] || require('#paths').REPO_ROOT);
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const MIGRATIONS = appPath('common', 'settings', 'data', 'config_schema', 'migrations.toml');
 

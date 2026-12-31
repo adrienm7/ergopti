@@ -36,16 +36,16 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const revArg = process.argv.indexOf('--rev');
 const REV = revArg > 0 ? process.argv[revArg + 1] : null;
 const VERBOSE = process.argv.includes('--verbose');
-const WINDOWS_REL = 'apps/ergoptia/src/windows';
+const WINDOWS_REL = repoPath('{ergoptia.windows}');
 
 // Floors: the mirror must keep evaluating at least this many assertions, and
 // the incident's own census must stay among them.

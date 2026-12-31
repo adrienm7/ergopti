@@ -8,9 +8,9 @@
  * 4.1.2; maintainer request of 2026-11-19: « everything must be navigable by
  * keyboard, on the site and in the WebView UI »). This module holds the page
  * functions that record and describe a page's interactive elements and the
- * pure judgement of what they report, so tools/test/test-keyboard-operability.cjs
+ * pure judgment of what they report, so {tools.test}/test-keyboard-operability.cjs
  * proves without a browser that each failure is caught, and the browser gates
- * (tools/test/browser/keyboard-operability.playwright.cjs for the site and
+ * ({tools.test}/browser/keyboard-operability.playwright.cjs for the site and
  * the Studio frames, app-windows-accessibility.playwright.cjs for the app's
  * WebView windows) feed it real pages.
  *

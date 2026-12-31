@@ -12,11 +12,11 @@
  *
  * FEATURES & RATIONALE:
  * 1. Old Spellings: the old names are every former folder name of
- *    products.json app.former (tools/lib/product/products.cjs formerFolders), so the
+ *    products.json app.former ({tools.lib}/product/products.cjs formerFolders), so the
  *    gate follows a rename with no list of its own.
  * 2. Owners Only: the TOML, its generated files, the migration modules, their
  *    tests and vectors, the TODO item and the TODO-tests checks
- *    may name the old folders; history (docs/audits) and the plans, which quote
+ *    may name the old folders; history ({docs.audits}) and the plans, which quote
  *    the sources of their day, are not rewritten. Every other tracked text file
  *    is read.
  * 3. Hand Spellings Follow the Root: the shell, Python and Go helpers that
@@ -44,30 +44,34 @@ const path = require('path');
 const { data } = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const OWNERS = new Set([
-	'tools/test/test-macos-config-folder.cjs',
-	'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml',
-	'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua',
-	'apps/ergoptia/src/windows/_generated/app_dirs.ahk',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift',
-	'apps/ergoptia/src/common/settings/engine/migration/legacy_folder_migration_core.lua',
-	'apps/ergoptia/src/common/tests/lua/settings/legacy_folder_migration_contract.lua',
-	'apps/ergoptia/src/common/tests/corpus/paths/legacy_folder_migration_vectors.json',
-	'apps/ergoptia/src/macos/core/fs/adapters/legacy_folder_migration.lua',
-	'apps/ergoptia/src/macos/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua',
-	'apps/ergoptia/src/linux/settings/engine/migration/legacy_folder_migration.lua',
-	'apps/ergoptia/src/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua',
-	'apps/ergoptia/src/windows/settings/engine/migration/legacy_folder_migration.ahk',
-	'apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
+	repoPaths.expand('{tools.test}/test-macos-config-folder.cjs'),
+	repoPaths.expand('{ergoptia.shared}/core/fs/data/paths/app_dirs.toml'),
+	repoPaths.expand('{ergoptia.shared}/core/fs/engine/app_dirs.lua'),
+	repoPaths.expand('{ergoptia.windows}/_generated/app_dirs.ahk'),
+	repoPaths.expand('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'),
+	repoPaths.expand('{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua'),
+	repoPaths.expand('{ergoptia.shared}/tests/lua/settings/legacy_folder_migration_contract.lua'),
+	repoPaths.expand('{ergoptia.shared}/tests/corpus/paths/legacy_folder_migration_vectors.json'),
+	repoPaths.expand('{ergoptia.macos}/core/fs/adapters/legacy_folder_migration.lua'),
+	repoPaths.expand('{ergoptia.macos}/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua'),
+	repoPaths.expand('{ergoptia.linux}/settings/engine/migration/legacy_folder_migration.lua'),
+	repoPaths.expand(
+		'{ergoptia.linux}/tests/unit/settings/migration/test_legacy_folder_migration.lua'
+	),
+	repoPaths.expand('{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk'),
+	repoPaths.expand(
+		'{ergoptia.windows}/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk'
+	),
 	// The decision names the former owned runtime folder it retired (a dated
 	// record, never rewritten).
-	'docs/memory/maintainer-decisions.md',
+	repoPaths.expand('{docs.memory}/maintainer-decisions.md'),
 	'TODO.md',
 	'TODO-tests-linux.md',
 	'TODO-tests-macos.md',
 	'TODO-tests-windows.md',
-	'tools/test/test-legacy-folder-names.cjs'
+	repoPaths.expand('{tools.test}/test-legacy-folder-names.cjs')
 ]);
 const HISTORY = /^docs\/audits\//;
 const PLANS = `${repoPaths.rel('docs.plans')}/`;
@@ -128,7 +132,7 @@ const FORMER_XDG = [
  * `$XDG_RUNTIME_DIR/<old>`, `"$config_home/<old>/hotstrings"`,
  * `data_home .. "/<old>/apps"`, `root / "config/<old>"`. A folder after any
  * other expression is not judged: the layout tree and the repository share
- * the old names (static/ergopti, apps/ergoptia, ../ergopti, the XKB
+ * the old names (static/ergopti, {ergoptia}, ../ergopti, the XKB
  * extension root), so only a base that names application data is an old
  * application folder.
  */
@@ -301,7 +305,7 @@ for (const allowed of [
 	`~/.local/state/${data.app.linux_folder_name}/logs`,
 	'${XDG_RUNTIME_DIR}/ergopti-proof',
 	'~/.cache/ergopti_updater_etag_main.txt',
-	'apps/ergoptia/src/common',
+	repoPaths.expand('{ergoptia.shared}'),
 	'layout = "ergopti_plus"',
 	// Layout-owned and repository paths keep the layout's name.
 	'LIB_DIR="${PREFIX}/lib/ergopti"',

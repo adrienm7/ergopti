@@ -27,7 +27,7 @@
  * helpers.read_driver_source(symbol). It is the test twin of the OS-purity
  * ratchets and of the AHK pinned-read ratchet.
  *
- * WHAT COUNTS lives in tools/lint/pinned-source-read.cjs, shared with the
+ * WHAT COUNTS lives in {tools.lint}/pinned-source-read.cjs, shared with the
  * auto-fixer. It has to be shared: while each carried its own regex they
  * disagreed by a factor of five, and "the fixer covers most of the lot" was a
  * claim about two different populations.
@@ -44,6 +44,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { findPinnedPaths, collectLuaTests } = require('../lint/pinned-source-read.cjs');
@@ -51,8 +52,7 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const DRIVER_ROOT = repoAbs('ergoptia.macos');
 const TESTS_DIR = path.join(DRIVER_ROOT, 'tests');
 
 // macOS test FILES naming a driver source path, once a frozen count. Drive
@@ -284,7 +284,7 @@ enforcePinnedLedger({
 	driver: 'macos',
 	files: pinned,
 	reads: readIds,
-	script: 'tools/test/test-no-pinned-source-reads-lua.cjs',
+	script: repoPath('{tools.test}/test-no-pinned-source-reads-lua.cjs'),
 	fileAdvice:
 		'  A new test names a driver source file by a hardcoded path. Load the module and\n' +
 		'  assert behaviour, or use helpers.read_driver_source(symbol), so a file move does\n' +

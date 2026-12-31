@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4064,
-		"total": 17417,
+		"files": 4058,
+		"total": 17403,
 		"complex_function": 2990,
 		"dead_export": 376,
-		"long_function": 4861,
-		"duplicate_block": 3281,
-		"long_file": 5602,
+		"long_function": 4860,
+		"duplicate_block": 3269,
+		"long_file": 5601,
 		"import_cycle": 307
 	},
 	"files": {
@@ -13825,9 +13825,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/test/run-linux-http-stream-receipts.cjs": {
-			"duplicate_block": 1
-		},
 		"tools/test/run-linux-managed-http-native.cjs": {
 			"complex_function": 4,
 			"dead_export": 1,
@@ -13859,9 +13856,6 @@
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_function": 2
-		},
-		"tools/test/run-linux-xkb-source.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/run-macos-tooltip-canvas-tests.cjs": {
 			"complex_function": 1,
@@ -13896,9 +13890,6 @@
 			"dead_export": 1
 		},
 		"tools/test/support/ahk-local-shadow-output.cjs": {
-			"long_function": 1
-		},
-		"tools/test/support/ahk-timing-runtime.cjs": {
 			"long_function": 1
 		},
 		"tools/test/support/banner-dom.cjs": {
@@ -14028,9 +14019,6 @@
 		"tools/test/test-change-impact.cjs": {
 			"long_file": 3
 		},
-		"tools/test/test-changelog-channel-sync.cjs": {
-			"duplicate_block": 1
-		},
 		"tools/test/test-changelog-markdown.cjs": {
 			"long_function": 1
 		},
@@ -14040,7 +14028,6 @@
 			"long_function": 2
 		},
 		"tools/test/test-changelog-release-install.cjs": {
-			"duplicate_block": 1,
 			"long_file": 2
 		},
 		"tools/test/test-changelog-security.cjs": {
@@ -14422,11 +14409,11 @@
 			"duplicate_block": 2
 		},
 		"tools/test/test-linux-http-stream-registration.cjs": {
-			"duplicate_block": 3,
+			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"tools/test/test-linux-install-layout-registry.cjs": {
-			"long_file": 3,
+			"long_file": 2,
 			"long_function": 1
 		},
 		"tools/test/test-linux-install-sandbox.cjs": {
@@ -14499,7 +14486,7 @@
 			"long_file": 6
 		},
 		"tools/test/test-linux-window-switch-registration.cjs": {
-			"duplicate_block": 3,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 5
 		},
@@ -14566,7 +14553,6 @@
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
 			"complex_function": 1,
-			"duplicate_block": 2,
 			"long_file": 11,
 			"long_function": 1
 		},
@@ -14671,9 +14657,6 @@
 		},
 		"tools/test/test-menu-provider-kind-matches-type.cjs": {
 			"complex_function": 1
-		},
-		"tools/test/test-menu-reset-terminology.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/test-menu-rows-outside-renderer.cjs": {
 			"long_file": 3
@@ -14852,9 +14835,6 @@
 		},
 		"tools/test/test-shortcut-typing.cjs": {
 			"long_file": 1
-		},
-		"tools/test/test-shortcuts-wrap-group.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/test-showcase-action-platforms.cjs": {
 			"complex_function": 1,

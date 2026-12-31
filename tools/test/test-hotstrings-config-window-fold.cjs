@@ -20,12 +20,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common');
+const shared = repoAbs('ergoptia.shared');
 const page = path.join(shared, 'ui/hotstrings_config_window');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(page, 'style.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

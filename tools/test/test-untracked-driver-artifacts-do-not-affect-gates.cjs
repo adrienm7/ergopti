@@ -16,6 +16,8 @@
 
 'use strict';
 
+const repoPaths = require('../lib/repo-paths.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -26,15 +28,14 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
-const repoPaths = require('../lib/repo-paths.cjs');
+const ROOT = repoPaths.REPO_ROOT;
+const MACOS_ROOT = repoPaths.abs('ergoptia.macos');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
-const DRIVER_ROOTS_LIB = 'tools/lib/drivers/driver-roots.cjs';
+const PLATFORM_GATE = repoPaths.expand('{tools.test}/test-convention-p-platform-only.cjs');
+const DRIVER_ROOTS_LIB = repoPaths.expand('{tools.lib}/drivers/driver-roots.cjs');
 const PATH_HELPER = repoPaths.rel('tools.lib', 'paths.cjs');
-const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
+const KNOWN_DEBT_LIB = repoPaths.expand('{tools.test}/lib/known-debt.cjs');
 const GIT_ISOLATION_LIB = require('../lib/repo-paths.cjs').rel(
 	'tools.test',
 	'lib',
@@ -42,9 +43,9 @@ const GIT_ISOLATION_LIB = require('../lib/repo-paths.cjs').rel(
 );
 const GATES = [
 	PLATFORM_GATE,
-	'tools/test/test-driver-tree-parity.cjs',
-	'tools/test/test-source-trees-are-scanned.cjs',
-	'tools/test/test-shared-sources-are-lf.cjs'
+	repoPaths.expand('{tools.test}/test-driver-tree-parity.cjs'),
+	repoPaths.expand('{tools.test}/test-source-trees-are-scanned.cjs'),
+	repoPaths.expand('{tools.test}/test-shared-sources-are-lf.cjs')
 ];
 
 /**
@@ -89,7 +90,7 @@ function verifyPlatformCandidate() {
 	};
 	try {
 		git(['init', '--quiet']);
-		fs.mkdirSync(path.join(fixture, 'tools', 'test'), { recursive: true });
+		fs.mkdirSync(path.join(fixture, repoPaths.expand('{tools.test}')), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, PLATFORM_GATE), path.join(fixture, PLATFORM_GATE));
 		// The gate reads the driver roots through the shared library.
 		fs.mkdirSync(path.dirname(path.join(fixture, DRIVER_ROOTS_LIB)), { recursive: true });
@@ -98,26 +99,26 @@ function verifyPlatformCandidate() {
 		plantPaths(fixture);
 		fs.copyFileSync(path.join(ROOT, PATH_HELPER), path.join(fixture, PATH_HELPER));
 		// It names its admitted offenders through the known-debt reporter.
-		fs.mkdirSync(path.join(fixture, 'tools', 'test', 'lib'), { recursive: true });
+		fs.mkdirSync(path.join(fixture, repoPaths.expand('{tools.test}'), 'lib'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, KNOWN_DEBT_LIB), path.join(fixture, KNOWN_DEBT_LIB));
 		// It strips a hook's repository variables before its own git calls.
 		fs.copyFileSync(path.join(ROOT, GIT_ISOLATION_LIB), path.join(fixture, GIT_ISOLATION_LIB));
 		const seeds = [];
-		// A driver is a tree with a _generated folder (tools/lib/drivers/driver-roots.cjs).
+		// A driver is a tree with a _generated folder ({tools.lib}/drivers/driver-roots.cjs).
 		for (const driver of ['windows', 'macos', 'linux']) {
-			seeds.push(write(`apps/ergoptia/src/${driver}/_generated/README.md`));
-			seeds.push(write(`apps/ergoptia/src/${driver}/platform/remap/README.md`));
+			seeds.push(write(`${repoPaths.expand('{ergoptia}')}/src/${driver}/_generated/README.md`));
+			seeds.push(write(`${repoPaths.expand('{ergoptia}')}/src/${driver}/platform/remap/README.md`));
 		}
 		git(['add', '--', ...seeds]);
 		check(0, 'the staged three-driver fixture must pass before contamination');
 
 		fs.appendFileSync(path.join(fixture, '.git', 'info', 'exclude'), '\n__pycache__/\n');
-		const cache = write('apps/ergoptia/src/windows/platform/__pycache__/probe.pyc');
+		const cache = write(repoPaths.expand('{ergoptia.windows}/platform/__pycache__/probe.pyc'));
 		assert.ok(
 			git(['check-ignore', '--', cache]).includes(cache),
 			'the cache probe must really be ignored'
 		);
-		write('apps/ergoptia/src/windows/platform/untracked-folder/probe.txt');
+		write(repoPaths.expand('{ergoptia.windows}/platform/untracked-folder/probe.txt'));
 		const extraDriver = write(`${TREES_REL}/scratch-driver/_generated/README.md`);
 		check(
 			0,
@@ -131,14 +132,16 @@ function verifyPlatformCandidate() {
 		git(['rm', '--cached', '--', extraDriver]);
 		check(0, 'removing a driver from the index must exclude its remaining working files');
 
-		const asymmetric = write('apps/ergoptia/src/windows/platform/staged-folder/README.md');
+		const asymmetric = write(
+			repoPaths.expand('{ergoptia.windows}/platform/staged-folder/README.md')
+		);
 		git(['add', '--', asymmetric]);
 		check(1, 'a newly staged asymmetric platform folder must fail', [
 			'linux/platform/staged-folder',
 			'macos/platform/staged-folder'
 		]);
 		const counterparts = ['macos', 'linux'].map((driver) =>
-			write(`apps/ergoptia/src/${driver}/platform/staged-folder/README.md`)
+			write(`${repoPaths.expand('{ergoptia}')}/src/${driver}/platform/staged-folder/README.md`)
 		);
 		git(['add', '--', ...counterparts]);
 		check(0, 'staging the counterpart folders restores symmetry');

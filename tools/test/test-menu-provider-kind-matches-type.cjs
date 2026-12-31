@@ -31,8 +31,9 @@
 // Inline table literals at the call site are read directly. A call whose slot is
 // `nil` registers nothing and is skipped.
 //
-// Usage: node ./tools/test/test-menu-provider-kind-matches-type.cjs
+// Usage: node ./<this file>
 
+const { expand: repoPath } = require('#paths');
 const { readFileSync, readdirSync, statSync } = require('fs');
 const { join } = require('path');
 const sharedPaths = require('../lib/paths.cjs');
@@ -41,7 +42,7 @@ const { shared, REPO_ROOT } = sharedPaths;
 
 /** Absolute path of a driver's ui/ tree. */
 function driverUi(platform) {
-	return join(REPO_ROOT, 'apps', 'ergoptia', 'src', platform, 'ui');
+	return join(REPO_ROOT, repoPath('{ergoptia}'), 'src', platform, 'ui');
 }
 
 const MANIFEST = JSON.parse(readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));

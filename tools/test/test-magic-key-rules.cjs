@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('assert');
@@ -19,8 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
+const SHARED = repoAbs('ergoptia.shared');
 const SCRIPT = path.join(SHARED, 'ui/hotstring_editor/script.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 

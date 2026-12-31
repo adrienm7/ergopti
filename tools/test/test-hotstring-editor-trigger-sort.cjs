@@ -8,7 +8,7 @@
  * bulk move (compareTriggers in common/ui/hotstring_editor/script.js). It
  * compared raw code units, so « été » sorted after « zèbre » and « œuvre »
  * after every plain letter. It now sorts as French reads, the order the
- * shipped catalogue keeps through tools/format_toml.py: an accented letter
+ * shipped catalogue keeps through {tools}/format_toml.py: an accented letter
  * with its base letter, a ligature as its two letters, and a fixed order
  * between two keys that differ only by an accent.
  * ==============================================================================
@@ -16,15 +16,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
-const SCRIPT = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/ui/hotstring_editor/entry_form.js'
-);
+const SCRIPT = repoAbs('lab.ui', 'hotstring_editor/entry_form.js');
 
 const source = fs.readFileSync(SCRIPT, 'utf8');
 const start = source.indexOf('const TRIGGER_COLLATOR');

@@ -47,12 +47,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 
 // Occurrences that are known-good today. NEVER raise this to admit a new one:
 // the fix is always a per-item helper or .Bind, both a few lines.

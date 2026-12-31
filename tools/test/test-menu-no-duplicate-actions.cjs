@@ -35,20 +35,10 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'data',
-	'menu_manifest.json'
-);
+const MANIFEST = repoAbs('ergoptia.shared', 'menu', 'data', 'menu_manifest.json');
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 const SEPARATOR = '---';
 
@@ -100,7 +90,7 @@ const ACTIONS = [
 
 // The layout menu, section by section: its header, then its rows in order. The
 // rows a platform does not draw drop out; the separators between sections stay.
-// docs/memory/maintainer-decisions.md says why each row sits where it does.
+// {docs.memory}/maintainer-decisions.md says why each row sits where it does.
 const LAYOUT_LEAD = ['toggle:layout_toggle', 'command:scope_restore', 'command:scope_clear'];
 const LAYOUT_SECTIONS = [
 	{

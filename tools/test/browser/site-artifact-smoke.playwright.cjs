@@ -3,6 +3,7 @@
 /** Exercise received Svelte output in real browsers without rebuilding or replacing local resources. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +11,7 @@ const http = require('node:http');
 const artifact = require('../../ci/release/site-artifact.cjs');
 const { SITE_ROUTES } = artifact;
 
-// Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages
+// Site structure ({site.lib}/js/siteNavigation.js): the Disposition Ergopti pages
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
 // « Essayer » tab on Ergopti, whose frame carries the emulator (maintainer,
 // 2026-11-21); the page of the layout leads there.
@@ -386,7 +387,7 @@ async function main(args = process.argv.slice(2)) {
 	);
 	const context = artifact.ciContext(process.env, process.cwd());
 	const build = artifact.readReceipt(buildFile);
-	const cname = artifact.fileHash(path.resolve('apps/site/src/web/static/CNAME'), {
+	const cname = artifact.fileHash(path.resolve(repoPath('{site.cname}')), {
 		maximumBytes: 4096,
 		capture: true
 	}).content;

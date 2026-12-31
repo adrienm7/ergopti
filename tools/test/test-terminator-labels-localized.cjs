@@ -34,7 +34,7 @@ const path = require('path');
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const SPEC = appPath('common', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const GENERATED = {

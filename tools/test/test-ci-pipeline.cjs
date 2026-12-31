@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: CI Pipeline Loader Self-Test
  * DESCRIPTION:
- * Proves on fixtures that tools/test/ci-pipeline.cjs, which every workflow
+ * Proves on fixtures that {tools.test}/ci-pipeline.cjs, which every workflow
  * contract test reads the pipeline through, refuses each layout it cannot read
  * instead of returning nothing.
  *
@@ -32,14 +32,15 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const pipeline = require('./ci-pipeline.cjs');
 
-const ENTRY = '.github/workflows/ci.yml';
-const BOX = '.github/workflows/ci-box.yml';
+const ENTRY = repoPath('{github.workflows}/ci.yml');
+const BOX = repoPath('{github.workflows}/ci-box.yml');
 
 // The five Linux install jobs share one matrix; its 17 mandatory rows are
 // pinned by test-linux-ci-evidence.cjs. Keep the loader floor at all 14 jobs.
@@ -58,7 +59,7 @@ const ENTRY_TEXT = [
 	'',
 	'  box:',
 	'    needs: [plan]',
-	'    uses: ./.github/workflows/ci-box.yml',
+	repoPath('    uses: ./{github.workflows}/ci-box.yml'),
 	''
 ].join('\n');
 
@@ -159,9 +160,9 @@ function reindentJob(text, id, extra) {
 // ==========================================
 
 check('a workflow a box calls is loaded too, depth first', () => {
-	const inner = '.github/workflows/ci-inner.yml';
+	const inner = repoPath('{github.workflows}/ci-inner.yml');
 	const ci = fixture({
-		[BOX]: `${BOX_TEXT}  nested:\n    needs: [gate]\n    uses: ./.github/workflows/ci-inner.yml\n`,
+		[BOX]: `${BOX_TEXT}  nested:\n    needs: [gate]\n    uses: ./${repoPath('{github.workflows}')}/ci-inner.yml\n`,
 		[inner]:
 			'name: Inner\non:\n  workflow_call:\njobs:\n  deep:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Deep\n        run: echo deep\n'
 	});
@@ -171,7 +172,9 @@ check('a workflow a box calls is loaded too, depth first', () => {
 	);
 	assert.equal(ci.locate('deep').file, inner);
 	assert.equal(ci.findStep('Deep').job, 'deep');
-	assert.deepEqual(ci.calls(BOX), [{ id: 'nested', uses: './.github/workflows/ci-inner.yml' }]);
+	assert.deepEqual(ci.calls(BOX), [
+		{ id: 'nested', uses: repoPath('./{github.workflows}/ci-inner.yml') }
+	]);
 });
 
 check('a job key after the steps list ends the steps, and field() still reads it', () => {
@@ -264,7 +267,7 @@ check('a well-formed pipeline is loaded in call order and sliced', () => {
 		'actions/checkout@v4'
 	);
 	assert.equal(ci.findStep('Judge').job, 'gate');
-	assert.deepEqual(ci.calls(), [{ id: 'box', uses: './.github/workflows/ci-box.yml' }]);
+	assert.deepEqual(ci.calls(), [{ id: 'box', uses: repoPath('./{github.workflows}/ci-box.yml') }]);
 	assert.ok(!ci.textWithout('test').includes('echo test'));
 });
 
@@ -331,7 +334,7 @@ check('a missing, empty or job-less called workflow throws', () => {
 			fixture({
 				[ENTRY]: edit(
 					ENTRY_TEXT,
-					'    uses: ./.github/workflows/ci-box.yml\n',
+					repoPath('    uses: ./{github.workflows}/ci-box.yml\n'),
 					'    runs-on: ubuntu-latest\n'
 				)
 			}).files(),
@@ -461,7 +464,7 @@ check('the real pipeline parses under the enforced layout', () => {
 });
 
 check('the review mutation of the real macOS box is refused', () => {
-	const rel = '.github/workflows/ci-macos.yml';
+	const rel = repoPath('{github.workflows}/ci-macos.yml');
 	const mutated = reindentJob(pipeline.file(rel), 'test-hs', ['      continue-on-error: true']);
 	assert.notEqual(mutated, pipeline.file(rel));
 	refuses(() => pipeline.jobsOfText(mutated, rel), /job 'test-hs' starts its keys at 6 spaces/);

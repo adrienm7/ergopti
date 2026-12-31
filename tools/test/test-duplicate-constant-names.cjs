@@ -42,12 +42,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const BASELINE_PATH = path.join(__dirname, 'duplicate-constant-names-baseline.json');
 const MIN_SOURCE_FILES = 1000;
 

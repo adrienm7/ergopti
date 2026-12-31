@@ -35,11 +35,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 
 const errors = [];
 
@@ -93,7 +93,7 @@ if (DEFAULTS.llm_disable_password_fields !== true) {
 
 // ── macOS: reads the shared value, does not re-declare it ────────────────────
 
-const macInit = read('apps/ergoptia/src/macos/ai/engine/init.lua');
+const macInit = read(repoPath('{ergoptia.macos}/ai/engine/init.lua'));
 if (macInit) {
 	const stripped = stripLua(macInit);
 	for (const k of KEYS) {
@@ -106,7 +106,7 @@ if (macInit) {
 	}
 }
 
-const macEngine = read('apps/ergoptia/src/macos/ai/engine/prediction/engine.lua');
+const macEngine = read(repoPath('{ergoptia.macos}/ai/engine/prediction/engine.lua'));
 if (macEngine) {
 	const stripped = stripLua(macEngine);
 	const hardcoded = [
@@ -135,7 +135,7 @@ if (macEngine) {
 
 // ── Windows: the fallback literal must agree with the shared value ───────────
 
-const winEngine = read('apps/ergoptia/src/windows/ai/engine/prediction/engine.ahk');
+const winEngine = read(repoPath('{ergoptia.windows}/ai/engine/prediction/engine.ahk'));
 if (winEngine) {
 	const pairs = [
 		['disable_password_fields', DEFAULTS.llm_disable_password_fields],
@@ -158,7 +158,7 @@ if (winEngine) {
 
 // ── Linux: must consult a secure-field signal, and fail closed ───────────────
 
-const linuxEngine = read('apps/ergoptia/src/linux/ai/engine/prediction/engine.lua');
+const linuxEngine = read(repoPath('{ergoptia.linux}/ai/engine/prediction/engine.lua'));
 if (linuxEngine) {
 	const stripped = stripLua(linuxEngine);
 	if (!stripped.includes('platform.focus.secure_field_detector')) {

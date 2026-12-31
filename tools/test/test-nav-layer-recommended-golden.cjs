@@ -48,7 +48,7 @@ const {
 	RECOMMENDED_PATH
 } = require('../lib/layouts/keymap-layers.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const NAV_LAYER_AHK = appPath('windows', 'keyboard', 'engine', 'layers', 'nav_layer.ahk');
 const GOLDEN_PATH = appPath('windows', 'tests', 'fixtures', 'nav_layer_golden.json');
 const TAP_HOLD_DEFAULTS = appPath('common', 'tap_hold', 'data', 'defaults.toml');

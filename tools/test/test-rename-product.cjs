@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Product Rename Command Test
  * DESCRIPTION:
- * tools/maintainer/rename-product.cjs must move every replaced value to
+ * {tools.maintainer}/rename-product.cjs must move every replaced value to
  * `former` (so the product-name ratchet keeps refusing the old spelling),
  * refuse unknown products and fields, write nothing in a dry run, rewrite every
  * text that types a replaced name, move the files named after it, carry the

@@ -42,7 +42,7 @@ const os = require('node:os');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const MANIFEST_FILE = 'menu_manifest.json';
 
 // How far from the filename a read call still counts as "this file reads it".

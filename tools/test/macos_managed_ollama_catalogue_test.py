@@ -26,13 +26,13 @@ from unittest import mock
 import shlex
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
 
 REPOSITORY = repo_root()
 
 SPEC = importlib.util.spec_from_file_location(
     "catalogue",
-    REPOSITORY / "tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py",
+    REPOSITORY / rel("tools.build", "macos/managed-ollama/stage-macos-managed-ollama-catalogue.py"),
 )
 CATALOGUE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CATALOGUE)
@@ -494,7 +494,7 @@ class NativeBuildEnvironment(unittest.TestCase):
     def setUp(self):
         spec = importlib.util.spec_from_file_location(
             "native_builder",
-            REPOSITORY / "tools/build/macos/managed-ollama/build-macos-managed-ollama.py",
+            REPOSITORY / rel("tools.build", "macos/managed-ollama/build-macos-managed-ollama.py"),
         )
         self.builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.builder)

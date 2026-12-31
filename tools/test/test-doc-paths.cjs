@@ -5,7 +5,7 @@
  * MODULE: Driver-Doc Path Guard
  * DESCRIPTION:
  * Regression guard for stale pre-reorg paths in the driver documentation. The
- * static/drivers -> apps/ergoptia reorg renamed every driver root, but the
+ * static/drivers -> {ergoptia} reorg renamed every driver root, but the
  * path-migration commit (a3590e6) fixed only SOME blocks of
  * macos/tests/README.md and left the Windows/PowerShell block instructing
  * `cd static\drivers\hammerspoon` — a directory that no longer exists. A
@@ -17,18 +17,18 @@
  * This guard scans only *.md (so the deliberate dead-path *guards* in .ahk/.lua
  * test sources — which assert the old path never returns — are not flagged) and
  * fails with file:line if any dead driver path reappears in a doc. It is scoped
- * to apps/ergoptia/ so the historical record in docs/memory and
+ * to apps/ergoptia/ so the historical record in {docs.memory} and
  * the archived audits are untouched.
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DOCS_ROOT = path.join(ROOT, 'apps', 'ergoptia');
+const DOCS_ROOT = repoAbs('ergoptia');
 
 // Dead pre-reorg driver roots (slash form). The matcher below checks each one in
 // BOTH slash and backslash form, so a regression in either a bash or a PowerShell

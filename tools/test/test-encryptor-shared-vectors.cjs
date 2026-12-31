@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const Container = require('./lib/encryptor-container.cjs');
 const fs = require('node:fs');
@@ -28,8 +29,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const root = path.resolve(__dirname, '../..');
-const plus = path.join(root, 'apps/ergoptia/src');
+const plus = repoAbs('ergoptia', 'src');
 const format = JSON.parse(
 	fs.readFileSync(path.join(plus, 'common/apps/data/encryptor/format.json'), 'utf8')
 );

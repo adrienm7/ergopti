@@ -3,6 +3,7 @@
 /** Receives two real registration owners without loading their native callbacks. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,11 +11,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { scriptTokens } = require('../../lib/drivers/script-source.cjs');
-const root = path.resolve(__dirname, '../../..');
 const source = fs.readFileSync(
-	path.join(
-		root,
-		'packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk'
+	repoAbs(
+		'keyboard.package',
+		'tests/windows/unit/engine/key_combinations/test_key_combinations.ahk'
 	),
 	'utf8'
 );
@@ -119,8 +119,11 @@ for (const block of blocks) {
 	);
 }
 const warningSources = [
-	['apps/ergoptia/src/windows/core/text/engine/toml/document.ahk', '_TOML_ConfigInlineAssignment'],
-	['apps/ergoptia/src/windows/core/network/adapters/http_client.ahk', 'SystemProxy_ResolveAsync']
+	[
+		repoPath('{ergoptia.windows}/core/text/engine/toml/document.ahk'),
+		'_TOML_ConfigInlineAssignment'
+	],
+	[repoPath('{ergoptia.windows}/core/network/adapters/http_client.ahk'), 'SystemProxy_ResolveAsync']
 ].map(([file, functionName]) => {
 	const text = fs.readFileSync(path.join(root, file), 'utf8');
 	const match = new RegExp('^' + functionName + '\\([^\\n]+\\) \\{\\n.*?^\\}\\n', 'ms').exec(text);

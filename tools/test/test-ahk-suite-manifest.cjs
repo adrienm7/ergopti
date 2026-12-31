@@ -2,6 +2,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
@@ -877,8 +878,8 @@ function assertCompleteAhkWatchdogBudget() {
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const yaml = require('yaml');
 	const root = path.resolve(__dirname, '../..');
-	const runner = readSpelled(path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk'));
-	const workflow = readSpelled(path.join(root, '.github/workflows/ci-windows.yml'));
+	const runner = readSpelled(path.join(root, repoPath('{ergoptia.windows}/tests/run_all.ahk')));
+	const workflow = readSpelled(path.join(root, repoPath('{github.workflows}/ci-windows.yml')));
 	function checkBudget(source, yamlSource) {
 		const active = source.replace(/[^\n]/g, ' ').split('');
 		for (const token of scriptTokens(source, '.ahk')) {
@@ -982,9 +983,7 @@ assertCompleteAhkWatchdogBudget();
 /** Checks the actual manual replay choice reaches the existing bounded CLI. */
 function assertReplayChildTimeoutWiring() {
 	const yaml = require('yaml');
-	const workflow = readSpelled(
-		path.resolve(__dirname, '../../.github/workflows/windows-test-replay.yml')
-	);
+	const workflow = readSpelled(repoAbs('github.workflows', 'windows-test-replay.yml'));
 	// Other replay steps read the same selection; the controls must mutate the
 	// one consumer that check() asserts on, or they cannot make it fail.
 	const REPLAY_STEP = 'Replay every case alone and the selection in reverse';
@@ -1012,7 +1011,9 @@ function assertReplayChildTimeoutWiring() {
 		);
 		const launches = steps[0].run.split('\n').filter((line) => /^\s*node /.test(line));
 		assert.deepEqual(launches, [
-			'node tools/ci/windows/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"'
+			repoPath(
+				'node {tools.ci}/windows/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"'
+			)
 		]);
 	}
 	check(workflow);
@@ -1054,11 +1055,13 @@ assertReplayChildTimeoutWiring();
 // production route, action emission or full-suite qualification.
 const GIT_LISTING_MAX_BYTES = 64 * 1024 * 1024;
 const SNAPSHOT16_FILTER = 'windows91 snapshots:';
-const SNAPSHOT16_RUNNER = 'apps/ergoptia/src/windows/tests/run_all.ahk';
-const SNAPSHOT16_OWNER =
-	'apps/ergoptia/src/common/tap_hold/engine/buffered_data_snapshot_owner.ahk';
-const SNAPSHOT16_TEST =
-	'apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk';
+const SNAPSHOT16_RUNNER = repoPath('{ergoptia.windows}/tests/run_all.ahk');
+const SNAPSHOT16_OWNER = repoPath(
+	'{ergoptia.shared}/tap_hold/engine/buffered_data_snapshot_owner.ahk'
+);
+const SNAPSHOT16_TEST = repoPath(
+	'{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk'
+);
 const SNAPSHOT16_FIXED_IMAGES = {
 	[SNAPSHOT16_OWNER]: '8bd9f90235807b409b358b663f2413e261df7d8343baddd95a39b02831c25f20',
 	[SNAPSHOT16_TEST]: '8fc2aa5a8fcf0c76843aa4b86dc2327099ad276f39cf83598d9d8f062db07dbe'
@@ -1866,12 +1869,12 @@ if (ahkIndex !== -1) {
 			head,
 			'--',
 			...RUNNER_TREES,
-			'tools/test/test-ahk-suite-manifest.cjs',
-			'tools/test/support/file-backed-native-runner.cjs',
-			'tools/test/support/ahk-local-shadow-output.cjs',
-			'tools/test/validate-ahk-suite-manifest.cjs',
-			'tools/test/test-ahk-test-coverage.cjs',
-			'tools/lib/drivers/script-source.cjs'
+			repoPath('{tools.test}/test-ahk-suite-manifest.cjs'),
+			repoPath('{tools.test}/support/file-backed-native-runner.cjs'),
+			repoPath('{tools.test}/support/ahk-local-shadow-output.cjs'),
+			repoPath('{tools.test}/validate-ahk-suite-manifest.cjs'),
+			repoPath('{tools.test}/test-ahk-test-coverage.cjs'),
+			repoPath('{tools.lib}/drivers/script-source.cjs')
 		]);
 		for (const entry of trackedEntries.split('\0').filter(Boolean)) {
 			const match = /^(100644|100755) blob ([a-f0-9]{40})\t(.+)$/.exec(entry);
@@ -1884,15 +1887,15 @@ if (ahkIndex !== -1) {
 			assert.ok(closure.includes(file), 'snapshot16 authentic whole-runner enrollment');
 		const files = new Set(closure);
 		for (const file of tracked.keys()) {
-			if (file.startsWith('apps/ergoptia/src/common/') && !file.endsWith('.md')) files.add(file);
+			if (file.startsWith(repoPath('{ergoptia.shared}/')) && !file.endsWith('.md')) files.add(file);
 		}
 		for (const file of [
-			'tools/test/test-ahk-suite-manifest.cjs',
-			'tools/test/support/file-backed-native-runner.cjs',
-			'tools/test/support/ahk-local-shadow-output.cjs',
-			'tools/test/validate-ahk-suite-manifest.cjs',
-			'tools/test/test-ahk-test-coverage.cjs',
-			'tools/lib/drivers/script-source.cjs'
+			repoPath('{tools.test}/test-ahk-suite-manifest.cjs'),
+			repoPath('{tools.test}/support/file-backed-native-runner.cjs'),
+			repoPath('{tools.test}/support/ahk-local-shadow-output.cjs'),
+			repoPath('{tools.test}/validate-ahk-suite-manifest.cjs'),
+			repoPath('{tools.test}/test-ahk-test-coverage.cjs'),
+			repoPath('{tools.lib}/drivers/script-source.cjs')
 		])
 			files.add(file);
 		const changed = snapshot16Git(['diff', '--name-only', '--no-ext-diff', '-z', head]).split('\0');

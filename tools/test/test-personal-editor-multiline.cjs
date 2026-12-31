@@ -2,9 +2,9 @@
 
 /** Replays personal information through actual page rendering and save handlers. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const sent = [];
 const nodes = {};
@@ -60,10 +60,7 @@ const context = vm.createContext({
 });
 context.window = context;
 vm.runInContext(
-	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/src/common/ui/personal_info_editor/script.js'),
-		'utf8'
-	),
+	fs.readFileSync(repoAbs('lab.ui', 'personal_info_editor/script.js'), 'utf8'),
 	context
 );
 const original = '45 Rue Principale\r\nBâtiment B';

@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const childProcess = require('child_process');
 const fs = require('fs');
@@ -19,8 +20,7 @@ const os = require('os');
 const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
+const DRIVER = repoAbs('ergoptia.linux');
 const INSTALLER = path.join(DRIVER, 'install.sh');
 const MIGRATOR = path.join(DRIVER, 'install', 'canonical_packs.sh');
 const CONFIG_MANAGER = path.join(DRIVER, 'hotstrings', 'engine', 'catalogue', 'config.lua');

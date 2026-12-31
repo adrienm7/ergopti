@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: AI Keystroke Benchmark Tests
  * DESCRIPTION:
- * Runs tools/bench/ai-keystroke against its mock server, without a model, and
+ * Runs {tools}/bench/ai-keystroke against its mock server, without a model, and
  * checks the two things a benchmark can get silently wrong: that it sends the
  * request the app sends (token budget, prompt, variant temperatures, stops),
  * and that each measurement can see what it claims to measure (an aborted

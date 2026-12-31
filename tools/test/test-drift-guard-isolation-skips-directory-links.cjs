@@ -23,7 +23,7 @@ const os = require('os');
 const path = require('path');
 const { runIsolatedCoverage } = require('./test-drift-guard-covers-every-output.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 const scratch = fs.mkdtempSync(path.join(ROOT, 'tmp-drift-link-'));
 const rel = (name) => path.relative(ROOT, path.join(scratch, name)).split(path.sep).join('/');

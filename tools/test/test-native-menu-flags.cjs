@@ -1,5 +1,5 @@
 /**
- * tools/test/test-native-menu-flags.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Native Language Menu Bitmap Regression Tests
  * DESCRIPTION:
@@ -15,7 +15,6 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const root = repoPaths.REPO_ROOT;
 const flags = repoPaths.abs('site_img', 'flags');
 
 function pngPixels(data) {
@@ -105,13 +104,13 @@ for (const name of names) {
 	assert.notDeepEqual(corrupted, expected, 'the pixel comparison detects a changed asset');
 }
 const driver = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/src/windows/core/i18n/engine/i18n.ahk'),
+	repoPaths.abs('ergoptia.windows', 'core/i18n/engine/i18n.ahk'),
 	'utf8'
 );
 const iconBody = /\nI18nFlagIconPath\([^\n]*\) \{([\s\S]*?)\n\}/.exec(driver)?.[1];
 assert.ok(iconBody, 'the native icon path owner must exist');
 assert.ok(iconBody.includes('.bmp'), 'Windows loads generated native bitmaps');
-const generator = fs.readFileSync(path.join(root, 'tools/locale/generate_flags.py'), 'utf8');
+const generator = fs.readFileSync(repoPaths.abs('tools', 'locale/generate_flags.py'), 'utf8');
 assert.ok(generator.includes('parents[2]'));
 assert.ok(generator.includes('write_native_bitmap(img, bmp_path)'));
 console.log(`Native flags: ${names.length} bitmaps match every authoritative PNG pixel.`);

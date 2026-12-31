@@ -1,6 +1,7 @@
 // tools/test/test-linux-xi2-cookie-ci-contract.cjs
 // Source controls for the isolated non-input native receiving cut; no native runs.
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -23,11 +24,11 @@ const crypto = require('crypto');
 const pipeline = require('./ci-pipeline.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
-const ROOT = path.resolve(__dirname, '..', '..');
-const HARDWARE = 'apps/ergoptia/src/linux/tests/hardware/';
+const HARDWARE = repoPath('{ergoptia.linux}/tests/hardware/');
 const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
-const BLOCK =
-	'      # The XI2 cookie prerequisites install in their own step, so a slow mirror\n      # fails the install and not the five-minute native qualification.\n      - name: Install prerequisites for Qualify three actual XI2 property cookies\n        if: ${{ !cancelled() && matrix.shard == \'input-display\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends gcc libx11-dev libxi-dev xvfb\n        timeout-minutes: 20\n\n      # Non-input C qualification uses the original exact full-family owner.\n      # This separate native receipt does not qualify the deferred E2E suite.\n      - name: Qualify three actual XI2 property cookies\n        id: native_xi2_cookies\n        if: ${{ !cancelled() && matrix.shard == \'input-display\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          set +e\n          python3 apps/ergoptia/src/linux/tests/hardware/layouts/run_xi2_property_cookies.py "$RUNNER_TEMP/linux-xi2-property-cookies" 2>&1 | tee "$RUNNER_TEMP/linux-xi2-property-cookies.log"\n          xi2_pipeline_status=("${PIPESTATUS[@]}")\n          set -e\n          if [ "${#xi2_pipeline_status[@]}" -ne 2 ]; then exit 1; fi\n          if [ "${xi2_pipeline_status[0]}" -ne 0 ]; then exit "${xi2_pipeline_status[0]}"; fi\n          exit "${xi2_pipeline_status[1]}"\n        timeout-minutes: 5\n\n      - name: Retain actual XI2 property-cookie evidence\n        if: ${{ always() && matrix.shard == \'input-display\' }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: linux-xi2-property-cookies-${{ github.sha }}-${{ github.run_attempt }}\n          retention-days: 7\n          path: |\n            ${{ runner.temp }}/linux-xi2-property-cookies\n            ${{ runner.temp }}/linux-xi2-property-cookies.log\n          if-no-files-found: error\n\n';
+const BLOCK = repoPath(
+	'      # The XI2 cookie prerequisites install in their own step, so a slow mirror\n      # fails the install and not the five-minute native qualification.\n      - name: Install prerequisites for Qualify three actual XI2 property cookies\n        if: ${{ !cancelled() && matrix.shard == \'input-display\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends gcc libx11-dev libxi-dev xvfb\n        timeout-minutes: 20\n\n      # Non-input C qualification uses the original exact full-family owner.\n      # This separate native receipt does not qualify the deferred E2E suite.\n      - name: Qualify three actual XI2 property cookies\n        id: native_xi2_cookies\n        if: ${{ !cancelled() && matrix.shard == \'input-display\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          set +e\n          python3 {ergoptia.linux}/tests/hardware/layouts/run_xi2_property_cookies.py "$RUNNER_TEMP/linux-xi2-property-cookies" 2>&1 | tee "$RUNNER_TEMP/linux-xi2-property-cookies.log"\n          xi2_pipeline_status=("${PIPESTATUS[@]}")\n          set -e\n          if [ "${#xi2_pipeline_status[@]}" -ne 2 ]; then exit 1; fi\n          if [ "${xi2_pipeline_status[0]}" -ne 0 ]; then exit "${xi2_pipeline_status[0]}"; fi\n          exit "${xi2_pipeline_status[1]}"\n        timeout-minutes: 5\n\n      - name: Retain actual XI2 property-cookie evidence\n        if: ${{ always() && matrix.shard == \'input-display\' }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: linux-xi2-property-cookies-${{ github.sha }}-${{ github.run_attempt }}\n          retention-days: 7\n          path: |\n            ${{ runner.temp }}/linux-xi2-property-cookies\n            ${{ runner.temp }}/linux-xi2-property-cookies.log\n          if-no-files-found: error\n\n'
+);
 const PINS = {
 	c_source_sha256: '7e4f9d4c2615248787a05efa96dd8f464a8eebdd3e2267b9083e351a78c33e32',
 	header_sha256: '96b02b21619deb2148b279e2b8dc183b311f1ab66aa57c7dbcef669d285691be',
@@ -80,7 +81,7 @@ function verify(subject) {
 	);
 	// Use the real independent CI parser and its existing graph/field contracts.
 	// Exact whole-file preimages belong to private receiving receipts only.
-	const jobs = pipeline.jobsOfText(subject.workflow, '.github/workflows/ci-linux.yml');
+	const jobs = pipeline.jobsOfText(subject.workflow, repoPath('{github.workflows}/ci-linux.yml'));
 	const required = [
 		'test-linux',
 		'integration-linux',
@@ -130,7 +131,9 @@ function verify(subject) {
 	assert.strictEqual(
 		pipeline.runOf(verdict).slice(0, 8).join('\n'),
 		// The persisted plan admits only the Unit rows a narrowed run left out.
-		'set -euo pipefail\nNEEDS="$(node tools/ci/verdicts/ci-stage-status.cjs complete linux)"\nnode tools/test/linux-ci-evidence.cjs verify \\\n    --manifest .github/linux-ci-coverage.json \\\n    --needs "$NEEDS" \\\n    --evidence-dir "$RUNNER_TEMP/linux-ci-evidence" \\\n    --plan "$RUNNER_TEMP/publication-plan/ci-publication-plan.json" \\\n    --sha "$GITHUB_SHA"',
+		repoPath(
+			'set -euo pipefail\nNEEDS="$(node {tools.ci}/verdicts/ci-stage-status.cjs complete linux)"\nnode {tools.test}/linux-ci-evidence.cjs verify \\\n    --manifest {github}/linux-ci-coverage.json \\\n    --needs "$NEEDS" \\\n    --evidence-dir "$RUNNER_TEMP/linux-ci-evidence" \\\n    --plan "$RUNNER_TEMP/publication-plan/ci-publication-plan.json" \\\n    --sha "$GITHUB_SHA"'
+		),
 		'same strict source-bound verdict rejects every failed mandatory job'
 	);
 	assert(owner.body.includes(BLOCK), 'owned block must remain inside the E2E job');
@@ -182,14 +185,14 @@ function verify(subject) {
 	assert(
 		ownsCheck(
 			subject.suite,
-			'tools/test/test-linux-xi2-cookie-ci-contract.cjs',
+			repoPath('{tools.test}/test-linux-xi2-cookie-ci-contract.cjs'),
 			'$NODE_EXECUTABLE'
 		),
 		'registered guard'
 	);
 }
 const subject = {
-	workflow: readSpelled(path.join(ROOT, '.github/workflows/ci-linux.yml')),
+	workflow: readSpelled(repoAbs('github.workflows', 'ci-linux.yml')),
 	c: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_property_cookie.c')),
 	header: readSpelled(path.join(ROOT, HARDWARE + 'layouts/xi2_property_types.h')),
 	family: readSpelled(path.join(ROOT, HARDWARE + 'core/native_fixture_family.py')),
@@ -262,7 +265,7 @@ const mutations = [
 	[
 		'guard enrollment omitted',
 		'suite',
-		'tools/test/test-linux-xi2-cookie-ci-contract.cjs',
+		repoPath('{tools.test}/test-linux-xi2-cookie-ci-contract.cjs'),
 		'missing'
 	]
 ];
@@ -291,7 +294,7 @@ const fixture = subject.workflow.replace(BLOCK, BLOCK + fixtureMarker + '\n     
 verify({ ...subject, workflow: fixture });
 verify({ ...subject, workflow: fixture.replace(fixtureMarker, fixtureMarker + ' renamed') });
 const removed = subject.workflow.replace(BLOCK, '');
-const fixtureJobs = pipeline.jobsOfText(removed, '.github/workflows/ci-linux.yml');
+const fixtureJobs = pipeline.jobsOfText(removed, repoPath('{github.workflows}/ci-linux.yml'));
 const unitBody = fixtureJobs.find((job) => job.id === 'test-linux').body;
 const ownerBody = fixtureJobs.find((job) => job.id === 'e2e-linux').body;
 const cursorBody = pipeline.step(ownerBody, 'Qualify actual cursor-display window switching');
@@ -325,15 +328,19 @@ console.log(
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const LUAJIT_BLOCK =
-	'      # The LuaJIT XI2 prerequisites install in their own step, so a slow mirror\n      # fails the install and not the seven-minute native qualification.\n      - name: Install prerequisites for Qualify actual LuaJIT XI2 ABI and property cookies\n        if: ${{ !cancelled() && matrix.group == \x27native\x27 }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends gcc luajit libx11-dev libxi-dev libx11-xcb1 libxkbcommon-dev libxkbcommon-x11-dev xkb-data xvfb\n        timeout-minutes: 20\n\n' +
-	'      # Real LuaJIT cdata is qualified separately from the unchanged C3 baseline.\n      # The child-local libXi projection grants no installed runtime or input epoch.\n      - name: Qualify actual LuaJIT XI2 ABI and property cookies\n        id: native_xi2_luajit\n        if: ${{ !cancelled() && matrix.group == \x27native\x27 }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          python3 -B apps/ergoptia/src/linux/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py\n          python3 apps/ergoptia/src/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua"\n        timeout-minutes: 7\n\n      - name: Retain actual LuaJIT XI2 diagnostic evidence\n        if: ${{ always() && matrix.group == \x27native\x27 }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: linux-xi2-luajit-${{ github.sha }}-${{ github.run_attempt }}\n          retention-days: 7\n          path: |\n            ${{ runner.temp }}/linux-xi2-luajit/receiving.json\n            ${{ runner.temp }}/linux-xi2-luajit/original-c3/receiving.json\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native/display.json\n            ${{ runner.temp }}/linux-xi2-luajit/abi-compile.family.json\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native.family.json\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native/luajit.stdout\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native/luajit.stderr\n          if-no-files-found: error\n\n';
+	repoPath(
+		'      # The LuaJIT XI2 prerequisites install in their own step, so a slow mirror\n      # fails the install and not the seven-minute native qualification.\n      - name: Install prerequisites for Qualify actual LuaJIT XI2 ABI and property cookies\n        if: ${{ !cancelled() && matrix.group == \x27native\x27 }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends gcc luajit libx11-dev libxi-dev libx11-xcb1 libxkbcommon-dev libxkbcommon-x11-dev xkb-data xvfb\n        timeout-minutes: 20\n\n'
+	) +
+	repoPath(
+		'      # Real LuaJIT cdata is qualified separately from the unchanged C3 baseline.\n      # The child-local libXi projection grants no installed runtime or input epoch.\n      - name: Qualify actual LuaJIT XI2 ABI and property cookies\n        id: native_xi2_luajit\n        if: ${{ !cancelled() && matrix.group == \x27native\x27 }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          python3 -B {ergoptia.linux}/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py\n          python3 {ergoptia.linux}/tests/hardware/layouts/run_xi2_luajit_diagnostic.py "$RUNNER_TEMP/linux-xi2-luajit" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua"\n        timeout-minutes: 7\n\n      - name: Retain actual LuaJIT XI2 diagnostic evidence\n        if: ${{ always() && matrix.group == \x27native\x27 }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: linux-xi2-luajit-${{ github.sha }}-${{ github.run_attempt }}\n          retention-days: 7\n          path: |\n            ${{ runner.temp }}/linux-xi2-luajit/receiving.json\n            ${{ runner.temp }}/linux-xi2-luajit/original-c3/receiving.json\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native/display.json\n            ${{ runner.temp }}/linux-xi2-luajit/abi-compile.family.json\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native.family.json\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native/luajit.stdout\n            ${{ runner.temp }}/linux-xi2-luajit/lua-native/luajit.stderr\n          if-no-files-found: error\n\n'
+	);
 function verifyLuaJitEnrollment(value) {
 	assert.strictEqual(
 		value.workflow.split(LUAJIT_BLOCK).length,
 		2,
 		'exact fatal LuaJIT native and always evidence steps'
 	);
-	const jobs = pipeline.jobsOfText(value.workflow, '.github/workflows/ci-linux.yml');
+	const jobs = pipeline.jobsOfText(value.workflow, repoPath('{github.workflows}/ci-linux.yml'));
 	// An integration check: the Integration stage owns it, never a unit row.
 	assert(
 		!jobs.find((job) => job.id === 'test-linux').body.includes('native_xi2_luajit'),
@@ -368,7 +375,9 @@ function verifyLuaJitEnrollment(value) {
 	assert.deepStrictEqual(
 		(pipeline.runOf(steps[install].body) || []).filter((line) => line.includes('ubuntu_apt.py')),
 		[
-			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends gcc luajit libx11-dev libxi-dev libx11-xcb1 libxkbcommon-dev libxkbcommon-x11-dev xkb-data xvfb'
+			repoPath(
+				'sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends gcc luajit libx11-dev libxi-dev libx11-xcb1 libxkbcommon-dev libxkbcommon-x11-dev xkb-data xvfb'
+			)
 		],
 		'the LuaJIT XI2 prerequisites keep the signed acquisition owner'
 	);
@@ -410,7 +419,7 @@ function verifyLuaJitEnrollment(value) {
 		'candidate.is_file() and original.digest(candidate) == CANDIDATE_SHA',
 		'original.family_run(\n        directory,\n        "abi-compile",',
 		'original.family_run(\n        directory,\n        "lua-native",',
-		'apps/ergoptia/src/common/core/logger/engine/init.lua',
+		repoPath('{ergoptia.shared}/core/logger/engine/init.lua'),
 		'result["display_pidfd_closed"] is True and result["rescue"] == 0'
 	])
 		assert(value.luaRunner.includes(literal), 'real diagnostic custody: ' + literal);
@@ -460,19 +469,23 @@ const luaJitMutations = [
 	[
 		'masked native status',
 		'workflow',
-		'python3 apps/ergoptia/src/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py ',
+		repoPath('python3 {ergoptia.linux}/tests/hardware/layouts/run_xi2_luajit_diagnostic.py '),
 		'true # '
 	],
 	[
 		'unowned APT fallback',
 		'workflow',
-		'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends gcc luajit',
+		repoPath(
+			'sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends gcc luajit'
+		),
 		'sudo apt-get install -y gcc luajit'
 	],
 	[
 		'portable controls omitted',
 		'workflow',
-		'python3 -B apps/ergoptia/src/linux/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py',
+		repoPath(
+			'python3 -B {ergoptia.linux}/tests/hardware/layouts/test_xi2_luajit_diagnostic_portable.py'
+		),
 		'true'
 	],
 	[
@@ -634,7 +647,7 @@ for (const [name, id, before, replacement] of [
 	]
 ]) {
 	const { body } = pipeline
-		.jobsOfText(subject.workflow, '.github/workflows/ci-linux.yml')
+		.jobsOfText(subject.workflow, repoPath('{github.workflows}/ci-linux.yml'))
 		.find((job) => job.id === id);
 	assert.strictEqual(body.split(before).length, 2, 'unique prerequisite mutation: ' + name);
 	const workflow = subject.workflow.replace(body, body.replace(before, replacement));

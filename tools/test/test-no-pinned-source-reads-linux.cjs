@@ -11,7 +11,7 @@
  * free (audit item 14 of "Test parity across the drivers").
  *
  * FEATURES & RATIONALE:
- * 1. What counts is tools/lint/pinned-source-read.cjs, the macOS definition:
+ * 1. What counts is {tools.lint}/pinned-source-read.cjs, the macOS definition:
  *    one definition, so the two drivers' numbers mean the same thing.
  * 2. Two counts, files and reads, for the reason the macOS twin gives: a file
  *    already on the list could otherwise add pins for free.
@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { findPinnedPaths, collectLuaTests } = require('../lint/pinned-source-read.cjs');
@@ -30,8 +31,7 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
+const DRIVER_ROOT = repoAbs('ergoptia.linux');
 const TESTS_DIR = path.join(DRIVER_ROOT, 'tests');
 // Frozen on 2026-10-31, the day the ratchet started: Linux test files naming a
 // driver source path, and the pinned reads they hold. 74 → 72 files and 137 →
@@ -128,7 +128,7 @@ enforcePinnedLedger({
 	driver: 'linux',
 	files: pinned,
 	reads: readIds,
-	script: 'tools/test/test-no-pinned-source-reads-linux.cjs',
+	script: repoPath('{tools.test}/test-no-pinned-source-reads-linux.cjs'),
 	fileAdvice: advice,
 	readAdvice: advice
 });

@@ -47,6 +47,7 @@
  */
 
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('fs');
@@ -55,8 +56,7 @@ const assert = require('node:assert/strict');
 const { parse: parseToml } = require('smol-toml');
 const { delegatesToSessionHost, luaCode } = require('./lib/session-window-geometry.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = 'apps/ergoptia/src';
+const SP = repoPath('{ergoptia}/src');
 const MANIFEST = path.join(ROOT, SP, 'common/ui/apps.manifest.json');
 
 function readManifest() {
@@ -243,7 +243,7 @@ for (const [name, source] of [
 	assert.equal(resolvesUpdateGeometry(source), false, `update geometry counterexample: ${name}`);
 
 // ── macOS: each module must DEFER to the manifest, never hardcode a size ──────
-// id → module file (relative to apps/ergoptia/src/macos).
+// id → module file (relative to {ergoptia.macos}).
 const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',

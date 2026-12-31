@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -25,8 +26,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
+const BUILD = fs.readFileSync(repoAbs('tools.build', 'macos/build_macos_app.sh'), 'utf8');
 
 let checks = 0;
 function check(name, body) {
@@ -44,7 +44,7 @@ function shellFunction(name, source = BUILD) {
 
 // The build sources the shared digest owner; the replay runs the real one.
 const NETWORK_RETRY = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh'),
+	repoAbs('ergoptia.macos', 'ai/engine/network-retry.sh'),
 	'utf8'
 );
 
@@ -56,11 +56,11 @@ check('the pin sits beside the version and every copy of it agrees', () => {
 	assert(pin, 'HAMMERSPOON_SHA256 must be pinned next to HAMMERSPOON_VERSION');
 	assert(BUILD.indexOf('HAMMERSPOON_SHA256=') > BUILD.indexOf('HAMMERSPOON_VERSION='));
 	const cold = fs.readFileSync(
-		path.join(ROOT, 'tools/diagnostics/macos/launch/macos_cold_bootstrap.py'),
+		repoAbs('tools', 'diagnostics/macos/launch/macos_cold_bootstrap.py'),
 		'utf8'
 	);
 	assert.equal(cold.match(/^HAMMERSPOON_ARCHIVE_SHA256 = "([0-9a-f]{64})"$/m)?.[1], pin);
-	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8');
+	const workflow = fs.readFileSync(repoAbs('github.workflows', 'ci-macos.yml'), 'utf8');
 	assert.match(
 		workflow,
 		new RegExp(`printf '%s  %s\\\\n' ${pin} "\\$archive" \\| shasum -a 256 --check`)
@@ -75,7 +75,7 @@ check('the cache lives outside the directory every build wipes', () => {
 	// The cold receiver verifies the zip the build kept, so it reads the same
 	// folder: fc39ea4b95 moved the cache and the receiver still read the old one.
 	const cold = fs.readFileSync(
-		path.join(ROOT, 'tools/diagnostics/macos/launch/macos_cold_bootstrap.py'),
+		repoAbs('tools', 'diagnostics/macos/launch/macos_cold_bootstrap.py'),
 		'utf8'
 	);
 	assert.match(cold, /^HAMMERSPOON_CACHE = REPOSITORY \/ "build\/cache\/hammerspoon"$/m);

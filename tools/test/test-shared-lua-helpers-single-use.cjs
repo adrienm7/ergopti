@@ -35,7 +35,7 @@ const path = require('node:path');
 const { stripComments } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const BASELINE_FILE = path.join(__dirname, 'shared-lua-helpers-baseline.json');
 
 // The three trees and the floor each walk must reach, so a broken walk cannot

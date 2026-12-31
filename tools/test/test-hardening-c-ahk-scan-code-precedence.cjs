@@ -58,26 +58,15 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
 const rootArg = process.argv.indexOf('--root');
-const ROOT =
-	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
-const REGISTRY_ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : require('#paths').REPO_ROOT;
+const WINDOWS = path.join(ROOT, repoPath('{ergoptia.windows}'));
 const GOLDEN = path.join(WINDOWS, 'tests', 'fixtures', 'ergopti_emulation_golden.json');
-const REGISTRY = path.join(
-	REGISTRY_ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'layouts',
-	'data',
-	'keycodes',
-	'physical_keys.json'
-);
+const REGISTRY = repoAbs('ergoptia.shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
 const KEYBOARD_FORMS = path.join(path.dirname(REGISTRY), 'keyboard_forms.json');
 
 // AutoHotkey spellings of the registry's `ahk_send` names (Keys.htm of the

@@ -32,11 +32,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');

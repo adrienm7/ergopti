@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // The widest reason head a greyed gesture row may carry, in characters.

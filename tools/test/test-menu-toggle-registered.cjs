@@ -38,7 +38,7 @@ const { delegatedMenuSources } = require('../lib/menu/menu-shared-delegation.cjs
 const { commandConstantId } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const manifest = JSON.parse(
 	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );

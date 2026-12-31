@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field TODO Summary Tests
  * DESCRIPTION:
- * Pins tools/dev/field-report/field-todo-summary.py, which gives every point of TODO.md
+ * Pins {tools}/dev/field-report/field-todo-summary.py, which gives every point of TODO.md
  * « To confirm on the Mac » its verdict from one macOS field report:
  * 1. a point takes the worst verdict of its checks, a report step it names
  *    decides a passing step, a missing report step fails, a max bounds a count
@@ -13,7 +13,7 @@
  *    --installed), never a pass;
  * 3. a point with no check is not_testable with its reason, in the summary
  *    and in the terminal lines;
- * 4. the coverage table of docs/tooling/macos-field-report-coverage.md is the
+ * 4. the coverage table of {docs.tooling}/macos-field-report-coverage.md is the
  *    one the tool generates (--check-doc), and so are the Linux and Windows ones;
  * 5. TODO-tests-windows.md tags every open line of « To confirm on the Windows
  *    PC » with a point its coverage declares once, each point names only steps
@@ -25,19 +25,16 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const TOOL = path.join(ROOT, 'tools/dev/field-report/field-todo-summary.py');
+const TOOL = repoAbs('tools', 'dev/field-report/field-todo-summary.py');
 const coverage = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.macos', 'diagnostics/data/field_todo_coverage.json'), 'utf8')
 );
 let checks = 0;
 
@@ -206,10 +203,7 @@ check('a Linux report reads the field run and the collector steps of its own cov
 	const summary = JSON.parse(fs.readFileSync(path.join(folder, 'todo_summary.json'), 'utf8'));
 	const byId = Object.fromEntries(summary.points.map((point) => [point.id, point]));
 	const linux = JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json'),
-			'utf8'
-		)
+		fs.readFileSync(repoAbs('ergoptia.linux', 'diagnostics/data/field_todo_coverage.json'), 'utf8')
 	);
 	assert.deepEqual(
 		Object.keys(byId),
@@ -250,15 +244,12 @@ check('the documentation carries the generated coverage table', () => {
 	assert.equal(linux.status, 0, linux.stderr);
 	const windows = run('--os', 'windows', '--check-doc');
 	assert.equal(windows.status, 0, windows.stderr);
-	const doc = fs.readFileSync(
-		path.join(ROOT, 'docs/tooling/macos-field-report-coverage.md'),
-		'utf8'
-	);
+	const doc = fs.readFileSync(repoAbs('docs.tooling', 'macos-field-report-coverage.md'), 'utf8');
 	for (const point of coverage.points)
 		assert(doc.includes(`\`${point.id}\``), `${point.id} is not in the doc`);
 });
 
-const WINDOWS = 'apps/ergoptia/src/windows/diagnostics';
+const WINDOWS = repoPath('{ergoptia.windows}/diagnostics');
 const windowsCoverage = JSON.parse(
 	fs.readFileSync(path.join(ROOT, WINDOWS, 'data/field_todo_coverage.json'), 'utf8')
 );

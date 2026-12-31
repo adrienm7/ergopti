@@ -9,7 +9,7 @@
  * neither may name a driver directory that is not on disk.
  *
  * ROOT CAUSE ENCODED:
- * apps/ergoptia/docs/glossary.md announced "the nine port contracts",
+ * {ergoptia.docs}/glossary.md announced "the nine port contracts",
  * then listed thirteen, where there are twenty — and pointed at
  * `autohotkey/_generated/` and `hammerspoon/_generated/`, two directory names
  * deleted in the static/ reorg. A glossary is the first file a newcomer opens;
@@ -28,14 +28,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const BASE = repoAbs('ergoptia', 'src');
 const PORTS_DIR = path.join(BASE, 'common', 'core', 'ports');
 
-const GLOSSARIES = ['docs/glossary.md', 'apps/ergoptia/docs/glossary.md'];
+const GLOSSARIES = [repoPath('{docs}/glossary.md'), repoPath('{ergoptia.docs}/glossary.md')];
 
 // Names that were driver directories before the static/ reorg and are now only
 // ever a mistake. Kept explicit so the failure names the replacement.

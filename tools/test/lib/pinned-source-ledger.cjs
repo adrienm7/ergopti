@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Pinned Source-Read Ledger
  * DESCRIPTION:
- * Checks and shrinks tools/test/pinned-source-reads-ledger.json, the single
+ * Checks and shrinks {tools.test}/pinned-source-reads-ledger.json, the single
  * source of the test files and path literals that the three pinned source-read
  * ratchets (AHK, macOS Lua, Linux Lua) still admit. Their count baselines
  * drifted from the tree several times — frozen 91 above the measurement once,

@@ -30,13 +30,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
+const TESTS = repoAbs('ergoptia.windows', 'tests');
 
 const tracked = gitPaths(ROOT, ['ls-files', '--cached', '-z']);
 // `git ls-files` reports the INDEX, so a file deleted on disk but not yet staged

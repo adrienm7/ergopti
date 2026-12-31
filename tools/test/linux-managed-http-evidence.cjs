@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -273,10 +274,7 @@ if (require.main === module) {
 	try {
 		const [mode, ...args] = process.argv.slice(2);
 		if (mode === '--count' && args.length === 3 && ['output', 'public'].includes(args[0])) {
-			const native = path.resolve(
-				__dirname,
-				'../../apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua'
-			);
+			const native = repoAbs('ergoptia.linux', 'core/network/adapters/curl_http_client.lua');
 			const counts = readNativeCounts(
 				readRegular(args[1], 4096).toString('utf8'),
 				args[2],

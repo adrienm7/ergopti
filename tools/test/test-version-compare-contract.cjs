@@ -31,7 +31,6 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const versionUrl = pathToFileURL(repoPaths.abs('updater', 'data/version.js')).href;
 const vectorsPath = repoPaths.abs('updater', 'data/version_vectors.json');
 const pagePortPath = repoPaths.abs('lab.ui', 'version_order.js');
@@ -65,10 +64,7 @@ async function assertDownloadAssetGlobs() {
 	const { pathAliases } = require('../lib/path-aliases.cjs');
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-version-assets-'));
 	try {
-		const source = fs.readFileSync(
-			path.join(ROOT, 'apps/site/src/web/lib/js/getVersions.js'),
-			'utf8'
-		);
+		const source = fs.readFileSync(repoPaths.abs('site.lib', 'js/getVersions.js'), 'utf8');
 		const entry = path.join(fixture, 'getVersions.js');
 		fs.writeFileSync(entry, source);
 		// Each sample sits where the glob of getVersions.js reads it.

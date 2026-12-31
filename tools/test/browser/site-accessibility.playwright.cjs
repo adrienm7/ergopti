@@ -1358,7 +1358,7 @@ function localeRowKey(row) {
  * Usage: site-directory base-path [--update-baseline] [--report=file.json]
  * [--only=route,…] [--reading-only] [--reading-mode=mode,…] [--locale=en,fr].
  * The report holds every finding with its language, impact and first
- * targets, the raw material of docs/audits/accessibility/. --reading-only
+ * targets, the raw material of {docs.audits}/accessibility/. --reading-only
  * skips axe and the behaviour checks and compares the reading baselines
  * alone. --reading-mode measures only the named reading modes and, like
  * --only, reports without comparing. --locale scans only the named

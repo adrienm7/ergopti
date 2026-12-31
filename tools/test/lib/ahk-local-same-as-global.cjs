@@ -27,7 +27,7 @@
 'use strict';
 
 // AutoHotkey v2.0 built-in functions and classes: every one is a global name.
-// The list is the v2 function index (docs/v2/lib/index.htm, which includes
+// The list is the v2 function index ({docs}/v2/lib/index.htm, which includes
 // Edit, ListLines, KeyHistory, Reload, Pause and Suspend), the Is functions
 // and the built-in classes (checked against those pages on 2026-10-28).
 const BUILTINS = new Set(

@@ -18,13 +18,11 @@ from unittest import mock
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 
-ROOT = Path(
-    os.environ.get("ERGOPTI_FAILURE_STAGE_SOURCE_ROOT", Path(__file__).resolve().parents[2])
-)
-MACOS = ROOT / "apps/ergoptia/src/macos"
+ROOT = Path(os.environ.get("ERGOPTI_FAILURE_STAGE_SOURCE_ROOT", repo_root()))
+MACOS = ROOT / rel("ergoptia.macos")
 CASES = (
     ("native_policy_load", "unavailable", 78),
     ("native_selection_bound", "unavailable", 78),
@@ -644,7 +642,7 @@ class HostReachability(unittest.TestCase):
 
     def test_every_declared_host_gets_one_head_in_key_order(self):
         hosts = json.loads(
-            (ROOT / "apps/ergoptia/src/common/core/text/data/identifiers.json").read_text()
+            (ROOT / rel("ergoptia.shared", "core/text/data/identifiers.json")).read_text()
         )["hosts"]
         lines, requests = self.run_hosts({})
         paths = {"ollama_registry": "v2/"}

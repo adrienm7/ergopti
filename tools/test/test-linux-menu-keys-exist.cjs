@@ -29,25 +29,13 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { compareKnownDebt } = require('./lib/known-debt.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'linux',
-	'menu',
-	'ui',
-	'builder',
-	'builder.lua'
-);
-const EN = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json');
+const SOURCE = repoPaths.abs('ergoptia.linux', 'menu', 'ui', 'builder', 'builder.lua');
+const EN = repoPaths.abs('i18n', 'data', 'locales', 'en.json');
 
 const src = readSourceFile(SOURCE);
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));

@@ -25,6 +25,7 @@ const assert = require('node:assert/strict');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('node:os');
+const { REPO_ROOT: REPOSITORY_ROOT, abs: repoAbs } = require('#paths');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
@@ -35,9 +36,8 @@ const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 // ===================================
 // ===================================
 
-const ROOT = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'src', 'windows');
-const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.resolve(REPOSITORY_ROOT, 'apps', 'ergoptia', 'src', 'common');
+const ROOT = repoAbs('ergoptia.windows');
+const SHARED_ROOT = repoAbs('ergoptia.shared');
 const FIXER = path.join(REPOSITORY_ROOT, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 const HOOK = path.join(REPOSITORY_ROOT, '.husky', 'pre-commit');
 

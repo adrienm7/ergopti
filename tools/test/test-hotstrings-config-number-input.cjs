@@ -2,9 +2,9 @@
 
 /** Exercises numeric settings through the actual page bindings and host bridge. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const messages = [];
 const documentListeners = {};
@@ -19,15 +19,9 @@ const context = vm.createContext({
 });
 context.window = context;
 // The page reads the shared value contract that its HTML loads first.
+vm.runInContext(fs.readFileSync(repoAbs('lab.ui', 'value_check.js'), 'utf8'), context);
 vm.runInContext(
-	fs.readFileSync(path.join(__dirname, '../../apps/ergoptia/src/common/ui/value_check.js'), 'utf8'),
-	context
-);
-vm.runInContext(
-	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/src/common/ui/hotstrings_config_window/script.js'),
-		'utf8'
-	),
+	fs.readFileSync(repoAbs('lab.ui', 'hotstrings_config_window/script.js'), 'utf8'),
 	context
 );
 // The loaded page asks its host for the state once (WVH-001); the bindings

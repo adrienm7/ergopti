@@ -3,6 +3,7 @@
 /** Independent saved-file and compiled generation/upgrade admission controls. */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -306,10 +307,7 @@ function runContractCases(verifyStartup) {
 
 /** A future canonical registry must change fixture observations, not admission. */
 function runFixtureSchemaCases(verifyStartup) {
-	const registry = path.resolve(
-		__dirname,
-		'../../apps/ergoptia/src/common/settings/data/config_schema/migrations.toml'
-	);
+	const registry = repoAbs('ergoptia.shared', 'settings/data/config_schema/migrations.toml');
 	const current = currentSchemaVersion();
 	const future = current + 1;
 	const futureFs = {

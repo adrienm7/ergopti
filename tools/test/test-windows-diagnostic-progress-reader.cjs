@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const REPO_ROOT = require('#paths').REPO_ROOT;
 const ScriptAssembly = require('./lib/script-assembly.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const WORKER = appPath('windows', 'vendor', 'ergopti_diagnostics.ps1');

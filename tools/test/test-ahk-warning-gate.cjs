@@ -13,12 +13,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
-const path = require('path');
 const pipeline = require('./ci-full-default.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const step = pipeline.step(pipeline.job('test-ahk'), 'Check for AHK compiler warnings');
 const run = pipeline.runOf(step).join('\n');
 
@@ -50,11 +49,8 @@ assert.ok(!isWarning('ok 1 - Warning: in a test name'), 'ordinary text is not a 
 assert.ok(!isError('# 1..12 plan line'), 'ordinary text is not an error');
 
 // The runner mirrors the driver's #Warn policy, so the gate sees every other class.
-const runner = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/windows/tests/run_all.ahk'),
-	'utf8'
-);
-const driver = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/windows/Ergoptia.ahk'), 'utf8');
+const runner = fs.readFileSync(repoAbs('ergoptia.windows', 'tests/run_all.ahk'), 'utf8');
+const driver = fs.readFileSync(repoAbs('ergoptia.windows', 'Ergoptia.ahk'), 'utf8');
 const policy = (source) =>
 	source
 		.match(/^#Warn .*$/gm)

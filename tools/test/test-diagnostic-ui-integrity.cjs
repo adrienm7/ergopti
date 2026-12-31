@@ -57,7 +57,7 @@ function report(label, ok, violation) {
 
 /**
  * Reads a repository file.
- * @param {string} rel Path under apps/ergoptia/.
+ * @param {string} rel Path under {ergoptia}/.
  * @returns {string}
  */
 function read(rel) {
@@ -66,7 +66,7 @@ function read(rel) {
 
 /**
  * Every file of a folder, concatenated.
- * @param {string} rel Folder under apps/ergoptia/.
+ * @param {string} rel Folder under {ergoptia}/.
  * @returns {string}
  */
 function readFolder(rel) {

@@ -213,7 +213,7 @@ enforcePinnedLedger({
 	driver: 'windows',
 	files: pinned,
 	reads: readIds,
-	script: 'tools/test/test-no-pinned-source-reads.cjs',
+	script: repoPaths.expand('{tools.test}/test-no-pinned-source-reads.cjs'),
 	fileAdvice:
 		'  A new test reads a driver source file by a hardcoded path. Use a move-resilient\n' +
 		'  helper instead — _DriverFuncBody("Fn") or _DriverSourceConcat() — so a file move\n' +

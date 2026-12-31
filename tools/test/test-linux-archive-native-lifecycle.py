@@ -6,9 +6,13 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "apps/ergoptia/src/linux/updater/native"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+SOURCE = ROOT / rel("ergoptia.linux", "updater/native")
 
 with tempfile.TemporaryDirectory(prefix="ergopti-native-lifecycle-") as temporary:
     parent = Path(temporary).resolve(strict=True)

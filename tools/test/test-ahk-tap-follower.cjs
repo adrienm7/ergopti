@@ -5,14 +5,14 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
-const root = path.resolve(__dirname, '../..');
 const names = ['Run AHK test suite', 'Run E2E suite (Strategy A — pure engine injection)'];
 
 function checkWorkflow(text) {
-	const jobs = pipeline.jobsOfText(text, '.github/workflows/ci-windows.yml');
+	const jobs = pipeline.jobsOfText(text, repoPath('{github.workflows}/ci-windows.yml'));
 	for (const [index, name] of names.entries()) {
 		const found = jobs
 			.flatMap((job) => pipeline.steps(job.body))
@@ -105,9 +105,7 @@ function check(text) {
 
 module.exports = { checkWorkflow, check };
 if (require.main === module) {
-	const refused = check(
-		fs.readFileSync(path.join(root, '.github/workflows/ci-windows.yml'), 'utf8')
-	);
+	const refused = check(fs.readFileSync(repoAbs('github.workflows', 'ci-windows.yml'), 'utf8'));
 	const pwsh = process.platform === 'win32' ? 'pwsh.exe' : 'pwsh';
 	// The version probe only proves pwsh starts. A cold start on a loaded hosted runner can
 	// exceed any short deadline (run 39538166684: ETIMEDOUT at 10 s), so a timeout alone is
@@ -133,7 +131,7 @@ if (require.main === module) {
 			'-File',
 			path.join(__dirname, 'fixtures/ahk-tap-follower-controls.ps1'),
 			'-Helper',
-			path.join(root, 'tools/ci/windows/ahk-tap-follower.ps1')
+			repoAbs('tools.ci', 'windows/ahk-tap-follower.ps1')
 		],
 		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);

@@ -9,13 +9,13 @@
  * with `;`, and each value must hold the shared logger module.
  */
 'use strict';
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
+const DRIVER = repoAbs('ergoptia.linux');
 const MODULE = 'core/logger/engine/shim.lua';
 
 /**
@@ -44,7 +44,7 @@ function literalRoot(file, block, variables) {
 // A real copy under a `;` path would cost a whole tree; the resolved value is
 // mapped back onto the checkout to prove it names the module root.
 const literal = '/tmp/ergopti;literal';
-const shared = path.join(ROOT, 'apps/ergoptia/src/common');
+const shared = repoAbs('ergoptia.shared');
 
 const fromInstall = literalRoot(
 	path.join(DRIVER, 'install.sh'),

@@ -22,14 +22,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../..');
-const BASE = path.join(ROOT, 'apps/ergoptia/src');
+const BASE = repoAbs('ergoptia', 'src');
 const ROW = 'field_report';
 // The source line that routes the row on each driver
 const ROUTES = {

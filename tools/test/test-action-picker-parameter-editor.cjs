@@ -23,15 +23,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
 const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = appPath('common', 'ui', 'action_picker', 'script.js');
 const HTML = appPath('common', 'ui', 'action_picker', 'index.html');
 const CORPUS = appPath('common', 'tests', 'corpus', 'action_parameters', 'send_input_vectors.json');
@@ -1174,7 +1173,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 			'unittest',
 			'discover',
 			'-s',
-			'tools/diagnostics/native_hs_program_providers',
+			repoPath('{tools}/diagnostics/native_hs_program_providers'),
 			'-p',
 			'test_receipt.py'
 		],
@@ -1199,7 +1198,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 {
 	const controls = spawnSync(
 		process.execPath,
-		['tools/diagnostics/apple_shortcuts_probe/test_probe.cjs'],
+		[repoPath('{tools}/diagnostics/apple_shortcuts_probe/test_probe.cjs')],
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
@@ -1227,7 +1226,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 			'unittest',
 			'discover',
 			'-s',
-			'tools/diagnostics/apple_shortcuts_probe',
+			repoPath('{tools}/diagnostics/apple_shortcuts_probe'),
 			'-p',
 			'test_probe.py'
 		],
@@ -1317,7 +1316,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		);
 	}
 	const parserSource = fs.readFileSync(
-		path.join(ROOT, 'tools/diagnostics/apple_shortcuts_probe/test_probe.py'),
+		repoAbs('tools', 'diagnostics/apple_shortcuts_probe/test_probe.py'),
 		'utf8'
 	);
 	// The control bodies alone: the imports above them name where the readers live.
@@ -1340,7 +1339,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		process.platform === 'win32' ? 'python' : 'python3',
 		['-m', 'unittest', 'test_signed_query_probe.ProtocolControls'],
 		{
-			cwd: path.join(ROOT, 'tools', 'diagnostics', 'program_actions'),
+			cwd: repoAbs('tools', 'diagnostics', 'program_actions'),
 			encoding: 'utf8',
 			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }

@@ -49,13 +49,13 @@ const fs = require('fs');
 const assert = require('node:assert/strict');
 const path = require('path');
 const os = require('node:os');
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { parse: parseToml } = require('smol-toml');
 const { normalizeScopes } = require('../lib/features/configuration-scopes.cjs');
 const { stripComments, scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS_DIR = repoAbs('ergoptia', 'src');
 const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
 
 // Known debt — config surfaces a driver touches that the manifest does not
@@ -1310,7 +1310,9 @@ if (
 	})
 ) {
 	console.error(
-		'  Run `node tools/test/test-driver-config-surface-is-declared.cjs --measure` to list them.'
+		repoPath(
+			'  Run `node {tools.test}/test-driver-config-surface-is-declared.cjs --measure` to list them.'
+		)
 	);
 	process.exit(1);
 }

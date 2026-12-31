@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Cognitive Checks Contract
  * DESCRIPTION:
- * Proves, without a browser, that each judge of tools/test/lib/cognitive-checks.cjs
+ * Proves, without a browser, that each judge of {tools.test}/lib/cognitive-checks.cjs
  * fails on the problem it is written for and passes its correct counterpart:
  * a navigation link moved or renamed between two pages (WCAG 3.2.3, 3.2.4),
  * a form control without a visible label or whose name drops it (3.3.2,
@@ -20,11 +20,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const cognitive = require('./lib/cognitive-checks.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 
 /**
  * The timers of the shared UI that hide or change something on a delay and

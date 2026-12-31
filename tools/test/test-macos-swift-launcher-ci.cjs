@@ -42,13 +42,13 @@
  *    annotator, and the launch verdict step must run the gate script.
  * 3. Requires the test step to capture line-buffered XCTest output and reject a
  *    missing successful suite summary, even when `swift test` itself exits 0.
- * 4. Reads the workflows through tools/test/ci-pipeline.cjs, which throws on a
+ * 4. Reads the workflows through {tools.test}/ci-pipeline.cjs, which throws on a
  *    missing job, and checks Package.swift's test target, which prevents a
  *    syntactically present but vacuous `swift test` step.
  * 5. Pins the launch profile and runners exactly per run kind, and keeps the
  *    private Sparkle key in the signing step alone. That no gating step of
  *    the box can be skipped is pinned pipeline-wide by
- *    tools/test/test-ci-pipeline-wiring.cjs.
+ *    {tools.test}/test-ci-pipeline-wiring.cjs.
  * ==============================================================================
  */
 
@@ -72,10 +72,10 @@ const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
 const RELEASE_LAUNCH = repoPaths.abs('tools', 'diagnostics/macos/launch/macos-release-launch.py');
 const PIPELINE = pipeline.text();
 const PACKAGE = fs.readFileSync(
-	path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher', 'Package.swift'),
+	repoPaths.abs('ergoptia', 'src', 'macos', 'launcher', 'Package.swift'),
 	'utf8'
 );
-const SWIFT_ROOT = path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher');
+const SWIFT_ROOT = repoPaths.abs('ergoptia', 'src', 'macos', 'launcher');
 // The default logs folder that holds launcher.log (app_dirs.toml).
 const MACOS_LOGS_FOLDER = appDirs.segments('logs.macos', 'macos').join('/');
 const MAIN_SWIFT = fs.readFileSync(

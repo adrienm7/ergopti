@@ -41,7 +41,7 @@ const path = require('path');
 const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 

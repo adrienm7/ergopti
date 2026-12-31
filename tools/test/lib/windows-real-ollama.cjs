@@ -11,7 +11,7 @@
  * FEATURES & RATIONALE:
  * 1. Optional on purpose. The release is 1.4 GB and CI must stay independent of the
  *    network, so a machine without it prints NOT EXECUTED with the command that
- *    fetches it (tools/test/fetch-real-ollama.cjs), and --required ignores that row.
+ *    fetches it ({tools.test}/fetch-real-ollama.cjs), and --required ignores that row.
  * 2. Go on Windows verifies TLS only against the system store, and this test installs
  *    no root. So https through the proxy is proven up to the daemon's own refusal
  *    of the test certificate, and the complete pulls use the daemon's documented
@@ -25,6 +25,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,7 +69,7 @@ function releaseHome() {
  */
 function findRealRelease() {
 	const directory = path.join(releaseHome(), 'release');
-	const fetch = 'run node tools/test/fetch-real-ollama.cjs (about 1.5 GB)';
+	const fetch = repoPath('run node {tools.test}/fetch-real-ollama.cjs (about 1.5 GB)');
 	const stampPath = path.join(releaseHome(), STAMP_NAME);
 	if (!fs.existsSync(stampPath)) return { reason: `no real Ollama release here: ${fetch}` };
 	const stamp = JSON.parse(fs.readFileSync(stampPath, 'utf8'));

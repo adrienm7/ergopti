@@ -1,5 +1,5 @@
 {
-	"_comment": "Named ledger of tools/test/test-shared-literal-inventory.cjs (Rule A of docs/design/structure-plan.md): every hand-typed driver value that belongs in common, by driver and kind, then by constant, timer call or Lua table name. It only shrinks: drop the entries of migrated copies with --update-baseline in the change that moves them; never add one by hand. macos+linux.lua_function stays empty for good.",
+	"_comment": "Named ledger of {tools.test}/test-shared-literal-inventory.cjs (Rule A of {docs}/design/structure-plan.md): every hand-typed driver value that belongs in common, by driver and kind, then by constant, timer call or Lua table name. It only shrinks: drop the entries of migrated copies with --update-baseline in the change that moves them; never add one by hand. macos+linux.lua_function stays empty for good.",
 	"cross_driver_divergent": {
 		"reason": "A constant name the drivers declare with different values, measured when Rule A was written; reconcile it, then share it.",
 		"entries": [

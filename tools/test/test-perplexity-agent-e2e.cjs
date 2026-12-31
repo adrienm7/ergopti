@@ -20,12 +20,13 @@
  *    and --required, which the Windows CI step passes, fails on AutoHotkey's.
  *
  * USAGE:
- *   node tools/test/test-perplexity-agent-e2e.cjs [--required]
+ *   node <this file> [--required]
  * ==============================================================================
  */
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -35,8 +36,7 @@ const { startFakeAgentApi } = require('./lib/fake-network.cjs');
 const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps/ergoptia/src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const OWNER = appPath('windows/tests/live/perplexity_agent_owner.ahk');
 const LUA_CLIENT = path.join(__dirname, 'fixtures/perplexity-agent-client.lua');
 const AUTOHOTKEY = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';

@@ -1,5 +1,5 @@
 {
-	"_comment": "Native menu rows still built in driver code (tools/test/test-native-menu-rows.cjs). Lower with --update-baseline as rows move to the shared manifest; never raise.",
+	"_comment": "Native menu rows still built in driver code ({tools.test}/test-native-menu-rows.cjs). Lower with --update-baseline as rows move to the shared manifest; never raise.",
 	"windows": {
 		"count": 0,
 		"sites": []

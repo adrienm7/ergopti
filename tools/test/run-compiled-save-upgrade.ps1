@@ -9,6 +9,7 @@ param(
     [Parameter(Mandatory)][string] $EvidenceDirectory
 )
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 Set-StrictMode -Version Latest
 $utf8 = [Text.UTF8Encoding]::new($false)
 $null = New-Item -ItemType Directory -Path $EvidenceDirectory -Force
@@ -200,7 +201,7 @@ try {
         if (!$walAbsent -or $bundleDebt.Count) { throw 'The compiled installed save retained WAL or bundle cleanup debt.' }
         $savedProfileFile = Join-Path $sandbox "$tag.saved-profile.json"
         & node (Join-Path $PSScriptRoot 'compiled-upgrade-contract.cjs') inspect-profile $configFile `
-            (Join-Path $Checkout 'apps/ergoptia/src/common/settings/data/config_schema/migrations.toml') $savedProfileFile
+            (Join-Path $Checkout (Get-RepoRel -Id 'ergoptia.shared' -Child 'settings/data/config_schema/migrations.toml')) $savedProfileFile
         if ($LASTEXITCODE -ne 0) { throw 'The real compiled save did not preserve the installed unknown profile.' }
         $launches += [ordered]@{ native_startup = [ordered]@{ nonce = $env:ERGOPTI_STARTUP_SMOKE_NONCE;
             pid = $native.pid; executable = $native.executable; launched_sha256 = $launchDigest;

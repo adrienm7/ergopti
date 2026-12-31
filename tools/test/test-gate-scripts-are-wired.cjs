@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Gate-Script Reachability Guard
  * DESCRIPTION:
- * A test file under `tools/test/` is only a gate once something actually runs
+ * A test file under `{tools.test}/` is only a gate once something actually runs
  * it. Five of them were run by NOTHING — not by `run-js-suite.cjs` (the umbrella
- * CI executes as `npm run test:js`), not by any workflow in `.github/workflows/`,
+ * CI executes as `npm run test:js`), not by any workflow in `{github.workflows}/`,
  * not by the pre-commit hook. They all passed when invoked by hand, so a
  * maintainer spot-checking them saw green, and nothing anywhere reported that CI
  * had skipped them.
@@ -39,6 +39,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO_ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
 const fs = require('fs');
@@ -47,9 +48,8 @@ const path = require('path');
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
-const REPO_ROOT = path.resolve(__dirname, '../..');
-const SUITE = 'tools/test/run-js-suite.cjs';
-const WORKFLOW_DIR = '.github/workflows';
+const SUITE = repoPath('{tools.test}/run-js-suite.cjs');
+const WORKFLOW_DIR = repoPath('{github.workflows}');
 const HOOK = '.husky/pre-commit';
 
 // Scripts deliberately not wired into any runner, each with the reason. Keep this
@@ -98,7 +98,7 @@ const workflowSrc = fs.existsSync(workflowDir)
 check(
 	'at least one CI workflow is readable',
 	workflowSrc.length > 500,
-	'no workflow files found under .github/workflows'
+	repoPath('no workflow files found under {github.workflows}')
 );
 
 const hookSrc = readIfPresent(HOOK);
@@ -122,12 +122,12 @@ const ciScripts = new Set([...workflowSrc.matchAll(/npm run ([a-z0-9:_-]+)/g)].m
 const hookScripts = new Set([...hookSrc.matchAll(/npm run ([a-z0-9:_-]+)/g)].map((m) => m[1]));
 
 const gateFiles = fs
-	.readdirSync(path.join(REPO_ROOT, 'tools/test'))
+	.readdirSync(repoAbs('tools.test'))
 	.filter((f) => /^test-.*\.(js|cjs|mjs)$/.test(f))
 	.sort();
 
 check(
-	`tools/test holds gate scripts to check (found ${gateFiles.length})`,
+	`${repoPath('{tools.test}')} holds gate scripts to check (found ${gateFiles.length})`,
 	gateFiles.length >= 50,
 	'a scan that finds almost nothing cannot fail'
 );
@@ -141,7 +141,7 @@ function npmScriptsNaming(file) {
 function reachability(file) {
 	const scripts = npmScriptsNaming(file);
 	const via = [];
-	if (suitePaths.has('tools/test/' + file)) via.push('feature inventory (direct)');
+	if (suitePaths.has(repoPath('{tools.test}/') + file)) via.push('feature inventory (direct)');
 	if (scripts.some((s) => suiteScripts.has(s))) via.push('run-js-suite (npm script)');
 	if (workflowSrc.includes(file)) via.push('CI workflow (direct)');
 	if (scripts.some((s) => ciScripts.has(s))) via.push('CI workflow (npm script)');
@@ -185,7 +185,7 @@ for (const [file, why] of Object.entries(ALLOWED_UNWIRED)) {
 // This guard must itself be wired, or it is the very thing it warns about.
 check(
 	'this guard is itself wired into the umbrella',
-	suitePaths.has('tools/test/test-gate-scripts-are-wired.cjs'),
+	suitePaths.has(repoPath('{tools.test}/test-gate-scripts-are-wired.cjs')),
 	'add test-gate-scripts-are-wired.cjs to its feature inventory — an unwired reachability guard cannot report its own absence'
 );
 

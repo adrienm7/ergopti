@@ -1,5 +1,5 @@
 /**
- * tools/test/test-metrics-apps-publication-order.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Metrics Apps Publication Ordering
  * DESCRIPTION:
@@ -216,7 +216,7 @@ require('tests.support.metrics.delivery_fixture')(true,function(dashboard,state,
 end)
 	`;
 	const options = {
-		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
+		cwd: repoPaths.abs('ergoptia.macos'),
 		encoding: 'utf8',
 		input: luaInput
 	};
@@ -251,7 +251,7 @@ end)
 
 test('actual Lua category edit survives an older bootstrap and fresh responses stay ordered', () => {
 	const lua = spawnSync('lua', ['-'], {
-		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
+		cwd: repoPaths.abs('ergoptia.macos'),
 		encoding: 'utf8',
 		input: `package.path='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
@@ -314,7 +314,7 @@ end)
 
 test('actual Lua application dictionaries retain prototype-named keys in the loaded page', () => {
 	const lua = spawnSync('lua', ['-'], {
-		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
+		cwd: repoPaths.abs('ergoptia.macos'),
 		encoding: 'utf8',
 		input: `package.path='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
@@ -412,7 +412,7 @@ test('loaded HTML admits the exact Lua readiness query and paints normal native 
 	);
 	assert.equal(f.scripts.includes('script.js'), false, 'the legacy dashboard is not loaded');
 	const lua = fs.readFileSync(
-		path.resolve(__dirname, '../../apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua'),
+		repoPaths.abs('ergoptia.macos', 'metrics/ui/metrics_apps/init.lua'),
 		'utf8'
 	);
 	const query =
@@ -554,10 +554,7 @@ test('defensive order control exposes native publishers only after the final ext
  * at a 16px body: theme.css is the one source of the reading values.
  */
 function readingStyle(font, spacing) {
-	const css = fs.readFileSync(
-		path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/theme.css'),
-		'utf8'
-	);
+	const css = fs.readFileSync(repoPaths.abs('lab.ui', 'theme.css'), 'utf8');
 	const rule = (attribute, value) => {
 		const match = new RegExp(
 			`:root\\[data-a11y-${attribute}='${value}'\\] :is\\(body, body \\*\\) \\{([^}]*)\\}`

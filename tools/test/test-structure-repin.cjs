@@ -22,6 +22,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -52,7 +53,7 @@ function run() {
 		'a.txt': 'alpha\n',
 		'b.txt': 'beta\n',
 		'pins.json': pins(sha('alpha\n'), sha('beta\n')),
-		'docs/audits/receipt.md': `a was ${sha('alpha\n')}\n`
+		[repoPath('{docs.audits}/receipt.md')]: `a was ${sha('alpha\n')}\n`
 	});
 	repo.write(
 		'chain.txt',
@@ -75,7 +76,7 @@ function run() {
 		'a pin of a re-pinned file follows'
 	);
 	assert.equal(
-		read('docs/audits/receipt.md'),
+		read(repoPath('{docs.audits}/receipt.md')),
 		`a was ${sha('alpha\n')}\n`,
 		'history keeps its hashes'
 	);
@@ -118,7 +119,8 @@ function run() {
 	// An entry names its files as the tree had them before the migration: in a
 	// later step, a source an earlier step moved is read at its new place.
 	const laterRepo = scratch({
-		'docs/design/structure-plan/move-map.tsv': 'old\tnew\tstep\nw/src.txt\tx/src.txt\tS01\n',
+		[repoPath('{docs}/design/structure-plan/move-map.tsv')]:
+			'old\tnew\tstep\nw/src.txt\tx/src.txt\tS01\n',
 		'x/src.txt': 'beta\n',
 		'holder.txt': `${upper('beta\n')}\n`
 	});
@@ -193,8 +195,8 @@ function run() {
 	// a step that moves their sources would otherwise stop every Windows lane.
 	const derivedFiles = require('../audit/structure/edits.cjs').DERIVED_PINS.map((e) => e.file);
 	for (const manifest of [
-		'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
-		'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json'
+		repoPath('{ergoptia.windows}/vendor/ergopti-proxy-relay.json'),
+		repoPath('{ergoptia.windows}/vendor/ergopti_nav_owner.manifest.json')
 	])
 		assert.ok(derivedFiles.includes(manifest), `${manifest} is a derived pin`);
 

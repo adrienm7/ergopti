@@ -42,7 +42,7 @@ const TOML = require('smol-toml');
 const KeyNames = require('../lib/layouts/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const DEFAULTS = appPath('common', 'tap_hold', 'data', 'defaults.toml');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const MAC_KEYS = appPath('macos', 'keyboard', 'data', 'tap_hold_keys.json');

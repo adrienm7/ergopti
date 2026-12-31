@@ -25,11 +25,12 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'apps/ergoptia/src/linux/tests/unit/test_probe.lua';
+const FILE = repoPath('{ergoptia.linux}/tests/unit/test_probe.lua');
 const MAP = new Map([
 	['common/lua/test/assertions.lua', 'common/tests/lua/assertions.lua'],
 	['common/lua/test/runner_home.lua', 'common/tests/lua/core/runner_home.lua'],
@@ -67,7 +68,7 @@ function run() {
 	// Ruby's require "json", written by a Python tool that never names Lua,
 	// is no Lua load site (S01 respelled it core.text.engine.json).
 	{
-		const py = 'tools/diagnostics/z_probe.py';
+		const py = repoPath('{tools}/diagnostics/z_probe.py');
 		const src =
 			'probe = root / "brew-paths.rb"\nprobe.write_text(\'require "json"\\nrequire "tap"\\n\')\n';
 		const rows = Plan.scanFile(py, src, Plan.referenceContext(MAP));
@@ -184,7 +185,7 @@ function run() {
 	for (const [before, after] of cases) assert.equal(rewrite(before), after, before);
 
 	// Lua run from a tool: its require sites move, the tool's own requires stay.
-	const tool = 'tools/test/test-probe.cjs';
+	const tool = repoPath('{tools.test}/test-probe.cjs');
 	const js = "const crypto = require('crypto');\nconst lua = `local json=require('json')`;";
 	assert.equal(
 		Apply.rewriteText(js, Plan.scanFile(tool, js, Plan.referenceContext(MAP)), new Map(), tool),
@@ -263,7 +264,7 @@ function run() {
 	// A listed tool's own module-name tables move, one-word names included, and
 	// so does the log tag of the Lua template it embeds, as in the Lua it mirrors.
 	const Edits = require('../audit/structure/edits.cjs');
-	const listedTool = 'tools/lib/zz-probe-binding.cjs';
+	const listedTool = repoPath('{tools.lib}/zz-probe-binding.cjs');
 	Edits.MODULE_NAME_FILES.push({ file: listedTool, why: 'probe' });
 	try {
 		const table =
@@ -287,7 +288,7 @@ function run() {
 
 	// A listed tool's record names, '<module>.<method>', follow the module; an
 	// unlisted tool's string of the same shape is not a record name.
-	const memberTool = 'tools/test/test-zz-probe-delegation.cjs';
+	const memberTool = repoPath('{tools.test}/test-zz-probe-delegation.cjs');
 	const members = "assert.deepEqual(names, ['keymap.terminators.build', 'keymap.other.build']);";
 	Edits.MODULE_MEMBER_FILES.push({ file: memberTool, why: 'probe' });
 	try {
@@ -330,7 +331,7 @@ function run() {
 		'if (!/require\\("core.text.engine.json"\\)\\.decode/.test(src)) fail();',
 		'a regular expression spells the load site require\\( with an escaped parenthesis'
 	);
-	const shell = 'tools/build/z.sh';
+	const shell = repoPath('{tools.build}/z.sh');
 	const mods =
 		'MODS=(\n\t"json"\n\t"keymap.terminators"\n)\nfor mod in "${MODS[@]}"; do\n\tluajit -e "pcall(require, \'${mod}\')"\ndone';
 	assert.equal(
@@ -374,7 +375,7 @@ function run() {
 	// only when the file also requires it, in the plain or the regex-escaped
 	// spelling; a name the file never requires stays.
 	{
-		const sh = 'apps/ergoptia/src/linux/tests/hardware/stub_probe.sh';
+		const sh = repoPath('{ergoptia.linux}/tests/hardware/stub_probe.sh');
 		const ctx = Plan.referenceContext(MAP);
 		const quoted = (spelled) =>
 			`case "$*" in *"\\'keymap.terminators\\'"*) ;; esac\nnode -e "/require\\(['${spelled}']/"\n`;

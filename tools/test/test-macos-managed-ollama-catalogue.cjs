@@ -3,6 +3,7 @@
 /** Receive portable catalogue input admission; native production has its own profile. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -12,7 +13,7 @@ const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 
 const result = spawnSync(
 	pythonExecutable(),
-	['tools/test/macos_managed_ollama_catalogue_test.py'],
+	[repoPath('{tools.test}/macos_managed_ollama_catalogue_test.py')],
 	{
 		cwd: path.resolve(__dirname, '../..'),
 		encoding: 'utf8',
@@ -31,7 +32,7 @@ process.stdout.write(result.stderr);
 
 const publication = spawnSync(
 	pythonExecutable(),
-	['tools/test/macos_managed_ollama_publication_test.py', '-v'],
+	[repoPath('{tools.test}/macos_managed_ollama_publication_test.py'), '-v'],
 	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(publication.error, undefined, 'the native publication boundary must start');

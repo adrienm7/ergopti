@@ -43,14 +43,10 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = path.join(
-	ROOT,
-	'apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json'
-);
+const CORPUS = repoAbs('ergoptia.shared', 'tests/corpus/hotstrings/matcher.cases.json');
 
 const errors = [];
 const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));

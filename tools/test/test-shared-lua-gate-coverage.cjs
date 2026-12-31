@@ -12,21 +12,21 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PREFIX = 'apps/ergoptia/src/common/';
+const PREFIX = repoPath('{ergoptia.shared}/');
 const CONSUMER_GATES = ['hs', 'linux', 'hs-e2e', 'linux-e2e'];
 const files = [];
 const missing = [];
 
 // The shared test tree holds cross-driver contracts, which every suite verifies on
 // purpose: not a Lua implementation.
-const SHARED_TESTS = path.join(ROOT, 'apps/ergoptia/src/common/tests');
+const SHARED_TESTS = repoAbs('ergoptia.shared', 'tests');
 for (const file of filesUnder(path.join(ROOT, PREFIX), (_name, full) => full === SHARED_TESTS))
 	if (file.endsWith('.lua')) files.push(path.relative(ROOT, file).split(path.sep).join('/'));
 assert(files.length > 0, 'shared Lua source discovery must not be empty');
@@ -65,7 +65,7 @@ for (const file of [
 }
 
 for (const tree of ['core/ports', 'tests']) {
-	const gates = selectGates([`apps/ergoptia/src/common/${tree}/contract.json`]);
+	const gates = selectGates([`${repoPath('{ergoptia.shared}')}/${tree}/contract.json`]);
 	for (const gate of ['ahk-suite', 'hs', 'linux']) {
 		assert(gates.has(gate), 'shared contracts retain every driver unit gate');
 	}

@@ -18,10 +18,10 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
-const root = path.resolve(__dirname, '..', '..');
+const root = repoPaths.REPO_ROOT;
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const contract = JSON.parse(
-	read('apps/ergoptia/src/common/metrics/data/metrics_manifest_contract.json')
+	read(repoPaths.expand('{ergoptia.shared}/metrics/data/metrics_manifest_contract.json'))
 );
 const typingSource = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
 const appsSource = read(repoPaths.rel('lab.ui', 'metrics_apps/state.js'));
@@ -153,7 +153,7 @@ vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_calendar.js')), appsContex
 const manifestKeys = repoPaths.rel('lab.ui', 'metrics_manifest_keys.js');
 vm.runInContext(read(manifestKeys), appsContext, { filename: path.join(root, manifestKeys) });
 const manifestKeyVectors = JSON.parse(
-	read('apps/ergoptia/src/common/tests/corpus/keystats/manifest_key_vectors.json')
+	read(repoPaths.expand('{ergoptia.shared}/tests/corpus/keystats/manifest_key_vectors.json'))
 );
 for (const vector of manifestKeyVectors) {
 	assert.strictEqual(appsContext.metricsManifestKey(vector.label), vector.key);

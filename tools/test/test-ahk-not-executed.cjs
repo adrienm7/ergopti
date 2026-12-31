@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -151,7 +152,7 @@ function nativeRun(hostedCi) {
 		'C:/AutoHotkey/AutoHotkey64.exe'
 	].find((candidate) => fs.existsSync(candidate));
 	assert.ok(ahk, 'the native runner check requires the actual AutoHotkey v2 binary on Windows');
-	const tests = path.resolve(__dirname, '../../apps/ergoptia/src/windows/tests');
+	const tests = repoAbs('ergoptia.windows', 'tests');
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-not-executed-'));
 	try {
 		const fixtures = path.join(temporary, 'fixtures');

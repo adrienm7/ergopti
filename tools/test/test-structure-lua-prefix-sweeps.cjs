@@ -17,11 +17,12 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'apps/ergoptia/src/linux/tests/unit/test_probe.lua';
+const FILE = repoPath('{ergoptia.linux}/tests/unit/test_probe.lua');
 const BASE = [
 	['linux/modules/keymap/registry.lua', 'linux/settings/engine/registry.lua'],
 	[
@@ -142,7 +143,7 @@ function run() {
 	// under the same prefix refuses nothing (S08 moved a ui module while the
 	// metrics flush bridge test's "ui." .. app .. ".bridge" waits for S30).
 	{
-		const listed = 'apps/ergoptia/src/linux/tests/unit/ui/metrics/test_metrics_flush_bridge.lua';
+		const listed = repoPath('{ergoptia.linux}/tests/unit/ui/metrics/test_metrics_flush_bridge.lua');
 		const text = 'local B = H.load_module("ui." .. app .. ".bridge")\n';
 		const map = new Map([
 			['linux/ui/network_status.lua', 'linux/core/network/ui/status.lua'],

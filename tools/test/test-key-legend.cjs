@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Legend Formatter Gate
  * DESCRIPTION:
- * apps/site/src/web/lib/keyboard/keyLegend.js is the one legend formatter of the site's
+ * {site.lib}/keyboard/keyLegend.js is the one legend formatter of the site's
  * keyboards, the layout editor and the Comparer; its classic-script copy
  * (common/ui/_generated/key_legend.js) is what the app pages load.
  *

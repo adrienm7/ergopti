@@ -34,12 +34,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 // Move-resilient macOS helpers — a test using one of these is not pinned.
 const LUA_HELPER_RE = /read_driver_source|source_concat|list_lua_files\(/;
@@ -224,7 +223,9 @@ if (stale.length > 0) {
 	);
 	for (const s of stale) console.error(`    [${s.driver}] ${s.pin}  ←  ${s.test}`);
 	console.error(
-		'\n  Run `node tools/test/test-git-mv-resilience.cjs --measure` for the full inventory.'
+		repoPath(
+			'\n  Run `node {tools.test}/test-git-mv-resilience.cjs --measure` for the full inventory.'
+		)
 	);
 	process.exit(1);
 }

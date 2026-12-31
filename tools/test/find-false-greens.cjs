@@ -32,7 +32,7 @@ const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const REPO_ROOT = require('#paths').REPO_ROOT;
 
 // The three test trees. Windows is AHK, macOS and Linux are Lua.
 const TREES = [
@@ -508,7 +508,7 @@ function findDeadTests(file, src, ext) {
  * expansion, a guard that silently no-ops — passes. This is the shape that let
  * the macOS `on_done` bug ship: the callback aborted on its first line, the
  * surrounding pcall swallowed it, and the test stayed green
- * (docs/memory, project-lua-closure-before-local-nil-global).
+ * ({docs.memory}, project-lua-closure-before-local-nil-global).
  */
 /**
  * True when `assert_eq(pcall(f), false)` compares the inline status with false:

@@ -24,7 +24,7 @@ function fixture(target = 'main') {
 		run_attempt: 2,
 		workflow_id: 77
 	};
-	const workflow = { id: 77, path: '.github/workflows/ci.yml', name: 'CI' };
+	const workflow = { id: 77, path: repoPaths.expand('{github.workflows}/ci.yml'), name: 'CI' };
 	const jobs = [target, target === 'main' ? 'dev' : 'main'].flatMap((cellTarget, cellIndex) =>
 		[
 			['Common / Build', 'Build and seal production site'],
@@ -316,7 +316,7 @@ async function run(owner = subject, artifact = require('../../ci/release/site-ar
 		[
 			'wrong workflow',
 			(m) => {
-				m.workflow.path = '.github/workflows/foreign.yml';
+				m.workflow.path = repoPaths.expand('{github.workflows}/foreign.yml');
 			},
 			/canonical CI/
 		],

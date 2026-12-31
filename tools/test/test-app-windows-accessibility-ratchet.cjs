@@ -5,7 +5,7 @@
  * MODULE: App Windows Accessibility Ratchet Contract
  * DESCRIPTION:
  * The browser scan of the Ergopti+ WebView windows
- * (tools/test/browser/app-windows-accessibility.playwright.cjs) runs in CI in
+ * ({tools.test}/browser/app-windows-accessibility.playwright.cjs) runs in CI in
  * Chromium; this check runs everywhere, without a browser, and proves what a
  * passing scan cannot: the ratchet refuses a new or higher count, the
  * committed baseline is well formed, every window page under common/ui/ is
@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -33,7 +34,7 @@ const readingGate = require('./browser/app-windows-reading.playwright.cjs');
 const cognitive = require('./lib/cognitive-checks.cjs');
 const reading = require('./browser/site-reading.cjs');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const UI = repoAbs('lab.ui');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(UI, 'apps.manifest.json'), 'utf8'));
 
 // Pages under common/ui/ that are not app windows of their own, or are

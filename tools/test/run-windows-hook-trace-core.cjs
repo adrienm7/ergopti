@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -19,8 +20,7 @@ const { spawnSync } = require('node:child_process');
 const { compilePortable } = require('./lib/portable-c-compiler.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = path.join(ROOT, 'apps/ergoptia/src/windows/platform/native');
+const SOURCE = repoAbs('ergoptia.windows', 'platform/native');
 
 /**
  * Runs a raw child and preserves its exit status and diagnostics.

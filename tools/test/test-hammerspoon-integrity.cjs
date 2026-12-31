@@ -12,13 +12,12 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO_ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
-
-const REPO_ROOT = path.resolve(__dirname, '../..');
 
 let total_pass = 0;
 let total_fail = 0;
@@ -69,31 +68,31 @@ console.log('\n=== Hammerspoon Code Integrity Validation ===');
 // removed entirely, so it must NOT reappear in any form (local OR global leak).
 checkNegative(
 	'Gestures Actions: dead gestureInProgress flag stays removed',
-	'apps/ergoptia/src/macos/gestures/engine/actions_click.lua',
+	repoPath('{ergoptia.macos}/gestures/engine/actions_click.lua'),
 	/gestureInProgress/
 );
 
 // --- Initialization Audit ---
 check(
 	'Init: locale display provider is wired',
-	'apps/ergoptia/src/macos/init.lua',
+	repoPath('{ergoptia.macos}/init.lua'),
 	/locale_mod\.set_display_provider/
 );
 
 check(
 	'Keymap: exposes get_trigger_char',
-	'apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua',
+	repoPath('{ergoptia.macos}/hotstrings/engine/expander/init.lua'),
 	/function M\.get_trigger_char\(\)/
 );
 
 // --- Resource Management Audit (M.stop) ---
 const modulesWithStop = [
-	'apps/ergoptia/src/macos/gestures/engine/init.lua',
-	'apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua',
-	'apps/ergoptia/src/macos/shortcuts/engine/init.lua',
-	'apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua',
-	'apps/ergoptia/src/macos/shortcuts/engine/script_control.lua',
-	'apps/ergoptia/src/macos/hotstrings/engine/dynamic/init.lua'
+	repoPath('{ergoptia.macos}/gestures/engine/init.lua'),
+	repoPath('{ergoptia.macos}/hotstrings/engine/expander/init.lua'),
+	repoPath('{ergoptia.macos}/shortcuts/engine/init.lua'),
+	repoPath('{ergoptia.macos}/shortcuts/engine/keyboard_shortcuts.lua'),
+	repoPath('{ergoptia.macos}/shortcuts/engine/script_control.lua'),
+	repoPath('{ergoptia.macos}/hotstrings/engine/dynamic/init.lua')
 ];
 
 modulesWithStop.forEach((f) => {
@@ -108,32 +107,32 @@ modulesWithStop.forEach((f) => {
 // missing-output window guarded by the Lua lifecycle tests.
 check(
 	'Controlled teardown: calls keymap, gestures, and shortcuts stop in order',
-	'apps/ergoptia/src/macos/init.lua',
+	repoPath('{ergoptia.macos}/init.lua'),
 	/return keymap\.stop\(true\)[\s\S]*return gestures\.stop\(\)[\s\S]*return shortcuts\.stop\(\)/
 );
 
 check(
 	'Controlled teardown: drains owners before scheduler/logger finalization',
-	'apps/ergoptia/src/macos/init.lua',
+	repoPath('{ergoptia.macos}/init.lua'),
 	/local function teardown_all_resources\([^)]*\)[\s\S]*TeardownTransaction\.run\(_local_teardown_state, steps\)[\s\S]*local function finalize_teardown_resources\([^)]*\)[\s\S]*TimerScheduler\.cancelAll\(\)[\s\S]*Logger\.stop_async_sink\(\)[\s\S]*begin_drain\s*=\s*Logger\.begin_async_sink_shutdown[\s\S]*finalize_teardown\s*=\s*finalize_teardown_resources/
 );
 
 check(
 	'Termination coordinator: owns the controlled teardown callback',
-	'apps/ergoptia/src/macos/init.lua',
+	repoPath('{ergoptia.macos}/init.lua'),
 	/TerminationCoordinator\.init\([\s\S]*teardown\s*=\s*teardown_all_resources/
 );
 
 check(
 	'Native shutdown: exact-lease handoff remains armed',
-	'apps/ergoptia/src/macos/init.lua',
+	repoPath('{ergoptia.macos}/init.lua'),
 	/hs\.shutdownCallback\s*=\s*shutdown_all_resources/
 );
 
 // --- Code Quality Audit ---
 check(
 	'Gestures: uses Logger.pcall for frame processing',
-	'apps/ergoptia/src/macos/gestures/engine/init.lua',
+	repoPath('{ergoptia.macos}/gestures/engine/init.lua'),
 	/Logger\.pcall\(LOG, Engine\.process_frame/
 );
 

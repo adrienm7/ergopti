@@ -30,8 +30,7 @@ const { appPath } = require('../lib/paths.cjs');
 const repoPaths = require('#paths');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoPaths.abs('ergoptia.shared');
 
 const errors = [];
 let checks = 0;

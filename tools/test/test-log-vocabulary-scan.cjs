@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Log Vocabulary Scanner Tests
  * DESCRIPTION:
- * The census and the closed-enum gate both trust tools/lib/drivers/log-vocabulary-scan.cjs.
+ * The census and the closed-enum gate both trust {tools.lib}/drivers/log-vocabulary-scan.cjs.
  * A scanner that silently stopped matching one shape would let that shape
  * escape the enum while both report green, so every shape is pinned here on a
  * synthetic source, together with what must NOT match.
@@ -13,12 +13,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Scan = require('../lib/drivers/log-vocabulary-scan.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 /** Scans a snippet and returns "kind:value" (with a "~" for free-form) in order. */
 function found(text) {
@@ -100,7 +99,7 @@ assert.equal(Scan.formatterFields('function M.other() end', 'M.fmt'), null);
 
 // Every formatter the vocabulary declares must still resolve to fields.
 const vocabulary = require('#paths').readData(
-	path.join(ROOT, 'apps/ergoptia/src/common/core/logger/data/vocabulary.json')
+	repoAbs('ergoptia.shared', 'core/logger/data/vocabulary.json')
 );
 assert.ok(vocabulary.evidence_record_formatters.length > 0);
 for (const f of vocabulary.evidence_record_formatters) {

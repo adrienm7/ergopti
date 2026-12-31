@@ -451,7 +451,7 @@ const pipeline = require('./ci-pipeline.cjs');
 const timingStep = pipeline.findStep(
 	'Retain shared validation timings, including interrupted runs'
 );
-assert.equal(timingStep.file, '.github/workflows/ci-common.yml');
+assert.equal(timingStep.file, repoPaths.expand('{github.workflows}/ci-common.yml'));
 assert.equal(timingStep.job, 'shared-validation');
 const upload = timingStep.body;
 const core = pipeline.job('shared-validation');
@@ -474,7 +474,7 @@ assert.doesNotMatch(
 );
 
 const failureStep = pipeline.findStep('Retain captured JS failure output');
-assert.equal(failureStep.file, '.github/workflows/ci-common.yml');
+assert.equal(failureStep.file, repoPaths.expand('{github.workflows}/ci-common.yml'));
 assert.equal(failureStep.job, 'shared-validation');
 const failureUpload = failureStep.body;
 assert(

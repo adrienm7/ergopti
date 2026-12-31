@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Every tray-menu row gets its label from the manifest's `description_key`,
  * resolved through the candidate chain in
- * `apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk`. When no candidate
+ * `{ergoptia.windows}/menu/engine/manifest_descriptions.ahk`. When no candidate
  * hits, `MenuLabelFromDescriptionKey` falls back to the LAST SEGMENT OF THE PATH
  * — so the user sees a raw snake_case id in the menu.
  *
@@ -48,7 +48,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const RESOLVER = 'apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk';
+const RESOLVER = repoPaths.expand('{ergoptia.windows}/menu/engine/manifest_descriptions.ahk');
 const LOCALE_DIR = repoPaths.rel('i18n', 'data/locales');
 
 // Non-feature entries whose label does not resolve today, named in the
@@ -229,7 +229,7 @@ check(
 check(
 	`every ${LEDGER_SECTION} entry still falls through`,
 	fixedFallthroughs.length === 0,
-	`now resolved: ${fixedFallthroughs.join(', ')}. Run \`node tools/test/test-manifest-menu-labels-resolve.cjs --shrink-ledger\` to drop them.`
+	`now resolved: ${fixedFallthroughs.join(', ')}. Run \`node ${repoPaths.expand('{tools.test}')}/test-manifest-menu-labels-resolve.cjs --shrink-ledger\` to drop them.`
 );
 
 // The specific key the audit found, pinned by name so the exact regression
