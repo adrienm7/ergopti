@@ -381,6 +381,10 @@ function testCommittedFloor() {
 	const written = (files, total) => ({ files, totals: { files: 1, total, ...files[kept] } });
 	assert.deepEqual(floorProblems(written({ [kept]: { lines: 2 } }, 2), sources), []);
 	assert.match(floorProblems(written({ [kept]: { lines: 2 } }, 1), sources)[0], /totals/);
+	// The kinds are totaled in the order the first files name them, whatever that is.
+	const ordered = { files: { [kept]: { lines: 2, branches: 1 } } };
+	ordered.totals = { files: 1, total: 3, branches: 1, lines: 2 };
+	assert.deepEqual(floorProblems(ordered, sources), []);
 	assert.match(floorProblems(written({ [kept]: { lines: 0 } }, 0), sources)[0], /lines 0 is no/);
 	assert.match(floorProblems(written({ [kept]: { words: 2 } }, 2), sources)[0], /words 2 is no/);
 	const gone = { files: { gone: { lines: 1 } }, totals: { files: 1, total: 1, lines: 1 } };

@@ -19,6 +19,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { isDeepStrictEqual } = require('node:util');
 const ratchet = require('../../lib/quality/literal-ratchet.cjs');
 const paths = require('../../lib/repo-paths.cjs');
 const { KINDS } = require('./ledger.cjs');
@@ -82,7 +83,7 @@ function floorProblems({ files, totals }, sources) {
 			)
 			.map(([kind, count]) => `${file}: ${kind} ${count} is no count of what is left`)
 	]);
-	if (JSON.stringify(ratchet.totals(files)) !== JSON.stringify(totals))
+	if (!isDeepStrictEqual({ ...ratchet.totals(files) }, totals))
 		problems.push('the totals are not those of the files: write the floor with --shrink');
 	return problems;
 }
