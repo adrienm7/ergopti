@@ -221,6 +221,27 @@ test('a run that outlives its limit is ended', { skip }, async () => {
 	});
 });
 
+test('a plan is read once it is whole', { skip }, async () => {
+	// The runner writes its plan in one go, but a look can fall in the middle of a line.
+	const slowly = `const plan = given('--dump-plan');
+		const whole = text(plan);
+		const cut = whole.indexOf('group', 1) + 3;
+		fs.writeFileSync(plan, whole.slice(0, cut));
+		setTimeout(() => {
+			fs.appendFileSync(plan, whole.slice(cut));
+			fs.writeFileSync(results, 'ok 1 - one\\nnot ok 2 - two\\n');
+			wait();
+		}, 300);`;
+	assert.deepEqual(await tested(slowly, { watched: new Set(['two']) }), {
+		...DONE,
+		end: 'failure',
+		tests: ['one pass', 'two fail']
+	});
+	// Ended while it wrote its plan, a run has no test to name.
+	const cut = `fs.writeFileSync(given('--dump-plan'), 'group\\tunit/a.ahk\\tone\\ngro'); wait();`;
+	assert.deepEqual(await tested(cut, { limitMs: 300 }), { ...DONE, end: 'limit', tests: [] });
+});
+
 test('a script that raises as it loads, or cannot be read, says so', { skip }, async () => {
 	const none = ['one unfinished', 'two unfinished'];
 	const fatal = `fs.writeFileSync(results, 'not ok 0 - FATAL no such file\\n');`;

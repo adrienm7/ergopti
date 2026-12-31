@@ -22,7 +22,7 @@
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { joinResults } = require('../test/lib/wine-batch-results.cjs');
+const { joinResults, wholePlan } = require('../test/lib/wine-batch-results.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 
 const POLL_MS = 40;
@@ -115,7 +115,7 @@ async function runTests(session, desktop, runner, options) {
 		args.push(`--list=${wine.windowsPath(at('names.txt'))}`);
 	}
 	const { limitMs, watched = new Set() } = options;
-	const results = () => joinResults(read('plan.tsv'), read('results.tap'));
+	const results = () => joinResults(wholePlan(read('plan.tsv')), read('results.tap'));
 	const failed = () => results().some(({ test, status }) => status === 'fail' && watched.has(test));
 	const deadline = Date.now() + limitMs;
 	const { end, ms, output } = await runScript(session, desktop, runner, {

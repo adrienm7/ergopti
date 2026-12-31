@@ -58,7 +58,8 @@ const {
 	STALL_MS,
 	abortedFile,
 	joinResults,
-	sortBatch
+	sortBatch,
+	wholePlan
 } = require('./lib/wine-batch-results.cjs');
 
 const WINDOWS = 'ergoptia.windows';
@@ -221,7 +222,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 	);
 	const read = (name) => (fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '');
 	const tap = read('results.tap');
-	const joined = joinResults(read('plan.tsv'), tap);
+	const joined = joinResults(wholePlan(read('plan.tsv')), tap);
 	fs.rmSync(dir, { recursive: true, force: true });
 	return { ...result, tests: joined, empty: /^1\.\.0$/m.test(tap) && result.status === 1 };
 }

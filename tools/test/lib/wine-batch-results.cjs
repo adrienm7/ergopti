@@ -24,6 +24,15 @@ const STALL_MS = 200000;
 const OUTPUT_TAIL = 400;
 
 /**
+ * The plan a runner wrote, once it is whole. It is written in one go before the first
+ * test, each line ended, but a look at a run under way, or at one that was stopped, can
+ * fall in the middle of a line.
+ * @param {string} text What the plan's file holds.
+ * @returns {string} The text, or nothing while its last line has no end.
+ */
+const wholePlan = (text) => (text.endsWith('\n') ? text : '');
+
+/**
  * Joins a run's plan (file and name of each ordinal) and its TAP results.
  * @param {string} plan --dump-plan text.
  * @param {string} tap TAP text.
@@ -124,4 +133,4 @@ function abortedFile(file, tests, reason) {
 	};
 }
 
-module.exports = { E2E_RUNNER, STALL_MS, abortedFile, joinResults, sortBatch };
+module.exports = { E2E_RUNNER, STALL_MS, abortedFile, joinResults, sortBatch, wholePlan };

@@ -77,6 +77,11 @@ assert.equal(
 	'a case the host could not run is not a pass'
 );
 
+// A process stopped while it wrote its plan ran no test: each file of its batch runs again.
+assert.equal(batches.wholePlan(`${plan}\n`), `${plan}\n`);
+assert.equal(batches.wholePlan(`${plan}\ncor`), '', 'a line that has no end yet');
+assert.equal(batches.wholePlan(''), '');
+
 const batch = ['unit/a.ahk', 'unit/b.ahk', 'unit/c.ahk'];
 const crash = { tests: joined, empty: false, status: 5, stopped: null, output: 'boom' };
 const sorted = batches.sortBatch(batch, crash);
