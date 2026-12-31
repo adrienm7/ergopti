@@ -288,12 +288,13 @@ async function layoutRest() {
 	]);
 	assert.equal(given(out, 'Community').length, 1);
 	const links = elements(out, 'a')
-		.slice(-3)
+		.slice(-4)
 		.map((a) => [a.attributes.href, a.text]);
 	assert.deepEqual(links, [
 		[ROUTES.compare, t('layout.next.link')],
 		[ROUTES.compromises, t('layout.honest.compromises')],
-		[ROUTES.notFor, t('layout.honest.not_for')]
+		[ROUTES.notFor, t('layout.honest.not_for')],
+		[ROUTES.layoutHistory, t('history.link')]
 	]);
 	layoutSections(out, t);
 }

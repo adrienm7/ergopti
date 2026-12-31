@@ -16,7 +16,8 @@
  *    disk too may only come from reading the text, and is said.
  * 3. A check longer than the ceiling is not run. A survivor such a check could
  *    still kill names it, so its verdict is never taken for the whole suite's.
- * 4. No check judges before it passed without any mutant in this very run.
+ * 4. No check judges before it passed without any mutant in this very run, and its
+ *    failure counts only once it failed again (confirm.cjs).
  * 5. A check whose coverage report is cut short is measured once more. Cut
  *    again, it is named as an error and left out like a check over the ceiling:
  *    what it executes is unknown, so it is neither kept nor taken as nothing.
@@ -29,6 +30,8 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { parses } = require('./node-mutants.cjs');
 const { nodeChecks, reachingScripts } = require('./node-checks.cjs');
@@ -59,10 +62,13 @@ class NodeLane {
 		);
 		this.base = path.dirname(roots[0]);
 		this.hashes = new Map();
+		this.fixturesOf = fixturesNamedBy(source, files);
 		this.checks = new Map();
 		this.unrun = new Map();
 		this.passed = new Map();
 		this.kills = new Map();
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
+		this.confirmations = new Confirmations();
 	}
 
 	fileHash(file) {
@@ -73,16 +79,15 @@ class NodeLane {
 		return this.hashes.get(file);
 	}
 
-	/** The state of a check: its own script and every script it executes. */
+	/** The state of a check: its own script, every script it executes, and the fixtures they name. */
 	hashOf(name) {
 		const check = this.checks.get(name);
 		if (!check) return null;
-		check.hash ||= digest(
-			Object.keys(check.scripts)
-				.sort()
-				.map((file) => this.fileHash(file))
-				.join()
-		);
+		if (!check.hash) {
+			const scripts = Object.keys(check.scripts).sort();
+			const own = digest(scripts.map((file) => this.fileHash(file)).join());
+			check.hash = withFixtures(own, this.fixturesOf(scripts));
+		}
 		return check.hash;
 	}
 
@@ -234,10 +239,17 @@ class NodeLane {
 			for (const check of names) {
 				if (!(await this.passes(check, sandbox))) continue;
 				ran.push(check);
-				const { status, timedOut, diskOnly } = await this.attack(check, sandbox, mutant, served);
-				if (status === 0 && !timedOut) continue;
+				let result = await this.attack(check, sandbox, mutant, served);
+				if (outcomeOf(result) === 'survived') continue;
+				const again = async () => {
+					sandbox.clean();
+					result = await this.attack(check, sandbox, mutant, served);
+					return outcomeOf(result);
+				};
+				const state = await this.confirmations.confirm(check, again, () => true);
+				if (!state) continue;
 				this.kills.set(check, (this.kills.get(check) || 0) + 1);
-				const state = timedOut ? 'timeout' : 'killed';
+				const { diskOnly } = result;
 				if (!diskOnly) return { state, tests: [check] };
 				console.log(`  ${state} on disk only: ${mutant.file}:${mutant.line}: ${check}`);
 				return { state, tests: [check], diskOnly };

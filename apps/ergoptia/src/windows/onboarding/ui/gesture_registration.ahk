@@ -12,6 +12,8 @@
 ; wizard.
 ; ==============================================================================
 
+#Include %A_LineFile%\..\..\..\gestures\engine\worker_claim.ahk
+
 ; Success token the elevated PowerShell worker writes to its result file
 ; ([string]$ErgoptiExitCode, 0 on success). Named because it is a NUMERIC
 ; STRING: comparing the reader's String|false result against `false` makes AHK
@@ -120,7 +122,6 @@ _Onboarding_StartGestureAuto(OnDone) {
 		try LoggerError("Onboarding", "Could not write gesture PS script.")
 		return false
 	}
-	Pid := 0
 	try GestureRestartRunElevated(ScriptPath, &Pid)
 	catch as err {
 		FSDelete(ScriptPath)
@@ -131,8 +132,11 @@ _Onboarding_StartGestureAuto(OnDone) {
 	PreviousCritical := Critical("On")
 	try {
 		if (_OnboardingGestureJob["epoch"] != Epoch
-				|| !_OnboardingGestureJob.Get("starting", false))
-			throw Error("Onboarding gesture reservation was lost before PID publication.")
+				|| !_OnboardingGestureJob.Get("starting", false)) {
+			; The page waits for an answer: a refusal like the others gives it one.
+			try LoggerError("Onboarding", "Gesture auto-config lost its reservation while its worker started.")
+			return false
+		}
 		_OnboardingGestureJob["pid"] := Pid
 		_OnboardingGestureJob["starting"] := false
 	} finally {
@@ -165,13 +169,13 @@ _Onboarding_PollGestureAuto(Epoch) {
 		SetTimer(_Onboarding_PollGestureAuto.Bind(Epoch), -TimingsGet("gestures", "worker_result_poll_ms"))
 		return
 	}
-	Ok := _Onboarding_ReadGestureAutoResult(_OnboardingGestureJob["result"])
-	Done := _OnboardingGestureJob["done"]
-	FSDelete(_OnboardingGestureJob["script"])
-	FSDelete(_OnboardingGestureJob["result"])
-	FSDelete(_OnboardingGestureJob["result"] . ".stage")
-	_OnboardingGestureJob["pid"] := 0
-	_OnboardingGestureJob["done"] := 0
+	Job := _OnboardingGestureJob
+	if !GestureWorkerClaim(Job, Epoch, &Done)
+		return
+	Ok := _Onboarding_ReadGestureAutoResult(Job["result"])
+	FSDelete(Job["script"])
+	FSDelete(Job["result"])
+	FSDelete(Job["result"] . ".stage")
 	if IsObject(Done)
 		try Done.Call(Ok)
 }

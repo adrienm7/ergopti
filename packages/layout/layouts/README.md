@@ -170,6 +170,9 @@ released before the move: the maintainer dropped the earlier paths' mirrors on
   (`.kbe`) of each released Ergopti version; the Windows build releases the
   newest installer.
 
+[docs/history/layout_drafts/](docs/history/layout_drafts/README.md) holds the Optimot and
+Optim7 drafts that led to Ergopti, which the site draws step by step.
+
 [docs/research/](docs/research/README.md) holds why each layout was designed
 the way it was, with its sources.
 

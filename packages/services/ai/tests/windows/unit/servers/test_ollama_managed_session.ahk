@@ -219,6 +219,14 @@ _NBS_InstallDeadline() {
 				Rig.AssertFailed("model_pull_timeout", "ollama.runtime_repair_failed", "pull clock " . Row[1])
 		} finally Rig.Close()
 	}
+	Rig := _NBF_Rig("qwen3:0.6b")
+	try {
+		Rig.Now := 1
+		Rig.Launch(), Rig.Answer(), Rig.Version(), Rig.Tags("another:1b")
+		AssertEqual(1, Rig.Pulls.Length)
+		Rig.Flow._Tick()
+		AssertEqual(false, Rig.Flow.Failed, "a pull begun at the first instant of the clock is not late")
+	} finally Rig.Close()
 }
 Test("managed session: the install and the first pull end at their own deadlines", _NBS_InstallDeadline)
 

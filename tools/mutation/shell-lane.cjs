@@ -34,6 +34,9 @@ const path = require('node:path');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
+const { applyMutant } = require('./mutants.cjs');
 const { NodeSandbox } = require('./node-sandbox.cjs');
 
 const BARRED = ['systemctl', 'udevadm', 'loginctl', 'sudo', 'pkexec'];
@@ -135,17 +138,21 @@ class ShellLane {
 		this.checks = new Map(
 			files.filter(tests).map((file) => [file, fs.readFileSync(path.join(tree, file), 'utf8')])
 		);
+		this.fixturesOf = fixturesNamedBy(tree, files);
 		// Set by measure(): the green checks and what each may take.
 		this.limits = new Map();
 		this.order = [];
 		this.running = new Map();
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
+		this.confirmations = new Confirmations();
 	}
 
 	hashOf(file) {
-		return createHash('sha256')
+		const own = createHash('sha256')
 			.update(fs.readFileSync(path.join(this.tree, file)))
 			.digest('hex')
 			.slice(0, 16);
+		return withFixtures(own, this.fixturesOf([file]));
 	}
 
 	/** The checks proven to run the script, quickest first. */
@@ -227,13 +234,24 @@ class ShellLane {
 		else this.limits.set(file, { ms, limit: Math.max(this.minTimeoutMs, ms * TIMEOUT_FACTOR) });
 	}
 
-	/** Runs a mutant already written to the worker's sandbox. */
-	async judge(worker, checks) {
+	/**
+	 * Runs a mutant already written to the worker's sandbox. A check passed without any
+	 * mutant to be selected, so a second failure confirms the first.
+	 */
+	async judge(worker, checks, _expected, mutant) {
+		const attack = async (file) =>
+			outcomeOf(await this.run(worker, file, this.limits.get(file).limit));
 		try {
 			for (const file of checks) {
-				const { status, timedOut } = await this.run(worker, file, this.limits.get(file).limit);
-				if (timedOut || status !== 0)
-					return { state: timedOut ? 'timeout' : 'killed', tests: [file] };
+				if ((await attack(file)) === 'survived') continue;
+				const again = () => {
+					this.sandboxes[worker].clean();
+					const text = applyMutant(mutant.source, mutant);
+					fs.writeFileSync(path.join(this.roots[worker], mutant.file), text);
+					return attack(file);
+				};
+				const state = await this.confirmations.confirm(file, again, () => true);
+				if (state) return { state, tests: [file] };
 			}
 			return { state: 'survived', tests: checks };
 		} finally {

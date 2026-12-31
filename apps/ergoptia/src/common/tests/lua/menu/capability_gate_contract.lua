@@ -226,4 +226,18 @@ function M.assert_every_capability_menu(helpers, renderer, i18n, platform)
 	return gated
 end
 
+--- Asserts that a capability the menu does not declare raises where its name is
+--- read or written, so a typing mistake cannot silently leave a menu ungated.
+--- @param helpers table The driver's test helpers.
+function M.assert_undeclared_names_raise(helpers)
+	local Names = require("menu.engine._generated.capability_names")
+	helpers.assert_eq(Names.REMAP_RUNTIME, "remap_runtime")
+	local read, detail = pcall(function() return Names.REMAP_RUNTIMES end)
+	helpers.assert_eq(read, false)
+	helpers.assert_contains(detail, "no capability REMAP_RUNTIMES")
+	local written, refusal = pcall(function() Names.OTHER = "other" end)
+	helpers.assert_eq(written, false)
+	helpers.assert_contains(refusal, "read-only")
+end
+
 return M

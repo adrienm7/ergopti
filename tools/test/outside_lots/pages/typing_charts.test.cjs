@@ -221,7 +221,7 @@ test('what was accepted is a small line, in the color of its source', () => {
 /** The options of a chart of one day. */
 const slots = (min, max, time, y) =>
 	options({ type: 'time', min: min.toJSON(), max: max.toJSON(), time, grid: GRID }, y);
-const PRECISE = { beginAtZero: false, min: 50, max: 100, ticks: {}, grid: PALE_GRID };
+const PRECISE = { beginAtZero: false, suggestedMin: 50, max: 100, ticks: {}, grid: PALE_GRID };
 
 test('one day is drawn hour by hour, from midnight to midnight', () => {
 	const { context, asked, labels, drawn, rgb } = open({
@@ -241,6 +241,7 @@ test('one day is drawn hour by hour, from midnight to midnight', () => {
 		options: slots(start, end, { unit: 'hour' }, PRECISE)
 	});
 	assert.deepEqual(labels('wpm_chart'), ['ui_typing.dataset_touches_h']);
+	assert.deepEqual(labels('precision_chart'), ['ui_typing.dataset_precision']);
 	const points = drawn.wpm_chart.data.datasets[0].data;
 	assert.deepEqual(
 		plain(points.map(({ x, y }) => [new Date(x).getHours(), y])),
@@ -273,6 +274,7 @@ test('the last hour is drawn by slots of five minutes', () => {
 		options: slots(new Date(start), new Date(end), time, PRECISE)
 	});
 	assert.deepEqual(labels('wpm_chart'), ['ui_typing.dataset_touches_5min']);
+	assert.deepEqual(labels('precision_chart'), ['ui_typing.dataset_precision']);
 });
 
 test('a slot is named by its weekday, whatever the day', () => {

@@ -267,19 +267,38 @@ local function report_cases(helpers, Policy, SPEC, raises)
 	end)
 end
 
+-- The completed text of the successor every record below names.
+local DONE = '{"schema":1,"request_id":"r","state":"completed","driver_pid":7,"successor_pid":7}\n'
+
+--- A pending record that names process 7, each field replaced or ("absent") removed.
+local function record(over)
+	local result = { schema = 1, request_id = "r", state = "requested", driver_pid = 3, successor_pid = 7 }
+	for key, value in pairs(over or {}) do
+		result[key] = value
+		if value == "absent" then result[key] = nil end
+	end
+	return result
+end
+
+--- The bounds of a claim the process wrote itself.
+local function claim_cases(helpers, Policy, SPEC)
+	helpers.describe("driver control: an own claim", function()
+		helpers.it("reads its own claim under the same bounds as a new record", function()
+			-- Only this branch answers without going through completion(), which bounds the text too.
+			local claim = answering(record({ state = "claimed", driver_pid = 7, deadline = 10 }))
+			local longest = string.rep(" ", SPEC.max_request_bytes)
+			helpers.assert_eq({ Policy.resolve(SPEC, longest, 7, 10, claim) }, { "completed", DONE })
+			for name, text in pairs({ oversized = longest .. " ", empty = "", ["not a text"] = 7 }) do
+				helpers.assert_nil(Policy.resolve(SPEC, text, 7, 10, claim), name)
+			end
+			helpers.assert_nil(Policy.resolve(SPEC, nil, 7, 10, claim), "absent")
+		end)
+	end)
+end
+
 --- What a successor does with a pending record.
 local function completion_cases(helpers, Policy, SPEC, Json)
 	helpers.describe("driver control: completion and resolution", function()
-		local DONE = '{"schema":1,"request_id":"r","state":"completed","driver_pid":7,"successor_pid":7}\n'
-		local function record(over)
-			local result = { schema = 1, request_id = "r", state = "requested", driver_pid = 3, successor_pid = 7 }
-			for key, value in pairs(over or {}) do
-				result[key] = value
-				if value == "absent" then result[key] = nil end
-			end
-			return result
-		end
-
 		helpers.it("completes only a well-formed pending record naming this process", function()
 			helpers.assert_eq(Policy.completion(SPEC, "x", 7, answering(record())), DONE)
 			for _, over in ipairs({ { extra = 1 }, { schema = 2 }, { state = "claimed" }, { request_id = "a b" },
@@ -378,4 +397,5 @@ return function(helpers, shared_root)
 	session_cases(helpers, Policy, SPEC, raises)
 	report_cases(helpers, Policy, SPEC, raises)
 	completion_cases(helpers, Policy, SPEC, Json)
+	claim_cases(helpers, Policy, SPEC)
 end

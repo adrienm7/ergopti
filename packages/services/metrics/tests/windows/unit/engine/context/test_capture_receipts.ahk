@@ -14,7 +14,7 @@
 #Include %A_ScriptDir%/support/filesystem_write_lock.ahk
 
 Test("Capture receipts: a window's time has one owner until it is written (capture-receipts-window)",
-	ChildCases_Run.Bind("journal\context_receipts_body.ahk", 18))
+	ChildCases_Run.Bind("journal\context_receipts_body.ahk", 19))
 Test("Capture receipts: a key counts only while nothing withdrew it (capture-receipts-key)",
 	ChildCases_Run.Bind("journal\capture_edges_body.ahk", 18))
 Test("Capture receipts: a callback the system keeps is still owned (capture-receipts-password)",

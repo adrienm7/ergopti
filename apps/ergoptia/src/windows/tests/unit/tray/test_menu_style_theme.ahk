@@ -165,3 +165,12 @@ _TMST_PopupWindow(Count, Key) {
 	} finally DllCall("DestroyWindow", "ptr", Hwnd)
 }
 Test("menu style theme: the popup event styles a window of the menu class", (*) => _TMST_With(_TMST_PopupWindow))
+
+_TMST_TheThemeIsReadOnce(Count, Key) {
+	Name := Buffer(StrPut("ImmersiveColorSet", "UTF-16"), 0)
+	StrPut("ImmersiveColorSet", Name, "UTF-16")
+	Delays := _CBB_Timers(TrayMenuStyle_ApplyTheme, () => _TrayMenuStyle_OnSettingChange(0, Name.Ptr, 0x1A, 0))
+	AssertEqual("-1", _NIL_Join(Delays), "once, on the very next timer turn")
+}
+Test("menu style theme: a change of theme is followed on the next timer turn",
+	(*) => _TMST_With(_TMST_TheThemeIsReadOnce))

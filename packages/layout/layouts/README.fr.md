@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: a9d30c7cdeba -->
+<!-- translates: c1b98d9e0cba -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -130,6 +130,9 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
   dessine.
 - `catalog/platforms/windows/` : les programmes d’installation (`.exe`) et les sources (`.kbe`) KbdEdit de chaque
   version publiée d’Ergopti. La construction de l’application Windows publie le plus récent.
+
+[docs/history/layout_drafts/](docs/history/layout_drafts/README.md) contient les brouillons Optimot et Optim7
+qui ont mené à Ergopti, que le site dessine étape par étape.
 
 [docs/research/](docs/research/README.md) explique, sources à l’appui, pourquoi chaque disposition a été conçue
 ainsi.

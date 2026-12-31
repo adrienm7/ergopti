@@ -18,12 +18,8 @@ const KeyboardMapBoard = (function () {
 	'use strict';
 
 	const { LEVEL_NAMES, hold, t, whole } = KeyboardMapWords;
-	// The one kind of the views that show a single kind of setting.
-	const VIEW_KINDS = Object.freeze({
-		layers: 'layer',
-		shortcuts: 'shortcut',
-		combinations: 'combination'
-	});
+	// The one kind of the views where a key runs a single kind of setting.
+	const VIEW_KINDS = Object.freeze({ layers: 'layer', shortcuts: 'shortcut' });
 	const PRESSES = Object.freeze(['tap_hold', 'key']);
 	const UNORDERED = Object.freeze(['chord', 'release']);
 	// The side drawn as held for a shortcut that takes either one.
@@ -106,7 +102,7 @@ const KeyboardMapBoard = (function () {
 	function keyOf(shown, code, held) {
 		const kinds = shown.reader.kindsOf(code);
 		const action = held ? { words: hold() } : actionOf(shown, code);
-		const kind = held ? null : kindOf(shown, kinds, action);
+		const kind = kindOf(shown, kinds, action);
 		const does = action
 			? [action.name || whole(action.words), action.held && `${whole(hold())}: ${action.held}`]
 			: kinds.map((each) => t(`keyboard_map.kind.${each}`));

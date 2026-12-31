@@ -108,7 +108,7 @@ class ExitSignal extends Error {
  * @param {string[]} [options.argv] Command line arguments.
  * @param {boolean} [options.main] Run it as the entry point.
  * @returns {{exports: object, internals: object, writes: Map<string, string>,
- *   logs: string[], errors: string[], exit: (number|null)}}
+ *   logs: string[], errors: string[], process: object, exit: (number|null)}}
  */
 function load(name, options = {}) {
 	const filename = path.join(CODEGEN, name);
@@ -150,7 +150,7 @@ function load(name, options = {}) {
 		['exports', 'require', 'module', '__filename', '__dirname', 'process', 'console'],
 		{ filename }
 	);
-	const result = { writes, logs, errors, exit: null, internals: {} };
+	const result = { writes, logs, errors, process: fakeProcess, exit: null, internals: {} };
 	try {
 		result.internals = run(
 			module_.exports,

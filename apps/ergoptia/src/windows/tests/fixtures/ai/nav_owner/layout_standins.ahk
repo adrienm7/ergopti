@@ -28,10 +28,10 @@ DigitRow_CaptureBinding(Factory, Scan) => _LNLB_Row10.Bind.Call(Factory, Scan)
 NumberRowEffectiveMode() => _LNLB_Row10.Mode.Call()
 _KLE_CanonicalSourceOwner(*) => 0
 KeylayoutEmulation_CaptureCanonicalSource() {
-	return Map("active", 1, "model", _LNLB_Model, "layout_name", "stub", "current", _LNLB_IsCurrent.Bind(), "read", _LNLB_Read.Bind())
+	return _LNLB_Layout.Source := Map("active", 1, "model", _LNLB_Model, "layout_name", "stub", "current", _LNLB_IsCurrent.Bind(), "read", _LNLB_Read.Bind())
 }
-; Whether the layout is still the captured one, and what reading it does besides.
-global _LNLB_Layout := {Current: true, OnRead: (*) => 0}
+; Whether the layout is still the captured one, what reading it does besides, and the last capture.
+global _LNLB_Layout := {Current: true, OnRead: (*) => 0, Source: 0}
 _LNLB_IsCurrent() => _LNLB_Layout.Current
 _LNLB_Read(Args*) {
 	_LNLB_Layout.OnRead.Call()

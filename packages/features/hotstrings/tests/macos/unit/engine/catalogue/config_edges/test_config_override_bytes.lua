@@ -55,17 +55,17 @@ helpers.describe("hotstrings config: representations it does not own", function(
 		end)
 	end)
 
-	helpers.it("names a stray line that opens a value, and a section spelled like a leaf of its table", function()
-		-- The reader skips a line without an equals sign; the patcher sees a value that never closes.
-		local stray = '[rolls]\ncolor = "#000000"\nfoo [\n'
-		World.with(stray, function(w)
+	helpers.it("writes past a stray line that assigns nothing, and keeps it", function()
+		-- Every reader skips a line without an equals sign, whatever bracket it holds.
+		World.with('[rolls]\ncolor = "#000000"\nfoo [\n', function(w)
 			eq(w.init(), true)
-			eq(color(w), "#000000")
-			eq(w.config.set_override("rolls", nil, "color", "#111111"), false)
-			eq(w.logged(REFUSED .. "unterminated TOML assignment."), 1)
-			eq(w.writes, 0)
-			eq(w.bytes(), stray)
+			eq(w.config.set_override("rolls", nil, "color", "#111111"), true)
+			eq(w.bytes(), '[rolls]\ncolor = "#111111"\nfoo [\n')
+			eq(color(w), "#111111")
 		end)
+	end)
+
+	helpers.it("names a section spelled like a leaf of its table", function()
 		-- A section named `color` is the table rolls.color, which the string leaf already is.
 		World.with(FILE, function(w)
 			eq(w.init(), true)

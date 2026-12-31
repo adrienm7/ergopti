@@ -20,6 +20,8 @@ export const ROUTES = Object.freeze({
 	home: '/',
 	layout: '/ergopti',
 	layoutPlus: '/ergopti/plus',
+	layoutHistory: '/ergopti/history',
+	layoutChanges: '/learn/blog/what-changed-in-each-ergopti-version',
 	app: APP,
 	expansion: `${APP}/text-expansion`,
 	variables: `${APP}/text-expansion/variables`,

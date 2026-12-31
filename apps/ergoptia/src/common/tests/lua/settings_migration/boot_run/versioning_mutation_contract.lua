@@ -88,8 +88,8 @@ local function versioning_cases(helpers)
 	end)
 end
 
---- A broken line a hand edit left: the reader and the line scanner both skip it
---- alone, so the header after it still opens its section.
+--- A broken line a hand edit left: every reader skips that line alone, whatever
+--- brace it holds, so the sections after it keep their own values.
 local function broken_line_cases(helpers)
 	helpers.it("versions a file with a broken line before a section, and keeps its text", function()
 		local source = "[a]\njunk {\n[b]\n}\nc.d = 1\n"
@@ -101,13 +101,17 @@ local function broken_line_cases(helpers)
 		helpers.assert_true(box.files[box.path]:find(source, 1, true) ~= nil, box.files[box.path])
 	end)
 
-	helpers.it("takes no version stamp from the section after a broken line", function()
-		local source = "[_meta]\njunk {\n[b]\n}\nschema_version = 7\n"
+	helpers.it("versions a file with a table inside an array of quoted name, and keeps its text", function()
+		local source = "[_meta]\nschema_version = 1\n[[\"list\"]]\n[list.item]\nx = 1\n"
 		local box = sandbox(new_path(), source)
-		local result = Engine.boot(box.options)
-		helpers.assert_eq(result.status, "migrated", tostring(result.detail))
-		helpers.assert_eq(result.from, 1)
-		helpers.assert_true(box.files[box.path]:find("[b]\n}\nschema_version = 7\n", 1, true) ~= nil, box.files[box.path])
+		helpers.assert_eq(run(box).status, "migrated")
+		helpers.assert_eq(box.files[box.path], (source:gsub("schema_version = 1", "schema_version = 2")))
+	end)
+
+	helpers.it("takes no version stamp from the section after a broken line", function()
+		local box = sandbox(new_path(), "[_meta]\njunk {\n[b]\n}\nschema_version = 7\n")
+		helpers.assert_eq(Engine.boot(box.options).status, "migrated")
+		helpers.assert_eq(box.files[box.path], "[_meta]\njunk {\nschema_version = 2\n[b]\n}\nschema_version = 7\n")
 	end)
 end
 
