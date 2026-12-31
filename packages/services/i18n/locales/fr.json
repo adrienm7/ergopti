@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Un appui ouvre une touche. Maintenue puis glissée sur une autre, elle s’échange avec elle.",
 	"layout_phone.leave": "Quitter sans enregistrer",
 	"layout_phone.try_note": "Le clavier écrit ici avec cette disposition, jusqu’à la fermeture de cette fenêtre.",
+	"layout_phone.try_globe": "Si un autre clavier est affiché, la touche globe mène à {@app}.",
 	"layout_phone.try_other": "Un autre clavier est utilisé sur ce téléphone. Passer à {@app} pour essayer cette disposition.",
 	"layout_phone.level": "Niveau",
 	"layout_phone.kind_text": "Texte",

@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "נגיעה פותחת מקש. לחיצה ארוכה וגרירה למקש אחר מחליפה ביניהם.",
 	"layout_phone.leave": "יציאה בלי לשמור",
 	"layout_phone.try_note": "המקלדת כותבת כאן בפריסה הזו עד שהחלון נסגר.",
+	"layout_phone.try_globe": "אם מוצגת מקלדת אחרת, מקש הגלובוס מוביל אל {@app}.",
 	"layout_phone.try_other": "מקלדת אחרת בשימוש בטלפון הזה. יש לעבור אל {@app} כדי לנסות את הפריסה.",
 	"layout_phone.level": "רמה",
 	"layout_phone.kind_text": "טקסט",

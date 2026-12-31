@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Een tik opent een toets. Vastgehouden en naar een andere geschoven wisselt hij ermee van plaats.",
 	"layout_phone.leave": "Verlaten zonder op te slaan",
 	"layout_phone.try_note": "Het toetsenbord schrijft hier met deze indeling tot dit venster sluit.",
+	"layout_phone.try_globe": "Verschijnt er een ander toetsenbord, dan leidt de wereldboltoets naar {@app}.",
 	"layout_phone.try_other": "Op deze telefoon is een ander toetsenbord in gebruik. Schakel over naar {@app} om deze indeling te proberen.",
 	"layout_phone.level": "Niveau",
 	"layout_phone.kind_text": "Tekst",

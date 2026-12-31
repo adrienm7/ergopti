@@ -47,6 +47,17 @@ const SEALS = Object.freeze({
 	'gives no content of another application': /setAllowContentAccess\(false\)/,
 	'sends the policy of the pages': /"Content-Security-Policy", Shared\.AppPages\.POLICY/
 });
+/** The same on iOS, where a page has an address of its own scheme, which no network answers. */
+const SWIFT_SEALS = Object.freeze({
+	'answers every request itself':
+		/setURLSchemeHandler\(PageFiles\([^\n]*forURLScheme: AppPages\.scheme\)/,
+	'opens the page of the application alone': /\.load\(URLRequest\(url: rules\.address\(/,
+	'keeps the page from going elsewhere':
+		/decisionHandler\(rules\.file\(page, address\) == nil \? \.cancel : \.allow\)/,
+	'sends the policy of the pages': /"Content-Security-Policy": rules\.policy/
+});
+/** What a sealed view of iOS is made of: the view, and the one address it opens. */
+const SWIFT_VIEW = /\bWKWebView\b|\.load\(URLRequest\(url: rules\.address\(/g;
 /** What the policy of the pages may let in: their own files, and pictures written in them. */
 const SEALED_SOURCES = ["'none'", "'self'", 'data:'];
 /** A method of a class, up to its closing brace at the same depth. */
@@ -144,6 +155,16 @@ function unsealed(sealed, classes, policy) {
 	];
 }
 
+/** One sentence for each lock that is gone from the classes of iOS said to be sealed. */
+function unsealedOnIos(sealed, classes) {
+	return sealed.flatMap((name) => {
+		if (!classes.has(name)) return [`« internet.sealed_ios » names ${name}, which is gone`];
+		return Object.entries(SWIFT_SEALS)
+			.filter(([, lock]) => !lock.test(classes.get(name)))
+			.map(([what]) => `${name}.swift is sealed no more: nothing ${what}`);
+	});
+}
+
 /** Whether a version is reached: « 0.47.1 » has what came with « 0.47.0 ». */
 const reached = (version, since) => version.localeCompare(since, 'en', { numeric: true }) >= 0;
 
@@ -155,7 +176,7 @@ const reached = (version, since) => version.localeCompare(since, 'en', { numeric
  *   registry, and what the registry does not know or still promises.
  */
 function phoneNetwork(internet, { android, downloads, ios, policy = '', version }) {
-	const { doors, sealed = [], sites, uses } = internet;
+	const { doors, sealed = [], sealed_ios: sealedIos = [], sites, uses } = internet;
 	// A sealed view opens nothing; anything else that would, in the same class, still counts.
 	const opens = ([name, source]) =>
 		OPENS.test(sealed.includes(name) ? source.replace(VIEW, '') : source);
@@ -165,6 +186,7 @@ function phoneNetwork(internet, { android, downloads, ios, policy = '', version 
 	const told = new Set([...android.values(), downloads].flatMap(sitesIn));
 	const problems = [
 		...unsealed(sealed, android, policy),
+		...unsealedOnIos(sealedIos, ios),
 		...[...android]
 			.filter((entry) => opens(entry) && !doors.includes(entry[0]))
 			.map(
@@ -196,7 +218,9 @@ function phoneNetwork(internet, { android, downloads, ios, policy = '', version 
 			.filter((site) => !Object.hasOwn(sites, site))
 			.map((site) => `« internet.sites » has no name for ${site}`),
 		...[...ios]
-			.filter(([, source]) => SWIFT_OPENS.test(source))
+			.filter(([name, source]) =>
+				SWIFT_OPENS.test(sealedIos.includes(name) ? source.replace(SWIFT_VIEW, '') : source)
+			)
 			.map(([name]) => `${name}.swift uses the Internet, and the iOS keyboard says it never does`)
 	];
 	return { uses: here, problems };

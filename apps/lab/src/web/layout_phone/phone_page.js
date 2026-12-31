@@ -429,7 +429,11 @@
 			const opened = sheet(
 				t('layout_editor.preview.title'),
 				[
-					el('p', { textContent: t(ours ? 'layout_phone.try_note' : 'layout_phone.try_other') }),
+					el('p', {
+						textContent: t(ours === false ? 'layout_phone.try_other' : 'layout_phone.try_note')
+					}),
+					// iOS tells no application which keyboard is shown.
+					...(ours === null ? [el('p', { textContent: t('layout_phone.try_globe') })] : []),
 					labelled(t('layout_try.text_label'), field),
 					actions(button(t('common.close'), () => opened.close(), { main: true }))
 				],

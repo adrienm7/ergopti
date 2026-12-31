@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "누르면 키가 열립니다. 길게 누른 채 다른 키로 옮기면 서로 자리를 바꿉니다.",
 	"layout_phone.leave": "저장하지 않고 나가기",
 	"layout_phone.try_note": "이 창을 닫을 때까지 키보드가 여기에서 이 배열로 입력합니다.",
+	"layout_phone.try_globe": "다른 키보드가 보이면 지구본 키로 {@app}(으)로 전환할 수 있습니다.",
 	"layout_phone.try_other": "이 휴대전화에서 다른 키보드를 사용 중입니다. 이 배열을 써 보려면 {@app}(으)로 전환하세요.",
 	"layout_phone.level": "단",
 	"layout_phone.kind_text": "텍스트",

@@ -38,8 +38,6 @@ const TOUCH = path.join(
 );
 /** The cases every phone keyboard answers. */
 const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/unit');
-/** The layouts whose file of macOS the tests read. */
-const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
 /** The speed of the moment, which the computers replay too. */
@@ -59,6 +57,7 @@ const PREPARED = path.join(ANDROID, 'out');
 const SHARED = [
 	'braille',
 	'layouts',
+	'pages',
 	'hotstrings',
 	'index.json',
 	'boards.json',
@@ -449,16 +448,13 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+	// What the pages of the computers may do, beside the pages.
+	fs.writeFileSync(path.join(RESOURCES, 'app_pages.json'), JSON.stringify(common('app_pages')));
 	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
 	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
-	for (const id of KEYLAYOUTS)
-		fs.copyFileSync(
-			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
-			path.join(OUT, 'cases', `${id}.keylayout`)
-		);
 	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);

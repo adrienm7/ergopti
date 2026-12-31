@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "A touch opens a key. Held, then slid to another one, it changes places with it.",
 	"layout_phone.leave": "Leave without saving",
 	"layout_phone.try_note": "The keyboard writes with this layout here, until this window closes.",
+	"layout_phone.try_globe": "If another keyboard is shown, the globe key leads to {@app}.",
 	"layout_phone.try_other": "Another keyboard is in use on this phone. Switch to {@app} to try this layout.",
 	"layout_phone.level": "Level",
 	"layout_phone.kind_text": "Text",

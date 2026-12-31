@@ -17,7 +17,8 @@ port, is in
   follows the fingers (`BigFingers` and `BigKeysDrawing` on a board of big keys), `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
   the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
-- `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
+- `src/app/`: the app: a place to try the keyboard, the layouts, the settings, and the page of the Lab that
+  brings and changes layouts (`WebPage`, `LayoutPage`).
 - `data/settings.toml`: the pages of settings. Most rows are an id of the data both
   phones share (`packages/features/touch-keyboard`), where their label, their
   choices and their default are. A new row needs no code in the app.

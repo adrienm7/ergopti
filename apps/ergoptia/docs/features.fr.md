@@ -1136,7 +1136,7 @@ Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de s
 | --- | --- | --- | --- | --- | --- |
 | [Toute disposition, sans l’installer](#layout-emulation) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [S’exercer à taper](#typing-trainer) | Oui | Oui | Oui | Non | Non |
-| [Faire sa propre disposition](#layout-lab) | Oui | Oui | Oui | Oui | Pas encore |
+| [Faire sa propre disposition](#layout-lab) | Oui | Oui | Oui | Oui | Oui |
 | [Des enchaînements plus doux sur Ergopti](#ergopti-shortcuts) | Oui | Oui | Oui | Oui | Oui |
 | [Une autre disposition pendant la pause](#layout-switch-on-pause) | Oui | Oui | Oui | Non | Non |
 

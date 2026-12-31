@@ -75,8 +75,8 @@ enum Fixtures {
 		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
 
-	/// The file of macOS of a layout of the library.
-	static func keylayout(_ id: String) throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/\(id).keylayout")) }
+	/// Cases that both phones replay.
+	static func cases(_ name: String) throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/\(name)")) }
 
 	/// The stories of learned words and addresses, which every system replays.
 	static func learnedCases() throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/learned_vectors.json")) }

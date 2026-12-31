@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "轻触可打开一个键。按住并滑到另一个键，可交换两者的位置。",
 	"layout_phone.leave": "不保存并离开",
 	"layout_phone.try_note": "在关闭此窗口之前，键盘在这里使用此布局输入。",
+	"layout_phone.try_globe": "如果显示的是其他键盘，按地球键可切换到 {@app}。",
 	"layout_phone.try_other": "这部手机正在使用其他键盘。请切换到 {@app} 以试用此布局。",
 	"layout_phone.level": "层",
 	"layout_phone.kind_text": "文本",

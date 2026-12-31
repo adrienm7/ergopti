@@ -45,6 +45,8 @@ final class AppModel: ObservableObject {
 	@Published var previous: Settings?
 	/// What was last asked of the learned words, to take it back.
 	@Published var done: Done?
+	/// The page of the Lab to show, or nil.
+	@Published var layoutPage: LayoutPage.Opening?
 	/// What went well and is worth a word.
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
@@ -66,6 +68,8 @@ final class AppModel: ObservableObject {
 			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
+			// A page that was closed with the app tries nothing any more.
+			try Store.save(nil as Trial?)
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
@@ -121,26 +125,66 @@ final class AppModel: ObservableObject {
 
 	// ======= Layouts of the user's own =======
 
-	/// Brings a layout, and types with it.
-	func add(layout file: Data) {
+	/// Those of the user, by their names.
+	var ownLayouts: [LayoutItem] {
+		layouts.filter { Store.isOwn($0.id) }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+	}
+
+	/// Whether another layout of the user has this name.
+	func isTaken(_ name: String, except id: String? = nil) -> Bool {
+		let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+		return ownLayouts.contains { $0.id != id && $0.name.caseInsensitiveCompare(name) == .orderedSame }
+	}
+
+	/// Keeps a layout of the page of the Lab.
+	/// - Returns: What to say of it.
+	func keep(_ own: OwnLayout) throws -> String {
+		if let id = own.id, !ownLayouts.contains(where: { $0.id == id }) { throw KeyboardDataError(Texts.OwnLayouts.gone) }
+		let id = own.id ?? OwnLayout.free(own.name) { id in layouts.contains { $0.id == id } }
+		try Store.save(layouts: [id: own.json])
+		layouts = try Store.layouts()
+		var settings = settings
+		// The keys changed one by one in the settings are in the file from now on.
+		settings.forgetKeys(of: id)
+		settings.hold(own.held, of: id)
+		if own.isUsed { settings.layout = id }
+		self.settings = settings
+		return (own.isUsed ? Texts.OwnLayouts.used : Texts.OwnLayouts.added).with("name", own.name)
+	}
+
+	/// Does something to the files of the layouts, and says what a phone without room refuses.
+	private func changing(_ what: () throws -> Void) {
 		do {
-			let (id, json) = try LayoutFile.read(file)
-			try Store.save(layouts: [id: json])
+			try what()
 			layouts = try Store.layouts()
-			settings.layout = id
-		} catch {
-			problem = "Fichier refusé : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
+			// The keyboard reads its layout again when the settings are written.
+			let same = settings
+			settings = same
+		} catch { problem = Texts.AppPages.failed.with("why", error.localizedDescription) }
+	}
+
+	func rename(layout id: String, _ name: String) {
+		changing {
+			guard let file = try Store.importedLayouts()[id] else { throw KeyboardDataError(Texts.OwnLayouts.gone) }
+			try Store.save(layouts: [id: OwnLayout.renamed(file, to: name)])
 		}
 	}
 
-	/// Removes a layout that was brought, with the keys changed in it.
+	/// Any layout as a new one of the user's, with the keys and the long presses they changed in it.
+	func copy(layout id: String) {
+		changing {
+			let layout = try Store.layout(id, settings)
+			let name = OwnLayout.copied(layout.name) { isTaken($0) }
+			_ = try keep(OwnLayout(copy: layout, named: name, held: settings.held(id), least: Store.appPages().leastKeys))
+		}
+	}
+
+	/// Takes a layout away: first what names it, then its file, so that a keyboard drawn meanwhile finds it still.
 	func remove(layout id: String) {
-		do {
-			if settings.layout == id { settings.layout = Settings.usualLayout }
-			settings.forgetKeys(of: id)
+		changing {
+			settings.forget(layout: id)
 			try Store.remove(layout: id)
-			layouts = try Store.layouts()
-		} catch { problem = "Disposition non retirée : \(error.localizedDescription)" }
+		}
 	}
 
 	// ======= Backup =======

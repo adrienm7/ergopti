@@ -107,6 +107,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			Store.followBackups(settings)
 			choices = Store.choices()
 			settings.follow(choices)
+			if let trial = Store.trial() { settings = trial.settings(settings) }
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			let wasDamaged = Store.hasDamagedWords
 			words = try Store.words(settings)

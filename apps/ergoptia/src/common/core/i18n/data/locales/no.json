@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Et trykk åpner en tast. Holdt nede og dratt til en annen bytter den plass med den.",
 	"layout_phone.leave": "Forlat uten å lagre",
 	"layout_phone.try_note": "Tastaturet skriver her med dette oppsettet til vinduet lukkes.",
+	"layout_phone.try_globe": "Vises et annet tastatur, fører globustasten til {@app}.",
 	"layout_phone.try_other": "Et annet tastatur er i bruk på telefonen. Bytt til {@app} for å prøve oppsettet.",
 	"layout_phone.level": "Nivå",
 	"layout_phone.kind_text": "Tekst",

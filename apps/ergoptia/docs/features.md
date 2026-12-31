@@ -1136,7 +1136,7 @@ Settings: Floating words-per-minute (WPM) widget · Color by input source · Inc
 | --- | --- | --- | --- | --- | --- |
 | [Any layout, without installing it](#layout-emulation) | Yes | Yes | Yes | In another form | In another form |
 | [Typing practice](#typing-trainer) | Yes | Yes | Yes | No | No |
-| [Make a layout of your own](#layout-lab) | Yes | Yes | Yes | Yes | Not yet |
+| [Make a layout of your own](#layout-lab) | Yes | Yes | Yes | Yes | Yes |
 | [Easier sequences on Ergopti](#ergopti-shortcuts) | Yes | Yes | Yes | Yes | Yes |
 | [Another layout while paused](#layout-switch-on-pause) | Yes | Yes | Yes | No | No |
 

@@ -2,13 +2,11 @@
 
 import KeyboardCore
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Every layout of the library, to search, to filter and to sort.
 struct LayoutsView: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var search = ""
-	@State private var isAdding = false
 	@AppStorage("layoutFilter") private var filter = LayoutList.Filter.all
 	/// The place of the order among all of them.
 	@AppStorage("layoutOrder") private var orderPlace = 0
@@ -39,6 +37,7 @@ struct LayoutsView: View {
 	var body: some View {
 		let found = found
 		List {
+			if let notice = model.notice { Section { Text(notice) } }
 			if let state = state(found.count) {
 				HStack {
 					Text(state)
@@ -55,8 +54,9 @@ struct LayoutsView: View {
 			Section {
 				NavigationLink { KeysView(layout: model.settings.layout) } label: { Text("Changer des touches de « \(model.layoutName) »") }
 					.accessibilityIdentifier("layout-keys")
-				Button("Ajouter une disposition (.keylayout ou .json)") { isAdding = true }.accessibilityIdentifier("layout-add")
+				OwnLayoutRows()
 			}
+			OwnLayoutsSection()
 			if found.isEmpty { Text("Aucune disposition ne correspond.") }
 			ForEach(found, content: row)
 		}
@@ -79,15 +79,7 @@ struct LayoutsView: View {
 			text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Chercher parmi \(model.layouts.count) dispositions"
 		)
 		.navigationTitle("Disposition")
-		// iOS knows no kind of file for a layout of macOS: any may be chosen, and what is none is refused.
-		.fileImporter(isPresented: $isAdding, allowedContentTypes: [.item]) { result in
-			do {
-				let file = try result.get()
-				let isOpen = file.startAccessingSecurityScopedResource()
-				defer { if isOpen { file.stopAccessingSecurityScopedResource() } }
-				model.add(layout: try Data(contentsOf: file))
-			} catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
-		}
+		.onDisappear { model.notice = nil }
 	}
 
 	private func row(_ item: LayoutItem) -> some View {
@@ -104,9 +96,6 @@ struct LayoutsView: View {
 			}
 		}
 		.accessibilityIdentifier("layout-\(item.id)")
-		.swipeActions {
-			if Store.isOwn(item.id) { Button("Retirer", role: .destructive) { model.remove(layout: item.id) } }
-		}
 		.contextMenu {
 			// A layout held tells its measures.
 			ForEach(LayoutScores.Measure.allCases, id: \.self) { measure in

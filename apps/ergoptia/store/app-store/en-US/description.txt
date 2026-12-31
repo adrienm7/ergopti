@@ -35,6 +35,9 @@ STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
 • Private moments left out: Passwords and private fields are not measured.
 
+LAYOUTS
+• Make a layout of your own: A window edits a layout key by key, and brings in one of almost any format.
+
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.
@@ -42,9 +45,6 @@ SHAPE AND SIZE
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.
-
-EVERYDAY USE
-• Screen readers: Every key has a name that a screen reader says.
 
 PRIVATE BY DESIGN
 • Free and open source, under the MIT license.

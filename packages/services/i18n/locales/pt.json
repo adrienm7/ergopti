@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Um toque abre uma tecla. Mantida e arrastada até outra, troca de lugar com ela.",
 	"layout_phone.leave": "Sair sem guardar",
 	"layout_phone.try_note": "O teclado escreve aqui com este layout até esta janela ser fechada.",
+	"layout_phone.try_globe": "Se aparecer outro teclado, a tecla do globo leva a {@app}.",
 	"layout_phone.try_other": "Outro teclado está em uso neste telefone. Mude para {@app} para experimentar este layout.",
 	"layout_phone.level": "Nível",
 	"layout_phone.kind_text": "Texto",

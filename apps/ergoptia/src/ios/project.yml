@@ -57,6 +57,14 @@ targets:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationPortraitUpsideDown
         ITSAppUsesNonExemptEncryption: false
+        # A layout is of no kind iOS knows, and often of none at all: any file may be opened with the
+        # app, which gives it to the page that reads layouts. iOS hands it a copy.
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Disposition de clavier
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.data]
     entitlements:
       path: Info/App.entitlements
       properties:

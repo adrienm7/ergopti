@@ -144,6 +144,8 @@ public enum Texts {
 
 	public enum AppPages {
 		public static let refused: String = "Cette page a besoin du composant « Android System WebView », activé et à jour. Le mettre à jour dans le Play Store, puis rouvrir la page."
+		public static let stopped: String = "Cette page ne s’ouvre pas. Fermer l’application, la rouvrir, puis réessayer."
+		public static let back: String = "Retour"
 		public static let close: String = "Fermer"
 		public static let noFiles: String = "Aucune application de ce téléphone ne permet de choisir un fichier."
 		public static let forgotten: String = "la page a été fermée entre-temps"

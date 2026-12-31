@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "タップでキーが開きます。長押しして別のキーへ動かすと入れ替わります。",
 	"layout_phone.leave": "保存せずに閉じる",
 	"layout_phone.try_note": "このウィンドウを閉じるまで、キーボードはここでこの配列で入力します。",
+	"layout_phone.try_globe": "別のキーボードが表示されたら、地球儀キーで {@app} に切り替えられます。",
 	"layout_phone.try_other": "この電話では別のキーボードを使用中です。この配列を試すには {@app} に切り替えてください。",
 	"layout_phone.level": "段",
 	"layout_phone.kind_text": "テキスト",

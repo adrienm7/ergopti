@@ -438,6 +438,26 @@ public struct Settings: Sendable {
 		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
 	}
 
+	/// Gives these signs to the long presses of a layout, and to no other of its keys.
+	public mutating func hold(_ signs: [String: String], of layout: String) {
+		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(signs.isEmpty ? [:] : [layout: signs]) { $1 }
+	}
+
+	/// Types with a layout that is only tried: it is none of those used.
+	mutating func `try`(_ layout: String, held: [String: String]) {
+		recentLayouts = recentLayouts
+		saved.layout = layout
+		hold(held, of: layout)
+	}
+
+	/// Takes a layout of the user away from everything that names it.
+	public mutating func forget(layout: String) {
+		if self.layout == layout { self.layout = Settings.usualLayout }
+		recentLayouts = recentLayouts.filter { $0 != layout }
+		forgetKeys(of: layout)
+		forgetHeld(of: layout)
+	}
+
 	/// Gives back to the keys of a layout the first signs of their long press.
 	public mutating func forgetHeld(of layout: String) { saved.held?[layout] = nil }
 

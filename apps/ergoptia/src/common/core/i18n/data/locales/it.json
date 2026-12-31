@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Un tocco apre un tasto. Tenuto premuto e trascinato su un altro, si scambia con esso.",
 	"layout_phone.leave": "Esci senza salvare",
 	"layout_phone.try_note": "La tastiera scrive qui con questo layout finché questa finestra non viene chiusa.",
+	"layout_phone.try_globe": "Se appare un’altra tastiera, il tasto con il globo porta a {@app}.",
 	"layout_phone.try_other": "Su questo telefono è in uso un’altra tastiera. Passa a {@app} per provare questo layout.",
 	"layout_phone.level": "Livello",
 	"layout_phone.kind_text": "Testo",

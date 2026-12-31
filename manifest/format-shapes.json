@@ -5904,6 +5904,7 @@
 				"least_keys": ["number"],
 				"origin": ["string"],
 				"policy": ["string"],
+				"trial_ms": ["number"],
 				"version": ["number"],
 				"wait_ms": ["number"]
 			}
@@ -6792,11 +6793,13 @@
 				"actions.wrap": ["string"],
 				"actions.wrapLine": ["string"],
 				"appPages": ["table"],
+				"appPages.back": ["string"],
 				"appPages.close": ["string"],
 				"appPages.failed": ["string"],
 				"appPages.forgotten": ["string"],
 				"appPages.noFiles": ["string"],
 				"appPages.refused": ["string"],
+				"appPages.stopped": ["string"],
 				"backup": ["table"],
 				"backup.androidUnencrypted": ["string"],
 				"backup.back": ["string"],

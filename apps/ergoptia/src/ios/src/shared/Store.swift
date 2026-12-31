@@ -61,6 +61,8 @@ enum Store {
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var wishesFile: URL { shared.appendingPathComponent("wishes.json") }
+	/// The layout the page of the Lab tries, which the keyboard reads while it is there.
+	private static var trialFile: URL { shared.appendingPathComponent("trial.json") }
 	private static var touchesFile: URL { ownFolder.appendingPathComponent("touches.json") }
 	private static let statisticsName = "statistics.json"
 	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
@@ -167,8 +169,8 @@ enum Store {
 
 	static func save(_ choices: Settings.Choices) throws { try JSONEncoder().encode(choices).write(to: choicesFile, options: .atomic) }
 
-	/// When the settings changed last, so that the keyboard reads them again only then.
-	static var settingsDate: Date? { date(settingsFile) }
+	/// When the settings changed last, or the layout tried in their place: the keyboard reads them again only then.
+	static var settingsDate: Date? { date(trial() == nil ? settingsFile : trialFile) }
 
 	static func date(_ file: URL) -> Date? {
 		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
@@ -180,6 +182,17 @@ enum Store {
 	private static var ownLayouts: URL { shared.appendingPathComponent("layouts") }
 
 	static func isOwn(_ id: String) -> Bool { id.hasPrefix(Backup.ownLayout) }
+
+	/// The layout being tried, or nil.
+	static func trial() -> Trial? {
+		guard FileManager.default.fileExists(atPath: trialFile.path) else { return nil }
+		return json(trialFile, Trial.self, movesAside: false).flatMap { $0.isOn(at: Date()) ? $0 : nil }
+	}
+
+	static func save(_ trial: Trial?) throws {
+		if let trial { return try JSONEncoder().encode(trial).write(to: trialFile, options: .atomic) }
+		if FileManager.default.fileExists(atPath: trialFile.path) { try FileManager.default.removeItem(at: trialFile) }
+	}
 
 	/// - Parameter settings: Those that hold the keys the user changed in it.
 	static func layout(_ id: String, _ settings: Settings) throws -> Layout {
@@ -196,6 +209,7 @@ enum Store {
 
 	/// A layout as its file has it.
 	static func layout(_ id: String) throws -> Layout {
+		if let tried = try trial()?.layout(id) { return tried }
 		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
 		return try Layout(id: id, json: json)
 	}
@@ -218,7 +232,7 @@ enum Store {
 		for (id, file) in layouts { try file.write(to: ownLayouts.appendingPathComponent("\(id).json"), options: .atomic) }
 	}
 
-	/// The layouts of the library, then those the user imported, which count as French ones as on Android.
+	/// The layouts of the library, then those of the user.
 	static func layouts() throws -> [LayoutItem] {
 		let library = try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
@@ -226,9 +240,14 @@ enum Store {
 		return try library + importedLayouts().keys.sorted().compactMap { id in
 			let file = ownLayouts.appendingPathComponent("\(id).json")
 			let layout = kept(file, movesAside: !isKeyboard) { try Layout(id: id, json: $0) }
-			return layout.map { LayoutItem(id: id, name: $0.name, language: "fr", source: "Importée") }
+			return layout.map { LayoutItem(id: id, name: $0.name, language: $0.language, source: Texts.OwnLayouts.source) }
 		}
 	}
+
+	/// The rules of the pages of the computers the app shows, and one of their files.
+	static func appPages() throws -> AppPages { try AppPages(json: data("app_pages.json")) }
+
+	static func page(_ page: String, _ file: String) throws -> Data { try data("pages/\(page)/\(file)") }
 
 	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
 

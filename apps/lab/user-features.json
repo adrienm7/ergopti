@@ -11,7 +11,7 @@
 			},
 			"systems": {
 				"android": "done",
-				"ios": "planned",
+				"ios": "done",
 				"windows": "done",
 				"macos": "done",
 				"linux": "done"

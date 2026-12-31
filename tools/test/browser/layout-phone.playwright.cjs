@@ -217,6 +217,13 @@ async function rest(phone) {
 	await view.getByLabel('Type here').waitFor();
 	await page.click('Close');
 	await page.heard('tried');
+	// iOS cannot say which keyboard is shown: the page tells how to reach this one.
+	await page.click('Try it');
+	await page.heard('try');
+	await page.say('trying', { ours: null });
+	await view.getByText(/the globe key leads to/).waitFor();
+	await page.click('Close');
+	await page.heard('tried');
 	await page.click('Export');
 	await page.click('Ergopti source (.toml)');
 	const saved = await page.heard('save');

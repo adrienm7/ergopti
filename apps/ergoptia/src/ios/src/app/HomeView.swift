@@ -25,6 +25,8 @@ struct HomeView: View {
 				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
 			#endif
 			.sheet(item: $model.replacement) { ReplaceView(replacement: $0) }
+			.fullScreenCover(item: $model.layoutPage) { LayoutPageView(opening: $0) }
+			.onOpenURL { model.bringLayout($0) }
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")
@@ -35,6 +37,7 @@ struct HomeView: View {
 
 	@ViewBuilder
 	private var menu: some View {
+		if let notice = model.notice { Section { Text(notice) } }
 		if !Store.isShared {
 			Section {
 				Text("""

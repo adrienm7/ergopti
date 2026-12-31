@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Ett tryck öppnar en tangent. Hållen och dragen till en annan byter den plats med den.",
 	"layout_phone.leave": "Lämna utan att spara",
 	"layout_phone.try_note": "Tangentbordet skriver här med den här layouten tills fönstret stängs.",
+	"layout_phone.try_globe": "Om ett annat tangentbord visas leder jordglobstangenten till {@app}.",
 	"layout_phone.try_other": "Ett annat tangentbord används på telefonen. Byt till {@app} för att prova layouten.",
 	"layout_phone.level": "Nivå",
 	"layout_phone.kind_text": "Text",

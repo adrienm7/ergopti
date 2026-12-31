@@ -538,4 +538,34 @@ final class KeyboardUITests: XCTestCase {
 		picture("search")
 		XCTAssertTrue(app.buttons["layout-ergopti"].waitForExistence(timeout: KeyboardUITests.patience))
 	}
+
+	/// The page of the Lab opens over the settings: it changes the layout in use into one of the user's, and gives it back
+	/// to the list, where it can be managed.
+	func testMakesALayoutInTheLab() {
+		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		layouts.tap()
+		app.buttons["layout-add"].tap()
+		// Its engine starts with it, and a busy Mac takes a while.
+		XCTAssertTrue(app.webViews.textViews.firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "the page does not open")
+		picture("lab-import")
+		app.buttons["page-back"].tap()
+		let change = app.buttons["layout-change"]
+		XCTAssertTrue(change.waitForExistence(timeout: KeyboardUITests.patience))
+		change.tap()
+		let use = app.webViews.buttons.matching(NSPredicate(format: "label IN {'Utiliser', 'Use'}")).firstMatch
+		XCTAssertTrue(use.waitForExistence(timeout: KeyboardUITests.patience), "the page shows no layout")
+		picture("lab-edit")
+		for _ in 0..<6 where !use.isHittable { app.webViews.firstMatch.swipeUp() }
+		use.tap()
+		let own = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'own-layout-'")).firstMatch
+		XCTAssertTrue(own.waitForExistence(timeout: KeyboardUITests.patience), "the layout is not in the list")
+		own.tap()
+		let remove = app.buttons["Supprimer"].firstMatch
+		XCTAssertTrue(remove.waitForExistence(timeout: KeyboardUITests.patience))
+		picture("lab-manage")
+		remove.tap()
+		app.alerts.buttons["Supprimer"].tap()
+		XCTAssertTrue(own.waitForNonExistence(timeout: KeyboardUITests.patience), "the layout stays in the list")
+	}
 }

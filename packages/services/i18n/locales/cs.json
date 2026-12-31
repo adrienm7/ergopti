@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Klepnutí otevře klávesu. Podržená a přetažená na jinou si s ní vymění místo.",
 	"layout_phone.leave": "Odejít bez uložení",
 	"layout_phone.try_note": "Klávesnice zde píše tímto rozložením, dokud se toto okno nezavře.",
+	"layout_phone.try_globe": "Pokud se zobrazí jiná klávesnice, klávesa se zeměkoulí vede k {@app}.",
 	"layout_phone.try_other": "V tomto telefonu se používá jiná klávesnice. Přepněte na {@app} a rozložení vyzkoušejte.",
 	"layout_phone.level": "Úroveň",
 	"layout_phone.kind_text": "Text",

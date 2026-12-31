@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Ein Tippen öffnet eine Taste. Gehalten und auf eine andere gezogen, tauscht sie mit ihr den Platz.",
 	"layout_phone.leave": "Verlassen ohne zu speichern",
 	"layout_phone.try_note": "Die Tastatur schreibt hier mit dieser Belegung, bis dieses Fenster geschlossen wird.",
+	"layout_phone.try_globe": "Wird eine andere Tastatur angezeigt, führt die Globustaste zu {@app}.",
 	"layout_phone.try_other": "Auf diesem Telefon ist eine andere Tastatur aktiv. Wechseln Sie zu {@app}, um diese Belegung auszuprobieren.",
 	"layout_phone.level": "Ebene",
 	"layout_phone.kind_text": "Text",

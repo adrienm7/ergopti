@@ -2,11 +2,12 @@
 
 import Foundation
 
-/// Data of the app that cannot be read: the message says which and why.
-public struct KeyboardDataError: Error, CustomStringConvertible {
+/// Data of the app, or a file of the user, that cannot be read: the message says which and why.
+public struct KeyboardDataError: LocalizedError, CustomStringConvertible {
 	public let description: String
+	public var errorDescription: String? { description }
 
-	init(_ description: String) { self.description = description }
+	public init(_ description: String) { self.description = description }
 }
 
 /// One file of the layout library: four levels per physical key, and the dead
@@ -24,6 +25,7 @@ public struct Layout: Sendable {
 
 	private struct File: Decodable {
 		let name: String
+		let language: String?
 		let rows: [String: [String?]]
 		let dead: [String: [String: String]]
 		let board: BigBoard?
@@ -42,6 +44,8 @@ public struct Layout: Sendable {
 
 	public let id: String
 	public let name: String
+	/// The code of the language it was made for, or nothing.
+	public let language: String
 	public private(set) var rows: [String: [String?]]
 	private let dead: [String: [String: String]]
 	/// The dead keys that open a whole layer rather than add one mark, as the « 1dk » of Ergo-L and others does.
@@ -55,11 +59,17 @@ public struct Layout: Sendable {
 		let file = try JSONDecoder().decode(File.self, from: json)
 		self.id = id
 		name = file.name
+		language = file.language ?? ""
 		rows = file.rows.mapValues { values in (0..<Layout.levels).map { $0 < values.count ? values[$0] : nil } }
 		dead = file.dead
 		big = file.board
 		layers = Set(file.dead.filter { name, table in Layout.isLayer(name, table) }.keys)
 		hasAltgr = rows.contains { $0.key != Layout.space && $0.value[Level.altgr.rawValue] != nil }
+	}
+
+	/// The layout in the shape of the library, as the page of the Lab reads it.
+	public var written: [String: Any] {
+		["name": name, "language": language, "rows": rows.mapValues { $0.map { $0 as Any? ?? NSNull() } }, "dead": dead]
 	}
 
 	/// The keys the user changed in a layout: what each gives, level by level.

@@ -1697,6 +1697,7 @@
 	"layout_phone.board_note": "Dokunmak bir tuşu açar. Basılı tutulup başka bir tuşa kaydırılırsa onunla yer değiştirir.",
 	"layout_phone.leave": "Kaydetmeden çık",
 	"layout_phone.try_note": "Klavye, bu pencere kapanana kadar burada bu düzenle yazar.",
+	"layout_phone.try_globe": "Başka bir klavye görünüyorsa küre tuşu {@app} klavyesine götürür.",
 	"layout_phone.try_other": "Bu telefonda başka bir klavye kullanılıyor. Bu düzeni denemek için {@app} klavyesine geçin.",
 	"layout_phone.level": "Düzey",
 	"layout_phone.kind_text": "Metin",

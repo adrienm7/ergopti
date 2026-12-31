@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of the computers that the phone applications open as they are (app_pages.md, in the documentation of this package). version: that of the messages, on both sides. origin: where Android serves them from; « .invalid » is a name no network answers, and nothing is ever asked to one. policy: what a page may load, sent with every file on both phones. largest: how many characters a message may have. wait_ms: how long a page has to say that it is ready, before the application says why it does not open. crashes: after how many stops of the engine a page is given up; it may stop once, for want of memory, and a page that stops it again would do so for ever. least_keys: how many keys a layout of the user needs; with fewer it could not write a word. languages: those the texts of the pages exist in; a phone in another one gets the first. files: the kinds of files a page is made of.",
+	"_comment": "The pages of the computers that the phone applications open as they are (app_pages.md, in the documentation of this package). version: that of the messages, on both sides. origin: where Android serves them from; « .invalid » is a name no network answers, and nothing is ever asked to one. policy: what a page may load, sent with every file on both phones. largest: how many characters a message may have. wait_ms: how long a page has to say that it is ready, before the application says why it does not open. crashes: after how many stops of the engine a page is given up; it may stop once, for want of memory, and a page that stops it again would do so for ever. least_keys: how many keys a layout of the user needs; with fewer it could not write a word. trial_ms: how long iOS lends a layout to its keyboard without news of the page that tries it; the page says it is there twice in that time. languages: those the texts of the pages exist in; a phone in another one gets the first. files: the kinds of files a page is made of.",
 	"version": 1,
 	"origin": "https://page.invalid/",
 	"policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'",
@@ -7,6 +7,7 @@
 	"wait_ms": 20000,
 	"crashes": 2,
 	"least_keys": 20,
+	"trial_ms": 60000,
 	"languages": [
 		"en",
 		"ar",

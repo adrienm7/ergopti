@@ -11,7 +11,8 @@ in `catalog/common/app_pages.json`, the page's side in `src/web/app_page.js`, an
    often asks for another layout than a window; the models and the readers stay those of the computers.
 2. Name it in `PAGES` of `tools/build/phone-pages.cjs`. The build makes one script and one stylesheet of it, and keeps the
    texts it uses in the 21 languages.
-3. On Android, extend `WebPage` and declare the activity with `android:process=":page"`. On iOS, extend `WebPage` too.
+3. On Android, extend `WebPage` and declare the activity with `android:process=":page"`. On iOS, extend `WebPage` too, and
+   present it: its bar carries the button « Retour », since iPhones have no back gesture over a sheet.
 4. Try the page as the applications open it with `tools/test/lib/phone-page-host.cjs`.
 
 ## What a page may do
@@ -23,7 +24,8 @@ in `catalog/common/app_pages.json`, the page's side in `src/web/app_page.js`, an
   changes anything.
 - What it keeps in `localStorage` is only how its screen looks (a panel left open): it goes in no backup, and the system
   may clear it. An unfinished work goes through `keep`.
-- It lives in a process of its own on Android, which ends with it: the keyboard never carries a web engine.
+- It lives in a process of its own, which ends with it: the keyboard never carries a web engine. On Android the application
+  declares that process; on iOS the system gives one to every web view, and `kept` serves when it stops it.
 
 ## Messages
 
@@ -52,14 +54,17 @@ the `languages` there are, the `names` already taken with their identifiers, `le
 then a `file` (`name`, `base64`), a `text`, or a `layout` with its `held` signs and its `id` (none: it becomes a new one).
 `export` asks for its file at once.
 
-| Who         | `do`      | With                          | What it does                                                         |
-| ----------- | --------- | ----------------------------- | -------------------------------------------------------------------- |
-| page        | `add`     | `layout`, `held`, `id`, `use` | Keeps the layout, in place of `id` if there is one, and may use it   |
-| application | `refused` | `why`                         | It was not kept, and why; the page stays                             |
-| page        | `try`     | `layout`, `held`              | Lends it to the keyboard, in the fields of this application alone    |
-| application | `trying`  | `ours`                        | Whether the keyboard in use is this one: another would show no trial |
-| page        | `tried`   |                               | Ends the trial                                                       |
+| Who         | `do`      | With                          | What it does                                                       |
+| ----------- | --------- | ----------------------------- | ------------------------------------------------------------------ |
+| page        | `add`     | `layout`, `held`, `id`, `use` | Keeps the layout, in place of `id` if there is one, and may use it |
+| application | `refused` | `why`                         | It was not kept, and why; the page stays                           |
+| page        | `try`     | `layout`, `held`              | Lends it to the keyboard, in the fields of this application alone  |
+| application | `trying`  | `ours`                        | Whether the keyboard in use is this one, null when unknown         |
+| page        | `tried`   |                               | Ends the trial                                                     |
 
 On Android the page runs in a process of its own, where the settings must not be written: `Asked` receives what it says in
-the process of the keyboard, and answers. `layout_page_vectors.json` holds what the page gives for one file of each
+the process of the keyboard, and answers. On iOS the keyboard is another process: the application writes what is tried in
+the folder both share, good for `trial_ms` and renewed while the page is open, so a page that ends badly leaves nothing
+behind. iOS tells no application which keyboard is shown, so `ours` is null there and the page names the globe key.
+`layout_page_vectors.json` holds what the page gives for one file of each
 format; both applications keep each of them, read it again and find every key.
