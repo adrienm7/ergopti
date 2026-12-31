@@ -1513,35 +1513,31 @@
 			"reason": "A line break has no special meaning in a pattern, so both searches end the comment at the same byte."
 		},
 		{
-			"file": "{metrics}/src/linux/engine/ledger_import.lua",
+			"file": "{metrics}/src/linux/engine/journal/ledger_proof.lua",
 			"source": "if not stream then return \"failed\" end",
 			"original": "\"failed\"",
 			"replacement": "nil",
-			"occurrence": 1,
 			"reason": "The step turns a missing answer of its first proof into \"failed\", and after a replay it only compares the answer with \"more\" and \"proved\"."
 		},
 		{
-			"file": "{metrics}/src/linux/engine/ledger_import.lua",
+			"file": "{metrics}/src/linux/engine/journal/ledger_proof.lua",
 			"source": "if not stream then return \"failed\" end",
 			"original": "\"failed\"",
 			"replacement": "\"\"",
-			"occurrence": 1,
 			"reason": "The step only compares the answer of a proof with \"replay\", \"more\" and \"proved\", and an empty text is none of them."
 		},
 		{
-			"file": "{metrics}/src/linux/engine/ledger_import.lua",
-			"source": "if not stream then return \"failed\" end",
+			"file": "{metrics}/src/linux/engine/journal/ledger_proof.lua",
+			"source": "if not job then return \"failed\" end",
 			"original": "\"failed\"",
 			"replacement": "nil",
-			"occurrence": 2,
 			"reason": "The step turns a missing answer of this proof into \"failed\" itself."
 		},
 		{
-			"file": "{metrics}/src/linux/engine/ledger_import.lua",
-			"source": "if not stream then return \"failed\" end",
+			"file": "{metrics}/src/linux/engine/journal/ledger_proof.lua",
+			"source": "if not job then return \"failed\" end",
 			"original": "\"failed\"",
 			"replacement": "\"\"",
-			"occurrence": 2,
 			"reason": "The step only compares the answer of a proof with \"replay\", \"more\" and \"proved\", and an empty text is none of them."
 		},
 		{
@@ -1629,7 +1625,7 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/ledger_import.lua",
-			"source": "local state = offset ~= nil and prove(device_id, path, stat, offset, digest) or \"failed\"",
+			"source": "local state = offset ~= nil and proof.prove(device_id, path, stat, offset, digest) or \"failed\"",
 			"original": "\"failed\"",
 			"replacement": "\"\"",
 			"reason": "The state is only compared with \"replay\", \"more\" and \"proved\", and an empty text is none of them."

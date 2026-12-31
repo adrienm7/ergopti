@@ -401,8 +401,7 @@ function M.new(opts)
 		if not name then return true end
 		local rows = store.query_rows(string.format("SELECT count(*) FROM %s WHERE id=%s AND ts='%s';", name, id,
 			SqliteCommand.escape_literal(ts)))
-		if rows == nil then return false end
-		return rows[1] == "1", rows[1] == "0"
+		return rows ~= nil and rows[1] == "1", rows and rows[1] == "0"
 	end
 
 	local function start_rebuild(reason)
@@ -428,8 +427,7 @@ function M.new(opts)
 	--- whether data.sql can be extended or must be regenerated.
 	--- @return boolean ok
 	--- @return string|nil reason
-	--- @return boolean|nil lost True when the store lost the rows data.sql has: they are
-	---   to be read back before this file is written again (ledger_import restore).
+	--- @return boolean|nil lost True when the rows of data.sql are to be read back first.
 	function self:prepare()
 		if not fs.mkdir(folder) then return false, "cannot create " .. folder end
 		-- The store regenerates this file whenever its size is not the recorded
@@ -466,14 +464,13 @@ function M.new(opts)
 			-- regenerated for means it still holds text a purge erased
 			if (tonumber(recorded.purge_rows) or 0) <= (tonumber(recorded.purges) or 0) then return true end
 		end
-		if recorded.device ~= self.device_id then
-			-- Half read back, the store holds the first row and not the last
-			local allowed, lost = false, true
-			if not recorded.restore then allowed, lost = may_replace(tonumber(recorded.purge_rows) or 0) end
-			if not allowed then
-				prepared = false
-				return false, "the store holds none of what data.sql has; the file is kept", lost
-			end
+		local allowed, lost = true, nil
+		-- Half read back, the store holds the first row and not the last
+		if recorded.restore then allowed, lost = false, true
+		elseif recorded.device ~= self.device_id then allowed, lost = may_replace(tonumber(recorded.purge_rows) or 0) end
+		if not allowed then
+			prepared = false
+			return false, "the store holds none of what data.sql has; the file is kept", lost
 		end
 		local ok, reason = start_rebuild((size == nil and "no ledger yet")
 			or (state and "a purge erased stored text") or "its recorded size does not match")

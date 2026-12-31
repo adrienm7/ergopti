@@ -26,6 +26,12 @@ local function press()
 		capture = "linux_evdev", device = "1", app = "kate" }
 end
 
+--- Asks for one flush holding one media key.
+local function flush_media(writer)
+	return writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {}, switches = {},
+		media = { press() } }, upserts = {}, media_threshold_ms = 200 })
+end
+
 -- Only the question an open asks about the device registry holds this text.
 local PROBE = "name='devices'"
 
@@ -80,8 +86,7 @@ helpers.describe("metrics writer: a store whose open stopped half way", function
 			replaced(io, "popen", function() return function() return nil end end,
 				function() helpers.assert_eq((writer.open_db(db)), false) end)
 			helpers.assert_eq(writer.is_available(), false)
-			local lines = Store.logged(function() helpers.assert_nil(writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {},
-				switches = {}, media = { press() } }, upserts = {}, media_threshold_ms = 200 })) end)
+			local lines = Store.logged(function() helpers.assert_nil(flush_media(writer)) end)
 			helpers.assert_eq(Store.count(lines, "error", ""), 0)
 		end)
 	end)
@@ -91,8 +96,7 @@ helpers.describe("metrics writer: a store whose open stopped half way", function
 			writer.close_db()
 			open_that_raises(writer, db)
 			local lines = Store.logged(function()
-				helpers.assert_nil(writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {},
-				switches = {}, media = { press() } }, upserts = {}, media_threshold_ms = 200 }))
+				helpers.assert_nil(flush_media(writer))
 			end)
 			helpers.assert_eq(Store.count(lines, "error", ""), 0)
 		end)

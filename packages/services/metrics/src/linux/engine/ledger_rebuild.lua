@@ -265,6 +265,15 @@ function M.derived_tables(schema)
 	return names
 end
 
+--- The statements that empty the derived partition of a device.
+local function deletions(schema, device_id)
+	local out, quoted = {}, SqliteCommand.escape_literal(device_id)
+	for _, name in ipairs(M.derived_tables(schema)) do
+		out[#out + 1] = string.format("DELETE FROM %s WHERE device_id='%s';", name, quoted)
+	end
+	return out
+end
+
 --- Renders the partition rebuild: every derived row of the device deleted,
 --- then the rows of a fresh walk. With `up_to`, nothing is deleted: what the rows up
 --- to that number count is added to the partition.
@@ -275,11 +284,7 @@ end
 function M.render(opts)
 	local batch, unread = M.walk_device(opts)
 	local device_id, statement = opts.device_id, opts.statement
-	local out = {}
-	local quoted = SqliteCommand.escape_literal(device_id)
-	for _, name in ipairs(opts.up_to and {} or M.derived_tables(opts.schema)) do
-		out[#out + 1] = string.format("DELETE FROM %s WHERE device_id='%s';", name, quoted)
-	end
+	local out = opts.up_to and {} or deletions(opts.schema, device_id)
 	local function add(sql) if type(sql) == "string" and sql ~= "" then out[#out + 1] = sql end end
 	for _, group in ipairs(AggregateWalker.batches_for_writer(batch)) do
 		add(statement("ngrams", device_id, group.date, group.app, group.ngrams, group.table_name))

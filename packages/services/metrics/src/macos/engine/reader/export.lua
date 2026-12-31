@@ -93,10 +93,8 @@ local _initialized = false
 
 --- Bounded verification readers retained across ingest turns by exact source path.
 local _foreign_readers = {}
--- Ledgers of a newer app already reported, by path: { [path] = reason }.
-local _newer_ledgers = {}
--- The ledgers a tool left cut short, told once until they are whole.
-local _cut_ledgers = {}
+-- Why a ledger waits (a newer app wrote it, a tool cut it short), once told: { [path] = reason }.
+local _waiting_ledgers = {}
 
 
 
@@ -513,18 +511,11 @@ local function _open_foreign_reader(path, watermark, digest, size)
 	return reader
 end
 
---- Says once why a sibling's ledger waits for an update of this app.
-local function _report_newer_ledger(path, reason)
-	if _newer_ledgers[path] == reason then return end
-	_newer_ledgers[path] = reason
+--- Says once why a sibling's ledger waits.
+local function _report_waiting_ledger(path, reason)
+	if _waiting_ledgers[path] == reason then return end
+	_waiting_ledgers[path] = reason
 	Logger.warn(LOG, "Foreign sync: a device is not imported: %s.", reason)
-end
-
---- Says once that a sibling's ledger waits to be whole again.
-local function _report_cut_ledger(path)
-	if _cut_ledgers[path] then return end
-	_cut_ledgers[path] = true
-	Logger.warn(LOG, "Foreign sync: a ledger is cut short; its device's rows are kept until the whole file is back.")
 end
 
 --- Verify one source generation between ingest turns before admitting its SQL.
@@ -546,8 +537,8 @@ local function _read_foreign_sql_tail(path, watermark, digest, size)
 	local status, receipt = ForeignLedgerSnapshot.poll(reader)
 	if status == "pending" then return nil end
 	if not reader.handle and not reader.job then _foreign_readers[path] = nil end
-	if status == "refused" then return _report_newer_ledger(path, receipt) end
-	_newer_ledgers[path] = nil
+	if status == "refused" then return _report_waiting_ledger(path, receipt) end
+	if not (type(receipt) == "table" and receipt.cut) then _waiting_ledgers[path] = nil end
 	if status == "failed" then
 		reader.failed = true
 		Logger.warn(LOG, "Foreign sync: ledger %s failed; watermark preserved.", receipt)
@@ -700,9 +691,8 @@ function M.sync_foreign_data_sql(on_applied)
 					local replayed = chunk and #chunk > 0 and watermark > 0 and receipt.offset == 0
 					-- A file cut short by the tool that copies it stands for nothing yet
 					if replayed and receipt.cut then
-						_report_cut_ledger(data_sql)
+						_report_waiting_ledger(data_sql, "its ledger is cut short; its rows are kept until the whole file is back")
 					elseif chunk and #chunk > 0 then
-						_cut_ledgers[data_sql] = nil
 						if replayed then
 							Logger.info(LOG, "Foreign sync: prior source prefix is unproved; replaying committed batches.")
 							replaced = _forget_rows_sql(db, entry)

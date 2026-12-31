@@ -133,17 +133,17 @@ helpers.describe("ledger purges: the safety copy and the recorded position", fun
 	end)
 end)
 
-helpers.describe("ledger purges: a store that never wrote the file it finds", function()
-	--- Starts over a file with nothing recorded; returns what the start answered.
-	local function started(change, body)
-		World.with(function(world, exporter)
-			world.files[World.FILE] = OLD_FILE
-			change(world)
-			local answer = { exporter:prepare() }
-			body(world, answer, exporter)
-		end)
-	end
+--- Starts over a file with nothing recorded; returns what the start answered.
+local function started(change, body)
+	World.with(function(world, exporter)
+		world.files[World.FILE] = OLD_FILE
+		change(world)
+		local answer = { exporter:prepare() }
+		body(world, answer, exporter)
+	end)
+end
 
+helpers.describe("ledger purges: a store that never wrote the file it finds", function()
 	for label, change in pairs({
 		["without its first row"] = { function(world) world.first_row = 0 end, true },
 		["holding several rows like it"] = { function(world) world.first_row = 2 end, false },
@@ -170,7 +170,9 @@ helpers.describe("ledger purges: a store that never wrote the file it finds", fu
 			end)
 		end
 	end)
+end)
 
+helpers.describe("ledger purges: a file the store may write again", function()
 	helpers.it("writes the file again when the store holds its first row", function()
 		started(function(world) world.first_row = 1 end, function(world, answer)
 			helpers.assert_eq(answer, { true })

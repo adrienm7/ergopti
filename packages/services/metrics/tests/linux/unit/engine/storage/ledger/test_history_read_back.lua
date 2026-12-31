@@ -157,7 +157,9 @@ helpers.describe("a store that lost its rows while data.sql stayed", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("what a reading back leaves alone", function()
 	helpers.it("history-read-back: waits for a quiet keyboard", function()
 		lost(HISTORY, function(world)
 			world.busy = true

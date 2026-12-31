@@ -21,7 +21,7 @@ assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 local cfg = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(cfg:write("[metrics]\nenabled = true\n") and cfg:close())
 local K = require("metrics.engine.keystats")
-local W = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
+local W = require("metrics.engine.journal.sqlite_writer")
 local R = require("metrics.engine.reader.sqlite_reader")
 local Clock = require("core.logger.engine.monotonic")
 assert(Clock.backend() == "luv.hrtime")
@@ -43,7 +43,7 @@ assert(today == os.date("%Y-%m-%d"), "fixture must not cross a local midnight")
 -- The collector deliberately excludes synthetic words. This separate admitted
 -- Writer row checks the shared Reader helper's additional word-family boundary.
 assert(W.register_device("owned-word-device", "owned-word-device", "linux", "", "owned"))
-assert(W.upsert_ngrams("owned-word-device", today, "owned-word", {
+assert(require("tests.support.metrics.engine.storage.writer_rows").over(W).upsert_ngrams("owned-word-device", today, "owned-word", {
 	owned = { c = 4, td = 0, cd = 0, e = 0,
 		sources = { hotstring = 1, llm = 1, ["case-transform"] = 2, none = 20 } },
 }, "ngram_words"))

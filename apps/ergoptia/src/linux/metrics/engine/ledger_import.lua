@@ -39,10 +39,8 @@
 ---    of a verified prefix is kept while the file's identity (inode, size,
 ---    modification time) is unchanged, so a large first import hashes each
 ---    byte once. A changed file is re-verified from byte 0, as macOS does.
---- 5. A store that lost this device's rows takes them back from its own data.sql,
----    through the same proof, grammar and slices. The rows recorded since the loss
----    get numbers above the file's in the first slice, and the counts of the file's
----    rows are added to theirs once, in the transaction that removes the mark.
+--- 5. A store that lost this device's rows takes them back from its own data.sql
+---    through the same steps (journal/own_ledger.lua).
 --- ==============================================================================
 
 local M = {}
@@ -50,8 +48,11 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
+local LedgerEnd = require("metrics.engine.journal.ledger_end")
+local LedgerProof = require("metrics.engine.journal.ledger_proof")
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local MetricsLedger = require("metrics.engine.ledger")
+local OwnLedger = require("metrics.engine.journal.own_ledger")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "keystats.ledger_import"
@@ -75,16 +76,11 @@ M.VERIFY_BYTES_PER_STEP = Timings.count("limits", "ledger_verify_step_bytes")
 M.IMPORT_BYTES_PER_STEP = Timings.count("limits", "ledger_import_step_bytes")
 
 --- Meta key marking a device whose raw rows are ahead of its aggregates.
-M.PENDING_PREFIX = "linux_ledger_import_pending:"
-
--- Where an empty store starts numbering its rows (journal/sqlite_writer.lua)
-local NEXT_ID_KEY = require("core.fs.engine.sqlite.event_id_policy").LINUX_CURSOR_KEY
+local PENDING_PREFIX = "linux_ledger_import_pending:"
 
 --- Meta key of a device with sealed rows no key opens here; its value is the keys
 --- that were tried (text_cipher.readable_keys).
-M.UNREAD_PREFIX = "linux_ledger_unread:"
-
-local DIGEST_PATTERN = "^" .. string.rep("%x", 64) .. "$"
+local UNREAD_PREFIX = "linux_ledger_unread:"
 
 --- The OS names the shared devices table admits.
 local KNOWN_OS = { darwin = true, windows = true, linux = true }
@@ -162,40 +158,6 @@ function M.last_complete_batch(chunk)
 			i = at + 1
 		end
 	end
-end
-
---- Reads the end of a file, more of it each time, until `judge` has an answer.
---- @param size integer Bytes of the file.
---- @param read fun(offset:integer, length:integer):string|nil
---- @param judge fun(tail:string):any Nil when it needs more of the file.
---- @return any answer Nil too when the file cannot be read.
-local function from_the_end(size, read, judge)
-	local length, answer = 0, nil
-	repeat
-		length = math.min(size, math.max(M.IMPORT_BYTES_PER_STEP, 2 * length))
-		local tail = read(size - length, length)
-		if type(tail) ~= "string" or #tail ~= length then return nil end
-		answer = judge(tail)
-	until answer ~= nil or length == size
-	return answer
-end
-
---- Whether the end of a ledger follows a complete batch: only day markers and blank
---- lines may. A tool that copies the file can leave it cut in a statement.
-local function ends_whole(tail)
-	local rest = tail:match("^.*\nCOMMIT;\n(.*)$")
-	local statement = (rest or tail):gsub("%-%-[^\n]*\n", ""):find("%S")
-	if rest or statement then return not statement end
-	return nil
-end
-
---- The highest row number of a Linux ledger, which the header of its last batch states.
-local function last_row_id(tail)
-	local last = nil
-	for id in tail:gmatch("\n%-%- === ingest batch [^\n]* %-> (%d+), %d+ entry%(ies%)%) ===\nBEGIN TRANSACTION;\n") do
-		last = tonumber(id)
-	end
-	return last
 end
 
 --- Reads one single-quoted SQL string at `pos`, doubled quotes included.
@@ -287,23 +249,6 @@ local function forget_rows(device_id, columns)
 	return table.concat(out, "\n")
 end
 
---- Moves the rows of a device, and the numbers it will give, above a number.
---- @param device_id string
---- @param columns table M.raw_columns() of the shared schema.
---- @param above integer
---- @return string sql
-local function renumber_rows(device_id, columns, above)
-	local owner = "device_id='" .. SqliteCommand.escape_literal(device_id) .. "'"
-	local out = { string.format("INSERT OR IGNORE INTO meta (key, value) VALUES ('%s', '1');", NEXT_ID_KEY),
-		string.format("UPDATE meta SET value=CAST(value AS INTEGER)+%.0f WHERE key='%s';", above, NEXT_ID_KEY) }
-	for name in pairs(columns) do
-		-- Through negative numbers: no row may take the number of one not moved yet
-		out[#out + 1] = string.format("UPDATE %s SET id=-id WHERE %s;", name, owner)
-		out[#out + 1] = string.format("UPDATE %s SET id=%.0f-id WHERE %s;", name, above, owner)
-	end
-	return table.concat(out, "\n")
-end
-
 --- Admits a run of complete ledger batches.
 --- @param chunk string Ledger text ending at a batch boundary.
 --- @param device_id string The folder's device id.
@@ -391,12 +336,13 @@ function M.new(opts)
 	local columns = M.raw_columns(opts.schema)
 	local by_root = opts.metrics_dir .. "/by_device"
 	local self = {}
-	-- Per device: the verified prefix { identity, offset, stream } and the
-	-- verification in progress { identity, offset, stream, target, digest }.
-	local verified, verifying, refused = {}, {}, {}
-
-	local function identity_of(stat)
-		return string.format("%s:%s:%s", tostring(stat.ino), tostring(stat.size), tostring(stat.mtime))
+	local refused = {}
+	local proof = LedgerProof.new({ read_range = function(...) return fs.read_range(...) end, digest_stream = opts.digest_stream,
+		step_bytes = function() return M.VERIFY_BYTES_PER_STEP end })
+	local function step_bytes() return M.IMPORT_BYTES_PER_STEP end
+	--- The bytes of one file.
+	local function read_of(path)
+		return function(offset, length) return fs.read_range(path, offset, length) end
 	end
 
 	local function warn_once(device_id, reason)
@@ -422,7 +368,7 @@ function M.new(opts)
 
 	--- The meta key of the mark that a device's raw rows are ahead of its aggregates.
 	local function mark_key(device_id)
-		return device_id == opts.local_device_id and MetricsLedger.META.restore or M.PENDING_PREFIX .. device_id
+		return device_id == opts.local_device_id and MetricsLedger.META.restore or PENDING_PREFIX .. device_id
 	end
 
 	--- That mark.
@@ -436,47 +382,12 @@ function M.new(opts)
 		return decoded and type(mark) == "string" and mark or nil
 	end
 
-	--- Proves the committed prefix, a bounded slice per call.
-	--- @return string state "proved", "more", "replay" (from byte 0) or "failed".
-	local function prove(device_id, path, stat, offset, digest)
-		local identity = identity_of(stat)
-		local known = verified[device_id]
-		if known and known.identity == identity and known.offset == offset then return "proved" end
-		if offset == 0 then
-			local stream = opts.digest_stream()
-			if not stream then return "failed" end
-			verified[device_id] = { identity = identity, offset = 0, stream = stream }
-			return "proved"
-		end
-		if offset > stat.size or type(digest) ~= "string" or not digest:match(DIGEST_PATTERN) then return "replay" end
-		local job = verifying[device_id]
-		if not job or job.identity ~= identity or job.target ~= offset or job.digest ~= digest then
-			local stream = opts.digest_stream()
-			if not stream then return "failed" end
-			job = { identity = identity, target = offset, digest = digest, offset = 0, stream = stream }
-			verifying[device_id] = job
-		end
-		local length = math.min(M.VERIFY_BYTES_PER_STEP, job.target - job.offset)
-		local bytes = fs.read_range(path, job.offset, length)
-		if type(bytes) ~= "string" or #bytes ~= length or not job.stream.update(bytes) then
-			verifying[device_id] = nil
-			return "failed"
-		end
-		job.offset = job.offset + length
-		if job.offset < job.target then return "more" end
-		verifying[device_id] = nil
-		if job.stream.digest() ~= digest:lower() then return "replay" end
-		verified[device_id] = { identity = identity, offset = offset, stream = job.stream }
-		return "proved"
-	end
-
 	--- Registers the device and applies one slice of its ledger.
 	--- @param replayed boolean True for the first slice of a file that replaces the one imported.
 	--- @param own table|nil { up_to, opening }: of this device's own file, the mark of its
 	---   rows and what the first slice runs before them.
 	--- @return string state "idle", "more" or "failed".
 	local function import_slice(device_id, path, stat, offset, descriptor, replayed, own)
-		local known = verified[device_id]
 		if offset >= stat.size then return "idle" end
 		local length = math.min(M.IMPORT_BYTES_PER_STEP, stat.size - offset)
 		local chunk, boundary = "", 0
@@ -493,7 +404,7 @@ function M.new(opts)
 			local function read(at, count)
 				return at + count <= #chunk and chunk:sub(at + 1, at + count) or fs.read_range(path, at, count)
 			end
-			if from_the_end(stat.size, read, ends_whole) ~= true then
+			if not LedgerEnd.is_whole(stat.size, read, step_bytes()) then
 				warn_once(device_id, "its file is cut short; its rows are kept until the whole file is back")
 				return "failed"
 			end
@@ -505,7 +416,7 @@ function M.new(opts)
 			warn_once(device_id, "its ledger holds " .. tostring(reason))
 			return "failed"
 		end
-		local stream = known.stream.copy()
+		local stream = proof.stream(device_id).copy()
 		if not stream.update(chunk) then return "failed" end
 		local digest = stream.digest()
 		if not digest then return "failed" end
@@ -529,7 +440,7 @@ function M.new(opts)
 			warn_once(device_id, "the store refused its rows")
 			return "failed"
 		end
-		verified[device_id] = { identity = identity_of(stat), offset = applied, stream = stream }
+		proof.record(device_id, stat, applied, stream)
 		logger.debug(LOG, "Foreign ledger %s: %d statement(s) applied up to byte %.0f.", device_id, #statements, applied)
 		if applied < stat.size then return "more" end
 		return "idle"
@@ -552,7 +463,7 @@ function M.new(opts)
 		if store.exec_sql("BEGIN IMMEDIATE;\n" .. opts.media_rebuild(device_id) .. "\nCOMMIT;") ~= true then
 			warn_once(device_id, "its media keys cannot be counted")
 		end
-		local unread_key = SqliteCommand.escape_literal(M.UNREAD_PREFIX .. device_id)
+		local unread_key = SqliteCommand.escape_literal(UNREAD_PREFIX .. device_id)
 		local unread_mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)
 		if unread > 0 then
 			logger.warn(LOG, "Device %s: %d sealed row(s) no key opens here; the recovery code of its vault opens them.",
@@ -602,41 +513,18 @@ function M.new(opts)
 	--- @return boolean asked False when the store refused.
 	function self:reread()
 		return store.exec_sql(string.format("INSERT OR REPLACE INTO meta(key,value) SELECT '%s'||substr(key,%d),'1' FROM meta "
-			.. "WHERE substr(key,1,%d)='%s' AND value<>'%s';", M.PENDING_PREFIX, #M.UNREAD_PREFIX + 1, #M.UNREAD_PREFIX,
-			M.UNREAD_PREFIX, SqliteCommand.escape_literal(opts.readable_keys()))) == true
+			.. "WHERE substr(key,1,%d)='%s' AND value<>'%s';", PENDING_PREFIX, #UNREAD_PREFIX + 1, #UNREAD_PREFIX,
+			UNREAD_PREFIX, SqliteCommand.escape_literal(opts.readable_keys()))) == true
 	end
 
-	--- Reads this device's own ledger back into a store that lost its rows, one bounded
-	--- slice at a time. The caller keeps the exporter away from the file until "done".
-	--- @param descriptor table This device's identity.
+	--- Reads one slice of this device's own ledger back (own_ledger.restore).
+	--- @param identity table This device's identity.
 	--- @return string state "more", "done" or "failed".
-	function self:restore(descriptor)
-		local device_id = opts.local_device_id
-		local path = by_root .. "/" .. device_id .. "/data.sql"
-		local stat, mark = fs.stat(path), mark_of(device_id)
-		local offset, digest = watermark(device_id)
-		if not stat or mark == nil or not offset then return "failed" end
-		local own = { up_to = mark, opening = "" }
-		if not mark then
-			local last = from_the_end(stat.size, function(at, length) return fs.read_range(path, at, length) end, last_row_id)
-			if not last then
-				warn_once(device_id, "no batch states its last row")
-				return "failed"
-			end
-			own.up_to, own.opening = string.format("%.0f", last), renumber_rows(device_id, columns, last)
-			offset, digest = 0, nil
-		end
-		local state = prove(device_id, path, stat, offset, digest)
-		if state == "replay" then
-			-- The file changed since: its rows already here are ignored by their numbers
-			verified[device_id], verifying[device_id] = nil, nil
-			offset = 0
-			state = prove(device_id, path, stat, 0, nil)
-		end
-		if state ~= "proved" then return state end
-		local slice = import_slice(device_id, path, stat, offset, descriptor, false, own)
-		if slice ~= "idle" then return slice end
-		return rebuild(device_id) == "rebuilt" and "done" or "failed"
+	function self:restore(identity)
+		local path = by_root .. "/" .. opts.local_device_id .. "/data.sql"
+		return OwnLedger.restore({ mark_of = mark_of, watermark = watermark, warn_once = warn_once, proof = proof,
+			import_slice = import_slice, rebuild = rebuild, columns = columns, read = read_of, step_bytes = step_bytes },
+			opts.local_device_id, path, fs.stat(path), identity)
 	end
 
 	--- Advances every foreign device by one bounded slice.
@@ -659,12 +547,10 @@ function M.new(opts)
 					warn_once(device_id, unidentified)
 				elseif descriptor then
 					local offset, digest = watermark(device_id)
-					local state = offset ~= nil and prove(device_id, path, stat, offset, digest) or "failed"
+					local state = offset ~= nil and proof.prove(device_id, path, stat, offset, digest) or "failed"
 					local replayed = state == "replay"
 					if replayed then
-						verified[device_id], verifying[device_id] = nil, nil
-						state = prove(device_id, path, stat, 0, nil)
-						offset = 0
+						offset, state = 0, proof.restart(device_id, path, stat)
 					end
 					if state == "more" then
 						status = "more"

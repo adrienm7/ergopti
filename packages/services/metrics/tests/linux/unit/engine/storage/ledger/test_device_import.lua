@@ -178,20 +178,18 @@ helpers.describe("device ledger: saved copies after a purge", function()
 	end)
 end)
 
+--- A device ledger whose exporter found the store without the file's rows.
+local function losing(body, options)
+	options = options or {}
+	options.prepare = { false, "the rows are gone", true }
+	World.with(options, function(Ledger, world, lines)
+		Ledger.reset(world.store, world.on_purge)
+		Ledger.start(IDENTITY, "/metrics")
+		body(Ledger, world, lines)
+	end)
+end
+
 helpers.describe("device ledger: a store that lost the rows of data.sql", function()
-	local LOST = { false, "the rows are gone", true }
-
-	--- A device ledger whose exporter found the store without the file's rows.
-	local function losing(body, options)
-		options = options or {}
-		options.prepare = LOST
-		World.with(options, function(Ledger, world, lines)
-			Ledger.reset(world.store, world.on_purge)
-			Ledger.start(IDENTITY, "/metrics")
-			body(Ledger, world, lines)
-		end)
-	end
-
 	helpers.it("reads them back slice by slice, then starts the exporter", function()
 		losing(function(Ledger, world, lines)
 			helpers.assert_eq(Ledger.status("linux-pump"),
@@ -224,7 +222,9 @@ helpers.describe("device ledger: a store that lost the rows of data.sql", functi
 			helpers.assert_eq(world.restores, 1)
 		end)
 	end)
+end)
 
+helpers.describe("device ledger: a reading back that is refused", function()
 	helpers.it("tries a refused reading again at the scan interval", function()
 		losing(function(Ledger, world)
 			world.restore_status = "failed"

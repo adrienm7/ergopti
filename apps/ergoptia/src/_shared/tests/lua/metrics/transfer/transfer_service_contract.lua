@@ -108,6 +108,11 @@ local function copy_cases()
 			helpers.assert_eq(ok, false, name)
 			helpers.assert_true(tostring(failure):find("the transfer service needs the port " .. name, 1, true) ~= nil, name)
 		end
+		local host = host_of({}, {})
+		host.dialogs.warn = nil
+		local ok, failure = pcall(Service.new, host)
+		helpers.assert_eq(ok, false, "a purge would have no way to say the copy still holds the old history")
+		helpers.assert_true(tostring(failure):find("the transfer service needs the dialog warn", 1, true) ~= nil)
 	end)
 end
 

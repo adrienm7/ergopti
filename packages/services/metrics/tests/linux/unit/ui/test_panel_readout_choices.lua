@@ -207,18 +207,6 @@ H.describe("panel readout restore", function()
 		end)
 	end)
 
-	H.it("touches nothing for a state it cannot copy (panel-apply-endless)", function()
-		readout_of({}, function(W, readout)
-			readout.tick(typing(40, 100), 100)
-			local endless = readout.configuration_snapshot()
-			endless.presentation, endless.extra = nil, {}
-			endless.extra.itself = endless.extra
-			H.assert_eq(pcall(readout.apply_configuration, endless), false)
-			H.assert_eq(W.removed or {}, {}, "the item stays on the panel")
-			H.assert_eq(readout.configuration_snapshot().running, true)
-		end)
-	end)
-
 	H.it("creates the item when the state shows one and none exists (panel-apply-new)", function()
 		readout_of({ keep_stopped = true }, function(W, readout)
 			local state = { running = true, use_colors = true,
@@ -276,6 +264,20 @@ H.describe("panel readout restore, continued", function()
 				H.assert_eq(readout.stop(), false)
 				H.assert_nil(readout.tick(nil, 200))
 			end)
+		end)
+	end)
+end)
+
+H.describe("panel readout given a state that cannot be copied", function()
+	H.it("touches nothing for a state it cannot copy (panel-apply-endless)", function()
+		readout_of({}, function(W, readout)
+			readout.tick(typing(40, 100), 100)
+			local endless = readout.configuration_snapshot()
+			endless.presentation, endless.extra = nil, {}
+			endless.extra.itself = endless.extra
+			H.assert_eq(pcall(readout.apply_configuration, endless), false)
+			H.assert_eq(W.removed or {}, {}, "the item stays on the panel")
+			H.assert_eq(readout.configuration_snapshot().running, true)
 		end)
 	end)
 end)

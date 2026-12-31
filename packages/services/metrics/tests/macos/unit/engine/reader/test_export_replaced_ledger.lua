@@ -163,7 +163,7 @@ helpers.describe("another computer's ledger", function()
 				helpers.assert_eq(world.import(batch(shortcut("peer", 1, "a")), 0, true), {})
 				helpers.assert_eq(world.value(KEYS), "peer1a peer2b")
 			end
-			helpers.assert_eq(world.logs, { "Foreign sync: a ledger is cut short; its device's rows are kept until the whole file is back." })
+			helpers.assert_eq(world.logs, { "Foreign sync: a device is not imported: %s." })
 			helpers.assert_eq(world.import(batch(shortcut("peer", 1, "a")), 0), { "peer" })
 			helpers.assert_eq(world.value(KEYS), "peer1a")
 			world.import(batch(shortcut("peer", 7, "a")), 0, true)

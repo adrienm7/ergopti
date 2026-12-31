@@ -196,27 +196,6 @@ helpers.describe("metrics writer: a flush SQLite refuses", function()
 		end)
 	end)
 
-	helpers.it("says once why it waits when no number can be reserved", function()
-		with_writer(function(writer, db)
-			Store.sql(db, "INSERT OR REPLACE INTO meta VALUES ('linux_next_event_id', 'broken');")
-			local operation
-			local lines = Store.logged(function()
-				operation = assert(writer.start_flush(DEVICE, small_payload()))
-				for _ = 1, 2 do
-					drive(operation)
-					helpers.assert_eq(operation:phase(), "reservation_retry")
-					helpers.assert_eq(operation:retry(), true)
-				end
-				drive(operation)
-			end)
-			helpers.assert_eq(Store.count(lines, "error", "reservation was not acknowledged"), 1)
-			Store.sql(db, "DELETE FROM meta WHERE key='linux_next_event_id';")
-			helpers.assert_eq(operation:retry(), true)
-			drive(operation)
-			helpers.assert_eq(operation.result.committed, true)
-		end)
-	end)
-
 	helpers.it("keeps a batch it cannot compose and commits it once it can", function()
 		with_writer(function(writer, db)
 			local payload = small_payload()
@@ -319,6 +298,29 @@ helpers.describe("metrics writer: trigger ROI rows", function()
 			end)
 		end)
 	end
+end)
+
+helpers.describe("metrics writer: a flush that waits for its row numbers", function()
+	helpers.it("says once why it waits when no number can be reserved", function()
+		with_writer(function(writer, db)
+			Store.sql(db, "INSERT OR REPLACE INTO meta VALUES ('linux_next_event_id', 'broken');")
+			local operation
+			local lines = Store.logged(function()
+				operation = assert(writer.start_flush(DEVICE, small_payload()))
+				for _ = 1, 2 do
+					drive(operation)
+					helpers.assert_eq(operation:phase(), "reservation_retry")
+					helpers.assert_eq(operation:retry(), true)
+				end
+				drive(operation)
+			end)
+			helpers.assert_eq(Store.count(lines, "error", "reservation was not acknowledged"), 1)
+			Store.sql(db, "DELETE FROM meta WHERE key='linux_next_event_id';")
+			helpers.assert_eq(operation:retry(), true)
+			drive(operation)
+			helpers.assert_eq(operation.result.committed, true)
+		end)
+	end)
 end)
 
 helpers.describe("metrics writer: a flush that cannot start", function()
