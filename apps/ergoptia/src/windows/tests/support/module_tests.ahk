@@ -827,6 +827,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/terminators/test_terminator_write_outcomes.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_activate_hotstrings_commits_synchronously.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_autocorrection_deferred.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_before_shared_defaults.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_bulk_checkboxes.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_cache.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_caret_word.ahk"] := true
@@ -841,6 +842,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_extension_live.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_full.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_global_key_utf8.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_grand_total_held.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_grand_total_publication.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_handler.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_conflicts.ahk"] := true
@@ -1012,6 +1014,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/personal/test_editor_requests.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_entry_text_forms.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_file_controls.ahk"] := true
+		Names["unit/hotstrings/engine/personal/test_file_scan_records.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_combo_resolver.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_editor_consent.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_info_editor_source.ahk"] := true
@@ -3072,6 +3075,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/terminators/test_terminator_write_outcomes.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_activate_hotstrings_commits_synchronously.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_autocorrection_deferred.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_before_shared_defaults.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_bulk_checkboxes.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_cache.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_caret_word.ahk
@@ -3086,6 +3090,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_extension_live.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_full.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_global_key_utf8.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_grand_total_held.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_grand_total_publication.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_handler.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts.ahk
@@ -3257,6 +3262,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_editor_requests.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_entry_text_forms.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_file_controls.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_file_scan_records.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_combo_resolver.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_editor_consent.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_editor_source.ahk
