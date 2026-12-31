@@ -104,7 +104,13 @@ lock.acquireMachineLock = async (holder) => {
 				{
 					encoding: 'utf8',
 					timeout: LIMIT_MS,
-					env: { ...process.env, ERGOPTI_AHK_EXE: at('ahk'), PARALLEL_SUITE: at('suite.json') }
+					env: {
+						...process.env,
+						// Windows names its temporary folder there, and always has it; this host may not.
+						TEMP: os.tmpdir(),
+						ERGOPTI_AHK_EXE: at('ahk'),
+						PARALLEL_SUITE: at('suite.json')
+					}
 				}
 			);
 			return { status, stdout, stderr };
