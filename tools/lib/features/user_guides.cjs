@@ -24,7 +24,7 @@ const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { validateManifest } = require('../modules/modules.cjs');
 const { DRIVERS, PHONES, SYSTEMS } = require('./user-feature-sources.cjs');
-const { fillText } = require('../product/products.cjs');
+const { fillText, textPlaceholders } = require('../product/products.cjs');
 const { menuPlaces, wordsOf } = require('./guide_places.cjs');
 const { plainLabel } = require('./user-features.cjs');
 
@@ -44,6 +44,8 @@ const ADDRESSED = /(?<![\p{L}’'-])(?:tu|toi|te|ton|ta|tes|vous|votre|vos)(?![\
 /** A name of the app between quotes, that a reference must give. */
 const TYPED_NAME = /«|“/;
 const PRESENT = new Set(['done', 'beta']);
+/** The names of the products, that every text is filled with. */
+const NAMES = textPlaceholders();
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, rel), 'utf8'));
 
@@ -59,7 +61,13 @@ function readGuideFiles(files) {
 		.map((entry) => ({ ...entry, data: readJson(entry.file) }));
 }
 
-/** The places of the menus of each computer. */
+let places;
+/** The places of the menus of each computer, read once: neither changes while a tool runs. */
+function menusOf() {
+	places ??= readPlaces();
+	return places;
+}
+
 function readPlaces() {
 	const menu = readJson(repoPaths.rel('ergoptia.shared', 'menu', 'data', 'menu_manifest.json'));
 	return Object.fromEntries(
@@ -103,7 +111,7 @@ const RESOLVERS = Object.freeze({
 	window: (id, { system, language, sources }) => {
 		const title = PHONES.includes(system) ? undefined : sources.owned.titles[id];
 		const words = title && sources.locales[language][title];
-		return words ? quoted(plainLabel(fillText(words)), language) : null;
+		return words ? quoted(plainLabel(fillText(words, NAMES)), language) : null;
 	},
 	// The pages of the phone speak French only, whatever the language of the guide.
 	panel: (id, { system, sources }) => {
@@ -113,7 +121,7 @@ const RESOLVERS = Object.freeze({
 	// A button or a label inside a window of the computers, by its locale key.
 	text: (key, { system, language, sources }) => {
 		const words = PHONES.includes(system) ? undefined : sources.locales[language][key];
-		return words ? quoted(plainLabel(fillText(words)), language) : null;
+		return words ? quoted(plainLabel(fillText(words, NAMES)), language) : null;
 	},
 	feature: (id, { language, names }) => (names.has(id) ? names.get(id)[language] : null)
 });
@@ -131,7 +139,8 @@ function filled(text, context, lost) {
 			const words = RESOLVERS[kind]?.(id, context) ?? null;
 			if (words === null) lost(whole);
 			return words ?? whole;
-		})
+		}),
+		NAMES
 	);
 }
 
@@ -209,7 +218,7 @@ function everyLine({ steps, limits, tips }) {
  * @returns {{guides: Record<string, object>, missing: string[], problems: string[]}} By feature.
  */
 function loadGuides(sources, files, model) {
-	const places = readPlaces();
+	const places = menusOf();
 	const features = new Map(model.features.map((feature) => [feature.id, feature]));
 	const names = new Map(
 		model.features.map(({ id, text }) => [
