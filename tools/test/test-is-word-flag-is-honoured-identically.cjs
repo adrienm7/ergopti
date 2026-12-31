@@ -61,7 +61,7 @@ const HOTSTRINGS_DIR = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'hotstrings',
 	'data',
 	'catalogue'
@@ -102,7 +102,7 @@ const CLEARED_ON_PURPOSE = [
 
 /**
  * The shared word-character rule, transcribed from
- * `_shared/core/text/engine/utils_core.lua` (`is_hotstring_word_char`). Every non-ASCII
+ * `common/core/text/engine/utils_core.lua` (`is_hotstring_word_char`). Every non-ASCII
  * codepoint but the curly quotes, the apostrophe, the opening quotes and the
  * no-break spaces counts as a word character, deliberately, so accented letters behave
  * like letters without a Unicode category table.

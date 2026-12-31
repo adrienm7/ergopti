@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Metrics Freshness Banner Guard
  * DESCRIPTION:
- * Executes the real _shared/ui/metrics_freshness.js and asserts how the typing
+ * Executes the real common/ui/metrics_freshness.js and asserts how the typing
  * dashboard labels data that is not current.
  *
  * ROOT CAUSE ENCODED:

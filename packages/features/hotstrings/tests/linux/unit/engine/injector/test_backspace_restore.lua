@@ -8,7 +8,7 @@
 --- in the field, the expansion commits through the scripted injector, the
 --- application deletes one character for the re-emitted Backspace, then Main's
 --- undo erases and types what the shared rule
---- (_shared/hotstrings/engine/backspace_restore.lua) gives back. The settings are
+--- (common/hotstrings/engine/backspace_restore.lua) gives back. The settings are
 --- the real word-reset owner's, so the option and the window reach the undo
 --- exactly as the menu writes them.
 ---

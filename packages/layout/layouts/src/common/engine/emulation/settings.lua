@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/settings.lua
+--- common/layouts/engine/emulation/settings.lua
 
 --- ==============================================================================
 --- MODULE: Layout Emulation Settings (Shared)

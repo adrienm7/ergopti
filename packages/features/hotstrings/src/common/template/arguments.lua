@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/arguments.lua
+--- common/hotstrings/engine/template/arguments.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Arguments

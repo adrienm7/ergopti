@@ -29,7 +29,7 @@ DEPENDENCIES = (
     "apps/ergoptia/src/macos/core/ui/ui/webview_close_owner.lua",
     "apps/ergoptia/src/macos/core/events/timer_scheduler.lua",
     "apps/ergoptia/src/macos/core/timing/engine/deferred_work.lua",
-    "apps/ergoptia/src/_shared/apps/engine/program_provider_picker.lua",
+    "apps/ergoptia/src/common/apps/engine/program_provider_picker.lua",
     rel("lab.ui", "action_picker/index.html"),
     rel("lab.ui", "action_picker/script.js"),
     rel("lab.ui", "action_picker/style.css"),

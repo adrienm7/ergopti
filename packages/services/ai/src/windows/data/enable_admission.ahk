@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/enable_admission.ahk
+﻿; common/ai/data/enable_admission.ahk
 
 ; ==============================================================================
 ; MODULE: Local AI Enable Admission

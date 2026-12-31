@@ -71,7 +71,7 @@ const REMAP_CORE_SCRIPTS = [
 	'core'
 ].map((name) => `remap_import/${name}.js`);
 
-/** Every script the import needs, relative to _shared/ui, in page order. */
+/** Every script the import needs, relative to common/ui, in page order. */
 function scripts() {
 	return [
 		'vendor/js-yaml.min.js',

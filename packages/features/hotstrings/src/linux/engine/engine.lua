@@ -4,8 +4,8 @@
 --- MODULE: Hotstring Engine (Linux — thin re-export)
 --- DESCRIPTION:
 --- Re-exports the canonical pure-Lua hotstring engine from the shared library
---- at _shared/hotstrings/engine/matcher/. Placing the canonical implementation in
---- _shared/ lets every Lua-based driver (Hammerspoon, Linux, future drivers)
+--- at common/hotstrings/engine/matcher/. Placing the canonical implementation in
+--- common/ lets every Lua-based driver (Hammerspoon, Linux, future drivers)
 --- share a single source of truth for the matching algorithm.
 ---
 --- All matching logic, tail-char bucketing, longest-match-first sorting, word
@@ -15,15 +15,15 @@
 --- delegates to the canonical implementation.
 --- ==============================================================================
 
--- Resolve the path to _shared/ relative to this file's location so the
+-- Resolve the path to common/ relative to this file's location so the
 -- engine can be required without the caller needing to configure LUA_PATH.
 -- __FILE__ is not available in standard Lua; we use a debug trick that works
 -- in both LuaJIT and Lua 5.4 (which both support debug.getinfo).
 local _this_file = debug.getinfo(1, "S").source:gsub("^@", "")
--- Navigate: …/linux/hotstrings/engine/ → …/linux/ → …/_shared/
+-- Navigate: …/linux/hotstrings/engine/ → …/linux/ → …/common/
 --
 -- _linux_root already IS the driver root — the pattern above strips
--- hotstrings/engine/ — so _shared is ONE level up, not two. This read "../../"
+-- hotstrings/engine/ — so common is ONE level up, not two. This read "../../"
 -- and resolved outside the tree entirely, so the shared engine was never added
 -- to package.path from here; whatever else had already put it there was
 -- carrying this module. It runs before package.path is set, which is why it

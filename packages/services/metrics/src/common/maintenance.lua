@@ -1,4 +1,4 @@
---- _shared/metrics/engine/maintenance.lua
+--- common/metrics/engine/maintenance.lua
 
 --- ==============================================================================
 --- MODULE: Dashboard Export and Purge (shared)
@@ -7,11 +7,11 @@
 --- Linux: the tombstone row a Purge appends to the owning writer's ledger, the
 --- name of an Export copy, and the folder it lands in. Windows renders the same
 --- values in metrics/engine/journal/maintenance.ahk; both are checked against
---- _shared/tests/corpus/keystats/metrics_maintenance_vectors.json.
+--- common/tests/corpus/keystats/metrics_maintenance_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. A Purge is one events_system row (action 'metrics_purge'): every importer
----    already admits that table, and _shared/metrics/data/db/purge_schema.sql applies it
+---    already admits that table, and common/metrics/data/db/purge_schema.sql applies it
 ---    in SQLite while any ledger replays, so a sibling device never brings a
 ---    purged row back (maintainer decision 2026-11-06).
 --- 2. The tombstone's ts is local time with milliseconds, as macOS and Windows
@@ -20,7 +20,7 @@
 --- 3. A Purge also erases the typed text from data.sql (maintainer decision
 ---    2026-12-26): each device rewrites its own file, keeping what
 ---    M.ledger_survivors keeps. Replayed by
----    _shared/tests/corpus/keystats/purge_rewrite_vectors.json.
+---    common/tests/corpus/keystats/purge_rewrite_vectors.json.
 --- 4. An Export is a VACUUM INTO copy (query export.vacuum_into) taken by the
 ---    owning writer once its flush settles, into the user's Downloads folder.
 --- ==============================================================================

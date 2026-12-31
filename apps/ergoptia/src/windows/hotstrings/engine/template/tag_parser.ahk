@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Parser
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/parser.lua.
+; The AutoHotkey reader of common/hotstrings/engine/template/parser.lua.
 ; Parses the `output` of a `template = true` hotstring into a tree of parts:
 ; literal text, variables with their filters, key presses, waits and the block
 ; constructs (`{repeat:N}`, `{if:...}`). Every defect (an unknown name, a bad

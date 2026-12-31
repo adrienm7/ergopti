@@ -33,7 +33,7 @@
 ; ============================
 ; ============================
 
-; Secure applications: the `windows` process names of _shared/data/secure_apps.json
+; Secure applications: the `windows` process names of common/data/secure_apps.json
 ; (ADD-1, decided by the maintainer on 2026-11-11), read once by SFD_SecureApps.
 ; 0 until read, then the Map; -1 once a read or parse failed, which
 ; makes every application secure: a missing list must never open a password manager.
@@ -712,7 +712,7 @@ SFD_ProbeFocusedUia(Hwnd, FocusGeneration,
 }
 
 ; Returns the secure applications by process name (compared without case),
-; read once from _shared/data/secure_apps.json, or false when it cannot be read.
+; read once from common/data/secure_apps.json, or false when it cannot be read.
 ; @return {Map|Integer} The process names, or false after a failed read.
 SFD_SecureApps() {
 	global SFD_SECURE_APPS, _SharedDir

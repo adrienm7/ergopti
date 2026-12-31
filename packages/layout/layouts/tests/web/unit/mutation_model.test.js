@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Compiles small canonical .keylayout forms and checks what the model answers
  * against Apple's rules (TN2056) and the Lua twin
- * (_shared/layouts/engine/composer/keylayout_emulation.lua): which keyMap a
+ * (common/layouts/engine/composer/keylayout_emulation.lua): which keyMap a
  * modifier set selects, what a key types through its base keyMaps, how a dead
  * key ends, which actions complete a pending dead key, and every refusal.
  * ==============================================================================

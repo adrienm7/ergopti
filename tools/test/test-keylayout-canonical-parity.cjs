@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keylayout Canonical Parity
  * DESCRIPTION:
- * The shared Lua parser (_shared/layouts/engine/composer/keylayout.lua) and the Linux
+ * The shared Lua parser (common/layouts/engine/composer/keylayout.lua) and the Linux
  * converter's Python parser (keylayout_to_xkb.py) must read every shipped
  * .keylayout into the same canonical form, and the shared Lua converter
  * (layouts/xkb_converter.lua) must write the same XKB and XCompose files as the
@@ -29,7 +29,7 @@ const { pythonExecutable } = require('../lib/host/python.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const GENERATION = path.join(
 	ROOT,
 	'packages',

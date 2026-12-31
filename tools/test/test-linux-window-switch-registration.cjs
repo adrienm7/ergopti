@@ -53,12 +53,12 @@ const SOURCES = [
 	'apps/ergoptia/src/linux/core/lifecycle/engine/shutdown/libuv_exit.lua',
 	'apps/ergoptia/src/linux/gestures/engine/manager.lua',
 	'apps/ergoptia/src/linux/ergopti_hotstrings.lua',
-	'apps/ergoptia/src/_shared/core/lifecycle/engine/native_worker_owner.lua',
-	'apps/ergoptia/src/_shared/core/ui/engine/cursor_window_policy.lua',
-	'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml',
+	'apps/ergoptia/src/common/core/lifecycle/engine/native_worker_owner.lua',
+	'apps/ergoptia/src/common/core/ui/engine/cursor_window_policy.lua',
+	'apps/ergoptia/src/common/shortcuts/data/actions/actions.toml',
 	'apps/ergoptia/src/linux/_generated/action_catalogue.lua',
-	'apps/ergoptia/src/_shared/shortcuts/engine/actions/catalogue.lua',
-	'apps/ergoptia/src/_shared/shortcuts/engine/actions/catalogue_data.lua',
+	'apps/ergoptia/src/common/shortcuts/engine/actions/catalogue.lua',
+	'apps/ergoptia/src/common/shortcuts/engine/actions/catalogue_data.lua',
 	'apps/ergoptia/src/linux/_generated/action_emit.lua',
 	'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py',
 	'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_operation.lua',
@@ -564,7 +564,7 @@ async function main() {
 		!('timeout' in calls[1][2]),
 		'owner retains cancellation instead of blindly killing only its leader'
 	);
-	assert(calls[1][2].env.LUA_PATH.includes('../_shared/?.lua'));
+	assert(calls[1][2].env.LUA_PATH.includes('../common/?.lua'));
 	if (process.env.ERGOPTI_NATIVE_LUA_CPATH)
 		assert.equal(calls[1][2].env.LUA_CPATH, process.env.ERGOPTI_NATIVE_LUA_CPATH);
 	// Exercise the real planner CLI with native subprocesses replaced at its
@@ -653,7 +653,7 @@ async function main() {
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'ios-app.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
-			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs',
 			NATIVE

@@ -25,7 +25,7 @@ local function temp_dir()
 end
 
 local function shared_sql(name)
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/metrics/data/db/" .. name, "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/metrics/data/db/" .. name, "rb"))
 	local text = handle:read("*a")
 	handle:close()
 	return text

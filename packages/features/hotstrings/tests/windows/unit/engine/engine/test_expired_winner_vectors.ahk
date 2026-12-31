@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Expired Winner Corpus (hcd-1-expired-winner)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/expired_winner_vectors.json through
+; Replays common/tests/corpus/hotstrings/expired_winner_vectors.json through
 ; the real matcher and dispatcher. The matcher picks its winner first and asks
 ; only that winner's expansion delay (HSE_TimeGateExpired): an expired winner
 ; fires nothing, and no shorter rule whose delay still allows it fires in its

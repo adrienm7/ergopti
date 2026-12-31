@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Says whether the visible text of one menu row is an unresolved identifier,
  * a raw key id or an abbreviation no locale translates (`lalt`, `LCtrl`).
- * `_shared/tests/lua/menu/row_text.lua` is the same rule for the Lua walks; both
- * read `_shared/tests/corpus/menu_row_text_allowlist.json`. French rows also
+ * `common/tests/lua/menu/row_text.lua` is the same rule for the Lua walks; both
+ * read `common/tests/corpus/menu_row_text_allowlist.json`. French rows also
  * keep a space before `:`, `?`, `!` and `;` in both.
  * ==============================================================================
  */
@@ -18,8 +18,8 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ALLOWLIST = appPath('_shared', 'tests', 'corpus', 'menu_row_text_allowlist.json');
-const KEY_NAMES = appPath('_shared', 'layouts', 'data', 'keycodes', 'key_names.json');
+const ALLOWLIST = appPath('common', 'tests', 'corpus', 'menu_row_text_allowlist.json');
+const KEY_NAMES = appPath('common', 'layouts', 'data', 'keycodes', 'key_names.json');
 
 // Spellings of the key name table that are also plain words of a sentence
 // (« Insert a space », « tab »; `alt` is « all » in Danish and Norwegian, « old »
@@ -48,9 +48,9 @@ const PROSE_SPELLINGS = new Set([
 
 /**
  * Every key spelling a row must never show: the lowercase ids and aliases of
- * _shared/layouts/data/keycodes/key_names.json that read as no word, and the side
+ * common/layouts/data/keycodes/key_names.json that read as no word, and the side
  * abbreviations the Tap-Hold rows used to print (LCtrl, RShift, LAlt…).
- * `_shared/tests/lua/menu/row_text.lua` builds the same set.
+ * `common/tests/lua/menu/row_text.lua` builds the same set.
  * @returns {Set<string>}
  */
 function loadRawKeySpellings() {

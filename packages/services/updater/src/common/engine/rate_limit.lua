@@ -1,4 +1,4 @@
---- _shared/updater/engine/rate_limit.lua
+--- common/updater/engine/rate_limit.lua
 
 --- ==============================================================================
 --- MODULE: GitHub API Rate Limit Detail (Shared Lua)

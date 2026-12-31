@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Nothing of the source is copied or patched, as on macOS: the launcher
 ---    passes the profile through the program's own options, chosen by its family
----    in _shared/apps/data/app_cloner/families.json (Chromium and Electron
+---    in common/apps/data/app_cloner/families.json (Chromium and Electron
 ---    --user-data-dir, Firefox --profile, VS Code with the shared extensions).
 --- 2. A program of no family gets separate XDG base directories instead
 ---    (configuration, data, cache, state), which every toolkit honours, so its

@@ -9,7 +9,7 @@
 --- entry point's boot guard), and a second start that yielded to the live daemon. Windows keeps the same file for the same
 --- purpose (a yielding second instance, a refused configuration transition) and
 --- macOS keeps launcher.log and a fatal report in the native launcher; the name is
---- declared once in _shared/core/fs/data/paths/app_dirs.toml.
+--- declared once in common/core/fs/data/paths/app_dirs.toml.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Closed vocabulary. The privacy policy is not loaded yet, so a free-text

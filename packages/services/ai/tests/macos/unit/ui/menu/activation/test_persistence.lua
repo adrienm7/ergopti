@@ -4,7 +4,7 @@
 --- MODULE: LLM Menu Persistence Tests (Hammerspoon)
 --- DESCRIPTION:
 --- Ensures every LLM menu setting mapped in settings/engine/preferences/preferences.lua is written
---- to config.toml and read back. Contract: _shared/ai/data/menu_persistence_contract.json
+--- to config.toml and read back. Contract: common/ai/data/menu_persistence_contract.json
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

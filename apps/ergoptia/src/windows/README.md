@@ -43,12 +43,12 @@ updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 | Path                 | Role                                                                                                                                                                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Ergoptia.ahk`       | Thin entry: directives + include manifest + error net + boot.                                                                                                                                    |
-| `adapters/`          | OS-isolation layer — every `DllCall`, `Send*`, `WinGet*`, file/COM call lives here (one file per port of `_shared/core/ports/contracts.json`), so domain code stays OS-agnostic.                 |
+| `adapters/`          | OS-isolation layer — every `DllCall`, `Send*`, `WinGet*`, file/COM call lives here (one file per port of `common/core/ports/contracts.json`), so domain code stays OS-agnostic.                  |
 | `infra/`             | Infrastructure helpers (no UI windows): boot, configuration, logger, paths, registry. Foldered submodules (`hotstrings/engine/`, `metrics/engine/`, `core/timing/engine/`) for the large ones.   |
 | `modules/<feature>/` | One folder per feature (`gestures/`, `keystats/`, `keymap/`, `llm/`, `tap_holds/`, `shortcuts/`, …).                                                                                             |
 | `ui/<window>/`       | One folder per UI window (`menu/`, `tooltip/`, `onboarding/`, `healthcheck/`, `changelog/`, `spotlight/`, `wpm/`, `model_browser/`, `hotstrings_config_window/`), each with an `init.ahk` index. |
 | `build/`             | Untracked build output (compiled bundle).                                                                                                                                                        |
-| `_generated/`        | Codegen output — never hand-edited (regenerated from `_shared/`).                                                                                                                                |
+| `_generated/`        | Codegen output — never hand-edited (regenerated from `common/`).                                                                                                                                 |
 | `tests/`             | `meta/` (source-introspection guards), unit/integration tests, `e2e/`, `helpers/`, `stubs/`.                                                                                                     |
 
 ## Running the tests
@@ -69,7 +69,7 @@ without launching the driver.
 Repository-wide delivery rules live in [`AGENTS.md`](../../../../AGENTS.md),
 Windows semantics in the
 [`ahk-driver` skill](../../../../.agents/skills/ahk-driver/SKILL.md), and logging
-in the shared [`logger contract`](../_shared/core/logger/data/SPEC.md).
+in the shared [`logger contract`](../common/core/logger/data/SPEC.md).
 Hard-won gotchas live in
 [`../../../../docs/memory/README.md`](../../../../docs/memory/README.md). Work that is
 known but not done lives in the gate that measures it: each ratchet under

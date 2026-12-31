@@ -5,7 +5,7 @@
  * MODULE: Ollama Port Single-Source Guard
  * DESCRIPTION:
  * The default Ollama port lives in exactly ONE place —
- * _shared/ai/data/defaults.json. Ergopti's own Ollama reads
+ * common/ai/data/defaults.json. Ergopti's own Ollama reads
  * llm_ollama_owned_port on Windows, macOS and Linux, and the stock llm_ollama_port
  * names only the port a user's own Ollama keeps. Linux mirrors both in
  * infra/llm_bridge.lua, pinned by test-linux-llm-defaults-single-source.cjs. The AHK driver loads it
@@ -52,8 +52,8 @@ const FILES = [
 ];
 
 const RETIRED_SYSTEM_INSTALLERS = [
-	'apps/ergoptia/src/_shared/modules/llm/install/ollama_install.ps1',
-	'apps/ergoptia/src/_shared/modules/llm/install/ollama_install.sh'
+	'apps/ergoptia/src/common/modules/llm/install/ollama_install.ps1',
+	'apps/ergoptia/src/common/modules/llm/install/ollama_install.sh'
 ];
 
 // Line-comment marker per language: AHK uses ";", shell and PowerShell "#".

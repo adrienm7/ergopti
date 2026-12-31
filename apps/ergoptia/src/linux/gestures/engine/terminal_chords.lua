@@ -8,7 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Ctrl+C in a terminal is an interrupt. The chords are
----    _shared/shortcuts/data/actions/terminal_chords.toml's.
+---    common/shortcuts/data/actions/terminal_chords.toml's.
 --- 2. An application nobody could name may be a terminal: its Copy is
 ---    Ctrl+Insert, which toolkits and browsers copy with and no terminal takes
 ---    for an interrupt. Its Cut and Paste stay the ordinary ones.

@@ -1,5 +1,5 @@
 /**
- * _shared/ui/metrics_manifest_keys.js
+ * common/ui/metrics_manifest_keys.js
  * ==============================================================================
  * MODULE: Metrics Manifest Application Keys
  * DESCRIPTION:

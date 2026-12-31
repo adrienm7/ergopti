@@ -4,7 +4,7 @@
 --- MODULE: Layout Manager Bridge (Linux)
 --- DESCRIPTION:
 --- The Linux host of the layout manager page wires the shared controller
---- (_shared/layouts/engine/manager_bridge.lua) to the WebKitGTK window, the Linux
+--- (common/layouts/engine/manager_bridge.lua) to the WebKitGTK window, the Linux
 --- registry client and xdg-open (layout-manager-bridge). These tests inject
 --- each authority and pin the wiring: pushes reach the layout_manager window as
 --- window.<function>(<json>), the strings are the ones strings.json declares,

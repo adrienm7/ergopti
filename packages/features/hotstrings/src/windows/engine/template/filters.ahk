@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Filters
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/filters.lua: the
+; The AutoHotkey reader of common/hotstrings/engine/template/filters.lua: the
 ; text filters of `{value|filter|filter:argument}`. The short ones are here
 ; (case, trimming, line and word selection, URL encoding, slugs, replacement,
 ; the portable regex, the `between` extraction, padding); the families are in

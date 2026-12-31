@@ -155,7 +155,7 @@ helpers.describe("notify-send spawn guard (nui-003-spawn-guard)", function()
 		-- The recorder is built before luv is loaded, as in a fixture child that
 		-- requires tests.helpers first; reopening luv crashed such a child.
 		local child = [[
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 require("tests.helpers")
 -- A second luv instance crashed once the collector closed the first one's loop.
 collectgarbage("collect")

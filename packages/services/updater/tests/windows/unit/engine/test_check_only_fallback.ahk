@@ -13,7 +13,7 @@
 
 #Include %A_ScriptDir%/support/updater/scripted_request.ahk
 
-global _TUCO_CorpusDir := _DriverDir . "\..\_shared\tests\corpus\updater\"
+global _TUCO_CorpusDir := _DriverDir . "\..\common\tests\corpus\updater\"
 
 _TUCO_Read(Name) {
 	global _TUCO_CorpusDir

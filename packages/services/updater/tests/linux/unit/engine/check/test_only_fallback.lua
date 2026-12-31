@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local Fakes = helpers.load_module("tests.fakes")
 
-local FEED_PATH = helpers.driver_root() .. "/../_shared/tests/corpus/updater/releases_feed.atom"
+local FEED_PATH = helpers.driver_root() .. "/../common/tests/corpus/updater/releases_feed.atom"
 
 local function read_feed()
 	local handle = assert(io.open(FEED_PATH, "rb"), "cannot open the feed fixture")

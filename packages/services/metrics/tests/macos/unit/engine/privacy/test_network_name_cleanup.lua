@@ -12,7 +12,7 @@
 --- The process that owns the scenario; the parent owns SQLite.
 local function child()
 	local driver = assert(arg[3])
-	local shared = driver .. "/../_shared"
+	local shared = driver .. "/../common"
 	package.path = table.concat({ driver .. "/?.lua", driver .. "/?/init.lua", shared .. "/?.lua",
 		shared .. "/?/init.lua", package.path }, ";")
 	local json = require("core.text.engine.json")

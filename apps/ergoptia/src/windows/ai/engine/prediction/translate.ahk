@@ -3,23 +3,23 @@
 ; ==============================================================================
 ; MODULE: Selection Translation (AHK)
 ; DESCRIPTION:
-; AutoHotkey port of _shared/ai/engine/prediction/translate.lua: the pure logic behind the
+; AutoHotkey port of common/ai/engine/prediction/translate.lua: the pure logic behind the
 ; llm_translate_selection action, which translates the selected text with the
 ; AI menu's current text backend and offers it in the prediction tooltip.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The binding names the target language: "ui" (the interface language,
 ;    followed when the user changes it) or a locale code of
-;    _shared/core/i18n/data/locale_names.json. Only shipped locales are accepted, so the
+;    common/core/i18n/data/locale_names.json. Only shipped locales are accepted, so the
 ;    picker and the native prompt offer a closed list and a typo is refused.
 ; 2. The prompt names the language by its native name ("Deutsch", "日本語"),
 ;    which models understand, so no second table of names is kept.
-; 3. Prompt, tag and token budget live in _shared/ai/data/translate.json,
+; 3. Prompt, tag and token budget live in common/ai/data/translate.json,
 ;    read once and validated whole, like vision.json.
 ; 4. The answer is read like the screen answers: the text after the tag, over
 ;    any number of lines, preserving formatting in the translated text.
 ;
-; Pinned with the Lua module by _shared/tests/corpus/llm/translate_vectors.json.
+; Pinned with the Lua module by common/tests/corpus/llm/translate_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

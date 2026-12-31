@@ -7,7 +7,7 @@
 // ==========================================
 
 // The generic Windows layout installer the layout editor puts in the Windows
-// package: its own file (path, under _shared), checked against size and sha256.
+// package: its own file (path, under common), checked against size and sha256.
 var LayoutKbdSetupStub = {
 	file: 'ergopti-layout-setup.exe',
 	path: 'ui/layout_editor/_generated/ergopti-layout-setup.exe',

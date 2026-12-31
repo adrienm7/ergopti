@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tooltip Lifecycle Phase Contract
  * DESCRIPTION:
- * `_shared/core/ui/data/tooltip/lifecycle.js` declares the four-phase surface
+ * `common/core/ui/data/tooltip/lifecycle.js` declares the four-phase surface
  * lifecycle — teardown, suspend, prepare, reveal — and five contract rules about
  * their ordering. `windows/core/ui/ui/tooltip/helpers.ahk` names it in its header as the
  * canonical list it implements.
@@ -40,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LIFECYCLE = path.join(ROOT, 'apps/ergoptia/src/_shared/core/ui/data/tooltip/lifecycle.js');
+const LIFECYCLE = path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/tooltip/lifecycle.js');
 const AHK_RENDERER = path.join(ROOT, 'apps/ergoptia/src/windows/core/ui/ui/tooltip/helpers.ahk');
 
 const errors = [];

@@ -7,7 +7,7 @@
 --- feature section and source tier those rules had before they moved into it.
 --- The macOS driver reads bindings through the shared scanner, so it replays the
 --- vectors the Linux suite and the Windows scanner replay
---- (_shared/tests/corpus/layouts/extension_binding_vectors.json). An
+--- (common/tests/corpus/layouts/extension_binding_vectors.json). An
 --- extension declares no physical magic key since 2026-11-22.
 --- ==============================================================================
 

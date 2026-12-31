@@ -47,7 +47,7 @@ end
 
 --- The corpus, and a harness holding the settings of one of its rows.
 local function read_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/caps_word/auto_off_vectors.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/caps_word/auto_off_vectors.json", "rb"))
 	local corpus = require("core.text.engine.json").decode(file:read("*a"))
 	file:close()
 	return corpus

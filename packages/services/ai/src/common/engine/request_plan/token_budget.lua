@@ -1,4 +1,4 @@
--- _shared/ai/engine/request_plan/token_budget.lua
+-- common/ai/engine/request_plan/token_budget.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Token Budget
@@ -16,7 +16,7 @@
 --- 3. The retry budget is the same rule: a retried call gets the same extra room
 ---    the drivers' retry policy grants, never a budget of its own.
 ---
---- Pinned by _shared/tests/corpus/llm/request_plan_token_budget_vectors.json.
+--- Pinned by common/tests/corpus/llm/request_plan_token_budget_vectors.json.
 --- ==============================================================================
 
 local M = {}

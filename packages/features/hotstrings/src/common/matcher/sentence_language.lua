@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/sentence_language.lua
+--- common/hotstrings/engine/matcher/sentence_language.lua
 
 --- ==============================================================================
 --- MODULE: Language Of The Sentence Being Typed
@@ -25,7 +25,7 @@
 ---    an ordinary key never reaches this module.
 --- 2. A quotation opens a sentence of its own, whose language may differ.
 --- 3. Windows runs its twin, expander/sentence_language.ahk; both replay
----    _shared/tests/corpus/hotstrings/language_conflicts_vectors.json.
+---    common/tests/corpus/hotstrings/language_conflicts_vectors.json.
 --- ==============================================================================
 
 local Data = require("hotstrings.engine.matcher.function_words_data")

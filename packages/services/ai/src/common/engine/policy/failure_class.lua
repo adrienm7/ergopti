@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/failure_class.lua
+--- common/ai/engine/policy/failure_class.lua
 
 --- ==============================================================================
 --- MODULE: LLM Failure Classification — Shared Lua Implementation
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One verdict for every driver: macOS and Linux call this module, Windows
 ---    mirrors it in windows/ai/engine/api/common.ahk. Both replay
----    _shared/tests/corpus/llm/auth_failure_vectors.json.
+---    common/tests/corpus/llm/auth_failure_vectors.json.
 --- 2. A failure is a string ("HTTP 401: ..." or a plain message) or a table
 ---    { status?, reason?, message? }. HTTP 401 and 403 are authentication or
 ---    authorization failures whatever the provider says.

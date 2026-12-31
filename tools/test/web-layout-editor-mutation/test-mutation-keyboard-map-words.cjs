@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard Map Words Behavior
  * DESCRIPTION:
- * How « My keyboard » (_shared/ui/keyboard_map/words.js) says a key, a keycap,
+ * How « My keyboard » (common/ui/keyboard_map/words.js) says a key, a keycap,
  * a layer, what an entry does, how it is asked and what a drawn key shows.
  * ==============================================================================
  */

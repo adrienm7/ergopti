@@ -12,7 +12,7 @@ enum Fixtures {
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
 	/// The cases every system replays (the Android suites and the shared core read them too).
-	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus")
+	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus")
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
@@ -59,7 +59,7 @@ enum Fixtures {
 
 	/// Cases that every system replays.
 	static func sharedCases(_ name: String) throws -> Data {
-		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus/hotstrings")
+		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus/hotstrings")
 		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
 

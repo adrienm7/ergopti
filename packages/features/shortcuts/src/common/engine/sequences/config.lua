@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/config.lua
+--- common/shortcuts/engine/sequences/config.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Configuration

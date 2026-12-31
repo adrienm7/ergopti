@@ -66,7 +66,7 @@ const BUILD = fs.readFileSync(path.join(ROOT, BUILD_REL), 'utf8');
 
 // Static-root-relative roots the runtime resolves literals against
 const DRIVER_ROOT = 'ergoptia/src/macos';
-const SHARED_ROOT = 'ergoptia/src/_shared';
+const SHARED_ROOT = 'ergoptia/src/common';
 
 // Static-root entries the packaged app may contain: the staged trees plus the
 // directories the keyboard-layout and registry functions own
@@ -164,10 +164,10 @@ const CURATED_READS = [
 		],
 		targets: [
 			...['http/redirect_policy.json', 'download_retry.json'].map(
-				(file) => 'ergoptia/src/_shared/core/network/data/' + file
+				(file) => 'ergoptia/src/common/core/network/data/' + file
 			),
-			'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergoptia/src/_shared/ai/data/managed_python_release.json',
+			'ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/src/common/ai/data/managed_python_release.json',
 			'ergoptia/src/macos/core/network/adapters/native_http.py'
 		],
 		why: 'offline inputs retain the canonical routing policy, pinned Python and native request owner'
@@ -182,11 +182,11 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/core/network/adapters/managed_http.py',
 		needles: [
 			'with_name("native_http.py")',
-			'_ROOT.parent / "_shared/core/network/adapters/python_network_proxy_policy.py"'
+			'_ROOT.parent / "common/core/network/adapters/python_network_proxy_policy.py"'
 		],
 		targets: [
 			'ergoptia/src/macos/core/network/adapters/native_http.py',
-			'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py'
+			'ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py'
 		],
 		why: 'the HTTPX transport loads the exact native protocol owner and shared policy'
 	},
@@ -201,12 +201,12 @@ const CURATED_READS = [
 			'SHARED / "ai/data/managed_ollama_release.json"'
 		],
 		targets: [
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_runtime.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_runtime.py',
 			'ergoptia/src/macos/ai/engine/managed_bootstrap_http.py',
-			'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_source_alias.py',
-			'ergoptia/src/_shared/ai/data/managed_ollama_runtime.json',
-			'ergoptia/src/_shared/ai/data/managed_ollama_release.json'
+			'ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/src/common/ai/adapters/python/managed_source_alias.py',
+			'ergoptia/src/common/ai/data/managed_ollama_runtime.json',
+			'ergoptia/src/common/ai/data/managed_ollama_release.json'
 		],
 		why: 'native runtime admission retains its canonical source, alias and network policy'
 	},
@@ -228,15 +228,15 @@ const CURATED_READS = [
 		targets: [
 			'ergoptia/src/macos/core/network/adapters/native_ollama_api.py',
 			'ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_pull.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_sessions.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_operation_receipt.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_operation_authority.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_pull.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_sessions.py',
+			'ergoptia/src/common/ai/adapters/python/managed_operation_receipt.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_operation_authority.py',
 			'ergoptia/src/macos/ai/engine/ollama/managed_ollama_cleanup.py',
 			'ergoptia/src/macos/ai/adapters/ollama_daemon_authority.py',
 			'ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py',
-			'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
-			'ergoptia/src/_shared/ai/data/managed_ollama_bootstrap.json'
+			'ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/src/common/ai/data/managed_ollama_bootstrap.json'
 		],
 		why: 'the request owner loads its original session, receipt and cleanup authorities'
 	},
@@ -250,9 +250,9 @@ const CURATED_READS = [
 		],
 		targets: [
 			'ergoptia/src/macos/core/network/adapters/native_ollama_api.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_operation_authority.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_operation_authority.py',
 			'ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_operation_receipt.py'
+			'ergoptia/src/common/ai/adapters/python/managed_operation_receipt.py'
 		],
 		why: 'explicit retirement resumes only the original request authority'
 	},
@@ -269,28 +269,28 @@ const CURATED_READS = [
 			'SHARED / "ai/adapters/python/managed_ollama_hint.py"',
 			'DRIVER / "ai/adapters/ollama_hint_metadata.py"',
 			'driver / "ai/engine/network-retry.sh"',
-			'driver.parent / "_shared/ai/data"',
+			'driver.parent / "common/ai/data"',
 			'shared / "managed_ollama_bootstrap.json"',
 			'shared / "managed_ollama_runtime.json"',
 			'shared / "managed_ollama_release.json"',
-			'driver.parent / "_shared/core/network/data/bootstrap_retry.json"'
+			'driver.parent / "common/core/network/data/bootstrap_retry.json"'
 		],
 		targets: [
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_runtime.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_hint.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_runtime.py',
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_hint.py',
 			'ergoptia/src/macos/ai/adapters/ollama_hint_metadata.py',
 			'ergoptia/src/macos/ai/engine/network-retry.sh',
-			'ergoptia/src/_shared/ai/data/managed_ollama_bootstrap.json',
-			'ergoptia/src/_shared/ai/data/managed_ollama_runtime.json',
-			'ergoptia/src/_shared/ai/data/managed_ollama_release.json',
-			'ergoptia/src/_shared/core/network/data/bootstrap_retry.json'
+			'ergoptia/src/common/ai/data/managed_ollama_bootstrap.json',
+			'ergoptia/src/common/ai/data/managed_ollama_runtime.json',
+			'ergoptia/src/common/ai/data/managed_ollama_release.json',
+			'ergoptia/src/common/core/network/data/bootstrap_retry.json'
 		],
 		why: 'bounded metadata reads retain actual shared policy, native FD owner and catalogue inputs'
 	},
 	{
-		reader: 'ergoptia/src/_shared/ai/adapters/python/managed_ollama_pull.py',
+		reader: 'ergoptia/src/common/ai/adapters/python/managed_ollama_pull.py',
 		needles: ['Path(__file__).with_name("managed_ollama_runtime.py")'],
-		targets: ['ergoptia/src/_shared/ai/adapters/python/managed_ollama_runtime.py'],
+		targets: ['ergoptia/src/common/ai/adapters/python/managed_ollama_runtime.py'],
 		why: 'the shared operation caller retains the exact runtime admission policy'
 	},
 	{
@@ -302,9 +302,9 @@ const CURATED_READS = [
 		why: 'explicit retirement derives its worker from the original caller script'
 	},
 	{
-		reader: 'ergoptia/src/_shared/ai/adapters/python/managed_ollama_sessions.py',
+		reader: 'ergoptia/src/common/ai/adapters/python/managed_ollama_sessions.py',
 		needles: ['Path(__file__).with_name("managed_ollama_runtime.py")'],
-		targets: ['ergoptia/src/_shared/ai/adapters/python/managed_ollama_runtime.py'],
+		targets: ['ergoptia/src/common/ai/adapters/python/managed_ollama_runtime.py'],
 		why: 'session authentication reuses the shared runtime admission policy'
 	},
 	{
@@ -327,10 +327,10 @@ const CURATED_READS = [
 			'ergoptia/src/macos/ai/adapters/source_alias_owner.py',
 			'ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py',
 			'ergoptia/src/macos/ai/adapters/ollama_daemon_authority.py',
-			'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
+			'ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
 			'ergoptia/src/macos/core/network/adapters/native_http.py',
-			'ergoptia/src/_shared/ai/data/managed_ollama_bootstrap.json',
-			'ergoptia/src/_shared/core/network/data/proxy_policy.json',
+			'ergoptia/src/common/ai/data/managed_ollama_bootstrap.json',
+			'ergoptia/src/common/core/network/data/proxy_policy.json',
 			'ergoptia/src/macos/ai/engine/ollama/managed_ollama_proxy_relay.py'
 		],
 		why: 'the serve owner binds original source, empty bootstrap and sealed daemon authority'
@@ -338,13 +338,13 @@ const CURATED_READS = [
 	{
 		reader: 'ergoptia/src/macos/ai/engine/ollama/managed_ollama_proxy_relay.py',
 		needles: ['SHARED / "core/network/adapters/python_proxy_auth_relay.py"'],
-		targets: ['ergoptia/src/_shared/core/network/adapters/python_proxy_auth_relay.py'],
+		targets: ['ergoptia/src/common/core/network/adapters/python_proxy_auth_relay.py'],
 		why: 'the managed daemon owner reads the sign-in relay probe through the shared policy'
 	},
 	{
-		reader: 'ergoptia/src/_shared/core/network/adapters/python_proxy_auth_relay.py',
+		reader: 'ergoptia/src/common/core/network/adapters/python_proxy_auth_relay.py',
 		needles: ['parents[1] / "data/proxy_auth_relay.json"'],
-		targets: ['ergoptia/src/_shared/core/network/data/proxy_auth_relay.json'],
+		targets: ['ergoptia/src/common/core/network/data/proxy_auth_relay.json'],
 		why: 'the relay policy reads the closed refusal and probe sets'
 	},
 	{
@@ -363,11 +363,11 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
-			'Path(__file__).absolute().parents[3] / "_shared/ai/adapters/python/managed_ollama_bootstrap.py"'
+			'Path(__file__).absolute().parents[3] / "common/ai/adapters/python/managed_ollama_bootstrap.py"'
 		],
 		targets: [
 			'ergoptia/src/macos/ai/adapters/suspended_image_owner.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_bootstrap.py'
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_bootstrap.py'
 		],
 		why: 'native descriptor ownership delegates bootstrap data and policy to shared code'
 	},
@@ -375,43 +375,43 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/ai/adapters/ollama_daemon_authority.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
-			'Path(__file__).absolute().parents[3]\n    / "_shared/ai/adapters/python/managed_ollama_daemon_authority.py"'
+			'Path(__file__).absolute().parents[3]\n    / "common/ai/adapters/python/managed_ollama_daemon_authority.py"'
 		],
 		targets: [
 			'ergoptia/src/macos/ai/adapters/suspended_image_owner.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_daemon_authority.py'
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_daemon_authority.py'
 		],
 		why: 'the same-session source receipt retains its shared lexical authority'
 	},
 	{
-		reader: 'ergoptia/src/_shared/ai/adapters/python/managed_ollama_daemon_authority.py',
+		reader: 'ergoptia/src/common/ai/adapters/python/managed_ollama_daemon_authority.py',
 		needles: [
 			'Path(__file__).with_name("managed_ollama_runtime.py")',
 			'Path(__file__).with_name("managed_source_alias.py")'
 		],
 		targets: [
-			'ergoptia/src/_shared/ai/adapters/python/managed_ollama_runtime.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_source_alias.py'
+			'ergoptia/src/common/ai/adapters/python/managed_ollama_runtime.py',
+			'ergoptia/src/common/ai/adapters/python/managed_source_alias.py'
 		],
 		why: 'sealed source admission preserves the original session and strict alias policy'
 	},
 	{
 		reader: 'ergoptia/src/macos/ai/adapters/source_alias_owner.py',
 		needles: [
-			'Path(__file__).resolve().parents[3] / "_shared/ai/adapters/python/managed_source_alias.py"'
+			'Path(__file__).resolve().parents[3] / "common/ai/adapters/python/managed_source_alias.py"'
 		],
-		targets: ['ergoptia/src/_shared/ai/adapters/python/managed_source_alias.py'],
+		targets: ['ergoptia/src/common/ai/adapters/python/managed_source_alias.py'],
 		why: 'the native alias owner retains the canonical private namespace admission'
 	},
 	{
 		reader: 'ergoptia/src/macos/core/network/adapters/native_ollama_api.py',
 		needles: [
 			'Path(__file__).with_name("native_http.py")',
-			'Path(__file__).resolve().parents[4] / "_shared/ai/adapters/python/managed_source_alias.py"'
+			'Path(__file__).resolve().parents[4] / "common/ai/adapters/python/managed_source_alias.py"'
 		],
 		targets: [
 			'ergoptia/src/macos/core/network/adapters/native_http.py',
-			'ergoptia/src/_shared/ai/adapters/python/managed_source_alias.py'
+			'ergoptia/src/common/ai/adapters/python/managed_source_alias.py'
 		],
 		why: 'authenticated loopback calls keep the actual native wire and alias contract'
 	},
@@ -424,7 +424,7 @@ const CURATED_READS = [
 			'require("ai.engine.bootstrap.retry_generated")'
 		],
 		targets: [
-			'ergoptia/src/_shared/core/lifecycle/engine/core/managed_python_locator.lua',
+			'ergoptia/src/common/core/lifecycle/engine/core/managed_python_locator.lua',
 			'ergoptia/src/macos/ai/adapters/native_python_probe.lua',
 			'ergoptia/src/macos/core/events/timer_scheduler.lua',
 			'ergoptia/src/macos/ai/engine/bootstrap/retry_generated.lua'
@@ -438,9 +438,9 @@ const CURATED_READS = [
 		why: 'the exact native header probe preserves canonical original admission and retirement budgets'
 	},
 	{
-		reader: 'ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
+		reader: 'ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
 		needles: ['Path(__file__).parent.parent / "data/proxy_policy.json"'],
-		targets: ['ergoptia/src/_shared/core/network/data/proxy_policy.json'],
+		targets: ['ergoptia/src/common/core/network/data/proxy_policy.json'],
 		why: 'Python routing consumes the same canonical proxy policy as the other clients'
 	}
 ];
@@ -815,7 +815,7 @@ const OWNED_COPIES = new Set(['bundle_layout_registry']);
 
 // This one absent repository file is generated only by its exact qualified
 // owner. An external entry inventories an output; it never supplies its bytes.
-const MANAGED_CATALOGUE_TARGET = 'ergoptia/src/_shared/ai/data/managed_ollama_release.json';
+const MANAGED_CATALOGUE_TARGET = 'ergoptia/src/common/ai/data/managed_ollama_release.json';
 const MANAGED_CATALOGUE_OWNER = 'tools/build/stage-macos-managed-ollama-inputs.py';
 const MANAGED_CATALOGUE_RECIPE = [
 	'python3 "$REPO_ROOT/tools/build/stage-macos-managed-ollama-inputs.py" \\',
@@ -826,7 +826,7 @@ const MANAGED_CATALOGUE_RECIPE = [
 	'--release "${ERGOPTI_RELEASE:-false}" --release-tag "${ERGOPTI_RELEASE_TAG:-}" \\',
 	'--release-version "${ERGOPTI_RELEASE_VERSION:-}" --release-channel "$ERGOPTI_CHANNEL" \\',
 	'--reused-arm64-commit "${ERGOPTI_OLLAMA_REUSED_ARM64_COMMIT:-}" \\',
-	'--output "$app_root/_shared/ai/data/managed_ollama_release.json"'
+	'--output "$app_root/common/ai/data/managed_ollama_release.json"'
 ];
 
 /** Bind the precise generated external to one actual source-qualified owner. */
@@ -960,7 +960,7 @@ const bypasses = [
 		'a duplicate copy at the static root',
 		BUILD.replace(
 			stageLine,
-			`${stageLine}\tcp -R "$REPO_ROOT/apps/ergoptia/src/_shared/core/i18n/data/locales" "$static_root/"\n`
+			`${stageLine}\tcp -R "$REPO_ROOT/apps/ergoptia/src/common/core/i18n/data/locales" "$static_root/"\n`
 		)
 	],
 	[
@@ -1004,7 +1004,7 @@ const managedOwnerMutants = [
 	[
 		'foreign output',
 		BUILD.replace(
-			'--output "$app_root/_shared/ai/data/managed_ollama_release.json"',
+			'--output "$app_root/common/ai/data/managed_ollama_release.json"',
 			'--output "$static_root/foreign_catalogue.json"'
 		)
 	],
@@ -1045,7 +1045,7 @@ for (const [label, externals] of [
 		'foreign catalogue target',
 		manifest.external.map((entry) =>
 			entry === managedExternal
-				? { ...entry, target: 'ergoptia/src/_shared/ai/data/foreign_catalogue.json' }
+				? { ...entry, target: 'ergoptia/src/common/ai/data/foreign_catalogue.json' }
 				: entry
 		)
 	]
@@ -1213,13 +1213,13 @@ try {
 
 	// One removal per reference kind: the audit must name the missing file
 	const removals = [
-		['ergoptia/src/_shared/core/text/engine/json.lua', 'a required shared Lua module'],
+		['ergoptia/src/common/core/text/engine/json.lua', 'a required shared Lua module'],
 		['ergoptia/src/macos/ai/engine/network-retry.sh', 'a file a bootstrap script sources'],
-		['ergoptia/src/_shared/ui/host_bridge.js', 'a script a WebView page loads'],
-		['ergoptia/src/_shared/hotstrings/data/catalogue/defaults.toml', 'a shared data file'],
+		['ergoptia/src/common/ui/host_bridge.js', 'a script a WebView page loads'],
+		['ergoptia/src/common/hotstrings/data/catalogue/defaults.toml', 'a shared data file'],
 		[`${SHARED_ROOT}/tray/data/ergopti_tray_white.png`, 'a curated image read'],
 		['ergoptia/src/macos/uv.lock', 'the committed MLX lock file'],
-		['ergoptia/src/_shared/ui/vendor/LICENSES.md', 'the vendored code license notice']
+		['ergoptia/src/common/ui/vendor/LICENSES.md', 'the vendored code license notice']
 	];
 	for (const [removed, kind] of removals) {
 		check(staged.has(removed), `self-check: ${removed} (${kind}) is not staged to begin with`);

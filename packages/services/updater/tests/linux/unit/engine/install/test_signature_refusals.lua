@@ -18,7 +18,7 @@ local LIBRARY = "core.network.engine.openssl_library"
 local MODULE = "updater.engine.asset_signature"
 
 local function read_vectors()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/updater/asset_signature_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/updater/asset_signature_vectors.json"
 	local handle = assert(io.open(path, "rb"))
 	local raw = handle:read("*a")
 	handle:close()

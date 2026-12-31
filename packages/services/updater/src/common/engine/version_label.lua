@@ -1,4 +1,4 @@
---- _shared/updater/engine/version_label.lua
+--- common/updater/engine/version_label.lua
 
 --- ==============================================================================
 --- MODULE: About Version Row Label (shared)
@@ -8,7 +8,7 @@
 --- release and « Version locale (c3005e0b9) » for a run from a source checkout.
 --- The macOS and Linux drivers call this module; the Windows driver's AHK port
 --- is Updater_VersionRowLabel. All ports replay
---- _shared/updater/data/version_label_vectors.json, which also pins the
+--- common/updater/data/version_label_vectors.json, which also pins the
 --- locale keys below.
 ---
 --- FEATURES & RATIONALE:

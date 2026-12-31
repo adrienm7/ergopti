@@ -224,7 +224,7 @@ KLR_NewAppEntry() {
 }
 
 ; Renders a named manifest query of the shared catalogue
-; (_shared/metrics/data/db/queries.sql), the statement macOS and Linux run too.
+; (common/metrics/data/db/queries.sql), the statement macOS and Linux run too.
 KLR_ManifestSql(Name, Where) {
 		return KeystatsQuery(Name, Map("where", Where))
 }

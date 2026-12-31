@@ -829,7 +829,7 @@ var LayoutEditorModel = (function () {
 
 	/**
 	 * Undo and redo over document snapshots, each step named (the Studio's
-	 * one history, _shared/ui/edit_history.js, bounded by its HISTORY_LIMIT).
+	 * one history, common/ui/edit_history.js, bounded by its HISTORY_LIMIT).
 	 * @param {object} doc
 	 * @returns {{current: () => object, reset: (next: object) => object, undo: () => object,
 	 *   redo: () => object, canUndo: () => boolean, canRedo: () => boolean,

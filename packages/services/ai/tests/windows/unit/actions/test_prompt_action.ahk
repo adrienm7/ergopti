@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: llm_prompt Parameter of llm_prompt_prediction (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/action_parameters/llm_prompt_vectors.json, which
+; Replays common/tests/corpus/action_parameters/llm_prompt_vectors.json, which
 ; the shared Lua module, the Linux and macOS suites and the action picker page
 ; replay too, through ai/engine/prediction/prompt_action.ahk AND through the real binding
 ; validator (GestureValidateActionParameter), so the value a binding stores is

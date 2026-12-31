@@ -208,7 +208,7 @@ test('a reason of twenty characters is the shortest', () => {
 
 const report = (status, line = 'x = 1;') => ({
 	files: {
-		'/r/apps/_shared/ui/p/a.js': {
+		'/r/apps/common/ui/p/a.js': {
 			source: `${line}\n`,
 			mutants: [{ status, mutatorName: 'M', location: { start: { line: 1 } } }]
 		}

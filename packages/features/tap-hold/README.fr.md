@@ -77,14 +77,14 @@ besoin de `keyText`, `planText` et `oneShotResult`.
 
 ## Données
 
-<!-- translates: 8a201a44dd84 -->
+<!-- translates: 86dc6fe7b9e3 -->
 
 Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par
 `node tools/build/gen-tap-hold-web-data.cjs` à partir de :
 
 - `packages/features/tap-hold/catalog/common/defaults.toml` (le catalogue, les touches dont les appuis se
   chevauchent, le sélecteur d’appui long, le préréglage) ;
-- `_shared/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai
+- `common/core/timing/data/constants.toml` (la durée minimale d’un appui bref, le délai
   global, l’expiration de la touche rémanente) ;
 - le schéma des valeurs et le manifeste des fonctionnalités (les bornes et la valeur par
   défaut du délai de l’appui isolé) ;

@@ -44,7 +44,7 @@ helpers.describe("Linux foreign metrics ledger import", function()
 	end)
 
 	-- Every driver writes a CR or a NUL in text as a char() concatenation
-	-- (_shared/core/fs/engine/sqlite/literal.lua, Windows SQLite_Q). The importer read only
+	-- (common/core/fs/engine/sqlite/literal.lua, Windows SQLite_Q). The importer read only
 	-- plain literals, refused such a statement and retried the same batch on
 	-- every tick: that device's ledger was stuck for good (KML-001,
 	-- linux-import-control-bytes).

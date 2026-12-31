@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Typing Dashboard Cards Explained
  * DESCRIPTION:
- * Every figure card of the typing dashboard (_shared/ui/metrics_typing) says
+ * Every figure card of the typing dashboard (common/ui/metrics_typing) says
  * what it counts behind its « i » button (TODO « Full accessibility »,
  * « Cognitive »: every metric has its help text, WCAG 3.3.5). A card is a
  * `section.stat-card` or `section.expanded-kpi-block` with an id. Its help is
@@ -13,7 +13,7 @@
  * value. The AI and hotstring cards had none: their only words were `title`
  * attributes, which neither the keyboard nor a touch screen reaches.
  *
- * The apps dashboard's table (_shared/ui/metrics_apps) explained its columns
+ * The apps dashboard's table (common/ui/metrics_apps) explained its columns
  * in its headers' `title` only, the same pointer-only words: each explained
  * header is now described by an entry of the « What the columns mean » list
  * folded under the table, which holds the same string.

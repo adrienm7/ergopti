@@ -7,8 +7,8 @@
 ; game reads while Ergopti types, the character staying Ergopti's. "physical"
 ; keeps the physical key's scan code, "letters" sends the key of the system
 ; layout that types the Ergopti character. The Windows twin of
-; _shared/layouts/engine/emulation/game_keys.lua: both replay
-; _shared/tests/corpus/layouts/game_keys_vectors.json.
+; common/layouts/engine/emulation/game_keys.lua: both replay
+; common/tests/corpus/layouts/game_keys_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One source for the settings: layout.game_keys and layout.game_keys_apps
@@ -39,8 +39,8 @@
 ; ======================================
 
 ; The choices, modes, strategies and reason keys are GameKeysName
-; (_generated/game_keys_names.ahk, from _shared/layouts/data/game_keys.json),
-; the names _shared/layouts/engine/emulation/game_keys.lua reads.
+; (_generated/game_keys_names.ahk, from common/layouts/data/game_keys.json),
+; the names common/layouts/engine/emulation/game_keys.lua reads.
 
 /**
  * The choices, in the manifest's order: its enum is the one source.

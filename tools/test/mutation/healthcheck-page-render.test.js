@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Diagnostics Page Rendering Mutation Suite
  * DESCRIPTION:
- * Pins what the diagnostics page (_shared/ui/healthcheck/script.js) shows and
+ * Pins what the diagnostics page (common/ui/healthcheck/script.js) shows and
  * asks for: loading and toolbar states, the collection controls, the checks and
  * their cancellation, host messages and every button.
  * ==============================================================================

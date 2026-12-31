@@ -34,7 +34,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // Each top-level entry, the key every driver must read for it, and which drivers
 // actually have the entry. A driver that does not have the menu is not required
@@ -77,11 +77,11 @@ const sources = Object.fromEntries(['windows', 'macos', 'linux'].map((d) => [d, 
 // The manifest names keys on the drivers' behalf: a row declared there is
 // rendered from the declaration, so the driver never spells the key out.
 const manifest = fs.readFileSync(
-	appPath('_shared', 'settings', 'data', 'features', 'manifest.toml'),
+	appPath('common', 'settings', 'data', 'features', 'manifest.toml'),
 	'utf8'
 );
 const menuManifest = fs.readFileSync(
-	appPath('_shared', 'menu', 'data', 'menu_manifest.json'),
+	appPath('common', 'menu', 'data', 'menu_manifest.json'),
 	'utf8'
 );
 

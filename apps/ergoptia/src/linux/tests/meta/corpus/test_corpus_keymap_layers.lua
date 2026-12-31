@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Layer-File Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/keymap_layers/vectors.json through the shared
---- Lua loader (_shared/layouts/engine/layers/layers.lua) under the Linux runtime (LuaJIT in
+--- Replays common/tests/corpus/keymap_layers/vectors.json through the shared
+--- Lua loader (common/layouts/engine/layers/layers.lua) under the Linux runtime (LuaJIT in
 --- CI), with the shared TOML codec and the shared JSON decoder the daemon reads
 --- its data with. The JS gate, the macOS suite and the AHK suite replay the
 --- same vectors, so every implementation of the layer-file schema answers every
@@ -25,7 +25,7 @@ local json = require("core.text.engine.json")
 local toml_codec = require("core.text.engine.toml_codec")
 local Layers = require("layouts.engine.layers.layers")
 
-local shared_root = helpers.driver_root() .. "/../_shared"
+local shared_root = helpers.driver_root() .. "/../common"
 
 -- Floor: a corpus that stopped being read would otherwise pass with nothing replayed.
 local MIN_VECTORS = 25
@@ -75,7 +75,7 @@ local function sorted_copy(list)
 	return out
 end
 
---- The text a vector hands the loader. _shared/core/text/engine/json.lua decodes a JSON null
+--- The text a vector hands the loader. common/core/text/engine/json.lua decodes a JSON null
 --- inside an object to its own sentinel table, not to nil, and the JS gate lets
 --- "toml" be only a string or null: anything else here is that null, the absent
 --- file, which load() takes as nil.

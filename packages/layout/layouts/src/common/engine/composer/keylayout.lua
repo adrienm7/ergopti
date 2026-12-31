@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/keylayout.lua
+--- common/layouts/engine/composer/keylayout.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Parser (Shared)
@@ -37,7 +37,7 @@
 --- the later definition replaces, as the reader this schema was derived from
 --- (keylayout_to_xkb.py) behaves. packages/layout/generator/src/linux/xkb_generation reads this
 --- same form (Keylayout.from_canonical) and the AutoHotkey parser and the web
---- composer replay the corpus in _shared/tests/corpus/keylayout.
+--- composer replay the corpus in common/tests/corpus/keylayout.
 ---
 --- FEATURES & RATIONALE:
 --- 1. PURE Lua: no driver imports, no io. The caller reads the file.

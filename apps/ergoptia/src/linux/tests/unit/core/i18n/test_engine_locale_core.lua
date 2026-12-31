@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local FileHead = require("core.fs.engine.file_head")
 
-local CORE_PATH = helpers.driver_root() .. "/../_shared/core/i18n/engine/core.lua"
+local CORE_PATH = helpers.driver_root() .. "/../common/core/i18n/engine/core.lua"
 
 --- A fixture: `files[code]` is the decoded table, or a string the decoder
 --- receives verbatim; absent codes read as missing files.

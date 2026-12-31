@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/keep_awake/presets.lua
+--- common/shortcuts/engine/keep_awake/presets.lua
 
 --- ==============================================================================
 --- MODULE: Anti-Sleep Presets — Shared Lua Implementation
@@ -12,7 +12,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Persisted, never rebuilt: the user's document (auto_click/presets.json
 ---    in the configuration folder) starts as a copy of the starters
----    (_shared/shortcuts/data/keep_awake_presets.json) and every change is an
+---    (common/shortcuts/data/keep_awake_presets.json) and every change is an
 ---    edit of that document, so a Ctrl+M never resets a library. A starter
 ---    later removed from the starters file stays in the documents that copied
 ---    it, named after its id once its translated name is gone.
@@ -29,7 +29,7 @@
 ---    one, every imported file) has an unknown capture scale and is matched at
 ---    the fixed fallback factors.
 ---
---- Pinned by _shared/tests/corpus/keep_awake/keep_awake_presets_vectors.json.
+--- Pinned by common/tests/corpus/keep_awake/keep_awake_presets_vectors.json.
 --- ==============================================================================
 
 local M = {}

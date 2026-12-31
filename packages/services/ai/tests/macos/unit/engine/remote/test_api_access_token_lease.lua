@@ -22,7 +22,7 @@ local helpers = require("tests.helpers")
 -- The shared logger keeps one process identity, as in the canonical runner.
 require("core.logger.engine")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local TOKEN_URL = "https://iam.cloud.ibm.com/identity/token"

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Palette Page Tests
  * DESCRIPTION:
- * Executes the shipped hotstring palette (_shared/ui/hotstring_palette) with a
+ * Executes the shipped hotstring palette (common/ui/hotstring_palette) with a
  * small DOM and the real host bridge, as the three hosts load it: the first
  * opening lists the user's hotstrings first, the search keeps an exact trigger
  * first, Enter inserts once with the session and the history, → opens the

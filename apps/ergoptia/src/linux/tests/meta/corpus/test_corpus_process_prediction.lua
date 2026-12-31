@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: process_prediction Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/process_prediction_vectors.json through the
---- shared reply parser (_shared/ai/engine/api/parser_core.lua), which the Linux prediction
+--- Replays common/tests/corpus/llm/process_prediction_vectors.json through the
+--- shared reply parser (common/ai/engine/api/parser_core.lua), which the Linux prediction
 --- engine requires to turn a model reply into the physical injection: deletes,
 --- text to type, word count, corrections and bold.
 ---
@@ -17,7 +17,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/llm/process_prediction_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/llm/process_prediction_vectors.json"
 
 --- Reads and decodes the shared corpus.
 --- @return table corpus

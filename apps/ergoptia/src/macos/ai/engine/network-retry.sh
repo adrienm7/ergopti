@@ -230,22 +230,22 @@ managed_bootstrap_launcher_available() {
 PAC_ROUTE_BUDGET_SEC=20
 
 # The shared origin inventory, beside this file in the bundle and the checkout
-# (macos/ai/engine -> _shared/core/network/data). A caller may override it.
+# (macos/ai/engine -> common/core/network/data). A caller may override it.
 # The folder is resolved inside an if: a failing command substitution in a
 # plain assignment ended every `set -e` caller that sourced this file, with no
 # line saying why, whenever the folder was missing. The unresolved path then
 # stays the default, and route_origins_for_client refuses it when it is used.
 if [ -z "${ROUTE_ORIGINS_FILE:-}" ]; then
-	if ROUTE_ORIGINS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../_shared/core/network/data" 2>/dev/null && pwd)"; then
+	if ROUTE_ORIGINS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../common/core/network/data" 2>/dev/null && pwd)"; then
 		ROUTE_ORIGINS_FILE="$ROUTE_ORIGINS_DIR/route_origins.json"
 	else
-		ROUTE_ORIGINS_FILE="$(dirname "${BASH_SOURCE[0]}")/../../../_shared/core/network/data/route_origins.json"
+		ROUTE_ORIGINS_FILE="$(dirname "${BASH_SOURCE[0]}")/../../../common/core/network/data/route_origins.json"
 	fi
 	unset ROUTE_ORIGINS_DIR
 fi
 
 # The origins one download client contacts, redirect targets included, as the
-# shared inventory (_shared/core/network/data/route_origins.json) lists them.
+# shared inventory (common/core/network/data/route_origins.json) lists them.
 # Prints one origin per line; fails for an unknown client or a missing file.
 route_origins_for_client() {
 	local client="$1" file="${2:-${ROUTE_ORIGINS_FILE:-}}"
@@ -265,8 +265,8 @@ route_origins_for_client() {
 	' "$file"
 }
 
-# Twin of _shared/core/network/engine/route_plan.lua and _shared/core/network/native/go/route_plan: both
-# answer _shared/tests/corpus/network/route_plan_vectors.json. Reads
+# Twin of common/core/network/engine/route_plan.lua and common/core/network/native/go/route_plan: both
+# answer common/tests/corpus/network/route_plan_vectors.json. Reads
 # "<https origin><TAB><route>" lines on stdin, one per looked-up origin, where a
 # route is "direct" or an http, https, socks5 or socks5h relay with a port and
 # an optional userinfo (an apostrophe in it must be percent-encoded). Prints

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Update Check Window Session (shared Lua, macOS suite)
 --- DESCRIPTION:
---- The session behind the shared update-check window (_shared/updater/engine/
+--- The session behind the shared update-check window (common/updater/engine/
 --- check_session.lua), run over recording ports: it shows "checking" for the
 --- subscribed channel, then the answer; Update installs only the release the
 --- answer offered; a switch goes only to a channel the answer listed and checks

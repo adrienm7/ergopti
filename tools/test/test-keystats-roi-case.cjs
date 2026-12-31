@@ -19,12 +19,12 @@ const Codegen = require('../codegen/metrics/codegen-keystats-roi-case.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const profile = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/metrics/data/keystats_roi_lowercase.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/metrics/data/keystats_roi_lowercase.json'),
 		'utf8'
 	)
 );
 const unicode = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/engine/unicode_case/data.lua')
+	path.join(ROOT, 'apps/ergoptia/src/common/core/text/engine/unicode_case/data.lua')
 );
 const projected = Codegen.project(profile, unicode);
 
@@ -60,7 +60,7 @@ function refuses(edit, reason) {
 // The header names the source's own place: the structure move rewrites it, and
 // the measured table is unchanged. A changed table still needs requalifying.
 const text = unicode.toString('utf8');
-const moved = Buffer.from(text.replace(/^--- [^\n]*\n/, '--- _shared/elsewhere/data.lua\n'));
+const moved = Buffer.from(text.replace(/^--- [^\n]*\n/, '--- common/elsewhere/data.lua\n'));
 assert.equal(Codegen.project(profile, moved).mappings.size, 1013, 'a moved header stays qualified');
 assert.throws(
 	() => Codegen.project(profile, Buffer.from(text.replace('return {', 'return {\n\textra = 1,'))),

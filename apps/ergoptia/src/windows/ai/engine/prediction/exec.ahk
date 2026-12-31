@@ -80,7 +80,7 @@ LLM_Engine_SequentialMode() {
 
 /**
  * Per-call output-token budget for a backend request, the twin of
- * _shared/ai/engine/request_plan/token_budget.lua `for_call`: a call returning one
+ * common/ai/engine/request_plan/token_budget.lua `for_call`: a call returning one
  * prediction keeps the base budget; a batch call returning N gets N * (base + 5),
  * the five being a variant's numbering and separator.
  * @param {integer} maxTokens     Shared PromptBuilder per-prediction budget (>= 1).

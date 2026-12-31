@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Updater List Copy Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/updater/list_cache_vectors.json through the
+--- Replays common/tests/corpus/updater/list_cache_vectors.json through the
 --- shared updater.list_cache module that manager.lua uses to decide whether a
 --- release-list copy read back from Storage may be sent as a conditional
 --- request again. The macOS suite replays the same vectors.
@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local corpus_path = helpers.driver_root() .. "/../_shared/tests/corpus/updater/list_cache_vectors.json"
+local corpus_path = helpers.driver_root() .. "/../common/tests/corpus/updater/list_cache_vectors.json"
 
 local handle = assert(io.open(corpus_path, "r"), "cannot open corpus at " .. corpus_path)
 local corpus = require("core.text.engine.json").decode(handle:read("*a"))

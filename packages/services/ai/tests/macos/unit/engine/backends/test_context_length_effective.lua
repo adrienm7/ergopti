@@ -20,7 +20,7 @@
 
 local helpers = require("tests.helpers")
 
--- Inject the _shared/ path so the shared prompt_builder can be required
+-- Inject the common/ path so the shared prompt_builder can be required
 local _shared_lua = helpers.shared("")
 local _entry = _shared_lua .. "/?.lua"
 if not package.path:find(_entry, 1, true) then
@@ -46,7 +46,7 @@ helpers.describe("M-8: context_window_chars is honored in build_params", functio
 
 	helpers.it("shared module is loadable", function()
 		helpers.assert_true(ok_shared,
-			"_shared/ai/engine/prediction/prompt_builder_core.lua must be loadable — check path: " .. _shared_lua)
+			"common/ai/engine/prediction/prompt_builder_core.lua must be loadable — check path: " .. _shared_lua)
 	end)
 
 	helpers.it("context_window_chars=200 caps a 2000-char buffer to ≤200 chars", function()

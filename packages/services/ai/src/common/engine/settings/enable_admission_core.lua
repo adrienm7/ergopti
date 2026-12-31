@@ -1,4 +1,4 @@
---- _shared/ai/engine/settings/enable_admission_core.lua
+--- common/ai/engine/settings/enable_admission_core.lua
 
 --- ==============================================================================
 --- MODULE: Local AI Enable Admission

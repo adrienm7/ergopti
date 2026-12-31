@@ -25,7 +25,7 @@ const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const { app } = require('../lib/product/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 

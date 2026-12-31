@@ -4,7 +4,7 @@
 --- MODULE: Linux Menu Typing Trainer Row
 --- DESCRIPTION:
 --- Builds the tray's top-level typing trainer row. It opens the trainer's page
---- (_shared/ui/ergotype, layouts/ui/ergotype.lua) through the menu
+--- (common/ui/ergotype, layouts/ui/ergotype.lua) through the menu
 --- context's webview manager.
 --- ==============================================================================
 

@@ -12,7 +12,7 @@
  * catalogue regression test does. A word whose unaccented spelling is a French
  * or common English word too is listed as skipped, with the reason, and never
  * as a candidate. The census only reports: a maintainer reviews it and adds
- * the rules to _shared/hotstrings/data/catalogue/french/autocorrection.toml.
+ * the rules to common/hotstrings/data/catalogue/french/autocorrection.toml.
  *
  * USAGE:
  *     node tools/audit/hotstring-accent-gaps.cjs [--min=300]

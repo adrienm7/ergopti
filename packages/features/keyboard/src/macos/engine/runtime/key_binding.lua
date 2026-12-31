@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- One tap-hold key's binding in the Karabiner settings: its tap, its hold, its
 --- own delay and its tap-dance slots, under the file's own field names
---- (_shared/tap_hold/data/shared_file.toml [tap_dance]). Every edit of a binding
+--- (common/tap_hold/data/shared_file.toml [tap_dance]). Every edit of a binding
 --- goes through here, so none forgets a slot.
 ---
 --- FEATURES & RATIONALE:

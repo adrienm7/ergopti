@@ -1,4 +1,4 @@
---- _shared/metrics/engine/journal/ledger_check.lua
+--- common/metrics/engine/journal/ledger_check.lua
 
 --- ==============================================================================
 --- MODULE: Ledger Check (Shared)

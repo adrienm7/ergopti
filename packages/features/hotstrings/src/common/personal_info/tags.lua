@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/personal_info/tags.lua
+--- common/hotstrings/engine/personal_info/tags.lua
 
 --- ==============================================================================
 --- MODULE: Personal-Info Named Tags (shared)
@@ -57,7 +57,7 @@ end
 --- `@np` types « Nom Prénom », `@Np` « NOM Prénom », `@NP` « NOM PRÉNOM ». A named
 --- tag (`@iban`, `@IBAN`) names a field, not a letter: it types the value as
 --- stored whatever its case. Pinned on the three OS by
---- _shared/tests/corpus/personal_info/tag_case_vectors.json.
+--- common/tests/corpus/personal_info/tag_case_vectors.json.
 --- @param letter string The typed tag letter.
 --- @param value string The field's stored value.
 --- @return string

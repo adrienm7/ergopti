@@ -1,10 +1,10 @@
---- _shared/tap_hold/engine/shared_file.lua
+--- common/tap_hold/engine/shared_file.lua
 
 --- ==============================================================================
 --- MODULE: Shared Tap-Hold File (shared)
 --- DESCRIPTION:
 --- The one tap_hold.toml every driver keeps its tap-hold keys in
---- (_shared/tap_hold/data/SCHEMA.md): the keys, the global delay and, on macOS, the
+--- (common/tap_hold/data/SCHEMA.md): the keys, the global delay and, on macOS, the
 --- Karabiner integration; and the config.toml rows beside it that hold the
 --- manifest's tap-hold rows (`[tap_holds]` enabled, sticky_timeout_ms,
 --- lone_modifier_tap_max_ms and the whole `[mod_combos]`, the maintainer
@@ -34,7 +34,7 @@
 ---    before schema v22, or a crash between the v22 migration's two writes) is
 ---    reported as outdated and left where it is, never read; only the one-time
 ---    config_karabiner.toml import writes them there, so the boot's v22
----    migration (_shared/settings/data/config_schema/migrations.toml) moves them.
+---    migration (common/settings/data/config_schema/migrations.toml) moves them.
 --- ==============================================================================
 
 local M = {}
@@ -99,7 +99,7 @@ local OPAQUE = {}
 -- =================================
 -- =================================
 
---- Validates the decoded _shared/tap_hold/data/shared_file.toml.
+--- Validates the decoded common/tap_hold/data/shared_file.toml.
 --- @param decoded table
 --- @return table spec `{ order = { names }, rank = { name = index }, hs_names, hs_hold_actions }`.
 function M.parse_spec(decoded)

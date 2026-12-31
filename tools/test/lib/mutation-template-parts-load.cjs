@@ -20,7 +20,7 @@ const { shared } = require('../../lib/paths.cjs');
 const { loadTemplatePage } = require('./hotstring-template-scripts.cjs');
 
 /**
- * @param {string} file The script, below _shared/ui/.
+ * @param {string} file The script, below common/ui/.
  * @param {string} name The global the script declares.
  * @returns {object} What the script publishes, which must also be its export.
  */

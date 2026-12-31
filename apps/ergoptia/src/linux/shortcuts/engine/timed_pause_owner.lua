@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The one timed pause of the Linux daemon: « pause 15 » in the hotstring
 --- palette. It binds the shared timed pause
---- (_shared/shortcuts/engine/timed_pause.lua) to the daemon's pause controller
+--- (common/shortcuts/engine/timed_pause.lua) to the daemon's pause controller
 --- (shortcuts/engine/script_actions.lua) and its timer scheduler. The daemon
 --- installs it once, right after it built that controller.
 --- ==============================================================================

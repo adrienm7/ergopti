@@ -114,8 +114,8 @@ for _, kind in ipairs({ "layout", "permission", "picker" }) do
 			helpers.assert_eq(world.translated, true)
 			local root = World.ROOT
 			helpers.assert_eq(world.env.package.path, root .. "/macos/?.lua;" .. root .. "/macos/?/init.lua;"
-				.. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;kept")
-			helpers.assert_true(world.policy_path:find(root .. "/_shared/", 1, true) == 1)
+				.. root .. "/common/?.lua;" .. root .. "/common/?/init.lua;kept")
+			helpers.assert_true(world.policy_path:find(root .. "/common/", 1, true) == 1)
 		end)
 
 		helpers.it("records each completion it observed", function()

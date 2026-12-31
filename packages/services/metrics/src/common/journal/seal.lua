@@ -1,4 +1,4 @@
---- _shared/metrics/engine/journal/seal.lua
+--- common/metrics/engine/journal/seal.lua
 
 --- ==============================================================================
 --- MODULE: Journal Sealing (Shared)

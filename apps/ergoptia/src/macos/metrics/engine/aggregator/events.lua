@@ -12,7 +12,7 @@
 --- sub-module owns a clearly-bounded responsibility.
 ---
 --- The typing, app-switch and window-switch walks are the shared walker's
---- (_shared/metrics/engine/walker/walker.lua); the system events below stay here
+--- (common/metrics/engine/walker/walker.lua); the system events below stay here
 --- because their physical and media channels are macOS producers.
 ---
 --- MIRRORS: windows/metrics/engine/walker/events.ahk
@@ -37,7 +37,7 @@ local AggHelper = require("metrics.engine.aggregator.helpers")
 -- ================================
 
 --- Replays a typing entry's per-keystroke array into S.agg_batch through the
---- shared walker (_shared/metrics/engine/walker/walker.lua), the walk Linux runs too.
+--- shared walker (common/metrics/engine/walker/walker.lua), the walk Linux runs too.
 --- An entry without its own time of day bins to the moment it is walked, as
 --- the Windows walker does.
 --- @param entry table The decoded typing JSONL entry.

@@ -10,7 +10,7 @@
 --- with no risk of drift.
 ---
 --- ARCHITECTURE:
---- Profile loading and merging are delegated to _shared/ai/engine/settings/profile_selector.lua
+--- Profile loading and merging are delegated to common/ai/engine/settings/profile_selector.lua
 --- (platform-neutral, no hs.* calls). This module adds only the two
 --- Hammerspoon-specific layers that profile_selector cannot provide:
 ---   1. i18n label decoration — hs locale-aware via lib.i18n.
@@ -98,7 +98,7 @@ end
 
 
 -- Migration table for IDs that were renamed in previous versions. Shared with
--- the AHK driver via _shared/ai/data/legacy_ids.json — both
+-- the AHK driver via common/ai/data/legacy_ids.json — both
 -- drivers had the identical mapping hand-copied, not "macOS driver history".
 local LEGACY_IDS = Selector.load_legacy_ids()
 
@@ -150,7 +150,7 @@ end
 -- ============================================
 
 --- Resolves the live (min, max) word bounds for prompt interpolation from the
---- single source of truth. The canonical defaults live in _shared/ai/data/defaults.json
+--- single source of truth. The canonical defaults live in common/ai/data/defaults.json
 --- (surfaced as DEFAULT_STATE.llm_min_words / llm_max_words); a live user override
 --- in the user settings takes precedence. We never substitute a divergent literal:
 --- a nil in DEFAULT_STATE means the LLM module failed to initialise its defaults,
@@ -164,7 +164,7 @@ function M._resolve_word_bounds(ds, get_setting)
 	local def_min = ds.llm_min_words
 	local def_max = ds.llm_max_words
 	if def_min == nil or def_max == nil then
-		Logger.error(LOG, "resolve_word_bounds: DEFAULT_STATE is missing llm_min_words/llm_max_words — LLM defaults were not initialised from _shared/ai/data/defaults.json.")
+		Logger.error(LOG, "resolve_word_bounds: DEFAULT_STATE is missing llm_min_words/llm_max_words — LLM defaults were not initialized from common/ai/data/defaults.json.")
 	end
 
 	local min_w = tonumber(get_setting("llm_min_words")) or def_min

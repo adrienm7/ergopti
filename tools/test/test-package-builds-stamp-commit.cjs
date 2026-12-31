@@ -56,7 +56,7 @@ const pipeline = require('./ci-pipeline.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const WINDOWS_WORKFLOW_REL = '.github/workflows/ci-windows.yml';
 const WRITER_REL = 'tools/build/write_build_stamp.sh';
-const READER_REL = 'apps/ergoptia/src/_shared/diagnostics/engine/snapshot.lua';
+const READER_REL = 'apps/ergoptia/src/common/diagnostics/engine/snapshot.lua';
 const WINDOWS_BUNDLE_REL = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
 
 // The scripts that assemble a shipped tree and therefore write the stamp.

@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { appPath } = require('../../../lib/paths.cjs');
 
-const data = (...parts) => appPath('_shared', 'core', 'i18n', 'data', ...parts);
+const data = (...parts) => appPath('common', 'core', 'i18n', 'data', ...parts);
 
 test('one missing message is enough to refuse a locale', () => {
 	const order = JSON.parse(fs.readFileSync(data('locale_order.json'), 'utf8')).order;

@@ -17,7 +17,7 @@
 --- 2. Argument vectors, never a shell: a Finder path with a quote or a `$` in
 ---    it reaches xattr and chmod verbatim.
 --- 3. The Finder selection is read as the recompilable AppleScript list that
----    `osascript -ss` prints and parsed by _shared/core/fs/engine, which
+---    `osascript -ss` prints and parsed by common/core/fs/engine, which
 ---    refuses a report it cannot read exactly instead of acting on part of it.
 --- 4. Confirmation is not asked here: gestures/engine/actions.lua asks for
 ---    every action the catalogue declares `confirm = true` before it runs, and
@@ -299,7 +299,7 @@ local function with_frontmost(label, on_front, parent, acted_from)
 end
 
 --- Opens an application by name, path or bundle identifier.
---- @param value string A valid app parameter (_shared/apps/engine).
+--- @param value string A valid app parameter (common/apps/engine).
 --- @param parent string|nil
 --- @return boolean started
 function M.open_app(value, parent)

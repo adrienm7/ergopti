@@ -21,16 +21,16 @@
 ---    so background checks that return 304 Not Modified do not count against
 ---    the API rate limit. A 304 has no body: it reuses the list held for that
 ---    ETag, and a request is conditional only while that list is held. The
----    lists are kept in the Storage port (_shared/updater/engine/list_cache.lua
+---    lists are kept in the Storage port (common/updater/engine/list_cache.lua
 ---    validates them), so the first request after a start is conditional too,
 ---    provided the ETag file still names the stored list.
---- 3. Shared parser: delegates JSON parsing to _shared/updater/engine/release_parser.lua
+--- 3. Shared parser: delegates JSON parsing to common/updater/engine/release_parser.lua
 ---    which requires no full JSON decoder.
 --- 4. Shared channels: every channel reads the same release list and keeps its
----    latest release through _shared/updater/engine/channels.lua (the registry in
----    _shared/updater/data/channels.json); version order comes from
----    _shared/updater/engine/version_core.lua.
---- 5. Background schedule: _shared/updater/engine/schedule.lua decides from the
+---    latest release through common/updater/engine/channels.lua (the registry in
+---    common/updater/data/channels.json); version order comes from
+---    common/updater/engine/version_core.lua.
+--- 5. Background schedule: common/updater/engine/schedule.lua decides from the
 ---    wall clock and the persisted record, so a restart mid-interval does not
 ---    check at boot and a machine off past its due time catches up after the
 ---    boot delay. luv timers are monotonic and stop during a suspend, so every
@@ -92,14 +92,14 @@ local ConfigKeys = require("settings.engine.keys")
 -- =========================================
 -- =========================================
 
--- Hardcoded fallback mirroring _shared/updater/data/defaults.json — keeps
+-- Hardcoded fallback mirroring common/updater/data/defaults.json — keeps
 -- the engine functional when the shared tree is unreachable (packaged edge-case)
 local _DEFAULTS_FALLBACK = {
 	github = { owner = "adrienm7", repo = "ergopti" },
 	timing = { default_check_interval_sec = 86400, boot_check_delay_sec = 30 },
 }
 
---- Resolves the absolute path to _shared/updater/data/defaults.json.
+--- Resolves the absolute path to common/updater/data/defaults.json.
 ---
 --- Through infra.paths, which knows both layouts that ship. Stripping four path
 --- components off this file's own location described the checkout only: an
@@ -131,7 +131,7 @@ end
 
 local _defs = load_updater_defaults()
 
--- GitHub repo coordinates (single source: _shared/updater/data/defaults.json)
+-- GitHub repo coordinates (single source: common/updater/data/defaults.json)
 local GH_OWNER = (_defs.github and _defs.github.owner) or _DEFAULTS_FALLBACK.github.owner
 local GH_REPO  = (_defs.github and _defs.github.repo)  or _DEFAULTS_FALLBACK.github.repo
 
@@ -1054,7 +1054,7 @@ end
 
 M._select_checksum_asset = _select_checksum_asset
 
---- Builds one detached-signature gate (policy: _shared/updater/data/asset_signing.json)
+--- Builds one detached-signature gate (policy: common/updater/data/asset_signing.json)
 --- for one asset name: the policy's record binds the name, so the bundle and the
 --- AppImage each have their own gate over the same key.
 --- @param asset_name string Canonical release asset the signature belongs to.

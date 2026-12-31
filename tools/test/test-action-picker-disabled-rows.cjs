@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Action Picker Disabled Rows (behavioural)
  * DESCRIPTION:
- * Runs the shared picker page (_shared/ui/action_picker/script.js) against a
+ * Runs the shared picker page (common/ui/action_picker/script.js) against a
  * minimal DOM and checks what a host-greyed row does.
  *
  * ROOT CAUSE ENCODED:

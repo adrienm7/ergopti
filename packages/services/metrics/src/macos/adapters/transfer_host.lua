@@ -4,7 +4,7 @@
 --- MODULE: Statistics Transfer Host (macOS)
 --- DESCRIPTION:
 --- Supplies the macOS ports of the shared transfer service
---- (_shared/metrics/engine/transfer/transfer_service.lua): the system's own
+--- (common/metrics/engine/transfer/transfer_service.lua): the system's own
 --- programs, private files, a work folder in the app's cache, and native panels.
 ---
 --- FEATURES & RATIONALE:

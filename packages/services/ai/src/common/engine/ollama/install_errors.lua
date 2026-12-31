@@ -1,14 +1,14 @@
---- _shared/ai/engine/ollama/install_errors.lua
+--- common/ai/engine/ollama/install_errors.lua
 
 --- ==============================================================================
 --- MODULE: Managed Ollama Install Error Classes
 --- DESCRIPTION:
 --- Names why a managed Ollama runtime install failed, from one evidence line,
---- with the closed classes of _shared/ai/data/ollama_install_errors.json, and
+--- with the closed classes of common/ai/data/ollama_install_errors.json, and
 --- holds the free-space rule checked before its download. The macOS and Linux
 --- drivers read the data file and hand it here; the Windows driver applies the
 --- same file (windows/ai/engine/ollama/install_errors.ahk). The three suites
---- replay _shared/tests/corpus/llm/ollama_install_error_vectors.json.
+--- replay common/tests/corpus/llm/ollama_install_error_vectors.json.
 --- ==============================================================================
 
 local M = {}

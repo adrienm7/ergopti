@@ -49,7 +49,7 @@ const MACOS_PIN_RE =
 	/driver_root\(\)\s*\.\.\s*["']([^"'\n]*(?:modules|lib|ui|core|platform|settings|menu|tray|ai|apps|diagnostics|gestures|hotstrings|onboarding|keyboard|layouts|metrics|shortcuts|tap_hold|updater)[\\/][^"'\n]*\.lua)["']/g;
 
 // Linux shape: helpers.driver_root() .. "/…" — any depth, files and directories,
-// including the "/../_shared/…" escapes into the shared tree.
+// including the "/../common/…" escapes into the shared tree.
 const LINUX_PIN_RE = /driver_root\(\)\s*\.\.\s*["']([^"'\n]+)["']/g;
 
 // Windows directory pins — the argument is the one thing the helper hardcodes.
@@ -136,7 +136,7 @@ const TARGETS = [
 		root: appPath('linux'),
 		testRe: /^test_.*\.lua$/,
 		skipRe: LUA_HELPER_RE,
-		// A pin with no extension is a directory (the "/../_shared" escapes).
+		// A pin with no extension is a directory (the "/../common" escapes).
 		pins: (src) =>
 			extract(src, LINUX_PIN_RE).map((p) => ({
 				pin: p,
@@ -149,7 +149,7 @@ const TARGETS = [
 		// AHK tests also name shared-tree files relative to _SharedDir
 		// (hotstrings/data/catalogue/user_code.ahk), and both trees hold the
 		// feature folders the pin pattern names: a file pin resolves in either.
-		fileRoots: [appPath('windows'), appPath('_shared')],
+		fileRoots: [appPath('windows'), appPath('common')],
 		testRe: /^(?:test|bench|run)_.*\.ahk$/,
 		skipRe: null,
 		pins: (src) => [

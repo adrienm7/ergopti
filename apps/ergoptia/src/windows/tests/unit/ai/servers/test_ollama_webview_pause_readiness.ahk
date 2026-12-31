@@ -26,7 +26,7 @@ _OPRP_ChildSource() {
 		"ManifestFindEntryByPath", "LLM_DisplayIndentValues", "LLM_Menu_ApplySharedDefaults",
 		"LLM_Deps_Cancel", "OllamaInstallFiles_Spawn", "LLM_Ollama_SetPort", "LLM_Option_TryNormalizeOllamaPort",
 		"WebView_SameCore", "LoggerInfo", "WallClockTimestamp", "TickElapsed", "JsonStringLiteral"] {
-		OwnerRoot := Symbol == "LLM_DisplayIndentValues" ? _DriverDir . "\..\_shared" : _DriverDir
+		OwnerRoot := Symbol == "LLM_DisplayIndentValues" ? _DriverDir . "\..\common" : _DriverDir
 		Owner := _DriverProductionFileForSymbol(Symbol, OwnerRoot)
 		AssertTrue(Owner != "" && FileExist(Owner) != "",
 			"the paused-readiness child requires the whole real owner: " . Symbol)

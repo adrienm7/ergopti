@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio Edit History Gate
  * DESCRIPTION:
- * _shared/ui/edit_history.js is the undo and redo history of every Ergopti
+ * common/ui/edit_history.js is the undo and redo history of every Ergopti
  * Studio page (maintainer, 2026-11-21). This gate runs it in a VM, as the
  * pages load it.
  *

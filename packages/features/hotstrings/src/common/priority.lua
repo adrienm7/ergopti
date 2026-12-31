@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/priority.lua
+--- common/hotstrings/engine/priority.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Collision Priority (shared)
@@ -12,7 +12,7 @@
 ---    twice in Lua (macOS) and once in AutoHotkey, and the Linux driver had none
 ---    at all — so the same two colliding entries elected different winners
 ---    depending on the OS, with nothing comparing them.
---- 2. Tiers are DATA: _shared/hotstrings/data/catalogue/priority.json is the single
+--- 2. Tiers are DATA: common/hotstrings/data/catalogue/priority.json is the single
 ---    source of truth, and it is injected rather than read here, so this module
 ---    stays pure and usable from a test with no filesystem.
 --- 3. The source default is not decoration. An entry with no explicit priority
@@ -36,7 +36,7 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 -- =========================================
 
 --- Fallback tiers, used only when the caller injects none. They mirror
---- _shared/hotstrings/data/catalogue/priority.json, which is the canonical copy and is
+--- common/hotstrings/data/catalogue/priority.json, which is the canonical copy and is
 --- locked to the AutoHotkey constants by tools/test/test-priority-parity.cjs.
 M.DEFAULT_TIERS = {
 	common   = 10,

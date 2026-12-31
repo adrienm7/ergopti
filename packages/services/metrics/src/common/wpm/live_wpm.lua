@@ -1,4 +1,4 @@
---- _shared/metrics/engine/wpm/live_wpm.lua
+--- common/metrics/engine/wpm/live_wpm.lua
 
 --- ==============================================================================
 --- MODULE: Live Typing Speed (Shared)

@@ -86,7 +86,7 @@ helpers.describe("tooltip config: the constants", function()
 	helpers.it("reads the shared constants file and maps every key to its field", function()
 		with_config(function(config, world)
 			local source_root = helpers.driver_root():gsub("[/\\]macos[/\\]$", "")
-			helpers.assert_eq(world.path, source_root .. "/_shared/core/ui/data/tooltip/constants.toml")
+			helpers.assert_eq(world.path, source_root .. "/common/core/ui/data/tooltip/constants.toml")
 			helpers.assert_eq(config.fonts, { main = "main font", bold = "bold font" })
 			helpers.assert_eq(config.sizes, { main = 1, hint = 2, info = 3, gap = 4 })
 			helpers.assert_eq(config.layout, {
@@ -169,7 +169,7 @@ helpers.describe("tooltip config: the constants (2)", function()
 			local raised = load_config(parsed) or "loaded"
 			local complaint, path = raised:gsub("^.-:%d+: ", ""):match("^(.-: )(.*)$")
 			helpers.assert_eq(complaint, "[tooltip/config] cannot read constants.toml (missing or empty): ")
-			helpers.assert_eq(path:match("_shared/.*$"), "_shared/core/ui/data/tooltip/constants.toml")
+			helpers.assert_eq(path:match("common/.*$"), "common/core/ui/data/tooltip/constants.toml")
 		end
 	end)
 

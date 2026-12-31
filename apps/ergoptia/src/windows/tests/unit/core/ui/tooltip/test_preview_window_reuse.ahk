@@ -435,7 +435,7 @@ _TPWR_SharedDrawThrottleCorpus() {
 	global _PrefixLastDrawWallMs, _TimingsCache
 	if (Type(_TimingsCache) != "Map")
 		TimingsLoadShared()
-	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\draw_throttle_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tooltip\draw_throttle_vectors.json", "UTF-8"))
 	AssertEqual(Corpus["window_ms"], TimingsGet("tooltip", "preview_render_throttle_ms"), "the corpus and the driver share one window")
 	AssertTrue(Corpus["vectors"].Length >= 8, "the corpus holds its timelines")
 	SavedDraw := _PrefixLastDrawWallMs

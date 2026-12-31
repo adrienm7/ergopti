@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/game_keys.lua
+--- common/layouts/engine/emulation/game_keys.lua
 
 --- ==============================================================================
 --- MODULE: Game Keys (Shared)
@@ -11,7 +11,7 @@
 --- identity of the system layout's key that types the Ergopti character.
 --- macOS and Linux run this module; Windows runs its twin in
 --- layouts/engine/keylayout/game_keys.ahk, and both replay
---- _shared/tests/corpus/layouts/game_keys_vectors.json.
+--- common/tests/corpus/layouts/game_keys_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One source for the settings: layout.game_keys (the global choice,
@@ -57,7 +57,7 @@ M.MODE_EMULATION = name_of("modes", "EMULATION")
 M.MODE_INSTALLED = name_of("modes", "INSTALLED")
 M.MODE_SYSTEM = name_of("modes", "SYSTEM")
 
--- The strategies a driver applies (_shared/layouts/data/game_keys.json says what each does).
+-- The strategies a driver applies (common/layouts/data/game_keys.json says what each does).
 M.NATIVE = name_of("strategies", "NATIVE")
 M.HELD_BASE_KEY = name_of("strategies", "HELD_BASE_KEY")
 M.SPLIT_EVENT = name_of("strategies", "SPLIT_EVENT")

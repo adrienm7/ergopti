@@ -1,5 +1,5 @@
 // Sources/ErgoptiPlus/UpdateChannels.generated.swift
-// AUTO-GENERATED from _shared/updater/data/channels.json.
+// AUTO-GENERATED from common/updater/data/channels.json.
 // DO NOT EDIT BY HAND -- run `npm run codegen:update-channels` to refresh.
 
 // ==============================================================================

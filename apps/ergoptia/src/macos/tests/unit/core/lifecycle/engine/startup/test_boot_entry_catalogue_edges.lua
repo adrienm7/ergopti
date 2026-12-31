@@ -20,7 +20,7 @@ local PACKS = "hotstrings.engine.catalogue.extension_packs"
 local PATHS = "settings.engine.paths"
 local PUBLISHER = "hotstrings.engine.matcher.choice_catalogue"
 local OWN = "/cfg/HotstringsDirPath/"
-local BUNDLED = helpers.driver_root() .. "../_shared/hotstrings/data/catalogue/"
+local BUNDLED = helpers.driver_root() .. "../common/hotstrings/data/catalogue/"
 
 helpers.describe("the hotstring index", function()
 	helpers.it("is read whole, then closed", function()

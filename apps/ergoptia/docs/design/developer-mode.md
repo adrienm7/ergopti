@@ -17,7 +17,7 @@ command. The updater may stay off, with a stated reason.
 | Windows | `powershell -ExecutionPolicy Bypass -File tools\dev\run-app\run-windows-dev.ps1` (`npm run dev:windows`) | `AutoHotkey64.exe apps\ergoptia\src\windows\ErgoptiPlus.ahk`, the source the exe embeds                                         |
 
 All three hand the clone root to the driver in one variable,
-`dev_source.environment` of `_shared/core/text/data/identifiers.json`
+`dev_source.environment` of `common/core/text/data/identifiers.json`
 (`ERGOPTI_DEV_SOURCE_ROOT`). Each driver accepts it only when it names the very
 clone it runs from, and raises otherwise: `infra/dev_source.lua` (macOS and
 Linux) and `infra/dev_source.ahk` (Windows).
@@ -29,7 +29,7 @@ AutoHotkey v2 installed, starts the same developer mode. Without the variable, a
 source run (`Updater_IsLocalSource()`) derives the root from its own folder: the
 driver folder minus `\apps\ergoptia\src\windows`. `DevSource_DeriveRoot`
 accepts it only when that root holds a `.git` folder (a clone) or `.git` file
-(a linked worktree) and `apps\ergoptia\src\_shared\core\text\data\identifiers.json`.
+(a linked worktree) and `apps\ergoptia\src\common\core\text\data\identifiers.json`.
 The run then takes the same path: `%LOCALAPPDATA%\Ergoptia\paths.toml`, the watcher,
 and the updater and uninstall off with their reasons.
 The startup line names the origin: "Developer source mode; the driver runs from
@@ -54,9 +54,9 @@ variable)" under the PowerShell script.
 
 Reload in each mode:
 
-- macOS: a saved `.lua` under `macos/` or `_shared` reloads (`hs.reload`);
+- macOS: a saved `.lua` under `macos/` or `common` reloads (`hs.reload`);
   the menu's Reload row and AltGr+Backspace do it on demand.
-- Linux: a saved `.lua` of the driver or `_shared` (test folders excluded)
+- Linux: a saved `.lua` of the driver or `common` (test folders excluded)
   restarts the daemon after the watcher's settle window; the tray's Reload does
   it on demand. Outside a checkout's systemd unit the restart relays
   `tools/dev/run-app/run-linux-dev.sh` itself, so the successor is a developer run too.
@@ -103,7 +103,7 @@ every native helper path, read in `origin/dev` at `bde408f3a6`.
 | luv                                                          | works when the distribution's LuaJIT luv is installed; the runner refuses to start without it (install.sh can build its own only into an installation) |
 | Config (`~/.config/ergoptia`, `paths.toml`)                  | works: the same `infra/config_paths.lua`                                                                                                               |
 | Tray Reload                                                  | fixed by 57a5518ece: a checkout had no relaunchable wrapper, so `daemon_restart` refused and Reload failed; it now relays the developer runner         |
-| Saved-source auto-reload                                     | fixed by 57a5518ece: the watcher watched only top-level `.lua` and re-read the hotstrings; it now restarts on any driver or `_shared` `.lua`           |
+| Saved-source auto-reload                                     | fixed by 57a5518ece: the watcher watched only top-level `.lua` and re-read the hotstrings; it now restarts on any driver or `common` `.lua`            |
 | Updater, Versions window installs, uninstall                 | differs (by design): a checkout is a source run (`core/lifecycle/engine/installation.lua`)                                                             |
 | Layout catalogue                                             | works like the release, with the same exception as on macOS                                                                                            |
 | Start at login                                               | differs: requires an installed application (the row says so)                                                                                           |

@@ -6,7 +6,7 @@
 ; The wizard's import answer across the Reload that applies the setup: it is
 ; taken once, dropped by a later No, and a dialog or a store that refuses can
 ; neither reopen it at every start nor go unreported. The Lua drivers replay the
-; same cases in _shared/tests/lua/onboarding/import_request_contract.lua.
+; same cases in common/tests/lua/onboarding/import_request_contract.lua.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

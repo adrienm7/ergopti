@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Computes the move map of docs/design/structure-plan.md from the Git index
  * and the target rules (rules.cjs): the target path of every tracked file of
- * windows/, macos/, linux/ and _shared/, the singleton pass, the ordered
+ * windows/, macos/, linux/ and common/, the singleton pass, the ordered
  * steps, and the references each step has to rewrite (Lua require names,
  * AutoHotkey #Include lines, and repository paths in tools, workflows,
  * manifests, tests and docs).
@@ -57,7 +57,7 @@ const NEVER_REWRITTEN = [
 	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
 	/^tools\/test\/mutation\/tools\/(?:structure\/|lib\/structure-)/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
-	/^apps\/ergoptia\/src\/_shared\/ui\/vendor\/[^/]+\.js$/,
+	/^apps\/ergoptia\/src\/common\/ui\/vendor\/[^/]+\.js$/,
 	/^apps\/ergoptia\/src\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
 	/^apps\/ergoptia\/src\/macos\/vendor\/hs_asm\//
 ];
@@ -131,12 +131,12 @@ function foldSingletons(map, existing) {
 		}
 		for (const [folder, entries] of table) {
 			if (entries.size !== 1 || folder.split('/').length < 2) continue;
-			// Only the driver trees and the _shared roots that mirror them fold:
-			// _shared/modules and _shared/data paths are read by codegen.
-			if (!/^(windows|macos|linux|_shared)\//.test(`${folder}/`)) continue;
+			// Only the driver trees and the common roots that mirror them fold:
+			// common/modules and common/data paths are read by codegen.
+			if (!/^(windows|macos|linux|common)\//.test(`${folder}/`)) continue;
 			// Shared data keeps its folders: codegen and the drivers read them by
 			// path, and some by directory (db/migrations/).
-			if (/^_shared\/(.+\/)?data\//.test(`${folder}/`)) continue;
+			if (/^common\/(.+\/)?data\//.test(`${folder}/`)) continue;
 			if (Census.exemptionOf(folder)) continue;
 			// Test runners discover suites by folder (module groups, stubs,
 			// startup smokes), so a test folder that is a singleton today is left
@@ -149,7 +149,7 @@ function foldSingletons(map, existing) {
 				continue;
 			const only = [...entries][0];
 			// A Convention S marker is retired even where a counterpart is real:
-			// the absence is declared in _shared/core/features.json instead.
+			// the absence is declared in common/core/features.json instead.
 			// A Convention P marker is the reverse: every driver ships every
 			// platform domain, and the README is that domain's declared absence
 			// (edits.cjs PLATFORM_MARKERS). S13 wrote two, and retiring them made
@@ -181,7 +181,7 @@ function foldSingletons(map, existing) {
 			// file never lands loose in tests/<kind>/ or tests/<kind>/core/.
 			const p = folder.split('/');
 			const depth = ['core', 'platform'].includes(p[3]) ? 5 : 4;
-			if (p[0] !== '_shared' && p[1] === 'tests' && p.length - 1 < depth) continue;
+			if (p[0] !== 'common' && p[1] === 'tests' && p.length - 1 < depth) continue;
 			const parent = folder.split('/').slice(0, -1).join('/');
 			const dirName = folder.split('/').pop();
 			const ext = path.extname(only);
@@ -233,7 +233,7 @@ function renamePrefixes(map) {
 }
 
 /**
- * A driver module and a _shared module that would answer the same Lua name
+ * A driver module and a common module that would answer the same Lua name
  * (both roots are on package.path, the first wins silently): the shared one
  * takes the `_core` suffix, the convention phase_stats_core.lua already
  * follows, and the driver keeps its name; an init.lua becomes core.lua.
@@ -242,7 +242,7 @@ function renamePrefixes(map) {
 function resolveLuaCollisions(map) {
 	for (const c of luaCollisions([...map.values()].filter(Boolean))) {
 		for (const [old, t] of map) {
-			if (!t || !t.startsWith('_shared/') || luaModuleName(t, true) !== c.name) continue;
+			if (!t || !t.startsWith('common/') || luaModuleName(t, true) !== c.name) continue;
 			const next = t.endsWith('/init.lua')
 				? t.replace(/\/init\.lua$/, '/core.lua')
 				: t.replace(/\.lua$/, '_core.lua');
@@ -264,11 +264,11 @@ function moveMap(files = Census.trackedFiles(ROOT).map((f) => f.slice(PREFIX.len
 	renamePrefixes(map);
 	resolveLuaCollisions(map);
 	// The shared Lua root switches in one step (sharedRootRewrite): a file the
-	// rules leave under _shared/lua/ would keep a second root alive.
+	// rules leave under common/lua/ would keep a second root alive.
 	const leftInRoot = [...map.values()].filter((t) => t && t.startsWith(SHARED_LUA_ROOT));
 	if (leftInRoot.length > 0)
 		throw new Error(
-			`${leftInRoot.length} file(s) stay under _shared/lua/, e.g. ${leftInRoot[0]}: give them a home in rules.cjs`
+			`${leftInRoot.length} file(s) stay under common/lua/, e.g. ${leftInRoot[0]}: give them a home in rules.cjs`
 		);
 	// Two files must never meet at one target.
 	const seen = new Map();
@@ -287,17 +287,17 @@ function moveMap(files = Census.trackedFiles(ROOT).map((f) => f.slice(PREFIX.len
 
 /**
  * The step a move belongs to: the target module, the same key on every tree,
- * so one step moves one module on the three drivers, its _shared mirror and
+ * so one step moves one module on the three drivers, its common mirror and
  * its tests together.
  */
 function stepKeyOf(oldPath, target) {
-	// All of _shared moves first, in one step that also switches the shared Lua
-	// root from _shared/lua to _shared: no period with two roots.
-	if (oldPath.startsWith('_shared/')) return '_shared';
+	// All of common moves first, in one step that also switches the shared Lua
+	// root from common/lua to common: no period with two roots.
+	if (oldPath.startsWith('common/')) return 'common';
 	const pick = target || oldPath;
 	const data = pick.match(/^[^/]+\/tests\/(fixtures|support|hardware)\//);
 	if (data) return `tests/${data[1]}`;
-	if (pick.startsWith('_shared/tests/lua/')) return 'tests/shared_lua';
+	if (pick.startsWith('common/tests/lua/')) return 'tests/shared_lua';
 	let rel = pick.split('/').slice(1);
 	if (rel[0] === 'tests') rel = rel.slice(2);
 	if (['core', 'platform'].includes(rel[0]) && rel.length > 2)
@@ -307,7 +307,7 @@ function stepKeyOf(oldPath, target) {
 
 // Leaves first, so each step's consumers still resolve the names it does not
 // touch: the plumbing every module requires moves before the modules.
-const LAYER_ORDER = ['_shared', 'core', 'platform', 'settings', 'menu', 'tray', '*', 'tests'];
+const LAYER_ORDER = ['common', 'core', 'platform', 'settings', 'menu', 'tray', '*', 'tests'];
 
 function stepOrder(a, b) {
 	const rank = (k) => {
@@ -408,12 +408,12 @@ function luaModuleName(treeRel, target = false) {
 	if (!treeRel || !treeRel.endsWith('.lua')) return null;
 	const [tree, ...rest] = treeRel.split('/');
 	let rel = rest.join('/');
-	if (tree === '_shared') {
-		// Today the shared Lua root is _shared/lua; in the target it is _shared.
+	if (tree === 'common') {
+		// Today the shared Lua root is common/lua; in the target it is common.
 		// Both are on package.path while the migration runs, so a file still
 		// under lua/ keeps its old name in either mode.
-		// The shared test modules move to _shared/tests/lua/ and are named from
-		// _shared like any shared module (test.assertions → tests.lua.assertions).
+		// The shared test modules move to common/tests/lua/ and are named from
+		// common like any shared module (test.assertions → tests.lua.assertions).
 		if (rel.startsWith('lua/')) rel = rel.slice(4);
 		else if (!target || (/^tests\//.test(rel) && !/^tests\/lua\//.test(rel))) return null;
 	}
@@ -465,14 +465,14 @@ function resolvePathToken(
 	// "\\\\modules\\\\x" in a JavaScript string spells the Windows path \\modules\\x.
 	const token = raw.replace(/\\\\|\\/g, '/');
 	const candidates = [];
-	// Paths.shared("modules/hotstrings"): the argument is relative to _shared,
+	// Paths.shared("modules/hotstrings"): the argument is relative to common,
 	// whatever the driver's own tree holds under the same name.
 	// The root itself (SHARED .. "/lua") is the root switch's.
 	if (sharedArgument && !token.startsWith(PREFIX) && !/^\/?lua$/.test(token))
 		candidates.push({
 			form: 'shared',
 			lead: '',
-			abs: path.posix.normalize(`${PREFIX}_shared/${token}`)
+			abs: path.posix.normalize(`${PREFIX}common/${token}`)
 		});
 	if (token.startsWith(PREFIX)) candidates.push({ form: 'repo', lead: '', abs: token });
 	// repository .. "/apps/ergoptia/…": the leading slash joins the root.
@@ -480,7 +480,7 @@ function resolvePathToken(
 		candidates.push({ form: 'repo', lead: '', abs: token.slice(1) });
 	const tree = Census.TREES.find((t) => token.startsWith(`${t}/`));
 	if (tree) candidates.push({ form: 'tree', lead: '', abs: PREFIX + token });
-	// `${SP}/_shared/modules/x.json`: a tree path joined onto the drivers' root.
+	// `${SP}/common/modules/x.json`: a tree path joined onto the drivers' root.
 	const joinedTree = Census.TREES.find((t) => token.startsWith(`/${t}/`));
 	if (joinedTree) candidates.push({ form: 'tree', lead: '', abs: PREFIX + token.slice(1) });
 	if (inTree && !token.startsWith(PREFIX)) {
@@ -505,29 +505,29 @@ function resolvePathToken(
 				lead,
 				abs: path.posix.normalize(`${PREFIX}${inTree}/${rest}`)
 			});
-		// Paths.shared("modules/llm/x.json") and its peers resolve against _shared/.
+		// Paths.shared("modules/llm/x.json") and its peers resolve against common/.
 		if (!lead && !fileRelative)
 			candidates.push({
 				form: 'shared',
 				lead,
-				abs: path.posix.normalize(`${PREFIX}_shared/${rest}`)
+				abs: path.posix.normalize(`${PREFIX}common/${rest}`)
 			});
 		// SHARED_LUA_DIR .. "/toml_codec/source_open.lua": relative to today's
-		// shared Lua root, which S00 turns into _shared itself. Only a Lua file
+		// shared Lua root, which S00 turns into common itself. Only a Lua file
 		// is read that way: "<config>/hotstrings/x" in a redaction corpus is a
 		// user path, not the shared hotstrings folder.
-		// A climb (\..\..\_shared\lua\x.lua) starts from a base this reading
+		// A climb (\..\..\common\lua\x.lua) starts from a base this reading
 		// does not know; the embedded tree it names says where it lands.
 		if (!lead && !fileRelative && /\.lua$/.test(rest) && !/(^|\/)\.\.(\/|$)/.test(rest))
 			candidates.push({
 				form: 'shared',
 				lead,
-				abs: path.posix.normalize(`${PREFIX}_shared/lua/${rest}`)
+				abs: path.posix.normalize(`${PREFIX}common/lua/${rest}`)
 			});
 		// A shared file naming a driver's own file by its place under the driver
 		// root (folder .. "/adapters/file_system.lua"): read against each driver
 		// that holds it; it follows only where they all move it alike.
-		if (inTree === '_shared' && !lead && !fileRelative && /[^/]\//.test(rest)) {
+		if (inTree === 'common' && !lead && !fileRelative && /[^/]\//.test(rest)) {
 			const drivers = Census.DRIVERS.filter((d) =>
 				EXISTING.has(path.posix.normalize(`${PREFIX}${d}/${rest}`))
 			);
@@ -558,14 +558,14 @@ function resolvePathToken(
 		if (abs.startsWith(`${PREFIX}windows/`))
 			candidates.push({ form: 'tests-relative', lead: '', keep: base, abs });
 	}
-	// require('../../apps/ergoptia/_shared/x.json') from a tool.
+	// require('../../apps/ergoptia/common/x.json') from a tool.
 	if (!inTree && /^\.\.?\//.test(token))
 		candidates.push({
 			form: 'file',
 			lead: '',
 			abs: path.posix.normalize(`${path.posix.dirname(file)}/${token}`)
 		});
-	// …/Contents/Resources/_shared/data/x, ergopti_plus/_shared/x: a bundle or
+	// …/Contents/Resources/common/data/x, ergopti_plus/common/x: a bundle or
 	// a partial repository path that embeds a tree keeps what precedes it.
 	for (const t of Census.TREES) {
 		const at = token.indexOf(`/${t}/`);
@@ -578,18 +578,18 @@ function resolvePathToken(
 			});
 	}
 	// "/shared/modules/x.json" or "/owned-shared/…" in a test's fake file
-	// system: a root named for _shared, whose rest is a _shared path.
+	// system: a root named for common, whose rest is a common path.
 	const alias = token.match(/^(.*\/)((?:[A-Za-z0-9]+[-_])*shared)\/(.+)$/);
-	if (alias && !token.includes('/_shared/'))
+	if (alias && !token.includes('/common/'))
 		candidates.push({
 			form: 'shared-alias',
 			lead: '',
 			keep: `${alias[1]}${alias[2]}/`,
-			abs: path.posix.normalize(`${PREFIX}_shared/${alias[3]}`)
+			abs: path.posix.normalize(`${PREFIX}common/${alias[3]}`)
 		});
 	// The token names the first of its readings that exists today; only then
 	// is it looked up. Otherwise SCRIPT_DIR .. "/modules/hotstrings" (the
-	// driver's own folder) would read as _shared/modules/hotstrings whenever
+	// driver's own folder) would read as common/modules/hotstrings whenever
 	// only the shared one moves.
 	const existing = candidates.find((c) => EXISTING.has(c.abs));
 	if (!existing && folders) {
@@ -600,7 +600,7 @@ function resolvePathToken(
 			(x) =>
 				(['repo', 'tree', 'embedded'].includes(x.form) ||
 					(sharedArgument && x.form === 'shared')) &&
-				path.posix.dirname(x.abs) !== `${PREFIX}_shared/lua` &&
+				path.posix.dirname(x.abs) !== `${PREFIX}common/lua` &&
 				EXISTING.has(path.posix.dirname(x.abs)) &&
 				folders.has(path.posix.dirname(x.abs)) &&
 				folders.get(path.posix.dirname(x.abs)) !== SPLIT
@@ -677,9 +677,9 @@ function directoryMap(map) {
 		}
 	}
 	const out = new Map();
-	// The shared Lua root becomes _shared itself; both stay on package.path
-	// until the last shared Lua file has left _shared/lua.
-	seen.set('_shared/lua', new Set(['_shared']));
+	// The shared Lua root becomes common itself; both stay on package.path
+	// until the last shared Lua file has left common/lua.
+	seen.set('common/lua', new Set(['common']));
 	for (const [dir, targets] of seen) {
 		const live = [...targets].filter((t) => t !== null);
 		if (live.length === 0) continue;
@@ -810,7 +810,7 @@ const LINE_CLIMB =
 
 /**
  * The dirname() climbs a moving Lua file makes from its own source path to
- * reach a folder that stays (_shared, the driver root):
+ * reach a folder that stays (common, the driver root):
  * NativePath.dirname(assert(NativePath.dirname(source))). The number of
  * climbs follows the file's new depth.
  */
@@ -919,10 +919,10 @@ const configKeys = remember(() => {
 /** The keys of the English locale, wherever the plan has put it. */
 const localeKeys = remember(() => {
 	const source = [...EXISTING].find((f) =>
-		new RegExp(`^${PREFIX}_shared/(.+/)?locales/en\\.json$`).test(f)
+		new RegExp(`^${PREFIX}common/(.+/)?locales/en\\.json$`).test(f)
 	);
 	if (!source)
-		throw new Error('locales/en.json not found under _shared: the plan needs the key list');
+		throw new Error('locales/en.json not found under common: the plan needs the key list');
 	return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source)))));
 });
 
@@ -933,12 +933,12 @@ function isSharedArgument(text, index) {
 	const before = text.slice(Math.max(0, index - 40), index);
 	// SHARED_DIR .. "/modules/x", SHARED / "modules/x", SHARED + '/x',
 	// ${SRC_SHARED}/modules/x, _SharedDir . "\\modules\\x" (AHK): a path joined onto an
-	// expression naming _shared.
+	// expression naming common.
 	if (/\b\w*[sS][hH][aA][rR][eE][dD]\w*(?:\(\))?\s*(?:\.\.|\/|\+|\s\.)\s*["'`]$/.test(before))
 		return true;
 	if (/\$\{?\w*SHARED\w*\}?$/.test(before)) return true;
 	// const MENU_SOURCE_REL = 'modules/menu/menu.toml' beside shared(): a path
-	// relative to _shared kept in a constant.
+	// relative to common kept in a constant.
 	if (/\bconst\s+\w*_REL\s*=\s*["'`]$/.test(before) && /\bshared\(|SHARED/.test(text)) return true;
 	// local ORDER_FILE = "data/locale_order.json" … read_shared(ORDER_FILE): a
 	// constant the file hands to a shared reader.
@@ -1027,7 +1027,7 @@ function foreignBaseBefore(text, index) {
 /**
  * The array constants of a file whose elements it hands, one by one, to a
  * shared helper: `SOURCES.map((s) => sharedRel(s))`, `for (const [name,
- * file] of TABLES) … shared(file)`. Their literals are relative to _shared.
+ * file] of TABLES) … shared(file)`. Their literals are relative to common.
  * @returns {{from: number, to: number}[]} The offsets each array literal spans.
  */
 const sharedLists = remember((text) => {
@@ -1197,11 +1197,11 @@ const loadedAliases = remember((text) => {
 // The shared Lua root switch
 // ──────────────────────────────────────────────────────────────────────────────
 
-// Today the shared Lua root is _shared/lua; in the target it is _shared itself.
-// The step that empties _shared/lua turns every resolver into one of _shared in
+// Today the shared Lua root is common/lua; in the target it is common itself.
+// The step that empties common/lua turns every resolver into one of common in
 // the same commit (docs/design/structure-plan.md, Lua module names), so there
 // is never a period with two shared roots.
-const SHARED_LUA_ROOT = '_shared/lua/';
+const SHARED_LUA_ROOT = 'common/lua/';
 
 // An expression naming the shared root: shared, SHARED, shared_root,
 // logger_shared_root, Paths.shared_root() …
@@ -1212,22 +1212,22 @@ const SHARED_IDENT = String.raw`((?:[A-Za-z_]\w*\.)*[A-Za-z_]*[Ss][Hh][Aa][Rr][E
  * move are rewritten first, as ordinary path tokens; these catch what is left:
  * the root spelled as a folder (LUA_PATH patterns, install layouts, fixture
  * trees), the shared test modules' folder, and the root built by a join onto
- * an expression that names _shared.
+ * an expression that names common.
  */
 const SHARED_ROOT_REWRITES = [
 	// The shared test modules' folder: its files are rewritten one by one
 	// above, so what is left names the folder as a whole (an exclusion, a
 	// prune, a test-double root), which is now the shared test tree.
-	[/(?<![A-Za-z0-9_.-])_shared([\\/])lua\1test(?![A-Za-z0-9_.-])/g, '_shared$1tests'],
-	[/(?<![A-Za-z0-9_.-])_shared([\\/])lua(?![A-Za-z0-9_.-])/g, '_shared'],
+	[/(?<![A-Za-z0-9_.-])common([\\/])lua\1test(?![A-Za-z0-9_.-])/g, 'common$1tests'],
+	[/(?<![A-Za-z0-9_.-])common([\\/])lua(?![A-Za-z0-9_.-])/g, 'common'],
 	// shared_root .. "/lua": the whole literal names the root.
 	[new RegExp(`${SHARED_IDENT}\\s*\\.\\.\\s*(["'])\\/?lua\\2`, 'g'), '$1'],
 	// shared .. "/lua/?.lua;" and SHARED .. "lua/?.lua;".
 	[new RegExp(`${SHARED_IDENT}(\\s*\\.\\.\\s*)(["'])(\\/?)lua\\/`, 'g'), '$1$2$3$4'],
-	// '_shared' .. sep .. 'lua': the root joined with a separator variable.
+	// 'common' .. sep .. 'lua': the root joined with a separator variable.
 	[
-		/(["'])_shared\1(\s*\.\.\s*[A-Za-z_]\w*\s*\.\.\s*)(["'])lua\3/g,
-		(_, quote) => `${quote}${'_shared'}${quote}`
+		/(["'])common\1(\s*\.\.\s*[A-Za-z_]\w*\s*\.\.\s*)(["'])lua\3/g,
+		(_, quote) => `${quote}${'common'}${quote}`
 	],
 	// A template: `${shared}/lua/?.lua;`.
 	[new RegExp(`(\\$\\{\\s*${SHARED_IDENT}\\s*\\})\\/lua(?=[/'"\`;])`, 'g'), '$1'],
@@ -1239,7 +1239,7 @@ const SHARED_ROOT_REWRITES = [
 	[new RegExp(`${SHARED_IDENT}\\s*\\+\\s*(["'])\\/?lua\\2`, 'g'), '$1'],
 	// Python: shared / "lua".
 	[new RegExp(`${SHARED_IDENT}\\s*\\/\\s*(["'])lua\\2`, 'g'), '$1'],
-	// shared('lua', modulePath) in a tool: the module path is now _shared-relative.
+	// shared('lua', modulePath) in a tool: the module path is now common-relative.
 	[/\bshared\(\s*(['"])lua\1\s*,\s*/g, 'shared('],
 	// arg[1] .. "/lua/?.lua;": a LUA_PATH fragment only the shared Lua root has.
 	[/(["'])\/lua\/\?(\.lua|\/init\.lua)/g, '$1/?$2'],
@@ -1278,7 +1278,7 @@ function emptiesFolder(map, folder) {
  * the switch.
  * @param {Map<string, string|null>} map Tree-relative old path to target.
  */
-const switchesSharedRoot = (map) => emptiesFolder(map, '_shared/lua');
+const switchesSharedRoot = (map) => emptiesFolder(map, 'common/lua');
 
 /**
  * Classifies one module a runtime edit expects.
@@ -1437,16 +1437,16 @@ function resolveJoinedPath(j, byRepoPath, byRepoDir, successors, env = new Map()
 			byRepoDir,
 			successors
 		);
-	// resolve(SHARED_ROOT, 'modules/llm'): a base the file imports, named for _shared.
+	// resolve(SHARED_ROOT, 'modules/llm'): a base the file imports, named for common.
 	if (baseName && /^\w*shared\w*$/i.test(baseName))
-		return joinOnBase(j, `${PREFIX}_shared`, joined, byRepoPath, byRepoDir, successors);
+		return joinOnBase(j, `${PREFIX}common`, joined, byRepoPath, byRepoDir, successors);
 	if (j.parts.length < 2 && !(j.more && /shared/i.test(j.callee))) return null;
 	const bases = [];
 	if (joined.startsWith(PREFIX)) bases.push('');
 	if (Census.TREES.some((t) => joined.startsWith(`${t}/`))) bases.push(PREFIX);
 	// shared('modules', 'llm', 'x.json') or path.join(SHARED, 'data', …): a
-	// helper or a base rooted at _shared.
-	if (/shared/i.test(j.callee) || /shared/i.test(j.before)) bases.push(`${PREFIX}_shared/`);
+	// helper or a base rooted at common.
+	if (/shared/i.test(j.callee) || /shared/i.test(j.before)) bases.push(`${PREFIX}common/`);
 	for (const base of bases) {
 		const oldRepo = base + joined;
 		if (!EXISTING.has(oldRepo)) {
@@ -1524,8 +1524,8 @@ function referenceContext(map) {
 	// is quadratic on a long run (a generated 400 KB table took minutes).
 	const pathToken = /(?<![A-Za-z0-9_.%\\/-])[A-Za-z0-9_.%\\/-]*[A-Za-z0-9_-]\.[A-Za-z0-9]+/g;
 	// A folder spelled with at least one separator, quoted or not.
-	// Never the folder part of a longer path: _shared/data in
-	// _shared/data/identifiers.py is the file's, not a folder reference.
+	// Never the folder part of a longer path: common/data in
+	// common/data/identifiers.py is the file's, not a folder reference.
 	const dirToken =
 		/(?<![A-Za-z0-9_.%\\-])[A-Za-z0-9_.%\\-]*[\\/][A-Za-z0-9_.%\\/-]*[A-Za-z0-9_]\/?(?![A-Za-z0-9_.]|[\\/](?:[A-Za-z0-9_%-]|\.[A-Za-z0-9_]))/g;
 	const luaToken = /["']([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)["']/g;
@@ -1675,7 +1675,7 @@ function scanFile(file, text, ctx) {
 	const moduleOf = (name, drivers) => {
 		const own = drivers.map((d) => byLuaName.get(`${d}|${name}`)).filter(Boolean);
 		const agreed = new Set(own.map((h) => h[2])).size === 1 ? own[0] : null;
-		const hit = byLuaName.get(`_shared|${name}`) || agreed;
+		const hit = byLuaName.get(`common|${name}`) || agreed;
 		return hit?.[2] ? { name: hit[2], from: { oldRepo: PREFIX + hit[0] } } : null;
 	};
 	// The climbs from the file's new place to the folder `climbs` above it today;
@@ -1694,7 +1694,7 @@ function scanFile(file, text, ctx) {
 		// regex-path rules' to respell, escapes kept; a plain path or folder
 		// rule would write it back unescaped.
 		// A Windows source (AutoHotkey, PowerShell) separates with backslashes:
-		// \..\..\_shared climbs, it escapes nothing.
+		// \..\..\common climbs, it escapes nothing.
 		if (
 			['path', 'dir', 'dir-successor', 'dir-kept'].includes(kind) &&
 			!/\.(ahk|ps1|psm1|bat|cmd)$/.test(file) &&
@@ -1705,7 +1705,7 @@ function scanFile(file, text, ctx) {
 		rows.push({ file, category, kind, old: oldToken, new: newToken, resolution });
 	};
 	if (rootSwitch && hasSharedRoot(text))
-		add('shared-root', '_shared/lua', '_shared', { oldRepo: `${PREFIX}_shared/lua` });
+		add('shared-root', 'common/lua', 'common', { oldRepo: `${PREFIX}common/lua` });
 	// { "adapters", "infra", "modules" } or (adapters|platform|infra): a list of
 	// sibling folders naming one a file of the step leaves names the folder
 	// it moves into too (folderGains).
@@ -1718,7 +1718,7 @@ function scanFile(file, text, ctx) {
 			treeGains.filter(
 				(g) =>
 					(!inTree ||
-						inTree === '_shared' ||
+						inTree === 'common' ||
 						g.parent === inTree ||
 						g.parent.startsWith(`${inTree}/`)) &&
 					names.includes(g.from) &&
@@ -1803,7 +1803,7 @@ function scanFile(file, text, ctx) {
 			)
 		);
 		if (hit) add('path', m[0], hit.newRepo === PREFIX ? '(retired)' : hit.newRepo, hit);
-		// base .. "/modules/llm/defaults.json" read as _shared: the same file's
+		// base .. "/modules/llm/defaults.json" read as common: the same file's
 		// base .. "/modules/llm" names that shared folder too, not the driver's.
 		if (hit && hit.form === 'shared' && inTree)
 			for (
@@ -1820,7 +1820,7 @@ function scanFile(file, text, ctx) {
 	)) {
 		const hit = resolvePathToken(m[3], file, inTree, byRepoDir, true);
 		if (!hit || hit.form !== 'shared' || hit.newRepo === SPLIT) continue;
-		const rel = hit.newRepo.slice(`${PREFIX}_shared/`.length);
+		const rel = hit.newRepo.slice(`${PREFIX}common/`.length);
 		add('shared-prefix', m[0], `${m[1]}${m[2]}${rel}/`, hit);
 	}
 	// src.includes('tap_hold/one_shot_shift.json'): a test checks that a source
@@ -1874,7 +1874,7 @@ function scanFile(file, text, ctx) {
 			if (rel) add('path-regex', m[0], escapeRegExp(rel), from(old));
 		}
 	// SPEC_ONLY = { 'modules/tooltip/tint.js': … } in a tool: a bare path that
-	// names a file under _shared and nothing else follows that file.
+	// names a file under common and nothing else follows that file.
 	// A captured source (a .txt snapshot of a predecessor) keeps what it held.
 	// copy_tree "${SHARED_SRC}/" … --exclude modules/features/behaviors.json:
 	// the same bare path, unquoted, as a shell exclusion.
@@ -1889,10 +1889,10 @@ function scanFile(file, text, ctx) {
 			: [])
 	];
 	for (const m of barePaths) {
-		const shared = `${PREFIX}_shared/${m[2]}`;
+		const shared = `${PREFIX}common/${m[2]}`;
 		if (m[2].startsWith('static/') || EXISTING.has(m[2])) continue;
 		if (Census.DRIVERS.some((d) => EXISTING.has(`${PREFIX}${d}/${m[2]}`))) continue;
-		const rel = newBelow(`${PREFIX}_shared`, shared);
+		const rel = newBelow(`${PREFIX}common`, shared);
 		if (rel) add('source-check', m[0], `${m[1]}${rel}${m.unquoted ? '' : m[1]}`, from(shared));
 	}
 	// Paths.shared("data") with the file name joined on later: a whole shared
@@ -1909,7 +1909,7 @@ function scanFile(file, text, ctx) {
 			if (!isProse(file, text, code, m.index)) add('dir-split', m[0], '(split)', hit);
 			continue;
 		}
-		const rel = hit.newRepo.slice(`${PREFIX}_shared/`.length);
+		const rel = hit.newRepo.slice(`${PREFIX}common/`.length);
 		add('shared-prefix', m[0], `${m[1]}${m[2]}${rel}${m[2]}`, hit);
 	}
 	if (selfTarget && file.endsWith('.lua')) {
@@ -1970,7 +1970,7 @@ function scanFile(file, text, ctx) {
 		// A folder scan's arguments are the rule above's.
 		if (dirScans.some((scan) => within(m.index, scan))) continue;
 		// ${DRIVER_REL}/modules/llm: a base named for a driver keeps the folder
-		// the driver's own, whatever the file reads from _shared elsewhere.
+		// the driver's own, whatever the file reads from common elsewhere.
 		const foreign = foreignBaseBefore(text, m.index);
 		const explicit =
 			isSharedArgument(text, m.index) ||
@@ -1978,7 +1978,7 @@ function scanFile(file, text, ctx) {
 		const hit = stays(raw, resolvePathToken(raw, file, inTree, byRepoDir, explicit));
 		if (!hit) continue;
 		// parent .. "/python" in live code: one folder name read against the
-		// file's tree or _shared by guess alone is no reference to either.
+		// file's tree or common by guess alone is no reference to either.
 		if (!explicit && /^[\\/]?[^\\/]+$/.test(raw) && !isProse(file, text, code, m.index)) continue;
 		if (hit.newRepo !== SPLIT) {
 			add('dir', raw, hit.newRepo, hit);
@@ -2088,7 +2088,7 @@ function scanFile(file, text, ctx) {
 			add('lua-concat', m[0], m[0].replace(quoted(m[2]), quoted(lead + hit.rel + trail)), hit);
 		}
 	}
-	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\_shared' and
+	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\common' and
 	// then Join-Path $shared 'modules\control\x.json': a PowerShell path joined
 	// onto a base the script anchors on itself follows its file, spelled from
 	// the same base.
@@ -2102,7 +2102,7 @@ function scanFile(file, text, ctx) {
 				path.posix.normalize(`${path.posix.dirname(file)}/${m[2].replace(/\\/g, '/')}`)
 			);
 		// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia',
-		// '_shared'), then [IO.Path]::Combine($SharedRoot, 'data', 'x.json'): the
+		// 'common'), then [IO.Path]::Combine($SharedRoot, 'data', 'x.json'): the
 		// same base and joined path, in pieces ($RepoRoot names the checkout).
 		const pieces = (list) => [...list.matchAll(/'([\w.-]+)'/g)].map((x) => x[1]);
 		for (const m of text.matchAll(
@@ -2180,9 +2180,9 @@ function scanFile(file, text, ctx) {
 			const respelled = `Path(__file__)${m[1]}${m[2] ? '.parent'.repeat(k + 1) : `.parents[${k}]`}`;
 			if (respelled !== m[0]) add('lua-module-quoted', m[0], respelled, from(file));
 		}
-	// ROOT / "static" / "ergopti_plus" / "_shared" / "data" / "x.sql": a Python
+	// ROOT / "static" / "ergopti_plus" / "common" / "data" / "x.sql": a Python
 	// path joined with the / operator, read from the tree it passes through;
-	// os.path.join(root, "_shared", "data", "locales") the same with commas.
+	// os.path.join(root, "common", "data", "locales") the same with commas.
 	// A script with a Python shebang and no extension is Python too.
 	if (isPython)
 		for (const m of text.matchAll(/\s*([/,])\s*(["'])[\w.?-]+\2(?:\s*\1\s*(["'])[\w.?-]+\3)*/g)) {
@@ -2196,9 +2196,9 @@ function scanFile(file, text, ctx) {
 					add('dir-split', m[0].trim(), '(split)', { oldRepo: old });
 				continue;
 			}
-			// What the old shared root holds no more, or never held, is now in _shared.
+			// What the old shared root holds no more, or never held, is now in common.
 			if (!target && rootSwitch && old.startsWith(`${PREFIX}${SHARED_LUA_ROOT}`))
-				target = old = PREFIX + ['_shared', ...named.slice(2)].join('/');
+				target = old = PREFIX + ['common', ...named.slice(2)].join('/');
 			if (!target) continue;
 			const quote = m[0].match(/["']/)[0];
 			const fresh = [...pieces.slice(0, at), ...target.slice(PREFIX.length).split('/')];
@@ -2337,7 +2337,7 @@ function scanFile(file, text, ctx) {
 				newRepo: `${PREFIX}${target}`
 			});
 		}
-	// "im)^#Include\s+\.\./_shared/modules/x\.ahk\s*$" in an AutoHotkey meta
+	// "im)^#Include\s+\.\./common/modules/x\.ahk\s*$" in an AutoHotkey meta
 	// test: a regular expression over an #Include the driver's entry spells
 	// from its own root. It follows the file, escaped the same way.
 	if (file.endsWith('.ahk') && Census.DRIVERS.includes(inTree))
@@ -2363,18 +2363,18 @@ function scanFile(file, text, ctx) {
 	// _SharedDir (or the driver's own folder), checked with a regular expression.
 	if (/^tools\/.*\.(c?js|mjs)$/.test(file))
 		for (const m of text.matchAll(
-			/(?<![\w\\]|\\\.\\\.)(_shared|windows)?(?:\\\\[\w-]+)+(?:\\\.[A-Za-z0-9]+)(?![\w\\])/g
+			/(?<![\w\\]|\\\.\\\.)(common|windows)?(?:\\\\[\w-]+)+(?:\\\.[A-Za-z0-9]+)(?![\w\\])/g
 		)) {
 			// After a climb (%A_LineFile%\\\.\.\\adapters\\x\.ahk) the path is relative
 			// to the including file, not to a root; when both move together, as S12
 			// moved them, it holds as written.
-			// _shared\\data\\x\.json or windows\\infra\\x\.ahk: the root named
+			// common\\data\\x\.json or windows\\infra\\x\.ahk: the root named
 			// first, without a separator.
 			const plain = m[0]
 				.slice(m[1] ? m[1].length : 0)
 				.replace(/\\\\/g, '/')
 				.replace(/\\\./g, '.');
-			const base = (m[1] ? [`${PREFIX}${m[1]}`] : [`${PREFIX}_shared`, `${PREFIX}windows`]).find(
+			const base = (m[1] ? [`${PREFIX}${m[1]}`] : [`${PREFIX}common`, `${PREFIX}windows`]).find(
 				(b) => EXISTING.has(b + plain)
 			);
 			const rel = newBelow(base, base + plain);
@@ -2382,7 +2382,7 @@ function scanFile(file, text, ctx) {
 			const spelled = rel.split('/').map(escapeRegExp).join('\\\\');
 			add('path-regex', m[0], `${m[1] || ''}\\\\${spelled}`, from(base + plain));
 		}
-	// /_shared\/data\/identifiers\.(py|sh)/: a regex path with an extension
+	// /common\/data\/identifiers\.(py|sh)/: a regex path with an extension
 	// alternation, respelled when every alternative moves to the same folder.
 	if (/\.(c?js|mjs)$/.test(file))
 		for (const m of text.matchAll(
@@ -2427,7 +2427,7 @@ function scanFile(file, text, ctx) {
 		for (const [token, drivers] of sections) {
 			const name = token.replace(/\\\./g, '.');
 			const hits = [...drivers].map(
-				(d) => byLuaName.get(`${d}|${name}`) || byLuaName.get(`_shared|${name}`)
+				(d) => byLuaName.get(`${d}|${name}`) || byLuaName.get(`common|${name}`)
 			);
 			const hit = hits[0];
 			if (!hit?.[2] || hit[2] === name) continue;
@@ -2435,7 +2435,7 @@ function scanFile(file, text, ctx) {
 			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}
 	}
-	// A path in a regular expression: /apps\/ergoptia\/_shared\/x\.json/.
+	// A path in a regular expression: /apps\/ergoptia\/common\/x\.json/.
 	if (/\.(c?js|mjs)$/.test(file))
 		for (const found of text.matchAll(/(?<![\w-])[\w-]+(?:\\\/[\w-]+)+(?:\\\.[A-Za-z0-9]+)?/g)) {
 			// \$REPO_ROOT\/apps\/ergoptia\/…: the path starts at the tree,
@@ -2445,7 +2445,7 @@ function scanFile(file, text, ctx) {
 			const plain = m[0].replace(/\\\//g, '/').replace(/\\\./g, '.');
 			const isFile = /\.[A-Za-z0-9]+$/.test(plain);
 			// A tool's regex of a bare relative path (shared\("modules\/llm\/x\.json"\))
-			// names it under _shared, where the drivers' resolvers read it.
+			// names it under common, where the drivers' resolvers read it.
 			const hit = resolvePathToken(
 				plain,
 				file,
@@ -2464,7 +2464,7 @@ function scanFile(file, text, ctx) {
 				hit.form === 'repo'
 					? hit.newRepo
 					: hit.form === 'shared'
-						? path.posix.relative(`${PREFIX}_shared`, hit.newRepo)
+						? path.posix.relative(`${PREFIX}common`, hit.newRepo)
 						: hit.newRepo.slice(PREFIX.length);
 			add('path-regex', m[0], escapeRegExpLiteral(spelled), hit);
 		}
@@ -2527,12 +2527,12 @@ function scanFile(file, text, ctx) {
 			if (rendered === j.text) continue;
 			add('join', j.prefix + j.text, j.prefix + rendered, { oldRepo, newRepo });
 		}
-	// "ergopti_plus/_shared/modules/llm/validate_*.py": a glob whose last segment
+	// "ergopti_plus/common/modules/llm/validate_*.py": a glob whose last segment
 	// holds the wildcard; its folder follows a folder that moves whole.
 	for (const m of text.matchAll(/(["'])([\w.%\/-]+\/[\w.%-]+)\/([^\/"'\s*]*[*?][^\/"'\s]*)\1/g)) {
 		const hit = resolvePathToken(m[2], file, inTree, byRepoDir);
 		if (!hit || hit.newRepo === SPLIT) continue;
-		// Never widened to a whole tree (_shared/lua/** is the root switch's).
+		// Never widened to a whole tree (common/lua/** is the root switch's).
 		if (Census.TREES.some((t) => hit.newRepo === `${PREFIX}${t}`)) continue;
 		const respelled =
 			hit.form === 'repo'
@@ -2552,10 +2552,10 @@ function scanFile(file, text, ctx) {
 			if (!loop || !new RegExp(`require\\s*[,(]\\s*['"]\\$\\{${loop[1]}\\}['"]`).test(text))
 				continue;
 			const next = m[0].replace(/"([A-Za-z_][\w.]*)"/g, (whole, name) => {
-				const hit = byLuaName.get(`_shared|${name}`);
+				const hit = byLuaName.get(`common|${name}`);
 				return hit && hit[2] ? `"${hit[2]}"` : whole;
 			});
-			if (next !== m[0]) add('lua-module-list', m[0], next, { oldRepo: `${PREFIX}_shared` });
+			if (next !== m[0]) add('lua-module-list', m[0], next, { oldRepo: `${PREFIX}common` });
 		}
 	// A scan scope over a folder the plan scatters (edits.cjs FOLDER_EDITS):
 	// the step that empties the folder rewrites it as listed, and a listed
@@ -2594,10 +2594,10 @@ function scanFile(file, text, ctx) {
 	// A Lua file outside the trees (a tool's fixture) loads the modules of the
 	// drivers it names, shared ones first.
 	const luaRoots = Census.DRIVERS.includes(inTree)
-		? [inTree, '_shared']
-		: inTree === '_shared'
-			? ['_shared', 'macos', 'linux']
-			: ['_shared', ...namedDrivers];
+		? [inTree, 'common']
+		: inTree === 'common'
+			? ['common', 'macos', 'linux']
+			: ['common', ...namedDrivers];
 	if (file.endsWith('.lua') && /\bpackage\.loaded\b/.test(text)) {
 		// A module-name prefix as a Lua pattern, name:match("^modules%.llm%."):
 		// a sweep of package.loaded over every module it covers. A step that
@@ -2693,7 +2693,7 @@ function scanFile(file, text, ctx) {
 			const found = site.names
 				.map((n) => [
 					n,
-					[inTree, '_shared'].map((r) => byLuaName.get(`${r}|${m[1]}${n}`)).find(Boolean)
+					[inTree, 'common'].map((r) => byLuaName.get(`${r}|${m[1]}${n}`)).find(Boolean)
 				])
 				.filter(([, hit]) => hit);
 			const news = found.map(([n, hit]) => [n, hit[2]]);
@@ -2892,7 +2892,7 @@ function scanFile(file, text, ctx) {
 				)
 			)
 				continue;
-			const hit = byLuaName.get(`_shared|${m[2]}`);
+			const hit = byLuaName.get(`common|${m[2]}`);
 			if (hit && hit[2])
 				add('lua-module-quoted', m[0], `\\${m[1]}${hit[2]}\\${m[1]}`, { oldRepo: PREFIX + hit[0] });
 		}
@@ -2927,7 +2927,7 @@ function scanFile(file, text, ctx) {
 	// ('menu.personal_files.build'): its module part follows the module.
 	if (Edits.MODULE_MEMBER_FILES.some((e) => e.file === file))
 		for (const m of text.matchAll(/'([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)\.([A-Za-z_]\w*)'/g)) {
-			const hit = byLuaName.get(`_shared|${m[1]}`);
+			const hit = byLuaName.get(`common|${m[1]}`);
 			if (hit && hit[2])
 				add('lua-module-member', m[0], `'${hit[2]}.${m[2]}'`, { oldRepo: PREFIX + hit[0] });
 		}
@@ -3100,7 +3100,7 @@ function resolveOnBase(base, joined, byRepoPath, byRepoDir, successors) {
 	if (newBase === null || newFull === null || newFull === PREFIX)
 		return { kind: 'join-split', rel: '(split)', oldRepo: full, newRepo: null };
 	// Relative to the base's new place, climbing out of it when the original
-	// climbed too (path.join(WIN, '..', '_shared', …)).
+	// climbed too (path.join(WIN, '..', 'common', …)).
 	const rel = path.posix.relative(newBase, newFull) || '.';
 	return { kind: 'join', rel, oldRepo: full, newRepo: newFull };
 }
@@ -3116,7 +3116,7 @@ function joinOnBase(j, base, joined, byRepoPath, byRepoDir, successors) {
 
 /**
  * The folder constants a Lua file defines, evaluated to repository paths:
- * `local root = helpers.driver_root() .. "/../_shared/data/"`. A later
+ * `local root = helpers.driver_root() .. "/../common/data/"`. A later
  * `root .. "locale_order.json"` is then respelled from the new place of root.
  * @returns {Map<string, string>}
  */
@@ -3126,7 +3126,7 @@ function luaConstants(text, file, inTree) {
 	const driverRoot = Census.DRIVERS.includes(inTree) ? `${PREFIX}${inTree}` : null;
 	const term = (t) => {
 		if (/^(?:[\w.]+\.)?driver_root\(\)$/.test(t)) return driverRoot;
-		if (/^(?:[\w.]+\.)?shared_root\(\)$/.test(t)) return `${PREFIX}_shared`;
+		if (/^(?:[\w.]+\.)?shared_root\(\)$/.test(t)) return `${PREFIX}common`;
 		const lit = t.match(/^(["'])([^"'\n]*)\1$/);
 		if (lit) return { piece: lit[2] };
 		return env.get(t);
@@ -3150,7 +3150,7 @@ function luaConstants(text, file, inTree) {
 /**
  * The path constants a JavaScript file defines, evaluated to repository
  * paths ('' is the repository root): `ROOT = path.resolve(__dirname, '..', '..')`,
- * `SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared')`,
+ * `SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common')`,
  * `DATA = path.join(SHARED, 'data')`, `` X = `${SHARED}/data` ``.
  * @returns {Map<string, string>}
  */
@@ -3192,7 +3192,7 @@ function jsConstants(text, file) {
 			}
 			return acc === null ? null : norm(acc);
 		}
-		// shared('tests', 'corpus', 'x'): the tools' resolver of _shared paths.
+		// shared('tests', 'corpus', 'x'): the tools' resolver of common paths.
 		const sharedCall = expr.match(/^[\w$.]*\bshared\(([^()]*)\)$/);
 		if (sharedCall) {
 			const pieces = sharedCall[1]
@@ -3201,7 +3201,7 @@ function jsConstants(text, file) {
 				.filter(Boolean)
 				.map((x) => (x.match(/^(['"])([^'"]*)\1$/) || [])[2]);
 			if (pieces.every((x) => x !== undefined))
-				return norm([`${PREFIX}_shared`, ...pieces].join('/'));
+				return norm([`${PREFIX}common`, ...pieces].join('/'));
 		}
 		// path.dirname(X): the folder holding a known path.
 		const dirnameCall = expr.match(/^path\.dirname\(\s*([A-Za-z_$][\w$]*)\s*\)$/);
@@ -3285,7 +3285,7 @@ function references(map) {
 }
 
 /**
- * Lua module names that a driver and _shared/lua would both answer once the
+ * Lua module names that a driver and common/lua would both answer once the
  * paths in `paths` exist. Both roots are on package.path, so the first one
  * wins silently; today these are driver shims re-exporting a shared module
  * under its own name, which the mirror makes identical.
@@ -3296,7 +3296,7 @@ function luaCollisions(paths, target = true) {
 	const lib = (p) => !/\/tests?\//.test(p);
 	const shared = new Set(
 		paths
-			.filter((p) => p.startsWith('_shared/') && lib(p))
+			.filter((p) => p.startsWith('common/') && lib(p))
 			.map((p) => luaModuleName(p, target))
 			.filter(Boolean)
 	);
@@ -3408,7 +3408,7 @@ function violationList(census, tests) {
  * Lists the mismatched folders with the reason each one is, or is not, a
  * legitimate asymmetry.
  * @param {object} census A census of the tree.
- * @param {Set<string>} sharedLua The folders of _shared/lua, relative to it.
+ * @param {Set<string>} sharedLua The folders of common/lua, relative to it.
  */
 function mismatchList(census, sharedLua) {
 	const declared = (m) =>
@@ -3422,7 +3422,7 @@ function mismatchList(census, sharedLua) {
 			const note = declared(m)
 				? 'declared OS-specific'
 				: sharedLua.has(m.folder)
-					? `the Lua drivers share it from \`_shared/lua/${m.folder}/\``
+					? `the Lua drivers share it from \`common/lua/${m.folder}/\``
 					: 'code exists on these drivers only; the counterpart gains the folder with its first file';
 			return `- \`${m.folder}\` on ${m.on.join(' + ')} — ${note}`;
 		})
@@ -3432,8 +3432,8 @@ function mismatchList(census, sharedLua) {
 function sharedLuaFolders(files) {
 	const out = new Set();
 	for (const folder of Census.folderTable(files).keys()) {
-		const key = Census.counterpartKey('_shared', folder.slice('_shared/'.length));
-		if (folder.startsWith('_shared/') && key) out.add(key);
+		const key = Census.counterpartKey('common', folder.slice('common/'.length));
+		if (folder.startsWith('common/') && key) out.add(key);
 	}
 	return out;
 }

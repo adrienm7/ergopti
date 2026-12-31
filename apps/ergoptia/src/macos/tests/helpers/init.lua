@@ -152,7 +152,7 @@ function M.is_driver_module(name)
 	local head = name:match("^([%w_]+)%.")
 	if not head or not _production_heads[head] then return false end
 	local file = package.searchpath(name, package.path)
-	return not (file and file:gsub("\\", "/"):find("/_shared/", 1, true))
+	return not (file and file:gsub("\\", "/"):find("/common/", 1, true))
 end
 
 --- Returns the path to the tests/fixtures directory.
@@ -190,17 +190,17 @@ function M.temp_dir()
 end
 
 -- THE single source of truth for the shared-tree location in tests: a path
--- relative to the macOS driver root. _shared/ is a sibling of macos/ (both live
+-- relative to the macOS driver root. common/ is a sibling of macos/ (both live
 -- under ergopti_plus/), so it sits one level up. A future rename of the
--- _shared/ tree only needs editing this one constant.
-local SHARED_REL = "../_shared"
+-- common/ tree only needs editing this one constant.
+local SHARED_REL = "../common"
 
---- Resolves a path inside the _shared/ tree, relative to the driver root.
+--- Resolves a path inside the common/ tree, relative to the driver root.
 --- Mirrors the production Paths.shared contract (nil/"" -> the shared root dir).
 --- Every test that needs a shared resource MUST go through this helper rather
---- than hand-rolling ``driver_root() .. "../_shared/..."`` so the folder name
+--- than hand-rolling ``driver_root() .. "../common/..."`` so the folder name
 --- lives in exactly one place.
---- @param rel string|nil Path relative to _shared/, e.g. ``"llm/models.json"``.
+--- @param rel string|nil Path relative to common/, e.g. ``"llm/models.json"``.
 --- @return string Absolute path.
 function M.shared(rel)
 	local root = M.driver_root() .. SHARED_REL
@@ -605,7 +605,7 @@ function M.load_with_stubs(module_name, hs_overrides)
 	}
 
 	-- Stub lib.paths so that any module (e.g. llm/api_remote, profiles resolution)
-	-- can find _shared/ai/data/api_providers.json and profiles.json during headless
+	-- can find common/ai/data/api_providers.json and profiles.json during headless
 	-- tests. Without this, io.open fails or returns nil path, causing "not found"
 	-- errors in tests that load api_remote or exercise catalogue-dependent code.
 	loaded["core.fs.engine.paths"] = {
@@ -877,7 +877,7 @@ end
 --- deep_equal is used by assert_eq and is also available to test files.
 local deep_equal = fmt.deep_equal
 
--- The seven assertions come from _shared/tests/lua/assertions.lua. Both drivers
+-- The seven assertions come from common/tests/lua/assertions.lua. Both drivers
 -- carried their own copy: six of the seven bodies were byte-identical once
 -- whitespace was normalised, and the seventh differed by a single COMMENT line.
 -- Two copies of an assertion library is two places for a fix to land in one of,

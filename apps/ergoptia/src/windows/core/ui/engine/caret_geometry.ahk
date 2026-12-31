@@ -3,14 +3,14 @@
 ; ==============================================================================
 ; MODULE: Caret Geometry
 ; DESCRIPTION:
-; The Windows port of _shared/core/ui/data/tooltip/caret.js: one caret
+; The Windows port of common/core/ui/data/tooltip/caret.js: one caret
 ; rectangle out of what MSAA or UI Automation answered, its plausibility, and
 ; the per-process order in which the tooltip asks its caret sources.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: no Win32 or COM call, so the disposable UIA worker and the resident
 ;    driver share it, and tests/meta/corpus/test_corpus_tooltip_caret.ahk
-;    replays _shared/tests/corpus/tooltip/caret_vectors.json against it.
+;    replays common/tests/corpus/tooltip/caret_vectors.json against it.
 ; 2. A collapsed caret range has no width, and Chromium, Electron and Word
 ;    answer its bounding rectangles with nothing or a zero-height box. The
 ;    previous character's right edge, or the next one's left edge, stands in;

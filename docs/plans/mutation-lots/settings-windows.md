@@ -44,7 +44,7 @@ Seen and not fixed (files of other lots, or a decision to take):
 
 - `packages/features/gestures/src/windows/engine/config.ahk` raises « Touchpad restart reservation was lost before PID
   publication. » in the case fixed here for the wizard.
-- The shared Lua migration (`_shared/settings/engine/migration/migrate.lua`, macOS and Linux) drops the comment beside
+- The shared Lua migration (`common/settings/engine/migration/migrate.lua`, macOS and Linux) drops the comment beside
   `schema_version` when it stamps the file.
 - A quoted stamp key (`"schema_version" = 1`) is refused by the migration's validation although the code that stamps
   handles it. A test pins the refusal: to decide.

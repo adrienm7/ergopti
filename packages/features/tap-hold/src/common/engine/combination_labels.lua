@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/combination_labels.lua
+--- common/tap_hold/engine/combination_labels.lua
 
 --- ==============================================================================
 --- MODULE: Canonical Physical Combination Labels

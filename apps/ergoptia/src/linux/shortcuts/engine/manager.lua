@@ -303,7 +303,7 @@ function M.get_wrap_pair_list()
 end
 
 --- The left and right symbols a wrap_selection parameter names: a catalogue
---- symbol or a custom left|right pair (_shared/keyboard/engine).
+--- symbol or a custom left|right pair (common/keyboard/engine).
 --- @param value any The stored parameter.
 --- @return string|nil left
 --- @return string|nil right Both nil when the value names no pair.
@@ -329,7 +329,7 @@ function M.insert_text(text, publication)
 end
 
 --- The vocabulary of the send_text, send_key and send_shortcut parameters,
---- read once from _shared/shortcuts/data/actions/send_keys.json. A missing or
+--- read once from common/shortcuts/data/actions/send_keys.json. A missing or
 --- malformed file raises: every send_* binding would otherwise refuse its value
 --- with no explanation.
 --- @return table The decoded vocabulary.
@@ -348,7 +348,7 @@ function M.send_vocabulary()
 	return parsed
 end
 
---- Parses a send_* parameter (_shared/platform/input over the vocabulary).
+--- Parses a send_* parameter (common/platform/input over the vocabulary).
 --- @param kind string "text", "key" or "shortcut".
 --- @param value any The stored parameter.
 --- @return table|nil The parse, or nil when the value is invalid.

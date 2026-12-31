@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Versions Page One-Click Install Test
  * DESCRIPTION:
- * Runs the shared Versions page (_shared/ui/changelog/) against a recording DOM
+ * Runs the shared Versions page (common/ui/changelog/) against a recording DOM
  * with a fixture release list and checks the one-click install of a chosen
  * release and the restore of the configuration backup it made.
  *
@@ -48,7 +48,7 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const EN = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')

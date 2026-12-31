@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/local_server_menu.ahk
+﻿; common/ai/data/local_server_menu.ahk
 
 ; ==============================================================================
 ; MODULE: Shared Local Server Menu Rows

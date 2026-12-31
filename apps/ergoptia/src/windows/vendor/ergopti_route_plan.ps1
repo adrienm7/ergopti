@@ -16,8 +16,8 @@
 #    is refused, because its route is unknown and a guess may leak it.
 # 3. Refusals are a closed enum; neither a URL nor a relay address ever
 #    appears in a reason.
-# 4. The Lua (_shared/core/network/engine/route_plan.lua), Go and shell twins answer
-#    the same vectors (_shared/tests/corpus/network/route_plan_vectors.json),
+# 4. The Lua (common/core/network/engine/route_plan.lua), Go and shell twins answer
+#    the same vectors (common/tests/corpus/network/route_plan_vectors.json),
 #    replayed here by tools/test/test-windows-route-plan.cjs.
 # 5. Windows PowerShell 5.1 syntax only: the driver runs on the stock host.
 # 6. The owned daemon's PAC list is walked like a browser, as on Linux: a relay

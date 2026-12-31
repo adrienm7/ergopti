@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/inflate.lua
+--- common/dictionary/engine/words/data/inflate.lua
 
 --- ==============================================================================
 --- MODULE: Gzip Inflate (Shared)

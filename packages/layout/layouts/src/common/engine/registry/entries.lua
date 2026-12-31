@@ -1,4 +1,4 @@
---- _shared/layouts/engine/registry/entries.lua
+--- common/layouts/engine/registry/entries.lua
 
 --- ==============================================================================
 --- MODULE: Layout Registry Entries
@@ -212,7 +212,7 @@ function M.install(R, ctx)
 		return StudioStore.new({
 			settings = settings,
 			config_dir = config_dir(deps),
-			-- The root of _shared, where the built-in corpus tables are generated.
+			-- The root of common, where the built-in corpus tables are generated.
 			shared_dir = deps.shared_dir or (shared_root and shared_root .. "/"),
 			read_bounded = deps.read_bounded,
 			exists = deps.exists,

@@ -16,7 +16,7 @@
  *    span once; after session_timeout_ms the session ends, its duration from
  *    its first to its last input. Pointer input alone starts nothing.
  * 2. Pinned: the unit test replays the shared corpus
- *    _shared/tests/corpus/keystats/session_events_vectors.json, the file the
+ *    common/tests/corpus/keystats/session_events_vectors.json, the file the
  *    Lua, Windows and macOS suites replay.
  * 3. One clock, the caller's: every function takes `nowMs`.
  * ==============================================================================

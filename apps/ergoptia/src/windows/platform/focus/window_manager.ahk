@@ -4,7 +4,7 @@
 ; MODULE: WindowManager Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the WindowManager port contract defined in
-; apps/ergoptia/src/_shared/core/ports/WindowManager.spec.js. Wraps AHK v2's
+; apps/ergoptia/src/common/core/ports/WindowManager.spec.js. Wraps AHK v2's
 ; WinActivate, WinExist, WinKill, WinGetList, WinGetTitle, and related
 ; built-ins behind the six canonical functions so domain modules can manage
 ; application windows without coupling to AHK-specific windowing APIs.
@@ -380,7 +380,7 @@ WMPresentWindow(Window, Native := _WMForegroundNative) {
 }
 
 ; Port dispatch map (ADAPTER_WINDOW_MANAGER) — the single-source-of-truth contract
-; surface, verified against _shared/core/ports/contracts.json by
+; surface, verified against common/core/ports/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_WINDOW_MANAGER := Map(
     "activate", WMActivate,

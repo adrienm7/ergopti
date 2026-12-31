@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Runs the shared config migration contract with the Linux driver id under
 --- the Linux runner (LuaJIT in CI): the cross-driver corpus replayed through
---- _shared/settings/engine/migration/migrate.lua, byte preservation of every record no step
+--- common/settings/engine/migration/migrate.lua, byte preservation of every record no step
 --- touches, and the boot run's backup, publication and read-only refusal of a
 --- newer file. It also pins where the daemon runs the migration: at the top
 --- of main(), before the hotstring, gesture and shortcut readers.
@@ -55,8 +55,8 @@ helpers.describe("trusted normal-loader source spelling preserves constructor id
 	helpers.it("compares handwritten file-source spellings without changing case or inventing a cwd", function()
 		local identity = require("core.fs.engine.module_source_identity")
 		local vectors = {
-			{ "@/r/_shared/settings/engine/migration/migrate.lua", nil, "@/r/_shared/settings/engine/migration/migrate.lua" },
-			{ "@../_shared/settings/engine/migration/migrate.lua", "/r/linux", "@/r/_shared/settings/engine/migration/migrate.lua" },
+			{ "@/r/common/settings/engine/migration/migrate.lua", nil, "@/r/common/settings/engine/migration/migrate.lua" },
+			{ "@../common/settings/engine/migration/migrate.lua", "/r/linux", "@/r/common/settings/engine/migration/migrate.lua" },
 			{ "@./core/fs/adapters/file_system.lua", "/r/linux", "@/r/linux/core/fs/adapters/file_system.lua" },
 			{ "@/r//./native.lua", nil, "@/r/native.lua" },
 			{ "@../native.lua", "/r/driver", "@/r/native.lua" },
@@ -79,12 +79,12 @@ helpers.describe("trusted normal-loader source spelling preserves constructor id
 		local identity = require("core.fs.engine.module_source_identity")
 		local same, sibling, normalize = identity.same, identity.sibling, identity.normalize
 		local before = sibling("@./core/fs/adapters/file_system.lua", "linux/core/fs/adapters/file_system.lua",
-			"_shared/settings/engine/migration/migrate.lua", "/r/linux")
+			"common/settings/engine/migration/migrate.lua", "/r/linux")
 		local ok, detail = xpcall(function()
 			identity.normalize = function() error("withdrawn public normalizer must not run") end
-			helpers.assert_eq(before, "@/r/_shared/settings/engine/migration/migrate.lua")
+			helpers.assert_eq(before, "@/r/common/settings/engine/migration/migrate.lua")
 			helpers.assert_eq(sibling("@./core/fs/adapters/file_system.lua", "macos/core/fs/adapters/file_system.lua",
-				"_shared/settings/engine/migration/migrate.lua", "/r/linux"), nil)
+				"common/settings/engine/migration/migrate.lua", "/r/linux"), nil)
 			helpers.assert_eq(same("@./native.lua", "@/r/linux/native.lua", "/r/linux"), true)
 		end, debug.traceback)
 		identity.normalize = normalize
@@ -92,10 +92,10 @@ helpers.describe("trusted normal-loader source spelling preserves constructor id
 	end)
 
 	helpers.it("admits the native file adapter in the checkout and in every package layout", function()
-		-- Packages ship _shared inside the driver root; matching only the
+		-- Packages ship common inside the driver root; matching only the
 		-- checkout layout refused config.toml and killed the packaged daemon.
 		local inside = require("settings.engine.migration.migrate")._native_adapter_in_layout
-		local own_checkout = "@/repo/apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua"
+		local own_checkout = "@/repo/apps/ergoptia/src/common/settings/engine/migration/migrate.lua"
 		local own_package = "@/usr/lib/ergopti/_shared/settings/engine/migration/migrate.lua"
 		local own_appimage = "@/tmp/.mount_Ergo12/usr/lib/ergopti/_shared/settings/engine/migration/migrate.lua"
 		helpers.assert_eq(inside("@/repo/apps/ergoptia/src/linux/core/fs/adapters/file_system.lua", own_checkout, "linux"), true)
@@ -127,14 +127,14 @@ helpers.describe("trusted normal-loader source spelling preserves constructor id
 			local script = os.tmpname()
 			local source = [[
 local driver, mode = assert(arg[1]), assert(arg[2])
-local relative = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'
-local absolute = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. driver .. '/../_shared/?.lua;' .. driver .. '/../_shared/?/init.lua;'
-local canonical = driver:gsub('/linux$', '/_shared') .. '/?.lua;'
+local relative = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'
+local absolute = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. driver .. '/../common/?.lua;' .. driver .. '/../common/?/init.lua;'
+local canonical = driver:gsub('/linux$', '/common') .. '/?.lua;'
 package.path = mode == 'mixed_cached' and canonical .. absolute .. package.path or (mode == 'relative' and relative or absolute) .. package.path
 local engine = require('settings.engine.migration.migrate')
 if mode == 'mixed_cached' then package.path = relative .. package.path end
 local writer, files = require('core.text.engine.toml_codec.writer'), require('core.fs.adapters.file_system')
-local registry = assert(engine.load_registry(driver .. '/../_shared/settings/data/config_schema/migrations.toml'))
+local registry = assert(engine.load_registry(driver .. '/../common/settings/data/config_schema/migrations.toml'))
 local path = os.tmpname(); os.remove(path)
 local ok, detail = xpcall(function()
  local result = engine.boot({path=path,driver='linux',registry=registry,file_adapter=files})

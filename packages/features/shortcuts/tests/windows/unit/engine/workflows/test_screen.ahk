@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Workflow Screen Steps (Windows port)
 ; DESCRIPTION:
-; Replays the cases of _shared/tests/lua/workflows/workflow_screen_contract.lua,
+; Replays the cases of common/tests/lua/workflows/workflow_screen_contract.lua,
 ; which the macOS and Linux suites run against the shared screen.lua, against
 ; shortcuts/engine/workflows/screen.ahk over a recording vision adapter: an
 ; embedded image seen in the front window, wait_for polling at the registry

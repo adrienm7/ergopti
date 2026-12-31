@@ -31,18 +31,15 @@ const Apply = require('../audit/structure/apply-step.cjs');
 
 const FILE = 'apps/ergoptia/src/linux/tests/unit/test_probe.lua';
 const MAP = new Map([
-	['_shared/lua/test/assertions.lua', '_shared/tests/lua/assertions.lua'],
-	['_shared/lua/test/runner_home.lua', '_shared/tests/lua/core/runner_home.lua'],
-	['_shared/lua/json.lua', '_shared/core/text/engine/json.lua'],
-	['_shared/lua/crypto/init.lua', '_shared/core/crypto/engine/core.lua'],
-	['_shared/lua/logger/init.lua', '_shared/core/logger/engine/core.lua'],
-	['_shared/lua/keystats/session_events.lua', '_shared/metrics/engine/session_events.lua'],
-	['_shared/lua/keymap/terminators.lua', '_shared/layouts/engine/terminators.lua'],
-	['_shared/lua/unicode_case/init.lua', '_shared/core/text/engine/unicode_case/core.lua'],
-	[
-		'_shared/lua/llm/app_profile_overrides.lua',
-		'_shared/ai/engine/policy/app_profile_overrides.lua'
-	],
+	['common/lua/test/assertions.lua', 'common/tests/lua/assertions.lua'],
+	['common/lua/test/runner_home.lua', 'common/tests/lua/core/runner_home.lua'],
+	['common/lua/json.lua', 'common/core/text/engine/json.lua'],
+	['common/lua/crypto/init.lua', 'common/core/crypto/engine/core.lua'],
+	['common/lua/logger/init.lua', 'common/core/logger/engine/core.lua'],
+	['common/lua/keystats/session_events.lua', 'common/metrics/engine/session_events.lua'],
+	['common/lua/keymap/terminators.lua', 'common/layouts/engine/terminators.lua'],
+	['common/lua/unicode_case/init.lua', 'common/core/text/engine/unicode_case/core.lua'],
+	['common/lua/llm/app_profile_overrides.lua', 'common/ai/engine/policy/app_profile_overrides.lua'],
 	['linux/keyhub/init.lua', 'linux/hotstrings/engine/expander/init.lua'],
 	['linux/widgets/init.lua', 'linux/gestures/engine/core.lua'],
 	['linux/infra/monotonic.lua', 'linux/infra/monotonic.lua'],
@@ -57,12 +54,12 @@ function rewrite(text) {
 
 function run() {
 	assert.equal(
-		Plan.luaModuleName('_shared/tests/lua/core/runner_home.lua', true),
+		Plan.luaModuleName('common/tests/lua/core/runner_home.lua', true),
 		'tests.lua.core.runner_home'
 	);
-	assert.equal(Plan.luaModuleName('_shared/lua/test/runner_home.lua'), 'test.runner_home');
+	assert.equal(Plan.luaModuleName('common/lua/test/runner_home.lua'), 'test.runner_home');
 	assert.equal(
-		Plan.luaModuleName('_shared/tests/corpus/x.lua', true),
+		Plan.luaModuleName('common/tests/corpus/x.lua', true),
 		null,
 		'only tests/lua is a module root'
 	);

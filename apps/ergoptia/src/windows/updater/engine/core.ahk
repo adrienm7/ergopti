@@ -26,8 +26,8 @@ global UPDATER_INI_SECTION := "updater"
 
 ; Locale key of the About version row for each build kind, and of the text
 ; shown for a commit that cannot be determined (Updater_VersionRowLabel). The
-; AHK port of _shared/updater/engine/version_label.lua; both are pinned to
-; _shared/updater/data/version_label_vectors.json.
+; AHK port of common/updater/engine/version_label.lua; both are pinned to
+; common/updater/data/version_label_vectors.json.
 global UPDATER_VERSION_ROW_KEYS := Map(
 	"release", "menu.about.version_release",
 	"local",   "menu.about.version_local",
@@ -38,7 +38,7 @@ global UPDATER_UNKNOWN_COMMIT_KEY := "menu.about.commit_unknown"
 ; through the shared registry (_Updater_SelectChannelRelease). GitHub's
 ; /releases/latest ignores prereleases and answers 404 while no stable release
 ; exists, which callers reported as an unreachable network. Mirrors
-; update_check.releases_url in _shared/updater/data/defaults.json (pinned
+; update_check.releases_url in common/updater/data/defaults.json (pinned
 ; by tools/test/test-updater-constants-single-source.cjs).
 global UPDATER_RELEASES_API_URL_TEMPLATE := "https://" . Identifiers.Hosts.GITHUB_API . "/repos/{owner}/{repo}/releases?per_page=100"
 ; The public releases Atom feed, read when api.github.com gives no list: a
@@ -52,7 +52,7 @@ global UPDATER_RELEASES_FEED_URL_TEMPLATE := UPDATER_GITHUB_WEB_ROOT . "{owner}/
 global UPDATER_NO_CHANNEL_RELEASE := "[]"
 
 ; Background update-check interval. 0 means "never" (disabled). The default and
-; the presets are the shared ones (_shared/updater/data/defaults.json, read
+; the presets are the shared ones (common/updater/data/defaults.json, read
 ; through updater/engine/schedule.ahk); a saved value outside them snaps to
 ; the nearest preset. Honoured by ``Updater_StartBackgroundChecks``.
 global UPDATER_INI_INTERVAL_KEY    := ConfigLeaf.CHECK_INTERVAL_SECONDS
@@ -1567,7 +1567,7 @@ _Updater_NormalizeTag(Tag) {
 	return RegExReplace(Trim(Tag, " `t`r`n"), "^[vV]")
 }
 
-; Semver helpers — canonical algorithm in _shared/updater/data/version.js.
+; Semver helpers — canonical algorithm in common/updater/data/version.js.
 ; Parses "2.5.0-dev.3" into decimal strings { Maj, Min, Pat, PreParts } or 0 on failure.
 _Updater_ParseVersion(Tag) {
 	Norm := _Updater_NormalizeTag(Tag)
@@ -1625,7 +1625,7 @@ _Updater_CompareVersions(A, B) {
 		; Non-semver tag(s): refuse to order them. Fail closed (return 0 = "not
 		; newer") rather than guess lexicographically — "10" vs "9" and other
 		; ambiguous tags must never trigger or suppress an update by accident.
-		; Mirrors macOS updater/engine/init.lua + _shared/.../version.js; kept in
+		; Mirrors macOS updater/engine/init.lua + common/.../version.js; kept in
 		; lock-step by the version-compare parity gate (D-1)
 		return 0
 	}
@@ -1639,7 +1639,7 @@ _Updater_CompareVersions(A, B) {
 
 ; Returns true when Latest is strictly newer than Current (semver comparison).
 ; Handles pre-release tags (e.g. 2.5.0-dev.3 → 2.5.0-dev.4). Canonical
-; vectors live in _shared/updater/data/version.js:versionTestVectors().
+; vectors live in common/updater/data/version.js:versionTestVectors().
 _Updater_IsNewerVersion(Latest, Current) {
 	return _Updater_CompareVersions(Latest, Current) > 0
 }
@@ -2443,7 +2443,7 @@ _Updater_SpanSystemRefusal(Json, Span) {
 }
 
 ; The newest release of a channel that would be offered but for this PC's
-; system: the rule of select in _shared/updater/engine/check_result.lua.
+; system: the rule of select in common/updater/engine/check_result.lua.
 ; @param Index {Array} The list's index.
 ; @returns {Map|Integer} The refusal with its "tag", or 0.
 _Updater_WithheldRelease(Json, Index, Channel, FeedOnly) {
@@ -2564,8 +2564,8 @@ _Updater_NoChannelReleaseMessage(Channel) {
 ; Lists the releases of a GitHub releases Atom feed as the JSON array the update
 ; check reads: tag_name, published_at and, as its body, the minimum-system line
 ; its notes state; newest first as the feed orders them.
-; Port of feed_release_list in _shared/updater/engine/release_sources.lua, replaying
-; _shared/tests/corpus/updater/check_only_vectors.json: only an entry whose
+; Port of feed_release_list in common/updater/engine/release_sources.lua, replaying
+; common/tests/corpus/updater/check_only_vectors.json: only an entry whose
 ; alternate link is a release tag of this repository counts, and a tag outside
 ; [A-Za-z0-9._+-] is dropped.
 ; @param Body {String} The feed document.
