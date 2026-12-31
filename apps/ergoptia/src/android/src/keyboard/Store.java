@@ -240,7 +240,8 @@ final class Store {
 	static boolean has(Context c, String id) {
 		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
 		try {
-			return Packs.layout(c, id) != null;
+			Packs.layout(c, id);
+			return true;
 		} catch (IOException e) {
 			return false;
 		}
@@ -289,7 +290,9 @@ final class Store {
 
 	/** The layouts used last, the newest first; those offered at first follow until enough are used. */
 	static List<String> recent(Context c) {
-		return Arrays.asList(prefs(c).getString("last", Shared.Defaults.LAST).split(","));
+		List<String> r = new ArrayList<String>();
+		for (String id : prefs(c).getString("last", Shared.Defaults.LAST).split(",")) if (!id.isEmpty()) r.add(id);
+		return r;
 	}
 
 	/** The same, or none before the user chose one. */
@@ -424,28 +427,8 @@ final class Store {
 		} catch (IOException e) {
 			throw new IllegalStateException("hotstrings", e);
 		}
-		for (String s : mine(c).split("\n")) {
-			int i = s.indexOf('=');
-			if (
-				i > 0 &&
-				!s.substring(0, i).trim().isEmpty() &&
-				!s
-					.substring(i + 1)
-					.trim()
-					.isEmpty()
-			) {
-				String t = s.substring(0, i).trim();
-				h.add(
-					t,
-					s
-						.substring(i + 1)
-						.trim()
-						.replace("\\n", "\n"),
-					Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
-					50
-				);
-			}
-		}
+		for (String[] own : Mine.read(mine(c)))
+			h.add(own[0], own[1], Hotstrings.WORD | (own[0].endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
 		h.ready();
 		return h;
 	}

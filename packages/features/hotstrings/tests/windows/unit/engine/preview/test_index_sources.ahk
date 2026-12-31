@@ -181,3 +181,25 @@ _HIS_Live() {
 	}
 }
 Test("trigger sources: without an index given, the live one is filled (index-sources)", _HIS_Live)
+
+; A file of the program is read as it is: a text no reader can decode never fires.
+_HIS_Undecodable() {
+	Source := "[[s]]`n" . _HIR_Row("ab1", "x") . _HIR_Row("no1", "\uD800") . '"no2" = "\uD800"`n' . _HIR_Row("ab2", "y")
+	_HIR_With(Source, Body)
+	Body(Path) {
+		global _SharedDir
+		Saved := _SharedDir
+		SplitPath(Path, , &Folder)
+		_SharedDir := Folder
+		try {
+			for Kind in ["category", "pack"] {
+				Triggers := Map()
+				Count := Kind == "pack" ? _RegisterExtPackTriggers(Path, "pack", Map(), Triggers) : _RegisterCategoryTriggers("rolls", Map(), Triggers, Path)
+				AssertEqual(2, Count, Kind . ": the two readable entries")
+				AssertTrue(Triggers.Has("ab1") && Triggers.Has("ab2"), Kind)
+				AssertFalse(Triggers.Has("no1") || Triggers.Has("no2"), Kind . ": what never fires has no preview")
+			}
+		} finally _SharedDir := Saved
+	}
+}
+Test("trigger sources: an entry whose text cannot be decoded has no preview (index-sources)", _HIS_Undecodable)

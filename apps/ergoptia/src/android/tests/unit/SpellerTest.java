@@ -61,10 +61,23 @@ public class SpellerTest extends Bench {
 		return b.toString().trim();
 	}
 
+	/** The words of the language are damaged on the phone: nothing is underlined, rather than every word. */
 	@Test
-	public void aMistakeIsUnderlinedWithItsCorrection() {
+	public void damagedWordsUnderlineNothing() throws Exception {
+		java.nio.file.Files.write(
+			Languages.stored(RuntimeEnvironment.getApplication(), "fr").toPath(),
+			new byte[] { 1, 2, 3 }
+		);
+		Assert.assertEquals("", underlined(session("fr_FR"), "Elle etait partie."));
+	}
+
+	@Test
+	public void aMistakeIsUnderlinedWithItsCorrection() throws Exception {
 		Speller.Session x = session("fr_FR");
 		Assert.assertEquals("etait>était", underlined(x, "Elle etait partie."));
+		// The end of the reading is told after the first answer, and nobody waits for it here.
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
 		Assert.assertEquals("probleme>problème", underlined(x, "Il n’y a pas de probleme ici"));
 		Assert.assertEquals("", underlined(x, "Elle était partie hier soir, sans rien dire à personne."));
 		// The word alone, as older applications ask.

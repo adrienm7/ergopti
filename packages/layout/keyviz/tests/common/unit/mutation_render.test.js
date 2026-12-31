@@ -2,13 +2,13 @@
 
 /**
  * The drawing of one key at a time, read as elements: where its box, its
- * surface, its legends and its marks sit in both looks, what assistive
- * technology gets, and how the classic look stacks a pair on its ink.
+ * surface, its legends and its marks sit, and what assistive
+ * technology gets.
  *
  * Boards are drawn 100 pixels to the key unit, so a key 1 unit wide, less the
- * gap of 0.1, is 90 pixels wide. In the contrast look its top surface leaves a
+ * gap of 0.1, is 90 pixels wide. Its top surface leaves a
  * rim of 5.5 on the sides, 3.5 at the top and 10 at the bottom: 79 by 76.5
- * pixels from (5.5, 3.5). In the classic look, which is flat, it is the whole key.
+ * pixels from (5.5, 3.5).
  */
 
 import { test } from 'node:test';
@@ -19,7 +19,6 @@ import {
 	UNIT,
 	KEY,
 	CONTRAST,
-	CLASSIC,
 	round,
 	parse,
 	el,
@@ -55,7 +54,7 @@ test('the board frames its geometry with a margin, and names and describes itsel
 			'svg',
 			{
 				xmlns: 'http://www.w3.org/2000/svg',
-				class: 'keyviz keyviz-geometry-probe keyviz-look-contrast',
+				class: 'keyviz keyviz-geometry-probe',
 				viewBox: '-8 -8 416 216',
 				style: '--keyviz-units: 4',
 				role: 'group',
@@ -69,8 +68,8 @@ test('the board frames its geometry with a margin, and names and describes itsel
 	assert.equal(plain.attrs.viewBox, '-4.8 -4.8 249.6 129.6', '60 pixels to the unit by default');
 	assert.equal(plain.attrs['aria-describedby'], 'keyviz-instructions');
 	assert.equal(
-		board({ look: 'classic' }, { deadKey: 'circumflex' }).attrs.class,
-		'keyviz keyviz-geometry-probe keyviz-look-classic keyviz-dead-mode'
+		board({}, { deadKey: 'circumflex' }).attrs.class,
+		'keyviz keyviz-geometry-probe keyviz-dead-mode'
 	);
 });
 
@@ -235,58 +234,6 @@ test('a contrast L key is its outline, drawn as the shadow and the cap', () => {
 	]);
 });
 
-test('a classic key is a flat cap, its shadows masked out of it', () => {
-	const cap = { width: 190, height: KEY, rx: 6.4 };
-	// The mask reaches a key around the cap: 100 pixels on each side.
-	const around = { x: -100, y: -100, width: 390, height: 290 };
-	const id = 'my"id-mask-K';
-	assert.deepEqual(draw({ w: 2 }, { ...CLASSIC, id: 'my"id' }).button.children, [
-		el(
-			'mask',
-			{ id, maskUnits: 'userSpaceOnUse', ...around },
-			el('rect', { ...around, fill: '#ffffff' }),
-			el('rect', {
-				class: 'keyviz-mask-cut',
-				...cap,
-				fill: '#000000',
-				transform: 'translate(0 0)'
-			})
-		),
-		el(
-			'g',
-			{ mask: `url(#${id})` },
-			el('rect', { class: 'keyviz-drop', ...cap, transform: 'translate(10 6)' }),
-			el('rect', { class: 'keyviz-shadow', ...cap, transform: 'translate(0 6)' })
-		),
-		el('rect', { class: 'keyviz-cap', ...cap, transform: 'translate(0 0)' })
-	]);
-	const round12 = draw({}, { ...CLASSIC, radius: 0.12 }).button.children;
-	assert.equal(round12[2].attrs.rx, '12', 'the page’s corners win over the look’s');
-});
-
-test('a classic L key masks and draws its own outline', () => {
-	const d = enterPath(0.064);
-	const at = (x, y) => ({ transform: `translate(${x} ${y}) scale(100)`, ...crisp });
-	const [mask, shadows, cap] = draw(ENTER, CLASSIC).button.children;
-	assert.deepEqual(mask.attrs, {
-		id: 'keyviz-mask-K',
-		maskUnits: 'userSpaceOnUse',
-		x: '-100',
-		y: '-100',
-		width: '340',
-		height: '390'
-	});
-	assert.deepEqual(
-		mask.children[1],
-		el('path', { class: 'keyviz-mask-cut', d, fill: '#000000', ...at(0, 0) })
-	);
-	assert.deepEqual(shadows.children, [
-		el('path', { class: 'keyviz-drop', d, ...at(10, 6) }),
-		el('path', { class: 'keyviz-shadow', d, ...at(0, 6) })
-	]);
-	assert.deepEqual(cap, el('path', { class: 'keyviz-cap', d, ...at(0, 0) }));
-});
-
 test('a contrast key is hatched where its dead outputs sit', () => {
 	const part = (...legends) => hatchedPart(legends, CONTRAST);
 	assert.equal(part(text('base', 'a'), text('shift', 'b')), null);
@@ -297,25 +244,6 @@ test('a contrast key is hatched where its dead outputs sit', () => {
 	for (const slot of ['base', 'option', 'tap']) assert.equal(part(dead(slot, '^')), 'lower');
 	assert.equal(part(text('base', 'a'), dead('shift', '^')), 'upper');
 	assert.equal(part(dead('base', '^'), dead('shift_option', '¨')), 'whole');
-});
-
-test('a classic key is hatched where its stacked pair and its corners put them', () => {
-	const part = (...legends) => hatchedPart(legends, CLASSIC);
-	const [a, b] = [text('base', 'a'), text('shift', 'b')];
-	assert.equal(part(a, b, text('option', 'c')), null);
-	assert.equal(part(dead('base', '^')), 'whole', 'alone, it is centred on the key');
-	assert.equal(part(dead('base', '^'), b), 'lower');
-	assert.equal(part(a, dead('shift', '^')), 'upper');
-	assert.equal(part(dead('base', '^'), dead('shift', '¨')), 'whole');
-	assert.equal(part(a, dead('option', '^')), 'lower');
-	assert.equal(part(a, dead('shift_option', '^')), 'upper');
-	assert.equal(part(a, dead('option', '^'), dead('shift_option', '¨')), 'whole');
-	assert.equal(part(a, dead('option', '^', { span: 'right' })), 'whole', 'it fills the right side');
-	assert.equal(
-		part(a, dead('option', '^', { span: 'left' })),
-		'lower',
-		'the hatching follows the corner a legend is drawn in, whatever column it had'
-	);
 });
 
 test('a key dead all over is hatched across its face, inside its outline', () => {
@@ -350,32 +278,14 @@ test('a half dead contrast key fades from its hatching to its face at its middle
 	assert.deepEqual(drawn('base'), [...band(`${clip}-hatch`, 45, [HIDDEN, SHOWN]), hatching]);
 });
 
-test('a half dead classic key splits between its pair and keeps the other half’s face', () => {
-	const clip = 'keyviz-dead-K';
-	// The pair's characters are 0.329 and 0.639 down the key: 0.484 is between them.
-	const split = 0.484 * KEY;
-	const drawn = (legends) => draw({ legends }, CLASSIC).button.children.slice(4);
-	const faces = el(
-		'g',
-		{ 'clip-path': `url(#${clip})` },
-		el('rect', {
-			class: 'keyviz-dead-live',
-			width: KEY,
-			height: KEY,
-			mask: `url(#${clip}-live-mask)`
-		}),
-		el('g', { mask: `url(#${clip}-hatch-mask)` }, hatch(KEY, KEY))
+test('the stripes reach both corners a diagonal leaves last', () => {
+	const drawn = draw({ w: 2, legends: [dead('single', '^')] }, CONTRAST);
+	const [, group] = drawn.button.children.slice(3);
+	const starts = [...group.children[0].attrs.d.matchAll(/M (-?[\d.]+) /g)].map(([, x]) =>
+		Number(x)
 	);
-	assert.deepEqual(drawn([text('base', 'a'), dead('shift', '^')]), [
-		...band(`${clip}-hatch`, split, [SHOWN, HIDDEN]),
-		...band(`${clip}-live`, split, [HIDDEN, SHOWN]),
-		faces
-	]);
-	assert.deepEqual(drawn([dead('base', '^'), text('shift', 'b')]), [
-		...band(`${clip}-hatch`, split, [HIDDEN, SHOWN]),
-		...band(`${clip}-live`, split, [SHOWN, HIDDEN]),
-		faces
-	]);
+	assert.equal(starts[0], -KEY, 'the upper left corner');
+	assert.ok(starts.at(-1) >= 190, 'the lower right corner, on a key as wide as two');
 });
 
 // =================================

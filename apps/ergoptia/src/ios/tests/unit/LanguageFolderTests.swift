@@ -8,108 +8,10 @@ import XCTest
 
 /// The files of the languages from the site to what the keyboard opens, in a folder of the tests.
 final class LanguageFolderTests: XCTestCase {
-	/// A site that holds what a test publishes, and signs it: who may sign is held by the shared cases.
-	private final class Site: FileSite, FileChecks, @unchecked Sendable {
-		private let checks = TestChecks()
-		private let lock = NSLock()
-		private var _files: [String: Data] = [:]
-		private var _trouble: FileTrouble?
-		private var _network = (isSaving: false, isMetered: false)
-		private var _asked: [String] = []
-		private var _meanwhile: (@Sendable (String) async -> Void)?
-		private(set) var catalog = Data()
-		private var entries: [[String: Any]] = []
-
-		private func held<Value>(_ body: () -> Value) -> Value {
-			lock.lock()
-			defer { lock.unlock() }
-			return body()
-		}
-
-		var trouble: FileTrouble? { get { held { _trouble } } set { held { _trouble = newValue } } }
-		var there: (isSaving: Bool, isMetered: Bool) { get { held { _network } } set { held { _network = newValue } } }
-		/// What was asked since the last time, the end of each address.
-		var asked: [String] { held { defer { _asked = [] }; return _asked } }
-		/// What happens while something is on its way.
-		var meanwhile: (@Sendable (String) async -> Void)? { get { held { _meanwhile } } set { held { _meanwhile = newValue } } }
-
-		func change(_ name: String, _ data: Data?) { held { _files[name] = data } }
-		func file(_ name: String) -> Data? { held { _files[name] } }
-
-		func read(_ address: String, most: Int, progress: @escaping @Sendable (Int) -> Void) async throws -> Data {
-			let name = String(address.split(separator: "/").last ?? "")
-			let (found, trouble) = held { () -> (Data?, FileTrouble?) in
-				_asked.append(name)
-				return (_files[name], _trouble)
-			}
-			await meanwhile?(name)
-			if let trouble { throw trouble }
-			guard let found else { throw FileTrouble.missing }
-			progress(found.count / 2)
-			return found
-		}
-
-		func network() async -> (isSaving: Bool, isMetered: Bool) { there }
-
-		func digest(_ bytes: Data) -> String { checks.digest(bytes) }
-		func isSigned(_ record: Data, by signature: Data, key: String) -> Bool { signature.allSatisfy { $0 == 1 } }
-		func inflated(_ stream: Data) throws -> Data { try checks.inflated(stream) }
-
-		/// A packed file of these parts: what a deflate stream says without shortening it.
-		static func packed(_ parts: [String]) -> Data {
-			let content = Data(parts.map { String($0.utf8.count) }.joined(separator: " ").utf8) + [10] + Data(parts.joined().utf8)
-			func small(_ number: Int, _ bytes: Int) -> Data { Data((0..<bytes).map { UInt8(truncatingIfNeeded: number >> (8 * $0)) }) }
-			let block = Data([1]) + small(content.count, 2) + small(~content.count, 2) + content
-			return Data([0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 3]) + block + small(0, 4) + small(content.count, 4)
-		}
-
-		/// Publishes files in the place of those of the same needs.
-		@discardableResult
-		func publish(_ sequence: Int, _ files: [(slot: String, day: String, parts: [String])]) throws -> [String] {
-			var names: [String] = []
-			for file in files {
-				let packed = Site.packed(file.parts)
-				let digest = checks.digest(packed)
-				let slot = file.slot.split(separator: ".").map(String.init)
-				let name = "\(file.slot).1.\(digest.prefix(16)).gz"
-				entries.removeAll { ($0["kind"] as? String, $0["language"] as? String) == (slot[0], slot[1]) }
-				entries.append([
-					"kind": slot[0], "language": slot[1], "format": 1, "date": file.day, "release": "language-files-\(sequence)", "file": name,
-					"bytes": packed.count, "unpacked": packed.count - 23, "sha256": digest, "content": digest
-				])
-				change(name, packed)
-				names.append(name)
-			}
-			let list: [String: Any] = ["format": 1, "sequence": sequence, "published": "2026-12-29T20:00:00Z", "files": entries]
-			catalog = Data(Data(repeating: 1, count: 64).base64EncodedString().utf8) + [10] + (try JSONSerialization.data(withJSONObject: list))
-			change("language-files.txt", catalog)
-			return names
-		}
-	}
-
-	/// The changes a page would have seen.
-	private final class Pages: @unchecked Sendable {
-		private let lock = NSLock()
-		private var seen: [LanguageFiles.Said] = []
-
-		func add(_ said: LanguageFiles.Said) {
-			lock.lock()
-			seen.append(said)
-			lock.unlock()
-		}
-
-		var all: [LanguageFiles.Said] {
-			lock.lock()
-			defer { lock.unlock() }
-			return seen
-		}
-		var last: LanguageFiles.Said { all.last ?? .init() }
-	}
-
 	private var root = URL(fileURLWithPath: "/")
 	private var folder: URL { root.appendingPathComponent("shared/language-files") }
-	private let site = Site()
-	private let pages = Pages()
+	private let site = LanguageSite()
+	private let pages = LanguagePages()
 	private var clock = 1_000_000
 
 	override func setUpWithError() throws {
@@ -133,15 +35,6 @@ final class LanguageFolderTests: XCTestCase {
 		.init(words: words, hotstrings: hotstrings, isAutomatic: isAutomatic)
 	}
 
-	/// A language of four words, the way the dictionaries are written.
-	private func words(_ language: String, _ likely: String, refused: String = "darn\n") -> [String] {
-		[
-			"# words\n@format 1\n@language \(language)\n@frequent\n70\tworld\n@lexicon\nwo\tworlds\n@accents\n@completions\n@end\n",
-			"# context\n@format 2\n@language \(language)\n@words\n75:hello \(likely)\n@pairs\nhello\t80:1\n@triples\n@classes\n000000\n@grammar\n00000000\n@end\n",
-			refused
-		]
-	}
-
 	private func opened() throws -> [String: URL] { LanguageFiles.served([folder], try policy()) }
 
 	private func text(_ slot: String, _ part: String) throws -> String {
@@ -161,7 +54,7 @@ final class LanguageFolderTests: XCTestCase {
 
 	private func publishFirst() throws {
 		try site.publish(1, [
-			("words.en", "2026-12-29", words("en", "there")), ("words.fr", "2026-12-28", words("fr", "ami")),
+			("words.en", "2026-12-29", LanguageSite.words("en", "there")), ("words.fr", "2026-12-28", LanguageSite.words("fr", "ami")),
 			("hotstrings.fr", "2026-12-29", ["polite\tbjr\tbonjour\tw\n"]), ("layouts.all", "2026-12-29", ["[]", "scores", "one\tlayout\n"])
 		])
 	}
@@ -202,7 +95,7 @@ final class LanguageFolderTests: XCTestCase {
 		let mine = folder.appendingPathComponent("learned.tsv")
 		try Data("mine".utf8).write(to: mine)
 		let before = try opened()
-		let newer = try site.publish(2, [("words.en", "2027-01-05", words("en", "everyone"))])[0]
+		let newer = try site.publish(2, [("words.en", "2027-01-05", LanguageSite.words("en", "everyone"))])[0]
 		let sound = try XCTUnwrap(site.file(newer))
 		var altered = sound
 		altered[altered.count / 2] ^= 1
@@ -268,7 +161,7 @@ final class LanguageFolderTests: XCTestCase {
 		await (try files()).follow(choice(["en"]), .idle)
 		XCTAssertEqual(site.asked, [], "the data saver")
 		XCTAssertEqual(pages.last.wrong, .saver(nil))
-		let newer = try site.publish(2, [("words.en", "2027-01-05", words("en", "everyone"))])[0]
+		let newer = try site.publish(2, [("words.en", "2027-01-05", LanguageSite.words("en", "everyone"))])[0]
 		site.there = (isSaving: false, isMetered: true)
 		await (try files()).follow(choice(["en"]), .idle)
 		XCTAssertEqual(site.asked, ["language-files.txt"], "newer words wait for a free network")
@@ -307,7 +200,7 @@ final class LanguageFolderTests: XCTestCase {
 		XCTAssertEqual(try offered("en", after: "the"), ["there"])
 		XCTAssertEqual(site.asked, [])
 		site.trouble = nil
-		try site.publish(2, [("words.en", "2027-01-05", words("en", "everyone"))])
+		try site.publish(2, [("words.en", "2027-01-05", LanguageSite.words("en", "everyone"))])
 		await (try files()).follow(choice(["en"]), .asked)
 		XCTAssertEqual(try offered("en", after: "ever"), ["everyone"])
 		let newest = try opened()
@@ -339,7 +232,7 @@ final class LanguageFolderTests: XCTestCase {
 		XCTAssertEqual(try opened(), before)
 		XCTAssertEqual(try Data(contentsOf: list), ours, "the list of this application, though its number is lower")
 		site.meanwhile = nil
-		let newer = try site.publish(2, [("words.en", "2027-01-05", words("en", "everyone"))])[0]
+		let newer = try site.publish(2, [("words.en", "2027-01-05", LanguageSite.words("en", "everyone"))])[0]
 		await (try files()).follow(choice(["en"]), .asked)
 		XCTAssertEqual(site.asked, ["language-files.txt", newer])
 		XCTAssertEqual(try offered("en", after: "ever"), ["everyone"])

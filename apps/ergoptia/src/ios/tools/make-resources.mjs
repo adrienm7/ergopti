@@ -125,7 +125,7 @@ function shared() {
 			recursive: true
 		});
 	layoutSignals();
-	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv', 'braille-mixed.tsv'])
 		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }

@@ -46,8 +46,7 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 	let loaded;
 	const code = exitCode(() => {
 		loaded = load(tool('build', name), {
-			main: true,
-			process,
+			...{ process, main: true },
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});
 	});
@@ -167,26 +166,36 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 		script('make-resources.mjs'),
 		script('make-project.mjs')
 	]);
+	const asked = [];
+	const swift = {
+		measured: async (options) => asked.push(['measured', options]),
+		plain: (suite) => asked.push(['plain', suite])
+	};
+	const fakes = { '../coverage/phones/swift.cjs': swift };
+	for (const [args, platform] of [
+		[['unit'], 'linux'],
+		[['unit', '--raise'], 'linux'],
+		[['unit'], 'darwin']
+	])
+		assert.deepEqual(run('ios.cjs', args, { platform, fakes }).calls, [
+			[...script('make-resources.mjs'), '--test-key']
+		]);
+	assert.deepEqual(run('ios.cjs', ['read'], { fakes }).calls, [script('read-files.mjs')]);
+	assert.deepEqual(asked, [
+		['measured', {}],
+		['measured', { raise: true }],
+		['plain', undefined],
+		['plain', 'PublishedFilesTests']
+	]);
 	assert.deepEqual(run('ios.cjs', ['prepare', '--test-key']).calls, [
 		[...script('make-resources.mjs'), '--test-key']
 	]);
-	const [files, readers] = run('ios.cjs', ['read']).calls;
-	assert.deepEqual(files, script('read-files.mjs'));
-	assert.deepEqual(readers.slice(-2), ['--filter', 'PublishedFilesTests']);
-	const [resources, swift, ...more] = run('ios.cjs', ['unit']).calls;
-	assert.deepEqual(resources, [...script('make-resources.mjs'), '--test-key']);
-	assert.deepEqual(swift.slice(0, 6), [
-		...['swift', 'test', '--package-path', IOS, '--scratch-path'],
-		path.join(IOS, 'out', 'core')
-	]);
-	assert.ok(swift.includes('-enable-testing') && swift.includes('-assert-config'));
-	assert.deepEqual(more, []);
-	assert.deepEqual(run('ios.cjs', ['simulator', 'iPhone 16', 'iPad']).calls, [
-		[...script('run-simulator.mjs'), 'iPhone 16', 'iPad']
+	assert.deepEqual(run('ios.cjs', ['simulator', 'iphone', 'figures']).calls, [
+		[...script('run-simulator.mjs'), 'iphone', 'figures']
 	]);
 	for (const args of [[], ['units'], ['prepare', 'x'], ['unit', 'x']])
 		assert.throws(
 			() => run('ios.cjs', args),
-			/^Error: usage: ios\.cjs prepare \[--test-key\] \| unit \| read \| ipa \[variant\] \| check-ipa <file> \| simulator/
+			/^Error: usage: ios\.cjs prepare \[--test-key\] \| unit \[--places \| --raise\] \| read \| ipa \[variant\] \| check-ipa <file> \| simulator/
 		);
 });

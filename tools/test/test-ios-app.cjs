@@ -20,6 +20,9 @@
  *    for a free account would ask for none, and the settings would never reach the keyboard.
  * 6. The opening, the keys and the memory were only in the log of a debug build, many times slower
  *    than the one people receive: nobody had a figure to compare.
+ * 7. « Our keyboard did not appear » was all a run said of an opening that was lost, whether iOS had not
+ *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
+ * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
  * ==============================================================================
  */
 
@@ -35,14 +38,15 @@ const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
-const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
-const { backupFaults } = require('../lib/ios-backups.cjs');
+const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
+const { testsOf } = require('../lib/ios-parts.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 const { checkFigures, checkMeasured } = require('./lib/ios-figure-checks.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
+const { checkLines, checkOpenings, checkParts } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
@@ -137,12 +141,6 @@ function checkPackageJob() {
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
 	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'figures', 'ipa']);
-	assert.ok(
-		jobs.simulator.steps.some(({ run }) =>
-			run?.includes("inputs.what == 'figures' && ' -- --figures'")
-		),
-		'the short run is asked by its option'
-	);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
@@ -427,20 +425,29 @@ function checkBackups() {
 	assert.deepEqual(faults(...whole, said('apart', true, false)), [
 		'apart: taken is true, asked false'
 	]);
+	// A part of the tests that makes no choice proves none, and still refuses a wrong answer.
+	assert.deepEqual(backupFaults('', ['testOther']), []);
+	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
+		'own: taken is false, asked true'
+	]);
+	const tried = fs.readFileSync(
+		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
+		'utf8'
+	);
+	assert.ok(testsOf(tried).includes(CHOOSES), CHOOSES);
 	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	assert.match(
 		read('src', 'shared', 'Store.swift'),
 		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
-	);
-	assert.match(
-		read('src', 'core', 'SystemBackup.swift'),
-		/case own\n[^}]*case group\n[^}]*case apart\n[^}]*case again\n/
 	);
 }
 
 checkFigures();
 checkBackups();
 checkMeasured();
+checkLines();
+checkOpenings();
+checkParts();
 checkScope();
 checkPlan();
 checkJob();

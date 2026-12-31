@@ -134,6 +134,10 @@ _SPCC_Run() {
 		_SPCC_Require(Abs(OriginX) > 5 || Abs(OriginY) > 5,
 			"PREREQUISITE: actual client origin must differ from screen coordinates by more than five pixels")
 		Target := Map("x", OriginX + 90, "y", OriginY + 70)
+		; The corner first: Wine's desktop can still hold the place an earlier case left as the
+		; current one, and it does not move the pointer to where it believes it already is.
+		_SPCC_Require(DllCall("User32\SetPhysicalCursorPos", "Int", Left, "Int", Top, "Int"),
+			"PREREQUISITE: the native pointer must reach the corner of the work area")
 		_SPCC_Require(DllCall("User32\SetPhysicalCursorPos", "Int", Target["x"], "Int", Target["y"], "Int"),
 			"PREREQUISITE: the native pointer must enter the private GUI")
 		_SPCC_Require(_SPCC_SamePoint(Target, MCGetPosStrict()) && _SPCC_SamePoint(Target, _SPCC_Cursor()),

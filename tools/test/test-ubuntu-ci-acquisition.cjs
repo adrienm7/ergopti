@@ -8,6 +8,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const browsers = require('../ci/runner/install-playwright.cjs');
+const archives = require('./lib/ubuntu-archive-steps.cjs');
+const { rel: ownerRel } = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '../..');
 // Each floor is the workflow's exact count of signed acquisitions, so dropping any
@@ -349,17 +351,61 @@ for (const [file, floor] of scopes) {
 const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/runner/ubuntu_apt.py'), 'utf8');
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
-const linuxWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
-const cacheMentions = linuxWorkflow.match(/\/var\/cache\/ergopti-ubuntu-apt-debs[^\s"']*/g) || [];
-assert.ok(
-	cacheMentions.length >= 5,
-	'the E2E rows create, restore, prepare, name and save the cache'
-);
-for (const mention of cacheMentions)
-	assert.ok(
-		[debCache, debCache + '/used'].includes(mention),
-		'foreign archive cache path ' + mention
+for (const [rel, floor] of [
+	[`${archives.ACTIONS_REL}/restore-ubuntu-archives/action.yml`, 3],
+	[`${archives.ACTIONS_REL}/save-ubuntu-archives/action.yml`, 2]
+]) {
+	const mentions =
+		fs
+			.readFileSync(path.join(root, rel), 'utf8')
+			.match(/\/var\/cache\/ergopti-ubuntu-apt-debs[^\s"']*/g) || [];
+	assert.ok(mentions.length >= floor, `${rel} names each use of the archive cache`);
+	for (const mention of mentions)
+		assert.ok([debCache, debCache + '/used'].includes(mention), 'foreign archive path ' + mention);
+}
+
+// On 2026-12-30 the site job had no cache, and a slow mirror held it for its 30 minutes.
+const folder = (rel, name) => fs.readdirSync(path.join(root, rel)).map((entry) => name(rel, entry));
+const sources = [
+	...folder(ownerRel('github.workflows'), (rel, entry) => `${rel}/${entry}`),
+	...folder(archives.ACTIONS_REL, (rel, entry) => `${rel}/${entry}/action.yml`)
+]
+	.filter((rel) => rel.endsWith('.yml'))
+	.map((rel) => ({ rel, text: fs.readFileSync(path.join(root, rel), 'utf8') }));
+assert.deepEqual(archives.archiveProblems(sources), []);
+/** The faults once one file is changed. */
+function archiveFaults(name, from, to) {
+	const changed = sources.map((source) =>
+		source.rel.endsWith(name) ? { ...source, text: source.text.replaceAll(from, to) } : source
 	);
+	return archives
+		.archiveProblems(changed)
+		.map((problem) => problem.replace(/^\S*\/(?=[\w-]+(\/action)?\.yml)/, ''));
+}
+for (const [action, fault, jobs] of [
+	['restore', 'is not restored before its install', 5],
+	['save', 'is not kept', 2]
+]) {
+	const browsers = '\n        with:\n          set: shared-ui';
+	const call = `./${archives.ACTIONS_REL}/${action}-ubuntu-archives${browsers}`;
+	const faults = archiveFaults('ci-common.yml', call, `actions/checkout@v4${browsers}`);
+	// Without a keeper left, no list is the one to keep.
+	if (action === 'save') assert.deepEqual(faults, ['shared-ui: 0 package lists are kept, not one']);
+	else assert.equal(faults.filter((problem) => problem.includes(fault)).length, jobs, action);
+}
+assert.deepEqual(archiveFaults('unstable-tests.yml', 'set: native-tools', 'set: other'), [
+	'unstable-tests.yml stress: native-tools is not restored before its install'
+]);
+assert.deepEqual(
+	archiveFaults('install-android-tools/action.yml', 'steps.archives.outputs', 'steps.a.outputs'),
+	['action.yml action: android is kept wrongly']
+);
+const siteInstall =
+	'Install production site browsers\n        timeout-minutes: 30\n        run: ' + browserCommand;
+assert.equal(
+	archiveFaults('ci-common.yml', siteInstall, siteInstall.replace(' webkit', ''))[0],
+	'shared-ui: 2 package lists are kept, not one'
+);
 
 // The locked Playwright admits only the Ubuntu releases its own host check
 // names. ubuntu-latest moved to 26.04 under it (2026-11) and every browser
@@ -409,13 +455,18 @@ const floatingRunner = coreWorkflow.replace(/runs-on: ubuntu-24\.04\b/g, 'runs-o
 assert.notEqual(floatingRunner, coreWorkflow, 'the runner mutation changes the workflow');
 assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length, 5);
 
-const result = spawnSync(
-	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/ci/runner/ubuntu_apt_test.py'],
-	{ cwd: root, encoding: 'utf8' }
-);
-assert.ifError(result.error);
-assert.equal(result.signal, null);
-assert.equal(result.status, 0, result.stdout + result.stderr);
-assert.match(result.stderr, /Ran 41 tests in /);
+for (const [suite, tests] of [
+	['ubuntu_apt_test.py', 41],
+	['ubuntu_apt_slow_mirror_test.py', 9]
+]) {
+	const result = spawnSync(
+		process.platform === 'win32' ? 'python' : 'python3',
+		[ownerRel('tools.ci', `runner/${suite}`)],
+		{ cwd: root, encoding: 'utf8' }
+	);
+	assert.ifError(result.error);
+	assert.equal(result.signal, null);
+	assert.equal(result.status, 0, result.stdout + result.stderr);
+	assert.ok(result.stderr.includes(`Ran ${tests} tests in `), result.stderr);
+}
 console.log('PASS: signed Ubuntu host acquisition, failure controls and workflow mutations');

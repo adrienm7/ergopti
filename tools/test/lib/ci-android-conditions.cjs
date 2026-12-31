@@ -11,20 +11,10 @@
 
 'use strict';
 
-/** Those of install-android-tools, in every job that installs the tools. */
-const ARCHIVE_CONDITIONS = [
-	// Kept also after a refused install: the next run resumes a slow mirror (2026-12-30).
-	['Name the used Ubuntu archive set', '${{ !cancelled() }}'],
-	[
-		'Save the Ubuntu archive cache',
-		"${{ !cancelled() && steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}"
-	]
-];
 // Only a release is signed, uploaded and said to have failed; the report is always kept.
 const CONDITIONS = [
 	['Require the signing key of a release', "inputs.release == 'true'"],
 	['Open the signing key of a release', "inputs.release == 'true'"],
-	...ARCHIVE_CONDITIONS,
 	['Keep the coverage report and the pictures of the screens', 'always()'],
 	['Sign the APK of the release', "inputs.release == 'true'"],
 	['Sign the offline APK of the release', "inputs.release == 'true'"],
@@ -45,4 +35,4 @@ const CONDITIONS = [
 const androidStepConditions = (...jobs) =>
 	jobs.flatMap((job) => CONDITIONS.map((condition) => [...job, ...condition]));
 
-module.exports = { ARCHIVE_CONDITIONS, androidStepConditions };
+module.exports = { androidStepConditions };

@@ -215,6 +215,14 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(field.before, "oui un été doux")
 		XCTAssertTrue(model.typist.recase(isHeld: false), "Shift goes on with the text just written")
 		XCTAssertEqual(field.before, "oui Un Été Doux")
+		// Guillemets around nothing go, and only them; without a selection by then, nothing does.
+		let (empty, bare) = try labels("« »")
+		let without = try XCTUnwrap(bare.first { $0.label == "Sans « »" })
+		empty.take(without)
+		XCTAssertNil(field.selected)
+		XCTAssertEqual(field.before, "oui ")
+		empty.take(without)
+		XCTAssertEqual(field.before, "oui ")
 	}
 	/// Nearly a second between two letters: the word is meant, for who asks for it.
 	func testAWordSpelledSlowlyIsMeant() throws {
@@ -491,7 +499,7 @@ final class KeyboardModelTests: XCTestCase {
 		model.take(lesson)
 		XCTAssertEqual(field.before, "Bonjour ")
 		XCTAssertEqual(lessons(model), [], "a tap only makes it leave")
-		for text in ["Bonjour l", "bjr★ ", "bonjour-"] {
+		for text in ["Bonjour l", "bjr★ ", "bjr★,", "bonjour-"] {
 			field.before = ""
 			model.typist.moved()
 			write(text, model)

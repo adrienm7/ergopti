@@ -22,7 +22,6 @@
 
 'use strict';
 
-const { ARCHIVE_CONDITIONS } = require('./ci-android-conditions.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const UPDATE_PROOF_BOX = repoPaths.rel('github.workflows', 'macos-update-proof.yml');
@@ -124,7 +123,6 @@ function packageStepConditions(entry, release) {
 		...['Set up Java', 'Install the Android build tools', 'Keep the libraries between runs'].map(
 			(name) => [release, 'phone-files-read', name, "inputs.phone == 'android'"]
 		),
-		...ARCHIVE_CONDITIONS.map((condition) => [release, 'phone-files-read', ...condition]),
 		...[
 			[entry, 'android'],
 			[release, 'android-apk'],

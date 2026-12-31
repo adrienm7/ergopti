@@ -21,7 +21,7 @@ the free, local-first typing-automation suite that works on any layout.**
 
 </div>
 
-![Base layer](apps/site/src/web/static/img/ergopti_visuel.jpg)
+![Base layer](docs/media/layout-base.png)
 
 - **Ergopti** is an open-source layout that cuts finger travel and same-finger
   bigrams while keeping the numbers on the top row and the common shortcuts

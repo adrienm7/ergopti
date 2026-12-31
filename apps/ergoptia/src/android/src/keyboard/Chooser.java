@@ -185,7 +185,7 @@ final class Chooser extends Page {
 				}
 			}
 		);
-		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
+		clear = new Picture(Icons.CROSS, Shared.Texts.KEYBOARD_CLOSE_SEARCH, colors.key);
 		Ui.tap(
 			clear,
 			new OnClickListener() {

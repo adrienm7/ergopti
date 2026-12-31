@@ -15,6 +15,7 @@
 local Rules = require("dictionary.engine.words.data.rules")
 local Context = require("dictionary.engine.words.context")
 local Text = require("dictionary.engine.words.text")
+local Subjects = require("dictionary.engine.words.grammar.subjects")
 local U = require("dictionary.engine.words.util")
 
 local M = {}
@@ -47,7 +48,7 @@ local contains, ends_with, ends_with_any = U.contains, U.ends_with, U.ends_with_
 
 -- ===================================
 -- ===================================
--- ======= 1/ Endings ================
+-- ======= 1/ Reading ================
 -- ===================================
 -- ===================================
 
@@ -56,15 +57,6 @@ local function letters_of(form)
 	if form == BARE then return "" end
 	return form
 end
-
-
-
-
--- ===================================
--- ===================================
--- ======= 2/ Reading ================
--- ===================================
--- ===================================
 
 --- The forms one person may take, as a line of context.toml writes them.
 local function slot_of(text)
@@ -178,7 +170,7 @@ end
 
 -- ===================================
 -- ===================================
--- ======= 3/ Questions ==============
+-- ======= 2/ Questions ==============
 -- ===================================
 -- ===================================
 
@@ -263,10 +255,14 @@ function Conjugations:is_verb(language, vocabulary, word)
 	return false
 end
 
---- Whether a word is the subject of what follows it, after this word (START at the start, « » when unknown).
-function Conjugations:is_subject(language, vocabulary, word, before)
+--- Whether a word is the subject of what follows it, after these two words (START at the start, « » when unknown):
+--- « tú » is not in « más que tú puede ».
+function Conjugations:is_subject(language, vocabulary, word, before, further)
 	if contains(language.openers, word) then return before == Context.START or contains(language.opens_after, before) end
-	return before == "" or (not contains(language.not_after, before) and not self:is_verb(language, vocabulary, before))
+	return before == ""
+		or (not contains(language.not_after, before)
+			and not contains(language.not_after, further .. Subjects.JOINED .. before)
+			and not self:is_verb(language, vocabulary, before))
 end
 
 --- « je » and « ne » stand before no vowel, « j’ » and « n’ » before nothing else.
@@ -283,7 +279,7 @@ function Conjugations:subject_at(language, vocabulary, context)
 	for at = 0, self.reach - 1 do
 		local word = context:back(at)
 		local person = person_of(language, word)
-		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1)) then return at, person end
+		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1), context:back(at + 2)) then return at, person end
 		if contains(language.between, word) then
 			is_noun_near = is_noun_near and self.nouns:is_between(vocabulary, word)
 		else
@@ -401,7 +397,9 @@ function Conjugations:only_form(language, vocabulary, context, asked, state, is_
 	local opens = asked.older == Context.START or contains(language.opens_after, asked.older)
 	local is_near = asked.at == 0 and opens and not asked.is_noun
 	local is_sure = asked.mood == SECOND or (is_near and not is_heard and state.is_written)
-	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure }
+	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure,
+		-- « il ai », but not « she aid » nor « une fois parent »: a pronoun asks it of a form that only verbs have.
+		is_firm = is_sure or (not asked.is_noun and not is_heard and state.is_written) }
 end
 
 --- What a verb should have been, and whether it is right as it is.
@@ -415,6 +413,7 @@ function Conjugations:judge(vocabulary, context, typed, next_word)
 	if not state.agrees and self:is_object(language, vocabulary, asked, typed) then return false end
 	local is_heard = asked.is_opened and not state.is_held
 	if is_heard then self:heard_forms(language, vocabulary, asked.person, asked.mood, typed, state) end
+	require("dictionary.engine.words.grammar.accented_verbs").mend(self, language, vocabulary, asked, typed, state)
 	if not self:is_elided_right(language, context.second, typed) and is_cut(language, typed) then return false end
 	if state.agrees then
 		local is_second = self:is_second(language, vocabulary, asked, typed)
@@ -428,14 +427,15 @@ end
 
 -- ===================================
 -- ===================================
--- ======= 4/ Answers ================
+-- ======= 3/ Answers ================
 -- ===================================
 -- ===================================
 
 --- The form of the typed verb that agrees with its subject, or nil when it agrees already or nothing is sure.
 --- @param typed string The word, in lower case.
 --- @param next_word string|nil The word after it, as Engine:correct() is told it.
---- @return table|nil { form, reason = the name of its margin, is_sure = whether nothing else can be meant }
+--- @return table|nil { form, reason = the name of its margin, is_sure = whether nothing else can be meant,
+---   is_firm = whether a pronoun asks it of a form that only verbs have }
 function Conjugations:agreeing(vocabulary, context, typed, next_word)
 	local _, agreement = self:judge(vocabulary, context, typed, next_word)
 	return agreement

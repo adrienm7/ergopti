@@ -14,10 +14,12 @@ enum Fixtures {
 	/// The files of the languages as an offline application carries them: made here, and signed for the tests alone.
 	static let ready = out.appendingPathComponent("trial/ready")
 	/// What serves each need, by « words.fr ».
-	private static let served: [String: URL] = {
+	static let served: [String: URL] = {
 		let policy = try! FilePolicy(json: Data(text("language_files.json").utf8))
 		return LanguageFiles.served([ready], policy)
 	}()
+	/// What the build of Android prepared before this one, with the cases of the engines it shares.
+	static let prepared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/out")
 	/// The cases every system replays (the Android suites and the shared core read them too).
 	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus")
 
@@ -90,6 +92,15 @@ enum Fixtures {
 
 	static func families() throws -> [SettingsCatalog.Family] {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: Data(text("families.json").utf8))
+	}
+
+	/// The lines of the families that are on at first, as their files have them.
+	static func usualLines() throws -> [String] {
+		try families().filter(\.on).map { family in
+			guard let language = family.language else { return try text("hotstrings/\(family.id).tsv") }
+			let all = try Hotstrings.families(String(contentsOf: part("hotstrings.\(language)", "families"), encoding: .utf8))
+			return try XCTUnwrap(all[family.id], family.id)
+		}
 	}
 
 	static func usualFamilies() throws -> [String] {

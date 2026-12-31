@@ -8,7 +8,7 @@ made_for: [fr]
 summary: Bépo is a free French keyboard layout made by a community since 2003. Vowels sit under the left hand, frequent consonants under the right, and since 2019 a version of it belongs to the French standard.
 description: Where the Bépo layout comes from, how its letters were placed, what it does well, what it costs, and the figures its community published.
 related_terms: [bepo, afnor-azerty, optimot, ergo-l]
-related: [article:how-to-type-french-on-a-keyboard, post:the-afnor-2019-azerty-standard]
+related: [article:how-to-type-french-on-a-keyboard, article:the-afnor-2019-azerty-standard]
 sources:
   - title: Historique
     url: https://bepo.fr/wiki/Historique

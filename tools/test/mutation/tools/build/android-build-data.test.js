@@ -80,6 +80,12 @@ test('a setting with a list that is gone, two defaults or two owners stops the b
 	assert.throws(shared(t, pages(row('caps', true), row('caps', false))), {
 		message: 'settings: caps has the defaults true and false'
 	});
+	// One stored without a row counts as those of the pages do.
+	const { 'settings/pages': drawn } = pages(row('caps', true));
+	const twice = { ...drawn, stored: [{ id: 'caps', default: false }] };
+	assert.throws(shared(t, { 'settings/pages': twice }), {
+		message: 'settings: caps has the defaults true and false'
+	});
 	assert.throws(shared(t, pages(row('oneHand', true), row('one_hand', true))), {
 		message: 'settings: one_hand and oneHand are both Shared.Defaults.ONE_HAND'
 	});

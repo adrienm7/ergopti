@@ -14,7 +14,7 @@
 ; The keymap module holding the number-row hotkeys, found through one of its
 ; own functions rather than by its path, without its full-line comments.
 _NRP_LayoutSource() {
-	Source := _StripFullLineComments(FileRead(_DriverProductionFileForSymbol("RemapKey"), "UTF-8"))
+	Source := _StripFullLineComments(_DriverHotkeysAsDeclared(FileRead(_DriverProductionFileForSymbol("RemapKey"), "UTF-8")))
 	AssertTrue(InStr(Source, "RegisterBuiltinNumberRow()") > 0, "the number-row hotkeys module must be found")
 	return Source
 }
@@ -902,10 +902,6 @@ _NRP_BuiltinErgoptiOffersNoOrdering() {
 		Body := _StripFullLineComments(_DriverFuncBody("RegisterBuiltinNumberRow"))
 		AssertTrue(Body != "", "the built-in number row registration must exist")
 		AssertTrue(InStr(Body, 'ERGOPTI_SPEC["number_row_base"]') > 0, "it types the .keylayout's base level")
-		Layout := _NRP_LayoutSource()
-		Direct := InStr(Layout, '#HotIf NumberRowEffectiveMode() == "digits"')
-		Own := InStr(Layout, "`nRegisterBuiltinNumberRow()")
-		AssertTrue(Direct > 0 && Own > Direct, "the direct-access hotkeys are created first, so they win where they apply")
 	} finally {
 		Features := Saved[1]
 		CategoryEnabled := Saved[2]

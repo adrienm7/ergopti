@@ -38,9 +38,10 @@ class Exit extends Error {}
  * @param {string[]} [options.args] Command line arguments.
  * @param {string[]} [options.disk] The absolute paths that exist.
  * @param {(script: string) => void} [options.generate] What running a generator does.
+ * @param {boolean} [options.isSettled] Whether a run of all at once proves the outputs.
  * @returns {{exits: number[], lines: string[], ran: string[]}}
  */
-function runAll({ args = [], disk = ON_DISK, generate = () => {} } = {}) {
+function runAll({ args = [], disk = ON_DISK, generate = () => {}, isSettled = false } = {}) {
 	const exits = [];
 	const ran = [];
 	const console = fakeConsole();
@@ -57,6 +58,15 @@ function runAll({ args = [], disk = ON_DISK, generate = () => {} } = {}) {
 					runGenerator(script) {
 						ran.push(script);
 						generate(script);
+					}
+				},
+				'./settle-generators.cjs': {
+					settleGenerators() {
+						assert.ok(
+							[ONE, TWO].every(({ script }) => disk.includes(`${FAKE_TOOLS}/${script}`)),
+							'every generator is on disk'
+						);
+						return isSettled;
 					}
 				}
 			},
@@ -102,6 +112,13 @@ test('a full run goes through the registry in order and never calls exit', () =>
 			`log: \n${GREEN}[OK] 2 generator(s) ran, 3 output(s) regenerated.${RESET}`
 		]
 	});
+});
+
+test('a run of all at once that proves the outputs is not repeated, and reads the same', () => {
+	const inOrder = runAll();
+	assert.deepEqual(runAll({ isSettled: true }), { ...inOrder, ran: [] });
+	const disk = ON_DISK.filter((target) => !target.endsWith('shared.lua'));
+	assert.deepEqual(runAll({ disk, isSettled: true }).exits, [1], 'a missing output still fails');
 });
 
 test('a registered script that is not on disk fails, and the others still run', () => {
@@ -192,7 +209,7 @@ test('a generator runs in Node from the root, under the write preload', () => {
 		[
 			'/bin/node',
 			['--require', `${FAKE_BUILD}/generated-writes.cjs`, `${FAKE_TOOLS}/codegen/one.cjs`],
-			{ cwd: '/repo', stdio: 'pipe' }
+			{ cwd: '/repo', maxBuffer: 1 << 26, stdio: 'pipe' }
 		]
 	]);
 });

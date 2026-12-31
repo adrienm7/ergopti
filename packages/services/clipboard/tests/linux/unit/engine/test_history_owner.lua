@@ -115,20 +115,23 @@ local function drive(world, Owner)
 	function world.pass(seconds)
 		uv.update_time()
 		local deadline = uv.now() + LIMIT_MS
-		repeat
-			local ran = false
+		local function due()
 			for timer in pairs(world.timers) do
-				if timer.at <= seconds then
-					world.timers[timer] = nil
-					timer.fn()
-					ran = true
-					break
-				end
+				if timer.at <= seconds then return timer end
+			end
+			return nil
+		end
+		repeat
+			local timer = due()
+			if timer then
+				world.timers[timer] = nil
+				timer.fn()
 			end
 			local pending = uv.run("nowait")
 			uv.update_time()
 			assert(uv.now() < deadline, "the history never settled")
-		until not ran and not pending
+			-- The last write under way may have just asked for a timer.
+		until not timer and not pending and not due()
 	end
 	function world.copy(content)
 		world.held = content

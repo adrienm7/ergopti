@@ -1,6 +1,7 @@
 package keyboard;
 
 import android.content.Context;
+import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
@@ -44,17 +45,23 @@ final class Scores {
 	static synchronized Scores of(Context c) {
 		File others = Packs.others(c);
 		if (loaded != null && (others == null ? from == null : others.equals(from))) return loaded;
+		loaded = new Scores(text(c, others));
+		from = others;
+		return loaded;
+	}
+
+	/** The scores that came with the layouts; those of the application when that file cannot be read, until it comes again. */
+	private static String text(Context c, File others) {
+		if (others != null) try {
+			return new String(LanguageFile.part(others, Shared.LanguageFiles.PART_LAYOUTS_SCORES), "UTF-8");
+		} catch (IOException e) {
+			Log.w("Clavier", "scores", e);
+		}
 		try {
-			loaded = new Scores(
-				others == null
-					? Store.asset(c, "scores.tsv")
-					: new String(LanguageFile.part(others, Shared.LanguageFiles.PART_LAYOUTS_SCORES), "UTF-8")
-			);
+			return Store.asset(c, "scores.tsv");
 		} catch (IOException e) {
 			throw new IllegalStateException("scores", e);
 		}
-		from = others;
-		return loaded;
 	}
 
 	private Scores(String tsv) {

@@ -371,4 +371,17 @@ final class BigKeysTests: XCTestCase {
 		XCTAssertEqual(sound.count, 44 + 2 * 960)
 		XCTAssertEqual(Array(sound[4..<8]), [UInt8](withUnsafeBytes(of: UInt32(sound.count - 8).littleEndian) { Array($0) }))
 	}
+
+	/// A pause may end after the keyboard closed: its keys then open no Shift, and know no word.
+	func testTheKeysMayOutliveTheirKeyboard() throws {
+		let field = Field()
+		var closing: KeyboardModel? = try model("board-braille", field)
+		let keys = try XCTUnwrap(closing?.big)
+		_ = closing?.press(try key(XCTUnwrap(closing), .shift), time: 1)
+		XCTAssertEqual(keys.shift, .once)
+		closing = nil
+		XCTAssertEqual(keys.shift, .off)
+		XCTAssertFalse(keys.isReady)
+		XCTAssertEqual(keys.likely("bien"), 0)
+	}
 }

@@ -93,7 +93,7 @@ public struct Layout: Sendable {
 		}
 		func named<Value>(_ lists: [[String?]], _ value: ([String?]) throws -> Value) throws -> [String: Value] {
 			try lists.reduce(into: [:]) { all, list in
-				guard let name = list.first ?? nil else { throw KeyboardDataError("layout \(id): a list without a name") }
+				guard let name = list[0] else { throw KeyboardDataError("layout \(id): a list without a name") }
 				all[name] = try value(Array(list.dropFirst()))
 			}
 		}

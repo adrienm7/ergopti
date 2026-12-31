@@ -129,13 +129,19 @@ async function themes(site) {
 
 /** The sharing picture and the drawn keyboard. */
 async function pictures(site) {
-	const { shareImage } = await site.import('lib/js/shareImage.js');
-	assert.ok(Object.isFrozen(shareImage));
-	assert.ok(shareImage.alt.length > 0 && !/\{\w/.test(shareImage.alt), shareImage.alt);
-	const picture = JSON.parse(fs.readFileSync(path.join(SITE, 'lib', 'share-image.json'), 'utf8'));
-	const { alt, ...rest } = shareImage;
-	assert.deepEqual(rest, { path: picture.path, width: 1280, height: 640, type: 'image/png' });
-	assert.equal(alt, picture.alt.replaceAll('{@app}', APP));
+	const { shareImages } = await site.import('lib/js/shareImage.js');
+	const { LANGUAGES } = await site.import('lib/i18n/languages.js');
+	assert.ok(Object.isFrozen(shareImages));
+	assert.deepEqual(Object.keys(shareImages), LANGUAGES, 'one picture for each language');
+	const pictures = JSON.parse(fs.readFileSync(path.join(SITE, 'lib', 'share-image.json'), 'utf8'));
+	for (const [language, { alt, ...rest }] of Object.entries(shareImages)) {
+		const picture = pictures[language];
+		assert.ok(Object.isFrozen(shareImages[language]));
+		assert.ok(alt.length > 0 && !/\{\w/.test(alt), alt);
+		assert.deepEqual(rest, { path: picture.path, width: 1280, height: 640, type: 'image/png' });
+		assert.equal(alt, picture.alt.replaceAll('{@app}', APP));
+	}
+	assert.equal(new Set(Object.values(pictures).map(({ path: at }) => at)).size, LANGUAGES.length);
 
 	const { SITE_GEOMETRY } = await site.import('lib/keyboard/siteGeometry.js');
 	assert.deepEqual(SITE_GEOMETRY, platformGeometry('macos'));

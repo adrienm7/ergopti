@@ -56,10 +56,6 @@
 			"lines": 8,
 			"functions": 0
 		},
-		"{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua": {
-			"lines": 6,
-			"functions": 0
-		},
 		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": {
 			"lines": 3,
 			"functions": 0
@@ -75,10 +71,6 @@
 		"{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua": {
 			"lines": 5,
 			"functions": 0
-		},
-		"{ergoptia.macos}/onboarding/ui/init.lua": {
-			"lines": 7,
-			"functions": 1
 		},
 		"{ergoptia.macos}/platform/input/hotkey_registrar.lua": {
 			"lines": 1,
@@ -133,7 +125,7 @@
 			"functions": 0
 		},
 		"{packages}/features/apps/src/macos/engine/picker.lua": {
-			"lines": 3,
+			"lines": 2,
 			"functions": 0
 		},
 		"{packages}/features/dictionary/src/common/engine/words/context.lua": {

@@ -107,6 +107,7 @@ public class SystemBackupTest {
 
 	private void used() throws Exception {
 		p.edit()
+			.putLong("moment", 5)
 			.putString("theme", "dark")
 			.putInt("round", 11)
 			.putBoolean("stats", false)
@@ -119,6 +120,7 @@ public class SystemBackupTest {
 		c.getSharedPreferences(Stats.FILE, 0).edit().putString("2026-12-29", "100,2,60000,120,10").commit();
 		c.getSharedPreferences(Aims.FILE, 0).edit().putString("azerty", "4;q:4:0.1:-0.05").commit();
 		put("layouts/own-mine.json", "{}");
+		put("layouts/notes.txt", "no layout");
 		Learned l = new Learned(c);
 		l.add("Zorblax", 4);
 		l.save();
@@ -412,5 +414,24 @@ public class SystemBackupTest {
 		anotherPhone();
 		Assert.assertFalse(p.contains("theme"));
 		Assert.assertEquals(0, p.getInt(Memes.COUNT, 4));
+	}
+
+	/** A picture the vault seals never goes, even where a list names it. */
+	@Test
+	public void aSealedPictureNeverGoes() throws Exception {
+		used();
+		String sealed = Sealed.NAME + "4.png";
+		ClipFile.write(Clips.file(c), Arrays.asList(clip(3, "", sealed), clip(2, "", "image-2.png")));
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue(l.toString(), l.contains("captures/image-2.png"));
+		Assert.assertFalse(l.toString(), l.contains("captures/" + sealed));
+	}
+
+	/** Files came without the settings: what is there stays. */
+	@Test
+	public void aRestoreWithoutSettings() throws Exception {
+		p.edit().putString("theme", "dark").commit();
+		agent.onRestoreFinished();
+		Assert.assertEquals("dark", p.getString("theme", ""));
 	}
 }

@@ -17,6 +17,7 @@ public enum Texts {
 		public static let signsPage: String = "Chiffres et signes"
 		public static let closeSearch: String = "Fermer la recherche"
 		public static let changeNothing: String = "Ne rien changer"
+		public static let wordCapitals: String = "Changer les majuscules du mot"
 		public static let perMinute: String = "{count} mots par minute"
 	}
 
@@ -116,7 +117,7 @@ public enum Texts {
 
 	public enum Words {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
-		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes de l’appareil peuvent la contenir."
+		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes d’iOS peuvent la contenir."
 		public static let off: String = "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus."
 		public static let damaged: String = "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi."
 		public static let damagedNow: String = "Mots appris abîmés : gardés à part, le clavier apprend de nouveau"

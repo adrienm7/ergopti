@@ -26,7 +26,7 @@ TestHH_UnprovenDelayRefuses() {
 	for Row in [
 			{ Name: "no time is known", Trigger: "ab", Times: Map() },
 			{ Name: "only another letter has a time", Trigger: "xy", Times: Map("x", A_TickCount) },
-			{ Name: "the last letter is a minute old", Trigger: "ab", Times: Map("b", A_TickCount - 60000) }] {
+			{ Name: "the last letter is older than the delay", Trigger: "ab", Times: Map("b", A_TickCount - 1500) }] {
 		Result := _HTF_Fire(CreateHotstring.Bind("", Row.Trigger, "z", Map("TimeActivationSeconds", 1)),
 			Row.Trigger . " ", Row.Times)
 		_HTF_AssertRefused(Result, "z " . Row.Trigger . " ", Row.Name)

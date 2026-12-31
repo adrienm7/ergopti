@@ -36,13 +36,13 @@ struct EmojiNames: Sendable {
 
 		/// A number in seven bits to a byte, the lowest first.
 		mutating func small() throws -> Int {
-			var (value, shift) = (0, 0)
-			while true {
-				let byte = try byte()
-				value |= Int(byte & (EmojiNames.more - 1)) << shift
-				if byte & EmojiNames.more == 0 { return value }
+			var (value, shift, last) = (0, 0, EmojiNames.more)
+			while last & EmojiNames.more != 0 {
+				last = try byte()
+				value |= Int(last & (EmojiNames.more - 1)) << shift
 				shift += 7
 			}
+			return value
 		}
 	}
 

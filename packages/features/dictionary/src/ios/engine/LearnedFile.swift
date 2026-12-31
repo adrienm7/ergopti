@@ -65,9 +65,9 @@ public struct LearnedFile: Sendable, Equatable {
 		if text.hasPrefix(LearnedFile.byteOrderMark) { text.unicodeScalars.removeFirst() }
 		// CR LF is one character of Swift, and a new line.
 		let lines = text.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }
-		let isDated = lines.first?.hasPrefix(limits.header) ?? false
-		if isDated, let first = lines.first {
-			guard let version = Int(first.dropFirst(limits.header.count)), version <= limits.version else { throw .newer }
+		let isDated = lines[0].hasPrefix(limits.header)
+		if isDated {
+			guard let version = Int(lines[0].dropFirst(limits.header.count)), version <= limits.version else { throw .newer }
 		}
 		for line in lines where !line.allSatisfy(\.isWhitespace) && !LearnedFile.isComment(line) {
 			take(line, isDated, limits)

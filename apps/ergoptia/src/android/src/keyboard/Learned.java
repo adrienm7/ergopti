@@ -126,13 +126,20 @@ final class Learned {
 			k = o.optJSONArray("banned");
 			for (int i = 0; k != null && i < k.length(); i++) sendAway(k.getString(i));
 		} catch (IOException e) {
-			Log.w("Clavier", "learned words", e);
+			startAfresh();
 		} catch (JSONException e) {
-			// Nothing is half read, and the message of this error quotes the whole file.
-			core = LearnedCore.create();
-			kept.clear();
-			Damaged.aside(file(c));
+			startAfresh();
 		}
+	}
+
+	/**
+	 * A damaged file is set aside, never written over, and the keyboard starts without it: half of the words read from
+	 * it would replace them all at the next writing. The error is not logged, its message quotes the whole file.
+	 */
+	private void startAfresh() {
+		core = LearnedCore.create();
+		kept.clear();
+		Damaged.aside(file(c));
 	}
 
 	/** Words, or pairs « word next ». */
@@ -333,7 +340,7 @@ final class Learned {
 			!prefs().getBoolean(NEXT, Shared.Defaults.LEARN_NEXT)
 		) return r;
 		String w = last(before.trim());
-		if (w.isEmpty() || !before.trim().endsWith(w)) return r;
+		if (w.isEmpty()) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
 	}
 

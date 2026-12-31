@@ -100,7 +100,7 @@ end
 local function by_definition(typed, mistakes)
 	local out = {}
 	for position = 0, vocabulary.count - 1 do
-		local word = vocabulary:fold_at(position)
+		local word = vocabulary.folds[position + 1]
 		if math.abs(#word - #typed) <= mistakes then
 			local cost = cost_of(typed, word)
 			if cost < (mistakes + 1) * MISTAKE then out[#out + 1] = vocabulary:place_at_fold(position) .. ":" .. cost % MISTAKE end

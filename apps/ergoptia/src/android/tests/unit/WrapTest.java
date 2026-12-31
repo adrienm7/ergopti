@@ -160,4 +160,34 @@ public class WrapTest extends Bench {
 			eq("_");
 		}
 	}
+
+	/** A sign goes around a selection only in a sentence, and never while the user types in the keyboard itself. */
+	@Test
+	public void onlyInASentence() throws Exception {
+		open("mot", 0, 3);
+		for (Object[] c : new Object[][] {
+			{ "chosen", false },
+			{ "spaces", false },
+			{ "secret", true },
+			{ "numbers", true },
+			{ "typing", new PageInput(v, null) },
+		}) {
+			Object was = org.robolectric.util.ReflectionHelpers.getField(k, (String) c[0]);
+			org.robolectric.util.ReflectionHelpers.setField(k, (String) c[0], c[1]);
+			Assert.assertFalse((String) c[0], wraps("("));
+			org.robolectric.util.ReflectionHelpers.setField(k, (String) c[0], was);
+			eq("mot");
+		}
+		Assert.assertTrue(wraps("("));
+		eq("(mot)");
+	}
+
+	private boolean wraps(String sign) {
+		return org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			Clavier.class,
+			k,
+			"wraps",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, sign)
+		);
+	}
 }

@@ -27,7 +27,8 @@ local FILES = { ["word_keyboards.json"] = KEYBOARDS, ["coarse_words.json"] = { l
 	["word_downloads.json"] = { languages = { { code = "de" }, { code = "en" }, { code = "fr" } } } }
 
 -- No word of any language is on this computer, nor comes.
-local NO_FILES = { sync = function() end, stored = function() end, expects = function() return false end, stop = function() end }
+local NO_FILES = { sync = function() end, stored = function() end, expects = function() return false end, stop = function() end,
+	failed = function() return false end, follow_failures = function() end }
 
 --- Runs a case over an owner whose service records what it is told.
 --- @param ports table What the driver answers: keyboard, key_text.

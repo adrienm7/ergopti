@@ -17,9 +17,8 @@ public struct FileName: Equatable, Sendable {
 
 	/// Nil for a file that is not one of these: nothing else is ever removed.
 	init?(_ name: String) {
-		guard name.isShaped(FileName.shape) else { return nil }
 		let parts = name.split(separator: ".")
-		guard let format = Int(parts[2]) else { return nil }
+		guard name.isShaped(FileName.shape), let format = Int(parts[2]) else { return nil }
 		self.init(kind: String(parts[0]), language: String(parts[1]), format: format)
 	}
 
@@ -92,8 +91,6 @@ public struct FileCatalog: Sendable {
 
 	let sequence: Int
 	let files: [Entry]
-
-	init(sequence: Int, files: [Entry]) { (self.sequence, self.files) = (sequence, files) }
 
 	/// Reads what answered at the address of the catalog.
 	/// - Parameter known: The sequence of the catalog already held, 0 without one.

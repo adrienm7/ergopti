@@ -54,6 +54,48 @@ abstract class Tip implements Runnable {
 		return !begun.isEmpty() && begun.contentEquals(read) ? end : word.length();
 	}
 
+	/**
+	 * The widths of the offers seen, the first one the likeliest: the last ones are left out before that one is cut, or
+	 * before one gets too narrow to be read. A first one too long for the whole bar is cut whatever the others do.
+	 *
+	 * @param natural What each would take.
+	 * @param whole Which are never cut, as a code: half of one is no use.
+	 * @param count How many there are.
+	 * @param room The width of the bar.
+	 * @param gap What stands between two of them.
+	 * @param least The narrowest an offer may get, unless it is alone.
+	 * @param seen Receives the width of each one seen.
+	 * @return How many are seen.
+	 */
+	static int share(float[] natural, boolean[] whole, int count, float room, float gap, float least, float[] seen) {
+		for (; count > 1; count--) {
+			float most = most(natural, whole, count, room - gap * (count - 1));
+			if (most < least || (!whole[0] && natural[0] > most && natural[0] <= room)) continue;
+			for (int i = 0; i < count; i++) seen[i] = whole[i] ? natural[i] : Math.min(natural[i], most);
+			return count;
+		}
+		if (count > 0) seen[0] = Math.min(natural[0], room);
+		return count;
+	}
+
+	/** The most each may take: the short ones keep their width, and the long ones share what these and the whole ones leave. */
+	private static float most(float[] natural, boolean[] whole, int count, float room) {
+		for (float most = 0; ; ) {
+			float left = room;
+			int cut = 0;
+			for (int i = 0; i < count; i++) if (whole[i] || natural[i] <= most) left -= natural[i];
+			else cut++;
+			if (cut == 0) return left < 0 ? 0 : Float.MAX_VALUE;
+			if (left / cut == most) return most;
+			most = left / cut;
+		}
+	}
+
+	/** Whether a name this wide at its usual size, made smaller to fit its key, can still be read. */
+	static boolean reads(float width, float room) {
+		return room >= width * Shared.Tuning.KEYBOARD_NAME_LEAST;
+	}
+
 	Tip(String hint, String label, Bitmap picture) {
 		this.hint = hint;
 		this.label = label;

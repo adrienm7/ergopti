@@ -83,20 +83,30 @@ function M:is_agreed(typed, alone, agreed)
 	if alone == nil then return true end
 	-- « on es voit » is « les », that stands before the verb.
 	if is_between(self, alone.text) then return false end
-	if agreed.is_sure or (alone.kind == U.ACCENT and not is_mixed(self, typed, alone.text)) then return true end
-	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
-	return agreed.text == self.letters:to_lower(alone.text)
+	if agreed.is_sure then return true end
+	-- « il ai » is « il a »: a verb after its pronoun tells more than a slip that wrote « ait ».
+	local tells_more = agreed.is_firm
+	if alone.kind == U.ACCENT then tells_more = not is_mixed(self, typed, alone.text) end
+	return tells_more or agreed.text == self.letters:to_lower(alone.text)
+end
+
+--- The form that agrees, of the word as typed or as its accents make it: « yo esta », « tu etait » are verbs once the words
+--- around gave the accent back.
+--- @param alone table|nil What the words around say.
+function M:agreeing_accented(context, alone, next_word, beyond, strength)
+	local typed = self.letters:to_lower(context.typed)
+	if typed == nil or self.user:is_kept(typed) then return nil end
+	local accented = alone ~= nil and alone.kind == U.ACCENT and self.letters:to_lower(alone.text) or typed
+	local agreed = self:agreeing(context, accented, next_word, beyond, strength)
+	if agreed ~= nil or accented == typed then return agreed end
+	return self:agreeing(context, typed, next_word, beyond, strength)
 end
 
 --- The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
-function M:agreeing(context, next_word, beyond, strength)
-	local letters = self.letters
-	local typed = letters:to_lower(context.typed)
+--- @param typed string The verb, in lower case: the word of the context, or that word with its accents.
+function M:agreeing(context, typed, next_word, beyond, strength)
 	-- Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
-	if not self.grammar or next_word == nil or typed == nil or letters:shape(context.typed) ~= Letters.LOWER
-		or self.user:is_kept(typed) then
-		return nil
-	end
+	if not self.grammar or next_word == nil or self.letters:shape(context.typed) ~= Letters.LOWER then return nil end
 	local best, most = nil, NEVER
 	for _, vocabulary in ipairs(self.languages) do
 		local own = vocabulary:place_of(typed)
@@ -110,7 +120,8 @@ function M:agreeing(context, next_word, beyond, strength)
 			local gained = place:score(word) - place:score(own)
 			if gained >= self:margin(vocabulary, agreement.reason, strength) and gained > most then
 				most = gained
-				best = { text = vocabulary:shown_of(word), kind = U.GRAMMAR, is_sure = agreement.is_sure }
+				best = { text = vocabulary:shown_of(word), kind = U.GRAMMAR, is_sure = agreement.is_sure,
+					is_firm = agreement.is_firm }
 			end
 		end
 	end

@@ -224,6 +224,10 @@ Input mode for that call only, since the driver's default mode is Event for the
 gestures' `Click`. The compiled script names SendInput nowhere
 (`tools/ci/security/windows-exe-av-surface.json` forbids it).
 
+One key alone is no burst, so the text sender sends it in Event mode
+(`TextSender_SendKeys`, 2026-12-30): the Input mode takes AutoHotkey's hook out, and
+Caps Lock struck again as its own tap typed its key locked the capitals.
+
 | Site                                           | Keeps SendInput because                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `platform/input/text_sender.ahk`               | Predictions and paste: measured 56 against 191 ms, and the burst is atomic, so a physical key cannot land inside an accepted text. SendEvent would trade that for nothing, since the order no longer decides anything.                                                 |
@@ -363,7 +367,7 @@ engine with `tests/unit/hotstrings/engine/engine/test_output_is_final.ahk`
 | ellipsis and ê dead key raw callbacks            | `SendNewResult(..., Atomic)`: `SendInput` at level 0 (was `SendEvent` at the caller's level) | no                         | none                                     |
 | terminal paced burst                             | `SendEvent` per key, `SendLevel(0)` (pacing needs `SetKeyDelay`)                             | no                         | none                                     |
 | Notepad native edit                              | no key injected                                                                              | no                         | none                                     |
-| `TextSender`                                     | `SendInput`, level 0                                                                         | no                         | none by design                           |
+| `TextSender`                                     | `SendInput`, level 0; `SendEvent`, level 0, for one key alone                                | no                         | none by design                           |
 | layout and keylayout emulation (`SendNewResult`) | `SendEvent`, hotkey level 2                                                                  | yes                        | this is how a typed trigger completes    |
 
 So the 2.7 times faster primitive was already the one in use for every

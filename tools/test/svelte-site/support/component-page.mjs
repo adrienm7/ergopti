@@ -75,8 +75,8 @@ export function scripts(head) {
 }
 
 /** A site component's markup and head, in a language. */
-export async function rendered(language, name, props) {
-	const page = await languagePage(language);
+export async function rendered(language, name, props, options) {
+	const page = await languagePage(language, '/', options);
 	const { html, head } = await page.site.render(`${SITE_COMPONENTS}/${name}.svelte`, props);
 	return { ...page, html, head };
 }

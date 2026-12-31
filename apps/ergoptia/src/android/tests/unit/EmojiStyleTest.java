@@ -384,4 +384,10 @@ public class EmojiStyleTest extends Options {
 		d.layout(0, 0, d.getMeasuredWidth(), d.getMeasuredHeight());
 		shot(d, "emoji_styles");
 	}
+
+	/** A style nobody chose waits for nothing. */
+	@Test
+	public void aStyleNobodyChose() {
+		Assert.assertEquals("", EmojiStyle.FILES.status(org.robolectric.RuntimeEnvironment.getApplication(), "nobody"));
+	}
 }

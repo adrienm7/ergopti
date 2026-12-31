@@ -919,13 +919,6 @@
 			"original": "\".\"",
 			"replacement": "\"\"",
 			"reason": "Path of an empty text is the current folder, the same path as Path of a dot."
-		},
-		{
-			"file": "{generator}/src/linux/xkb_generation/upstream_variant.py",
-			"source": "path.write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"reason": "The file is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		}
 	]
 }

@@ -7,7 +7,8 @@
  * Turns the products every module compares itself with (its competitors.json,
  * gathered in the content model) into what the comparison pages show: who has
  * what, the version read and its day, every source, what each does better and
- * how we differ. What no page read says stays unknown, never a no.
+ * how we differ. What no page read says stays unknown, never a no. Our own answers
+ * are never unknown: they are read from the list of what our products do.
  * ==============================================================================
  */
 
@@ -22,6 +23,17 @@ import { card } from './learn.server.js';
 /** The module that compares the presentation of web sites, not products. */
 const PRESENTATION = 'site';
 const WEB_ADDRESS = /^https?:/;
+
+/** The licenses whose code anyone can read, change and share. */
+const OPEN = ['open-source', 'public-domain'];
+/** The column answered by the license of each product. */
+const OPEN_SOURCE = 'open_source';
+
+/** Whether the license read makes a product open source, null when no page states one. */
+function openSource(licence) {
+	if (!licence) return null;
+	return OPEN.includes(licence) ? 'yes' : 'no';
+}
 
 /** The key a page's words use for a feature or a fact of the files. */
 const wordKey = (key) => key.replaceAll('-', '_');
@@ -79,6 +91,7 @@ export function catalogueEntries(lang, categories, shown = []) {
 		const modules = product.modules.filter(({ module }) => module !== PRESENTATION);
 		const features = modules.flatMap((module) => module.features);
 		const support = new Map(features.map((feature) => [wordKey(feature.key), feature.support]));
+		support.set(OPEN_SOURCE, openSource(product.licence));
 		return {
 			id: product.id,
 			name: product.name,
@@ -97,17 +110,18 @@ export function catalogueEntries(lang, categories, shown = []) {
 	return entries.sort((a, b) => a.name.localeCompare(b.name, language));
 }
 
-const COMPUTERS = ['windows', 'macos', 'linux'];
-const IN_LAB = { product: 'lab', platforms: ['web', ...COMPUTERS] };
+/** A tool of the Lab also runs on the site. */
+const IN_LAB = { product: 'lab', web: true };
 /** The module of the app itself, which holds the tools that change what a key does. */
 const APP_MODULE = products.products.app.current.folder;
-/** The product of ours each family of tools compares with, by its module, and where it runs. */
+/** The product of ours each module compares, and whether the site runs it too. */
 const OURS = {
 	analyzer: IN_LAB,
 	optimizer: IN_LAB,
 	editor: IN_LAB,
-	hotstrings: { product: 'app', platforms: COMPUTERS },
-	[APP_MODULE]: { product: 'app', platforms: COMPUTERS }
+	ergotype: { product: 'trainer', web: true },
+	hotstrings: { product: 'app', web: false },
+	[APP_MODULE]: { product: 'app', web: false }
 };
 /** The article on coming from a tool to ours, by the tool's id. */
 const MOVES = {
@@ -138,22 +152,60 @@ const judgementOf = ({ description, strengths, weaknesses, best_for: best }, say
 	best: say(best)
 });
 
-/** Our own tool of a family, by the rules of the others. */
-function ourTool(module, shown, { t, say }) {
-	const ours = content.comparison_ours.find((entry) => entry.module === module);
-	const { product, platforms } = OURS[module];
+/** Our side of a module, as the generator answered it. */
+function sideOf(module) {
+	const side = content.comparison_ours.find((entry) => entry.module === module);
+	if (!side) throw new Error(`comparisons: ${module} says nothing of ours`);
+	return side;
+}
+
+/**
+ * Our own row of a table: every answer is a yes, a partly or a no, never unknown.
+ * @param {string|undefined} lang The language of the page's address, none for the default one.
+ * @param {string} module The module whose competitors.json ties our answers.
+ * @param {string[]} shown The features the page compares, by the keys of its words.
+ * @returns {{id: string, name: string, ours: true, route: string, systems: string[],
+ *   features: Record<string, string>, details: Record<string, string[]>, price: string}} The
+ *   details say why an answer is only partly: the systems that lack it, those that will have
+ *   it, then what it leaves out.
+ * @throws {Error} When a column is tied to nothing we do.
+ */
+export function ourEntry(lang, module, shown) {
+	const language = lang ?? DEFAULT_LANGUAGE;
+	const { t, locale } = translator(language);
+	const any = new Intl.ListFormat(locale, { type: 'disjunction' });
+	const say = sayIn(language);
+	const { product, web } = OURS[module];
+	const side = sideOf(module);
+	const answers = new Map(side.features.map((feature) => [wordKey(feature.key), feature]));
+	const lost = shown.find((id) => !answers.has(id));
+	if (lost) throw new Error(`comparisons: ${module} ties ${lost} to nothing we do`);
+	const names = (systems) => systems.map((system) => t(`compare.os.${system}`));
+	const absence = (key, systems) =>
+		systems.length > 0 ? [t(`compare.table.${key}`, { systems: any.format(names(systems)) })] : [];
+	const why = ({ missing, planned, limit }) => [
+		...absence('not_on', missing),
+		...absence('not_on_yet', planned),
+		...(limit ? [`${say(limit)}.`] : [])
+	];
 	return {
-		...judgementOf(ours, say),
 		id: 'ours',
 		name: products.products[product].current.display,
 		ours: true,
 		route: ROUTES[product],
-		licence: OUR_TERMS.licence,
-		price: say(OUR_TERMS.price),
-		systems: platforms.map((platform) => t(`compare.os.${platform}`)),
-		features: supportOf(ours.features, shown)
+		systems: names([...(web ? ['web'] : []), ...side.systems]),
+		features: Object.fromEntries(shown.map((id) => [id, answers.get(id).support])),
+		details: Object.fromEntries(shown.map((id) => [id, why(answers.get(id))])),
+		price: say(OUR_TERMS.price)
 	};
 }
+
+/** Our own tool of a family, by the rules of the others. */
+const ourTool = (lang, module, shown, say) => ({
+	...judgementOf(sideOf(module), say),
+	...ourEntry(lang, module, shown),
+	licence: OUR_TERMS.licence
+});
 
 /**
  * The tools of one family, ours first: what each does, its strengths, its weaknesses, the use
@@ -192,5 +244,5 @@ export function familyTools(lang, module, shown) {
 	const lost = shown.find((id) => tools.every(({ features }) => features[id] === null));
 	if (lost) throw new Error(`comparisons: no ${module} says anything of ${lost}`);
 	const others = tools.sort((a, b) => a.name.localeCompare(b.name, language));
-	return [ourTool(module, shown, { t, say }), ...others];
+	return [ourTool(lang, module, shown, say), ...others];
 }

@@ -46,7 +46,7 @@ local _loading = nil
 -- The languages wanted: offered first, then typed besides.
 local _offered, _typed = {}, {}
 -- What the menu was last told the languages wait for: nothing at first, so a layer off at the start redraws nothing.
-local NOTHING_WAITS = "|"
+local NOTHING_WAITS = "||"
 local _told = NOTHING_WAITS
 -- The board and the keys of each layout Ergopti types (word_keyboards.json), and what names the keys the engine weighs
 -- mistakes by: the layout Ergopti types, else what the keys of the system's own layout type.
@@ -85,6 +85,16 @@ function M.refresh_keys()
 	Logger.info(LOG, "The keys of the layout in use changed: weighed again.")
 end
 
+--- Tells the menu when the languages that wait are no longer those it shows.
+local function tell()
+	local waiting = M.waiting()
+	local now = table.concat({ table.concat(waiting.coming, ","), table.concat(waiting.failed, ","),
+		table.concat(waiting.missing, ",") }, "|")
+	if now == _told then return end
+	_told = now
+	_ports.changed()
+end
+
 --- @param ports table { shared_dir = "<common>/dictionary/data", read(path) -> text|nil,
 ---   decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
 ---   files(arrived) -> word_files object, changed() told when the languages that wait for their words change,
@@ -110,6 +120,7 @@ function M.init(ports)
 	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = draw() })
 	_ports = ports
 	_files = ports.files(function(code) M.arrived(code) end)
+	_files:follow_failures(tell)
 	Logger.success(LOG, "Words in context initialized.")
 	return true
 end
@@ -129,28 +140,20 @@ local function wanted(code)
 end
 
 --- The languages wanted that do not answer yet, in the order chosen.
---- @return table { coming = codes whose words come or load, missing = codes this version has no words for }
+--- @return table { coming = codes whose words come or load, failed = codes whose download failed and is tried again
+---   later, missing = codes this version has no words for }
 function M.waiting()
-	local out = { coming = {}, missing = {} }
+	local out = { coming = {}, failed = {}, missing = {} }
 	if _files == nil then return out end
 	for _, list in ipairs({ _offered, _typed }) do
 		for _, code in ipairs(list) do
 			if not _loaded[code] then
-				local where = _files:expects(code) and out.coming or out.missing
+				local where = _files:failed(code) and out.failed or _files:expects(code) and out.coming or out.missing
 				where[#where + 1] = code
 			end
 		end
 	end
 	return out
-end
-
---- Tells the menu when the languages that wait are no longer those it shows.
-local function tell()
-	local waiting = M.waiting()
-	local now = table.concat(waiting.coming, ",") .. "|" .. table.concat(waiting.missing, ",")
-	if now == _told then return end
-	_told = now
-	_ports.changed()
 end
 
 --- Loads the next language stored and not loaded, a slice per loop turn.
@@ -205,6 +208,7 @@ function M.arrived(code)
 		_service:remove_language(code)
 	end
 	load_next()
+	tell()
 end
 
 --- Follows the languages the user writes: those words are offered in, and those typed besides.

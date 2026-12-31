@@ -102,6 +102,18 @@ public final class Letters {
 		return plain != null && plain.equals(baseOf(b));
 	}
 
+	/** An accent typed on purpose is kept; one left out is forgiven. */
+	public boolean keepsAccents(String typed, String word) {
+		for (int i = 0; i < typed.length() && i < word.length(); i++) {
+			char asked = typed.charAt(i);
+			char given = word.charAt(i);
+			if (asked == given) continue;
+			if (isAccented(asked)) return false;
+			if (!sameBase(asked, given)) return true;
+		}
+		return true;
+	}
+
 	/** Whether a lower-case letter carries an accent. */
 	public boolean isAccented(char letter) {
 		String plain = baseOf(letter);

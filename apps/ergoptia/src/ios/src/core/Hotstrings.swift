@@ -72,22 +72,42 @@ public final class Hotstrings {
 	private var longest = 0
 	/// The most hotstrings one key writes, each found in the text of the one before; one lets none follow.
 	public var links = 1
+	/// What adds them all, until it is done.
+	private var unread: ((Hotstrings) -> Void)?
 
 	public init() {}
 
-	public var count: Int { entries.count }
+	/// - Parameter fill: Adds them all, when `read()` asks it or at the first key: the keyboard is drawn before.
+	public init(later fill: @escaping (Hotstrings) -> Void) { unread = fill }
+
+	public var isRead: Bool { unread == nil }
+
+	public func read() {
+		guard let fill = unread else { return }
+		unread = nil
+		fill(self)
+	}
+
+	public var count: Int {
+		read()
+		return entries.count
+	}
 	/// The most lines a search shows.
 	public static let mostFound = Tuning.Lessons.found
 
 	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
 	public func find(_ asked: String) -> [Entry] {
+		read()
 		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
 		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
 		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
 	}
 
 	/// Every active one, the first added first.
-	public var all: [Entry] { entries }
+	public var all: [Entry] {
+		read()
+		return entries
+	}
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
@@ -102,20 +122,27 @@ public final class Hotstrings {
 
 	/// The families of a file that came with a language, each as `add(lines:)` reads it: a line there starts with its family.
 	public static func families(_ file: String) throws -> [String: String] {
-		var families: [String: String] = [:]
-		// Its lines follow each other: a family is copied at once.
-		var (name, lines) = (Substring(), "")
-		for line in file.utf8.split(separator: newLine) {
-			guard let tab = line.firstIndex(of: tab), tab > line.startIndex else { throw KeyboardDataError("hotstrings: no family in « \(Substring(line)) »") }
-			if !line[..<tab].elementsEqual(name.utf8) {
-				if !name.isEmpty { families[String(name), default: ""] += lines }
-				(name, lines) = (Substring(line[..<tab]), "")
+		var file = file
+		// As bytes, a line at a time: as texts, cutting the file took a sixth of the time to read the hotstrings.
+		return try file.withUTF8 { bytes in
+			var families: [String: [UInt8]] = [:]
+			var (name, lines) = (bytes[..<0], [UInt8]())
+			func close() { if !name.isEmpty { families[String(decoding: name, as: UTF8.self), default: []] += lines } }
+			for line in bytes.split(separator: newLine) {
+				guard let tab = line.firstIndex(of: tab), tab > line.startIndex else {
+					throw KeyboardDataError("hotstrings: no family in « \(String(decoding: line, as: UTF8.self)) »")
+				}
+				// Its lines follow each other: a family is copied at once.
+				if !line[..<tab].elementsEqual(name) {
+					close()
+					(name, lines) = (line[..<tab], [])
+				}
+				lines.append(contentsOf: line[(tab + 1)...])
+				lines.append(newLine)
 			}
-			lines += Substring(line[line.index(after: tab)...])
-			lines += "\n"
+			close()
+			return families.mapValues { String(decoding: $0, as: UTF8.self) }
 		}
-		if !name.isEmpty { families[String(name), default: ""] += lines }
-		return families
 	}
 
 	static func unescape(_ field: Substring) -> String {
@@ -176,7 +203,7 @@ public final class Hotstrings {
 
 	/// Both small sigmas are the same letter.
 	private static func key(_ lower: String) -> String {
-		lower.contains("ς") ? lower.replacing("ς", with: "σ") : lower
+		lower.unicodeScalars.contains("ς") ? lower.replacing("ς", with: "σ") : lower
 	}
 
 	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
@@ -235,6 +262,7 @@ public final class Hotstrings {
 
 	/// What typing `key` after `before` replaces, or nil when the key is typed as it is.
 	public func match(_ before: String, _ key: String) -> Edit? {
+		read()
 		let now = best(before + key, in: immediate)
 		var ended: Hit?
 		var space = ""
@@ -297,6 +325,7 @@ public final class Hotstrings {
 	/// The entries whose trigger begins with the word being typed, the most useful first.
 	public func suggest(_ word: String, max: Int) -> [Entry] {
 		guard word.utf16.count >= Hotstrings.shortest, max > 0 else { return [] }
+		read()
 		let start = Casing.lower(word)
 		let found = entries.filter {
 			$0.lower.hasPrefix(start) && Hotstrings.output($0, begun: word) != nil && !$0.output.contains("\n")

@@ -233,3 +233,28 @@ _PLCF_OwnSnapshot() {
 	AssertFalse(Names.Has(""))
 }
 Test("ProcessLifecycle: the list of programs holds the one that reads it", _PLCF_OwnSnapshot)
+
+
+
+
+
+; ==========================
+; ==========================
+; ======= 3/ Its end =======
+; ==========================
+; ==========================
+
+; Neither an exit callback nor an open window may keep a driver that must stop at once.
+_PLCF_EndsNow() {
+	; A constant function name reaches DllCall as its address.
+	Ends := DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "Kernel32", "Ptr"), "AStr", "ExitProcess", "Ptr") . ",UInt,"
+	Said := []
+	; Only the line for the caller is caught: the coverage measure writes its own files.
+	Written(Text, Target, Rest*) => Target == "**" ? Said.Push(Text) : (Func.Prototype.Call)(FileAppend, Text, Target, Rest*)
+	_LMDB_Watching(Map("DllCall", (*) => 0, "FileAppend", Written), (Log) => (
+		PLC_ExitProcessNow(3, "why"), AssertContains(_LMDB_Take(Log), "DllCall:" . Ends . 3),
+		PLC_ExitProcessNow(4), AssertContains(_LMDB_Take(Log), "DllCall:" . Ends . 4)))
+	AssertEqual(1, Said.Length, "a silent end writes no line")
+	AssertEqual("why`n", Said[1])
+}
+Test("ProcessLifecycle: an immediate end says why, then ends this process", _PLCF_EndsNow)

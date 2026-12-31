@@ -26,7 +26,7 @@ import java.util.List;
  * The gestures of a board of big keys in a minute: a few words, the key and the way to the next letter shown on the
  * keyboard itself. Nothing is written anywhere but how far the user came, on this phone alone.
  */
-public class Practice extends Activity implements KeyboardView.Host {
+public class Practice extends Activity implements KeyboardView.Paged {
 
 	/** Followed by the board: the stages done, and the best speed of the last one, in letters a minute. */
 	static final String DONE = "practiceDone_",
@@ -374,58 +374,9 @@ public class Practice extends Activity implements KeyboardView.Host {
 		if (way != null) way.clear();
 	}
 
-	// ----- The other keys do nothing here -----
-
-	@Override
-	public void enter() {}
-
-	@Override
-	public void back() {}
-
-	@Override
-	public void move(int by) {}
-
-	@Override
-	public void tab() {}
-
-	@Override
-	public void nextKeyboard() {}
-
+	// The other keys do nothing here.
 	@Override
 	public void hide() {
 		finish();
 	}
-
-	@Override
-	public void word() {}
-
-	@Override
-	public void emojis() {}
-
-	@Override
-	public void list() {}
-
-	@Override
-	public void settings() {}
-
-	@Override
-	public void tool(int i) {}
-
-	@Override
-	public void voice() {}
-
-	@Override
-	public void speak() {}
-
-	@Override
-	public void clips() {}
-
-	@Override
-	public void paste(String text) {}
-
-	@Override
-	public void act(String action) {}
-
-	@Override
-	public void edit(String code) {}
 }

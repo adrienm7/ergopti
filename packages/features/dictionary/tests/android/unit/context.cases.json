@@ -1092,6 +1092,27 @@
 			"strength": "normal",
 			"before": "He said: ",
 			"answer": ["I", "the", "he"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "l’’",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je 日",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je bOn",
+			"answer": []
 		}
 	],
 	"correct": [
@@ -4234,6 +4255,70 @@
 			"languages": ["es"],
 			"keyboard": "qwerty",
 			"strength": "normal",
+			"before": "nadie más que tú puede",
+			"next": "hacerlo",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "creo que tú puede",
+			"next": "hacerlo",
+			"answer": ["grammar", "puedes"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "aquí",
+			"answer": ["grammar", "estoy"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "tú esta",
+			"next": "aquí",
+			"answer": ["grammar", "estás"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "noche",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "eu esta",
+			"next": "aqui",
+			"answer": ["grammar", "estou"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "eu esta",
+			"next": "semana",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io sta",
+			"next": "bene",
+			"answer": ["grammar", "sto"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
 			"before": "tú y yo somos",
 			"next": "amigos",
 			"answer": []
@@ -4546,6 +4631,38 @@
 			"languages": ["it"],
 			"keyboard": "qwerty",
 			"strength": "normal",
+			"before": "con gli amico",
+			"next": "di",
+			"answer": ["edit", "amici"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Le ragazza",
+			"next": "sono",
+			"answer": ["edit", "ragazze"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "sono le ragazza",
+			"next": "più",
+			"answer": ["edit", "ragazze"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "se le racconto",
+			"next": "tutto",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
 			"before": "io è",
 			"next": "lui",
 			"answer": ["edit", "e"]
@@ -4722,6 +4839,78 @@
 			"languages": ["de"],
 			"keyboard": "qwertz",
 			"strength": "normal",
+			"before": "mit der kleiner",
+			"next": "katze",
+			"answer": ["edit", "kleinen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Das neuer",
+			"next": "auto",
+			"answer": ["edit", "neue"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "es handelt sich um ein reine",
+			"next": "zufälliges",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine Autorin, die manches",
+			"next": "nicht",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ist das korrektes",
+			"next": "englisch",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ihr habe",
+			"next": "recht",
+			"answer": ["grammar", "habt"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "falls ihr mich brauchen",
+			"next": "solltet",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich will mit ihr reden",
+			"next": "und",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Was möchtet ihr trinke",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
 			"before": "wenn ich gehen",
 			"next": "muss",
 			"answer": []
@@ -4885,6 +5074,214 @@
 			"before": "Done. u",
 			"next": "are",
 			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ce que vous manger",
+			"next": "la",
+			"answer": ["grammar", "mangez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "que vous aller",
+			"next": "le",
+			"answer": ["grammar", "allez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je us",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "quando lei comincio",
+			"next": "presto",
+			"answer": ["grammar", "comincia"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "il fait brrr",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "je dis pfff",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "il fait vrrrrr",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "il fait hmmmmm",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "alors tu a",
+			"next": "fait",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "alors manges tu a",
+			"next": "fait",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu vont",
+			"next": "la",
+			"answer": ["grammar", "vas"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "le garçon prends",
+			"next": "la",
+			"answer": ["grammar", "prend"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la maisonn",
+			"next": "est",
+			"answer": ["edit", "maison"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "s’il ai",
+			"next": "le",
+			"answer": ["grammar", "a"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je 日a",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "et ils faites",
+			"next": "la",
+			"answer": ["grammar", "font"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu etait",
+			"next": "là",
+			"answer": ["grammar", "étais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle etait",
+			"next": "là",
+			"answer": ["accent", "était"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu vas a",
+			"next": "la",
+			"answer": ["accent", "à"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "she aid",
+			"next": "that",
+			"answer": ["edit", "said"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "aquí",
+			"answer": ["grammar", "estoy"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tú esta",
+			"next": "aquí",
+			"answer": ["grammar", "estás"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ella esta",
+			"next": "aquí",
+			"answer": ["accent", "está"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "en esta",
+			"next": "casa",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nós estao",
+			"next": "aqui",
+			"answer": ["grammar", "estamos"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "eu e",
+			"next": "ela",
+			"answer": []
 		}
 	],
 	"join": [
@@ -5042,6 +5439,28 @@
 			"strength": "normal",
 			"before": "au ourd",
 			"next": "hui",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "oui, maint enant",
+			"answer": ["join", "maintenant"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "quiet",
+			"before": "un bon jour",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "jour",
 			"answer": []
 		}
 	],
@@ -5755,6 +6174,13 @@
 			"strength": "normal",
 			"before": "goe",
 			"answer": ["d"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je 日",
+			"answer": []
 		}
 	],
 	"each": [
@@ -5854,6 +6280,14 @@
 			"before": "des maisonn",
 			"count": 6,
 			"answer": ["maison"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je ",
+			"count": 3,
+			"answer": []
 		}
 	],
 	"mend": [
@@ -6085,6 +6519,46 @@
 			"before": "Il dit : ,ous",
 			"next": "allons",
 			"answer": ["edit", "vous"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "q.",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "ï.",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "日'",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "😀;a",
+			"next": "bas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "eager",
+			"before": "日;a",
+			"next": "bas",
+			"answer": []
 		}
 	],
 	"language_of": [

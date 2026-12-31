@@ -25,25 +25,22 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
+const { exercisePressedButtons, exercisePressedKeys } = require('./site-pressed-keys.cjs');
 const { exerciseSiteDownloads } = require('./site-downloads.cjs');
+const { exerciseComparisonTables } = require('./site-comparison-tables.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
-const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
+const { reachFormer } = require('./site-former-address.cjs');
 const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
-const {
-	cutByLeaving,
-	networkProcessFate,
-	networkProcesses,
-	recordFailures
-} = require('./site-page-failures.cjs');
+const { cutByLeaving, forgetReopened, recordFailures } = require('./site-page-failures.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
 const { MENU, visit } = newPages;
 
 /** What changed in each version of the layout, on the new site. */
-const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
+const LAYOUT_VERSIONS = '/fr/learn/what-changed-in-each-ergopti-version';
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
 	['/editeur', '/fr/lab'],
@@ -87,6 +84,11 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus/installation#ep-telecharger', '/download#ep-telecharger'],
 	['/ergoptia/installation', '/download'],
 	['/ergopti/presentation', '/fr/ergopti'],
+	// The blog joined the articles (maintainer, 2026-12-29).
+	['/learn/blog', '/learn'],
+	['/fr/learn/blog/', '/fr/learn'],
+	['/learn/blog/rolls-or-alternation', '/learn/rolls-or-alternation'],
+	['/fr/learn/blog/how-we-measure-sfb#', '/fr/learn/how-we-measure-sfb'],
 	['/accessibilite', '/fr/accessibility'],
 	['/ergopti-plus/faq', '/ergoptia/help'],
 	['/ergoptia/faq', '/ergoptia/help'],
@@ -96,157 +98,15 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
 const APP_ROUTE = `/${products.name('app', 'route')}`;
-// WebKit once never answered an opening: it had followed the server's slash redirect, asked for
-// the page and stayed on its blank one for ten minutes (run 52085243180). No page of the site
-// was shown then, so the address is opened again; one that never opens still fails.
-const BLANK = 'about:blank';
-const OPENINGS = 3;
-// WebKit also ends an opening by an error of its own before the site answers anything, at a
-// different address each time (runs 52691673546, 52704415990, 52713343754). It may still show
-// the page after saying so, hence this wait.
-const INTERNAL_ERROR = 'WebKit encountered an internal error';
-const SHOWN_AFTER_ERROR_MS = 5000;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
 /**
- * The engine a page runs in, so a failure names it (both engines run the walk).
- * @param {import('playwright').Page} page Any page of the walk.
- * @returns {string} "chromium" or "webkit".
+ * Every former address lands on its new page, anchors included.
+ * @returns {Promise<string[]>} The navigations WebKit gave up and that were then reached.
  */
-function browserName(page) {
-	return page.context().browser().browserType().name();
-}
-
-/**
- * Record each hop of a page's navigations and every request it has not
- * finished, so a former address that never lands says where it stopped:
- * the server's slash redirect, the inline replacement, or a resource the
- * parser waited on before reaching it.
- * @param {import('playwright').Page} page Fresh page, before its first navigation.
- * @returns {{report: function(): string}} Readable trace, pending requests last.
- */
-function traceHops(page) {
-	const start = Date.now();
-	const lines = [];
-	const pending = new Set();
-	const note = (text) => lines.push('  +' + (Date.now() - start) + ' ms ' + text);
-	page.on('request', (request) => {
-		pending.add(request);
-		if (request.isNavigationRequest()) note('navigation request ' + request.url());
-	});
-	page.on('response', (response) => {
-		if (response.request().isNavigationRequest())
-			note('navigation response ' + response.status() + ' ' + response.url());
-	});
-	page.on('requestfinished', (request) => pending.delete(request));
-	page.on('requestfailed', (request) => {
-		pending.delete(request);
-		note('failed ' + request.url() + ' ' + request.failure().errorText);
-	});
-	page.on('framenavigated', (frame) => {
-		if (frame === page.mainFrame()) note('committed ' + frame.url());
-	});
-	return {
-		report: () =>
-			lines.concat([...pending].map((request) => '  still pending ' + request.url())).join('\n')
-	};
-}
-
-/**
- * Hold every resource a former address's page asks for until the page has
- * forwarded. A former page must leave before any download: its forward once
- * came after the template's parser-blocking script, and a runner slow to serve
- * that script kept WebKit or Chromium on /studio/ for the whole wait. Holding
- * the downloads turns that timing into a certain failure.
- * @param {import('playwright').Page} page Fresh page, before its first navigation.
- * @param {string} formerPath Former address under the base path, without query or anchor.
- */
-async function holdUntilForwarded(page, formerPath) {
-	const former = formerPath.replace(/\/$/, '');
-	const held = [];
-	let forwarded = false;
-	await page.route('**/*', async (route) => {
-		const request = route.request();
-		if (forwarded) return route.fallback();
-		if (!request.isNavigationRequest()) {
-			held.push(route);
-			return undefined;
-		}
-		// The slash redirect (/studio to /studio/) is still the former address.
-		if (new URL(request.url()).pathname.replace(/\/$/, '') !== former) {
-			forwarded = true;
-			// The former document is gone: its downloads may be cancelled already.
-			for (const pending of held.splice(0)) await pending.fallback().catch(() => {});
-		}
-		return route.fallback();
-	});
-}
-
-/**
- * Opens one former address in a page of its own: a long-lived page sometimes never
- * settled the navigation after one that was replaced while it loaded.
- * @param {import('playwright').BrowserContext} context Its browser context.
- * @param {string} origin Address of the server.
- * @param {string} basePath Base path of the site.
- * @param {{from: string, target: string}} address The former address, and where it must land.
- * @returns {Promise<string>} Empty once its page stands on the target; the hops when the
- *   browser never showed one page of the site.
- * @throws {AssertionError} When a page of the site was shown and led elsewhere.
- */
-async function openFormer(context, origin, basePath, { from, target }) {
-	const fresh = await context.newPage();
-	const hops = traceHops(fresh);
-	const serving = networkProcesses();
-	try {
-		await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
-		// The page is replaced while it opens, and WebKit once told that as an internal
-		// error of this navigation. Where the document ends up is what is judged below.
-		let opening = '';
-		await fresh.goto(origin + basePath + from, { waitUntil: 'commit' }).catch((error) => {
-			opening = '\nIts opening said: ' + error.message;
-		});
-		// WebKit can lose the events of the replaced navigation: its load,
-		// and once on the runner the commit waitForURL waited 15 s for. The
-		// document itself is asked where it stands until it names the target,
-		// and the page's own menu proves it rendered.
-		const opened = Date.now();
-		const deadline = opened + HANG_BOUND_MS;
-		const fate = () => networkProcessFate(serving, networkProcesses());
-		let landed = '';
-		while (landed !== target && Date.now() < deadline) {
-			// A document being replaced has no context left to answer: asked again.
-			landed = await fresh.evaluate(() => location.href).catch(() => landed);
-			const refused =
-				opening.includes(INTERNAL_ERROR) && Date.now() - opened > SHOWN_AFTER_ERROR_MS;
-			if (landed === BLANK && (refused || opening.includes('Timeout')))
-				return hops.report() + opening + fate();
-			if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
-		}
-		const where = `Former address ${from} in ${browserName(fresh)}, hops:\n`;
-		const trace = landed === target ? '' : hops.report() + opening + fate();
-		assert.equal(landed, target, where + trace);
-		await fresh.locator(MENU).waitFor({ state: 'attached' });
-		return '';
-	} finally {
-		await fresh.close();
-	}
-}
-
-/** Opens a former address until the browser shows a page, which must then be its target. */
-async function reachFormer(context, origin, basePath, address) {
-	const stuck = [];
-	while (stuck.length < OPENINGS) {
-		const hops = await openFormer(context, origin, basePath, address);
-		if (hops === '') return;
-		console.log(`Former address ${address.from} opened again, hops:\n${hops}`);
-		stuck.push(hops);
-	}
-	assert.fail(`Former address ${address.from} never opened, hops:\n${stuck.join('\n')}`);
-}
-
-/** Every former address lands on its new page, anchors included. */
 async function exerciseRedirects(page, origin, basePath) {
+	const reopened = [];
 	for (const [from, to] of REDIRECTS) {
 		const target = origin + basePath + to;
 		// The meta refresh is for visitors without JavaScript: outside a
@@ -267,8 +127,9 @@ async function exerciseRedirects(page, origin, basePath) {
 			/rel=["']?modulepreload|__sveltekit_|type=["']?module/i,
 			'Former address ' + from + ' boots no client app'
 		);
-		await reachFormer(page.context(), origin, basePath, { from, target });
+		reopened.push(...(await reachFormer(page.context(), origin, basePath, { from, target })));
 	}
+	return reopened;
 }
 
 /** Phone: the pages in a narrow window. */
@@ -277,12 +138,16 @@ async function exercisePhone(page, origin, basePath) {
 	try {
 		await newPages.exercisePhone(page, origin, basePath, PHONE_VIEWPORT);
 		await exerciseBoardLayers(page, origin, basePath, 'base');
+		await exercisePressedButtons(page, origin, basePath);
 	} finally {
 		await page.setViewportSize(DESKTOP_VIEWPORT);
 	}
 }
 
-/** The whole structure check, in one browser page. */
+/**
+ * The whole structure check, in one browser page.
+ * @returns {Promise<string[]>} See exerciseRedirects().
+ */
 async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseHome(page, origin, basePath);
 	await newPages.exerciseNewPages(page, origin, basePath);
@@ -291,15 +156,18 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseDocumentation(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
+	await exerciseComparisonTables(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
+	await exercisePressedKeys(page, origin, basePath);
 	await exerciseLiveParts(page, origin, basePath);
 	await exerciseSiteDownloads(page, origin, basePath, APP_ROUTE);
 	await exerciseLanguages(page, origin, basePath);
 	await exerciseMotion(page, origin, basePath);
 	await exerciseKeyboardBoard(page, origin, basePath, visit);
 	await exerciseLab(page, origin, basePath);
-	await exerciseRedirects(page, origin, basePath);
+	const reopened = await exerciseRedirects(page, origin, basePath);
 	await exercisePhone(page, origin, basePath);
+	return reopened;
 }
 
 /**
@@ -377,6 +245,7 @@ async function runEngine(engine, site, basePath) {
 		const origin = 'http://127.0.0.1:' + server.address().port;
 		const errors = [];
 		const unanswered = [];
+		let reopened = [];
 		await smoke.withBrowser(engine, async (browser) => {
 			const context = await browser.newContext({
 				serviceWorkers: 'block',
@@ -404,12 +273,14 @@ async function runEngine(engine, site, basePath) {
 					return route.abort();
 				});
 				const page = await context.newPage();
-				await exerciseSiteStructure(page, origin, basePath);
+				reopened = await exerciseSiteStructure(page, origin, basePath);
 			} finally {
 				await context.close();
 			}
 		});
-		const failures = errors.filter((error) => !cutByLeaving(error, origin, unanswered));
+		const failures = forgetReopened(errors, reopened).filter(
+			(error) => !cutByLeaving(error, origin, unanswered)
+		);
 		assert.deepEqual(
 			failures,
 			[],
@@ -454,7 +325,6 @@ module.exports = {
 	HOME_CARDS: newPages.HOME_CARDS,
 	REDIRECTS,
 	exerciseSiteStructure,
-	reachFormer,
 	directorySlash,
 	directorySlashTargets,
 	runEngine,

@@ -5,6 +5,7 @@ locale: en
 title: 'Keyboard rolls: is a layout with more of them better?'
 summary: A roll is two keys in a row typed by two fingers of one hand. QWERTY has more of them than Dvorak and is no nicer for it, because most of its rolls change rows or stretch toward the middle. When you judge a layout, look at how good its rolls are, not only at how many it has.
 description: What keyboard rolls are, what makes a good one, how many QWERTY, Dvorak, Colemak and Ergopti have, and how to design a layout with better ones.
+category: metrics
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -18,9 +19,9 @@ related_terms:
   - row-jump
   - alternation
 related:
-  - post:rolls-or-alternation
+  - article:rolls-or-alternation
   - article:why-put-the-vowels-on-one-side
-  - post:redirects-and-bad-redirects-sturdy
+  - article:redirects-and-bad-redirects-sturdy
   - article:typing-metrics-explained
 keywords:
   - keyboard rolls
@@ -76,7 +77,7 @@ more it risks these turns.
 
 Dvorak and Ergopti roll less because they [gather the vowels](article:why-put-the-vowels-on-one-side) on
 one side. In exchange they have few redirects. Colemak takes the opposite deal. No solid measurement
-settles which is better: the [debate](post:rolls-or-alternation) is old and the data thin.
+settles which is better: the [debate](article:rolls-or-alternation) is old and the data thin.
 
 ## What makes a good roll?
 

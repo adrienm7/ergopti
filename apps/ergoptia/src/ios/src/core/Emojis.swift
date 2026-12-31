@@ -123,10 +123,9 @@ public struct Emojis: Sendable {
 	}
 
 	/// In which of its names each emoji has every one of these words, one bit for each name; without the emojis that lack one.
-	private func slots(_ asked: [String], isWhole: Bool) -> [Int: UInt8] {
-		guard let names, let first = asked.first else { return [:] }
+	private static func slots(_ names: EmojiNames, _ asked: [String], isWhole: Bool) -> [Int: UInt8] {
 		// An emoji may have one word in a name and the other in another: no bit is then left, but it has them all.
-		return asked.dropFirst().reduce(names.found(first, isWhole: isWhole)) { found, word in
+		asked.dropFirst().reduce(names.found(asked[0], isWhole: isWhole)) { found, word in
 			let other = names.found(word, isWhole: isWhole)
 			return found.reduce(into: [:]) { both, item in if let slots = other[item.key] { both[item.key] = item.value & slots } }
 		}
@@ -137,8 +136,8 @@ public struct Emojis: Sendable {
 	public func search(_ text: String, uses: [String: Double] = [:], usual: [String] = []) -> [Emoji] {
 		let asked = Emojis.split(text)
 		guard let names, !asked.isEmpty else { return [] }
-		let wholes = slots(asked, isWhole: true)
-		let found = slots(asked, isWhole: false)
+		let wholes = Emojis.slots(names, asked, isWhole: true)
+		let found = Emojis.slots(names, asked, isWhole: false)
 		let ranks = Dictionary(usual.enumerated().map { ($1, $0) }, uniquingKeysWith: min)
 		let ranked = found.compactMap { at, slots -> (emoji: Emoji, key: [Double])? in
 			guard let emoji = shown[at] else { return nil }
@@ -166,7 +165,7 @@ public struct Emojis: Sendable {
 		let word = asked.joined(separator: " ")
 		guard let names, word.count >= Emojis.shortestName, !Emojis.vague.contains(word) else { return [] }
 		let isLong = word.count > Emojis.shortestName
-		let found = slots(asked, isWhole: true).filter { at, slots in
+		let found = Emojis.slots(names, asked, isWhole: true).filter { at, slots in
 			names.length(at, slots) == asked.count || (isLong && slots & EmojiNames.keywords != 0)
 		}.keys.sorted().compactMap { shown[$0]?.id }
 		let used = found.filter { uses[$0] != nil }.sorted { uses[$0]! > uses[$1]! }
