@@ -316,6 +316,11 @@ function checkTouchTimes() {
 	assert.match(fingers, /\.lifted = touch\.timestamp/);
 	const view = read('shared', 'KeyboardView.swift');
 	assert.equal(view.match(/^\t+moment = touch\.timestamp$/gm).length, 3, 'falls, moves and lifts');
+	// Where a finger leaves counts: in run 52884016559 the end of a quick slide had no move of its own.
+	assert.match(
+		view,
+		/if fingers\.lift\(touch\) \{ continue \}\n(?:\t+\/\/.*\n)*\t+track\(touch, event\)\n/
+	);
 	assert.doesNotMatch(view, /at: ProcessInfo[^)\n]*, in:|time: ProcessInfo|time: touched/);
 	const controller = read('keyboard', 'KeyboardViewController.swift');
 	// A button of the bar is no key: nothing dates it.

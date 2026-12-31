@@ -842,29 +842,33 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
 			moment = touch.timestamp
-			if fingers.move(touch, event) { continue }
-			guard let press = presses[touch] else { continue }
-			let point = touch.location(in: self)
-			if group.contains(touch) {
-				let fingers = group.count
-				settle(group.move(touch, x: point.x, y: point.y), fingers)
-				continue
+			if !fingers.move(touch, event) { track(touch, event) }
+		}
+	}
+
+	/// What a finger does from where it landed to where it is now, on its way or as it leaves.
+	private func track(_ touch: UITouch, _ event: UIEvent?) {
+		guard let press = presses[touch] else { return }
+		let point = touch.location(in: self)
+		if group.contains(touch) {
+			let fingers = group.count
+			settle(group.move(touch, x: point.x, y: point.y), fingers)
+			return
+		}
+		if !press.signs.isEmpty {
+			let steps = Int(((point.x - press.start.x) / signWidth(press)).rounded())
+			let chosen = max(0, min(press.signs.count - 1, 1 + steps))
+			if chosen != press.chosen {
+				presses[touch]?.chosen = chosen
+				redraw(presses[touch])
 			}
-			if !press.signs.isEmpty {
-				let steps = Int(((point.x - press.start.x) / signWidth(press)).rounded())
-				let chosen = max(0, min(press.signs.count - 1, 1 + steps))
-				if chosen != press.chosen {
-					presses[touch]?.chosen = chosen
-					redraw(presses[touch])
-				}
-				continue
-			}
-			if follow(touch, event) { continue }
-			if press.key.kind == .back, model.settings.flag("backSlide") {
-				slideErase(touch, press, point)
-			} else if press.key.kind == .space, model.settings.flag("glide") { slideCursor(touch, press, point) } else if press.key.kind == .character {
-				slideLayer(touch, press, point)
-			}
+			return
+		}
+		if follow(touch, event) { return }
+		if press.key.kind == .back, model.settings.flag("backSlide") {
+			slideErase(touch, press, point)
+		} else if press.key.kind == .space, model.settings.flag("glide") { slideCursor(touch, press, point) } else if press.key.kind == .character {
+			slideLayer(touch, press, point)
 		}
 	}
 
@@ -922,6 +926,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		for touch in touches {
 			moment = touch.timestamp
 			if fingers.lift(touch) { continue }
+			// Where it leaves is part of what it did: a slow phone gives no move for the end of a quick slide.
+			track(touch, event)
 			guard group.contains(touch) else {
 				finish(touch)
 				continue
