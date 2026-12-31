@@ -11,7 +11,7 @@ next push, committed and pushed; an item is removed as soon as it is done.
 Every session was told to push all its work with a file RESUME of ten lines on its branch, then to stop. Nothing else is needed to go on.
 
 - **`dev`** is b4c43c9baea; its run 53051287821 can publish v2.0.0-dev.1. One red so far that blocks: « Generators and parity » (job 164276396659, a slow
-  machine). The maintainer ALLOWED one new try of that job, once the run has ended, if it is the last red that blocks. The reds « iOS », « Lua coverage »,
+  machine). The maintainer ALLOWED one new try of that job ALONE (POST actions/jobs/164276396659/rerun, never all the failed ones), once the run has ended, if it is the last red that blocks. The reds « iOS », « Lua coverage »,
   « Windows lines », « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it
   to the maintainer as `ergoptia.apk` with the list to try.
 - **Order to land** (one push of `dev` at a time): Android in beta + TODO.md (local `dev_landing`, with the next push) → `round_mutation` → A, the computers, then
@@ -22,6 +22,15 @@ Every session was told to push all its work with a file RESUME of ten lines on i
   Mac says yes → `mutation/integration-25` → 2.0 (not before the mutation is at 100 %).
 - **Not started, asked by the maintainer**: quick answers on phones; personal layouts on the computers under the same name; one offer for one screenshot; short
   titled paragraphs, justified on a wide screen, no technical trace; one column for every list of names (the last three: `phone_settings`).
+
+### What each session left (branches without a RESUME file)
+
+- **Linux bundle guard** (the red « Generators and parity »): commit 9688734b48 of `unstable-tests-causes` (local on b4c43c9bae, comes with its push); then
+  `record:check-scans`. Same shape elsewhere: wall limits under 120 s judged as failures in tools/build and tools/test; its session has the list.
+- **`coverage-phones`**: read the Mac run 53031421576 (iphone green); repair the hosted screen tests, never run on a Mac, then measure (1,721 of 5,154 lines unrun):
+  menus of RowView, move and delete in lists, pickers, context menus, held press of EmojiPage. After landing B: join it, carry its behaviours into Store.files,
+  ClipFiles, EmojiShelf, with `offeredUntil`/`close` and the step offer-capture; then KeyboardView, sounds, vibration, speech; reasons in
+  coverage-reasons.json for what only a phone reaches. In check-scans.json join both sides, never take one whole.
 
 ## Goal set by the maintainer
 
