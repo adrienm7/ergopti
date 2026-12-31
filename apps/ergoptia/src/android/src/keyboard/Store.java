@@ -202,36 +202,6 @@ final class Store {
 		}
 	}
 
-	/** The layouts the user imported, one file each. */
-	static java.io.File imported(Context c) {
-		java.io.File d = new java.io.File(c.getFilesDir(), "layouts");
-		if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException("layouts folder");
-		return d;
-	}
-
-	/** A layout with fewer keys than this could not write a word. */
-	private static final int LEAST = 20;
-
-	/** The file of an imported layout: its name in plain letters, and a sign of its own when these do not say it all. */
-	static String id(String name) {
-		String folded = Words.fold(name),
-			plain = folded.replaceAll("[^a-z0-9]+", "-");
-		boolean whole = !plain.replace("-", "").isEmpty();
-		for (char c : folded.toCharArray()) whole &= c < 128 || !Character.isLetterOrDigit(c);
-		return "own-" + plain + (whole ? "" : "-" + Integer.toHexString(name.hashCode()));
-	}
-
-	static String importLayout(Context c, String name, byte[] file) throws IOException, JSONException {
-		String s = new String(file, "UTF-8");
-		JSONObject o = s.trim().startsWith("{") ? json(s) : Keylayout.read(file);
-		String id = id(o.getString("name"));
-		if (Layout.parse(id, o.toString()).rows.size() < LEAST) throw new IOException(
-			"Moins de " + LEAST + " touches lues"
-		);
-		write(new java.io.File(imported(c), id + ".json"), o.toString());
-		return id;
-	}
-
 	static Layout layout(Context c) {
 		return layout(c, prefs(c).getString("layout", Shared.Defaults.LAYOUT));
 	}
@@ -248,9 +218,14 @@ final class Store {
 		return name;
 	}
 
+	/** Its name may have changed. */
+	static void forget(String id) {
+		NAMES.remove(id);
+	}
+
 	/** Whether a layout chosen once is still there: a backup may have replaced those the user imported. */
 	static boolean has(Context c, String id) {
-		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
+		if (OwnLayouts.is(id)) return OwnLayouts.file(c, id).isFile();
 		try {
 			return Packs.layout(c, id) != null;
 		} catch (IOException e) {
@@ -260,9 +235,9 @@ final class Store {
 
 	static Layout layout(Context c, String id) {
 		try {
-			Layout l = id.startsWith("own-")
-				? Layout.parse(id, text(new java.io.File(imported(c), id + ".json")))
-				: Packs.layout(c, id);
+			Layout l = Trial.layout(id);
+			if (l != null) return l;
+			l = OwnLayouts.is(id) ? Layout.parse(id, text(OwnLayouts.file(c, id))) : Packs.layout(c, id);
 			JSONObject own = own(c, id);
 			for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
 				String k = i.next();
@@ -314,12 +289,13 @@ final class Store {
 				t.source = x.getString(3);
 				r.add(t);
 			}
-			for (java.io.File f : imported(c).listFiles()) {
+			for (String id : OwnLayouts.names(c).values()) {
+				Layout l = layout(c, id);
 				Item t = new Item();
-				t.id = f.getName().replace(".json", "");
-				t.name = new JSONObject(text(f)).getString("name");
-				t.lang = "fr";
-				t.source = "Importée";
+				t.id = id;
+				t.name = l.name;
+				t.lang = l.lang;
+				t.source = Shared.Texts.OWN_LAYOUTS_SOURCE;
 				r.add(t);
 			}
 		} catch (IOException e) {
@@ -344,9 +320,9 @@ final class Store {
 		return r;
 	}
 
-	/** Whether a layout writes a language whose words are all known here; an imported one counts as French, as in items(). */
+	/** Whether a layout writes a language whose words are all known here. */
 	static boolean known(Layout l) {
-		return l.id.startsWith("own-") || l.lang.equals("fr") || l.lang.equals("en");
+		return l.lang.equals("fr") || l.lang.equals("en");
 	}
 
 	/** Gives this layout to the keyboard in use. */

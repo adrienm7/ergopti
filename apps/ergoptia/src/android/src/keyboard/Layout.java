@@ -34,7 +34,8 @@ final class Layout {
 		Layout l = new Layout();
 		l.id = id;
 		l.name = o.getString("name");
-		l.lang = o.optString("language");
+		// The files of the versions that did not ask for the language hold none, and counted as French.
+		l.lang = o.optString("language", "fr");
 		l.ansi = o.optBoolean("ansi");
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
@@ -56,6 +57,25 @@ final class Layout {
 		}
 		if (o.has("board")) l.big = new Big(o.getJSONObject("board"));
 		return l;
+	}
+
+	/** The same in the shape parse() reads, for a page of the computers. */
+	JSONObject json() throws JSONException {
+		JSONObject keys = new JSONObject(),
+			states = new JSONObject();
+		for (Map.Entry<String, String[]> k : rows.entrySet()) {
+			JSONArray four = new JSONArray();
+			for (String v : k.getValue()) four.put(v == null ? JSONObject.NULL : v);
+			keys.put(k.getKey(), four);
+		}
+		for (Map.Entry<String, Map<String, String>> d : dead.entrySet())
+			states.put(d.getKey(), new JSONObject(d.getValue()));
+		return new JSONObject()
+			.put("name", name)
+			.put("language", lang)
+			.put("ansi", ansi)
+			.put("rows", keys)
+			.put("dead", states);
 	}
 
 	/** What stands between two values, two lists and two parts of a layout of the library, and for no value. */

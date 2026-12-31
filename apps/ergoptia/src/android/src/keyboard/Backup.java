@@ -25,6 +25,7 @@ final class Backup {
 		EmojiUses.COUNTS,
 		HeldUses.COUNTS,
 		Mails.KNOWN,
+		OwnLayouts.CHANGED,
 		Clavier.LEARNED,
 		PerApp.SEEN,
 		// The network is turned on by hand, on each phone.
@@ -73,7 +74,7 @@ final class Backup {
 				v instanceof Boolean || v instanceof Integer ? v : v.toString()
 			);
 		}
-		for (File f : Store.imported(c).listFiles())
+		for (File f : OwnLayouts.folder(c).listFiles())
 			if (f.getName().endsWith(".json")) layouts.put(f.getName().replace(".json", ""), new JSONObject(Store.text(f)));
 		return new JSONObject()
 			.put("format", FORMAT)
@@ -133,9 +134,10 @@ final class Backup {
 		void apply(Context c) throws IOException, JSONException {
 			for (Iterator<String> i = layouts.keys(); i.hasNext(); ) {
 				String k = i.next();
-				Store.write(new File(Store.imported(c), k + ".json"), layouts.getJSONObject(k).toString());
+				Store.write(OwnLayouts.file(c, k), layouts.getJSONObject(k).toString());
 			}
 			Worn.put(Store.prefs(c), after);
+			for (Iterator<String> i = layouts.keys(); i.hasNext(); ) OwnLayouts.tell(Store.prefs(c).edit(), i.next());
 		}
 	}
 

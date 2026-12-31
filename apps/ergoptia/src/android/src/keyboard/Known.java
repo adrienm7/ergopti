@@ -222,7 +222,7 @@ final class Known {
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, Palette.TOP, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
-		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
+		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED, OwnLayouts.CHANGED);
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Tools.ORDER, Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		// A style this version does not know is drawn by the phone.
 		put(TEXT, EmojiStyle.STYLE);

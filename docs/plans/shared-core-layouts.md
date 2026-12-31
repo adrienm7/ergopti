@@ -26,7 +26,6 @@ Paths are the package side; `apps/ergoptia/src/common/layouts/` is a mount of
 | `keyviz/src/common/keylayout.js`                         | JavaScript | its own model (imports nothing)     | the same, through `test-keyviz-keylayout-parity`  |
 | `generator/src/linux/xkb_generation/keylayout_to_xkb.py` | Python     | canonical form (build time)         | the same, `test-keylayout-canonical-parity.cjs`   |
 | `generator/src/common/utilities/keylayout_extraction.py` | Python     | one symbol by regular expression    | none                                              |
-| `apps/ergoptia/src/android/src/keyboard/Keylayout.java`  | Java       | the phones' rows and dead JSON      | none (EngineCheck compares it with the library)   |
 
 The resolve helpers of the canonical form (`key_map_index`, `key_entry`,
 `resolve`) are written again in `keylayout_emulation.lua`, `xkb_converter.lua`,
@@ -120,16 +119,13 @@ Added with this file:
   and the phones now replay its upper, lower and next columns
   (`TextCaseTest.java`, `TextCaseTests.swift`).
 
-Replayed on the shared `keylayout/edge_cases.json` fixtures (a one-off run on
-27 December), Android's `Keylayout.java` reads no key at all from the fixture
-with every feature (base keyMapSets, duplicates, entities, comments), and it
-reads 3 of the 9 files the canonical reader refuses (no layout marked first,
-an undefined keyMapSet, an unknown modifier token). It is replaced by
-the canonical reader followed by the phones' conversion (section 4, step 3),
-not given vectors of its own.
+The phones have no reader of their own any more: Android and iOS open the Lab's page,
+whose reader is `composer_model.js` with the conversion of `phone_layout.js`
+(section 4, step 3). It gave what `Keylayout.java` gave on the 53 `.keylayout` files of the
+repository, but for one key of Optimot, where the Java reader took the digits of the
+number pad for those of the row.
 
-Still without a vector: Android's `Keylayout.java` (EngineCheck only compares
-its output with the library's), `keylayout_extraction.py`, the KLC and XKB
+Still without a vector: `keylayout_extraction.py`, the KLC and XKB
 readers of `layout_formats.js` and its NFC composition.
 
 ## 3. Differences decided

@@ -43,3 +43,23 @@ One JSON text each, with `v` (the version) and `do` (the name). A text of anothe
 
 A page adds its own names to these. In a page made for a window, `host_bridge.js` finds the application where it finds
 WebView2: what it posts arrives as a text in `payload`.
+
+## The page of the layouts
+
+`apps/lab/src/web/layout_phone` brings a layout of any format the Lab reads, or changes one, with the readers and the models of
+the Lab. The application gives it what it needs in `open`: `view` (`import` or `edit`), the `language` of a new layout and
+the `languages` there are, the `names` already taken with their identifiers, `least` (the fewest keys, `least_keys`), and
+then a `file` (`name`, `base64`), a `text`, or a `layout` with its `held` signs and its `id` (none: it becomes a new one).
+`export` asks for its file at once.
+
+| Who         | `do`      | With                          | What it does                                                         |
+| ----------- | --------- | ----------------------------- | -------------------------------------------------------------------- |
+| page        | `add`     | `layout`, `held`, `id`, `use` | Keeps the layout, in place of `id` if there is one, and may use it   |
+| application | `refused` | `why`                         | It was not kept, and why; the page stays                             |
+| page        | `try`     | `layout`, `held`              | Lends it to the keyboard, in the fields of this application alone    |
+| application | `trying`  | `ours`                        | Whether the keyboard in use is this one: another would show no trial |
+| page        | `tried`   |                               | Ends the trial                                                       |
+
+On Android the page runs in a process of its own, where the settings must not be written: `Asked` receives what it says in
+the process of the keyboard, and answers. `layout_page_vectors.json` holds what the page gives for one file of each
+format; both applications keep each of them, read it again and find every key.

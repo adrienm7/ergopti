@@ -270,6 +270,7 @@ public class Clavier
 				key == null ||
 				key.equals("mine") ||
 				key.startsWith("own_") ||
+				key.equals(OwnLayouts.CHANGED) ||
 				key.startsWith("family_") ||
 				key.endsWith(PerApp.HOT)
 			) dirty = true;
@@ -280,7 +281,8 @@ public class Clavier
 	private void load() {
 		SharedPreferences p = Store.prefs(this);
 		speaks();
-		String id = physical.layout(keyboards.layout(InUse.now(p), apart(p)));
+		String tried = Trial.of(this, app),
+			id = tried == null ? physical.layout(keyboards.layout(InUse.now(p), apart(p))) : tried;
 		// Those of another language wait for a keyboard that writes it.
 		List<String> languages = spoken();
 		if (dirty || !java.util.Objects.equals(languages, served)) {

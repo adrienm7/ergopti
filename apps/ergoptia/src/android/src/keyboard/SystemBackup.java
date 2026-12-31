@@ -70,7 +70,7 @@ public final class SystemBackup extends BackupAgent {
 			if (!settings.delete()) Log.w("Clavier", "settings of the backup not deleted");
 		}
 		if (!on) return;
-		for (File f : Store.imported(this).listFiles()) if (f.getName().endsWith(".json")) take(f);
+		for (File f : OwnLayouts.folder(this).listFiles()) if (f.getName().endsWith(".json")) take(f);
 		if (safe) typed();
 		take(EmojiStyle.own(this));
 	}

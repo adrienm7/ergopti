@@ -374,8 +374,7 @@ async function runSuites(agent, engine, screens) {
 			])
 	);
 	const engineRun = beside('EngineCheck', [
-		...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
-		repoPaths.abs('layouts.registry')
+		...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck']
 	]);
 	const failures = (await Promise.all([engineRun, ...workers])).filter(Boolean);
 	const { lines, problems } = readQueue(queue, names);

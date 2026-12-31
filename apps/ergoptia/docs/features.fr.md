@@ -1136,7 +1136,7 @@ Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de s
 | --- | --- | --- | --- | --- | --- |
 | [Toute disposition, sans l’installer](#layout-emulation) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [S’exercer à taper](#typing-trainer) | Oui | Oui | Oui | Non | Non |
-| [Faire sa propre disposition](#layout-lab) | Oui | Oui | Oui | Non | Non |
+| [Faire sa propre disposition](#layout-lab) | Oui | Oui | Oui | Oui | Pas encore |
 | [Des enchaînements plus doux sur Ergopti](#ergopti-shortcuts) | Oui | Oui | Oui | Oui | Oui |
 | [Une autre disposition pendant la pause](#layout-switch-on-pause) | Oui | Oui | Oui | Non | Non |
 
@@ -1160,9 +1160,7 @@ De courts exercices apprennent toute disposition, installée ou non. Ils viennen
 
 ### Faire sa propre disposition
 
-Une fenêtre modifie une disposition touche par touche, la mesure sur de vrais textes et la compare. Le résultat s’installe sur Windows, macOS et Linux.
-
-- Android, iOS : Fait pour un ordinateur. Le même outil est sur le site.
+Une fenêtre modifie une disposition touche par touche, et en importe de presque tous les formats. Le résultat s’installe sur Windows, macOS et Linux, où il est aussi mesuré sur de vrais textes et comparé. Sur un téléphone, un fichier, un texte copié ou un lien devient aussitôt un clavier : rien n’est perdu sans être dit, et la disposition s’essaie avant d’être gardée.
 
 <a id="ergopti-shortcuts"></a>
 
@@ -1588,7 +1586,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Plusieurs claviers, plusieurs langues](#several-keyboards), [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Plusieurs claviers, plusieurs langues](#several-keyboards), [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Faire sa propre disposition](#layout-lab), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

@@ -272,6 +272,33 @@
 		"remove": "Retirer ce raccourci",
 		"add": "Ajouter un raccourci"
 	},
+	"ownLayouts": {
+		"mine": "Mes dispositions",
+		"bring": "Importer une disposition",
+		"bringHelp": "Un fichier, un texte copié ou un lien, dans tous les formats du Lab",
+		"change": "Modifier la disposition utilisée",
+		"changeHelp": "Ses touches, ses touches mortes et ses appuis longs",
+		"changeCopyHelp": "Ses touches, ses touches mortes et ses appuis longs, dans une copie : l’originale reste dans la liste",
+		"now": "Utilisée",
+		"source": "Personnelle",
+		"use": "Utiliser",
+		"edit": "Modifier",
+		"name": "Renommer",
+		"nameHelp": "Le nom affiché dans les listes et sur la barre d’espace",
+		"nameless": "Un nom est nécessaire.",
+		"taken": "Une autre disposition porte déjà ce nom.",
+		"copy": "Dupliquer",
+		"copied": "{name} (copie)",
+		"copiedAgain": "{name} (copie {number})",
+		"export": "Exporter",
+		"remove": "Supprimer",
+		"removeAsk": "« {name} » sera supprimée de ce téléphone. Les claviers qui l’utilisent passeront à « {other} ».",
+		"cancel": "Annuler",
+		"added": "« {name} » est dans les dispositions",
+		"used": "« {name} » est utilisée",
+		"few": "moins de {least} touches lues",
+		"gone": "cette disposition n’existe plus"
+	},
 	"layouts": {
 		"wrongElement": "élément mal écrit : {text}"
 	},

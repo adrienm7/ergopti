@@ -1136,7 +1136,7 @@ Settings: Floating words-per-minute (WPM) widget · Color by input source · Inc
 | --- | --- | --- | --- | --- | --- |
 | [Any layout, without installing it](#layout-emulation) | Yes | Yes | Yes | In another form | In another form |
 | [Typing practice](#typing-trainer) | Yes | Yes | Yes | No | No |
-| [Make a layout of your own](#layout-lab) | Yes | Yes | Yes | No | No |
+| [Make a layout of your own](#layout-lab) | Yes | Yes | Yes | Yes | Not yet |
 | [Easier sequences on Ergopti](#ergopti-shortcuts) | Yes | Yes | Yes | Yes | Yes |
 | [Another layout while paused](#layout-switch-on-pause) | Yes | Yes | Yes | No | No |
 
@@ -1160,9 +1160,7 @@ Short exercises teach any layout, installed or not. They come from real texts, a
 
 ### Make a layout of your own
 
-A window edits a layout key by key, measures it on real text and compares it. The result installs on Windows, macOS and Linux.
-
-- Android, iOS: Made for a computer. The same tool is on the website.
+A window edits a layout key by key, and brings in one of almost any format. The result installs on Windows, macOS and Linux, where it is also measured on real text and compared. On a phone, a file, a copied text or a link becomes a keyboard at once: nothing is lost without a word, and the layout is tried before it is kept.
 
 <a id="ergopti-shortcuts"></a>
 
@@ -1588,7 +1586,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Several keyboards, several languages](#several-keyboards), [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Several keyboards, several languages](#several-keyboards), [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Make a layout of your own](#layout-lab), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

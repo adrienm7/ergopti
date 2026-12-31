@@ -2,7 +2,7 @@
 	"_comment": "The least share of the keyboard its tests run, in percent: of the whole, then of each class. It only rises: npm run test:android -- --raise.",
 	"unreachable": {
 		"The application's own files (Store, Scores, Predictor)": "They are always present and whole on a phone: the error is there to stop at once in development.",
-		"UTF-8 and the XML parser (Bottom, Keylayout)": "Java makes every caller foresee that they are missing; every Android has both.",
+		"UTF-8 (Bottom)": "Java makes every caller foresee that it is missing; every Android has it.",
 		"A storage that refuses a write or a deletion (Clips, Learned)": "The error is written in the log and nothing else is done. No test here can fill the storage or lock the folder of the application.",
 		"A moving GIF and the size of a film (Fond)": "The machine that runs the tests draws no GIF and gives no size to a film: only a phone runs these lines.",
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
@@ -374,10 +374,6 @@
 		"KeyboardView": {
 			"lines": 97.8,
 			"branches": 91.6
-		},
-		"Keylayout": {
-			"lines": 97.4,
-			"branches": 96.2
 		},
 		"KeyNeighbours": {
 			"lines": 100,

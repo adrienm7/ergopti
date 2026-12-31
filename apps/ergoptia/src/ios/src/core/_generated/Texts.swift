@@ -258,6 +258,34 @@ public enum Texts {
 		public static let add: String = "Ajouter un raccourci"
 	}
 
+	public enum OwnLayouts {
+		public static let mine: String = "Mes dispositions"
+		public static let bring: String = "Importer une disposition"
+		public static let bringHelp: String = "Un fichier, un texte copié ou un lien, dans tous les formats du Lab"
+		public static let change: String = "Modifier la disposition utilisée"
+		public static let changeHelp: String = "Ses touches, ses touches mortes et ses appuis longs"
+		public static let changeCopyHelp: String = "Ses touches, ses touches mortes et ses appuis longs, dans une copie : l’originale reste dans la liste"
+		public static let now: String = "Utilisée"
+		public static let source: String = "Personnelle"
+		public static let use: String = "Utiliser"
+		public static let edit: String = "Modifier"
+		public static let name: String = "Renommer"
+		public static let nameHelp: String = "Le nom affiché dans les listes et sur la barre d’espace"
+		public static let nameless: String = "Un nom est nécessaire."
+		public static let taken: String = "Une autre disposition porte déjà ce nom."
+		public static let copy: String = "Dupliquer"
+		public static let copied: String = "{name} (copie)"
+		public static let copiedAgain: String = "{name} (copie {number})"
+		public static let export: String = "Exporter"
+		public static let remove: String = "Supprimer"
+		public static let removeAsk: String = "« {name} » sera supprimée de ce téléphone. Les claviers qui l’utilisent passeront à « {other} »."
+		public static let cancel: String = "Annuler"
+		public static let added: String = "« {name} » est dans les dispositions"
+		public static let used: String = "« {name} » est utilisée"
+		public static let few: String = "moins de {least} touches lues"
+		public static let gone: String = "cette disposition n’existe plus"
+	}
+
 	public enum Layouts {
 		public static let wrongElement: String = "élément mal écrit : {text}"
 	}

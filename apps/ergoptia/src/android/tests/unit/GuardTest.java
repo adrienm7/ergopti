@@ -472,30 +472,6 @@ public class GuardTest {
 
 	// ----- Files of other applications -----
 
-	/** A broken layout is refused in words, whatever is wrong with it. */
-	@Test
-	public void brokenLayoutsAreRefused() throws Exception {
-		StringBuilder tags = new StringBuilder("<keyboard name=\"x\">");
-		for (int i = 0; i < 50000; i++) tags.append("<a>");
-		String[] files = {
-			"<keyboard name=\"x\"><modifierMap id=\"a\"/></keyboard>",
-			tags.toString(),
-			nested(200000),
-			"{}",
-			"",
-			"<",
-		};
-		for (String f : files)
-			try {
-				Store.importLayout(t.k, "", f.getBytes("UTF-8"));
-				Assert.fail(f.substring(0, Math.min(40, f.length())));
-			} catch (IOException e) {
-				Assert.assertNotNull(e.getMessage());
-			} catch (org.json.JSONException e) {
-				Assert.assertNotNull(e.getMessage());
-			}
-	}
-
 	/** A photo that cannot be read, for whatever reason, is no more than one that is not offered. */
 	@Test
 	public void unreadablePhotosAreLeftAside() throws Exception {
@@ -684,10 +660,12 @@ public class GuardTest {
 	/** Two layouts named in another script keep a file each; the others keep the name they had. */
 	@Test
 	public void layoutsOfAnyScriptKeepTheirFile() {
-		Assert.assertNotEquals(Store.id("Русская"), Store.id("Ελληνικά"));
-		Assert.assertEquals("own-bepo-ete-2", Store.id("Bépo été 2"));
-		for (String s : new String[] { "Русская", "日本 (かな)" })
-			Assert.assertTrue(Store.id(s), Store.id(s).matches("own-[a-z0-9-]*"));
+		Assert.assertNotEquals(OwnLayouts.free(t.k, "Русская"), OwnLayouts.free(t.k, "Ελληνικά"));
+		Assert.assertEquals("own-bepo-ete-2", OwnLayouts.free(t.k, "Bépo été 2"));
+		for (String s : new String[] { "Русская", "日本 (かな)" }) {
+			String id = OwnLayouts.free(t.k, s);
+			Assert.assertTrue(id, id.matches("own-[a-z0-9-]*"));
+		}
 	}
 
 	/** The picture behind the keys stays light, however tall it is. */

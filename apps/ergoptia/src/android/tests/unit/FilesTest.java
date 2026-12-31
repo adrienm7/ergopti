@@ -15,8 +15,7 @@ import org.robolectric.shadows.*;
 /** The files the user brings or takes away: settings, layouts, backgrounds and pictures. */
 public class FilesTest extends Bench {
 
-	static final int LAYOUT = 4,
-		SAVE = 5,
+	static final int SAVE = 5,
 		RESTORE = 6,
 		GROUND = 1;
 
@@ -98,8 +97,9 @@ public class FilesTest extends Bench {
 		return new JSONObject().put("name", name).put("rows", rows).put("dead", new JSONObject()).toString();
 	}
 
-	static String keylayout(String body) {
-		return "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://x.dtd\">\n" + body;
+	/** Keeps a layout of the user's, as the page of the Lab gives it. */
+	private String own(String name, String first) throws Exception {
+		return OwnLayouts.keep(app(), new JSONObject(layout(name, first)), new JSONObject(), null);
 	}
 
 	/** Two layouts are two files, whatever the writing of their names. */
@@ -119,15 +119,15 @@ public class FilesTest extends Bench {
 			"\u0301",
 		};
 		for (String n : names) {
-			String id = Store.importLayout(app(), "", utf(layout(n, "é")));
+			String id = own(n, "é");
 			Assert.assertTrue(id, id.matches("own-[a-z0-9-]*"));
 			Assert.assertTrue(n + " takes the place of another layout: " + id, ids.add(id));
 		}
 		Set<String> found = new HashSet<>();
 		for (Store.Item t : Store.items(app())) if (ids.contains(t.id)) found.add(t.name);
 		Assert.assertEquals(new HashSet<>(Arrays.asList(names)), found);
-		// The same one again replaces itself.
-		Assert.assertFalse(ids.add(Store.importLayout(app(), "", utf(layout("Русская", "à")))));
+		// A second one of the same name has a file of its own.
+		Assert.assertTrue(ids.add(own("Русская", "à")));
 	}
 
 	/** Brings a damaged file; what goes wrong is told once for all of them. */
@@ -148,42 +148,15 @@ public class FilesTest extends Bench {
 		e.commit();
 	}
 
-	/** A file that is no layout and no settings changes nothing, and the page says why. */
+	/** A file that is no settings changes nothing, and the page says why. */
 	@Test
 	public void damaged() throws Exception {
 		Reglages a = page();
 		Store.prefs(app()).edit().putInt("round", 7).commit();
 		String good = Backup.write(app()),
 			own = layout("Une", "é");
-		String select =
-			"<modifierMap id='m' defaultIndex='0'><keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect></modifierMap>";
-		String[] layouts = {
-			"",
-			"x",
-			"{",
-			"{}",
-			"[]",
-			"null",
-			"{\"name\":\"a\"}",
-			"{\"name\":\"a\",\"rows\":[],\"dead\":{}}",
-			"{\"name\":\"a\",\"rows\":{},\"dead\":{}}",
-			"{\"name\":\"a\",\"rows\":{\"KeyA\":[]},\"dead\":{}}",
-			own.replace("\"dead\":{}", "\"dead\":{\"x\":3}"),
-			"<a/>",
-			"<keyboard/>",
-			"<keyboard><layouts/></keyboard>",
-			"<keyboard><layouts><layout modifiers='m' mapSet='s'/></layouts></keyboard>",
-			"<keyboard><layouts><layout modifiers='m' mapSet='s'/></layouts>" + select + "</keyboard>",
-			"<keyboard><layouts><layout modifiers='m' mapSet='s'/></layouts><modifierMap id='m'/></keyboard>",
-			"<keyboard><keyMapSet id='s'><keyMap index='z'/></keyMapSet></keyboard>",
-			"<keyboard><!-- never closed",
-		};
 		Map<String, ?> before = Store.prefs(app()).getAll();
 		List<String> wrong = new ArrayList<>();
-		for (String s : layouts)
-			for (byte[] file : new byte[][] { utf(s), utf(keylayout(s)) }) {
-				refused(a, LAYOUT, file, before, wrong);
-			}
 		String[] settings = {
 			"",
 			"{}",
@@ -199,7 +172,7 @@ public class FilesTest extends Bench {
 			refused(a, RESTORE, utf(s), before, wrong);
 		}
 		Assert.assertEquals("", String.join("\n", wrong));
-		Assert.assertEquals(0, Store.imported(app()).list().length);
+		Assert.assertEquals(0, OwnLayouts.folder(app()).list().length);
 	}
 
 	/** Everything the user set comes back on another phone, imported layouts and changed keys too. */
@@ -207,8 +180,8 @@ public class FilesTest extends Bench {
 	public void wholeBackup() throws Exception {
 		Reglages a = page();
 		SharedPreferences p = Store.prefs(app());
-		bring(a, LAYOUT, utf(layout("À moi", "é")));
-		String id = p.getString("layout", "");
+		String id = own("À moi", "é");
+		Store.choose(app(), id);
 		Assert.assertEquals("own-a-moi", id);
 		p.edit()
 			.putString("own_" + id, "{\"KeyB\":[\"ß\",null,null,null]}")
@@ -218,6 +191,8 @@ public class FilesTest extends Bench {
 			.putString("theme", "dark")
 			.commit();
 		Map<String, ?> before = new HashMap<>(p.getAll());
+		// When a layout last changed tells the keyboard to read it again: each phone has its own.
+		before.remove(OwnLayouts.CHANGED);
 		ByteArrayOutputStream file = new ByteArrayOutputStream();
 		Uri u = Uri.parse("content://files/out");
 		Shadows.shadowOf(app().getContentResolver()).registerOutputStream(u, file);
@@ -225,9 +200,11 @@ public class FilesTest extends Bench {
 		Assert.assertEquals("Réglages exportés", ShadowToast.getTextOfLatestToast());
 		// Another phone.
 		p.edit().clear().putInt("height", 3).commit();
-		for (File f : Store.imported(app()).listFiles()) Assert.assertTrue(f.delete());
+		for (File f : OwnLayouts.folder(app()).listFiles()) Assert.assertTrue(f.delete());
 		Assert.assertEquals("Réglages importés", bring(a, RESTORE, file.toByteArray()));
-		Assert.assertEquals(before, p.getAll());
+		Map<String, ?> after = new HashMap<>(p.getAll());
+		Assert.assertNotNull("the keyboard reads them again", after.remove(OwnLayouts.CHANGED));
+		Assert.assertEquals(before, after);
 		start(1170);
 		v.shift = 0;
 		tap(0, "KeyA");

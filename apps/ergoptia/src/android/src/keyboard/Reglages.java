@@ -129,7 +129,6 @@ public final class Reglages
 		PHOTOS = 2,
 		CONTACTS = 7,
 		MICRO = 3,
-		LAYOUT = 4,
 		EMOJIS = 7;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
@@ -902,16 +901,9 @@ public final class Reglages
 				}
 			}
 		);
-		ui.link(
-			"Importer une disposition",
-			"Un fichier .keylayout, ou .json de cette application",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(document("*/*"), LAYOUT);
-				}
-			}
-		);
+		LayoutRows own = new LayoutRows(ui, again);
+		own.begin();
+		own.draw();
 		List<String> last = Store.used(this);
 		List<Store.Item> all = Store.items(this);
 		boolean head = false;
@@ -2397,10 +2389,10 @@ public final class Reglages
 			new MemesPage(this, ui, again).chosen(d);
 			return;
 		}
+		if (q == LayoutRows.PAGE && r == RESULT_OK) show(page);
 		if (r != RESULT_OK || d == null || d.getData() == null) return;
 		try {
-			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", Given.read(getContentResolver(), d.getData())));
-			else if (q == GROUND) ground(d.getData());
+			if (q == GROUND) ground(d.getData());
 			else if (q == EMOJIS) {
 				InputStream in = Given.open(getContentResolver(), d.getData());
 				try {
@@ -2455,6 +2447,8 @@ public final class Reglages
 	@Override
 	protected void onResume() {
 		super.onResume();
+		// A page of the Lab that Android closed could not say that its try was over.
+		Trial.end();
 		prefs.registerOnSharedPreferenceChangeListener(this);
 		Languages.sync(this);
 		EmojiStyle.sync(this);

@@ -6,15 +6,12 @@
 			"category": "layout",
 			"importance": 2,
 			"since": {
-				"computers": "1.0.10"
+				"computers": "1.0.10",
+				"android": "0.50.0"
 			},
 			"systems": {
-				"android": {
-					"reason": "phone_lab"
-				},
-				"ios": {
-					"reason": "phone_lab"
-				},
+				"android": "done",
+				"ios": "planned",
 				"windows": "done",
 				"macos": "done",
 				"linux": "done"
@@ -23,15 +20,29 @@
 			"text": {
 				"en": {
 					"name": "Make a layout of your own",
-					"summary": "A window edits a layout key by key, measures it on real text and compares it.",
-					"details": "The result installs on Windows, macOS and Linux.",
-					"keywords": ["layout editor", "analyzer", "compare"]
+					"summary": "A window edits a layout key by key, and brings in one of almost any format.",
+					"details": "The result installs on Windows, macOS and Linux, where it is also measured on real text and compared. On a phone, a file, a copied text or a link becomes a keyboard at once: nothing is lost without a word, and the layout is tried before it is kept.",
+					"keywords": [
+						"layout editor",
+						"analyzer",
+						"compare",
+						"import layout",
+						".keylayout",
+						".klc"
+					]
 				},
 				"fr": {
 					"name": "Faire sa propre disposition",
-					"summary": "Une fenêtre modifie une disposition touche par touche, la mesure sur de vrais textes et la compare.",
-					"details": "Le résultat s’installe sur Windows, macOS et Linux.",
-					"keywords": ["éditeur de disposition", "analyse", "comparer"]
+					"summary": "Une fenêtre modifie une disposition touche par touche, et en importe de presque tous les formats.",
+					"details": "Le résultat s’installe sur Windows, macOS et Linux, où il est aussi mesuré sur de vrais textes et comparé. Sur un téléphone, un fichier, un texte copié ou un lien devient aussitôt un clavier : rien n’est perdu sans être dit, et la disposition s’essaie avant d’être gardée.",
+					"keywords": [
+						"éditeur de disposition",
+						"analyse",
+						"comparer",
+						"importer une disposition",
+						".keylayout",
+						".klc"
+					]
 				}
 			}
 		}

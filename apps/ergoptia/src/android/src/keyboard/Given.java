@@ -28,7 +28,11 @@ final class Given {
 	}
 
 	static byte[] read(ContentResolver from, Uri u) throws IOException {
-		InputStream in = open(from, u);
+		return whole(open(from, u));
+	}
+
+	/** All of it, then closes it. */
+	static byte[] whole(InputStream in) throws IOException {
 		ByteArrayOutputStream o = new ByteArrayOutputStream();
 		byte[] b = new byte[65536];
 		int n;

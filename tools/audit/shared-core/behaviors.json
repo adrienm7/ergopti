@@ -184,7 +184,6 @@
 					"system": "android",
 					"paths": [
 						"{ergoptia.android}/src/keyboard/Layout.java",
-						"{ergoptia.android}/src/keyboard/Keylayout.java",
 						"{ergoptia.android}/src/keyboard/Board.java",
 						"{ergoptia.android}/src/keyboard/Rows.java"
 					]

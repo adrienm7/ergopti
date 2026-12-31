@@ -130,48 +130,6 @@ public class EngineCheck {
 			}
 			if (l.id.equals("ergopti")) System.out.println(bs.length + " boards each");
 		}
-		for (String id : new String[] { "ergopti", "ergol", "bepo", "optimot" }) {
-			Layout w = Packs.layout(carried, id),
-				g = Layout.parse(
-					id,
-					Keylayout.read(Files.readAllBytes(Paths.get(a[0] + "/" + id + "/" + id + ".keylayout"))).toString()
-				);
-			int same = 0,
-				dif = 0,
-				ds = 0,
-				dd = 0;
-			StringBuilder ex = new StringBuilder();
-			for (String c : w.rows.keySet())
-				for (int q = 0; q < 4; q++) {
-					String x = w.rows.get(c)[q],
-						y = g.rows.containsKey(c) ? g.rows.get(c)[q] : null;
-					if (Objects.equals(x, y) || (Layout.isDead(x) && Layout.isDead(y))) same++;
-					else {
-						dif++;
-						if (dif < 6) ex.append(" ").append(c).append(q).append("[").append(x).append("|").append(y).append("]");
-					}
-				}
-			for (String d : w.dead.keySet())
-				for (String k : w.dead.get(d).keySet()) {
-					String y = g.dead.containsKey(d) ? g.dead.get(d).get(k) : null;
-					if (Objects.equals(w.dead.get(d).get(k), y)) ds++;
-					else {
-						dd++;
-						if (dd < 4) ex.append(" ")
-							.append(d)
-							.append("+")
-							.append(k)
-							.append("[")
-							.append(w.dead.get(d).get(k))
-							.append("|")
-							.append(y)
-							.append("]");
-					}
-				}
-			System.out.println(
-				"import " + id + ": " + same + " same, " + dif + " different, dead " + ds + " same, " + dd + " different" + ex
-			);
-		}
 		System.out.println(lay + " layouts");
 		if (n == 0 || lay == 0) problem("NOTHING: no case or no layout was read");
 		if (problems > 0) {

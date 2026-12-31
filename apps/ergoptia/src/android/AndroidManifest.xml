@@ -26,6 +26,32 @@
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
     <activity android:name="keyboard.Practice" android:exported="false" android:configChanges="keyboard|keyboardHidden"/>
+    <activity android:name="keyboard.LayoutPage" android:exported="false" android:process=":page" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"/>
+    <!-- A layout opened or shared from another application. No system knows the kinds of its files: most come as unknown ones. -->
+    <activity android:name="keyboard.Received" android:exported="true" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity="">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:scheme="content"/>
+        <data android:mimeType="application/octet-stream"/>
+        <data android:mimeType="application/json"/>
+        <data android:mimeType="application/toml"/>
+        <data android:mimeType="application/xml"/>
+        <data android:mimeType="text/plain"/>
+        <data android:mimeType="text/xml"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/octet-stream"/>
+        <data android:mimeType="application/json"/>
+        <data android:mimeType="application/toml"/>
+        <data android:mimeType="application/xml"/>
+        <data android:mimeType="text/plain"/>
+        <data android:mimeType="text/xml"/>
+      </intent-filter>
+    </activity>
+    <receiver android:name="keyboard.Asked" android:exported="false"/>
     <activity android:name="keyboard.Micro" android:exported="false" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity=""/>
     <service android:name="keyboard.Clavier" android:label="{app_label}" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>

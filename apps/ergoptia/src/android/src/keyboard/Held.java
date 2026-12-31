@@ -27,16 +27,21 @@ final class Held {
 
 	/** The object a setting holds; Known refuses anything else, so it can only be missing. */
 	private static JSONObject read(SharedPreferences p, String name) {
+		return read(p.getString(name, "{}"));
+	}
+
+	private static JSONObject read(String keys) {
 		try {
-			return new JSONObject(p.getString(name, "{}"));
+			return new JSONObject(keys);
 		} catch (JSONException e) {
-			throw new IllegalStateException(name, e);
+			throw new IllegalStateException(KEYS, e);
 		}
 	}
 
 	/** The signs chosen for a key, parted by spaces, or null. */
 	static String own(SharedPreferences p, String layout, String code) {
-		return read(p, KEYS + layout).optString(code, null);
+		String tried = Trial.held(layout);
+		return (tried == null ? read(p, KEYS + layout) : read(tried)).optString(code, null);
 	}
 
 	/** How many keys of a layout were changed. */
