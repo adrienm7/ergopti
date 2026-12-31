@@ -300,6 +300,39 @@ _DynHSTest_RejectDateWordsBody() {
 Test("dynamic hotstrings: bare date triggers never acquire or dispatch a candidate inside a word (dynamic-word-boundary)",
 	(*) => _DynHSTest_WithWordRegistry(_DynHSTest_RejectDateWordsBody))
 
+; What the match of a date writes on a given day.
+_DynHSTest_DateOn(Match, Instant) {
+	switch Match.Replacement {
+		case _DateShortFr: return _DateShortFrAt(Instant)
+		case _DateLongFr: return _DateLongFrWithClock(() => Instant)
+		case _DateIso: return _DateIsoAt(Instant)
+	}
+	throw Error("no date formatter behind " . Match.Trigger)
+}
+
+_DynHSTest_SharedDateCasesBody() {
+	Star := Chr(0x2605)
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\dynamic_hotstrings\date_vectors.json"
+	Cases := JsonParse(FileRead(Path, "UTF-8"))["cases"]
+	Assert(Cases.Length > 0, "the shared cases must be read")
+	for Entry in Cases {
+		Before := Entry["before"]
+		Match := _DynHSTest_WordFeed(Before . Star)
+		if !(Entry["after"] is String) || Entry["after"] == "" {
+			AssertFalse(IsObject(Match), "no date is asked for by « " . Before . " »")
+			continue
+		}
+		Assert(IsObject(Match), "a date is asked for by « " . Before . " »")
+		Day := Entry["day"]
+		Written := _DynHSTest_DateOn(Match, Format("{:04}{:02}{:02}120000", Day[1], Day[2], Day[3]))
+		; The trigger of the match ends with the star, which the case does not hold.
+		Kept := SubStr(Before, 1, StrLen(Before) - (StrLen(Match.Trigger) - 1))
+		AssertEqual(Entry["after"], Kept . Written, Before)
+	}
+}
+Test("dynamic hotstrings: each day of the shared cases is written as on every other system (date_vectors)",
+	(*) => _DynHSTest_WithWordRegistry(_DynHSTest_SharedDateCasesBody))
+
 _DynHSTest_PrivatePrefixes() {
 	return ["06" . Chr(0x2605), "+3306", "0612", "+33612", "6123", "06 12",
 		"19999", "1 99 99", "FR7612", "FR76 12"]

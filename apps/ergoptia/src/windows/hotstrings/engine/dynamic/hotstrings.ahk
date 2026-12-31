@@ -75,7 +75,10 @@ SpacedPrefix(SpacedStr, RawCount) {
 ; No "?" flag: the shared word-start rule applies (HSE_IsWordChar), so "update★"
 ; never fires "date" and a trigger needs a boundary or a buffer start before it.
 _DateShortFr(*) {
-	return FormatTime(, "dd/MM/yyyy")
+	return _DateShortFrAt(A_Now)
+}
+_DateShortFrAt(Instant) {
+	return FormatTime(Instant, "dd/MM/yyyy")
 }
 _DateLongFr(*) {
 	return _DateLongFrWithClock(_DateLongFrNow)
@@ -111,7 +114,10 @@ _DateLongFrWithClock(ClockFn) {
 		. months[month_num] . " " . year_num
 }
 _DateIso(*) {
-	return FormatTime(, "yyyy_MM_dd")
+	return _DateIsoAt(A_Now)
+}
+_DateIsoAt(Instant) {
+	return FormatTime(Instant, "yyyy_MM_dd")
 }
 
 

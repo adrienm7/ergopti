@@ -57,7 +57,9 @@ const SHARED = {
 			{ id: 'own', name: 'Own', help: 'Of the phone', set: ['theme=light'] }
 		]
 	},
-	hotstrings: { families: [choice('dates')] },
+	hotstrings: { families: [choice('names')] },
+	dates: { name: 'Dates', hint: 'td', on: false, rules: [{ trigger: 'td', format: 'DD' }] },
+	caps_word: { idle_seconds: 10, ends: [' '] },
 	themes: { groups: [choice('calm')], ready: [choice('night')] },
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
@@ -145,7 +147,7 @@ function assets(box) {
 		`signals\t${JSON.stringify(SIGNALS)}`
 	];
 	box.plant(`${out}/assets/layouts/o.txt`, `${lines.join('\n')}\n`);
-	box.plant(`${out}/assets/hotstrings/dates.tsv`, 'a\tb');
+	box.plant(`${out}/assets/hotstrings/names.tsv`, 'a\tb');
 	box.plant(`${out}/assets/index.json`, [
 		['big', 'Big'],
 		['one', 'One'],
@@ -188,13 +190,20 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
-		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...['boards.json', 'braille', 'clipboard.json', 'dates.json', 'emoji-license.txt'],
+		...['emoji-list.txt', 'emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings'],
+		...['index.json', 'layouts'],
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
+	// The dates are listed after the hotstrings that have lines, and keep whether they are on.
+	const families = box.json(`${CARRIED}/families.json`).map(({ id, on }) => [id, on]);
+	assert.deepEqual(families, [
+		['names', undefined],
+		['dates', false]
+	]);
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
 	});

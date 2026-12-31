@@ -1,5 +1,5 @@
 {
-	"_comment": "What ★ makes of the date abbreviations, replayed by the shared Lua core of the computers, by Android and by iOS. day: the year, the month and the day it is; before: the text up to the cursor when ★ is typed, from the start of the field; after: that text once the date is written, or null when no date is. An abbreviation is a whole word. A capital, « Date★ », asks for the date on the phones alone, whose keyboard writes it by itself at the start of a sentence: their own tests hold it.",
+	"_comment": "What ★ makes of the date abbreviations, replayed by the shared Lua core of macOS and Linux, by Windows, by Android and by iOS. day: the year, the month and the day it is; before: the text up to the cursor when ★ is typed, from the start of the field; after: that text once the date is written, or null when no date is. An abbreviation is a whole word. A capital, « Date★ », asks for the date on the phones alone, whose keyboard writes it by itself at the start of a sentence: their own tests hold it.",
 	"cases": [
 		{ "day": [2026, 12, 27], "before": "Le td", "after": "Le 2026_12_27" },
 		{ "day": [2026, 12, 27], "before": "Le dt", "after": "Le 27/12/2026" },
