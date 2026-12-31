@@ -95,6 +95,11 @@ jobs:
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit clang lld llvm nsis p7zip-full
 
+      # The lots that run run-python-tests.cjs, where a missing package is red.
+      - name: Install the packages the Python tests import
+        if: steps.common-lot.outputs.suite == 'js' && contains(fromJSON('["release-ci", "test-infrastructure"]'), steps.common-lot.outputs.feature)
+        run: python -m pip install --disable-pip-version-check $(node tools/test/run-python-tests.cjs --packages)
+
       - name: Check hotstring TOML files are sorted and formatted
         id: hotstrings-format
         if: ${{ !cancelled() && steps.common-lot.outputs.suite == 'hotstrings-format' }}

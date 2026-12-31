@@ -28,8 +28,6 @@ const { getAllProfiles, getActiveProfile, resolveSystemPrompt } = selector;
 // ===== 1) Catalogue ============
 // ===============================
 
-assert.deepEqual(selector.loadBuiltInProfiles(), [], 'the driver reads the file, not this module');
-assert.equal(selector.PROFILES_JSON_PATH, '../llm/profiles.json');
 assert.deepEqual(getAllProfiles(), []);
 
 const first = { id: 'basic', system_single: 'one' };

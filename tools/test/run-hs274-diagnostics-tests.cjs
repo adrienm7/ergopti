@@ -71,13 +71,24 @@ function excerpt(text) {
 }
 
 /**
+ * How many tests a suite says it ran, those it skipped left out. unittest ends with
+ * status 0 when every test is skipped, and before Python 3.12 when it finds none.
+ */
+function testsRun(summary) {
+	const ran = /^Ran (\d+) tests? in /m.exec(summary || '')?.[1] ?? 0;
+	const skipped = /^OK \(.*?\bskipped=(\d+)/m.exec(summary || '')?.[1] ?? 0;
+	return Number(ran) - Number(skipped);
+}
+
+/**
  * Runs one command from the repository root and records a failure with its reason.
  * @param {string} label What the command proves.
  * @param {string} command Executable.
  * @param {string[]} args Arguments.
- * @returns {boolean} Whether the command exited zero.
+ * @param {boolean} [isSuite] Whether it is a Python suite, which must run a test.
+ * @returns {boolean} Whether the command exited zero, having run what it had to.
  */
-function run(label, command, args) {
+function run(label, command, args, isSuite = false) {
 	console.log(`\n=== ${label} ===`);
 	let result;
 	try {
@@ -93,10 +104,12 @@ function run(label, command, args) {
 	}
 	if (result.stdout) process.stdout.write(result.stdout);
 	if (result.stderr) process.stderr.write(result.stderr);
-	if (result.error || result.status !== 0 || result.signal) {
+	const hasEnded = !result.error && result.status === 0 && !result.signal;
+	const isEmpty = hasEnded && isSuite && testsRun(result.stderr) === 0;
+	if (!hasEnded || isEmpty) {
 		failures.push({
 			kind: 'child',
-			label,
+			label: isEmpty ? `${label}: it ran no test` : label,
 			exit_code: result.status ?? null,
 			signal: result.signal ?? null,
 			error_code: result.error?.code ?? null,
@@ -124,15 +137,12 @@ if (suites.length === 0)
 		label: 'no hs274_*_test.py suite found in tools/diagnostics'
 	});
 for (const suite of suites) {
-	run(`${PYTHON} -m unittest ${suite}`, PYTHON, [
-		'-m',
-		'unittest',
-		'discover',
-		'-s',
-		'tools/diagnostics',
-		'-p',
-		suite
-	]);
+	run(
+		`${PYTHON} -m unittest ${suite}`,
+		PYTHON,
+		['-m', 'unittest', 'discover', '-s', 'tools/diagnostics', '-p', suite],
+		true
+	);
 }
 
 const build = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-hs274-cpp-'));

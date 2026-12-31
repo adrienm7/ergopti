@@ -188,6 +188,45 @@ class UpstreamVariantTests(unittest.TestCase):
                 with self.assertRaisesRegex(upstream_variant.VariantError, reason):
                     upstream_variant.read_levels(xkb, compose)
 
+        for levels in ("a, A, A, a, a, less", "a, b, A, a, a, less, greater"):
+            with self.subTest(levels), self.assertRaises(upstream_variant.VariantError):
+                upstream_variant.read_levels(key % levels, "")
+        with self.assertRaises(upstream_variant.VariantError):
+            upstream_variant.standard_keysyms('<onethird> : "où"')
+        with self.assertRaisesRegex(upstream_variant.VariantError, "^unknown keysym nothing$"):
+            upstream_variant.shown("nothing", {})
+
+    def test_the_newest_version_is_released(self):
+        with tempfile.TemporaryDirectory() as folder:
+            linux = Path(folder)
+            with mock.patch.object(upstream_variant.generate_xkb_files, "LINUX_DIR", linux):
+                with self.assertRaisesRegex(upstream_variant.VariantError, "no released version"):
+                    upstream_variant.released()
+                for name in ("v2_9_0", "v2_10_0", "v1_99_99", "v3_beta"):
+                    (linux / name).mkdir()
+                self.assertEqual(upstream_variant.released(), ("2.10.0", linux / "v2_10_0"))
+
+    def command(self, *arguments: str) -> tuple:
+        """The exit code and the error text of one run."""
+        command = mock.patch.object(sys, "argv", ["upstream_variant.py", *arguments])
+        with command, contextlib.redirect_stderr(io.StringIO()) as errors:
+            return upstream_variant.main(), errors.getvalue()
+
+    def test_the_check_names_a_stale_file_and_the_command_writes_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "proposal"
+            stale = "stale: symbols-fr.txt; run upstream_variant.py\n"
+            with mock.patch.object(upstream_variant, "OUTPUT_DIR", output):
+                self.assertEqual(self.command("--check"), (1, stale))
+                self.assertFalse(output.exists(), "a check writes nothing")
+                self.assertEqual(self.command(), (0, ""))
+                written = output / "symbols-fr.txt"
+                text = upstream_variant.render()["symbols-fr.txt"]
+                self.assertEqual(written.read_bytes(), text.encode("utf-8"))
+                self.assertEqual(self.command("--check"), (0, ""))
+                written.write_text(text + "// edited\n", encoding="utf-8")
+                self.assertEqual(self.command("--check"), (1, stale))
+
 
 class ReleasedVersionTests(unittest.TestCase):
     def newest(self, *names):

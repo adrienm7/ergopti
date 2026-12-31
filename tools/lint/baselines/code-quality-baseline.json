@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4060,
-		"total": 17383,
-		"complex_function": 2979,
-		"dead_export": 352,
-		"long_function": 4863,
+		"files": 4058,
+		"total": 17375,
+		"complex_function": 2978,
+		"dead_export": 347,
+		"long_function": 4862,
 		"duplicate_block": 3280,
-		"long_file": 5602,
+		"long_file": 5601,
 		"import_cycle": 307
 	},
 	"files": {
@@ -13282,11 +13282,11 @@
 			"long_function": 1
 		},
 		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
-			"complex_function": 21,
+			"complex_function": 20,
 			"dead_export": 1,
 			"duplicate_block": 4,
-			"long_file": 26,
-			"long_function": 13
+			"long_file": 25,
+			"long_function": 12
 		},
 		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
 			"complex_function": 3,
@@ -13416,9 +13416,6 @@
 		},
 		"tools/site-seo/lib/site-pages.js": {
 			"long_function": 1
-		},
-		"tools/test/ahk-machine-lock.cjs": {
-			"dead_export": 2
 		},
 		"tools/test/ahk-parallel.cjs": {
 			"complex_function": 2,
@@ -13722,9 +13719,6 @@
 		"tools/test/lib/page-images.cjs": {
 			"complex_function": 1
 		},
-		"tools/test/lib/script-assembly.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/semantic-markup.cjs": {
 			"complex_function": 2,
 			"dead_export": 3,
@@ -13753,7 +13747,6 @@
 			"long_function": 1
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
@@ -13832,7 +13825,6 @@
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-linux-xkb-source.cjs": {

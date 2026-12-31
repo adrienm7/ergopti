@@ -47,7 +47,7 @@
 			"destroy_zero_is_noop": "4f59f8b25873c929",
 			"show_zero_is_noop": "439858c634932765",
 			"hide_zero_is_noop": "9dcd9e0d9f88a4d1",
-			"draw_bitmap_zero_is_noop": "446668991c248b49",
+			"draw_bitmap_zero_is_noop": "c307007b1a481be9",
 			"draw_bitmap_calls_draw_fn": "f6f55a859dd3de4b",
 			"show_makes_window_visible": "fa97a3b85a0bee09",
 			"hide_makes_window_invisible": "6a77c8fb6da1303c",

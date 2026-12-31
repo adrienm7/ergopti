@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { pathToFileURL } = require('node:url');
+const { fileURLToPath, pathToFileURL } = require('node:url');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { pageScripts, plain } = require('../support/page_scripts.cjs');
 
@@ -306,4 +306,17 @@ test('a rule a table only inherits is no rule of the dead key', () => {
 	const typist = create({ id: 'mine', rows: { D: [{ dead: 'hat' }], A: ['a'] }, dead: { hat } });
 	typist.press('D', {});
 	assert.equal(typist.press('A', {}).text, '^a');
+});
+
+test('the entry of the Optimot package names the file the registry holds', async () => {
+	const folder = 'layout/layout-optimot';
+	const entry = await import(pathToFileURL(at(folder, SOURCES, 'common/index.js')).href);
+	const registry = JSON.parse(
+		fs.readFileSync(at('layout/layouts/catalog/common/index.json'), 'utf8')
+	);
+	const { version, keycode_convention } = registry.layouts.find(({ id }) => id === 'optimot');
+	assert.deepEqual([entry.LAYOUT_VERSION, entry.KEYCODE_CONVENTION], [version, keycode_convention]);
+	const { include } = JSON.parse(fs.readFileSync(at(folder, 'package.json'), 'utf8')).publishConfig;
+	const file = path.relative(at(folder), fileURLToPath(entry.keylayoutUrl));
+	assert.match(include[file], /\.keylayout$/, 'the packer puts the file where the entry looks');
 });

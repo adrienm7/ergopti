@@ -88,7 +88,7 @@ function createTranscript({ now = Date.now, sleep = sleepFor } = {}) {
 			while (heard.length === mark && now() - started < Math.max(FIRST_SPEECH_MS, minimumMs))
 				await sleep(POLL_MS);
 			while (now() - started < minimumMs) await sleep(POLL_MS);
-			if (heard.length > mark) await quiet();
+			await quiet();
 			return heard.slice(mark).map((entry) => entry.text);
 		}
 	};
@@ -144,7 +144,7 @@ function pollSpeech(transcript, lastPhrase, { sleep = sleepFor } = {}) {
 	let running = false;
 	let loop = null;
 	let failure = null;
-	let previous = '';
+	let previous;
 	const read = async () => String((await lastPhrase()) ?? '').trim();
 	return {
 		/** Starts the loop; what was said before it is not heard again. */
@@ -171,7 +171,7 @@ function pollSpeech(transcript, lastPhrase, { sleep = sleepFor } = {}) {
 		/** Stops the loop once its current read is done. */
 		async stop() {
 			running = false;
-			if (loop) await loop;
+			await loop;
 			loop = null;
 		},
 		/** Throws the read that stopped the loop: a deaf walk is not judged. */

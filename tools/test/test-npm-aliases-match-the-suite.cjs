@@ -65,6 +65,12 @@ const NOT_SUITE_ENTRIES = new Set([
 	// The stress runner repeats whole suites for hours at will; its plan has its
 	// own test, test-stress-plan.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'stress-tests.cjs'),
+	// Measures what every check executes, half an hour of work asked for by hand; its
+	// own test is test-coverage-measure.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'measure.cjs'),
+	// Measures the Go tests, which gates of their own run; it needs Go and a module from
+	// the network. How it reads a profile is checked by test-coverage-measure.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'go.cjs'),
 	// Searches under Wine for minutes, on demand; its own test is test-find-order-culprit.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'find-order-culprit.cjs'),
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full

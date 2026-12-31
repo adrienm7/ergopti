@@ -101,6 +101,14 @@ test('each line of the build is needed for the library to be admitted', () => {
 		}
 });
 
+test('the library is built where the packages take it from', () => {
+	// Written out: the name the recipe exports would agree with itself whatever it says.
+	const [ours, other] = ['linux/linux', 'linux'].map(
+		(folder) => `OUTPUT_DIR="\${REPO_ROOT}/build/${folder}/bin"`
+	);
+	refuses(changed(BUILDER, ours, other), other);
+});
+
 test('a required file is one whole word of the list', () => {
 	for (const output of [OUTPUT, RELAY_OUTPUT]) {
 		refuses(changed(DRIVER, `"${output}"`, `"${output}`), output);
