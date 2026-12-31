@@ -44,7 +44,7 @@ const FAMILY = Object.freeze({
 const has = ({ states }, system) => PRESENT.includes(states[system].state);
 
 /** The page that says how a feature is used, null for one without a guide. */
-const guideRoute = (id) => (Object.hasOwn(guides, id) ? `${ROUTES.features}/${id}` : null);
+export const guideRoute = (id) => (Object.hasOwn(guides, id) ? `${ROUTES.features}/${id}` : null);
 
 /** The facts of the project, on every system or on one. */
 const factsOf = (language, system) =>

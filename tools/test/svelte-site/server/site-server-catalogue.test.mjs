@@ -87,6 +87,7 @@ const catalogue = await loadServerModule('catalogue.server.js', {
 	},
 	'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
 	'./data.server.js': { content },
+	'./features.server.js': { guideRoute: () => null },
 	'./learn.server.js': { card: (...args) => args.join('/') }
 });
 

@@ -1167,6 +1167,35 @@
 		font-weight: 600;
 	}
 
+	/* A sign before the word, for the eye only: the second form tells screen readers so. */
+	.matrix td:is(.yes, .partial, .no)::before {
+		content: var(--sign);
+		content: var(--sign) / '';
+	}
+
+	.matrix .yes {
+		--sign: '✓ ';
+	}
+
+	.matrix .partial {
+		--sign: '◐ ';
+	}
+
+	.matrix .no {
+		--sign: '✕ ';
+	}
+
+	.differences:has(:checked) + * .same {
+		display: none;
+	}
+
+	/* A box that could do nothing is not shown. */
+	@supports not selector(:has(*)) {
+		.differences {
+			display: none;
+		}
+	}
+
 	.matrix abbr {
 		text-decoration: none;
 	}

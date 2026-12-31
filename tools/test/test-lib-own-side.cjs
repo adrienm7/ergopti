@@ -99,6 +99,38 @@ assert.deepEqual(
 	]
 );
 
+// The page that shows how to use it is the one of the first feature, for what we have alone.
+assert.deepEqual(
+	answers.features.filter(({ guide }) => guide).map(({ key, guide }) => [key, guide]),
+	[
+		['all', 'everywhere'],
+		['some', 'computers'],
+		['together', 'computers'],
+		['otherwise', 'other-way'],
+		['nowhere', 'dead-end'],
+		['early', 'phone'],
+		['limited', 'everywhere']
+	]
+);
+
+// Products of the phones are compared with what ours does on the phones.
+const onPhones = ownSide(
+	[
+		{
+			dir: 'app',
+			module: 'app',
+			file: {
+				systems: ['android', 'ios'],
+				ergopti: [{ key: 'a', source: SOURCE, user_features: ['phone'] }]
+			}
+		}
+	],
+	MODEL,
+	MODULES
+)[0];
+assert.deepEqual(onPhones.systems, ['android'], 'the published ones of them');
+assert.equal(onPhones.features[0].support, 'yes');
+
 // A module that does not run on a system is not blamed for it.
 const module_ = sideOf({ some: { user_features: ['computers'] } }, 'mod');
 assert.deepEqual(module_.systems, ['windows', 'macos']);

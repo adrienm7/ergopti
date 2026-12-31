@@ -411,4 +411,18 @@ try {
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }
+// What a product does not answer stays in a list, never a no.
+{
+	const entry = (id, ...keys) => ({ id, features: keys.map((key) => ({ key })) });
+	const file = {
+		ergopti: [{ key: 'a' }, { key: 'b' }],
+		competitors: [entry('x', 'a'), entry('y')]
+	};
+	assert.deepEqual(competitors.toLookUp([{ dir: 'mod', file }]), [
+		{ where: 'mod', key: 'a', products: ['y'] },
+		{ where: 'mod', key: 'b', products: ['x', 'y'] }
+	]);
+	assert.deepEqual(competitors.toLookUp([{ dir: 'mod', file: { competitors: [] } }]), []);
+}
+
 console.log('[OK] competitors registry: every planted mistake is refused, every fact is placed.');

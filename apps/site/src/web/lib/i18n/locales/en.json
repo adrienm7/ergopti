@@ -982,7 +982,10 @@
 			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
 			"why": "{feature}: partly, why?",
 			"not_on": "Not on {systems}.",
-			"not_on_yet": "Not on {systems} yet."
+			"not_on_yet": "Not on {systems} yet.",
+			"how": "How to use it",
+			"guide": "{feature}: yes, how to use it",
+			"differences": "Only the differences"
 		},
 		"read_on": "Read on {date}",
 		"undated": "no version number",

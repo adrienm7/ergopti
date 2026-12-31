@@ -69,8 +69,8 @@ function tieProblems(own, features, facts) {
  * @param {Map<string, object>} features The features by id.
  * @param {string[]} systems The systems the product runs on.
  * @returns {{key: string, support: string, missing: string[], planned: string[],
- *   limit: string|null}} What makes an answer partly: the systems that lack the feature, those
- *   that will have it, and what it leaves out.
+ *   limit: string|null, guide: string|null}} What makes an answer partly: the systems that lack the feature, those
+ *   that will have it, and what it leaves out; and the feature whose page shows how to use it.
  */
 function answer(own, features, systems) {
 	const said = (support, { missing = [], planned = [], limit = null } = {}) => ({
@@ -78,7 +78,8 @@ function answer(own, features, systems) {
 		support,
 		missing,
 		planned,
-		limit
+		limit,
+		guide: support === 'no' ? null : (own.user_features?.[0] ?? null)
 	});
 	if (own.project) return said('yes');
 	if (!own.user_features) return said('no');
@@ -119,7 +120,10 @@ function ownSide(files, model, modules) {
 	if (problems.length > 0) throw new Error(`invalid answers of ours:\n  ${problems.join('\n  ')}`);
 	return own.map(({ dir, module, file }) => {
 		const registered = modules.find((entry) => entry.dir === dir);
-		const systems = published.filter((id) => !registered || registered.platforms[id] === true);
+		const compared = (id) => !file.systems || file.systems.includes(id);
+		const systems = published.filter(
+			(id) => compared(id) && (!registered || registered.platforms[id] === true)
+		);
 		return {
 			module,
 			systems,

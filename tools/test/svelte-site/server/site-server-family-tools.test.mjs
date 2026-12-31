@@ -63,9 +63,10 @@ const content = {
 				support: 'partial',
 				missing: ['linux'],
 				planned: ['macos', 'ios'],
-				limit: 'Not all'
+				limit: 'Not all',
+				guide: 'marks'
 			},
-			{ key: 'other-thing', support: 'no', missing: [], planned: [], limit: null },
+			{ key: 'other-thing', support: 'no', missing: [], planned: [], limit: null, guide: null },
 			{ key: 'ghost', support: 'no', missing: [], planned: [], limit: null }
 		]
 	})),
@@ -98,6 +99,7 @@ const catalogue = await loadServerModule('catalogue.server.js', {
 	'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
 	'../navigation.js': { ROUTES: { app: '/app', lab: '/lab', trainer: '/trainer' } },
 	'./data.server.js': { content },
+	'./features.server.js': { guideRoute: (id) => `/features/${id}` },
 	'./learn.server.js': { card: (...args) => args.join('/') }
 });
 
@@ -134,7 +136,8 @@ test('ours first, then the others by name, each with what it does', () => {
 				'Not all.'
 			],
 			other_thing: []
-		}
+		},
+		guides: { dead_keys: '/features/marks', other_thing: null }
 	});
 	assert.equal(alpha.id, 'alpha');
 	assert.equal(alpha.licence, null);

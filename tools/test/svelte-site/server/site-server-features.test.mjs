@@ -127,6 +127,7 @@ const GUIDES = {
 			],
 			limits: [{ systems: ['windows', 'macos'], words: line('Slow') }],
 			tips: [{ systems: null, words: line('Quick') }],
+			windows: [{ window: 'keys', title: line('Keys'), width: 720, height: 480 }],
 			related: ['desktop', 'full']
 		}
 	}
@@ -142,7 +143,7 @@ const loadFeatures = (model, guides) =>
 		},
 		'../i18n/index.js': {
 			translator: (language) => ({
-				t: (key, { name, systems }) => `${language}:${key}:${name ?? systems}`,
+				t: (key, { name, systems, title }) => `${language}:${key}:${name ?? systems ?? title}`,
 				locale: language
 			})
 		},
@@ -305,6 +306,16 @@ test('a guide says each way once, where the feature exists and what is beside it
 			systems: ['android'],
 			title: 'fr:features.guide.on:Android',
 			steps: ['Tap fr']
+		}
+	]);
+	assert.deepEqual(guide.windows, [
+		{
+			light: 'img/windows/keys-fr-light.webp',
+			dark: 'img/windows/keys-fr-dark.webp',
+			alt: 'fr:features.guide.window.alt:Keys fr',
+			caption: 'fr:features.guide.window.caption:Keys fr',
+			width: 720,
+			height: 480
 		}
 	]);
 	assert.deepEqual(guide.limits, [{ systems: 'Windows et macOS', text: 'Slow fr' }]);

@@ -52732,42 +52732,48 @@
 					"support": "partial",
 					"missing": [],
 					"planned": [],
-					"limit": "The keys around the letters"
+					"limit": "The keys around the letters",
+					"guide": "tap-hold-keys"
 				},
 				{
 					"key": "tap-hold",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "tap-hold-keys"
 				},
 				{
 					"key": "home-row-mods",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "home-row-modifiers"
 				},
 				{
 					"key": "opposite-hand",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "home-row-modifiers"
 				},
 				{
 					"key": "prior-idle",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "home-row-modifiers"
 				},
 				{
 					"key": "layers",
 					"support": "partial",
 					"missing": [],
 					"planned": [],
-					"limit": "One layer"
+					"limit": "One layer",
+					"guide": "navigation-layer"
 				},
 				{
 					"key": "combos-chords",
@@ -52776,28 +52782,32 @@
 						"android"
 					],
 					"planned": [],
-					"limit": "Not with the letters"
+					"limit": "Not with the letters",
+					"guide": "key-combinations"
 				},
 				{
 					"key": "per-application-rules",
 					"support": "partial",
 					"missing": [],
 					"planned": [],
-					"limit": "For abbreviations and games"
+					"limit": "For abbreviations and games",
+					"guide": "hotstring-exceptions"
 				},
 				{
 					"key": "gui-configuration",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "own-windows"
 				},
 				{
 					"key": "text-expansion",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "text-expansion"
 				},
 				{
 					"key": "keyboard-layout-install",
@@ -52806,7 +52816,8 @@
 						"android"
 					],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "ai-features",
@@ -52815,42 +52826,48 @@
 					"planned": [
 						"android"
 					],
-					"limit": null
+					"limit": null,
+					"guide": "ai-suggestions"
 				},
 				{
 					"key": "open-source",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "autocorrection",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "french-corrections"
 				},
 				{
 					"key": "typing-statistics",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "typing-statistics"
 				},
 				{
 					"key": "clipboard-history",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "clipboard-history"
 				},
 				{
 					"key": "touchpad-gestures",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "touchpad-gestures"
 				}
 			],
 			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
@@ -52882,70 +52899,80 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "typing-trainer"
 				},
 				{
 					"key": "french-language",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "typing-trainer"
 				},
 				{
 					"key": "adaptive-lessons",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "ngram-drills",
 					"support": "partial",
 					"missing": [],
 					"planned": [],
-					"limit": "Pairs of letters"
+					"limit": "Pairs of letters",
+					"guide": "typing-trainer"
 				},
 				{
 					"key": "offline",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "typing-trainer"
 				},
 				{
 					"key": "statistics-history",
 					"support": "partial",
 					"missing": [],
 					"planned": [],
-					"limit": "The last exercise only"
+					"limit": "The last exercise only",
+					"guide": "typing-trainer"
 				},
 				{
 					"key": "accounts-required",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "ads",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "multiplayer",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "open-source",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				}
 			]
 		},
@@ -52962,63 +52989,72 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "own-text",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "dead-keys",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "modifier-cost",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "french-text",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "layout-editing",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "tunable-weights",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "single-score",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "share-link",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				}
 			],
 			"description": "Our own analyzer, on this site and inside Ergoptia.",
@@ -53047,42 +53083,48 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "tunable-weights",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "layers",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "french-text",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "pinned-keys",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "desktop-app",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				}
 			],
 			"description": "Our own optimizer, on this site and inside Ergoptia.",
@@ -53110,21 +53152,24 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "app-cloner"
 				},
 				{
 					"key": "file-encryption",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "file-encryption"
 				},
 				{
 					"key": "free",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				}
 			]
 		},
@@ -53142,21 +53187,24 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "offline-dictionary"
 				},
 				{
 					"key": "word-completion",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "offline-dictionary"
 				},
 				{
 					"key": "offline",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "offline-dictionary"
 				}
 			]
 		},
@@ -53173,7 +53221,8 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "touchpad-gestures"
 				}
 			]
 		},
@@ -53190,70 +53239,80 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "cross-platform",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "text-expansion"
 				},
 				{
 					"key": "autocorrection",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "offline-dictionary"
 				},
 				{
 					"key": "palette",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "hotstring-search"
 				},
 				{
 					"key": "fill-in-forms",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				},
 				{
 					"key": "dynamic-variables",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "live-hotstrings"
 				},
 				{
 					"key": "scripts",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "personal-hotstrings"
 				},
 				{
 					"key": "case-propagation",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "text-expansion"
 				},
 				{
 					"key": "per-application-rules",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "hotstring-exceptions"
 				},
 				{
 					"key": "sync",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				}
 			],
 			"description": "Text expansion inside Ergoptia, our own app.",
@@ -53283,7 +53342,8 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "workflows"
 				}
 			]
 		},
@@ -53300,42 +53360,48 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "macos-layout",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "linux-layout",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "dead-keys",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "gui-configuration",
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "layout-lab"
 				},
 				{
 					"key": "phone-layout",
 					"support": "no",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": null
 				}
 			],
 			"description": "The layout editor of Ergopti Lab, on this site and in our app.",
@@ -53364,7 +53430,8 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "local-models"
 				}
 			]
 		},
@@ -53381,7 +53448,8 @@
 					"support": "yes",
 					"missing": [],
 					"planned": [],
-					"limit": null
+					"limit": null,
+					"guide": "private-statistics"
 				}
 			]
 		}

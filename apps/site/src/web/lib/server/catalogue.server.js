@@ -16,6 +16,7 @@ import { withFrenchSpaces } from '../i18n/core.js';
 import products from '#manifest/products.json' with { type: 'json' };
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
+import { guideRoute } from './features.server.js';
 import { ROUTES } from '../navigation.js';
 import { content } from './data.server.js';
 import { card } from './learn.server.js';
@@ -121,6 +122,7 @@ const OURS = {
 	editor: IN_LAB,
 	ergotype: { product: 'trainer', web: true },
 	hotstrings: { product: 'app', web: false },
+	'touch-keyboard': { product: 'app', web: false },
 	[APP_MODULE]: { product: 'app', web: false }
 };
 /** The article on coming from a tool to ours, by the tool's id. */
@@ -165,7 +167,9 @@ function sideOf(module) {
  * @param {string} module The module whose competitors.json ties our answers.
  * @param {string[]} shown The features the page compares, by the keys of its words.
  * @returns {{id: string, name: string, ours: true, route: string, systems: string[],
- *   features: Record<string, string>, details: Record<string, string[]>, price: string}} The
+ *   features: Record<string, string>, details: Record<string, string[]>,
+ *   guides: Record<string, string|null>, price: string}} The guides are the pages that show how
+ *   to use each; the
  *   details say why an answer is only partly: the systems that lack it, those that will have
  *   it, then what it leaves out.
  * @throws {Error} When a column is tied to nothing we do.
@@ -196,6 +200,12 @@ export function ourEntry(lang, module, shown) {
 		systems: names([...(web ? ['web'] : []), ...side.systems]),
 		features: Object.fromEntries(shown.map((id) => [id, answers.get(id).support])),
 		details: Object.fromEntries(shown.map((id) => [id, why(answers.get(id))])),
+		guides: Object.fromEntries(
+			shown.map((id) => {
+				const { guide } = answers.get(id);
+				return [id, guide && guideRoute(guide)];
+			})
+		),
 		price: say(OUR_TERMS.price)
 	};
 }

@@ -460,6 +460,12 @@ checkSelection();
 		console.warn(
 			`warning: ${s.where}: ${s.what} was checked ${s.age} days before commit ${revision.commit.slice(0, 10)} (${s.checked}); re-check it`
 		);
+	const open = competitors.toLookUp(loaded);
+	const answers = open.reduce((sum, { products }) => sum + products.length, 0);
+	if (process.argv.includes('--to-look-up'))
+		for (const { where, key, products } of open)
+			console.log(`to look up: ${where}: « ${key} » of ${products.join(', ')}`);
+	else console.log(`competitors: ${answers} answers to look up (--to-look-up lists them)`);
 	if (stale.length && process.argv.includes('--strict-staleness'))
 		throw new Error(
 			`${stale.length} competitor fact(s) older than ${competitors.STALE_AFTER_DAYS} days`

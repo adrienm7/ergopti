@@ -252,6 +252,20 @@ async function ourRow() {
 	const note = byAttribute(row.inner, 'ul', 'id', ask.attributes.popovertarget);
 	assert.notEqual(note.attributes.popover, undefined, 'the note opens without a script');
 	assert.deepEqual(texts(note.inner, 'li'), ['Not on Android yet.', 'One layer.']);
+	const guides = { layers: '/ergoptia/features/layers', tap_hold: '/ergoptia/features/holds' };
+	const led = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, guides } });
+	const answers = only(led.out, 'thead').inner;
+	assert.deepEqual(hrefs(answers), [
+		'#ours',
+		'/fr/ergoptia/features/layers',
+		'/fr/ergoptia/features/holds'
+	]);
+	const yes = elements(answers, 'a')[2];
+	assert.equal(yes.text, t('compare.table.yes'));
+	assert.equal(
+		yes.attributes['aria-label'],
+		t('compare.table.guide', { feature: t('compare.features.tap_hold') })
+	);
 	const page = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, page: '/ergopti' } });
 	assert.deepEqual(hrefs(only(page.out, 'thead').inner), ['/fr/ergopti'], 'no card: its page');
 }
@@ -291,7 +305,21 @@ async function featureTable() {
 		t('compare.table.no'),
 		'Paid once'
 	]);
-	assert.deepEqual(elements(rows[1].inner, 'td').map(classes), [[], [], [], []]);
+	assert.deepEqual(elements(rows[1].inner, 'td').map(classes), [[], ['partial'], ['no'], []]);
+	assert.equal(elements(out, 'input').length, 0, 'every column has a difference: no box');
+	const alike = await on('en', 'FeatureTable', {
+		label: 'Tools',
+		features: ['layers', 'tap_hold'],
+		ours: {
+			...OURS,
+			features: { layers: 'yes', tap_hold: 'yes' },
+			details: { layers: [], tap_hold: [] }
+		},
+		entries: TABLE.slice(0, 1)
+	});
+	assert.equal(elements(alike.out, 'input').length, 1);
+	const cells = elements(alike.out, 'tr').flatMap(({ inner }) => elements(inner, 'td'));
+	assert.ok(cells.filter((cell) => classes(cell).includes('same')).length >= 2);
 }
 
 /** Every comparison, the current one marked. */

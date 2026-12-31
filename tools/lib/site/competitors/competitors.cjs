@@ -399,6 +399,27 @@ function factContext(feature, product) {
 }
 
 /**
+ * Lists the features we compare that a product says nothing of: what is left to look up.
+ * An answer that is not known is never written as a no, so it must stay in sight here.
+ * @param {ReturnType<typeof validateCompetitors>} files The parsed files.
+ * @returns {{where: string, key: string, products: string[]}[]} One line per compared feature
+ *   that some products of the module do not answer.
+ */
+function toLookUp(files) {
+	return files.flatMap(({ dir, file }) =>
+		(file.ergopti ?? [])
+			.map(({ key }) => ({
+				where: dir,
+				key,
+				products: file.competitors
+					.filter(({ features }) => !features.some((feature) => feature.key === key))
+					.map(({ id }) => id)
+			}))
+			.filter(({ products }) => products.length > 0)
+	);
+}
+
+/**
  * Lists the facts checked more than STALE_AFTER_DAYS before a reference day.
  * @param {ReturnType<typeof validateCompetitors>} files The parsed files.
  * @param {string} referenceDate The day to count up to, YYYY-MM-DD (the commit date).
@@ -512,6 +533,7 @@ module.exports = Object.freeze({
 	products,
 	factContext,
 	staleFacts,
+	toLookUp,
 	ownRevision,
 	comparisonTable
 });
