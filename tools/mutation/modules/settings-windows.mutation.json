@@ -373,20 +373,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.registry_path == ConfigMigrateRegistryPath",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -1661,29 +1647,6 @@
 			"replacement": "3",
 			"occurrence": 1,
 			"reason": "Ord reads one character at the start of the text it gets: the first unit, or the first two when they are a surrogate pair. A third unit is never read, so the comparison answers the same for every text. The other « 2 » of the line (occurrence 2) is the width itself and is tested."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject\n\t\t\t|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject\n\t\t\t|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
-			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire\n\t\t\t|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
 		},
 		{
 			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
@@ -3308,14 +3271,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if !HasMethod(SourceAdmission, \"Call\") || ExistsOwner != FSStrictExists || ReadOwner != FSReadUtf8Exact",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "ExistsOwner and ReadOwner are statics that hold FSStrictExists and FSReadUtf8Exact, and AutoHotkey v2 does not let a function name be assigned again, so both comparisons on the two sides of this operator are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "if SubStr(Result.Get(\"detail\", \"\"), 1, StrLen(Prefix)) == Prefix",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -3336,27 +3291,6 @@
 			"replacement": "&&",
 			"occurrence": 2,
 			"reason": "Both lookups take two parts and share the first one, layout. A lookup is blocked exactly when layout exists and is not a table, so the two blocked answers are always equal and \"blocked or blocked\" is \"blocked and blocked\"."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if Read[\"blocked\"]",
-			"original": "Read[\"blocked\"]",
-			"replacement": "(false)",
-			"reason": "A lookup below layout is blocked exactly when layout exists and is not a table; the lookup of the former switch in the same document was then blocked too and the function returned before this loop, so this test is always false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "return Prefix . \" an independent intent participant has an occupied namespace\"",
-			"original": "Prefix . \" an independent intent participant has an occupied namespace\"",
-			"replacement": "\"\"",
-			"reason": "This line is never reached: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of the former switch in the same document then made the function return before this loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "return Prefix . \" an independent intent participant has an occupied namespace\"",
-			"original": "\" an independent intent participant has an occupied namespace\"",
-			"replacement": "\"\"",
-			"reason": "These words are never returned: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of the former switch in the same document then made the function return before this loop."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
@@ -3449,21 +3383,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Case sensitivity decides nothing here, because the searched character is a colon, which has no upper or lower case."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if Segments.Length == 0",
-			"original": "Segments.Length == 0",
-			"replacement": "(false)",
-			"reason": "The segment list is never empty here: only a bare drive such as C:\\ would split into nothing and its trailing backslash was already refused above, while a UNC path with fewer than three segments has already returned false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 22,
-			"reason": "This return is never reached: a bare drive such as C:\\ is the only path that splits into no segment and its trailing backslash was already refused above, while a UNC path with fewer than three segments has already returned false."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
@@ -4266,191 +4185,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "return Native.exists == FSStrictExists && Native.read == FSConfigReadUtf8Exact && Native.generic_read == FSReadUtf8Exact",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the exists comparison and the read comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "return Native.exists == FSStrictExists && Native.read == FSConfigReadUtf8Exact && Native.generic_read == FSReadUtf8Exact",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the read comparison and the generic_read comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.load_registry == ConfigMigrateLoadRegistry",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the generic_read comparison and the load_registry comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.registry == ConfigMigrateShippedRegistry",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the registry_path comparison and the registry comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the registry comparison and the decode comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the decode comparison and the classify comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the classify comparison and the settlement_port comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_port comparison and the settlement_inspect comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_inspect comparison and the settlement_result comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_result comparison and the settlement_matches comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_matches comparison and the settlement_debt comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_debt comparison and the settlement_refusal comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_bounds == _ConfigTransitionPresenceHashIsValid",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_refusal comparison and the settlement_bounds comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_bounds comparison and the migrate comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the migrate comparison and the key comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.same == ConfigMigrateSameValue",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the key comparison and the same comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.same_registry == ConfigMigrateSameRegistry",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the same comparison and the same_registry comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.terminal_owns == _ConfigWriteTerminalOwnsExact",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the same_registry comparison and the terminal_owns comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the variant_refusal comparison and the move comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the move comparison and the generic_move comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 3,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the generic_move comparison and the noop comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.config_write == TOML_ConfigBatchWrite && Native.generic_write == TOML_BatchWrite",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the noop comparison and the config_write comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.config_write == TOML_ConfigBatchWrite && Native.generic_write == TOML_BatchWrite",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the config_write comparison and the generic_write comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.recovery_images == _ConfigTransitionNativeRecoveryImages",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the generic_write comparison and the recovery_images comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "static SharedShadow := 0",
 			"original": "0",
 			"replacement": "1",
@@ -4486,14 +4220,6 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 26,
-			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a malformed existence answer, which FSStrictExists cannot give anyway, would be refused in the same way."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 27,
 			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so an unreadable file is refused in the same way, and its receipt was already recorded above this line."
 		},
 		{
@@ -4501,7 +4227,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 28,
+			"occurrence": 27,
 			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a file that appeared between the two existence probes is refused in the same way."
 		},
 		{
@@ -4509,24 +4235,8 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 29,
+			"occurrence": 28,
 			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a probe that raised is refused in the same way, and its receipt was already recorded above this line."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if !(Present is Integer) || (Present != 0 && Present != 1)",
-			"original": "!(Present is Integer) || (Present != 0 && Present != 1)",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "Present comes from the genuine FSStrictExists, since NativeLive just refused a replaced one, and that function only returns the integers 1 and 0 or throws, so the condition is always false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if !(Present is Integer) || (Present != 0 && Present != 1)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "Present comes from the genuine FSStrictExists, which only returns the integers 1 and 0 or throws, so both operands are always false and || and && agree."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
@@ -4703,75 +4413,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "return Native[\"exists\"] == FSStrictExists && Native[\"read\"] == FSReadUtf8Exact",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& Native[\"read_bounded\"] == FSReadUtf8ExactBounded && Native[\"write_create_durable\"] == FSWriteCreateDurable",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& Native[\"read_bounded\"] == FSReadUtf8ExactBounded && Native[\"write_create_durable\"] == FSWriteCreateDurable",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& Native[\"move_create\"] == FSAtomicMoveCreate && Native[\"move_replace\"] == FSAtomicMoveReplace",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& Native[\"move_create\"] == FSAtomicMoveCreate && Native[\"move_replace\"] == FSAtomicMoveReplace",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& Native[\"delete\"] == FSDeleteStrict && Native[\"hash\"] == CryptoSha256",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& Native[\"delete\"] == FSDeleteStrict && Native[\"hash\"] == CryptoSha256",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "if PortOwner != ConfigTransitionProductionPort",
-			"original": "PortOwner != ConfigTransitionProductionPort",
-			"replacement": "(false)",
-			"reason": "PortOwner is a static captured from ConfigTransitionProductionPort, and a function name is a constant in AutoHotkey v2, so the two can never differ and the condition is already always false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "throw Error(\"The original native transition port owner was withdrawn\")",
-			"original": "\"The original native transition port owner was withdrawn\"",
-			"replacement": "\"\"",
-			"reason": "This error is only thrown when the static PortOwner differs from ConfigTransitionProductionPort. A function name is a constant in AutoHotkey v2, so that never happens and nobody can read the message."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -4906,50 +4547,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "if PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace",
-			"original": "PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace\n\t\t\t|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict\n\t\t\t|| NoopOwner != FSNativeAcknowledge",
-			"replacement": "(false)",
-			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The whole condition is therefore already always false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "if PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the port owner and the replace owner are both false, whatever joins them."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the replace owner and the create owner are both false, whatever joins them."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the create owner and the delete owner are both false, whatever joins them."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "|| NoopOwner != FSNativeAcknowledge",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the delete owner and the acknowledgment owner are both false, whatever joins them."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "throw Error(\"The original configuration native producer was withdrawn\")",
-			"original": "\"The original configuration native producer was withdrawn\"",
-			"replacement": "\"\"",
-			"reason": "This error is only thrown when one of the five static owners differs from the function it was captured from. Function names are constants in AutoHotkey v2, so that never happens and nobody can read the message."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
 			"source": "Guards.CaseSense := \"On\"",
 			"original": "Guards.CaseSense := \"On\"",
 			"replacement": "",
@@ -5002,139 +4599,6 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "Standing.shadow is only compared with the private shadow object. The integer 1 is no more that object than 0, and the registry half was emptied on the same line, so the next guard compares again and stores the real object."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "return PortOwner == ConfigTransitionProductionPort && InspectOwner == ConfigTransitionInspect",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& ResultOwner == ConfigTransitionResultIs && RecoverOwner == ConfigTransitionRecover",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& ResultOwner == ConfigTransitionResultIs && RecoverOwner == ConfigTransitionRecover",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& SnapshotOwner == _ConfigTransitionReadSnapshot && MatchOwner == _ConfigTransitionSnapshotMatches",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& SnapshotOwner == _ConfigTransitionReadSnapshot && MatchOwner == _ConfigTransitionSnapshotMatches",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "return TerminalIssuer == _ConfigWriteTerminalTryAcquire && StateOwner == _ConfigWriteLeaseState",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& DataOwner == _ConfigWriteLeaseDataObject && ContainerOwner == _ConfigWriteLeasePlainContainer",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& DataOwner == _ConfigWriteLeaseDataObject && ContainerOwner == _ConfigWriteLeasePlainContainer",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& StateDataOwner == _ConfigWriteLeaseStateIsData",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "return PortOwner == ConfigTransitionProductionPort && InspectOwner == ConfigTransitionInspect",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& NamespaceOwner == _ConfigTransitionPreflightOwnedNamespace && ArtifactOwner == _ConfigTransitionReadArtifact",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& NamespaceOwner == _ConfigTransitionPreflightOwnedNamespace && ArtifactOwner == _ConfigTransitionReadArtifact",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& ArtifactPathsOwner == _ConfigTransitionArtifactPaths && SnapshotOwner == _ConfigTransitionReadSnapshot",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& ArtifactPathsOwner == _ConfigTransitionArtifactPaths && SnapshotOwner == _ConfigTransitionReadSnapshot",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& TerminalOwner == _ConfigWriteTerminalOwnsExact && KeyOwner == _ConfigWriteLeaseKey",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 1,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& TerminalOwner == _ConfigWriteTerminalOwnsExact && KeyOwner == _ConfigWriteLeaseKey",
-			"original": "&&",
-			"replacement": "||",
-			"occurrence": 2,
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "&& ResultOwner == ConfigTransitionResultIs",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
@@ -6540,38 +6004,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseTryAcquire, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseTryAcquire, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseTryAcquire, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 7,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteLeaseTryAcquire is never reached."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -6650,38 +6082,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalTryAcquire, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 3,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalTryAcquire, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 4,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalTryAcquire, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 19,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteTerminalTryAcquire is never reached."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "static Issued := false",
 			"original": "false",
 			"replacement": "true",
@@ -6704,22 +6104,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "Keys[Key] := true",
 			"original": "true",
 			"replacement": "false",
@@ -6732,22 +6116,6 @@
 			"replacement": "\"\"",
 			"occurrence": 7,
 			"reason": "In _ConfigWriteTerminalTryAcquire, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 3,
-			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 4,
-			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
@@ -6798,37 +6166,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseOwns, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseOwns, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseOwns, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 49,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteLeaseOwns is never reached."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -6861,35 +6198,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner",
-			"original": "Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner\n\t\t\t|| DataOwner != _ConfigWriteLeaseDataObject",
-			"replacement": "(false)",
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the guard of _ConfigWriteTerminalOwnsExact already is false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalOwnsExact, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalOwnsExact, false operands still give false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 52,
-			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteTerminalOwnsExact is never reached."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -6897,12 +6205,36 @@
 			"reason": "In _ConfigWriteTerminalOwnsExact, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 11,
-			"reason": "The check before the switch has already returned for every key other than « version », « executable » and « arguments », compared with case, and the three branches above handle exactly these three texts: this default branch is never entered."
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if Issued is Object || OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if Issued is Object || OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| Issued is Object || OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| Issued is Object || OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",

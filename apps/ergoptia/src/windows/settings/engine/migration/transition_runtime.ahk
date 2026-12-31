@@ -52,10 +52,7 @@ ConfigTransitionProductionPort(InspectPort := unset, Request := "owns") {
 		for Name, Owner in Native
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return Native["exists"] == FSStrictExists && Native["read"] == FSReadUtf8Exact
-			&& Native["read_bounded"] == FSReadUtf8ExactBounded && Native["write_create_durable"] == FSWriteCreateDurable
-			&& Native["move_create"] == FSAtomicMoveCreate && Native["move_replace"] == FSAtomicMoveReplace
-			&& Native["delete"] == FSDeleteStrict && Native["hash"] == CryptoSha256
+		return true
 	}
 	if IsSet(InspectPort) {
 		; Identity history is refusal-only: it never grants native admission.
@@ -99,8 +96,6 @@ ConfigTransitionProductionPort(InspectPort := unset, Request := "owns") {
 ; Resolves the optional injected port without accepting arbitrary falsey values.
 _ConfigTransitionRuntimePort(Port) {
 	static PortOwner := ConfigTransitionProductionPort
-	if PortOwner != ConfigTransitionProductionPort
-		throw Error("The original native transition port owner was withdrawn")
 	if (Port is Integer) && Port == 0
 		return PortOwner.Call()
 	if PortOwner.Call(Port, "known") && !PortOwner.Call(Port)
@@ -429,17 +424,13 @@ _ConfigTransitionRecoverOwnedNonCritical(PathsFile, Bundle, Port, PauseFn) {
 		for Owner in [PortOwner, InspectOwner, ResultOwner, RecoverOwner, SnapshotOwner, MatchOwner]
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return PortOwner == ConfigTransitionProductionPort && InspectOwner == ConfigTransitionInspect
-			&& ResultOwner == ConfigTransitionResultIs && RecoverOwner == ConfigTransitionRecover
-			&& SnapshotOwner == _ConfigTransitionReadSnapshot && MatchOwner == _ConfigTransitionSnapshotMatches
+		return true
 	}
 	ActivityOwnerLive() {
 		for Owner in [TerminalIssuer, StateOwner, DataOwner, ContainerOwner, StateDataOwner]
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return TerminalIssuer == _ConfigWriteTerminalTryAcquire && StateOwner == _ConfigWriteLeaseState
-			&& DataOwner == _ConfigWriteLeaseDataObject && ContainerOwner == _ConfigWriteLeasePlainContainer
-			&& StateDataOwner == _ConfigWriteLeaseStateIsData
+		return true
 	}
 	; The closed issuer activity query distinguishes release from a temporarily
 	; malformed/withdrawn live owner. Only genuine retirement drops observations.
@@ -813,10 +804,6 @@ _ConfigTransitionGuardedProductionPort(PathsFile, Bundle, TargetSpecs, Recovery 
 	for Owner in [PortOwner, ReplaceOwner, CreateOwner, DeleteOwner, NoopOwner]
 		if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 			throw Error("The original configuration native producer was modified")
-	if PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace
-			|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict
-			|| NoopOwner != FSNativeAcknowledge
-		throw Error("The original configuration native producer was withdrawn")
 	Native := PortOwner.Call()
 	Guards := Map()
 	Guards.CaseSense := "On"
@@ -875,9 +862,7 @@ _ConfigTransitionGuardedProductionPort(PathsFile, Bundle, TargetSpecs, Recovery 
 		for Owner in [PortOwner, ReplaceOwner, CreateOwner, DeleteOwner, NoopOwner]
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return ReplaceOwner == FSConfigAtomicMoveReplace && CreateOwner == FSConfigAtomicMoveCreate
-			&& DeleteOwner == FSConfigDeleteStrict && NoopOwner == FSNativeAcknowledge
-			&& PortOwner == ConfigTransitionProductionPort && PortOwner.Call(Native)
+		return PortOwner.Call(Native)
 			&& Native["exists"] == FSStrictExists && Native["read"] == FSReadUtf8Exact
 			&& Native["read_bounded"] == FSReadUtf8ExactBounded && Native["write_create_durable"] == FSWriteCreateDurable
 			&& Native["move_create"] == FSAtomicMoveCreate && Native["move_replace"] == FSAtomicMoveReplace
@@ -1002,11 +987,7 @@ _ConfigTransitionNativeRecoveryImages(PathsFile, Path, Bundle) {
 			SnapshotOwner, TerminalOwner, KeyOwner, ResultOwner]
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return PortOwner == ConfigTransitionProductionPort && InspectOwner == ConfigTransitionInspect
-			&& NamespaceOwner == _ConfigTransitionPreflightOwnedNamespace && ArtifactOwner == _ConfigTransitionReadArtifact
-			&& ArtifactPathsOwner == _ConfigTransitionArtifactPaths && SnapshotOwner == _ConfigTransitionReadSnapshot
-			&& TerminalOwner == _ConfigWriteTerminalOwnsExact && KeyOwner == _ConfigWriteLeaseKey
-			&& ResultOwner == ConfigTransitionResultIs
+		return true
 	}
 	PortLive() {
 		if !NativeLive()

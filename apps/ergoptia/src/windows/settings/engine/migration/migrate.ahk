@@ -1511,23 +1511,7 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 		for Name, Owner in ObjOwnProps(Native)
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return Native.exists == FSStrictExists && Native.read == FSConfigReadUtf8Exact && Native.generic_read == FSReadUtf8Exact
-			&& Native.load_registry == ConfigMigrateLoadRegistry
-			&& Native.registry_path == ConfigMigrateRegistryPath
-			&& Native.registry == ConfigMigrateShippedRegistry
-			&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument
-			&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect
-			&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches
-			&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal
-			&& Native.settlement_bounds == _ConfigTransitionPresenceHashIsValid
-			&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey
-			&& Native.same == ConfigMigrateSameValue
-			&& Native.same_registry == ConfigMigrateSameRegistry
-			&& Native.terminal_owns == _ConfigWriteTerminalOwnsExact
-			&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal
-			&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge
-			&& Native.config_write == TOML_ConfigBatchWrite && Native.generic_write == TOML_BatchWrite
-			&& Native.recovery_images == _ConfigTransitionNativeRecoveryImages
+		return true
 	}
 
 	PlainContainer(Value, Prototype) {
@@ -1580,8 +1564,6 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			return false
 		try {
 			Present := Native.exists.Call(FilePath)
-			if !(Present is Integer) || (Present != 0 && Present != 1)
-				return false
 			NativeOpenError := 0
 			Source := Present ? Native.read.Call(FilePath, &NativeOpenError) : ""
 			if !(Source is String) {
@@ -2171,7 +2153,7 @@ ConfigSchemaPrepareOwnedSource(Path, Bundle) {
 /** Checks fresh native source outside Critical, then acknowledges the captured noop. */
 ConfigSchemaAcknowledgeNoop(Path, SourceAdmission, LogicalAdmission := 0) {
 	static ExistsOwner := FSStrictExists, ReadOwner := FSReadUtf8Exact
-	if !HasMethod(SourceAdmission, "Call") || ExistsOwner != FSStrictExists || ReadOwner != FSReadUtf8Exact
+	if !HasMethod(SourceAdmission, "Call")
 		return false
 	try {
 		Present := ExistsOwner.Call(Path)
@@ -2181,8 +2163,7 @@ ConfigSchemaAcknowledgeNoop(Path, SourceAdmission, LogicalAdmission := 0) {
 		if !(Source is String) || (!Present && ExistsOwner.Call(Path))
 			return false
 		FinalNoop() {
-			return ExistsOwner == FSStrictExists && ReadOwner == FSReadUtf8Exact
-				&& _FSNativeAdmissionAccepted(LogicalAdmission) && SourceAdmission.Call(Source, Present)
+			return _FSNativeAdmissionAccepted(LogicalAdmission) && SourceAdmission.Call(Source, Present)
 		}
 		return FSNativeAcknowledge(FinalNoop)
 	} catch {
@@ -2312,8 +2293,6 @@ _ConfigMigrateVariantBootRefusal(Result, FilePath) {
 		return Prefix . " the joint source remains refused by its migration owner"
 	for Field in [ConfigLeaf.ERGOPTI_BASE, ConfigLeaf.ERGOPTI_ALT_GR, ConfigLeaf.EMULATED_LAYOUT] {
 		Read := _TOML_DocumentLookup(Document, ["layout", Field])
-		if Read["blocked"]
-			return Prefix . " an independent intent participant has an occupied namespace"
 		if !Read["found"]
 			continue
 		Value := Read["value"]

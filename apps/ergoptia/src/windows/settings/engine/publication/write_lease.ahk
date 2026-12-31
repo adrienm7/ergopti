@@ -86,9 +86,6 @@ _ConfigWriteLeaseTryAcquire(Path, Kind := "targeted", InspectToken := unset, Ret
 	static StateOwner := _ConfigWriteLeaseState
 	static DataOwner := _ConfigWriteLeaseDataObject, ContainerOwner := _ConfigWriteLeasePlainContainer
 	static StateDataOwner := _ConfigWriteLeaseStateIsData
-	if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject
-			|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData
-		return false
 	static Issued := Map(), ActiveKeys := Map()
 	if IsSet(InspectToken) {
 		PreviousCritical := Critical("On")
@@ -207,9 +204,6 @@ _ConfigWriteTerminalTryAcquire(Paths, InspectOwner := unset, Retire := false) {
 	static OrdinaryIssuer := _ConfigWriteLeaseTryAcquire
 	static DataOwner := _ConfigWriteLeaseDataObject, ContainerOwner := _ConfigWriteLeasePlainContainer
 	static StateDataOwner := _ConfigWriteLeaseStateIsData
-	if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject
-			|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData
-		return false
 	static Issued := false
 	if IsSet(InspectOwner) {
 		PreviousCritical := Critical("On")
@@ -247,8 +241,7 @@ _ConfigWriteTerminalTryAcquire(Paths, InspectOwner := unset, Retire := false) {
 			return Found
 		} finally Critical(PreviousCritical)
 	}
-	if Issued is Object || OrdinaryIssuer != _ConfigWriteLeaseTryAcquire
-			|| OrdinaryIssuer.Call("", "", 0)
+	if Issued is Object || OrdinaryIssuer.Call("", "", 0)
 		return false
 	State := StateOwner.Call()
 	if !StateDataOwner.Call(State)
@@ -268,8 +261,7 @@ _ConfigWriteTerminalTryAcquire(Paths, InspectOwner := unset, Retire := false) {
 	PreviousCritical := Critical("On")
 	try {
 		if !StateDataOwner.Call(State) || State != StateOwner.Call()
-				|| Issued is Object || OrdinaryIssuer != _ConfigWriteLeaseTryAcquire
-				|| OrdinaryIssuer.Call("", "", 0)
+				|| Issued is Object || OrdinaryIssuer.Call("", "", 0)
 				|| (State.terminal is Object) || State.owners.Count > 0 || FileReadActivityBusy()
 			return false
 		Tokens := []
@@ -345,12 +337,7 @@ _ConfigWriteLeaseSelectOwner(OwnerOrBundle, Path) {
 	static StateDataOwner := _ConfigWriteLeaseStateIsData
 	static KeyOwner := _ConfigWriteLeaseKey, ReadKeyOwner := FileReadActivityKey
 	FastOwnersLive() {
-		return OwnsOwner == _ConfigWriteLeaseOwns && IssuerOwner == _ConfigWriteTerminalTryAcquire
-			&& TargetOwner == _ConfigWriteLeaseTryAcquire && StateOwner == _ConfigWriteLeaseState
-			&& DataOwner == _ConfigWriteLeaseDataObject && ContainerOwner == _ConfigWriteLeasePlainContainer
-			&& StateDataOwner == _ConfigWriteLeaseStateIsData
-			&& KeyOwner == _ConfigWriteLeaseKey && ReadKeyOwner == FileReadActivityKey
-			&& !Object.Prototype.HasOwnProp.Call(OwnsOwner, "Call")
+		return !Object.Prototype.HasOwnProp.Call(OwnsOwner, "Call")
 			&& !Object.Prototype.HasOwnProp.Call(IssuerOwner, "Call")
 			&& !Object.Prototype.HasOwnProp.Call(TargetOwner, "Call")
 			&& !Object.Prototype.HasOwnProp.Call(StateOwner, "Call")
@@ -457,9 +444,6 @@ _ConfigWriteTerminalCancelShutdown(Bundle) {
 _ConfigWriteLeaseOwns(Token, Path := unset) {
 	static TargetIssuer := _ConfigWriteLeaseTryAcquire, TerminalIssuer := _ConfigWriteTerminalTryAcquire
 	static StateOwner := _ConfigWriteLeaseState, DataOwner := _ConfigWriteLeaseDataObject
-	if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire
-			|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject
-		return false
 	; Integer zero is an internal activity query, not an issued target token.
 	; An actual bundle is also distinct from its admitted three-field targets.
 	if !DataOwner.Call(Token, ["key", "id", "kind"])
@@ -486,9 +470,6 @@ _ConfigWriteLeaseCurrent(Path) {
 _ConfigWriteTerminalOwnsExact(Bundle, Path) {
 	static Issuer := _ConfigWriteTerminalTryAcquire, Select := _ConfigWriteLeaseSelectOwner
 	static DataOwner := _ConfigWriteLeaseDataObject
-	if Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner
-			|| DataOwner != _ConfigWriteLeaseDataObject
-		return false
 	; The issuer's private activity query/member-token result is not a bundle.
 	if !DataOwner.Call(Bundle, ["id", "kind", "tokens", "authorized", "shutdown_claimed"])
 		return false

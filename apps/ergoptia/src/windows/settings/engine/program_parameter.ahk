@@ -78,8 +78,6 @@ _ProgramParameterParseWithStage(Value, &Stage := unset) {
 					if SubStr(Value, Position++, 1) != "]"
 						return false
 					Data[Key] := Arguments
-				default:
-					return false
 			}
 			Stage := "member-separator"
 			_ProgramParameterWs(Value, &Position)
