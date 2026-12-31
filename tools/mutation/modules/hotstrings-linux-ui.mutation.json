@@ -16,48 +16,6 @@
 	],
 	"equivalents": [
 		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
-			"source": "local locale = \"en\"",
-			"original": "local locale = \"en\"",
-			"replacement": "local locale = \"\"",
-			"reason": "the fallback locale only selects description[locale] before description.en; no description is keyed \"\""
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
-			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
-			"original": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
-			"replacement": "if true then locale = current end",
-			"reason": "a non-string, empty or \"mutated\" locale indexes no description entry, so description.en is still chosen"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
-			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
-			"original": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
-			"replacement": "if type(current) == \"string\" or current ~= \"\" then locale = current end",
-			"reason": "a non-string, empty or \"mutated\" locale indexes no description entry, so description.en is still chosen"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
-			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
-			"original": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
-			"replacement": "if type(current) == \"string\" and current ~= \"mutated\" then locale = current end",
-			"reason": "a non-string, empty or \"mutated\" locale indexes no description entry, so description.en is still chosen"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
-			"source": "if not owned() then return false end",
-			"original": "if not owned() then return false end",
-			"replacement": "if false then return false end",
-			"reason": "every paint call follows a passing owned() with no code of another owner in between, so this first check never refuses"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
-			"source": "if not owned() then return false end",
-			"original": "if not owned() then return false end",
-			"replacement": "if not owned() then return true end",
-			"reason": "every paint call follows a passing owned() with no code of another owner in between, so this first check never refuses"
-		},
-		{
 			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
 			"source": "if _writer then return _writer end",
 			"original": "_writer",
@@ -84,20 +42,6 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "a missing manager or current_epoch makes the following pcall fail, which returns false as well"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
-			"source": "if not codec_ok or type(codec.decode) ~= \"function\" then return nil end",
-			"original": "not codec_ok or type(codec.decode) ~= \"function\"",
-			"replacement": "false",
-			"reason": "a missing codec or decode makes the following pcall(codec.decode) fail, which returns nil as well"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
-			"source": "if not codec_ok or type(codec.decode) ~= \"function\" then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "a missing codec or decode makes the following pcall(codec.decode) fail, which returns nil as well"
 		},
 		{
 			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
@@ -466,13 +410,6 @@
 		{
 			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
 			"source": "if type(rows) ~= \"table\" then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"reason": "the renderer skips a list provider returning nil or an empty table alike"
-		},
-		{
-			"file": "{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua",
-			"source": "if type(ManifestMenu.status_rows) ~= \"function\" then return {} end",
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "the renderer skips a list provider returning nil or an empty table alike"

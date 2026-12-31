@@ -1264,13 +1264,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if current.write_refusal or current.publishing or not current.source then return nil end",
-			"original": "current.write_refusal or current.publishing or not current.source",
-			"replacement": "false",
-			"reason": "source_is_current checks the same three conditions again before the receipt is returned"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
 			"source": "if not M.source_is_current(receipt) then _source_receipts[receipt] = nil; return nil end",
 			"original": "_source_receipts[receipt] = nil",
 			"replacement": "do end",
@@ -1434,13 +1427,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the output is not read when the status is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\" then return nil end",
-			"original": "not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\"",
-			"replacement": "false",
-			"reason": "revision() already required luv, so this guard cannot fire, and pcall of nil answers nil anyway"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
@@ -1933,13 +1919,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not okay or type(path) ~= \"string\" or Paths.config ~= config then return nil end",
-			"original": "not okay or type(path) ~= \"string\" or Paths.config ~= config",
-			"replacement": "false",
-			"reason": "every origin this returns nil for is refused again by commit_choice (root type, root ~= origin.path, origin.config ~= config)"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
 			"source": "if not module_name then return false end",
 			"original": "not module_name",
 			"replacement": "false",
@@ -2368,13 +2347,6 @@
 			"original": "frame",
 			"replacement": "nil",
 			"reason": "the one caller falls back to _projection, which the check just above proved to be this frame"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
-			"source": "if not ok_json or type(encoded) ~= \"string\" then return false, nil end",
-			"original": "false, nil",
-			"replacement": "nil",
-			"reason": "the caller reads two values, and a bare nil gives it the same falsy pair"
 		},
 		{
 			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
