@@ -212,8 +212,14 @@ test('a failure that does not come back is no kill, and the next files judge', {
 
 test('a file red without any mutant kills none, and is asked once', { skip }, () =>
 	withRunner(RUNNER, { test_a: 'error("always")', test_b: '' }, async ({ lane, names, root }) => {
+		lane.hashOf = (file) => `state of ${file}`;
 		const { verdict, said } = await toldJudge(lane, names);
-		assert.deepEqual(verdict, { state: 'survived', tests: names });
+		assert.deepEqual(verdict, {
+			state: 'survived',
+			tests: [names[1]],
+			// Repaired, the red one ends the verdict all the same.
+			killers: names.map((name) => [name, `state of ${name}`])
+		});
 		assert.deepEqual(said, [`  not believed, ${names[0]}: fails without any mutant too`]);
 		assert.equal(ran(root).length, 5, 'twice with the mutant, twice without, then the next file');
 		assert.deepEqual((await toldJudge(lane, names)).said, [], 'said once');

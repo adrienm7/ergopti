@@ -463,7 +463,7 @@ class LuaLane {
 			}
 			runs.unshift(...this.left(chunk, killer));
 		}
-		return { state: 'survived', tests: testFiles };
+		return this.confirmations.survivor(mutant, testFiles, (file) => this.hashOf(file));
 	}
 
 	dispose() {}

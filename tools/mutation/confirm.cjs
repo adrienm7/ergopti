@@ -48,6 +48,25 @@ class Confirmations {
 	}
 
 	/**
+	 * The verdict of a mutant no test noticed. One that is red without any mutant judged
+	 * nothing and is told apart; repaired, it ends the kept verdict all the same.
+	 * @param {{unrun?: string[]}} mutant The mutant, which is told the tests left out.
+	 * @param {string[]} tests Those asked.
+	 * @param {(test: string) => string} hashOf The state of a test.
+	 */
+	survivor(mutant, tests, hashOf) {
+		const blind = tests.filter((test) => this.refused(test));
+		if (blind.length === 0) return { state: 'survived', tests };
+		const told = blind.map((test) => `${test} (red without any mutant)`);
+		mutant.unrun = [...(mutant.unrun || []), ...told];
+		return {
+			state: 'survived',
+			tests: tests.filter((test) => !blind.includes(test)),
+			killers: tests.map((test) => [test, hashOf(test)])
+		};
+	}
+
+	/**
 	 * Whether a test that failed once kills the mutant.
 	 * @param {string} name The test, or the tests, that failed.
 	 * @param {() => Promise<string>} again Runs it once more with the mutant.

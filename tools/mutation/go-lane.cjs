@@ -287,7 +287,7 @@ class GoLane {
 			if (ids.length > 1 && this.confirmations.refused(ids.join(', ')))
 				runs.unshift(...ids.map((id) => ({ name, ids: [id] })));
 		}
-		return { state: 'survived', tests };
+		return this.confirmations.survivor(mutant, tests, (id) => this.hashOf(id));
 	}
 
 	/** Compiles one package's tests with a mutant written in its place. */

@@ -355,7 +355,10 @@ test('a test that is always red is asked once, and its lane says tests share a r
 		try {
 			ran();
 			const verdict = await lane.judgeMutant(0, mutants[0], [FAST]);
-			assert.deepEqual(verdict, { state: 'survived', tests: [FAST] });
+			// It judged nothing, and its repair ends the verdict all the same.
+			const { hash } = lane.tests.get(FAST);
+			assert.deepEqual(verdict, { state: 'survived', tests: [], killers: [[FAST, hash]] });
+			assert.deepEqual(mutants[0].unrun, [`${FAST} (red without any mutant)`]);
 			// Red twice with the mutant, then twice without.
 			assert.deepEqual(
 				ran().map(({ active }) => active),
