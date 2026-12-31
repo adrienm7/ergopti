@@ -43,17 +43,27 @@ function M.apply(searchers)
 	end
 	local list = searchers or package.loaders
 	if type(list) ~= "table" then error("word_interpreted: no searchers", 2) end
-	table.insert(list, 1, function(name)
-		if not is_engine(name) then return nil end
-		for i = 2, #list do
-			local loader, extra = list[i](name)
-			if type(loader) == "function" then
-				jit.off(loader, true)
-				return loader, extra
+	-- Another copy of this module, loaded by a test that loads Main again, puts its searcher before this one: each asks
+	-- the others, so one already searching answers nothing rather than asking them back without end.
+	local searching = false
+	local function interpreted(name)
+		if searching or not is_engine(name) then return nil end
+		searching = true
+		local ok, loader, extra = pcall(function()
+			for _, searcher in ipairs(list) do
+				if searcher ~= interpreted then
+					local found, where = searcher(name)
+					if type(found) == "function" then return found, where end
+				end
 			end
-		end
-		return nil
-	end)
+		end)
+		searching = false
+		if not ok then error(loader, 0) end
+		if type(loader) ~= "function" then return nil end
+		jit.off(loader, true)
+		return loader, extra
+	end
+	table.insert(list, 1, interpreted)
 	_applied = true
 end
 

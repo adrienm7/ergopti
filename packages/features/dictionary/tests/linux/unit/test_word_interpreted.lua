@@ -73,6 +73,23 @@ helpers.describe("The word engine, interpreted", function()
 		assert(ok, failure)
 	end)
 
+	helpers.it("(word-interpreted) two copies applied to the same searchers ask each other once, not without end", function()
+		local chunk = function() end
+		local w = world({ ["dictionary.engine.words.place"] = chunk })
+		local ok, failure = pcall(function()
+			w.apply()
+			-- A test that loads Main again loads a fresh copy too, which puts its searcher before the first one.
+			package.loaded[MODULE] = nil
+			require(MODULE).apply(w.searchers)
+			package.loaded[MODULE] = nil
+			helpers.assert_eq(#w.searchers, 4)
+			helpers.assert_eq(w.searchers[1]("dictionary.engine.words.place"), chunk)
+			helpers.assert_eq(w.searchers[2]("dictionary.engine.words.place"), chunk)
+		end)
+		w.restore()
+		assert(ok, failure)
+	end)
+
 	helpers.it("(word-interpreted) refuses to be applied twice, or once a module of the engine is loaded", function()
 		local w = world({})
 		local ok, failure = pcall(function()
@@ -80,11 +97,11 @@ helpers.describe("The word engine, interpreted", function()
 			local twice = select(2, pcall(w.apply))
 			assert(tostring(twice):find("applied twice", 1, true), tostring(twice))
 			local late = world({})
-			package.loaded["dictionary.engine.words.fake_loaded"] = {}
+			package.loaded["dictionary.engine.words.engine"] = {}
 			local refused = select(2, pcall(late.apply))
-			package.loaded["dictionary.engine.words.fake_loaded"] = nil
+			package.loaded["dictionary.engine.words.engine"] = nil
 			late.restore()
-			assert(tostring(refused):find("fake_loaded was loaded before", 1, true), tostring(refused))
+			assert(tostring(refused):find("dictionary.engine.words.engine was loaded before", 1, true), tostring(refused))
 		end)
 		w.restore()
 		assert(ok, failure)
