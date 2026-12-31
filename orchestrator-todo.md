@@ -296,6 +296,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **The capture offered in the bar must survive a closed keyboard** (fault seen by the maintainer on 31 December, 15:20 Paris, 0.50.0): android-actions-rest session, after the joint tip.
 - [ ] **Keyboard only under the pane of the text field** on a wide screen (same message): mode « Sous le champ de texte », phone_modes session, limits of Android studied first.
 - [ ] **RULE of the maintainer, 31 December: Android and iOS show the same menus, pages, order and keyboard; what a system cannot do is greyed with « — non disponible sur iOS », never absent.** Shared mechanism and gate by phone_settings; told to all phone sessions; to tell again at each join (widgets, coverage-phones, phone-language-files, words-languages).
+- [ ] **Navigation layer and text block of the phones, the maintainer's remarks of 31 December, 15:25 Paris**: Ergopti's whole layer, no key empty; wholly customisable in the computers' `layers.toml` with the computers' layer editor page; the block redrawn (one family of icons, clipboard column far left, pad centred), three directions to choose from BEFORE its look is coded.
+- [ ] **Two manifests** (computers, phones), and one definition for what both have; the pages of `common/ui` are shown on the phones rather than written again.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
