@@ -561,7 +561,10 @@ const GENERATORS = [
 		script: 'codegen/layouts/codegen-layout-source-emulation.cjs',
 		outputs: [
 			'{ergoptia.shared}/tests/corpus/layouts/source/emulation.json',
-			'{ergoptia.shared}/tests/corpus/layouts/source/source_emulation.json'
+			'{ergoptia.shared}/tests/corpus/layouts/source/source_emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/neo2_emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/context_emulation.json',
+			'{ergoptia.shared}/tests/corpus/layouts/source/ergopti_emulation.json'
 		]
 	},
 	{
@@ -634,6 +637,10 @@ const GENERATORS = [
 	{
 		script: 'codegen/settings/codegen-platform-parity.cjs',
 		outputs: ['{ergoptia.docs}/platform-parity-table.md']
+	},
+	{
+		script: 'codegen/settings/codegen-phone-parity.cjs',
+		outputs: ['{ergoptia.docs}/phone-parity-table.md']
 	},
 	{
 		// The only binary output: it is rewritten only when its decoded pixels change.
