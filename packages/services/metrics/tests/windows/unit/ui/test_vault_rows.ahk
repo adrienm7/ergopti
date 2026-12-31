@@ -12,6 +12,7 @@
 
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
 #Include %A_ScriptDir%/support/metrics/vault_rows.ahk
+#Include %A_ScriptDir%/support/metrics/stand_ins.ahk
 
 
 
@@ -84,6 +85,19 @@ Test("Vault rows: the dialogs ask what the row asks and read a cancel as one (va
 	VaultRows_Run.Bind(_KLVW_Defaults))
 Test("Vault rows: a file or a folder is chosen in the system's own dialog (vault-rows-dialogs)",
 	ChildCases_Run.Bind("private\vault_dialogs_body.ahk", 3))
+
+; What the menu itself does, without the recorded dialogs.
+_KLVW_OwnActions(Home, Seen) {
+	KLVaultMenu.ports := "", Copied := [], Drawn := 0, Taken := false
+	Run := () => _KL_VaultMenu_Port("copy", "the code") . " " . (_KL_VaultMenu_Port("changed"), Drawn)
+	Answers := [CB_WriteTextWithReceipt, (Text) => (Copied.Push(Text), Taken), RebuildTrayMenu, (*) => Drawn += 1]
+	AssertEqual("0 1", StandIns_Run(Answers, Run), "a clipboard that refuses is told to the caller")
+	Taken := true
+	AssertEqual("1 2", StandIns_Run(Answers, Run))
+	AssertEqual("the code the code", Copied[1] . " " . Copied[2])
+}
+Test("Vault rows: the code is copied with a receipt and the menu drawn again (vault-rows-dialogs)",
+	VaultRows_Run.Bind(_KLVW_OwnActions))
 
 _KLVW_CodeAnswered(Home, Seen) {
 	Order := ""

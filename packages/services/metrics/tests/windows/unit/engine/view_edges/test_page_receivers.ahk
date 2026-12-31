@@ -114,6 +114,15 @@ _VPR_Purged(Home) {
 }
 Test("Page receivers: a purge is told to the pages of its store (page-receiver-purged)", Dashboard_Run.Bind(_VPR_Purged))
 
+_VPR_PurgeUntold(Home) {
+	Entry := Dashboard_Window(Home, "typing", 3, "first_paint_done", true, "full_build_done", true)
+	Home.Post := Error("it broke")
+	KLWV_HistoryDeleted(Home.Root)
+	AssertEqual(1, JournalHome_Logged(Home, "KLWV_HistoryDeleted: 'typing' could not be told: it broke"))
+	AssertEqual("0live ingest_drain -1", Entry["full_build_done"] . Entry["pending_ingest_mode"] . " " . Dashboard_Timers(Home), "it is read again all the same")
+}
+Test("Page receivers: a page that hears nothing of a purge is read again (page-receiver-untold)", Dashboard_Run.Bind(_VPR_PurgeUntold))
+
 ; A window that carries no opening's number is known by itself alone.
 _VPR_Unnumbered(Home) {
 	Bare(Extra*) => (Entry := Dashboard_Window(Home, "apps", 3, Extra*), Entry.Delete("epoch"), Entry)

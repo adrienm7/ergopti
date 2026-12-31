@@ -22,15 +22,18 @@
 ; ==================================
 
 ; Lists a folder of which Windows opens the listing with First (an error, or 0),
-; then ends it with Last after one entry, "pc", that has a ledger.
-_RQA_List(First, Last) {
+; then ends it with Last after one entry, "pc", that has a ledger, and answers Shut
+; to the closing.
+_RQA_List(First, Last, Shut := 1) {
 	Closed := 0
 	; The four calls arrive as addresses, so each is known by how many values it takes.
 	Answer(This, Address, Types*) {
 		if Types.Length = 3
 			return InStr(Types[2], "data.sql") ? 0x20 : 0x10
-		if Types.Length = 2
-			return ++Closed
+		if Types.Length = 2 {
+			Closed += 1, A_LastError := 6
+			return Shut
+		}
 		A_LastError := Types.Length = 5 ? First : Last
 		if Types.Length = 4
 			return 0
@@ -53,6 +56,7 @@ _RQA_Answers() {
 	AssertEqual("Array of 0, closed 0", _RQA_List(2, 0), "a folder without any entry, as the root of an empty volume")
 	AssertEqual(Refused(3) . ", closed 0", _RQA_List(3, 0), "one that cannot be opened")
 	AssertEqual(Refused(64) . ", closed 1", _RQA_List(0, 64), "a network folder lost halfway")
+	AssertEqual(Refused(6) . ", closed 1", _RQA_List(0, 18, 0), "a listing Windows says was never open")
 	AssertTrue(Refused(3) != Refused(64), "each refusal names its own error")
 }
 Test("Reader listing: only a whole listing is believed (reader-listing-whole)", _RQA_Answers)

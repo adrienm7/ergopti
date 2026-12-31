@@ -11,6 +11,7 @@
 
 #Include %A_ScriptDir%/support/metrics/walker_batch.ahk
 #Include %A_ScriptDir%/support/metrics/prefetch_home.ahk
+#Include %A_ScriptDir%/support/metrics/stand_ins.ahk
 
 ; The fields that decide, by the object that holds them.
 _PFF_Fields() => [[Keystats, "initialized metrics_dir data_sql_path today_log_offset"], [KLHook, "capture_stopping context_transition context_stop context_observation_head context_observations prev_app prev_title app_entered_at last_tick capture_generation"],
@@ -180,3 +181,15 @@ _PFF_Source(Home) {
 	AssertEqual(0, KLPF_ForegroundProjectionSourceCurrent(Receipt), "nor taken away")
 }
 Test("Foreground time: the ledger may only grow meanwhile (foreground-source)", _PFF_Run.Bind(_PFF_Source))
+
+; The ledger is held by another program just as the interval is looked at.
+_PFF_UnreadLedger(Home) {
+	Receipt := KLPF_CaptureForegroundProjection(Home.Root)
+	Look := () => _PFF_Taken(Home) . " " . KLPF_ForegroundProjectionSourceCurrent(Receipt)
+	Held(*) {
+		throw OSError(32)
+	}
+	AssertEqual("1 1", Look(), "control: a ledger that is read")
+	AssertEqual("0 0", StandIns_Run([KLR_LedgerSnapshot, Held], Look), "neither taken, nor still true")
+}
+Test("Foreground time: a ledger that cannot be read adds nothing (foreground-unread)", _PFF_Run.Bind(_PFF_UnreadLedger))

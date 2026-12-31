@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/metrics/stand_ins.ahk
+
 _WPMC_LoadsEveryKeyFromTheCanon() {
 	AssertTrue(WPMWidget_LoadSharedConst(), "every canon key must load")
 	AssertTrue(WPMWidgetConst.GRAPH_HISTORY > 0, "the graph history comes from the canon")
@@ -170,6 +172,19 @@ _WPMC_IdleClocksReadInOrder() {
 }
 Test("WPM canon: a tick between the two idle clocks never hides the widget (wpm-idle-read-order)",
 	_WPMC_IdleClocksReadInOrder)
+
+; Without the test's clocks, those of Windows are read, each for its own device.
+_WPMC_IdleClocksOfWindows() {
+	Seen := []
+	Before := [A_TimeIdleMouse, A_TimeIdleKeyboard]
+	StandIns_Run([WPMWidget_PointerEndsBurst, (Mouse, Keyboard) => (Seen.Push(Mouse, Keyboard), false)],
+		() => WPMWidget_PointerEndedBurst())
+	After := [A_TimeIdleMouse, A_TimeIdleKeyboard]
+	for Index, Device in ["mouse", "keyboard"]
+		AssertTrue(Seen[Index] >= Before[Index] && Seen[Index] <= After[Index],
+			Device . ": " . Seen[Index] . " between " . Before[Index] . " and " . After[Index])
+}
+Test("WPM canon: the widget reads the idle clocks of Windows (wpm-idle-read-order)", _WPMC_IdleClocksOfWindows)
 
 ; keystats/wpm_vectors.json holds the speed every surface computes: the Lua drivers
 ; and the shared pages replay it too. The widget, the typing blocks and the journal

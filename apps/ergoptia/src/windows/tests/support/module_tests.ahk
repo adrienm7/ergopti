@@ -1509,6 +1509,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/capture/test_password_fail_closed.ahk"] := true
 		Names["unit/metrics/engine/capture/test_private_fields.ahk"] := true
 		Names["unit/metrics/engine/capture/test_state_sources.ahk"] := true
+		Names["unit/metrics/engine/capture/test_tab_invalidation.ahk"] := true
 		Names["unit/metrics/engine/context/test_capture_receipts.ahk"] := true
 		Names["unit/metrics/engine/context/test_context_steps.ahk"] := true
 		Names["unit/metrics/engine/context/test_system_committed_retirement.ahk"] := true
@@ -1591,8 +1592,10 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_purge_steps.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_torn.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_words.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_recovery_refusals.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_refusal_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_request_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_scheduler_refusals.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_stage_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_state_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_stop_refusals.ahk"] := true
@@ -3742,6 +3745,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_password_fail_closed.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_private_fields.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_state_sources.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_tab_invalidation.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_capture_receipts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_context_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_system_committed_retirement.ahk
@@ -3824,8 +3828,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_torn.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_words.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_recovery_refusals.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_refusal_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_request_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_scheduler_refusals.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_stage_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_state_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_stop_refusals.ahk
