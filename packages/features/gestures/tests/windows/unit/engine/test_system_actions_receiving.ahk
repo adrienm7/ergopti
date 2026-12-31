@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Recycle Bin Worker Receiving Scenarios
 ; DESCRIPTION:
-; The native receiving scenario of WDS-002 (docs/audits/platform-parity/
+; The native receiving scenario of WDS-002 ({docs.audits}/platform-parity/
 ; 2026-11-04-flows/windows-desktop): empty_trash starts a real hidden Windows
 ; PowerShell worker through the real SystemControl and ShellRunner, and its
 ; real exit reaches the action's error channel. The worker runs the real

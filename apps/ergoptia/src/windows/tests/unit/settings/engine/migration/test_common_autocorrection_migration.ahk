@@ -103,7 +103,7 @@ _CAO_NativeInitialization() {
 		; unknown table, a foreign table array). Rewriting the delays as offsets
 		; would drop that content, so the boot step refuses the rewrite and says
 		; so; the session still runs on the adopted delays and the next start
-		; retries (docs/memory/maintainer-decisions.md, 2026-11-07).
+		; retries ({docs.memory}/maintainer-decisions.md, 2026-11-07).
 		NativeLog := [], PriorLogSink := _LOGGER_TEST_SINK
 		try {
 			LoggerSetTestSink((Line) => NativeLog.Push(Line))

@@ -106,7 +106,7 @@ global _MIN_PREFIX_LEN := 2
 ; Mirrors the shared cap common/hotstrings/engine/matcher/init.lua BUFFER_MAX_CHARS
 ; (256) so a long trigger matches identically on all three drivers — Windows was
 ; 64, which silently failed to match triggers of 65-256 chars that macOS/Linux
-; matched. Pinned equal by tools/test/test-hotstring-buffer-cap-parity.cjs.
+; matched. Pinned equal by {tools.test}/test-hotstring-buffer-cap-parity.cjs.
 global _MAX_BUFFER_LEN := 256
 
 ; The coalescing window of the preview render is the shared

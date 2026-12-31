@@ -6,7 +6,7 @@
 ; The per-app profile frame keeps its lazy native commands and its true empty
 ; predicate, and refuses a withdrawn declaration. The per-model hardware rows
 ; this file also covered left the tray with the model list on 2026-10-27; the
-; model selector page shows that hardware (tools/test/test-model-selector-page.cjs).
+; model selector page shows that hardware ({tools.test}/test-model-selector-page.cjs).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

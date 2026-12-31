@@ -67,7 +67,7 @@
 ; is irrelevant for matching; we cap so memory and lookup cost stay bounded.
 ; Mirrors the shared cap common/hotstrings/engine/matcher/init.lua BUFFER_MAX_CHARS
 ; (256) and the prefix watcher's _MAX_BUFFER_LEN; pinned equal by
-; tools/test/test-hotstring-buffer-cap-parity.cjs.
+; {tools.test}/test-hotstring-buffer-cap-parity.cjs.
 global HSE_MAX_BUFFER_LEN := 256
 
 ; Word terminators: characters whose typing ends the current word and
@@ -112,7 +112,7 @@ global HSE_CONSUMED_DELIMITERS := ""
 ; a common trigger without any manual tuning.
 ; SINGLE SOURCE OF TRUTH: common/hotstrings/data/catalogue/priority.json. These literals are
 ; held identical to it (and to the macOS PRIORITY_* in registry.lua) by the gate
-; tools/test/test-priority-parity.cjs — change the JSON and all three together.
+; {tools.test}/test-priority-parity.cjs — change the JSON and all three together.
 global HSE_PRIORITY_COMMON   := 10
 global HSE_PRIORITY_PACKAGE  := 30
 global HSE_PRIORITY_PERSONAL := 50

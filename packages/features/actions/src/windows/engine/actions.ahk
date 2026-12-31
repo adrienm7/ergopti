@@ -1257,7 +1257,7 @@ GestureEditPersonalShortcuts() {
 }
 
 ; The Windows action catalogue, generated from common/shortcuts/data/actions/actions.toml
-; by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
+; by {tools.codegen}/actions/codegen-action-catalogue.cjs and already filtered to this
 ; platform. It used to be built by parsing the TOML with ParseTomlFile inside a
 ; loader deferred off the boot path (a SetTimer worth ~100 ms); the generated
 ; file is plain data, so there is nothing left to defer and no window in which

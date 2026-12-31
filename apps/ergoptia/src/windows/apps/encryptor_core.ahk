@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The Windows Encryptor's container and conversion: the port of macOS's
 ; encryptor_convert.sh. The container is common/apps/data/encryptor/format.json
-; (docs/security/encryptor_format.md): a header, OpenSSL's enc envelope and an
+; ({docs}/security/encryptor_format.md): a header, OpenSSL's enc envelope and an
 ; HMAC-SHA256 tag, so a file encrypted here opens with the macOS and Linux
 ; Encryptors, and the other way round.
 ;

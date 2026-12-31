@@ -6,7 +6,7 @@
 ; The real http_client and its real managed worker under one stored proxy
 ; override: publishes a detached route value, sends one real request, asks
 ; each route owner of the adapter what it would do, runs the menu row over the
-; plan's typed values, and writes what came back. tools/test/
+; plan's typed values, and writes what came back. {tools.test}/
 ; test-windows-proxy-override-e2e.cjs builds the plan and reads the fake network.
 ;
 ; FEATURES & RATIONALE:

@@ -4,7 +4,7 @@
 ; MODULE: Updater Swap Receiving Scenarios
 ; DESCRIPTION:
 ; The native swap and boot-ready receiving scenarios of the Windows updater
-; recovery audit (docs/audits/platform-parity/2026-11-04-recovery/
+; recovery audit ({docs.audits}/platform-parity/2026-11-04-recovery/
 ; windows-updater). Unlike test_swap_transaction.ahk, whose current
 ; and new "executables" are batch files and whose parent is a separate gate,
 ; here every executable is a real PE image: copies of the AutoHotkey runtime

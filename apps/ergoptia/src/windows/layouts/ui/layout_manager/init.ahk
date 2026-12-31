@@ -18,7 +18,7 @@
 ;    emulation registers its hotkeys.
 ; 3. Singleton window; every WebView2 callback is fenced by a session epoch,
 ;    so a late callback of a closed window never writes into its successor.
-; 4. The unified layout editor (packages/layout/editor/docs/layout-editor.md « Windows host »)
+; 4. The unified layout editor ({editor}/docs/layout-editor.md « Windows host »)
 ;    has its own window (editor_window.ahk): the page's « Layout editor » button
 ;    posts open_editor and opens it on its editor tab, and the tray root's
 ;    « Ergopti Studio… » opens it directly. LayoutManager_HandleEditorAction answers the editor's actions:
@@ -73,7 +73,7 @@ global LAYMGR_VHOST := "ergopti.layoutmanager"
 global LAYMGR_HOST_ACCESS_ALLOW := 1
 
 ; The only actions the page may send (the page and the Lua hosts declare the
-; same list; tools/test/test-layout-manager-page.cjs pins the three). The
+; same list; {tools.test}/test-layout-manager-page.cjs pins the three). The
 ; layout editor's own window has its list in editor_window.ahk.
 global LAYMGR_ACTIONS := Map("ready", true, "refresh", true, "install", true, "update", true,
 	"uninstall", true, "select", true, "install_system", true, "add_source", true,

@@ -32,7 +32,7 @@
 
 ; ----------------------------- Built-in catalogue ----------------------------
 ; The canonical catalogue + its grouping live in the SHARED single source of
-; truth: ``apps/ergoptia/src/common/wrap_symbols.json`` (the same file the
+; truth: ``{ergoptia.shared}/wrap_symbols.json`` (the same file the
 ; macOS driver reads). It is loaded once by _WS_LoadBuiltinCatalogue() into the
 ; two globals below — NEVER hardcode the list or its order here.
 ;   _WS_BUILTIN_PAIRS  — flat array of Map("left", …, "right", …), used to build

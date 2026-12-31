@@ -1056,7 +1056,7 @@ _TooltipAnnotationFont(ColorHex) {
 ; window region is the whole cost of the chip on the keystroke path: a frame
 ; (a second control) or rounded corners (a region per control) each cost about
 ; as much again (decided by the agent on 2026-11-20,
-; docs/memory/maintainer-decisions.md). SS_CENTERIMAGE (0x200) centres the
+; {docs.memory}/maintainer-decisions.md). SS_CENTERIMAGE (0x200) centers the
 ; single line vertically.
 ; @param G {Gui}
 ; @param Glyph {String}

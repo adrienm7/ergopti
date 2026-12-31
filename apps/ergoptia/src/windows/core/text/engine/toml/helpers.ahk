@@ -808,7 +808,7 @@ TOML_Write(Value, Path, Section, Key) {
 ; Minimum age of an abandoned atomic-write stage: one minute tells it from a live
 ; writer, and the reapers also check producer ownership. Writers can run before the
 ; timing registry loads, so this copy is pinned to [adapters] stale_temp_age_ms by
-; tools/test/test-keystats-timings-single-source.cjs.
+; {tools.test}/test-keystats-timings-single-source.cjs.
 StaleTempAgeMs() {
 	return 60000
 }

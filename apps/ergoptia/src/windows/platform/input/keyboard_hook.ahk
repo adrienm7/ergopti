@@ -4,7 +4,7 @@
 ; MODULE: KeyboardHook Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the KeyboardHook port contract defined in
-; apps/ergoptia/src/common/core/ports/KeyboardHook.spec.js. Wraps the unified
+; {ergoptia.shared}/core/ports/KeyboardHook.spec.js. Wraps the unified
 ; HookDispatcher (platform/input/hook_dispatcher.ahk) behind the five canonical
 ; functions (KHStart, KHStop, KHIsRunning, KHRefreshContext, KHGetContext).
 ;
@@ -328,7 +328,7 @@ _KH_ObservePosition(IH, VK, SC) {
 
 ; Port dispatch map (ADAPTER_KEYBOARD_HOOK) — the single-source-of-truth contract
 ; surface, verified against common/core/ports/contracts.json by
-; tools/test/test-port-compliance.cjs.
+; {tools.test}/test-port-compliance.cjs.
 global ADAPTER_KEYBOARD_HOOK := Map(
     "getContext", KHGetContext,
     "isRunning", KHIsRunning,

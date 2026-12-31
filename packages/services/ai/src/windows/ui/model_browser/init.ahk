@@ -134,7 +134,7 @@ global _LLM_MBW_RetiredHosts := []
 ; Virtual host mapped to _SharedDir so the document and its relative assets
 ; and the locale fetch resolve over https:// -- file:// is an opaque origin
 ; and the chrome.webview JS->AHK channel does not reliably deliver from it
-; (see docs/memory project-webview2-bridge-gotchas).
+; (see {docs.memory} project-webview2-bridge-gotchas).
 global LLM_MBW_VHOST := "ergopti.modelbrowser"   ; -> _SharedDir
 ; COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW.
 global LLM_MBW_HOST_ACCESS_ALLOW := 1
@@ -420,7 +420,7 @@ _LLM_MBW_SessionCall(SessionEpoch, Callback, Params*) {
  * Builds the selector payload and injects it via injectModels(). The rows come
  * from the shared model index (projected field by field as
  * common/ai/engine/local_servers/model_catalogue.lua projects them on macOS and Linux, pinned
- * by tools/test/test-model-selector-page.cjs), the installed-tag cache, the API
+ * by {tools.test}/test-model-selector-page.cjs), the installed-tag cache, the API
  * entries and the local servers' rows. Each row's actions are the tray's own
  * closures, held in _LLM_MBW_Rows for the session; the page names a row, never
  * a command.

@@ -4,7 +4,7 @@
 ; MODULE: Crypto Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the Crypto port contract defined in
-; apps/ergoptia/src/common/core/ports/Crypto.spec.js. Provides a single canonical
+; {ergoptia.shared}/core/ports/Crypto.spec.js. Provides a single canonical
 ; SHA-256 function backed by Windows CNG (bcrypt.dll) so domain modules can
 ; produce privacy hashes without coupling to AHK-specific plumbing.
 ;
@@ -607,7 +607,7 @@ CryptoWipe(Bytes) {
 
 ; Port dispatch map (ADAPTER_CRYPTO) — the single-source-of-truth contract
 ; surface, verified against common/core/ports/contracts.json by
-; tools/test/test-port-compliance.cjs.
+; {tools.test}/test-port-compliance.cjs.
 global ADAPTER_CRYPTO := Map(
 		"sha256", CryptoSha256
 )

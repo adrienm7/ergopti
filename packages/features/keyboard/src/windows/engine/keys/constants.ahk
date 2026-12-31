@@ -54,7 +54,7 @@ global ONE_SHOT_SHIFT_TIMEOUT_SEC := 0
 ; The GLOBAL tap-hold delay (s): what every key waits before its hold fires until
 ; the user sets the global delay or the key's own (TapHoldDuration). No key ships a
 ; delay. The one declaration is the registry's tap_hold.default_activation_ms,
-; which Linux and macOS read too; tools/test/test-tap-hold-threshold-parity.cjs
+; which Linux and macOS read too; {tools.test}/test-tap-hold-threshold-parity.cjs
 ; pins this loader to it.
 global TAPHOLD_DEFAULT_ACTIVATION_SECONDS := 0
 

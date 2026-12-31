@@ -6,16 +6,16 @@
 		{
 			"id": "windows-repeat",
 			"platform": "windows",
-			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk",
+			"file": "{ergoptia.windows}/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "43ac7435e3c44382a899d0465cc651b62e4014b687d1db7355fa2feb573c9c0d"
+			"sha256": "e5222fdd912d56e120140fd80971d98445884fb777d143ec58aec3d0a291a166"
 		},
 		{
 			"id": "windows-control",
 			"platform": "windows",
-			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
+			"file": "{ergoptia.windows}/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "8304731aebf09a27518bff940b0bf673481d580c14ee4d6af65714f5edddceeb"
+			"sha256": "fedbe2e94eaef9debc061f084dcafdd9d29d8e46cb6f9e20c8b5d54b52c8a2b2"
 		},
 		{
 			"id": "windows-undo",
@@ -69,9 +69,9 @@
 		{
 			"id": "windows-dead-registry",
 			"platform": "windows",
-			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "e1f033f2ed2e87a3c8820d7d805baa0b44b659603aeed9a19fdaf257802c6c33"
+			"sha256": "b023f626602cc394d5a8a5cae7d8680efbe16069042585599e3a842bfe64286d"
 		},
 		{
 			"id": "macos-dead-native",
@@ -97,9 +97,9 @@
 		{
 			"id": "windows-layout-emulation",
 			"platform": "windows",
-			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "e1f033f2ed2e87a3c8820d7d805baa0b44b659603aeed9a19fdaf257802c6c33"
+			"sha256": "b023f626602cc394d5a8a5cae7d8680efbe16069042585599e3a842bfe64286d"
 		},
 		{
 			"id": "macos-layout-emulation",

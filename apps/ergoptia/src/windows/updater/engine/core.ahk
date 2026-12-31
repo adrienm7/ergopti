@@ -39,7 +39,7 @@ global UPDATER_UNKNOWN_COMMIT_KEY := "menu.about.commit_unknown"
 ; /releases/latest ignores prereleases and answers 404 while no stable release
 ; exists, which callers reported as an unreachable network. Mirrors
 ; update_check.releases_url in common/updater/data/defaults.json (pinned
-; by tools/test/test-updater-constants-single-source.cjs).
+; by {tools.test}/test-updater-constants-single-source.cjs).
 global UPDATER_RELEASES_API_URL_TEMPLATE := "https://" . Identifiers.Hosts.GITHUB_API . "/repos/{owner}/{repo}/releases?per_page=100"
 ; The public releases Atom feed, read when api.github.com gives no list: a
 ; check-only answer, because the feed names no asset and no digest.
