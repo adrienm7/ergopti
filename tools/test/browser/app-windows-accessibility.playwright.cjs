@@ -57,6 +57,7 @@ const path = require('node:path');
 const {
 	collectFooterStatus,
 	collectOutline,
+	collectStuckStarts,
 	outlineProblems
 } = require('../lib/heading-landmarks.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
@@ -390,7 +391,8 @@ async function auditState(browser, origin, { target, state, scheme }, family, so
 			// Read as drawn: the walk below fills the live regions of the controls it reaches.
 			const outline = outlineProblems({
 				...(await page.evaluate(collectOutline)),
-				footerStatus: await page.evaluate(collectFooterStatus)
+				footerStatus: await page.evaluate(collectFooterStatus),
+				stuckStarts: await page.evaluate(collectStuckStarts)
 			});
 			// Anything a mouse can use, the keyboard must use too.
 			const rows = await page.evaluate(operability.collectOperability, {

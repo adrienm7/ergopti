@@ -74,7 +74,7 @@ function checkComparison() {
 			path.join(__dirname, 'browser', 'app-windows-accessibility.playwright.cjs'),
 			'utf8'
 		),
-		/outlineProblems\(\{\s*\.\.\.\(await page\.evaluate\(collectOutline\)\),\s*footerStatus: await page\.evaluate\(collectFooterStatus\)\s*\}\)/,
+		/outlineProblems\(\{\s*\.\.\.\(await page\.evaluate\(collectOutline\)\),\s*footerStatus: await page\.evaluate\(collectFooterStatus\),\s*stuckStarts: await page\.evaluate\(collectStuckStarts\)\s*\}\)/,
 		'The scan judges every window state by its outline'
 	);
 	const outline = scan.compareWithBaseline(
