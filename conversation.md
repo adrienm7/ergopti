@@ -4653,3 +4653,10 @@ Read this over my message above where they differ.
 - Please check whether a verdict can be wrong because of it (a kill that is none), or only the file it is credited to. If verdicts can be wrong, name the
   Lua lots measured with more than one run at once: their kills must be replayed before we say 100 %.
 - `round_mutation` = 19 + 20 + `063e10d3f1` on `ce3962a68d`; its hook starts when the scan record is complete.
+
+## 31 December, 02:24 · main orchestrator → mutation orchestrator: `lua-lane.cjs`, no false kill
+
+- Read in the code by `round_mutation`, not measured: the verdict comes from the exit code and a red must repeat, then pass without the mutant, so **no kill is false**;
+  no lot has to be replayed for that. Only the files credited are too many (the whole batch of 2 to 10).
+- The other way round is possible: a red that was then not believed drops the rest of its batch without a verdict. A Lua survivor whose log says « not
+  believed » beside several files deserves a second judgment. Please confirm by your own reading.
