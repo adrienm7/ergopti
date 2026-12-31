@@ -69,7 +69,7 @@ final class HotstringsTests: XCTestCase {
 
 	/// The text a hotstring writes triggers the next one, in one edit that gives back what was typed, as on a computer.
 	func testAHotstringTriggersTheNextOne() throws {
-		let file = Fixtures.out.appendingPathComponent("cases/cascade_vectors.json")
+		let file = Fixtures.out.appendingPathComponent("cases/cascade.cases.json")
 		// On a phone only the magic key is taken out of the text.
 		let vectors = try JSONDecoder().decode(Chained.self, from: Data(contentsOf: file)).vectors
 			.filter { !$0.end_char_consumed || $0.end_char == Hotstrings.magic }

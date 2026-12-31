@@ -193,7 +193,7 @@ public class RulesTest extends Bench {
 		org.json.JSONArray vectors = new org.json.JSONObject(
 			new String(
 				java.nio.file.Files.readAllBytes(
-					java.nio.file.Paths.get(System.getProperty("ergopti.typing"), "cascade_vectors.json")
+					java.nio.file.Paths.get(System.getProperty("ergopti.typing"), "cascade.cases.json")
 				),
 				"UTF-8"
 			)

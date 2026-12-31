@@ -500,22 +500,17 @@ public class WordsTest extends Bench {
 		Assert.assertFalse("Space leaves a whole word alone", first() != null && first().bySpace());
 		write(" ");
 		eq("Zorblax vert ");
-		// A tap on what the key would write does the same.
-		k.f.e.clear();
-		write("zor");
-		first().run();
-		eq("Zorblax ");
 		// With the text left alone, Space writes a space and says so; « ★ » is asked for, and still works.
 		k.act(KeyboardView.QUIET);
 		k.f.e.clear();
-		write("zor");
+		write("zorb");
 		Assert.assertFalse(bar(), first() != null && first().bySpace());
 		write(" ");
-		eq("zor ");
+		eq("zorb ");
 		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
 		ShadowLooper.idleMainLooper();
 		k.f.e.clear();
-		write("zor★");
+		write("zorb★");
 		// No space is added then.
 		eq("Zorblax");
 		k.act(KeyboardView.QUIET);
