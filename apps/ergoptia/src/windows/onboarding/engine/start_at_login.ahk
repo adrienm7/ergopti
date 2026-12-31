@@ -72,7 +72,7 @@ _StartupExistingFilePath(Path) {
 ; as the current folder of the drive.
 _StartupParentFolder(Path) {
 	SplitPath(Path, , &Directory)
-	return RegExMatch(Directory, "i)^[a-z]:$") ? Directory . "\" : Directory
+	return SubStr(Directory, -1) == ":" ? Directory . "\" : Directory
 }
 
 ; Source boot uses its script directory independently of interpreter placement.
