@@ -85,6 +85,7 @@ Il garde ceci sur votre téléphone seulement, dans son dossier privé :
 - **Les emojis :** le nombre d’usages de chacun.
 - **Les copies :** les textes et les captures pendant un mois, les images pendant une semaine, sauf autre choix.
 - **Les appuis :** l’endroit où vos doigts se posent sur chaque touche.
+- **Les statistiques de frappe :** des nombres par jour et par heure, jamais le texte. Le compte par touche, par langue et par application ne commence qu’avec l’ajout du widget qui le montre, et s’efface avec lui.
 
 Une copie qu’une application signale comme privée, telle qu’un mot de passe, reste une heure, chiffrée, sauf autre choix. Il en va de même pour ce que vous copiez dans une fenêtre privée. Les mots de passe que vous tapez ne sont pas gardés, sauf si vous activez cette option. Le clavier n’apprend rien dans un champ de mot de passe.
 

@@ -85,6 +85,7 @@ It keeps these on your phone only, in its private folder:
 - **Emojis:** how often you use each one.
 - **Copies:** texts and screenshots for a month, pictures for a week, unless you choose otherwise.
 - **Touches:** where your fingers land on each key.
+- **Typing statistics:** numbers for each day and each hour, never the text. The count by key, by language and by app only starts when you add the widget that shows it, and is erased with it.
 
 A copy that an app marks as private, such as a password, stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window. The passwords you type are not kept, unless you turn that on. In a password field the keyboard learns nothing.
 
