@@ -615,10 +615,15 @@ _Stub_SetOutputHost(Exe, Title) {
 
 ; The foreground application every test starts with, and gives back. Left on the
 ; real probes, an output took the route of whichever window the desktop had in
-; front: a test sent nothing when that was Notepad.
+; front: a test sent nothing when that was Notepad, nor when it was a password
+; field of another program.
 _Stub_ResetOutputHost() {
+	global _HSE_SecureFieldProbe
 	_Stub_SetOutputHost(STUB_OUTPUT_HOST_EXE, STUB_OUTPUT_HOST_TITLE)
+	_HSE_SecureFieldProbe := _Stub_OutputFieldIsSecure
 }
+
+_Stub_OutputFieldIsSecure() => false
 
 SimulateNotepadActive() {
     KLHook.prev_app := "notepad.exe"
