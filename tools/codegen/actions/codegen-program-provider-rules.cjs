@@ -134,16 +134,9 @@ ProgramProviderPorts() {
 	];
 }
 
-if (require.main === module) {
-	try {
-		for (const output of renderOutputs(JSON.parse(fs.readFileSync(SOURCE, 'utf8')))) {
-			fs.writeFileSync(output.path, output.content, 'utf8');
-			console.log(`[OK] ${path.basename(output.path)}`);
-		}
-	} catch (error) {
-		console.error(`[ERROR] ${error.message}`);
-		process.exit(1);
-	}
-}
+// An unreadable or refused source throws: the build stops on its message.
+if (require.main === module)
+	for (const { path: file, content } of renderOutputs(JSON.parse(fs.readFileSync(SOURCE, 'utf8'))))
+		fs.writeFileSync(file, content, 'utf8');
 
 module.exports = Object.freeze({ renderOutputs });

@@ -38,7 +38,7 @@ propre App Cloner et son propre Encryptor : deux petites applications sur macOS 
 
 ## Données
 
-<!-- translates: bf2f53e14f08 -->
+<!-- translates: d8f5933c2b63 -->
 
 `catalog/common/` contient les fichiers écrits à la main :
 
