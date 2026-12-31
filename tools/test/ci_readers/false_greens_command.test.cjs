@@ -87,6 +87,9 @@ test('a count that rises is said and not written', () => {
 			'find-false-greens: a count only goes down, nothing written: tautology 0 -> 1, dead-test 0 -> 1',
 		written: null
 	});
+	const alone = run({ args: ['--update-baseline'], macos: TAUTOLOGY });
+	assert.equal(alone.status, 1, 'one count that rises is enough');
+	assert.equal(alone.written, null);
 });
 
 test('no baseline is written over one that is missing', () => {

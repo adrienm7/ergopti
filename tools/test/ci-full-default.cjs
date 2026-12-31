@@ -603,8 +603,8 @@ function neverRuns(condition) {
 		.replace(/^\s*\$\{\{|\}\}\s*$/g, '')
 		.trim();
 	if (/(?:^|[(&|])\s*false\s*&&|&&\s*false\s*(?:$|[)&|])/.test(expression)) return true;
-	const unquoted = expression.replace(/'[^']*'/g, '');
-	return expression !== 'true' && !/[a-z_]\w*\s*[.([]/i.test(unquoted);
+	const unquoted = expression.split(/'[^']*'/);
+	return expression !== 'true' && !unquoted.some((part) => /[a-z_]\w*\s*[.([]/i.test(part));
 }
 
 /** Refuses a step no run plays, listed or not. */

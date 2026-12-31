@@ -244,15 +244,23 @@ test('a retired route cut over two lines is not one', () => {
 });
 
 test('a step no run plays is refused, whether it is listed or not', () => {
-	for (const condition of [false, 0, '', 'false', '${{ false }}', "${{ 'a' == 'b' }}", '1 == 2'])
+	for (const condition of [false, 0, '', 'false', '${{ false }}', "'a.b' == 'c(d'", '1 == 2'])
 		assert.equal(Full.neverRuns(condition), true, String(condition));
 	for (const condition of [
 		'false && always()',
 		'${{ (github.x && false) }}',
+		'${{ false && github.x }}',
 		'a.b && false && c.d'
 	])
 		assert.equal(Full.neverRuns(condition), true, condition);
-	for (const condition of [true, 'true', 'always()', '${{ !inputs.release }}', "github.ref == 'x'"])
+	for (const condition of [
+		true,
+		'true',
+		'${{ true }}',
+		'always()',
+		'${{ !inputs.release }}',
+		"github.ref == 'x'"
+	])
 		assert.equal(Full.neverRuns(condition), false, String(condition));
 	for (const condition of ['inputs.x == false && always()', "needs['a'].result == 'success'"])
 		assert.equal(Full.neverRuns(condition), false, condition);
