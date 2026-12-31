@@ -3065,7 +3065,7 @@
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
-			"source": "and type(owner.is_enabled) == \"function\", \"hotstring module acknowledgement owner is unavailable\")",
+			"source": "and type(owner.is_enabled) == \"function\", \"hotstring module acknowledgment owner is unavailable\")",
 			"original": "\"hotstring module acknowledgement owner is unavailable\"",
 			"replacement": "\"\"",
 			"reason": "Assertion message only; the refused switch answers false either way."

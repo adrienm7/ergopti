@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Read-only data layer of the hotstring settings window, whose only form is the
 ; shared WebView page (webview.ahk; maintainer decision 2026-11-21). Contains
-; locale string initialisation, category/group list builders, the public window
+; locale string initialization, category/group list builders, the public window
 ; entry point, the section scanner, and the TOML default and user-override
 ; readers the page state is built from.
 ;
@@ -34,7 +34,7 @@ _HCW_CommonCategories() {
 	return Common
 }
 
-; Override-only categories (no TOML file) — colour / delay live in
+; Override-only categories (no TOML file) — color / delay live in
 ; hotstrings_config.toml under the category key (e.g. llm_prediction).
 global _HCW_VIRTUAL_CATS := ["llm_prediction"]
 
@@ -45,7 +45,7 @@ global _HCW_CATEGORY_LABELS := Map()
 global _HCW_COLOR_PRESETS   := []
 
 ; Populate all locale-dependent labels. Called at window-open time so that
-; i18n is fully initialised and the correct locale is active.
+; i18n is fully initialized and the correct locale is active.
 _HCW_InitLocaleStrings() {
 	global _HCW_CATEGORY_LABELS, _HCW_COLOR_PRESETS
 	_HCW_CATEGORY_LABELS := Map(
@@ -57,18 +57,18 @@ _HCW_InitLocaleStrings() {
 		"llm_prediction",     t("menu.hotstrings.tooltip_ai"),
 	)
 	; Color palette — labels intentionally carry NO category hint in parentheses;
-	; mapping a colour to a meaning (e.g. "orange = rolls") is the user's job,
+	; mapping a color to a meaning (e.g. "orange = rolls") is the user's job,
 	; not the picker's, and a hint that was valid before
 	; ``rolls/sfbs/distancesreduction`` lost their hardcoded orange would
-	; now actively mislead. Colours are ordered along the standard hue wheel
-	; (warm → cool → neutral) so the picker reads naturally. The colours come from
+	; now actively mislead. Colors are ordered along the standard hue wheel
+	; (warm → cool → neutral) so the picker reads naturally. The colors come from
 	; common/core/ui/data/native_theme.toml, the palette macOS and Linux read too.
 	_HCW_COLOR_PRESETS := [Map("Label", t("hs_config.color_inherit"), "Hex", "")]
 	for Row in NativeThemeHotstringPalette()
 		_HCW_COLOR_PRESETS.Push(Map("Label", t(Row["I18n"]), "Hex", Row["Hex"]))
 }
 
-; One colour of the shared palette by its name; a missing name is a broken generator.
+; One color of the shared palette by its name; a missing name is a broken generator.
 _HCW_PaletteHex(Name) {
 	for Row in NativeThemeHotstringPalette()
 		if Row["Name"] == Name
@@ -99,7 +99,7 @@ _HCW_BuildCategoryList(Publish := true) {
 			Group:       "common",
 		})
 	}
-	; Language packs: one entry per category file, labelled with the neutral
+	; Language packs: one entry per category file, labeled with the neutral
 	; category's name and the language's native name ("Autocorrection — Français").
 	for _, Pack in HotstringsLanguagePacks() {
 		for _, Stem in Pack["categories"] {

@@ -2079,7 +2079,7 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {

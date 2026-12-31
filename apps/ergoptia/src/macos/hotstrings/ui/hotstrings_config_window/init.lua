@@ -128,7 +128,7 @@ local CATEGORY_LABELS = {
 }
 
 --- The built-in categories followed by every language pack's categories, with
---- their labels. A language category ("french_autocorrection") is labelled with
+--- their labels. A language category ("french_autocorrection") is labeled with
 --- the neutral category's name and the language's native name, the same row the
 --- Windows window shows. Read per window build so the list follows the index.
 --- @return table order Array of category keys.
@@ -399,7 +399,7 @@ end
 --- Pull the current configuration from `hotstrings_config` and shape it for
 --- the UI. The returned table is JSON-encoded and pushed to the webview on
 --- first render and after every mutation.
---- @return table The serialisable configuration tree.
+--- @return table The serializable configuration tree.
 local function build_state()
 	local out = {
 		categories            = {},
@@ -651,7 +651,7 @@ local function push_delay_to_engine(category)
 end
 
 --- Re-renders the page AND notifies the opener that the override store changed.
---- The menubar bakes the resolved delay / colour and the "(default)" indicator
+--- The menubar bakes the resolved delay / color and the "(default)" indicator
 --- into its item titles at BUILD time, so without an explicit refresh those rows
 --- keep rendering pre-edit values and a now-false default tag for the rest of the
 --- session — the two UIs silently desync despite sharing one persistent store.
@@ -732,8 +732,8 @@ local function on_message(msg, owner)
 	end
 
 	if action == "set_all_grey" then
-		-- Set every common category's file-level colour to grey and wipe any
-		-- per-section colour override so the grey cascades down. Delays untouched.
+		-- Set every common category's file-level color to gray and wipe any
+		-- per-section color override so the gray cascades down. Delays untouched.
 		local grey = PRESET_HEX.gray
 		for _, c in ipairs((common_categories())) do
 			if owner and not owner_is_current(owner) then return false end

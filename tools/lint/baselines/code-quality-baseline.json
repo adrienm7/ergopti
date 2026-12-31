@@ -1456,24 +1456,24 @@
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/linux/hotstrings/ui/hotstring_editor/bridge.lua": {
+		"packages/features/hotstrings/src/linux/ui/hotstring_editor/bridge.lua": {
 			"complex_function": 5,
 			"duplicate_block": 2,
 			"long_file": 4,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/linux/hotstrings/ui/hotstrings_config_window/bridge.lua": {
+		"packages/features/hotstrings/src/linux/ui/hotstrings_config_window/bridge.lua": {
 			"complex_function": 4,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/hotstrings/ui/menu/hotstrings.lua": {
+		"packages/features/hotstrings/src/linux/ui/menu/hotstrings.lua": {
 			"complex_function": 8,
 			"duplicate_block": 1,
 			"long_file": 16,
 			"long_function": 8
 		},
-		"apps/ergoptia/src/linux/hotstrings/ui/personal_info_editor/bridge.lua": {
+		"packages/features/hotstrings/src/linux/ui/personal_info_editor/bridge.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
@@ -3809,48 +3809,48 @@
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/init.lua": {
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/init.lua": {
 			"complex_function": 4,
 			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/save_validation.lua": {
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/save_validation.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstrings_config_window/init.lua": {
+		"packages/features/hotstrings/src/macos/ui/hotstrings_config_window/init.lua": {
 			"complex_function": 6,
 			"duplicate_block": 1,
 			"long_file": 6,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/counter.lua": {
+		"packages/features/hotstrings/src/macos/ui/menu/counter.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua": {
+		"packages/features/hotstrings/src/macos/ui/menu/custom.lua": {
 			"complex_function": 2,
 			"long_file": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua": {
+		"packages/features/hotstrings/src/macos/ui/menu/hotstrings.lua": {
 			"complex_function": 3,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua": {
+		"packages/features/hotstrings/src/macos/ui/menu/management.lua": {
 			"complex_function": 2,
 			"duplicate_block": 1,
 			"long_file": 5,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua": {
+		"packages/features/hotstrings/src/macos/ui/menu/scope.lua": {
 			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/hotstrings/ui/personal_info_editor/init.lua": {
+		"packages/features/hotstrings/src/macos/ui/personal_info_editor/init.lua": {
 			"complex_function": 2,
 			"long_function": 1
 		},

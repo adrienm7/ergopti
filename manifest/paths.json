@@ -1451,6 +1451,18 @@
 		{
 			"to": "{ergoptia.windows}/dictionary/menu_rows.ahk",
 			"from": ["{dictionary.package}/src/windows/ui/menu_rows.ahk"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/ui",
+			"from": ["{hotstrings}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/ui",
+			"from": ["{hotstrings}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/ui",
+			"from": ["{hotstrings}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
