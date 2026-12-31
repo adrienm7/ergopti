@@ -79,33 +79,12 @@ function $id(id) {
 // ===================================
 // ===================================
 
-// Map macOS LSApplicationCategoryType (English) → stable i18n id matching
-// common/core/i18n/data/locales/<code>.json app_category.* keys.
-const CATEGORY_ID_MAP = {
-	Productivity: 'productivity',
-	'Social networking': 'social',
-	Games: 'games',
-	Entertainment: 'entertainment',
-	Utilities: 'utility',
-	Education: 'education',
-	Finance: 'finance',
-	Business: 'business',
-	'Graphics design': 'graphics_design',
-	Photography: 'photography',
-	Video: 'video',
-	Music: 'music',
-	Medical: 'medical',
-	'Health fitness': 'health',
-	Lifestyle: 'lifestyle',
-	News: 'news',
-	Weather: 'weather',
-	Sports: 'sports',
-	Travel: 'travel',
-	Navigation: 'navigation',
-	Reference: 'reference',
-	'Developer tools': 'development',
-	Unknown: 'general'
-};
+// The stable id (common/core/i18n/data/locales/<code>.json app_category.* keys) of
+// each category as macOS stored it, generated from the metrics package's
+// app_categories.json, which the macOS reader shares.
+if (!window.APP_CATEGORY_IDS)
+	throw new Error('metrics_app_categories.js must load before helpers.js');
+const CATEGORY_ID_MAP = window.APP_CATEGORY_IDS;
 const CATEGORY_IDS = new Set(Object.values(CATEGORY_ID_MAP));
 
 // Reverse map (any locale label → stable id), populated lazily by translateCategory

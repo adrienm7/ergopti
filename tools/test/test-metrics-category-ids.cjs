@@ -94,6 +94,24 @@ for (const [french, id] of Object.entries(FRENCH_LEGACY)) {
 	);
 }
 
+// The values Apple documents for LSApplicationCategoryType, after their common prefix
+// « public.app-category. » (read on 2026-12-31 on the page the catalogue names).
+const APPLE_TYPES = `business developer-tools education entertainment finance games action-games
+	adventure-games arcade-games board-games card-games casino-games dice-games educational-games
+	family-games kids-games music-games puzzle-games racing-games role-playing-games simulation-games
+	sports-games strategy-games trivia-games word-games graphics-design healthcare-fitness lifestyle
+	medical music news photography productivity reference social-networking sports travel utilities
+	video weather`.split(/\s+/);
+check(APPLE_TYPES.length === 40, `Apple documents 40 types, not ${APPLE_TYPES.length}`);
+for (const type of APPLE_TYPES) {
+	const written = (type[0].toUpperCase() + type.slice(1)).replaceAll('-', ' ');
+	const id = categoryToId(written);
+	check(knownIds.has(id), `"${written}" (${type}) must be a category the page can name`);
+	if (type.endsWith('games'))
+		check(id === 'games', `"${written}" must be drawn with the games, not as "${id}"`);
+}
+check(categoryToId('Healthcare fitness') === 'health', 'Apple writes health as healthcare-fitness');
+
 // 3. Graphics design is one category under every spelling (the live bug was a
 //    label and a table key that disagreed), so its time is added up under one name.
 for (const spelling of ['graphics_design', 'Graphics design', 'Design graphique'])
@@ -186,7 +204,7 @@ function loadedPage(host) {
 	// a11y_prefs.js leads the head (the reading preferences apply before the first
 	// paint), page_locale.js sets the root language and direction; the product names
 	// (_generated/identifiers.js) load before i18n.js fills them into the copy.
-	assert.equal(page.scripts.filter((name) => name !== '#inline').length, 28);
+	assert.equal(page.scripts.filter((name) => name !== '#inline').length, 29);
 	assert.ok(page.scripts.includes('../_generated/identifiers.js'));
 	assert.ok(
 		page.scripts.indexOf('../_generated/identifiers.js') < page.scripts.indexOf('../i18n.js')

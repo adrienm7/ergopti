@@ -96,6 +96,9 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 - `catalog/common/vault.json` : les constantes du coffre chiffré, du fichier de transfert des statistiques et de la
   copie des statistiques. `tools/codegen/metrics/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et
   le `_generated/metrics_vault.ahk` du pilote Windows.
+- `catalog/common/app_categories.json` : les catégories d'une application et les types de macOS rangés sous chacune,
+  d'après la liste d'Apple. `tools/codegen/metrics/codegen-app-categories.cjs` en tire
+  `_generated/view/app_categories.lua` et `_generated/web/metrics_app_categories.js`.
 - `catalog/common/hotstring_families.json` : les familles de hotstrings et le texte qui nomme chacune. À partir de ce
   fichier et des packs de langue du catalogue livré, `tools/codegen/hotstrings/codegen-hotstring-families.cjs` génère
   `_generated/privacy/hotstring_family_data.lua`, `_generated/web/metrics_hotstring_families.js` et le

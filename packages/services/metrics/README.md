@@ -146,6 +146,10 @@ batches):
   `tools/codegen/metrics/codegen-metrics-vault.cjs` into
   `_generated/privacy/vault_data.lua` and the Windows driver's
   `_generated/metrics_vault.ahk`.
+- `catalog/common/app_categories.json`: the categories of an application and the
+  macOS types filed under each, after Apple's list.
+  `tools/codegen/metrics/codegen-app-categories.cjs` writes
+  `_generated/view/app_categories.lua` and `_generated/web/metrics_app_categories.js`.
 - `catalog/common/hotstring_families.json`: the hotstring families and the text
   naming each, generated with the shipped catalog's language packs by
   `tools/codegen/hotstrings/codegen-hotstring-families.cjs` into

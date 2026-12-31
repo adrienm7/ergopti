@@ -75,6 +75,7 @@ function appsFixture(realRender = false) {
 	installThemeTokens(context);
 	vm.runInContext(read('host_bridge.js'), context);
 	vm.runInContext(read('_generated/metrics_general_category_aliases.js'), context);
+	vm.runInContext(read('_generated/metrics_app_categories.js'), context);
 	vm.runInContext(read('metrics_calendar.js'), context);
 	vm.runInContext(read('metrics_manifest_keys.js'), context);
 	loadAppsParts(context, index);
@@ -499,6 +500,7 @@ assertQueued(12, 'all original seven and five selection regressions must execute
 		installThemeTokens(context);
 		vm.runInContext(read('host_bridge.js'), context);
 		vm.runInContext(read('_generated/metrics_general_category_aliases.js'), context);
+		vm.runInContext(read('_generated/metrics_app_categories.js'), context);
 		vm.runInContext(read('metrics_calendar.js'), context);
 		vm.runInContext(read('metrics_manifest_keys.js'), context);
 		loadAppsParts(context, read('metrics_apps/index.html'));

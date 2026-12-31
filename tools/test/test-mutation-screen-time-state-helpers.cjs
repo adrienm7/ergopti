@@ -44,7 +44,8 @@ const PRESETS = [
 	['Video', 'Vidéo', 'video'],
 	['Music', 'Musique', 'music'],
 	['Medical', 'Médical', 'medical'],
-	['Health fitness', 'Santé & Forme', 'health'],
+	['Healthcare fitness', 'Santé & Forme', 'health'],
+	['Role playing games', 'Jeux', 'games'],
 	['Lifestyle', 'Style de vie', 'lifestyle'],
 	['News', 'Actualités', 'news'],
 	['Weather', 'Météo', 'weather'],
@@ -99,6 +100,13 @@ assert.throws(
 				context.GeneralCategoryAliases = undefined;
 		}),
 	/metrics_general_category_aliases\.js must load before helpers\.js/
+);
+assert.throws(
+	() =>
+		fixture((name, context) => {
+			if (name.endsWith('metrics_app_categories.js')) context.APP_CATEGORY_IDS = undefined;
+		}),
+	/metrics_app_categories\.js must load before helpers\.js/
 );
 console.log('ok a page without the alias data stops instead of losing types');
 

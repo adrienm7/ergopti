@@ -149,6 +149,7 @@ vm.runInContext(
 	read(repoPaths.rel('lab.ui', '_generated/metrics_general_category_aliases.js')),
 	appsContext
 );
+vm.runInContext(read(repoPaths.rel('lab.ui', '_generated/metrics_app_categories.js')), appsContext);
 vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_calendar.js')), appsContext);
 const manifestKeys = repoPaths.rel('lab.ui', 'metrics_manifest_keys.js');
 vm.runInContext(read(manifestKeys), appsContext, { filename: path.join(root, manifestKeys) });

@@ -538,6 +538,11 @@
 			"field": "schema_version"
 		},
 		{
+			"id": "metrics-app-categories",
+			"files": ["{metrics}/catalog/common/app_categories.json"],
+			"version": 1
+		},
+		{
 			"id": "metrics-hotstring-families",
 			"files": ["{metrics}/catalog/common/hotstring_families.json"],
 			"version": 1

@@ -302,6 +302,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/view/app_categories.lua",
+			"from": ["{metrics}/_generated/view/app_categories.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/privacy/hotstring_family_data.lua",
 			"from": ["{metrics}/_generated/privacy/hotstring_family_data.lua"],
 			"generated": true
@@ -356,6 +361,11 @@
 		{
 			"to": "{lab.ui}/_generated/metrics_hotstring_families.js",
 			"from": ["{metrics}/_generated/web/metrics_hotstring_families.js"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/_generated/metrics_app_categories.js",
+			"from": ["{metrics}/_generated/web/metrics_app_categories.js"],
 			"generated": true
 		},
 		{

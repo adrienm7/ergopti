@@ -38,6 +38,8 @@ const CHECKS = ROOT + 'common/ui/healthcheck/checks.js';
 const PAGE_SCRIPT = ROOT + 'common/ui/healthcheck/script.js';
 const LAYOUT_MANAGER = ROOT + 'common/ui/layout_manager/script.js';
 const APPS_HELPERS = ROOT + 'common/ui/metrics_apps/helpers.js';
+const APPS_EXPORT = ROOT + 'macos/metrics/engine/reader/export.lua';
+const APP_CATEGORIES = ROOT + 'common/metrics/data/app_categories.json';
 const ACTIVITY_MAPS = ROOT + 'common/ui/activity_maps.js';
 const TYPING_AXES = ROOT + 'common/ui/metrics_typing/time_axis.js';
 const TYPING_ANSWERS = ROOT + 'common/ui/metrics_typing/answers/answers.js';
@@ -246,10 +248,9 @@ module.exports = [
 	},
 	{
 		prefix: 'app_category.',
-		files: [APPS_HELPERS],
-		source: 'the preset ids of CATEGORY_ID_MAP in metrics_apps/helpers.js (CATEGORY_IDS)',
-		keys: () =>
-			ctx.keysOf('app_category.', Object.values(ctx.literal(APPS_HELPERS, 'CATEGORY_ID_MAP')))
+		files: [APPS_HELPERS, APPS_EXPORT],
+		source: 'the categories of the shared list (app_categories.json)',
+		keys: () => ctx.keysOf('app_category.', Object.keys(ctx.json(APP_CATEGORIES).categories))
 	},
 	{
 		prefix: 'healthcheck.bus.',

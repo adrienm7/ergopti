@@ -30,6 +30,7 @@ local sqlite3 = require("hs.sqlite3")
 
 local Logger = require("core.logger.engine.logger")
 local Queries = require("metrics.engine.queries")
+local AppCategories = require("metrics.engine.view.app_categories")
 -- One owner of SQL text values: db:exec ends a statement at a NUL, so doubling
 -- apostrophes alone let one cut a literal (sql-literal-nul-2026-10-21).
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
@@ -50,34 +51,6 @@ local LOG    = "keystats.export"
 -- ======= 1/ Module State and Constants =======
 -- =============================================
 -- =============================================
-
---- macOS app category → i18n key mapping.
---- MUST stay in sync with MAC_CATEGORIES_FR in log_manager if that table is
---- ever split; currently this is the single source of truth.
-local MAC_CATEGORIES_FR = {
-	["Productivity"]      = i18n.get("app_category.productivity"),
-	["Social networking"] = i18n.get("app_category.social"),
-	["Games"]             = i18n.get("app_category.games"),
-	["Entertainment"]     = i18n.get("app_category.entertainment"),
-	["Utilities"]         = i18n.get("app_category.utility"),
-	["Education"]         = i18n.get("app_category.education"),
-	["Finance"]           = i18n.get("app_category.finance"),
-	["Business"]          = i18n.get("app_category.business"),
-	["Graphics design"]   = i18n.get("app_category.graphics_design"),
-	["Photography"]       = i18n.get("app_category.photography"),
-	["Video"]             = i18n.get("app_category.video"),
-	["Music"]             = i18n.get("app_category.music"),
-	["Medical"]           = i18n.get("app_category.medical"),
-	["Healthcare fitness"] = i18n.get("app_category.health"),
-	["Lifestyle"]         = i18n.get("app_category.lifestyle"),
-	["News"]              = i18n.get("app_category.news"),
-	["Weather"]           = i18n.get("app_category.weather"),
-	["Sports"]            = i18n.get("app_category.sports"),
-	["Travel"]            = i18n.get("app_category.travel"),
-	["Navigation"]        = i18n.get("app_category.navigation"),
-	["Reference"]         = i18n.get("app_category.reference"),
-	["Developer tools"]   = i18n.get("app_category.development"),
-}
 
 --- Resolved path bundle injected by M.init().
 local _paths = nil
@@ -179,10 +152,10 @@ function M.get_native_app_category(app_name)
 				bundle_was_readable = true
 				if type(info.LSApplicationCategoryType) == "string" and info.LSApplicationCategoryType ~= "" then
 					local raw = info.LSApplicationCategoryType:gsub("public%.app%-category%.", "")
-					-- Apple files games by kind (puzzle-games, card-games…): one category here.
-					raw = raw:gsub("^.+%-games$", "games"):gsub("%-", " ")
-					local cap = raw:sub(1, 1):upper() .. raw:sub(2)
-					resolved = MAC_CATEGORIES_FR[cap] or cap
+					local id = AppCategories[raw]
+					-- A type Apple adds later is shown as it writes it, with a capital and spaces.
+					local words = raw:gsub("%-", " ")
+					resolved = id and i18n.get("app_category." .. id) or words:sub(1, 1):upper() .. words:sub(2)
 				end
 			end
 		end

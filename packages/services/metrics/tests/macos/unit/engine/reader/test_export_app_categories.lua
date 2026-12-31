@@ -59,6 +59,15 @@ helpers.describe("the category of an application", function()
 		end
 	end)
 
+	helpers.it("is Games for each kind of game, and its own words for a type nobody lists", function()
+		for category, name in pairs({ ["role-playing-games"] = "app_category.games", ["word-games"] = "app_category.games",
+			["unknown"] = "app_category.general", ["food-and-drink"] = "Food and drink" }) do
+			with_app("public.app-category." .. category, "/Applications/A.app", function(export)
+				helpers.assert_eq(export.get_native_app_category("A"), name)
+			end)
+		end
+	end)
+
 	helpers.it("does not change from one ingest to the next when its name is cut", function()
 		with_app("public.app-category.", "/Applications/A.app", function(export)
 			helpers.assert_eq(export.get_native_app_category("A"), export.get_native_app_category("A"))
