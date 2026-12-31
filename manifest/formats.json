@@ -721,6 +721,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-feedback",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/feedback.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-gestures",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/gestures.json"],
 			"version": 1

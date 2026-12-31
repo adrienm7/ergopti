@@ -272,10 +272,23 @@ assert.deepEqual(JSON.parse(asset('settings.json')), {
 				{ id: 'height', type: 'slider', min: 1, max: 9, perMode: true },
 				choice('theme', 'dark', { id: 'dark', name: 'Dark' }),
 				choice('size', 'big', { id: 'big', name: 'Big' }),
-				choice('days', 7, { id: 7, name: 'A week' })
+				choice('days', 7, { id: 7, name: 'A week' }),
+				// What is made for an event alone is not offered for the keys.
+				choice(
+					'heard',
+					'phone',
+					{ id: 'phone', name: 'Phone' },
+					{ id: 'wood', name: 'Wood' },
+					{ id: 'own', name: 'Own' }
+				)
 			]
 		}
 	]
+});
+// The recipes of the sounds, without what only the lists say of them.
+assert.deepEqual(JSON.parse(asset('voices.json')), {
+	wood: { parts: [{ from: 820, to: 780, fades: 9, level: 1 }] },
+	bell: { gain: 2, parts: [{ fades: 3, level: 1 }] }
 });
 
 // ======================================

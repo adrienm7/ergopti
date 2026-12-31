@@ -48,6 +48,22 @@ const SHARED = {
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },
+	feedback: {
+		sounds: { phone: { id: 'phone', name: 'Phone' }, own: { id: 'own', name: 'Own' } },
+		events: [
+			{ id: 'done', group: 'words', name: 'Done', base: '', role: 'letter' },
+			{ id: 'letter', group: 'keys', name: 'Letter', base: 'light', role: 'letter', key: true }
+		],
+		patterns: [
+			{ id: 'tick', name: 'Tick', strokes: [[8, 0, 45]], crisp: [['tick', 60, 0]] },
+			{ id: 'long', name: 'Long', strokes: [[140, 0, 80]] }
+		],
+		voices: [
+			{ id: 'wood', name: 'Wood', parts: [{ from: 820, to: 780, fades: 9, level: 1 }] },
+			{ id: 'bell', name: 'Bell', signal: true, gain: 2, parts: [{ fades: 3, level: 1 }] }
+		],
+		styles: [{ id: 'plain', name: 'Plain', help: 'As it was', set: ['sound=false'] }]
+	},
 	gestures: { androidOnly: ['a'] },
 	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
 	texts: { stats: { empty: 'Rien' } },
@@ -74,7 +90,8 @@ const PAGES = {
 					{ id: 'height', type: 'slider', min: 1, max: 9, perMode: true },
 					{ id: 'theme', type: 'choice', default: 'dark', choices: 'look.themes' },
 					{ id: 'size', type: 'choice', default: 'big', choices: 'choices.sizes' },
-					{ id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' }
+					{ id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' },
+					{ id: 'heard', type: 'choice', default: 'phone', choices: 'feedback.sounds' }
 				]
 			}
 		]

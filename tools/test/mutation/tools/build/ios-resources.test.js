@@ -61,6 +61,7 @@ const SHARED = {
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	emoji: { usual: 'a' },
+	feedback: { voices: [{ id: 'wood' }] },
 	mail: { most: 1 },
 	'settings/pages': {
 		pages: {
@@ -85,6 +86,7 @@ const ROWS = [
 	{ id: 'slot:preview', label: 'Preview' },
 	{ id: 'height', type: 'slider', default: 5, min: 1, max: 9, step: 1 },
 	{ id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' },
+	{ id: 'heard', type: 'choice', default: 'wood', choices: 'feedback.sounds' },
 	{ id: 'size', type: 'choice', default: 'small', choices: 'choices.sizes', without: ['big'] },
 	{ id: 'keys', type: 'row', default_of: 'arrangements.rows.compact' },
 	{ id: 'edits', type: 'text', default_of: 'shapes.last', follows: 'sound', when: { id: 'sound' } },
@@ -110,7 +112,10 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
 		`${ANDROID}/tools/make-data.cjs`,
-		'module.exports = { statistics: () => ({ days: 30 }) };'
+		`module.exports = {
+			statistics: () => ({ days: 30 }),
+			soundChoices: () => [{ id: 'wood', name: 'Wood' }]
+		};`
 	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
@@ -183,7 +188,8 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
-		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...['emoji-words.txt', 'emoji.json', 'families.json', 'feedback.json', 'hotstrings'],
+		...['index.json', 'layouts'],
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
