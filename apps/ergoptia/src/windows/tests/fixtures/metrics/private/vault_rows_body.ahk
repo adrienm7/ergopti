@@ -72,7 +72,7 @@ Case_FromOneToAnother() {
 	KL_Vault_Create()
 	Same(true, BackupMenu_Save())
 	Text := Calls()
-	Same(1, InStr(Text, "ask_secret, ask_secret, enter, leave, choose dialog.backup.with_statistics dialog.backup.without_statistics, journal, choose_save " . TITLE . " ergoptia-"), Text)
+	Same(1, InStr(Text, "ask_secret, ask_secret, enter, leave, choose dialog.backup.with_statistics dialog.backup.without_statistics, journal, choose_save " . TITLE . " " . StrLower(Identifiers.App.NAME) . "-"), Text)
 	Same("inform " . TITLE . " saved in " . Path, SubStr(Text, InStr(Text, "inform")))
 	Same(BACKUP_FAMILY, SubStr(FileRead(Path, "CP28591"), 1, StrLen(BACKUP_FAMILY)))
 

@@ -32,7 +32,7 @@ Case_Remember() {
 	Same(" 0", Remembered())
 	Same(true, KL_Backup_SetFolder("chosen"))
 	Name := _KL_Backup_State()["name"]
-	Same(1, RegExMatch(Name, "\Aergoptia-windows-[0-9a-f]{8}\.backup\z"), Name)
+	Same(1, RegExMatch(Name, "\A" . StrLower(Identifiers.App.NAME) . "-windows-[0-9a-f]{8}\.backup\z"), Name)
 	Same('{"copied_at":0,"folder":"chosen","name":"' . Name . '"}`n', Read(_KL_Backup_StatePath()))
 	Same(true, _KL_Backup_Record(Map("copied_at", 5)))
 	KLBackup.state := ""
