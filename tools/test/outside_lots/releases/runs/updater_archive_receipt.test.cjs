@@ -73,7 +73,10 @@ test('the inventory of a payload names every file, its rights and its content', 
 			/^[0-9a-f]{64}$/
 		);
 		fs.truncateSync(at('big'), 32 * 1024 * 1024 + 1);
-		assert.throws(() => payloadInventory(folder, () => {}), refusal);
+		assert.throws(() => payloadInventory(folder, () => {}), {
+			message:
+				'A payload file is over MOST_FILE_BYTES (33554432): big: raise it if the build really grew.'
+		});
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
@@ -114,7 +117,6 @@ test('a payload has bounds: its bytes, its files', () => {
 	const { payloadInventory } = require(RUNNER);
 	const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ergopti-bounds-'));
 	const { readdirSync, lstatSync, readFileSync } = fs;
-	const refusal = { message: 'Native archive admission or physical closure refused.' };
 	const megabytes = 1024 * 1024;
 	/** Inventories a folder that would hold files of these sizes. */
 	const inventory = (sizes) => {
@@ -140,9 +142,17 @@ test('a payload has bounds: its bytes, its files', () => {
 	try {
 		const full = Array(8).fill(32 * megabytes);
 		assert.match(inventory(full), /^[0-9a-f]{64}$/);
-		assert.throws(() => inventory([...full, 1]), refusal);
+		const raise = 'raise it if the build really grew';
+		assert.throws(() => inventory([...full, 1]), {
+			message: `The payload is over MOST_PAYLOAD_BYTES (268435456) at 000008: ${raise}.`
+		});
+		assert.throws(() => inventory([1, 32 * megabytes + 1]), {
+			message: `A payload file is over MOST_FILE_BYTES (33554432): 000001: ${raise}.`
+		});
 		assert.match(inventory(Array(20000).fill(0)), /^[0-9a-f]{64}$/);
-		assert.throws(() => inventory(Array(20001).fill(0)), refusal);
+		assert.throws(() => inventory(Array(20001).fill(0)), {
+			message: `The payload is over MOST_PAYLOAD_FILES (20000) at 020000: ${raise}.`
+		});
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}

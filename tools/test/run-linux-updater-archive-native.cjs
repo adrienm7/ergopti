@@ -123,6 +123,21 @@ function pipelineReceipt(result) {
 	}
 	return true;
 }
+// Bounds that only end a build laying files down without end: each file is read, twice.
+// The payload had 2,140 files and 57 MB on 2026-12-31.
+const MOST_PAYLOAD_FILES = 20000;
+const MOST_PAYLOAD_BYTES = 256 * 1024 * 1024;
+const MOST_FILE_BYTES = 32 * 1024 * 1024;
+/** Refuses a payload over one of its bounds, which the message names with the file. */
+function overBound(which, bound, place) {
+	refused(`${which} (${bound})${place}: raise it if the build really grew.`);
+}
+/**
+ * The digest of every file of the payload: its name, its rights and its content.
+ * @param {string} root The folder of the payload.
+ * @param {() => void} current Refuses once the run is over.
+ * @returns {string}
+ */
 function payloadInventory(root, current) {
 	const rows = [];
 	let bytes = 0;
@@ -134,14 +149,16 @@ function payloadInventory(root, current) {
 			if (fact.isSymbolicLink()) refused();
 			if (fact.isDirectory()) visit(filename);
 			else {
-				if (!fact.isFile() || fact.size > 32 * 1024 * 1024) refused();
+				if (!fact.isFile()) refused();
+				const at = path.relative(root, filename).split(path.sep).join('/');
+				if (fact.size > MOST_FILE_BYTES)
+					overBound('A payload file is over MOST_FILE_BYTES', MOST_FILE_BYTES, `: ${at}`);
 				bytes += fact.size;
-				if (bytes > 256 * 1024 * 1024 || rows.length >= 20000) refused();
-				rows.push([
-					path.relative(root, filename).split(path.sep).join('/'),
-					fact.mode & 511,
-					hash(fs.readFileSync(filename))
-				]);
+				if (bytes > MOST_PAYLOAD_BYTES)
+					overBound('The payload is over MOST_PAYLOAD_BYTES', MOST_PAYLOAD_BYTES, ` at ${at}`);
+				if (rows.length >= MOST_PAYLOAD_FILES)
+					overBound('The payload is over MOST_PAYLOAD_FILES', MOST_PAYLOAD_FILES, ` at ${at}`);
+				rows.push([at, fact.mode & 511, hash(fs.readFileSync(filename))]);
 			}
 			current();
 		}
