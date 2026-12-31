@@ -83,6 +83,7 @@ return {
 		quarantine_attribute = "com.apple.quarantine",
 		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
 		update_consent_token_env = "ERGOPTI_UPDATE_CONSENT_TOKEN",
+		reload_pause_setting = "reload_while_paused",
 	},
 	linux_stage = {
 		infix = "ergopti",

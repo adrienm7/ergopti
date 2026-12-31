@@ -24,7 +24,7 @@ local LOG     = "pause_handoff"
 local Storage = require("core.fs.adapters.storage")
 
 --- Persistent-store key holding the pause the next boot restores.
-local PAUSED_KEY = "reload_while_paused"
+local PAUSED_KEY = require("core.text.engine.identifiers").macos_host.reload_pause_setting
 
 
 
