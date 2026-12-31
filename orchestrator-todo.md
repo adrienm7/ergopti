@@ -304,6 +304,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Abbreviation field** (same session): nothing expands while an abbreviation is typed, on the phones and the three computers; a ★ button to the right of the field.
 - [ ] **Style of the text block** (phone_modes session): every style in the settings; the default is B until the maintainer chooses among A, B and the fourth drawing.
 - [ ] **Virtual-keyboard replay of macOS**: run 52968952541 passed its 306 checks but took the whole 5 minutes; two boot scenarios now run at once (worktree fix1).
+- [ ] **Questions to the maintainer go on ONE page to tick** (asked 31 December, 16:52 Paris): artifact fbfd232d-daed-4d8f-9845-12d9cca72795, collection `answers` (read with db_list); add new questions there, no more long series of questions.
+- [ ] **Dev, 31 December**: ca72334446 landed at 15:40; next: the repairs of fix1, then round_mutation, then the joiner's landing (local_ci, leftovers-rest, unstable-tests-causes), then words-languages-rest, computers-joined and the phones' joint tip.
+- [ ] **Settled at 16:50**: Miryoku and Seniply by import only (maintainer); the replacement field keeps firing hotstrings (decision of 25 November); screen time removes absences after 5 minutes on the five systems; the repair of macOS private titles comes first; Linux windows tell Orca their status messages.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
