@@ -118,6 +118,26 @@
 					"fr": "{menu:config_folder} montre où sont les réglages."
 				}
 			]
+		},
+		"own-windows": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give an action such as {text:sg_actions.open_metrics_typing} to a shortcut, a gesture or a key.",
+						"fr": "Donner une action comme {text:sg_actions.open_metrics_typing} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it: the window opens.",
+						"fr": "L’utiliser : la fenêtre s’ouvre."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:config_folder} shows the folder to copy to another computer.",
+					"fr": "{menu:config_folder} montre le dossier à copier sur un autre ordinateur."
+				}
+			]
 		}
 	}
 }

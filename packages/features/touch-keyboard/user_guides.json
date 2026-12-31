@@ -612,6 +612,823 @@
 					}
 				]
 			}
+		},
+		"one-button": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the one-button keyboard among the layouts.",
+						"fr": "Choisir le clavier à un bouton parmi les dispositions."
+					},
+					{
+						"en": "Wait for the right row to light up, then press; do the same for the key.",
+						"fr": "Attendre que la bonne rangée s’allume, puis appuyer ; faire de même pour la touche."
+					},
+					{
+						"en": "Set {phone:scanStep}.",
+						"fr": "Régler {phone:scanStep}."
+					}
+				]
+			},
+			"related": ["phone-layouts"]
+		},
+		"big-keys": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose one of the keyboards with big keys among the layouts.",
+						"fr": "Choisir un des claviers à grandes touches parmi les dispositions."
+					},
+					{
+						"en": "Touch a key for its letter, and slide for a rarer one.",
+						"fr": "Toucher une touche pour sa lettre, et glisser pour une plus rare."
+					},
+					{
+						"en": "Set {phone:bigSlide}.",
+						"fr": "Régler {phone:bigSlide}."
+					}
+				]
+			},
+			"related": ["phone-layouts"]
+		},
+		"finger-loops": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the keyboard with a circle among the layouts.",
+						"fr": "Choisir le clavier à cercle parmi les dispositions."
+					},
+					{
+						"en": "Leave the circle, turn around it, then come back: a letter is written.",
+						"fr": "Sortir du cercle, tourner autour, puis revenir : une lettre s’écrit."
+					},
+					{
+						"en": "Set {phone:loopRest}.",
+						"fr": "Régler {phone:loopRest}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{phone:loopSpace} saves the space between two words.",
+					"fr": "{phone:loopSpace} évite l’espace entre deux mots."
+				}
+			],
+			"related": ["phone-layouts"]
+		},
+		"phone-hotstrings": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Type a few letters, then ★: the whole word is written.",
+						"fr": "Taper quelques lettres, puis ★ : le mot entier s’écrit."
+					},
+					{
+						"en": "Look at the bar: it shows the word before.",
+						"fr": "Regarder la barre : elle montre le mot avant."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{phone:lessons} helps to learn the abbreviations.",
+					"fr": "{phone:lessons} aide à apprendre les abréviations."
+				}
+			],
+			"related": ["repeat-key", "space-after-star"]
+		},
+		"emojis": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.open_emoji_picker} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.open_emoji_picker} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Use it, type a word, then choose an emoji.",
+						"fr": "L’utiliser, taper un mot, puis choisir un emoji."
+					}
+				],
+				"phones": [
+					{
+						"en": "Open the emojis with their key, and search for a word.",
+						"fr": "Ouvrir les emojis avec leur touche, et chercher un mot."
+					},
+					{
+						"en": "To be offered the emoji of a word, turn on {phone:emojiTips}.",
+						"fr": "Pour se voir proposer l’emoji d’un mot, activer {phone:emojiTips}."
+					}
+				]
+			}
+		},
+		"reading-aloud": {
+			"steps": {
+				"android": [
+					{
+						"en": "Choose the voices in {phone:slot:readers}.",
+						"fr": "Choisir les voix dans {phone:slot:readers}."
+					},
+					{
+						"en": "Set {phone:voiceRate}.",
+						"fr": "Régler {phone:voiceRate}."
+					},
+					{
+						"en": "Use the key that reads: the text is said aloud.",
+						"fr": "Utiliser la touche de lecture : le texte est dit à voix haute."
+					}
+				],
+				"ios": [
+					{
+						"en": "Set {phone:voiceRate}.",
+						"fr": "Régler {phone:voiceRate}."
+					},
+					{
+						"en": "Use the button that reads: the text is said aloud.",
+						"fr": "Utiliser le bouton de lecture : le texte est dit à voix haute."
+					}
+				]
+			}
+		},
+		"own-pictures": {
+			"steps": {
+				"android": [
+					{
+						"en": "Add the pictures in {phone:slot:memes}, with words to find them.",
+						"fr": "Ajouter les images dans {phone:slot:memes}, avec des mots pour les trouver."
+					},
+					{
+						"en": "Search for one of these words on the page of the GIFs.",
+						"fr": "Chercher un de ces mots sur la page des GIF."
+					}
+				]
+			},
+			"related": ["gif-search"]
+		},
+		"glued-words": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Type two words without their space, then Space.",
+						"fr": "Taper deux mots sans leur espace, puis Espace."
+					},
+					{
+						"en": "Backspace right after gives back what was typed.",
+						"fr": "Effacer juste après rend ce qui était tapé."
+					}
+				]
+			},
+			"related": ["phone-correction"]
+		},
+		"sentence-end": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Type a word, then a period or a comma: the word is corrected.",
+						"fr": "Taper un mot, puis un point ou une virgule : le mot est corrigé."
+					}
+				]
+			},
+			"related": ["phone-correction"]
+		},
+		"earlier-words": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Type on: the word before is corrected once the next one makes it clear.",
+						"fr": "Continuer à taper : le mot d’avant est corrigé quand le suivant le rend clair."
+					}
+				]
+			},
+			"related": ["phone-correction"]
+		},
+		"sound-alike-words": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:grammar}.",
+						"fr": "Activer {phone:grammar}."
+					},
+					{
+						"en": "Type the sentence: the words around choose the right spelling.",
+						"fr": "Taper la phrase : les mots autour choisissent la bonne écriture."
+					}
+				]
+			},
+			"related": ["phone-correction"]
+		},
+		"phone-workflows": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:gestures}, then the list of the workflows.",
+						"fr": "Ouvrir la page {panel:gestures}, puis la liste des workflows."
+					},
+					{
+						"en": "Add the steps one by one.",
+						"fr": "Ajouter les étapes une à une."
+					},
+					{
+						"en": "Give it to a gesture, a key or a shortcut.",
+						"fr": "Le donner à un geste, une touche ou un raccourci."
+					}
+				]
+			},
+			"related": ["workflows"]
+		},
+		"split-keyboard": {
+			"steps": {
+				"android": [
+					{
+						"en": "Unfold the phone, or turn the tablet.",
+						"fr": "Déplier le téléphone, ou tourner la tablette."
+					},
+					{
+						"en": "Choose what goes between the halves in {phone:slot:between}.",
+						"fr": "Choisir ce qui va entre les moitiés dans {phone:slot:between}."
+					}
+				],
+				"ios": [
+					{
+						"en": "Turn the tablet: the keyboard can split.",
+						"fr": "Tourner la tablette : le clavier peut se partager."
+					},
+					{
+						"en": "Set {phone:apartOpen}.",
+						"fr": "Régler {phone:apartOpen}."
+					}
+				]
+			}
+		},
+		"one-hand": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the side with {phone:hand}.",
+						"fr": "Choisir le côté avec {phone:hand}."
+					},
+					{
+						"en": "Set {phone:width}.",
+						"fr": "Régler {phone:width}."
+					}
+				]
+			}
+		},
+		"computer-keys": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:shape}.",
+						"fr": "Ouvrir la page {panel:shape}."
+					},
+					{
+						"en": "Turn on the row of the computer keys.",
+						"fr": "Activer la rangée des touches d’ordinateur."
+					}
+				]
+			}
+		},
+		"bottom-row": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:row}.",
+						"fr": "Ouvrir la page {panel:row}."
+					},
+					{
+						"en": "Move the keys, widen them, or add one.",
+						"fr": "Déplacer les touches, les élargir, ou en ajouter une."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page {panel:layout}.",
+						"fr": "Ouvrir la page {panel:layout}."
+					},
+					{
+						"en": "Move the keys of the bottom row, widen them, or add one.",
+						"fr": "Déplacer les touches de la rangée du bas, les élargir, ou en ajouter une."
+					}
+				]
+			}
+		},
+		"keyboard-shapes": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:shape}.",
+						"fr": "Ouvrir la page {panel:shape}."
+					},
+					{
+						"en": "Choose a shape, then the rows to show.",
+						"fr": "Choisir un format, puis les rangées à montrer."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page {panel:layout}.",
+						"fr": "Ouvrir la page {panel:layout}."
+					},
+					{
+						"en": "Choose a shape, then the rows to show.",
+						"fr": "Choisir un format, puis les rangées à montrer."
+					}
+				]
+			}
+		},
+		"keyboard-size": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Set {phone:height}.",
+						"fr": "Régler {phone:height}."
+					},
+					{
+						"en": "Set {phone:space}.",
+						"fr": "Régler {phone:space}."
+					},
+					{
+						"en": "Set {phone:below}.",
+						"fr": "Régler {phone:below}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "One button of this page puts the first sizes back.",
+					"fr": "Un bouton de cette page remet les premières tailles."
+				}
+			]
+		},
+		"letters-near-thumbs": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:barBelow}.",
+						"fr": "Activer {phone:barBelow}."
+					},
+					{
+						"en": "Turn on {phone:digitsBelow}.",
+						"fr": "Activer {phone:digitsBelow}."
+					}
+				]
+			}
+		},
+		"screen-on-its-side": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:sizesApart}.",
+						"fr": "Activer {phone:sizesApart}."
+					},
+					{
+						"en": "Turn the phone, then set {phone:height_flat}.",
+						"fr": "Tourner le téléphone, puis régler {phone:height_flat}."
+					}
+				]
+			},
+			"related": ["keyboard-size"]
+		},
+		"unfolded-screen": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:openApart}.",
+						"fr": "Activer {phone:openApart}."
+					},
+					{
+						"en": "Unfold the phone, then set {phone:height_open}.",
+						"fr": "Déplier le téléphone, puis régler {phone:height_open}."
+					}
+				]
+			},
+			"related": ["keyboard-size"]
+		},
+		"phone-home-row": {
+			"steps": {
+				"android": [
+					{
+						"en": "Plug the keyboard in, then turn on {phone:home}.",
+						"fr": "Brancher le clavier, puis activer {phone:home}."
+					},
+					{
+						"en": "Choose the order of the modifiers with {phone:homeOrder}.",
+						"fr": "Choisir l’ordre des modificateurs avec {phone:homeOrder}."
+					},
+					{
+						"en": "Hold a letter and press another key.",
+						"fr": "Maintenir une lettre et appuyer sur une autre touche."
+					}
+				]
+			},
+			"related": ["real-keyboard", "home-row-modifiers"]
+		},
+		"phone-physical-shortcuts": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:shortcuts}.",
+						"fr": "Activer {phone:shortcuts}."
+					},
+					{
+						"en": "In the same place, add a shortcut and choose its action.",
+						"fr": "Au même endroit, ajouter un raccourci et choisir son action."
+					}
+				]
+			},
+			"related": ["real-keyboard"]
+		},
+		"phone-two-role-keys": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:roles}.",
+						"fr": "Activer {phone:roles}."
+					},
+					{
+						"en": "In the same place, choose a key, then what it does tapped and held.",
+						"fr": "Au même endroit, choisir une touche, puis ce qu’elle fait tapée et maintenue."
+					}
+				]
+			},
+			"related": ["real-keyboard", "tap-hold-keys"]
+		},
+		"keyboard-themes": {
+			"steps": {
+				"android": [
+					{
+						"en": "Choose a theme in {phone:slot:themes}.",
+						"fr": "Choisir un thème dans {phone:slot:themes}."
+					},
+					{
+						"en": "For a color of your own, open {phone:slot:ownColors}.",
+						"fr": "Pour une couleur personnelle, ouvrir {phone:slot:ownColors}."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page {panel:look}, and choose a theme.",
+						"fr": "Ouvrir la page {panel:look}, et choisir un thème."
+					},
+					{
+						"en": "On the same page, choose another accent color.",
+						"fr": "Sur la même page, choisir une autre couleur d’accent."
+					}
+				]
+			}
+		},
+		"emoji-style": {
+			"steps": {
+				"android": [
+					{
+						"en": "Look at the styles in {phone:slot:emojiStyle}.",
+						"fr": "Regarder les styles dans {phone:slot:emojiStyle}."
+					},
+					{
+						"en": "Choose one: it is downloaded.",
+						"fr": "En choisir un : il est téléchargé."
+					}
+				]
+			}
+		},
+		"key-look": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose {phone:look}.",
+						"fr": "Choisir {phone:look}."
+					},
+					{
+						"en": "Set {phone:round}.",
+						"fr": "Régler {phone:round}."
+					},
+					{
+						"en": "Choose {phone:font}.",
+						"fr": "Choisir {phone:font}."
+					}
+				]
+			},
+			"related": ["keyboard-themes"]
+		},
+		"star-key": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose {phone:starStyle}.",
+						"fr": "Choisir {phone:starStyle}."
+					},
+					{
+						"en": "Choose {phone:glowWhen}.",
+						"fr": "Choisir {phone:glowWhen}."
+					}
+				]
+			}
+		},
+		"top-bar": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:bar}.",
+						"fr": "Activer {phone:bar}."
+					},
+					{
+						"en": "Choose its buttons in {phone:slot:tools}.",
+						"fr": "Choisir ses boutons dans {phone:slot:tools}."
+					}
+				],
+				"ios": [
+					{
+						"en": "Turn on {phone:bar}.",
+						"fr": "Activer {phone:bar}."
+					},
+					{
+						"en": "Choose its buttons on the page {panel:bar}.",
+						"fr": "Choisir ses boutons sur la page {panel:bar}."
+					}
+				]
+			}
+		},
+		"low-battery": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:lowBattery}.",
+						"fr": "Activer {phone:lowBattery}."
+					},
+					{
+						"en": "When the battery is low, the glow and the moving background stop.",
+						"fr": "Quand la batterie est faible, la lueur et le fond animé s’arrêtent."
+					}
+				]
+			}
+		},
+		"password-offers": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on the password manager of the phone in the settings of Android.",
+						"fr": "Activer le gestionnaire de mots de passe du téléphone dans les réglages d’Android."
+					},
+					{
+						"en": "Open a sign-in field: what it offers shows in the bar.",
+						"fr": "Ouvrir un champ de connexion : ce qu’il propose s’affiche dans la barre."
+					}
+				]
+			}
+		},
+		"spoken-keys": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:spokenLift}.",
+						"fr": "Activer {phone:spokenLift}."
+					},
+					{
+						"en": "Slide a finger over the keys to hear them, then lift it to write.",
+						"fr": "Glisser un doigt sur les touches pour les entendre, puis le lever pour écrire."
+					}
+				]
+			},
+			"related": ["phone-screen-reader"]
+		},
+		"phone-screen-reader": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on the screen reader of the phone.",
+						"fr": "Activer le lecteur d’écran du téléphone."
+					},
+					{
+						"en": "Move a finger over the keyboard: each key says its name.",
+						"fr": "Passer un doigt sur le clavier : chaque touche dit son nom."
+					}
+				]
+			}
+		},
+		"phone-settings-search": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Open the settings of the keyboard, and type a word in the search.",
+						"fr": "Ouvrir les réglages du clavier, et taper un mot dans la recherche."
+					},
+					{
+						"en": "To see every setting at once, turn on {phone:allSettings}.",
+						"fr": "Pour voir tous les réglages d’un coup, activer {phone:allSettings}."
+					}
+				]
+			}
+		},
+		"phone-layouts": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:layouts}.",
+						"fr": "Ouvrir la page {panel:layouts}."
+					},
+					{
+						"en": "Search for a layout, then touch it.",
+						"fr": "Chercher une disposition, puis la toucher."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the app, then its list of layouts.",
+						"fr": "Ouvrir l’application, puis sa liste de dispositions."
+					},
+					{
+						"en": "Search for a layout, then touch it.",
+						"fr": "Chercher une disposition, puis la toucher."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "A layout of your own opens from its file, on the same page.",
+					"fr": "Une disposition personnelle s’ouvre depuis son fichier, sur la même page."
+				}
+			]
+		},
+		"finger-chords": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:layouts}.",
+						"fr": "Ouvrir la page {panel:layouts}."
+					},
+					{
+						"en": "Choose the keyboard of chords, on an open screen.",
+						"fr": "Choisir le clavier à accords, sur un écran déplié."
+					},
+					{
+						"en": "Press one, two or three fingers together: a letter is written.",
+						"fr": "Appuyer avec un, deux ou trois doigts ensemble : une lettre s’écrit."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the app, then its list of layouts.",
+						"fr": "Ouvrir l’application, puis sa liste de dispositions."
+					},
+					{
+						"en": "Choose the keyboard of chords, on a wide screen.",
+						"fr": "Choisir le clavier à accords, sur un grand écran."
+					},
+					{
+						"en": "Press one, two or three fingers together: a letter is written.",
+						"fr": "Appuyer avec un, deux ou trois doigts ensemble : une lettre s’écrit."
+					}
+				]
+			},
+			"related": ["phone-layouts"]
+		},
+		"phone-gestures": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:gestures}.",
+						"fr": "Ouvrir la page {panel:gestures}."
+					},
+					{
+						"en": "Choose a gesture, then its action.",
+						"fr": "Choisir un geste, puis son action."
+					},
+					{
+						"en": "Put two or three fingers on the keys together, then slide them.",
+						"fr": "Poser deux ou trois doigts ensemble sur les touches, puis les glisser."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page {panel:gestures}.",
+						"fr": "Ouvrir la page {panel:gestures}."
+					},
+					{
+						"en": "Choose a gesture, then its action.",
+						"fr": "Choisir un geste, puis son action."
+					},
+					{
+						"en": "Put two or three fingers on the keys together, then slide them.",
+						"fr": "Poser deux ou trois doigts ensemble sur les touches, puis les glisser."
+					}
+				]
+			}
+		},
+		"long-press-signs": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:held}.",
+						"fr": "Ouvrir la page {panel:held}."
+					},
+					{
+						"en": "Choose a key, then write its signs.",
+						"fr": "Choisir une touche, puis écrire ses signes."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the app, then its list of layouts.",
+						"fr": "Ouvrir l’application, puis sa liste de dispositions."
+					},
+					{
+						"en": "Choose the layout, then the key to change.",
+						"fr": "Choisir la disposition, puis la touche à changer."
+					},
+					{
+						"en": "Write its signs.",
+						"fr": "Écrire ses signes."
+					}
+				]
+			}
+		},
+		"write-qu": {
+			"steps": {
+				"android": [
+					{
+						"en": "Type a q, then a vowel: the u comes by itself.",
+						"fr": "Taper un q, puis une voyelle : le u vient tout seul."
+					},
+					{
+						"en": "To write a q alone, press Backspace right after.",
+						"fr": "Pour écrire un q seul, appuyer sur Effacer juste après."
+					}
+				],
+				"ios": [
+					{
+						"en": "Type a q, then a vowel: the u comes by itself.",
+						"fr": "Taper un q, puis une voyelle : le u vient tout seul."
+					},
+					{
+						"en": "To write a q alone, press Backspace right after.",
+						"fr": "Pour écrire un q seul, appuyer sur Effacer juste après."
+					}
+				]
+			}
+		},
+		"phone-backup": {
+			"steps": {
+				"android": [
+					{
+						"en": "Open the page {panel:backup}.",
+						"fr": "Ouvrir la page {panel:backup}."
+					},
+					{
+						"en": "Save the settings in a file.",
+						"fr": "Enregistrer les réglages dans un fichier."
+					},
+					{
+						"en": "On the other phone, open this file on the same page.",
+						"fr": "Sur l’autre téléphone, ouvrir ce fichier sur la même page."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page of the backups in the app.",
+						"fr": "Ouvrir la page des sauvegardes dans l’application."
+					},
+					{
+						"en": "Save the settings in a file.",
+						"fr": "Enregistrer les réglages dans un fichier."
+					},
+					{
+						"en": "On the other phone, open this file on the same page.",
+						"fr": "Sur l’autre téléphone, ouvrir ce fichier sur la même page."
+					}
+				]
+			},
+			"related": ["phone-system-backup"]
+		},
+		"phone-system-backup": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on the backups in the settings of the phone.",
+						"fr": "Activer les sauvegardes dans les réglages du téléphone."
+					},
+					{
+						"en": "The settings and the learned words then follow to the next phone.",
+						"fr": "Les réglages et les mots appris suivent alors sur le prochain téléphone."
+					}
+				],
+				"ios": [
+					{
+						"en": "Turn on the backups in the settings of the phone.",
+						"fr": "Activer les sauvegardes dans les réglages du téléphone."
+					},
+					{
+						"en": "The settings and the learned words then follow to the next phone.",
+						"fr": "Les réglages et les mots appris suivent alors sur le prochain téléphone."
+					}
+				]
+			},
+			"limits": {
+				"android": [
+					{
+						"en": "Without a screen lock, only the settings and the numbers go.",
+						"fr": "Sans verrouillage de l’écran, seuls les réglages et les nombres partent."
+					}
+				]
+			}
 		}
 	}
 }

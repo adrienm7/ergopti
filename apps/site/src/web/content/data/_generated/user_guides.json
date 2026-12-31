@@ -59,6 +59,41 @@
 				"ai-suggestions"
 			]
 		},
+		"ai-rewriting": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “More formal (selection)” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Plus soutenu (sélection) » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Select a text, then use it: the text is written again.",
+							"fr": "Sélectionner un texte, puis l’utiliser : le texte est réécrit."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Translate the selection” translates it instead.",
+						"fr": "« Traduire la sélection » le traduit plutôt."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"ai-suggestions",
+				"keyboard-shortcuts"
+			]
+		},
 		"ai-suggestions": {
 			"ways": [
 				{
@@ -95,6 +130,7 @@
 			],
 			"related": [
 				"ai-exclusions",
+				"ai-rewriting",
 				"local-models"
 			]
 		},
@@ -217,6 +253,90 @@
 			"tips": [],
 			"related": []
 		},
+		"big-keys": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose one of the keyboards with big keys among the layouts.",
+							"fr": "Choisir un des claviers à grandes touches parmi les dispositions."
+						},
+						{
+							"en": "Touch a key for its letter, and slide for a rarer one.",
+							"fr": "Toucher une touche pour sa lettre, et glisser pour une plus rare."
+						},
+						{
+							"en": "Set “Length of a slide” (« Frappe > Appui long et glissés d’un doigt > Longueur d’un glissé »).",
+							"fr": "Régler « Frappe > Appui long et glissés d’un doigt > Longueur d’un glissé »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose one of the keyboards with big keys among the layouts.",
+							"fr": "Choisir un des claviers à grandes touches parmi les dispositions."
+						},
+						{
+							"en": "Touch a key for its letter, and slide for a rarer one.",
+							"fr": "Toucher une touche pour sa lettre, et glisser pour une plus rare."
+						},
+						{
+							"en": "Set “Length of a slide” (« Frappe > Longueur d’un glissé »).",
+							"fr": "Régler « Frappe > Longueur d’un glissé »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-layouts"
+			]
+		},
+		"bottom-row": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Rangée du bas ».",
+							"fr": "Ouvrir la page « Rangée du bas »."
+						},
+						{
+							"en": "Move the keys, widen them, or add one.",
+							"fr": "Déplacer les touches, les élargir, ou en ajouter une."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Format et rangées ».",
+							"fr": "Ouvrir la page « Format et rangées »."
+						},
+						{
+							"en": "Move the keys of the bottom row, widen them, or add one.",
+							"fr": "Déplacer les touches de la rangée du bas, les élargir, ou en ajouter une."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"braille-keyboard": {
 			"ways": [
 				{
@@ -263,6 +383,60 @@
 			"related": [
 				"phone-layouts"
 			]
+		},
+		"brand-capitals": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the menu “Hotstrings”.",
+							"fr": "Ouvrir le menu « Hotstrings »."
+						},
+						{
+							"en": "Turn on the list of brands and acronyms.",
+							"fr": "Activer la liste des marques et des sigles."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Hotstrings ».",
+							"fr": "Ouvrir la page « Hotstrings »."
+						},
+						{
+							"en": "Turn on the list of brands and acronyms.",
+							"fr": "Activer la liste des marques et des sigles."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page of the hotstrings in the app.",
+							"fr": "Ouvrir la page des hotstrings dans l’application."
+						},
+						{
+							"en": "Turn on the list of brands and acronyms.",
+							"fr": "Activer la liste des marques et des sigles."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"caps-word": {
 			"ways": [
@@ -433,6 +607,28 @@
 			"tips": [],
 			"related": []
 		},
+		"computer-keys": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Format et rangées ».",
+							"fr": "Ouvrir la page « Format et rangées »."
+						},
+						{
+							"en": "Turn on the row of the computer keys.",
+							"fr": "Activer la rangée des touches d’ordinateur."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"dictation": {
 			"ways": [
 				{
@@ -471,6 +667,27 @@
 			"tips": [],
 			"related": []
 		},
+		"earlier-words": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type on: the word before is corrected once the next one makes it clear.",
+							"fr": "Continuer à taper : le mot d’avant est corrigé quand le suivant le rend clair."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-correction"
+			]
+		},
 		"email-addresses": {
 			"ways": [
 				{
@@ -500,6 +717,136 @@
 						{
 							"en": "To be offered those already typed, turn on “Offer those already typed” (« Suggestions et correction > Proposer celles déjà tapées »).",
 							"fr": "Pour retrouver celles déjà tapées, activer « Suggestions et correction > Proposer celles déjà tapées »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"emoji-style": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Look at the styles in « Thème et fond > Thème ».",
+							"fr": "Regarder les styles dans « Thème et fond > Thème »."
+						},
+						{
+							"en": "Choose one: it is downloaded.",
+							"fr": "En choisir un : il est téléchargé."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"emojis": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give the action “Emoji picker” to a shortcut, a gesture or a key.",
+							"fr": "Donner l’action « Sélecteur d’emojis » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it, type a word, then choose an emoji.",
+							"fr": "L’utiliser, taper un mot, puis choisir un emoji."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the emojis with their key, and search for a word.",
+							"fr": "Ouvrir les emojis avec leur touche, et chercher un mot."
+						},
+						{
+							"en": "To be offered the emoji of a word, turn on “Emojis of the word” (« Suggestions > Mots et hotstrings > Proposer l’emoji du mot »).",
+							"fr": "Pour se voir proposer l’emoji d’un mot, activer « Suggestions > Mots et hotstrings > Proposer l’emoji du mot »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the emojis with their key, and search for a word.",
+							"fr": "Ouvrir les emojis avec leur touche, et chercher un mot."
+						},
+						{
+							"en": "To be offered the emoji of a word, turn on “Emojis of the word” (« Suggestions et correction > Proposer l’emoji du mot »).",
+							"fr": "Pour se voir proposer l’emoji d’un mot, activer « Suggestions et correction > Proposer l’emoji du mot »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"english-corrections": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the menu “Hotstrings”.",
+							"fr": "Ouvrir le menu « Hotstrings »."
+						},
+						{
+							"en": "Turn on the lists of English corrections.",
+							"fr": "Activer les listes de corrections de l’anglais."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Hotstrings ».",
+							"fr": "Ouvrir la page « Hotstrings »."
+						},
+						{
+							"en": "Turn on the lists of English corrections.",
+							"fr": "Activer les listes de corrections de l’anglais."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page of the hotstrings in the app.",
+							"fr": "Ouvrir la page des hotstrings dans l’application."
+						},
+						{
+							"en": "Turn on the lists of English corrections.",
+							"fr": "Activer les listes de corrections de l’anglais."
 						}
 					]
 				}
@@ -599,6 +946,60 @@
 					]
 				}
 			],
+			"related": []
+		},
+		"ergopti-shortcuts": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the menu “Hotstrings”.",
+							"fr": "Ouvrir le menu « Hotstrings »."
+						},
+						{
+							"en": "Turn on the lists made for the layout.",
+							"fr": "Activer les listes faites pour la disposition."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Hotstrings ».",
+							"fr": "Ouvrir la page « Hotstrings »."
+						},
+						{
+							"en": "Turn on the lists made for the layout.",
+							"fr": "Activer les listes faites pour la disposition."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page of the hotstrings in the app.",
+							"fr": "Ouvrir la page des hotstrings dans l’application."
+						},
+						{
+							"en": "Turn on the lists made for the layout.",
+							"fr": "Activer les listes faites pour la disposition."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
 			"related": []
 		},
 		"error-reports": {
@@ -776,6 +1177,119 @@
 			],
 			"related": []
 		},
+		"finger-chords": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Disposition ».",
+							"fr": "Ouvrir la page « Disposition »."
+						},
+						{
+							"en": "Choose the keyboard of chords, on an open screen.",
+							"fr": "Choisir le clavier à accords, sur un écran déplié."
+						},
+						{
+							"en": "Press one, two or three fingers together: a letter is written.",
+							"fr": "Appuyer avec un, deux ou trois doigts ensemble : une lettre s’écrit."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the app, then its list of layouts.",
+							"fr": "Ouvrir l’application, puis sa liste de dispositions."
+						},
+						{
+							"en": "Choose the keyboard of chords, on a wide screen.",
+							"fr": "Choisir le clavier à accords, sur un grand écran."
+						},
+						{
+							"en": "Press one, two or three fingers together: a letter is written.",
+							"fr": "Appuyer avec un, deux ou trois doigts ensemble : une lettre s’écrit."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-layouts"
+			]
+		},
+		"finger-loops": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the keyboard with a circle among the layouts.",
+							"fr": "Choisir le clavier à cercle parmi les dispositions."
+						},
+						{
+							"en": "Leave the circle, turn around it, then come back: a letter is written.",
+							"fr": "Sortir du cercle, tourner autour, puis revenir : une lettre s’écrit."
+						},
+						{
+							"en": "Set “Size of the circle” (« Frappe > Boucles autour d’un cercle > Taille du cercle »).",
+							"fr": "Régler « Frappe > Boucles autour d’un cercle > Taille du cercle »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the keyboard with a circle among the layouts.",
+							"fr": "Choisir le clavier à cercle parmi les dispositions."
+						},
+						{
+							"en": "Leave the circle, turn around it, then come back: a letter is written.",
+							"fr": "Sortir du cercle, tourner autour, puis revenir : une lettre s’écrit."
+						},
+						{
+							"en": "Set “Size of the circle” (« Frappe > Taille du cercle »).",
+							"fr": "Régler « Frappe > Taille du cercle »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Lifting the finger writes a space” (« Frappe > Boucles autour d’un cercle > Lever le doigt écrit une espace ») saves the space between two words.",
+						"fr": "« Frappe > Boucles autour d’un cercle > Lever le doigt écrit une espace » évite l’espace entre deux mots."
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"words": {
+						"en": "“Lifting the finger writes a space” (« Frappe > Lever le doigt écrit une espace ») saves the space between two words.",
+						"fr": "« Frappe > Lever le doigt écrit une espace » évite l’espace entre deux mots."
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"related": [
+				"phone-layouts"
+			]
+		},
 		"finger-writing": {
 			"ways": [
 				{
@@ -822,6 +1336,60 @@
 			"related": [
 				"phone-layouts"
 			]
+		},
+		"french-corrections": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the menu “Hotstrings”.",
+							"fr": "Ouvrir le menu « Hotstrings »."
+						},
+						{
+							"en": "Turn on the lists of French corrections.",
+							"fr": "Activer les listes de corrections du français."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Hotstrings ».",
+							"fr": "Ouvrir la page « Hotstrings »."
+						},
+						{
+							"en": "Turn on the lists of French corrections.",
+							"fr": "Activer les listes de corrections du français."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page of the hotstrings in the app.",
+							"fr": "Ouvrir la page des hotstrings dans l’application."
+						},
+						{
+							"en": "Turn on the lists of French corrections.",
+							"fr": "Activer les listes de corrections du français."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"game-keys": {
 			"ways": [
@@ -892,7 +1460,34 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"own-pictures"
+			]
+		},
+		"glued-words": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type two words without their space, then Space.",
+							"fr": "Taper deux mots sans leur espace, puis Espace."
+						},
+						{
+							"en": "Backspace right after gives back what was typed.",
+							"fr": "Effacer juste après rend ce qui était tapé."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-correction"
+			]
 		},
 		"guided-setup": {
 			"ways": [
@@ -993,8 +1588,52 @@
 			"limits": [],
 			"tips": [],
 			"related": [
+				"phone-home-row",
 				"tap-hold-keys"
 			]
+		},
+		"hotstring-exceptions": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the menu “Hotstrings”.",
+							"fr": "Ouvrir le menu « Hotstrings »."
+						},
+						{
+							"en": "Right after a correction to refuse, open “Words never corrected”, and choose the word.",
+							"fr": "Juste après une correction à refuser, ouvrir « Mots jamais corrigés », et choisir le mot."
+						},
+						{
+							"en": "For a whole application, open “Applications without hotstrings”.",
+							"fr": "Pour toute une application, ouvrir « Applications sans hotstrings »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Press Backspace right after a correction: what was typed comes back.",
+							"fr": "Appuyer sur Effacer juste après une correction : ce qui était tapé revient."
+						},
+						{
+							"en": "For a whole application, open the page « Selon l’application ».",
+							"fr": "Pour toute une application, ouvrir la page « Selon l’application »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"hotstring-reminder": {
 			"ways": [
@@ -1051,6 +1690,30 @@
 			"related": [
 				"text-expansion"
 			]
+		},
+		"interface-languages": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the menu “Language”.",
+							"fr": "Ouvrir le menu « Langue »."
+						},
+						{
+							"en": "Choose a language: the menus and the windows change.",
+							"fr": "Choisir une langue : les menus et les fenêtres changent."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"keep-awake": {
 			"ways": [
@@ -1141,6 +1804,53 @@
 			"tips": [],
 			"related": []
 		},
+		"key-look": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose “Style” (« Style des touches > Touches > Style »).",
+							"fr": "Choisir « Style des touches > Touches > Style »."
+						},
+						{
+							"en": "Set “Rounded corners” (« Style des touches > Touches > Arrondi »).",
+							"fr": "Régler « Style des touches > Touches > Arrondi »."
+						},
+						{
+							"en": "Choose “Font” (« Style des touches > Lettres > Police »).",
+							"fr": "Choisir « Style des touches > Lettres > Police »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose “Style” (« Thème et touches > Style »).",
+							"fr": "Choisir « Thème et touches > Style »."
+						},
+						{
+							"en": "Set “Rounded corners” (« Thème et touches > Arrondi »).",
+							"fr": "Régler « Thème et touches > Arrondi »."
+						},
+						{
+							"en": "Choose “Font” (« Thème et touches > Police »).",
+							"fr": "Choisir « Thème et touches > Police »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"keyboard-themes"
+			]
+		},
 		"key-slides": {
 			"ways": [
 				{
@@ -1205,6 +1915,29 @@
 				"tap-hold-keys"
 			]
 		},
+		"keyboard-shapes": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Format et rangées ».",
+							"fr": "Ouvrir la page « Format et rangées »."
+						},
+						{
+							"en": "Choose a shape, then the rows to show.",
+							"fr": "Choisir un format, puis les rangées à montrer."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"keyboard-shortcuts": {
 			"ways": [
 				{
@@ -1232,6 +1965,7 @@
 			"limits": [],
 			"tips": [],
 			"related": [
+				"ai-rewriting",
 				"caps-word",
 				"key-combinations",
 				"keyboard-map",
@@ -1242,6 +1976,101 @@
 				"text-actions",
 				"window-actions",
 				"workflows"
+			]
+		},
+		"keyboard-size": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Set “Height of the keys” (« Taille et place > Hauteur des touches »).",
+							"fr": "Régler « Taille et place > Hauteur des touches »."
+						},
+						{
+							"en": "Set “Space between the keys” (« Style des touches > Touches > Espace entre les touches »).",
+							"fr": "Régler « Style des touches > Touches > Espace entre les touches »."
+						},
+						{
+							"en": "Set “Margin under the keyboard” (« Taille et place > Marge sous le clavier »).",
+							"fr": "Régler « Taille et place > Marge sous le clavier »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Set “Height of the keys” (« Taille > Hauteur des touches »).",
+							"fr": "Régler « Taille > Hauteur des touches »."
+						},
+						{
+							"en": "Set “Space between the keys” (« Taille > Espace entre les touches »).",
+							"fr": "Régler « Taille > Espace entre les touches »."
+						},
+						{
+							"en": "Set “Margin under the keyboard” (« Taille > Marge sous le clavier »).",
+							"fr": "Régler « Taille > Marge sous le clavier »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "One button of this page puts the first sizes back.",
+						"fr": "Un bouton de cette page remet les premières tailles."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"screen-on-its-side",
+				"unfolded-screen"
+			]
+		},
+		"keyboard-themes": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose a theme in « Thème et fond > Thème ».",
+							"fr": "Choisir un thème dans « Thème et fond > Thème »."
+						},
+						{
+							"en": "For a color of your own, open « Thème et fond > Mes couleurs ».",
+							"fr": "Pour une couleur personnelle, ouvrir « Thème et fond > Mes couleurs »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Thème et touches », and choose a theme.",
+							"fr": "Ouvrir la page « Thème et touches », et choisir un thème."
+						},
+						{
+							"en": "On the same page, choose another accent color.",
+							"fr": "Sur la même page, choisir une autre couleur d’accent."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"key-look"
 			]
 		},
 		"keys-per-keyboard": {
@@ -1351,6 +2180,60 @@
 			"tips": [],
 			"related": []
 		},
+		"layout-emulation": {
+			"ways": [
+				{
+					"systems": [
+						"windows"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Layouts and emulation > Enable the layout”.",
+							"fr": "Activer « Dispositions et émulation > Activer la disposition »."
+						},
+						{
+							"en": "In the same menu, choose “Layout to emulate”.",
+							"fr": "Dans le même menu, choisir « Disposition à émuler »."
+						},
+						{
+							"en": "Type: the letters are those of the layout chosen.",
+							"fr": "Taper : les lettres sont celles de la disposition choisie."
+						}
+					]
+				},
+				{
+					"systems": [
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu “Layouts and emulation”, choose “Layout to emulate”.",
+							"fr": "Dans le menu « Dispositions et émulation », choisir « Disposition à émuler »."
+						},
+						{
+							"en": "Type: the letters are those of the layout chosen.",
+							"fr": "Taper : les lettres sont celles de la disposition choisie."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "One row at a time can be learned: turn off the others, such as “Layouts and emulation > Emulated rows (progressive learning) > Top letter row”.",
+						"fr": "Une rangée à la fois peut s’apprendre : couper les autres, comme « Dispositions et émulation > Rangées émulées (apprentissage progressif) > Rangée du haut »."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"layout-lab",
+				"layout-switch-on-pause",
+				"typing-trainer"
+			]
+		},
 		"layout-lab": {
 			"ways": [
 				{
@@ -1422,6 +2305,7 @@
 			],
 			"tips": [],
 			"related": [
+				"layout-emulation",
 				"pause-everything"
 			]
 		},
@@ -1574,6 +2458,92 @@
 			"tips": [],
 			"related": []
 		},
+		"letters-near-thumbs": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Suggestions under the letters” (« Taille et place > Lettres à hauteur des pouces > Suggestions sous les lettres »).",
+							"fr": "Activer « Taille et place > Lettres à hauteur des pouces > Suggestions sous les lettres »."
+						},
+						{
+							"en": "Turn on “Digits under the letters” (« Taille et place > Lettres à hauteur des pouces > Chiffres sous les lettres »).",
+							"fr": "Activer « Taille et place > Lettres à hauteur des pouces > Chiffres sous les lettres »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Suggestions under the letters” (« Taille > Suggestions sous les lettres »).",
+							"fr": "Activer « Taille > Suggestions sous les lettres »."
+						},
+						{
+							"en": "Turn on “Digits under the letters” (« Taille > Chiffres sous les lettres »).",
+							"fr": "Activer « Taille > Chiffres sous les lettres »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"live-hotstrings": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open the window of the details with the action “Personal info”.",
+							"fr": "Ouvrir la fenêtre des informations avec l’action « Infos perso »."
+						},
+						{
+							"en": "Fill in what is useful, such as a phone number.",
+							"fr": "Remplir ce qui est utile, comme un numéro de téléphone."
+						},
+						{
+							"en": "Type the first characters: the rest is written.",
+							"fr": "Taper les premiers caractères : la suite s’écrit."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Hotstrings ».",
+							"fr": "Ouvrir la page « Hotstrings »."
+						},
+						{
+							"en": "Turn on the list of the dates.",
+							"fr": "Activer la liste des dates."
+						},
+						{
+							"en": "Type one of its abbreviations: today’s date is written.",
+							"fr": "Taper une de ses abréviations : la date du jour s’écrit."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"personal-hotstrings"
+			]
+		},
 		"local-models": {
 			"ways": [
 				{
@@ -1603,6 +2573,84 @@
 			"related": [
 				"ai-suggestions"
 			]
+		},
+		"long-press-signs": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Appui long ».",
+							"fr": "Ouvrir la page « Appui long »."
+						},
+						{
+							"en": "Choose a key, then write its signs.",
+							"fr": "Choisir une touche, puis écrire ses signes."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the app, then its list of layouts.",
+							"fr": "Ouvrir l’application, puis sa liste de dispositions."
+						},
+						{
+							"en": "Choose the layout, then the key to change.",
+							"fr": "Choisir la disposition, puis la touche à changer."
+						},
+						{
+							"en": "Write its signs.",
+							"fr": "Écrire ses signes."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"low-battery": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Do less when the battery is low” (« Frappe > Batterie > Alléger quand la batterie est faible »).",
+							"fr": "Activer « Frappe > Batterie > Alléger quand la batterie est faible »."
+						},
+						{
+							"en": "When the battery is low, the glow and the moving background stop.",
+							"fr": "Quand la batterie est faible, la lueur et le fond animé s’arrêtent."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Do less when the battery is low” (« Suggestions et correction > Alléger quand la batterie est faible »).",
+							"fr": "Activer « Suggestions et correction > Alléger quand la batterie est faible »."
+						},
+						{
+							"en": "When the battery is low, the glow and the moving background stop.",
+							"fr": "Quand la batterie est faible, la lueur et le fond animé s’arrêtent."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"media-actions": {
 			"ways": [
@@ -1741,6 +2789,30 @@
 			"tips": [],
 			"related": []
 		},
+		"number-row-keys": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu of the shortcuts, find “Number-row keys”.",
+							"fr": "Dans le menu des raccourcis, trouver « Touches de la rangée des chiffres »."
+						},
+						{
+							"en": "Choose a key, such as “Key left of 1”, then its action.",
+							"fr": "Choisir une touche, comme « Touche à gauche du 1 », puis son action."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"offline-dictionary": {
 			"ways": [
 				{
@@ -1770,6 +2842,168 @@
 			"related": [
 				"learned-words"
 			]
+		},
+		"one-button": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the one-button keyboard among the layouts.",
+							"fr": "Choisir le clavier à un bouton parmi les dispositions."
+						},
+						{
+							"en": "Wait for the right row to light up, then press; do the same for the key.",
+							"fr": "Attendre que la bonne rangée s’allume, puis appuyer ; faire de même pour la touche."
+						},
+						{
+							"en": "Set “Length of each step” (« Frappe > Balayage > Durée de chaque étape »).",
+							"fr": "Régler « Frappe > Balayage > Durée de chaque étape »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the one-button keyboard among the layouts.",
+							"fr": "Choisir le clavier à un bouton parmi les dispositions."
+						},
+						{
+							"en": "Wait for the right row to light up, then press; do the same for the key.",
+							"fr": "Attendre que la bonne rangée s’allume, puis appuyer ; faire de même pour la touche."
+						},
+						{
+							"en": "Set “Length of each step” (« Frappe > Durée de chaque étape »).",
+							"fr": "Régler « Frappe > Durée de chaque étape »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-layouts"
+			]
+		},
+		"one-hand": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the side with “Position” (« Taille et place > Position »).",
+							"fr": "Choisir le côté avec « Taille et place > Position »."
+						},
+						{
+							"en": "Set “Width of the keyboard” (« Taille et place > Largeur du clavier »).",
+							"fr": "Régler « Taille et place > Largeur du clavier »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the side with “Position” (« Taille > Position »).",
+							"fr": "Choisir le côté avec « Taille > Position »."
+						},
+						{
+							"en": "Set “Width of the keyboard” (« Taille > Largeur du clavier »).",
+							"fr": "Régler « Taille > Largeur du clavier »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"own-pictures": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Add the pictures in « GIF et mèmes > Mes images », with words to find them.",
+							"fr": "Ajouter les images dans « GIF et mèmes > Mes images », avec des mots pour les trouver."
+						},
+						{
+							"en": "Search for one of these words on the page of the GIFs.",
+							"fr": "Chercher un de ces mots sur la page des GIF."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"gif-search"
+			]
+		},
+		"own-windows": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Give an action such as “Typing stats” to a shortcut, a gesture or a key.",
+							"fr": "Donner une action comme « Stats Frappe » à un raccourci, un geste ou une touche."
+						},
+						{
+							"en": "Use it: the window opens.",
+							"fr": "L’utiliser : la fenêtre s’ouvre."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Configuration > Paths (configuration & logs)” shows the folder to copy to another computer.",
+						"fr": "« Configuration > Chemins (configuration & logs) » montre le dossier à copier sur un autre ordinateur."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"password-offers": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on the password manager of the phone in the settings of Android.",
+							"fr": "Activer le gestionnaire de mots de passe du téléphone dans les réglages d’Android."
+						},
+						{
+							"en": "Open a sign-in field: what it offers shows in the bar.",
+							"fr": "Ouvrir un champ de connexion : ce qu’il propose s’affiche dans la barre."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"pause-everything": {
 			"ways": [
@@ -1836,7 +3070,55 @@
 				}
 			],
 			"related": [
+				"live-hotstrings",
 				"text-expansion"
+			]
+		},
+		"phone-backup": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Sauvegarde ».",
+							"fr": "Ouvrir la page « Sauvegarde »."
+						},
+						{
+							"en": "Save the settings in a file.",
+							"fr": "Enregistrer les réglages dans un fichier."
+						},
+						{
+							"en": "On the other phone, open this file on the same page.",
+							"fr": "Sur l’autre téléphone, ouvrir ce fichier sur la même page."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page of the backups in the app.",
+							"fr": "Ouvrir la page des sauvegardes dans l’application."
+						},
+						{
+							"en": "Save the settings in a file.",
+							"fr": "Enregistrer les réglages dans un fichier."
+						},
+						{
+							"en": "On the other phone, open this file on the same page.",
+							"fr": "Sur l’autre téléphone, ouvrir ce fichier sur la même page."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-system-backup"
 			]
 		},
 		"phone-caps-word": {
@@ -1915,6 +3197,269 @@
 					]
 				}
 			],
+			"related": [
+				"earlier-words",
+				"glued-words",
+				"sentence-end",
+				"sound-alike-words"
+			]
+		},
+		"phone-gestures": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Gestes ».",
+							"fr": "Ouvrir la page « Gestes »."
+						},
+						{
+							"en": "Choose a gesture, then its action.",
+							"fr": "Choisir un geste, puis son action."
+						},
+						{
+							"en": "Put two or three fingers on the keys together, then slide them.",
+							"fr": "Poser deux ou trois doigts ensemble sur les touches, puis les glisser."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Gestes et touches de commande ».",
+							"fr": "Ouvrir la page « Gestes et touches de commande »."
+						},
+						{
+							"en": "Choose a gesture, then its action.",
+							"fr": "Choisir un geste, puis son action."
+						},
+						{
+							"en": "Put two or three fingers on the keys together, then slide them.",
+							"fr": "Poser deux ou trois doigts ensemble sur les touches, puis les glisser."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"phone-home-row": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Plug the keyboard in, then turn on “Letters as modifiers” (« Clavier physique > Lettres qui servent de modificateurs > Activer »).",
+							"fr": "Brancher le clavier, puis activer « Clavier physique > Lettres qui servent de modificateurs > Activer »."
+						},
+						{
+							"en": "Choose the order of the modifiers with “Order, from the little finger to the index” (« Clavier physique > Lettres qui servent de modificateurs > Ordre, de l’auriculaire à l’index »).",
+							"fr": "Choisir l’ordre des modificateurs avec « Clavier physique > Lettres qui servent de modificateurs > Ordre, de l’auriculaire à l’index »."
+						},
+						{
+							"en": "Hold a letter and press another key.",
+							"fr": "Maintenir une lettre et appuyer sur une autre touche."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"home-row-modifiers",
+				"real-keyboard"
+			]
+		},
+		"phone-hotstrings": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type a few letters, then ★: the whole word is written.",
+							"fr": "Taper quelques lettres, puis ★ : le mot entier s’écrit."
+						},
+						{
+							"en": "Look at the bar: it shows the word before.",
+							"fr": "Regarder la barre : elle montre le mot avant."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Training” (« Suggestions > Mots et hotstrings > Entraînement ») helps to learn the abbreviations.",
+						"fr": "« Suggestions > Mots et hotstrings > Entraînement » aide à apprendre les abréviations."
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"words": {
+						"en": "“Training” (« Suggestions et correction > Entraînement ») helps to learn the abbreviations.",
+						"fr": "« Suggestions et correction > Entraînement » aide à apprendre les abréviations."
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"related": [
+				"repeat-key",
+				"space-after-star"
+			]
+		},
+		"phone-layouts": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Disposition ».",
+							"fr": "Ouvrir la page « Disposition »."
+						},
+						{
+							"en": "Search for a layout, then touch it.",
+							"fr": "Chercher une disposition, puis la toucher."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the app, then its list of layouts.",
+							"fr": "Ouvrir l’application, puis sa liste de dispositions."
+						},
+						{
+							"en": "Search for a layout, then touch it.",
+							"fr": "Chercher une disposition, puis la toucher."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "A layout of your own opens from its file, on the same page.",
+						"fr": "Une disposition personnelle s’ouvre depuis son fichier, sur la même page."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"big-keys",
+				"braille-keyboard",
+				"finger-chords",
+				"finger-loops",
+				"finger-writing",
+				"morse-keyboard",
+				"one-button"
+			]
+		},
+		"phone-physical-shortcuts": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shortcuts to an action” (« Clavier physique > Raccourcis vers une action > Activer »).",
+							"fr": "Activer « Clavier physique > Raccourcis vers une action > Activer »."
+						},
+						{
+							"en": "In the same place, add a shortcut and choose its action.",
+							"fr": "Au même endroit, ajouter un raccourci et choisir son action."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"real-keyboard"
+			]
+		},
+		"phone-screen-reader": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on the screen reader of the phone.",
+							"fr": "Activer le lecteur d’écran du téléphone."
+						},
+						{
+							"en": "Move a finger over the keyboard: each key says its name.",
+							"fr": "Passer un doigt sur le clavier : chaque touche dit son nom."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"spoken-keys"
+			]
+		},
+		"phone-settings-search": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the settings of the keyboard, and type a word in the search.",
+							"fr": "Ouvrir les réglages du clavier, et taper un mot dans la recherche."
+						},
+						{
+							"en": "To see every setting at once, turn on “Always every setting” (« Cette application > Toujours tous les réglages »).",
+							"fr": "Pour voir tous les réglages d’un coup, activer « Cette application > Toujours tous les réglages »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the settings of the keyboard, and type a word in the search.",
+							"fr": "Ouvrir les réglages du clavier, et taper un mot dans la recherche."
+						},
+						{
+							"en": "To see every setting at once, turn on “Always every setting” (« Listes > Toujours tous les réglages »).",
+							"fr": "Pour voir tous les réglages d’un coup, activer « Listes > Toujours tous les réglages »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
 			"related": []
 		},
 		"phone-sums": {
@@ -1970,6 +3515,94 @@
 			"limits": [],
 			"tips": [],
 			"related": []
+		},
+		"phone-system-backup": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on the backups in the settings of the phone.",
+							"fr": "Activer les sauvegardes dans les réglages du téléphone."
+						},
+						{
+							"en": "The settings and the learned words then follow to the next phone.",
+							"fr": "Les réglages et les mots appris suivent alors sur le prochain téléphone."
+						}
+					]
+				}
+			],
+			"limits": [
+				{
+					"words": {
+						"en": "Without a screen lock, only the settings and the numbers go.",
+						"fr": "Sans verrouillage de l’écran, seuls les réglages et les nombres partent."
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"tips": [],
+			"related": [
+				"phone-backup"
+			]
+		},
+		"phone-two-role-keys": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Two-role keys” (« Clavier physique > Touches à deux rôles > Activer »).",
+							"fr": "Activer « Clavier physique > Touches à deux rôles > Activer »."
+						},
+						{
+							"en": "In the same place, choose a key, then what it does tapped and held.",
+							"fr": "Au même endroit, choisir une touche, puis ce qu’elle fait tapée et maintenue."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"real-keyboard",
+				"tap-hold-keys"
+			]
+		},
+		"phone-workflows": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the page « Gestes », then the list of the workflows.",
+							"fr": "Ouvrir la page « Gestes », puis la liste des workflows."
+						},
+						{
+							"en": "Add the steps one by one.",
+							"fr": "Ajouter les étapes une à une."
+						},
+						{
+							"en": "Give it to a gesture, a key or a shortcut.",
+							"fr": "Le donner à un geste, une touche ou un raccourci."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"workflows"
+			]
 		},
 		"phone-wrap": {
 			"ways": [
@@ -2102,6 +3735,47 @@
 			"tips": [],
 			"related": []
 		},
+		"reading-aloud": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the voices in « Dictée et lecture > Lecture à voix haute ».",
+							"fr": "Choisir les voix dans « Dictée et lecture > Lecture à voix haute »."
+						},
+						{
+							"en": "Set “Speed” (« Dictée et lecture > Lecture à voix haute > Vitesse »).",
+							"fr": "Régler « Dictée et lecture > Lecture à voix haute > Vitesse »."
+						},
+						{
+							"en": "Use the key that reads: the text is said aloud.",
+							"fr": "Utiliser la touche de lecture : le texte est dit à voix haute."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Set “Speed” (« Barre au-dessus des touches > Vitesse »).",
+							"fr": "Régler « Barre au-dessus des touches > Vitesse »."
+						},
+						{
+							"en": "Use the button that reads: the text is said aloud.",
+							"fr": "Utiliser le bouton de lecture : le texte est dit à voix haute."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"real-keyboard": {
 			"ways": [
 				{
@@ -2126,7 +3800,49 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"phone-home-row",
+				"phone-physical-shortcuts",
+				"phone-two-role-keys"
+			]
+		},
+		"remap-import": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu “Hotstrings”, open “Import from another app”.",
+							"fr": "Dans le menu « Hotstrings », ouvrir « Importer depuis une autre application »."
+						},
+						{
+							"en": "Choose the file of the other tool with “Choose files”.",
+							"fr": "Choisir le fichier de l’autre outil avec « Choisir des fichiers »."
+						},
+						{
+							"en": "Read what each rule becomes, then confirm.",
+							"fr": "Lire ce que devient chaque règle, puis confirmer."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Nothing changes before the last step.",
+						"fr": "Rien ne change avant la dernière étape."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"tap-hold-keys"
+			]
 		},
 		"repeat-key": {
 			"ways": [
@@ -2162,7 +3878,48 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"phone-hotstrings"
+			]
+		},
+		"screen-on-its-side": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Sizes of its own for the screen on its side” (« Taille et place > Écran couché > Tailles à part, écran couché »).",
+							"fr": "Activer « Taille et place > Écran couché > Tailles à part, écran couché »."
+						},
+						{
+							"en": "Turn the phone, then set “Height of the keys, screen on its side” (« Taille et place > Écran couché > Hauteur des touches »).",
+							"fr": "Tourner le téléphone, puis régler « Taille et place > Écran couché > Hauteur des touches »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Sizes of its own for the screen on its side” (« Taille > Tailles à part, écran couché »).",
+							"fr": "Activer « Taille > Tailles à part, écran couché »."
+						},
+						{
+							"en": "Turn the phone, then set “Height of the keys, screen on its side” (« Taille > Hauteur des touches »).",
+							"fr": "Tourner le téléphone, puis régler « Taille > Hauteur des touches »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"keyboard-size"
+			]
 		},
 		"screen-time": {
 			"ways": [
@@ -2277,6 +4034,27 @@
 				"clipboard-history"
 			]
 		},
+		"sentence-end": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type a word, then a period or a comma: the word is corrected.",
+							"fr": "Taper un mot, puis un point ou une virgule : le mot est corrigé."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-correction"
+			]
+		},
 		"shortcut-sequences": {
 			"ways": [
 				{
@@ -2315,6 +4093,45 @@
 				"keyboard-shortcuts"
 			]
 		},
+		"sound-alike-words": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Grammar and verb forms” (« Suggestions > Correction automatique > Grammaire et conjugaison »).",
+							"fr": "Activer « Suggestions > Correction automatique > Grammaire et conjugaison »."
+						},
+						{
+							"en": "Type the sentence: the words around choose the right spelling.",
+							"fr": "Taper la phrase : les mots autour choisissent la bonne écriture."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Grammar and verb forms” (« Suggestions et correction > Grammaire et conjugaison »).",
+							"fr": "Activer « Suggestions et correction > Grammaire et conjugaison »."
+						},
+						{
+							"en": "Type the sentence: the words around choose the right spelling.",
+							"fr": "Taper la phrase : les mots autour choisissent la bonne écriture."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-correction"
+			]
+		},
 		"space-after-star": {
 			"ways": [
 				{
@@ -2350,7 +4167,9 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"phone-hotstrings"
+			]
 		},
 		"speed-display": {
 			"ways": [
@@ -2411,6 +4230,104 @@
 			"related": [
 				"typing-statistics"
 			]
+		},
+		"split-keyboard": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Unfold the phone, or turn the tablet.",
+							"fr": "Déplier le téléphone, ou tourner la tablette."
+						},
+						{
+							"en": "Choose what goes between the halves in « Taille et place ».",
+							"fr": "Choisir ce qui va entre les moitiés dans « Taille et place »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn the tablet: the keyboard can split.",
+							"fr": "Tourner la tablette : le clavier peut se partager."
+						},
+						{
+							"en": "Set “Margins of the middle keys” (« Format et rangées > Marges des touches du milieu »).",
+							"fr": "Régler « Format et rangées > Marges des touches du milieu »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"spoken-keys": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Write when the finger lifts” (« Frappe > Lecteur d’écran > Écrire en levant le doigt »).",
+							"fr": "Activer « Frappe > Lecteur d’écran > Écrire en levant le doigt »."
+						},
+						{
+							"en": "Slide a finger over the keys to hear them, then lift it to write.",
+							"fr": "Glisser un doigt sur les touches pour les entendre, puis le lever pour écrire."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-screen-reader"
+			]
+		},
+		"star-key": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose “Star key” (« Thème et fond > Accent > Touche étoile »).",
+							"fr": "Choisir « Thème et fond > Accent > Touche étoile »."
+						},
+						{
+							"en": "Choose “When it glows” (« Thème et fond > Accent > Quand elle luit »).",
+							"fr": "Choisir « Thème et fond > Accent > Quand elle luit »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose “Star key” (« Thème et touches > Touche étoile »).",
+							"fr": "Choisir « Thème et touches > Touche étoile »."
+						},
+						{
+							"en": "Choose “When it glows” (« Thème et touches > Quand elle luit »).",
+							"fr": "Choisir « Thème et touches > Quand elle luit »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"swipe-typing": {
 			"ways": [
@@ -2531,7 +4448,9 @@
 				"home-row-modifiers",
 				"keyboard-map",
 				"keys-per-keyboard",
-				"navigation-layer"
+				"navigation-layer",
+				"phone-two-role-keys",
+				"remap-import"
 			]
 		},
 		"text-actions": {
@@ -2610,6 +4529,43 @@
 				"personal-hotstrings",
 				"word-start"
 			]
+		},
+		"top-bar": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Show the bar” (« Barre du haut > Afficher la barre »).",
+							"fr": "Activer « Barre du haut > Afficher la barre »."
+						},
+						{
+							"en": "Choose its buttons in « Barre du haut > Ses boutons ».",
+							"fr": "Choisir ses boutons dans « Barre du haut > Ses boutons »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Show the bar” (« Taille > Afficher la barre »).",
+							"fr": "Activer « Taille > Afficher la barre »."
+						},
+						{
+							"en": "Choose its buttons on the page « Barre au-dessus des touches ».",
+							"fr": "Choisir ses boutons sur la page « Barre au-dessus des touches »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"touch-aim": {
 			"ways": [
@@ -2910,6 +4866,45 @@
 			"tips": [],
 			"related": []
 		},
+		"unfolded-screen": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Sizes of their own, open screen or tablet” (« Taille et place > Écran déplié > Tailles à part, écran déplié ou tablette »).",
+							"fr": "Activer « Taille et place > Écran déplié > Tailles à part, écran déplié ou tablette »."
+						},
+						{
+							"en": "Unfold the phone, then set “Height of the keys” (« Taille et place > Écran déplié > Hauteur des touches »).",
+							"fr": "Déplier le téléphone, puis régler « Taille et place > Écran déplié > Hauteur des touches »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Sizes of their own, open screen or tablet” (« Taille > Tailles à part, écran déplié ou tablette »).",
+							"fr": "Activer « Taille > Tailles à part, écran déplié ou tablette »."
+						},
+						{
+							"en": "Unfold the phone, then set “Height of the keys” (« Taille > Hauteur des touches »).",
+							"fr": "Déplier le téléphone, puis régler « Taille > Hauteur des touches »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"keyboard-size"
+			]
+		},
 		"updates": {
 			"ways": [
 				{
@@ -3143,8 +5138,60 @@
 				}
 			],
 			"related": [
-				"keyboard-shortcuts"
+				"keyboard-shortcuts",
+				"phone-workflows"
 			]
+		},
+		"wrap-selection": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In the menu of the shortcuts, find “Selection wrapping”.",
+							"fr": "Dans le menu des raccourcis, trouver « Encadrement de la sélection »."
+						},
+						{
+							"en": "Turn it on, and choose the pairs of signs.",
+							"fr": "L’activer, et choisir les paires de signes."
+						},
+						{
+							"en": "Select a text, then type a parenthesis.",
+							"fr": "Sélectionner un texte, puis taper une parenthèse."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"write-qu": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Type a q, then a vowel: the u comes by itself.",
+							"fr": "Taper un q, puis une voyelle : le u vient tout seul."
+						},
+						{
+							"en": "To write a q alone, press Backspace right after.",
+							"fr": "Pour écrire un q seul, appuyer sur Effacer juste après."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		}
 	}
 }

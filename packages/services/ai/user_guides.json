@@ -78,6 +78,27 @@
 					"fr": "{menu:agent_disabled_apps} laisse des applications de côté."
 				}
 			]
+		},
+		"ai-rewriting": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Give the action {text:sg_actions.llm_tone_more_formal} to a shortcut, a gesture or a key.",
+						"fr": "Donner l’action {text:sg_actions.llm_tone_more_formal} à un raccourci, un geste ou une touche."
+					},
+					{
+						"en": "Select a text, then use it: the text is written again.",
+						"fr": "Sélectionner un texte, puis l’utiliser : le texte est réécrit."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{text:sg_actions.llm_translate_selection} translates it instead.",
+					"fr": "{text:sg_actions.llm_translate_selection} le traduit plutôt."
+				}
+			],
+			"related": ["ai-suggestions", "keyboard-shortcuts"]
 		}
 	}
 }

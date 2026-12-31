@@ -13,7 +13,7 @@
  * how a widget is made. A guide with typed names would lie at the first rename.
  *
  * WHAT IS CHECKED:
- * 1. A feature without a guide is refused, but those of a list that only shrinks.
+ * 1. A feature without a guide is refused: the list of those that waited is empty.
  * 2. Every reference exists on every system the step is shown on.
  * 3. The sentences: short, addressed to nobody in French, no name typed by hand.
  * 4. A renamed menu entry changes the guide.
@@ -37,7 +37,8 @@ const files = readGuideFiles(all.files);
 const { guides, missing, problems } = loadGuides(all.sources, files, model);
 
 assert.deepEqual(problems, [], 'every guide says what the app has');
-assert.deepEqual(waitingProblems(missing), [], 'every feature has a guide, or waits for one');
+assert.deepEqual(waitingProblems(missing), [], 'every feature has a guide');
+assert.deepEqual(waitingProblems(missing, []), [], 'no feature waits for its guide any more');
 
 /** The guide the mistakes are planted in: a feature of the three computers. */
 const TRIED = 'keep-awake';

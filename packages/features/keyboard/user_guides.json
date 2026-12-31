@@ -112,6 +112,63 @@
 					}
 				]
 			}
+		},
+		"number-row-keys": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu of the shortcuts, find {text:menu.shortcuts.header_tap_keys}.",
+						"fr": "Dans le menu des raccourcis, trouver {text:menu.shortcuts.header_tap_keys}."
+					},
+					{
+						"en": "Choose a key, such as {text:menu.shortcuts.tap_keys.number_row_left}, then its action.",
+						"fr": "Choisir une touche, comme {text:menu.shortcuts.tap_keys.number_row_left}, puis son action."
+					}
+				]
+			}
+		},
+		"wrap-selection": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu of the shortcuts, find {text:menu.shortcuts.header_selection}.",
+						"fr": "Dans le menu des raccourcis, trouver {text:menu.shortcuts.header_selection}."
+					},
+					{
+						"en": "Turn it on, and choose the pairs of signs.",
+						"fr": "L’activer, et choisir les paires de signes."
+					},
+					{
+						"en": "Select a text, then type a parenthesis.",
+						"fr": "Sélectionner un texte, puis taper une parenthèse."
+					}
+				]
+			}
+		},
+		"remap-import": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In the menu {text:menu.hotstrings.title}, open {text:menu.hotstrings.import}.",
+						"fr": "Dans le menu {text:menu.hotstrings.title}, ouvrir {text:menu.hotstrings.import}."
+					},
+					{
+						"en": "Choose the file of the other tool with {text:import.choose_files}.",
+						"fr": "Choisir le fichier de l’autre outil avec {text:import.choose_files}."
+					},
+					{
+						"en": "Read what each rule becomes, then confirm.",
+						"fr": "Lire ce que devient chaque règle, puis confirmer."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Nothing changes before the last step.",
+					"fr": "Rien ne change avant la dernière étape."
+				}
+			],
+			"related": ["tap-hold-keys"]
 		}
 	}
 }

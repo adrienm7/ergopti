@@ -23,6 +23,51 @@
 					}
 				]
 			}
+		},
+		"layout-emulation": {
+			"steps": {
+				"windows": [
+					{
+						"en": "Turn on {menu:layout_toggle}.",
+						"fr": "Activer {menu:layout_toggle}."
+					},
+					{
+						"en": "In the same menu, choose {text:menu.layout.emulated_layout}.",
+						"fr": "Dans le même menu, choisir {text:menu.layout.emulated_layout}."
+					},
+					{
+						"en": "Type: the letters are those of the layout chosen.",
+						"fr": "Taper : les lettres sont celles de la disposition choisie."
+					}
+				],
+				"macos": [
+					{
+						"en": "In the menu {text:menu.layout.title}, choose {text:menu.layout.emulated_layout}.",
+						"fr": "Dans le menu {text:menu.layout.title}, choisir {text:menu.layout.emulated_layout}."
+					},
+					{
+						"en": "Type: the letters are those of the layout chosen.",
+						"fr": "Taper : les lettres sont celles de la disposition choisie."
+					}
+				],
+				"linux": [
+					{
+						"en": "In the menu {text:menu.layout.title}, choose {text:menu.layout.emulated_layout}.",
+						"fr": "Dans le menu {text:menu.layout.title}, choisir {text:menu.layout.emulated_layout}."
+					},
+					{
+						"en": "Type: the letters are those of the layout chosen.",
+						"fr": "Taper : les lettres sont celles de la disposition choisie."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "One row at a time can be learned: turn off the others, such as {setting:layout.emulate_top_row}.",
+					"fr": "Une rangée à la fois peut s’apprendre : couper les autres, comme {setting:layout.emulate_top_row}."
+				}
+			],
+			"related": ["layout-switch-on-pause"]
 		}
 	}
 }

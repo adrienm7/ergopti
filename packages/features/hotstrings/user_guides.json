@@ -198,6 +198,203 @@
 					}
 				]
 			}
+		},
+		"french-corrections": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the menu {text:menu.hotstrings.title}.",
+						"fr": "Ouvrir le menu {text:menu.hotstrings.title}."
+					},
+					{
+						"en": "Turn on the lists of French corrections.",
+						"fr": "Activer les listes de corrections du français."
+					}
+				],
+				"android": [
+					{
+						"en": "Open the page {panel:hotstrings}.",
+						"fr": "Ouvrir la page {panel:hotstrings}."
+					},
+					{
+						"en": "Turn on the lists of French corrections.",
+						"fr": "Activer les listes de corrections du français."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page of the hotstrings in the app.",
+						"fr": "Ouvrir la page des hotstrings dans l’application."
+					},
+					{
+						"en": "Turn on the lists of French corrections.",
+						"fr": "Activer les listes de corrections du français."
+					}
+				]
+			}
+		},
+		"brand-capitals": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the menu {text:menu.hotstrings.title}.",
+						"fr": "Ouvrir le menu {text:menu.hotstrings.title}."
+					},
+					{
+						"en": "Turn on the list of brands and acronyms.",
+						"fr": "Activer la liste des marques et des sigles."
+					}
+				],
+				"android": [
+					{
+						"en": "Open the page {panel:hotstrings}.",
+						"fr": "Ouvrir la page {panel:hotstrings}."
+					},
+					{
+						"en": "Turn on the list of brands and acronyms.",
+						"fr": "Activer la liste des marques et des sigles."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page of the hotstrings in the app.",
+						"fr": "Ouvrir la page des hotstrings dans l’application."
+					},
+					{
+						"en": "Turn on the list of brands and acronyms.",
+						"fr": "Activer la liste des marques et des sigles."
+					}
+				]
+			}
+		},
+		"english-corrections": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the menu {text:menu.hotstrings.title}.",
+						"fr": "Ouvrir le menu {text:menu.hotstrings.title}."
+					},
+					{
+						"en": "Turn on the lists of English corrections.",
+						"fr": "Activer les listes de corrections de l’anglais."
+					}
+				],
+				"android": [
+					{
+						"en": "Open the page {panel:hotstrings}.",
+						"fr": "Ouvrir la page {panel:hotstrings}."
+					},
+					{
+						"en": "Turn on the lists of English corrections.",
+						"fr": "Activer les listes de corrections de l’anglais."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page of the hotstrings in the app.",
+						"fr": "Ouvrir la page des hotstrings dans l’application."
+					},
+					{
+						"en": "Turn on the lists of English corrections.",
+						"fr": "Activer les listes de corrections de l’anglais."
+					}
+				]
+			}
+		},
+		"ergopti-shortcuts": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the menu {text:menu.hotstrings.title}.",
+						"fr": "Ouvrir le menu {text:menu.hotstrings.title}."
+					},
+					{
+						"en": "Turn on the lists made for the layout.",
+						"fr": "Activer les listes faites pour la disposition."
+					}
+				],
+				"android": [
+					{
+						"en": "Open the page {panel:hotstrings}.",
+						"fr": "Ouvrir la page {panel:hotstrings}."
+					},
+					{
+						"en": "Turn on the lists made for the layout.",
+						"fr": "Activer les listes faites pour la disposition."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the page of the hotstrings in the app.",
+						"fr": "Ouvrir la page des hotstrings dans l’application."
+					},
+					{
+						"en": "Turn on the lists made for the layout.",
+						"fr": "Activer les listes faites pour la disposition."
+					}
+				]
+			}
+		},
+		"live-hotstrings": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the window of the details with the action {text:sg_actions.open_personal_info}.",
+						"fr": "Ouvrir la fenêtre des informations avec l’action {text:sg_actions.open_personal_info}."
+					},
+					{
+						"en": "Fill in what is useful, such as a phone number.",
+						"fr": "Remplir ce qui est utile, comme un numéro de téléphone."
+					},
+					{
+						"en": "Type the first characters: the rest is written.",
+						"fr": "Taper les premiers caractères : la suite s’écrit."
+					}
+				],
+				"android": [
+					{
+						"en": "Open the page {panel:hotstrings}.",
+						"fr": "Ouvrir la page {panel:hotstrings}."
+					},
+					{
+						"en": "Turn on the list of the dates.",
+						"fr": "Activer la liste des dates."
+					},
+					{
+						"en": "Type one of its abbreviations: today’s date is written.",
+						"fr": "Taper une de ses abréviations : la date du jour s’écrit."
+					}
+				]
+			},
+			"related": ["personal-hotstrings"]
+		},
+		"hotstring-exceptions": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the menu {text:menu.hotstrings.title}.",
+						"fr": "Ouvrir le menu {text:menu.hotstrings.title}."
+					},
+					{
+						"en": "Right after a correction to refuse, open {text:menu.hotstrings.disabled_entries}, and choose the word.",
+						"fr": "Juste après une correction à refuser, ouvrir {text:menu.hotstrings.disabled_entries}, et choisir le mot."
+					},
+					{
+						"en": "For a whole application, open {text:menu.hotstrings.disabled_apps}.",
+						"fr": "Pour toute une application, ouvrir {text:menu.hotstrings.disabled_apps}."
+					}
+				],
+				"android": [
+					{
+						"en": "Press Backspace right after a correction: what was typed comes back.",
+						"fr": "Appuyer sur Effacer juste après une correction : ce qui était tapé revient."
+					},
+					{
+						"en": "For a whole application, open the page {panel:apps}.",
+						"fr": "Pour toute une application, ouvrir la page {panel:apps}."
+					}
+				]
+			}
 		}
 	}
 }

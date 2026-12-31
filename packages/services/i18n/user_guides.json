@@ -1,0 +1,19 @@
+{
+	"schema": 1,
+	"guides": {
+		"interface-languages": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open the menu {text:menu.global.language}.",
+						"fr": "Ouvrir le menu {text:menu.global.language}."
+					},
+					{
+						"en": "Choose a language: the menus and the windows change.",
+						"fr": "Choisir une langue : les menus et les fenêtres changent."
+					}
+				]
+			}
+		}
+	}
+}
