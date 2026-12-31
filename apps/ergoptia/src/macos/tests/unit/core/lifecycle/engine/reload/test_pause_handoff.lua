@@ -31,7 +31,11 @@ local function new_store()
 			if store.refuse_read then return false, nil end
 			return true, store.values[key]
 		end,
-		delete = function(key) store.values[key] = nil; return true end,
+		delete = function(key)
+			if store.refuse_chords_delete then return false end
+			store.values[key] = nil
+			return true
+		end,
 		delete_exact = function(key)
 			if store.refuse_delete then return false end
 			store.values[key] = nil
@@ -250,6 +254,18 @@ helpers.describe("reload pause: the chords on macOS", function()
 				change(desk, nil, { script_altgr_enter = "none", script_altgr_escape = "script_pause_toggle" })
 			end)
 		end
+	end)
+
+	helpers.it("restores the pause and says so when the carried chords cannot be removed", function()
+		local store = new_store()
+		store.values[KEY], store.values[CHORDS_KEY] = true, read_corpus("paused_chord_vectors.json").carried_text
+		store.refuse_chords_delete = true
+		driver(store, function(desk)
+			helpers.assert_eq({ desk.held, desk.restored, desk.sc.is_paused() }, { true, true, true })
+			helpers.assert_true(desk.logged("warn", "could not be removed"))
+			helpers.assert_nil(store.values[KEY], "the pause is consumed: the chords left there are never read again")
+		end)
+		driver(store, function(desk) helpers.assert_eq({ desk.held, desk.sc.is_paused() }, { false, false }) end)
 	end)
 
 	helpers.it("arms the configured chords of a driver whose carried pause is not applied", function()

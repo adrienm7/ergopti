@@ -165,6 +165,29 @@ helpers.describe("synthetic input batches: watching a posted trigger", function(
 		end, { deliver_trigger = false })
 	end)
 
+	helpers.it("still gives the batch up when closing the suspect pump raises an error nothing can describe", function()
+		Batches.run(function(world)
+			local record = world.queue("a")
+			world.fixture.fire_next_timer()
+			for _ = 1, world.input.PUMP_WATCHDOG_MAX_FAILURES - 1 do expire_watchdog(world) end
+			local pump = world.fixture.taps[1]
+			local stop, attempts = pump.stop, 0
+			pump.stop = function(self)
+				attempts = attempts + 1
+				if attempts == 1 then error(Batches.poison(1)) end
+				return stop(self)
+			end
+			expire_watchdog(world)
+			world.assert_one_line("error", "pump watchdog failed", "the first failure is reported")
+			world.assert_one_line("error", "synthetic pump watchdog repeatedly failed", "the batch is given up once")
+			helpers.assert_eq({ world.input.stats().pending, attempts }, { 0, 2 }, "the pump is closed at the second try")
+			local successor = world.queue("b")
+			world.fixture.deliver_trigger = true
+			world.settle()
+			helpers.assert_eq({ record.completions[1], successor.completions[1] }, { "failed", "complete" })
+		end, { deliver_trigger = false })
+	end)
+
 	helpers.it("counts the lost triggers of each batch apart", function()
 		Batches.run(function(world)
 			for _ = 1, 3 do
