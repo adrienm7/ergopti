@@ -216,6 +216,29 @@ _SQRD_Stale() {
 }
 Test("shortcut sequences: a void timer does nothing, nor does a paused list (sequences-hints)", _SQRD_Stale)
 
+; Sequences saved in their editor start again: the timers of the runtime before still come.
+_SQRD_TimerOfTheRuntimeBefore() {
+	Rows := Map("seq-primary_k-s", "copy"), Settings := Map("hint_delay_ms", 60000, "next_key_timeout_ms", 60000)
+	_SQRW_With(Rows, Settings, Body)
+	Body(World) {
+		global SHORTCUT_SEQUENCES_RUNTIME
+		_SQRD_Press(World, "Ctrl+K")
+		Before := World["runtime"]["generation"]
+		ShortcutSequencesReload(Map(ConfigKey.SHORTCUTS_SEQUENCES, Rows, ConfigKey.SHORTCUTS_SEQUENCE_SETTINGS, Settings))
+		Runtime := World["runtime"] := SHORTCUT_SEQUENCES_RUNTIME
+		_SQRD_Press(World, "Ctrl+K")
+		_ShortcutSequencesOnHintTimer(Before)
+		AssertFalse(Runtime["hints_shown"], "the list keeps its own delay")
+		Runtime["engine"].Deadline := A_TickCount - 1
+		_ShortcutSequencesOnTimer(Before)
+		AssertTrue(Runtime["engine"].Waiting(), "the sequence keeps its own time")
+		_ShortcutSequencesOnHintTimer(Runtime["generation"])
+		AssertTrue(Runtime["hints_shown"], "control")
+	}
+}
+Test("shortcut sequences: a timer of the runtime before a reload is void (sequences-timer-after-reload)",
+	_SQRD_TimerOfTheRuntimeBefore)
+
 _SQRD_Unknown() {
 	for Mode in ["report", "pass"]
 		_SQRW_With(Map("seq-primary_k-s", "copy"), Map("unknown_continuation", Mode), Body)

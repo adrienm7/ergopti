@@ -552,8 +552,17 @@
 			"repro": "npm run test:corpus-tree-pack"
 		},
 		{
-			"id": "js-bundle-texts",
+			"id": "js-windows-bundle-installation",
 			"ordinal": 1486,
+			"name": "every file of the Windows bundle installs as the build inventoried it",
+			"cmd": "node",
+			"args": ["{tools.test}/test-windows-bundle-installation.cjs"],
+			"repro": "npm run test:windows-bundle-installation",
+			"requires": ["python3"]
+		},
+		{
+			"id": "js-bundle-texts",
+			"ordinal": 1487,
 			"name": "each package leaves out only the texts none of its files names",
 			"cmd": "node",
 			"args": ["{tools.test}/test-bundle-texts.cjs"],
@@ -562,7 +571,7 @@
 		},
 		{
 			"id": "linux-published-updaters",
-			"ordinal": 1487,
+			"ordinal": 1488,
 			"name": "installed Linux versions from 1.0.10 still accept the tarball the build guarantees",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["{tools.test}/test-linux-published-updaters.cjs"],

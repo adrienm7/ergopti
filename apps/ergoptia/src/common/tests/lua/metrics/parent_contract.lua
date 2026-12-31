@@ -34,7 +34,9 @@ function M.register(helpers, fixture, corpus, platform)
 					observed.getters = observed.getters + 1
 					return actual()
 				end }
-				return original_group(key, id, rows, wrapped)
+				local row = original_group(key, id, rows, wrapped)
+				observed.parent_complete = true
+				return row
 			end
 			local ok, detail = xpcall(function() body(root, parent, build, observed, locale) end, debug.traceback)
 			renderer.build, renderer.group_row = original_build, original_group

@@ -178,13 +178,17 @@ local function write_cases(helpers)
 			helpers.assert_eq(values[KEY.LAYOUT_ERGOPTI_VARIANT], case[3])
 			helpers.assert_nil(values[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS])
 		end
-		local values = Settings.choice_values("bepo", { "ergol" })
+		local function from(id, recents) return { id = id, recents = recents } end
+		local values = Settings.choice_values("bepo", from("ergol", { "ergol" }))
 		local recents = values[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS]
 		helpers.assert_eq(recents[1], "bepo")
 		helpers.assert_eq(recents[2], "ergol")
-		helpers.assert_nil(Settings.choice_values("none", { "ergol" })[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS])
+		helpers.assert_nil(Settings.choice_values("none", from("ergol", { "ergol" }))[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS],
+			"turning the emulation off writes no list that stays the same")
+		local left = Settings.choice_values("none", from("ergopti", { "ergol" }))[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS]
+		helpers.assert_eq(table.concat(left, " "), "ergopti ergol", "a layout nothing recorded is not lost")
 		for _, choice in ipairs({ "Bad", "", "1a" }) do
-			helpers.assert_nil(Settings.choice_values(choice, { "ergol" }), choice)
+			helpers.assert_nil(Settings.choice_values(choice, from(nil, { "ergol" })), choice)
 		end
 		helpers.assert_nil(Settings.choice_values(3))
 	end)
@@ -205,13 +209,13 @@ local function write_cases(helpers)
 		local function publish(values) published[#published + 1] = values; return "committed" end
 		helpers.assert_eq(Settings.set_switch(KEY.LAYOUT_ERGOPTI_BASE, false, publish, logger, "t"), "committed")
 		helpers.assert_eq(published[1][KEY.LAYOUT_ERGOPTI_BASE], false)
-		helpers.assert_eq(Settings.choose("bepo", {}, publish, logger, "t"), "committed")
+		helpers.assert_eq(Settings.choose("bepo", { recents = {} }, publish, logger, "t"), "committed")
 		helpers.assert_eq(published[2][KEY.LAYOUT_EMULATED_LAYOUT], "bepo")
 		helpers.assert_eq(published[2][KEY.LAYOUT_EMULATED_LAYOUT_RECENTS][1], "bepo")
 		helpers.assert_eq(#errors, 0)
 		helpers.assert_eq(Settings.set_switch("layout.other", true, publish, logger, "t"), false)
 		helpers.assert_eq(Settings.set_switch(KEY.LAYOUT_ERGOPTI_BASE, "on", publish, logger, "t"), false)
-		helpers.assert_eq(Settings.choose("Bad", {}, publish, logger, "t"), false)
+		helpers.assert_eq(Settings.choose("Bad", { recents = {} }, publish, logger, "t"), false)
 		helpers.assert_eq(#published, 2)
 		helpers.assert_eq(#errors, 3)
 		helpers.assert_eq(errors[1], "t")

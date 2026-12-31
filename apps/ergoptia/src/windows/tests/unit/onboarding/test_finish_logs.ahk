@@ -140,3 +140,63 @@ _OBLOG_RefusedReload(World) {
 	} finally _Stub_ReloadRefused := false
 }
 Test('onboarding finish: a refused reload restores and releases the files', _OBF_WithWorld.Bind(_OBLOG_RefusedReload))
+
+; The reload is refused and the files cannot be put back: they stay owned, so nothing
+; writes over them until the next start resolves the transition.
+_OBLOG_BlockedRollback(World) {
+	global _Stub_ReloadRefused
+	Bundle := 0
+	_Stub_ReloadRefused := true
+	try {
+		_LMDB_Watching(Map("_Onboarding_RollbackRefusedReload", (PreviousDir, PreviousFile, Owner) => (Bundle := Owner, true)),
+			(Log) => AssertEqual(0, _OBF_Commit(World.folder)))
+		AssertTrue(Bundle is Object)
+		AssertTrue(_ConfigWriteTerminalIsActive())
+	} finally {
+		_Stub_ReloadRefused := false
+		if Bundle is Object
+			_ConfigWriteTerminalRelease(Bundle)
+	}
+}
+Test('onboarding finish: a rollback that is blocked keeps the files owned', _OBF_WithWorld.Bind(_OBLOG_BlockedRollback))
+
+_OBLOG_FirstStart(World) {
+	AssertTrue(EnsureUserConfigsExist())
+	AssertTrue(DirExist(World.folder . "\autohotkey"))
+	AssertTrue(EnsureUserConfigsExist(), "a folder already there is ready")
+	DirDelete(World.folder . "\autohotkey")
+	FileAppend("in the way", World.folder . "\autohotkey")
+	Said := ""
+	Work() {
+		try EnsureUserConfigsExist()
+		catch as Err
+			Said := Err.Message
+	}
+	Lines := CoreCapturedLog(Work)
+	Assert(Said != "", "the driver does not start on a folder it could not make")
+	AssertEqual(1, CoreCapturedLogCount(Lines, "[ERROR] [FirstBoot]", "User configuration directory creation failed"))
+	AssertEqual("in the way", FileRead(World.folder . "\autohotkey"))
+}
+Test('first start: the configuration folder is made, or the start stops and says why', _OBF_WithWorld.Bind(_OBLOG_FirstStart))
+
+; The settings stay locked when a refused commit cannot give them back: the log
+; must say so, the window cannot.
+_OBLOG_SettingsKept(World) {
+	Refused := false
+	Refuse(*) {
+		Refused := true
+		return 0
+	}
+	; The real recovery still runs, so nothing stays owned after the test.
+	Recover(Args*) {
+		Answer := (Func.Prototype.Call)(ConfigTransitionRecoverOwned, Args*)
+		return Refused ? Map("status", "refused", "kind", "kept_by_test", "detail", "still lent") : Answer
+	}
+	Lines := _OBLOG_Capture(() => _LMDB_Watching(Map("ConfigTransitionExpectedOld", Refuse,
+		"ConfigTransitionRecoverOwned", Recover), (Log) => AssertFalse(_OBF_Commit(""))))
+	AssertEqual(1, _OBLOG_Count(Lines, "Configuration transition failed (refused/kept_by_test): still lent"),
+		"the settings a refused commit keeps are named in the log")
+	Lines := _OBLOG_Capture(() => _LMDB_Watching(Map("ConfigTransitionExpectedOld", Refuse), (Log) => AssertFalse(_OBF_Commit(""))))
+	AssertEqual(0, _OBLOG_Count(Lines, "Configuration transition failed"), "settings given back are not reported")
+}
+Test('onboarding finish log: settings a refused commit cannot give back are reported', _OBF_WithWorld.Bind(_OBLOG_SettingsKept))

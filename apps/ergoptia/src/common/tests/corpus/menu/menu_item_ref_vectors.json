@@ -60,6 +60,9 @@
 		"layout_menu": [
 			{ "type": "feature", "path": "layout.emulate_top_row", "i18n": "menu.layout.emulate_top_row" }
 		],
+		"code_menu": [
+			{ "type": "feature", "path": "code.enabled", "i18n": "menu.code.enabled", "click_only": true }
+		],
 		"top_level": [
 			{ "type": "command", "id": "suspend", "i18n": "menu.suspend", "platforms": ["ahk"] },
 			{
@@ -181,6 +184,11 @@
 		{ "ref": "debug_menu/missing", "platform": "hs", "code": "unknown_item" },
 		{ "ref": "missing_menu/open_logs", "platform": "hs", "code": "unknown_item" },
 		{ "ref": "debug_menu/tests", "platform": "hs", "code": "not_bindable" },
+		{ "ref": "code_menu/code.enabled:on", "platform": "ahk", "code": "click_only" },
+		{ "ref": "code_menu/code.enabled:off", "platform": "hs", "code": "click_only" },
+		{ "ref": "code_menu/code.enabled:toggle", "platform": "linux", "code": "click_only" },
+		{ "ref": "code_menu/code.enabled@x:on", "platform": "linux", "code": "click_only" },
+		{ "ref": "code_menu/code.enabled", "platform": "ahk", "code": "click_only" },
 		{ "ref": "debug_menu/providers", "platform": "hs", "code": "not_bindable" },
 		{ "ref": "debug_menu/detailed_log", "platform": "hs", "code": "mode_required" },
 		{ "ref": "debug_menu/open_logs:on", "platform": "hs", "code": "mode_forbidden" },

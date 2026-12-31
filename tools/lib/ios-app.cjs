@@ -39,7 +39,10 @@ const INPUTS = Object.freeze(
 		'{dictionary.package}/tests/common/integration/replay_context_cases.lua',
 		'{tools.test}/lib/word-replay-lua.cjs',
 		'{tools.build}/mobile/ios.cjs',
-		'{tools.lib}/ios-app.cjs'
+		'{tools.lib}/ios-app.cjs',
+		'{tools.lib}/ios-names.cjs',
+		// It asks the Macs, and says when.
+		'{github.workflows}/ios-keyboard.yml'
 	].map(expand)
 );
 
@@ -69,3 +72,10 @@ function unavailable(search = process.env.PATH || '') {
 }
 
 module.exports = Object.freeze({ APP, INPUTS, reaches, unavailable });
+
+if (require.main === module) {
+	if (process.argv.length !== 3 || process.argv[2] !== 'reached')
+		throw new Error('usage: git diff --name-only -z … | ios-app.cjs reached');
+	const files = fs.readFileSync(0, 'utf8').split('\0').filter(Boolean);
+	console.log(`ios=${files.some(reaches)}`);
+}

@@ -21,7 +21,7 @@ import types
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
 
-OLD = "5ad3e6617e19da7fd4982b8e708d70c766ce8131156b78817b79894ecc9c3a24"
+OLD = "edbd7cbbef025d548cdeabec95f2a00701f49297962b06d862944ae523cb7a8f"
 HELPER = "825b8b9b88e89201c79d10c2c6063700d2747a22ee3c7104068f82c6e03df436"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"

@@ -13,7 +13,8 @@
  * 2. The replay checks no answer here: test-word-context.cjs compares each one with
  *    those of the other engines, and both run in the same job.
  * 3. The measure is Linux's alone. Xcode has another compiler, whose regions differ,
- *    and its files with a screen are built by the simulator run only.
+ *    and its files with a screen are built by the simulator run only. Here their names
+ *    alone are held (ios-names.cjs).
  * ==============================================================================
  */
 
@@ -25,6 +26,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { CATALOG, inParts, languageNames, wordLines } = require('../../test/lib/word-lines.cjs');
+const { checkNames } = require('../../lib/ios-names.cjs');
 const { judge } = require('./gate.cjs');
 const { read } = require('./llvm.cjs');
 
@@ -98,6 +100,7 @@ async function measured(options) {
 	const built = run('swift', ['build', ...where, '--show-bin-path'], { quiet: true }).trim();
 	const suites = fs.readdirSync(built).filter((name) => name.endsWith('PackageTests.xctest'));
 	if (suites.length !== 1) throw new Error(`One test program expected in ${built}`);
+	await checkNames(path.join(built, 'Modules'));
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ios-coverage-'));
 	try {
 		const program = path.join(built, REPLAY);

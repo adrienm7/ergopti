@@ -5,17 +5,18 @@
  * MODULE: Personal Hotstring Editor — Backup
  * DESCRIPTION:
  * The « Back up now » button: it sends the host action `metrics.backup_now`,
- * without data, which copies the statistics and the personal hotstrings into the
- * folder chosen in the tray menu. The host answers through
- * window.metricsBackupResult({ ok, folder, copied, reason }), described in
+ * without data, which writes the encrypted copy of this computer (settings,
+ * hotstrings, learned words, statistics) into the folder chosen in the tray menu.
+ * The host answers through
+ * window.metricsBackupResult({ ok, folder, reason }), described in
  * common/metrics/engine/transfer/backup_job.lua.
  *
  * FEATURES & RATIONALE:
- * 1. A refusal is said in words, with what to do next. A detail this page does
- *    not know is the file that could not be copied, and is named.
+ * 1. A refusal is said in words, with what to do next. A cause this page does not
+ *    know is in the log: the sentence says what to check in the folder.
  * 2. The folder is chosen in the tray menu only, so the sentence quotes that
  *    row's own path.
- * 3. No confirmation: a backup only adds or refreshes copies.
+ * 3. No confirmation: a backup only replaces its own former copy.
  * ==============================================================================
  */
 
@@ -28,7 +29,6 @@ var LIBRARY_BACKUP = (function () {
 	// back before that, in case none does: a host already copying refuses a
 	// second copy by itself.
 	const RELEASE_MS = 30000;
-	const COPY_FAILED = 'copy-failed:';
 
 	// The closed refusals, spelled in full so the translation audit sees every key.
 	const REASON_KEYS = Object.freeze({
@@ -36,17 +36,15 @@ var LIBRARY_BACKUP = (function () {
 		'vault-locked': 'editor.hotstrings.backup_locked',
 		'copy-failed:ledger-not-sealed': 'dialog.metrics.vault_sealing',
 		'copy-failed:already-running': 'editor.hotstrings.backup_busy',
-		'copy-failed:folder': 'editor.hotstrings.backup_folder_missing',
-		'copy-failed:same-folder': 'editor.hotstrings.backup_same_folder',
-		'copy-failed:state': 'editor.hotstrings.backup_not_recorded',
-		'copy-failed:interrupted': 'editor.hotstrings.backup_interrupted'
+		'copy-failed:words-not-ready': 'dialog.backup.words_not_ready',
+		'copy-failed:state': 'editor.hotstrings.backup_not_recorded'
 	});
 
 	let release = null;
 
 	/**
 	 * Puts a host answer in words.
-	 * @param {{ok: boolean, folder: ?string, copied: ?string[], reason: ?string}} result - The answer.
+	 * @param {{ok: boolean, folder: ?string, reason: ?string}} result - The answer.
 	 * @returns {string} The localized sentence.
 	 */
 	function describe(result) {
@@ -56,12 +54,10 @@ var LIBRARY_BACKUP = (function () {
 		else if (Object.prototype.hasOwnProperty.call(REASON_KEYS, reason)) key = REASON_KEYS[reason];
 		const values = {
 			folder: result.folder || '',
-			count: result.ok ? result.copied.length : 0,
-			detail: reason.startsWith(COPY_FAILED) ? reason.slice(COPY_FAILED.length) : reason,
-			menu: `${_t('menu.metrics.title')} › ${_t('menu.metrics.backup_to')}`
+			menu: `${_t('menu.configuration.title')} › ${_t('menu.configuration.backup_copy')}`
 		};
 		// One pass: a folder may itself be named {menu}.
-		return _t(key).replace(/\{(folder|count|detail|menu)\}/g, (_, name) => String(values[name]));
+		return _t(key).replace(/\{(folder|menu)\}/g, (_, name) => String(values[name]));
 	}
 
 	/** Shows one line under the title bar. */
@@ -88,11 +84,11 @@ var LIBRARY_BACKUP = (function () {
 
 	/**
 	 * Says how the copy ended.
-	 * @param {{ok: boolean, folder: ?string, copied: ?string[], reason: ?string}} result - The host's answer.
+	 * @param {{ok: boolean, folder: ?string, reason: ?string}} result - The host's answer.
 	 */
 	function receive(result) {
-		if (!result || typeof result.ok !== 'boolean' || (result.ok && !Array.isArray(result.copied)))
-			throw new TypeError('metricsBackupResult needs { ok, folder, copied, reason }');
+		if (!result || typeof result.ok !== 'boolean')
+			throw new TypeError('metricsBackupResult needs { ok, folder, reason }');
 		free();
 		say(describe(result));
 	}

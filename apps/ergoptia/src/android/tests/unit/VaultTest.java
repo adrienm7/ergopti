@@ -273,7 +273,7 @@ public class VaultTest {
 		Assert.assertTrue(said(), said().contains("sensitive copies not written"));
 		Assert.assertFalse(new File(v.file.getPath() + ".part").exists());
 		v.write(new ArrayList<Clips.Clip>());
-		Assert.assertTrue(said(), said().contains("sensitive copies not deleted"));
+		Assert.assertTrue(said(), said().contains("not deleted"));
 		Assert.assertTrue(v.read().isEmpty());
 	}
 

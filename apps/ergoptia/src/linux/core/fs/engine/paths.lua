@@ -217,8 +217,9 @@ end
 
 --- The directories extension packs are installed into, in precedence order.
 ---
---- The bundled root is a folder of common, so the three drivers find the packs in
---- one place: the Windows driver's `_ExtensionsDir` points at the same directory. The
+--- The bundled root is a folder of common, so the three drivers find the packs of a
+--- source tree in one place: the Windows driver's `_ExtensionsDir` points at the same
+--- directory. No package carries it: it holds the example of the documentation. The
 --- committed layout generations come next. The user root comes last, preserving
 --- its precedence over bundled and layout-installed packs with the same id. It is
 --- the `extensions` folder of the effective configuration directory, as on macOS

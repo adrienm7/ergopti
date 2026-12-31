@@ -32,9 +32,6 @@ local CANON = {
 	{ id = "filter_sysauth",     keys = { MetricsState.ENABLED } },
 	{ id = "exclude_apps",       keys = { MetricsState.ENABLED } },
 	{ id = "vault_show_code",    keys = { MetricsState.ENABLED } },
-	{ id = "vault_transfer",     keys = { MetricsState.ENABLED } },
-	{ id = "vault_import",       keys = { MetricsState.ENABLED } },
-	{ id = "metrics_backup",     keys = { MetricsState.ENABLED } },
 }
 
 local ALL_KEYS = { MetricsState.ENABLED, "wpm_widget_visible", "wpm_menubar_visible" }

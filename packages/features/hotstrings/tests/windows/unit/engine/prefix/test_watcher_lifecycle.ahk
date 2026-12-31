@@ -44,6 +44,9 @@ _HWX_Set(Name, Value?) {
 	%Name% := IsSet(Value) ? Value : unset
 }
 
+; Longer than the 17 ms AutoHotkey leaves a new thread alone.
+global _HWX_BUSY_MS := 60
+
 /**
  * Runs Body on an empty watcher, then puts back the state, the functions, the
  * pause and the thread's Critical, which every callback must have given back.
@@ -281,6 +284,36 @@ _HWX_GuardedCallbacks() {
 	_HWX_Scene([[_OnPrefixCharProfiled, Work("char")], [_OnPrefixKeyDown, Work("key")], [LoggerError, _HWX_Log(Calls, "error")]], Body, Map("_PrefixInputHook", Hook))
 }
 Test("watcher: an error in a key's work never reaches the keyboard hook (watcher-lifecycle)", _HWX_GuardedCallbacks)
+
+; On a busy machine the checks of a callback outlive the time AutoHotkey leaves a new
+; thread alone: the next event then starts inside them.
+_HWX_NextEventWaits() {
+	Calls := [], Hook := {}, Next := ""
+	Slow(IH) {
+		if !IsObject(Next)
+			return true
+		SetTimer(Next, -1), Next := ""
+		Started := A_TickCount
+		while A_TickCount - Started < _HWX_BUSY_MS
+			continue
+		return true
+	}
+	After(First, Expected) {
+		Next := () => _OnPrefixCharGuarded(Hook, "b")
+		First.Call()
+		Started := A_TickCount
+		while Calls.Length < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(5)
+		AssertExact(Expected, _HWX_Take(Calls), "in the order the user typed")
+	}
+	Body() {
+		After(() => _OnPrefixKeyDownGuarded(Hook, 0x08, 14), "key:8 char:b")
+		After(() => _OnPrefixCharGuarded(Hook, "a"), "char:a char:b")
+	}
+	_HWX_Scene([[_PrefixHookStillCurrent, Slow], [_OnPrefixCharProfiled, (IH, Char) => Calls.Push("char:" . Char)],
+		[_OnPrefixKeyDown, (IH, VK, SC) => Calls.Push("key:" . VK)]], Body)
+}
+Test("watcher: a key waits for the one before it on a busy machine (watcher-lifecycle)", _HWX_NextEventWaits)
 
 _HWX_TimedChar() {
 	Calls := [], Hook := {}

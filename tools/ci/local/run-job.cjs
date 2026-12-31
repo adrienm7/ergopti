@@ -11,7 +11,10 @@
  * FEATURES & RATIONALE:
  * 1. A step this host cannot run is recorded with its reason and the later ones
  *    go on. The job is then "partial", which nothing reports as green.
- * 2. Everything a step prints goes to the job's log, under the step's name.
+ * 2. A red check does not hide the checks after it: GitHub leaves them out, and each
+ *    then waits for its own push. What prepares them still runs, and stops the job when
+ *    it is red itself; nothing is uploaded or published after a red check.
+ * 3. Everything a step prints goes to the job's log, under the step's name.
  * ==============================================================================
  */
 
@@ -51,12 +54,26 @@ function isOpenToAll(device) {
 	);
 }
 
+/** How GitHub begins every token it makes. */
+const GITHUB_TOKEN_SHAPE = /^(?:gh[a-z]|github_pat)_/;
+
 /** What a step needs that this host may lack: its trace in the script, a probe and the reason. */
 const HOST_NEEDS = [
 	{
-		trace: /\/dev\/uinput|modprobe uinput/,
+		trace: /\/dev\/uinput|modprobe uinput|run_uinput_roundtrip\.lua|run_grab_race\.lua/,
 		isHere: () => fs.existsSync('/dev/uinput'),
 		reason: 'the kernel of this host has no uinput module'
+	},
+	{
+		trace: /run_llm_ipv6_endpoints\.py|run_http_literal_url_receipts\.lua/,
+		isHere: () => fs.existsSync('/proc/net/if_inet6'),
+		reason: 'the kernel of this host has no IPv6'
+	},
+	{
+		// A host may hold a word its own proxy replaces: GitHub refuses it from a container.
+		trace: /run_changelog_live\.lua|run_updater_live\.sh|linux_update_proof\.py/,
+		isHere: () => GITHUB_TOKEN_SHAPE.test(process.env.GH_TOKEN ?? ''),
+		reason: 'GitHub answers it only with a token, and GH_TOKEN holds none'
 	},
 	{
 		trace: /guidepup install orca|--reader=orca/,
@@ -70,6 +87,11 @@ const HOST_NEEDS = [
 		reason: 'an AppImage cannot be mounted: /dev/fuse of this host is not open to every user'
 	}
 ];
+
+/** Whether a step only runs one check of the repository: no other step needs what it leaves. */
+function isCheck({ run, id }) {
+	return id === undefined && /^npm run test:[^\n&;|<>]+$/.test(run?.trim() ?? '');
+}
 
 /** The reason a script cannot run on this host, or null. */
 function reasonNotHere(script) {
@@ -142,6 +164,7 @@ function hostedVariables({ workspace, temporary }, { github, runner }, box) {
 		LANG: 'C.UTF-8',
 		LOGNAME: box.user,
 		USER: box.user,
+		...(box.runtime && { XDG_RUNTIME_DIR: box.runtime }),
 		RUNNER_ARCH: runner.arch,
 		RUNNER_OS: runner.os,
 		RUNNER_NAME: runner.name,
@@ -178,6 +201,8 @@ class JobRun {
 		this.task = task;
 		this.folders = foldersOf(folder);
 		this.failed = [];
+		// Whether a step that is no check failed: nothing runs after it unasked.
+		this.isStopped = false;
 		this.notHere = [];
 		const { workspace, temporary } = this.folders;
 		const github = { ...task.contexts.github, workspace, action_path: '' };
@@ -239,7 +264,11 @@ class JobRun {
 		const env = { ...before, ...this.read(step.env ?? {}, scope.contexts) };
 		scope.contexts.env = env;
 		try {
-			if (!holds(step.if, scope.contexts, this.functions)) return null;
+			const functions =
+				step.run !== undefined && !this.isStopped
+					? { ...this.functions, success: () => true }
+					: this.functions;
+			if (!holds(step.if, scope.contexts, functions)) return null;
 			this.say(`\n##[group] ${label}`);
 			return await this.runStep(step, scope, env, record, label);
 		} catch (error) {
@@ -259,6 +288,7 @@ class JobRun {
 		if (status !== 0) this.say(`##[error] ${label}: exit ${status}`);
 		if (record.conclusion !== RESULT.failed) return;
 		this.failed.push(label);
+		this.isStopped ||= !isCheck(step);
 		this.contexts.job.status = RESULT.failed;
 	}
 
@@ -323,6 +353,7 @@ class JobRun {
 			...{ contexts: scope.contexts, folder, shelf, store, owner, workspace, run },
 			home: this.box.home,
 			user: this.box.user,
+			isPartial: this.notHere.length > 0,
 			asRoot: (command) => run(command, workspace, 'root'),
 			say: (line) => this.say(line),
 			onHost: (inJob) => {

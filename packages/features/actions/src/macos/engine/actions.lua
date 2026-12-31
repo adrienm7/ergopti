@@ -1558,6 +1558,15 @@ sg("open_app", function(binding)
 	end
 	return System.open_app(value, current_action_parent())
 end)
+-- « None » or a layout of the « Layout to emulate » menu.
+sg("emulated_layout_choose", function(binding)
+	local id = M.get_action_parameter(binding, "emulated_layout_choose")
+	if not M.validate_action_parameter("emulated_layout_choose", id) then
+		Logger.warn(LOG, "emulated_layout_choose ignored for binding '%s': no valid layout is stored.", tostring(binding))
+		return false
+	end
+	return require("layouts.engine.emulation.switch").run("given", id)
+end)
 -- The user's own command line, file or folder, Apple shortcut and workflow:
 -- each value is decoded by common/user_action_parameter and never logged.
 local USER_ACTIONS = {
@@ -2571,6 +2580,7 @@ function M.parameter_prompt(action)
 	if spec == "app" then return i18n.get("dialog.gestures.param_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_program") end
 	if spec == "menu_item" then return i18n.get("dialog.gestures.param_menu_item") end
+	if spec == "layout_choice" then return i18n.get("dialog.gestures.param_emulated_layout") end
 	if UserActionParameter.KINDS[spec] then return i18n.get(UserActionParameter.PROMPT_KEYS[spec]) end
 	if spec == "text" then
 		return fill_placeholder(i18n.get("dialog.gestures.param_text"),
@@ -2620,6 +2630,7 @@ function M.parameter_error(action)
 	if spec == "app" then return i18n.get("dialog.gestures.param_err_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_err_program") end
 	if spec == "menu_item" then return i18n.get("dialog.gestures.param_err_menu_item") end
+	if spec == "layout_choice" then return i18n.get("dialog.gestures.param_err_emulated_layout") end
 	if spec == "command" then
 		return fill_placeholder(i18n.get(UserActionParameter.ERROR_KEYS.command),
 			tostring(UserActionParameter.MAX_COMMAND_BYTES))

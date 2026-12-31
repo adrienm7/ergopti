@@ -56,6 +56,13 @@ const FEATURE_GENERATORS = [
 		// documentation written above.
 		script: 'codegen/site/codegen-user-feature-lists.cjs',
 		outputs: ['{ergoptia}/README.md', '{docs}/gallery.md']
+	},
+	{
+		script: 'codegen/backup/codegen-backup-file.cjs',
+		outputs: [
+			'{backup.package}/_generated/backup_data.lua',
+			'{ergoptia.windows}/_generated/backup_file.ahk'
+		]
 	}
 ];
 

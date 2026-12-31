@@ -177,4 +177,39 @@ public class ShortcutsTest extends Options {
 		Assert.assertFalse(Known.takes(setting, "nothing"));
 		Assert.assertFalse(Known.takes(Shortcuts.KEY + "ctrl:Nowhere", "copy"));
 	}
+
+	/** The settings of a shortcut the page can show, and no others: a file brought from elsewhere may hold anything. */
+	@Test
+	public void whichSettingsAreShortcuts() {
+		for (String s : new String[] {
+			Shortcuts.setting("ctrl", "KeyD"),
+			Shortcuts.setting("alt", "enter"),
+			Shortcuts.setting("ctrl+shift", ""),
+		})
+			Assert.assertTrue(s, Shortcuts.isKey(s));
+		for (String s : new String[] {
+			"ctrl:KeyD",
+			Shortcuts.KEY + "ctrl",
+			Shortcuts.setting("ctrl", ""),
+			Shortcuts.setting("shift", "KeyD"),
+			Shortcuts.setting("ctrl", "Nowhere"),
+		})
+			Assert.assertFalse(s, Shortcuts.isKey(s));
+	}
+
+	/** Escape, two modifiers and a shortcut that does nothing begin none of those struck in a row. */
+	@Test
+	public void whatBeginsNoOther() {
+		with(
+			Shortcuts.setting("ctrl", "KeyD"),
+			"copy",
+			Shortcuts.setting("ctrl", "KeyF"),
+			Gestes.NONE,
+			Shortcuts.setting("alt", "escape"),
+			"copy",
+			Shortcuts.setting("ctrl+shift", ""),
+			"copy"
+		);
+		Assert.assertEquals("[primary_d]", Shortcuts.steps(k).toString());
+	}
 }

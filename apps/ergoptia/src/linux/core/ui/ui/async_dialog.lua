@@ -57,13 +57,30 @@ function M.confirm(title, text, ok, cancel, on_answer)
 		"--cancel-label=" .. cancel }, on_answer)
 end
 
+--- Asks which of two things to do, or neither. Enter answers the first, Escape neither.
+--- @param title string
+--- @param text string Plain text.
+--- @param choices table Two different labels, the default first.
+--- @param cancel string
+--- @param on_answer function Receives 1, 2 or nil.
+function M.choose_among(title, text, choices, cancel, on_answer)
+	assert(#choices == 2 and choices[1] ~= choices[2], "a question offers two different choices")
+	open(title, { "--question", "--no-markup", "--text=" .. text, "--ok-label=" .. choices[1],
+		"--extra-button=" .. choices[2], "--cancel-label=" .. cancel }, function(accepted, stdout)
+			-- The extra button answers like a canceled question, with its label
+			local extra = not accepted and tostring(stdout):gsub("\n$", "") == choices[2]
+			on_answer(accepted and 1 or extra and 2 or nil)
+		end)
+end
+
 --- Shows a message.
 --- @param kind string "info", "warning" or "error"
 --- @param title string
 --- @param text string Plain text.
-function M.message(kind, title, text)
+--- @param on_closed function|nil Called once it is closed, or could not open.
+function M.message(kind, title, text, on_closed)
 	assert(kind == "info" or kind == "warning" or kind == "error", "unknown message kind")
-	open(title, { "--" .. kind, "--no-markup", "--text=" .. text }, function() end)
+	open(title, { "--" .. kind, "--no-markup", "--text=" .. text }, on_closed or function() end)
 end
 
 --- Asks a question whose text no argument may hold.

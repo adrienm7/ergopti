@@ -103,15 +103,10 @@ TrayMenuSetMenu(Items) {
 
 ; Sets the tooltip shown when the user hovers over the tray icon.
 ; @param Text {String} Tooltip text (Windows clips at ~127 characters).
-; @returns {Boolean} Whether the native tooltip assignment succeeded.
+; @returns {Boolean} Always true: AutoHotkey takes any value as the text of its icon.
 TrayMenuSetTooltip(Text) {
-	try {
-		A_IconTip := Text
-		return true
-	} catch as Err {
-		try LoggerWarn("TrayMenu", "TrayMenuSetTooltip failed: {1}.", Err.Message)
-		return false
-	}
+	A_IconTip := Text
+	return true
 }
 
 ; Returns the exact tooltip currently owned by the native tray icon.

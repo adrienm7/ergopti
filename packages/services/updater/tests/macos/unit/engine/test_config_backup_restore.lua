@@ -39,6 +39,15 @@ local function manifests(world)
 	return found
 end
 
+local function tells_once(Backup)
+	local told = {}
+	package.loaded["core.ui.engine.notifications"] = { notify = function(title, body, kind) told[#told + 1] = { title, body or "-", kind }; return true end }
+	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "<" .. key .. ">" end }
+	Backup.tell_undone()
+	Backup.tell_undone()
+	helpers.assert_eq(told, { { "<dialog.backup.restore_undone>", "-", "warning" } })
+end
+
 helpers.describe("macOS configuration backup and restore (mac-backup-restore)", function()
 	helpers.it("saves every file and the API entries, and puts them all back", function()
 		backed_up_then_changed(function(owner, record, world)
@@ -106,17 +115,47 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 		{ "hs.settings refuses the API entries", "settings_set", "llm_api_state_v1" },
 	}
 	for _, case in ipairs(halfway) do
-		helpers.it("reports a half restore and keeps the replaced bytes when " .. case[1], function()
+		helpers.it("undoes a restore it cannot finish and keeps the replaced bytes when " .. case[1], function()
 			backed_up_then_changed(function(owner, record, world)
 				world.fail[case[2]] = function(path) if path == case[3] then return "refused" end end
 				local restored, reason, pre = owner.restore(record.id)
 				helpers.assert_eq({ restored, reason }, { false, "write" })
+				helpers.assert_eq({ world.files[CONFIG], world.files[HOTSTRINGS], world.store.llm_api_state_v1.active_id },
+					{ "second", "new words", "b" }, "nothing is half restored")
 				helpers.assert_eq(world.files[pre.path .. "/config/config.toml"], "second")
 				helpers.assert_eq(world.files[pre.path .. "/config/hotstrings/personal.toml"], "new words")
 				helpers.assert_true(world.files[pre.path .. "/api_entries/api_entries.json"] ~= nil)
 			end)
 		end)
 	end
+
+	helpers.it("undoes at the start a restore the power cut (config-cut)", function()
+		World.with({ files = { [CONFIG] = "first" }, store = { llm_api_state_v1 = { version = 1, active_id = "a" } } }, function(Backup, world)
+			local owner = assert(Backup.owner())
+			local record = assert(owner.create("pre_install", {}))
+			world.files[CONFIG], world.store.llm_api_state_v1 = "second", nil
+			world.fail.remove = function() error("power cut", 0) end
+			helpers.assert_eq(pcall(owner.restore, record.id), false)
+			world.fail.remove = nil
+			helpers.assert_eq(world.files[CONFIG], "first")
+			Backup.recover()
+			helpers.assert_eq({ world.files[CONFIG], world.store.llm_api_state_v1 }, { "second" })
+			world.files[CONFIG] = "third"
+			Backup.recover()
+			helpers.assert_eq(world.files[CONFIG], "third")
+			tells_once(Backup)
+		end)
+	end)
+
+	helpers.it("finds nothing to undo on a new Mac, and logs nothing (config-cut-new-mac)", function()
+		World.with({ files = {}, store = {} }, function(Backup, world)
+			for _, folder in ipairs({ false, "/cfg" }) do
+				if folder then world.mkdir(folder) end
+				Backup.recover()
+				helpers.assert_eq(world.lines, {}, "no folder of backups is no error")
+			end
+		end)
+	end)
 
 	helpers.it("leaves a file that turned unreadable after it was saved", function()
 		backed_up_then_changed(function(owner, record, world)
@@ -128,6 +167,19 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 			local restored, reason = owner.restore(record.id)
 			helpers.assert_eq({ restored, reason }, { false, "write" })
 			helpers.assert_eq(world.files[CONFIG], "second")
+		end)
+	end)
+end)
+
+helpers.describe("macOS configuration code (config-code-here)", function()
+	helpers.it("knows what a Mac runs (config-code-here)", function()
+		World.with({ files = {}, store = {} }, function(Backup, world)
+			local owner = assert(Backup.owner())
+			world.mkdir("/work")
+			world.files["/work/a.ahk"] = "Windows alone runs it"
+			helpers.assert_eq(owner.holds_code("/work"), { code = false, elsewhere = { "windows" }, launchers = 0 })
+			world.files["/work/a.lua"] = "a Mac runs it (config-code-here)"
+			helpers.assert_eq(owner.holds_code("/work"), { code = true, elsewhere = { "windows" }, launchers = 0 })
 		end)
 	end)
 end)

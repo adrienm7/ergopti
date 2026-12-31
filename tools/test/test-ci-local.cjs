@@ -23,6 +23,7 @@ const { evaluate, holds, interpolate } = require('../ci/local/expressions.cjs');
 const { STATE, rowsOf, walkPipeline, wantedJobs } = require('../ci/local/pipeline.cjs');
 const { assignmentsOf, runJob } = require('../ci/local/run-job.cjs');
 const { EXIT, summarize } = require('../ci/local/run.cjs');
+const { isWineSuiteWanted } = require('../ci/local/wine-suite.cjs');
 const { hostCases } = require('./lib/ci-local-host-cases.cjs');
 const { RUNNER_IMAGE } = require('./lib/common-job-tools.cjs');
 
@@ -254,6 +255,8 @@ async function graph() {
 	const only = await walked([], [], /^lane/);
 	assert.deepEqual(only.started, ['plan', 'lane/row/1', 'lane/row/2']);
 	await assert.rejects(walked([], [], /^nothing$/), /No job of the workflows matches/);
+	const read = (file) => FILES[file];
+	assert.equal(wantedJobs(read, 'entry.yml', /^beside$/, ['beside']).size, 0);
 }
 
 /** A folder that stands for a container: the steps run on this host. */
@@ -349,6 +352,29 @@ async function redSteps(run) {
 	assert.match(red.text, /^always$/m);
 }
 
+/** Every check of a job says what it finds, what prepares them runs, and no action follows a red one. */
+async function redChecks(run) {
+	const scripts = { 'test:bad': 'exit 1', 'test:good': 'echo checked' };
+	const steps = [
+		{ run: `echo '${JSON.stringify({ scripts })}' > package.json` },
+		{ name: 'Bad', run: 'npm run test:bad' },
+		{ name: 'Good', run: 'npm run test:good -- --shots="$RUNNER_TEMP"' },
+		{ run: 'echo prepared' },
+		{ uses: 'some/unknown@v1' }
+	];
+	const red = await run('checks', { steps: [...steps, { name: 'Last', run: 'npm run test:bad' }] });
+	assert.deepEqual(red.failed, ['Bad', 'Last']);
+	assert.equal(red.result, 'failure');
+	assert.match(red.text, /^checked /m);
+	assert.match(red.text, /^prepared$/m);
+
+	const stopped = await run('stopped', {
+		steps: [steps[0], { run: 'exit 1', name: 'Build' }, steps[2]]
+	});
+	assert.deepEqual(stopped.failed, ['Build']);
+	assert.doesNotMatch(stopped.text, /^checked /m);
+}
+
 /** A step this host cannot run is told, and never green. */
 async function stepsNotHere(run) {
 	if (!fs.existsSync('/dev/uinput')) {
@@ -358,6 +384,37 @@ async function stepsNotHere(run) {
 			partial.notHere.map(({ step }) => step),
 			['Load']
 		);
+	}
+
+	const needing = (name, script) => run(name, { steps: [{ name, run: `echo ${script}` }] });
+	for (const [script, need] of [
+		['run_uinput_roundtrip.lua', '/dev/uinput'],
+		['run_grab_race.lua', '/dev/uinput'],
+		['run_llm_ipv6_endpoints.py', '/proc/net/if_inet6'],
+		['run_http_literal_url_receipts.lua', '/proc/net/if_inet6']
+	])
+		assert.equal(
+			(await needing(script, script)).notHere.length,
+			fs.existsSync(need) ? 0 : 1,
+			script
+		);
+
+	const { GH_TOKEN } = process.env;
+	try {
+		process.env.GH_TOKEN = 'replaced-by-a-proxy';
+		const upload = {
+			uses: 'actions/upload-artifact@v4',
+			with: { path: 'absent', 'if-no-files-found': 'error' }
+		};
+		const left = await run('refused', { steps: [{ run: 'echo run_updater_live.sh' }, upload] });
+		assert.deepEqual([left.notHere.length, left.failed], [1, []]);
+		assert.equal((await run('unmade', { steps: [upload] })).failed.length, 1);
+		assert.equal((await needing('proof', 'linux_update_proof.py')).notHere.length, 1);
+		process.env.GH_TOKEN = 'gho_planted';
+		assert.equal((await needing('answered', 'run_changelog_live.lua')).notHere.length, 0);
+	} finally {
+		if (GH_TOKEN === undefined) delete process.env.GH_TOKEN;
+		else process.env.GH_TOKEN = GH_TOKEN;
 	}
 
 	// A container inherits the mode of the device: its user mounts nothing it may not open.
@@ -370,6 +427,20 @@ async function stepsNotHere(run) {
 		appimage.notHere.map(({ step }) => step),
 		isFuseOpen ? [] : ['Smoke']
 	);
+}
+
+/** The Windows tests run under Wine when the CI would start their rows, or when asked for. */
+function wineSuiteBesideItsRows() {
+	const row = (state) => [{ id: 'windows/test-ahk/3', state }];
+	assert.ok(isWineSuiteWanted(null, row(STATE.notHere)));
+	assert.ok(!isWineSuiteWanted(null, row(STATE.skipped)), 'the CI leaves the rows out');
+	assert.ok(!isWineSuiteWanted(null, [{ id: 'windows/package', state: STATE.notHere }]));
+	assert.ok(isWineSuiteWanted(/^windows\/wine/, []));
+	assert.ok(!isWineSuiteWanted(/^linux/, row(STATE.notHere)));
+	// Its rows are the ones of the real workflows.
+	const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
+	const entry = repoPaths.rel('github.workflows', 'ci.yml');
+	assert.ok(wantedJobs(read, entry, /^windows\/test-ahk$/).has('windows/test-ahk'));
 }
 
 /** Only a run where every job ran green ends green. */
@@ -405,6 +476,7 @@ async function main() {
 	assert.deepEqual(assignmentsOf('a=b=c\nd<<E\n1\n2\nE\n'), { a: 'b=c', d: '1\n2' });
 	assert.throws(() => assignmentsOf('no value'), /Invalid format/);
 	verdict();
+	wineSuiteBesideItsRows();
 	if (process.platform === 'win32') return;
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-'));
 	try {
@@ -412,6 +484,7 @@ async function main() {
 		const run = jobRunner(work);
 		await greenSteps(run);
 		await redSteps(run);
+		await redChecks(run);
 		await stepsNotHere(run);
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });

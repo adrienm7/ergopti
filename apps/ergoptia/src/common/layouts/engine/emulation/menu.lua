@@ -118,6 +118,11 @@ local function all_choices(opts)
 	return choices, current, shown, fallback
 end
 
+--- Every layout of the menu and its picker, in their order.
+--- @param opts table { t, settings, snapshot, fold } as all_choices takes them.
+--- @return table choices Array of { value, label, download_first }, « None » first.
+function M.catalogue(opts) return (all_choices(opts)) end
+
 --- The « Layout to emulate » submenu: one radio group of « None » and the
 --- quick choices (the layout in force and the ones chosen last,
 --- layouts/engine/emulation/recents.lua), then « Others… », which opens the

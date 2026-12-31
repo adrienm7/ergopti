@@ -107,14 +107,18 @@ public class ShortcutEdgesTest extends Options {
 		key(up, KeyEvent.KEYCODE_SHIFT_LEFT, 42, CTRL, 240);
 		key(up, KeyEvent.KEYCODE_CTRL_LEFT, 29, 0, 250);
 		eq("");
-		// One that fell before the keyboard came is released: it is none of the two, and takes nothing from them.
+		// One that fell before the keyboard came is released: nobody saw it fall, and the two stay a pair.
 		key(down, KeyEvent.KEYCODE_CTRL_LEFT, 29, CTRL, 300);
 		key(down, KeyEvent.KEYCODE_SHIFT_LEFT, 42, CTRL | SHIFT, 310);
 		key(up, KeyEvent.KEYCODE_ALT_LEFT, 56, CTRL | SHIFT, 320);
 		key(up, KeyEvent.KEYCODE_SHIFT_LEFT, 42, CTRL, 330);
-		eq("");
 		key(up, KeyEvent.KEYCODE_CTRL_LEFT, 29, 0, 340);
 		eq("left_ctrl+left_shift");
+		key(down, KeyEvent.KEYCODE_CTRL_LEFT, 29, CTRL, 400);
+		key(down, KeyEvent.KEYCODE_SHIFT_LEFT, 42, CTRL | SHIFT, 410);
+		key(up, KeyEvent.KEYCODE_SHIFT_LEFT, 42, CTRL, 420);
+		key(up, KeyEvent.KEYCODE_CTRL_LEFT, 29, 0, 430);
+		eq("left_ctrl+left_shiftleft_ctrl+left_shift");
 	}
 
 	/** What a key of a physical keyboard does is said in one line, the application or the text it was given included. */

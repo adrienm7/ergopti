@@ -95,6 +95,7 @@ final class RepoPaths {
 	static final String DICTIONARY_PACKAGE = "packages/features/dictionary";
 	static final String APPS_PACKAGE = "packages/features/apps";
 	static final String CLIPBOARD_PACKAGE = "packages/services/clipboard";
+	static final String BACKUP_PACKAGE = "packages/services/backup";
 	static final String WORKFLOWS = "packages/features/workflows";
 	static final String ACTIONS = "packages/features/actions";
 	static final String GESTURES = "packages/features/gestures";

@@ -81,7 +81,7 @@ _UVR_Asked(Plan) {
 }
 
 global UVR_DONE := _UVR_Said("restoring") . "`n" . _UVR_Said("restored", ',"backup_path":"C:\\pre"')
-global UVR_KEPT := "[ERROR] [Changelog] The restored configuration remains protected until Reload or Exit succeeds ("
+global UVR_KEPT := "[ERROR] [ConfigBackup] The restored configuration remains protected until Reload or Exit succeeds ("
 
 
 
@@ -116,12 +116,12 @@ _UVR_Refusals(Plan, Page) {
 	AssertEqual(_UVR_Failed("unexpected"), _UVI_Said(Page))
 	Plan.Busy := false, Bundle := Plan.Bundle, Plan.Bundle := 0
 	Log := UpdaterLog_Of(() => AssertEqual(false, _CLW_RestoreBackup("pre-1")))
-	AssertEqual("[ERROR] [Changelog] Configuration restore refused because another configuration transaction owns admission.`n", Log)
+	AssertEqual("[ERROR] [ConfigBackup] Configuration restore refused because another configuration transaction owns admission.`n", Log)
 	AssertEqual("acquire", _UVR_Asked(Plan))
 	AssertEqual(_UVR_Failed("unexpected"), _UVI_Said(Page))
 	Plan.Bundle := Bundle, Plan.Settled := false
 	Log := UpdaterLog_Of(() => AssertEqual(false, _CLW_RestoreBackup("pre-1")))
-	AssertEqual("[ERROR] [Changelog] Configuration restore refused because an earlier accepted full save remains non-durable.`n", Log)
+	AssertEqual("[ERROR] [ConfigBackup] Configuration restore refused because an earlier accepted full save remains non-durable.`n", Log)
 	AssertEqual("acquire settle release", _UVR_Asked(Plan), "the files are given back untouched")
 	AssertEqual(_UVR_Failed("unexpected"), _UVI_Said(Page))
 }
@@ -137,13 +137,13 @@ _UVR_FailedRestores(Plan, Page) {
 	}
 	Plan.Restore := _UVR_Result.Bind("write", Map("path", "C:\pre"))
 	Log := UpdaterLog_Of(() => AssertEqual(false, _CLW_RestoreBackup("pre-1")))
-	AssertContains(Log, UVR_KEPT . "A configuration restore write did not complete.)")
+	AssertContains(Log, UVR_KEPT . "write-incomplete)")
 	AssertEqual("acquire settle restore owns retain notify", _UVR_Asked(Plan), "a file may be written: the app keeps from saving over it")
 	AssertEqual(_UVR_Said("restoring") . "`n" . _UVR_Failed("unexpected", "C:\pre") . "`n" . _UVR_Failed("unexpected", "C:\pre"),
 		_UVI_Said(Page))
 	Plan.Restore := _UVW_Refuse
 	Log := UpdaterLog_Of(() => AssertEqual(false, _CLW_RestoreBackup("pre-1")))
-	AssertContains(Log, "[ERROR] [Changelog] Configuration restore raised: The browser refused.")
+	AssertContains(Log, "[ERROR] [ConfigBackup] Configuration restore raised: The browser refused.")
 	AssertEqual("acquire settle restore owns retain notify", _UVR_Asked(Plan))
 	AssertEqual(_UVR_Said("restoring") . "`n" . _UVR_Failed("unexpected") . "`n" . _UVR_Failed("unexpected"), _UVI_Said(Page))
 }
@@ -162,8 +162,8 @@ _UVR_Test("a restore that fails says why and protects what it wrote", _UVR_Faile
 
 _UVR_TimerRefused(Plan, Page) {
 	global UVR_KEPT, UVR_DONE
-	for Armed, Reason in Map(0, "The restore reload timer did not acknowledge admission.", 2, "The restore reload timer did not acknowledge admission.",
-		_UVW_Refuse, "The restore reload timer failed: The browser refused") {
+	for Armed, Reason in Map(0, "reload-timer-not-taken", 2, "reload-timer-not-taken",
+		_UVW_Refuse, "timer-raised: The browser refused") {
 		Plan.Armed := Armed
 		Log := UpdaterLog_Of(() => AssertEqual(false, _CLW_RestoreBackup("pre-1")))
 		AssertEqual(UVR_KEPT . Reason . ").`n", RegExReplace(Log, "\[DEBUG\][^\n]*\n"))
@@ -183,7 +183,7 @@ _UVR_ImmediateTimer(Plan, Page) {
 	AssertEqual(true, _CLW_RestoreBackup("pre-1"), "whatever the timer says")
 	Plan.Armed := () => (Plan.Timer.Call(), _UVW_Refuse())
 	Log := UpdaterLog_Of(() => AssertEqual(true, _CLW_RestoreBackup("pre-1")))
-	AssertContains(Log, "[WARNING] [Changelog] The restore timer raised after its exact reload handoff: The browser refused.")
+	AssertContains(Log, "[WARNING] [ConfigBackup] The restore timer raised after its exact reload handoff: The browser refused.")
 	_UVR_Asked(Plan)
 	Plan.Reload := 0
 	Plan.Armed := () => (Plan.Timer.Call(), 1)
@@ -194,9 +194,9 @@ _UVR_Test("a restart that begins at once counts", _UVR_ImmediateTimer)
 
 _UVR_ReloadRefused(Plan, Page) {
 	global UVR_KEPT
-	for Reload, Reason in Map(0, "The restored configuration reload was refused before handoff.",
-		2, "The restored configuration reload was refused before handoff.",
-		_UVW_Refuse, "The restored configuration reload raised: The browser refused") {
+	for Reload, Reason in Map(0, "reload-refused",
+		2, "reload-refused",
+		_UVW_Refuse, "reload-raised: The browser refused") {
 		Plan.Reload := Reload
 		AssertEqual(true, _CLW_RestoreBackup("pre-1"))
 		_UVI_Said(Page), _UVR_Asked(Plan)
@@ -226,7 +226,7 @@ _UVR_LostFiles(Plan, Page) {
 	_UVI_Said(Page), _UVR_Asked(Plan)
 	Plan.Owns := false
 	Log := UpdaterLog_Of(() => AssertEqual(false, Plan.Timer.Call()))
-	AssertEqual("[WARNING] [Changelog] A queued restore reload no longer owns its exact terminal bundle.`n", Log)
+	AssertEqual("[WARNING] [ConfigBackup] A queued restore reload no longer owns its exact terminal bundle.`n", Log)
 	AssertEqual("owns", _UVR_Asked(Plan), "a restart whose files went to another task is dropped")
 	AssertEqual(false, Plan.Timer.Call())
 	AssertEqual("", _UVR_Asked(Plan))
@@ -236,7 +236,7 @@ _UVR_LostFiles(Plan, Page) {
 	_UVI_Said(Page), _UVR_Asked(Plan)
 	Plan.Owns := false
 	Log := UpdaterLog_Of(() => AssertEqual(false, Plan.Refuse.Call("late")))
-	AssertEqual("[DEBUG] [Changelog] A stale restore refusal cannot retain another configuration transition.`n", Log)
+	AssertEqual("[DEBUG] [ConfigBackup] A stale restore refusal cannot retain another configuration transition.`n", Log)
 	AssertEqual("owns", _UVR_Asked(Plan), "and its refusal protects nothing of theirs")
 	AssertEqual("", _UVI_Said(Page))
 	Plan.Owns := true, Plan.Retained := false

@@ -1,7 +1,7 @@
 --- metrics/engine/transfer/host.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Host (Linux)
+--- MODULE: Statistics Vault and Backup Host (Linux)
 --- DESCRIPTION:
 --- Supplies the Linux ports of the shared transfer service
 --- (common/metrics/engine/transfer/transfer_service.lua): trusted programs,
@@ -34,6 +34,9 @@ local STATE_FILE = require("metrics.engine.privacy.vault_data").backup.state_fil
 -- Longest a step may take: a year of statistics on a slow disk or share.
 local STEP_TIMEOUT_MS = 6 * 60 * 60 * 1000
 
+-- What starts the daemon again, given by ergopti_hotstrings.lua. (reason) -> boolean
+local _restart = nil
+
 -- What the metrics engine answers for, attached by keystats.lua: it requires
 -- this module for the daily copy, so this module never requires it back.
 local _engine = nil
@@ -48,6 +51,11 @@ local function work_folder()
 	local made = Shell.exec_checked(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(Paths.cache()) .. " && "
 		.. SystemCommands.path("mkdir") .. " -m 700 " .. Shell.quote(path))
 	return made == true and path or nil
+end
+
+--- A folder inside one work_folder made.
+local function make_folder(path)
+	return Shell.exec_checked(SystemCommands.path("mkdir") .. " -m 700 " .. Shell.quote(path)) == true
 end
 
 --- Removes a folder work_folder made, and no other.
@@ -65,12 +73,12 @@ local function run(script, args, on_done)
 	local handle, refusal = Shell.run_async(SystemCommands.path("sh"), argv, { timeout_ms = STEP_TIMEOUT_MS }, function(result)
 		-- The program's own words name the cause; the scripts print no secret
 		if result.ok ~= true then
-			Logger.error(LOG, "A statistics copy step failed (%s): %s", tostring(result.error), tostring(result.stderr))
+			Logger.error(LOG, "A backup step failed (%s): %s", tostring(result.error), tostring(result.stderr))
 		end
 		on_done(result.ok == true, result.stdout)
 	end)
 	if handle then return end
-	Logger.error(LOG, "A statistics copy step could not start: %s.", tostring(refusal))
+	Logger.error(LOG, "A backup step could not start: %s.", tostring(refusal))
 	on_done(false, "")
 end
 
@@ -82,15 +90,25 @@ end
 
 --- The metrics engine's answers. A command only reaches them with an open
 --- keyring, which the engine opened after attaching.
-local function engine() return assert(_engine, "the metrics engine attached nothing to the statistics transfer") end
+local function engine() return assert(_engine, "the metrics engine attached nothing to the backup") end
 
---- The dialogs of the vault commands.
+--- The settings, as the updater backs them up.
+local function settings()
+	return assert(require("updater.engine.config_backup").owner(), "the configuration backup is unavailable")
+end
+
+--- Tells without waiting for anyone.
+local function notify(title, body, level)
+	require("platform.system.notifier").send(body, { title = title, level = level })
+end
+
+--- The dialogs of the vault and backup commands.
 --- @param changed function The menu must be read again.
 local function dialogs(changed)
 	local Dialog = require("core.ui.ui.async_dialog")
 	local TextPrompt = require("core.ui.ui.text_prompt")
 	local text = require("core.i18n.engine.i18n").get
-	local Transfer = require("metrics.engine.transfer.transfer_file")
+	local BackupFile = require("settings.engine.backup.backup_file")
 	-- The dialog is a child: it opens beside the daemon and nothing waits for it
 	local function warn(title, body) Dialog.message("warning", title, body) end
 	local function home(name) return Paths.home():gsub("/+$", "") .. "/" .. name end
@@ -98,8 +116,7 @@ local function dialogs(changed)
 		text = text,
 		provision = function(on_done, asked) require("metrics.engine.privacy.vault").provision(on_done, asked) end,
 		remind = function()
-			require("platform.system.notifier").send(text("dialog.metrics.vault_reminder"),
-				{ title = text("dialog.metrics.vault_title"), level = "warning" })
+			notify(text("dialog.metrics.vault_title"), text("dialog.metrics.vault_reminder"), "warning")
 		end,
 		opened = function() engine().vault_opened() end,
 		confirm = function(title, body, on_answer)
@@ -117,14 +134,24 @@ local function dialogs(changed)
 			end
 		end,
 		ask = function(title, question, on_answer) TextPrompt.ask_async(title, question, "", false, nil, on_answer) end,
+		ask_secret = function(title, question, on_answer) TextPrompt.ask_async(title, question, "", true, nil, on_answer) end,
+		choose = Dialog.confirm,
+		choose_among = Dialog.choose_among,
 		inform = function(title, body) Dialog.message("info", title, body) end,
+		busy = function(title, body) notify(title, body, "info") end,
+		-- The daemon starts again once the message is closed: a restart could take it away
+		restart = function(title, body, on_refused)
+			Dialog.message("info", title, body, function()
+				if not _restart or _restart("config_restore") ~= true then on_refused() end
+			end)
+		end,
 		refuse = warn,
 		warn = warn,
 		choose_save = function(title, name, on_answer)
 			Dialog.choose_path(title, { save = true, start = home(name) }, on_answer)
 		end,
 		choose_open = function(title, on_answer)
-			Dialog.choose_path(title, { filter = "*." .. Transfer.EXTENSION, start = home("") }, on_answer)
+			Dialog.choose_path(title, { filter = "*." .. BackupFile.EXTENSION, start = home("") }, on_answer)
 		end,
 		choose_folder = function(title, on_answer)
 			Dialog.choose_path(title, { folder = true, start = home("") }, on_answer)
@@ -139,13 +166,20 @@ local function keyring() return require("metrics.engine.privacy.vault").keyring(
 local function build(changed)
 	local ledger_ports = require("metrics.engine.ledger").native_ports()
 	return {
-		tool = tool, run = run, work_folder = work_folder, remove_work = remove_work,
+		tool = tool, run = run, work_folder = work_folder, remove_work = remove_work, make_folder = make_folder,
 		write = function(path, text) return PrivateFile.replace(path, text) == true end,
 		metrics_dir = function() return Paths.config("metrics") end,
 		json = require("core.text.engine.json"),
 		log = function(message) Logger.warn(LOG, "%s", message) end,
 		dialogs = dialogs(changed),
-		config_dir = Paths.config,
+		app_name = require("core.text._generated.identifiers").app.name,
+		app_version = function() return require("updater.engine.manager").current_version() end,
+		system = "linux",
+		old_openssl = false,
+		cipher = function() return require("metrics.engine.privacy.vault").cipher() end,
+		copy_out = function(folder) return settings().copy_out(folder) end,
+		holds_code = function(folder) return settings().holds_code(folder) end,
+		bring_in = function(folder, with_code) return settings().bring_in(folder, with_code) end,
 		list = function(folder)
 			local names, entries = {}, ledger_ports.list(folder)
 			for _, entry in ipairs(entries or {}) do names[#names + 1] = entry.name end
@@ -160,6 +194,7 @@ local function build(changed)
 		write_mark = function(id) return require("metrics.engine.privacy.vault").write_mark(id) end,
 		now_ms = require("core.logger.engine.monotonic").now_ms,
 		clock = os.time,
+		now = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
 		is_sealed = function() return engine().is_vault_sealed() end,
 		is_sealing = function() return require("metrics.engine.privacy.text_cipher").is_sealing() end,
 		date = function() return os.date("%Y-%m-%d") end,
@@ -173,5 +208,9 @@ local M = Service.owner(build, keyring)
 --- @param engine_ports table { vault_opened = function(), is_vault_sealed = function() -> boolean,
 ---   is_enabled = function() -> boolean }
 function M.attach(engine_ports) _engine = engine_ports end
+
+--- Names what starts the daemon again after a restore.
+--- @param restart function (reason) -> boolean: false when it cannot now.
+function M.set_restart(restart) _restart = restart end
 
 return M

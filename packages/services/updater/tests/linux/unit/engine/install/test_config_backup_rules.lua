@@ -14,16 +14,33 @@ local World = require("tests.support.updater.backup_world")
 local Json = require("core.text.engine.json")
 
 local function refused(change, reason)
-	helpers.assert_eq({ Core.rules(World.defaults(change)) }, { nil, reason }, reason)
+	helpers.assert_eq({ Core.rules(World.defaults(change), "linux") }, { nil, reason }, reason)
 end
 
 helpers.describe("configuration backup rules", function()
 	helpers.it("(backup-rules) reads the block into rules", function()
-		local rules = assert(Core.rules(World.defaults()))
-		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json",
+		local rules = assert(Core.rules(World.defaults(), "linux"))
+		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json", unfinished = "cut.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
-			extensions = { ".toml", ".json" }, excluded = { backups = true, metrics = true } })
+			extensions = { ".toml", ".json", ".lua" }, excluded = { backups = true, metrics = true }, device_files = {},
+			personal_code = { system = "linux", extensions = { linux = { ".lua" } }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
+	end)
+
+	helpers.it("(backup-rules) leaves out the files of this computer that sit among the settings", function()
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
+		local rules = assert(Core.rules(Json.decode(handle:read("*a")), "linux"))
+		handle:close()
+		-- The keys of the AI providers, and the store of what this computer alone chose
+		for _, path in ipairs({ require("ai.engine.settings.api_entries").path(), require("core.fs.adapters.storage").path() }) do
+			helpers.assert_true(rules.device_files[path:match("[^/]+$")] == true, path)
+		end
+	end)
+
+	helpers.it("(backup-rules) names the files another computer cannot read", function()
+		local rules = assert(Core.rules(World.defaults(function(b) b.device_files = { "keys.json" } end), "linux"))
+		helpers.assert_eq(rules.device_files, { ["keys.json"] = true })
+		refused(function(b) b.device_files = { "a/keys.json" } end, "config_backup has an invalid device file")
 	end)
 
 	helpers.it("(backup-rules) refuses names that are not one folder entry", function()
@@ -31,6 +48,7 @@ helpers.describe("configuration backup rules", function()
 		for _, bad in ipairs({ "", ".", "..", "a/b", "a\\b", 7 }) do
 			refused(function(b) b.folder = bad end, names)
 			refused(function(b) b.manifest = bad end, names)
+			refused(function(b) b.unfinished = bad end, "config_backup does not name the file of an unfinished restore")
 		end
 		local kinds = "config_backup needs two distinct kind prefixes"
 		refused(function(b) b.kinds = "x" end, kinds)
@@ -62,6 +80,34 @@ helpers.describe("configuration backup rules", function()
 		for _, path in ipairs({ "", "/a", "a\\b", "a\0b", "a//b", "a/", "./a", "a/.", "..", "a/../b", 7 }) do
 			helpers.assert_eq(Core._contained(path), false, tostring(path))
 		end
+	end)
+end)
+
+helpers.describe("configuration backup rules: personal code", function()
+	helpers.it("(backup-rules) refuses a block that does not say what personal code is", function()
+		local unsaid = "config_backup does not say what personal code is"
+		refused(function(b) b.personal_code = nil end, unsaid)
+		refused(function(b) b.personal_code.extensions = nil end, unsaid)
+		refused(function(b) b.personal_code.extensions = {} end, unsaid)
+		refused(function(b) b.personal_code.extensions.linux = {} end, unsaid)
+		helpers.assert_eq({ Core.rules(World.defaults()) }, { nil, unsaid }, "a computer without a name")
+		refused(function(b) b.personal_code.switches = nil end, unsaid)
+		refused(function(b) b.personal_code.files = nil end, unsaid)
+		refused(function(b) b.personal_code.files = { "a/w.json" } end, "config_backup copies no such file of personal code")
+		refused(function(b) b.personal_code.files = { "w.txt" } end, "config_backup copies no such file of personal code")
+		refused(function(b) b.personal_code.settings_file = "a/b.toml" end, unsaid)
+		refused(function(b) b.personal_code.extensions.windows = { ".sh" } end, "config_backup copies no file of a code extension")
+	end)
+
+	helpers.it("(backup-rules) names the switch that runs the person's code", function()
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
+		local rules = assert(Core.rules(Json.decode(handle:read("*a")), "linux"))
+		handle:close()
+		local Workflows = require("shortcuts.engine.workflows.store")
+		helpers.assert_eq(rules.personal_code, { system = "linux",
+			extensions = { windows = { ".ahk" }, macos = { ".lua" }, linux = { ".lua" } }, files = { Workflows.WORKFLOWS_FILE, Workflows.APPROVALS_FILE },
+			settings_file = "config.toml",
+			switches = { require("settings._generated.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED } })
 	end)
 end)
 
@@ -102,7 +148,7 @@ end)
 helpers.describe("configuration backup construction", function()
 	local function ports()
 		local tree = World.tree()
-		return { rules = assert(Core.rules(World.defaults())), roots = { { id = "config", dir = "/cfg" } },
+		return { rules = assert(Core.rules(World.defaults(), "linux")), roots = { { id = "config", dir = "/cfg" } },
 			io = tree.io, json = { encode = Json.encode, decode = Json.decode }, clock = function() end,
 			logger = {} }
 	end
@@ -120,7 +166,7 @@ helpers.describe("configuration backup construction", function()
 		refuses(function(o) o.roots = {} end, "config_backup needs its roots")
 		refuses(function(o) o.io = nil end, "config_backup needs its file ports")
 		for _, name in ipairs({ "list", "read", "make_dir", "make_dir_exclusive", "create", "directory_status",
-			"directory_identity", "replace" }) do
+			"directory_identity", "replace", "remove" }) do
 			refuses(function(o) o.io[name] = nil end, "config_backup needs its file ports")
 		end
 		refuses(function(o) o.json = nil end, "config_backup needs a JSON codec")
@@ -134,9 +180,11 @@ helpers.describe("configuration backup construction", function()
 
 	helpers.it("(backup-roots) refuses a root that is not one absolute place or native port", function()
 		local absolute = "config_backup roots are absolute folders or files, or named native ports"
-		local function port() return { read = function() end, replace = function() end } end
+		local function port() return { read = function() end, replace = function() end, remove = function() end } end
 		for _, root in ipairs({ { id = "b", dir = "rel" }, { id = "b", file = "rel" }, { id = "b", dir = 7 },
-			{ id = "b", port = { replace = port().replace }, name = "n" }, { id = "b", port = { read = port().read }, name = "n" },
+			{ id = "b", port = { replace = port().replace, remove = port().remove }, name = "n" },
+			{ id = "b", port = { read = port().read, remove = port().remove }, name = "n" },
+			{ id = "b", port = { read = port().read, replace = port().replace }, name = "n" },
 			{ id = "b", port = port() }, { id = "b", port = port(), name = "a/b" }, { id = "b", port = port(), name = ".." } }) do
 			refuses(function(o) o.roots[2] = root end, absolute)
 		end
@@ -165,7 +213,7 @@ local function binding_ports(change)
 	local tree = World.tree()
 	local lines = {}
 	local ports = { logger = { error = function(tag, message, ...) lines[#lines + 1] = tag .. " " .. string.format(message, ...) end },
-		log = "tag", defaults = function() return World.defaults() end, json = Json,
+		log = "tag", system = "linux", defaults = function() return World.defaults() end, json = Json,
 		file_ports = function() return tree.io end, clock = function() end,
 		default_roots = function() return { { id = "config", dir = "/cfg" } } end, overrides = function() end }
 	if change then change(ports) end
@@ -173,6 +221,41 @@ local function binding_ports(change)
 end
 
 helpers.describe("configuration backup binding", function()
+	helpers.it("(config-cut) undoes a cut restore at the start, and builds nothing when there is none", function()
+		local built, tree = 0, World.tree({ ["/cfg/a.toml"] = "new", ["/cfg/b.toml"] = "added" })
+		local change = function(p)
+			p.file_ports = function() return tree.io end
+			p.clock = function() return { stamp = World.STAMP, iso = World.ISO } end
+			p.default_roots = function() built = built + 1; return { { id = "config", dir = "/cfg" } } end
+			for _, level in ipairs({ "start", "success", "info" }) do p.logger[level] = function() end end
+		end
+		local ports, lines = binding_ports(change)
+		local binding = Binding.new(ports)
+		local told, sent = {}, true
+		local function notify(key) told[#told + 1] = key; return sent end
+		helpers.assert_eq({ binding.recover("/cfg"), built }, { false, 0 })
+		binding.tell_undone(notify)
+		helpers.assert_eq(told, {}, "nothing was undone")
+		tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"] = "old", nil
+		local pre = assert(binding.owner().create("pre_restore", {}))
+		tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"] = "new", "added"
+		tree.files["/cfg/backups/cut.json"] = Json.encode({ schema_version = 1, pre = pre.id,
+			added = { { root = "config", path = "b.toml" } } })
+		helpers.assert_true(binding.recover("/cfg"), table.concat(lines, "\n"))
+		helpers.assert_eq({ tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"], tree.files["/cfg/backups/cut.json"] }, { "old" })
+		binding.tell_undone(notify)
+		binding.tell_undone(notify)
+		helpers.assert_eq({ told, lines }, { { "dialog.backup.restore_undone" }, {} }, "told once")
+		tree.files["/cfg/backups/cut.json"] = Json.encode({ schema_version = 1, pre = pre.id, added = {} })
+		sent = false
+		helpers.assert_true(binding.recover("/cfg"))
+		binding.tell_undone(notify)
+		helpers.assert_eq(lines, { "tag The notice of an undone restore was not shown: refused." })
+		ports.defaults = function() return nil, "unread" end
+		helpers.assert_eq(Binding.new(ports).recover("/cfg"), false)
+		helpers.assert_contains(lines[#lines], "A cut restore cannot be looked for: unread.")
+	end)
+
 	helpers.it("(backup-binding) refuses a missing port", function()
 		local function refuses(change, text)
 			local ok, reason = pcall(Binding.new, (binding_ports(change)))
@@ -186,6 +269,7 @@ helpers.describe("configuration backup binding", function()
 			refuses(function(p) p[name] = nil end, "config_backup_binding needs its ports")
 		end
 		refuses(function(p) p.json = nil end, "config_backup_binding needs a JSON codec")
+		refuses(function(p) p.system = nil end, "config_backup_binding needs the name of its system")
 		local ok = pcall(Binding.new, nil)
 		helpers.assert_eq(ok, false)
 	end)

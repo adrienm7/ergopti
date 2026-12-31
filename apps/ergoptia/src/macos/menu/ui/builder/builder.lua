@@ -820,13 +820,15 @@ function M.generate(ctx, menu_mods, actions)
 			cfg_ctx.commands[require("settings._generated.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
 				return require("onboarding.ui.permission_dialog.assistant").open()
 			end
+			local Transfer = require("metrics.adapters.transfer_host")
+			cfg_ctx.commands[COMMAND.BACKUP_SAVE] = Transfer.backup_command("save")
+			cfg_ctx.commands[COMMAND.BACKUP_RESTORE] = Transfer.backup_command("restore")
+			cfg_ctx.commands[COMMAND.BACKUP_COPY] = Transfer.backup_command("keep_copy")
 			cfg_ctx.state_getters = {
-				confirm_quit_enabled = function()
-					return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
-				end,
-				dock_icon_with_windows_enabled = function()
-					return require("core.ui.engine.dock_icon").get()
-				end,
+				confirm_quit_enabled = function() return require("core.lifecycle.engine.shutdown.quit_confirmation").get() end,
+				dock_icon_with_windows_enabled = function() return require("core.ui.engine.dock_icon").get() end,
+				daily_copy_enabled = Transfer.keeps_copy,
+				keystats_enabled = function() return ctx.state ~= nil and ctx.state.keystats_enabled == true end,
 			}
 			for key, value in pairs(ctx.state_getters or {}) do cfg_ctx.state_getters[key] = value end
 			-- The reading choices of the windows: each row's command and its tick

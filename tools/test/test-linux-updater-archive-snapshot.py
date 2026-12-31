@@ -9,6 +9,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -98,6 +99,19 @@ def invoke(helper, work, repository, clone, head, environment):
     )
 
 
+def recording_git(work):
+    """A folder whose `git` writes down its arguments, then does what the real one does."""
+    folder = work / "recording"
+    folder.mkdir(mode=0o700)
+    calls = work / "git-calls"
+    program = folder / "git"
+    program.write_text(
+        f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{calls}"\nexec "{shutil.which("git")}" "$@"\n'
+    )
+    program.chmod(0o700)
+    return folder, calls
+
+
 def require_original(before, repository):
     assert original_receipt(repository) == before, "original actual index/status/HEAD changed"
 
@@ -114,6 +128,8 @@ def main():
         git(repository, "add", "--", "added.txt")
         before = original_receipt(repository)
         environment = clean_environment()
+        folder, calls = recording_git(work)
+        environment["PATH"] = f"{folder}{os.pathsep}{environment['PATH']}"
         if poisoned:
             # Each redirect points at the real old private original, not a dummy port.
             environment.update(
@@ -133,6 +149,9 @@ def main():
         assert result.returncode == 0 and result.stdout == b"" and result.stderr == b"", (
             "snapshot admission refused"
         )
+        # Git compares each file with each pathspec: 40 s for the 34,000 files of the repository.
+        spoken = calls.read_text()
+        assert "update-index" in spoken and "pathspec" not in spoken, spoken
         assert (clone / "tracked.txt").read_bytes() == b"actual unstaged working bytes\n"
         assert (clone / "added.txt").read_bytes() == b"actual staged new bytes\n"
         assert git(clone, "rev-parse", "HEAD").decode("ascii").strip() == head
@@ -165,7 +184,7 @@ def main():
     (repository / ".gitignore").write_bytes(b"ignored/\n")
     git(repository, "add", "--", ".gitignore")
     (ignored / "neighbor.tmp").write_bytes(b"original ignored neighbor must remain private\n")
-    # A real ignored neighbor also exists in the clone: --force must not widen the NUL list.
+    # A real ignored neighbor also exists in the clone: the snapshot must not widen the NUL list.
     clone_ignored = clone / "ignored"
     clone_ignored.mkdir(mode=0o700)
     (clone_ignored / "neighbor.tmp").write_bytes(b"clone ignored neighbor must remain untracked\n")

@@ -81,7 +81,8 @@ end
 --- @param settings table
 --- @return table
 function M.engine_choices(settings)
-	return { grammar = settings.grammar, words_mild = settings.words_mild, learn_times = settings.learn_times }
+	return { grammar = settings.grammar, words_mild = settings.words_mild, learn_times = settings.learn_times,
+		completion = settings.completion }
 end
 
 --- A word left as typed teaches, when the settings let it: the word engine until the program stops, then the words kept.

@@ -110,20 +110,27 @@ assert.equal(answerKind({ member: 'a', value: ['a'], default: ['a', 1] }, 'defau
 
 const readShared = (rel) => JSON.parse(fs.readFileSync(shared(rel), 'utf8'));
 const { order } = readShared('core/i18n/data/locale_order.json');
-const { locales } = readShared('core/i18n/data/locale_names.json');
-const choices = pageOptions.languageChoices({ path: 'ui.language', enum_values: order }, 'here');
+const { locales, variants } = readShared('core/i18n/data/locale_names.json');
+// French of Canada stands right after French.
+const offered = order.flatMap((code) => (code === 'fr' ? ['fr', 'fr-CA'] : [code]));
+const choices = pageOptions.languageChoices({ path: 'ui.language', enum_values: offered }, 'here');
 assert.deepEqual(
 	choices.map((choice) => choice.value),
-	order
+	offered
 );
 assert.deepEqual(choices[order.indexOf('fr')], {
 	value: 'fr',
 	name: locales.fr.name,
 	writes: { 'ui.language': 'fr' }
 });
-for (const values of [order.slice(1), [...order].reverse(), undefined])
+assert.deepEqual(choices[offered.indexOf('fr-CA')], {
+	value: 'fr-CA',
+	name: variants['fr-CA'].name,
+	writes: { 'ui.language': 'fr-CA' }
+});
+for (const values of [order, offered.slice(1), [...offered].reverse(), undefined])
 	assert.throws(() => pageOptions.languageChoices({ enum_values: values }, 'here'), {
-		message: 'here must offer every interface language, in the order of the menus'
+		message: 'here must offer every interface language and its variants, in the order of the menus'
 	});
 
 {

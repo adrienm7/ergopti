@@ -22,6 +22,7 @@ body:
         - ai
         - analyzer
         - apps
+        - backup
         - clipboard
         - corpus
         - dictionary

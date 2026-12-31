@@ -230,6 +230,12 @@ _WIAN_AcquiredIdentity() {
 	Refuse := (*) => false
 	Text := _WIAN_Read(Map(), Rows[7][1], , Refuse)["log"]
 	AssertContains(Text, "[ERROR] [WindowInfo] Could not close a rejected focus-process handle.")
+	; The window changes while Windows is asked: the answer is for nobody, its handle is closed.
+	Late := {name: "late.exe", process_id: 4300, process_handle: 9}
+	Late.DefineProp("name", {Get: (*) => (WIFocusProcessCache.generation += 1, "late.exe")})
+	Done := _WIAN_Read(Map(), Late, , Refuse)
+	AssertEqual(false, Done["answer"], "a superseded process is not the focused one")
+	AssertContains(Done["log"], "[ERROR] [WindowInfo] Could not close a superseded focus-process handle.")
 	Old := Map("process_id", 1, "process_name", "old.exe", "process_handle", 55)
 	Fresh := {name: "fresh.exe", process_id: 4300, process_handle: 9}
 	Done := _WIAN_Read(Old, Fresh)
@@ -464,3 +470,23 @@ _WIAN_EveryWindow() {
 	Assert(ADAPTER_WINDOW_INFO["getAll"].Call() is Array)
 }
 Test("window info answers: every window with a process is listed (window-info-answers)", _WIAN_EveryWindow)
+
+_WIAN_RefusedIdentity() {
+	Throws(*) {
+		throw OSError(5)
+	}
+	_WIN_WithCache(Read)
+	Read() {
+		WIFocusProcessCache.acquire_fn := Throws
+		AssertEqual(false, _WIReadProcessIdentityCached(4300), "a process Windows refuses to open has no name")
+		AssertEqual(0, WIFocusProcessCache.process_handle)
+	}
+	Unnamed := {name: "", process_id: 4300, process_handle: 9}
+	Done := _WIAN_Read(Map(), Unnamed)
+	AssertEqual(false, Done["answer"])
+	AssertEqual("", Done["log"], "control: a rejected handle that closes is no error")
+	Done := _WIAN_Read(Map(), Unnamed, , (*) => false)
+	AssertEqual(false, Done["answer"])
+	AssertContains(Done["log"], "Could not close a rejected focus-process handle.")
+}
+Test("window info: a process that cannot be named is not cached (window-info-answers)", _WIAN_RefusedIdentity)

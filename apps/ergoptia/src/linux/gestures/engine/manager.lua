@@ -693,6 +693,15 @@ local BUILTIN_HANDLERS = {
 		end
 		return require("menu.ui.command").run(reference)
 	end,
+	-- « None » or a layout of the « Layout to emulate » menu.
+	["emulated_layout_choose"] = function(binding)
+		local id = M.get_action_parameter(binding, "emulated_layout_choose")
+		if not M.validate_action_parameter("emulated_layout_choose", id) then
+			Logger.warn(LOG, "emulated_layout_choose ignored for binding '%s': no valid layout is stored.", tostring(binding))
+			return false
+		end
+		return require("layouts.engine.emulation.switch").run("given", id)
+	end,
 	["open_url"] = function(binding)
 		local url = M.get_action_parameter(binding, "open_url")
 		if M.validate_action_parameter("open_url", url) then
@@ -1583,6 +1592,7 @@ function M.get_action_parameter_prompt(action_name)
 	if spec == "app" then return i18n.get("dialog.gestures.param_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_program") end
 	if spec == "menu_item" then return i18n.get("dialog.gestures.param_menu_item") end
+	if spec == "layout_choice" then return i18n.get("dialog.gestures.param_emulated_layout") end
 	if UserActionParameter.KINDS[spec] then return i18n.get(UserActionParameter.PROMPT_KEYS[spec]) end
 	if spec == "wrap_pair" then
 		local Shortcuts = shortcuts_manager()
@@ -1633,6 +1643,7 @@ function M.get_action_parameter_error(action_name)
 	if spec == "app" then return i18n.get("dialog.gestures.param_err_app") end
 	if spec == "program" then return i18n.get("dialog.gestures.param_err_program") end
 	if spec == "menu_item" then return i18n.get("dialog.gestures.param_err_menu_item") end
+	if spec == "layout_choice" then return i18n.get("dialog.gestures.param_err_emulated_layout") end
 	if spec == "command" then
 		return fill_placeholder(i18n.get(UserActionParameter.ERROR_KEYS.command),
 			tostring(UserActionParameter.MAX_COMMAND_BYTES))

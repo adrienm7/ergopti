@@ -13,8 +13,6 @@
 
 global Rows := []
 
-t(Key) => "<" . Key . ">"
-
 ; The extension's submenu: only the separator is added on it directly.
 class RecordingMenu {
 	Add(Args*) {
@@ -50,7 +48,7 @@ _Click(Index) {
 _Menu() {
 	global TheMenu
 	BuildExtMenu_ergopti_demo(TheMenu, "Demo name")
-	loop 3
+	loop 2
 		_Click(A_Index)
 }
 

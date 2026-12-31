@@ -52,6 +52,10 @@ the renderers gray every other row of the menu with that reason, except a
 or `command` declaring `independent_of_category`, whose feature does not
 depend on that switch (the anti-sleep submenu under Shortcuts).
 
+A row declaring `click_only = true` runs from a click in the tray alone: a key, a
+gesture or a workflow that names it (`menu_command`) is refused, and the pickers
+do not offer it. It is for a switch that lets personal code run.
+
 What a feature behind a row needs outside the driver (Karabiner on macOS, evdev
 and uinput on Linux, WebView2 on Windows, Ollama…) is the `requires` field of
 its `manifest.toml` entry, not a menu attribute; the generated

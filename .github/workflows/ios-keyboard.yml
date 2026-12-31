@@ -4,7 +4,9 @@
 # without a screen for every change that reaches it. Building the app and typing
 # with it holds scarce Macs, one for each part: it runs when the pushed
 # commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
-# does not follow, runs both. By hand too, and alone, it makes the package anyone
+# does not follow, runs both. One Mac only builds the app and its tests, some
+# minutes, for each push that reaches it: Linux compiles no file with a screen,
+# and dev had one no Mac could build (run 52920559020). By hand too, and alone, it makes the package anyone
 # signs with their own free Apple account. No account and no secret is read.
 
 name: iOS keyboard
@@ -15,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'simulator: build and type; ipa: the package to sign oneself'
+        description: 'simulator: build and type; build: whether it compiles; figures: its times and memory alone; ipa: the package to sign oneself'
         type: choice
-        options: ['simulator', 'ipa']
+        options: ['simulator', 'build', 'figures', 'ipa']
         default: 'simulator'
       machine:
         description: 'The Mac of the simulator: apple when one is free, intel is slower and given at once'
@@ -29,8 +31,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-keyboard-${{ inputs.what || 'push' }}-${{ inputs.machine || 'apple' }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Each push has its own: the next one says nothing of what this one changed.
+  group: ios-keyboard-${{ inputs.what || 'push' }}-${{ inputs.machine || 'apple' }}-${{ inputs.what && github.ref || github.sha }}
+  # A run asked by hand goes to its end, and the next one waits: a second request had ended one after
+  # 55 minutes of its Mac, with nothing to read (run 52884016559).
+  cancel-in-progress: false
 
 jobs:
   unit:
@@ -55,15 +60,82 @@ jobs:
       - name: Hold the Swift engine to the Android one
         run: npm run test:word-context
 
+  scope:
+    name: Read whether the push reaches the app
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      ios: ${{ steps.changed.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
+      - name: Compare with what was there before
+        id: changed
+        run: |
+          set -euo pipefail
+          # A new branch has nothing before it, and a rewritten one may have lost it: then the app is built.
+          if ! printf '%s' "$BEFORE" | grep -qE '^0+$' &&
+            bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git fetch --no-tags --depth=1 --filter=blob:none origin "$BEFORE"; then
+            git diff --name-only --no-renames -z "$BEFORE" HEAD | node ${{ env.P_TOOLS_LIB }}/ios-app.cjs reached | tee -a "$GITHUB_OUTPUT"
+          else
+            echo 'ios=true' | tee -a "$GITHUB_OUTPUT"
+          fi
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+
+  build:
+    name: Build the app and its tests
+    needs: scope
+    if: ${{ !cancelled() && (inputs.what == 'build' || needs.scope.outputs.ios == 'true') }}
+    runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Install XcodeGen
+        uses: ./.github/actions/install-xcodegen
+
+      - name: Write the resources and the project
+        run: npm run build:ios
+
+      - name: Build
+        run: npm run test:ios-simulator -- build
+
+      - name: Keep what Xcode said
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-${{ inputs.machine || 'apple' }}
+          path: apps/*/src/ios/out/results/*.log
+          if-no-files-found: warn
+          retention-days: 7
+
   simulator:
     name: 'Build and type on a simulator (${{ matrix.part }})'
-    if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
+    if: inputs.what == 'simulator' || inputs.what == 'figures' || contains(github.event.head_commit.message, 'Run-Simulator:')
     runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
     # The parts of {tools.lib}/ios-parts.cjs, which need nothing of each other: one Intel Mac took three hours for all.
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-3","ipad-2-of-3","ipad-3-of-3","figures"]' || '["iphone","ipad","figures"]') }}
+        part: ${{ fromJSON(inputs.what == 'figures' && '["figures"]' || inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-4","ipad-2-of-4","ipad-3-of-4","ipad-4-of-4","figures"]' || '["iphone","ipad","figures"]') }}
     # A part is meant to take under an hour. Past it, each step ends at its own limit first, and leaves its log.
     timeout-minutes: 90
     steps:
@@ -104,8 +176,8 @@ jobs:
   screens:
     name: Add up the lines the simulators ran
     needs: simulator
-    # An Intel Mac measures none: it would open the keyboard even later.
-    if: always() && needs.simulator.result != 'skipped' && inputs.machine != 'intel'
+    # An Intel Mac measures none: it would open the keyboard even later. Nor do the figures, whose build is a release.
+    if: always() && needs.simulator.result != 'skipped' && inputs.machine != 'intel' && inputs.what != 'figures'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

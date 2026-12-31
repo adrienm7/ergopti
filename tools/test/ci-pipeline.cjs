@@ -23,8 +23,6 @@
  * 1. files() follows every `uses: ./{github.workflows}/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
  *    file that is missing or empty throws. Those called beside the lanes are left out.
- *    A local `uses:` written another way than the loader reads throws: left out, its
- *    jobs or steps would be missing from every check.
  * 2. job(id) returns the unique job body across the whole pipeline and throws
  *    on zero or several matches; locate(id) also names its file and line.
  * 3. step(body, name) returns the unique step of a job and throws when it is

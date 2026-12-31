@@ -43,6 +43,41 @@ public final class NoPause: Pause {
 	public func stop() {}
 }
 
+/// The silence that ends a letter. It runs while no finger is on the board: a key pressed slowly is no silence.
+final class Rest: Pause {
+	private let pause: Pause
+	private var waiting: (milliseconds: Int, then: () -> Void)?
+	private var isTouched = false
+
+	init(_ pause: Pause) { self.pause = pause }
+
+	func wait(_ milliseconds: Int, _ then: @escaping () -> Void) {
+		waiting = (milliseconds, then)
+		start()
+	}
+
+	func stop() {
+		waiting = nil
+		pause.stop()
+	}
+
+	/// A finger is on the board, or the last one left it: the silence then begins.
+	func touched(_ isTouched: Bool) {
+		guard isTouched != self.isTouched else { return }
+		self.isTouched = isTouched
+		pause.stop()
+		start()
+	}
+
+	private func start() {
+		guard !isTouched, let waiting else { return }
+		pause.wait(waiting.milliseconds) { [weak self] in
+			self?.waiting = nil
+			waiting.then()
+		}
+	}
+}
+
 /// Who gets what was written.
 protocol WayHost: AnyObject {
 	func wrote(_ text: String)

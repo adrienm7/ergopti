@@ -18,6 +18,22 @@ local h = require("tests.helpers")
 local Host = h.load_module("core.ui.ui.dialog_host")
 local NativeDialog = h.load_module("core.ui.ui.native_dialog")
 
+--- Runs a shell that ends by SIGHUP. A shell cannot undo a signal it was started
+--- with ignored, and a container may start its programs so: its supervisor
+--- ignores SIGHUP. This process takes the default back while the shell starts.
+--- @return any status, string|nil how, integer|nil code What os.execute gives.
+local function hung_up_child()
+	local ffi = require("ffi")
+	local SIGHUP = 1
+	local default = ffi.cast("void *", 0)
+	pcall(ffi.cdef, "void *signal(int number, void *handler);")
+	local previous = ffi.C.signal(SIGHUP, default)
+	local result = { pcall(os.execute, "kill -HUP $$") }
+	ffi.C.signal(SIGHUP, previous)
+	if not result[1] then error(result[2], 0) end
+	return result[2], result[3], result[4]
+end
+
 --- A writer double that keeps what it received.
 --- @return table writer
 local function sink()
@@ -225,7 +241,7 @@ h.describe("owned dialog resolver (owned-dialog-host)", function()
 
 	h.it("(owned-dialog-host) os.execute results read as the host's exit code on every interpreter", function()
 		if jit then
-			local status, how, code = os.execute("kill -HUP $$")
+			local status, how, code = hung_up_child()
 			if how == nil then
 				h.assert_eq(status, 1, "the child really terminated by SIGHUP")
 			else

@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { fakeProcess, load } from '../../lib/load-source.js';
-import { adbLink, sandbox, toolOf } from './phone-tools.js';
+import { linkOver, sandbox, toolOf } from './phone-tools.js';
 
 export const OTHER = 'com.other.inputmethod.latin/.LatinIME';
 const PAGE = /^shell am start .*\/probe\.(\w+)$/;
@@ -126,11 +126,11 @@ class ScriptedPhone {
 
 	/** What reads the phone and changes nothing. */
 	told(line, words) {
+		if (line === 'get-state') return 'device\n';
+		if (line.endsWith('get global boot_count')) return '1\n';
 		if (line.includes('ro.build.version.sdk')) return `${this.api}\n`;
 		if (line.endsWith('navigation_mode')) return this.buttons ? '0\n' : '2\n';
 		if (words[0] === 'install') this.installed.push(words.at(-1));
-		if (words[0] === 'get-state') return 'device\n';
-		if (line.endsWith('get global boot_count')) return '1\n';
 		if (words[0] === 'exec-out') return 'picture';
 		if (words[0] === 'logcat') return this.log;
 		return line.startsWith('shell date') ? 'since\n' : '';
@@ -158,15 +158,15 @@ export function scriptedPhone(t, { api = 34, fault = () => undefined, env = {} }
 			: { status: 1, stdout: '', ...said };
 	};
 	const { exports: Phone } = load(toolOf('android', 'phone.cjs'), {
-		fakes: { fs, '#paths': box.paths, ...adbLink(spawnSync, box.paths) },
+		fakes: { fs, ...linkOver(spawnSync, box.paths), '#paths': box.paths },
 		globals: { Atomics: { wait: (_, __, ___, ms) => phone.slept.push(ms) } }
 	});
 	phone.keyboards.push(Phone.SERVICE);
-	/** Runs another tool on this phone; `fakes` answers for the modules it adds. */
-	const run = (name, { main = true, fakes = {} } = {}) =>
+	/** Runs another tool on this phone; `argv` is what it is asked, `fakes` answers for the modules it adds. */
+	const run = (name, { main = true, argv = [], fakes = {} } = {}) =>
 		load(toolOf('android', name), {
 			main,
-			process: fakeProcess({ env }),
+			process: fakeProcess({ argv: ['node', name, ...argv], env }),
 			fakes: { fs, '#paths': box.paths, './phone.cjs': Phone, ...fakes }
 		});
 	const out = (...parts) => box.at('ergoptia.android', 'out', ...parts);

@@ -92,8 +92,26 @@ end
 --- @param choice string
 --- @return boolean committed
 function M.choose(state, save_prefs, choice)
-	return Settings.choose(choice, M.settings(state).recents,
+	return Settings.choose(choice, M.settings(state),
 		function(values) return publish(state, save_prefs, values) end, Logger, LOG)
+end
+
+--- Gives the emulated layout switch (layouts/engine/emulation/switch.lua) this
+--- menu's preferences, so a key changes the layout exactly as a click there does.
+--- @param state table
+--- @param save_prefs function
+--- @param notify function notify(text, title, level)
+--- @param redraw function Draws the menu again.
+function M.bind_switch(state, save_prefs, notify, redraw)
+	require("layouts.engine.emulation.switch").install({
+		settings = function() return M.settings(state) end,
+		choose = function(id) return M.choose(state, save_prefs, id) end,
+		registry = require("layouts.engine.registry.registry"), emulation = require("layouts.engine.registry.emulation"),
+		read = require("core.fs.adapters.file_system").read, shared = require("core.fs.engine.paths").shared,
+		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+		redraw = redraw,
+		notify = function(text, level) notify(text, nil, level) end,
+	})
 end
 
 --- Chooses whose shortcuts the emulated layout sends: "own", "azerty" or "qwerty".

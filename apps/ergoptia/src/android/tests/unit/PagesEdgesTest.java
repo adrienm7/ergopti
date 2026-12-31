@@ -184,7 +184,9 @@ public class PagesEdgesTest extends Options {
 		);
 		a.onActivityResult(WordsPage.IMPORT, Activity.RESULT_OK, new Intent().setData(u));
 		settle();
-		Assert.assertNotNull(says(root(), Learned.MOST_WORDS + " mots ajoutés, 3 lignes laissées"));
+		Assert.assertNotNull(
+			says(root(), WordsPage.said(new ergopti.dictionary.LearnedShare.Brought(Learned.MOST_WORDS, 0, 0, 0, 3), 0))
+		);
 	}
 
 	/** A key a layout does not have can be given one, a dead key stays when nothing is written over it, and both go back. */

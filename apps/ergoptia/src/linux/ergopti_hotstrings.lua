@@ -419,9 +419,12 @@ local input_capture_gate = nil
 -- The error window: a logged ERROR can open it (the shared policy decides); a
 -- crash is announced by the crash reporter's immediate notification only.
 -- Installed before main() so the boot's own errors count; it opens nothing before the event loop runs.
+-- A restore of the settings a power cut stopped is undone before any of them is read.
+require("updater.engine.config_backup").recover()
 -- config.toml's [script] rows (locale, log level, error window) win over the
 -- saved values at start, as on Windows: adopted before any of them is read.
 require("settings.engine.scope.script_scope").adopt_configured()
+require("updater.engine.config_backup").tell_undone()
 local ErrorDialog = RuntimeGuard.optional_require("diagnostics.ui.error_dialog")
 if ErrorDialog and ErrorDialog.init() then Logger.set_error_observer(ErrorDialog.on_error) end
 
@@ -918,8 +921,11 @@ end
 --- that the successor claims (core/lifecycle/engine/driver_control.lua). The successor also
 --- inherits the live pause (core/lifecycle/engine/reload/restart_pause.lua): main() installs its
 --- script controller before any Reload trigger can fire.
+privacy_owners.restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end
+-- A restored backup replaces the settings every module read when it started
+require("metrics.engine.transfer.host").set_restart(privacy_owners.restart)
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
-	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
+	restart = privacy_owners.restart,
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
 	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
@@ -1172,6 +1178,16 @@ local function main()
 		if notifier then notifier.send(notice, { level = "info", transient = true }) end
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
+	-- Another emulated layout by a key, a gesture or a shortcut.
+	local EmulationPreferences = require("layouts.engine.registry.emulation_preferences")
+	require("layouts.engine.emulation.switch").install({
+		settings = EmulationPreferences.settings, choose = EmulationPreferences.choose,
+		registry = require("layouts.engine.registry.registry"), emulation = require("layouts.engine.registry.emulation"),
+		read = require("core.fs.adapters.file_system").read, shared = require("core.fs.engine.paths").shared,
+		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+		notify = function(text, level) if notifier then notifier.send(text, { level = level, transient = true }) end end,
+		redraw = function() if rebuild_tray_menu then rebuild_tray_menu() end end,
+	})
 
 	-- The rebuild is what makes a toggle visible. Without it the menu was drawn
 	-- once at startup and only ever redrawn by the updater's callback, so every

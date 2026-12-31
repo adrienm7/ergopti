@@ -10,6 +10,7 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.annotation.*;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -355,47 +356,74 @@ public class SystemBackupTest {
 			Assert.assertTrue(s, m.contains(s));
 	}
 
-	/** A phone where nothing was typed, copied or chosen has its settings to give, and nothing else. */
+	/** Android hands whole files here: its older way, piece by piece, is never the one of this application. */
 	@Test
-	public void anUnusedPhoneGivesItsSettings() throws Exception {
-		Assert.assertEquals(Arrays.asList("sauvegarde.json"), backup(SEALED, LIMIT));
-	}
-
-	/** A list of copies nobody can read goes as it is; the pictures it named cannot follow. */
-	@Test
-	public void anUnreadableListLeavesItsPictures() throws Exception {
-		used();
-		put("presse-papiers.json", "?");
-		List<String> l = backup(SEALED, LIMIT);
-		Assert.assertTrue(l.toString(), l.contains("presse-papiers.json"));
-		Assert.assertFalse(l.toString(), l.contains("captures/image-2.png"));
-	}
-
-	/** A picture the vault seals never goes, even where a list names it. */
-	@Test
-	public void aSealedPictureNeverGoes() throws Exception {
-		used();
-		String sealed = Sealed.NAME + "4.png";
-		ClipFile.write(Clips.file(c), Arrays.asList(clip(3, "", sealed), clip(2, "", "image-2.png")));
-		List<String> l = backup(SEALED, LIMIT);
-		Assert.assertTrue(l.toString(), l.contains("captures/image-2.png"));
-		Assert.assertFalse(l.toString(), l.contains("captures/" + sealed));
-	}
-
-	/** Files came without the settings: what is there stays. */
-	@Test
-	public void aRestoreWithoutSettings() throws Exception {
-		p.edit().putString("theme", "dark").commit();
-		agent.onRestoreFinished();
-		Assert.assertEquals("dark", p.getString("theme", ""));
-	}
-
-	/** Android asks for whole files alone; the older way is refused, and a limit that fell is only told. */
-	@Test
-	public void whatAndroidMayStillAsk() throws Exception {
+	public void onlyWholeFilesGo() throws Exception {
 		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onBackup(null, null, null));
-		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onRestore(null, 1, null));
-		agent.onQuotaExceeded(30, 20);
-		Assert.assertTrue(Transport.TAKEN.isEmpty());
+		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onRestore(null, 0, null));
+		ShadowLog.clear();
+		agent.onQuotaExceeded(9, 8);
+		Assert.assertEquals("backup of 9 bytes refused, limit 8", ShadowLog.getLogsForTag("Clavier").get(0).msg);
+	}
+
+	/** Copies that nobody can read any more go as they are, without the pictures that they would name. */
+	@Test
+	public void damagedCopiesTakeNoPicture() throws Exception {
+		used();
+		p.edit().putInt("round", 12).commit();
+		put("presse-papiers.json", "[{");
+		put("layouts/notes.txt", "not a layout");
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue("" + l, l.contains("memes/meme-1.png"));
+		for (String f : l) Assert.assertFalse(f, f.startsWith("captures/") || f.equals("layouts/notes.txt"));
+	}
+
+	/** The list of the copies names no encrypted picture; one that did would leave it on the phone. */
+	@Test
+	public void anEncryptedPictureStays() throws Exception {
+		used();
+		put("captures/" + Sealed.NAME + "1.png", new byte[9]);
+		ClipFile.write(Clips.file(c), java.util.Arrays.asList(clip(1, "", Sealed.NAME + "1.png")));
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue("" + l, l.contains("presse-papiers.json"));
+		for (String f : l) Assert.assertFalse(f, f.contains(Sealed.NAME));
+	}
+
+	/** One picture with words is too heavy, the words still go. */
+	@Test
+	public void aPictureThatDoesNotFitStays() throws Exception {
+		used();
+		put("memes/meme-1.png", new byte[3 << 20]);
+		List<String> l = backup(SEALED, 2 << 20);
+		Assert.assertTrue("" + l, l.contains("memes/words.json"));
+		Assert.assertFalse("" + l, l.contains("memes/meme-1.png"));
+	}
+
+	/** Settings that came but cannot be opened leave the usual ones, and do not stop the rest. */
+	@Test
+	public void settingsThatDoNotOpen() throws Exception {
+		erase(c.getFilesDir());
+		p.edit().clear().putInt(Memes.COUNT, 4).commit();
+		put("sauvegarde.json", "{}");
+		File came = new File(c.getFilesDir(), "sauvegarde.json");
+		Assert.assertTrue(came.setReadable(false));
+		// The administrator of a machine reads everything.
+		Assume.assumeFalse(came.canRead());
+		agent.onRestoreFinished();
+		Assert.assertFalse(came.exists());
+		Assert.assertEquals("what follows was done", 0, p.getInt(Memes.COUNT, 4));
+	}
+
+	/** A phone where nothing was typed, copied or chosen has its settings only, and one that receives nothing goes on. */
+	@Test
+	public void aPhoneThatWasNotUsed() throws Exception {
+		p.edit().putString("theme", "dark").putLong("moment", 5).commit();
+		for (int how : new int[] { SEALED, NEAR })
+			Assert.assertEquals(Arrays.asList("sauvegarde.json"), backup(how, LIMIT));
+		Assert.assertFalse(held(), held().contains("moment"));
+		Transport.TAKEN.clear();
+		anotherPhone();
+		Assert.assertFalse(p.contains("theme"));
+		Assert.assertEquals(0, p.getInt(Memes.COUNT, 4));
 	}
 }

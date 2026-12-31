@@ -31,8 +31,7 @@ _PWRS_WithWindows(Body) {
 	try {
 		Source.Show("x40 y40 NoActivate")
 		Other.Show("x420 y40 NoActivate")
-		WinActivate("ahk_id " . Source.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Source.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "positive control: the source window is the foreground")
+		TestWindowInFront(Source.Hwnd)
 		Field.Focus()
 		Body(Source, Other)
 	} finally {

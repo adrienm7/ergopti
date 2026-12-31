@@ -89,6 +89,7 @@ const { asRun } = require('../ci/runner/paths-env.cjs');
 const archives = require('./lib/ubuntu-archive-steps.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
+const { androidStepConditions } = require('./lib/ci-android-conditions.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const { SHELL_LOADER, readSpelled } = require('./lib/spelled-paths.cjs');
 const {
@@ -574,25 +575,8 @@ const WINDOWS_FILE_RETENTION = [
 	}
 ];
 
-// Only a release is signed, uploaded and said to have failed; the report is always kept.
-const ANDROID_STEP_CONDITIONS = [
-	[ENTRY, 'android'],
-	[RELEASE_BOX, 'android-apk']
-].flatMap(([rel, job]) =>
-	[
-		['Require the signing key of a release', "inputs.release == 'true'"],
-		['Keep the coverage report and the pictures of the screens', 'always()'],
-		['Sign the APK of the release', "inputs.release == 'true'"],
-		['Upload the APK as a release asset', "inputs.release == 'true'"],
-		['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
-		[
-			'Say that the release goes on without the APK',
-			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
-		]
-	].map(([name, condition]) => [rel, job, name, condition])
-);
 const STEP_CONDITIONS = [
-	...ANDROID_STEP_CONDITIONS,
+	...androidStepConditions([ENTRY, 'android'], [RELEASE_BOX, 'android-apk']),
 	[
 		LINUX_BOX,
 		'test-linux',

@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1489,
+			"ordinal": 1490,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["{tools.test}/run-python-tests.cjs", "build"],
@@ -653,7 +653,7 @@
 		},
 		{
 			"id": "release-word-files",
-			"ordinal": 1490,
+			"ordinal": 1491,
 			"name": "a release holds every word file its applications download, with the bytes they check, or it is not published",
 			"cmd": "node",
 			"args": ["{tools.test}/test-release-word-files.cjs"],

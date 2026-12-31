@@ -69,6 +69,8 @@ EntryProbe_Arm() {
 		EntryReplace(BuildTrayMenuDeferred, (*) => false)
 	else if EntryProbe.Scenario == "paused"
 		EntryReplace(InitSubMenus, EntryProbe_PausedOnce)
+	else if EntryProbe.Scenario == "failed_once"
+		EntryReplace(_MI_BuildAboutMenu, EntryProbe_FailedOnce)
 	else if EntryProbe.Scenario == "uncommitted"
 		EntryReplace(RegisterAllHotstrings, (*) => Map("committed", false))
 	else if EntryProbe.Scenario == "first"
@@ -85,6 +87,15 @@ EntryProbe_PausedOnce(*) {
 	ToggleSuspend(), ToggleSuspend()
 	_DriverSmokeInputQuarantined := true
 	EntryFact("paused_while_building", A_IsSuspended)
+}
+
+; A row of the first configured tray menu fails while the menu is staged.
+EntryProbe_FailedOnce(*) {
+	if !(_MenuPopulationBuilding is MenuPopulation)
+		return EntryOriginal(_MI_BuildAboutMenu)()
+	_MI_BuildAboutMenu.DeleteProp("Call")
+	EntryFact("failed_while_building", _DriverReady)
+	throw OSError(32)
 }
 
 ; A Kana AltGr whose key the layout gives no virtual key.

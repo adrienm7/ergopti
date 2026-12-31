@@ -93,6 +93,7 @@ enum RepoPaths {
 	static let dictionaryPackage = "packages/features/dictionary"
 	static let appsPackage = "packages/features/apps"
 	static let clipboardPackage = "packages/services/clipboard"
+	static let backupPackage = "packages/services/backup"
 	static let workflows = "packages/features/workflows"
 	static let actions = "packages/features/actions"
 	static let gestures = "packages/features/gestures"

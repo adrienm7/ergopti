@@ -4,8 +4,9 @@
 --- MODULE: Safety Copy Ports Of The Purge Child
 --- DESCRIPTION:
 --- Gives a run of purge_ledger_child.lua the real transfer host over a folder
---- the user chose: its scripts run, its state file is kept across runs, the
---- vault answers as the plan says and every notice is recorded.
+--- the user chose: its state file is kept across runs, the vault answers as the
+--- plan says and every notice is recorded. The copy is an archive in clear of the
+--- same files: what a purge leaves in it can be read back (World.copied).
 --- ==============================================================================
 
 local M = {}
@@ -29,6 +30,9 @@ local function spawn(executable, arguments, on_exit)
 	end }
 end
 
+-- Archives the device folders beside the copy, then puts it in place, as the real job does.
+local ARCHIVE = 'tar -cf "$2.part" -C "$1/by_device" . && mv "$2.part" "$2"'
+
 --- Installs the ports, before the log manager is loaded.
 --- @param world table { plan, outcome, metrics_dir, temporary, stop_here }
 function M.install(world)
@@ -50,6 +54,14 @@ function M.install(world)
 	package.loaded["metrics.engine.privacy.vault"] = { keyring = function()
 		return { state = function() return plan.vault_locked and "locked" or "unlocked" end,
 			active = function() if not plan.vault_locked then return Vault.KEY, Vault.ID end end }
+	end }
+	package.loaded["settings.engine.backup.backup_job"] = { new = function(ports)
+		return { save = function(request, on_done)
+			ports.run(ARCHIVE, { world.metrics_dir, request.path }, function(ok)
+				if ok then return on_done({}) end
+				on_done(nil, "failed")
+			end)
+		end }
 	end }
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
 	package.loaded["core.ui.engine.dialog_util"] = setmetatable({}, { __index = function()

@@ -76,6 +76,28 @@ _HKD_Letters() {
 }
 Test("watcher key: a letter changes nothing by itself (watcher-key)", _HKD_Letters)
 
+; Presses VK while the guard holds the script, and says whether the prediction still does.
+_HKD_Held(VK) {
+	Held := []
+	Body() {
+		Critical("On")
+		try _OnPrefixKeyDown(0, VK, 30)
+		finally Critical("Off")
+	}
+	_HWX_Scene([[KS_RecordPhysicalKeyDown, (*) => 0], [_PrefixShortcutModifierHeld, () => false], [_PrefixInvalidateInputContext, (*) => 0],
+		[_PrefixFeedBackspace, () => 0], [HSE_WordResetFlagCurrent, (*) => true], [_PrefixTerminalHostFocused, () => false],
+		[LLM_Bridge_OnKeyActivity, (*) => 0], [DictionaryLayer_ClaimTabKeyDown, () => false], [_PrefixModifierIsDown, (*) => false],
+		[LLM_Bridge_FeedKeyDownIfActive, (*) => Held.Push(A_IsCritical ? "held" : "free")]], Body)
+	return _HUI_Join(Held)
+}
+
+_HKD_Yields() {
+	AssertExact("free", _HKD_Held(0x09), "a prediction Tab inserts needs its own timers")
+	for VK in [0x08, 0x0D, 0x25]
+		AssertExact("held", _HKD_Held(VK), "the next key waits for key " . VK)
+}
+Test("watcher key: Tab gives the script back before a prediction is inserted (watcher-key)", _HKD_Yields)
+
 _HKD_Moves() {
 	for VK in [0x25, 0x26, 0x27, 0x28] {
 		Moved := "usual revoke: flag:arrow_resets_word context:7|1|0|unsure feed:" . VK . "|1"

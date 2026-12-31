@@ -13,7 +13,10 @@
  *    connection to the field, which Robolectric only imitates.
  * 2. The keys are found by the names a screen reader says, so the test needs no
  *    coordinates and proves those names on the way.
- * 3. Every field leaves a picture and its tree in out/e2e, whatever its result.
+ * 3. An application that sets the text of its field anew puts the cursor at its start, with any keyboard: the
+ *    contacts of Android 16 did it once after the first word. Android then logs the change, and only that proof
+ *    gives a second try. A keyboard that writes at a wrong place leaves no such line, and stays red.
+ * 4. Every field leaves a picture and its tree in out/e2e, whatever its result.
  *
  * USAGE:  node {ergoptia.android}/tools/type-in-fields.cjs   (after build-apk.cjs --test-key)
  * ==============================================================================
@@ -42,6 +45,9 @@ const SHOTS = path.join(OUT, 'e2e');
 /** What is pressed: a hotstring that ★ ends, one that a space ends. The field must then hold WANTED. */
 const PRESSED = ['b', 'j', 'r', '★', ' ', 'e', 't', 'a', 'i', 't', ' '];
 const WANTED = 'bonjour était';
+
+/** What Android logs when the application, and not the keyboard, sets the text of the field in use. */
+const REWRITTEN = /RemoteInputConnectionImpl: Session id mismatch/;
 
 const FIELDS = [
 	{ name: 'settings-of-the-keyboard', start: ['-n', `${APP}/keyboard.Reglages`] },
@@ -119,10 +125,11 @@ function told() {
 		: 'nothing that the report of Android shows';
 }
 
-/** Types in one field and reads it. */
-function tryField({ name, start }) {
+/** Types in one field and reads it; once more, and no more, when the application set its text meanwhile. */
+function tryField({ name, start }, isSecond = false) {
 	const began = Date.now();
 	try {
+		const logged = listen();
 		// The Home key acts when it likes, which covered the first field once it was open: this waits.
 		shell(
 			'am',
@@ -138,8 +145,17 @@ function tryField({ name, start }) {
 		const keys = until('The keys', () => keysOf(views()));
 		for (const sign of PRESSED) tap(keys.get(sign));
 		sleep(WAIT_MS);
-		const { text } = fieldOf(views());
-		if (!text.toLowerCase().includes(WANTED)) throw new Error(`the field holds « ${text} »`);
+		const { text, package: application } = fieldOf(views());
+		if (!text.toLowerCase().includes(WANTED)) {
+			const why = `the field holds « ${text} »`;
+			if (isSecond || application === APP || !REWRITTEN.test(logged())) throw new Error(why);
+			console.log(
+				`::warning::${application} set the text of its own field, tried once more: ${why}`
+			);
+			keep(`${name}-rewritten`);
+			shell('am', 'force-stop', application);
+			return tryField({ name, start }, true);
+		}
 		return { name, ok: true, seconds: (Date.now() - began) / 1000, told: told() };
 	} catch (error) {
 		return { name, ok: false, seconds: (Date.now() - began) / 1000, why: error.message };
@@ -167,3 +183,5 @@ function main() {
 }
 
 if (require.main === module) main();
+
+module.exports = Object.freeze({ PRESSED, tryField });

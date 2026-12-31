@@ -5,7 +5,7 @@
 		{
 			"source": "{ergoptia.shared}",
 			"dest": "{ergoptia.shared}",
-			"why": "Shared runtime data read through _SharedDir: locales, hotstring TOMLs, WebView pages, LLM, updater, diagnostics and action data, the extension packs enumerated through _ExtensionsDir, the metrics schema and the config migrations registry."
+			"why": "Shared runtime data read through _SharedDir: locales, hotstring TOMLs, WebView pages, LLM, updater, diagnostics and action data, the metrics schema and the config migrations registry."
 		},
 		{
 			"source": "{layouts.registry}",
@@ -83,6 +83,11 @@
 			"name": "download-only-layouts",
 			"globs": ["{layouts.registry}/optimot/**"],
 			"why": "Its licence refuses commercial use, so the layout manager downloads it when the user asks and no installer holds its files (its index entry says distribution: download). The credited arrangement the Lab compares is analysis data and stays."
+		},
+		{
+			"name": "example-extension",
+			"globs": ["{ergoptia.extensions}/**"],
+			"why": "The example the documentation shows; only a run from the sources lists it. The user's own packs are read from the configuration folder."
 		},
 		{
 			"name": "shared-tests",

@@ -637,13 +637,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if !(SourcePrefix is String)",
-			"original": "!(SourcePrefix is String)",
-			"replacement": "(false)",
-			"reason": "the parsed spec holds its map of modifiers, so its prefix is always a text"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
@@ -656,13 +649,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "only the presence of a modifier in the map is read, never the value stored under it"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if !(Prefix is String)",
-			"original": "!(Prefix is String)",
-			"replacement": "(false)",
-			"reason": "the parsed spec holds its map of modifiers, so its prefix is always a text"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -725,32 +711,11 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if !(Symbol == \"^\" || Symbol == \"!\" || Symbol == \"+\")",
-			"original": "!(Symbol == \"^\" || Symbol == \"!\" || Symbol == \"+\")",
-			"replacement": "(false)",
-			"reason": "the modifiers were found canonical above, so each symbol is one of the three"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 45,
 			"reason": "the modifiers were found canonical above, so this refusal is never reached"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if !(NativePrefix is String) || !(LogicalPrefix is String)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "both prefixes come from parsed specs and are always texts, so neither side is ever true"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "|| !(ExpectedPrefix is String)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "both prefixes come from parsed specs and are always texts, so neither side is ever true"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -2144,13 +2109,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "GetClientRect writes the whole rectangle before it is read"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
-			"source": "try LoggerDebug(\"WindowManager\", \"WMGetList: skipped a window during enumeration: {1}.\", Err.Message)",
-			"original": "LoggerDebug(\"WindowManager\", \"WMGetList: skipped a window during enumeration: {1}.\", Err.Message)",
-			"replacement": "",
-			"reason": "the catch is unreachable: pushing a handle onto an array does not raise"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",

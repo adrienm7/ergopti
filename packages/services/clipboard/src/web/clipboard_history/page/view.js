@@ -71,15 +71,18 @@
 		);
 	}
 
-	/** What the status line says: the host's words, else what the search found. */
-	function statusText(count) {
-		if (!page.state) return '';
-		if (page.state.notice) return t(page.state.notice);
-		if (page.state.clips.length === 0) return t('clipboard_history.empty');
-		if (count && page.query === '' && page.app === '') return '';
-		return count
-			? fill('clipboard_history.count', page.count(count))
-			: t('clipboard_history.no_match');
+	/** Says the host's words, else what the search found. */
+	function tellStatus(count) {
+		var line = el('status');
+		if (!page.state) SearchStatus.tell(line, '');
+		else if (page.state.notice) SearchStatus.tell(line, t(page.state.notice));
+		else if (page.state.clips.length === 0) SearchStatus.tell(line, t('clipboard_history.empty'));
+		else if (count && page.query === '' && page.app === '') SearchStatus.tell(line, '');
+		else
+			SearchStatus.tellFound(
+				line,
+				count ? fill('clipboard_history.count', page.count(count)) : t('clipboard_history.no_match')
+			);
 	}
 
 	function drawKeeping() {
@@ -127,7 +130,8 @@
 			list.appendChild(page.row(clip, index, clip === active));
 		});
 		list.scrollTop = top;
-		el('status').textContent = statusText(found.length);
+		tellStatus(found.length);
+		el('copies-title').textContent = fill('clipboard_history.count', page.count(found.length));
 		drawApps();
 		if (!page.state) return;
 		drawChosen();

@@ -93,6 +93,7 @@ local function _build_configuration(ctx)
 	-- Every row is `type = "command"` in the manifest, and so is the separator
 	-- between them: labels, order and spacing declared once, with this driver
 	-- supplying only what each row does.
+	local Transfer = require("metrics.engine.transfer.host")
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end
 	render_ctx.commands = {
@@ -143,12 +144,17 @@ local function _build_configuration(ctx)
 			end
 		end,
 		[require("settings._generated.keys").LEAF.CONFIRM_QUIT] = call_ctx("on_toggle_confirm_quit"),
+		[COMMAND.BACKUP_SAVE] = Transfer.backup_command("save"),
+		[COMMAND.BACKUP_RESTORE] = Transfer.backup_command("restore"),
+		[COMMAND.BACKUP_COPY] = Transfer.backup_command("keep_copy"),
 	}
 
 	render_ctx.state_getters = {
 		confirm_quit_enabled = function()
 			return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
 		end,
+		daily_copy_enabled = Transfer.keeps_copy,
+		keystats_enabled = function() return ctx.keystats ~= nil and ctx.keystats.is_enabled() == true end,
 	}
 	for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end
 	-- The reading choices of the windows: each row's command and its tick come

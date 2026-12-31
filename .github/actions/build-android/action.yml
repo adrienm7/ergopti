@@ -68,27 +68,10 @@ runs:
     - name: Read the repository paths
       uses: ./.github/actions/repo-paths
 
-    - name: Restore the Android tools' Ubuntu archives
-      id: archives
-      uses: ./.github/actions/restore-ubuntu-archives
-      with:
-        set: android
-
     # The steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
     - name: Install the Android build tools
-      shell: bash
-      run: |
-        set -euo pipefail
-        read -r -a packages <<< "$(node ${{ env.P_TOOLS_LIB }}/android-app.cjs packages)"
-        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
-
-    - name: Keep the Android tools' Ubuntu archives
-      if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
-      uses: ./.github/actions/save-ubuntu-archives
-      with:
-        set: android
-        matched_key: ${{ steps.archives.outputs.matched_key }}
+      uses: ./.github/actions/install-android-tools
 
     - name: Keep the libraries between runs
       uses: actions/cache@v4

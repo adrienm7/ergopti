@@ -21,8 +21,6 @@ final class OfferView: UIControl {
 		static let lit = CGFloat(Tuning.Bar.lit)
 	}
 
-	private static let space = "␣"
-
 	private var onHold: (() -> Void)?
 
 	/// Gives a long press something to do, under this name for VoiceOver.

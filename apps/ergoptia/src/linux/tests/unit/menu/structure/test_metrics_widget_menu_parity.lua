@@ -563,9 +563,10 @@ local function metrics_parent_fixture(body)
 	local context = { keystats={is_enabled=function()return false end,get_privacy_state=function()return{}end} }
 	local function build(paused, enabled)
 		context.paused=paused==true
-		observed.child_complete=false;observed.native_reads_after_child=0
+		observed.child_complete=false;observed.parent_complete=false;observed.native_reads_after_child=0
 		context.keystats.is_enabled=function()
-			if observed.child_complete then observed.native_reads_after_child=observed.native_reads_after_child+1 end
+			-- The menus built after the parent read the same state; those reads are not its own
+			if observed.child_complete and not observed.parent_complete then observed.native_reads_after_child=observed.native_reads_after_child+1 end
 			return enabled==true
 		end
 		local rows = native.build(context)

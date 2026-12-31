@@ -5,7 +5,9 @@
 ; DESCRIPTION:
 ; Drives the real durable editor, snapshot reader and boot projection. Native
 ; packet modes measure callback framing and matching with an older consuming
-; hook; no output is emitted to an application and no config reload is launched.
+; hook. The hook calls the watcher's own guard, held long enough for the next
+; character to come: one that overtook another had made this test red on a busy
+; machine. No output is emitted to an application and no config reload is launched.
 ; ==============================================================================
 
 if A_Args.Length != 5 || A_Args[1] != "--allow-explicit-user32-sendinput"
@@ -193,7 +195,16 @@ _MKTB_CheckProjection(Data) {
 			&& !_MKTB_Match(Data.Star).Found, "The former default star must not terminate without independent user ownership.")
 }
 
-_MKTB_OnChar(Hook, Text) {
+; The first step of the watcher's guard, as slow as a busy machine makes it.
+_MKTB_SlowCheck(This, Hook) {
+	Started := DllCall("GetTickCount64", "UInt64")
+	while DllCall("GetTickCount64", "UInt64") - Started < 60
+		GetKeyState("Shift")
+	return true
+}
+
+; What the watcher's guard calls for one character.
+_MKTB_OnChar(This, Hook, Text) {
 	global _MKTB, HSE_LastEndChar, HSE_Buffer
 	try {
 		_UNC_Admit()
@@ -222,7 +233,9 @@ _MKTB_Native(Data) {
 	; callback framing -> genuine HSE matcher. Focus/UI rendering and application
 	; senders are outside this tier; the older guard consumes every packet.
 	_MKTB.Hook := InputHook("V L0 I1")
-	_MKTB.Hook.OnChar := _MKTB_OnChar
+	_PrefixHookStillCurrent.DefineProp("Call", { Call: _MKTB_SlowCheck })
+	_OnPrefixCharProfiled.DefineProp("Call", { Call: _MKTB_OnChar })
+	_MKTB.Hook.OnChar := _OnPrefixCharGuarded
 	_MKTB.Hook.Start()
 	_UNC_Require(_MKTB.Hook.MinSendLevel == 1 && _MKTB.Hook.InProgress, "The native I1 matcher hook must be active.")
 	_UNC.Observer := InputHook("V L0")
@@ -246,13 +259,22 @@ _MKTB_Native(Data) {
 	_UNC_Require(!IsObject(_MKTB.CallbackError), "The real matcher callback failed: " . (IsObject(_MKTB.CallbackError) ? _MKTB.CallbackError.Message : ""))
 	_UNC_Require(_MKTB.Frames.Length == 2 && _MKTB.Frames[1] == "D83D"
 		&& _MKTB.Frames[2] == (_MKTB.Mode == "native-shared-high" ? "DE01" : "DE00"),
-		"The actual OnChar framing must expose each original packet's UTF16 unit.")
+		"The actual OnChar framing must expose each original packet's UTF16 unit, in order: " . _MKTB_FrameTrace())
 	_UNC_Require(_UNC.Edit.Value == "" && _UNC_Same(_UNC.Tail, _UNC.Units), "The older guard must consume the entire batch before any receiving application.")
 	_MKTB_Check(_MKTB.Matches[1] == 0, "A high surrogate alone must never complete an END rule.")
 	_MKTB_Check(_MKTB.Matches[2] == (_MKTB.Mode == "native-shared-high" ? 0 : 1),
 		"Only the complete admitted terminator may match; another scalar sharing its high surrogate must remain literal.")
 	_MKTB_Check(_MKTB.Ends[2] == (_MKTB.Mode == "native-shared-high" ? "empty" : "D83D,DE00"),
 		"A completed END decision must carry the entire scalar, never one half.")
+}
+
+; Every frame the matcher received, with what it answered.
+_MKTB_FrameTrace() {
+	global _MKTB
+	Trace := "callbacks=" . _MKTB.Frames.Length
+	for Index, Frame in _MKTB.Frames
+		Trace .= " frame" . Index . "=" . Frame . " match" . Index . "=" . _MKTB.Matches[Index] . " end" . Index . "=" . _MKTB.Ends[Index] . " buffer" . Index . "=" . _MKTB.MatchBuffers[Index]
+	return Trace
 }
 
 _MKTB_Exit(Reason, Code) {
@@ -282,11 +304,9 @@ try {
 		_MKTB_Native(Data)
 	Trace := "RECEIPT source_scope=parent_execution_manifest case=" . _MKTB.Mode
 		. " configured=" . _UNC_Hex(_UNC_Units(Data.Magic)) . " word=" . _UNC_Hex(_UNC_Units(HSE_WORD_TERMINATORS))
-		. " consumed=" . _UNC_Hex(_UNC_Units(HSE_CONSUMED_DELIMITERS)) . " callbacks=" . _MKTB.Frames.Length
+		. " consumed=" . _UNC_Hex(_UNC_Units(HSE_CONSUMED_DELIMITERS))
 		. " input=" . _UNC_Hex(_UNC.Units) . " observed=" . _UNC_Hex(_UNC.Observed) . " tail=" . _UNC_Hex(_UNC.Tail)
-		. " ups=" . _UNC.Ups . " native_calls=" . _UNC.Calls . " inserted=" . _UNC.Inserted
-	for Index, Frame in _MKTB.Frames
-		Trace .= " frame" . Index . "=" . Frame . " match" . Index . "=" . _MKTB.Matches[Index] . " end" . Index . "=" . _MKTB.Ends[Index] . " buffer" . Index . "=" . _MKTB.MatchBuffers[Index]
+		. " ups=" . _UNC.Ups . " native_calls=" . _UNC.Calls . " inserted=" . _UNC.Inserted . " " . _MKTB_FrameTrace()
 	FileAppend(Trace . "`n", "*")
 	for Failure in _MKTB.Failures
 		FileAppend("GOLDEN_FAILURE " . Failure . "`n", "*")

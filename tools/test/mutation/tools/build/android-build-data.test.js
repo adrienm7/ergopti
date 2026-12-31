@@ -39,7 +39,7 @@ function shared(t, files) {
 	});
 	return exports.sharedClass;
 }
-const pages = (...rows) => ({ 'settings/pages': { stored: [], pages: { main: [{ rows }] } } });
+const pages = (...rows) => ({ 'settings/pages': { pages: { main: [{ rows }] }, stored: [] } });
 
 test('a shared value becomes a constant of its own kind', (t) => {
 	const text = shared(t, {

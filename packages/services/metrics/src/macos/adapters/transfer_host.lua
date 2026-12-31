@@ -1,7 +1,7 @@
 --- metrics/adapters/transfer_host.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Host (macOS)
+--- MODULE: Statistics Vault and Backup Host (macOS)
 --- DESCRIPTION:
 --- Supplies the macOS ports of the shared transfer service
 --- (common/metrics/engine/transfer/transfer_service.lua): the system's own
@@ -39,8 +39,8 @@ local STATE_FILE = require("metrics.engine.privacy.vault_data").backup.state_fil
 
 --- Where macOS keeps each program the shared scripts name.
 local PROGRAMS = {
-	cat = "/bin/cat", cp = "/bin/cp", gzip = "/usr/bin/gzip", head = "/usr/bin/head", mkdir = "/bin/mkdir",
-	mv = "/bin/mv", openssl = "/usr/bin/openssl", rm = "/bin/rm", tail = "/usr/bin/tail", tar = "/usr/bin/tar",
+	cat = "/bin/cat", cp = "/bin/cp", find = "/usr/bin/find", gzip = "/usr/bin/gzip", head = "/usr/bin/head",
+	mkdir = "/bin/mkdir", mv = "/bin/mv", openssl = "/usr/bin/openssl", perl = "/usr/bin/perl", rm = "/bin/rm", tail = "/usr/bin/tail", tar = "/usr/bin/tar",
 	wc = "/usr/bin/wc",
 }
 
@@ -50,7 +50,7 @@ local _engine = nil
 
 local function home()
 	local path = os.getenv("HOME")
-	if type(path) ~= "string" or path:sub(1, 1) ~= "/" then error("the statistics transfer needs an absolute HOME") end
+	if type(path) ~= "string" or path:sub(1, 1) ~= "/" then error("the backup needs an absolute HOME") end
 	return NativePath.with_trailing_separator(path)
 end
 
@@ -76,6 +76,11 @@ local function work_folder()
 	return made and path or nil
 end
 
+--- A folder inside one work_folder made.
+local function make_folder(path)
+	return Shell.exec_checked(PROGRAMS.mkdir .. " -m 700 " .. text_utils.shell_quote(path)) ~= nil
+end
+
 --- Removes a folder work_folder made, and no other.
 local function remove_work(path)
 	local prefix = Paths.cache_dir() .. "/transfer-"
@@ -92,20 +97,37 @@ local function run(script, args, on_done)
 	local task = Shell.spawn("/bin/sh", argv, function(exit_code, stdout, stderr)
 		-- The program's own words name the cause; the scripts print no secret
 		if exit_code ~= 0 then
-			Logger.error(LOG, "A statistics copy step failed (status %s): %s", tostring(exit_code), tostring(stderr))
+			Logger.error(LOG, "A backup step failed (status %s): %s", tostring(exit_code), tostring(stderr))
 		end
 		on_done(exit_code == 0, stdout)
 	end)
 	if task.start() == true then return end
-	Logger.error(LOG, "A statistics copy step could not start.")
+	Logger.error(LOG, "A backup step could not start.")
 	on_done(false, "")
 end
 
 --- The metrics engine's answers: a command only reaches them with an open keyring,
 --- which the engine opened after attaching.
-local function engine() return assert(_engine, "the metrics engine attached nothing to the statistics transfer") end
+local function engine() return assert(_engine, "the metrics engine attached nothing to the backup") end
 
---- The dialogs of the vault commands.
+--- The settings, as the updater backs them up.
+local function settings()
+	return assert(require("updater.engine.config_backup").owner(), "the configuration backup is unavailable")
+end
+
+--- Starts the app again with the settings that came in.
+--- @param on_refused function Called when it cannot, now or later in the handoff.
+local function restart(on_refused)
+	local function refused(detail)
+		Logger.error(LOG, "The backup is restored but the reload was refused: %s.", tostring(detail))
+		on_refused()
+	end
+	local coordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
+	local called, accepted = pcall(coordinator.request_reload_owned, "config_restore", refused)
+	if not called or accepted ~= true then refused(accepted) end
+end
+
+--- The dialogs of the vault and backup commands.
 --- @param changed function The menu must be read again.
 local function dialogs(changed)
 	--- A notification: an alert opened by a timer would hold the keyboard tap.
@@ -113,6 +135,14 @@ local function dialogs(changed)
 	local Dialog = require("core.ui.engine.dialog_util")
 	local Panel = require("core.ui.adapters.file_panel")
 	local text = require("core.i18n.engine.i18n").get
+	--- One line of text, or nil when the question is canceled.
+	local function ask(title, question, hidden)
+		local ok = text("common.ok")
+		local button, answer = Dialog.text_prompt(title, question, "", ok, text("common.cancel"), hidden)
+		return button == ok and answer or nil
+	end
+	local function choose(title, body, yes, no) return Dialog.block_alert(title, body, yes, no) == yes end
+	local function inform(title, body) Dialog.block_alert(title, body, text("common.ok"), nil, "informational") end
 	return {
 		text = text,
 		provision = function(on_done, asked) require("metrics.engine.privacy.vault").provision(on_done, asked) end,
@@ -120,8 +150,7 @@ local function dialogs(changed)
 		remind = function() warn(text("dialog.metrics.vault_title"), text("dialog.metrics.vault_reminder")) end,
 		warn = warn,
 		confirm = function(title, body, on_answer)
-			local ok = text("common.ok")
-			on_answer(Dialog.block_alert(title, body, ok, text("common.cancel")) == ok)
+			on_answer(choose(title, body, text("common.ok"), text("common.cancel")))
 		end,
 		show_code = function(title, body, copy_label, on_copy, on_closed)
 			if Dialog.block_alert(title, body, text("common.close"), copy_label) == copy_label then on_copy() end
@@ -132,15 +161,21 @@ local function dialogs(changed)
 				Logger.error(LOG, "The recovery code could not be put on the clipboard.")
 			end
 		end,
-		ask = function(title, question, on_answer)
-			local ok = text("common.ok")
-			local button, answer = Dialog.text_prompt(title, question, "", ok, text("common.cancel"))
-			on_answer(button == ok and answer or nil)
+		ask = function(title, question, on_answer) on_answer(ask(title, question, false)) end,
+		ask_secret = function(title, question, on_answer) on_answer(ask(title, question, true)) end,
+		choose = function(title, body, yes, no, on_answer) on_answer(choose(title, body, yes, no)) end,
+		choose_among = function(title, body, choices, cancel, on_answer)
+			on_answer(Dialog.choose(title, body, choices, cancel, text("common.ok")))
 		end,
-		inform = function(title, body) Dialog.block_alert(title, body, text("common.ok"), nil, "informational") end,
+		inform = inform,
+		busy = function(title, body) require("core.ui.engine.notifications").notify(title, body, "info") end,
+		restart = function(title, body, on_refused)
+			inform(title, body)
+			restart(on_refused)
+		end,
 		refuse = function(title, body) Dialog.block_alert(title, body, text("common.ok"), nil, "warning") end,
 		choose_save = function(title, name, on_answer) on_answer(Panel.save_file(title, name)) end,
-		choose_open = function(title, on_answer) on_answer(Panel.choose_file(title, "statistics")) end,
+		choose_open = function(title, on_answer) on_answer(Panel.choose_file(title, "backup")) end,
 		choose_folder = function(title, on_answer) on_answer(Panel.choose_folder(title)) end,
 		changed = changed,
 	}
@@ -148,17 +183,38 @@ end
 
 local function keyring() return require("metrics.engine.privacy.vault").keyring() end
 
+--- Whether every stored row is sealed, also with the metrics off: no writer then has
+--- the cache open, so it is named first. Before the engine attached anything only a purge
+--- asks, which named it itself (purge_ports).
+local function is_sealed()
+	local Migration = require("metrics.engine.privacy.text_migration")
+	if _engine and not _engine.is_enabled() then
+		local paths = _engine.local_paths()
+		if not paths then return false end
+		Migration.set_closed_cache(paths.sqlite_path, paths.data_sql_path)
+	end
+	return Migration.is_ledger_sealed()
+end
+
 --- The host of the shared transfer service.
 local function build(changed)
 	local Dir = require("core.fs.engine.dir")
 	return {
 		tool = function(name) return assert(PROGRAMS[name], "unknown program " .. tostring(name)) end,
-		run = run, work_folder = work_folder, remove_work = remove_work, write = write,
+		run = run, work_folder = work_folder, remove_work = remove_work, make_folder = make_folder, write = write,
 		metrics_dir = Paths.metrics_dir,
 		json = require("core.fs.adapters.json_codec"),
 		log = function(message) Logger.warn(LOG, "%s", message) end,
 		dialogs = dialogs(changed),
-		config_dir = Paths.get_config_dir,
+		app_name = require("core.text._generated.identifiers").app.name,
+		app_version = function() return require("updater.engine").current_version() end,
+		system = "macos",
+		-- macOS 12 and older ship LibreSSL 2, which cannot derive a password
+		old_openssl = true,
+		cipher = function() return require("metrics.engine.privacy.vault").cipher() end,
+		copy_out = function(folder) return settings().copy_out(folder) end,
+		holds_code = function(folder) return settings().holds_code(folder) end,
+		bring_in = function(folder, with_code) return settings().bring_in(folder, with_code) end,
 		list = function(folder)
 			local status = FileSystem.directory_status(folder)
 			if status ~= "present" then return {}, status == "absent" end
@@ -174,7 +230,8 @@ local function build(changed)
 		write_mark = function(id) return require("metrics.engine.privacy.vault").write_mark(id) end,
 		now_ms = function() return hs.timer.absoluteTime() / 1e6 end,
 		clock = os.time,
-		is_sealed = function() return require("metrics.engine.privacy.text_migration").is_ledger_sealed() end,
+		now = function() return os.date("!%Y-%m-%dT%H:%M:%SZ") end,
+		is_sealed = is_sealed,
 		is_sealing = function() return require("metrics.engine.privacy.text_cipher").is_sealing() end,
 		date = function() return os.date("%Y-%m-%d") end,
 	}
@@ -199,7 +256,8 @@ local function remove_left_work()
 end
 
 --- Names what the metrics engine answers for.
---- @param engine_ports table { vault_opened = function(), is_enabled = function() -> boolean }
+--- @param engine_ports table { vault_opened = function(), is_enabled = function() -> boolean,
+---   local_paths = function() -> table|nil: this Mac's files, { sqlite_path, data_sql_path } }
 function M.attach(engine_ports)
 	if not _engine then remove_left_work() end
 	_engine = engine_ports

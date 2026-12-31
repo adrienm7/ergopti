@@ -73,18 +73,16 @@ local ENOENT, EINVAL = 2, 22 -- Native Linux errno: absence and non-regular sour
 -- ========================================
 
 local function _config_dir()
-	-- The default configuration folder, never the ConfigDirPath override: the
-	-- override itself is stored here, so the store must not move with it. The
-	-- builds before the single folder name kept it in a second folder, which
+	-- The default configuration folder, never the ConfigDirPath override: it is stored here, so the
+	-- store must not move with it. Older builds kept it in a second folder, which
 	-- settings/engine/migration/legacy_folder_migration.lua moves here once at boot.
 	local ConfigPaths = require("settings.engine.paths")
 	return ConfigPaths.default_config_dir() .. "/"
 end
 
 local _STORE_PATH = _config_dir() .. "storage.json"
--- Named after this process (pid and kernel start tick): a stage a killed
--- daemon left never blocks this one, and core/lifecycle/engine/stage_owner.lua reaps it at
--- start (CFD-1); a foreign file under this name still refuses the write.
+-- Named after this process (pid and kernel start tick): a killed daemon's stage never blocks this one, and
+-- stage_owner.lua reaps it at start (CFD-1); a foreign file under this name still refuses the write.
 local _TMP_PATH   = require("core.lifecycle.engine.stage_owner").stage_path(_STORE_PATH)
 local _CORRUPT_PATH = _STORE_PATH .. ".corrupt"
 
@@ -1064,8 +1062,10 @@ function M.has(key)
 	return _cache[tostring(key)] ~= nil
 end
 
---- The file the store persists to, for the configuration backup that copies
---- it with the configuration folder (updater/engine/config_backup.lua).
+--- Reads the store again at the next use: another owner replaced its file at the start.
+function M.reload() _cache = nil end
+
+--- The file the store persists to, which updater/engine/config_backup.lua copies with the folder.
 --- @return string Absolute path.
 function M.path()
 	return _STORE_PATH

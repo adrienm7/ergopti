@@ -186,12 +186,6 @@ Theme 1. Land it first, since every other theme gains from it.
       whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
       5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
-- [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
-  - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
-  - [ ] confirm the comparison step, which ran out of its 12 minutes on Android 34 and 36 and left its page over the
-        others;
-  - [ ] find why the hotstring line of the hardware keyboard once needed a second try on Android 8 (« jrr » for
-        « bonjour »).
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
@@ -238,12 +232,20 @@ it only shrinks.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] A keyboard that did not come on iOS.** iOS shows its own when ours is ready too late: in run 52765549495, on
-      an Intel Mac with a load of 129, every opening ready within 2.8 s of the touch was shown, and none after 3.5 s. Our
-      share was what each opening read again, 0.9 to 1.9 s there and 0.15 to 0.3 s on Apple silicon. Since then the
-      hotstrings and the emojis are read once the keys are drawn, and what was read is kept for the next opening: on Linux
-      a first one reads for 10 ms instead of 58 (`OpeningTests` holds it). Once, iOS did not ask for ours at all. Each run
-      now says how far a lost opening went and how long each part of ours took: see on the next one what is left.
+- [ ] **[CI] A keyboard that did not come on iOS.** Seen in runs 52839646389, 52839650263 and 52869358985. First, iOS
+      starts our process late, up to 14.6 s after the touch on a busy Mac, and shows its own keyboard before any code
+      of ours runs; on a calm one it takes 0.7 s of the 0.9 s of a first opening, and `OpeningTests` holds what is
+      ours. Second, ready and never shown: XCTest was questioning the application, whose main thread stood still for 5
+      to 17 s, and iOS stopped waiting. The tests now ask once the keyboard said it is there: close this when a run on
+      Intel loses none that way, otherwise read its `*-lost-*.log`. Run 52884016559 lost only those ready after 6.2 and
+      8.9 s: iOS seems to wait about 6 s in all, so what we take before the first drawing is what can be shortened.
+      Third, hidden by its own key, it did not come back the third time: `testComesBackEachTimeItWasHidden` does it ten
+      times. Try it on a real iPhone, twenty times. It came back ten times out of ten on a calm Mac (run 52869361115).
+      Run 52904877795 lost it so again: iOS called nothing of ours and said « isMinimized: YES », and the setting that
+      folds a keyboard beside that of a computer was on again. Each touch now turns it off and says what it was: read
+      « Folding of the keyboard » in the log of the figures. On the iPhone, try with no Bluetooth keyboard, then with one.
+      Last, a keyboard made and never shown stays in memory, 0.2 to 0.4 MB each: read who holds it in `holders-*.log`
+      of the next run that keeps one.
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
       in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.

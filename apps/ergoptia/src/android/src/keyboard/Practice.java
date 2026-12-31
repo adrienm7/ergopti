@@ -303,6 +303,11 @@ public class Practice extends Activity implements KeyboardView.Paged {
 	}
 
 	@Override
+	public void rests(boolean on) {
+		if (way != null) way.touched(on);
+	}
+
+	@Override
 	public void value(String v) {
 		if (Way.is(v)) {
 			way.takes(v.substring(1));

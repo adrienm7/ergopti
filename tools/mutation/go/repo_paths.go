@@ -96,6 +96,7 @@ const (
 	pathDictionaryPackage           = "packages/features/dictionary"
 	pathAppsPackage                 = "packages/features/apps"
 	pathClipboardPackage            = "packages/services/clipboard"
+	pathBackupPackage               = "packages/services/backup"
 	pathWorkflows                   = "packages/features/workflows"
 	pathActions                     = "packages/features/actions"
 	pathGestures                    = "packages/features/gestures"

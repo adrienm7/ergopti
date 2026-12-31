@@ -257,13 +257,14 @@ REQUIRED_FILES=(
 	"linux/core/timing/engine/timings.lua"
 	"linux/core/ui/ui/webkit_host.lua"
 	# Every tracked file under _generated/. The daemon refuses to start without
-	# the manifest, and degrades without the other three, so their absence must
+	# the manifest, and degrades without the others, so their absence must
 	# fail the build rather than the user's first launch.
 	"linux/_generated/features_manifest.lua"
 	"_shared/settings/engine/features_manifest.lua"
 	"_shared/settings/_generated/manifest_data.lua"
 	"linux/_generated/gesture_emit_actions.lua"
 	"linux/_generated/locale_table.lua"
+	"linux/_generated/locale_variants.lua"
 	"linux/_generated/config_template.toml"
 	"_shared/hotstrings/engine/matcher/init.lua"
 	"_shared/hotstrings/engine/matcher/cascade.lua"

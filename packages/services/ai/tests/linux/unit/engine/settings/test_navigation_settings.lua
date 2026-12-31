@@ -122,6 +122,7 @@ helpers.describe("tray (linux): shared prediction modifier rows", function()
 			local notices, changed, refused_publications = 0, 0, 0
 			local ok, failure = xpcall(function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end,
+					state = function(name) return path .. "-" .. name end,
 					config_home = function() return assert(path:match("^(.*)/[^/]+$")) end,
 					-- The storage adapter keeps storage.json in the default configuration folder.
 					default_config_dir = function() return assert(path:match("^(.*)/[^/]+$")) .. "/" .. require("core.fs._generated.app_dirs").linux.folder_name end }

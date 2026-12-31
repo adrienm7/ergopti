@@ -33,10 +33,17 @@ const ROOT = repoPaths.REPO_ROOT;
 const REVIEWED_TIMERS = Object.freeze([
 	{
 		file: repoPaths.rel('lab.ui', 'layout_analysis/analysis_panel.js'),
-		match: 'setTimeout(run, UPDATE_DEBOUNCE_MS)',
+		match: 'run().finally(',
 		reason:
 			'A debounce: the panel recomputes once the reader stops changing a setting, and ' +
 			'the boxes it removes are the previous result redrawn, not a notice timed out.'
+	},
+	{
+		file: repoPaths.rel('lab.ui', 'layout_optimizer/optimizer_page.js'),
+		match: 'useText(event.target.value)',
+		reason:
+			'A debounce: the text is read once the reader stops typing it, and its status line ' +
+			'then says what the text now is; the message it replaces was about the older text.'
 	}
 ]);
 
@@ -193,13 +200,16 @@ function checkTimerScan() {
 		'setInterval(tick, 1000);',
 		'function tick() {',
 		'\tclock.textContent = now();',
-		'}'
+		'}',
+		'setTimeout(() => closeNotice(), 5000);',
+		'setTimeout(async () => void closeNotice().then(tick), 5000);',
+		'setTimeout(() => tick(), 5000);'
 	].join('\n');
 	const timers = cognitive.dismissingTimers(source, 'a.js');
 	assert.deepEqual(
 		timers.map((timer) => timer.line),
-		[1, 3],
-		'The inline and the named hiding timers are found, the focus and clock ones are not'
+		[1, 3, 11, 12],
+		'The inline, the named and the called hiding timers are found, the focus and clock ones are not'
 	);
 	const judged = cognitive.timerProblems(timers, [
 		{ file: 'a.js', match: 'closeNotice', reason: 'reviewed' },

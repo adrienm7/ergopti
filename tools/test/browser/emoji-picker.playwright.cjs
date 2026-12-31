@@ -70,6 +70,7 @@ runWindowCases(fixture, [
 		async ({ page, last }) => {
 			await page.keyboard.type('waving hand');
 			assert.equal((await shown(page))[0], '👋🏽');
+			await page.waitForFunction(() => !SearchStatus.isWaiting());
 			assert.match(await text(page, '#status'), /waving hand/);
 			await press(page, 'Enter');
 			assert.deepEqual(await last(), {
@@ -92,6 +93,7 @@ runWindowCases(fixture, [
 			await page.keyboard.type('qxqx');
 			await press(page, 'Enter');
 			assert.equal(await last(), 'ready');
+			await page.waitForFunction(() => !SearchStatus.isWaiting());
 			assert.equal(await text(page, '#status'), EN['emoji_picker.no_match']);
 		}
 	],

@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
+const { loadSearchStatus } = require('./support/search-status-page.cjs');
 const Dom = require('./support/listbox-page-dom.cjs');
 
 const shared = repoPaths.abs('ergoptia.shared');
@@ -74,6 +75,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
+const settle = loadSearchStatus(sandbox);
 vm.runInContext(fs.readFileSync(path.join(shared, 'ui/host_bridge.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(shared, 'ui/page_locale.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(shared, 'ui/i18n.js'), 'utf8'), sandbox);
@@ -153,8 +155,16 @@ assert.deepEqual(
 );
 type('ERGO');
 assert.equal(rows().length, 3, 'a search matches every name holding it');
+assert.equal(elements.status.text, '', 'nothing is written while the user types');
+assert.equal(settle(), 1, 'the pauses of two searches are one');
+assert.equal(
+	elements.status.text,
+	strings['common.search_results'].replace('{1}', '3'),
+	'the count once the typing stops'
+);
 type('dvorak');
 assert.equal(rows().length, 0);
+settle();
 assert.equal(elements.status.text, strings['emulation_picker.no_match'], 'an empty search says so');
 assert.equal(elements['btn-choose'].disabled, true, 'nothing to choose');
 assert.equal(elements.search.attributes['aria-activedescendant'], undefined);
@@ -202,6 +212,7 @@ assert.equal(messages.length, 2, 'a choice in flight is not sent twice');
 // A stale host refusal is ignored; this host's refusal re-enables the choice.
 sandbox.receiveEmulationPicker({ session: 'other', choices: [], refused: true });
 assert.equal(elements['btn-choose'].disabled, true, 'a message of another session changes nothing');
+type('b');
 sandbox.receiveEmulationPicker({
 	session: SESSION,
 	refused: true,
@@ -211,6 +222,8 @@ sandbox.receiveEmulationPicker({
 	]
 });
 assert.equal(elements.status.text, strings['menu.layout.emulation_not_saved'], 'a refusal says so');
+assert.equal(settle(), 0, 'and no count of the search before it takes its place');
+type('');
 assert.equal(elements['btn-choose'].disabled, false, 'and the choice can be made again');
 
 // A click on a row chooses it.

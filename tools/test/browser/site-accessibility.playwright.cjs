@@ -47,7 +47,7 @@ const products = require('../../lib/product/products.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
-const { checkLineCount } = require('./site-reading-check.cjs');
+const { checkClosedPanels, checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const siteVisit = require('../lib/site-visit.cjs');
@@ -1110,7 +1110,10 @@ function siteScenarios(work, place, sources) {
 	// of the states they walk too.
 	if (work.scans.length || work.exercise)
 		add('pixel measure', (browser) => htmlcs.checkPixelMeasure(browser, sources.htmlcs));
-	if (work.reading.length) add('line count', checkLineCount);
+	if (work.reading.length) {
+		add('line count', checkLineCount);
+		add('closed panels', checkClosedPanels);
+	}
 	for (const { route, scheme, locale } of work.scans)
 		add(`${locale} ${scheme} ${route}`, (browser) =>
 			scanInContext(browser, place, { route, scheme, sources, locale })

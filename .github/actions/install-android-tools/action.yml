@@ -1,0 +1,39 @@
+# .github/actions/install-android-tools/action.yml
+#
+# The Ubuntu packages that build the Android keyboard. On 2026-12-30 the mirror
+# all but stopped in the middle of an archive of 14 MB: the ten minutes of its
+# first try took those of the job, and nothing was tried on a phone. A try is
+# therefore short here, and the next one goes on from where it stopped. The
+# archives are kept between runs (restore-ubuntu-archives), as those of
+# install-wine are, and reused only when they match the signed index.
+# The caller checks out the source and sets Node up.
+
+name: Install the Android build tools
+description: Installs the packages that build the Android keyboard, from cached, signed archives.
+
+runs:
+  using: composite
+  steps:
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
+    - name: Restore the Android tools' Ubuntu archives
+      id: archives
+      uses: ./.github/actions/restore-ubuntu-archives
+      with:
+        set: android
+
+    - name: Install the packages of the Android build
+      shell: bash
+      run: |
+        set -euo pipefail
+        read -r -a packages <<< "$(node ${{ env.P_TOOLS_LIB }}/android-app.cjs packages)"
+        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" --download-attempt-seconds=150 -y --no-install-recommends "${packages[@]}"
+
+    # A try that was cut short keeps what it fetched, and the next run goes on from there.
+    - name: Keep the Android tools' Ubuntu archives
+      if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+      uses: ./.github/actions/save-ubuntu-archives
+      with:
+        set: android
+        matched_key: ${{ steps.archives.outputs.matched_key }}

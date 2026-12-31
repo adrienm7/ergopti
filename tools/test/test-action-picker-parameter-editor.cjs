@@ -27,6 +27,7 @@ const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const vm = require('vm');
+const { loadSearchStatus } = require('./support/search-status-page.cjs');
 const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -216,6 +217,7 @@ function loadPage(host, current, skipInit) {
 		fs.readFileSync(appPath('common', 'ui', 'program_parameter.js'), 'utf8'),
 		context
 	);
+	loadSearchStatus(context);
 	vm.runInContext(readSpelled(SCRIPT), context, {
 		filename: SCRIPT
 	});

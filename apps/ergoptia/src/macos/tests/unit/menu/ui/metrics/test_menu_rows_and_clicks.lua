@@ -162,19 +162,15 @@ helpers.describe("Metrics menu: showing and placing the readouts", function()
 		end)
 	end)
 
-	helpers.it("opens the two dashboards and the vault actions", function()
+	helpers.it("opens the two dashboards and the recovery code", function()
 		with_menu({}, function(world)
 			forget(world)
 			world.commands.show_typing()
 			world.commands.show_apps()
 			helpers.assert_eq(world.made(), { "engine.show_metrics nil" })
 			helpers.assert_eq(world.apps_shown, true)
-			local Command = require("settings._generated.keys").COMMAND
-			for id, name in pairs({ [Command.VAULT_SHOW_CODE] = "show_code", [Command.VAULT_TRANSFER] = "transfer",
-				[Command.VAULT_IMPORT] = "import", [Command.METRICS_BACKUP] = "backup" }) do
-				world.commands[id]()
-				helpers.assert_eq(world.vault, name)
-			end
+			world.commands[require("settings._generated.keys").COMMAND.VAULT_SHOW_CODE]()
+			helpers.assert_eq(world.vault, "show_code")
 			world.on_vault_change()
 			helpers.assert_eq(world.updates, 1, "a vault change repaints the menu")
 		end)

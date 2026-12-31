@@ -92,7 +92,7 @@ helpers.describe("configuration backup manifest", function()
 		seed(store, "x", function(r) r.files = { { root = "other", path = "else.json" } } end)
 		refuses(store, "x", "manifest names a file outside the configuration")
 		local port = World.world({ roots = { { id = "config", dir = "/cfg" },
-			{ id = "api", name = "api.json", port = { read = function() end, replace = function() end } } } })
+			{ id = "api", name = "api.json", port = { remove = function() return true end, read = function() end, replace = function() end } } } })
 		seed(port, "x", function(r) r.files = { { root = "api", path = "else.json" } } end)
 		refuses(port, "x", "manifest names a file outside the configuration")
 		local twice = World.world()
@@ -201,7 +201,10 @@ helpers.describe("configuration backup restore", function()
 		end } })
 		failed(dirless, "/cfg/a.toml: read-only")
 		helpers.assert_eq(dirless.tree.files["/cfg/a.toml"], "one", "nothing is written into a folder that was not made")
-		failed(world({ io = { replace = function() return nil, "disk full" end } }), "/cfg/a.toml: disk full")
+		failed(world({ io = { replace = function(real, path, content)
+			if path == "/cfg/a.toml" then return nil, "disk full" end
+			return real(path, content)
+		end } }), "/cfg/a.toml: disk full")
 		failed(world({ io = { read = function(real, path)
 			if path == "/cfg/a.toml" then return "one" end
 			return real(path)
@@ -211,7 +214,7 @@ helpers.describe("configuration backup restore", function()
 	helpers.it("(backup-restore) says why a native value did not return", function()
 		local function native(replace)
 			local w = World.world({ roots = { { id = "config", dir = "/cfg" },
-				{ id = "api", name = "api.json", port = { read = function() return "now" end, replace = replace } } } })
+				{ id = "api", name = "api.json", port = { remove = function() return true end, read = function() return "now" end, replace = replace } } } })
 			seed(w, "x", function(r) r.files = { { root = "api", path = "api.json" } } end, { ["api/api.json"] = "then" })
 			return w
 		end

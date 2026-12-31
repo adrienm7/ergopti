@@ -13,7 +13,7 @@
  *                                                 (on Linux, measured: --places | --raise, see gate.cjs)
  *   node {tools.build}/mobile/ios.cjs ipa [variant]      builds the app for a device, for anyone to sign (Mac only)
  *   node {tools.build}/mobile/ios.cjs check-ipa <file>   says what is wrong with such a package
- *   node {tools.build}/mobile/ios.cjs simulator [part]…  builds the app and types with it (Mac only)
+ *   node {tools.build}/mobile/ios.cjs simulator [part]…  builds the app and types with it, or « build » alone (Mac only)
  * ==============================================================================
  */
 

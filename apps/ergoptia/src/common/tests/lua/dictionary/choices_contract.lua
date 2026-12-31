@@ -65,9 +65,9 @@ local function when_cases(helpers)
 		end
 	end)
 
-	helpers.it("tells the engine the grammar, the coarse words and the times a word is typed", function()
-		helpers.assert_eq(Choices.engine_choices(settings_with({ grammar = false, words_mild = true, learn_times = 5 })),
-			{ grammar = false, words_mild = true, learn_times = 5 })
+	helpers.it("tells the engine the grammar, the coarse words the times a word is typed and whether endings are offered", function()
+		helpers.assert_eq(Choices.engine_choices(settings_with({ grammar = false, words_mild = true, learn_times = 5, completion = false })),
+			{ grammar = false, words_mild = true, learn_times = 5, completion = false })
 	end)
 end
 

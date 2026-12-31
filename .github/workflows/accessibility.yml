@@ -260,7 +260,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: screen-reader-voiceover-${{ matrix.part }}
-          path: ${{ runner.temp }}/screen-reader-voiceover.json
+          # The report, and the screen of each start that read nothing.
+          path: ${{ runner.temp }}/screen-reader-voiceover*
           if-no-files-found: warn
 
   orca:

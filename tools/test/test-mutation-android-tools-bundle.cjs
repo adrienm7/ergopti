@@ -20,6 +20,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { jarArguments } = require('../lib/android-app.cjs');
 const { APP } = require('./lib/mutation-android-tools-apk.cjs');
 const { sandbox, toolSource } = require('./lib/mutation-android-tools-sandbox.cjs');
 const LOCK = require(toolSource('libraries.json'));
@@ -54,7 +55,7 @@ plant(
 plant('tools.lib/app-logo.cjs', "module.exports = { LOGO: 'logo.svg' };\n");
 plant(
 	'tools.lib/android-app.cjs',
-	"module.exports = { NETWORK_EXIT: 75, jarArguments: (folder) => ['of', folder] };\n"
+	`module.exports = require(${JSON.stringify(require.resolve('../lib/android-app.cjs'))});\n`
 );
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 plant(`${APP}/tests/device/AndroidManifest.xml`, '<probe package="{application_id}"/>\n');
@@ -153,7 +154,7 @@ const PACKING = [
 	bundletool(
 		'build-bundle',
 		`--modules=${FOLDER}/base.zip`,
-		`--metadata-file=com.android.tools.build.obfuscation/proguard.map:${path.join(OUT, 'mapping.txt')}`,
+		`--metadata-file=com.android.tools.build.obfuscation/proguard.map:${OUT}/mapping.txt`,
 		`--output=${UNSIGNED}`
 	),
 	bundletool('validate', `--bundle=${UNSIGNED}`)
@@ -241,8 +242,8 @@ assert.deepEqual(
 	[
 		`aapt package -f -M AndroidManifest.xml -S ${DEVICE}/res -I ${library('api')} -F raw.apk`,
 		`javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath ${library('api')} -d classes ${DEVICE}/Probe.java`,
-		'jar of classes',
-		`java -cp ${library('r8')[0]} com.android.tools.r8.D8 --min-api 26 --lib ${library('api')} --output . classes.jar`,
+		['jar', ...jarArguments('classes')].join(' '),
+		`java -cp ${library('r8')} com.android.tools.r8.D8 --min-api 26 --lib ${library('api')} --output . classes.jar`,
 		'aapt add raw.apk classes.dex',
 		`zipalign -f -p 4 raw.apk ${OUT}/probe.apk`
 	]

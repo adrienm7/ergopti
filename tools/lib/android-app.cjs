@@ -40,6 +40,7 @@ const INPUTS = Object.freeze(
 		'manifest/platforms.json',
 		'manifest/products.json',
 		'{github}/actions/build-android/',
+		'{github}/actions/install-android-tools/',
 		'{site_img}/logo/logo_simple_square.svg',
 		'{tools.build}/mobile/android.cjs',
 		'{tools.build}/site/site-library-ranking.cjs',
@@ -83,6 +84,8 @@ const INPUTS = Object.freeze(
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
+		// The most times a line of a file of words may count.
+		'{packages}/features/dictionary/src/common/engine/learned_share.lua',
 		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/dictionary/_generated/android/engine/',
 		'{packages}/features/dictionary/tests/android/unit/',
@@ -90,6 +93,9 @@ const INPUTS = Object.freeze(
 		'{packages}/features/dictionary/tests/android/integration/Measure.java',
 		'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
+		// The spaces of French, and the cases of the computers that the phones replay.
+		'{ergoptia.shared}/hotstrings/data/typography.json',
+		'{packages}/features/hotstrings/tests/common/unit/',
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
 		'{packages}/features/touch-keyboard/catalog/common/',

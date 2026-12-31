@@ -22,8 +22,10 @@
  * 3. A test Wine cannot pass is listed with its cause in ahk-wine-ledger.json.
  *    A red outside the ledger fails the run; a listed test that passes fails it
  *    too, so the ledger only shrinks.
- * 4. One time budget. Files are run in the order given, and those the budget
- *    leaves out are named as not run, never counted as passed.
+ * 4. One time budget for a list. Files are run in the order given, and those the
+ *    budget leaves out are named as not run, never counted as passed. --all has none
+ *    unless one is asked for, and is red when that one leaves a file out: half of the
+ *    suite once stood for all of it (2026-12-31).
  *
  * USAGE:
  *   node run-ahk-wine-suite.cjs --load-check | --e2e
@@ -77,7 +79,7 @@ const LISTED = 'listed';
 const POLL_MS = 250;
 // The files of a menu change and every meta test take 450 s on 4 idle cores; the
 // Lua suites that run beside them in a pre-push check took them past 600 s.
-const DEFAULT_BUDGET_S = 900;
+const LIST_BUDGET_S = 900;
 
 // ==================================================
 // ==================================================
@@ -348,8 +350,7 @@ const asCommand = (command, words) =>
 function parseArguments(argv) {
 	const options = {
 		driver: repoPaths.abs(WINDOWS),
-		workers: Math.max(1, os.availableParallelism()),
-		budget: DEFAULT_BUDGET_S
+		workers: Math.max(1, os.availableParallelism())
 	};
 	for (const argument of argv) {
 		const [name, value] = argument.split(/=(.*)/s);
@@ -369,6 +370,7 @@ function parseArguments(argv) {
 	// A missing working folder makes Node report Wine itself as missing.
 	if (!fs.existsSync(options.driver)) throw new Error(`no Windows driver at ${options.driver}`);
 	if (options.e2e) options.workers = 1;
+	options.budget ??= options.all ? Infinity : LIST_BUDGET_S;
 	return options;
 }
 
@@ -427,7 +429,7 @@ async function main() {
 		);
 		const verdict = ledger.judge(tests, ledger.read(), wine.wineVersion());
 		report({ tests, notRun, ...verdict });
-		const code = ledger.print(tests, notRun, verdict, (Date.now() - started) / 1000);
+		const code = ledger.print(tests, notRun, verdict, (Date.now() - started) / 1000, options.all);
 		for (const words of replayArguments(verdict.unlisted, processes, options.shuffle))
 			console.log(`  Green alone? What ran before it:\n    ${asCommand(CULPRIT, words)}`);
 		return code;
@@ -436,7 +438,7 @@ async function main() {
 	}
 }
 
-module.exports = { BATCH_FILES, LISTED, allFiles, runFiles };
+module.exports = { BATCH_FILES, LISTED, allFiles, parseArguments, runFiles };
 
 if (require.main === module)
 	main().then(

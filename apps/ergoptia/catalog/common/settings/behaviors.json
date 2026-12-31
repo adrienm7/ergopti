@@ -15,7 +15,7 @@
 			"platform": "windows",
 			"file": "{ergoptia.windows}/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "374828ea650932213c9900c0e25b3d36e61e8e069726e7aca71b821e5112c82b"
+			"sha256": "222940daffb7b5d7873c7418d33461c8362b423f3415f30f0fecc88d3729e835"
 		},
 		{
 			"id": "windows-undo",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "e9b4492e0ba7ac7bec6a1465981b794a6448f3d500899d0e60f6991b960b50cd"
+			"sha256": "139f860256e3073cb1e476df29b15f7375e9b76f2313ddd249b31d61eca9cbe0"
 		},
 		{
 			"id": "windows-dead-legacy",

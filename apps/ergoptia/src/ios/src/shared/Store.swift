@@ -185,7 +185,7 @@ enum Store {
 
 	/// - Parameter settings: Those that hold the keys the user changed in it.
 	static func layout(_ id: String, _ settings: Settings) throws -> Layout {
-		try carried.layout(id, settings, own: ownFile(id))
+		try carried.layout(id, settings, own: isOwn(id) ? layout(id) : nil)
 	}
 
 	/// The layout to type with: that of the settings, or the usual one when its file is damaged or gone.
@@ -196,11 +196,16 @@ enum Store {
 		}
 	}
 
-	/// A layout as its file has it.
-	static func layout(_ id: String) throws -> Layout { try Layout(id: id, json: ownFile(id) ?? data("layouts/\(id).json")) }
-
-	private static func ownFile(_ id: String) throws -> Data? {
-		isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : nil
+	/// A layout as its file has it; the usual one in place of an imported one whose file is gone or damaged.
+	static func layout(_ id: String) throws -> Layout {
+		if isOwn(id) {
+			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !isKeyboard, { try Layout(id: id, json: $0) }) {
+				return own
+			}
+			log.error("the imported layout cannot be read, the usual one stands in for it")
+			return try layout(Settings.usualLayout)
+		}
+		return try Layout(id: id, json: data("layouts/\(id).json"))
 	}
 
 	static func remove(layout id: String) throws {
@@ -387,6 +392,15 @@ enum Store {
 	static func save(_ uses: HeldUses) throws { try JSONEncoder().encode(uses).write(to: heldUsesFile, options: .atomic) }
 
 	static func emojiUses() -> [String: Double] { json(emojiUsesFile, [String: Double].self) ?? [:] }
+
+	#if DEBUG || MEASURED
+		private static var slowerFile: URL { shared.appendingPathComponent("slower.json") }
+
+		/// How many times longer the silences last, as the tests of a slow Mac ask it (KeyboardUITests.swift).
+		static var slower: Double { json(slowerFile, Double.self, movesAside: false) ?? 1 }
+
+		static func save(slower: Double) throws { try JSONEncoder().encode(slower).write(to: slowerFile, options: .atomic) }
+	#endif
 
 	static func save(emojiUses: [String: Double]) throws {
 		try JSONEncoder().encode(emojiUses).write(to: emojiUsesFile, options: .atomic)

@@ -36,6 +36,7 @@ const { fillCatalogue } = require('../lib/product/products.cjs');
 const fs = require('fs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
+const { loadSearchStatus } = require('./support/search-status-page.cjs');
 
 const SCRIPT = repoPaths.abs('lab.ui', 'action_picker', 'script.js');
 
@@ -176,6 +177,7 @@ function loadPage() {
 		fs.readFileSync(repoPaths.abs('lab.ui', '_generated/value_check.js'), 'utf8'),
 		page
 	);
+	loadSearchStatus(page);
 	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), page, { filename: SCRIPT });
 	for (const fn of docListeners.DOMContentLoaded || []) fn();
 	return page;

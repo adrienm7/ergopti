@@ -1239,7 +1239,8 @@ function M.set_options(opts)
 	-- rows typed meanwhile wait, and those stored before the vault are sealed then
 	local Vault = require("metrics.engine.privacy.vault")
 	require("metrics.adapters.transfer_host").attach({ vault_opened = M.vault_opened,
-		is_enabled = function() return CoreState.is_enabled == true end })
+		is_enabled = function() return CoreState.is_enabled == true end,
+		local_paths = function() return LogManager.local_paths(CoreState.LOG_DIR, CoreState.CACHE_DIR) end })
 	-- A store an older version wrote holds typed words, opened or not
 	if not require("metrics.adapters.saved_context").scrub_stores(CoreState.CACHE_DIR) then
 		Logger.error(LOG, "The typed words an older version saved could not be removed.")

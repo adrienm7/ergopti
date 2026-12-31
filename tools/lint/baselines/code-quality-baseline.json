@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node {tools.test}/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4049,
-		"total": 17343,
-		"complex_function": 2975,
-		"dead_export": 364,
+		"files": 4047,
+		"total": 17338,
+		"complex_function": 2974,
+		"dead_export": 362,
 		"long_function": 4853,
-		"duplicate_block": 3264,
+		"duplicate_block": 3262,
 		"long_file": 5580,
 		"import_cycle": 307
 	},
@@ -2071,9 +2071,6 @@
 			"long_function": 2
 		},
 		"{ergoptia.linux}/tests/support/ai/engine/local_server_scan_fake.lua": {
-			"duplicate_block": 1
-		},
-		"{ergoptia.linux}/tests/support/ai/engine/profile_preferences_canonical_fixture.lua": {
 			"duplicate_block": 1
 		},
 		"{ergoptia.linux}/tests/support/ai/engine/runtime/engine_acquisition_fixture.lua": {
@@ -10225,7 +10222,6 @@
 			"long_function": 4
 		},
 		"{ai.package}/tests/linux/unit/engine/ollama/test_model_preferences_canonical.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"{ai.package}/tests/linux/unit/engine/ollama/test_model_warmup.lua": {
@@ -13840,10 +13836,6 @@
 		},
 		"{tools.test}/run-windows-replay-route-core.cjs": {
 			"duplicate_block": 1
-		},
-		"{tools.test}/screen-reader/phrases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
 		},
 		"{tools.test}/screen-reader/readers.cjs": {
 			"dead_export": 1

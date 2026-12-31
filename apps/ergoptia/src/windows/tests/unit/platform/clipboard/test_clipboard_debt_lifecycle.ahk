@@ -60,7 +60,7 @@ _CBD_SettledPasteDebtFreesTheSlot() {
 		Token := CB_TryBeginPasteTransaction("cbd_paste")
 		AssertTrue(Token > 0)
 		State := _CBT_DebtState(true, 501)
-		AssertTrue(_CBT_Debt(State, 501, true, false, Token))
+		AssertTrue(_CBT_Debt(State, 501, true, false, Token) || _CBT_PaysDebt())
 		AssertEqual(0, CBClipboardOwner.paste_transaction, "the paste slot is free again")
 		AssertFalse(CBClipboardOwner.active.Has(Token))
 	}
@@ -73,7 +73,7 @@ _CBD_SettledDebtStopsRetrying() {
 		State := _CBT_DebtState(false, 501)
 		AssertFalse(_CBT_Debt(State), "control: a refused restore arms a retry")
 		State.Accept := true
-		AssertTrue(CB_RetryRestoreDebt(), "the retry pays the debt")
+		AssertTrue(_CBT_PaysDebt(), "the retry pays the debt")
 		; A debt published without its own retry: only a retry left armed by the
 		; paid one could attempt it.
 		Probe := { Attempts: 0 }

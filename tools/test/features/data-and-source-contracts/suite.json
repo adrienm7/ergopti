@@ -1529,7 +1529,7 @@
 		{
 			"id": "script-references",
 			"always": true,
-			"ordinal": 1492,
+			"ordinal": 1493,
 			"name": "every path a script takes from its own place leads to a tracked file or to one a build writes",
 			"cmd": "node",
 			"args": ["{tools.test}/structure/test-script-references.cjs"],
@@ -1537,7 +1537,7 @@
 		},
 		{
 			"id": "ahk-passed-functions",
-			"ordinal": 1493,
+			"ordinal": 1494,
 			"name": "a Windows function given as a value accepts the number of arguments it is called with",
 			"cmd": "node",
 			"args": ["{tools.test}/test-ahk-passed-functions.cjs"],
@@ -1545,7 +1545,7 @@
 		},
 		{
 			"id": "tool-roots",
-			"ordinal": 1494,
+			"ordinal": 1495,
 			"name": "every tool stands in the folder of its subject, and a README says what each folder holds",
 			"cmd": "node",
 			"args": ["{tools.test}/structure/test-tool-roots.cjs"],

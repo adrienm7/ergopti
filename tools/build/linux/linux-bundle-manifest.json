@@ -67,7 +67,7 @@
 		},
 		{
 			"group": "demonstration-pack",
-			"reason": "The demonstration pack ships with the Windows driver only, as before the packs moved into the shared tree; the user's own packs are read from the configuration folder.",
+			"reason": "The example the documentation shows; only a run from the sources lists it. The user's own packs are read from the configuration folder.",
 			"patterns": ["_shared/extensions/**"]
 		}
 	]

@@ -145,6 +145,13 @@ local function success_cases()
 		end)
 	end)
 
+	helpers.it("gives the languages this Mac is set to", function()
+		downloading(serving({}), function(world)
+			Recorder.with_modules({ ["core.i18n.engine.i18n"] = { system_locales = function() return { "fr-FR", "eo" } end } },
+				function() helpers.assert_eq(world.ports.locales(), { "fr-FR", "eo" }) end)
+		end)
+	end)
+
 	helpers.it("downloads nothing in a build that no release published", function()
 		for _, identity in ipairs({ { kind = "local", version = "1.2.3" }, "unknown" }) do
 			downloading(serving({}), function(world) helpers.assert_eq(world.asked, {}) end,

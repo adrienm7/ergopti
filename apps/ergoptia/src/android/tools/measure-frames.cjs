@@ -121,7 +121,7 @@ function main() {
 		console.log(error.message);
 	}
 	const result = {
-		api: Number(shell('getprop', 'ro.build.version.sdk')),
+		api: Phone.api(),
 		framesPerKey: times.length / (ROUNDS * letters.length),
 		mainThreadMs: spread(times),
 		memoryKiB: { shown, hidden: hidden.memory, afterTrim: given },

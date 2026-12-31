@@ -43,6 +43,13 @@ const METRICS_GENERATORS = [
 			'{ergoptia.windows}/_generated/keystats_tokens.ahk',
 			'{metrics}/_generated/web/metrics_typing/keystats_tokens.js'
 		]
+	},
+	{
+		script: 'codegen/metrics/codegen-log-export.cjs',
+		outputs: [
+			'{ergoptia.shared}/core/logger/_generated/log_export_data.lua',
+			'{ergoptia.windows}/_generated/log_export_data.ahk'
+		]
 	}
 ];
 

@@ -428,7 +428,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -449,12 +449,12 @@ Settings: Keep the sensitive copies for · Keep what is copied in a private wind
 
 ### Dictation
 
-What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
+What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
 
 - Linux: Linux desktops come with no dictation that a program can start.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
-Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
+Settings: Language · Go on after a pause · Stop after a silence · Signs said aloud · Orders said aloud · Sound at the start
 
 <a id="gif-search"></a>
 
@@ -673,7 +673,7 @@ For example: recieve becomes “receive”.
 
 ### Typography
 
-Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French or English for example, and each has its own switch.
+Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French, French of Canada or English for example, and each has its own switch.
 
 For example: Three dots become “…”.
 
@@ -1127,6 +1127,7 @@ Settings: Floating words-per-minute (WPM) widget · Color by input source · Inc
 | [Any layout, without installing it](#layout-emulation) | Yes | Yes | Yes | In another form | In another form |
 | [Typing practice](#typing-trainer) | Yes | Yes | Yes | No | No |
 | [Make a layout of your own](#layout-lab) | Yes | Yes | Yes | No | No |
+| [Another layout with one key](#layout-switch) | Yes | Yes | Yes | Yes | Yes |
 | [Easier sequences on Ergopti](#ergopti-shortcuts) | Yes | Yes | Yes | Yes | Yes |
 | [Another layout while paused](#layout-switch-on-pause) | Yes | Yes | Yes | No | No |
 
@@ -1153,6 +1154,12 @@ Short exercises teach any layout, installed or not. They come from real texts, a
 A window edits a layout key by key, measures it on real text and compares it. The result installs on Windows, macOS and Linux.
 
 - Android, iOS: Made for a computer. The same tool is on the website.
+
+<a id="layout-switch"></a>
+
+### Another layout with one key
+
+A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance. It walks the layouts used lately, without opening a menu, and a short notice names the new one. On a phone, a key comes back to the last layout or opens the list.
 
 <a id="ergopti-shortcuts"></a>
 
@@ -1422,6 +1429,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [The app in 21 languages](#interface-languages) | Yes | Yes | Yes | Not yet | Not yet |
+| [Everything in one encrypted file](#full-backup) | Yes | Yes | Yes | In another form | In another form |
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
 | [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Yes |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
@@ -1443,6 +1451,12 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 Menus, windows and messages speak the language of the system, or another one.
 
 Settings: Language of the app
+
+<a id="full-backup"></a>
+
+### Everything in one encrypted file
+
+The settings, the learned words and the statistics come back on another computer. The Configuration menu saves them in one file, and restores it on Windows, macOS or Linux. The password chosen for it opens it, and so does the recovery code of the statistics; nobody can open it without one of them. It can also write such a file every day in a chosen folder, for example one a cloud service copies.
 
 <a id="phone-screen-reader"></a>
 
@@ -1569,7 +1583,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Another layout with one key](#layout-switch), [Everything in one encrypted file](#full-backup)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)
@@ -1590,5 +1604,5 @@ Settings: Log level · Show a window for every error
 - **0.30.0**: [GIFs and memes](#gif-search)
 - **0.28.1**: [A number pad](#number-pad)
 - **0.27.0**: [The ★ key glows when it helps](#star-key)
-- **0.16.0**: [Hundreds of layouts](#phone-layouts), [Help for touches that miss](#touch-aim), [Slides on a key](#key-slides), [Gestures of two or three fingers](#phone-gestures), [A layer while the key is held](#layer-while-held), [Vibration and sound](#key-feedback), [Abbreviations on the phone](#phone-hotstrings), [Suggested words](#word-suggestions), [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Words it learns](#learned-words), [Dictation](#dictation), [Capitals and periods](#automatic-capitals), [E-mail addresses](#email-addresses), [Reading aloud](#reading-aloud), [Words glued or cut](#glued-words), [One half for each hand](#split-keyboard), [A real keyboard too](#real-keyboard), [Eight shapes](#keyboard-shapes), [The bottom row](#bottom-row), [Size and margins](#keyboard-size), [Themes and colors](#keyboard-themes), [The look of the keys](#key-look), [The top bar](#top-bar), [Screen readers](#phone-screen-reader), [A copy of the settings](#phone-backup)
+- **0.16.0**: [Hundreds of layouts](#phone-layouts), [Help for touches that miss](#touch-aim), [Slides on a key](#key-slides), [Gestures of two or three fingers](#phone-gestures), [A layer while the key is held](#layer-while-held), [Vibration and sound](#key-feedback), [Abbreviations on the phone](#phone-hotstrings), [Suggested words](#word-suggestions), [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Words it learns](#learned-words), [Dictation](#dictation), [Capitals and periods](#automatic-capitals), [E-mail addresses](#email-addresses), [Reading aloud](#reading-aloud), [Words glued or cut](#glued-words), [Another layout with one key](#layout-switch), [One half for each hand](#split-keyboard), [A real keyboard too](#real-keyboard), [Eight shapes](#keyboard-shapes), [The bottom row](#bottom-row), [Size and margins](#keyboard-size), [Themes and colors](#keyboard-themes), [The look of the keys](#key-look), [The top bar](#top-bar), [Screen readers](#phone-screen-reader), [A copy of the settings](#phone-backup)
 - **0.14.0**: [Correction as you type](#phone-correction)

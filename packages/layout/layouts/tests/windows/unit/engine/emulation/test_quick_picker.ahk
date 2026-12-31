@@ -226,6 +226,20 @@ _EQP_SelectionRecords() {
 }
 Test("layout to emulate: a selection leads the recent layouts (emulation-quick-picker)", _EQP_SelectionRecords)
 
+; The layout left is recorded even when nothing had recorded it, as macOS and Linux do.
+_EQP_SelectionRecordsTheLayoutLeft() {
+	Snapshot := Map("valid", true, "path", "C:\c.toml", "presence", true, "content", "", "recents", ["bepo"],
+		"values", Map(ConfigKey.LAYOUT_ERGOPTI_VARIANT, "ergopti", ConfigKey.LAYOUT_EMULATED_LAYOUT, ""))
+	Operations := _LayMgrWeb_SelectionOperations("", "C:\c.toml", Snapshot, (*) => Snapshot)
+	AssertEqual(3, Operations.Length, "going to None writes the list the layout left joins")
+	AssertEqual("ergopti,bepo", _EQP_Join(Operations[3].Value))
+	Snapshot["values"][ConfigKey.LAYOUT_EMULATED_LAYOUT] := "bepo"
+	AssertEqual(2, _LayMgrWeb_SelectionOperations("", "C:\c.toml", Snapshot, (*) => Snapshot).Length,
+		"a layout already recorded writes no list")
+}
+Test("layout to emulate: the layout left stays among the recent ones (emulated-layout-switch)",
+	_EQP_SelectionRecordsTheLayoutLeft)
+
 ; The page contract the macOS and Linux hosts answer through picker_session.lua.
 _EQP_PickerSession() {
 	Chosen := []

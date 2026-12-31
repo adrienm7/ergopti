@@ -906,6 +906,9 @@ public final class KeyboardModel {
 		return (offers.isEmpty ? [] : [offers]) + rows.map { $0.sorted { board.keys[$0].x < board.keys[$1].x }.map { .key($0) } }
 	}
 
+	/// A finger is on the big keys, or the last one left them.
+	public func bigKeysTouched(_ isTouched: Bool) { bigKeys?.touched(isTouched) }
+
 	/// The keyboard goes away: what waits is let go, and no light moves.
 	public func bigKeysLeave() {
 		bigKeys?.clear()

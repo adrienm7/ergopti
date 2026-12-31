@@ -39,10 +39,11 @@ local function dialog_stubs(world)
 	end
 	return {
 		["core.ui.ui.async_dialog"] = { confirm = keep("confirm"), confirm_secret = keep("confirm_secret"),
+			choose_among = keep("choose_among"),
 			message = keep("message"), choose_path = keep("choose_path") },
 		["core.ui.ui.text_prompt"] = { ask_async = keep("ask") },
 		["core.i18n.engine.i18n"] = { get = function(key) return "tr:" .. key end },
-		["metrics.engine.transfer.transfer_file"] = { EXTENSION = "ext" },
+		["settings.engine.backup.backup_file"] = { EXTENSION = "ext" },
 		["platform.system.notifier"] = { send = keep("notify") },
 		["clipboard.adapters.clipboard"] = { write_transient = recorder(world, "copy", true) },
 	}
@@ -53,6 +54,8 @@ local function stubs_of(world)
 	stubs["metrics.engine.transfer.transfer_service"] = {
 		owner = function(build, keyring) return { build = build, keyring = keyring } end,
 	}
+	stubs["updater.engine.manager"] = { current_version = function() return "3.2.1" end }
+	stubs["updater.engine.config_backup"] = { owner = function() return world.settings end }
 	stubs["core.process.adapters.shell_runner"] = shell_of(world)
 	stubs["core.process.engine.system_commands"] = { path = function(name) return "/bin-of/" .. name end }
 	stubs["settings.engine.preferences.owned_programs"] = { path = function(name) return "/package/" .. name end }
@@ -77,6 +80,7 @@ local function stubs_of(world)
 		reload = recorder(world, "reload"),
 		read_mark = recorder(world, "read_mark", "vault-9"),
 		write_mark = recorder(world, "write_mark", true),
+		cipher = function() return { "cipher" } end,
 	}
 	stubs["metrics.engine.privacy.text_cipher"] = { is_sealing = recorder(world, "is_sealing", true) }
 	return stubs

@@ -835,3 +835,10 @@ _TBPR_ClickUnreadinessRetainsRequest() {
 }
 Test("tray startup: temporary unreadiness retains deferred native navigation (tray-startup-recovery-edges)",
 	_TBPR_ClickUnreadinessRetainsRequest)
+
+_TBPT_StartupLocales() {
+	AssertThrows(() => SharedStartupTrayProjection(5), "a locale is a text")
+	AssertEqual("en", SharedStartupTrayProjection("xx")["locale"], "a language without its own words starts in English")
+	AssertEqual("fr", SharedStartupTrayProjection("fr")["locale"])
+}
+Test("tray bootstrap: an unknown language starts in English", _TBPT_StartupLocales)

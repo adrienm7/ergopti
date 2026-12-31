@@ -53,12 +53,11 @@ const { CATALOG, inParts, languageNames, wordLines } = require(
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
 const DICTIONARY = repoPaths.abs('dictionary.package');
+/** The classes of one folder of the tests. */
+const testsOf = (kind) =>
+	fs.readdirSync(path.join(ANDROID, 'tests', kind)).map((file) => path.join('tests', kind, file));
 /** The classes that draw the pictures of the site. */
-const PICTURES = Object.freeze(
-	fs
-		.readdirSync(path.join(ANDROID, 'tests', 'pictures'))
-		.map((file) => path.join('tests', 'pictures', file))
-);
+const PICTURES = Object.freeze(testsOf('pictures'));
 const REPLAYS = [
 	['unit', 'ReplayLearnedCases'],
 	['unit', 'ReplayContextCases'],
@@ -80,6 +79,9 @@ const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
 const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
 const PERCENT = 100;
+const KEYS = ['lines', 'branches'];
+/** The lines or branches of one class that may run or not from one run to the next. */
+const VARYING = 2;
 /** The packages of the app: the keyboard, and the engines of the dictionary, tap-hold, shortcuts and workflows modules. */
 const OURS =
 	'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';
@@ -428,12 +430,10 @@ async function main() {
 	fs.rmSync(TESTS, { recursive: true, force: true });
 	fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
 	describeApp();
-	const suites = fs.readdirSync(path.join(ANDROID, 'tests', 'unit'));
 	run('javac', [
 		...['-nowarn', '-encoding', 'UTF-8', '-d', TESTS],
 		...['-classpath', classpath(needed, api, CLASSES)],
-		...suites.map((file) => path.join('tests', 'unit', file)),
-		path.join('tests', '_generated', 'RepoPaths.java'),
+		...['unit', '_generated'].flatMap(testsOf),
 		// Never run here: compiled, so that the pictures of the site follow the source they draw.
 		...PICTURES,
 		...REPLAYS
