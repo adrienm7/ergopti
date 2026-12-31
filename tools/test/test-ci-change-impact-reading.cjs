@@ -164,7 +164,7 @@ function readsCheckoutOnce(Impact) {
 	const mentions = () =>
 		git.calls.filter(
 			(args) =>
-				args[0] === 'grep' && args.some((arg) => arg.startsWith(repoPaths.expand('{tools}/[')))
+				args[0] === 'grep' && args.some((arg) => arg.startsWith(repoPaths.expand('{tools}/|')))
 		).length;
 	const facts = ({ closure, domains, siteClosure }) => ({ closure, domains, siteClosure });
 	const read = Impact.repositoryPortsReader();
