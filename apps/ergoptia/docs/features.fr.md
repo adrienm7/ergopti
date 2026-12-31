@@ -681,7 +681,7 @@ Par exemple : recieve devient « receive ».
 
 ### Typographie
 
-Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, et chacune a son interrupteur.
+Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, comme le français de France ou du Canada, et chacune a son interrupteur.
 
 Par exemple : Trois points deviennent « … ».
 

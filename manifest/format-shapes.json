@@ -3210,7 +3210,7 @@
 			}
 		},
 		"hotstrings-magic-key-space": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"blanks": ["string"],
 				"description": ["string"],
@@ -3218,7 +3218,6 @@
 				"quote": ["string"],
 				"schema_version": ["number"],
 				"space": ["string"],
-				"spaced_language": ["string"],
 				"spaced_signs": ["string"],
 				"sticks": ["string"],
 				"word_goes_on": ["string"]
@@ -3616,7 +3615,12 @@
 				"locales": ["table"],
 				"locales.*": ["table"],
 				"locales.*.flag": ["string"],
-				"locales.*.name": ["string"]
+				"locales.*.name": ["string"],
+				"variants": ["table"],
+				"variants.*": ["table"],
+				"variants.*.flag": ["string"],
+				"variants.*.name": ["string"],
+				"variants.*.of": ["string"]
 			}
 		},
 		"i18n-locale-order": {

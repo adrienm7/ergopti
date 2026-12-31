@@ -6831,7 +6831,7 @@
 				"en": {
 					"name": "Typography",
 					"summary": "Quotation marks, apostrophes, dashes and no-break spaces are written as in a book.",
-					"details": "The rules follow the language chosen, French or English for example, and each has its own switch.",
+					"details": "The rules follow the language chosen, French, French of Canada or English for example, and each has its own switch.",
 					"example": "Three dots become “…”.",
 					"keywords": [
 						"typography",
@@ -6843,7 +6843,7 @@
 				"fr": {
 					"name": "Typographie",
 					"summary": "Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre.",
-					"details": "Les règles suivent la langue choisie, et chacune a son interrupteur.",
+					"details": "Les règles suivent la langue choisie, comme le français de France ou du Canada, et chacune a son interrupteur.",
 					"example": "Trois points deviennent « … ».",
 					"keywords": [
 						"typographie",
