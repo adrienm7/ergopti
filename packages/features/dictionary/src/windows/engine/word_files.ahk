@@ -51,6 +51,13 @@ class WordFiles {
 		this.Written := 0
 		this.Retrying := false
 		this.Refused := Map()
+		; Told after each download that failed.
+		this.OnFailed := () => 0
+	}
+
+	/** Whether the words of a language are not here because their last download failed; they are asked for again. */
+	Failed(Code) {
+		return this.Refused.Get(Code, "") != "" && this.Stored(Code) == ""
 	}
 
 	/** Whether the words of a language are on this computer, or come. */
@@ -189,6 +196,7 @@ class WordFiles {
 			this.Refused[Offer.Code] := Why
 			Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
 			this._Retry()
+			this.OnFailed.Call()
 		}
 		this.Running := 0
 		if Why == "" {

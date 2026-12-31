@@ -8243,6 +8243,7 @@
 	"menu.hotstrings.dictionary.languages_system": "השפות של המחשב הזה: {1}",
 	"menu.hotstrings.dictionary.languages_none": "אין",
 	"menu.hotstrings.dictionary.words_coming": "המילים בדרך: {1}",
+	"menu.hotstrings.dictionary.words_failed": "הורדת המילים נכשלה, ניסיון נוסף בהמשך: {1}",
 	"menu.hotstrings.dictionary.words_missing": "אין מילים בגרסה זו: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "יישומים ללא מילון",
 	"menu.hotstrings.dictionary.app_disable": "כיבוי ב־{1}",

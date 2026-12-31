@@ -8243,6 +8243,7 @@
 	"menu.hotstrings.dictionary.languages_system": "इस कंप्यूटर की भाषाएँ: {1}",
 	"menu.hotstrings.dictionary.languages_none": "कोई नहीं",
 	"menu.hotstrings.dictionary.words_coming": "शब्द डाउनलोड हो रहे हैं: {1}",
+	"menu.hotstrings.dictionary.words_failed": "शब्द डाउनलोड नहीं हुए, बाद में फिर कोशिश होगी: {1}",
 	"menu.hotstrings.dictionary.words_missing": "इस संस्करण में शब्द नहीं हैं: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "शब्दकोश के बिना ऐप्स",
 	"menu.hotstrings.dictionary.app_disable": "{1} में बंद करें",

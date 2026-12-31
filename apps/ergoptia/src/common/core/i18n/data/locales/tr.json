@@ -8243,6 +8243,7 @@
 	"menu.hotstrings.dictionary.languages_system": "Bu bilgisayarın dilleri: {1}",
 	"menu.hotstrings.dictionary.languages_none": "yok",
 	"menu.hotstrings.dictionary.words_coming": "Kelimeler indiriliyor: {1}",
+	"menu.hotstrings.dictionary.words_failed": "Kelimeler indirilemedi, daha sonra yeniden denenecek: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Bu sürümde kelime yok: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Sözlüksüz uygulamalar",
 	"menu.hotstrings.dictionary.app_disable": "{1} içinde kapat",

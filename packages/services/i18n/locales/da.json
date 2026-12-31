@@ -8243,6 +8243,7 @@
 	"menu.hotstrings.dictionary.languages_system": "Computerens sprog: {1}",
 	"menu.hotstrings.dictionary.languages_none": "ingen",
 	"menu.hotstrings.dictionary.words_coming": "Ord på vej: {1}",
+	"menu.hotstrings.dictionary.words_failed": "Ordene kunne ikke hentes, nyt forsøg senere: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Ingen ord i denne version: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps uden ordbog",
 	"menu.hotstrings.dictionary.app_disable": "Slå fra i {1}",
