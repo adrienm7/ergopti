@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtime SDK Roster Gate
  * DESCRIPTION:
- * Runs {tools}/build/remap_runtime_sdk_test.py, which reads every pinned source of
+ * Runs {tools}/build/remap-runtime/tests/remap_runtime_sdk_test.py, which reads every pinned source of
  * the owned remap runtime through the build's own source factory.
  *
  * WHY THIS EXISTS: {tools}/build/core_sdk/sdk_source.py pins the size and the
@@ -26,7 +26,11 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const SUITE = path.join(path.dirname(__dirname), 'build', 'remap_runtime_sdk_test.py');
+const SUITE = path.join(
+	path.dirname(__dirname),
+	'build',
+	'remap-runtime/tests/remap_runtime_sdk_test.py'
+);
 
 const suite = spawnSync('python3', ['-I', SUITE], { encoding: 'utf8' });
 assert.equal(

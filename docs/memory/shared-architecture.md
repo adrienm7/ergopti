@@ -377,7 +377,7 @@ spellings before calling a token dead.
 The updater runs in the installed version, so a floor raised later only holds if
 that version already checks it. Each release's notes carry one line,
 « Minimum system: macOS 11.0, WebView2 87.0.664.8, WebKitGTK 2.32 », written by
-`tools/build/release-minimum-system.cjs` from
+`tools/build/release/release-minimum-system.cjs` from
 `packages/services/updater/catalog/common/minimum_system.json`; the GitHub API
 and the Atom feed both give it back. Before it offers or installs a release, a
 driver compares the entry of its own system (`minimum_system.lua`, its page and

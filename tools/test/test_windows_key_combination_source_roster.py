@@ -44,14 +44,14 @@ BUILDS = {
     ".node-version",
     "package.json",
     "package-lock.json",
-    "tools/build/build_static_bundle.py",
-    "tools/build/windows_bundle_manifest.json",
-    "tools/build/build-features-manifest.js",
+    "tools/build/release/build_static_bundle.py",
+    "tools/build/windows/windows_bundle_manifest.json",
+    "tools/build/generators/build-features-manifest.js",
     "tools/lib/paths.cjs",
     "tools/lib/features/configuration-scopes.cjs",
-    "tools/build/build_windows_nav_owner.ps1",
-    "tools/build/build_windows_network_pac.ps1",
-    "tools/build/prepare_network_pac_sources.py",
+    "tools/build/windows/build_windows_nav_owner.ps1",
+    "tools/build/windows/build_windows_network_pac.ps1",
+    "tools/build/release/prepare_network_pac_sources.py",
     S + "core/network/data/linux_native_runtime.json",
     S + "core/network/data/pac_helpers.js",
 }
@@ -453,7 +453,7 @@ def receive(
     require(receipt["generated_inputs_sha256"] == sha(current_bytes), "Wrong generated input bytes")
     rows = tree(root, commit)
     manifest_blob = git(
-        root, "cat-file", "blob", rows["tools/build/windows_bundle_manifest.json"][2]
+        root, "cat-file", "blob", rows["tools/build/windows/windows_bundle_manifest.json"][2]
     )
     require(
         (generated / "committed-windows-bundle-manifest.json").read_bytes() == manifest_blob,

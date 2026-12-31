@@ -18,7 +18,7 @@ import luaText from '../../../../../lib/lua-literal.cjs';
 import familyRule from '../../../../../lib/features/feature-family-rule.cjs';
 import { FAKE_BUILD, fakeConsole, fakeTextFs, loadScript } from './load-script.js';
 
-const NAME = 'build-features-manifest.js';
+const NAME = 'generators/build-features-manifest.js';
 
 /** Where the build reads the manifest, under the fake shared tree. */
 const MANIFEST = '/shared/settings/data/features/manifest.toml';
@@ -75,19 +75,22 @@ export function loadBuilder({
 			fs,
 			path: path.posix,
 			url,
-			'../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },
-			'../lib/features/configuration-scopes.cjs': {
+			'../../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },
+			'../../lib/features/configuration-scopes.cjs': {
 				normalizeScopes: (scopes) => ({ normalized: scopes })
 			},
-			'../lib/_generated/config_keys.cjs': {
+			'../../lib/_generated/config_keys.cjs': {
 				KEY: {
 					LAYOUT_ERGOPTI_VARIANT: 'layout.ergopti_variant',
 					SHORTCUTS_KEYBOARD: 'shortcuts.keyboard'
 				}
 			},
-			'../lib/lua-literal.cjs': luaText,
-			'../lib/features/config-template-projection.cjs': { ...ConfigTemplate, ...template },
-			'../lib/features/feature-family-rule.cjs': { ...familyRule, familyRuleViolations: violations }
+			'../../lib/lua-literal.cjs': luaText,
+			'../../lib/features/config-template-projection.cjs': { ...ConfigTemplate, ...template },
+			'../../lib/features/feature-family-rule.cjs': {
+				...familyRule,
+				familyRuleViolations: violations
+			}
 		},
 		globals: { console, process: { argv } }
 	});

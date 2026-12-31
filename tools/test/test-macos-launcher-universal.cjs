@@ -34,7 +34,7 @@ const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const build = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+const build = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
 
 const REQUIRED_ARCHS = ['arm64', 'x86_64'];
 const errors = [];
@@ -181,9 +181,9 @@ if (!assemblyFunction) {
 		fs.writeFileSync(product, 'launcher');
 		fs.writeFileSync(path.join(launcher, 'fr.ergopti.ergoptia.remap-guardian.plist'), 'plist');
 		// The proxy relay builder stands in for Go: it writes the slice it is asked for.
-		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
+		fs.mkdirSync(path.join(fixture, 'tools/build/release'), { recursive: true });
 		fs.writeFileSync(
-			path.join(fixture, 'tools/build/build-proxy-relay.sh'),
+			path.join(fixture, 'tools/build/release/build-proxy-relay.sh'),
 			'while [ $# -gt 0 ]; do [ "$1" = --output ] && : > "$2"; shift; done\n'
 		);
 		const replay = (frameworks, failTraversal = false) => {
@@ -343,7 +343,7 @@ esac
 		const relay = (arguments_) =>
 			spawnSync(
 				bashExecutable(),
-				[bashPath(path.join(ROOT, 'tools/build/build-proxy-relay.sh')), ...arguments_],
+				[bashPath(path.join(ROOT, 'tools/build/release/build-proxy-relay.sh')), ...arguments_],
 				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 		const output = `${bashPath(fixture)}/relay`;

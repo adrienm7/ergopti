@@ -189,7 +189,7 @@ def main():
     pins_raw = regular_bytes(pins_path)
     pins = json.loads(pins_raw)
     cfg = capture_pins(pins)
-    owner_path = repo / "tools/build/stage-linux-network-runtime.py"
+    owner_path = repo / "tools/build/linux/network-runtime/stage-linux-network-runtime.py"
     owner_raw = regular_bytes(owner_path, pins["command_owner_sha256"])
     inputs = [
         (pins_path, pins_raw),

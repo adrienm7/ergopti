@@ -14,7 +14,7 @@ import test from 'node:test';
 
 import { cli, refuses, require, source } from './lib/macos-release.js';
 
-const { engineNameEdits } = require(source('macos-engine-names.cjs'));
+const { engineNameEdits } = require(source('macos/macos-engine-names.cjs'));
 
 test('both name keys become the application name, in key order', () => {
 	assert.deepEqual(
@@ -67,7 +67,7 @@ test('a tab or line break in an edited value or key is refused, not in an unchan
 });
 
 test('the command line prints one key<TAB>value line per edit', (t) => {
-	const result = cli(t, 'macos-engine-names.cjs', ['Ergé'], {
+	const result = cli(t, 'macos/macos-engine-names.cjs', ['Ergé'], {
 		input: JSON.stringify({ CFBundleName: 'Hammerspoon', NSAUsageDescription: 'Hammerspoon é' })
 	});
 	assert.equal(result.status, 0, result.stderr);
@@ -76,7 +76,7 @@ test('the command line prints one key<TAB>value line per edit', (t) => {
 
 test('the command line refuses a missing or extra argument with its usage', (t) => {
 	for (const args of [[], ['a', 'b']]) {
-		const result = cli(t, 'macos-engine-names.cjs', args, { input: '{}' });
+		const result = cli(t, 'macos/macos-engine-names.cjs', args, { input: '{}' });
 		assert.equal(result.status, 2);
 		assert.equal(result.stdout, '');
 		assert.equal(

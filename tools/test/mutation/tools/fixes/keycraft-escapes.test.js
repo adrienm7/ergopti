@@ -22,7 +22,9 @@ test('a key named « constructor » is refused like any long key', () => {
 		'4 5 6 7 8 9'
 	];
 	const files = memoryFs({ 'a.klf': ['rowstag', ...rows].join('\n') });
-	const { exports } = loadTool('import-keycraft-layouts.cjs', { stubs: { 'node:fs': files } });
+	const { exports } = loadTool('imports/import-keycraft-layouts.cjs', {
+		stubs: { 'node:fs': files }
+	});
 	assert.throws(() => exports.readKlf('a.klf'), {
 		message: 'a.klf: key "constructor" is not one ASCII character'
 	});

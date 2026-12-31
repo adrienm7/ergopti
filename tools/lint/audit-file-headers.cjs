@@ -31,7 +31,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const { mountList } = require('../build/build-module-mounts.cjs');
+const { mountList } = require('../build/mounts/build-module-mounts.cjs');
 
 /** Each source tree, and what its headers write before the path inside it. */
 const TREES = Object.freeze({

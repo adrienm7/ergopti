@@ -159,7 +159,7 @@ const CREDITED_SOURCES = [
 	'colemak_french_touch',
 	'ergopti_kalamine'
 ];
-// The French layouts of tools/build/import-kalamine-layouts.cjs (Kazerty, an
+// The French layouts of tools/build/imports/import-kalamine-layouts.cjs (Kazerty, an
 // AZERTY, is checked with AZERTY's punctuation elsewhere).
 const KALAMINE_FRENCH = [
 	'bepolar',
@@ -1441,7 +1441,7 @@ check(
 	}
 	// One entry per arrangement: no two layouts have the same letters on the
 	// same keys and the same digits (the import's duplicate rule).
-	const { signature } = require('../build/import-kla-layouts.cjs');
+	const { signature } = require('../build/imports/import-kla-layouts.cjs');
 	const codes = E.typingCodes();
 	const seen = new Map();
 	for (const layout of library) {
@@ -2814,7 +2814,7 @@ if (UPDATE_GOLDEN) {
 	// (neo-levels-2026-11-20) The Neo family's own levels (Mod3, Mod4,
 	// Mod3+Mod4) and the dead-key sequences of three keys or more (Neo's
 	// « ´ ^ a », Optimot 1.8's « ^ ^ u » and « ^ à e »), read in the same
-	// files by tools/build/import-xkb-layouts.cjs; before, the library had four
+	// files by tools/build/imports/import-xkb-layouts.cjs; before, the library had four
 	// levels and two-key rules, so Neo lost ¿ ¡ and its Mod4 dead ¨.
 	for (const [id, code, level, expected] of [
 		['neo2_new', 'KeyH', 4, '¿'],

@@ -94,7 +94,7 @@ assert.deepEqual(
 );
 
 // The reader of the built programs, over artifacts made here.
-const READER = path.join(BUILD, 'remap_runtime_engine_folders.py');
+const READER = path.join(BUILD, 'remap-runtime/artifact/remap_runtime_engine_folders.py');
 const STEM = products.name('app', 'file_stem');
 const PROGRAMS = [
 	`${STEM}-Remap-Core`,

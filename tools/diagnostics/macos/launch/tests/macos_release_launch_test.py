@@ -360,7 +360,7 @@ class PublishedArchiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for relative in (
-                "tools/build/macos-release-archives.cjs",
+                "tools/build/macos/release/macos-release-archives.cjs",
                 "tools/lib/host/owned-descriptor-read.cjs",
                 "tools/lib/paths.cjs",
                 rel("updater", "data/defaults.json"),

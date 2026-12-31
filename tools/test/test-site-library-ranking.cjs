@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const zlib = require('node:zlib');
 const { shared } = require('../lib/paths.cjs');
-const { FILE, PAGE, libraryRanking } = require('../build/site-library-ranking.cjs');
+const { FILE, PAGE, libraryRanking } = require('../build/site/site-library-ranking.cjs');
 
 // Compressed bytes (93 KB today, 819 layouts by 18 exact numbers).
 const BUDGET = 120_000;

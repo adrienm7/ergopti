@@ -20,7 +20,9 @@ import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
 const { BUILD, load, tmp } = harness;
-const { publishVerifiedRelease } = require(path.join(BUILD, 'publish-verified-release.cjs'));
+const { publishVerifiedRelease } = require(
+	path.join(BUILD, 'release/publish-verified-release.cjs')
+);
 
 const TAG = 'v1.0.0';
 const REPO = 'own.er/re-po_';
@@ -126,7 +128,7 @@ test('artifacts must be distinct non-empty regular files', (t) => {
 
 /** Loads the publisher with a fake filesystem. */
 const withFs = (overrides) =>
-	load('publish-verified-release.cjs', {
+	load('release/publish-verified-release.cjs', {
 		main: false,
 		fakes: { 'node:fs': { ...fs, ...overrides } }
 	}).exports.publishVerifiedRelease;
@@ -365,10 +367,10 @@ test('exactly one release with a usable identity must carry the tag', (t) => {
 
 test('every read goes through the server retry', (t) => {
 	let reads = 0;
-	const loaded = load('publish-verified-release.cjs', {
+	const loaded = load('release/publish-verified-release.cjs', {
 		main: false,
 		fakes: {
-			'../ci/runner/github-api-read.cjs': {
+			'../../ci/runner/github-api-read.cjs': {
 				readWithServerRetry: (read) => (reads++, read())
 			}
 		}
@@ -384,7 +386,7 @@ test('every read goes through the server retry', (t) => {
 /** Loads the command line over a fake gh process. */
 function cli(argv, respond, main = true) {
 	const spawned = [];
-	const got = load('publish-verified-release.cjs', {
+	const got = load('release/publish-verified-release.cjs', {
 		argv,
 		main,
 		fakes: {

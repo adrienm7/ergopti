@@ -83,7 +83,7 @@ code-signature requirement of the staged app.
 | Part                          | File                                                                       |
 | ----------------------------- | -------------------------------------------------------------------------- |
 | Policy                        | `packages/services/updater/catalog/common/asset_signing.json`              |
-| Signer and reference verifier | `tools/build/update-asset-signature.cjs`                                   |
+| Signer and reference verifier | `tools/build/release/update-asset-signature.cjs`                           |
 | Shared vectors                | `packages/services/updater/tests/common/unit/asset_signature_vectors.json` |
 | Linux verifier                | `packages/services/updater/src/linux/engine/asset_signature.lua` (OpenSSL) |
 | Linux updater gate            | `packages/services/updater/src/linux/engine/signature_gate.lua`            |
@@ -94,7 +94,7 @@ code-signature requirement of the staged app.
 ## Maintainer setup (nothing here can be done from the repository)
 
 1. Generate the key pair once, on a trusted machine:
-   `node tools/build/update-asset-signature.cjs keygen`.
+   `node tools/build/release/update-asset-signature.cjs keygen`.
 2. Store the printed private PEM as the repository secret `UPDATE_SIGNING_KEY`
    (GitHub, Settings, Secrets and variables, Actions). Keep an offline copy; a
    lost key means every installed copy needs a manual update. `ci.yml` passes it
@@ -119,7 +119,7 @@ code-signature requirement of the staged app.
 
 ## What the release lanes do
 
-`node tools/build/update-asset-signature.cjs release-sign <asset>` is the whole
+`node tools/build/release/update-asset-signature.cjs release-sign <asset>` is the whole
 CI decision, tested by `tools/test/test-update-asset-signature.cjs` with
 throwaway keys:
 
@@ -137,5 +137,5 @@ was not enforced; this is a stated, reversible interim state and not a fallback.
 
 ## Verifying by hand
 
-`node tools/build/update-asset-signature.cjs verify <public-key-base64> <asset>`
+`node tools/build/release/update-asset-signature.cjs verify <public-key-base64> <asset>`
 with the `.sig` next to the asset.

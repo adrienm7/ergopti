@@ -22,7 +22,7 @@ const require = createRequire(import.meta.url);
 const repoPaths = require('#paths');
 const products = require('#products');
 const { BUILD, ROOT, load } = harness;
-const check = require(path.join(BUILD, 'check-appimage-update.cjs'));
+const check = require(path.join(BUILD, 'linux/appimage/check-appimage-update.cjs'));
 const { md4 } = require(repoPaths.abs('tools.lib', 'host/md4.cjs'));
 
 const APP = products.name('app', 'asset_stem');
@@ -434,7 +434,7 @@ test('checksums are not judged against an invalid block size or lengths', () => 
 /** Runs the command line over two in-memory files. */
 function cli(argv, files = {}, main = true) {
 	const reads = [];
-	const got = load('check-appimage-update.cjs', {
+	const got = load('linux/appimage/check-appimage-update.cjs', {
 		argv,
 		main,
 		fakes: {

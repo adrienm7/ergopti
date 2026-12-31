@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { load } = require('./lib/load-source.cjs');
 const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 
-const NAME = 'gen-keyboard-web-rules.cjs';
+const NAME = 'site/gen-keyboard-web-rules.cjs';
 const P = {
 	terminators: '/repo/shared/core/text/data/domain/Terminators.spec.js',
 	manifest: '/repo/shared/settings/data/features/manifest.toml',
@@ -112,8 +112,8 @@ function generator(over = {}, options = {}) {
 		...options,
 		modules: {
 			fs,
-			'../lib/repo-paths.cjs': fakeRepoPaths,
-			'../lib/paths.cjs': fakePaths,
+			'../../lib/repo-paths.cjs': fakeRepoPaths,
+			'../../lib/paths.cjs': fakePaths,
 			[P.typing]: over.typing ?? typingModule()
 		}
 	});

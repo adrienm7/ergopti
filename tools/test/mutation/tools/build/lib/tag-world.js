@@ -49,14 +49,14 @@ const FORMS = {
 function tagger({ files = {}, dirs = {}, lists = {}, ...options } = {}) {
 	const fs = memoryFs(files);
 	for (const [dir, names] of Object.entries(dirs)) fs.dirs.set(dir, names);
-	const tool = load('tag-hotstring-conflicts.cjs', {
+	const tool = load('generators/tag-hotstring-conflicts.cjs', {
 		modules: {
 			fs,
-			'../lib/hotstrings/hotstring-catalogue.cjs': {
+			'../../lib/hotstrings/hotstring-catalogue.cjs': {
 				COMMON_DIR: CAT,
 				packDir: (id) => path.join(PACKS, id)
 			},
-			'../lib/hotstrings/hotstring-word-lists.cjs': {
+			'../../lib/hotstrings/hotstring-word-lists.cjs': {
 				...wordLists,
 				SOURCES: WORD_SOURCES,
 				readWordList: (source) => lists[source.language]

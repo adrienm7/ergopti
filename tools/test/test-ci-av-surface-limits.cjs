@@ -199,7 +199,7 @@ const HELPERS = `XKB_HELPERS_INSTALLER_FILES=(c.py\n d.py)\nXKB_HELPERS_DATA_FIL
 function theLinuxBundleIsReadFromItsScripts(root) {
 	const { git, write, commit } = plantedRepo(root);
 	git('init', '-q');
-	const build = `${rel('tools.build')}/build-linux-driver.sh`;
+	const build = `${rel('tools.build')}/linux/build-linux-driver.sh`;
 	const helpers = `${LINUX}/install/xkb_helpers.sh`;
 	write(build, BUILD);
 	write(helpers, HELPERS);
@@ -248,7 +248,7 @@ function interpreter(name, prefix) {
 
 /** The Windows bundle is listed by its builder, run with whichever Python is there. */
 function theWindowsBundleNeedsItsBuilder(root) {
-	const builder = path.join(root, rel('tools.build'), 'build_static_bundle.py');
+	const builder = path.join(root, rel('tools.build'), 'release/build_static_bundle.py');
 	fs.mkdirSync(path.dirname(builder), { recursive: true });
 	fs.writeFileSync(builder, 'import sys\nsys.exit("no bundle here")\n');
 	assert.throws(() => Gate.windowsFiles(root), /build_static_bundle\.py --list: no bundle here/);

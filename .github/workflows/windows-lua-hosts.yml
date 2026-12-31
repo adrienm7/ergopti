@@ -38,7 +38,7 @@ jobs:
 
       - name: Build and self-test the Lua host
         shell: pwsh
-        run: ./tools/build/build_windows_lua_export.ps1
+        run: ./tools/build/windows/build_windows_lua_export.ps1
 
       - name: Retain the Lua host and its source identity
         uses: actions/upload-artifact@v4

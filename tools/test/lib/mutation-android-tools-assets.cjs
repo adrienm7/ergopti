@@ -199,7 +199,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${HOTSTRINGS}/src/web/catalogue.js`, CATALOGUE);
 	plant(`${HOTSTRINGS}/web/src/web/matcher.ts`, MATCHER);
 	plant(`${HOTSTRINGS}/web/src/web/placeholders.ts`, PLACEHOLDERS);
-	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
+	plant(`${BUILD_ID}/site/site-library-ranking.cjs`, RANKING);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
 	json(`${TOUCH}/pen.json`, PEN);

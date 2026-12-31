@@ -69,7 +69,7 @@ mkdir -p "${WORK}/home/.cache" "${WORK}/unpacked"
 
 # An old release: the updater compares versions, so any published one is newer.
 PHASE=build
-ERGOPTI_BUILD_VERSION=0.0.0-dev.1 bash "${REPO}/tools/build/build-linux-driver.sh" --skip-smoke \
+ERGOPTI_BUILD_VERSION=0.0.0-dev.1 bash "${REPO}/tools/build/linux/build-linux-driver.sh" --skip-smoke \
 	> "${WORK}/build.log" 2>&1 || { CAUSE_STATUS=$?; tail -20 "${WORK}/build.log"; echo "FAIL the build failed"; exit 1; }
 (cd -- "${REPO}/build/linux" && tar -czf - linux _shared bin install.sh) > "${WORK}/old.tar.gz" \
 	|| { CAUSE_STATUS=$?; echo "FAIL the release archive could not be created"; exit 1; }

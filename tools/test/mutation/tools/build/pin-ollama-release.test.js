@@ -22,7 +22,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const require = createRequire(import.meta.url);
 const { BUILD, load, tmp } = harness;
-const pinTool = require(path.join(BUILD, 'pin-ollama-release.cjs'));
+const pinTool = require(path.join(BUILD, 'macos/managed-ollama/pin-ollama-release.cjs'));
 
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
@@ -129,8 +129,10 @@ test('a malformed directory is refused at the failing entry', (t) => {
 
 /** The tool with a fake filesystem. */
 const withFs = (overrides) =>
-	load('pin-ollama-release.cjs', { main: false, fakes: { 'node:fs': { ...fs, ...overrides } } })
-		.exports;
+	load('macos/managed-ollama/pin-ollama-release.cjs', {
+		main: false,
+		fakes: { 'node:fs': { ...fs, ...overrides } }
+	}).exports;
 
 test('short reads are continued and the file is closed', (t) => {
 	const file = path.join(tmp(t, { 'a.zip': zip(ENTRIES) }), 'a.zip');
@@ -338,17 +340,17 @@ test('each archive format is measured by its pinned name', async (t) => {
 	assert.deepEqual(await pinTool.measureArchive(at('raw'), 'x.tgz'), measured(GZ, 700));
 	// A file that outlives the test: the refused stream is opened and never read.
 	for (const name of ['x.tar', 'x.tgz.bak', 'xtgz', 'x.tar.zst.bak', 'xtar.zst'])
-		await assert.rejects(pinTool.measureArchive(path.join(BUILD, 'PKGBUILD'), name), {
+		await assert.rejects(pinTool.measureArchive(path.join(BUILD, 'linux/PKGBUILD'), name), {
 			message: `No listing reader for ${name}.`
 		});
 });
 
 test('a Node without zstd is named', async () => {
-	const tool = load('pin-ollama-release.cjs', {
+	const tool = load('macos/managed-ollama/pin-ollama-release.cjs', {
 		main: false,
 		fakes: { 'node:zlib': { createGunzip: zlib.createGunzip } }
 	}).exports;
-	await assert.rejects(tool.measureArchive(path.join(BUILD, 'PKGBUILD'), 'c.tar.zst'), {
+	await assert.rejects(tool.measureArchive(path.join(BUILD, 'linux/PKGBUILD'), 'c.tar.zst'), {
 		message: 'This Node has no zstd decompressor; use Node 22.15 or later.'
 	});
 });
@@ -395,7 +397,7 @@ test('differences are listed and only written on request', async (t) => {
 
 /** Runs the command line until it reports its end. */
 async function cli(argv, fakes = {}) {
-	const got = load('pin-ollama-release.cjs', { argv, fakes });
+	const got = load('macos/managed-ollama/pin-ollama-release.cjs', { argv, fakes });
 	const done = () =>
 		got.exits.length > 0 || got.log.some((line) => /matches the|^Pinned/.test(line));
 	for (let turn = 0; !done(); turn++) {
@@ -461,7 +463,7 @@ test('the shared catalogue is read by default', async () => {
 });
 
 test('requiring the module runs no command', async () => {
-	const got = load('pin-ollama-release.cjs', { argv: [], main: false });
+	const got = load('macos/managed-ollama/pin-ollama-release.cjs', { argv: [], main: false });
 	await new Promise((resolve) => setImmediate(resolve));
 	assert.deepEqual([got.err, got.exits], [[], []]);
 });
@@ -474,7 +476,7 @@ test('an archive of an unknown format is refused before it is opened', async () 
 			return fs.createReadStream(file, ...rest);
 		}
 	});
-	await assert.rejects(tool.measureArchive(path.join(BUILD, 'PKGBUILD'), 'x.tar'), {
+	await assert.rejects(tool.measureArchive(path.join(BUILD, 'linux/PKGBUILD'), 'x.tar'), {
 		message: 'No listing reader for x.tar.'
 	});
 	assert.deepEqual(opened, []);

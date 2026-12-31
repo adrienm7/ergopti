@@ -23,16 +23,16 @@ const UP = '..';
 const BASELINE = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
 const DOCS = repoPaths.rel('docs');
 const GUIDE = `${DOCS}/guide.md`;
-const GEN = repoPaths.rel('tools.build', 'gen-all.cjs');
-const OUTPUTS = repoPaths.rel('tools.build', 'generators.cjs');
-const MIRRORS = repoPaths.rel('tools.build', 'build-remote-mirrors.cjs');
+const GEN = repoPaths.rel('tools.build', 'generators/gen-all.cjs');
+const OUTPUTS = repoPaths.rel('tools.build', 'generators/generators.cjs');
+const MIRRORS = repoPaths.rel('tools.build', 'mounts/build-remote-mirrors.cjs');
 const RATCHET = repoPaths.rel('tools.test', 'test-repo-path-literals.cjs');
 
 /** A generator, the list of its outputs and the mirror builder, as fakes. */
 const BUILD = {
 	[GEN]:
 		"console.log('generating');const fs=require('fs');fs.mkdirSync('gen',{recursive:true});" +
-		"fs.writeFileSync('gen/out.txt',require('../lib/repo-paths.cjs').rel('app')+'\\n');",
+		"fs.writeFileSync('gen/out.txt',require('../../lib/repo-paths.cjs').rel('app')+'\\n');",
 	[OUTPUTS]: "exports.allOutputs=()=>['gen/out.txt'];",
 	[MIRRORS]:
 		"console.log('mirroring');const fs=require('fs');fs.mkdirSync('frozen',{recursive:true});" +

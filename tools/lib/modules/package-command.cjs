@@ -39,9 +39,9 @@ function readOptions(argv) {
 const generatorsOf = (isPartOfSeveral) =>
 	isPartOfSeveral
 		? [
-				repoPaths.abs('tools.build', 'build-module-mounts.cjs'),
-				repoPaths.abs('tools.build', 'build-generated-mounts.cjs')
+				repoPaths.abs('tools.build', 'mounts/build-module-mounts.cjs'),
+				repoPaths.abs('tools.build', 'mounts/build-generated-mounts.cjs')
 			]
-		: [repoPaths.abs('tools.build', 'gen-all.cjs')];
+		: [repoPaths.abs('tools.build', 'generators/gen-all.cjs')];
 
 module.exports = { generatorsOf, readOptions };

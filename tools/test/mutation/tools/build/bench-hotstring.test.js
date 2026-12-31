@@ -18,7 +18,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { load, memoryFs } from './lib/load-module.js';
 
-const BASELINE = repoPaths.abs('tools.build', 'bench-baseline.json');
+const BASELINE = repoPaths.abs('tools.build', 'generators/bench-baseline.json');
 
 /**
  * A clock under which iteration i lasts duration(i) nanoseconds.
@@ -46,7 +46,7 @@ function bench({ duration = () => 1000, baseline, random = () => 0 } = {}) {
 	const fs = memoryFs(baseline === undefined ? {} : { [BASELINE]: baseline });
 	const math = Object.create(Math);
 	math.random = random;
-	const tool = load('bench-hotstring.cjs', {
+	const tool = load('generators/bench-hotstring.cjs', {
 		modules: { fs },
 		math,
 		hrtime: clock(duration),

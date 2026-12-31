@@ -32,11 +32,11 @@ const postcss = require('postcss');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('#paths');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const { compactSource, leftOut } = require('../build/compact-bundle-sources.cjs');
-const { compactLua } = require('../build/compact-lua-payload.cjs');
+const { compactSource, leftOut } = require('../build/release/compact-bundle-sources.cjs');
+const { compactLua } = require('../build/release/compact-lua-payload.cjs');
 
-const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');
-const MANIFEST_REL = repoPaths.rel('tools.build', 'windows_bundle_manifest.json');
+const BUILDER = repoPaths.abs('tools.build', 'release/build_static_bundle.py');
+const MANIFEST_REL = repoPaths.rel('tools.build', 'windows/windows_bundle_manifest.json');
 const OUTPUT_LIMIT = 64 * 1024 * 1024;
 const NOTICE = /copyright|licen[cs]e|spdx|©/i;
 
@@ -257,7 +257,7 @@ try {
 // ============================================
 // ============================================
 
-const COMPACTOR = repoPaths.abs('tools.build', 'compact-bundle-sources.cjs');
+const COMPACTOR = repoPaths.abs('tools.build', 'release/compact-bundle-sources.cjs');
 const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-compact-tree-'));
 try {
 	const note = '# note\na = 1\n';
@@ -285,7 +285,7 @@ try {
 }
 // Each package that ships the shared tree asks for it, before anything seals or packs it.
 for (const [file, next] of [
-	[repoPaths.abs('tools.build', 'build_macos_app.sh'), 'write_build_stamp.sh" write'],
+	[repoPaths.abs('tools.build', 'macos/build_macos_app.sh'), 'write_build_stamp.sh" write'],
 	[repoPaths.abs('github', 'actions', 'build-linux', 'action.yml'), 'appimage-oldest-lts.sh build']
 ]) {
 	const text = fs.readFileSync(file, 'utf8');

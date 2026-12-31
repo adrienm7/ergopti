@@ -16,7 +16,7 @@
 global LLM_OLLAMA_PULL_PROXY_LOGIN_EXIT := 3
 ; The local sign-in relay beside the other vendor helpers (ergopti-proxy-relay).
 global LLM_OLLAMA_PROXY_RELAY_EXECUTABLE := "ergopti-proxy-relay.exe"
-; Its build identity (tools/build/build_windows_proxy_relay.ps1), read for the expected digest.
+; Its build identity (tools/build/windows/build_windows_proxy_relay.ps1), read for the expected digest.
 global LLM_OLLAMA_PROXY_RELAY_MANIFEST := "ergopti-proxy-relay.json"
 
 ; The launcher's proxy dependencies under vendor/, in the order of its

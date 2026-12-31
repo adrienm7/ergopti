@@ -168,7 +168,7 @@ test('nothing runs on require, and the command needs an existing folder', () => 
 	const idle = whole({ argv: [FOLDER] });
 	assert.deepEqual([idle.out, idle.calls, idle.memory.written], [[], [], []]);
 	const usage = {
-		message: `usage: node ${repoPaths.rel('tools.build', 'import-kalamine-layouts.cjs')} <folder of checkouts> [--check]`
+		message: `usage: node ${repoPaths.rel('tools.build', 'imports/import-kalamine-layouts.cjs')} <folder of checkouts> [--check]`
 	};
 	assert.throws(() => whole({ argv: ['--check'], main: true }), usage);
 	assert.throws(() => whole({ argv: [path.resolve('/missing')], main: true }), usage);

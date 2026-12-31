@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Build Scripts Run Under Bash 3.2
  * DESCRIPTION:
- * The macOS app build (tools/build/build_macos_app.sh) and every script it
+ * The macOS app build (tools/build/macos/build_macos_app.sh) and every script it
  * starts run under the system /bin/bash 3.2, whose cd has no -e option. A
  * `cd -Pe` there stops the build with "cd: -e: invalid option" (the macOS 26
  * build of run 42335206901), while the Linux scripts, run by a newer Bash,
@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const ENTRY = 'tools/build/build_macos_app.sh';
+const ENTRY = 'tools/build/macos/build_macos_app.sh';
 // A cd whose bundled single-letter options include e (-e, -Pe, -eP, -LPe).
 const CD_WITH_E = /(?:^|[\s;&|(`])cd\s+-[LP]*e[LP]*\s/;
 
@@ -35,7 +35,7 @@ function codeLines(text) {
 /** The build script and the tools/build scripts it starts. */
 function macosBuildScripts() {
 	const entry = fs.readFileSync(path.join(ROOT, ENTRY), 'utf8');
-	const named = [...entry.matchAll(/tools\/build\/[A-Za-z0-9_.-]+\.sh/g)].map((m) => m[0]);
+	const named = [...entry.matchAll(/tools\/build\/[A-Za-z0-9_./-]+\.sh/g)].map((m) => m[0]);
 	return [...new Set([ENTRY, ...named])].sort();
 }
 

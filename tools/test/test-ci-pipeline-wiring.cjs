@@ -1340,7 +1340,7 @@ const GATE_COMMAND = new RegExp(
 		/\bnpm run (?:test|build)\b/,
 		/\bformat_toml\.py\b/,
 		/\binstall\.sh\b|\binstalled_layout_check\.lua\b/,
-		/\btools\/build\/build[\w-]*\.(?:sh|ps1)\b/,
+		/\btools\/build\/(?:[\w-]+\/)*build[\w-]*\.(?:sh|ps1)\b/,
 		/\s--help\b/
 	]
 		.map((pattern) => pattern.source)
@@ -2662,7 +2662,7 @@ function commonSiteProblems(source) {
 				'actual production dependencies'
 			);
 		}
-		const SEO = repoPaths.rel('tools.build', 'build-site-seo.cjs');
+		const SEO = repoPaths.rel('tools.build', 'site/build-site-seo.cjs');
 		same(build.steps.length, 7, 'closed production build steps');
 		command(
 			build,
@@ -4636,7 +4636,7 @@ errors.push(
 	const text = read(rel);
 	errors.push(...permissionProblems([{ rel, text }]));
 	const pinned = /UPSTREAM = "([0-9a-f]{40})"/.exec(
-		read('tools/build/remap_runtime_patch.py')
+		read('tools/build/remap-runtime/remap_runtime_patch.py')
 	)?.[1];
 	if (!pinned || !text.includes(`ref: ${pinned}\n`))
 		errors.push(
@@ -4801,7 +4801,7 @@ const WINDOWS_GATES = [
 	},
 	{
 		name: 'Build and test native navigation event owner',
-		run: './tools/build/build_windows_nav_owner.ps1'
+		run: './tools/build/windows/build_windows_nav_owner.ps1'
 	},
 	{
 		name: 'Verify AHK source encoding (UTF-8 BOM + LF)',

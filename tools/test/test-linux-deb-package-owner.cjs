@@ -51,7 +51,7 @@ function archiveRows(archive, env) {
 		});
 }
 
-const packager = path.join(ROOT, 'tools/build/build-linux-deb.sh');
+const packager = path.join(ROOT, 'tools/build/linux/build-linux-deb.sh');
 
 try {
 	assert.equal(process.platform, 'linux', 'native DEB attributes require Linux');
@@ -66,7 +66,7 @@ try {
 			};
 			const assembled = run(
 				'set -euo pipefail; umask "$1"; bash "$2"',
-				[mask, path.join(ROOT, 'tools/build/build-linux-driver.sh')],
+				[mask, path.join(ROOT, 'tools/build/linux/build-linux-driver.sh')],
 				env
 			);
 			assert.equal(

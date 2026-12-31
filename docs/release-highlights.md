@@ -3,7 +3,7 @@
 # Release highlights
 
 What a user should read first in the release notes, one line per note. Add the line in
-the commit that makes the change. `tools/build/build_changelog.py` puts the lines the
+the commit that makes the change. `tools/build/release/build_changelog.py` puts the lines the
 previous release did not have at the top of the changelog: a dev prerelease shows the
 notes since the last prerelease, a stable release every note since the last stable one.
 

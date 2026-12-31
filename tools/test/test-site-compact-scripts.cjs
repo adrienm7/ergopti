@@ -31,7 +31,7 @@ const { parse } = require('@babel/parser');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
-const { compactScript, isPageScript, publicFiles } = require('../build/build-site-static.cjs');
+const { compactScript, isPageScript, publicFiles } = require('../build/site/build-site-static.cjs');
 
 // The compact engine compresses to half of the readable one (110 -> 55 KB).
 const ENGINE_BUDGET = 0.6;

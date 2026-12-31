@@ -133,7 +133,7 @@ test('a language without a reader is reported', () => {
 test('the entry point sets the exit code, an import does not run', () => {
 	const run = (main, argv) => {
 		const fs = memoryFs({ [CHARSET]: CHARSET_TEXT, ...tree([english()]) });
-		const tool = load('build-dictionaries.cjs', {
+		const tool = load('generators/build-dictionaries.cjs', {
 			modules: { fs },
 			main,
 			argv: ['node', 'x', ...argv]

@@ -19,8 +19,8 @@ from repo_paths import PRODUCTS, rel  # noqa: E402  (generated projection)
 APP = PRODUCTS["app.file_stem"]
 
 SOURCES = (
-    f"{rel('tools.build')}/homebrew-cask.cjs",
-    f"{rel('tools.build')}/macos-release-archives.cjs",
+    f"{rel('tools.build')}/macos/release/homebrew-cask.cjs",
+    f"{rel('tools.build')}/macos/release/macos-release-archives.cjs",
     f"{rel('tools', 'diagnostics')}/macos/update/macos_brew_archive_acceptance.py",
     f"{rel('tools', 'diagnostics')}/macos/processes/macos_owned_process.py",
     f"{rel('tools', 'diagnostics')}/macos/apple-events/native_appleevent_probe_receiver.c",

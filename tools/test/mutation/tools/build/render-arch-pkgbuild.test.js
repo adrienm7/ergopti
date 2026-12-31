@@ -31,11 +31,11 @@ const USAGE = 'usage: render-arch-pkgbuild.cjs <release tarball> <output directo
 /** The renderer with fake metadata, and the desktop entry calls it made. */
 function renderer(meta = META, extra = {}) {
 	const entries = [];
-	const got = load('render-arch-pkgbuild.cjs', {
+	const got = load('linux/render-arch-pkgbuild.cjs', {
 		main: false,
 		...extra,
 		fakes: {
-			'../lib/product/app-metadata.cjs': {
+			'../../lib/product/app-metadata.cjs': {
 				readMetadata: () => meta,
 				desktopEntry: (...args) => (entries.push(args), '[Desktop Entry]\nX=1\n\n')
 			},
@@ -119,7 +119,7 @@ test('render refuses a foreign version, a malformed digest or a leftover', () =>
  */
 function cli(argv, stamp = { status: 0, stdout: 'commit=1\nversion=1.2.3-dev.4\n', stderr: '' }) {
 	const calls = [];
-	const template = path.join(BUILD, 'PKGBUILD');
+	const template = path.join(BUILD, 'linux/PKGBUILD');
 	const api = renderer(META, {
 		main: true,
 		argv,
@@ -151,10 +151,10 @@ test('the command writes the recipe and the hook beside each other', () => {
 	assert.deepEqual(got.calls, [
 		['read', '/in/x.tar.gz', undefined],
 		['spawn', 'tar', ['-xzOf', '/in/x.tar.gz', '_shared/build_stamp.txt'], { encoding: 'utf8' }],
-		['read', path.join(BUILD, 'PKGBUILD'), 'utf8'],
+		['read', path.join(BUILD, 'linux/PKGBUILD'), 'utf8'],
 		['mkdir', '/out', { recursive: true }],
 		['write', path.join('/out', 'PKGBUILD'), recipe],
-		['copy', path.join(BUILD, `${SLUG}.install`), path.join('/out', `${SLUG}.install`)]
+		['copy', path.join(BUILD, `linux/${SLUG}.install`), path.join('/out', `${SLUG}.install`)]
 	]);
 	assert.deepEqual(got.log, [
 		`[arch-pkgbuild] 1.2.3-dev.4 (${DIGEST.slice(0, 12)}…) -> /out/PKGBUILD`
@@ -193,14 +193,14 @@ test('a wrong argument count prints the usage before any read', () => {
 });
 
 test('requiring the module runs no command', () => {
-	const got = load('render-arch-pkgbuild.cjs', { argv: [], main: false });
+	const got = load('linux/render-arch-pkgbuild.cjs', { argv: [], main: false });
 	assert.deepEqual(got.err, []);
 	assert.equal(got.proc.exitCode, undefined);
 });
 
 test('the committed template renders for a release', () => {
-	const api = require(path.join(BUILD, 'render-arch-pkgbuild.cjs'));
-	const text = api.render(fs.readFileSync(path.join(BUILD, 'PKGBUILD'), 'utf8'), {
+	const api = require(path.join(BUILD, 'linux/render-arch-pkgbuild.cjs'));
+	const text = api.render(fs.readFileSync(path.join(BUILD, 'linux/PKGBUILD'), 'utf8'), {
 		version: '1.2.3',
 		sha256: SHA
 	});

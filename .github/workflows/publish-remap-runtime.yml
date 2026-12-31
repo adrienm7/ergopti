@@ -6,7 +6,7 @@
 # run, after these checks:
 #   - the run is a runtime-artifact build of this repository whose required jobs,
 #     each read by name, succeeded (tools/ci/release/remap-runtime-run-admission.cjs);
-#   - its runtime-pin.json names the version tools/build/remap_runtime_publish.py
+#   - its runtime-pin.json names the version tools/build/remap-runtime/artifact/remap_runtime_publish.py
 #     declares at the checked-out ref, and the release URL that version gets;
 #   - the file has the pin's size and SHA-256, and the tag does not exist;
 #   - the asset downloaded back from the release has the same SHA-256.
@@ -89,7 +89,7 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n owned-remap-runtime -D "$work"
           python3 - "$work" <<'PY' >> "$GITHUB_OUTPUT"
           import hashlib, json, os, sys
-          sys.path.insert(0, "tools/build")
+          sys.path.insert(0, "tools/build/remap-runtime/artifact")
           import remap_runtime_publish as publish
 
           work = sys.argv[1]

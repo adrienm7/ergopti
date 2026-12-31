@@ -22,7 +22,7 @@ const {
 	validateKeylayout,
 	validateExtensionManifest,
 	keyboardName
-} = loadBuildTool('build-layouts-index.cjs', { fs }).exports;
+} = loadBuildTool('generators/build-layouts-index.cjs', { fs }).exports;
 
 const ID_RULE = '/^[a-z][a-z0-9_]*$/';
 const HASH = '0123456789abcdef'.repeat(4);

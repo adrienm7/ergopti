@@ -484,7 +484,7 @@ const WINDOWS_EXTERNALS = new Set([
 
 const errors = [];
 const MOUNT_SOURCES = new Map(
-	require('../build/build-module-mounts.cjs')
+	require('../build/mounts/build-module-mounts.cjs')
 		.mountFiles()
 		.map((entry) => [entry.mount, entry.source])
 );

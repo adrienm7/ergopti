@@ -20,7 +20,7 @@
  *    purpose folders, so the gate of old spellings follows it.
  * 4. Launcher Reads Little: the Swift launcher still reads paths.toml and the
  *    support root from the support root; the only configuration constant is the
- *    one the Homebrew cask zap removes (tools/build/homebrew-cask.cjs).
+ *    one the Homebrew cask zap removes (tools/build/macos/release/homebrew-cask.cjs).
  * 5. Resolvers Agree: the Node, Python and codegen spellings of "{xdg_app}"
  *    resolve to the same folder.
  * ==============================================================================
@@ -100,7 +100,7 @@ assert.match(data.migration.macos.config_moved_marker, /^[A-Za-z0-9._-]+\.txt$/)
 const swift = fs.readFileSync(GENERATED_SWIFT, 'utf8');
 assert(
 	/'kMacOSConfigHomeRelativePath'/.test(
-		fs.readFileSync(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'), 'utf8')
+		fs.readFileSync(path.join(ROOT, 'tools', 'build', 'macos/release/homebrew-cask.cjs'), 'utf8')
 	),
 	'the Homebrew zap removes the default configuration folder'
 );

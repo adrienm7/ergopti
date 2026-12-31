@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { writeMounts } = require('../build/build-module-mounts.cjs');
+const { writeMounts } = require('../build/mounts/build-module-mounts.cjs');
 const { plan, apply } = require('../dev/coordinator/backport-mount-edits.cjs');
 
 const MOUNTS = [

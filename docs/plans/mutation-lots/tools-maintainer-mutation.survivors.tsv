@@ -3900,7 +3900,7 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/move-to-package.cjs	396	uncovered	statement	run(process.execPath, [repoPaths.abs('tools.codegen', 'codegen-competitors-readme.cjs')])	void 0
 {tools.maintainer}/move-to-package.cjs	396	uncovered	string	'tools.codegen'	''
 {tools.maintainer}/move-to-package.cjs	396	uncovered	string	'codegen-competitors-readme.cjs'	''
-{tools.maintainer}/move-to-package.cjs	397	uncovered	statement	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')])	void 0
+{tools.maintainer}/move-to-package.cjs	397	uncovered	statement	run(process.execPath, [repoPaths.abs('tools.build', 'generators/gen-all.cjs')])	void 0
 {tools.maintainer}/move-to-package.cjs	397	uncovered	string	'tools.build'	''
 {tools.maintainer}/move-to-package.cjs	397	uncovered	string	'gen-all.cjs'	''
 {tools.maintainer}/move-to-package.cjs	398	uncovered	statement	run('npm', ['run', '-s', 'sync:agent-skills'])	void 0

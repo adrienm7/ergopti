@@ -170,7 +170,7 @@ several seconds a mutant. UI files also use `unit/menu` and `unit/settings`.
 ## Pitfalls
 
 - The macOS sources are mounted byte for byte into the app: edit the package,
-  then run `node tools/build/build-module-mounts.cjs`.
+  then run `node tools/build/mounts/build-module-mounts.cjs`.
 - `behaviors.json` pins the SHA-256 of the expander sources: repin and run
   `npm run gen` after changing them.
 - New test files change the site data and the check-scan records: run

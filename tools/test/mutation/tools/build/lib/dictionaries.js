@@ -18,7 +18,7 @@ import { load, memoryFs } from './load-module.js';
 
 const ROOT = repoPaths.REPO_ROOT;
 
-const TOOL_REL = repoPaths.rel('tools.build', 'build-dictionaries.cjs');
+const TOOL_REL = repoPaths.rel('tools.build', 'generators/build-dictionaries.cjs');
 
 const DATA = repoPaths.abs('dictionary.package', 'catalog/common');
 
@@ -62,7 +62,7 @@ const CHARSET_TEXT = [
  */
 function builder(files = {}, options = {}) {
 	const fs = memoryFs({ [CHARSET]: CHARSET_TEXT, ...files });
-	const tool = load('build-dictionaries.cjs', {
+	const tool = load('generators/build-dictionaries.cjs', {
 		modules: { fs },
 		expose: ['frenchWords', 'englishWords', 'renderDictionary', 'option', 'main'],
 		...options

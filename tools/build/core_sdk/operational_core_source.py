@@ -42,7 +42,7 @@ def input_identity(info):
 def _load_build(repository, absolute_deadline):
     """Cache one authenticated issuer while rechecking its original physical input."""
     global _BUILD, _BUILD_INPUT
-    path = Path(repository) / "tools/build/remap_runtime_build.py"
+    path = Path(repository) / "tools/build/remap-runtime/remap_runtime_build.py"
     require(path.resolve(strict=True) == path and path.is_file(), "Build owner redirects")
     before = path.lstat()
     require(

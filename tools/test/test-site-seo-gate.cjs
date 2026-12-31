@@ -347,7 +347,7 @@ async function main() {
 		}
 		assert.deepEqual(rules(gate(good)), [], 'the build passes again with its files');
 
-		const { copyProblems } = require(repoPaths.abs('tools.build', 'build-site-seo.cjs'));
+		const { copyProblems } = require(repoPaths.abs('tools.build', 'site/build-site-seo.cjs'));
 		const copy = (files, indexable) =>
 			copyProblems(config, { files: new Set(files), pages: [{ path: '/a', indexable }] });
 		assert.deepEqual(copy(['a.html', 'img/og.png', 'a/robots.html'], false), []);

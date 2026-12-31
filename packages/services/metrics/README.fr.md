@@ -166,7 +166,7 @@ L’enregistreur réutilise ce qui existe, sans jamais le redéfinir :
   script classique, chargé après son `_generated/analysis_data.js`). L’enregistreur garde le texte de la page et lui
   confie tous les comptages.
 - `timings` : `RECORDER_TIMINGS` de `_generated/web/recorder_timings.js`, les durées de la section `[keystats]` de
-  `common/core/timing/data/constants.toml`, écrites par `node tools/build/gen-metrics-web-recorder-timings.cjs`.
+  `common/core/timing/data/constants.toml`, écrites par `node tools/build/site/gen-metrics-web-recorder-timings.cjs`.
 - `geometry` : la géométrie keyviz que dessine la page (`getGeometry('iso')`…) ; les champs `hand` et `finger` de
   chaque touche donnent les totaux par doigt.
 

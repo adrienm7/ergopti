@@ -16,7 +16,7 @@
 ---    uses the developer's programs on PATH; that mode is logged once, never
 ---    taken silently.
 --- 3. Only the programs the prefix carries are resolved here, the same list
----    tools/build/stage-linux-network-runtime.py stages (OWNED_PROGRAMS).
+---    tools/build/linux/network-runtime/stage-linux-network-runtime.py stages (OWNED_PROGRAMS).
 --- ==============================================================================
 
 local M = {}

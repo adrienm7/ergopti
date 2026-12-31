@@ -145,11 +145,11 @@ const fakes = (more = {}) => ({
 		'codegen',
 		more.codegen
 	),
-	[`${BUILD}/gen-all.cjs`]: logs(
+	[`${BUILD}/generators/gen-all.cjs`]: logs(
 		'gen',
 		"require('fs').writeFileSync('gen-out.txt','g');" + (more.gen ?? '')
 	),
-	[`${BUILD}/generators.cjs`]: `exports.allOutputs=()=>${JSON.stringify(more.outputs ?? ['gen-out.txt'])};`,
+	[`${BUILD}/generators/generators.cjs`]: `exports.allOutputs=()=>${JSON.stringify(more.outputs ?? ['gen-out.txt'])};`,
 	[`${TOOLS}/agents/sync.cjs`]: logs(
 		'sync',
 		"require('fs').mkdirSync('.claude/skills',{recursive:true});"
@@ -160,7 +160,7 @@ const fakes = (more = {}) => ({
 });
 
 /** The mount builder and the module it writes the mounts' roots with. */
-const MOUNT_BUILDER = ['build-module-mounts.cjs', 'build-module-roots.cjs'];
+const MOUNT_BUILDER = ['mounts/build-module-mounts.cjs', 'mounts/build-module-roots.cjs'];
 
 /**
  * The repository of one test, with the real mount builder.

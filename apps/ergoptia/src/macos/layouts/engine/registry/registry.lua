@@ -146,7 +146,7 @@ end
 
 --- The registry folder shipped with the app: the repository folder in a
 --- checkout, its mirror under Contents/Resources in the packaged app (which
---- keeps the repository layout, tools/build/build_macos_app.sh).
+--- keeps the repository layout, tools/build/macos/build_macos_app.sh).
 --- @param settings table
 --- @return string|nil Folder with a trailing slash, nil when the shared tree is unreachable.
 local function bundled_dir(settings)

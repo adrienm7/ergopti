@@ -41,7 +41,9 @@ class Pins(unittest.TestCase):
     def test_sources_match_what_the_shipped_runtime_was_built_from(self):
         manifest = ROOT / rel("ergoptia.macos", "vendor/remap-runtime/manifest.json")
         self.assertIn(f'"{build.UPSTREAM}"', manifest.read_text(encoding="utf-8"))
-        owner = (ROOT / rel("tools.build", "remap_runtime_patch.py")).read_text(encoding="utf-8")
+        owner = (ROOT / rel("tools.build", "remap-runtime/remap_runtime_patch.py")).read_text(
+            encoding="utf-8"
+        )
         for name, value in (("UPSTREAM", build.UPSTREAM), ("CPM", build.CPM)):
             self.assertIn(f'{name} = "{value}"', owner)
         self.assertIn(f'VHD = "{build.VIRTUAL_HID}"', owner)

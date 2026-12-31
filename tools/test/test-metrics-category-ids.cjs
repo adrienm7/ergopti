@@ -159,21 +159,21 @@ check(
 // 7. The generated alias file must still match the locales. Regenerating is one
 //    command; a stale list silently orphans the overrides of whichever language
 //    was added or corrected since.
-const { collect } = require('../build/gen-metrics-category-aliases.cjs');
+const { collect } = require('../build/generators/gen-metrics-category-aliases.cjs');
 const live = collect();
 for (const [code, label] of Object.entries(live)) {
 	check(
 		aliasDoc.by_locale[code] === label,
 		`metrics_general_category_aliases.json is stale for "${code}": file says ` +
 			`${JSON.stringify(aliasDoc.by_locale[code])}, locale says ${JSON.stringify(label)}. ` +
-			'Run `node tools/build/gen-metrics-category-aliases.cjs`.'
+			'Run `node tools/build/generators/gen-metrics-category-aliases.cjs`.'
 	);
 }
-const generated = require('../build/gen-metrics-category-aliases.cjs');
+const generated = require('../build/generators/gen-metrics-category-aliases.cjs');
 check(
 	fs.readFileSync(generated.SCRIPT_OUT, 'utf8') === generated.renderScript(aliasDoc),
 	'_generated/metrics_general_category_aliases.js is stale against the alias file. ' +
-		'Run `node tools/build/gen-metrics-category-aliases.cjs`.'
+		'Run `node tools/build/generators/gen-metrics-category-aliases.cjs`.'
 );
 check(
 	Object.keys(aliasDoc.by_locale).length === Object.keys(live).length,

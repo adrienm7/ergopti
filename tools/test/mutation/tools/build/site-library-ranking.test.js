@@ -15,7 +15,7 @@ import test from 'node:test';
 import paths from '../../../../lib/paths.cjs';
 import { loadBuildTool, tableFs } from './lib/load-build-tool.cjs';
 
-const TOOL = 'site-library-ranking.cjs';
+const TOOL = 'site/site-library-ranking.cjs';
 const RANKING_FILE = 'ui/layout_analysis/_generated/library_ranking_default.js';
 const LOADER = '<script src="../layout_analysis/board/published_ranking.js"></script>';
 const MARKUP = `<html>\n\t\t${LOADER}\n\t\t<p>$&</p></html>`;

@@ -11,7 +11,7 @@
  * expansions).
  *
  * ROOT CAUSE ENCODED:
- * generate_info_plist() in tools/build/build_macos_app.sh builds the launcher's
+ * generate_info_plist() in tools/build/macos/build_macos_app.sh builds the launcher's
  * Info.plist from scratch via a heredoc (no static template — see the function's
  * own docstring for why). This guard fails if that heredoc stops declaring
  * <key>LSMultipleInstancesProhibited</key><true/>.
@@ -30,7 +30,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const build = require('../lib/product/shell-identifiers.cjs').expandIdentifiers(
-	read('tools/build/build_macos_app.sh')
+	read('tools/build/macos/build_macos_app.sh')
 );
 const constants = read(
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LauncherConstants.swift'

@@ -158,10 +158,10 @@ const JIT = (name) => ['linux', `luajit tests/run.lua --only ${name}`];
 const GATES = {
 	folder: {
 		windows: [
-			['build', `${PWSH} build_windows_nav_owner.ps1`],
-			['build', `${PWSH} build_windows_screen_vision.ps1`],
-			['build', `${PWSH} build_windows_script_assemblies.ps1`],
-			['build', `${PWSH} build_windows_network_pac.ps1 -Publish`],
+			['build', `${PWSH} windows/build_windows_nav_owner.ps1`],
+			['build', `${PWSH} windows/build_windows_screen_vision.ps1`],
+			['build', `${PWSH} windows/build_windows_script_assemblies.ps1`],
+			['build', `${PWSH} windows/build_windows_network_pac.ps1 -Publish`],
 			['windows', `${AHK} --dry-run`],
 			['windows', `${AHK} --module=meta`]
 		],

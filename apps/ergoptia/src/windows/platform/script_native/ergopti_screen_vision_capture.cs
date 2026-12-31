@@ -7,7 +7,7 @@
 // decodes or writes library images, for the Windows screen vision worker
 // (vendor/ergopti_screen_vision_worker.ps1), built with
 // ergopti_screen_vision_matcher.cs into vendor/ergopti_screen_vision.dll by
-// tools/build/build_windows_screen_vision.ps1.
+// tools/build/windows/build_windows_screen_vision.ps1.
 //
 // FEATURES & RATIONALE:
 // 1. Physical pixels: the worker declares itself per-monitor DPI aware before

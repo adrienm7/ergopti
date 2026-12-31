@@ -20,7 +20,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 import { LAYOUTS, hash, shardOf, books, measuring } from './lib/count-tables.cjs';
 
 const { loadTool, memoryFs } = loader;
-const TOOL = 'import-count-tables.cjs';
+const TOOL = 'imports/import-count-tables.cjs';
 const EXPOSE = ['archiveOf', 'booksCounts', 'main', 'option'];
 const SOURCES = repoPaths.abs('corpus.common', 'count_table_sources.json');
 const REGISTER = repoPaths.abs('corpus.common', 'register.json');
@@ -87,7 +87,7 @@ function counting() {
 	const sizes = [];
 	const tool = loadTool(TOOL, {
 		stubs: {
-			'../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
+			'../../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				wordListCounts(list, output) {
 					assert.equal(output, 'o');
 					sizes.push(list.split('\n').length);

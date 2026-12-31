@@ -40,7 +40,7 @@ const INSTALLER = path.join(DRIVER, 'install.sh');
 const HELPER = path.join(DRIVER, 'install', 'layout_registry.sh');
 const OWNERSHIP = path.join(DRIVER, 'install', 'ownership.sh');
 const DEFAULTS = path.join(SHARED, 'layouts', 'data', 'defaults.json');
-const DRIVER_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh');
+const DRIVER_BUILDER = path.join(ROOT, 'tools', 'build', 'linux/build-linux-driver.sh');
 
 // The files the Ergopti extension supplies in place of the shared folder.
 const MOVED = ['sfbsreduction.toml', 'rolls.toml', 'repeatcorrections.toml', 'suffixes_a.toml'];

@@ -19,7 +19,7 @@ const repoPaths = require('#paths');
 const { load } = require('./lib/load-source.cjs');
 const { fakeFs, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 
-const NAME = 'gen-keyboard-web-layers.cjs';
+const NAME = 'site/gen-keyboard-web-layers.cjs';
 const DIR = '/repo/packages/features/keyboard-web/_generated/web';
 const OUT = `${DIR}/nav_layers.js`;
 const OUT_REL = repoPaths.rel('packages', 'features/keyboard-web/_generated/web/nav_layers.js');
@@ -67,8 +67,8 @@ function generator(over = {}, options = {}) {
 		...options,
 		modules: {
 			fs,
-			'../lib/repo-paths.cjs': fakeRepoPaths,
-			'../lib/layouts/keymap-layers.cjs': Layers
+			'../../lib/repo-paths.cjs': fakeRepoPaths,
+			'../../lib/layouts/keymap-layers.cjs': Layers
 		}
 	});
 	return { ...loaded, fs, asked, api: loaded.exports };

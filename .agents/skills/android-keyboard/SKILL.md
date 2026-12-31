@@ -5,7 +5,7 @@ description: Apply the Android keyboard's rules (plain Java without dependency, 
 
 # Android keyboard
 
-The keyboard is plain Java without dependency, built by `tools/build/android.cjs`
+The keyboard is plain Java without dependency, built by `tools/build/mobile/android.cjs`
 (javac, d8, aapt) and tested under Robolectric with `npm run test:android`.
 
 ## This folder holds adapters only

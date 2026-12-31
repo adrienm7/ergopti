@@ -44,7 +44,10 @@ function planted(t) {
 		required: [],
 		key_template: { template: 'app/texts/de.json', globs: ['app/texts/*.json'], why: 'w' }
 	};
-	write(repoPaths.rel('tools.build', 'windows_bundle_manifest.json'), JSON.stringify(manifest));
+	write(
+		repoPaths.rel('tools.build', 'windows/windows_bundle_manifest.json'),
+		JSON.stringify(manifest)
+	);
 	const texts = {
 		'de.json': '{\n\t"send.keys": "Tasten",\n\t"b.c": "zwei: \\"x\\": y"\n}\n',
 		'en.json': '{\n\t"send.keys": "SendInput",\n\t"b.c": ""\n}\n',
@@ -52,7 +55,7 @@ function planted(t) {
 	};
 	for (const [name, text] of Object.entries(texts)) write(`app/texts/${name}`, text);
 	const output = path.join(work, 'keyless.zip');
-	const builder = source('build_static_bundle.py');
+	const builder = source('release/build_static_bundle.py');
 	const built = spawnSync(pythonExecutable(), [builder, '--repo-root', repo, '--output', output], {
 		encoding: 'utf8'
 	});

@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const { PIN_PATH, sourceFingerprint } = require('../build/build-lua-export-host.cjs');
+const { PIN_PATH, sourceFingerprint } = require('../build/linux/build-lua-export-host.cjs');
 
 const HOST = 'lua_host';
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -48,7 +48,7 @@ assert.equal(
 assert.deepEqual(identity.imports, ['kernel32.dll'], 'a static-runtime, kernel32-only closure');
 
 // A listed file that is absent fails the build; one that is not listed ships nowhere.
-const manifest = repoPaths.abs('tools.build', 'windows_bundle_manifest.json');
+const manifest = repoPaths.abs('tools.build', 'windows/windows_bundle_manifest.json');
 const required = new Set(
 	JSON.parse(fs.readFileSync(manifest, 'utf8')).required.map((entry) =>
 		path.posix.basename(entry.dest)

@@ -15,7 +15,7 @@ import { findPackageJSON } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import repoPaths from '#paths';
-import islands from '../../../build/build-site-islands.cjs';
+import islands from '../../../build/site/build-site-islands.cjs';
 
 /** The root of this copy of the repository. */
 export const ROOT = fs.realpathSync(repoPaths.REPO_ROOT);

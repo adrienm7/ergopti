@@ -32,7 +32,7 @@
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { stripComments } = require('../drivers/script-source.cjs');
-const { mountFiles } = require('../../build/build-module-mounts.cjs');
+const { mountFiles } = require('../../build/mounts/build-module-mounts.cjs');
 
 const SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios']);
 const EXTENSIONS = new Set(['.java', '.swift', '.lua', '.ahk', '.js', '.cjs', '.mjs', '.ts']);

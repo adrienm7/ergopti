@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { LISTED, complete } = require('../build/release-word-files.cjs');
+const { LISTED, complete } = require('../build/release/release-word-files.cjs');
 const { packedWords } = require('../lib/published-words.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -69,7 +69,7 @@ const action = fs.readFileSync(
 );
 const order = [
 	'- name: Bring every downloaded asset to the top of release-assets',
-	`run: node ${repoPaths.rel('tools.build', 'release-word-files.cjs')} release-assets`,
+	`run: node ${repoPaths.rel('tools.build', 'release/release-word-files.cjs')} release-assets`,
 	'- name: Create git tag'
 ].map((text) => action.indexOf(text));
 assert.ok(

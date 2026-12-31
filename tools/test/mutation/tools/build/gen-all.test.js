@@ -45,7 +45,7 @@ function runAll({ args = [], disk = ON_DISK, generate = () => {} } = {}) {
 	const ran = [];
 	const console = fakeConsole();
 	try {
-		loadScript('gen-all.cjs', {
+		loadScript('generators/gen-all.cjs', {
 			modules: {
 				fs: { existsSync: (target) => disk.includes(target) },
 				path,
@@ -171,14 +171,14 @@ test('a declared output nothing produced fails the run once, naming each file', 
  * @param {string} [dirname] The folder it sits in.
  * @returns {{calls: unknown[][], generatorEnvironment: Function, runGenerator: Function}}
  */
-function launcher(dirname = FAKE_BUILD) {
+function launcher(dirname = `${FAKE_BUILD}/generators`) {
 	const calls = [];
-	const { module } = loadScript('run-generator.cjs', {
+	const { module } = loadScript('generators/run-generator.cjs', {
 		dirname,
 		modules: {
 			'node:path': path,
 			'node:child_process': { execFileSync: (...args) => calls.push(args) },
-			'../lib/repo-paths.cjs': { REPO_ROOT: '/repo' }
+			'../../lib/repo-paths.cjs': { REPO_ROOT: '/repo' }
 		},
 		globals: { process: { execPath: '/bin/node', env: { HOME: '/me' } } }
 	});
@@ -191,7 +191,11 @@ test('a generator runs in Node from the root, under the write preload', () => {
 	assert.deepEqual(calls, [
 		[
 			'/bin/node',
-			['--require', `${FAKE_BUILD}/generated-writes.cjs`, `${FAKE_TOOLS}/codegen/one.cjs`],
+			[
+				'--require',
+				`${FAKE_BUILD}/generators/generated-writes.cjs`,
+				`${FAKE_TOOLS}/codegen/one.cjs`
+			],
 			{ cwd: '/repo', stdio: 'pipe' }
 		]
 	]);
@@ -199,7 +203,7 @@ test('a generator runs in Node from the root, under the write preload', () => {
 
 test('the environment gains the preload after the options it already has', () => {
 	const { generatorEnvironment } = launcher();
-	const preload = `--require "${FAKE_BUILD}/generated-writes.cjs"`;
+	const preload = `--require "${FAKE_BUILD}/generators/generated-writes.cjs"`;
 	assert.deepEqual(generatorEnvironment(), { HOME: '/me', NODE_OPTIONS: preload });
 	const own = Object.freeze({ A: '1', NODE_OPTIONS: '--no-deprecation' });
 	assert.deepEqual(generatorEnvironment(own), {
@@ -210,10 +214,10 @@ test('the environment gains the preload after the options it already has', () =>
 });
 
 test('a Windows path reaches NODE_OPTIONS with forward slashes', () => {
-	const { generatorEnvironment } = launcher(`C:${FAKE_BUILD.replaceAll('/', '\\')}`);
+	const { generatorEnvironment } = launcher(`C:${FAKE_BUILD.replaceAll('/', '\\')}\\generators`);
 	assert.equal(
 		generatorEnvironment({}).NODE_OPTIONS,
-		`--require "C:${FAKE_BUILD}/generated-writes.cjs"`
+		`--require "C:${FAKE_BUILD}/generators/generated-writes.cjs"`
 	);
 });
 

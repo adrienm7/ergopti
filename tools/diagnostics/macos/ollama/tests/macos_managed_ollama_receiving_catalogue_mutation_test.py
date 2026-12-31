@@ -17,7 +17,7 @@ from macos_managed_ollama_receiving_mutation_support import Temporary
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (generated projection)
 
-STAGER = f"{rel('tools.build')}/stage-macos-managed-ollama-catalogue.py"
+STAGER = f"{rel('tools.build')}/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py"
 CONTRACT = "common/ai/data/managed_ollama_runtime.json"
 
 

@@ -38,8 +38,8 @@ const path = require('path');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const Cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'));
-const { minimumOf } = require('../build/release-minimum-system.cjs');
+const Cask = require(path.join(ROOT, 'tools', 'build', 'macos/release/homebrew-cask.cjs'));
+const { minimumOf } = require('../build/release/release-minimum-system.cjs');
 // The documents name the settled cask (manifest target) before the rename flip
 // reaches the generated names, and the current one after it.
 const appNames = require('#products').manifest.products.app;
@@ -49,7 +49,7 @@ const documentedToken = (entry) => entry.token.replace(Cask.TOKEN_BASE, DOCUMENT
 const BUILD_SCRIPT = require(
 	path.join(ROOT, 'tools', 'lib', 'product/shell-identifiers.cjs')
 ).expandIdentifiers(
-	fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8')
+	fs.readFileSync(path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh'), 'utf8')
 );
 // Release (tag, feed, cask and notes) runs in ci-release.yml.
 // The release publishes through the shared publication action (c05264e217),
@@ -136,12 +136,16 @@ check('a renamed cask maps every channel of the former token to the current one'
 });
 
 check('the release workflow writes the cask renames into the tap it publishes', () => {
-	assert.ok(WORKFLOW.includes('renames=$(node tools/build/homebrew-cask.cjs --renames "$tap")'));
+	assert.ok(
+		WORKFLOW.includes(
+			'renames=$(node tools/build/macos/release/homebrew-cask.cjs --renames "$tap")'
+		)
+	);
 	assert.ok(WORKFLOW.includes('git -C "$tap" add -- "$cask" ${renames:+"$renames"}'));
 });
 
 check('every released cask declares the minimum macOS as an unquoted symbol', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	for (const tag of ['v0.0.0-dev.142', 'v1.2.3']) {
 		for (const archive of publication.bindings()) {
 			const cask = Cask.renderCask(tag, SHA, archive.name);
@@ -238,8 +242,12 @@ check('bundle names match build_macos_app.sh', () => {
 check(
 	'the release workflow runs the generator on the published asset and the docs name its tap',
 	() => {
-		assert.ok(WORKFLOW.includes('node tools/build/homebrew-cask.cjs "$TAG" "$sha" "$tap"'));
-		assert.ok(WORKFLOW.includes('node tools/build/macos-release-publication.cjs download'));
+		assert.ok(
+			WORKFLOW.includes('node tools/build/macos/release/homebrew-cask.cjs "$TAG" "$sha" "$tap"')
+		);
+		assert.ok(
+			WORKFLOW.includes('node tools/build/macos/release/macos-release-publication.cjs download')
+		);
 		assert.ok(WORKFLOW.includes('"$tap" "$archive"'));
 		const tap = WORKFLOW.match(
 			/TAP_REPOSITORY: \$\{\{ github\.repository_owner \}\}\/(homebrew-[a-z-]+)/
@@ -261,7 +269,11 @@ check(
 );
 
 check('the release notes name the released channel cask and every channel token', () => {
-	assert.ok(WORKFLOW.includes('cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"'));
+	assert.ok(
+		WORKFLOW.includes(
+			'cask="$(node tools/build/macos/release/homebrew-cask.cjs --token "$CHANNEL")"'
+		)
+	);
 	assert.ok(WORKFLOW.includes('brew install --cask ${cask}'));
 	assert.ok(WORKFLOW.includes('brew tap ${GITHUB_REPOSITORY_OWNER}/ergopti'));
 	for (const entry of Cask.caskChannels()) {
@@ -285,7 +297,12 @@ check('the CLI writes the cask into the tap checkout', () => {
 	try {
 		const run = spawnSync(
 			process.execPath,
-			[path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'), 'v0.0.0-dev.142', SHA, tap],
+			[
+				path.join(ROOT, 'tools', 'build', 'macos/release/homebrew-cask.cjs'),
+				'v0.0.0-dev.142',
+				SHA,
+				tap
+			],
 			{ encoding: 'utf8' }
 		);
 		assert.strictEqual(run.status, 0, run.stderr);
@@ -312,7 +329,7 @@ check('Ruby parses both casks', () => {
 });
 
 check('an admitted preferred name remains coupled to its independent hash', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	const preferred = publication.bindings()[0];
 	const crypto = require('node:crypto');
 	const tap = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-preferred-cask-'));
@@ -326,7 +343,7 @@ check('an admitted preferred name remains coupled to its independent hash', () =
 		const result = spawnSync(
 			process.execPath,
 			[
-				path.join(ROOT, 'tools/build/homebrew-cask.cjs'),
+				path.join(ROOT, 'tools/build/macos/release/homebrew-cask.cjs'),
 				'v0.0.0-dev.142',
 				actualHash,
 				tap,

@@ -16,7 +16,7 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
-const check = require(path.join(harness.BUILD, 'check-appimage-update.cjs'));
+const check = require(path.join(harness.BUILD, 'linux/appimage/check-appimage-update.cjs'));
 
 test('a section name with no NUL up to the end of the file is refused', () => {
 	// Header, three section headers, then the name table as the last bytes.

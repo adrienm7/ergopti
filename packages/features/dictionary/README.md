@@ -95,13 +95,13 @@ npm receives `src/node/index.js` and the word lists, without the engines:
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
 - `catalog/common/dictionaries/`: the word lists with their sources, licenses and
   notices, which no computer ships: the word files of a release are built from
-  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;
+  them. `node tools/build/generators/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;
   never edit them by hand.
 
 - `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user
   chooses from. `context_sources.json` pins the sentences and states their license.
 - `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by
-  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.
+  `node tools/build/generators/build-word-context.cjs --inputs <folder>`; never edit it.
   `never_suggested.txt` beside it lists the coarse words, which an application may hide.
 
 These are not mounted in the desktop applications.
@@ -124,7 +124,7 @@ folder and run on its own system.
 
 - A language: add its source and license to
   `catalog/common/dictionaries/sources.json`, teach
-  `tools/build/build-dictionaries.cjs` to read it, then rebuild.
+  `tools/build/generators/build-dictionaries.cjs` to read it, then rebuild.
 - A rule: change `src/android/engine/` first, then `src/common/engine/words/` and
   `src/ios/engine/`, with its cases in `tests/android/unit/context.cases.json`.
 

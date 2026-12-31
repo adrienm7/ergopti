@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
-import Roots from '../../../../build/build-module-roots.cjs';
+import Roots from '../../../../build/mounts/build-module-roots.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { tmpTree } = createRequire(import.meta.url)('./lib/tmp-tree.cjs');

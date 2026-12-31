@@ -28,7 +28,7 @@ const { spawn } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
 const WORKER = path.join(ROOT, 'tools/test/run-linux-managed-http-phase.py');
-const OWNER = path.join(ROOT, 'tools/build/stage-linux-network-runtime.py');
+const OWNER = path.join(ROOT, 'tools/build/linux/network-runtime/stage-linux-network-runtime.py');
 // Each attempt has a fair chance to land a TERM in the finalization window;
 // before the fix nearly every run of this many attempts failed.
 const ATTEMPTS = 12;

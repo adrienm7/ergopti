@@ -33,7 +33,7 @@ childProcess.spawnSync = (...args) => {
 	copies.push(args);
 	return dittoResult;
 };
-const archives = require(source('macos-release-archives.cjs'));
+const archives = require(source('macos/release/macos-release-archives.cjs'));
 const created = [];
 let creation = () => ['made'];
 archives.createArchives = (...args) => {
@@ -49,7 +49,7 @@ archives.createArchives = (...args) => {
 const identifiersFile = path.join(TOOLS, 'lib', 'product/identifiers.cjs');
 const identifiers = { ...require(identifiersFile) };
 require.cache[identifiersFile].exports = identifiers;
-const aliases = require(source('macos-release-aliases.cjs'));
+const aliases = require(source('macos/release/macos-release-aliases.cjs'));
 
 const defaults = () => ({
 	release_assets: { one: `${APP}.app.tar.xz`, two: `${APP}.app.zip`, other: 'kept' },
@@ -162,8 +162,8 @@ test('a ditto or archive failure propagates and leaves no stage behind', (t) => 
 
 /** A preload recording the signing and feed calls of the command line. */
 const recorder = `
-	const publication = require(${JSON.stringify(source('macos-release-publication.cjs'))});
-	const archives = require(${JSON.stringify(source('macos-release-archives.cjs'))});
+	const publication = require(${JSON.stringify(source('macos/release/macos-release-publication.cjs'))});
+	const archives = require(${JSON.stringify(source('macos/release/macos-release-archives.cjs'))});
 	require('child_process').spawnSync = () => ({ status: 0 });
 	archives.createArchives = (app, out, options) => ({
 		app: require('path').basename(app), out, names: options.defaults.release_assets.macos_bundle
@@ -176,7 +176,10 @@ const recorder = `
 	});`;
 
 const run = (t, args) =>
-	cli(t, 'macos-release-aliases.cjs', args, { preload: recorder, env: { ALIAS_PROBE: 'seen' } });
+	cli(t, 'macos/release/macos-release-aliases.cjs', args, {
+		preload: recorder,
+		env: { ALIAS_PROBE: 'seen' }
+	});
 
 test('the command line routes each operation with the alias defaults', (t) => {
 	const directory = temporary(t);

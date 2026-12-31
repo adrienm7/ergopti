@@ -118,7 +118,7 @@ d’entrées et de résultats attendus. Les tests de Windows, de macOS, de Linux
 rejouent.
 
 `_generated/web/catalogue/` est la projection destinée au navigateur, écrite par
-`node tools/build/gen-hotstrings-web-catalogue.cjs`. Elle part du même assemblage que le catalogue
+`node tools/build/site/gen-hotstrings-web-catalogue.cjs`. Elle part du même assemblage que le catalogue
 du Studio (`tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs`), qui réunit le catalogue, ses packs
 de langue et les fichiers liés de l’extension Ergopti. Les valeurs par défaut du manifeste des
 fonctionnalités s’y ajoutent. Cette projection non plus ne se modifie jamais à la main.
@@ -196,5 +196,5 @@ ses sources TypeScript (Node en retire les types).
 - Une règle de reconnaissance : modifier `src/common/matcher/init.lua` et la fixer par un
   vecteur, car les moteurs de Windows et du navigateur doivent suivre.
 - Un hotstring que le navigateur doit taper comme les pilotes : rien à faire côté web. Il suffit
-  de lancer `node tools/build/gen-hotstrings-web-catalogue.cjs` (ou `npm run gen`) après avoir
+  de lancer `node tools/build/site/gen-hotstrings-web-catalogue.cjs` (ou `npm run gen`) après avoir
   modifié le catalogue ; le test de dérive échoue tant que la projection n’est pas réécrite.

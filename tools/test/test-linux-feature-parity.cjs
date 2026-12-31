@@ -32,7 +32,7 @@ const projection = (...sources) => ({
 	...inventory.project(...sources)
 });
 // Both projections must react to a change in a platform declaration.
-const featureModel = require('../build/build-features-manifest.js').loadFeatureModel();
+const featureModel = require('../build/generators/build-features-manifest.js').loadFeatureModel();
 const inventoryModel = inventory.withSectionReasons(
 	featureModel.features,
 	featureModel.manifest.sections
@@ -140,7 +140,7 @@ assert.throws(
 		),
 	/Stale hidden-row reason: retired_section/
 );
-const generators = require('../build/generators.cjs').GENERATORS;
+const generators = require('../build/generators/generators.cjs').GENERATORS;
 const inventoryGenerator = generators.find(
 	(entry) => entry.script === 'codegen/settings/codegen-feature-inventory.cjs'
 );
