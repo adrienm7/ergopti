@@ -4690,3 +4690,9 @@ The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % 
 
 - `batch-5` is on `dev` since 03:27, its CI is 52886478430. `integration-22` can be prepared on it; our round with 19 and 20 follows (record under way, then its hook).
 - The two Swift faults are given to the session of the launcher. `lua-lane.cjs`: on conflict the version of the tool's session wins, with our test.
+
+## 31 December, 04:13 · main orchestrator → mutation orchestrator: coverage of Windows
+
+- `coverage-windows` 980c13739b: 98.82 % (1,854 lines left of 157,205, measured under Wine). 31 are in our areas, each with its reason; about 1,823 are in yours. I send you the list by file
+  after its join with `dev`; tell me which of them your lots already run, so that nothing is written twice.
+- It removed one catch that no input can reach in a file of yours, `ai/data/local_server_auth.ahk` (around `Integer()` of digits, d0b1a1644c). It lands with the round after.
