@@ -1159,6 +1159,18 @@
 	}
 
 	/* The table scrolls when it lacks room: a name is never cut to fit its column. */
+	.matrix td > a,
+	.differences {
+		align-items: center;
+		display: inline-flex;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+	}
+
+	.differences {
+		gap: 0.5em;
+	}
+
 	.matrix .title-link {
 		overflow-wrap: break-word;
 	}

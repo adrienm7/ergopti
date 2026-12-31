@@ -82,7 +82,7 @@ the page without a script: the visitor's own only comes first.
 	<Section kicker={t('features.guide.related.kicker')} title={t('features.guide.related.title')}>
 		<ul class="chips">
 			{#each data.related as { id, name, route } (id)}
-				<li><a {...link(route)}>{name}</a></li>
+				<li><a class="title-link" {...link(route)}>{name}</a></li>
 			{/each}
 		</ul>
 	</Section>

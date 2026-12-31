@@ -66,6 +66,9 @@ const measure = (page) =>
 				name: box.getAttribute('aria-label'),
 				ours: ours.classList.contains('ours'),
 				scrolled: box.scrollTop,
+				whole:
+					box.scrollHeight <= box.clientHeight &&
+					box.offsetHeight <= window.innerHeight - header.height,
 				apart: Math.abs(head.getBoundingClientRect().top - box.getBoundingClientRect().top),
 				covered: (header.height + head.offsetHeight) / window.innerHeight,
 				uneven: rows
@@ -103,7 +106,8 @@ async function exerciseStuck(page, route) {
 	for (const table of tables) {
 		const said = `${route} « ${table.name} »: ${JSON.stringify(table)}`;
 		assert.ok(table.ours, `our row is the first: ${said}`);
-		assert.ok(table.scrolled > 0, `the rows scroll: ${said}`);
+		// A short table shows every row at once, under the header, and has nothing to scroll.
+		assert.ok(table.scrolled > 0 || table.whole, `the rows scroll or all show: ${said}`);
 		assert.ok(table.apart <= 2 * LEVEL, `the head stays at the top: ${said}`);
 		assert.ok(table.covered <= COVERED, `a third of the screen at most: ${said}`);
 		for (const [name, gap] of table.uneven)
