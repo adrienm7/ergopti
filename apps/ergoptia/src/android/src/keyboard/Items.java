@@ -157,7 +157,11 @@ final class Items {
 		if (i.equals("next_theme")) {
 			String worn = Palette.theme(p);
 			boolean ours = Arrays.asList(Shared.Widgets.THEMES).contains(worn);
-			return d.put("about", ours ? Faces.theme(say, worn) : say.get("option.color_system"));
+			// Another one, ready-made or of the user, has no name in every language: none is said rather than a wrong one.
+			return d.put(
+				"about",
+				ours ? Faces.theme(say, worn) : Palette.follows(worn) ? say.get("option.color_system") : ""
+			);
 		}
 		if (i.equals("learned")) return d.put("about", say.number(Learned.size(c)) + " " + say.get("unit.words"));
 		throw new IllegalArgumentException("widget " + i);

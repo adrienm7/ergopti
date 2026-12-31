@@ -41,6 +41,11 @@ final class Palette {
 		return p.getString("theme", Shared.Defaults.THEME);
 	}
 
+	/** Whether a theme is light or dark as the phone is. */
+	static boolean follows(String theme) {
+		return theme.equals("auto") || theme.equals("dynamic");
+	}
+
 	/** The theme to wear now. */
 	static String theme(Context c) {
 		SharedPreferences p = Store.prefs(c);

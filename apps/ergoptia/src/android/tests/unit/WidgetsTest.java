@@ -309,6 +309,24 @@ public class WidgetsTest extends WidgetBench {
 		Assert.assertEquals("ergopti", Store.layout(c).id);
 	}
 
+	/** Only a theme that does follow the phone says so. */
+	@Test
+	public void theThemeWornIsNamedOrNotAtAll() throws Exception {
+		Say say = Say.of(c);
+		String[][] all = {
+			{ "petrol", say.get("theme.petrol") },
+			{ "dark", say.get("option.color_dark") },
+			{ "auto", say.get("option.color_system") },
+			{ "dynamic", say.get("option.color_system") },
+			{ "custom", "" },
+			{ "paper", "" },
+		};
+		for (String[] of : all) {
+			Store.prefs(c).edit().putString("theme", of[0]).commit();
+			Assert.assertEquals(of[0], of[1], Items.of(c, new Choice("next_theme"), say, null).getString("about"));
+		}
+	}
+
 	@Test
 	public void theDayIsOnlyWaitedForWhileAWidgetIsThere() {
 		android.app.AlarmManager m = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

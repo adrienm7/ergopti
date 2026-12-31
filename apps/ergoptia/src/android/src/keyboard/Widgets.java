@@ -307,7 +307,7 @@ final class Widgets {
 		if (!o.color.equals("theme")) return false;
 		String day = Palette.theme(Store.prefs(c)),
 			night = Store.prefs(c).getString(Palette.NIGHT, Shared.Defaults.THEME_NIGHT);
-		return !night.isEmpty() || day.equals("auto") || day.equals("dynamic");
+		return !night.isEmpty() || Palette.follows(day);
 	}
 
 	/** The application by day or by night, whatever the phone is now. */
