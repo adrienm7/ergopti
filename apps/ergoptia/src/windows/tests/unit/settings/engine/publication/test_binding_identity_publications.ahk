@@ -105,15 +105,13 @@ _TBIP_SparseIds() {
 _TBIP_BadIdLists() => [
 	["not an array", Map(1, "a")], ["empty", []], ["not text", [5]], ["an empty name", [""]],
 	["a separator in a name", ["a__b"]], ["a duplicate", ["a", "a"]],
-	["a bad name after a good one", ["a", ""]],
+	["a bad name after a good one", ["a", ""]], ["a hole after a good name", _TBIP_SparseIds()],
 ]
 
 _TBIP_ScriptPublication() {
 	for Row in _TBIP_BadIdLists()
 		AssertRefused("ValueError", "script chords: invalid published slot catalogue",
 			ConfigBindingIdentityScriptPublication.Bind(Row[2]))
-	; The hole is refused where it is read, before the count of the names.
-	AssertRefused("UnsetError", "variable", ConfigBindingIdentityScriptPublication.Bind(_TBIP_SparseIds()))
 	Short := ["a", "b"]
 	Short.DefineProp("__Enum", { Call: (This, Count) => ["a"].__Enum(Count) })
 	AssertRefused("ValueError", "script chords: invalid published slot catalogue",
@@ -132,7 +130,6 @@ _TBIP_TapPublication() {
 	for Row in _TBIP_BadIdLists()
 		AssertRefused("ValueError", "tap keys: invalid published slot catalogue",
 			ConfigBindingIdentityTapPublication.Bind(Row[2], Map("a", 2)))
-	AssertRefused("UnsetError", "variable", ConfigBindingIdentityTapPublication.Bind(_TBIP_SparseIds(), Map("a", 2)))
 	Rows := [
 		["invalid published slot", ["a"], [2]],
 		["incomplete published scan", ["a", "b"], Map("a", 2)],
@@ -168,7 +165,7 @@ _TBIP_KeyboardPublication() {
 	Named := ["a"]
 	Named.DefineProp("Note", { value: 1 })
 	Bad := _TBIP_BadIdLists()
-	Bad.Push(["sparse", _TBIP_SparseIds()], ["a list of another class", _TBIP_NativeList("a")], ["a list with a property", Named])
+	Bad.Push(["a list of another class", _TBIP_NativeList("a")], ["a list with a property", Named])
 	for Row in Bad
 		AssertRefused("ValueError", "config_binding_identity: invalid native keyboard catalogue",
 			ConfigBindingIdentityKeyboardCatalogue.Bind(Row[2]))

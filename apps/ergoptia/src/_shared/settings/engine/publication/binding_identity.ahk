@@ -74,7 +74,8 @@ ConfigBindingIdentityScriptPublication(Ids) {
 	Slots.CaseSense := "On"
 	Count := 0
 	for Index, Slot in Ids {
-		if Type(Slot) != "String" || Slot == "" || InStr(Slot, "__", true) || Slots.Has(Slot)
+		; A list with a hole gives no value there.
+		if !IsSet(Slot) || Type(Slot) != "String" || Slot == "" || InStr(Slot, "__", true) || Slots.Has(Slot)
 			throw ValueError("script chords: invalid published slot catalogue")
 		Slots[Slot] := true
 		Count += 1
@@ -106,7 +107,8 @@ ConfigBindingIdentityTapPublication(Ids, Scans) {
 	SeenScans := Map()
 	Count := 0
 	for Index, Slot in Ids {
-		if Type(Slot) != "String" || Slot == "" || InStr(Slot, "__", true) || Slots.Has(Slot)
+		; A list with a hole gives no value there.
+		if !IsSet(Slot) || Type(Slot) != "String" || Slot == "" || InStr(Slot, "__", true) || Slots.Has(Slot)
 			throw ValueError("tap keys: invalid published slot catalogue")
 		Slots[Slot] := true
 		Count += 1

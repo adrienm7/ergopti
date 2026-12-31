@@ -41,6 +41,7 @@ _TLRR_OnlyCharacterKeysLeftToRight() {
 		"no_geometry", _TLRR_Key(1, 0, Map("geometry", "iso")),
 		"no_iso", _TLRR_Key(1, 0, Map("geometry", Map("ansi", Map()))),
 		"row_text", _TLRR_Key("1", 0), "row_zero", _TLRR_Key(0, 0), "row_five", _TLRR_Key(5, 0),
+		"no_row", _TLRR_Key(1, 0, Map("geometry", Map("iso", Map("col", 0)))),
 		"not_a_record", "key")
 	Rows := LayoutRowsPolicyKeys(Map("keys", Keys))
 	AssertEqual("a,b,c,d,e", _TLRR_Join(Rows["number_row"]), "sorted by column")
@@ -55,6 +56,16 @@ _TLRR_OnlyCharacterKeysLeftToRight() {
 		AssertEqual(0, Empty[Row].Length, Row)
 	for Registry in ["registry", Map(), Map("keys", [])]
 		AssertRefused("TypeError", "The layout rows need the physical-key registry.", LayoutRowsPolicyKeys.Bind(Registry))
+	; A key of a row without a place in it: alone, then beside a sound one.
+	for Column in ["", "1", [1]]
+		for Beside in [false, true]
+			AssertRefused("TypeError", "The layout rows need the column of the key lost.",
+				LayoutRowsPolicyKeys.Bind(Map("keys", Beside
+					? Map("a", _TLRR_Key(1, 1), "lost", _TLRR_Key(1, Column)) : Map("lost", _TLRR_Key(1, Column)))))
+	AssertRefused("TypeError", "The layout rows need the column of the key lost.", LayoutRowsPolicyKeys.Bind(
+		Map("keys", Map("lost", _TLRR_Key(1, 0, Map("geometry", Map("iso", Map("row", 1))))))))
+	AssertEqual("half,one", _TLRR_Join(LayoutRowsPolicyKeys(
+		Map("keys", Map("one", _TLRR_Key(1, 1), "half", _TLRR_Key(1, 0.5))))["number_row"]), "a column may be a fraction")
 }
 Test("layout rows: each row is its character keys, left to right", _TLRR_OnlyCharacterKeysLeftToRight)
 
