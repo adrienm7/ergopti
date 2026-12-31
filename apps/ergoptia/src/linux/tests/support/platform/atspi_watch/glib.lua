@@ -235,7 +235,18 @@ function M.libraries(world)
 	world.loop = main_loop(world, glib)
 	world.bus = session_bus(world, glib, gio)
 	function glib.g_error_free(owned) world.ledger.drop("error", owned) end
+	-- The objects of the accessibility tree the worker keeps for itself.
+	local kept = {}
+	function gobject.g_object_ref(object)
+		kept[object] = world.ledger.take("object", {})
+		return object
+	end
 	function gobject.g_object_unref(owned)
+		if kept[owned] then
+			world.ledger.drop("object", kept[owned])
+			kept[owned] = nil
+			return
+		end
 		world.ledger.drop(owned and owned.registered and "listener" or "bus connection", owned)
 	end
 	return { ["libglib-2.0.so.0"] = glib, ["libgobject-2.0.so.0"] = gobject, ["libgio-2.0.so.0"] = gio }

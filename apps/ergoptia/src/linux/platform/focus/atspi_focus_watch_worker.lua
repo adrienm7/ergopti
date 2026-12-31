@@ -77,6 +77,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		unsigned long atspi_event_get_type(void);
 		void g_boxed_free(unsigned long type, void *boxed);
 		void g_object_unref(void *object);
+		void *g_object_ref(void *object);
 		void g_error_free(void *error);
 		int dbus_connection_get_is_connected(void *connection);
 		void *g_main_loop_new(void *context, int running);
@@ -146,6 +147,12 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	-- page's field answers yes until the second, while a password is already typed.
 	-- For the same reason an answer that found two fields is asked once more, later.
 	local focus_moved, settling = false, false
+	-- The object of the last focus event, kept until the next one.
+	local named = nil
+	local function name_focus(source)
+		if named ~= nil then gobject.g_object_unref(named) end
+		named = source ~= nil and gobject.g_object_ref(source) or nil
+	end
 	--- Sends the active window's new title with the field it holds. An oversized
 	--- one is not cut, which could lose the words that tell a private window: the
 	--- receipt is withdrawn instead.
@@ -197,7 +204,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			emit("unknown")
 			return
 		end
-		local snapshot, conclusive, retained, absent = Focus._get_native_watch_snapshot()
+		local snapshot, conclusive, retained, absent = Focus._get_native_watch_snapshot(named)
 		with_selection(snapshot, conclusive, retained, captured_request)
 		if generation ~= focus_generation or captured_request ~= request then
 			Focus._release_native_watch_focus(retained)
@@ -333,8 +340,10 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				-- control a scan is already pending.
 				if kind == "object:property-change:accessible-role"
 					and (not handles or handles.focus ~= native.source) then return end
-				if kind == "object:state-changed:focused" and tonumber(native.detail1) == 1
-					and (not handles or handles.focus ~= native.source) then focus_moved = true end
+				if kind == "object:state-changed:focused" and tonumber(native.detail1) == 1 then
+					name_focus(native.source)
+					if not handles or handles.focus ~= native.source then focus_moved = true end
+				end
 				focus_generation = focus_generation + 1
 				paste_watch.forget()
 				emit("unknown"); schedule()
@@ -426,6 +435,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	if idle_callback then idle_callback:free() end
 	if caret_callback then caret_callback:free() end
 	Focus._release_native_watch_focus(handles)
+	name_focus(nil)
 	atspi.atspi_exit()
 	assert(ffi.C.close(control) == 0, "private focus request pipe did not close")
 	assert(ffi.C.close(descriptor) == 0, "private focus pipe did not close")

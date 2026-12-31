@@ -151,8 +151,8 @@ local function focus_reader(world)
 		return { role = field.role, active_scope = true, native_bus_name = ":1.7", native_object_path = field.path }
 	end
 	return {
-		_get_native_watch_snapshot = function()
-			world.scans = world.scans + 1
+		_get_native_watch_snapshot = function(named)
+			world.scans, world.named = world.scans + 1, named
 			local field = desktop.focused
 			during("during_scan")
 			if world.scan_error then error(world.scan_error, 0) end

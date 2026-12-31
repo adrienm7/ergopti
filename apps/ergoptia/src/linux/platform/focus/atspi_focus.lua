@@ -15,6 +15,7 @@ local Logger = require("core.logger.engine.shim")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Timings = require("core.timing.engine.timings")
 local Interpreter = require("core.process.interpreter")
+local NamedField = require("platform.focus.atspi.named_field")
 local NativeIdentity = require("platform.focus.atspi_native_identity")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
@@ -74,6 +75,8 @@ local function load_native_backend()
 		void g_hash_table_unref(GHashTable *hash_table);
 		void g_free(void *mem);
 		void *g_object_ref(void *object);
+		char *atspi_accessible_get_toolkit_name(void *object, void **error);
+		void *atspi_accessible_get_parent(void *object, void **error);
 		void g_object_unref(void *object);
 		void atspi_accessible_clear_cache(AtspiAccessible *object);
 		typedef struct { int start_offset; int end_offset; } ErgoptiAtspiSelectionRange;
@@ -110,6 +113,20 @@ local function load_native_backend()
 		return root ~= nil and root or nil
 	end
 	function backend.retain(node) return gobject.g_object_ref(node) end
+	function backend.toolkit(node)
+		local error_slot = ffi.new("void *[1]")
+		local name = atspi.atspi_accessible_get_toolkit_name(node, error_slot)
+		if release_error(error_slot) or name == nil then return nil end
+		local text = ffi.string(name)
+		glib.g_free(name)
+		return text
+	end
+	function backend.parent(node)
+		local error_slot = ffi.new("void *[1]")
+		local parent = atspi.atspi_accessible_get_parent(node, error_slot)
+		if release_error(error_slot) or parent == nil then return nil end
+		return parent
+	end
 	function backend.clear(node) atspi.atspi_accessible_clear_cache(node) end
 	function backend.clear_tree(node) atspi.atspi_accessible_clear_cache(node) end
 	function backend.release(node)
@@ -296,7 +313,12 @@ end
 -- The `tag` attribute Chrome gives to the root of a page.
 local PAGE_TAG = "#document"
 
-local function traverse(backend, retain_focus)
+--- Finds the one focused field of the active window.
+--- @param backend table The accessibility reads.
+--- @param retain_focus boolean Whether the field and its window are kept.
+--- @param named any The object of the last focus event, which answers without a walk when
+---   it can (atspi/named_field.lua); nil when there is none.
+local function traverse(backend, retain_focus, named)
 	if not backend then return nil, false end
 	local root = backend.root()
 	if root == nil then return nil, false end
@@ -393,6 +415,14 @@ local function traverse(backend, retain_focus)
 	local ok, traversal_error
 	if #scoped > 0 then
 		ok, traversal_error = pcall(function()
+			local role, identity
+			if named and #scoped == 1 then
+				role, identity = NamedField.read(backend, named, scoped[1], { depth = MAX_DEPTH, nodes = MAX_NODES })
+			end
+			if role then
+				leaves.field = { count = 1, role = role, identity = identity, handle = handles and backend.retain(named) }
+				return
+			end
 			for _, window in ipairs(scoped) do visit(window, 2) end
 			-- Chrome shows its window empty until something asks what only a reader of the
 			-- screen asks. The attributes are such a question: the tree is there at the next walk.
@@ -519,19 +549,20 @@ end
 --- Retains exact native control/frame references for one resident worker.
 --- Each full scan discards libatspi's old tree cache first; daemon code never
 --- receives native pointers or invokes this in the keyboard process.
+--- @param named any|nil The object of the last focus event, kept by the caller.
 --- @return table|nil snapshot
 --- @return boolean conclusive
 --- @return table|nil handles Worker-owned GObject references.
 --- @return boolean absent True when no listed application owns the active
 --- frame: the focused window is not on the accessibility bus at all.
-function M._get_native_watch_snapshot()
+function M._get_native_watch_snapshot(named)
 	local backend = _backend_for_test or load_native_backend()
 	if not backend then return nil, false, nil, false end
 	local root = backend.root()
 	if root == nil then return nil, false, nil, false end
 	backend.clear_tree(root)
 	backend.release(root)
-	local role, conclusive, identity, handles, absent = traverse(backend, true)
+	local role, conclusive, identity, handles, absent = traverse(backend, true, named)
 	-- Absent only without a conclusive answer: with no window manager nothing
 	-- is ACTIVE either, and a single focused field found desktop-wide stays
 	-- the answer it always was.

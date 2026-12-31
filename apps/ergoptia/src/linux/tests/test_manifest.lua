@@ -87,6 +87,7 @@ local MODULES = {
 	"tests.unit.platform.input.synthetic_input.test_clipboard_write_deadline",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_custody",
 	"tests.unit.platform.focus.atspi.test_inserted_span",
+	"tests.unit.platform.focus.atspi.test_named_field",
 	"tests.unit.platform.input.synthetic_input.test_selected_output_range",
 	"tests.unit.platform.focus.atspi.test_context_async",
 	"tests.unit.platform.focus.atspi.test_watch",
