@@ -20,6 +20,8 @@
 ;    growing the stack with the number of steps.
 ; 4. Every OS effect, the file I/O and the timers are ports (effects.ahk), so
 ;    the suite drives a run with recorders and no desktop.
+; 5. A port that raises fails its step: the workflow ends with its notice and
+;    can start again, instead of running until its deadline or Escape.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -37,6 +39,11 @@ _WorkflowRequirePorts(Ports, Names, Owner) {
 	for Name in Names
 		if !HasMethod(Ports.Get(Name, 0), "Call")
 			throw ValueError(Owner . " needs the port " . Name . ".", -2)
+}
+
+; What a port raised, as one log line says it.
+_WorkflowRaised(Err) {
+	return Err is Error ? Err.Message : "a value of type " . Type(Err)
 }
 
 ; Replaces {1}, {2}… in one pass: an inserted name or reason may itself hold a
@@ -259,12 +266,21 @@ class WorkflowRunner {
 			Cancel.Call()
 	}
 
+	; Stops the pending effect; one that cannot be stopped never holds the run.
+	StopEffect(State) {
+		global WORKFLOW_LOG
+		try this.Ports["cancel"].Call(State.Effect)
+		catch Any as Err
+			LoggerError(WORKFLOW_LOG, "The pending effect of workflow {1} could not be stopped: {2}.",
+				State.Workflow["id"], _WorkflowRaised(Err))
+	}
+
 	Current(State) {
 		return this.Running.Get(State.Workflow["id"], 0) == State
 	}
 
 	Drive(State) {
-		global WORKFLOW_FINAL_OPS
+		global WORKFLOW_FINAL_OPS, WORKFLOW_LOG
 		if State.Driving {
 			State.Again := true
 			return
@@ -285,24 +301,37 @@ class WorkflowRunner {
 				State.Token += 1
 				State.Effect := Effect
 				Token := State.Token
-				if Effect.Has("deadline_ms")
-					State.CancelTimer := this.Ports["after"].Call(Effect["deadline_ms"],
-						ObjBindMethod(this, "Expire", State, Token, Effect))
-				this.Ports["on_step"].Call(State.Workflow, Effect)
-				this.Ports["perform"].Call(Effect, ObjBindMethod(this, "Answer", State, Token), State.Workflow)
+				try this.PerformStep(State, Token, Effect)
+				catch Any as Err {
+					LoggerError(WORKFLOW_LOG, "Workflow {1} raised at step {2}: {3}.", State.Workflow["id"], Effect["path"],
+						_WorkflowRaised(Err))
+					this.Answer(State, Token, 0)
+				}
 				if !State.Again
 					break
 			}
 		} finally State.Driving := false
 	}
 
+	PerformStep(State, Token, Effect) {
+		if Effect.Has("deadline_ms")
+			State.CancelTimer := this.Ports["after"].Call(Effect["deadline_ms"],
+				ObjBindMethod(this, "Expire", State, Token))
+		this.Ports["on_step"].Call(State.Workflow, Effect)
+		; The listener may have stopped the run, or its deadline may have passed: its
+		; step is not performed, and the loop still reads the run's outcome.
+		if State.Token == Token
+			this.Ports["perform"].Call(Effect, ObjBindMethod(this, "Answer", State, Token), State.Workflow)
+	}
+
 	; A step past its deadline: the pending effect is cancelled and the run fails with timeout.
-	Expire(State, Token, Effect) {
+	Expire(State, Token) {
 		if State.Token != Token || !this.Current(State)
 			return
 		State.CancelTimer := 0
-		this.Ports["cancel"].Call(Effect)
+		; Spent before the cancel: a port that answers while it stops is late.
 		State.Token += 1
+		this.StopEffect(State)
 		State.Run.Complete(Map("ok", false, "reason", "timeout"))
 		this.Drive(State)
 	}
@@ -344,8 +373,7 @@ class WorkflowRunner {
 		if !IsObject(State)
 			return false
 		State.Token += 1
-		if IsObject(State.Effect)
-			this.Ports["cancel"].Call(State.Effect)
+		this.StopEffect(State)
 		State.Run.Abort()
 		State.Driving := false
 		this.Drive(State)
@@ -438,14 +466,19 @@ class WorkflowOwner {
 	; Runs the workflow a step names, and answers the step once it ended. The
 	; file check refuses a loop, but the file may have changed since.
 	RunNested(Effect, Done, Workflow) {
+		global WORKFLOW_LOG
 		Id := Effect.Get("parameter", "")
 		Reason := WorkflowIsId(Id) ? this.NestingRefusal(Workflow["id"], Id) : "step_failed"
 		if Reason != ""
 			return Done.Call(Map("ok", false, "reason", Reason))
 		this.Parents[Id] := Workflow["id"]
 		this.Children[Effect] := Id
-		if this.Start(Id, Map("on_end", ObjBindMethod(this, "NestedEnded", Effect, Done, Workflow["id"], Id)))
-			return
+		; A store that cannot be read raises: the child's records must not outlive it.
+		try {
+			if this.Start(Id, Map("on_end", ObjBindMethod(this, "NestedEnded", Effect, Done, Workflow["id"], Id)))
+				return
+		} catch Any as Err
+			LoggerError(WORKFLOW_LOG, "Workflow {1} could not be started by a step: {2}.", Id, _WorkflowRaised(Err))
 		this.Parents.Delete(Id)
 		this.Children.Delete(Effect)
 		Done.Call(Map("ok", false, "reason", "step_failed"))
@@ -498,10 +531,14 @@ class WorkflowOwner {
 	Begin(Workflow, Listener) {
 		if IsObject(Listener)
 			this.Listeners[Workflow["id"]] := Listener
-		Started := this.Runner.Start(Workflow)
-		if !Started && this.Listeners.Has(Workflow["id"])
-			this.Listeners.Delete(Workflow["id"])
-		return Started
+		Started := false
+		try {
+			Started := this.Runner.Start(Workflow)
+			return Started
+		} finally {
+			if !Started && this.Listeners.Has(Workflow["id"])
+				this.Listeners.Delete(Workflow["id"])
+		}
 	}
 
 	/**

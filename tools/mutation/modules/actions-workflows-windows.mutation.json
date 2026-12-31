@@ -201,6 +201,7 @@
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_interpreter.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_model.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_runner.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_runner_raising.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_screen.ahk",
 				"{ergoptia.windows}/tests/unit/test_updater.ahk",
 				"{ergoptia.windows}/tests/unit/tray/test_tray_menu_adapter.ahk",

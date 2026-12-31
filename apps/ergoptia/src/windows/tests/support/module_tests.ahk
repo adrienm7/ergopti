@@ -1967,6 +1967,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_interpreter.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
+		Names["unit/shortcuts/engine/workflows/test_runner_raising.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_admission.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_arguments.ahk"] := true
@@ -4080,6 +4081,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_interpreter.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner_raising.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_admission.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_arguments.ahk
