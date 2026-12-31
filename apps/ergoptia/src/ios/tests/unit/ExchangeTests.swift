@@ -22,6 +22,12 @@ final class ExchangeTests: XCTestCase {
 			let to: Exchange.Entry?
 		}
 		struct Left: Decodable { let name, why: String }
+		struct Addition: Decodable {
+			let id, text: String
+			let entry: Exchange.Entry
+			let file: String?
+			let taken, damaged: Bool?
+		}
 		struct Vector: Decodable {
 			let id, text: String
 			let damaged: Bool?
@@ -36,6 +42,7 @@ final class ExchangeTests: XCTestCase {
 		let written: Written
 		let merges: [Merging]
 		let changes: [Change]
+		let adds: [Addition]
 	}
 
 	private struct Reader: Decodable {
@@ -69,6 +76,28 @@ final class ExchangeTests: XCTestCase {
 			XCTAssertEqual(read == nil, vector.damaged == true, vector.id)
 			XCTAssertEqual(read?.entries ?? [], vector.entries ?? [], vector.id)
 			XCTAssertEqual((read?.left ?? []).map { [$0.name, $0.why.rawValue] }, (vector.left ?? []).map { [$0.name, $0.why] }, vector.id)
+		}
+	}
+
+	/// One line more, and every other sign of the file stays.
+	func testOneMoreInTheFileOfAComputer() throws {
+		let adds = try cases().adds
+		XCTAssertGreaterThan(adds.count, 19)
+		for add in adds {
+			func file() throws -> String? {
+				try Exchange.add(add.entry, to: add.text, header: Tuning.Exchange.header, most: Tuning.Exchange.mostPriority)
+			}
+			if add.damaged == true {
+				XCTAssertThrowsError(try file(), add.id) { XCTAssertTrue($0 is PersonalFile.Damaged, add.id) }
+				continue
+			}
+			let given = try file()
+			XCTAssertEqual(given == nil, add.taken == true, add.id)
+			// Compared by their code: Swift would take a pair of ends of line for another spelling.
+			XCTAssertEqual(given.map { Array($0.utf8) }, add.file.map { Array($0.utf8) }, add.id)
+			guard let given else { continue }
+			let read = try Exchange(given, usual: 50, most: 100, outputs: outputs)
+			XCTAssertTrue(read.entries.contains(add.entry), add.id)
 		}
 	}
 

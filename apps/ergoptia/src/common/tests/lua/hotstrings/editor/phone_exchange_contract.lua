@@ -107,6 +107,23 @@ function M.run(helpers)
 			end)
 		end
 
+		helpers.it("a computer reads the file a phone added one to, and all it held before", function()
+			helpers.assert_true(#cases.adds > 19)
+			for _, add in ipairs(cases.adds) do
+				if add.file then
+					local before, after = exchange(add.text, vocabulary, cases.keys), exchange(add.file, vocabulary, cases.keys)
+					helpers.assert_true(before ~= nil and after ~= nil, add.id .. ": both are read")
+					helpers.assert_eq(#after.entries, #before.entries + 1, add.id)
+					local held = false
+					for _, entry in ipairs(after.entries) do
+						held = held or entry.trigger == add.entry.trigger and entry.output == add.entry.output
+							and entry.flags == add.entry.flags
+					end
+					helpers.assert_true(held, add.id .. ": the new one")
+				end
+			end
+		end)
+
 		helpers.it("a computer reads the file a phone exports", function()
 			helpers.assert_true(#cases.written.entries > 0)
 			local said = exchange(cases.written.file, vocabulary, cases.keys)

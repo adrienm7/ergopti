@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** What a phone takes from the personal hotstrings of a computer, and gives back to it. */
 public final class Exchange {
@@ -153,6 +154,42 @@ public final class Exchange {
 			b.append(" }\n");
 		}
 		return b.toString();
+	}
+
+	/**
+	 * Adds a hotstring to a file of a computer: one line at the end of its first section, and every other sign stays.
+	 *
+	 * @param header What opens a new file; its last line opens the section of a file that has none.
+	 * @return The file then, or null when it already uses the abbreviation, even turned off.
+	 * @throws PersonalFile.Damaged When the file is not whole: nothing may be added to it.
+	 */
+	public static String add(String text, Entry e, String header, int most) throws PersonalFile.Damaged {
+		PersonalFile.Read file = PersonalFile.read(text, 0, most);
+		for (Set<String> names : file.names.values()) if (names.contains(e.trigger)) return null;
+		String end = text.contains("\r\n") ? "\r\n" : "\n",
+			line = write(java.util.Collections.singletonList(e), "").replace("\n", end);
+		if (text.trim().isEmpty()) return write(java.util.Collections.singletonList(e), header);
+		if (file.sections.isEmpty()) {
+			String section = header.substring(header.trim().lastIndexOf('\n') + 1).trim();
+			return ended(text, end) + end + section + end + line;
+		}
+		int at = after(text, file.ends.get(file.sections.get(0)));
+		return ended(text.substring(0, at), end) + line + text.substring(at);
+	}
+
+	private static String ended(String text, String end) {
+		return text.endsWith("\n") || text.endsWith("\r") ? text : text + end;
+	}
+
+	/** Where the line after this one begins. */
+	private static int after(String text, int line) {
+		int at = 0;
+		for (; line > 0 && at < text.length(); at++) {
+			boolean isPair = text.startsWith("\r\n", at);
+			if (text.charAt(at) == '\n' || text.charAt(at) == '\r') line--;
+			if (isPair) at++;
+		}
+		return at;
 	}
 
 	private static void flag(StringBuilder b, String name, int bits) {

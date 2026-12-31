@@ -53,8 +53,12 @@ public struct PersonalFile {
 	/// The numbers of the lines that say nothing readable.
 	private(set) var unreadable: [Int] = []
 
+	/// The names each section uses, hotstrings or not: none may come twice.
+	private(set) var claimed: [String: Set<String>] = [:]
+	/// The number of the last line each section writes.
+	private(set) var ends: [String: Int] = [:]
+
 	private var found: [String: [Row]] = [:]
-	private var claimed: [String: Set<String>] = [:]
 	private var priorities: [String: Int] = [:]
 	private var whole: Int?
 	/// The highest priority the schema of the files knows.
@@ -163,9 +167,11 @@ public struct PersonalFile {
 			found[name.text] = []
 			names.append(name.text)
 		}
+		ends[name.text] = self.line
 	}
 
 	private mutating func content(_ line: Scalars) throws {
+		if let section { ends[section] = self.line }
 		do {
 			let isSaid: Bool
 			if let section {

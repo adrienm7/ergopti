@@ -133,6 +133,38 @@ public struct Exchange: Sendable {
 		return file
 	}
 
+	/// Adds a hotstring to a file of a computer: one line at the end of its first section, and every other sign stays.
+	/// - Parameter header: What opens a new file; its last line opens the section of a file that has none.
+	/// - Returns: The file then, or nil when it already uses the abbreviation, even turned off.
+	/// - Throws: `PersonalFile.Damaged` when the file is not whole: nothing may be added to it.
+	public static func add(_ entry: Entry, to text: String, header: String, most: Int) throws -> String? {
+		let file = try PersonalFile(text, usual: 0, most: most)
+		// Compared by their code: Swift would take two spellings of « é » for one.
+		let isUsed = file.claimed.values.contains { names in names.contains { $0.utf8.elementsEqual(entry.trigger.utf8) } }
+		if isUsed { return nil }
+		let whole = Scalars(text)
+		if whole.trimmed.isEmpty { return write([entry], header: header) }
+		let end: Scalars = whole.indices.contains { whole.holds("\r\n", at: $0) } ? ["\r", "\n"] : ["\n"]
+		let line = Scalars(write([entry], header: "").unicodeScalars.dropLast()) + end
+		func ended(_ text: Scalars) -> Scalars { text.last == "\n" || text.last == "\r" ? text : text + end }
+		guard let first = file.sections.first, let last = file.ends[first] else {
+			let section = Array(Scalars(header).trimmed.reversed().prefix { $0 != "\n" }.reversed())
+			return (ended(whole) + end + section + end + line).text
+		}
+		let at = after(last, in: whole)
+		return (ended(Array(whole[..<at])) + line + Array(whole[at...])).text
+	}
+
+	/// Where the line after this one begins.
+	private static func after(_ line: Int, in text: Scalars) -> Int {
+		var (left, at) = (line, 0)
+		while left > 0, at < text.count {
+			if text[at] == "\n" || text[at] == "\r" { left -= 1 }
+			at += text.holds("\r\n", at: at) ? 2 : 1
+		}
+		return at
+	}
+
 	private static func quoted(_ text: String) -> String {
 		var quoted = "\""
 		for c in text.unicodeScalars {

@@ -9,7 +9,8 @@
 		"written": "Hotstrings a phone exports and the exact file it writes, which gives the same ones back, to a phone and to a computer.",
 		"merges": "mine: what the phone has. theirs: what a computer brings. asked: the abbreviations both have, not alike, in order; same: how many are alike; added: how many are new. answers: keep (the one of the phone), replace (the one of the computer, in its place) or neither, for each one asked. result: what the phone has then.",
 		"changes": "What the editor of a phone keeps. from: the hotstring before, absent for a new one; trigger, output, final: what the user gives; to: what is kept, absent when a text is missing. The spaces around a text go, unless it is as it was before. A new abbreviation is a word, without waiting when it ends with ★; one that is not renamed keeps how it goes.",
-		"keys": "What a key writes on a phone, by its name in send_keys.json; the phones have the same from their own data."
+		"keys": "What a key writes on a phone, by its name in send_keys.json; the phones have the same from their own data.",
+		"adds": "One hotstring a phone adds to the file of a computer. text: the file before; entry: the hotstring; file: the exact file then, one line more at the end of the first section and every other sign unchanged; taken: the abbreviation is already used, so nothing is added; damaged: the file is refused whole, so nothing is added."
 	},
 	"keys": {
 		"enter": "\n",
@@ -1091,6 +1092,208 @@
 			"trigger": "a",
 			"output": " ",
 			"final": true
+		}
+	],
+	"adds": [
+		{
+			"id": "no-file-yet",
+			"text": "",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "only-blank-lines",
+			"text": "\n  \n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "after-the-last-one",
+			"text": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"a\" = { output = \"A\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"a\" = { output = \"A\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "a-last-line-without-its-end",
+			"text": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"a\" = { output = \"A\" }",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"a\" = { output = \"A\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "a-section-without-any",
+			"text": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "the-first-section-of-the-order",
+			"text": "[_meta]\nsections_order = [\"two\", \"one\"]\n\n[[one]]\n\"a\" = { output = \"A\" }\n\n# Two.\n[[two]]\n\"b\" = \"B\" # kept\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\nsections_order = [\"two\", \"one\"]\n\n[[one]]\n\"a\" = { output = \"A\" }\n\n# Two.\n[[two]]\n\"b\" = \"B\" # kept\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "before-the-comment-of-the-next-one",
+			"text": "[[one]]\n\"a\" = { output = \"A\" }\n# About a.\n\n# Two.\n[[two]]\n\"b\" = { output = \"B\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[[one]]\n\"a\" = { output = \"A\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n# About a.\n\n# Two.\n[[two]]\n\"b\" = { output = \"B\" }\n"
+		},
+		{
+			"id": "a-section-in-two-parts",
+			"text": "[[one]]\n\"a\" = { output = \"A\" }\n[[two]]\n\"b\" = { output = \"B\" }\n[[one]]\n\"c\" = { output = \"C\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[[one]]\n\"a\" = { output = \"A\" }\n[[two]]\n\"b\" = { output = \"B\" }\n[[one]]\n\"c\" = { output = \"C\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "after-a-text-of-several-lines",
+			"text": "[[one]]\n\"a\" = { output = \"\"\"\nfirst\n[[second]]\n\"\"\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[[one]]\n\"a\" = { output = \"\"\"\nfirst\n[[second]]\n\"\"\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "the-lines-of-windows",
+			"text": "[[one]]\r\n\"a\" = { output = \"A\" }\r\n\r\n[[two]]\r\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[[one]]\r\n\"a\" = { output = \"A\" }\r\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\r\n\r\n[[two]]\r\n"
+		},
+		{
+			"id": "the-mark-of-the-encoding",
+			"text": "﻿[[one]]\n\"a\" = { output = \"A\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "﻿[[one]]\n\"a\" = { output = \"A\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "only-what-the-file-says-of-itself",
+			"text": "[_meta]\ndescription = \"Mine\"",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[_meta]\ndescription = \"Mine\"\n\n[[telephone]]\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "only-a-comment-with-the-lines-of-windows",
+			"text": "# Mine.\r\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "# Mine.\r\n\r\n[[telephone]]\r\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\r\n"
+		},
+		{
+			"id": "an-unreadable-line-stays",
+			"text": "[[one]]\n'a' = 'b\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[[one]]\n'a' = 'b\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "a-text-with-every-sign",
+			"text": "[[one]]\n",
+			"entry": {
+				"trigger": "\"\\",
+				"output": "one\ntwo\t{Left} \"é😀\"",
+				"flags": 25
+			},
+			"file": "[[one]]\n\"\\\"\\\\\" = { output = \"one\\ntwo\\t{{}Left} \\\"é😀\\\"\", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = true, is_case_sensitive_strict = true }\n"
+		},
+		{
+			"id": "already-there",
+			"text": "[[one]]\n\"pex★\" = { output = \"autre\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"taken": true
+		},
+		{
+			"id": "already-there-turned-off-in-another-section",
+			"text": "[[one]]\n\"a\" = { output = \"A\" }\n[[two]]\n\"pex★\" = { output = \"autre\", enabled = false }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"taken": true
+		},
+		{
+			"id": "already-the-name-of-something-else",
+			"text": "[[one]]\n\"pex★\" = 3\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"taken": true
+		},
+		{
+			"id": "another-case-is-another-one",
+			"text": "[[one]]\n\"PEX★\" = { output = \"A\" }\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"file": "[[one]]\n\"PEX★\" = { output = \"A\" }\n\"pex★\" = { output = \"par exemple\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+		},
+		{
+			"id": "a-damaged-file",
+			"text": "[[one]]\n\"a\" = { output = \"A\n",
+			"entry": {
+				"trigger": "pex★",
+				"output": "par exemple",
+				"flags": 3
+			},
+			"damaged": true
 		}
 	]
 }

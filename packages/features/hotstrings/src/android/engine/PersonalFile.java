@@ -44,6 +44,10 @@ public final class PersonalFile {
 		public final List<Row> rows = new ArrayList<Row>();
 		/** The numbers of the lines that say nothing readable. */
 		public final List<Integer> unreadable = new ArrayList<Integer>();
+		/** The names each section uses, hotstrings or not: none may come twice. */
+		final Map<String, Set<String>> names = new LinkedHashMap<String, Set<String>>();
+		/** The number of the last line each section writes. */
+		final Map<String, Integer> ends = new LinkedHashMap<String, Integer>();
 	}
 
 	/** Why a file is refused whole. */
@@ -66,7 +70,7 @@ public final class PersonalFile {
 
 	private final Read read = new Read();
 	private final Map<String, List<Row>> rows = new LinkedHashMap<String, List<Row>>();
-	private final Map<String, Set<String>> claimed = new LinkedHashMap<String, Set<String>>();
+	private final Map<String, Set<String>> claimed = read.names;
 	private final Map<String, Integer> priorities = new LinkedHashMap<String, Integer>();
 	private final Set<String> order = new LinkedHashSet<String>();
 	private Integer whole;
@@ -167,6 +171,7 @@ public final class PersonalFile {
 			rows.put(section, new ArrayList<Row>());
 			claimed.put(section, new HashSet<String>());
 		}
+		read.ends.put(section, line);
 	}
 
 	private static boolean named(String s) {
@@ -174,6 +179,7 @@ public final class PersonalFile {
 	}
 
 	private void content(String s) throws Damaged {
+		if (section != null) read.ends.put(section, line);
 		boolean said;
 		try {
 			said = section != null ? entry(s) || plain(s) : path != null && path.get(0).equals(META) && meta(s);

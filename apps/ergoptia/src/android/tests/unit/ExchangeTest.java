@@ -93,6 +93,35 @@ public class ExchangeTest {
 		Assert.assertTrue(read(file).left.isEmpty());
 	}
 
+	/** One line more, and every other sign of the file stays. */
+	@Test
+	public void oneMoreInTheFileOfAComputer() throws Exception {
+		JSONArray all = cases().getJSONArray("adds");
+		Assert.assertTrue(all.length() > 19);
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject x = all.getJSONObject(i);
+			String id = x.getString("id"),
+				file;
+			Exchange.Entry e = entry(x.getJSONObject("entry"));
+			try {
+				file = Exchange.add(
+					x.getString("text"),
+					e,
+					Shared.Tuning.EXCHANGE_HEADER,
+					Shared.Tuning.EXCHANGE_MOST_PRIORITY
+				);
+			} catch (PersonalFile.Damaged damaged) {
+				Assert.assertTrue(id, x.optBoolean("damaged"));
+				continue;
+			}
+			Assert.assertFalse(id, x.optBoolean("damaged"));
+			Assert.assertEquals(id, x.optBoolean("taken"), file == null);
+			if (file == null) continue;
+			Assert.assertEquals(id, x.getString("file"), file);
+			Assert.assertTrue(id, said(read(file).entries).contains(said(e)));
+		}
+	}
+
 	@Test
 	public void whatBothHaveIsAsked() throws Exception {
 		JSONArray all = cases().getJSONArray("merges");
