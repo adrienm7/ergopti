@@ -42,14 +42,17 @@ Each has a test that was red before the repair.
 ## Seen and not repaired
 
 - When the new folder of the channel cannot be opened after it was made, or the new socket cannot be looked at, its
-  name stays and the guardian waits forever: nothing proves the name is ours. Only a lack of descriptors or a disk
-  error leads there. The way out is a bounded wait in `OwnedSuspendedImageGuardian.swift` (`refuseBeforeChild`).
+  name stays and the guardian waits forever: nothing proves the name is ours. A lack of descriptors, a disk error, or
+  another program of the same user that takes away or replaces the name in between leads there, as does a socket name
+  already taken when ours is bound. The way out is a bounded wait in `OwnedSuspendedImageGuardian.swift`
+  (`refuseBeforeChild`).
 - When the lease of an image alias is made and cannot be opened, its empty folder stays for the same reason.
 - A worker started with `SIGCHLD` ignored would lose its child to the kernel: the poll then answers `ESRCH` without an
   end, and a cancellation could signal a group whose number was given again. `RemapLeaseWorker.swift` and
-  `OwnedRuntimeCoreLaunchctl.swift` restore the signal first; `OwnedProgramWorker`, `OwnedAutomationQueryWorker`,
-  `ManagedPTYWorker` and `OwnedSuspendedImageGuardian` do not. Nothing seen starts them that way. The way out is
-  `ergopti_owned_child_reaping_restore()` at their start, in Swift.
+  `OwnedRuntimeCoreLaunchctl.swift` restore the signal first. Seven others do not: `OwnedProgramWorker`,
+  `OwnedAutomationQueryWorker`, `ManagedPTYWorker`, `OwnedSuspendedImageGuardian`,
+  `OwnedVirtualHIDDaemonReportMainOperation`, `InstalledPhysicalSourceBridge` and `OwnedRuntimeUserConsoleOwner`.
+  Nothing seen starts them that way. The way out is `ergopti_owned_child_reaping_restore()` at their start, in Swift.
 
 ## The scripted kernel
 

@@ -202,14 +202,14 @@
 			"source": "(void)snprintf(lease, 64, \".ergopti-lease-%s\", alias->nonce);",
 			"original": "64",
 			"replacement": "65",
-			"reason": "A nonce kept by the creation has 32 characters and its end: the lease name takes 48 bytes and reaches neither limit."
+			"reason": "A nonce kept by the creation or the admission has 32 characters and its end: the lease name takes 48 bytes and reaches neither limit."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
 			"source": "(void)snprintf(image, 64, \".ergopti-image-%s\", alias->nonce);",
 			"original": "64",
 			"replacement": "65",
-			"reason": "A nonce kept by the creation has 32 characters and its end: the image name takes 48 bytes and reaches neither limit."
+			"reason": "A nonce kept by the creation or the admission has 32 characters and its end: the image name takes 48 bytes and reaches neither limit."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c",
@@ -239,7 +239,7 @@
 			"source": "if (*spent) { return *debt; }",
 			"original": "*debt",
 			"replacement": "0",
-			"reason": "Only the receiving reads the answer, and it never closes a spent connection: one closed by a retirement is at -1, which the check of the producer refuses before. The retirement reads « close_error » itself."
+			"reason": "Only the receiving reads the answer, and it never closes a spent connection. One closed by a retirement is at -1, which the check of the producer refuses before; where none was accepted, the retirement closed the listener too, so none can be. The retirement reads « close_error » itself."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/OwnedListenerEventCompatibility.c",
