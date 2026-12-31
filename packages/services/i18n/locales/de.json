@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Einstellungen dieses Widgets…",
 	"menu.widgets.add_another": "Weiteres Widget hinzufügen…",
 	"menu.widgets.remove_this": "Dieses Widget entfernen",
-	"widgets.enable_note": "Die Tippstatistik zeichnet auf, was getippt wird, und bewahrt es auf diesem Computer auf. Erkannte Passwortfelder werden ausgelassen, und während die Anwendung pausiert, wird nichts aufgezeichnet.",
+	"widgets.enable_note": "Die Tippstatistik zeichnet jede Taste und den Zeitpunkt des Tippens auf und bewahrt beides auf diesem Computer auf. Erkannte Passwortfelder und erkannte private Browserfenster werden ausgelassen. Während die Anwendung pausiert, wird nichts aufgezeichnet.",
 	"onboarding.widgets.title": "Widgets auf dem Desktop",
 	"onboarding.widgets.description": "Geschwindigkeit, Tagesziel, Kalender: Die Tippstatistik kann unter den Fenstern sichtbar bleiben. Keines wird ohne Auswahl hinzugefügt.",
 	"onboarding.widgets.choose": "Widgets auswählen",

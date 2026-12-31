@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Réglages de ce widget…",
 	"menu.widgets.add_another": "Ajouter un autre widget…",
 	"menu.widgets.remove_this": "Retirer ce widget",
-	"widgets.enable_note": "Les statistiques de frappe enregistrent ce qui est tapé et le gardent sur cet ordinateur. Les champs de mot de passe reconnus sont ignorés, et rien n’est enregistré quand l’application est suspendue.",
+	"widgets.enable_note": "Les statistiques de frappe enregistrent chaque touche et l’heure à laquelle elle est tapée, et les gardent sur cet ordinateur. Les champs de mot de passe reconnus et les fenêtres de navigation privée reconnues sont ignorés. Rien n’est enregistré quand l’application est suspendue.",
 	"onboarding.widgets.title": "Des widgets sur le bureau",
 	"onboarding.widgets.description": "Vitesse, objectif du jour, calendrier : les statistiques de frappe peuvent rester visibles sous les fenêtres. Aucun n’est ajouté sans être choisi.",
 	"onboarding.widgets.choose": "Choisir des widgets",

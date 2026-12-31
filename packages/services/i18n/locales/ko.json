@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "이 위젯 설정…",
 	"menu.widgets.add_another": "다른 위젯 추가…",
 	"menu.widgets.remove_this": "이 위젯 제거",
-	"widgets.enable_note": "입력 통계는 입력한 내용을 기록하여 이 컴퓨터에 보관합니다. 인식된 비밀번호 입력란은 제외되며, 앱이 일시 중지된 동안에는 아무것도 기록되지 않습니다.",
+	"widgets.enable_note": "입력 통계는 누른 모든 키와 그 시각을 기록하여 이 컴퓨터에 보관합니다. 인식된 비밀번호 입력란과 인식된 사생활 보호 창은 제외됩니다. 앱이 일시 중지된 동안에는 아무것도 기록되지 않습니다.",
 	"onboarding.widgets.title": "바탕 화면의 위젯",
 	"onboarding.widgets.description": "속도, 오늘의 목표, 달력: 입력 통계를 창 아래에 계속 표시할 수 있습니다. 선택하지 않으면 아무것도 추가되지 않습니다.",
 	"onboarding.widgets.choose": "위젯 고르기",

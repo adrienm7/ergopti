@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Bu pencere öğesinin ayarları…",
 	"menu.widgets.add_another": "Bir pencere öğesi daha ekle…",
 	"menu.widgets.remove_this": "Bu pencere öğesini kaldır",
-	"widgets.enable_note": "Yazma istatistikleri yazılanları kaydeder ve bu bilgisayarda tutar. Tanınan parola alanları atlanır ve uygulama duraklatılmışken hiçbir şey kaydedilmez.",
+	"widgets.enable_note": "Yazma istatistikleri her tuşu ve basıldığı saati kaydeder ve bu bilgisayarda tutar. Tanınan parola alanları ve tanınan gizli gezinme pencereleri atlanır. Uygulama duraklatılmışken hiçbir şey kaydedilmez.",
 	"onboarding.widgets.title": "Masaüstünde pencere öğeleri",
 	"onboarding.widgets.description": "Hız, günün hedefi, takvim: yazma istatistikleri pencerelerin altında görünür kalabilir. Seçilmeden hiçbiri eklenmez.",
 	"onboarding.widgets.choose": "Pencere öğelerini seç",

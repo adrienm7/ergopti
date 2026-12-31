@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Settings of this widget…",
 	"menu.widgets.add_another": "Add another widget…",
 	"menu.widgets.remove_this": "Remove this widget",
-	"widgets.enable_note": "Typing statistics record what is typed and keep it on this computer. The password fields that are recognized are left out, and nothing is recorded while the application is paused.",
+	"widgets.enable_note": "Typing statistics record each key and the time it is typed, and keep them on this computer. Recognized password fields and recognized private browsing windows are left out. Nothing is recorded while the application is paused.",
 	"onboarding.widgets.title": "Widgets on the desktop",
 	"onboarding.widgets.description": "Speed, goal of the day, calendar: the typing statistics can stay visible under the windows. None is added without being chosen.",
 	"onboarding.widgets.choose": "Choose widgets",

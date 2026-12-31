@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Ajustes de este widget…",
 	"menu.widgets.add_another": "Añadir otro widget…",
 	"menu.widgets.remove_this": "Quitar este widget",
-	"widgets.enable_note": "Las estadísticas de escritura registran lo que se escribe y lo guardan en este ordenador. Los campos de contraseña reconocidos se omiten, y no se registra nada mientras la aplicación está en pausa.",
+	"widgets.enable_note": "Las estadísticas de escritura registran cada tecla y la hora a la que se pulsa, y las guardan en este ordenador. Los campos de contraseña reconocidos y las ventanas de navegación privada reconocidas se omiten. No se registra nada mientras la aplicación está en pausa.",
 	"onboarding.widgets.title": "Widgets en el escritorio",
 	"onboarding.widgets.description": "Velocidad, objetivo del día, calendario: las estadísticas de escritura pueden quedar visibles bajo las ventanas. Ninguno se añade sin elegirlo.",
 	"onboarding.widgets.choose": "Elegir widgets",

@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Inställningar för denna widget…",
 	"menu.widgets.add_another": "Lägg till en widget till…",
 	"menu.widgets.remove_this": "Ta bort denna widget",
-	"widgets.enable_note": "Skrivstatistiken registrerar det som skrivs och behåller det på den här datorn. Igenkända lösenordsfält utelämnas, och inget registreras medan programmet är pausat.",
+	"widgets.enable_note": "Skrivstatistiken registrerar varje tangent och tidpunkten då den trycks ned, och behåller det på den här datorn. Igenkända lösenordsfält och igenkända privata webbläsarfönster utelämnas. Inget registreras medan programmet är pausat.",
 	"onboarding.widgets.title": "Widgetar på skrivbordet",
 	"onboarding.widgets.description": "Hastighet, dagens mål, kalender: skrivstatistiken kan vara synlig under fönstren. Ingen läggs till utan att ha valts.",
 	"onboarding.widgets.choose": "Välj widgetar",

@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Nastavení tohoto widgetu…",
 	"menu.widgets.add_another": "Přidat další widget…",
 	"menu.widgets.remove_this": "Odebrat tento widget",
-	"widgets.enable_note": "Statistiky psaní zaznamenávají, co se píše, a uchovávají to v tomto počítači. Rozpoznaná pole pro hesla se vynechávají, a když je aplikace pozastavená, nezaznamenává se nic.",
+	"widgets.enable_note": "Statistiky psaní zaznamenávají každou klávesu a čas jejího stisku a uchovávají to v tomto počítači. Rozpoznaná pole pro hesla a rozpoznaná anonymní okna prohlížeče se vynechávají. Když je aplikace pozastavená, nezaznamenává se nic.",
 	"onboarding.widgets.title": "Widgety na ploše",
 	"onboarding.widgets.description": "Rychlost, cíl dne, kalendář: statistiky psaní mohou zůstat vidět pod okny. Žádný se nepřidá bez výběru.",
 	"onboarding.widgets.choose": "Vybrat widgety",

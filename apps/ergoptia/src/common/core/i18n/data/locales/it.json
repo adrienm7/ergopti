@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Impostazioni di questo widget…",
 	"menu.widgets.add_another": "Aggiungere un altro widget…",
 	"menu.widgets.remove_this": "Rimuovere questo widget",
-	"widgets.enable_note": "Le statistiche di digitazione registrano ciò che viene digitato e lo conservano su questo computer. I campi password riconosciuti sono esclusi e nulla viene registrato mentre l’applicazione è in pausa.",
+	"widgets.enable_note": "Le statistiche di digitazione registrano ogni tasto e l’ora in cui viene premuto, e li conservano su questo computer. I campi password riconosciuti e le finestre di navigazione privata riconosciute sono esclusi. Nulla viene registrato mentre l’applicazione è in pausa.",
 	"onboarding.widgets.title": "Widget sulla scrivania",
 	"onboarding.widgets.description": "Velocità, obiettivo del giorno, calendario: le statistiche di digitazione possono restare visibili sotto le finestre. Nessuno viene aggiunto senza essere scelto.",
 	"onboarding.widgets.choose": "Scegliere i widget",

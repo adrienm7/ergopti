@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Indstillinger for denne widget…",
 	"menu.widgets.add_another": "Tilføj endnu en widget…",
 	"menu.widgets.remove_this": "Fjern denne widget",
-	"widgets.enable_note": "Skrivestatistikken registrerer det, der skrives, og gemmer det på denne computer. Genkendte adgangskodefelter udelades, og intet registreres, mens programmet er sat på pause.",
+	"widgets.enable_note": "Skrivestatistikken registrerer hver tast og tidspunktet, den trykkes på, og gemmer det på denne computer. Genkendte adgangskodefelter og genkendte private browservinduer udelades. Intet registreres, mens programmet er sat på pause.",
 	"onboarding.widgets.title": "Widgets på skrivebordet",
 	"onboarding.widgets.description": "Hastighed, dagens mål, kalender: skrivestatistikken kan forblive synlig under vinduerne. Ingen tilføjes uden at være valgt.",
 	"onboarding.widgets.choose": "Vælg widgets",

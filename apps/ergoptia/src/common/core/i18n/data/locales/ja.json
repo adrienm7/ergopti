@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "このウィジェットの設定…",
 	"menu.widgets.add_another": "別のウィジェットを追加…",
 	"menu.widgets.remove_this": "このウィジェットを取り除く",
-	"widgets.enable_note": "入力の統計は、入力された内容を記録し、このコンピューターに保存します。認識されたパスワード欄は除外され、アプリの一時停止中は何も記録されません。",
+	"widgets.enable_note": "入力の統計は、押されたすべてのキーとその時刻を記録し、このコンピューターに保存します。認識されたパスワード欄と、認識されたプライベートブラウジングのウィンドウは除外されます。アプリの一時停止中は何も記録されません。",
 	"onboarding.widgets.title": "デスクトップのウィジェット",
 	"onboarding.widgets.description": "速度、今日の目標、カレンダー。入力の統計をウィンドウの下に表示しておけます。選ばないかぎり何も追加されません。",
 	"onboarding.widgets.choose": "ウィジェットを選ぶ",

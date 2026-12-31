@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Instellingen van deze widget…",
 	"menu.widgets.add_another": "Nog een widget toevoegen…",
 	"menu.widgets.remove_this": "Deze widget verwijderen",
-	"widgets.enable_note": "De typstatistieken leggen vast wat er wordt getypt en bewaren het op deze computer. Herkende wachtwoordvelden worden overgeslagen, en er wordt niets vastgelegd terwijl de toepassing is gepauzeerd.",
+	"widgets.enable_note": "De typstatistieken leggen elke toets vast en het tijdstip waarop die wordt getypt, en bewaren dit op deze computer. Herkende wachtwoordvelden en herkende privévensters van browsers worden overgeslagen. Er wordt niets vastgelegd terwijl de toepassing is gepauzeerd.",
 	"onboarding.widgets.title": "Widgets op het bureaublad",
 	"onboarding.widgets.description": "Snelheid, dagdoel, kalender: de typstatistieken kunnen zichtbaar blijven onder de vensters. Er wordt er geen toegevoegd zonder keuze.",
 	"onboarding.widgets.choose": "Widgets kiezen",

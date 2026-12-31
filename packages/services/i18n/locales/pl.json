@@ -8837,7 +8837,7 @@
 	"menu.widgets.this_settings": "Ustawienia tego widżetu…",
 	"menu.widgets.add_another": "Dodaj kolejny widżet…",
 	"menu.widgets.remove_this": "Usuń ten widżet",
-	"widgets.enable_note": "Statystyki pisania zapisują to, co jest wpisywane, i przechowują to na tym komputerze. Rozpoznane pola haseł są pomijane, a gdy aplikacja jest wstrzymana, nic nie jest zapisywane.",
+	"widgets.enable_note": "Statystyki pisania zapisują każdy klawisz i czas jego naciśnięcia oraz przechowują to na tym komputerze. Rozpoznane pola haseł i rozpoznane prywatne okna przeglądarki są pomijane. Gdy aplikacja jest wstrzymana, nic nie jest zapisywane.",
 	"onboarding.widgets.title": "Widżety na pulpicie",
 	"onboarding.widgets.description": "Szybkość, cel dnia, kalendarz: statystyki pisania mogą pozostać widoczne pod oknami. Żaden nie jest dodawany bez wybrania.",
 	"onboarding.widgets.choose": "Wybierz widżety",
