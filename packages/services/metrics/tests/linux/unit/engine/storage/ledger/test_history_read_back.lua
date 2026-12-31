@@ -186,14 +186,17 @@ helpers.describe("what a reading back leaves alone", function()
 		end)
 	end)
 
-	helpers.it("history-read-back: leaves a file it cannot read, and tries it again only at the pace of the other devices", function()
+	helpers.it("history-read-back: leaves a file it cannot read, says why once, and tries it again only at the pace of the other devices", function()
 		local foreign = Files.typing(3, Files.EVENTS, "another-device")
-		for _, broken in ipairs({ HISTORY .. batch(7, 8, foreign), (HISTORY:gsub("ingest batch", "batch")) }) do
+		for why, broken in pairs({ ["a row of another device"] = HISTORY .. batch(7, 8, foreign),
+			["no batch states its last row"] = HISTORY:gsub("ingest batch", "batch") }) do
 			lost(broken, function(world)
 				world.start()
 				world.pump()
 				helpers.assert_eq(Store.read(world.file), broken)
 				helpers.assert_eq(world.Ledger.status(DEVICE).available, false)
+				local _, said = table.concat(world.lines, "\n"):gsub("not imported: [^\n]*" .. why, "")
+				helpers.assert_eq(said, 1, why)
 			end)
 		end
 	end)
