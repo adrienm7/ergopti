@@ -284,14 +284,17 @@ function statistics() {
 function notices() {
 	const { rules, kinds } = readJson(touch('notices.json'));
 	const usual = new Map(settingsPages().declared.map((row) => [row.id, row.default]));
+	const defaultOf = (id) => {
+		if (!usual.has(id)) throw new Error(`pages.json: no row is called ${id}, of a notification`);
+		return usual.get(id);
+	};
 	return {
 		rules,
-		// One that is on no page yet is known by its cases alone: nobody can turn it on.
 		kinds: kinds.map((kind) => ({
 			...kind,
-			offered: usual.has(kind.id),
-			hour: usual.get(`${kind.id}Hour`) ?? 0,
-			days: usual.get(`${kind.id}Days`) ?? 'all'
+			on: defaultOf(kind.id),
+			hour: defaultOf(`${kind.id}Hour`),
+			days: defaultOf(`${kind.id}Days`)
 		}))
 	};
 }

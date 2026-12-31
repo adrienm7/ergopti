@@ -25,7 +25,7 @@
 			"rest": 1,
 			"opens": "stats",
 			"title": "Objectif atteint",
-			"text": "{dayKeys} touches aujourd’hui."
+			"text": "{dayWords} mots aujourd’hui."
 		},
 		{
 			"id": "noticeRecord",

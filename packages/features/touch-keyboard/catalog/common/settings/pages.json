@@ -3048,6 +3048,146 @@
 				]
 			},
 			{
+				"title": "Objectif atteint",
+				"help": "Une fois par jour, après la frappe et jamais pendant.",
+				"when": {
+					"id": "stats",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeGoal",
+						"label": "Objectif atteint",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeGoalWords",
+						"label": "Mots dans la journée",
+						"unit": "",
+						"default": 500,
+						"min": 200,
+						"max": 5000,
+						"step": 100,
+						"when": {
+							"id": "noticeGoal",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "noticeGoalHour",
+						"label": "À partir de",
+						"unit": " h",
+						"default": 8,
+						"min": 0,
+						"max": 21,
+						"step": 1,
+						"when": {
+							"id": "noticeGoal",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeGoalDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "all",
+						"when": {
+							"id": "noticeGoal",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Série en danger",
+				"help": "Quand au moins 3 jours de frappe de suite vont s’arrêter.",
+				"when": {
+					"id": "stats",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeStreak",
+						"label": "Série en danger",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeStreakHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 19,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeStreak",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeStreakDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "all",
+						"when": {
+							"id": "noticeStreak",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Nouveau record",
+				"help": "Une fois par jour, quand la vitesse du jour dépasse celle de tous les autres.",
+				"when": {
+					"id": "stats",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeRecord",
+						"label": "Nouveau record",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeRecordHour",
+						"label": "À partir de",
+						"unit": " h",
+						"default": 8,
+						"min": 0,
+						"max": 21,
+						"step": 1,
+						"when": {
+							"id": "noticeRecord",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeRecordDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "all",
+						"when": {
+							"id": "noticeRecord",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
 				"title": "Hotstring du jour",
 				"help": "Une abréviation à découvrir et à essayer.",
 				"rows": [

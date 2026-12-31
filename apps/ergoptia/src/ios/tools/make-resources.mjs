@@ -40,27 +40,15 @@ const TOUCH = path.join(
 const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/unit');
 /** The layouts whose file of macOS the tests read. */
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
-/** What learned words and addresses do, on every system. */
-const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
-/** The .keylayout files that every reader of the repository gives one form, or refuses. */
-const FORM_CASES = repoPaths.abs('ergoptia.shared', 'tests/corpus/keylayout/edge_cases.json');
-/** The speed of the moment, which the computers replay too. */
-const SPEED_CASES = repoPaths.abs(
-	'metrics',
-	'tests/common/unit/live_wpm_produced_text_vectors.json'
-);
-/** When a notification of the phones is due. */
-const NOTICE_CASES = repoPaths.abs(
-	'packages',
-	'features/touch-keyboard/tests/common/unit/notice_vectors.json'
-);
-/** Which phrases typed often are proposed as hotstrings. */
-const PHRASE_CASES = repoPaths.abs(
-	'packages',
-	'features/touch-keyboard/tests/common/unit/phrase_vectors.json'
-);
-/** The hotstrings that trigger one another, which every system replays. */
-const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
+/** The cases of other modules and of the other systems, which the tests of iOS replay too. */
+const SHARED_CASES = [
+	path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json'),
+	repoPaths.abs('ergoptia.shared', 'tests/corpus/keylayout/edge_cases.json'),
+	repoPaths.abs('metrics', 'tests/common/unit/live_wpm_produced_text_vectors.json'),
+	repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json'),
+	repoPaths.abs('packages', 'features/touch-keyboard/tests/common/unit/notice_vectors.json'),
+	repoPaths.abs('packages', 'features/touch-keyboard/tests/common/unit/phrase_vectors.json')
+];
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -176,8 +164,6 @@ const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.js
 const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
-/** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail', 'typing', 'notices', 'phrases'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -459,7 +445,7 @@ function settings() {
 	);
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
-	for (const name of TEXTS)
+	for (const name of OWN.carried.files)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
 	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
@@ -471,14 +457,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [
-		LEARNED_CASES,
-		SPEED_CASES,
-		CHAIN_CASES,
-		NOTICE_CASES,
-		FORM_CASES,
-		PHRASE_CASES
-	])
+	for (const file of SHARED_CASES)
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

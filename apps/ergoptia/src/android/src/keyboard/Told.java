@@ -40,7 +40,7 @@ public final class Told extends BroadcastReceiver {
 		Map<String, Notices.Choice> on = new HashMap<String, Notices.Choice>();
 		for (int k = 0; k < Shared.Notices.KINDS_ID.length; k++) {
 			String id = Shared.Notices.KINDS_ID[k];
-			if (!Shared.Notices.KINDS_OFFERED[k] || !p.getBoolean(id, false)) continue;
+			if (!p.getBoolean(id, Shared.Notices.KINDS_ON[k])) continue;
 			int hour = p.getInt(id + Notices.HOUR, Shared.Notices.KINDS_HOUR[k]);
 			on.put(id, new Notices.Choice(hour, p.getString(id + Notices.DAYS, Shared.Notices.KINDS_DAYS[k])));
 		}
@@ -63,18 +63,18 @@ public final class Told extends BroadcastReceiver {
 	static void closed(Context c) {
 		SharedPreferences p = Store.prefs(c);
 		for (int k = 0; k < Shared.Notices.KINDS_ID.length; k++) {
-			if (!Shared.Notices.KINDS_OFFERED[k] || !Shared.Notices.KINDS_AT[k].equals("after")) continue;
-			if (!p.getBoolean(Shared.Notices.KINDS_ID[k], false)) continue;
-			look(c, false, null);
+			if (!Shared.Notices.KINDS_AT[k].equals("after")) continue;
+			if (!p.getBoolean(Shared.Notices.KINDS_ID[k], Shared.Notices.KINDS_ON[k])) continue;
+			look(c, LocalDateTime.now(), false, null);
 			return;
 		}
 	}
 
 	/** Shows what is due now, then does what follows, on another thread. Called on the one that draws. */
-	static void look(Context any, final boolean whole, final Runnable then) {
+	static void look(Context any, LocalDateTime at, final boolean whole, final Runnable then) {
 		final Context c = any.getApplicationContext();
 		final Map<String, Notices.Choice> on = on(c);
-		final LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+		final LocalDateTime now = at.truncatedTo(ChronoUnit.MINUTES);
 		final List<Map<String, Object>> facts = NoticeFacts.counted(c, on, now.toLocalDate());
 		Clips.later(
 			new Runnable() {
@@ -194,6 +194,7 @@ public final class Told extends BroadcastReceiver {
 			final PendingResult done = goAsync();
 			look(
 				c,
+				LocalDateTime.now(),
 				true,
 				new Runnable() {
 					public void run() {

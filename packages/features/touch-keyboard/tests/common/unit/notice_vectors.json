@@ -93,13 +93,13 @@
 			"most": 1,
 			"on": { "noticeGoal": { "hour": 8, "days": "all" } },
 			"sent": {},
-			"facts": [{ "goal": 1, "dayKeys": 2000 }, {}],
+			"facts": [{ "goal": 1, "dayWords": 2000 }, {}],
 			"due": [
 				{
 					"id": "noticeGoal",
 					"at": "2026-12-29T08:00",
 					"title": "Objectif atteint",
-					"text": "2\u202f000 touches aujourd’hui."
+					"text": "2\u202f000 mots aujourd’hui."
 				}
 			]
 		},
@@ -109,13 +109,13 @@
 			"most": 1,
 			"on": { "noticeGoal": { "hour": 8, "days": "all" } },
 			"sent": {},
-			"facts": [{ "goal": 1, "dayKeys": 2000 }, {}],
+			"facts": [{ "goal": 1, "dayWords": 2000 }, {}],
 			"due": [
 				{
 					"id": "noticeGoal",
 					"at": "2026-12-29T15:42",
 					"title": "Objectif atteint",
-					"text": "2\u202f000 touches aujourd’hui."
+					"text": "2\u202f000 mots aujourd’hui."
 				}
 			]
 		},
@@ -125,7 +125,7 @@
 			"most": 1,
 			"on": { "noticeGoal": { "hour": 8, "days": "all" } },
 			"sent": {},
-			"facts": [{ "goal": 1, "dayKeys": 2000 }, {}],
+			"facts": [{ "goal": 1, "dayWords": 2000 }, {}],
 			"due": []
 		},
 		{

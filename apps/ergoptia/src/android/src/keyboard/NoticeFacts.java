@@ -29,7 +29,10 @@ final class NoticeFacts {
 		WEEK = "noticeWeek",
 		DAY = "noticeDay",
 		WORDS = "noticeWords",
-		PHRASE = "noticePhrase";
+		PHRASE = "noticePhrase",
+		STREAK = "noticeStreak",
+		GOAL = "noticeGoal",
+		RECORD = "noticeRecord";
 	private static final int WEEK_DAYS = java.time.DayOfWeek.values().length;
 
 	private NoticeFacts() {}
@@ -48,7 +51,25 @@ final class NoticeFacts {
 			if (on.containsKey(WEEK)) figures(f, "week", Stats.sum(c, WEEK_DAYS, noon));
 			all.add(f);
 		}
+		if (on.containsKey(STREAK) || on.containsKey(GOAL) || on.containsKey(RECORD)) compared(c, on, today, all);
 		return all;
+	}
+
+	/** What the days before say of today, as the widgets do. Tomorrow has no goal reached and no record yet. */
+	private static void compared(
+		Context c,
+		Map<String, Notices.Choice> on,
+		LocalDate today,
+		List<Map<String, Object>> all
+	) {
+		Figures of = Figures.of(c, today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
+		if (on.containsKey(STREAK)) for (int i = 0; i < all.size(); i++) all.get(i).put("streakAtRisk", of.ending(i));
+		Map<String, Object> now = all.get(0);
+		if (on.containsKey(RECORD)) now.put("record", of.record());
+		if (!on.containsKey(GOAL)) return;
+		int words = of.reached(Store.prefs(c).getInt("noticeGoalWords", Shared.Defaults.NOTICE_GOAL_WORDS));
+		now.put("goal", words > 0 ? 1 : 0);
+		now.put("dayWords", words);
 	}
 
 	/**

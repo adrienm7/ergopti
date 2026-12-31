@@ -8,7 +8,6 @@ public final class PhraseWatch {
 	var listens = false
 	/// Whether iOS says that this field holds a password.
 	public var isSecret = false
-	public static let secondsOfDay = 86400.0
 	private let rules: Phrases
 	private var book: PhraseBook
 	private let day: () -> Int
@@ -20,11 +19,14 @@ public final class PhraseWatch {
 	private var line = ""
 
 	public init(
-		_ rules: Phrases, _ book: PhraseBook, written: [String], day: @escaping () -> Int = { Int(Date().timeIntervalSince1970 / PhraseWatch.secondsOfDay) },
+		_ rules: Phrases, _ book: PhraseBook, written: [String], day: @escaping () -> Int = PhraseWatch.today,
 		failed: @escaping (Error) -> Void
 	) {
 		(self.rules, self.book, self.written, self.day, self.failed) = (rules, book, written, day, failed)
 	}
+
+	/// The days since 1970.
+	public static func today() -> Int { Notices.calendar.dateComponents([.day], from: Date(timeIntervalSince1970: 0), to: Date()).day! }
 
 	public var proposed: String? { book.proposed }
 

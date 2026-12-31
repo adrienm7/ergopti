@@ -26,6 +26,10 @@
 [profiles]
 developer = "Signes d’AltGr visibles, lettres d’une seule largeur, rien n’est corrigé seul"
 
+# What the lists over the keys say, and the rules of the typing, given to the keyboard as they are.
+[carried]
+files = ["emoji", "mail", "typing", "notices", "phrases"]
+
 [[pages]]
 id = "layout"
 title = "Format et rangées"
@@ -450,6 +454,16 @@ noticeDayDays = "see noticeDay"
 noticeWeek = "old figures"
 noticeWeekHour = "see noticeDay"
 noticeWeekDays = "see noticeDay"
+noticeGoal = "see noticeDay"
+noticeGoalWords = "see noticeDay"
+noticeGoalHour = "see noticeDay"
+noticeGoalDays = "see noticeDay"
+noticeStreak = "see noticeDay"
+noticeStreakHour = "see noticeDay"
+noticeStreakDays = "see noticeDay"
+noticeRecord = "see noticeDay"
+noticeRecordHour = "see noticeDay"
+noticeRecordDays = "see noticeDay"
 # Possible, and not written yet.
 wordsGerman = "the country of German, which has no dictionary here yet"
 

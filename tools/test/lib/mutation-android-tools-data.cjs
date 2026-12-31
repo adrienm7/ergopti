@@ -86,8 +86,14 @@ const WIDGET_TEXTS = {
 };
 const WIDGET_KEYS = ['name.goal', 'name.clips', 'page.private', 'state.off'];
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
+/** The settings of the one notification of SHARED. */
+const NOTICE_ROWS = [
+	{ id: 'noticeDay', default: false },
+	{ id: 'noticeDayHour', default: 20 },
+	{ id: 'noticeDayDays', default: 'all' }
+];
 const PAGES = {
-	stored: [{ id: 'wallpaper', default: '' }],
+	stored: [{ id: 'wallpaper', default: '' }, ...NOTICE_ROWS],
 	pages: {
 		main: [
 			{
@@ -155,4 +161,4 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	);
 }
 
-module.exports = { plantSharedData, TOUCH, WIDGET_TEXTS };
+module.exports = { NOTICE_ROWS, plantSharedData, TOUCH, WIDGET_TEXTS };

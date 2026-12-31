@@ -99,7 +99,12 @@ const SKIPPED = { 'iOS does it itself': { left: 'a reason' } };
 
 /** Plants the repository the tool reads. */
 function plant(box, { rows, skipped, shared }) {
-	const settings = { profiles: { own: 'Of iOS' }, pages: [{ title: 'One', rows }], skipped };
+	const settings = {
+		profiles: { own: 'Of iOS' },
+		carried: { files: ['emoji', 'mail', 'typing', 'notices', 'phrases'] },
+		pages: [{ title: 'One', rows }],
+		skipped
+	};
 	box.plant(`${IOS}/data/settings.toml`, stringify(settings));
 	for (const [name, value] of Object.entries({ ...SHARED, ...shared }))
 		box.plant(`${TOUCH}/catalog/common/${name}.json`, value);

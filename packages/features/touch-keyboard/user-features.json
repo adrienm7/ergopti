@@ -3240,6 +3240,16 @@
 					"noticeWeek",
 					"noticeWeekHour",
 					"noticeWeekDays",
+					"noticeGoal",
+					"noticeGoalWords",
+					"noticeGoalHour",
+					"noticeGoalDays",
+					"noticeStreak",
+					"noticeStreakHour",
+					"noticeStreakDays",
+					"noticeRecord",
+					"noticeRecordHour",
+					"noticeRecordDays",
 					"noticeTrick",
 					"noticeTrickHour",
 					"noticeTrickDays",
@@ -3283,13 +3293,13 @@
 				"en": {
 					"name": "Notifications chosen one by one",
 					"summary": "A summary of the day or the week, an old backup, words to review or a hotstring to try.",
-					"details": "All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on.",
+					"details": "All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on. On Android, a goal reached, a streak about to end and a new record can be told too.",
 					"keywords": ["notification", "summary", "reminder", "backup"]
 				},
 				"fr": {
 					"name": "Des notifications choisies une par une",
 					"summary": "Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer.",
-					"details": "Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée.",
+					"details": "Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée. Sur Android, un objectif atteint, une série qui va s’arrêter et un nouveau record peuvent aussi être signalés.",
 					"keywords": ["notification", "bilan", "rappel", "sauvegarde"]
 				}
 			}

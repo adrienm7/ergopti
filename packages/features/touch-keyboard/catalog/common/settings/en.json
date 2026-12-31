@@ -970,6 +970,36 @@
 		"noticeWeekDays": {
 			"label": "Days"
 		},
+		"noticeGoal": {
+			"label": "Goal reached"
+		},
+		"noticeGoalWords": {
+			"label": "Words in the day"
+		},
+		"noticeGoalHour": {
+			"label": "From"
+		},
+		"noticeGoalDays": {
+			"label": "Days"
+		},
+		"noticeStreak": {
+			"label": "Streak about to end"
+		},
+		"noticeStreakHour": {
+			"label": "Hour"
+		},
+		"noticeStreakDays": {
+			"label": "Days"
+		},
+		"noticeRecord": {
+			"label": "New record"
+		},
+		"noticeRecordHour": {
+			"label": "From"
+		},
+		"noticeRecordDays": {
+			"label": "Days"
+		},
 		"noticeTrick": {
 			"label": "Hotstring of the day"
 		},
@@ -1049,7 +1079,7 @@
 		"Série de {streakAtRisk} jours": "{streakAtRisk} days in a row",
 		"Elle s’arrête ce soir sans quelques mots.": "The streak ends tonight without a few words.",
 		"Objectif atteint": "Goal reached",
-		"{dayKeys} touches aujourd’hui.": "{dayKeys} keys today.",
+		"{dayWords} mots aujourd’hui.": "{dayWords} words today.",
 		"Nouveau record": "New record",
 		"{record} mots par minute aujourd’hui, le meilleur jour jusqu’ici.": "{record} words per minute today, the best day so far.",
 		"Langue prête": "Language ready",

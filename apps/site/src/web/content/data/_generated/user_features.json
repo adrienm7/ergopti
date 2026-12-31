@@ -12297,6 +12297,106 @@
 					]
 				},
 				{
+					"id": "noticeGoal",
+					"name": {
+						"en": "Goal reached",
+						"fr": "Objectif atteint"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeGoalWords",
+					"name": {
+						"en": "Words in the day",
+						"fr": "Mots dans la journée"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeGoalHour",
+					"name": {
+						"en": "From",
+						"fr": "À partir de"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeGoalDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeStreak",
+					"name": {
+						"en": "Streak about to end",
+						"fr": "Série en danger"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeStreakHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeStreakDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeRecord",
+					"name": {
+						"en": "New record",
+						"fr": "Nouveau record"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeRecordHour",
+					"name": {
+						"en": "From",
+						"fr": "À partir de"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeRecordDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "noticeTrick",
 					"name": {
 						"en": "Hotstring of the day",
@@ -12495,7 +12595,7 @@
 				"en": {
 					"name": "Notifications chosen one by one",
 					"summary": "A summary of the day or the week, an old backup, words to review or a hotstring to try.",
-					"details": "All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on.",
+					"details": "All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on. On Android, a goal reached, a streak about to end and a new record can be told too.",
 					"keywords": [
 						"notification",
 						"summary",
@@ -12506,7 +12606,7 @@
 				"fr": {
 					"name": "Des notifications choisies une par une",
 					"summary": "Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer.",
-					"details": "Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée.",
+					"details": "Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée. Sur Android, un objectif atteint, une série qui va s’arrêter et un nouveau record peuvent aussi être signalés.",
 					"keywords": [
 						"notification",
 						"bilan",

@@ -1171,12 +1171,12 @@ Settings: Pause counting and learning
 
 ### Notifications chosen one by one
 
-A summary of the day or the week, an old backup, words to review or a hotstring to try. All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on.
+A summary of the day or the week, an old backup, words to review or a hotstring to try. All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on. On Android, a goal reached, a streak about to end and a new record can be told too.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: The hotstring of the day, an old backup and the words to review. The summaries would show old figures.
 
-Settings: A day, at most · With the sound of the phone · Summary of the day · Hour · Days · Summary of the last 7 days · Hour · Days · Hotstring of the day · Hour · Days · Exercise of the day · Hour · Days · Language ready · From · Days · Backup reminder · Hour · Days · Repeated phrase · From · Days · Learned words reminder · Hour · Days
+Settings: A day, at most · With the sound of the phone · Summary of the day · Hour · Days · Summary of the last 7 days · Hour · Days · Goal reached · Words in the day · From · Days · Streak about to end · Hour · Days · New record · From · Days · Hotstring of the day · Hour · Days · Exercise of the day · Hour · Days · Language ready · From · Days · Backup reminder · Hour · Days · Repeated phrase · From · Days · Learned words reminder · Hour · Days
 
 ## Layouts
 

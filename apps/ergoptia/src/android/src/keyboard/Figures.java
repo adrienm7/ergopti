@@ -198,6 +198,30 @@ final class Figures {
 		return new int[] { now, most };
 	}
 
+	/** The days of typing in a row that end so many days from now if nothing more is typed; 0 when none does. */
+	int ending(int ahead) {
+		return ahead == (reached(0, 0) ? 1 : 0) ? streak(0)[0] : 0;
+	}
+
+	/** The words of today once they reach the goal, else 0. */
+	int reached(int goal) {
+		return reached(0, goal) ? words(back(0)) : 0;
+	}
+
+	/** The speed of today when it is above that of every other day, else 0: the first day ever beats none. */
+	int record() {
+		Integer now = usable(back(0));
+		if (now == null) return 0;
+		boolean some = false;
+		for (int i = 1; i < YEAR; i++) {
+			Integer v = usable(back(i));
+			if (v == null) continue;
+			if (v >= now) return 0;
+			some = true;
+		}
+		return some ? now : 0;
+	}
+
 	/** The days of this week, null for those to come. */
 	private JSONArray week(int goal) {
 		JSONArray of = new JSONArray();

@@ -77,15 +77,15 @@ public class ToldTest extends Bench {
 	}
 
 	@Test
-	public void onlyWhatTheApplicationOffersCanCome() {
+	public void eachIsOffAtFirstAndCanBeTurnedOn() {
+		for (boolean on : Shared.Notices.KINDS_ON) Assert.assertFalse(on);
 		for (int k = 0; k < Shared.Notices.KINDS_ID.length; k++) prefs
 			.edit()
 			.putBoolean(Shared.Notices.KINDS_ID[k], true)
 			.commit();
-		for (int k = 0; k < Shared.Notices.KINDS_ID.length; k++) Assert.assertEquals(
-			Shared.Notices.KINDS_ID[k],
-			Shared.Notices.KINDS_OFFERED[k],
-			Told.on(c).containsKey(Shared.Notices.KINDS_ID[k])
+		Assert.assertEquals(
+			new java.util.HashSet<String>(java.util.Arrays.asList(Shared.Notices.KINDS_ID)),
+			Told.on(c).keySet()
 		);
 	}
 

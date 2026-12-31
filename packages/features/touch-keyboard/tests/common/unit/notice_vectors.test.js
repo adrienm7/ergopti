@@ -15,6 +15,8 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { kinds, rules } = require('../../../catalog/common/notices.json');
+const { defaults, options } = require('../../../catalog/common/widgets.json');
+const { pages } = require('../../../catalog/common/settings/pages.json');
 const vectors = require('./notice_vectors.json');
 
 const byId = new Map(kinds.map((kind) => [kind.id, kind]));
@@ -66,4 +68,11 @@ test('what comes was turned on, is never in the past, and stays within the numbe
 
 test('the live number leaves by itself in one case at least', () => {
 	assert.ok(vectors.live.some(({ looks }) => looks.at(-1).shown === -1));
+});
+
+test('the goal told is the one the widgets begin with, and holds each of theirs', () => {
+	const row = pages.notices.flatMap(({ rows }) => rows).find(({ id }) => id === 'noticeGoalWords');
+	assert.equal(row.default, defaults.goal);
+	assert.deepEqual([row.min, row.max], [options.goal[0], options.goal.at(-1)]);
+	for (const goal of options.goal) assert.equal((goal - row.min) % row.step, 0, `${goal}`);
 });

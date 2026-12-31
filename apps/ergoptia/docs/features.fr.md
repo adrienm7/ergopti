@@ -1171,12 +1171,12 @@ Réglages : Pause du comptage et de l’apprentissage
 
 ### Des notifications choisies une par une
 
-Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer. Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée.
+Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer. Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée. Sur Android, un objectif atteint, une série qui va s’arrêter et un nouveau record peuvent aussi être signalés.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : La hotstring du jour, la sauvegarde ancienne et les mots à relire. Les bilans montreraient d’anciens chiffres.
 
-Réglages : Par jour, au plus · Avec le son du téléphone · Bilan du jour · Heure · Jours · Bilan de la semaine · Heure · Jours · Hotstring du jour · Heure · Jours · Exercice du jour · Heure · Jours · Langue prête · À partir de · Jours · Rappel de sauvegarde · Heure · Jours · Phrase répétée · À partir de · Jours · Rappel des mots appris · Heure · Jours
+Réglages : Par jour, au plus · Avec le son du téléphone · Bilan du jour · Heure · Jours · Bilan de la semaine · Heure · Jours · Objectif atteint · Mots dans la journée · À partir de · Jours · Série en danger · Heure · Jours · Nouveau record · À partir de · Jours · Hotstring du jour · Heure · Jours · Exercice du jour · Heure · Jours · Langue prête · À partir de · Jours · Rappel de sauvegarde · Heure · Jours · Phrase répétée · À partir de · Jours · Rappel des mots appris · Heure · Jours
 
 ## Dispositions
 

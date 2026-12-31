@@ -26,7 +26,11 @@ import { sandbox, toolOf } from './lib/phone-tools.js';
 
 const require = createRequire(import.meta.url);
 const { assetsSandbox, item, BOARD } = require('../../../lib/mutation-android-tools-assets.cjs');
-const { plantSharedData, TOUCH } = require('../../../lib/mutation-android-tools-data.cjs');
+const {
+	NOTICE_ROWS,
+	plantSharedData,
+	TOUCH
+} = require('../../../lib/mutation-android-tools-data.cjs');
 const source = (name) => require(repoPaths.abs('ergoptia.android', 'tools', name));
 
 /** The class make-data.cjs writes, some shared files replaced; or a call that fails. */
@@ -39,7 +43,9 @@ function shared(t, files) {
 	});
 	return exports.sharedClass;
 }
-const pages = (...rows) => ({ 'settings/pages': { pages: { main: [{ rows }] }, stored: [] } });
+const pages = (...rows) => ({
+	'settings/pages': { pages: { main: [{ rows }] }, stored: NOTICE_ROWS }
+});
 
 test('a shared value becomes a constant of its own kind', (t) => {
 	const text = shared(t, {
@@ -82,13 +88,22 @@ test('a setting with a list that is gone, two defaults or two owners stops the b
 	});
 	// One stored without a row counts as those of the pages do.
 	const { 'settings/pages': drawn } = pages(row('caps', true));
-	const twice = { ...drawn, stored: [{ id: 'caps', default: false }] };
+	const twice = { ...drawn, stored: [...NOTICE_ROWS, { id: 'caps', default: false }] };
 	assert.throws(shared(t, { 'settings/pages': twice }), {
 		message: 'settings: caps has the defaults true and false'
 	});
 	assert.throws(shared(t, pages(row('oneHand', true), row('one_hand', true))), {
 		message: 'settings: one_hand and oneHand are both Shared.Defaults.ONE_HAND'
 	});
+});
+
+test('a notification without its switch, its hour or its days stops the build', (t) => {
+	for (const gone of NOTICE_ROWS) {
+		const stored = NOTICE_ROWS.filter((row) => row !== gone);
+		assert.throws(shared(t, { 'settings/pages': { pages: { main: [] }, stored } }), {
+			message: `pages.json: no row is called ${gone.id}, of a notification`
+		});
+	}
 });
 
 test('a layout may hold a dead key, and no other sign that parts its values', async () => {

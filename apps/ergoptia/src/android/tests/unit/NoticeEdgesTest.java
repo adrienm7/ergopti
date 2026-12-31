@@ -115,6 +115,91 @@ public class NoticeEdgesTest extends Bench {
 		Assert.assertEquals(0, f.get("weekMinutes"));
 	}
 
+	private static final String STREAK = "noticeStreak",
+		GOAL = "noticeGoal",
+		RECORD = "noticeRecord";
+
+	/** A day of so many words, at so many words a minute; today is the last of them. */
+	private static Figures typed(int[]... days) {
+		Figures f = new Figures();
+		for (int i = 0; i < days.length; i++) {
+			if (days[i] == null) continue;
+			Stats.Day d = new Stats.Day();
+			d.keys = days[i][0] * 5;
+			d.time = (days[i][0] * 60000L) / days[i][1];
+			f.days[days.length - 1 - i] = d;
+		}
+		return f;
+	}
+
+	@Test
+	public void theStreakEndsTonightOrTomorrow() {
+		int[] some = { 100, 50 };
+		Figures open = typed(some, some, some, null);
+		Assert.assertEquals("nothing typed today", 3, open.ending(0));
+		Assert.assertEquals("over tomorrow", 0, open.ending(1));
+		Figures safe = typed(some, some, some, some);
+		Assert.assertEquals("today counts already", 0, safe.ending(0));
+		Assert.assertEquals("tomorrow without a key ends it", 4, safe.ending(1));
+		Assert.assertEquals(0, safe.ending(2));
+		Assert.assertEquals("a day without a key ended it before", 1, typed(some, null, some, null).ending(0));
+	}
+
+	@Test
+	public void theGoalIsReachedInWords() {
+		int[] day = { 500, 50 };
+		Assert.assertEquals(500, typed(day).reached(500));
+		Assert.assertEquals(0, typed(day).reached(501));
+		Assert.assertEquals("yesterday is not today", 0, typed(day, null).reached(500));
+	}
+
+	@Test
+	public void aRecordBeatsEveryOtherDay() {
+		int[] slow = { 200, 40 },
+			fast = { 200, 60 };
+		Assert.assertEquals(60, typed(slow, null, fast).record());
+		Assert.assertEquals("as fast is no record", 0, typed(fast, slow, fast).record());
+		Assert.assertEquals("the first day beats none", 0, typed(fast).record());
+		Assert.assertEquals("a few words have no speed", 0, typed(slow, new int[] { 10, 90 }).record());
+	}
+
+	@Test
+	public void theDaysBeforeAreReadForWhoAsked() {
+		for (int back = 0; back < 4; back++) {
+			Stats.Day d = new Stats.Day();
+			d.keys = 3000 - back;
+			d.time = 600000 + back * 60000;
+			c.getSharedPreferences(Stats.FILE, Context.MODE_PRIVATE)
+				.edit()
+				.putString(DAY.minusDays(back).toString(), d.write())
+				.commit();
+		}
+		Stats.restart();
+		Map<String, Object> f = facts(false);
+		Assert.assertFalse(
+			"off, nothing is read",
+			f.containsKey("goal") || f.containsKey("record") || f.containsKey("streakAtRisk")
+		);
+		on(GOAL, 8, "all");
+		Assert.assertFalse("the goal alone", facts(false).containsKey("record"));
+		prefs.edit().putBoolean(GOAL, false).commit();
+		on(RECORD, 8, "all");
+		f = facts(false);
+		Assert.assertEquals(60, f.get("record"));
+		Assert.assertFalse(f.containsKey("goal") || f.containsKey("streakAtRisk"));
+		on(STREAK, 19, "all");
+		on(GOAL, 8, "all");
+		f = facts(false);
+		Assert.assertEquals(0, f.get("streakAtRisk"));
+		Assert.assertEquals(1, f.get("goal"));
+		Assert.assertEquals(600, f.get("dayWords"));
+		prefs.edit().putInt("noticeGoalWords", 700).commit();
+		Assert.assertEquals(0, facts(false).get("goal"));
+		prefs.edit().putBoolean(RECORD, false).putBoolean(GOAL, false).commit();
+		Assert.assertFalse(facts(false).containsKey("record"));
+		Assert.assertEquals("tomorrow", 4, NoticeFacts.counted(c, Told.on(c), DAY).get(1).get("streakAtRisk"));
+	}
+
 	@Test
 	public void theExerciseIsForTheLayoutsThatTeach() throws Exception {
 		on("noticeExercise", 10, "all");
@@ -155,6 +240,13 @@ public class NoticeEdgesTest extends Bench {
 	public void theClosingKeyboardLooksOnlyForWhatComesAtOnce() throws Exception {
 		on("noticeReady", 0, "all");
 		NoticeFacts.ready(c);
+		Told.look(c, DAY.atTime(22, 0), false, null);
+		done();
+		Assert.assertEquals("too late in the evening", 0, Shadows.shadowOf(all).size());
+		Told.look(c, DAY.atTime(15, 0), false, null);
+		done();
+		Assert.assertEquals(1, Shadows.shadowOf(all).size());
+		// Whatever the hour of the test: the keyboard asks, and one that came does not come twice.
 		Told.closed(c);
 		done();
 		Assert.assertEquals(1, Shadows.shadowOf(all).size());
