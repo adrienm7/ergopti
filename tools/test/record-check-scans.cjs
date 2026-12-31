@@ -52,6 +52,11 @@ const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
 const MIN_SHARE = 0.75;
 // Fewer files of one name than this may share it by chance.
 const MIN_SAME_NAME = 3;
+// A check that reads half the places of a kind, or half of all places, looks at the
+// tree and not at files it knows: it reads the next place as well. Over the history of
+// dev, this and the judgment by the sources found 25 of the 26 entries that gained a
+// place; the check of the last one had changed itself.
+const LOOKS_AT_ALL = 0.5;
 // A check that runs longer is judged by its source beside what it read.
 // The installer sandboxes need ten minutes under strace.
 const TIMEOUT_MS = 20 * 60 * 1000;
@@ -182,6 +187,55 @@ function mayReadAdded(sources, added, scans = []) {
 		(place) =>
 			held.ownersOf(repoPaths.expand(place)) === null &&
 			sources.some(({ source }) => Scans.mayScan(source, path.posix.extname(place)))
+	);
+}
+
+/**
+ * Whether a check that reads files of half of all kinds meets a kind for the first time: it
+ * sorts files by what they hold. The checks of the tree read 0.57 of the kinds or more, the
+ * others 0.44 or less (1440 checks, 2026-12-31).
+ * @param {string[]} scans What it was seen reading.
+ * @param {string[]} open Added places its entry leaves out.
+ * @param {string[]} seen Places known before.
+ * @returns {boolean}
+ */
+function meetsNewKind(scans, open, seen) {
+	const kindsOf = (places) => new Set(places.map((place) => path.posix.extname(place)));
+	const kinds = kindsOf(seen);
+	const read = [...kindsOf(scans)].filter((kind) => kinds.has(kind));
+	return (
+		read.length >= LOOKS_AT_ALL * kinds.size &&
+		open.some((place) => !kinds.has(path.posix.extname(place)))
+	);
+}
+
+/**
+ * Whether a check reads places its entry says nothing of: its source names their kind, or
+ * it reads all the tree, whose places a new kind joins without its source naming it.
+ * @param {{scans: string[]}} entry What it was seen reading.
+ * @param {{source: string}[]} sources Its sources.
+ * @param {string[]} unseen Places added since.
+ * @param {string[]} known Every place.
+ * @returns {boolean}
+ */
+function mayReadUnseen({ scans }, sources, unseen, known) {
+	const held = new Scans.Coverage();
+	for (const scan of scans) held.add(scan);
+	const isHeld = (place) => held.ownersOf(repoPaths.expand(place)) !== null;
+	const open = unseen.filter((place) => !isHeld(place));
+	if (open.length === 0) return false;
+	const added = new Set(unseen);
+	const seen = known.filter((place) => !added.has(place));
+	const looksAtAll = (places) =>
+		places.length > 0 && places.filter(isHeld).length >= LOOKS_AT_ALL * places.length;
+	return (
+		mayReadAdded(sources, open, scans) ||
+		looksAtAll(seen) ||
+		meetsNewKind(scans, open, seen) ||
+		open.some((place) => {
+			const kind = path.posix.extname(place);
+			return looksAtAll(seen.filter((one) => path.posix.extname(one) === kind));
+		})
 	);
 }
 
@@ -350,7 +404,7 @@ async function main() {
 		const sources = checkSources(check);
 		const source = Scans.sourceHash(sources);
 		const entry = old[check.id];
-		const isCurrent = entry?.source === source && !mayReadAdded(sources, added, entry.scans);
+		const isCurrent = entry?.source === source && !mayReadUnseen(entry, sources, added, places);
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
@@ -392,6 +446,7 @@ module.exports = {
 	fromPlace,
 	knownPlaces,
 	mayReadAdded,
+	mayReadUnseen,
 	readEntries,
 	recordText,
 	withNames

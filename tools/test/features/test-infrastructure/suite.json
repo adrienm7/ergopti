@@ -2445,8 +2445,24 @@
 			"requires": ["lua", "luajit", "cc"]
 		},
 		{
-			"id": "ci-readers",
+			"id": "source-identities",
 			"ordinal": 1501,
+			"name": "The tracked Windows binaries name the sources of this tree, and a folder move carries their record",
+			"cmd": "node",
+			"args": ["tools/test/test-source-identities.cjs"],
+			"repro": "npm run test:source-identities"
+		},
+		{
+			"id": "ci-local",
+			"ordinal": 1502,
+			"name": "ci:local reads the jobs of the workflows as GitHub does, and is never green with one left out",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-local.cjs"],
+			"repro": "npm run test:ci-local"
+		},
+		{
+			"id": "ci-readers",
+			"ordinal": 1503,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
@@ -2454,7 +2470,7 @@
 		},
 		{
 			"id": "unit-durations-update",
-			"ordinal": 1502,
+			"ordinal": 1504,
 			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
 			"cmd": "node",
 			"args": ["tools/test/test-unit-durations-update.cjs"],
@@ -2462,7 +2478,7 @@
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1503,
+			"ordinal": 1505,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],

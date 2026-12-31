@@ -18,6 +18,10 @@ node ./tools/test/verify-change.cjs --all --diagnose  # classify extra historica
 node ./tools/test/verify-change.cjs --range=<base>..HEAD  # every file of a range
 ```
 
+`npm run ci:local` is the other half: it runs the jobs of the CI themselves
+(installers, packages, distributions, Python versions) in containers on a Linux
+host with Docker; see `docs/tooling/ci-and-releases.md`.
+
 It reads the working tree (or a range), maps each file to the gates that can
 catch a regression in it, prints that reasoning, then runs them and exits
 non-zero on failure. Prefer it over remembering the table below.

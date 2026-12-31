@@ -119,7 +119,8 @@ function planRows(lane, { rowEntry, planOf, unitScope }, because) {
 		const full = mode === UnitScope.FULL;
 		if (!full && !rows.includes(row)) continue;
 		result[full ? 'whole' : 'scoped'].push(row);
-		if (!full) result.files.push(...files);
+		// The files of a row proven at another commit are not this one's to run.
+		if (!full) result.files.push(...UnitScope.filesOfRow(lane, row, files));
 		because(row, (full ? reason : state.plan.reasons[lane]) + ' — ' + state.reason);
 	}
 	return result;
