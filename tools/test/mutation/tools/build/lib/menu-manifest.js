@@ -37,6 +37,28 @@ export const TIMING = {
 	]
 };
 
+/** The limits of the clipboard history, as clipboard.json tells them. */
+const counts = (...values) => values.map((count) => ({ count }));
+export const CLIPBOARD = {
+	days: counts(-1, 1, 0),
+	usualDays: 1,
+	counts: counts(200, 0),
+	most: 200,
+	lengths: counts(100000, 500000),
+	longest: 100000,
+	weights: counts(1000000, 4000000),
+	heaviest: 1000000,
+	codeMinutes: counts(1, -1),
+	codeMs: 60000,
+	sensitiveMinutes: counts(0, 1, -1),
+	sensitiveMs: 60000,
+	pictureCounts: counts(10, 0),
+	pictureDays: counts(7, 0),
+	pictureSizes: counts(4, 0),
+	pictureTotals: counts(64, 0),
+	pictures: { usualCount: 10, usualDays: 7, heaviest: 4194304, heaviestTogether: 67108864 }
+};
+
 /** Every source of a build that has nothing to refuse, by path. */
 export const SOURCES = {
 	'/shared/features.toml': '',
@@ -46,6 +68,7 @@ export const SOURCES = {
 	'/shared/core/i18n/data/locales/en.json': '{"hello":"Hello {product}"}',
 	'/shared/core/i18n/data/locales/fr.json': '{"hello":"Bonjour"}',
 	'/shared/updater/data/defaults.json': JSON.stringify({ timing: TIMING }),
+	'/shared/clipboard/clipboard.json': JSON.stringify(CLIPBOARD),
 	'/shared/updater/data/channels.json': '{"ids":["stable","dev"]}',
 	'/shared/ui/update_channels.js': `window.createUpdateChannels = ({ ids }) => ({
 		ids,
@@ -104,6 +127,8 @@ export function loadMenuBuilder({
 			'../lib/menu/codegen-startup-tray.cjs': { render: recorded('render', render) },
 			'../lib/_generated/config_keys.cjs': { KEY },
 			'../lib/repo-paths.cjs': { abs: (id, rel) => `/${id}/${rel}` },
+			'./clipboard-menu-choices.cjs': loadScript('clipboard-menu-choices.cjs', { modules: {} })
+				.module.exports,
 			[url.pathToFileURL(schedule).href]: { validateTiming: recorded('timing', validateTiming) }
 		},
 		globals: { console, process: { argv: ['node', `${FAKE_BUILD}/build-menu-manifest.js`] } }

@@ -23,26 +23,13 @@ function camel(name) {
 	return out;
 }
 
-/** A type in Java, boxed inside a list or a map. */
-function typeName(type, boxed = false) {
-	const names = { integer: 'int', string: 'String', boolean: 'boolean', void: 'void' };
-	const name =
-		type.kind === 'record'
-			? type.name
-			: type.kind === 'list'
-				? `List<${typeName(type.of, true)}>`
-				: type.kind === 'map'
-					? `Map<String, ${typeName(type.of, true)}>`
-					: names[type.kind];
-	return boxed ? (BOXES[name] ?? name) : name;
-}
-
 /** Writes one module. */
 class JavaWriter {
-	constructor(module, { name, host }) {
+	constructor(module, { name, host, uses = {} }) {
 		this.module = module;
 		this.name = name;
 		this.host = host;
+		this.uses = uses;
 		this.lines = [];
 		this.depth = 0;
 	}
@@ -58,6 +45,25 @@ class JavaWriter {
 		inside();
 		this.depth--;
 		this.line(closing);
+	}
+
+	/** A type in Java, boxed inside a list or a map. */
+	typeName(type, boxed = false) {
+		const names = { integer: 'int', string: 'String', boolean: 'boolean', void: 'void' };
+		const held = () => this.typeName(type.of, true);
+		const write = {
+			record: () => this.recordName(type.name),
+			list: () => `List<${held()}>`,
+			map: () => `Map<String, ${held()}>`
+		};
+		const name = write[type.kind]?.() ?? names[type.kind];
+		return boxed ? (BOXES[name] ?? name) : name;
+	}
+
+	/** A record, after the class of the module it is borrowed from. */
+	recordName(name) {
+		const owner = this.module.borrowed[name];
+		return owner ? `${this.uses[owner]}.${name}` : name;
 	}
 
 	// ======= Values =======
@@ -82,12 +88,12 @@ class JavaWriter {
 	}
 
 	table({ type, fields }) {
-		if (type.kind === 'list') return `new ArrayList<${typeName(type.of, true)}>()`;
-		if (type.kind === 'map') return `new HashMap<String, ${typeName(type.of, true)}>()`;
+		if (type.kind === 'list') return `new ArrayList<${this.typeName(type.of, true)}>()`;
+		if (type.kind === 'map') return `new HashMap<String, ${this.typeName(type.of, true)}>()`;
 		const values = this.module.records[type.name].map(({ name }) =>
 			this.value(fields.find((field) => field.name === name).value)
 		);
-		return `new ${type.name}(${values.join(', ')})`;
+		return `new ${this.recordName(type.name)}(${values.join(', ')})`;
 	}
 
 	binary({ sign, left, right }) {
@@ -98,7 +104,8 @@ class JavaWriter {
 	}
 
 	call({ of, values }) {
-		const owner = of.of?.name === 'Host' ? `${this.host}.` : '';
+		const uses = { ...this.uses, Host: this.host };
+		const owner = uses[of.of?.name] ? `${uses[of.of.name]}.` : '';
 		return `${owner}${camel(of.name)}(${values.map((value) => this.value(value)).join(', ')})`;
 	}
 
@@ -109,7 +116,7 @@ class JavaWriter {
 	}
 
 	localStatement({ name, value, type }) {
-		this.line(`${typeName(type)} ${camel(name)} = ${this.value(value)};`);
+		this.line(`${this.typeName(type)} ${camel(name)} = ${this.value(value)};`);
 	}
 
 	setStatement({ to, value, removes }) {
@@ -145,7 +152,7 @@ class JavaWriter {
 	}
 
 	eachStatement({ name, list, type, body }) {
-		this.braces(`for (${typeName(type)} ${camel(name)} : ${this.value(list)})`, () =>
+		this.braces(`for (${this.typeName(type)} ${camel(name)} : ${this.value(list)})`, () =>
 			this.block(body)
 		);
 	}
@@ -182,8 +189,9 @@ class JavaWriter {
 	record(name, fields) {
 		this.line('');
 		this.braces(`public static final class ${name}`, () => {
-			for (const field of fields) this.line(`public ${typeName(field.type)} ${camel(field.name)};`);
-			const params = fields.map((field) => `${typeName(field.type)} ${camel(field.name)}`);
+			for (const field of fields)
+				this.line(`public ${this.typeName(field.type)} ${camel(field.name)};`);
+			const params = fields.map((field) => `${this.typeName(field.type)} ${camel(field.name)}`);
 			this.line('');
 			this.braces(`public ${name}(${params.join(', ')})`, () => {
 				for (const field of fields) this.line(`this.${camel(field.name)} = ${camel(field.name)};`);
@@ -194,9 +202,9 @@ class JavaWriter {
 	function(fn) {
 		this.line('');
 		this.notes(fn);
-		const params = fn.params.map(({ name, type }) => `${typeName(type)} ${camel(name)}`);
+		const params = fn.params.map(({ name, type }) => `${this.typeName(type)} ${camel(name)}`);
 		this.braces(
-			`${fn.isPrivate ? 'private' : 'public'} static ${typeName(fn.returns)} ${camel(fn.name)}(${params.join(', ')})`,
+			`${fn.isPrivate ? 'private' : 'public'} static ${this.typeName(fn.returns)} ${camel(fn.name)}(${params.join(', ')})`,
 			() => this.block(fn.body)
 		);
 	}
@@ -219,7 +227,8 @@ class JavaWriter {
 
 /**
  * @param {object} module A checked module.
- * @param {{name: string, host: string}} names The class, and the one of what the language provides.
+ * @param {{name: string, host: string, uses?: Record<string, string>}} names The class, the one of what the language
+ *   provides, and those of the modules it uses.
  * @returns {string} The class, without its package and imports.
  */
 const writeJava = (module, names) => new JavaWriter(module, names).write();

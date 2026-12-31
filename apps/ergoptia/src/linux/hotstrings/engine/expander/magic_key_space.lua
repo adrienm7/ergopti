@@ -27,6 +27,7 @@ local TypographySettings = require("hotstrings.engine.dynamic.typography.typogra
 local WordReset = require("hotstrings.engine.word_reset")
 local MagicKey = require("hotstrings.engine.magic_key")
 local EvdevCodes = require("platform.input.evdev_codes")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local Logger = require("core.logger.engine.shim")
 
 local LOG = "hotstrings.magic_key_space"
@@ -61,9 +62,9 @@ end
 --- The space to type after a text the magic key expanded.
 --- @param text string What the expansion types.
 --- @param app_id string|nil The application in front.
---- @return string|nil space Nil when the setting is off or no space is wanted there.
+--- @return string|nil space Nil when the setting is off, the text is left alone or no space is wanted there.
 function M.after(text, app_id)
-	if not WordReset.magic_key_space_enabled() or not rules():follows(text, app_id) then return nil end
+	if not WordReset.magic_key_space_enabled() or QuietTyping.is_on() or not rules():follows(text, app_id) then return nil end
 	return rules().space
 end
 

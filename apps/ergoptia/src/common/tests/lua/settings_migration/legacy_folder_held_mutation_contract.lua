@@ -44,14 +44,14 @@ return function(helpers)
 			eq({ Migration.relocated(report, "/h/old", { step }) }, { "/h/new", step })
 		end)
 
-		helpers.it("leaves a former folder nothing left where the setting names it", function()
+		helpers.it("leaves a former folder nothing left, and names one no more that only its emptied remains hold", function()
 			local step = { from_dir = "/h/old", to_dir = "/h/new" }
 			local removed = { moved = {}, backed_up = {}, kept = {}, removed = { "/h/other" } }
 			eq({ Migration.relocated(removed, "/h/old", { step }) }, {})
 			local stuck = { from = "/h/old", to = "/h/old", reason = "remove_failed" }
 			local rule = { key = "K", old = { "/h/old" }, new = "/h/new", source = "/h/old" }
-			eq(Migration.settle_rewrites({ rule }, { moved = {}, backed_up = {}, kept = { stuck }, removed = {} }), {},
-				"an empty folder that could not go is still the one named")
+			eq(Migration.settle_rewrites({ rule }, { moved = {}, backed_up = {}, kept = { stuck }, removed = {} }), { rule },
+				"an emptied folder that would not go holds nothing: it is named no more")
 		end)
 
 		helpers.it("reads no value from a string with an unknown escape", function()

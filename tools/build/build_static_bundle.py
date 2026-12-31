@@ -60,6 +60,9 @@ _bytecode_default = sys.dont_write_bytecode
 sys.dont_write_bytecode = True  # a cache beside the shared data would ship in the bundles
 from identifiers import APP  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib" / "_generated"))
+from repo_paths import IDS  # noqa: E402  (the generated projection of manifest/paths.json)
+
 sys.dont_write_bytecode = _bytecode_default
 
 # Repository root: tools/build/ is two levels below it.
@@ -207,6 +210,17 @@ def _require_text(value: object, where: str) -> str:
     return value
 
 
+def _require_source(value: object, where: str) -> str:
+    """Returns a repository path; a ``{id}`` it holds is a root of manifest/paths.json."""
+
+    def root(match: re.Match[str]) -> str:
+        if match[1] not in IDS:
+            raise BundleError(f"{where} names no path of manifest/paths.json: {match[0]}")
+        return IDS[match[1]]
+
+    return re.sub(r"\{([^{}]*)\}", root, _require_text(value, where)).rstrip("/")
+
+
 def _require_patterns(value: object, where: str) -> tuple[re.Pattern[str], ...]:
     """Compiles a non-empty list of globs."""
     if not isinstance(value, list) or not value:
@@ -222,7 +236,7 @@ def _parse_include(entry: object, where: str, *, may_be_built: bool = False) -> 
     if "why" in fields:
         _require_text(fields["why"], f"{where}.why")
     return Include(
-        source=_require_text(fields["source"], f"{where}.source").rstrip("/"),
+        source=_require_source(fields["source"], f"{where}.source"),
         dest=_require_text(fields["dest"], f"{where}.dest").rstrip("/"),
         built_by=_require_text(fields["built_by"], f"{where}.built_by")
         if "built_by" in fields
@@ -437,7 +451,7 @@ def compact_sources(paths: list[Path]) -> dict[Path, bytes]:
     if not paths:
         return {}
     run = subprocess.run(
-        ["node", str(COMPACTOR)],
+        ["node", str(COMPACTOR), "windows"],
         input=json.dumps([str(path) for path in paths]).encode("utf-8"),
         capture_output=True,
         check=False,

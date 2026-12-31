@@ -396,8 +396,9 @@ helpers.describe("keyboard shortcuts: the manifest's shipped bindings", function
 		helpers.assert_eq(action, "none", "the neutral manifest default keeps native input")
 		helpers.assert_eq(consumed, false, "a neutral default must never consume the native Super+Space chord")
 		helpers.assert_eq(queued, 0, "no inert action may be queued behind the native key")
-		-- The ★ key's slot is the one Super slot with a default (2026-11-21).
-		helpers.assert_eq(super_slots, { "meta_star" })
+		-- The Super slots with a default: the ★ key's (2026-11-21) and the emoji
+		-- combination of the desktop (2026-12-30).
+		helpers.assert_eq(super_slots, { "meta_period", "meta_star" })
 	end)
 
 	helpers.it("binds Super+Space to an explicitly configured prediction action", function()
@@ -410,7 +411,7 @@ helpers.describe("keyboard shortcuts: the manifest's shipped bindings", function
 			local fired, slot = shortcuts.dispatch(chord("space", { meta = true }))
 			helpers.assert_eq(action, "llm_generate_prediction",
 				"an explicit saved action remains effective")
-			helpers.assert_eq(super_slots, { "meta_space", "meta_star" })
+			helpers.assert_eq(super_slots, { "meta_period", "meta_space", "meta_star" })
 			helpers.assert_eq(fired, true)
 			helpers.assert_eq(slot, "meta_space")
 		end, debug.traceback)
@@ -581,7 +582,7 @@ helpers.describe("keyboard shortcuts: the ★ key's ordinary slot", function()
 			helpers.assert_eq(shortcuts.get_action("meta_star"), "open_hotstrings_editor")
 			local offered = shortcuts.available_slots("meta_")
 			helpers.assert_eq(offered[#offered], "meta_star", "a row of the Super group, after its catalogue keys")
-			helpers.assert_eq(shortcuts.assigned_slots("meta_"), { "meta_star" })
+			helpers.assert_eq(shortcuts.assigned_slots("meta_"), { "meta_period", "meta_star" })
 			helpers.assert_eq(shortcuts.available_slots("primary_")[1] ~= "meta_star", true)
 			helpers.assert_eq(shortcuts.get_slot_label("meta_star"), "Super + ★")
 			helpers.assert_true(shortcuts.consume(state.detail, state.options))

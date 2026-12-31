@@ -246,6 +246,18 @@
 			"not_testable": "Needs a real GNOME session, whose compositor gives the clipboard to the focused window alone; the caret report is proven on a real GTK field (run_secure_focus_watch.py) and the paste's waits are unit-tested (paste-field-report)."
 		},
 		{
+			"id": "clipboard_other_device",
+			"title": "Copies made on another device (KDE Connect)",
+			"checks": [],
+			"not_testable": "Needs a paired phone and a person copying on it; the marks and the refusals are unit-tested (test_history_owner)."
+		},
+		{
+			"id": "emoji_combination",
+			"title": "Super+. opens our emoji picker, the desktop's once deleted",
+			"checks": [],
+			"not_testable": "Needs KDE Plasma and GNOME sessions and a person reading which panel opens; the default, the period typed with Shift and the deleted row are unit-tested (test_emoji_combination)."
+		},
+		{
 			"id": "clipboard_manager_hint",
 			"title": "Pasted text kept out of clipboard managers (x-kde-passwordManagerHint)",
 			"checks": [
@@ -600,6 +612,12 @@
 			"title": "Keep-awake start notice names no key",
 			"checks": [],
 			"not_testable": "A person reads the desktop notification and rebinds the action; the unit suite pins the notice key and test-keep-awake-text-names-no-key.cjs its text in the 21 locales."
+		},
+		{
+			"id": "words_before_sending",
+			"title": "The last word corrected before Enter, Tab or the shortcut that sends",
+			"checks": [],
+			"not_testable": "A person types in real applications and reads what they received, and the log withholds typed text; the order of the correction and of the key, the undo and the fields left alone are unit-tested (test_dictionary_before_key, test_dictionary_words_in_context)."
 		},
 		{
 			"id": "typography_while_typing",

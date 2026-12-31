@@ -545,11 +545,20 @@
 		},
 		{
 			"id": "js-corpus-tree-pack",
-			"ordinal": 1476,
+			"ordinal": 1475,
 			"name": "corpus characters, pairs and triples read back unchanged and in order",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-corpus-tree-pack.cjs"],
 			"repro": "npm run test:corpus-tree-pack"
+		},
+		{
+			"id": "js-bundle-texts",
+			"ordinal": 1482,
+			"name": "each package leaves out only the texts none of its files names",
+			"cmd": "node",
+			"args": ["tools/test/test-bundle-texts.cjs"],
+			"repro": "npm run test:bundle-texts",
+			"requires": ["python3"]
 		}
 	]
 }

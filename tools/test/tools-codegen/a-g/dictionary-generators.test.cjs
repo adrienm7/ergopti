@@ -26,7 +26,7 @@ const KEYBOARDS = 'dictionary/codegen-word-keyboards.cjs';
 const UNICODE = 'dictionary/codegen-word-unicode.cjs';
 
 for (const [script, count] of Object.entries({
-	'dictionary/codegen-learned.cjs': 4,
+	'dictionary/codegen-learned.cjs': 8,
 	[KEYBOARDS]: 1,
 	[UNICODE]: 1
 }))

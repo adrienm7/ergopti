@@ -17,6 +17,7 @@ return {
 	"tests.unit.shortcuts.keep_awake.test_keep_awake_window_contract",
 	"tests.unit.shortcuts.keyboard.test_accented_shortcuts_writes",
 	"tests.unit.shortcuts.keyboard.test_config_load_owner",
+	"tests.unit.shortcuts.keyboard.test_emoji_combination",
 	"tests.unit.shortcuts.keyboard.test_keyboard_dispatch_custody",
 	"tests.unit.shortcuts.keyboard.test_keyboard_physical_delivery",
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_catalogue",

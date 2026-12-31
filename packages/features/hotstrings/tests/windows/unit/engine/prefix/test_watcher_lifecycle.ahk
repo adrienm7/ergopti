@@ -23,7 +23,8 @@
 
 ; What the watcher and the engine keep between two keys.
 global _HWX_STATE := ["_PrefixBuffer", "_PrefixContentGeneration", "_PrefixFocusedControlToken", "_PrefixInputContextGeneration",
-	"_PrefixLastKeyTick", "_PrefixIdleForgotten", "_PrefixEndKeyClaim", "_PrefixEndKeyProbe", "_PrefixPrivateResidue", "_PrefixInputHook",
+	"_PrefixLastKeyTick", "_PrefixIdleForgotten", "_PrefixEndKeyClaim", "_PrefixEndKeyProbe", "_PrefixSendChordProbe",
+	"_PrefixPrivateResidue", "_PrefixInputHook",
 	"_PrefixIndexRebuildPending", "_PrefixWatcherSuppressed", "_KLLastShownSuggestion", "_PrefixVisibleFireDecisions", "_HSE_FireLogQueue",
 	"_HSE_FireLogScheduled", "_HSE_FireLogScheduledGeneration", "_HSE_FireLogTimer", "_PrefixDeferredGeneration",
 	"_PrefixRenderScheduledGeneration", "_PrefixRenderTimer", "_PrefixLastDrawWallMs", "_PrefixRenderQueuedWallMs", "_PrefixIndex",
@@ -134,11 +135,12 @@ Test("watcher: nothing is typed, shown or waiting when the driver starts (watche
 _HWX_Starts() {
 	Calls := []
 	Body() {
-		global _PrefixInputHook, _PrefixEndKeyProbe
-		_PrefixEndKeyProbe := 0
+		global _PrefixInputHook, _PrefixEndKeyProbe, _PrefixSendChordProbe
+		_PrefixEndKeyProbe := 0, _PrefixSendChordProbe := 0
 		HotstringPrefixWatcherInit()
 		AssertExact("start:PrefixWatcher hook: mouse: success:PrefixWatcher predictions:", _HWX_Take(Calls), "a first start installs everything")
 		AssertTrue(_PrefixEndKeyProbe == _PrefixClaimEndKey, "Enter and Tab ask the watcher from now on")
+		AssertTrue(_PrefixSendChordProbe == _PrefixClaimSendChord, "so do the shortcuts that send")
 		_PrefixInputHook := {}
 		HotstringPrefixWatcherInit()
 		AssertExact("warn:PrefixWatcher", _HWX_Take(Calls), "a second start only says so")

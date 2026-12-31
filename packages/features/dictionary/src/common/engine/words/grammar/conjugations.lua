@@ -35,8 +35,6 @@ local EITHER = "|"
 local MOODS = " / "
 --- Which moods may stand somewhere: whether each one, the first then the second, is asked.
 local FIRST, SECOND, EITHER_MOOD = { true, false }, { false, true }, { true, true }
---- How many words back a subject is looked for.
-local REACH = 3
 
 --- How sure a form is, from what tells it: the names of the margins in context.toml.
 M.CONJUGATED, M.OPENED, M.NOUN, M.CALLED = "conjugated", "opened", "noun", "called"
@@ -166,7 +164,8 @@ end
 --- @param homophones table Homophones.
 --- @return table
 function M.new(rules, vocabularies, letters, nouns, homophones)
-	local self = setmetatable({ languages = {}, letters = letters, nouns = nouns, homophones = homophones, stem = rules:number("correction.min_stem") }, Conjugations)
+	local self = setmetatable({ languages = {}, letters = letters, nouns = nouns, homophones = homophones, stem = rules:number("correction.min_stem"),
+		reach = rules:number("correction.subject_reach") }, Conjugations)
 	for _, vocabulary in ipairs(vocabularies) do
 		local prefix = "languages." .. vocabulary.language .. ".conjugation_"
 		if #rules:texts(prefix .. "persons") > 0 then self.languages[vocabulary.language] = language_of(rules, prefix) end
@@ -281,7 +280,7 @@ end
 function Conjugations:subject_at(language, vocabulary, context)
 	-- « les gars en joue » holds no verb, « les gars se joue » does.
 	local is_noun_near = true
-	for at = 0, REACH - 1 do
+	for at = 0, self.reach - 1 do
 		local word = context:back(at)
 		local person = person_of(language, word)
 		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1)) then return at, person end

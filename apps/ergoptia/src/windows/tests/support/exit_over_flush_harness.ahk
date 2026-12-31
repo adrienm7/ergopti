@@ -195,6 +195,9 @@ StopActivitySimulation(*) {
 	_SuspendStateWatchdog()
 	return true
 }
+ClipboardHistory_Stop(*) {
+	return true
+}
 KL_Stop(*) {
 	return true
 }

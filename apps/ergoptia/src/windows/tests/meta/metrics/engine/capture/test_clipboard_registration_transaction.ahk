@@ -21,7 +21,7 @@ _KLCRT_ClipboardRegistrationIsTransactional() {
 	Subscribe := "HookDispatcher.Register(HookDispatcherConst.EVT_KB_DOWN, KL_Clip_OnKeyDown)"
 	Unsubscribe := "HookDispatcher.Unregister(HookDispatcherConst.EVT_KB_DOWN, KL_Clip_OnKeyDown)"
 	TryPos := InStr(Body, "try")
-	RegisterPos := InStr(Body, "OnClipboardChange(Handler)")
+	RegisterPos := InStr(Body, "CB_Listen(Handler)")
 	SubscribePos := InStr(Body, Subscribe)
 	PublishPos := InStr(Body, "KLClip.clip_handler := Handler")
 	CatchPos := InStr(Body, "catch as Err")
@@ -31,7 +31,7 @@ _KLCRT_ClipboardRegistrationIsTransactional() {
 		"KL_Clip_Start must publish clip_handler only after every producer registered")
 	Assert(InStr(Body, Unsubscribe, true, CatchPos) > CatchPos,
 		"rollback must unsubscribe the paste-chord observer after a partial registration")
-	Assert(InStr(Body, "OnClipboardChange(Handler, 0)") > CatchPos && InStr(Body, "LoggerError") > CatchPos,
+	Assert(InStr(Body, "CB_Listen(Handler, 0)") > CatchPos && InStr(Body, "LoggerError") > CatchPos,
 		"rollback must remove the clipboard observer and leave a diagnostic log")
 	Assert(InStr(StopBody, Unsubscribe) > 0, "KL_Clip_Stop must unsubscribe the paste-chord observer")
 	Assert(!RegExMatch(_StripFullLineComments(Body . "`n" . StopBody), "\bHotkey\("),
