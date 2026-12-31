@@ -123,9 +123,7 @@ public class ToldTest extends Bench {
 		due();
 		Assert.assertEquals(1, Shadows.shadowOf(all).size());
 		Notification n = Shadows.shadowOf(all).getAllNotifications().get(0);
-		Assert.assertEquals(Notification.VISIBILITY_PRIVATE, n.visibility);
-		Assert.assertFalse(n.publicVersion.extras.getString(Notification.EXTRA_TITLE).matches(".*\\d.*"));
-		Assert.assertNull("no text there", n.publicVersion.extras.getCharSequence(Notification.EXTRA_TEXT));
+		Assert.assertEquals("a locked screen shows no number", Notification.VISIBILITY_SECRET, n.visibility);
 		Assert.assertEquals(
 			NotificationManager.IMPORTANCE_LOW,
 			all.getNotificationChannel(n.getChannelId()).getImportance()

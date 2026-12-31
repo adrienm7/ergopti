@@ -120,10 +120,6 @@ public final class Told extends BroadcastReceiver {
 			)
 		);
 		Icon icon = Icon.createWithResource(c, R.drawable.notice);
-		Notification locked = new Notification.Builder(c, sound ? SOUND : SILENT)
-			.setSmallIcon(icon)
-			.setContentTitle(d.title.replaceAll("\\d+", "…"))
-			.build();
 		all.notify(
 			FIRST + d.kind,
 			new Notification.Builder(c, sound ? SOUND : SILENT)
@@ -132,9 +128,8 @@ public final class Told extends BroadcastReceiver {
 				.setContentText(d.text)
 				.setStyle(new Notification.BigTextStyle().bigText(d.text))
 				.setAutoCancel(true)
-				// A locked screen shows no number.
-				.setVisibility(Notification.VISIBILITY_PRIVATE)
-				.setPublicVersion(locked)
+				// A private one would show its numbers on a locked screen, unless the user hid them in Android.
+				.setVisibility(Notification.VISIBILITY_SECRET)
 				.setContentIntent(opens(c, Shared.Notices.KINDS_OPENS[d.kind], d.kind))
 				.build()
 		);
