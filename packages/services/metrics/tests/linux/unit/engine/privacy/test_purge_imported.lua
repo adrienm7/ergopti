@@ -17,6 +17,7 @@ local Store = require("tests.support.metrics.engine.storage.real_store")
 local OTHER = "0b6f4c1e-3a2d-4f5b-9c8e-1d2e3f4a5b6c"
 local WAIT_MS = 20000
 local FIRST_SCAN_MS = 2000
+local INTERVAL_MS = require("core.timing.engine.timings").ms("keystats", "ledger_import_interval_ms")
 
 --- @param path string
 --- @param text string
@@ -75,12 +76,13 @@ local function tick(collector, done, wait_ms)
 	return done()
 end
 
---- Runs `body` as if two scans of the other computers were due since.
-local function at_next_scan(body)
-	local interval = require("core.timing.engine.timings").ms("keystats", "ledger_import_interval_ms")
+--- Runs `body` as if scans of the other computers were due since.
+--- @param body function
+--- @param minutes integer|nil How many times the wait between two scans went by; one by default.
+local function at_next_scan(body, minutes)
 	local Monotonic = require("core.logger.engine.monotonic")
 	local real = Monotonic.now_ms
-	Monotonic.now_ms = function() return real() + 2 * interval end
+	Monotonic.now_ms = function() return real() + 2 * (minutes or 1) * INTERVAL_MS end
 	local ok, result = pcall(body)
 	Monotonic.now_ms = real
 	assert(ok, result)
@@ -89,10 +91,14 @@ end
 
 --- The daemon reads the other computers once a minute, and tries a refused reading
 --- again a minute later. A scan made before the file came, or refused by a slow disk,
---- therefore answers at the next one: that minute is lived at once here.
+--- therefore answers at the next one. Each of those minutes is lived at once here: with
+--- one alone, a second refusal left the test waiting for a real minute.
 local function arrives(collector, done)
-	return tick(collector, done, FIRST_SCAN_MS)
-		or at_next_scan(function() return tick(collector, done) end)
+	if tick(collector, done, FIRST_SCAN_MS) then return true end
+	for minutes = 1, WAIT_MS / FIRST_SCAN_MS do
+		if at_next_scan(function() return tick(collector, done, FIRST_SCAN_MS) end, minutes) then return true end
+	end
+	return false
 end
 
 helpers.describe("a purge imported from another computer (Linux)", function()
@@ -164,6 +170,33 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 end)
 
 helpers.describe("a purge that arrives after a scan (Linux)", function()
+	Home.it("removes it once the other computer's folder is whole (purge-imported-partial)", function()
+		Native.with(function(collector)
+			local metrics_dir = Home.path("metrics-partial")
+			assert(collector.init(Home.options({ sqlite_path = Home.fresh_db(), metrics_dir = metrics_dir })))
+			require("tests.support.metrics.consent_fixture").enable(collector)
+			local saved = require("metrics.engine.view.studio_ngrams").snapshot_path(Home.path("metrics.sqlite"))
+			write(saved, "a read holding the word secret")
+			require("core.events.input_activity")._reset()
+			purge_elsewhere(metrics_dir)
+			-- A synchronizer still copies: two scans refuse the folder, the third reads it
+			local described = metrics_dir .. "/by_device/" .. OTHER .. "/device.json"
+			local handle = assert(io.open(described, "rb"))
+			local whole = handle:read("*a")
+			handle:close()
+			write(described, whole:sub(1, 20))
+			local Monotonic = require("core.logger.engine.monotonic")
+			local started, polls = Monotonic.now_ms(), 0
+			local gone = arrives(collector, function()
+				if Monotonic.now_ms() - started > INTERVAL_MS then polls = polls + 1 end
+				if polls == 5 then write(described, whole) end
+				return not exists(saved)
+			end)
+			helpers.assert_true(polls >= 5, "a scan of the next minute was refused too")
+			helpers.assert_true(gone, "the saved read is gone")
+		end)
+	end)
+
 	Home.it("removes it at the next scan when the last one came too early (purge-imported-late)", function()
 		Native.with(function(collector)
 			-- The cases share one home: another one's ledger is not this one's
@@ -197,10 +230,9 @@ helpers.describe("a purge asked here, seen again by the ledger scan (Linux)", fu
 			local generation = collector.purge_generation()
 			require("core.events.input_activity")._reset()
 			type_now(collector, { "k", "e", "p" })
-			local interval = require("core.timing.engine.timings").ms("keystats", "ledger_import_interval_ms")
 			local Monotonic = require("core.logger.engine.monotonic")
 			local real, scans = Monotonic.now_ms, 0
-			Monotonic.now_ms = function() return real() + 2 * interval end
+			Monotonic.now_ms = function() return real() + 2 * INTERVAL_MS end
 			local ok, failure = pcall(tick, collector, function()
 				collector.pump_flush()
 				scans = scans + 1
