@@ -818,6 +818,10 @@
 		"standWidth": {
 			"label": "Width of the one-hand keyboard"
 		},
+		"wideFrom": {
+			"label": "Wide from",
+			"help": "A phone held upright has about 400, a tablet more than 700"
+		},
 		"tool8": {
 			"label": "Emojis"
 		},

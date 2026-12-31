@@ -22,7 +22,9 @@ struct SettingsPageView: View {
 
 	private var hasModes: Bool { page.rows.contains { $0.perMode == true || $0.perScreen == true } }
 	/// The name under which the mode shown keeps a row.
-	private func id(_ row: SettingsCatalog.Row) -> String { Settings.name(row, model.mode) }
+	private func id(_ row: SettingsCatalog.Row) -> String { model.name(row) }
+	/// Whether rows of this page may have an exception.
+	private var hasSituations: Bool { model.catalog.situations.pages.contains(page.id) }
 
 	var body: some View {
 		ScrollViewReader { scroll in
@@ -41,7 +43,7 @@ struct SettingsPageView: View {
 		let shown = page.rows.filter(model.settings.shows)
 		let left = isWhole ? [] : shown.filter { model.settings.keepsBack($0, model.mode) }.map(\.id)
 		return List {
-			besides
+			if hasSituations, let situation = model.situation { SituationHeader(situation: situation) } else { besides }
 			if hasModes {
 				Section {
 					Picker("Écran", selection: $model.mode) { ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) } }
@@ -72,7 +74,8 @@ struct SettingsPageView: View {
 			if !left.isEmpty {
 				Section { Button(Texts.Settings.more.with("count", left.count)) { isWhole = true }.accessibilityIdentifier("more") }
 			}
-			if page.rows.contains(where: model.settings.isChanged) {
+			if hasSituations, model.situation == nil { OtherValues() }
+			if model.situation == nil, page.rows.contains(where: model.settings.isChanged) {
 				Section {
 					Button { model.askOrigin(of: page) } label: { Named(title: Texts.Settings.originPage, help: Texts.Settings.originPageHint) }
 						.accessibilityIdentifier("origin-page")
@@ -83,6 +86,7 @@ struct SettingsPageView: View {
 		}
 		.pageFrame()
 		.navigationTitle(page.title)
+		.onAppear { if !hasSituations { model.situation = nil } }
 	}
 
 	/// The other pages of the same part, at the top of its first one: what is not on this page is one press away.
@@ -168,7 +172,11 @@ struct SettingsPageView: View {
 		}
 	}
 
-	private func named(_ row: SettingsCatalog.Row) -> Named { Named(title: row.label, help: row.help) }
+	private func named(_ row: SettingsCatalog.Row) -> Named {
+		let elsewhere = model.situation == nil ? model.settings.elsewhere(row).map(\.name) : []
+		let said = elsewhere.isEmpty ? nil : Texts.Situations.elsewhere.with("situations", elsewhere.joined(separator: " ; "))
+		return Named(title: row.label, help: [row.help, said].compactMap { $0 }.joined(separator: "\n"))
+	}
 
 	/// What only code can draw.
 	@ViewBuilder
@@ -179,6 +187,9 @@ struct SettingsPageView: View {
 		case "slot:background": PictureRow()
 		case "slot:readyThemes": ReadyThemes(title: row.label)
 		case "slot:shareTheme": ShareTheme()
+		case "slot:thisWidth": WidthPicture()
+		case "slot:situations":
+			NavigationLink { SituationsView(title: row.label) } label: { named(row) }.accessibilityIdentifier(row.id)
 		case "slot:held":
 			NavigationLink { HeldView() } label: { named(row) }.accessibilityIdentifier(row.id)
 		case "slot:layout":

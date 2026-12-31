@@ -15630,6 +15630,108 @@
 			}
 		},
 		{
+			"id": "phone-situations",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "wideFrom",
+					"name": {
+						"en": "Wide from",
+						"fr": "Large à partir de"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Other settings on another screen",
+					"summary": "A setting can have another value on a wide screen or with the phone on its side.",
+					"details": "The keyboard changes by itself when the phone unfolds or turns, and the word being written stays. A setting without another value keeps the usual one everywhere. One page lists every other value and takes it back. On Android, a physical keyboard counts as a screen of its own.",
+					"keywords": [
+						"foldable",
+						"landscape",
+						"tablet",
+						"width"
+					]
+				},
+				"fr": {
+					"name": "D’autres réglages sur un autre écran",
+					"summary": "Un réglage peut avoir une autre valeur sur un écran large ou quand le téléphone est couché.",
+					"details": "Le clavier change seul quand le téléphone se déplie ou se tourne, et le mot en cours reste. Un réglage sans autre valeur garde partout la valeur habituelle. Une page liste toutes les autres valeurs et les retire. Sur Android, un clavier physique compte comme un écran à part.",
+					"keywords": [
+						"pliable",
+						"paysage",
+						"tablette",
+						"largeur"
+					]
+				}
+			}
+		},
+		{
 			"id": "pause-everything",
 			"module": "apps/ergoptia",
 			"category": "comfort",
@@ -16861,6 +16963,7 @@
 						"phone-physical-shortcuts",
 						"phone-two-role-keys",
 						"phone-system-backup",
+						"phone-situations",
 						"spoken-keys",
 						"phone-settings-search"
 					]

@@ -50,7 +50,8 @@ final class Ui {
 	}
 
 	final Activity a;
-	final SharedPreferences prefs;
+	/** The general settings, or those of the situation whose page is drawn. */
+	SharedPreferences prefs;
 	final float dp;
 	final int page, card, ink, dim, line, hot, soft, onHot;
 	/** The least side of what a finger presses, in dp: smaller, a trembling hand or a large finger misses it. */
@@ -80,9 +81,23 @@ final class Ui {
 	/** Says which setting the next line is, to the search and to the page. */
 	private void about(String key, boolean isSwitch) {
 		if (key != null) keys.add(key);
+		elsewhere = key == null ? "" : elsewhere(key);
 		if (lines == null) return;
 		lines.key = key;
 		lines.isSwitch = isSwitch;
+	}
+
+	/** What the next row says of the situations where its setting has another value, or an empty text. */
+	private String elsewhere = "";
+
+	private String elsewhere(String key) {
+		if (prefs instanceof InForce || !Situation.takes(key)) return "";
+		java.util.List<String> in = new java.util.ArrayList<String>();
+		for (String s : Shared.Situations.SITUATIONS_ID)
+			if (ConfigFile.changed(prefs, Situation.key(s, key))) in.add(Situation.name(s));
+		return in.isEmpty()
+			? ""
+			: Shared.Texts.SITUATIONS_ELSEWHERE.replace("{situations}", android.text.TextUtils.join(" ; ", in));
 	}
 
 	/** The arrow at the end of a row, which puts its setting back. */
@@ -174,15 +189,7 @@ final class Ui {
 			lines.section = title;
 			lines.words = "";
 		}
-		TextView t = text(title, 17, ink, true);
-		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
-		t.setPadding(px(6), px(22), px(6), px(help.isEmpty() ? 8 : 2));
-		put(t);
-		if (!help.isEmpty()) {
-			TextView h = text(help, 14, dim, false);
-			h.setPadding(px(6), 0, px(6), px(8));
-			put(h);
-		}
+		heading(title, help);
 		LinearLayout c = new LinearLayout(a);
 		c.setOrientation(LinearLayout.VERTICAL);
 		c.setBackground(shape(card, px(18)));
@@ -192,6 +199,18 @@ final class Ui {
 		c.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
 		put(c);
 		into = c;
+	}
+
+	/** A title a screen reader can jump to, with its sentence. */
+	void heading(String title, String help) {
+		TextView t = text(title, 17, ink, true);
+		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
+		t.setPadding(px(6), px(22), px(6), px(help.isEmpty() ? 8 : 2));
+		put(t);
+		if (help.isEmpty()) return;
+		TextView h = text(help, 14, dim, false);
+		h.setPadding(px(6), 0, px(6), px(8));
+		put(h);
 	}
 
 	/** The thin line between two rows. */
@@ -251,6 +270,8 @@ final class Ui {
 		l.setOrientation(LinearLayout.VERTICAL);
 		l.addView(text(name, 16, ink, false));
 		if (!help.isEmpty()) l.addView(text(help, 13.5f, dim, false));
+		if (!elsewhere.isEmpty()) l.addView(text(elsewhere, 13.5f, hot, false));
+		elsewhere = "";
 		r.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
 		// What this system lacks has nothing to change.
 		if (control != null) {

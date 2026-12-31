@@ -89,13 +89,15 @@ final class Changes {
 	/** Null when a setting that was never chosen takes its usual value. */
 	private static String line(JSONObject row, String key, Object a, Object b) {
 		Object usual = row.opt("default");
-		String was = now(key, a == null ? usual : a),
-			is = now(key, b == null ? usual : b);
+		String situation = Situation.of(key);
+		// Without an exception, a situation has the general value.
+		String was = a == null && situation != null ? Shared.Texts.SITUATIONS_AS_USUAL : now(key, a == null ? usual : a),
+			is = b == null && situation != null ? Shared.Texts.SITUATIONS_AS_USUAL : now(key, b == null ? usual : b);
 		if (was.equals(is)) return null;
 		String label = row.optString("label");
 		// Its page says it of the keys of the pad, whose names are those of the letters elsewhere.
 		String of = key.startsWith(Pad.ON) ? "Pavé numérique, " + Hotstrings.lower(label) : label;
-		return of + " : " + was + " → " + is;
+		return of + (situation == null ? "" : " (" + Situation.name(situation) + ")") + " : " + was + " → " + is;
 	}
 
 	/** What a setting is until the user chooses, in words, or null where that depends on something else. */

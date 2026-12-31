@@ -186,7 +186,10 @@ public class Practice extends Activity implements KeyboardView.Paged {
 				void run() {
 					prefs
 						.edit()
-						.putInt("hand" + Mode.now(prefs, keys.getMeasuredWidth() / ui.dp >= Store.WIDE).key, left() ? 2 : 1)
+						.putInt(
+							"hand" + Mode.now(prefs, Store.wide(Practice.this, keys.getMeasuredWidth() / ui.dp)).key,
+							left() ? 2 : 1
+						)
 						.apply();
 					keys.rebuild();
 					keys.requestLayout();
@@ -212,8 +215,10 @@ public class Practice extends Activity implements KeyboardView.Paged {
 
 	private boolean left() {
 		return (
-			prefs.getInt("hand" + Mode.now(prefs, keys.getMeasuredWidth() / ui.dp >= Store.WIDE).key, Shared.Defaults.HAND) ==
-			1
+			prefs.getInt(
+				"hand" + Mode.now(prefs, Store.wide(Practice.this, keys.getMeasuredWidth() / ui.dp)).key,
+				Shared.Defaults.HAND
+			) == 1
 		);
 	}
 

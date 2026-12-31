@@ -55,6 +55,8 @@ final class AppModel: ObservableObject {
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
 	@Published var mode: Mode
+	/// The situation whose exceptions the pages show and change, or nil for the general values.
+	@Published var situation: String?
 	/// The screen the app is on, which folding or turning the phone changes under it.
 	@Published private(set) var screen: Screen
 
@@ -87,7 +89,7 @@ final class AppModel: ObservableObject {
 			let size = UIScreen.main.bounds.size
 			let screen = Screen(width: size.width, height: size.height)
 			self.screen = screen
-			mode = screen.mode(isSplit: settings.flag("split"))
+			mode = screen.mode(settings)
 			if Store.hasDamagedSettings, !wasDamaged {
 				problem = Texts.Settings.damaged
 			}
@@ -122,9 +124,9 @@ final class AppModel: ObservableObject {
 	/// one; a phone that was only turned leaves the way the user picked.
 	func stand(on screen: Screen) {
 		guard screen != self.screen else { return }
-		let isOther = screen.isUnfolded != self.screen.isUnfolded
+		let isOther = screen.isUnfolded(settings) != self.screen.isUnfolded(settings)
 		self.screen = screen
-		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
+		if isOther { mode = screen.mode(settings) }
 	}
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }

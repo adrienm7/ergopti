@@ -58,7 +58,7 @@ public final class SystemBackup extends BackupAgent {
 		boolean near = (how & FLAG_DEVICE_TO_DEVICE_TRANSFER) != 0;
 		out = to;
 		left = (to.getQuota() > 0 ? to.getQuota() : near ? Long.MAX_VALUE : USUAL_LIMIT) - START;
-		boolean on = Store.prefs(this).getBoolean(ON, Shared.Defaults.SYSTEM_BACKUP);
+		boolean on = Store.file(this).getBoolean(ON, Shared.Defaults.SYSTEM_BACKUP);
 		boolean safe = near || (how & FLAG_CLIENT_SIDE_ENCRYPTION_ENABLED) != 0;
 		File settings = staged(this);
 		try {
@@ -116,7 +116,7 @@ public final class SystemBackup extends BackupAgent {
 		JSONObject o = new JSONObject(),
 			kept = new JSONObject();
 		if (on) {
-			for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet())
+			for (Map.Entry<String, ?> e : Store.file(c).getAll().entrySet())
 				if (follows(e.getKey(), e.getValue(), safe)) kept.put(e.getKey(), e.getValue());
 			for (String n : NUMBERS) o.put(n, new JSONObject(c.getSharedPreferences(n, MODE_PRIVATE).getAll()));
 		} else kept.put(ON, false);
@@ -151,7 +151,7 @@ public final class SystemBackup extends BackupAgent {
 	}
 
 	private static void read(Context c, JSONObject o) throws JSONException {
-		SharedPreferences.Editor e = Store.prefs(c).edit();
+		SharedPreferences.Editor e = Store.file(c).edit();
 		JSONObject kept = o.getJSONObject(SETTINGS);
 		for (Iterator<String> i = kept.keys(); i.hasNext(); ) {
 			String k = i.next();
@@ -181,7 +181,7 @@ public final class SystemBackup extends BackupAgent {
 
 	/** Forgets what names a file that did not come. */
 	private static void mend(Context c) {
-		SharedPreferences.Editor e = Store.prefs(c).edit();
+		SharedPreferences.Editor e = Store.file(c).edit();
 		if (!Fond.file(c).isFile()) e.remove("back");
 		keep(e.putInt(Memes.COUNT, Memes.all(c).size()));
 		File copies = Clips.file(c);

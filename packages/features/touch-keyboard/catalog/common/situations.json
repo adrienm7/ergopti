@@ -1,0 +1,47 @@
+{
+	"_comment": "The situations a phone keyboard may be in, and the settings that may have a value of their own there. A setting has its general value everywhere until an exception is set for one situation; only exceptions are stored, under « situation@setting », and config.toml has one table for each situation, [phone.situations.<id>]. A situation with a physical keyboard comes before that of the screen. Android compiles this into Shared.Situations, iOS into settings.json.",
+	"_limit": "The setting wideFrom holds the width of the window, in dp or in points, from which a screen is wide. steady: how much narrower a wide window must get to be narrow again, so that a window sized by hand near the limit does not make the keys come and go.",
+	"limit": { "steady": 24 },
+	"table": "phone.situations",
+	"mark": "@",
+	"situations": [
+		{ "id": "narrow_upright", "name": "Écran étroit, debout", "help": "Un téléphone tenu debout." },
+		{
+			"id": "narrow_side",
+			"name": "Écran étroit, couché",
+			"help": "Un petit téléphone couché, ou une petite fenêtre."
+		},
+		{
+			"id": "wide_upright",
+			"name": "Écran large, debout",
+			"help": "Une tablette debout, un pliant ouvert."
+		},
+		{
+			"id": "wide_side",
+			"name": "Écran large, couché",
+			"help": "Une tablette ou un grand téléphone couché."
+		},
+		{
+			"id": "physical",
+			"platforms": ["android"],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.ios_physical_keyboard",
+			"name": "Clavier branché",
+			"help": "Bluetooth, USB ou étui, quel que soit l’écran."
+		}
+	],
+	"_usual": "What a situation has instead of the general value until the user chooses there. A physical keyboard has a space bar under the thumbs: a space nobody typed is one to delete.",
+	"usual": { "physical": { "tipSpace": false } },
+	"_pages": "The pages whose settings may have an exception: what the keyboard shows and does under the fingers. The sizes have their own values for each screen already.",
+	"pages": [
+		"style",
+		"bar",
+		"typing",
+		"selection",
+		"aiming",
+		"access",
+		"suggestions",
+		"offers",
+		"feel"
+	]
+}

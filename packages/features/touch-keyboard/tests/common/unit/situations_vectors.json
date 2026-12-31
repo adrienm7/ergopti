@@ -1,0 +1,170 @@
+{
+	"_comment": "The situation of a phone keyboard and the value a setting has there, replayed in Java and in Swift.",
+	"screens": [
+		{
+			"why": "a phone upright",
+			"width": 390,
+			"height": 844,
+			"limit": 580,
+			"was_wide": false,
+			"is": "narrow_upright"
+		},
+		{
+			"why": "the same on its side is wide",
+			"width": 844,
+			"height": 390,
+			"limit": 580,
+			"was_wide": false,
+			"is": "wide_side"
+		},
+		{
+			"why": "a small phone on its side",
+			"width": 568,
+			"height": 320,
+			"limit": 580,
+			"was_wide": false,
+			"is": "narrow_side"
+		},
+		{
+			"why": "a tablet upright",
+			"width": 800,
+			"height": 1280,
+			"limit": 580,
+			"was_wide": false,
+			"is": "wide_upright"
+		},
+		{
+			"why": "at the limit",
+			"width": 580,
+			"height": 900,
+			"limit": 580,
+			"was_wide": false,
+			"is": "wide_upright"
+		},
+		{
+			"why": "just under it",
+			"width": 579,
+			"height": 900,
+			"limit": 580,
+			"was_wide": false,
+			"is": "narrow_upright"
+		},
+		{
+			"why": "just under it, from a wide window",
+			"width": 579,
+			"height": 900,
+			"limit": 580,
+			"was_wide": true,
+			"is": "wide_upright"
+		},
+		{
+			"why": "the last width that stays wide",
+			"width": 556,
+			"height": 900,
+			"limit": 580,
+			"was_wide": true,
+			"is": "wide_upright"
+		},
+		{
+			"why": "narrow for good",
+			"width": 555,
+			"height": 900,
+			"limit": 580,
+			"was_wide": true,
+			"is": "narrow_upright"
+		},
+		{
+			"why": "a limit the user moved",
+			"width": 844,
+			"height": 390,
+			"limit": 900,
+			"was_wide": false,
+			"is": "narrow_side"
+		},
+		{
+			"why": "a square window is upright",
+			"width": 700,
+			"height": 700,
+			"limit": 580,
+			"was_wide": false,
+			"is": "wide_upright"
+		}
+	],
+	"values": [
+		{ "why": "nothing chosen", "stored": {}, "in": ["wide_side"], "ask": "hold", "gives": null },
+		{
+			"why": "the general value",
+			"stored": { "hold": 400 },
+			"in": ["wide_side"],
+			"ask": "hold",
+			"gives": 400
+		},
+		{
+			"why": "an exception here",
+			"stored": { "hold": 400, "wide_side@hold": 250 },
+			"in": ["wide_side"],
+			"ask": "hold",
+			"gives": 250
+		},
+		{
+			"why": "an exception elsewhere",
+			"stored": { "hold": 400, "wide_side@hold": 250 },
+			"in": ["narrow_upright"],
+			"ask": "hold",
+			"gives": 400
+		},
+		{
+			"why": "an exception alone",
+			"stored": { "wide_side@hold": 250 },
+			"in": ["wide_side"],
+			"ask": "hold",
+			"gives": 250
+		},
+		{
+			"why": "the physical keyboard comes first",
+			"stored": { "wide_side@hold": 250, "physical@hold": 600 },
+			"in": ["physical", "wide_side"],
+			"ask": "hold",
+			"gives": 600
+		},
+		{
+			"why": "then the screen",
+			"stored": { "wide_side@hold": 250 },
+			"in": ["physical", "wide_side"],
+			"ask": "hold",
+			"gives": 250
+		},
+		{
+			"why": "no space by itself with a physical keyboard",
+			"stored": {},
+			"in": ["physical", "wide_side"],
+			"ask": "tipSpace",
+			"gives": false
+		},
+		{
+			"why": "whatever the general value",
+			"stored": { "tipSpace": true },
+			"in": ["physical", "wide_side"],
+			"ask": "tipSpace",
+			"gives": false
+		},
+		{
+			"why": "unless it is chosen there",
+			"stored": { "physical@tipSpace": true },
+			"in": ["physical", "wide_side"],
+			"ask": "tipSpace",
+			"gives": true
+		},
+		{
+			"why": "a setting without exceptions",
+			"stored": { "stats": false, "wide_side@stats": true },
+			"in": ["wide_side"],
+			"ask": "stats",
+			"gives": false
+		}
+	],
+	"files": [
+		{ "name": "wide_side@hold", "path": ["phone", "situations", "wide_side", "hold"] },
+		{ "name": "physical@tipSpace", "path": ["phone", "situations", "physical", "tip_space"] }
+	]
+}

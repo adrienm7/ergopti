@@ -273,6 +273,17 @@ public enum Texts {
 		public static let off: String = "non"
 	}
 
+	public enum Situations {
+		public static let elsewhere: String = "Autre valeur : {situations}"
+		public static let asUsual: String = "comme partout"
+		public static let other: String = "Autre valeur pour…"
+		public static let here: String = "Ce qui est changé ici ne vaut que là. Le reste suit la valeur générale."
+		public static let leave: String = "Revenir aux valeurs générales"
+		public static let add: String = "Changer un réglage ici"
+		public static let thisNarrow: String = "Cet écran a {width} points de large : il est étroit."
+		public static let thisWide: String = "Cet écran a {width} points de large : il est large."
+	}
+
 	public enum Hotstrings {
 		public static let find: String = "Chercher dans les hotstrings actives"
 		public static let findHint: String = "Par abréviation ou par texte"

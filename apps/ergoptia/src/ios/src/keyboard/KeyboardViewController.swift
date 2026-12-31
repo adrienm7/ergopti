@@ -393,7 +393,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func fit() {
 		let screen = Double(screenWidth)
 		let panel = stand.panel(in: screen)
-		let isWide = panel.width >= KeyboardModel.wide
+		let (settings, bounds) = (model.settings, UIScreen.main.bounds)
+		let limit = settings.number(Situations.from)
+		let isWide = settings.situations.isWide(panel.width, limit: limit, wasWide: wasWide)
+		// A one-handed keyboard is narrow, but its screen is not: the exceptions are those of the screen.
+		let isWideScreen = model.isWideScreen
+		if screen > 0, model.move(to: settings.situations.screen(screen, Double(bounds.height), limit: limit, wasWide: isWideScreen)) {
+			changed()
+		}
 		if screen > 0, isWide != wasWide {
 			wasWide = isWide
 			model.setWide(isWide)

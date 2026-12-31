@@ -149,7 +149,7 @@ public abstract class Options extends Bench {
 	private boolean again() throws Exception {
 		java.lang.reflect.Field f = Reglages.class.getDeclaredField("mode");
 		f.setAccessible(true);
-		if (f.get(a) == Mode.now(p, a.getResources().getConfiguration().screenWidthDp >= Store.WIDE)) return false;
+		if (f.get(a) == Mode.now(p, Store.wide(a, a.getResources().getConfiguration().screenWidthDp))) return false;
 		a = page();
 		settle(a);
 		return true;
@@ -234,9 +234,11 @@ public abstract class Options extends Bench {
 				// This line asks another question: what tells it from the others is what it asks.
 				kept.add(words(dialog().getWindow().getDecorView()));
 				dialog().dismiss();
-			} else kept.add(new HashMap<>(p.getAll()));
+			} else kept.add(Arrays.asList(new HashMap<>(p.getAll()), a.page, a.situation));
 			works(where + " / line " + i);
 		}
+		// A line may lead to the page of one situation: the next rows are again those of everywhere.
+		a.in(null);
 		// Two lines that keep the same thing are one too many; the first may be what was there.
 		Assert.assertTrue(where + ": " + tried + " lines keep " + kept.size() + " settings", kept.size() >= tried - 1);
 		d.dismiss();

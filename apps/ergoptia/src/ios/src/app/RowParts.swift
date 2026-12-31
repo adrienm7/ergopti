@@ -42,7 +42,7 @@ struct OriginButton: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		if model.settings.isChanged(row) {
+		if model.isChanged(row) {
 			Button {
 				model.restore(row)
 			} label: {
@@ -87,7 +87,7 @@ extension AppModel {
 	/// Puts one row back as it was at first.
 	func restore(_ row: SettingsCatalog.Row) {
 		let before = settings
-		settings.restore([row])
+		if let key = exception(row) { settings.restore(key) } else { settings.restore([row]) }
 		tell(Texts.Settings.originDone.with("name", row.label), before)
 	}
 

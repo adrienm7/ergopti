@@ -66,7 +66,7 @@ final class Backup {
 			layouts = new JSONObject();
 		// Only what is known to be a setting: a copied text or a password another part of the keyboard would keep here
 		// under a name of its own never leaves the phone.
-		for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet())
+		for (Map.Entry<String, ?> e : Store.file(c).getAll().entrySet())
 			if (!local(e.getKey()) && !ConfigFile.holds(e.getKey()) && Known.takes(e.getKey(), e.getValue())) texts.put(
 				e.getKey(),
 				e.getValue()
@@ -101,7 +101,7 @@ final class Backup {
 			JSONObject o = config ? new JSONObject() : Store.json(file);
 			layouts = config ? o : o.getJSONObject("layouts");
 			learned = o.optJSONObject(LEARNED);
-			for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet())
+			for (Map.Entry<String, ?> e : Store.file(c).getAll().entrySet())
 				// A settings file says what it changes; a backup says all there is.
 				if (config || local(e.getKey())) after.put(e.getKey(), e.getValue());
 			if (config) take(file);
@@ -143,7 +143,7 @@ final class Backup {
 				String k = i.next();
 				Store.write(new File(Store.imported(c), k + ".json"), layouts.getJSONObject(k).toString());
 			}
-			Worn.put(Store.prefs(c), after);
+			Worn.put(Store.file(c), after);
 			ConfigFile.write(c, config);
 		}
 	}

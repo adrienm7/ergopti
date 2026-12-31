@@ -46,6 +46,11 @@ const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/u
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
+/** Where the keyboard may be, and the value each setting has there. */
+const SITUATION_CASES = repoPaths.abs(
+	'packages',
+	'features/touch-keyboard/tests/common/unit/situations_vectors.json'
+);
 /** The .keylayout files that every reader of the repository gives one form, or refuses. */
 const FORM_CASES = repoPaths.abs('ergoptia.shared', 'tests/corpus/keylayout/edge_cases.json');
 /** The speed of the moment, which the computers replay too. */
@@ -379,16 +384,22 @@ function rowPool(pages) {
 
 /** The pages of settings, checked, and the page each button of the bar has its setting on. */
 function settled() {
-	const { menu, pages: shared, buttons } = phonePages.read(repoPaths, SYSTEM);
+	const { menu, pages: shared, buttons, situations } = phonePages.read(repoPaths, SYSTEM);
 	const pool = rowPool(shared);
 	const { nameOf } = phonePages;
 	const pages = settingsPages({ menu, pages: shared, own: OWN, pool, system: SYSTEM, nameOf });
-	return { pages, buttons };
+	// A row that each screen already has for itself needs no exception.
+	const general = pages
+		.flatMap((page) => page.sections.flatMap((section) => section.rows))
+		.filter((row) => row.default !== undefined && !row.perMode && !row.perScreen)
+		.map(({ id }) => id);
+	const rows = situations.rows.filter((id) => general.includes(id));
+	return { pages, buttons, situations: { ...situations, rows } };
 }
 
 /** Writes the settings and what the tests compare them with; gives how many there are. */
 function settings() {
-	const { pages, buttons } = settled();
+	const { pages, buttons, situations } = settled();
 	const { accents, sets } = FILES.look;
 	const { groups: themeGroups, ready: readyThemes } = FILES.themes;
 	const { actions, androidOnly, bottom } = FILES.arrangements;
@@ -397,6 +408,7 @@ function settings() {
 		JSON.stringify({
 			pages,
 			buttons,
+			situations,
 			accents,
 			sets,
 			themeGroups,
@@ -421,7 +433,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, FORM_CASES])
+	for (const file of [LEARNED_CASES, SITUATION_CASES, SPEED_CASES, CHAIN_CASES, FORM_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

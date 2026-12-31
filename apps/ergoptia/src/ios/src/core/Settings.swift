@@ -196,6 +196,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 	}
 
 	public let pages: [Page]
+	public let situations: Situations
 	/// The page each button of the bar has its setting on, by the number of the button.
 	public let buttons: [String]
 	public let accents: [Accent]
@@ -286,6 +287,12 @@ public struct Settings: Equatable, Sendable {
 	private let rows: [String: SettingsCatalog.Row]
 	/// What each setting has until the user changes it, when that is another setting and not its default.
 	private let followed: [String: String]
+	/// Where the keyboard may be, and where it is now: a general value gives way to the exception made there.
+	public let situations: Situations
+	var now: [String] = []
+	/// What a situation has instead of the general value until the user chooses there.
+	private let usualThere: [String: SettingsCatalog.Value]
+	private let excepted: Set<String>
 	/// The themes made by hand, by name.
 	let ready: [String: Palette.Ready]
 	/// The letters with their accents.
@@ -306,6 +313,16 @@ public struct Settings: Equatable, Sendable {
 			if row.asNarrow == true { for mode in Mode.allCases where mode.isWide { followed[Settings.name(row, mode)] = Settings.name(row, .narrow) } }
 			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
 		}
+		// An exception is a value of the same row, and follows the general one.
+		situations = catalog.situations
+		excepted = Set(situations.rows)
+		for setting in situations.rows {
+			for place in situations.situations {
+				let key = situations.key(place.id, setting)
+				(rows[key], followed[key]) = (rows[setting], setting)
+			}
+		}
+		usualThere = Dictionary(uniqueKeysWithValues: situations.usual.map { [situations] in (situations.key($0.situation, $0.setting), $0.value) })
 		(self.rows, self.followed) = (rows, followed)
 		ready = Dictionary(uniqueKeysWithValues: catalog.readyThemes.map { ($0.id, $0) })
 		letterAccents = catalog.letterAccents
@@ -328,7 +345,8 @@ public struct Settings: Equatable, Sendable {
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
 			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
-			if let own = saved.values[id] { return own }
+			let id = there(id)
+			if let own = saved.values[id] ?? usualThere[id] { return own }
 			guard let other = followed[id] else { return usual }
 			if let wide = row.wideDefault, !isChosen(other) { return wide }
 			return self[other]
@@ -371,8 +389,15 @@ public struct Settings: Equatable, Sendable {
 		for (id, choice) in choices.made where choice.turn == saved.turns?[id] ?? 0 { write(choice.value, to: id) }
 	}
 
-	/// Changes a setting over the keys, and notes it.
+	/// The name of the value in force where the keyboard is: that of its exception, when there is one.
+	private func there(_ id: String) -> String {
+		guard !now.isEmpty, excepted.contains(id) else { return id }
+		return now.lazy.map { [situations] in situations.key($0, id) }.first { saved.values[$0] != nil || usualThere[$0] != nil } ?? id
+	}
+
+	/// Changes a setting over the keys, and notes it: the exception made where the keyboard is, or the general value.
 	public mutating func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Choices) {
+		let id = there(id)
 		choices.made[id] = .init(value: value, turn: saved.turns?[id] ?? 0)
 		write(value, to: id)
 	}
@@ -410,6 +435,9 @@ public struct Settings: Equatable, Sendable {
 		return number
 	}
 
+	/// Whether a value is what a situation has by itself.
+	func isUsualThere(_ value: SettingsCatalog.Value, _ id: String) -> Bool { usualThere[id] == value }
+
 	/// Whether the user gave this setting a value.
 	public func isChosen(_ id: String) -> Bool { saved.values[id] != nil }
 
@@ -438,6 +466,9 @@ public struct Settings: Equatable, Sendable {
 	public func keepsBack(_ row: SettingsCatalog.Row, _ mode: Mode) -> Bool {
 		row.more == true && !flag("allSettings") && !isChosen(Settings.name(row, mode))
 	}
+
+	/// From this width a screen counts as open, in points: an iPad, or a phone on its side.
+	var wide: Double { Double(number(Situations.from)) }
 
 	public func flag(_ id: String) -> Bool {
 		guard case .flag(let flag) = self[id] else { preconditionFailure("\(id) is no switch") }

@@ -399,6 +399,14 @@ function menuTable() {
 	return { pages: listed, buttons };
 }
 
+/** Where the keyboard may be, and which settings may have a value of their own there. */
+function situations() {
+	const { lacks, ...table } = forThisSystem().situations;
+	if (lacks.length > 0)
+		throw new Error(`settings: Android has every situation, and lacks ${lacks}`);
+	return table;
+}
+
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
 	const files = [
@@ -432,6 +440,7 @@ function sharedClass() {
 			Defaults: defaultsTable(settingsPages().declared),
 			Config: configNames(settingsPages()),
 			Menu: menuTable(),
+			Situations: situations(),
 			Tuning: tuning(),
 			Texts: texts()
 		}

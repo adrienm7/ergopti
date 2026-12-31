@@ -52,7 +52,7 @@ final class Lying implements SharedPreferences {
 
 	/** Whether the screen is the inner one of a foldable, or that of a tablet: wide whichever way it is held. */
 	static boolean unfolded(Context c) {
-		return c.getResources().getConfiguration().smallestScreenWidthDp >= Store.WIDE;
+		return Store.wide(c, c.getResources().getConfiguration().smallestScreenWidthDp);
 	}
 
 	static boolean lies(Context c) {

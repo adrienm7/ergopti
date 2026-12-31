@@ -66,6 +66,9 @@ layout = [
 
 size = [
 	{ id = "stand", type = "choice", perScreen = true, byKeys = true, default = "full", values = ["full", "left", "right"], names = ["Toute la largeur", "À gauche", "À droite"], label = "À une main", help = "Une bande à côté des touches change de côté ou rend toute la largeur. Le clavier flottant est celui de l’iPad : pincer le clavier à deux doigts" },
+	{ id = "slot:thisWidth", type = "slot" },
+	{ id = "wideFrom", help = "Un téléphone debout en a environ 400, un iPad plus de 700" },
+	{ id = "slot:situations", type = "slot" },
 	{ id = "standWidth", type = "slider", perScreen = true, default = 320, wideDefault = 380, min = 264, max = 560, step = 4, label = "Largeur du clavier à une main" },
 	{ id = "height" },
 	{ id = "width" },
@@ -350,6 +353,7 @@ size = "arrow.up.and.down"
 shape = "keyboard"
 row = "rectangle.bottomthird.inset.filled"
 center = "rectangle.split.3x1"
+situations = "rectangle.on.rectangle.angled"
 pad = "number.square"
 typing = "hand.tap"
 held = "character.textbox"

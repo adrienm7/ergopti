@@ -292,16 +292,19 @@ final class SharedCasesTests: XCTestCase {
 			for (id, size) in item.chosen { settings[id] = .number(size) }
 			let screen = Screen(width: item.width, height: item.height)
 			XCTAssertEqual(screen.isLying, item.lying, item.name)
-			XCTAssertEqual(screen.isUnfolded, item.unfolded, item.name)
+			XCTAssertEqual(screen.isUnfolded(settings), item.unfolded, item.name)
 			XCTAssertEqual(Sizes(settings, .split, screen: screen).keyHeight, item.keys, item.name)
 		}
 	}
 
 	/// Opening a foldable makes the keyboard wide, and folding it makes it narrow again.
-	func testAFoldedPhoneShowsTheNarrowKeyboard() {
+	func testAFoldedPhoneShowsTheNarrowKeyboard() throws {
+		var settings = try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)))
 		let (outer, inner) = (Screen(width: 466, height: 678), Screen(width: 951, height: 669))
-		XCTAssertEqual(outer.mode(isSplit: true), .narrow)
-		XCTAssertEqual(inner.mode(isSplit: true), .split)
-		XCTAssertEqual(inner.mode(isSplit: false), .whole)
+		settings["split"] = .flag(true)
+		XCTAssertEqual(outer.mode(settings), .narrow)
+		XCTAssertEqual(inner.mode(settings), .split)
+		settings["split"] = .flag(false)
+		XCTAssertEqual(inner.mode(settings), .whole)
 	}
 }

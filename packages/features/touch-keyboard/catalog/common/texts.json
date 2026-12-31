@@ -284,6 +284,16 @@
 		"on": "oui",
 		"off": "non"
 	},
+	"situations": {
+		"elsewhere": "Autre valeur : {situations}",
+		"asUsual": "comme partout",
+		"other": "Autre valeur pour…",
+		"here": "Ce qui est changé ici ne vaut que là. Le reste suit la valeur générale.",
+		"leave": "Revenir aux valeurs générales",
+		"add": "Changer un réglage ici",
+		"thisNarrow": "Cet écran a {width} points de large : il est étroit.",
+		"thisWide": "Cet écran a {width} points de large : il est large."
+	},
 	"hotstrings": {
 		"find": "Chercher dans les hotstrings actives",
 		"findHint": "Par abréviation ou par texte",

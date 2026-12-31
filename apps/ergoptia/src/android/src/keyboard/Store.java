@@ -64,8 +64,12 @@ final class Store {
 		return l;
 	}
 
-	/** From this width in dp the screen counts as open. */
-	static final int WIDE = Shared.Tuning.KEYBOARD_WIDE;
+	/** Whether a width in dp is that of an open screen; the keyboard keeps to what it is while its window hardly changes. */
+	static boolean wide(Context c, float width) {
+		boolean was = !(c instanceof android.app.Activity) && Situation.isWide(seen(c).now());
+		return Situation.wide(width, prefs(c).getInt(Situation.FROM, Shared.Defaults.WIDE_FROM), was);
+	}
+
 	static final String[] SHAPES = Shared.Shapes.KEYBOARDS_ID;
 	static final String[] SHAPE_NAMES = Shared.Shapes.KEYBOARDS_NAME;
 	private static JSONObject boards;
@@ -104,7 +108,20 @@ final class Store {
 			app,
 			c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE)
 		);
-		return now.file;
+		// The pages show the general value of each setting; what the keyboard does asks for the one in force.
+		return c instanceof android.app.Activity ? now.file : now.seen;
+	}
+
+	/** The settings as they are stored, whatever the situation: for what reads or writes them all. */
+	static SharedPreferences file(Context c) {
+		prefs(c);
+		return settings.file;
+	}
+
+	/** The settings as the situation of the keyboard sees them. */
+	static InForce seen(Context c) {
+		prefs(c);
+		return settings.seen;
 	}
 
 	private static final class Settings {
@@ -112,10 +129,12 @@ final class Store {
 		/** The application these are the settings of; another one, in a test, has its own. */
 		final java.lang.ref.WeakReference<Context> app;
 		final SharedPreferences file;
+		final InForce seen;
 
 		Settings(Context app, SharedPreferences file) {
 			this.app = new java.lang.ref.WeakReference<Context>(app);
 			this.file = file;
+			seen = new InForce(file);
 		}
 	}
 

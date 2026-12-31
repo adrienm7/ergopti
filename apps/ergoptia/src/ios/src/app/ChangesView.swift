@@ -51,8 +51,10 @@ struct PrivacyView: View {
 
 extension AppModel {
 	/// The value in force of a row, in the words of its page.
-	func value(of row: SettingsCatalog.Row) -> String {
-		let now = settings[Settings.name(row, mode)]
+	func value(of row: SettingsCatalog.Row) -> String { words(settings[Settings.name(row, mode)], of: row) }
+
+	/// A value of a row, in the words of its page.
+	func words(_ now: SettingsCatalog.Value, of row: SettingsCatalog.Row) -> String {
 		switch now {
 		case .flag(let isOn): return isOn ? Texts.Settings.on : Texts.Settings.off
 		case .number(let number) where row.type == .slider: return "\(number)\(row.unit ?? "")"

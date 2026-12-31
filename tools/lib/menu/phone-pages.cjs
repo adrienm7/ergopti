@@ -105,6 +105,20 @@ function linked(pages) {
 	);
 }
 
+/** Why a system lacks something, when it does, and what it then calls it. */
+function lacking(system, { reasons, missing }) {
+	if (!PHONES.includes(system)) throw new Error(`no phone is called ${system}`);
+	return {
+		reasonOf(item, where) {
+			if (!item.platforms || item.platforms.includes(system)) return undefined;
+			const reason = reasons[item.reason_key];
+			if (!reason) throw new Error(`${where}: no text is called ${item.reason_key}`);
+			return reason;
+		},
+		called: (name) => missing.replace('{name}', name).replace('{system}', NAMES[system])
+	};
+}
+
 /**
  * What a system reads.
  * @param {{menu: object[], pages: object}} manifest The settings of the phones.
@@ -114,15 +128,8 @@ function linked(pages) {
  * @returns {{menu: object[], pages: object}} The same pages and rows in the same order. One the system lacks is
  *   `{type: "missing", label, reason}`, and a page it lacks has its reason; their names say so, never a color alone.
  */
-function forSystem({ menu, pages }, system, { reasons, missing }) {
-	if (!PHONES.includes(system)) throw new Error(`no phone is called ${system}`);
-	const reasonOf = (item, where) => {
-		if (!item.platforms || item.platforms.includes(system)) return undefined;
-		const reason = reasons[item.reason_key];
-		if (!reason) throw new Error(`${where}: no text is called ${item.reason_key}`);
-		return reason;
-	};
-	const called = (name) => missing.replace('{name}', name).replace('{system}', NAMES[system]);
+function forSystem({ menu, pages }, system, texts) {
+	const { reasonOf, called } = lacking(system, texts);
 	const page = (item) => {
 		const where = `settings: page ${item.id}`;
 		check(item, where, 'title');
@@ -184,7 +191,54 @@ function read(repoPaths, system) {
 		reasons: readJson('i18n.package', 'locales', 'fr.json'),
 		missing: touch('texts.json').settings.missing
 	};
-	return { ...manifest, ...forSystem(manifest, system, texts) };
+	const own = { ...manifest, ...forSystem(manifest, system, texts) };
+	return { ...own, situations: situationsOf(touch('situations.json'), own, system, texts) };
+}
+
+/** Whether a row holds one value for every screen, which an exception may then replace. */
+const isGeneral = (row) => 'default' in row && !row.perMode;
+
+/**
+ * Where a phone may be, and which settings may have a value of their own there: a new row of a listed page may, without
+ * a line of code.
+ * @param {object} file situations.json.
+ * @param {{pages: object}} own The settings of the system.
+ * @param {string} system One of PHONES.
+ * @param {object} texts As forSystem takes them.
+ * @returns {{limit: object, table: string, mark: string, situations: object[], lacks: object[], usual: object[], rows: string[], pages: string[]}}
+ */
+function situationsOf(file, { pages }, system, texts) {
+	const { limit, table, mark, usual, pages: listed } = file;
+	const { reasonOf, called } = lacking(system, texts);
+	const all = file.situations.map((item) => {
+		const where = `situations.json: ${item.id}`;
+		check(item, where, 'name');
+		const reason = reasonOf(item, where);
+		return { ...without(item), ...(reason && { reason, name: called(item.name) }) };
+	});
+	for (const page of listed)
+		if (!pages[page]) throw new Error(`situations.json: no page is called ${page}`);
+	const rows = listed
+		.flatMap((page) => pages[page])
+		.flatMap((section) => section.rows)
+		.filter(isGeneral)
+		.map(({ id }) => id);
+	const own = Object.entries(usual).flatMap(([situation, values]) => {
+		if (!all.some(({ id }) => id === situation))
+			throw new Error(`situations.json: no situation is called ${situation}`);
+		return Object.entries(values).map(([setting, value]) => {
+			if (!rows.includes(setting))
+				throw new Error(`situations.json: ${setting} has no exception of its own`);
+			// A switch alone: nothing else needed one yet, and Java keeps one type in a table.
+			if (typeof value !== 'boolean') throw new Error(`situations.json: ${setting} is no switch`);
+			return { situation, setting, value };
+		});
+	});
+	return {
+		...{ limit, table, mark, rows, usual: own, pages: listed },
+		situations: all.filter(({ reason }) => !reason),
+		lacks: all.filter(({ reason }) => reason)
+	};
 }
 
 /** What the reasons of a row that nobody wrote yet begin with; the others are of the system. */
@@ -228,4 +282,12 @@ const pending = (manifest) =>
 			.map(([name]) => `${system}: ${name}`)
 	).sort();
 
-module.exports = Object.freeze({ PHONES, forSystem, lacks, nameOf, pending, read });
+module.exports = Object.freeze({
+	PHONES,
+	forSystem,
+	lacks,
+	nameOf,
+	pending,
+	read,
+	situationsOf
+});

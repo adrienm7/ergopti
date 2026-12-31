@@ -24,7 +24,8 @@ final class SharedPages {
 
 	private static JSONObject pages;
 	private final Ui ui;
-	private final SharedPreferences prefs;
+	/** The general settings, or those of the situation whose page is drawn. */
+	SharedPreferences prefs;
 	/** Draws the page again, for what a setting shows or hides. */
 	private final Act again;
 	private final Slots slots;
@@ -171,8 +172,27 @@ final class SharedPages {
 		ui.choice(name, help, key, ids, names, r.getString("default"), then);
 	}
 
+	/** The rows of a page whose settings may have an exception in a situation. */
+	static List<JSONObject> general(String page) {
+		try {
+			List<JSONObject> r = new ArrayList<JSONObject>();
+			JSONArray sections = pages.getJSONArray(page);
+			for (int i = 0; i < sections.length(); i++) {
+				JSONArray rows = sections.getJSONObject(i).getJSONArray("rows");
+				for (int k = 0; k < rows.length(); k++) if (Situation.takes(rows.getJSONObject(k).optString("id"))) r.add(
+					rows.getJSONObject(k)
+				);
+			}
+			return r;
+		} catch (JSONException e) {
+			throw new IllegalStateException("settings " + page, e);
+		}
+	}
+
 	/** The row of a stored setting, whatever its mode, or null for one that only code knows. */
 	static JSONObject row(String key) {
+		// An exception is one of the values of its setting.
+		if (Situation.of(key) != null) return row(Situation.setting(key));
 		String plain = key;
 		for (Mode m : Mode.values()) if (key.endsWith(m.key)) plain = key.substring(0, key.length() - m.key.length());
 		try {
@@ -203,7 +223,7 @@ final class SharedPages {
 		if (when == null) return true;
 		if (!holds(when.optJSONObject("and"))) return false;
 		String key = when.getString("id");
-		Object value = prefs.getAll().get(key);
+		Object value = prefs instanceof InForce ? ((InForce) prefs).value(key) : prefs.getAll().get(key);
 		if (value == null) value = when.has("default") ? when.get("default") : usual(key);
 		return when.has("in") ? holds(when.getJSONArray("in"), value) : !holds(when.getJSONArray("notIn"), value);
 	}

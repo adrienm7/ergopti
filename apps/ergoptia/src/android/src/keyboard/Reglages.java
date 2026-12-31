@@ -78,6 +78,7 @@ public final class Reglages
 		ACCESS = page("access", Icons.PERSON),
 		OFFERS = page("offers", Icons.ROWS),
 		FEEL = page("feel", Icons.SPEAK),
+		SITUATIONS = page("situations", Icons.GRID),
 		CHANGES = page("changes", Icons.UNDO),
 		COLORS = page("colors", Icons.HANDLE),
 		SECRETS = page("secrets", Icons.PASSWORDS),
@@ -118,7 +119,7 @@ public final class Reglages
 	private Dialogues ask;
 	private SharedPages settings;
 	private SharedPreferences prefs;
-	private int page;
+	int page;
 	private boolean wide, seen;
 	/** The mode whose settings are on screen. */
 	private Mode mode;
@@ -167,9 +168,11 @@ public final class Reglages
 		};
 		ask = new Dialogues(ui);
 		settings = new SharedPages(this, ui, again, this);
-		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
+		wide = Store.wide(this, getResources().getDisplayMetrics().widthPixels / ui.dp);
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
 		if (wide && page == MENU) page = LAYOUTS;
+		// Turning the phone makes the screen anew: what is changed then still belongs to the same situation.
+		if (b != null) in(b.getString("situation"));
 		mode = b == null ? Mode.now(prefs, wide) : Mode.valueOf(b.getString("mode"));
 		int all = getResources().getDisplayMetrics().widthPixels,
 			left = wide ? ui.px(MENU_DP) : all,
@@ -367,6 +370,7 @@ public final class Reglages
 		super.onSaveInstanceState(b);
 		b.putInt("page", page);
 		b.putString("mode", mode.name());
+		b.putString("situation", situation);
 	}
 
 	/** Before Android 13; later versions ask `Back` instead. */
@@ -461,6 +465,7 @@ public final class Reglages
 	void show(int i) {
 		final boolean same = i == page && body.getChildCount() > 0;
 		final int at = scroll.getScrollY();
+		if (!Situation.onPage(IDS[Math.max(0, i)]) || i == MENU) in(null);
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
 		if (i != WORKFLOWS) suite = null;
@@ -489,11 +494,13 @@ public final class Reglages
 		settings.left = 0;
 		ui.keys.clear();
 		ui.lines = aim;
+		if (situation != null) where();
 		content(i);
 		ui.lines = null;
 		final View target = aim == null ? null : aim.found;
 		aim = null;
 		if (settings.left > 0) more(i, settings.left);
+		if (situation == null && Situation.onPage(IDS[i])) other();
 		ownPage();
 		scroll.post(
 			new Runnable() {
@@ -508,7 +515,7 @@ public final class Reglages
 	/** Puts the settings of this page back, once what that changes was shown; only where something is changed. */
 	private void ownPage() {
 		final List<String> changed = new ArrayList<String>();
-		for (String key : ui.keys) if (ConfigFile.changed(prefs, key)) changed.add(key);
+		for (String key : ui.keys) if (ConfigFile.changed(prefs, key)) changed.add(stored(key));
 		if (changed.isEmpty()) return;
 		ui.begin(body);
 		ui.card(Shared.Texts.SETTINGS_ORIGIN_CARD);
@@ -525,9 +532,10 @@ public final class Reglages
 	}
 
 	/** Puts one setting back to its own value, and offers to take that back. */
-	private void origin(String name, final String key) {
+	private void origin(String name, final String setting) {
+		final String key = stored(setting);
 		final Object was = prefs.getAll().get(key);
-		prefs.edit().remove(key).apply();
+		prefs.edit().remove(setting).apply();
 		show(page);
 		undo.offer(
 			Shared.Texts.SETTINGS_ORIGIN_DONE.replace("{name}", name),
@@ -540,6 +548,121 @@ public final class Reglages
 				}
 			}
 		);
+	}
+
+	/** The situation whose exceptions the page shows, or null for the general values. */
+	String situation;
+
+	/** Shows the pages with the values of one situation, or the general ones. */
+	void in(String situation) {
+		this.situation = situation;
+		prefs = situation == null ? Store.prefs(this) : new InForce(Store.file(this), situation);
+		ui.prefs = settings.prefs = prefs;
+	}
+
+	/** The name under which the value a page changes is stored. */
+	private String stored(String setting) {
+		return situation == null ? setting : ((InForce) prefs).key(setting);
+	}
+
+	/** Says that the page is that of one situation, and gives the way back. */
+	private void where() {
+		ui.card(Situation.name(situation), Shared.Texts.SITUATIONS_HERE);
+		ui.button(
+			Shared.Texts.SITUATIONS_LEAVE,
+			false,
+			new Act() {
+				void run() {
+					in(null);
+					show(page);
+				}
+			}
+		);
+	}
+
+	/** The way to the same page for one situation. */
+	private void other() {
+		ui.begin(body);
+		ui.button(
+			Shared.Texts.SITUATIONS_OTHER,
+			false,
+			new Act() {
+				void run() {
+					ui.pick(
+						Shared.Texts.SITUATIONS_OTHER,
+						Shared.Situations.SITUATIONS_NAME,
+						-1,
+						new DialogInterface.OnClickListener() {
+							public void onClick(DialogInterface d, int at) {
+								d.dismiss();
+								in(Shared.Situations.SITUATIONS_ID[at]);
+								show(page);
+							}
+						}
+					);
+				}
+			}
+		);
+	}
+
+	/** This screen drawn beside the limit, and said in words. */
+	private void thisWidth() {
+		TextView words = ui.text("", 16, ui.ink, false);
+		ui.put(new WidthPicture(ui, words));
+		ui.put(words);
+	}
+
+	/** Every exception, by situation: a press opens its page there, the arrow gives the general value back. */
+	private void situations() {
+		for (int i = 0; i < Shared.Situations.SITUATIONS_ID.length; i++) {
+			final String s = Shared.Situations.SITUATIONS_ID[i];
+			String name = Situation.name(s),
+				help = Shared.Situations.SITUATIONS_HELP[i];
+			boolean any = false;
+			for (final String page : Shared.Situations.PAGES)
+				for (final org.json.JSONObject row : SharedPages.general(page)) {
+					String key = Situation.key(s, row.optString("id"));
+					if (!ConfigFile.changed(prefs, key)) continue;
+					if (!any) ui.heading(name, help);
+					any = true;
+					ui.changed(
+						row.optString("label"),
+						Changes.now(key, prefs.getAll().get(key)),
+						key,
+						new Act() {
+							void run() {
+								in(s);
+								open(page, row.optString("label"));
+							}
+						}
+					);
+				}
+			// A situation without exception is one line, which leads to the first of them.
+			if (any) ui.link(Shared.Texts.SITUATIONS_ADD, "", "", adds(s));
+			else ui.link(name, help, Shared.Texts.SITUATIONS_AS_USUAL, adds(s));
+		}
+	}
+
+	/** Asks for the page whose settings a situation changes, and opens it there. */
+	private Act adds(final String situation) {
+		return new Act() {
+			void run() {
+				final String[] names = new String[Shared.Situations.PAGES.length];
+				for (int i = 0; i < names.length; i++) names[i] = PAGES[of(Shared.Situations.PAGES[i])];
+				ui.pick(
+					Shared.Texts.SITUATIONS_ADD,
+					names,
+					-1,
+					new DialogInterface.OnClickListener() {
+						public void onClick(DialogInterface d, int at) {
+							d.dismiss();
+							in(situation);
+							show(of(Shared.Situations.PAGES[at]));
+						}
+					}
+				);
+			}
+		};
 	}
 
 	/** Opens the lines most people never change. */
@@ -1970,6 +2093,8 @@ public final class Reglages
 		else if (slot.equals("resetUnfolded")) apart("Comme les autres écrans", Lying.OPEN_END);
 		else if (slot.equals("resetFlat")) apart("Comme écran debout", Lying.END);
 		else if (slot.equals("resetSize")) resetSize();
+		else if (slot.equals("situations")) situations();
+		else if (slot.equals("thisWidth")) thisWidth();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
 		else if (slot.equals("readyThemes")) new ThemePages(ui, dressed).ready();

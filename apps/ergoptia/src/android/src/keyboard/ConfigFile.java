@@ -43,6 +43,7 @@ final class ConfigFile {
 
 	/** Whether a setting is in the file: not what stays on this phone, nor what has a file of its own on a computer. */
 	static boolean holds(String name) {
+		if (Situation.of(name) != null) return Situation.takes(Situation.setting(name));
 		if (Backup.local(name) || Arrays.asList(Shared.Config.APART).contains(name)) return false;
 		for (String b : Shared.Config.APART_BEGINS) if (name.startsWith(b)) return false;
 		return true;
@@ -50,6 +51,13 @@ final class ConfigFile {
 
 	/** Where a setting stands in the file. */
 	static List<String> path(String name) {
+		String situation = Situation.of(name);
+		if (situation != null) {
+			List<String> l = new ArrayList<String>(Toml.path(Shared.Situations.TABLE));
+			l.add(situation);
+			l.add(snake(Situation.setting(name)));
+			return l;
+		}
 		for (int i = 0; i < Shared.Config.DESKTOP_ID.length; i++) if (
 			Shared.Config.DESKTOP_ID[i].equals(name)
 		) return Toml.path(Shared.Config.DESKTOP_PATH[i]);
@@ -84,6 +92,11 @@ final class ConfigFile {
 			Toml.path(Shared.Config.DESKTOP_PATH[i]).equals(path)
 		) return Shared.Config.DESKTOP_ID[i];
 		if (table.equals(Arrays.asList(Shared.Config.TABLE))) return own.get(last);
+		for (String s : Shared.Situations.SITUATIONS_ID) {
+			List<String> t = new ArrayList<String>(Toml.path(Shared.Situations.TABLE));
+			t.add(s);
+			if (table.equals(t)) return own.get(last) == null ? null : Situation.key(s, own.get(last));
+		}
 		for (int i = 0; i < Shared.Config.GROUPS_BEGINS.length; i++) {
 			List<String> t = Toml.path(Shared.Config.GROUPS_TABLE[i]);
 			String begins = Shared.Config.GROUPS_BEGINS[i];
@@ -122,6 +135,8 @@ final class ConfigFile {
 
 	/** The value a setting has until the user chooses, or null where that depends on something else. */
 	static Object usual(String name) {
+		// An exception says something whatever its value, unless the situation has it by itself.
+		if (Situation.of(name) != null) return Situation.usual(Situation.of(name), Situation.setting(name));
 		if (PerApp.isKey(name)) return PerApp.SAME;
 		if (name.startsWith(Predictor.FIXES) || name.startsWith("gif_")) return true;
 		if (name.startsWith(Strikes.KEY) || Shortcuts.isKey(name)) return Gestes.NONE;
@@ -230,7 +245,7 @@ final class ConfigFile {
 	/** Reads the file if it is not the one the settings came from, and follows what changes from now on. */
 	static void open(Context c) {
 		final Context app = c.getApplicationContext();
-		final SharedPreferences p = Store.prefs(app);
+		final SharedPreferences p = Store.file(app);
 		File f = file(app);
 		if (f.isFile() && !stamp(f).equals(mark(app).getString(READ, ""))) try {
 			read(app, p, f);
@@ -290,6 +305,10 @@ final class ConfigFile {
 
 	/** Whether the user changed a setting: it holds something else than what it has by itself. */
 	static boolean changed(SharedPreferences p, String name) {
+		if (p instanceof InForce && ((InForce) p).isPage()) {
+			String key = ((InForce) p).key(name);
+			return p.getAll().containsKey(key) && !p.getAll().get(key).equals(usual(key));
+		}
 		if (!p.contains(name)) return false;
 		return !p.getAll().get(name).equals(usual(name));
 	}
@@ -297,7 +316,7 @@ final class ConfigFile {
 	/** The file as it is now, what was just changed included. */
 	static String text(Context c) throws IOException {
 		File f = file(c);
-		return written(f.isFile() ? Store.text(f) : "", Store.prefs(c).getAll());
+		return written(f.isFile() ? Store.text(f) : "", Store.file(c).getAll());
 	}
 
 	static void write(Context c) {
@@ -310,7 +329,7 @@ final class ConfigFile {
 	 * @param from The file to write them in, or null for the one of this phone.
 	 */
 	static synchronized void write(Context c, String from) {
-		final SharedPreferences p = Store.prefs(c);
+		final SharedPreferences p = Store.file(c);
 		File f = file(c);
 		try {
 			final Map<String, ?> now = p.getAll();

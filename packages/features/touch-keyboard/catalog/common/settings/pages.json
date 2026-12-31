@@ -106,6 +106,12 @@
 					"title": "Pavé numérique",
 					"help": "Pour les codes, les montants, les numéros et les dates",
 					"words": "code, téléphone, montant"
+				},
+				{
+					"id": "situations",
+					"title": "Selon l’écran",
+					"help": "D’autres valeurs couché, sur une tablette, avec un clavier branché",
+					"words": "paysage, portrait, tablette, pliable, orientation, clavier externe, exception"
 				}
 			]
 		},
@@ -279,7 +285,6 @@
 					{
 						"type": "switch",
 						"id": "momentary",
-						"more": true,
 						"more": true,
 						"label": "Couche tant que la touche est maintenue",
 						"help": "Relâcher Majuscule ou AltGr en sort",
@@ -1333,6 +1338,7 @@
 					{
 						"type": "slot",
 						"slot": "forget",
+						"more": true,
 						"label": "Oublier les mots appris"
 					}
 				]
@@ -1844,6 +1850,7 @@
 					{
 						"type": "switch",
 						"id": "barMore",
+						"more": true,
 						"label": "Bouton des outils pendant la frappe",
 						"help": "La flèche à gauche des mots proposés ; après une espace elle est toujours là",
 						"default": false
@@ -3917,6 +3924,44 @@
 						"unavailable": "grey",
 						"reason_key": "platform_reason.phone_not_yet",
 						"pending": true
+					}
+				]
+			}
+		],
+		"situations": [
+			{
+				"id": "limit",
+				"title": "Écran large",
+				"words": "largeur, tablette, pliable, limite",
+				"help": "À partir de cette largeur, le clavier est celui d’un écran large.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "thisWidth",
+						"label": "Largeur de cet écran"
+					},
+					{
+						"type": "slider",
+						"id": "wideFrom",
+						"label": "Large à partir de",
+						"help": "Un téléphone debout en a environ 400, une tablette plus de 700",
+						"unit": " points",
+						"default": 580,
+						"min": 480,
+						"max": 900,
+						"step": 10
+					}
+				]
+			},
+			{
+				"id": "situations",
+				"title": "Valeurs différentes",
+				"words": "exception, paysage, portrait",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "situations",
+						"label": "Valeurs différentes selon l’écran"
 					}
 				]
 			}

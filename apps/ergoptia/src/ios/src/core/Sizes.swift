@@ -17,7 +17,7 @@ public struct Stand: Equatable, Sendable {
 
 	/// - Parameter screen: How wide the screen is.
 	public init(_ settings: Settings, screen: Double) {
-		let screen = (screen >= KeyboardModel.wide ? Mode.split : .narrow).rawValue
+		let screen = (screen >= settings.wide ? Mode.split : .narrow).rawValue
 		id = "stand" + screen
 		side = settings.choice(id)
 		width = Double(settings.number("standWidth" + screen))
@@ -61,7 +61,7 @@ public struct Sizes: Equatable, Sendable {
 
 	/// - Parameter screen: The size of the whole screen, as it is held.
 	public init(_ settings: Settings, _ mode: Mode, screen: Screen) {
-		self.init(settings, mode, isLying: screen.isLying, isUnfolded: screen.isUnfolded)
+		self.init(settings, mode, isLying: screen.isLying, isUnfolded: screen.isUnfolded(settings))
 	}
 
 	/// - Parameters:

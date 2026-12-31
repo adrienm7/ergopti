@@ -125,6 +125,7 @@ public struct Backup: Sendable {
 	/// Whether a choice says no more than what the setting has by itself. One that follows another says something even then.
 	static func isUsual(_ value: SettingsCatalog.Value, _ name: String, _ settings: Settings, _ families: [SettingsCatalog.Family]) -> Bool {
 		if name == layout { return value == .text(Settings.usualLayout) }
+		if settings.isUsualThere(value, name) { return true }
 		if name.hasPrefix(family) { return families.contains { family + $0.id == name && value == .flag($0.on) } }
 		guard let (id, screen) = rows.first(where: { name == row + $0.value || name == evenRow + $0.value }), let keys = settings.usualText(id) else { return false }
 		return value == (name == row + screen ? .text(withoutEven(keys)) : .flag(keys.hasPrefix(even)))

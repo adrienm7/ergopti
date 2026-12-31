@@ -133,6 +133,8 @@ public class Clavier
 				restyled();
 			}
 		};
+		// The first drawing already has the values of where the keyboard is.
+		Store.seen(this).move(situation(getResources().getConfiguration()));
 		read();
 		battery = new Sparing(this);
 		drawing = new Drawn(this);
@@ -229,8 +231,10 @@ public class Clavier
 	}
 
 	@Override
-	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+	public void onSharedPreferenceChanged(SharedPreferences p, String stored) {
 		if (ConfigFile.settling) return;
+		String key = stored == null ? null : Situation.setting(stored);
+		if (key == null || key.equals(Situation.FROM)) moved(getResources().getConfiguration());
 		if (
 			!"last".equals(key) &&
 			!PerApp.SEEN.equals(key) &&
@@ -709,6 +713,7 @@ public class Clavier
 		closeList();
 		selected.stop();
 		if (attached(c) != attached) plugged(c);
+		moved(c);
 		turning = true;
 		try {
 			super.onConfigurationChanged(c);
@@ -4165,6 +4170,15 @@ public class Clavier
 				c.keyboard == android.content.res.Configuration.KEYBOARD_12KEY) &&
 			c.hardKeyboardHidden != android.content.res.Configuration.HARDKEYBOARDHIDDEN_YES
 		);
+	}
+
+	private List<String> situation(android.content.res.Configuration c) {
+		return Situation.now(Store.file(this), c, attached(c), Store.seen(this).now());
+	}
+
+	/** The keyboard may be in another situation: each setting that has another value there is as good as changed. */
+	private void moved(android.content.res.Configuration c) {
+		for (String setting : Store.seen(this).move(situation(c))) onSharedPreferenceChanged(Store.prefs(this), setting);
 	}
 
 	/** A physical keyboard came or went. */

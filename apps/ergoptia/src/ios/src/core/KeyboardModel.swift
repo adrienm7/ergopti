@@ -68,8 +68,6 @@ public final class KeyboardModel {
 	/// The quickest second press on Shift that keeps it.
 	private static let lockSeconds = Tuning.Keyboard.lockSeconds
 	private static let wordJump = Tuning.Keyboard.wordJump
-	/// From this width a screen counts as open, in points: an iPad, or a phone on its side.
-	public static let wide = Double(Tuning.Keyboard.wide)
 
 	public private(set) var settings: Settings
 	public let typist: Typist
@@ -182,6 +180,19 @@ public final class KeyboardModel {
 	}
 
 	// ======= Places =======
+
+	/// Whether the last screen told was a wide one.
+	public var isWideScreen: Bool { settings.now.last.map(Situations.isWide) ?? false }
+
+	/// The keyboard is somewhere else: what the settings say there holds at once, and the word being written stays.
+	/// - Returns: Whether something changed.
+	public func move(to situation: String) -> Bool {
+		guard settings.move(to: [situation]) else { return false }
+		configure()
+		eraser = Eraser(settings)
+		place()
+		return true
+	}
 
 	/// The board of the page shown.
 	private func place() {

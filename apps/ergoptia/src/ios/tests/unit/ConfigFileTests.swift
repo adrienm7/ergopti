@@ -90,8 +90,9 @@ final class ConfigFileTests: XCTestCase {
 	/// Two settings in one place would overwrite each other.
 	func testEverySettingHasItsPlace() throws {
 		var places: [[String]: String] = [:]
-		for name in try Backup.names(usual(), Fixtures.families()) where ConfigFile.holds(name) {
-			let path = ConfigFile.path(name)
+		let settings = try usual()
+		for name in try Backup.names(settings, Fixtures.families()) where ConfigFile.holds(name) {
+			let path = ConfigFile.path(name, settings.situations)
 			XCTAssertNil(places.updateValue(name, forKey: path), name)
 			XCTAssertGreaterThan(path.count, 1, name)
 		}

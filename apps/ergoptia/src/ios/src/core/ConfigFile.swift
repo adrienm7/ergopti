@@ -30,7 +30,7 @@ public struct ConfigFile: Sendable {
 
 	private init(_ toml: Toml, _ settings: Settings, _ families: [SettingsCatalog.Family]) {
 		let names = Backup.names(settings, families).filter(ConfigFile.holds)
-		let places = Dictionary(uniqueKeysWithValues: names.map { (ConfigFile.path($0), $0) })
+		let places = Dictionary(uniqueKeysWithValues: names.map { (ConfigFile.path($0, settings.situations), $0) })
 		var (values, unknown) = ([String: SettingsCatalog.Value](), [String]())
 		for entry in toml.entries where entry.path != ConfigFile.stamp {
 			if let name = places[entry.path], let value = ConfigFile.read(entry.value, name), Backup.accepts(value, name, settings) {
@@ -50,7 +50,8 @@ public struct ConfigFile: Sendable {
 	}
 
 	/// Where a setting stands in the file.
-	static func path(_ name: String) -> [String] {
+	static func path(_ name: String, _ situations: Situations) -> [String] {
+		if let (situation, setting) = situations.parts(name) { return Toml.path(situations.table) + [situation, small(setting)] }
 		if let at = ConfigNames.Desktop.ids.firstIndex(of: name) { return Toml.path(ConfigNames.Desktop.paths[at]) }
 		if let at = ConfigNames.Groups.begins.firstIndex(where: { name.hasPrefix($0) }) {
 			return Toml.path(ConfigNames.Groups.tables[at]) + [String(name.dropFirst(ConfigNames.Groups.begins[at].count))]
@@ -99,8 +100,8 @@ public struct ConfigFile: Sendable {
 		var toml = Toml(before)
 		if before.allSatisfy(\.isWhitespace) { toml = Toml("").with(stamp, .whole(ConfigNames.File.version)) }
 		let now = try Backup.named(settings).filter { holds($0.key) && !Backup.isUsual($0.value, $0.key, settings, families) }
-		for name in ConfigFile(toml, settings, families).values.keys.sorted() where now[name] == nil { toml = toml.with(path(name), nil) }
-		for (name, value) in now.sorted(by: { $0.key < $1.key }) { toml = toml.with(path(name), written(value)) }
+		for name in ConfigFile(toml, settings, families).values.keys.sorted() where now[name] == nil { toml = toml.with(path(name, settings.situations), nil) }
+		for (name, value) in now.sorted(by: { $0.key < $1.key }) { toml = toml.with(path(name, settings.situations), written(value)) }
 		return toml.text
 	}
 }

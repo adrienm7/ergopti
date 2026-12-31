@@ -280,6 +280,9 @@ final class Known {
 		BEGINNINGS.put("gesture_", ACTION);
 		BEGINNINGS.put(Strikes.KEY, ACTION);
 		BEGINNINGS.put("on_", ACTION);
+		// An exception may be what the setting itself may be.
+		for (String setting : Shared.Situations.ROWS)
+			for (String s : Shared.Situations.SITUATIONS_ID) ALL.put(Situation.key(s, setting), ALL.get(setting));
 	}
 
 	private Known() {}
@@ -340,7 +343,7 @@ final class Known {
 	 * anything reads a setting. What an older version named and this one does not is left alone.
 	 */
 	static void mend(Context c) {
-		SharedPreferences p = Store.prefs(c);
+		SharedPreferences p = Store.file(c);
 		List<String> bad = new ArrayList<String>();
 		for (Map.Entry<String, ?> e : p.getAll().entrySet())
 			if (rule(e.getKey()) != null && !takes(e.getKey(), e.getValue())) bad.add(e.getKey());

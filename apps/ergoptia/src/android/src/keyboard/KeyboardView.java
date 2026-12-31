@@ -1188,7 +1188,7 @@ final class KeyboardView extends View {
 		if (!still) feel.ready();
 		colors(s);
 		if (layout == null || w == 0) return;
-		wide = w / dp >= Store.WIDE;
+		wide = Store.wide(getContext(), w / dp);
 		Mode mode = shown == null ? Mode.now(s, wide) : shown;
 		String e = mode.key,
 			shape = mode.shape(s);

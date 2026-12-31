@@ -155,7 +155,7 @@ final class Stage extends FrameLayout {
 
 	/** The place on a screen this wide. */
 	private Stand stand(int width) {
-		boolean open = width / dp >= Store.WIDE;
+		boolean open = Store.wide(getContext(), width / dp);
 		if (stand == null || stand.wide != open) read(open);
 		return stand;
 	}

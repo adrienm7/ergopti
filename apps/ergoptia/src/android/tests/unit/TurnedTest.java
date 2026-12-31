@@ -56,6 +56,31 @@ public class TurnedTest extends Bench {
 		f.set(k, now);
 	}
 
+	/** What a wide screen on its side has of its own holds as soon as the phone turns, and the word being written stays. */
+	@Test
+	public void theExceptionsOfTheScreenHold() throws Exception {
+		start(1170);
+		ready();
+		android.content.SharedPreferences f = Store.file(k);
+		f.edit().putInt("hold", 400).putInt("wide_side@hold", 250).commit();
+		k.f = new Counted("bonj");
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals(400, Store.prefs(k).getInt("hold", 0));
+		android.content.res.Configuration side = new android.content.res.Configuration(k.getResources().getConfiguration());
+		side.screenWidthDp = 860;
+		side.screenHeightDp = 390;
+		k.onConfigurationChanged(side);
+		ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+		Assert.assertEquals(250, Store.prefs(k).getInt("hold", 0));
+		Assert.assertEquals("bonj", k.f.e.toString());
+		// The limit moved past this screen: it is narrow at once.
+		f.edit().putInt(Situation.FROM, 900).commit();
+		side.screenWidthDp = 850;
+		k.onConfigurationChanged(side);
+		Assert.assertEquals(400, Store.prefs(k).getInt("hold", 0));
+	}
+
 	@Test
 	public void nothingIsAskedWhileTheScreenTurns() throws Exception {
 		start(1170);

@@ -168,7 +168,6 @@ public enum Tuning {
 		public static let ringed: Int = 2
 		public static let lockSeconds: Double = 0.35
 		public static let wordJump: Int = 40
-		public static let wide: Int = 580
 		public static let aimed: Double = 0.3
 		public static let bigReach: Int = 26
 		public static let heart: Double = 0.25
