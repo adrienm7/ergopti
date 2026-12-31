@@ -14,7 +14,7 @@
  * state(picture) (what the machine shows of a silent reader), toContent(page)
  * (put its cursor at the top of the page's content, the browser window in
  * front), nextHeading,
- * nextLandmark, tab, and during(action) (what it said while an action ran,
+ * nextLandmark, tab, arrow (down), and during(action) (what it said while an action ran,
  * for live regions; the action is given settle(), which waits until the
  * reader has said what the page owes it so far). Each move returns every phrase said from its start
  * until the reader is silent again (transcript.cjs).
@@ -186,6 +186,7 @@ function transcribedReader(name, reader, transcript, hooks) {
 		},
 		nextLandmark: () => move(() => reader.nextLandmark({ capture: false })),
 		tab: () => move(() => reader.press('Tab', { capture: false })),
+		arrow: () => move(() => reader.press('ArrowDown', { capture: false })),
 		async during(action) {
 			listening();
 			await transcript.quiet();

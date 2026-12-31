@@ -229,6 +229,51 @@ check(
 	sr.controlMismatch('Plus, button', { role: 'button', name: 'Plus', expanded: true }) !== null,
 	'an expanded state not said'
 );
+// A combo box, as each reader said it in CI (run 52931072987).
+const search = { role: 'combobox', name: 'Search for a layout', expanded: true, value: '' };
+const NVDA_SEARCH =
+	'banner landmark, Search for a layout, combo box, expanded, has auto complete, editable, blank';
+const ORCA_SEARCH = 'tab, banner, Search for a layout, editable combo box, opens popup';
+check(sr.controlMismatch(NVDA_SEARCH, search, 'nvda') === null, 'NVDA open combo box');
+check(
+	sr.controlMismatch(NVDA_SEARCH.replace('expanded, ', ''), search, 'nvda') === 'not said expanded',
+	'NVDA still owes « expanded »'
+);
+check(sr.controlMismatch(ORCA_SEARCH, search, 'orca') === null, 'Orca open combo box');
+check(
+	sr.controlMismatch(ORCA_SEARCH.replace(', opens popup', ''), search, 'orca') ===
+		'not said to open a list',
+	'Orca owes that a list opens'
+);
+const backend = { role: 'combobox', name: 'Backend', value: 'All backends' };
+check(
+	sr.controlMismatch('Backend, combo box, All backends, opens popup', backend, 'orca') === null,
+	'Orca native combo box'
+);
+check(
+	sr.controlMismatch('Backend, combo box, opens popup', backend, 'orca') ===
+		'not its value « All backends »',
+	'Orca owes what is chosen'
+);
+check(
+	sr.controlMismatch('Plus, button', { role: 'button', name: 'Plus', expanded: true }, 'orca') ===
+		'not said expanded',
+	'Orca says « expanded » of a button'
+);
+check(sr.chosenValue('- combobox "Q" [expanded]: v 1') === 'v 1', 'the text of a field');
+check(sr.chosenValue('- combobox "Q" [expanded]') === '', 'an empty field');
+check(
+	sr.chosenValue('- combobox "A":\n  - option "x"\n  - option "y" [selected]') === 'y',
+	'the option of a native box'
+);
+
+// The choice an arrow moves to, in the list a field drives.
+check(sr.choiceMismatch('Actions, List with 2 items, Copy', 'Copy') === null, 'the choice is said');
+check(sr.choiceMismatch('Copy, 1 of 2', 'Cut') !== null, 'another choice is said');
+check(sr.choiceMismatch('', 'Cut') !== null, 'nothing is said');
+check(sr.choiceMismatch('Cut', null) !== null, 'the field points at no choice');
+check(sr.choiceMismatch('Cut', ' ') !== null, 'a choice with no name');
+
 check(
 	sr.controlMismatch('Nom, edit, blank', { role: 'textbox', name: 'Nom' }) === null,
 	'NVDA edit field'

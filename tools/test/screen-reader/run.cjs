@@ -18,7 +18,8 @@
  *               web spot;
  *   controls  — the first TAB_STOPS Tab stops are announced with their name,
  *               a role word and their checked, expanded, pressed or disabled
- *               state (4.1.2, 2.5.3);
+ *               state (4.1.2, 2.5.3), and a field that filters a list says
+ *               the choice an arrow moves to;
  *   live      — each fixture state of a window that changes a live region
  *               (a status, an alert, the progress lines) is said without a
  *               focus move (4.1.3).
@@ -45,7 +46,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const phrases = require('./phrases.cjs');
-const { focusedControl } = require('./dry-reader.cjs');
+const { activeChoice, focusedControl } = require('./dry-reader.cjs');
 const { readerHealth } = require('./reader-health.cjs');
 const { provenReader, readerProof, silentState } = require('./reader-proof.cjs');
 const { openReader } = require('./readers.cjs');
@@ -196,8 +197,15 @@ async function walkTarget(reader, page, target) {
 		if (seen.has(key)) continue;
 		seen.add(key);
 		heard.controls.push(key + ' ← ' + said.join(' | '));
-		const mismatch = phrases.controlMismatch(said.join(', '), control);
+		const mismatch = phrases.controlMismatch(said.join(', '), control, reader.name);
 		if (mismatch) problems.controls.push(key + ': ' + mismatch);
+		// A field that filters a list keeps the focus while the arrows move through it.
+		if (!(await activeChoice(page)).drives) continue;
+		const moved = await reader.arrow();
+		spoken += moved.length;
+		heard.controls.push(key + ', arrow down ← ' + moved.join(' | '));
+		const unsaid = phrases.choiceMismatch(moved.join(', '), (await activeChoice(page)).choice);
+		if (unsaid) problems.controls.push(key + ': ' + unsaid);
 	}
 	return { spoken, problems, outline, heard };
 }

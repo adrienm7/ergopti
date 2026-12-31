@@ -233,13 +233,17 @@ function orcaLandmarkMismatch(spoken, landmark) {
 /**
  * Why the phrases said when a control took the focus do not announce it, or
  * null when they do: its name, a word for its role, and its checked, pressed,
- * expanded or disabled state when it has one.
+ * expanded or disabled state when it has one. Orca says « expanded » of a combo
+ * box only from inside it (51.1, _generate_combo_box): on the box itself it says
+ * that a list opens and what is chosen, as for the native ones of GTK, so that is
+ * what it is held to.
  * @param {string} spoken - Every phrase said after the key, joined.
  * @param {{role: string, name: string, checked?: boolean|'mixed', pressed?: boolean,
- *   expanded?: boolean, disabled?: boolean}} control
+ *   expanded?: boolean, disabled?: boolean, value?: string}} control
+ * @param {string} [reader] - The reader's name.
  * @returns {string|null}
  */
-function controlMismatch(spoken, control) {
+function controlMismatch(spoken, control, reader = '') {
 	const phrase = normalize(spoken);
 	// A focusable element with no widget role (a scrolling text, a heading the
 	// page moves the focus to) is read by its content, which its snapshot
@@ -262,11 +266,33 @@ function controlMismatch(spoken, control) {
 		return 'not said unchecked';
 	if (control.pressed === true && !/\b(pressed|selected|on)\b/.test(phrase))
 		return 'not said pressed';
-	if (control.expanded === true && !/\bexpanded\b/.test(phrase)) return 'not said expanded';
+	const orcaCombo = reader === 'orca' && control.role === 'combobox';
+	if (orcaCombo && !/\bopens (popup|listbox|menu|tree|grid|dialog)\b/.test(phrase))
+		return 'not said to open a list';
+	if (orcaCombo && control.value && !holdsName(phrase, control.value))
+		return 'not its value « ' + control.value + ' »';
+	if (control.expanded === true && !orcaCombo && !/\bexpanded\b/.test(phrase))
+		return 'not said expanded';
 	if (control.expanded === false && !/\bcollapsed\b/.test(phrase)) return 'not said collapsed';
 	if (control.disabled === true && !/\b(unavailable|dimmed|disabled|grayed|greyed)\b/.test(phrase))
 		return 'not said unavailable';
 	return null;
+}
+
+/**
+ * Why the phrases said as an arrow moved through the list a field drives do not
+ * tell which choice is active, or null when they do. The focus stays in the field,
+ * so nothing else tells a blind user where they are.
+ * @param {string} spoken - Every phrase said after the key, joined.
+ * @param {string|null} choice - The active choice's name; null when the field points at none.
+ * @returns {string|null}
+ */
+function choiceMismatch(spoken, choice) {
+	if (choice === null) return 'the arrow points at no choice';
+	if (!normalize(choice)) return 'the active choice has no accessible name';
+	return holdsName(normalize(spoken), choice)
+		? null
+		: 'active choice not said: « ' + choice.slice(0, 80) + ' »';
 }
 
 /**
@@ -407,6 +433,21 @@ function parseSnapshotLine(snapshot) {
 }
 
 /**
+ * What a combo box holds, by its Playwright aria snapshot: the text typed in it, or
+ * the option chosen in it.
+ * @param {string} snapshot - « - combobox "Name" [expanded]: text », or the options below it.
+ * @returns {string} Empty when it holds nothing.
+ */
+function chosenValue(snapshot) {
+	const [first, ...options] = String(snapshot || '').split('\n');
+	const typed = /^\s*- combobox(?: "(?:[^"\\]|\\.)*")?(?: \[[^\]]+\])*: (.+)$/.exec(first);
+	if (typed) return typed[1].replace(/^(["'])(.*)\1$/, '$2');
+	const chosen = options.find((line) => /^\s*- '?option .*\[selected\]/.test(line));
+	const name = /option "((?:[^"\\]|\\.)*)"/.exec(chosen ?? '');
+	return name ? name[1].replace(/\\(.)/g, '$1') : '';
+}
+
+/**
  * The headings and landmarks of a Playwright aria snapshot of a page, in
  * document order: « - heading "Name" [level=2] », « - navigation "Name": ».
  * @param {string} snapshot
@@ -433,6 +474,8 @@ module.exports = {
 	LANDMARK_ROLES,
 	NAME_PREFIX_CHARACTERS,
 	ROLE_WORDS,
+	choiceMismatch,
+	chosenValue,
 	controlMismatch,
 	headingMismatch,
 	headingProblems,
