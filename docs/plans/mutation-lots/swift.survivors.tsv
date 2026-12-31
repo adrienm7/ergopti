@@ -572,31 +572,31 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	140	uncovered	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	140	uncovered	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift	140	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	118	uncovered	statement	acl_free(UnsafeMutableRawPointer(acl))	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	condition	acl_valid(acl) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	condition	acl_valid(acl) == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	condition	errno == EINVAL	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	condition	errno == EINVAL	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	119	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	condition	acl_valid(acl) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	condition	acl_valid(acl) == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	condition	errno == EINVAL	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	condition	errno == EINVAL	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	306	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	122	uncovered	statement	acl_free(UnsafeMutableRawPointer(acl))	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	condition	acl_valid(acl) == 0	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	condition	acl_valid(acl) == 0	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	condition	errno == EINVAL	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	condition	errno == EINVAL	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	sign	-	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift	123	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	condition	acl_valid(acl) == 0	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	condition	acl_valid(acl) == 0	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	condition	acl_get_entry(acl, Int32(ACL_FIRST_ENTRY.rawValue), &entry) == -1	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	condition	errno == EINVAL	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	condition	errno == EINVAL	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	sign	-	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift	308	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift	80	uncovered	statement	acl_free(UnsafeMutableRawPointer(acl))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift	82	uncovered	condition	acl_valid(acl) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift	82	uncovered	condition	acl_valid(acl) == 0	false
@@ -610,10 +610,10 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift	82	uncovered	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift	82	uncovered	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift	83	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	53	uncovered	condition	SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	53	uncovered	condition	SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	53	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	61	uncovered	string	""	"mutated"
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	condition	SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	condition	SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	62	uncovered	string	""	"mutated"
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	comparison	==	!=
@@ -815,9 +815,8 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportClock.swift	8	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportClock.swift	8	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	22	uncovered	statement	_ = script.executeAndReturnError(&error)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	180	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	182	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	384	survived	statement	rootsLock.lock()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	183	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift	185	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportRequestChannel.swift	139	survived	assignment	address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	79	uncovered	statement	acl_free(UnsafeMutableRawPointer(acl))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportStageOwner.swift	79	uncovered	assignment	errno = 0	

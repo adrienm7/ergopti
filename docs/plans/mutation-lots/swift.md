@@ -451,13 +451,13 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedRuntimeCoreExitObservation.swift`           | 18     | 0        | 0             | 5          | 100.00 %    |
 | `OwnedRuntimeCoreLaunchctl.swift`                 | 130    | 4        | 22            | 28         | 91.19 %     |
 | `OwnedRuntimeCorePlistCustody.swift`              | 152    | 1        | 13            | 33         | 97.07 %     |
-| `OwnedRuntimeCoreProvisionOwner.swift`            | 165    | 0        | 13            | 18         | 97.07 %     |
-| `OwnedRuntimeCoreServiceOwner.swift`              | 160    | 0        | 12            | 33         | 97.93 %     |
+| `OwnedRuntimeCoreProvisionOwner.swift`            | 165    | 0        | 13            | 18         | 97.09 %     |
+| `OwnedRuntimeCoreServiceOwner.swift`              | 160    | 0        | 12            | 33         | 97.92 %     |
 | `OwnedRuntimeDownloadedHelper.swift`              | 33     | 0        | 0             | 9          | 100.00 %    |
 | `OwnedRuntimeFirstInstallOwner.swift`             | 39     | 0        | 0             | 3          | 100.00 %    |
 | `OwnedRuntimeIdleServiceEntry.swift`              | 1      | 0        | 0             | 0          | 100.00 %    |
 | `OwnedRuntimeInstallJournal.swift`                | 172    | 0        | 13            | 34         | 98.36 %     |
-| `OwnedRuntimeInstallMainOperation.swift`          | 18     | 0        | 4             | 4          | 98.44 %     |
+| `OwnedRuntimeInstallMainOperation.swift`          | 18     | 0        | 4             | 4          | 98.46 %     |
 | `OwnedRuntimeInstallOwner.swift`                  | 42     | 8        | 4             | 9          | 96.85 %     |
 | `OwnedRuntimeInstallWorker.swift`                 | 234    | 7        | 41            | 22         | 93.20 %     |
 | `OwnedRuntimeInstalledPeerOwner.swift`            | 84     | 0        | 0             | 18         | 100.00 %    |
@@ -468,13 +468,13 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedRuntimeVirtualHIDProvisionOwner.swift`      | 9      | 0        | 0             | 1          | 100.00 %    |
 | `OwnedVHDReportCapture.swift`                     | 15     | 0        | 0             | 4          | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportClock.swift`          | 13     | 2        | 0             | 10         | 93.33 %     |
-| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 377    | 1        | 3             | 57         | 99.65 %     |
+| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 377    | 0        | 3             | 57         | 99.74 %     |
 | `OwnedVirtualHIDDaemonReportObserver.swift`       | 364    | 0        | 0             | 83         | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportProtocol.swift`       | 0      | 0        | 0             | 0          | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 239    | 1        | 0             | 42         | 99.86 %     |
 | `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 1        | 13            | 25         | 97.06 %     |
 | `OwnedVirtualHIDDaemonReportWorker.swift`         | 45     | 7        | 0             | 4          | 95.27 %     |
-| **All**                                           | 2987   | 33       | 199           | 534        | **97.62 %** |
+| **All**                                           | 2987   | 32       | 199           | 534        | **97.63 %** |
 
 Measured again on 31 December after their repair: the two lines of `UserConsoleOwner`
 and `ReportMainOperation`. Two things that run taught:
@@ -483,11 +483,38 @@ and `ReportMainOperation`. Two things that run taught:
   killed, by tests that have nothing to do with them, and as equivalent when judged
   again alone. A kill is believed at once, so a few false ones may hide in any score
   here.
-- Two locks of `ReportMainOperation` (346, 384) are judged by threads that must meet by
+- Two locks of `ReportMainOperation` (349, 387) are judged by threads that must meet by
   luck, for the lock of a static list cannot be held from a test. The test noticed a
   missing one in 47 and 27 runs of 60. Since `90c55dab72` it counts the owners the list
   lost, and notices it in 60 and 48 runs of 60, never when the locks are there. The
-  second (384) may still come out as a survivor. It did in this run, made before that.
+  second may still come out as a survivor by bad luck.
+
+Measured a third time on 31 December, once `dev` had changed eight of the files and
+the three parts were joined: no new survivor. The measure showed that an answer of the
+meeting place could keep its lock (`failed()`), which only luck had noticed before;
+each such question has its test now (`VHIDReportMainWrongHelperTests.swift`).
+
+### What the Mac showed (run 52946359518, macOS 26)
+
+The launcher compiled there with the tests of the three parts. The classes of this part
+were not all reached: the job ended at its limit of 15 minutes, on a test that waited
+for ever. The part of the suite that holds them runs in one process on a Mac, and one
+per test here, which hid these faults of the tests; no fault of the launcher is known from it:
+
+- Each code object of Security keeps the running program open on a Mac. The fixtures
+  made their own for every test and one of them was never let go. With that imitated
+  on Linux, one process held 1,682 files, and tests that count or limit files failed or
+  hung. They share one set now (`OwnedRuntimeFixtureCode.swift`), and 239 is the most.
+- Scans of the file numbers stopped at 256 or 512. They use `possibleDescriptors()` now.
+- A test of a delay started a program at each word, which costs a busy Mac more than
+  the delay it looks for.
+- Found by reading, in a test that run did not reach: on a Mac a write to a socket
+  whose other end only stopped reading gives no error.
+
+Once, `InstalledPhysicalSourceTests` ended with 77 where 70 was expected (« an empty
+line »). The cause is not known; its message now says which step refused. The repairs
+of the tests, and those of the launcher in the `SuspendedImage*` and `VHIDReport*`
+classes, have not run on a Mac yet.
 
 ### Left to a Mac, or to nobody
 
@@ -495,15 +522,15 @@ Every line is in `swift.survivors.tsv`. None is declared equivalent.
 
 - **Access lists** (`acl_valid`, `acl_get_entry`, `acl_free`, in
   `BootstrapStageOwner` 122–123, `CoreLaunchctl` 64, `CorePlistCustody` 138–140,
-  `CoreProvisionOwner` 118–119, `CoreServiceOwner` 306, `InstallJournal` 80–83,
+  `CoreProvisionOwner` 122–123, `CoreServiceOwner` 308, `InstallJournal` 80–83,
   `InstallWorker` 262, 279–293 and 392, `ServiceLifecycleLock` 137–139,
   `ReportStageOwner` 79–81): Linux has no macOS access list, so no file here can
   carry one.
 - **Apple's signature** (`CoreLaunchctl` 48–50, `InstallOwner` 22–33,
-  `InstallMainOperation` 53, `PublisherIdentity` 62, 238 and 256,
+  `InstallMainOperation` 54, `PublisherIdentity` 62, 238 and 256,
   `BuildValidationEntry` 11, `ServiceLifecycleLock` 94–97, `InstallWorker` 44): the
   Security framework itself, or a program signed as the launcher or the installer.
-- **AppleScript** (`InstallMainOperation` 61, `ReportMainOperation` 22): the
+- **AppleScript** (`InstallMainOperation` 62, `ReportMainOperation` 22): the
   administrator prompt; a test for a Mac exists.
 - **The native configuration of the session** (`UserConsoleOwner` 19–38): needs a
   user session of macOS.
@@ -514,8 +541,8 @@ Every line is in `swift.survivors.tsv`. None is declared equivalent.
 - **Nobody can show them on demand**: the same instant read twice from the clock
   (`CoreLaunchctl` 122, 134, 150), a clock read in the very first nanosecond of a
   second (`ReportClock` 8), a start that fails yet gives a process number
-  (`CoreLaunchctl` 114), no memory left for a few words (`ReportMainOperation` 180,
-  182), and seven locks of two private objects that live inside one call
+  (`CoreLaunchctl` 114), no memory left for a few words (`ReportMainOperation` 183,
+  185), and seven locks of two private objects that live inside one call
   (`ReportWorker` 110 to 150), whose absence only a rare race would show.
 
 ## The split of the survivors
