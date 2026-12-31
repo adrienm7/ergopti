@@ -501,14 +501,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Selected := false, Matches := 0",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "`Matches` counts the same assignments, so when no row matched the refusal on `Matches != 1` comes before anything reads this value."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "|| Type(Entry.Get(\"i18n\", \"\")) != \"String\" || Entry.Get(\"i18n\", \"\") == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
