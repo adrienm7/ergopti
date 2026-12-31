@@ -64,20 +64,20 @@ TOML_LinesWithoutNul(Content, &Numbers?) {
 	; Stands for the NUL where a function would stop at it. TOML refuses it as well.
 	static STAND_IN := Chr(1)
 	Numbers := []
-	if !RegExMatch(Content, "\x00")
+	Clean := RegExReplace(Content, "\x00", STAND_IN, &Found) ; system-api: the one text function here that reads past a NUL
+	if !Found
 		return Content
-	Text := "", Position := 1, LineNumber := 1
-	while RegExMatch(Content, "[^\r\n]*\x00[^\r\n]*", &Line, Position) {
-		Before := SubStr(Content, Position, Line.Pos - Position)
-		RegExReplace(Before, "\r\n|\r|\n", , &Breaks)
-		LineNumber += Breaks
-		Kept := TOML_StripInlineComment(RegExReplace(Line[0], "\x00", STAND_IN))
+	Text := "", Position := 0, LineNumber := 1
+	loop parse Clean, "`r`n" {
+		Kept := InStr(A_LoopField, STAND_IN) ? TOML_StripInlineComment(A_LoopField) : A_LoopField
 		if InStr(Kept, STAND_IN)
 			Kept := "", Numbers.Push(LineNumber)
-		Text .= Before . Kept
-		Position := Line.Pos + Line.Len
+		Position += StrLen(A_LoopField) + 1
+		Text .= Kept . SubStr(Clean, Position, 1)
+		; A return and the line feed after it end one line.
+		LineNumber += SubStr(Clean, Position, 2) != "`r`n"
 	}
-	return Text . SubStr(Content, Position)
+	return Text
 }
 
 /**

@@ -75,8 +75,8 @@ class HotstringReadableSource {
 
 	static Split(Content) {
 		Whole := TOML_LinesWithoutNul(Content, &Cut)
-		RegExMatch(Whole, "^\x{FEFF}?", &Marked), Mark := Marked[0]
-		Plain := StrReplace(TOML_LoneReturnsAsLineFeeds(SubStr(Whole, StrLen(Mark) + 1)), "`r`n", "`n")
+		Unmarked := LTrim(Whole, Chr(0xFEFF)), Mark := SubStr(Whole, 1, StrLen(Whole) - StrLen(Unmarked))
+		Plain := StrReplace(TOML_LoneReturnsAsLineFeeds(Unmarked), "`r`n", "`n")
 		; The names the editor writes beside a section's settings are no damage.
 		Joined := this.QuotedNames(_PersonalTomlJoinNames(Plain, &Origins))
 		Parsed := this.Parse(Joined)
