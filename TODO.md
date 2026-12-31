@@ -510,7 +510,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
       allows it.
 - [ ] Read the terms of GIPHY before publication: is « Powered By GIPHY » in letters enough, or is the official mark
       needed? May each user bring a key? The page refuses to open from the cloud.
-- [ ] Reread what is said of password fields in the store texts (`apps/ergoptia/store/google-play`), on the site and
+- [ ] Reread what is said of password fields in the store texts (`apps/ergoptia/docs/store/_generated/google-play`), on the site and
       in the privacy page of the application, then check the data-safety form of Google Play against them.
 - [ ] Confirm on data.inpi.fr that the patent FR2966945 (8pen) has lapsed: Google Patents says 2023-06-06, and the
       loops around a circle rely on it.
