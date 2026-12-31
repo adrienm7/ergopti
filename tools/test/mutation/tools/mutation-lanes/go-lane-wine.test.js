@@ -11,13 +11,17 @@
  */
 
 import assert from 'node:assert/strict';
+import children from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
 import { play } from './lib/go-play.js';
 import { write } from './lib/repository.js';
 
+const require = createRequire(import.meta.url);
+const WINE = require.resolve('../../../../mutation/go-wine.cjs');
 const skip = process.platform !== 'linux' && 'Wine runs the tests of Windows on Linux only';
 const FAR = 'm/win/far_test.go#TestFar@windows';
 const VERSION = 'wine-9.0';
@@ -59,11 +63,11 @@ const windows = (work, wine = VERSION) =>
 test('without Wine they are not judged on this system', { skip }, () =>
 	windows(async ({ listed, open, ran, wined }) => {
 		assert.deepEqual(
-			listed.map(({ state, system }) => [state, system]),
+			listed.map(({ state, system, capped }) => [state, system, capped]),
 			[
-				['not judged on this system', undefined],
-				['invalid', undefined],
-				['not judged on this system', undefined]
+				['not judged on this system', undefined, true],
+				['invalid', undefined, undefined],
+				['not judged on this system', undefined, true]
 			]
 		);
 		const { tests } = await open();
@@ -192,5 +196,42 @@ test('a Wine that does not start says why, and leaves nothing', { skip }, () =>
 			else process.env.TMPDIR = before[0];
 		}
 		assert.deepEqual(fs.readdirSync(own), []);
+	})
+);
+
+test('Wine starts without its installers, within three minutes, and ends unheard', { skip }, () =>
+	windows(({ folder }) => {
+		const [spawn, asked] = [children.spawnSync, []];
+		children.spawnSync = (command, args, options) => {
+			asked.push([path.basename(command), args, options]);
+			return { status: 0, stdout: '', stderr: '' };
+		};
+		delete require.cache[WINE];
+		try {
+			const { GoWine } = require(WINE);
+			new GoWine(folder).close();
+		} finally {
+			children.spawnSync = spawn;
+			delete require.cache[WINE];
+		}
+		const [[boot, , options], [server, , silent]] = asked;
+		assert.deepEqual([boot, server], ['wineboot', 'wineserver']);
+		assert.equal(options.timeout, 180000);
+		assert.equal(options.env.WINEDLLOVERRIDES, 'mscoree=;mshtml=;winemenubuilder.exe=');
+		assert.equal(silent.stdio, 'ignore');
+	})
+);
+
+test('only a Linux host is asked for its Wine', { skip }, () =>
+	windows(() => {
+		const { wineHere } = require(WINE);
+		assert.equal(wineHere(), VERSION);
+		const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+		Object.defineProperty(process, 'platform', { ...platform, value: 'darwin' });
+		try {
+			assert.equal(wineHere(), null);
+		} finally {
+			Object.defineProperty(process, 'platform', platform);
+		}
 	})
 );

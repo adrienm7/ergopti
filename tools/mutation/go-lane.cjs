@@ -180,13 +180,13 @@ class GoLane {
 		if (wine) this.wine ??= new GoWine(this.base);
 		// One package has a binary for each system, and one test a verdict on each.
 		const place = wine ? `@${system}` : '';
-		const sources = sourcesDigest(module.absolute) + (wine ?? '');
+		const sources = digest([sourcesDigest(module.absolute), wine].join());
 		const overlay = this.overlay(`woven${place}`, module.overlay);
-		for (const { package: own, folder, uses } of module.binaries) {
-			const name = `${own}${place}`;
+		for (const { package: written, folder, uses } of module.binaries) {
+			const name = `${written}${place}`;
 			const binary = path.join(this.base, `woven-${this.packages.size}${endingOf(module)}`);
-			this.compile(module, own, overlay, binary);
-			this.packages.set(name, { module, own, folder, uses, binary });
+			this.compile(module, written, overlay, binary);
+			this.packages.set(name, { module, written, folder, uses, binary });
 			const files = declaringFiles(folder);
 			for (const test of this.listed(module, binary, folder).match(/Test\w*/g) || []) {
 				const file = path.relative(this.root, files.get(test)).split(path.sep).join('/');
@@ -314,7 +314,7 @@ class GoLane {
 		const text = source.slice(0, mutant.start) + mutant.replacement + source.slice(mutant.end);
 		const output = path.join(this.base, `built-${worker}${endingOf(module)}`);
 		const overlay = this.overlay(`own-${worker}`, { [mutant.path]: text });
-		this.compile(module, this.packages.get(name).own, overlay, output);
+		this.compile(module, this.packages.get(name).written, overlay, output);
 		return output;
 	}
 

@@ -56,6 +56,7 @@ const args = process.argv.slice(2);
 const plan = JSON.parse(fs.readFileSync(path.join(own, 'plan.json'), 'utf8'));
 const { tests } = plan;
 if (args[0] === '-test.list') {
+	if (args[1] !== '.') process.exit(2);
 	console.log(Object.keys(tests).filter((name) => tests[name].folder === process.cwd() || !tests[name].folder).join('\\n') + '\\nok');
 	process.exit();
 }
@@ -99,6 +100,10 @@ if (broken === name) {
 }
 if (name === 'wineboot') fs.mkdirSync(prefix);
 if (name !== 'wine') process.exit();
+if (process.env.ERGOPTI_MUTATION_REACHED?.startsWith('/')) {
+	console.log('no path of Windows');
+	process.exit(3);
+}
 const env = Object.fromEntries(Object.entries(process.env).map(([key, value]) => [key, value.startsWith('Z:') ? value.slice(2).replaceAll('\\\\', '/') : value]));
 process.exit(spawnSync(args[0], args.slice(1), { stdio: 'inherit', env: { ...env, FAKE_WINE: prefix } }).status);
 `;
