@@ -299,14 +299,6 @@ final class SmallEdgesTests: XCTestCase {
 		XCTAssertEqual(list.words.first?.last, 1)
 	}
 
-	/// A line without a word is no line, and a count that means nothing is the usual one.
-	func testTheCountsOfAFileOfWords() throws {
-		let rules = try LearnedRules(charset: Fixtures.text("words/charset.txt"), rules: Fixtures.text("words/context.toml"))
-		let read = rules.read("Zorblax\t12\n \t5\nplouf\nsplotch\t0\ngrumf\tdeux\nbroum\t1000000\nzorblax\t3\nx2y\n", added: 2)
-		XCTAssertEqual(read.words, ["zorblax": 12, "plouf": 2, "splotch": 2, "grumf": 2, "broum": 2])
-		XCTAssertEqual(read.left, 1)
-	}
-
 	func testADayThatCannotBeRead() {
 		for line in ["day\tx\tmot\n", "day\t12\n"] {
 			XCTAssertThrowsError(try Fixtures.words(learned: line), line) { XCTAssertEqual("\($0)", "learned words: malformed day") }

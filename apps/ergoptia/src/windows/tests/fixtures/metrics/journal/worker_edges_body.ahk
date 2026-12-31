@@ -52,7 +52,7 @@ Drop_File(Name) => DllCall("DeleteFileW", "Str", Worker_Files . Name)
 ; A question refused during the read is counted, so the read is opened first.
 Case_RangeOrder() {
 	Same("0 ", Run_Worker("typing", "range", "from", "to", "[]"))
-	Same("build, begin, range, end, write stage~, check, save", Calls())
+	Same("memory, build, begin, range, end, write stage~, check, save", Calls(), "its memory is given up before anything is read")
 	Drop_File("stage")
 }
 
@@ -60,7 +60,7 @@ Case_RangeOrder() {
 Case_Retired() {
 	Child.answers["build"] := (*) => (KLRRebuild.observer.progress_written := true, 7)
 	Same("0 ", Run_Worker("apps", "full"))
-	Same("build, begin, end, write stage~, check, save, remove rebuild.json", Calls())
+	Same("memory, build, begin, end, write stage~, check, save, remove rebuild.json", Calls())
 	Same("logs\prefetch_debug.log", Child.answers["notes"])
 	Drop_File("stage")
 	Child.answers["write"] := 0

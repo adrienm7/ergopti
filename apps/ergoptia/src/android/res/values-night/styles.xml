@@ -5,4 +5,10 @@
 		<item name="android:navigationBarColor">@color/page</item>
 		<item name="android:colorAccent">@color/accent</item>
 	</style>
+	<!-- A window over the home screen, for what a widget asks. -->
+	<style name="Over" parent="android:Theme.Material.NoActionBar">
+		<item name="android:windowBackground">@android:color/transparent</item>
+		<item name="android:windowIsTranslucent">true</item>
+		<item name="android:colorAccent">@color/accent</item>
+	</style>
 </resources>

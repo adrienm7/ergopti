@@ -42,7 +42,7 @@ public class WordsTest extends Bench {
 	public void tipKeys() throws Exception {
 		start(1170);
 		ready();
-		for (String s : KeyboardView.TIP_KEYS) {
+		for (String s : Shared.Choices.TIP_KEY_ID) {
 			Store.prefs(k).edit().putString(KeyboardView.TIP_KEY, s).commit();
 			after("ct");
 			lay();
@@ -306,6 +306,62 @@ public class WordsTest extends Bench {
 		Assert.assertFalse(Mails.field(hint));
 	}
 
+	/** What a long press on a word offers, as on iOS. */
+	@Test
+	public void aHeldWordIsLearnedOrForgotten() throws Exception {
+		start(1170);
+		ready();
+		org.json.JSONArray cases = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "held_word_vectors.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("cases");
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			String word = x.getString("word"),
+				label = x.getString("offered").equals("typed") ? "« " + word + " »" : word;
+			if (x.optBoolean("again")) learn(word);
+			Store.prefs(k).edit().putBoolean(Learned.ON, x.getBoolean("learns")).commit();
+			k.f.e.clear();
+			write(x.getString("offered").equals("typed") || x.optBoolean("again") ? word : word.substring(0, 5));
+			if (x.optBoolean("again")) k.back();
+			Tip held = null;
+			for (Tip t : v.tips) if (t.label.equals(label)) held = t;
+			Assert.assertNotNull(x + " in " + bar(), held);
+			StringBuilder expected = new StringBuilder();
+			for (int j = 0; j < x.getJSONArray("answers").length(); j++) {
+				String answer = x.getJSONArray("answers").getString(j);
+				expected.append(
+					answer.equals("keep") ? ":Garder;" : (answer.equals("learn") ? ":Apprendre « " : ":Oublier « ") + word + " »;"
+				);
+			}
+			Assert.assertEquals(x.toString(), expected.length() > 0, held.held != null);
+			if (held.held == null) continue;
+			held.held.run();
+			Assert.assertEquals(x.toString(), expected.toString(), bar());
+			v.tips.get(v.tips.size() - 1).run();
+			Assert.assertTrue(x + " in " + bar(), bar().contains(label));
+		}
+		k.f.e.clear();
+		write("bonjuor ");
+		eq("bonjuor ");
+		Assert.assertTrue(new Learned(k).owns("bonjuor"));
+	}
+
+	/** Learns a word from the bar. */
+	private void learn(String word) throws Exception {
+		Store.prefs(k).edit().putBoolean(Learned.ON, true).commit();
+		k.f.e.clear();
+		write(word);
+		for (Tip t : v.tips) if (t.label.equals("« " + word + " »")) t.held.run();
+		Assert.assertEquals("Apprendre « " + word + " »", v.tips.get(0).label);
+		v.tips.get(0).run();
+		Assert.assertFalse("no correction any more: " + bar(), bar().contains("« "));
+	}
+
 	/** A long press on a suggestion asks, then sends the word away for good; the settings give it back. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -540,6 +596,20 @@ public class WordsTest extends Bench {
 		Assert.assertFalse("Space leaves a whole word alone", first() != null && first().bySpace());
 		write(" ");
 		eq("Zorblax vert ");
+		// With the text left alone, Space writes a space and says so; « ★ » is asked for, and still works.
+		k.act(KeyboardView.QUIET);
+		k.f.e.clear();
+		write("zorb");
+		Assert.assertFalse(bar(), first() != null && first().bySpace());
+		write(" ");
+		eq("zorb ");
+		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
+		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		write("zorb★");
+		// No space is added then.
+		eq("Zorblax");
+		k.act(KeyboardView.QUIET);
 		// Codes, passwords and fields without learning teach nothing.
 		k.f.e.clear();
 		write("abc123 abc123 abc123 ");
@@ -807,5 +877,41 @@ public class WordsTest extends Bench {
 		Assert.assertNull(says(fr, "482 913"));
 		Store.prefs(k).edit().putBoolean(Autofills.ON, false).commit();
 		Assert.assertNull(k.onCreateInlineSuggestionsRequest(new android.os.Bundle()));
+	}
+
+	/** A long press learns one word that nobody has yet, once the words of the user are read. */
+	@Test
+	public void whatALongPressMayLearn() throws Exception {
+		start(1170);
+		ready();
+		Assert.assertTrue(learnable("zorblax"));
+		Assert.assertFalse("two words", learnable("zorblax plouf"));
+		Names n = new Names();
+		n.add("Zorblax");
+		((Names.Reader) f(k, "named")).ended(null, n);
+		Assert.assertFalse("a contact", learnable("Zorblax"));
+		Object read = f(k, "learnedWords");
+		// Only the drawing does not wait for them: a key does.
+		org.robolectric.util.ReflectionHelpers.setField(k, "showing", true);
+		org.robolectric.util.ReflectionHelpers.setField(
+			k,
+			"learnedWords",
+			new java.util.concurrent.FutureTask<Learned>(() -> null)
+		);
+		try {
+			Assert.assertFalse("not read yet", learnable("plouf"));
+		} finally {
+			// The keyboard waits for them when it goes.
+			org.robolectric.util.ReflectionHelpers.setField(k, "learnedWords", read);
+			org.robolectric.util.ReflectionHelpers.setField(k, "showing", false);
+		}
+	}
+
+	private boolean learnable(String word) {
+		return org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			k,
+			"learnable",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, word)
+		);
 	}
 }

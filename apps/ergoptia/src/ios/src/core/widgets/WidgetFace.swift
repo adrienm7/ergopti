@@ -235,13 +235,11 @@ struct WidgetFace {
 			told + [.text(wrong, .small, .dim)], [.bars(bars, labels: lately(accuracy.first), now: accuracy.today)])])
 	}
 
-	private static let helpers = ["text.hotstrings", "text.completion", "text.corrections"]
-
 	private mutating func saved(_ saved: Answer.Saved) -> Shown {
 		let time = say("text.time_saved", ["count": n(saved.minutes)])
 		said("\(n(saved.saved)) \(unit("keys"))", time, period(choice.period))
 		if size.isOnLockScreen { return alone(n(saved.saved), unit("keys"), time) }
-		let parts = zip(WidgetFace.helpers, saved.shares).map { WidgetPage.Part(name: say($0), value: say.percent($1), share: $1) }
+		let parts = zip(catalog.savedTexts, saved.shares).map { WidgetPage.Part(name: say($0), value: say.percent($1), share: $1) }
 		spoken += parts.filter { $0.share > 0 }.map { "\($0.name) \($0.value)" }
 		var blocks: [Block] = [
 			.figure(value: n(saved.saved), unit: unit("keys"), nil), .text(time, .line, .dim), .parts(parts, isNamed: isWide)

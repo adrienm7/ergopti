@@ -317,7 +317,7 @@ end
 
 --- Queues a terminator to be replayed once the replacement has landed.
 ---
---- @param spec table { kind = "key"|"text", key?: string, chars: string,
+--- @param spec table { kind = "key"|"text", key?: string, mods?: string[] held with that key, chars: string,
 ---   transaction: table, min_delay?: number, dispatch_budget?: number }
 --- @return table|nil Prepared replay owner, or nil on refusal.
 function M.prepare(spec)
@@ -355,6 +355,7 @@ function M.prepare(spec)
 		_marker     = PREPARED_MARKER,
 		kind       = spec.kind,
 		key        = spec.key,
+		mods       = spec.mods,
 		chars      = spec.chars,
 		transaction = spec.transaction,
 		transaction_complete = false,
@@ -434,7 +435,7 @@ function M.prepare(spec)
 		pending.transaction,
 		function()
 			if pending.kind == "key" then
-				return TextSender.pressKey(pending.key, nil, REPLAY_KEY_DELAY)
+				return TextSender.pressKey(pending.key, pending.mods, REPLAY_KEY_DELAY)
 			end
 			return TextSender.send(pending.chars, { mode = "direct" })
 		end,

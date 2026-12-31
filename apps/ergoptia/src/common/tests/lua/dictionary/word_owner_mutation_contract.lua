@@ -5,28 +5,25 @@
 --- DESCRIPTION:
 --- What macOS and Linux hold of the word engine (dictionary/engine/word_owner.lua),
 --- over a recorded engine, disk and loop: which languages load and in which
---- order, what a newer choice drops, and when what typing taught is written.
+--- order, what a newer choice drops, and what the engine is told of the typing.
 --- ==============================================================================
 
 local Recorder = require("tests.lua.dictionary.recorder")
 
 local OWNER = "dictionary.engine.word_owner"
-local LEARNED = "/private/learned.txt"
-local INITIALIZED = "success dictionary.words Words in context initialized (2 learned word(s))."
+local INITIALIZED = "success dictionary.words Words in context initialized."
 
 --- The engine double: every call recorded, a load made of world.slices pauses.
 local function service_double(world)
 	local service = {}
-	for _, name in ipairs({ "remove_language", "set_languages", "set_keys", "learn", "keep", "correct", "suggest" }) do
+	for _, name in ipairs({ "remove_language", "set_languages", "set_keys", "learn", "keep", "correct",
+		"suggest", "offer", "next_words", "erased", "forget" }) do
 		service[name] = function(_, ...)
 			world.calls[#world.calls + 1] = { name, ... }
 			return world[name]
 		end
 	end
-	function service.learned() return { "a", "b" } end
 	function service.engine_now() return world.engine end
-	function service.save() return "learned words" end
-	function service.remember(_, saved) world.remembered = saved end
 	function service.add_packed(_, code, text, step)
 		world.calls[#world.calls + 1] = { "add_packed", code, text }
 		for _ = 1, world.slices do step() end
@@ -38,28 +35,38 @@ end
 --- A private copy of the owner and the world it acts on, not initialized.
 local function new_owner()
 	local logger, lines = Recorder.logger()
-	local world = { lines = lines, calls = {}, deferred = {}, stored = {}, synced = {}, written = {}, write_answer = true,
+	local world = { lines = lines, calls = {}, deferred = {}, stored = {}, synced = {}, stopped = 0,
 		slices = 0, clock = 1000, layout = "azerty", files = {
 			["/shared/word_keyboards.json"] = "keyboards", ["/shared/charset.txt"] = "charset", ["/shared/context.toml"] = "rules",
-			[LEARNED] = "saved" } }
+			["/shared/coarse_words.json"] = "coarse", ["/shared/word_downloads.json"] = "downloads" } }
+	local decoded = {
+		keyboards = { layouts = { azerty = "azerty rows", qwerty = "qwerty rows" }, board = { { "KeyA" }, { "Space" } } },
+		coarse = { languages = {} }, downloads = { languages = { { code = "fr" }, { code = "en" } } },
+	}
 	local owner = Recorder.with_modules({
 		[OWNER] = false, ["core.logger.engine.shim"] = logger,
 		["dictionary.engine.words.service"] = { new = function(given) world.given = given; return service_double(world) end },
-		["dictionary.engine.words.data.keys"] = { of_rows = function(rows) return { keys_of = rows } end },
+		["dictionary.engine.words.data.keys"] = {
+			of_rows = function(rows) return { keys_of = rows } end, of_board = function(_, typed) return { typed = typed } end },
 	}, function() return require(OWNER) end)
 	world.ports = {
-		shared_dir = "/shared", learned_path = LEARNED,
+		shared_dir = "/shared",
 		read = function(path) return world.files[assert(path, "a path to read")] end,
-		write = function(path, text) world.written[#world.written + 1] = { path, text }; return world.write_answer end,
-		put_aside = function(path) return path .. ".aside" end,
-		decode_json = function(text) return { layouts = { azerty = text .. " azerty", qwerty = text .. " qwerty" } } end,
+		decode_json = function(text) return decoded[text] end,
 		defer = function(fn) world.deferred[#world.deferred + 1] = fn end,
 		now_ms = function() world.clock = world.clock + 7; return world.clock end,
 		keyboard = function() return world.layout end,
+		key_text = function(code) return code == "KeyA" and world.system_letter or nil end,
+		changed = function() end,
+		locales = function() return {} end,
 		files = function(arrived)
 			world.arrived = arrived
 			return {
 				stored = function(_, code) return world.stored[code] end,
+				expects = function(_, code) return world.stored[code] ~= nil end,
+				failed = function() return false end,
+				follow_failures = function() end,
+				stop = function() world.stopped = world.stopped + 1 end,
 				sync = function(_, codes) world.synced[#world.synced + 1] = codes end,
 			}
 		end,
@@ -106,7 +113,7 @@ end
 local function register_initialization(helpers)
 	local eq = helpers.assert_eq
 	helpers.it("needs each of its ports, and is started once", function()
-		for _, name in ipairs({ "read", "write", "put_aside", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
+		for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed", "locales" }) do
 			local owner, world = new_owner()
 			world.ports[name] = nil
 			eq(Recorder.refusal_at_caller(function() owner.init(world.ports) end), "the words owner needs the " .. name .. " port")
@@ -118,7 +125,7 @@ local function register_initialization(helpers)
 	end)
 
 	helpers.it("names the data it does not find, and can be started again", function()
-		for _, name in ipairs({ "word_keyboards.json", "charset.txt", "context.toml" }) do
+		for _, name in ipairs({ "word_keyboards.json", "coarse_words.json", "word_downloads.json", "charset.txt", "context.toml" }) do
 			local owner, world = new_owner()
 			local text = world.files["/shared/" .. name]
 			world.files["/shared/" .. name] = nil
@@ -129,22 +136,20 @@ local function register_initialization(helpers)
 		end
 	end)
 
-	helpers.it("gives the engine its data, the keys of the layout and what typing taught", function()
-		local owner, world = new_owner()
-		owner.init(world.ports)
-		eq(world.given, { charset = "charset", rules = "rules", keys = { keys_of = "keyboards azerty" } })
-		eq(world.remembered, "saved")
-		eq(world.lines, { "start dictionary.words Words in context initializing…", INITIALIZED })
-		owner, world = new_owner()
-		world.layout, world.ports.learned_path = "unheard of", nil
-		owner.init(world.ports)
-		eq(world.given, { charset = "charset", rules = "rules", keys = { keys_of = {} } })
-		eq(world.remembered, nil)
-		owner, world = new_owner()
-		world.layout, world.files[LEARNED] = nil, nil
-		owner.init(world.ports)
-		eq(world.given.keys, { keys_of = {} })
-		eq(world.remembered, nil)
+	helpers.it("gives the engine its data and the keys in use: those of the layout typed, else those of the system", function()
+		local function given(change)
+			local owner, world = new_owner()
+			world.system_letter = "q"
+			change(world)
+			owner.init(world.ports)
+			return world.given, world.lines
+		end
+		local data, lines = given(function() end)
+		eq(data, { charset = "charset", rules = "rules", keys = { keys_of = "azerty rows" } })
+		eq(lines, { "start dictionary.words Words in context initializing…", INITIALIZED })
+		eq(given(function(world) world.layout = "unheard of" end).keys, { typed = { Space = " " } },
+			"a layout whose keys are not listed: the letters of the system are not the ones read")
+		eq(given(function(world) world.layout = nil end).keys, { typed = { KeyA = "q", Space = " " } })
 	end)
 
 	helpers.it("weighs the keys of another layout once it is in use", function()
@@ -157,8 +162,8 @@ local function register_initialization(helpers)
 		world.layout = "qwerty"
 		owner.refresh_keys()
 		owner.refresh_keys()
-		eq(world.calls, { { "set_keys", { keys_of = "keyboards qwerty" } } })
-		eq(world.lines, { "info dictionary.words Keys of the layout qwerty weighed." })
+		eq(world.calls, { { "set_keys", { keys_of = "qwerty rows" } } })
+		eq(world.lines, { "info dictionary.words The keys of the layout in use changed: weighed again." })
 	end)
 
 	helpers.it("answers once its engine does, and forgets everything for the next suite", function()
@@ -171,8 +176,6 @@ local function register_initialization(helpers)
 		owner._reset_for_tests()
 		eq(owner.is_ready(), false)
 		eq(owner.init(world.ports), true)
-		owner.save()
-		eq(world.written, {}, "nothing was taught since")
 	end)
 end
 
@@ -307,7 +310,7 @@ local function register_newer_words(helpers)
 		table.remove(world.deferred, 1)()
 		Recorder.take(world.calls)
 		owner.release()
-		eq({ world.calls, world.written }, { { { "remove_language", "fr" } }, {} }, "nothing new was taught")
+		eq({ world.calls, world.stopped }, { { { "remove_language", "fr" } }, 1 }, "their files stay, and no more come")
 		run_loop(world)
 		eq(calls_of(world, "add_packed"), {}, "a load in progress stops")
 		owner.set_languages({ "fr", "en" }, {})
@@ -340,46 +343,21 @@ local function register_words(helpers)
 	helpers.it("answers the engine's correction", function()
 		local owner, world = initialized()
 		world.correct = { text = "suis" }
-		helpers.assert_true(rawequal(owner.correct("je sius", "normal"), world.correct))
-		eq(world.calls, { { "correct", "je sius", "normal" } })
+		helpers.assert_true(rawequal(owner.correct("je sius", "normal", " "), world.correct))
+		eq(world.calls, { { "correct", "je sius", "normal", " " } })
 	end)
 
-	helpers.it("writes what typing taught every twenty words, again after a refusal", function()
+	helpers.it("tells the engine what was typed, erased, kept and forgotten", function()
 		local owner, world = initialized()
-		for _ = 1, 19 do owner.learn("le mot") end
-		eq({ world.calls[1], world.written }, { { "learn", "le mot" }, {} })
-		world.write_answer = false
-		owner.learn("le mot")
-		eq(world.written, { { LEARNED, "learned words" } })
-		eq(world.lines, { "error dictionary.words The learned words could not be written." })
-		world.write_answer = true
-		owner.learn("le mot")
-		eq(#world.written, 2)
-		owner.learn("le mot")
-		eq(#world.written, 2, "twenty more are awaited")
-		owner.release()
-		eq(#world.written, 3, "the layer going off writes the rest")
-		owner.save()
-		eq(#world.written, 3)
-	end)
-
-	helpers.it("writes a word kept at once, or at the next occasion", function()
-		local owner, world = initialized()
-		world.write_answer = false
+		world.learn, world.next_words, world.offer = false, { "mot", "autre" }, { text = "suis" }
+		eq(owner.learn("user@example", "."), false, "a part of an address teaches nothing")
+		owner.erased("le m")
 		owner.keep("sius")
-		eq({ world.calls, #world.written }, { { { "keep", "sius" } }, 1 })
-		world.write_answer = true
-		owner.learn("le mot")
-		eq(#world.written, 2)
-	end)
-
-	helpers.it("writes nothing without a file for it, nor before it is started", function()
-		local owner, world = new_owner()
-		owner.save()
-		world.ports.learned_path = nil
-		owner.init(world.ports)
-		owner.keep("sius")
-		eq(world.written, {})
+		owner.forget("sius")
+		owner.forget()
+		eq({ owner.next_word("le "), owner.offer("je sius", "bold") }, { "mot", { text = "suis" } })
+		eq(world.calls, { { "learn", "user@example", "." }, { "erased", "le m" }, { "keep", "sius" }, { "forget", "sius" },
+			{ "forget" }, { "next_words", "le ", 1 }, { "offer", "je sius", "bold" } })
 	end)
 end
 

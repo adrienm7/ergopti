@@ -1096,6 +1096,23 @@ const OPENS_SUBMENU = {
 	// The « Anti-veille » submenu (2026-11-25): presets and the active preset's
 	// options, both lists of runtime rows, on the three drivers.
 	keep_awake: 'keep_awake_menu',
+	// The history of what was copied, declared 2026-12-29 on the three drivers.
+	// Its last rows, on Linux, say what the desktop does not tell: the copies, or the active application.
+	clipboard_history: [
+		'clipboard_history_menu',
+		{
+			menu: 'clipboard_history_unwatched_rows',
+			platforms: ['linux'],
+			kind: 'compose',
+			native_sources: { linux: 'linux/clipboard/ui/menu_history.lua' }
+		},
+		{
+			menu: 'clipboard_history_unnamed_rows',
+			platforms: ['linux'],
+			kind: 'compose',
+			native_sources: { linux: 'linux/clipboard/ui/menu_history.lua' }
+		}
+	],
 	// The About submenu, declared 2026-08-07. Visible on all three, with the same
 	// rows: Linux folded its top-level Updates submenu into it in 2026-09.
 	about: 'about_menu',
@@ -5755,7 +5772,7 @@ if (unreasoned.length < UNREASONED_BASELINE) {
 // (personal_shortcuts_group) renders its part switches through the shared renderer.
 // hs 27 → 28, linux 27 → 28: the « Typographie » group (hotstrings_typography_group)
 // renders its switches and its language list through the shared renderer.
-const RENDERED_THROUGH_SHARED = { hs: 28, linux: 28 };
+const RENDERED_THROUGH_SHARED = { hs: 29, linux: 29 };
 
 const DRIVER_ROOTS = {
 	hs: appPath('macos'),

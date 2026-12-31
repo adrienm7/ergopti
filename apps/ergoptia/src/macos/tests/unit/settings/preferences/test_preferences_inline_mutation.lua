@@ -288,7 +288,7 @@ helpers.describe("AI settings that a line cannot take", function()
 		end
 		helpers.assert_eq(llm(obsolete, { { section = 'llm."models"', key = "user_models", delete = true } }), {}, "a quoted path is the same path")
 		local unreadable = { section = 'llm."open', key = "user_models", value = 1 }
-		helpers.assert_eq(llm(obsolete, { unreadable }), { unreadable })
+		refused("prepare_llm_updates", obsolete, { unreadable }, "invalid semantic preference path")
 		local list = { section = "llm.models", key = "user_models", value = { { backend = "a", name = "b" } } }
 		for _, content in ipairs({ "[llm.models]\nuser_models = []\n", "[llm.models]\nmlx = \"a\"\n", "[llm]\nmodels = 3\n", "llm = 3\n", "" }) do
 			helpers.assert_eq(llm(content, { list }), { list }, content)
@@ -345,7 +345,7 @@ helpers.describe("hotstring settings on one line", function()
 		Fixture.with(nil, function(preferences)
 			helpers.assert_eq(preferences.prepare_hotstring_updates({ status = "absent" }, rows), rows)
 		end)
-		refused("prepare_hotstring_updates", "", { { section = 'hotstrings."open', key = "a", value = 1 } }, "invalid semantic hotstring preference path")
+		refused("prepare_hotstring_updates", "", { { section = 'hotstrings."open', key = "a", value = 1 } }, "invalid semantic preference path")
 	end)
 
 	helpers.it("refuses a personal file choice whose table is also spelled another way", function()

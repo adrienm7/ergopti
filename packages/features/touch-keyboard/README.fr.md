@@ -77,7 +77,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Tests
 
-<!-- translates: ec9d870de290 -->
+<!-- translates: c861cf28324d -->
 
 Le test du module se lance depuis la racine du dépôt :
 
@@ -86,10 +86,10 @@ npm run test:touch-keyboard-data
 ```
 
 Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
-
-`tests/android/unit/wrap_vectors.json` contient les cas d’un signe tapé sur une sélection. Ce que
-chaque widget affiche selon ce que le téléphone a gardé est dans `tests/common/unit/widget_vectors.json`. Les tests de
-chaque clavier de téléphone y répondent.
+Les cas d’un signe tapé sur une sélection sont dans `tests/android/unit/wrap_vectors.json`. Ceux de la majuscule que Maj
+donne de lui-même sont dans `capital_vectors.json`, ceux d’un appui long sur un mot de la barre dans
+`held_word_vectors.json`. Ce que chaque widget affiche selon ce que le téléphone a gardé est dans
+`tests/common/unit/widget_vectors.json`. Les tests de chaque clavier de téléphone y répondent.
 
 ## Comment ajouter…
 

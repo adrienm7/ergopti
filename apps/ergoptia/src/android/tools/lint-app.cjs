@@ -25,6 +25,7 @@ const path = require('node:path');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { UBUNTU_SDK } = require('./build-apk.cjs');
+const widgets = require('./make-widgets.cjs');
 const { OUT, run } = require('./run-tool.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -41,7 +42,8 @@ const OFF = ['ViewConstructor', 'UseRequiresApi', 'GestureBackNavigation'];
 function project(api) {
 	const sources = [
 		path.join(ANDROID, 'src', 'keyboard'),
-		path.join(OUT, 'gen', 'keyboard')
+		path.join(OUT, 'gen', 'keyboard'),
+		widgets.CLASSES
 	].flatMap((folder) => fs.readdirSync(folder).map((name) => path.join(folder, name)));
 	return [
 		`<project><sdk dir="${UBUNTU_SDK}"/><root dir="${ANDROID}"/>`,

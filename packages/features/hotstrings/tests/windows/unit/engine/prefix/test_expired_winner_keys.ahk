@@ -26,21 +26,25 @@ _XWK_WithTimes(Body) {
 	finally LastSentCharacterKeyTime := Times, LastSentCharacterKeyComplex := Complex
 }
 
-_XWK_Dictionary() {
-	Typed(Ago) {
-		Body() {
+; What the buffer holds and how many words the word engine is asked about, « tres » typed Ago ms before the space.
+_XWK_Typed(Ago, WithHotstring := true) {
+	Body(Trial) {
+		if WithHotstring
 			CreateHotstring("C", "tres", "TRES", Map("TimeActivationSeconds", 0.5))
-			_DLT_Type("tres")
-			_XWK_TypedAgo("tres", Ago)
-			_DLT_Type(" ")
-			Result := HSE_Buffer
-		}
-		Result := ""
-		_XWK_WithTimes(() => _DLT_With(Body))
-		return Result
+		_DLT_Type("tres")
+		_XWK_TypedAgo("tres", Ago)
+		_DLT_Type(" ")
+		Result := HSE_Buffer . "|" . (Trial.Corrections.Length + Trial.Learned.Length)
 	}
-	AssertExact("TRES ", Typed(0), "in time, the hotstring writes its text")
-	AssertExact("tres ", Typed(5000), "too late, the word stays as typed: the dictionary does not correct it")
+	Result := ""
+	_XWK_WithTimes(() => _DLT_With(Body))
+	return Result
+}
+
+_XWK_Dictionary() {
+	AssertExact("TRES |0", _XWK_Typed(0), "in time, the hotstring writes its text")
+	AssertExact("tres |0", _XWK_Typed(5000), "too late, the word stays as typed: the dictionary is not asked")
+	AssertExact("tres |1", _XWK_Typed(5000, false), "without the hotstring, it is asked")
 }
 Test("expired winner keys: the dictionary leaves the word of a hotstring typed too slowly (hcd-1-expired-winner)", _XWK_Dictionary)
 

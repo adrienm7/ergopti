@@ -71,6 +71,7 @@ public class TypingRulesTest extends Bench {
 			String id = i.next();
 			Object value = settings.get(id);
 			if (value instanceof Boolean) e.putBoolean(id, (Boolean) value);
+			else if (value instanceof Integer) e.putInt(id, (Integer) value);
 			else e.putString(id, (String) value);
 		}
 		e.commit();
@@ -144,7 +145,14 @@ public class TypingRulesTest extends Bench {
 		for (int i = 0; i < list.length(); i++) {
 			JSONObject one = list.getJSONObject(i);
 			one.put("field", "text").put("before", "").put("after", "").put("name", one.getString("id"));
-			one.put("settings", new JSONObject().put(Clavier.CORRECT, Clavier.CORRECTS[2]).put(Clavier.STAR_SPACE, false));
+			one.put(
+				"settings",
+				new JSONObject()
+					.put(Clavier.CORRECT, Clavier.CORRECTS[2])
+					.put(Clavier.STAR_SPACE, false)
+					// These sequences are those of one hotstring at a time; cascade.cases.json has the chains.
+					.put(Hotstrings.LINKS, 1)
+			);
 			one.put("screen", one.getJSONObject("expected").getString("screen") + "‸");
 			String why = wrong(one);
 			if (why != null) wrong

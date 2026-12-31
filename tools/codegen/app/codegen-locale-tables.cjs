@@ -5,7 +5,9 @@
  * MODULE: Locale Table Codegen
  * DESCRIPTION:
  * Emits each driver's language-menu table from the two shared sources:
- * locale_order.json (display order) and locale_names.json (native name + flag).
+ * locale_order.json (display order) and locale_names.json (native name + flag),
+ * and beside it the variants of a language (French of Canada), which only the
+ * settings about how the user writes offer.
  *
  * WHY THIS EXISTS:
  * The order was already single-sourced and gated. The NAMES were not — three
@@ -43,9 +45,9 @@ const SHARED = appPath('common');
 const order = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'core/i18n/data/locale_order.json'), 'utf8')
 ).order;
-const names = JSON.parse(
+const { locales: names, variants } = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'core/i18n/data/locale_names.json'), 'utf8')
-).locales;
+);
 
 // Fail before writing anything: a locale in the order with no name would emit a
 // table whose row is silently blank, which is the failure being fixed.
@@ -62,6 +64,18 @@ if (extra.length > 0) {
 	console.error(
 		`[ERROR] locale_names.json names ${extra.join(', ')}, which locale_order.json does not list — ` +
 			'an unordered locale never appears in any menu, so the name is unreachable.'
+	);
+	process.exit(1);
+}
+
+const broken = Object.keys(variants).filter((code) => {
+	const { of, name, flag } = variants[code];
+	return !order.includes(of) || order.includes(code) || !name || !flag;
+});
+if (broken.length > 0) {
+	console.error(
+		`[ERROR] locale_names.json: the variant(s) ${broken.join(', ')} need an ordered language (« of »), ` +
+			'a name, a flag, and a code no interface language has.'
 	);
 	process.exit(1);
 }
@@ -140,13 +154,37 @@ function emitLinux() {
 	);
 }
 
+// ── macOS and Linux: the variants, which no interface menu lists ────────────
+
+function emitLuaVariants(system) {
+	const rows = Object.entries(variants).map(
+		([code, { name, flag }]) =>
+			`\t{ code = ${quoteLua(code)}, flag = ${quoteLua(flag)}, name = ${quoteLua(name)} },`
+	);
+	return (
+		'--- _generated/locale_variants.lua\n' +
+		'--- AUTO-GENERATED from common/core/i18n/data/locale_names.json.\n' +
+		'--- DO NOT EDIT BY HAND — run `npm run codegen:locale-tables` to refresh.\n' +
+		'\n' +
+		'--- ==============================================================================\n' +
+		`--- MODULE: Locale Variants (${system})\n` +
+		'--- DESCRIPTION:\n' +
+		'--- The written varieties of a language that have no translation of their own. Kept\n' +
+		'--- apart from the locale table, because the interface cannot be shown in one.\n' +
+		'--- ==============================================================================\n' +
+		'\n' +
+		'return {\n' +
+		rows.join('\n') +
+		'\n}\n'
+	);
+}
+
 // ── Windows: [XX] tag instead of a flag ─────────────────────────────────────
 
 function emitWindows() {
-	const rows = order.map(
-		(c) =>
-			`\t\t{ Code: ${quoteAhk(c)}, Tag: ${quoteAhk(`[${c.toUpperCase()}]`)}, Name: ${padToken(quoteAhk(names[c].name), 14)} },`
-	);
+	const row = (c, { name }) =>
+		`\t\t{ Code: ${quoteAhk(c)}, Tag: ${quoteAhk(`[${c.toUpperCase()}]`)}, Name: ${padToken(quoteAhk(name), 14)} },`;
+	const rows = order.map((c) => row(c, names[c]));
 	return (
 		'﻿; _generated/locale_table.ahk\n' +
 		'; AUTO-GENERATED from common/core/i18n/data/locale_order.json + locale_names.json.\n' +
@@ -170,6 +208,16 @@ function emitWindows() {
 		'\treturn [\n' +
 		rows.join('\n') +
 		'\n\t]\n' +
+		'}\n' +
+		'\n' +
+		'; The written varieties of a language that have no translation of their own: the\n' +
+		'; interface cannot be shown in one.\n' +
+		'LocaleVariantData() {\n' +
+		'\treturn [\n' +
+		Object.entries(variants)
+			.map(([c, variant]) => row(c, variant))
+			.join('\n') +
+		'\n\t]\n' +
 		'}\n'
 	);
 }
@@ -177,6 +225,8 @@ function emitWindows() {
 const targets = [
 	[appPath('macos/_generated/locale_table.lua'), emitMacos()],
 	[appPath('linux/_generated/locale_table.lua'), emitLinux()],
+	[appPath('macos/_generated/locale_variants.lua'), emitLuaVariants('macOS')],
+	[appPath('linux/_generated/locale_variants.lua'), emitLuaVariants('Linux')],
 	[appPath('windows/_generated/locale_table.ahk'), emitWindows()]
 ];
 

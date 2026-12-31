@@ -16,8 +16,9 @@
  * On GitHub Actions it emits one ::error:: annotation per failing test and a
  * ::notice:: summary plus bounded failure details outside the error quota; always
  * writes a JSON summary (--json) and a step summary
- * if GITHUB_STEP_SUMMARY is set. Preserves a failing child status; incomplete
- * Lua timing elevates a successful child to exit 1. Only machine timing rows
+ * if GITHUB_STEP_SUMMARY is set. Preserves a failing child status; a failure in the
+ * output, missing terminal counts (a run cut before its end) or incomplete Lua
+ * timing elevates a successful child to exit 1. Only machine timing rows
  * require valid UTF-8; human output and stderr remain byte-preserving.
  * Counts read by people (annotations, step summary,
  * final line) group thousands; the JSON keeps plain numbers for tools.
@@ -410,6 +411,13 @@ function emit(opts, res, code, signal = null) {
 // ======= 4/ Main =====================
 // =====================================
 
+/** Whether the output itself is red, whatever status its runner left. */
+const refuses = (res) =>
+	!res.counts_available ||
+	res.failed > 0 ||
+	res.failures.length > 0 ||
+	res.timing_errors.length > 0;
+
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
 	if (opts.cmd.length === 0) {
@@ -425,10 +433,7 @@ function main() {
 	if (opts.cmd[0] === 'PARSE_FILE') {
 		const out = fs.readFileSync(opts.cmd[1]);
 		const res = parseResults(out.toString('utf8'), out);
-		const code =
-			!res.counts_available || res.failed > 0 || res.failures.length || res.timing_errors.length
-				? 1
-				: 0;
+		const code = refuses(res) ? 1 : 0;
 		emit(opts, res, code);
 		process.exitCode = code;
 		return;
@@ -455,7 +460,7 @@ function main() {
 		const stdoutEnd = stdoutDecoder.end();
 		buf += stdoutEnd + stderrDecoder.end();
 		const res = parseResults(buf, Buffer.concat(timingChunks));
-		const finalCode = code === null ? 1 : code || (res.timing_errors.length ? 1 : 0);
+		const finalCode = code === null ? 1 : code || (refuses(res) ? 1 : 0);
 		if (signal)
 			process.stderr.write(`[report:${opts.name}] child terminated by signal ${signal}\n`);
 		emit(opts, res, finalCode, signal);

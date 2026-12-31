@@ -1,14 +1,14 @@
 <!-- apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.svelte -->
 
 <script>
+	import AppFeatures from '#lib/components/site/AppFeatures.svelte';
 	import AppPages from '#lib/components/site/AppPages.svelte';
 	import Community from '#lib/components/site/Community.svelte';
 	import Downloads from '#lib/components/site/Downloads.svelte';
-	import FeatureIdeas from '#lib/components/site/FeatureIdeas.svelte';
+	import Expansions from '#lib/components/site/Expansions.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
 	import Film from '#lib/components/site/Film.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
-	import Keys from '#lib/components/site/Keys.svelte';
 	import MainDownload from '#lib/components/site/MainDownload.svelte';
 	import Pledge from '#lib/components/site/Pledge.svelte';
 	import Section from '#lib/components/site/Section.svelte';
@@ -19,13 +19,6 @@
 	let { data } = $props();
 	const { t, list, number, link } = pageTranslator();
 	const READERS = ['code', 'writing', 'languages', 'comfort'];
-	/** The features that have a page of their own. */
-	const PAGES = {
-		'french-corrections': { route: ROUTES.expansion, words: 'autocorrect' },
-		'ai-suggestions': { route: ROUTES.ai, words: 'ai' },
-		'touchpad-gestures': { route: ROUTES.actions, words: 'gestures' },
-		'typing-statistics': { route: ROUTES.statistics, words: 'metrics' }
-	};
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -65,15 +58,7 @@
 	title={t('app.expansion.title')}
 	lead={t('app.expansion.lead')}
 >
-	<ul class="expansions">
-		{#each data.expansions as { keys, output } (output)}
-			<li>
-				<Keys {keys} />
-				<span class="arrow" role="img" aria-label={t('app.expansion.becomes')}>→</span>
-				<samp>{output}</samp>
-			</li>
-		{/each}
-	</ul>
+	<Expansions entries={data.expansions} />
 	<p class="next-page">
 		<a class="more" {...link(ROUTES.expansion)}
 			>{t('app.expansion.link', { count: data.entries })}</a
@@ -100,13 +85,7 @@
 	title={t('app.features.title')}
 	lead={t('app.features.lead')}
 >
-	<FeatureIdeas features={data.features} cards>
-		{#snippet after(id)}
-			{#if PAGES[id]}
-				<a class="more" {...link(PAGES[id].route)}>{t(`app.features.${PAGES[id].words}.link`)}</a>
-			{/if}
-		{/snippet}
-	</FeatureIdeas>
+	<AppFeatures features={data.features} />
 </Section>
 
 <Section kicker={t('app.readers.kicker')} title={t('app.readers.title')}>
@@ -165,36 +144,6 @@
 
 <style>
 	@layer page {
-		.expansions {
-			display: grid;
-			gap: 0.75rem;
-			margin: var(--gap-large) auto 0;
-			max-inline-size: 42rem;
-		}
-
-		.expansions li {
-			align-items: center;
-			background: var(--raised);
-			border: var(--hairline) solid var(--line);
-			border-radius: var(--radius);
-			display: grid;
-			gap: 0.5rem clamp(0.625rem, 3vw, 1.25rem);
-			grid-template-columns: minmax(0, 1.35fr) auto minmax(0, 1fr);
-			padding: 1rem clamp(1rem, 4vw, 1.5rem);
-		}
-
-		.expansions samp {
-			font-family: inherit;
-			font-size: 1.1875rem;
-			font-weight: 600;
-		}
-
-		.arrow {
-			color: var(--accent);
-			font-size: 1.25rem;
-			position: relative;
-		}
-
 		.none {
 			display: flex;
 			flex-wrap: wrap;

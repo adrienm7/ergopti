@@ -25,6 +25,7 @@ const {
 	LOGO_PARTS,
 	segment
 } = require('./lib/mutation-android-tools-apk.cjs');
+const { WIDGET_TEXTS } = require('./lib/mutation-android-tools-data.cjs');
 
 const box = apkSandbox();
 const out = (file) => box.read(`${APP}/out/${file}`);
@@ -36,9 +37,12 @@ assert.equal(built.status, 0, built.stderr);
 // ======= 1/ The resources ========
 // =================================
 
+const [head, ...receivers] = out('AndroidManifest.xml')
+	.trimEnd()
+	.split(/\s*(?=<receiver )/);
 assert.equal(
-	out('AndroidManifest.xml'),
-	'<manifest package="org.example.clavier" code="45" name="1.2.3" label="Shown App"/>\n'
+	head,
+	'<manifest package="org.example.clavier" code="45" name="1.2.3" label="Shown App"/>'
 );
 assert.equal(out('res/values/colors.xml'), '<colors/>\n');
 
@@ -77,6 +81,52 @@ assert.equal(
 	`<adaptive-icon ${XMLNS}>${layer('background', 'icon_back')}` +
 		`${layer('foreground', 'icon_star')}${layer('monochrome', 'icon_plain')}</adaptive-icon>\n`
 );
+
+// Each widget Android has is offered under its own name, the private one with a warning and never on a locked screen.
+assert.deepEqual(
+	receivers.map((one) => /android:name="([^"]+)" android:label="([^"]+)"/.exec(one).slice(1)),
+	[
+		['keyboard.widgets.goal', '@string/widget_goal'],
+		['keyboard.widgets.clips', '@string/widget_clips']
+	]
+);
+for (const [i, id] of ['goal', 'clips'].entries())
+	assert.ok(receivers[i].includes(`android:resource="@xml/widget_${id}"`));
+const said = (id) =>
+	Object.fromEntries(
+		[...out(`res/xml/widget_${id}.xml`).matchAll(/android:(\w+)="([^"]*)"/g)].map((one) =>
+			one.slice(1)
+		)
+	);
+const goal = said('goal');
+assert.deepEqual(
+	[goal.minWidth, goal.minHeight, goal.minResizeWidth, goal.maxResizeWidth, goal.maxResizeHeight],
+	['110dp', '110dp', '40dp', '320dp', '180dp']
+);
+assert.deepEqual([goal.targetCellWidth, goal.targetCellHeight], ['2', '2']);
+assert.equal(goal.updatePeriodMillis, '0', 'Android wakes the phone for no widget');
+assert.deepEqual([goal.widgetCategory, goal.description], ['1', undefined]);
+const clips = said('clips');
+assert.deepEqual([clips.targetCellWidth, clips.targetCellHeight], ['4', '1']);
+assert.deepEqual([clips.widgetCategory, clips.description], ['9', '@string/widget_private']);
+const strings = (folder) =>
+	[
+		...out(`res/values${folder}/widget_names.xml`).matchAll(/<string name="(\w+)">(.*)<\/string>/g)
+	].map((one) => one.slice(1));
+assert.deepEqual(strings(''), [
+	['widget_private', 'Private'],
+	['widget_goal', 'Goal'],
+	['widget_clips', String.raw`Pinned \"clips\" &amp; Zoé\'s`]
+]);
+for (const [language, folders] of [
+	['he', ['-iw']],
+	['no', ['-nb', '-nn']]
+])
+	for (const folder of folders)
+		assert.deepEqual(
+			strings(folder).map(([, text]) => text),
+			[2, 0, 1].map((i) => WIDGET_TEXTS[language][i])
+		);
 
 // Nothing but out/ and the log of the stand-ins was written.
 const after = box.snapshot();

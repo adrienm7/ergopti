@@ -23,13 +23,20 @@ local ENOENT = 2
 -- =============================
 -- =============================
 
+--- Whether an errno, the third result of io.open or os.remove, says that the file does not exist.
+--- @param code integer|nil
+--- @return boolean
+function M.is_absent(code)
+	return code == ENOENT
+end
+
 --- Reads a file: its content, nil when it does not exist; raises otherwise.
 --- @param path string
 --- @return string|nil content
 function M.read(path)
 	local fh, err, code = io.open(path, "rb")
 	if not fh then
-		if code == ENOENT then return nil end
+		if M.is_absent(code) then return nil end
 		error(tostring(err), 0)
 	end
 	local content = fh:read("*a")

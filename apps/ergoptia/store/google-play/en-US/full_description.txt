@@ -24,8 +24,8 @@ WRITE FASTER
 • A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
 • Words it learns: A word typed several times is offered from then on.
 • Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away.
-• Dictation: The microphone key writes what is said.
-• GIFs and memes: A search in the bar finds a GIF or a meme on the site you choose.
+• Dictation: What is said aloud is written.
+• GIFs and memes: A search finds a GIF or a meme on the site you choose.
 
 CORRECTIONS
 • French accents and hyphens: Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.
@@ -33,10 +33,10 @@ CORRECTIONS
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
 • Words and apps left alone: A word, or a whole application, can be left out of the corrections.
+• A switch that leaves the text alone: One press stops the corrections, the automatic capitals and the added spaces.
 
 STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
-• Private moments left out: Passwords and private fields are not measured.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.

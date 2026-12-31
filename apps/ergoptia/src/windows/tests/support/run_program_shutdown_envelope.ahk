@@ -85,6 +85,9 @@ ReloadTerminalHandoffClaim(*) {
 	_RPA_EnvelopeCount("claim")
 	return false
 }
+ReloadTerminalHandoffLaunching(*) {
+	return false
+}
 ReloadTerminalHandoffPending(*) {
 	return false
 }

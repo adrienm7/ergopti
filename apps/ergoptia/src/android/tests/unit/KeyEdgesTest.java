@@ -217,7 +217,7 @@ public class KeyEdgesTest extends KeysBench {
 	@Test
 	public void afterADeadKey() throws Exception {
 		set("capitals", true, "cornerShift", true, "cornerAlt", true, "cornerBoth", true);
-		for (String id : new String[] { Store.LAYOUT, "azerty" }) {
+		for (String id : new String[] { Shared.Defaults.LAYOUT, "azerty" }) {
 			open(id);
 			Bitmap rest = draw();
 			v.dead = "^";
@@ -302,8 +302,8 @@ public class KeyEdgesTest extends KeysBench {
 	/** The star that turns asks for its next drawing while someone looks, and rests once nobody touched for a while. */
 	@Test
 	public void theStarTurns() throws Exception {
-		for (String how : Dress.STARS)
-			for (String when : KeyboardView.GLOW_WHENS)
+		for (String how : Shared.Look.STARS_ID)
+			for (String when : Shared.Choices.GLOW_WHEN_ID)
 				for (int mode = 0; mode < 4; mode++) {
 					set("rowFold", "star,space,back", Dress.STAR, how, KeyboardView.GLOW_WHEN, when);
 					v.ready(mode != 1);

@@ -92,6 +92,11 @@ final class EmojiUses {
 		prefs.edit().putString(COUNTS, b.toString()).apply();
 	}
 
+	/** Those the user wrote, the most used first. */
+	List<String> mine() {
+		return ranked(today());
+	}
+
 	private List<String> ranked(final double day) {
 		List<String> l = new ArrayList<String>(counts.keySet());
 		Collections.sort(

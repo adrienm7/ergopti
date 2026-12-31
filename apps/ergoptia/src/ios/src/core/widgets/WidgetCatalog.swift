@@ -85,7 +85,7 @@ public struct WidgetCatalog: Decodable, Sendable {
 	}
 
 	private enum Keys: String, CodingKey {
-		case widgets, groups, options, limits, tones, look, fingers, example, themes, symbols, shortcuts, findOrder, tips, hotstrings, ofToday, howTo
+		case widgets, groups, options, limits, tones, look, fingers, example, themes, symbols, shortcuts, findOrder, tips, hotstrings, ofToday, howTo, savedTexts
 		case fingering, rows, usualEmojis, practice, warm
 	}
 
@@ -97,6 +97,8 @@ public struct WidgetCatalog: Decodable, Sendable {
 	let tones: Tones
 	public var tinted: Tinted { tones.tinted }
 	public let look: Look
+	/// The names of the three ways to save keys.
+	let savedTexts: [String]
 	let fingers, themes, symbols, shortcuts, findOrder: [String]
 	let example: Example
 	let tips: [Tip]
@@ -125,6 +127,7 @@ public struct WidgetCatalog: Decodable, Sendable {
 		limits = try file.decode(Limits.self, forKey: .limits)
 		tones = try file.decode(Tones.self, forKey: .tones)
 		look = try file.decode(Look.self, forKey: .look)
+		savedTexts = try file.decode([String].self, forKey: .savedTexts)
 		fingers = try file.decode([String].self, forKey: .fingers)
 		themes = try file.decode([String].self, forKey: .themes)
 		symbols = try file.decode([String].self, forKey: .symbols)

@@ -18,6 +18,9 @@ import sys
 import tempfile
 import types
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import IDS  # noqa: E402  (the generated path projection)
+
 OLD = "d1bcf5e58393f17740dcc4a397bf95a0e20f69cceb06ce8c71b8ad476187ec20"
 HELPER = "efbaa95b6570ddb8680d9bc9eeb76d532f0f8173de44ff4b2586987483a98ce7"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
@@ -191,10 +194,18 @@ def closure(old, rows, manifest):
     require(not set(PAC) & result.keys(), "PAC produced output became a source pin")
     require(BUILDS <= result.keys(), "Build closure missing")
     require(
-        all(entry["source"] in result or entry["source"] in PAC for entry in manifest["required"]),
+        all(
+            source in result or source in PAC
+            for source in (expand(entry["source"]) for entry in manifest["required"])
+        ),
         "Required asset unclassified",
     )
     return result
+
+
+def expand(source):
+    """The path a required entry names, its {root} of manifest/paths.json written out."""
+    return re.sub(r"\{([^{}]*)\}", lambda match: IDS[match[1]], source)
 
 
 def validate(old, current, receipt, commit, source_tree, expected):

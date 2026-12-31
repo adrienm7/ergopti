@@ -39,12 +39,12 @@ public class StatsEdgesTest extends Bench {
 	/** A field that is not counted leaves no trace, and nothing written is nothing. */
 	@Test
 	public void whatIsNotCounted() {
-		stats.wrote(0, 0, NOON);
+		stats.wrote(0, 0, Stats.CORRECTION, NOON);
 		stats.save();
 		assertTrue(kept().isEmpty());
 		stats.field(false);
 		stats.key(false, NOON);
-		stats.wrote(5, 0, NOON);
+		stats.wrote(5, 0, Stats.CORRECTION, NOON);
 		stats.save();
 		assertTrue(kept().isEmpty());
 		assertEquals(0, stats.speed(NOON));
@@ -53,16 +53,32 @@ public class StatsEdgesTest extends Bench {
 	/** What was written without a key is kept; what was only erased by the keyboard is not a day of typing. */
 	@Test
 	public void aDayWithoutAKey() {
-		stats.wrote(0, 2, NOON);
+		stats.wrote(0, 2, Stats.CORRECTION, NOON);
 		stats.save();
 		assertTrue(kept().isEmpty());
-		stats.wrote(4, 0, NOON);
+		stats.wrote(4, 0, Stats.CORRECTION, NOON);
 		stats.save();
 		assertEquals(1, kept().size());
 		Stats.Day d = day((String) kept().values().iterator().next());
 		assertEquals(0, d.keys);
 		assertEquals(4, d.produced);
 		assertEquals(2, d.replaced);
+		assertEquals(2, d.saved[Stats.CORRECTION]);
+	}
+
+	/** Two hours of a day are kept apart, and read back as they were. */
+	@Test
+	public void eachHourKeepsItsKeys() {
+		long hour = 60 * 60 * 1000;
+		stats.key(false, NOON);
+		stats.key(false, NOON + hour);
+		stats.key(false, NOON + hour + 1);
+		stats.save();
+		Stats.restart();
+		Stats.Day[] of = Stats.hours(c, NOON + hour).get("2026-12-29");
+		assertEquals(1, of[12].keys);
+		assertEquals(2, of[13].keys);
+		assertNull(of[14]);
 	}
 
 	/** Each key counts for its own day, after midnight as with a clock set back. */
@@ -130,7 +146,7 @@ public class StatsEdgesTest extends Bench {
 			java.lang.reflect.Field f = Reglages.class.getDeclaredField("menu");
 			f.setAccessible(true);
 			String all = Options.words((android.view.View) f.get(a));
-			assertEquals(all, on, all.contains("sur cet appareil seulement"));
+			assertEquals(all, on, all.contains("sur cet appareil"));
 		}
 	}
 }

@@ -1,5 +1,15 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default. stored gives the default of what is stored without a row of its own: a slot, or a page of its own, chooses it.",
+	"stored": [
+		{ "id": "layout", "default": "ergopti" },
+		{ "id": "last", "default": "ergopti,azerty,bepo,ergol,qwerty", "platforms": ["android"] },
+		{ "id": "theme", "default": "petrol" },
+		{ "id": "back", "default": "" },
+		{ "id": "captures", "default": true, "platforms": ["android"] },
+		{ "id": "center", "default": "", "platforms": ["android"] },
+		{ "id": "nameContacts", "default": false },
+		{ "id": "systemBackup", "default": true }
+	],
 	"pages": {
 		"typing": [
 			{
@@ -397,7 +407,7 @@
 			},
 			{
 				"title": "Zones apprises",
-				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil ; rien n’est appris dans un mot de passe.",
+				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil et dans ses sauvegardes ; rien n’est appris dans un mot de passe.",
 				"rows": [
 					{
 						"type": "switch",
@@ -1179,6 +1189,22 @@
 						"default": true
 					},
 					{
+						"type": "choice",
+						"id": "hotLinks",
+						"more": true,
+						"label": "Hotstrings en chaîne",
+						"help": "Le texte écrit par une hotstring peut en déclencher une autre, comme sur ordinateur",
+						"choices": "choices.hotLinks",
+						"default": 3
+					},
+					{
+						"type": "switch",
+						"id": "lessons",
+						"label": "Entraînement",
+						"help": "Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
+						"default": false
+					},
+					{
 						"type": "switch",
 						"id": "selected",
 						"label": "Agir sur le texte sélectionné",
@@ -1299,7 +1325,7 @@
 						"type": "switch",
 						"id": "correctSend",
 						"label": "Corriger le dernier mot avant l’envoi",
-						"help": "Avec Entrée ; le bouton d’envoi d’une application n’avertit pas le clavier",
+						"help": "Avec Entrée, ou dès qu’un doigt touche l’application, peut-être son bouton d’envoi ; ce qui n’est pas envoyé redevient comme tapé",
 						"default": true
 					},
 					{
@@ -1495,7 +1521,7 @@
 						"type": "choice",
 						"id": "clipDays",
 						"label": "Garder les textes copiés",
-						"help": "Dans le téléphone seulement",
+						"help": "Dans le téléphone et ses sauvegardes seulement",
 						"choices": "clipboard.days",
 						"default": 30
 					},
@@ -1579,7 +1605,7 @@
 						"type": "switch",
 						"id": "clipPictures",
 						"label": "Garder les images copiées",
-						"help": "Celles que copient les autres applications, dans le téléphone seulement. Un appui les redonne à un champ qui prend les images",
+						"help": "Celles que copient les autres applications, dans le téléphone et ses sauvegardes seulement. Un appui les redonne à un champ qui prend les images",
 						"default": true,
 						"redraws": true
 					},
@@ -1714,6 +1740,18 @@
 						"label": "Continuer après une pause",
 						"help": "Jusqu’à un nouvel appui sur le micro, ou un long silence",
 						"default": true
+					},
+					{
+						"type": "choice",
+						"id": "dictationSilence",
+						"label": "Arrêter après un silence",
+						"help": "Fermer le clavier arrête toujours la dictée",
+						"choices": "choices.dictationSilence",
+						"default": 30,
+						"when": {
+							"id": "dictationGoesOn",
+							"in": [true]
+						}
 					},
 					{
 						"type": "switch",
@@ -2436,7 +2474,7 @@
 		"gifs": [
 			{
 				"title": "Mes images",
-				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
+				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour ses sauvegardes et l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
 				"rows": [
 					{
 						"type": "slot",
@@ -2776,7 +2814,7 @@
 		"stats": [
 			{
 				"title": "Compter la frappe",
-				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
+				"help": "Des nombres par jour et par heure, gardés sur cet appareil et dans ses sauvegardes seulement : jamais le texte. Le compte par touche, par langue et par application ne commence qu’avec l’ajout du widget qui le montre, et s’efface avec lui. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
 				"rows": [
 					{
 						"type": "switch",

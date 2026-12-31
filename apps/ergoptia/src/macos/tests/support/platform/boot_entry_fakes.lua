@@ -266,6 +266,7 @@ local function lifecycle_specs(world)
 			take_started = function() return nil end,
 			is_reloading = function() return false end,
 		},
+		["core.lifecycle.engine.reload.pause_handoff"] = {},
 		["core.lifecycle.engine.launcher_environment"] = { presence = function() return { "PID" }, {} end },
 		["core.lifecycle.engine.launcher_guard"] = {
 			watch_quit_request = function(fn)
@@ -437,7 +438,8 @@ local function catalogue_specs()
 		["hotstrings.engine.expander.game_chat_mode"] = { listed_games = function() return {} end },
 		["hotstrings.engine.dynamic.typography.typography_settings"] = { of_state = function() return {} end },
 		["core.text.engine.toml_codec.codec"] = { decode = function() return {} end },
-		["dictionary.engine.dictionary_layer"] = { production_deps = function() return {} end },
+		["dictionary.engine.dictionary_layer"] = { of_state = function(state) return { of_state = state } end },
+		["dictionary.engine.layer_ports"] = { production = function() return {} end },
 		["layouts.engine.registry.emulation"] = { caps_lock_level = function() return false end },
 		["layouts.engine.pending_layout_activation"] = { production_deps = function() return {} end },
 		["layouts.engine.probe_leftovers"] = {

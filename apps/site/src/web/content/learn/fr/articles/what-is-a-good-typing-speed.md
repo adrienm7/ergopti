@@ -6,6 +6,7 @@ translates: none
 title: Quelle est une bonne vitesse de frappe au clavier ?
 summary: La moyenne tourne autour de 52 mots par minute chez les personnes qui passent un test en ligne. À 78, on tape plus vite que neuf d’entre elles sur dix. Mais un « mot » de test vaut cinq caractères, et un vrai mot français en prend davantage. Il faut donc comparer des chiffres mesurés de la même façon.
 description: La vitesse de frappe moyenne au clavier, ce qui passe pour lent ou rapide, ce que compte vraiment un « mot par minute », et comment progresser.
+category: typing
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson et Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf

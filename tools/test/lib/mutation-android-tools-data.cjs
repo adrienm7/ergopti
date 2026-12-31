@@ -63,8 +63,29 @@ const SHARED = {
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
 	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
 };
+/** One widget of each kind: with numbers, private, and one that Android does not have. */
+const WIDGETS = {
+	texts: 'phone_widgets.',
+	widgets: [
+		{ id: 'goal', sizes: ['1x1', '2x2', '4x1'], private: false, platforms: ['android', 'ios'] },
+		{ id: 'clips', sizes: ['4x1', '4x2'], private: true, platforms: ['android'] },
+		{ id: 'lock', sizes: ['2x1'], private: false, platforms: ['ios'] }
+	],
+	tips: [
+		{ id: 'both', platforms: ['android', 'ios'] },
+		{ id: 'other', platforms: ['ios'] }
+	]
+};
+/** What the widgets say, in English and in two languages whose folders Android names otherwise. */
+const WIDGET_TEXTS = {
+	en: ['Goal', 'Pinned "clips" & Zoé\'s', 'Private', 'Off'],
+	he: ['יעד', 'גזירים', 'פרטי', 'כבוי'],
+	no: ['Mål', 'Klipp', 'Privat', 'Av']
+};
+const WIDGET_KEYS = ['name.goal', 'name.clips', 'page.private', 'state.off'];
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {
+	stored: [{ id: 'wallpaper', default: '' }],
 	pages: {
 		main: [
 			{
@@ -92,6 +113,9 @@ const REAL = [
 	['actions', 'catalog/common/modifier_chords.json'],
 	['actions', 'catalog/common/slot_roles.json'],
 	['i18n.package', 'locales/fr.json'],
+	['analyzer', 'catalog/common/analysis_model.json'],
+	['dictionary.package', 'catalog/common/constants.toml'],
+	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
 	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
 	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json']
@@ -108,9 +132,15 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/hotstrings.json`, { families });
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
+	json(`${TOUCH}/widgets.json`, WIDGETS);
+	for (const [language, said] of Object.entries(WIDGET_TEXTS))
+		json(
+			`i18n.package/locales/${language}.json`,
+			Object.fromEntries(WIDGET_KEYS.map((key, i) => [WIDGETS.texts + key, said[i]]))
+		);
 	json(WRAPS, WRAPS_DATA);
-	for (const [id, file] of REAL)
-		plant(`${id}/${file}`, fs.readFileSync(repoPaths.abs(id, file), 'utf8'));
+	for (const parts of REAL)
+		plant(parts.join('/'), fs.readFileSync(repoPaths.abs(...parts), 'utf8'));
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',
@@ -122,4 +152,4 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	);
 }
 
-module.exports = { plantSharedData, TOUCH };
+module.exports = { plantSharedData, TOUCH, WIDGET_TEXTS };

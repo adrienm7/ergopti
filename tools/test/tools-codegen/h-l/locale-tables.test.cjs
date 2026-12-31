@@ -21,13 +21,14 @@ const ORDER = shared('core', 'i18n', 'data', 'locale_order.json');
 const NAMES = shared('core', 'i18n', 'data', 'locale_names.json');
 const MACOS = appPath('macos/_generated/locale_table.lua');
 const LINUX = appPath('linux/_generated/locale_table.lua');
+const VARIANTS = ['macos', 'linux'].map((os) => appPath(`${os}/_generated/locale_variants.lua`));
 const WINDOWS = appPath('windows/_generated/locale_table.ahk');
 
 function generate(order, locales) {
 	return load('app/codegen-locale-tables.cjs', {
 		files: {
 			[ORDER]: JSON.stringify({ order }),
-			[NAMES]: JSON.stringify({ locales })
+			[NAMES]: JSON.stringify({ locales, variants: {} })
 		}
 	});
 }
@@ -79,11 +80,11 @@ test('Windows rows carry an upper-case [XX] tag instead of a flag', () => {
 
 test('each file is a well-formed module: BOM for AutoHotkey only, LF, a closed table', () => {
 	const { writes, logs } = generate(ORDERED, LOCALES);
-	assert.deepEqual([...writes.keys()], [MACOS, LINUX, WINDOWS]);
-	const [mac, linux, windows] = [...writes.values()];
+	assert.deepEqual([...writes.keys()], [MACOS, LINUX, ...VARIANTS, WINDOWS]);
+	const [mac, linux, windows] = [MACOS, LINUX, WINDOWS].map((file) => writes.get(file));
 	assert.ok(windows.startsWith('\uFEFF; _generated/locale_table.ahk\n'));
 	assert.match(windows, /#Requires AutoHotkey v2\.0\n/);
-	assert.match(windows, /\nLocaleTableData\(\) \{\n\treturn \[\n\t\t\{[\s\S]*\},\n\t\]\n\}\n$/);
+	assert.match(windows, /\nLocaleTableData\(\) \{\n\treturn \[\n\t\t\{[\s\S]*?\},\n\t\]\n\}\n\n/);
 	for (const lua of [mac, linux]) {
 		assert.ok(lua.startsWith('--- _generated/locale_table.lua\n'));
 		assert.match(lua, /\nreturn \{\n\t\{[\s\S]*\},\n\}\n$/);

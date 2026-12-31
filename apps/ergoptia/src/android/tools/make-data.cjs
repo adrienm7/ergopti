@@ -116,7 +116,43 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
+/** The rules of the file of words, which own how it begins and the most times a line may count. */
+const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
+const FRENCH = repoPaths.abs('i18n.package', 'locales/fr.json');
+/** Which finger types each key, which the analyzer owns. */
+const FINGERS = repoPaths.abs('analyzer', 'catalog/common/analysis_model.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
+/** What a file of learned words changed, or why nothing did: the sentences of every system. */
+const IMPORT_TEXT = 'learned_words.import';
+const camel = (id) => id.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+/** A constant the rules of the file of words own. */
+function fileRule(name) {
+	const found = new RegExp(`^local ${name} = (.+)$`, 'm').exec(fs.readFileSync(FILE_RULES, 'utf8'));
+	if (!found) throw new Error(`${FILE_RULES}: no ${name}`);
+	return JSON.parse(found[1]);
+}
+
+/** The numbers of the learned words every system shares, and what a file of them is. */
+function learnedWords() {
+	const { learned } = parse(fs.readFileSync(DICTIONARY, 'utf8'));
+	const numbers = Object.entries(learned).filter(([, value]) => typeof value === 'number');
+	return {
+		...Object.fromEntries(numbers.map(([id, value]) => [camel(id), value])),
+		exportFile: learned.export_file,
+		fileHeader: fileRule('HEADER'),
+		fileVersion: fileRule('VERSION'),
+		mostTimes: fileRule('MOST_TIMES')
+	};
+}
+
+/** The sentences about a file of learned words, each by its short name. */
+const importTexts = () =>
+	Object.fromEntries(
+		Object.entries(readJson(FRENCH))
+			.filter(([id]) => id.startsWith(IMPORT_TEXT) && id !== IMPORT_TEXT)
+			.map(([id, text]) => [camel(id.slice(IMPORT_TEXT.lastIndexOf('.') + 1)), text])
+	);
 
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
 function wrapSymbols() {
@@ -145,14 +181,19 @@ function drawnPages(pages) {
 	);
 }
 
-/** The pages of settings, each choice with its list in place of the name of the list. */
+/**
+ * The pages of settings, each choice with its list in place of the name of the list, and every setting that has a
+ * default: those of the pages, the ones this keyboard draws by code included, and those stored without a row.
+ * @returns {{pages: object, declared: object[]}}
+ */
 function settingsPages() {
 	const lists = {
 		choices: readJson(touch('settings', 'choices.json')),
 		look: readJson(touch('look.json')),
 		clipboard: readJson(CLIPBOARD)
 	};
-	const pages = drawnPages(readJson(touch('settings', 'pages.json')).pages);
+	const { pages: written, stored } = readJson(touch('settings', 'pages.json'));
+	const pages = drawnPages(written);
 	for (const row of rowsOf(pages)) {
 		if (!row.choices) continue;
 		const [file, name] = row.choices.split('.');
@@ -160,7 +201,7 @@ function settingsPages() {
 		// The days of the history are counts, stored as they are.
 		row.choices = lists[file][name].map((item) => ({ id: item.id ?? item.count, name: item.name }));
 	}
-	return pages;
+	return { pages, declared: [...rowsOf(written), ...stored].filter((row) => 'default' in row) };
 }
 
 /** The times of the statistics, by the name they have on the computers. */
@@ -177,6 +218,7 @@ function tuning() {
 	const data = readJson(touch('tuning.json'));
 	return {
 		...data,
+		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
 		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
 		typography: { ...data.typography, ...signSpaces() }
@@ -201,6 +243,14 @@ function signSpaces() {
 	};
 }
 
+/** The texts of the phones, with those that the page of the learned words shows on every system. */
+function texts() {
+	return {
+		...readJson(touch('texts.json')),
+		learned: importTexts()
+	};
+}
+
 /** The page of the typing statistics, with the times the computers count by. */
 function statistics() {
 	const { periods, figures } = readJson(touch('statistics.json'));
@@ -213,6 +263,22 @@ function statistics() {
 	);
 	return { periods, figures, timings };
 }
+
+/** The widgets of the home screen that this system has; the reasons of the others stay in their file. */
+function widgets() {
+	const { widgets: all, absent, ...rest } = readJson(touch('widgets.json'));
+	const here = ({ platforms }) => platforms.includes('android');
+	const shown = (list) => list.filter(here).map(({ platforms, ...item }) => item);
+	return { ...rest, widgets: shown(all), tips: shown(rest.tips) };
+}
+
+/** The finger of each key, for the usual typing with ten of them. */
+const fingers = () => ({
+	keys: Object.entries(readJson(FINGERS).fingerings.standard).map(([code, finger]) => ({
+		code,
+		finger
+	}))
+});
 
 const rowsOf = (pages) =>
 	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
@@ -241,9 +307,9 @@ function settingsTable(pages) {
  * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): test-phone-setting-defaults.cjs
  * refuses a default typed again in Java.
  */
-function defaultsTable(pages) {
+function defaultsTable(declared) {
 	const defaults = {};
-	for (const row of rowsOf(pages).filter((item) => 'default' in item)) {
+	for (const row of declared) {
 		if (row.id in defaults && defaults[row.id] !== row.default)
 			throw new Error(
 				`settings: ${row.id} has the defaults ${defaults[row.id]} and ${row.default}`
@@ -285,16 +351,18 @@ function sharedClass() {
 	return javaClass(
 		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
 		{
-			Settings: settingsTable(settingsPages()),
+			Settings: settingsTable(settingsPages().pages),
 			Statistics: statistics(),
 			Workflows: workflows(),
 			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
-			Defaults: defaultsTable(settingsPages()),
+			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
-			Texts: readJson(touch('texts.json'))
+			Texts: texts(),
+			Widgets: widgets(),
+			Fingers: fingers()
 		}
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });

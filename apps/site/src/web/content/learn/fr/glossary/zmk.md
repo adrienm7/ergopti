@@ -2,7 +2,7 @@
 type: term
 slug: zmk
 locale: fr
-translates: 'da290d40f6c6'
+translates: 'faa698c92920'
 title: ZMK
 term: ZMK
 aliases: [micrologiciel ZMK, ZMK Firmware]
@@ -25,8 +25,8 @@ Dans un [clavier en deux parties](term:split-keyboard), une moitié est la « ce
 autres sont les « périphériques ». Ces dernières envoient la position des touches à la
 centrale, qui exécute la keymap et parle à l’ordinateur. Par convention, la centrale est la
 moitié gauche. La documentation de ZMK précise que les claviers en deux parties sans fil sont
-pris en charge. La liaison filaire entre les moitiés, elle, était encore en développement au
-moment où cette page a été relue.
+pris en charge. La liaison filaire entre les moitiés, elle, était encore en développement en
+décembre 2026.
 
 Comme [QMK](term:qmk), ZMK envoie des codes de touche, et c’est toujours la
 [disposition de clavier](term:keyboard-layout) de l’ordinateur qui décide des lettres. Certains

@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; alternatives asks for the other words the one at the cursor could be, its other accents first, then its other forms, then the words a mistake away; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. A coarse step of a story gives the coarse words of each language, which are neither offered nor written by a correction; each story starts with none. language_of answers the one language the last words are in, nothing when they do not tell. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand. limits are stories too, for what a whole language or the shipped rules hide: rules changes passages of context.toml, each [section, passage, what stands there instead], and begins an empty memory; vocabulary puts a language of a few words in place of the whole one, « refused » when its files, changed by damage, are; accepts asks whether an engine takes the rules of a language; saved is the file of the learned words, one line each; all of it lasts until the next story.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; alternatives asks for the other words the one at the cursor could be, its other accents first, then its other forms, then the words a mistake away; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; a word after « : », « ; », « … » or an abbreviation takes no capital, as Shift gives none there; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. A coarse step of a story gives the coarse words of each language, which are neither offered nor written by a correction; each story starts with none. language_of answers the one language the last words are in, nothing when they do not tell. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand. limits are stories too, for what a whole language or the shipped rules hide: rules changes passages of context.toml, each [section, passage, what stands there instead], and begins an empty memory; vocabulary puts a language of a few words in place of the whole one, « refused » when its files, changed by damage, are; accepts asks whether an engine takes the rules of a language; saved is the file of the learned words, one line each; all of it lasts until the next story.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -987,6 +987,111 @@
 			"strength": "normal",
 			"before": "Ik hou van ",
 			"answer": ["de", "je", "mijn"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il dit : ",
+			"answer": ["je", "il", "j’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "C’est vrai ; ",
+			"answer": ["je", "il", "j’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ne sais pas… ",
+			"answer": ["je", "il", "j’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ne sais pas... ",
+			"answer": ["je", "il", "j’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Du pain, etc. ",
+			"answer": ["et", "je", "il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Un fruit, p. ex. ",
+			"answer": ["et", "je", "il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Fini. ",
+			"answer": ["Je", "Il", "J’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Fini ! ",
+			"answer": ["Je", "Il", "J’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Vraiment ? ",
+			"answer": ["Je", "Il", "J’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il dit : « ",
+			"answer": ["Et", "Je", "Il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Le mot « ",
+			"answer": ["et", "je", "il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "(Fini.) ",
+			"answer": ["Et", "Je", "Il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Du pain, ",
+			"answer": ["et", "je", "il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il est 12. ",
+			"answer": ["Je", "Il", "J’"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "He said: ",
+			"answer": ["I", "the", "he"]
 		},
 		{
 			"languages": ["fr"],
@@ -3262,14 +3367,6 @@
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
-			"before": "il nous a",
-			"next": "dit",
-			"answer": []
-		},
-		{
-			"languages": ["fr"],
-			"keyboard": "azerty",
-			"strength": "normal",
 			"before": "as",
 			"next": "tu",
 			"answer": []
@@ -3894,6 +3991,78 @@
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
+			"before": "elle est fier",
+			"next": "de",
+			"answer": ["edit", "fière"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les cours sont terminés",
+			"next": "et",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les rebelles sont arrivés",
+			"next": "hier",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "l’équipe est parti",
+			"next": "hier",
+			"answer": ["edit", "partie"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les garçons sont parti",
+			"next": "hier",
+			"answer": ["edit", "partis"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les décisions ont été pris",
+			"next": "par",
+			"answer": ["edit", "prises"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les photos sont pris",
+			"next": "par",
+			"answer": ["edit", "prises"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les filles sont parti",
+			"next": "hier",
+			"answer": ["edit", "parties"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les fille sont parti",
+			"next": "hier",
+			"answer": ["edit", "parties"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
 			"before": "il est ensuite",
 			"next": "de",
 			"answer": []
@@ -4081,6 +4250,70 @@
 			"before": "tú tiene",
 			"next": "razón",
 			"answer": ["grammar", "tienes"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nadie más que tú puede",
+			"next": "hacerlo",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "creo que tú puede",
+			"next": "hacerlo",
+			"answer": ["grammar", "puedes"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "aquí",
+			"answer": ["grammar", "estoy"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "tú esta",
+			"next": "aquí",
+			"answer": ["grammar", "estás"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "noche",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "eu esta",
+			"next": "aqui",
+			"answer": ["grammar", "estou"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "eu esta",
+			"next": "semana",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io sta",
+			"next": "bene",
+			"answer": ["grammar", "sto"]
 		},
 		{
 			"languages": ["es"],
@@ -4398,6 +4631,38 @@
 			"languages": ["it"],
 			"keyboard": "qwerty",
 			"strength": "normal",
+			"before": "con gli amico",
+			"next": "di",
+			"answer": ["edit", "amici"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Le ragazza",
+			"next": "sono",
+			"answer": ["edit", "ragazze"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "sono le ragazza",
+			"next": "più",
+			"answer": ["edit", "ragazze"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "se le racconto",
+			"next": "tutto",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
 			"before": "io è",
 			"next": "lui",
 			"answer": ["edit", "e"]
@@ -4574,6 +4839,78 @@
 			"languages": ["de"],
 			"keyboard": "qwertz",
 			"strength": "normal",
+			"before": "mit der kleiner",
+			"next": "katze",
+			"answer": ["edit", "kleinen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Das neuer",
+			"next": "auto",
+			"answer": ["edit", "neue"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "es handelt sich um ein reine",
+			"next": "zufälliges",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine Autorin, die manches",
+			"next": "nicht",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ist das korrektes",
+			"next": "englisch",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ihr habe",
+			"next": "recht",
+			"answer": ["grammar", "habt"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "falls ihr mich brauchen",
+			"next": "solltet",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich will mit ihr reden",
+			"next": "und",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Was möchtet ihr trinke",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
 			"before": "wenn ich gehen",
 			"next": "muss",
 			"answer": []
@@ -4721,6 +5058,22 @@
 			"before": "dat jullie kan",
 			"next": "helpen",
 			"answer": ["grammar", "kunnen"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he said: u",
+			"next": "are",
+			"answer": ["edit", "you"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Done. u",
+			"next": "are",
+			"answer": ["edit", "You"]
 		},
 		{
 			"languages": ["fr"],
@@ -6150,6 +6503,22 @@
 			"before": "mo,",
 			"next": "ami",
 			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "Fini. ,ous",
+			"next": "allons",
+			"answer": ["edit", "Vous"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "ergopti",
+			"strength": "normal",
+			"before": "Il dit : ,ous",
+			"next": "allons",
+			"answer": ["edit", "vous"]
 		},
 		{
 			"languages": ["fr"],

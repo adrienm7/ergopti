@@ -1,5 +1,14 @@
 {
 	"_comment": "The numbers both phone keyboards are tuned by: distances (dp or points), delays (ms, or s where the code says so), limits, shares, short lists, and the patterns that read a layout of macOS. What each one means is said where the code names it. Android compiles this file into Shared.Tuning (make-data.cjs) and iOS into Tuning (codegen-phone-constants-swift.cjs): a number is changed here, for the two at once.",
+	"waits": {
+		"sent": 600,
+		"opening": 1000
+	},
+	"dictation": {
+		"hastyMs": 500,
+		"hastyMost": 3,
+		"endlessMs": 3600000
+	},
 	"turns": {
 		"doubt": 20,
 		"memory": 200,
@@ -55,12 +64,7 @@
 		"shortest": 3,
 		"keyword": 4
 	},
-	"learned": {
-		"shortest": 3,
-		"most": 3000
-	},
 	"eraser": {
-		"speedUsual": 100,
 		"step": 22,
 		"slowMs": 75,
 		"most": 2000,
@@ -119,13 +123,11 @@
 		"mostRecorded": 12,
 		"speedWidth": 40,
 		"shown": 3,
-		"glowTurnUsual": 8,
 		"glowStepMs": 100,
 		"glowInMs": 700,
 		"touched": 27,
 		"chosen": 1.2,
 		"lit": 3,
-		"slidesUsual": 28,
 		"letterDp": 11,
 		"mostLetters": 5,
 		"faint": 90,
@@ -169,7 +171,6 @@
 		"lit": 3
 	},
 	"pen": {
-		"pauseUsual": 600,
 		"grid": 6,
 		"long": 6,
 		"shown": 3,
@@ -179,13 +180,11 @@
 		"manyStrokes": 4
 	},
 	"morse": {
-		"pauseUsual": 900,
 		"most": 6,
 		"next": 3,
 		"beep": 60
 	},
 	"scan": {
-		"stepUsual": 1000,
 		"turns": 2,
 		"rest": 5
 	},
@@ -316,7 +315,6 @@
 		"languageFull": 0.55
 	},
 	"loops": {
-		"restUsual": 30,
 		"back": 0.85,
 		"step": 0.125,
 		"chosen": 0.36,
@@ -349,5 +347,10 @@
 	},
 	"braille": {
 		"joined": 2
+	},
+	"lessons": {
+		"least": 2,
+		"shown": 16,
+		"found": 100
 	}
 }

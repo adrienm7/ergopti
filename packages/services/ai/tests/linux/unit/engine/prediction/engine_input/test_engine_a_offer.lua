@@ -67,6 +67,16 @@ World.it("reports no dismissal for a request that offered nothing", {}, function
 	helpers.assert_eq(w.visible, false)
 end)
 
+World.it("keeps the offer of a request its dismissal observer sent", { ports = {
+	on_dismiss = function() local again = World.reask; World.reask = nil; if again then again() end end,
+} }, function(w)
+	offer(w)
+	World.reask = function() offer(w) end
+	w.engine.dismiss()
+	helpers.assert_eq(w.engine.get_suggestions()[1].to_type, ANSWER, "the newer offer stays")
+	helpers.assert_eq(w.visible, true)
+end)
+
 World.it("reports no dismissal for an accepted offer", {}, function(w)
 	offer(w)
 	helpers.assert_eq(w.engine.accept(1), true)

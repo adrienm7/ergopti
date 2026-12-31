@@ -5,10 +5,10 @@
  * MODULE: Android Keyboard APK
  * DESCRIPTION:
  * Builds and signs the app with free packages only:
- *   apt-get install aapt apksigner dalvik-exchange libandroid-23-java zipalign
- * and one jar of Maven Central, org.robolectric:android-all (Apache 2.0), which
- * holds the classes and the resources of a recent Android (libraries.cjs downloads
- * it); the packaged platform only completes the classes.
+ *   apt-get install aapt apksigner libandroid-23-java zipalign
+ * and two jars that libraries.cjs downloads: org.robolectric:android-all (Apache 2.0),
+ * which holds the classes and the resources of a recent Android, the packaged platform
+ * only completing them; and R8 (BSD), which packs the classes.
  *
  * FEATURES & RATIONALE:
  * 1. Names, identifier and version come from the manifests; none is typed here.
@@ -19,6 +19,8 @@
  *    is then named out/test.apk, so that it is never taken for the published one.
  * 4. ANDROID_CARRY_WORDS=1 builds an app that carries its words, for a build by hand that
  *    no release holds the words of (word-files.cjs).
+ * 5. R8 leaves out what nothing calls and joins what it can, a quarter of the code. It
+ *    renames nothing: that would save 1 % more, and no report of a crash would name the methods.
  *
  * USAGE:  node {ergoptia.android}/tools/build-apk.cjs [--test-key]
  * ==============================================================================
@@ -31,11 +33,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
+const { jarArguments } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
-const { lighten } = require('./class-files.cjs');
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
+const widgets = require('./make-widgets.cjs');
 const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
@@ -56,6 +59,10 @@ const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.j
 /** The published file: the name the site and the release ask for. */
 const APK = `${productName('app', 'asset_stem')}-android.apk`;
 const TEST_APK = 'test.apk';
+/** What R8 must keep because Android starts it, as aapt finds it in the manifest. */
+const STARTED = 'started.pro';
+/** Where each line of the packed code comes from, which reads a report of a crash. */
+const MAPPING = 'mapping.txt';
 /** The version as Android shows it, with the release stage of the app until it is stable. */
 const { shown: STAGE } = stageOf('android');
 const VERSION_NAME = STAGE ? `${VERSION.name}-${STAGE}` : VERSION.name;
@@ -72,8 +79,8 @@ function required(name, what) {
 }
 
 /**
- * Stops at a lambda or a method reference: javac makes both with a class of Java that Android has not, and dalvik-exchange
- * leaves them as they are. The suites run them, since they run on Java; a phone stops the keyboard there.
+ * Stops at a lambda or a method reference: javac makes both with a class of Java that Android has not. The suites
+ * run them, since they run on Java; a phone would only run what a packer writes again.
  */
 function refuseLambdas(classes) {
 	const wrong = fs
@@ -88,13 +95,19 @@ function refuseLambdas(classes) {
 		);
 }
 
+/** Compiles sources for the Java that R8 reads. */
+function compile(rest) {
+	run('javac', ['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8', ...rest]);
+}
+
 /** The manifest and the strings, with the names and the version of the manifests. */
 function resources() {
 	const values = {
 		application_id: `${manifest.reverse_dns.current}.clavier`,
 		version_code: String(VERSION.code),
 		version_name: VERSION_NAME,
-		app_label: manifest.products.app.current.display
+		app_label: manifest.products.app.current.display,
+		widgets: widgets.receivers()
 	};
 	const text = fs
 		.readFileSync(path.join(ANDROID, 'AndroidManifest.xml'), 'utf8')
@@ -105,7 +118,7 @@ function resources() {
 	fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), text);
 	fs.cpSync(path.join(ANDROID, 'res'), path.join(OUT, 'res'), { recursive: true });
 	icon();
-	for (const [file, text] of systemLayouts.files()) resource(file, text);
+	for (const [file, text] of [...systemLayouts.files(), ...widgets.files()]) resource(file, text);
 }
 
 /** Writes one file of the resources. */
@@ -206,12 +219,18 @@ function main() {
 		// The recent Android, since the packaged platform does not know the attributes added after it.
 		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc'],
 		// The numbers of the resources, which the bundle must keep: the classes hold them.
-		...['--output-text-symbols', 'out']
+		...['--output-text-symbols', 'out'],
+		// The classes that Android starts by their name.
+		...['-G', `out/${STARTED}`]
 	]);
 	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
+	fs.mkdirSync(widgets.CLASSES, { recursive: true });
+	for (const [file, text] of widgets.classes())
+		fs.writeFileSync(path.join(widgets.CLASSES, file), text);
 	const sources = [
 		path.join(ANDROID, SOURCES),
 		path.join(OUT, 'gen', 'keyboard'),
+		widgets.CLASSES,
 		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
@@ -222,9 +241,13 @@ function main() {
 		...sources
 	]);
 	refuseLambdas(path.join(OUT, 'classes'));
-	lighten(path.join(OUT, 'classes'), path.join(OUT, 'light'));
-	run('dalvik-exchange', [
-		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/light']
+	run('jar', jarArguments('out/classes'));
+	const [r8] = libraries.files('r8');
+	run('java', [
+		...['-cp', r8, 'com.android.tools.r8.R8', '--release', '--min-api', '26'],
+		...['--lib', api, '--lib', PLATFORM],
+		...['--pg-conf', path.join(ANDROID, 'data', 'shrink.pro'), '--pg-conf', `out/${STARTED}`],
+		...['--pg-map-output', `out/${MAPPING}`, '--output', 'out', 'out/classes.jar']
 	]);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
 	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.
@@ -243,6 +266,6 @@ function main() {
 if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
-	...{ APK, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
+	...{ APK, MAPPING, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
 	...{ releaseKey, testKey }
 });

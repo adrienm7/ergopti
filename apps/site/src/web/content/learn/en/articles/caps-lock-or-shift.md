@@ -5,6 +5,7 @@ locale: en
 title: 'Caps Lock or Shift: which is better for capitals?'
 summary: Shift, for almost every capital you type. In English Wikipedia, nine capitals out of ten do not follow another one, and Caps Lock costs two presses for each. Caps Lock pays off for whole words in capitals. If you use it for every capital and like it, we know of no study that says you are slower.
 description: Should you use Caps Lock or Shift for capital letters? What it costs in key presses, which Shift to use, and better uses for the Caps Lock key.
+category: typing
 sources:
   - title: Caps Lock
     url: https://en.wikipedia.org/wiki/Caps_Lock

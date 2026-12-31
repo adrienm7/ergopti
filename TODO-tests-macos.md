@@ -57,6 +57,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: minimum_tap --> Minimum tap: with CapsLock set to Enter on tap and Ctrl on hold, a bounce of about 20 ms types nothing and leaves no Ctrl held, a 60 ms tap types Enter, and Space still types at once in fast typing (owned runtime `to_delayed_action` timing, generator `apply_tap_minimum`).
 - [ ] <!-- field-point: lalt_one_shot --> Left Command's one-shot Shift (2026-11-12): with Left Command tapping the one-shot Shift and holding nothing, a tap then a letter types it capitalized, holding it shifts each key typed under it, and under a held Right Option, Caps Lock, Left Shift or Fn it fires nothing, as Windows' `lalt.ahk` 4.1 (generator `HELD_SHIFT_ONE_SHOT_TAPS`, model test `lalt-one-shot-held-shift`).
 - [ ] <!-- field-point: pair_press_order --> Pair first key by press order (2026-11-12): with CapsLock then Tab and Left Shift then Tab on distinct taps, the key held first decides which pair Tab runs, in both orders (generator `apply_pair_press_order`, its `ke_before_*` variables set through a to-event's own condition; model test `pair-first-key-press-order`).
+- [ ] <!-- field-point: clipboard_other_device --> **Copies made on another Apple device (Universal Clipboard, maintainer, 2026-12-30):** with an iOS device near the Mac, copy a text there, then a photo: each shows in the clipboard history with no application named, and typing never freezes while it arrives. Copy a password from the other device's password manager: the history does not list it. Copy something, then take the device out of range before it arrives: the Mac stays usable and the log says the copy did not come.
+- [ ] <!-- field-point: emoji_combination --> **Ctrl+Cmd+Space opens our emoji picker (maintainer, 2026-12-30):** on a fresh install the combination opens the picker, in a browser too, whose Edit menu has the same one. The action « open the system's emoji panel », put on another shortcut, opens the Character Viewer and not our picker, and Ctrl+Cmd+Space opens our picker again just after. Delete the row in the shortcuts menu: the combination opens the Character Viewer again, also after a restart.
 - [ ] <!-- field-point: clipboard_manager_hint --> Pasted text kept out of clipboard managers (2026-11-24): with Maccy, Raycast or Alfred's clipboard history on, expand a hotstring that pastes, run an LLM paste and a text action (uppercase a selection): the history does not list the payload (`org.nspasteboard.TransientType` and `ConcealedType`), while a Cmd+C the user makes afterwards still shows and the paste itself lands.
 - [ ] <!-- field-point: mrt004_service_repair --> **MRT-004 « Réparer le service »:** after the runtime rebuild that ships the repair role, unload the owned Core job (`sudo launchctl bootout system/com.ergoptiplus.runtime.core`), reload: the Tap-Holds menu says the service is stopped and offers « Réparer le service… »; confirm, enter the administrator password, and the answer is `service-repaired-observed`, the Core runs again from the adopted plist and the tap-holds work after the reload. Repeat with the VirtualHIDDevice job unloaded.
 - [ ] <!-- field-point: hotstrings_taps_down_dot --> **Hotstrings red dot for a stopped keyboard capture (2026-11-25):** while Ergopti runs, withdraw its Input Monitoring (or Accessibility) permission in System Settings: within a few seconds the menu-bar « Hotstrings » title ends with 🔴 and its submenu leads with the grayed « Hotstrings à l’arrêt » reason; the log holds one failed restart line, not one per second. Allow it again and reload: the dot and the row are gone.
@@ -440,8 +442,8 @@ Hands needed:
       log holds no « M.start() called while already running », and with Metrics OFF no keystats start follows the
       reload.
 - [ ] <!-- field-point: dictionary_switches_save --> **« Dictionnaire » switches saved (1ce7538f19, 2026-12-08):** in
-      the « Dictionnaire » tray group tick the autocorrection switch, then the completion switch: each stays ticked
-      after a reload, `config.toml` holds `dictionary.autocorrect = true` and `dictionary.completion = true` as dotted
+      the « Dictionnaire » tray group choose the typed correction, then tick the completion switch: each stays chosen
+      after a reload, `config.toml` holds `dictionary.correct = "auto"` and `dictionary.completion = true` as dotted
       lines beside `dictionary.languages` under `[hotstrings]`, and no save is refused with « ambiguous TOML keys ».
 - [ ] <!-- field-point: thumb_one_shot_shift --> **Thumb one-shot Shift after a pause (afc00662af, 2026-12-07):** with
       the thumb key set to the one-shot Shift, tap it, wait 1 s, type « ab » in TextEdit: « Ab » (the Fn flag of
@@ -459,6 +461,17 @@ Hands needed:
       Benchmark the AI runtimes »: the consent dialog lists each pair this Mac runs and why the others cannot, the
       banner shows the progress, a click stops it after the request in flight, and the end dialog opens `report.md`
       under `<logs>/ai-benchmark/` with the MTPLX verdict.
+- [ ] <!-- field-point: words_before_sending --> **The last word corrected before it is sent (words-computers-menus,
+      2026-12-30):** Hotstrings › Dictionary: correction « automatic », « before sending » on, the words of the
+      language downloaded. (1) In Notes, Word, Safari and a chat (Messages or Discord), type `je sius` then Enter: the
+      line sent or left reads « je suis », once, with no letter lost. (2) The same with Tab in a form and with
+      Cmd+Return in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
+      typed again. (4) In a password field, in Terminal and in a code editor: Enter leaves the text as typed. (5) «
+      Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) A new configuration, on a published
+      version, touching no setting: the menu says the words are coming, then `je sius ` is corrected alone in the
+      languages of the system settings, which « Languages of this computer » names; MacVim is left alone. With the network
+      off at first, nothing is said and the words come once it is back.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In TextEdit (its own smart quotes off), Pages and Safari, type `L'important,
       c'est le "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the

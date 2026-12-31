@@ -60,6 +60,10 @@
 		"checked-json": {
 			"kind": "unreachable",
 			"why": "org.json makes every caller foresee a wrong key or a wrong number: this object was made here, or the rules of the workflows accepted it before."
+		},
+		"android-fifteen": {
+			"kind": "device",
+			"why": "Android 15 alone takes a preview of a widget; the machine that runs the tests has the library of Android 14, which refuses it."
 		}
 	},
 	"files": {
@@ -94,6 +98,12 @@
 			{
 				"at": "throw new IllegalArgumentException(\"mode of \" + key);",
 				"why": "closed-list"
+			}
+		],
+		"Choice.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(widget, e);",
+				"why": "checked-json"
 			}
 		],
 		"Chooser.java": [
@@ -224,6 +234,18 @@
 				"why": "shipped"
 			}
 		],
+		"Faces.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(o.widget, e);",
+				"why": "checked-json"
+			}
+		],
+		"Figures.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(widget, e);",
+				"why": "checked-json"
+			}
+		],
 		"Fond.java": [
 			{
 				"at": "} catch (IllegalStateException e) { Log.w(\"Clavier\", \"background video\", e);",
@@ -250,6 +272,12 @@
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(KEYS, e);",
 				"why": "shipped"
+			}
+		],
+		"Items.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(o.widget, e);",
+				"why": "checked-json"
 			}
 		],
 		"KeyboardView.java": [
@@ -382,6 +410,13 @@
 				"why": "shipped"
 			}
 		],
+		"Say.java": [
+			{
+				"at": "if (texts.length != names.size()) throw new IllegalStateException(code + \": \" + texts.length + \" texts\");",
+				"missed": 1,
+				"why": "shipped"
+			}
+		],
 		"Sealed.java": [
 			{
 				"at": "} catch (IOException e) { throw new FileNotFoundException(\"no pipe\");",
@@ -446,6 +481,27 @@
 				"why": "interrupted"
 			}
 		],
+		"SystemBackup.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IOException(\"settings\", e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "if (!settings.delete()) Log.w(\"Clavier\", \"settings of the backup not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "if (!came.delete()) Log.w(\"Clavier\", \"settings of the backup not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "if (!e.commit()) Log.e(\"Clavier\", \"settings of the backup not kept\");",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
 		"SystemLayouts.java": [
 			{
 				"at": "public void onReceive(Context c, Intent i) {}",
@@ -468,6 +524,25 @@
 			{
 				"at": "public void onAccuracyChanged(Sensor s, int accuracy) {}",
 				"why": "asked-by-android"
+			}
+		],
+		"Widgets.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(o.widget, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "if (!given(m, receiver(c, widget), v)) return;",
+				"missed": 1,
+				"why": "android-fifteen"
+			},
+			{
+				"at": "p.edit().putString(widget, now).apply();",
+				"why": "android-fifteen"
+			},
+			{
+				"at": ".getMethod(\"setWidgetPreview\", ComponentName.class, int.class, RemoteViews.class) .invoke(m, to, AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN, v);",
+				"why": "android-fifteen"
 			}
 		],
 		"Workflows.java": [

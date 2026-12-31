@@ -104,7 +104,7 @@ public class ShapesTest extends Bench {
 			}
 		shot(fr, name);
 		// The margins are the space between two keys, the same on both sides.
-		float gap = KeyboardView.SPACE * v.getResources().getDisplayMetrics().density;
+		float gap = Shared.Defaults.SPACE * v.getResources().getDisplayMetrics().density;
 		Assert.assertEquals(gap, first.left, 1);
 		Assert.assertEquals(gap, v.getWidth() - last.right, 1);
 		Assert.assertEquals(last.right, ((RectF) g("nameBox")).right, 1);
@@ -163,7 +163,7 @@ public class ShapesTest extends Bench {
 					if (q.kind == Board.UNDO) box.invoke(v, q, left);
 					if (q.kind == Board.REDO) box.invoke(v, q, right);
 				}
-			float gap = Math.max(want < 0 ? KeyboardView.SPACE : want, KeyboardView.SPACE) * d;
+			float gap = Math.max(want < 0 ? Shared.Defaults.SPACE : want, Shared.Defaults.SPACE) * d;
 			Assert.assertEquals(left.left - five.right, six.left - right.right, 1);
 			if (want < 150) Assert.assertEquals("" + want, gap, left.left - five.right, 1);
 			Assert.assertTrue(five.width() >= 21 * d);
@@ -189,7 +189,7 @@ public class ShapesTest extends Bench {
 			InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD,
 		};
 		String[] typed = { "0123456789", "-12,5.0", "+33*6#", "26/12-9:30", "4821" };
-		for (int i = 0; i < types.length; i++) for (String sides : Pad.SIDE) {
+		for (int i = 0; i < types.length; i++) for (String sides : Shared.Choices.PAD_SIDES_ID) {
 			set(Pad.SIDES, sides);
 			field(types[i]);
 			Assert.assertTrue(v.padded());
@@ -231,7 +231,7 @@ public class ShapesTest extends Bench {
 		v.tips.get(0).run();
 		eq("493021");
 
-		for (String s : Pad.SHAPES) {
+		for (String s : Shared.Choices.PAD_SHAPE_ID) {
 			set(Pad.SHAPE, s, Pad.ORDER, Pad.ORDERS[1], Pad.LETTERS, "always");
 			field(types[0]);
 			shot(fr, "pad_shape_" + s);
@@ -268,8 +268,8 @@ public class ShapesTest extends Bench {
 			all.add(r);
 		}
 		float d = v.getResources().getDisplayMetrics().density,
-			wide = 2 * Math.round((KeyboardView.SPACE * d) / 2),
-			high = 2 * Math.round((KeyboardView.LINES * d) / 2);
+			wide = 2 * Math.round((Shared.Defaults.SPACE * d) / 2),
+			high = 2 * Math.round((Shared.Defaults.LINES * d) / 2);
 		int seen = 0;
 		for (RectF a : all)
 			for (RectF b : all) {

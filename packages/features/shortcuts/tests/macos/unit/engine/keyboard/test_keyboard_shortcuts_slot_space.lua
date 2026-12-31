@@ -183,7 +183,8 @@ helpers.describe("keyboard shortcut slots: labels, continued", function()
 				return { prefix, "menu.shortcuts." .. name .. "_group", "menu.shortcuts." .. name .. "_add" }
 			end
 			helpers.assert_eq(rows, { row("alt_", "alt"), row("secondary_", "ctrl"),
-				row("secondary_shift_", "ctrl_shift"), row("primary_", "cmd"), row("primary_shift_", "cmd_shift") })
+				row("secondary_shift_", "ctrl_shift"), row("primary_", "cmd"), row("primary_shift_", "cmd_shift"),
+				row("primary_secondary_", "cmd_ctrl") })
 		end)
 	end)
 end)

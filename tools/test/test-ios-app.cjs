@@ -40,10 +40,11 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
+const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
-const { list, pack, program } = require('./lib/ipa-fixture.cjs');
+const { checkPackage } = require('./lib/ios-package-checks.cjs');
 const {
 	checkBuild,
 	checkBusiest,
@@ -61,6 +62,7 @@ const {
 } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -186,147 +188,9 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
-}
-
-const IPA_APP = 'Payload/App.app';
-const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
-const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
-/** What Apple's strip adds to a program that kept no local symbol. */
-const STRIPPED = { name: 'radr://5614542', type: 0x3c };
-const KEYBOARD_POINT = 'com.apple.keyboard-service';
-const IPA_WIDGETS = `${IPA_APP}/PlugIns/Widgets.appex`;
-const WIDGETS_POINT = 'com.apple.widgetkit-extension';
-
-/** What the app says of its icon, and the keyboard of what it extends. */
-const iconNamed = (name) => ({
-	CFBundleIcons: { CFBundlePrimaryIcon: { CFBundleIconName: name } }
-});
-const extensionAt = (point) => ({ NSExtension: { NSExtensionPointIdentifier: point } });
-
-/** The files of a right package, and the makers of those a fault replaces. */
-function rightPackage(names, icon) {
-	const entitlements = { 'com.apple.security.application-groups': [names.APP_GROUP] };
-	const code = (over) => ({ data: program({ entitlements, ...over }), mode: 0o755 });
-	const info = (id, executable, over) => ({
-		data: Buffer.from(
-			list({
-				CFBundleIdentifier: id,
-				CFBundleExecutable: executable,
-				AppGroup: names.APP_GROUP,
-				CFBundleShortVersionString: names.APP_VERSION,
-				CFBundleVersion: names.APP_BUILD,
-				...over
-			})
-		)
-	});
-	const files = {
-		[`${IPA_APP}/App`]: code(),
-		[`${IPA_APP}/Info.plist`]: info(names.APP_ID, 'App', iconNamed(icon)),
-		[`${IPA_APP}/Assets.car`]: { data: Buffer.from('icon') },
-		[`${IPA_APP}/_CodeSignature/CodeResources`]: { data: Buffer.from('sums') },
-		[`${IPA_KEYBOARD}/Keyboard`]: code({
-			symbols: [
-				STRIPPED,
-				{ name: '__mh_execute_header', type: 0x0f },
-				{ name: '_malloc', type: 0x01 }
-			]
-		}),
-		[`${IPA_KEYBOARD}/Info.plist`]: info(
-			names.KEYBOARD_ID,
-			'Keyboard',
-			extensionAt(KEYBOARD_POINT)
-		),
-		[`${IPA_WIDGETS}/Widgets`]: code(),
-		[`${IPA_WIDGETS}/Info.plist`]: info(
-			`${names.APP_ID}.widgets`,
-			'Widgets',
-			extensionAt(WIDGETS_POINT)
-		),
-		[WORDS]: { data: Buffer.from('mots') }
-	};
-	return { files, code, info };
-}
-
-/** What replaces a file of the right package, null taking it away, and what the check then says. */
-function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
-	const app = (file) => ({ [`${IPA_APP}/App`]: file });
-	const { data } = files[`${IPA_APP}/App`];
-	const extension = (id, point) => ({
-		[`${IPA_KEYBOARD}/Info.plist`]: info(id, 'Keyboard', extensionAt(point))
-	});
-	const leftovers = ['embedded.mobileprovision', 'PlugIns/Tests.xctest/Tests', 'App.dSYM/App'];
-	return [
-		[{ [`${IPA_KEYBOARD}/Keyboard`]: null }, /no Keyboard$/],
-		[{ [`${IPA_APP}/Info.plist`]: null }, /no Info\.plist$/],
-		[app(code({ entitlements: undefined })), /its signature asks null$/],
-		[app(code({ entitlements: {} })), /its signature asks \{\}$/],
-		[app(code({ platform: 7 })), /not for a real device$/],
-		[app({ data }), /not executable$/],
-		[
-			app(code({ symbols: [{ name: '_$s8Keyboard', type: 0x0f }] })),
-			/1 symbols left: _\$s8Keyboard$/
-		],
-		[app(code({ symbols: [{ name: 'a.swift', type: 0x64 }] })), /1 symbols left: a\.swift$/],
-		[app(code({ symbols: [{ name: '', type: 0x4e }] })), /1 symbols left: $/],
-		// Neither its kind nor its name alone is that symbol.
-		[app(code({ symbols: [{ ...STRIPPED, name: 'gcc2_compiled.' }] })), /left: gcc2_compiled\.$/],
-		[app(code({ symbols: [{ ...STRIPPED, type: 0x64 }] })), /1 symbols left: radr:/],
-		[extension('other', KEYBOARD_POINT), /CFBundleIdentifier is other/],
-		[
-			{ [`${IPA_KEYBOARD}/Info.plist`]: info(KEYBOARD_ID, 'Keyboard', { CFBundleVersion: 'old' }) },
-			/CFBundleVersion is old, not /
-		],
-		[
-			extension(KEYBOARD_ID, 'other'),
-			/Keyboard\.appex\/: does not extend com\.apple\.keyboard-service$/
-		],
-		[{ [`${IPA_WIDGETS}/Widgets`]: null }, /no Widgets$/],
-		[
-			{ [`${IPA_WIDGETS}/Info.plist`]: info(`${APP_ID}.widgets`, 'Widgets', extensionAt('other')) },
-			/Widgets\.appex\/: does not extend com\.apple\.widgetkit-extension$/
-		],
-		[
-			{ [`${IPA_WIDGETS}/Widgets`]: code({ entitlements: {} }) },
-			/Widgets: its signature asks \{\}$/
-		],
-		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
-		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
-		[{ [WORDS]: null }, /fr\.words: missing$/],
-		[{ [WORDS]: { data: Buffer.from('old') } }, /: changed$/],
-		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
-	];
-}
-
-/** The check of the package accepts a right one and refuses each fault. */
-async function checkPackage() {
-	const tool = (name) => import(pathToFileURL(repoPaths.abs('ergoptia.ios', 'tools', name)));
-	const names = await tool('app-names.mjs');
-	const { faultsOf } = await tool('check-ipa.mjs');
-	const { ICON } = await tool('make-icon.mjs');
-	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-package-'));
-	try {
-		const carried = path.join(folder, 'carried');
-		fs.mkdirSync(path.join(carried, 'words'), { recursive: true });
-		fs.writeFileSync(path.join(carried, 'words', 'fr.words'), 'mots');
-		const right = rightPackage(names, ICON);
-		const faults = (change) => {
-			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
-			const file = path.join(folder, 'App.ipa');
-			fs.writeFileSync(file, pack(new Map(files)));
-			return faultsOf(file, carried);
-		};
-		assert.deepEqual(await faults({}), []);
-		for (const [change, fault] of brokenPackages(names, right)) {
-			const said = await faults(change);
-			const isSaid = said.some((line) => fault.test(line));
-			assert.ok(isSaid, `${Object.keys(change)}: ${fault}, not « ${said.join(', ')} »`);
-		}
-	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
-	}
 }
 
 /** The icon is the logo, at the size Xcode asks for, and nothing shows through it. */
@@ -420,9 +284,39 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
+/** iOS backs up what was asked of each folder, or the run on the simulators fails. */
+function checkBackups() {
+	const said = (folder, is, asked = is) =>
+		`Keyboard: [app:keyboard] backup.${folder}.${is}.${asked}`;
+	const whole = [
+		...[said('own', true), said('group', true), said('apart', false), 'a line of iOS'],
+		...[said('own', false), said('group', false), said('apart', false)]
+	];
+	const faults = (...lines) => backupFaults(lines.join('\n'));
+	assert.deepEqual(faults(...whole), []);
+	assert.equal(faults('').length, 5, 'a silent log proves nothing');
+	assert.deepEqual(faults(...whole.slice(0, 5), whole[6]), ['group: never asked false']);
+	assert.deepEqual(faults(...whole, said('apart', true, false)), [
+		'apart: taken is true, asked false'
+	]);
+	// A part of the tests that makes no choice proves none, and still refuses a wrong answer.
+	assert.deepEqual(backupFaults('', ['testOther']), []);
+	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
+		'own: taken is false, asked true'
+	]);
+	assert.ok(read('tests', 'ui', 'KeyboardUITests.swift').includes(`func ${CHOOSES}()`), CHOOSES);
+	assert.match(
+		read('src', 'shared', 'Store.swift'),
+		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
+	);
+	assert.match(
+		read('src', 'core', 'SystemBackup.swift'),
+		/case own\n[^}]*case group\n[^}]*case apart\n/
+	);
+}
+
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	const [opening, pace, memory] = [
 		['src', 'keyboard', 'Opening.swift'],
 		['src', 'shared', 'Pace.swift'],
@@ -460,6 +354,7 @@ function checkMeasured() {
 }
 
 checkFigures();
+checkBackups();
 checkMeasured();
 checkLines();
 checkOpenings();

@@ -50,8 +50,10 @@ public class KeptEdgesTest extends Bench {
 		assertTrue(l.owns("zorblax") && l.known().contains("zorblax"));
 		assertEquals(2, l.all().size());
 		// Another keyboard process learned it again after it was sent away.
-		Set<String> banned = ReflectionHelpers.getField(l, "banned");
-		banned.add("zorblax");
+		ergopti.dictionary.LearnedCore.neverPropose(
+			ReflectionHelpers.<ergopti.dictionary.LearnedCore.Memory>getField(l, "core"),
+			"zorblax"
+		);
 		assertFalse(l.owns("zorblax"));
 		assertEquals("[zorbly]", l.known().toString());
 		assertEquals(1, l.all().size());
@@ -317,6 +319,7 @@ public class KeptEdgesTest extends Bench {
 		} catch (IOException e) {
 			assertEquals("not https", e.getMessage());
 		}
+		assertEquals("without anyone to tell", 9, net.read("https://example.org/a", (bytes = 9)).length);
 	}
 
 	// ----- What the clean-up wakes -----

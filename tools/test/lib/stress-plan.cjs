@@ -60,12 +60,14 @@ function shuffled(list, draw) {
  */
 function planRounds({ seed, rounds, conditions, perRound }) {
 	const draw = seeded(seed);
+	// Named twice, a condition would be waited for in a round that already holds it.
+	const names = [...new Set(conditions)];
 	let deck = [];
 	return Array.from({ length: rounds }, (_, index) => {
 		const chosen = [];
-		while (chosen.length < Math.min(perRound, conditions.length)) {
+		while (chosen.length < Math.min(perRound, names.length)) {
 			// Dealt from a deck, so every condition appears before one repeats.
-			if (deck.length === 0) deck = shuffled(conditions, draw);
+			if (deck.length === 0) deck = shuffled(names, draw);
 			const next = deck.shift();
 			if (!chosen.includes(next)) chosen.push(next);
 		}
@@ -136,4 +138,20 @@ function judgeRounds(rounds) {
 	};
 }
 
-module.exports = { groupFiles, judgeRounds, partOf, planRounds, seeded, shuffled };
+/** Characters a report line keeps of each end of a failure. */
+const KEPT_END = 150;
+
+/**
+ * A failure on one line, its middle left out: a program says what failed at the
+ * start and, in a traceback, why at the end.
+ * @param {string} detail
+ * @returns {string}
+ */
+function shortened(detail) {
+	const line = detail.replace(/\s+/g, ' ').trim();
+	return line.length <= 2 * KEPT_END
+		? line
+		: `${line.slice(0, KEPT_END)} … ${line.slice(-KEPT_END)}`;
+}
+
+module.exports = { groupFiles, judgeRounds, partOf, planRounds, seeded, shortened, shuffled };

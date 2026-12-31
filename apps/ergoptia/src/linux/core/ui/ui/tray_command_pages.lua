@@ -28,5 +28,8 @@ return {
 	[COMMAND.HOME_ROW_OPEN] = "home_row", -- config-key-literal-ok: the page directory, named like its table
 	[COMMAND.KEYBOARDS_EDITOR_OPEN] = "keyboards_editor",
 	[COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
+	[COMMAND.LEARNED_WORDS_OPEN] = "learned_words",
+	[COMMAND.GIF_SEARCH_OPEN] = "gif_search",
+	[COMMAND.CLIPBOARD_HISTORY_OPEN] = "clipboard_history",
 	[COMMAND.SHORTCUT_SEQUENCES_OPEN] = "shortcut_sequences_editor",
 }

@@ -51,7 +51,7 @@ async function checkLeftRunners(runFiles) {
 		put(dead);
 		const desktop = { index: 0, env: { PATH: `${folder}${path.delimiter}${PATH}` } };
 		process.env.PATH = desktop.env.PATH;
-		const session = { root: folder, ahk: 'AutoHotkey64.exe', stop() {} };
+		const session = { root: folder, ahk: 'AutoHotkey64.exe', kill() {}, async stop() {} };
 		await runFiles(session, desktop, tests, ['unit/a.ahk'], null, 0);
 		assert.deepEqual(inTests(), others, 'neither this batch nor a dead run leaves one');
 	} finally {

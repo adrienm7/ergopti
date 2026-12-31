@@ -33,6 +33,7 @@ const {
 	TOUCH,
 	BOARD
 } = require('./lib/mutation-android-tools-assets.cjs');
+const { WIDGET_TEXTS } = require('./lib/mutation-android-tools-data.cjs');
 
 const DEAD = '\u0001';
 const data = {
@@ -84,6 +85,14 @@ const before = box.snapshot();
 const made = box.make();
 assert.equal(made.status, 0, made.stderr);
 assert.equal(made.stdout, '5 layouts, 1 hotstrings on by default.\n');
+
+// Say.java reads the languages, the names of the texts, then each language in that order; the names of the widgets are
+// among the resources.
+const [said, texts, ...blocks] = asset('widgets').split('\n\n');
+assert.equal(texts, 'page.private\nstate.off');
+assert.deepEqual(said.split('\n').sort(), ['en', 'fr', 'he', 'no']);
+for (const [i, language] of said.split('\n').entries())
+	if (language !== 'fr') assert.deepEqual(blocks[i].split('\n'), WIDGET_TEXTS[language].slice(2));
 
 // ===============================
 // ======= 1/ The layouts ========
@@ -223,7 +232,11 @@ const languages = box.at(APP, 'out', 'languages');
 checkWords(languages, '.gz', 'none');
 assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
-assert.equal(asset('words/context.toml'), 'weight = 1\n');
+assert.equal(
+	asset('words/context.toml'),
+	'weight = 1\nsign = "#"\n',
+	'the comments of the rules stay out of the package'
+);
 for (const [language, folder] of LANGUAGES)
 	assert.equal(asset(`words/never_${language}.txt`), `coarse in ${folder}\n`);
 

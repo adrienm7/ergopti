@@ -125,6 +125,7 @@ function plant(box, { rows, skipped, shared }) {
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
+	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	box.plant(
 		`${products.name('app', 'slug')}.shared/tests/corpus/keylayout/edge_cases.json`,
 		'edges'
@@ -257,8 +258,9 @@ test('the widgets are written once, from the shared data and in the folders of t
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
-		...['case.json', 'edge_cases.json', 'ergol.keylayout', 'ergopti.keylayout'],
-		...['learned_vectors.json', 'live_wpm_produced_text_vectors.json', 'optimot.keylayout']
+		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
+		...['ergopti.keylayout', 'learned_vectors.json', 'live_wpm_produced_text_vectors.json'],
+		'optimot.keylayout'
 	]);
 	for (const name of CASES) assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);

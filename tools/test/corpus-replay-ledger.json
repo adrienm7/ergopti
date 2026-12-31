@@ -55,7 +55,7 @@
 			}
 		},
 		"phone_keyboards": {
-			"why": "Only the phone keyboards have this rule today: a JS check holds each table, the Android suite replays them all, in a language this gate does not read (VectorsTest.java for the emoji and glide ones, ClipVectorsTest.java for the clipboard one); the computers get it from the shared core after 2.0.",
+			"why": "Only the phone keyboards have this rule today: a JS check holds each table, the Android suite replays them all, in a language this gate does not read (VectorsTest.java); the computers get it from the shared core after 2.0.",
 			"tables": {
 				"packages/features/touch-keyboard/tests/common/unit/emoji_search_vectors.json": [
 					"windows",
@@ -66,8 +66,13 @@
 					"windows",
 					"macos",
 					"linux"
-				],
-				"packages/services/clipboard/tests/common/unit/history_vectors.json": [
+				]
+			}
+		},
+		"phone_widgets": {
+			"why": "The widgets of a home screen exist on the phones alone: a JS check holds the table, and the suites of the Android and iOS keyboards replay it, in languages this gate does not read. No system of the computers gives an application a widget of a home screen to fill from its typing statistics.",
+			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/widget_vectors.json": [
 					"windows",
 					"macos",
 					"linux"

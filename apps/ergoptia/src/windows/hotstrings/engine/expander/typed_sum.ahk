@@ -430,7 +430,7 @@ TypedSum_DecimalComma() {
  */
 TypedSum_Spec(Char) {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PersonalOnly
-	if (Char != "=" || A_IsSuspended || !HSE_TypedSumsEnabledCurrent())
+	if (Char != "=" || A_IsSuspended || !HSE_TypedSumsEnabledCurrent() || QuietTyping_IsOn())
 		return ""
 	; hotstrings.personal_only_apps: only the user's own hotstrings run there.
 	if (IsSet(HSE_PersonalOnly) && HSE_PersonalOnly)

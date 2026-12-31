@@ -20,6 +20,7 @@ import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
+import widgets from './make-widgets.cjs';
 import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
@@ -308,11 +309,15 @@ function styles() {
 
 /** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
 function rules() {
-	for (const file of ['common/charset.txt', 'languages/context.toml'])
-		fs.copyFileSync(
-			feature('dictionary/catalog', file),
-			path.join(ASSETS, 'words', path.basename(file))
-		);
+	fs.copyFileSync(
+		feature('dictionary/catalog/common/charset.txt'),
+		path.join(ASSETS, 'words', 'charset.txt')
+	);
+	// The comments explain the rules to who writes them: the phone would only carry them.
+	fs.writeFileSync(
+		path.join(ASSETS, 'words', 'context.toml'),
+		read(feature('dictionary/catalog/languages/context.toml')).replace(/^(?:#.*)?\n/gm, '')
+	);
 	for (const [language, name] of Object.entries(publishedWords.LANGUAGES))
 		fs.copyFileSync(
 			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),
@@ -432,10 +437,14 @@ for (const folder of ['braille', 'hotstrings', 'layouts', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 downloads();
 rules();
+fs.writeFileSync(path.join(ASSETS, 'widgets'), widgets.assets());
 scores();
 pen();
 braille();
-fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
+fs.writeFileSync(
+	path.join(ASSETS, 'settings.json'),
+	JSON.stringify(makeData.settingsPages().pages)
+);
 const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));

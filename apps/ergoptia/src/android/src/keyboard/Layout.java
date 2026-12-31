@@ -129,6 +129,21 @@ final class Layout {
 		return v != null && v.length() > 0 && (isDead(v) || Character.isLetter(v.codePointAt(0)));
 	}
 
+	/** The key of each text it writes alone, the plainest first; made at the first question. */
+	private Map<String, String> codes;
+
+	/** The key that writes a text, or null. */
+	String code(String text) {
+		if (codes == null) {
+			codes = new HashMap<String, String>();
+			for (int level = 0; level < LEVELS; level++) for (String code : rows.keySet()) {
+				String v = at(code, level);
+				if (v != null && !codes.containsKey(v)) codes.put(v, code);
+			}
+		}
+		return codes.get(text);
+	}
+
 	/** What a key gives. Level: +1 Shift, +2 AltGr. */
 	String at(String code, int level) {
 		String[] a = rows.get(code);

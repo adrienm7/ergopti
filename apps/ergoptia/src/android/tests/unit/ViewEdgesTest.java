@@ -117,7 +117,7 @@ public class ViewEdgesTest extends KeysBench {
 	/** A preview of the settings: neither words, nor « quiet », nor one button; a tap tells the key. */
 	@Test
 	public void thePreviews() throws Exception {
-		for (String id : new String[] { Store.LAYOUT, "board-scan" }) {
+		for (String id : new String[] { Shared.Defaults.LAYOUT, "board-scan" }) {
 			v = new KeyboardView(c, asked);
 			v.preview(Mode.NARROW);
 			v.setLayout(Store.layout(c, id));
@@ -438,7 +438,7 @@ public class ViewEdgesTest extends KeysBench {
 			"board-nine",
 			"board-wheel",
 			"board-pen",
-			Store.LAYOUT,
+			Shared.Defaults.LAYOUT,
 		}) {
 			open(id);
 			List<Board.Key> l = new ArrayList<>();
@@ -479,7 +479,7 @@ public class ViewEdgesTest extends KeysBench {
 	/** The word engine is told the sign a Shift gives, and never a dead key nor a letter. */
 	@Test
 	public void theSignOfAShift() throws Exception {
-		open(Store.LAYOUT);
+		open(Shared.Defaults.LAYOUT);
 		Board.Key k = first();
 		String[] row = layout().at(k.code, 0) == null ? new String[4] : layout().rows.get(k.code).clone();
 		String[] shifted = { "\u0001^", "A", ";", null };
@@ -527,7 +527,7 @@ public class ViewEdgesTest extends KeysBench {
 	@Test
 	public void aKeyThatWritesNothing() throws Exception {
 		set("bubble", true);
-		for (String id : new String[] { "board-thumb-fr", "board-pen", "board-loops", Store.LAYOUT }) {
+		for (String id : new String[] { "board-thumb-fr", "board-pen", "board-loops", Shared.Defaults.LAYOUT }) {
 			open(id);
 			Board.Key k = first();
 			draw();
@@ -555,7 +555,7 @@ public class ViewEdgesTest extends KeysBench {
 			open(id);
 			float[] at = middle(first());
 			ev(MotionEvent.ACTION_DOWN, at);
-			v.setLayout(Store.layout(c, Store.LAYOUT));
+			v.setLayout(Store.layout(c, Shared.Defaults.LAYOUT));
 			lay();
 			asked.all.clear();
 			draw();

@@ -66,7 +66,6 @@ function serveSlots(address, slots) {
 	};
 	const server = net.createServer((socket) => {
 		let request = '';
-		socket.setEncoding('utf8');
 		socket.on('data', (chunk) => {
 			request += chunk;
 			if (socket.queued || !request.includes('\n')) return;
@@ -120,7 +119,7 @@ function startSlotServer(slots = hostJobs()) {
 		address,
 		stop() {
 			child.kill();
-			fs.rmSync(folder, { recursive: true, force: true });
+			fs.rmSync(folder, { recursive: true });
 		}
 	};
 }
@@ -136,20 +135,15 @@ function acquireSlot(seconds, environment = process.env) {
 	if (!address) return Promise.resolve(() => {});
 	return new Promise((resolve, reject) => {
 		const socket = net.connect(address);
-		let granted = false;
-		socket.setEncoding('utf8');
 		socket.on('connect', () => socket.write(`${seconds}\n`));
-		socket.on('data', () => {
-			if (granted) return;
-			granted = true;
-			resolve(() => socket.destroy());
-		});
-		socket.on('error', (error) => {
-			if (!granted) reject(new Error(`The job slot server is unreachable: ${error.message}`));
-		});
-		socket.on('close', () => {
-			if (!granted) reject(new Error('The job slot server closed before granting a slot.'));
-		});
+		// The first of these settles the promise: a slot once granted stays granted.
+		socket.on('data', () => resolve(() => socket.destroy()));
+		socket.on('error', (error) =>
+			reject(new Error(`The job slot server is unreachable: ${error.message}`))
+		);
+		socket.on('close', () =>
+			reject(new Error('The job slot server closed before granting a slot.'))
+		);
 	});
 }
 
@@ -165,7 +159,7 @@ async function runPool(units, jobs, environment = process.env) {
 	if (!Number.isSafeInteger(jobs) || jobs < 1) throw new Error('A positive job count is required.');
 	const order = units
 		.map((unit, index) => ({ unit, index }))
-		.sort((a, b) => b.unit.seconds - a.unit.seconds || a.index - b.index);
+		.sort((a, b) => b.unit.seconds - a.unit.seconds);
 	const results = new Array(units.length);
 	let next = 0;
 	const worker = async () => {

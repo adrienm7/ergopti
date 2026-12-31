@@ -48,12 +48,13 @@ _KLWF_StartCompanion() {
 	_KLWF_Require(_MVSP_Hash(Exe) == _MVSP_Hash(A_AhkPath), "The distinct native process image must be the exact private runtime copy.")
 	Source := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n"
 		. 'Window := Gui(, "App-owned foreground B")`nWindow.AddEdit("w240 r2", "Owned receiver B")`n'
-		. 'Window.Show("NoActivate")`nStarted := A_TickCount`n'
-		. 'while !FileExist(A_Args[1]) && A_TickCount - Started < 15000`n Sleep(10)`nExitApp(0)`n'
+		; Its owner releases it, or ends: a clock of its own closed it before the switch on a busy machine.
+		. 'Window.Show("NoActivate")`n'
+		. 'while !FileExist(A_Args[1]) && ProcessExist(A_Args[2])`n Sleep(10)`nExitApp(0)`n'
 	_KLWF_Require(FSWriteCreateDurable(Script, Source), "The private receiver script must be created exclusively.")
 	State := {Calls: 0, Code: -1, Output: "", ErrorText: "", Gate: Gate, Hwnd: 0, Pid: 0, Handle: 0}
 	_KLWF.Companion := State
-	State.Handle := ShellRunner_SpawnTreeOwned(Exe, ["/ErrorStdOut=UTF-8", Script, Gate], _KLWF_CompanionDone.Bind(State))
+	State.Handle := ShellRunner_SpawnTreeOwned(Exe, ["/ErrorStdOut=UTF-8", Script, Gate, String(ProcessExist())], _KLWF_CompanionDone.Bind(State))
 	_KLWF_Require(State.Handle.start(), "The exact real companion process must start.")
 	State.Pid := State.Handle.processId()
 	State.Hwnd := WinWait("App-owned foreground B ahk_pid " . State.Pid, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
@@ -248,6 +249,10 @@ _KLWF_Main() {
 				_KLWF_Require(Worker >= 40, "The actual detached snapshot must retain the ongoing foreground interval visible in the parent.")
 			}
 		}
+	} catch as First {
+		; The clean-up below may fail in its turn, and only its error would be told.
+		FileAppend("FIRST " . First.Message . " line=" . First.Line . "`n", "*", "UTF-8-RAW")
+		throw First
 	} finally {
 		_KLWF_Require(KLPF_CancelAll(), "Every actual worker must physically retire before its store or snapshot is deleted.")
 		_KLWF_Require(_KLWF_RetireCompanion(_KLWF.Companion), "The exact privately owned native companion must physically retire.")

@@ -167,3 +167,29 @@ _TSSIF_BatchSendScopesInputMode() {
 }
 Test("TextSender: a batch send scopes the Input mode to its own call (text-sender-batch-mode)",
 	_TSSIF_BatchSendScopesInputMode)
+
+; AutoHotkey takes its keyboard hook out for a batch, and a key struck then has no
+; hotkey: Caps Lock struck again as its own tap typed Backspace locked the capitals.
+_TSSIF_LoneKeyKeepsTheHook() {
+	Sent := []
+	Record(Keys) => Sent.Push(A_SendMode . " " . Keys)
+	Cases := Map(
+		"{Blind}{BackSpace}", "Event", "{BackSpace}", "Event", "{LCtrl Down}", "Event",
+		"{Blind}{SC138 Up}", "Event", "{Blind}{vkE8}", "Event",
+		"^{BackSpace}", "Input", "{Blind}^{c}", "Input", "{BackSpace 3}", "Input", "+{Left 2}", "Input",
+		"{BackSpace}{Enter}", "Input", "{Text}a", "Input", "{Text}", "Input", "{Blind}", "Input",
+		"a", "Input", "^v", "Input", "{Blind^+}{Insert}", "Input", "", "Input")
+	Previous := A_SendMode
+	; The mode a key would keep if the sender did not choose one.
+	SendMode("Play")
+	try {
+		for Keys, Mode in Cases {
+			TextSender_SendKeys(Keys, Record)
+			AssertEqual(Mode . " " . Keys, Sent.Pop(), "one key keeps the hook, several stay together")
+			AssertEqual("Play", A_SendMode, "the thread gets its mode back")
+		}
+	} finally SendMode(Previous)
+	AssertEqual(0, Sent.Length)
+}
+Test("TextSender: one key goes out with the keyboard hook in place (lone-key-keeps-hook)",
+	_TSSIF_LoneKeyKeepsTheHook)

@@ -48,7 +48,7 @@ const KNOWN_ELEMENTS = new Set(
 /**
  * Whether a tag is generic: a div, a span, or a made-up element (a custom
  * element name with a hyphen, or a name HTML, SVG and MathML do not define).
- * A namespaced name (`enhanced:img`, `svelte:head`) is a build-time
+ * A namespaced name (`svelte:head`) is a build-time
  * directive, not an element of the page.
  * @param {string} tag - Lower-case tag name.
  * @returns {boolean}

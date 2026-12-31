@@ -35,7 +35,11 @@ const JAVA_SOURCES = [
 	at('tap_hold.package', 'src', 'android', 'engine', 'D.java'),
 	at('tap_hold.package', '_generated', 'android', 'engine', 'E.java')
 ];
-const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
+const GENERATED = [
+	...['keyboard/R.java', 'keyboard/Shared.java'],
+	// One class for each widget Android has.
+	...['widgets/keyboard/widgets/clips.java', 'widgets/keyboard/widgets/goal.java']
+].map((file) => at(APP, 'out', 'gen', file));
 
 /** The calls of a whole build, for one key and one final name. */
 const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
@@ -47,7 +51,7 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 				...['package', '-f', '-m', '-J', 'out/gen', '-M', 'out/AndroidManifest.xml'],
 				...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
 				...['-I', '/libraries/api.jar', '-F', 'out/raw.apk', '-0', 'arsc'],
-				...['--output-text-symbols', 'out']
+				...['--output-text-symbols', 'out', '-G', 'out/started.pro']
 			],
 			inApp
 		],
@@ -61,8 +65,18 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			inApp
 		],
 		[
-			'dalvik-exchange',
-			['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/light'],
+			'jar',
+			['--create', '--no-manifest', '--file=out/classes.jar', '-C', 'out/classes', '.'],
+			inApp
+		],
+		[
+			'java',
+			[
+				...['-cp', '/libraries/r8.jar', 'com.android.tools.r8.R8', '--release', '--min-api', '26'],
+				...['--lib', '/libraries/api.jar', '--lib', platform],
+				...['--pg-conf', at(APP, 'data', 'shrink.pro'), '--pg-conf', 'out/started.pro'],
+				...['--pg-map-output', 'out/mapping.txt', '--output', 'out', 'out/classes.jar']
+			],
 			inApp
 		],
 		['aapt', ['add', 'raw.apk', 'classes.dex'], OUT],
@@ -99,9 +113,17 @@ assert.deepEqual(
 assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45)\n`);
 assert.deepEqual(fs.readdirSync(path.join(OUT, 'classes')), [], 'stale classes are removed');
 assert.deepEqual(
-	fs.readdirSync(path.join(OUT, 'gen'), { recursive: true }).sort(),
-	['keyboard', 'keyboard/R.java', 'keyboard/Shared.java'].map(path.normalize),
+	fs
+		.readdirSync(path.join(OUT, 'gen'), { recursive: true })
+		.filter((file) => file.endsWith('.java'))
+		.map((file) => path.join(OUT, 'gen', file))
+		.sort(),
+	GENERATED,
 	'stale generated sources are removed'
+);
+assert.equal(
+	fs.readFileSync(GENERATED[3], 'utf8'),
+	'package keyboard.widgets;\n\npublic final class goal extends keyboard.Widget {}\n'
 );
 // The application compiles the shared data as constants, its colors opaque.
 const shared = box.read(`${APP}/out/gen/keyboard/Shared.java`);
@@ -272,6 +294,7 @@ assert.deepEqual(JSON.parse(required.stdout), {
 	APK,
 	ANDROID: inApp,
 	OUT,
+	MAPPING: 'mapping.txt',
 	UBUNTU_SDK: '/usr/lib/android-sdk',
 	TEST_APK: 'test.apk',
 	VERSION: { name: '1.2.3', code: 45 },
@@ -291,78 +314,6 @@ assert.deepEqual(
 		['three', inApp]
 	],
 	'requiring the module builds nothing; run() works in the app unless told otherwise'
-);
-
-// ----- The lighter class files -----
-
-const { lightened, lighten } = require(toolSource('class-files.cjs'));
-const u2 = (n) => Buffer.from([n >> 8, n & 255]);
-const u4 = (n) => Buffer.concat([u2(n >>> 16), u2(n & 65535)]);
-const text = (value) => Buffer.concat([Buffer.from([1]), u2(value.length), Buffer.from(value)]);
-/** Constants 1 to 4 are names, 5 and 6 one long, 7 a class. */
-const constants = [
-	...['InnerClasses', 'Code', 'EnclosingMethod', 'SourceFile'].map(text),
-	Buffer.from([5, 0, 0, 0, 0, 0, 0, 0, 9]),
-	Buffer.from([7, 0, 2])
-];
-const attribute = (name, bytes) => Buffer.concat([u2(name), u4(bytes.length), Buffer.from(bytes)]);
-const counted = (all) => Buffer.concat([u2(all.length), ...all]);
-/** One class with an interface, a field without attribute and a method with one, then its own attributes. */
-const classFile = (attributes) =>
-	Buffer.concat([
-		...[Buffer.from('cafebabe00000034', 'hex'), u2(8), ...constants],
-		...[u2(33), u2(7), u2(7), counted([u2(7)])],
-		counted([Buffer.concat([u2(0), u2(2), u2(2), u2(0)])]),
-		counted([Buffer.concat([u2(0), u2(2), u2(2), counted([attribute(2, [1, 2, 3])])])]),
-		counted(attributes)
-	]);
-const nested = [attribute(1, [0, 0]), attribute(4, [0, 2]), attribute(3, [0, 7, 0, 0])];
-const whole = classFile(nested);
-const light = classFile([nested[1]]);
-assert.deepEqual(lightened(whole), light, 'only what nests a class goes');
-assert.deepEqual(lightened(light), light, 'a class without them stays as it is');
-assert.throws(
-	() => lightened(Buffer.concat([whole, u2(0)])),
-	/does not end where it says/,
-	'a file longer than its own lengths is refused'
-);
-const strange = Buffer.from(whole);
-strange[10] = 99;
-assert.throws(() => lightened(strange), /unknown kind 99/);
-const [from, to] = [at('light-from'), at('light-to')];
-fs.mkdirSync(path.join(from, 'a'), { recursive: true });
-fs.writeFileSync(path.join(from, 'a', 'B.class'), whole);
-fs.writeFileSync(path.join(from, 'a', 'notes.txt'), '');
-fs.mkdirSync(to, { recursive: true });
-fs.writeFileSync(path.join(to, 'Old.class'), light);
-lighten(from, to);
-assert.deepEqual(fs.readdirSync(to, { recursive: true }).sort(), ['a', path.join('a', 'B.class')]);
-assert.deepEqual(fs.readFileSync(path.join(to, 'a', 'B.class')), light);
-
-// What a list holds, what a method may throw, and a constant the compiler wrote where it is read.
-const names = ['Signature', 'Exceptions', 'ConstantValue', 'Code', 'kept'].map(text);
-const field = (flags, attributes) => Buffer.concat([u2(flags), u2(5), u2(5), counted(attributes)]);
-const members = (fields, methods) =>
-	Buffer.concat([
-		...[Buffer.from('cafebabe00000034', 'hex'), u2(7), ...names, Buffer.from([7, 0, 5])],
-		...[u2(33), u2(6), u2(6), counted([]), counted(fields), counted(methods), counted([])]
-	]);
-const [FINAL, STATIC_FINAL] = [0x10, 0x18];
-const value = attribute(3, [0, 5]);
-const code = attribute(4, [1, 2, 3]);
-assert.deepEqual(
-	lightened(
-		members(
-			[
-				field(STATIC_FINAL, [value]),
-				field(FINAL, [value]),
-				field(STATIC_FINAL, [attribute(1, [0, 5])])
-			],
-			[field(1, [code, attribute(2, [0, 1, 0, 6]), attribute(1, [0, 5])])]
-		)
-	),
-	members([field(FINAL, [value]), field(STATIC_FINAL, [])], [field(1, [code])]),
-	'a constant goes whole; a field an instance holds and a value computed at the start stay'
 );
 
 console.log('android tools build commands: ok');

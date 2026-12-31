@@ -19,10 +19,10 @@ const release = JSON.parse(
 );
 
 export const APP_ID = `${products.reverse_dns.current}.clavier`;
-export const KEYBOARD_ID = `${APP_ID}.keyboard`;
+
 /** The programs iOS starts beside the app, in PlugIns: each is signed, and takes an App ID of its own. */
 export const EXTENSIONS = [
-	{ name: 'Keyboard', id: KEYBOARD_ID, point: 'com.apple.keyboard-service' },
+	{ name: 'Keyboard', id: `${APP_ID}.keyboard`, point: 'com.apple.keyboard-service' },
 	{ name: 'Widgets', id: `${APP_ID}.widgets`, point: 'com.apple.widgetkit-extension' }
 ];
 export const APP_GROUP = `group.${APP_ID}`;

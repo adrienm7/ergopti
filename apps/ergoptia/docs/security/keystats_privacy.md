@@ -199,14 +199,19 @@ computers and the same replayed vectors. None of the layers above exists there:
 
 - **On by default,** unlike the computers, by decision of the maintainer: only numbers are kept. The setting « Statistiques
   de frappe » turns it off, and the speed in the bar stays off until asked for.
-- **Numbers only.** One record per day holds five numbers: keys, errors, milliseconds of typing, characters the
-  keyboard wrote by itself and characters these replaced. No text, no n-gram, no application, no time of day. A day
-  older than the longest period shown (a year) is erased.
+- **Numbers only.** One record per day holds eight numbers: keys, errors, milliseconds of typing, characters the
+  keyboard wrote by itself, characters these replaced, and what the hotstrings, the completion and the corrections each
+  saved. The same eight are kept for each hour of the last 30 days. No text, no n-gram. A day older than the longest
+  period shown (a year) is erased, and an hour older than 30 days.
+- **By key, by language, by application (Android): only with a widget that shows it.** Nothing is counted before such a
+  widget is on the home screen, and the total is erased with the last one, with what was still waiting to be saved. The
+  totals bear no date, so that none can be read as the letters of a short text, and no backup takes them.
+- **iOS** keeps the five first numbers for each day, and neither hours nor totals, until its widgets come.
 - **Never in a private field.** Android: every password type, a locked screen, and a field that asks for no
   personalized learning. iOS: a secure field, where the system replaces the keyboard anyway; iOS tells of no other
   private field. The searches inside our own pages are not counted either.
-- **On the device only.** Android: a private preferences file, outside the settings, the exported backups and the
-  copies of the system. iOS: the folder of the keyboard, and the container shared with the app once full access is
+- **On the device only.** Android: a private preferences file, outside the exported settings; the backups of
+  the system take it, unless their switch is off. iOS: the folder of the keyboard, and the container shared with the app once full access is
   given. Nothing sends them.
 - **Erased from their page.** On Android at once, also for the open keyboard. On iOS at once in the app, and in the
   keyboard the next time it opens or closes.

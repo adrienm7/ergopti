@@ -50,17 +50,20 @@
 		if (!response.ok) throw { code: 'registry_unavailable', path: String(response.status) };
 		const index = await response.json();
 		return Promise.all(
-			index.layouts.map(async (entry) => {
-				const layout = await fetch(new URL(entry.file, REGISTRY));
-				if (!layout.ok) throw { code: 'registry_unavailable', path: entry.file };
-				return {
-					id: entry.id,
-					name: entry.name,
-					convention: entry.keycode_convention,
-					text: await layout.text()
-				};
-			})
+			index.layouts.map(async (entry) => ({
+				id: entry.id,
+				name: entry.name,
+				convention: entry.keycode_convention,
+				text: entry.text ?? (await layoutText(entry.file))
+			}))
 		);
+	}
+
+	/** A layout's file: the site's index carries the texts (one request), the repository's names them. */
+	async function layoutText(file) {
+		const layout = await fetch(new URL(file, REGISTRY));
+		if (!layout.ok) throw { code: 'registry_unavailable', path: file };
+		return layout.text();
 	}
 
 	// The shared Lua root and the XKB converter data the site serves (static/).
@@ -200,7 +203,9 @@
 				{ type: HEIGHT_MESSAGE, height: document.documentElement.scrollHeight },
 				'*'
 			);
-		post();
+		// The observer tells the first height too, once the page is laid out: asked
+		// here, it would cost a whole layout before the first drawing.
 		if (typeof ResizeObserver === 'function') new ResizeObserver(post).observe(document.body);
+		else post();
 	}
 })();

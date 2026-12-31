@@ -50,9 +50,9 @@ export function latestRelease() {
  * Per system, the app's file and the layout's: the link that works for every
  * release, then the files js/downloads.js looks for in the latest one, by how
  * their name ends. The macOS app has had two names, so its link opens the
- * release page, which always lists the right file. The file of Android is
- * `optional`: its link opens the list of the releases, since the stable one may
- * not carry it when a prerelease does. A system without a layout file installs no layout on its own.
+ * release page, which always lists the right file. The files of the phones
+ * are `optional`: their link opens the list of the releases, since the stable one may
+ * not carry them when a prerelease does, or none may have them yet. A system without a layout file installs no layout on its own.
  */
 export const DOWNLOADS = Object.freeze({
 	windows: {
@@ -75,8 +75,19 @@ export const DOWNLOADS = Object.freeze({
 		appFiles: [`${app}-android.apk`],
 		optional: true,
 		layout: null
+	},
+	ios: {
+		app: RELEASES,
+		// The usual file, then the one that holds the words of every language.
+		appFiles: [`${app}-ios.ipa`, '-offline.ipa'],
+		optional: true,
+		layout: null
 	}
 });
+
+/** What is known of a system whose app no release carries yet: it has no stage to show. */
+const UNRELEASED = Object.freeze({ status: null, gaps: Object.freeze([]) });
+const platform = (id) => content.platforms[id] ?? UNRELEASED;
 
 /**
  * The release stage of the app on a system, as the site says it.
@@ -85,7 +96,7 @@ export const DOWNLOADS = Object.freeze({
  * @returns {string|null} Such as « beta », null once stable.
  */
 export function stageWord(id, language) {
-	const { status } = content.platforms[id];
+	const { status } = platform(id);
 	return status && statuses[language ?? DEFAULT_LANGUAGE][status];
 }
 
@@ -97,7 +108,7 @@ export function stageWord(id, language) {
  */
 export function appDownloads(language) {
 	return Object.entries(DOWNLOADS).map(([id, { app, appFiles, optional = false }]) => {
-		const { status, gaps } = content.platforms[id];
+		const { status, gaps } = platform(id);
 		return {
 			id,
 			app,

@@ -2,16 +2,14 @@
 
 /**
  * ==============================================================================
- * MODULE: Lua Hosts POSIX Build and Proof
+ * MODULE: Lua Host POSIX Build and Proof
  * DESCRIPTION:
- * Builds the Windows driver's Lua export host (apps/ergoptia/src/windows/
- * native/ergopti_lua_export.c) with a POSIX C compiler from the pinned Lua
- * archive (ergopti_lua_export.pin.json), runs its self-test, and runs the layout
- * editor's export byte-equality test through it, so the host's restriction and
- * its results are proven on any machine before the Windows build ships the
- * executable (tools/build/build_windows_lua_export.ps1). The word engine host
- * (words_host.c) is built from the same objects and answers the shared
- * cases of the word engines through its sandbox (test-word-engine-host.cjs).
+ * Builds the Windows driver's Lua host (lua_host.c) with a POSIX C compiler from
+ * the pinned Lua archive (ergopti_lua_export.pin.json) and runs its self-test.
+ * The layout editor's export byte-equality test and the shared cases of the word
+ * engines (test-word-engine-host.cjs) then go through it, so the host's
+ * restriction and its results are proven on any machine before the Windows build
+ * makes the executable (build_windows_lua_export.ps1).
  * USAGE: node tools/build/build-lua-export-host.cjs --archive <lua-5.4.x.tar.gz>
  *          --out <new empty folder> [--cc gcc]
  *
@@ -42,9 +40,8 @@ const NATIVE = path.join(
 	'script_native'
 );
 const PIN_PATH = path.join(NATIVE, 'ergopti_lua_export.pin.json');
-const HOST_SOURCE = path.join(NATIVE, 'ergopti_lua_export.c');
-const TEST_SOURCE = path.join(NATIVE, 'ergopti_lua_export_test.c');
-const WORDS_SOURCE = path.join(NATIVE, 'words_host.c');
+const HOST_SOURCE = path.join(NATIVE, 'lua_host.c');
+const TEST_SOURCE = path.join(NATIVE, 'lua_host_test.c');
 const C_FLAGS = ['-std=c99', '-O2'];
 const STRICT_FLAGS = ['-Wall', '-Wextra', '-Werror'];
 
@@ -81,10 +78,9 @@ const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex'
  * The host's source fingerprint: SHA-256 of '<archive sha256>\n<host source sha256>\n'
  * (the rule of ergopti_lua_export.pin.json, which the PowerShell build applies too).
  * @param {object} pin The pin.
- * @param {string} [source] The host source: the export host's, or the word engine's.
  */
-function sourceFingerprint(pin, source = HOST_SOURCE) {
-	return sha256(`${pin.sha256}\n${sha256(fs.readFileSync(source))}\n`);
+function sourceFingerprint(pin) {
+	return sha256(`${pin.sha256}\n${sha256(fs.readFileSync(HOST_SOURCE))}\n`);
 }
 
 /** True when lua.h carries every line of the committed notice, in order. */
@@ -100,33 +96,6 @@ function noticeMatches(luaHeader, license) {
 		at++;
 	}
 	return true;
-}
-
-/**
- * Builds the words host from the same objects, checks its identity, and has it answer what a driver asks and the
- * shared word cases (test-word-engine-host.cjs).
- * @param {{cc: string, pin: object, src: string, objects: string[], out: string}} built What the export host used.
- */
-function buildWordsHost({ cc, pin, src, objects, out }) {
-	const fingerprint = sourceFingerprint(pin, WORDS_SOURCE);
-	const host = path.join(out, 'words_host');
-	run(cc, [
-		...C_FLAGS,
-		...STRICT_FLAGS,
-		`-DWORDS_HOST_FINGERPRINT=${fingerprint}`,
-		`-I${src}`,
-		WORDS_SOURCE,
-		...objects,
-		'-lm',
-		'-o',
-		host
-	]);
-	const identity = JSON.parse(run(host, ['--identity']).stdout);
-	if (identity.lua_release !== pin.lua_release || identity.source_fingerprint !== fingerprint)
-		fail(`the built words host identity is refused: ${JSON.stringify(identity)}`);
-	const test = require('../lib/repo-paths.cjs').abs('tools.test', 'test-word-engine-host.cjs');
-	process.stdout.write(run(process.execPath, [test, '--host', host]).stdout);
-	console.log(`build-lua-export-host: ${host} (${pin.lua_release}, fingerprint ${fingerprint})`);
 }
 
 function main() {
@@ -152,9 +121,9 @@ function main() {
 		return object;
 	});
 	const fingerprint = sourceFingerprint(pin);
-	const define = `-DERGOPTI_LUA_EXPORT_FINGERPRINT=${fingerprint}`;
-	const host = path.join(out, 'ergopti_lua_export');
-	const test = path.join(out, 'ergopti_lua_export_test');
+	const define = `-DLUA_HOST_FINGERPRINT=${fingerprint}`;
+	const host = path.join(out, 'lua_host');
+	const test = path.join(out, 'lua_host_test');
 	run(cc, [
 		...C_FLAGS,
 		...STRICT_FLAGS,
@@ -196,11 +165,12 @@ function main() {
 			}
 		).stdout
 	);
+	// What a driver asks the word engine, and the cases every engine shares.
+	const words = require('../lib/repo-paths.cjs').abs('tools.test', 'test-word-engine-host.cjs');
+	process.stdout.write(run(process.execPath, [words, '--host', host]).stdout);
 	console.log(`build-lua-export-host: ${host} (${pin.lua_release}, fingerprint ${fingerprint})`);
-
-	buildWordsHost({ cc, pin, src, objects, out });
 }
 
 if (require.main === module) main();
 
-module.exports = { HOST_SOURCE, PIN_PATH, WORDS_SOURCE, noticeMatches, sourceFingerprint };
+module.exports = { PIN_PATH, noticeMatches, sourceFingerprint };

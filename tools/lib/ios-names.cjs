@@ -10,12 +10,15 @@
  * FEATURES & RATIONALE:
  * 1. Every name Apple gives is in a list. Another one that is not found is a fault of
  *    ours, or a name of Apple used for the first time, which is added to the list.
- * 2. Names alone are held. What a type of Apple has, and how it is called, is only known
- *    with Xcode: the build on a Mac says that (ios-keyboard.yml, « build »).
+ * 2. The same for what a type has: « .bounds » is in the list, for a view of ours has it
+ *    from Apple. How a name of Apple is called is only known with Xcode: the build on a
+ *    Mac says that (ios-keyboard.yml, « build »).
  *
  * ROOT CAUSES:
  * 1. A line was put in a page that had lost its « kind ». The file parsed, Linux compiles
  *    none with a screen, and no iOS app was built from dev until a Mac was asked.
+ * 2. « Look.name » was asked, which is in KeySign: Swift said so here, and this check read
+ *    only the names it could not find anywhere (run 52974808728).
  * ==============================================================================
  */
 
@@ -34,11 +37,14 @@ const PROGRAMS = ['application', 'app-extension'];
 /** The names Apple gives, one on each line. */
 const LISTED = path.join(APP, 'tests', 'apple-names.txt');
 const IMPORT = /^(?:@\w+ )?import (\w+)$/gm;
-/** What SwiftUI makes of a property it holds: « $text » and « _text » for « @State private var text ». */
+/** What SwiftUI makes of a property it holds: « $text » and « _text » for « @State private var text »,
+ * and « model.$text » where another type holds it. */
 const HELD = /@\w+(?:\([^)\n]*\))?(?: private)?(?:\(set\))? var (\w+)/g;
 /** How much Swift tries for one expression: with types it does not know, one took 19 s; its names are read before. */
 const TRIES = '-solver-scope-threshold=20000';
 const FAULT = /^(.+\.swift):(\d+):\d+: error: cannot find (?:type )?'([^']+)' in scope/;
+/** What a type lacks: a name of ours that is elsewhere, or what the type has from Apple. */
+const LACKS = /^(.+\.swift):(\d+):\d+: error: (?:value of )?type '.+' has no member '([^']+)'/;
 
 /** The modules the sources ask for. */
 const importsOf = (sources) =>
@@ -49,18 +55,20 @@ const importsOf = (sources) =>
 /** The names SwiftUI makes of those the sources give it to hold. */
 const heldOf = (sources) =>
 	sources.flatMap((text) =>
-		[...text.matchAll(HELD)].flatMap(([, name]) => [`$${name}`, `_${name}`])
+		[...text.matchAll(HELD)].flatMap(([, name]) => [`$${name}`, `_${name}`, `.$${name}`])
 	);
 
 /**
  * Reads what Swift could not find.
  * @param {string} said Its errors, one on each line.
- * @returns {Array<{place: string, name: string}>} Each once: « file:line » and the name.
+ * @returns {Array<{place: string, name: string}>} Each once: « file:line » and the name, « .name » for what a type lacks.
  */
 function unknownOf(said) {
 	const found = new Map();
 	for (const line of said.split('\n')) {
-		const [, file, number, name] = FAULT.exec(line) ?? [];
+		const lacks = LACKS.exec(line);
+		const [, file, number, word] = lacks ?? FAULT.exec(line) ?? [];
+		const name = lacks ? `.${word}` : word;
 		const place = `${path.basename(file ?? '')}:${number}`;
 		if (file) found.set(`${place} ${name}`, { place, name });
 	}

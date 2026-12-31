@@ -5,6 +5,17 @@
 
 /// What both phone keyboards are tuned by.
 public enum Tuning {
+	public enum Waits {
+		public static let sent: Int = 600
+		public static let opening: Int = 1000
+	}
+
+	public enum Dictation {
+		public static let hastyMs: Int = 500
+		public static let hastyMost: Int = 3
+		public static let endlessMs: Int = 3600000
+	}
+
 	public enum Turns {
 		public static let doubt: Int = 20
 		public static let memory: Int = 200
@@ -67,13 +78,7 @@ public enum Tuning {
 		public static let keyword: Int = 4
 	}
 
-	public enum Learned {
-		public static let shortest: Int = 3
-		public static let most: Int = 3000
-	}
-
 	public enum Eraser {
-		public static let speedUsual: Int = 100
 		public static let step: Int = 22
 		public static let slowMs: Int = 75
 		public static let most: Int = 2000
@@ -139,13 +144,11 @@ public enum Tuning {
 		public static let mostRecorded: Int = 12
 		public static let speedWidth: Int = 40
 		public static let shown: Int = 3
-		public static let glowTurnUsual: Int = 8
 		public static let glowStepMs: Int = 100
 		public static let glowInMs: Int = 700
 		public static let touched: Int = 27
 		public static let chosen: Double = 1.2
 		public static let lit: Int = 3
-		public static let slidesUsual: Int = 28
 		public static let letterDp: Int = 11
 		public static let mostLetters: Int = 5
 		public static let faint: Int = 90
@@ -191,7 +194,6 @@ public enum Tuning {
 	}
 
 	public enum Pen {
-		public static let pauseUsual: Int = 600
 		public static let grid: Int = 6
 		public static let long: Int = 6
 		public static let shown: Int = 3
@@ -202,14 +204,12 @@ public enum Tuning {
 	}
 
 	public enum Morse {
-		public static let pauseUsual: Int = 900
 		public static let most: Int = 6
 		public static let next: Int = 3
 		public static let beep: Int = 60
 	}
 
 	public enum Scan {
-		public static let stepUsual: Int = 1000
 		public static let turns: Int = 2
 		public static let rest: Int = 5
 	}
@@ -371,7 +371,6 @@ public enum Tuning {
 	}
 
 	public enum Loops {
-		public static let restUsual: Int = 30
 		public static let back: Double = 0.85
 		public static let step: Double = 0.125
 		public static let chosen: Double = 0.36
@@ -393,5 +392,27 @@ public enum Tuning {
 
 	public enum Braille {
 		public static let joined: Int = 2
+	}
+
+	public enum Lessons {
+		public static let least: Int = 2
+		public static let shown: Int = 16
+		public static let found: Int = 100
+	}
+
+	public enum Learned {
+		public static let times: Int = 2
+		public static let shortest: Int = 3
+		public static let longest: Int = 40
+		public static let mostWords: Int = 3000
+		public static let mostPairs: Int = 6000
+		public static let mostAddresses: Int = 0
+		public static let saveAfterMs: Int = 3000
+		public static let importMostBytes: Int = 1048576
+		public static let usualTimes: Int = 5
+		public static let exportFile: String = "learned-words.txt"
+		public static let fileHeader: String = "# learned words, version "
+		public static let fileVersion: Int = 1
+		public static let mostTimes: Int = 999999
 	}
 }

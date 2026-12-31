@@ -27,7 +27,7 @@ struct PlainWidget<Name: WidgetName>: Widget {
 }
 
 @available(iOS 17, *)
-struct ChosenWidget<Name: WidgetName, Menu: WidgetConfigurationIntent & WidgetMenu>: Widget {
+struct ChosenWidget<Name: WidgetName, Menu: WidgetMenu>: Widget {
 	var body: some WidgetConfiguration {
 		AppIntentConfiguration(kind: Name.id, intent: Menu.self, provider: ChosenMoments<Menu>(choice: WidgetChoice(Name.id))) {
 			MomentView(moment: $0)

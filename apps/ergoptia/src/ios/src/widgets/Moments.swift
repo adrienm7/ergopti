@@ -64,12 +64,13 @@ struct PlainMoments: TimelineProvider {
 }
 
 /// What a menu of iOS changes in a widget.
-protocol WidgetMenu {
+@available(iOS 17, *)
+protocol WidgetMenu: WidgetConfigurationIntent {
 	func choose(_ choice: inout WidgetChoice)
 }
 
 @available(iOS 17, *)
-struct ChosenMoments<Menu: WidgetConfigurationIntent & WidgetMenu>: AppIntentTimelineProvider {
+struct ChosenMoments<Menu: WidgetMenu>: AppIntentTimelineProvider {
 	let choice: WidgetChoice
 
 	private func chosen(_ menu: Menu) -> WidgetChoice {

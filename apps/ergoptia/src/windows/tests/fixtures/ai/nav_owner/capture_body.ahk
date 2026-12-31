@@ -46,7 +46,7 @@ _LOCH_Case("mode", _LNKC_Mode)
 
 _LNKC_Binding(Factory, Scan) {
 	return Map("source", Factory, "scan", Scan, "digit", Mod(Scan - 1, 10) . "", "down", _LNKC_Answer.Bind(1),
-		"up", _LNKC_Answer.Bind(0), "criterion", "row", "input_level", 2, "metadata_only", 1)
+		"up", _LNKC_Answer.Bind(0), "criterion", _LNKC_Answer, "input_level", 2, "metadata_only", 1)
 }
 
 _LNKC_Rows() {
@@ -59,7 +59,7 @@ _LNKC_Rows() {
 	Kept := Map(), Changed := 2, Change := 0
 	_LNLB_Row10.Factory := _LNKC_Answer.Bind(1), _LNLB_Row10.Bind := Bind
 	for Row in [["source", 0], ["scan", 3], ["scan", "2"], ["digit", 1], ["digit", ""], ["digit", "12"], ["digit", "a"],
-			["down", 0], ["down", _LNKC_Answer], ["up", 0], ["up", _LNKC_Answer], ["criterion", 0], ["criterion", ""],
+			["down", 0], ["down", _LNKC_Answer], ["up", 0], ["up", _LNKC_Answer], ["criterion", 0], ["criterion", "row"],
 			["input_level", 1], ["input_level", 3], ["input_level", "2"], ["metadata_only", 0], ["metadata_only", "1"], ["more", 1]] {
 		Change := Row, Kept := Map()
 		_LNKC_AssertRow("The original direct-digit binding was not captured completely.", Row[1] . " of type " . Type(Row[2]))
@@ -70,13 +70,13 @@ _LNKC_Rows() {
 	Issued := _LLM_NavEventOwnerCaptureDigitSource()
 	_LOCH_Equal(10, Issued["source"]["rows"].Count, "ten keys are bound")
 	_LOCH_Equal(1, Issued["current"].Call())
-	Kept[11]["criterion"] := "changed"
+	Kept[11]["criterion"] := _LNKC_Late
 	_LOCH_Equal(0, Issued["current"].Call(), "a changed binding")
-	Kept[11]["criterion"] := "row"
+	Kept[11]["criterion"] := _LNKC_Answer
 	_LOCH_Equal(1, Issued["current"].Call())
-	Kept[2]["criterion"] := "changed"
+	Kept[2]["criterion"] := _LNKC_Late
 	_LOCH_Equal(0, Issued["current"].Call(), "a changed first binding")
-	Kept[2]["criterion"] := "row"
+	Kept[2]["criterion"] := _LNKC_Answer
 	; What a second reading answers, or does, counts as much as what was captured.
 	for Name, Late in Map("another binding", (Row) => (Row := Row.Clone(), Row["digit"] := "9", Row),
 			"a replaced function", (Row) => (_LLM_NavEventOwnerTerminalRegistrationPlainMap.DefineProp("Call", {Call: (*) => 1}), Row),
