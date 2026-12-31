@@ -13,13 +13,14 @@
 #    only works on Windows. A function does the same for a cmdlet.
 # 2. The first failed assertion ends the test with status 1: the mutation lane
 #    runs these files thousands of times.
-# 3. Never on a real Windows: a call a double missed would change the machine.
+# 3. Not on a real Windows: a call a double missed would change the machine. The runner
+#    says which few tests may, those of rules that ask Windows for nothing.
 # ==============================================================================
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-if ([System.Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT) {
+if ([System.Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT -and $env:ERGOPTI_SCRIPT_TEST_ASKS_NOTHING -cne '1') {
 	throw 'These doubles stand for a Windows: on a real one a missed call would change it.'
 }
 

@@ -787,6 +787,13 @@ jobs:
           path: ${{ runner.temp }}/windows-ahk-native-desktop/
           if-no-files-found: error
 
+      # Windows PowerShell 5.1 is what a user's PC starts; everywhere else these tests
+      # run under PowerShell 7. The runner chooses it, and those that ask Windows for nothing.
+      - name: Test the routing scripts under PowerShell 5.1
+        if: matrix.lot == 'Native cohorts and contracts'
+        timeout-minutes: 5
+        run: node tools/test/test_windows_scripts.cjs
+
       # The receiving scenarios of the recovery and flow audits (TODO [PHYS-W]),
       # run for real inside one fresh temp profile: the AHK migration of a real
       # configuration tree, a rename refused by an icacls deny, an old-locator
