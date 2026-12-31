@@ -1887,13 +1887,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "} else if A_IsSuspended {",
-			"original": "A_IsSuspended",
-			"replacement": "(false)",
-			"reason": "the check at the start of the pass and the one at each task say the same, and a pause does not come between: tried with a paused driver"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
 			"source": "if !IsObject(snapshot)",
 			"original": "!IsObject(snapshot)",
 			"replacement": "(false)",

@@ -509,7 +509,7 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "Files := [[KL_VAULT_FilePath, Current, -1]]",
+			"source": "Files := [[KL_VAULT_FilePath, \"metrics/vault.key\", -1]]",
 			"original": "1",
 			"replacement": "2",
 			"reason": "any negative count means the whole file"

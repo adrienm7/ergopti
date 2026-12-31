@@ -4040,13 +4040,6 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/remote.lua",
-			"source": "elseif not _is_ready then",
-			"original": "not _is_ready",
-			"replacement": "true",
-			"reason": "Ready implies an ok table, so the branch above already took every ready answer that reaches this test."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/api/remote.lua",
 			"source": "if M.is_local_server(entry.provider) then",
 			"original": "M.is_local_server(entry.provider)",
 			"replacement": "true",
