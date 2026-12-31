@@ -1460,6 +1460,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ListProviders == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Omitted providers then stay the empty string; their one reader asks `ListProviders is Map` first, so a list entry is skipped with the same warning as from an empty Map."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
 			"original": "1",
 			"replacement": "2",
