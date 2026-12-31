@@ -191,7 +191,7 @@ final class ConfigFile {
 			for (Toml.Entry e : t.entries) {
 				if (e.path.equals(STAMP)) continue;
 				String name = name(e.path, own);
-				Object v = name == null || !holds(name) ? null : fromFile(name, e.value);
+				Object v = name == null ? null : fromFile(name, e.value);
 				if (v == null) unknown.add(android.text.TextUtils.join(".", e.path));
 				else settings.put(name, v);
 			}
