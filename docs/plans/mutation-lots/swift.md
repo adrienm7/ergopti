@@ -523,9 +523,23 @@ per test here, which hid these faults of the tests; no fault of the launcher is 
   whose other end only stopped reading gives no error.
 
 Once, `InstalledPhysicalSourceTests` ended with 77 where 70 was expected (« an empty
-line »). The cause is not known; its message now says which step refused. The repairs
-of the tests, and those of the launcher in the `SuspendedImage*` and `VHIDReport*`
-classes, have not run on a Mac yet.
+line »). The cause is not known; its message now says which step refused.
+
+**Second run** (53025582974, macOS 26): those repairs hold, and that test was green. The
+part passed 1,116 tests, failed 25, and stopped again on a wait without an end, so most
+`VHIDReport*` classes have still not run on a Mac. Again no fault of the launcher:
+
+- `/tmp` is `/private/tmp` on a Mac, and `standardizedFileURL` spells it `/tmp` again.
+  The launcher then took the test's helper for another program: 20 tests and the endless
+  wait. With this spelling imitated on Linux the same tests fail with the same values,
+  and all pass with the repaired folder (`VHIDReportFixture.folder()`).
+- `wait()` now ends after 30 s in every test of the launcher (`TestWaits.swift`).
+- 37 is `EALREADY` on a Mac, which the start of the Core rightly accepts; `chmod` takes
+  fewer than 128 entries, so `InstallWorker` 292 is not asked at its exact limit; the
+  keyboard module's test went through the `/var` alias; a fast Mac removed a file before
+  the test's other thread shrank it.
+
+These repairs have not run on a Mac yet.
 
 ### Left to a Mac, or to nobody
 
