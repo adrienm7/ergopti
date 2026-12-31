@@ -61,7 +61,7 @@ struct AdministratorRoom {
 		let copy = copyOfThisProcess()
 		if copy == 0 {
 			check(setpgid(0, 0) == 0 && show("proc", "/proc", "proc", 0, nil) == 0 && getpid() == 1, "the first process")
-			do { try work() } catch { say("threw \(error)") }
+			do { try OwnedRuntimeFixtureCode.renew(); try work() } catch { say("threw \(error)") }
 			_exit(0)
 		}
 		var status: Int32 = -1
@@ -97,7 +97,7 @@ struct AdministratorRoom {
 			Darwin.close(ends[0])
 			let room = AdministratorRoom(answers: ends[1])
 			if resident == .sameUser ? Darwin.setenv("TMPDIR", disk, 1) == 0 : enter(disk, program: program, user: user, group: group) {
-				do { try body(room); room.say("done") } catch { room.say("threw \(error)") }
+				do { try OwnedRuntimeFixtureCode.renew(); try body(room); room.say("done") } catch { room.say("threw \(error)") }
 			} else { room.say("no room: \(String(cString: strerror(errno)))") }
 			_exit(0)
 		}

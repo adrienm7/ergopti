@@ -19,6 +19,13 @@ final class OwnedRuntimeSecurityAnswersTests: XCTestCase {
 		return try XCTUnwrap(code)
 	}
 
+	/// The fixtures answer this themselves: here Security does.
+	func testTheRunningCodeIsAskedOfSecurity() throws {
+		let (status, code) = OwnedRuntimePublisherIdentity.Surroundings().principal()
+		XCTAssertEqual(status, errSecSuccess)
+		XCTAssertEqual(SecCodeCheckValidity(try XCTUnwrap(code), [], nil), errSecSuccess)
+	}
+
 	/// A requirement that can be read is judged; one that cannot has no answer at all.
 	func testARequirementIsJudgedOnlyWhenSecurityCanReadIt() throws {
 		let file = OwnedRuntimePublisherSignature.SystemAnswers().file, tool = try code("/bin/ls")

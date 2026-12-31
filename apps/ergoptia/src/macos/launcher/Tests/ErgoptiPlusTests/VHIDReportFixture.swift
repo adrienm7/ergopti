@@ -108,13 +108,6 @@ final class VHIDReportFixture {
 	let nonce = Data(1...32)
 	private(set) var meeting: VHIDReportEnd?, route = ""
 
-	private static func code() throws -> (SecCode, SecStaticCode) {
-		var code: SecCode?, file: SecStaticCode?
-		let attributes = [kSecGuestAttributePid as String: NSNumber(value: getpid())] as CFDictionary
-		XCTAssertEqual(SecCodeCopyGuestWithAttributes(nil, attributes, [], &code), errSecSuccess)
-		XCTAssertEqual(SecCodeCopyStaticCode(try XCTUnwrap(code), [], &file), errSecSuccess)
-		return (try XCTUnwrap(code), try XCTUnwrap(file))
-	}
 	/// A path short enough for a socket, whose every folder is a real one.
 	static func folder() throws -> URL {
 		var name = Array("/tmp/rXXXXXX".utf8CString)
@@ -131,8 +124,8 @@ final class VHIDReportFixture {
 		program = helper.appendingPathComponent("Contents/MacOS/" + Self.programName)
 		vendor = root.appendingPathComponent("V")
 		socketPath = vendor.path + "/rootonly/d.sock"
-		(launcherCode, launcherFile) = try Self.code()
-		(daemonCode, daemonFile) = try Self.code()
+		(launcherCode, launcherFile) = try OwnedRuntimeFixtureCode.launcher.objects()
+		(daemonCode, daemonFile) = try OwnedRuntimeFixtureCode.daemon.objects()
 		fields = OwnedRuntimePublisherFixture.fields(Identifiers.SigningIds.runtimeInstaller, program: program)
 		launcherFields = OwnedRuntimePublisherFixture.fields(Identifiers.BundleIds.launcher, program: program)
 		daemonFields = [kSecCodeInfoCMS as String: Data([1]), kSecCodeInfoUnique as String: Data(repeating: 0xab, count: 20),
@@ -191,10 +184,10 @@ final class VHIDReportFixture {
 
 	func answerWell() {
 		var here = OwnedRuntimePublisherIdentity.Surroundings()
-		let own = here.system
 		here.users = { [unowned self] in users }
 		here.bundle = { [helper] in helper }
 		here.identifier = { Identifiers.SigningIds.runtimeInstaller }
+		here.principal = { OwnedRuntimeFixtureCode.answer() }
 		here.executable = { [program] in program }
 		here.path = { [helper] _ in helper }
 		here.system.file = { [unowned self] code, text in
@@ -208,7 +201,7 @@ final class VHIDReportFixture {
 		here.system.staticCode = { [unowned self] in
 			if $0 === launcherCode { return (errSecSuccess, launcherFile) }
 			if $0 === daemonCode { return (fileStatus, fileStatus == errSecSuccess ? daemonFile : nil) }
-			return own.staticCode($0)
+			return OwnedRuntimeFixtureCode.file(of: $0)
 		}
 		here.system.information = { [unowned self] in (errSecSuccess, $0 === launcherFile ? launcherFields : $0 === daemonFile ? daemonFields : fields) }
 		here.system.certificate = { [unowned self] in
