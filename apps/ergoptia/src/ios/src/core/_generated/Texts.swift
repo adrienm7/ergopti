@@ -72,7 +72,7 @@ public enum Texts {
 	public enum Statistics {
 		public static let how: String = "Comment c’est compté"
 		public static let forget: String = "Effacer les statistiques"
-		public static let stays: String = "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe »."
+		public static let stays: String = "Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe »."
 		public static let needsAccess: String = "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	}
 
@@ -86,7 +86,6 @@ public enum Texts {
 	}
 
 	public enum Backup {
-		public static let title: String = "Profils et sauvegarde"
 		public static let systemTitle: String = "Sauvegardes du téléphone"
 		public static let system: String = "Inclure dans les sauvegardes d’{system}"
 		public static let systemHint: String = "Réglages, mots appris, adresses, statistiques et copies reviennent ainsi sur un nouveau téléphone. Les copies privées, les mots de passe et les clés des sites n’en font jamais partie"
@@ -119,10 +118,11 @@ public enum Texts {
 
 	public enum Privacy {
 		public static let android: String = "Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+		public static let androidKept: String = "Tout cela, avec l’endroit où les doigts se posent sur chaque touche, entre dans les sauvegardes d’Android tant qu’elles sont permises dans « Profils et sauvegarde ». Les copies sensibles, les mots de passe tapés et les clés des sites n’entrent dans aucune sauvegarde ; les copies sensibles et les mots de passe sont chiffrés. Rien n’est appris dans un champ de mot de passe, et aucun mot appris ne vient d’un code."
 		public static let androidVoice: String = "La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
 		public static let ios: String = "Rien de ce qui est tapé ne sort de l’appareil : ce clavier n’utilise jamais Internet."
 		public static let iosAccess: String = "Sans l’accès complet, il ne lit pas ce qui est copié et ne montre rien à l’application. Avec lui, il garde ce qui est copié et montre à l’application les mots appris, les adresses et les statistiques."
-		public static let iosErase: String = "Tout cela reste dans le clavier, et dans les sauvegardes d’iOS tant qu’elles sont permises ; chaque page le désactive ou l’efface. Les copies privées sont chiffrées et n’entrent dans aucune sauvegarde."
+		public static let iosErase: String = "Tout cela, avec l’endroit où les doigts se posent sur chaque touche, reste dans le clavier et dans les sauvegardes d’iOS tant qu’elles sont permises ; chaque page le désactive ou l’efface. Les statistiques sont des nombres pour chaque jour, jamais le texte. Rien n’est appris dans un mot de passe ; iOS ne signale au clavier que ces champs-là. Les copies privées sont chiffrées et n’entrent dans aucune sauvegarde."
 		public static let version: String = "Version"
 	}
 
@@ -145,7 +145,7 @@ public enum Texts {
 
 	public enum Words {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
-		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes de l’appareil peuvent la contenir."
+		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite."
 		public static let off: String = "L’apprentissage est désactivé dans les réglages : ces mots ne servent plus."
 		public static let damaged: String = "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi."
 		public static let damagedNow: String = "Mots appris abîmés : gardés à part, le clavier apprend de nouveau"

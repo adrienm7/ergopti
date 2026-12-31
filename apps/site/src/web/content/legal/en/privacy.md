@@ -90,7 +90,7 @@ A copy that an app marks as private, such as a password, stays for one hour, enc
 
 You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is never kept nor sent.
 
-You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
+You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. The backups of Android also hold this data and the settings, except the private copies, the passwords and the keys of the sites. This can be turned off in “Profiles and backup”. Uninstalling the app erases everything that is on the phone.
 
 It uses the Internet in two cases:
 

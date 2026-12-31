@@ -241,7 +241,7 @@
 		},
 		{
 			"id": "backup",
-			"title": "Sauvegarde et réglages",
+			"title": "Profils et sauvegarde",
 			"help": "Exporter, importer, changer de téléphone, revenir en arrière",
 			"words": "réinitialiser, restaurer, transférer, nouveau téléphone, valeurs d’origine, config.toml",
 			"pages": [
@@ -668,7 +668,7 @@
 				"id": "touches",
 				"title": "Zones apprises",
 				"words": "calibrer, adapter, apprendre, décalage",
-				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil et dans ses sauvegardes ; rien n’est appris dans un mot de passe.",
+				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin.",
 				"rows": [
 					{
 						"type": "switch",
@@ -1237,7 +1237,7 @@
 				"id": "learned",
 				"title": "Ce que je tape souvent",
 				"words": "mémoire, dictionnaire personnel, vocabulaire, oublier, apprendre, mot suivant",
-				"help": "Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes.",
+				"help": "Un mot tapé plusieurs fois est proposé ensuite.",
 				"rows": [
 					{
 						"type": "switch",
@@ -2087,7 +2087,6 @@
 						"type": "choice",
 						"id": "clipDays",
 						"label": "Garder les textes copiés",
-						"help": "Dans le téléphone et ses sauvegardes seulement",
 						"choices": "clipboard.days",
 						"default": 0
 					},
@@ -2182,7 +2181,7 @@
 				"id": "sensitive",
 				"title": "Copies sensibles",
 				"words": "mot de passe, secret, confidentiel, privé, navigation privée",
-				"help": "Les mots de passe et ce que les applications signalent comme privé. Ces copies restent sur ce téléphone, chiffrées, et ne sont dans aucune sauvegarde.",
+				"help": "Les mots de passe et ce que les applications signalent comme privé.",
 				"rows": [
 					{
 						"type": "choice",
@@ -2213,7 +2212,7 @@
 						"unavailable": "grey",
 						"reason_key": "platform_reason.ios_hides_private_windows",
 						"label": "Garder aussi les fenêtres privées",
-						"help": "Ce qui y est copié devient une copie sensible, chiffrée et gardée aussi longtemps",
+						"help": "Ce qui y est copié devient une copie sensible, gardée aussi longtemps",
 						"default": true
 					},
 					{
@@ -2236,7 +2235,6 @@
 						"type": "choice",
 						"id": "typedSecrets",
 						"label": "Retenir les mots de passe tapés",
-						"help": "Reste sur ce téléphone, chiffré",
 						"choices": "clipboard.typedMinutes",
 						"default": 0
 					},
@@ -2258,7 +2256,7 @@
 						"type": "switch",
 						"id": "clipPictures",
 						"label": "Garder les images copiées",
-						"help": "Celles que copient les autres applications, dans le téléphone et ses sauvegardes seulement. Un appui les redonne à un champ qui prend les images",
+						"help": "Celles que copient les autres applications. Un appui les redonne à un champ qui prend les images",
 						"default": true,
 						"redraws": true
 					},
@@ -3184,7 +3182,7 @@
 				"reason_key": "platform_reason.ios_no_pictures_in_text",
 				"title": "Mes images",
 				"words": "mèmes, stickers, autocollants, photos",
-				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour ses sauvegardes et l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
+				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
 				"rows": [
 					{
 						"type": "slot",
@@ -3230,7 +3228,7 @@
 				"reason_key": "platform_reason.ios_no_pictures_in_text",
 				"title": "Sites",
 				"words": "clé, API, Giphy, Tenor",
-				"help": "Une clé gratuite se crée sur le site ; elle reste sur cet appareil et n’est pas dans la sauvegarde.",
+				"help": "Une clé gratuite se crée sur le site.",
 				"when": {
 					"id": "gifs",
 					"in": [true]
@@ -3598,7 +3596,7 @@
 				"id": "count",
 				"title": "Compter la frappe",
 				"words": "mots par minute, vitesse, wpm, compteur",
-				"help": "Des nombres pour chaque jour, gardés sur cet appareil et dans ses sauvegardes seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
+				"help": "Des nombres pour chaque jour : touches, vitesse, corrections.",
 				"rows": [
 					{
 						"type": "switch",

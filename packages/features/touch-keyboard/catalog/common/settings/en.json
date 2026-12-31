@@ -257,8 +257,7 @@
 			"help": "From the @ on, or in a field made for one: no capital at the start, no space after"
 		},
 		"mailLearn": {
-			"label": "Offer those already typed",
-			"help": "Kept in the app only"
+			"label": "Offer those already typed"
 		},
 		"plainPaste": {
 			"label": "Paste without formatting",
@@ -266,7 +265,7 @@
 		},
 		"clipDays": {
 			"label": "Keep the copied texts",
-			"help": "In the app only, without the passwords marked as such; a code of 4 to 8 digits leaves after ten minutes"
+			"help": "A code of 4 to 8 digits leaves after ten minutes"
 		},
 		"clipStyle": {
 			"label": "Look of the copies",
@@ -669,11 +668,10 @@
 		},
 		"clipPrivate": {
 			"label": "Also keep private windows",
-			"help": "What is copied there becomes a sensitive copy, encrypted and kept as long"
+			"help": "What is copied there becomes a sensitive copy, kept as long"
 		},
 		"typedSecrets": {
-			"label": "Keep the passwords typed",
-			"help": "Stays on this phone, encrypted"
+			"label": "Keep the passwords typed"
 		},
 		"capsWord": {
 			"label": "Shift then ★: CapsWord",

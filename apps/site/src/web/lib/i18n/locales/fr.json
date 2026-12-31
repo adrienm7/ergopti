@@ -2318,7 +2318,7 @@
 				"backup": {
 					"title": "Sauvegarder les réglages",
 					"text": "Un fichier exporté permet de les retrouver sur un autre téléphone.",
-					"menu": "Sauvegarde et réglages"
+					"menu": "Profils et sauvegarde"
 				}
 			}
 		},

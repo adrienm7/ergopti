@@ -1635,7 +1635,7 @@ public final class Reglages
 		ui.note(
 			seen.isEmpty()
 				? "Les applications où le clavier a servi apparaîtront ici."
-				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone et dans ses sauvegardes."
+				: "Une autre disposition, ou moins d’aides, dans une seule application."
 		);
 		for (int i = 0; i < 2; i++) {
 			boolean first = true;
@@ -2300,6 +2300,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(Shared.Texts.PRIVACY_ANDROID);
+		ui.note(Shared.Texts.PRIVACY_ANDROID_KEPT);
 		ui.note(Shared.Texts.PRIVACY_ANDROID_VOICE);
 		try {
 			ui.card(Shared.Texts.PRIVACY_VERSION);
