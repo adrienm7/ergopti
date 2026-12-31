@@ -8670,5 +8670,11 @@
 	"phone_widgets.tip.learn_words": "לחיצה ארוכה על מילה בסרגל מאפשרת לשכוח אותה.",
 	"phone_widgets.tip.clip_search": "בלוח יש חיפוש של פריטים ישנים.",
 	"phone_widgets.tip.theme_night": "המקלדת יכולה לעבור לערכת נושא אחרת בלילה.",
-	"phone_widgets.tip.one_hand": "אפשר להצמיד את המקלדת לצד אחד, להקלדה באגודל אחד."
+	"phone_widgets.tip.one_hand": "אפשר להצמיד את המקלדת לצד אחד, להקלדה באגודל אחד.",
+	"phone_widgets.theme.petrol": "פטרול",
+	"phone_widgets.theme.blue": "כחול לילה",
+	"phone_widgets.theme.violet": "סגול",
+	"phone_widgets.theme.rose": "ורוד",
+	"phone_widgets.theme.green": "ירוק",
+	"phone_widgets.theme.amber": "ענבר"
 }

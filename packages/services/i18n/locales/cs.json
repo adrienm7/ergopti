@@ -8670,5 +8670,11 @@
 	"phone_widgets.tip.learn_words": "Podržením slova na liště ho lze zapomenout.",
 	"phone_widgets.tip.clip_search": "Ve schránce lze vyhledávat starší položky.",
 	"phone_widgets.tip.theme_night": "V noci může mít klávesnice jiný motiv.",
-	"phone_widgets.tip.one_hand": "Klávesnice se může přitisknout ke straně, pro psaní jedním palcem."
+	"phone_widgets.tip.one_hand": "Klávesnice se může přitisknout ke straně, pro psaní jedním palcem.",
+	"phone_widgets.theme.petrol": "Petrolejová",
+	"phone_widgets.theme.blue": "Půlnoční",
+	"phone_widgets.theme.violet": "Fialová",
+	"phone_widgets.theme.rose": "Růžová",
+	"phone_widgets.theme.green": "Zelená",
+	"phone_widgets.theme.amber": "Jantarová"
 }

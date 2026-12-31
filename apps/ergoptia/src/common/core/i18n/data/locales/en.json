@@ -8670,5 +8670,11 @@
 	"phone_widgets.tip.learn_words": "Hold a word of the bar to forget it.",
 	"phone_widgets.tip.clip_search": "The clipboard has a search for old copies.",
 	"phone_widgets.tip.theme_night": "The keyboard can wear another theme at night.",
-	"phone_widgets.tip.one_hand": "The keyboard can lean to one side, for a single thumb."
+	"phone_widgets.tip.one_hand": "The keyboard can lean to one side, for a single thumb.",
+	"phone_widgets.theme.petrol": "Petrol",
+	"phone_widgets.theme.blue": "Night blue",
+	"phone_widgets.theme.violet": "Violet",
+	"phone_widgets.theme.rose": "Pink",
+	"phone_widgets.theme.green": "Green",
+	"phone_widgets.theme.amber": "Amber"
 }

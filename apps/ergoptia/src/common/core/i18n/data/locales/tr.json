@@ -8670,5 +8670,11 @@
 	"phone_widgets.tip.learn_words": "Çubuktaki bir kelimeyi basılı tutmak onu unutturur.",
 	"phone_widgets.tip.clip_search": "Panoda eski öğeler için arama vardır.",
 	"phone_widgets.tip.theme_night": "Klavye geceleri başka bir temaya geçebilir.",
-	"phone_widgets.tip.one_hand": "Klavye, tek başparmakla yazmak için bir kenara yaslanabilir."
+	"phone_widgets.tip.one_hand": "Klavye, tek başparmakla yazmak için bir kenara yaslanabilir.",
+	"phone_widgets.theme.petrol": "Petrol",
+	"phone_widgets.theme.blue": "Gece mavisi",
+	"phone_widgets.theme.violet": "Mor",
+	"phone_widgets.theme.rose": "Pembe",
+	"phone_widgets.theme.green": "Yeşil",
+	"phone_widgets.theme.amber": "Kehribar"
 }

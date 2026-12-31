@@ -8670,5 +8670,11 @@
 	"phone_widgets.tip.learn_words": "长按候选栏中的词，可让键盘忘记它。",
 	"phone_widgets.tip.clip_search": "剪贴板支持搜索以前复制的内容。",
 	"phone_widgets.tip.theme_night": "键盘可在夜间使用另一个主题。",
-	"phone_widgets.tip.one_hand": "键盘可靠向一侧，方便单手拇指输入。"
+	"phone_widgets.tip.one_hand": "键盘可靠向一侧，方便单手拇指输入。",
+	"phone_widgets.theme.petrol": "孔雀蓝",
+	"phone_widgets.theme.blue": "午夜蓝",
+	"phone_widgets.theme.violet": "紫色",
+	"phone_widgets.theme.rose": "粉色",
+	"phone_widgets.theme.green": "绿色",
+	"phone_widgets.theme.amber": "琥珀色"
 }
