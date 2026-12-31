@@ -118,7 +118,7 @@ _PCA_WithObserverFixture(Body) {
 		Content: _LLM_Bridge_ContentGeneration, Agent: _LLM_Bridge_AgentBuffer,
 		Feeding: _LLM_Bridge_AgentFeeding, Engine: _LLM_Engine,
 		Lifecycle: _PrefixDeferredGeneration, Physical: _KS_PhysicalInputGeneration }
-	State := { Focus: Map("hwnd", 101, "control", 102), Scheduled: [] }
+	State := { Focus: _LLM_TestUnrealFocus(), Scheduled: [] }
 	Schedule(Fn, Period) => State.Scheduled.Push({ Fn: Fn, Period: Period })
 	Focus() => State.Focus.Clone()
 	LLM_Bridge_CancelPrefixObserver()

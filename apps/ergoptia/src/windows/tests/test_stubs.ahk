@@ -1147,6 +1147,17 @@ _Stub_CurlResolveProxyDirect(State, Url, Callback) {
 }
 
 
+; A window and a control no program can own. A short number such as 102 is accepted
+; for the real window whose own number ends with it: the native reading then answered
+; for that window, named another field and dropped the letter typed before.
+; @returns {Map}
+_LLM_TestUnrealFocus() {
+	Focus := Map("hwnd", 0x7FFF0001, "control", 0x7FFF0002)
+	for Name, Handle in Focus
+		AssertEqual(0, DllCall("IsWindow", "Ptr", Handle, "Int"), "no window owns the fixture's " . Name)
+	return Focus
+}
+
 ; Private RAM verdict for pure bridge fixtures. No focus hook or native probe is installed.
 _LLM_TestPrivacyEnter(Focus) {
  global SFD_FIELD_CACHE, SFD_FIELD_CACHE_TTL_MS, _LLM_Bridge_ReadLiveFocus

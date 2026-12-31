@@ -89,7 +89,7 @@ _CTRP_ContextOp(Op, Cleared) {
 	Text := Op.Get("text", "")
 	; Each directly seeded edit must belong to the same real bridge source
 	; before a later public Backspace consumes it. Clear/reset may retire it.
-	AssertTrue(IsObject(_LLM_Bridge_BindTypingSource(Map("hwnd", 101, "control", 102), true)))
+	AssertTrue(IsObject(_LLM_Bridge_BindTypingSource(_LLM_TestUnrealFocus(), true)))
 	switch Op["op"] {
 		case "append":
 			loop Op.Get("repeat", 1)
@@ -139,7 +139,7 @@ _CTRP_Context() {
 	AssertFalse(IsObject(_LLM_Bridge_PrefixObserver), "The corpus cannot retire another observer")
 	PreviousCritical := Critical("On"), Privacy := 0
 	try {
-		Privacy := _LLM_TestPrivacyEnter(Map("hwnd", 101, "control", 102))
+		Privacy := _LLM_TestPrivacyEnter(_LLM_TestUnrealFocus())
 		_LLM_Engine := SavedEngine.Clone()
 		_LLM_Engine["pending_timer"] := "", _LLM_Engine["timer_active"] := false
 		if _LLM_Engine.Has("request_plan")

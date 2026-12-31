@@ -56,7 +56,7 @@ _LLV_Run(Buffer, Body, Menu := unset) {
 			Tasks: _SR_ActiveTasks.Count
 		}
 		Builds := []
-		Unreal := _LAG_UnrealFocus()
+		Unreal := _LLM_TestUnrealFocus()
 		Privacy := _LLM_TestPrivacyEnter(Unreal)
 		try {
 			LLM_Engine_CancelTimer()
@@ -688,7 +688,7 @@ Test("LLM live mode: the live translations take no profile hotkey", _LLV_Transla
 _LLV_ExpansionReissuesTheLiveRequest() {
 	global _LLM_Bridge_ReadLiveFocus
 	SavedFocus := _LLM_Bridge_ReadLiveFocus
-	Unfocused := () => Map("hwnd", _LAG_UnrealFocus()["hwnd"], "control", 0)
+	Unfocused := () => Map("hwnd", _LLM_TestUnrealFocus()["hwnd"], "control", 0)
 	Restored := false
 	try {
 		_LLM_Bridge_ReadLiveFocus := Unfocused
@@ -730,7 +730,7 @@ _LLV_ExpansionObserverRequiresCurrentFocus() {
 	_LLV_Run("on se voit dm", _Body)
 	_Body(Calls, Lines, Builds) {
 		global _LLM_Bridge_ReadLiveFocus, _LLM_Bridge_Buffer
-		Focus := _LAG_UnrealFocus(), Control := Focus["control"], Focus["control"] := 0
+		Focus := _LLM_TestUnrealFocus(), Control := Focus["control"], Focus["control"] := 0
 		_LLM_Bridge_ReadLiveFocus := () => Focus.Clone()
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
 		; Each expansion ends a word, so only the focus checks can refuse the re-arm

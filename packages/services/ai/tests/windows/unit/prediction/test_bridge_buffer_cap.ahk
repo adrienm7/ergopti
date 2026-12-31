@@ -37,7 +37,7 @@ _LBBC_Setup() {
 	global _LLM_Bridge_Buffer, _LLM_Bridge_Active, _LLM_Engine, _LLM_Agent_Auto, _LLM_Agent_Generation, _LLM_Menu
 	Saved := {Buffer: _LLM_Bridge_Buffer, Active: _LLM_Bridge_Active, Engine: _LLM_Engine,
 		AgentAuto: _LLM_Agent_Auto, AgentGeneration: _LLM_Agent_Generation, Menu: _LLM_Menu}
-	Saved.Privacy := _LLM_TestPrivacyEnter(_LAG_UnrealFocus())
+	Saved.Privacy := _LLM_TestPrivacyEnter(_LLM_TestUnrealFocus())
 	try {
 		_LLM_Engine := _LLM_Engine.Clone()
 		_LLM_Agent_Auto := _LLM_Agent_Auto.Clone(), _LLM_Agent_Auto["timer"] := 0
@@ -49,7 +49,7 @@ _LBBC_Setup() {
 			_LLM_Engine.Delete("request_plan")
 		_LLM_Bridge_Active := true
 		_LLM_Engine["enabled"] := false
-		AssertTrue(IsObject(_LLM_Bridge_BindTypingSource(_LAG_UnrealFocus(), true)))
+		AssertTrue(IsObject(_LLM_Bridge_BindTypingSource(_LLM_TestUnrealFocus(), true)))
 		_LLM_Bridge_Buffer := ""
 		return Saved
 	} catch Any as Failure {
