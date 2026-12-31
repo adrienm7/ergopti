@@ -3067,6 +3067,44 @@
 			}
 		},
 		{
+			"id": "phone-logs",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["detailedLogs", "slot:logs"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Logs that tell what went wrong",
+					"summary": "The keyboard notes its starts and its errors on the phone, never the typed text.",
+					"details": "Detailed logs, off at first, also keep each touch, the typed text, the words offered and the corrections, to understand the mistakes. Passwords and private fields are never in them. They turn themselves off after 7 days, and nothing leaves the phone until you send the file.",
+					"keywords": ["logs", "crash", "diagnosis"]
+				},
+				"fr": {
+					"name": "Des journaux pour comprendre ce qui ne va pas",
+					"summary": "Le clavier note ses démarrages et ses erreurs sur le téléphone, jamais le texte tapé.",
+					"details": "Les logs détaillés, désactivés à l’origine, gardent aussi chaque appui, le texte tapé, les mots proposés et les corrections, pour comprendre les fautes. Les mots de passe et les champs privés n’y sont jamais. Ils s’éteignent seuls après 7 jours, et rien ne quitte le téléphone avant l’envoi du fichier.",
+					"keywords": ["logs", "journaux", "plantage", "diagnostic"]
+				}
+			}
+		},
+		{
 			"id": "phone-settings-search",
 			"category": "comfort",
 			"importance": 3,

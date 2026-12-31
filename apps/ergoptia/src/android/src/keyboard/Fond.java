@@ -11,7 +11,6 @@ import android.graphics.Paint;
 import android.graphics.SurfaceTexture;
 import android.media.MediaPlayer;
 import android.os.SystemClock;
-import android.util.Log;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
@@ -123,7 +122,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			if (on) player.start();
 			else player.pause();
 		} catch (IllegalStateException e) {
-			Log.w("Clavier", "background video", e);
+			Logger.warn("background", "background video", e);
 		}
 	}
 
@@ -194,7 +193,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			);
 			player.prepareAsync();
 		} catch (IOException e) {
-			Log.w("Clavier", "background video", e);
+			Logger.warn("background", "background video", e);
 			stopVideo();
 		}
 	}

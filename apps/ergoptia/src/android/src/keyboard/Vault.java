@@ -3,7 +3,6 @@ package keyboard;
 import android.content.Context;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyProperties;
-import android.util.Log;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -89,7 +88,7 @@ final class Vault {
 	/** Writes these copies in place of the others; none leaves no file. The log says nothing of what they hold. */
 	void write(List<Clips.Clip> l) {
 		if (l.isEmpty()) {
-			if (file.exists() && !file.delete()) Log.w("Clavier", "sensitive copies not deleted");
+			if (file.exists() && !file.delete()) Logger.warn("clips", "sensitive copies not deleted");
 			return;
 		}
 		File part = new File(file.getPath() + ".part");
@@ -116,7 +115,7 @@ final class Vault {
 
 	/** The old file goes too: it may hold what was just forgotten. */
 	private void unwritten(File part, Exception e) {
-		Log.w("Clavier", "sensitive copies not written: " + e.getClass().getSimpleName());
+		Logger.warn("clips", "sensitive copies not written: " + e.getClass().getSimpleName());
 		part.delete();
 		file.delete();
 	}
@@ -139,7 +138,7 @@ final class Vault {
 	}
 
 	private List<Clips.Clip> unread(Exception e) {
-		Log.w("Clavier", "sensitive copies unreadable: " + e.getClass().getSimpleName());
+		Logger.warn("clips", "sensitive copies unreadable: " + e.getClass().getSimpleName());
 		file.delete();
 		return new ArrayList<Clips.Clip>();
 	}

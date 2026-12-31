@@ -14,7 +14,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.provider.MediaStore;
-import android.util.Log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -157,7 +156,7 @@ final class Captures {
 							}
 						}
 					} catch (SecurityException e) {
-						Log.w("Clavier", "screenshots", e);
+						Logger.warn("captures", "screenshots", e);
 					} finally {
 						if (q != null) q.close();
 					}
@@ -258,7 +257,7 @@ final class Captures {
 							}
 						};
 					} catch (IOException e) {
-						Log.w("Clavier", "screenshot", e);
+						Logger.warn("captures", "screenshot", e);
 						told = new Runnable() {
 							public void run() {
 								then.lost();

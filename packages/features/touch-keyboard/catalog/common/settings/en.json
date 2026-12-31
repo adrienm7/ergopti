@@ -938,6 +938,10 @@
 			"label": "Always every setting",
 			"help": "Otherwise each page shows the most useful ones, then “More settings”"
 		},
+		"detailedLogs": {
+			"label": "Detailed logs",
+			"help": "Each touch, the typed text, the words offered and corrected. Never in a password nor a private field. Turns itself off after 7 days"
+		},
 		"stats": {
 			"label": "Count the keys and the speed"
 		},

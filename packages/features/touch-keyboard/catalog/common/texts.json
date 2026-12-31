@@ -77,6 +77,28 @@
 		"stays": "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
 		"needsAccess": "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	},
+	"logs": {
+		"title": "Journaux",
+		"on": "Logs détaillés activés : le texte tapé est noté sur cet appareil jusqu’au {day}.",
+		"summaryOn": "Détaillés jusqu’au {day}",
+		"summaryOff": "Démarrages et erreurs, sur cet appareil",
+		"kept": "Ce qui est gardé",
+		"size": "Place prise",
+		"empty": "Rien pour l’instant",
+		"plain": "Toujours : les démarrages, les mises à jour, les erreurs et les arrêts du clavier, sans rien du texte tapé. Chaque jour est effacé après {days} jours.",
+		"detailed": "Logs détaillés : la place, la force et la durée de chaque appui, le texte tapé, les mots proposés et corrigés, et les temps du clavier. Jamais dans un mot de passe, un champ privé, une adresse, un code ou un écran verrouillé, ni le nom des applications, les contacts, les copies ou la dictée.",
+		"stays": "Rien ne part sans un appui sur « Envoyer les logs », qui montre d’abord à qui les donner. Les sauvegardes ne les prennent pas.",
+		"send": "Envoyer les logs",
+		"warning": "Le fichier contient le texte tapé pendant que les logs détaillés étaient activés.",
+		"forget": "Effacer les logs",
+		"forgotten": "Logs effacés",
+		"failed": "Le fichier n’a pas pu être préparé",
+		"hand": "Afficher le clavier {app} avec la touche globe : il remet alors ses logs à l’application, même sans accès complet.",
+		"handing": "Réception des logs : {percent} %",
+		"ready": "Les logs sont prêts : « Partager » montre à qui les donner.",
+		"share": "Partager",
+		"noGroup": "iOS n’a donné aucun dossier commun à l’application et au clavier : les logs du clavier ne peuvent pas être repris."
+	},
 	"themes": {
 		"copy": "Copier le thème",
 		"copyHint": "Couleurs et forme des touches, en une ligne",

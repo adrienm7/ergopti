@@ -375,6 +375,7 @@ public class Bench {
 			show(" (again)");
 		}
 		memory();
+		traced(keys);
 		carried();
 		counted(keys);
 		print();
@@ -486,6 +487,42 @@ public class Bench {
 			}
 		}
 		if (Stats.sum(service, 1, System.currentTimeMillis()).keys == 0) throw new AssertionError("no key was counted");
+	}
+
+	/** The same keys without the detailed logs and with them, in turns. */
+	private void traced(Map<String, float[]> keys) throws Exception {
+		create();
+		show(" (new view)");
+		words();
+		view = (KeyboardView) frame.getChildAt(1);
+		for (int i = 0; i < WARM + 2 * ROUNDS; i++) {
+			boolean on = i % 2 > 0;
+			Store.prefs(service).edit().putBoolean(Logger.DETAILED, on).commit();
+			Shadows.shadowOf(Looper.getMainLooper()).idle();
+			service.onStartInput(service.info, false);
+			service.onStartInputView(service.info, false);
+			view.shift = 0;
+			if (on != (Trace.now != null && Trace.now.open())) throw new AssertionError("the detailed logs did not follow");
+			String name = on ? "21 key, with the detailed logs" : "21 key, without the detailed logs";
+			for (String letter : TEXT.split("")) {
+				float[] at = keys.get(letter);
+				service.text.written = 0;
+				long bytes = bytes(),
+					t = System.nanoTime();
+				touch(MotionEvent.ACTION_DOWN, at[0], at[1]);
+				touch(MotionEvent.ACTION_UP, at[0], at[1]);
+				told();
+				long end = System.nanoTime(),
+					made = bytes() - bytes;
+				if (service.text.written == 0) throw new AssertionError("nothing was written");
+				draw.run();
+				if (i < WARM) continue;
+				add(name, "ms", (end - t) / MILLION);
+				add(name + ".bytes", "B", made);
+			}
+		}
+		Store.prefs(service).edit().putBoolean(Logger.DETAILED, false).commit();
+		Shadows.shadowOf(Looper.getMainLooper()).idle();
 	}
 
 	/** One move of the finger that carries a floating keyboard: a phone has 8 ms for its frame, most of it not ours. */

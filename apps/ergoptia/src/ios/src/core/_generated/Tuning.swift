@@ -374,6 +374,28 @@ public enum Tuning {
 		public static let found: Int = 100
 	}
 
+	public enum Logs {
+		public static let format: Int = 1
+		public static let days: Int = 14
+		public static let detailedDays: Int = 7
+		public static let plainBytes: Int = 2097152
+		public static let detailedBytes: Int = 12582912
+		public static let parts: Int = 8
+		public static let batch: Int = 128
+		public static let waitMs: Int = 10000
+		public static let boardMs: Int = 3600000
+		public static let path: Int = 64
+		public static let near: Int = 4
+		public static let frames: Int = 40
+		public static let idleMs: Int = 2000
+		public static let exits: Int = 8
+		public static let pieceBytes: Int = 6144
+		public static let orderSeconds: Int = 600
+		public static let pieceMs: Int = 20
+		public static let keys: [String] = ["char", "text", "shift", "alt", "page", "space", "back", "enter", "star", "globe", "left", "right", "hide", "tab", "word", "emoji", "voice", "speak", "clips", "settings", "layouts", "undo", "all", "copy", "paste", "delete", "delete_word", "arrow_up", "arrow_down", "hands", "caps", "cut", "redo", "word_left", "word_right", "select", "stand", "ctrl", "meta", "escape"]
+		public static let sameMs: Int = 5000
+	}
+
 	public enum Learned {
 		public static let times: Int = 2
 		public static let shortest: Int = 3

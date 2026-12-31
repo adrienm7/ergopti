@@ -61,6 +61,9 @@ has none.
 - `Stats`: the typing statistics, on until turned off: five numbers per day in the file `typing`, as the computers count
   them, never the text, on the device and in its backups only; nothing in a password or private field. `StatsPage` shows and
   erases them.
+- `Logger`: the log of the keyboard, always on and without typed text; `Trace` adds each touch and what it wrote while
+  the user asks for it. `LogFiles` turns and bounds the files, `Crash` and `Starts` tell how the last process ended,
+  `LogsPage` sends and erases them ([format and privacy](../../../../packages/features/touch-keyboard/docs/logs.md)).
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before

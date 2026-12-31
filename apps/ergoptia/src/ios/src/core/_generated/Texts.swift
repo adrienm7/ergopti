@@ -76,6 +76,29 @@ public enum Texts {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	}
 
+	public enum Logs {
+		public static let title: String = "Journaux"
+		public static let on: String = "Logs détaillés activés : le texte tapé est noté sur cet appareil jusqu’au {day}."
+		public static let summaryOn: String = "Détaillés jusqu’au {day}"
+		public static let summaryOff: String = "Démarrages et erreurs, sur cet appareil"
+		public static let kept: String = "Ce qui est gardé"
+		public static let size: String = "Place prise"
+		public static let empty: String = "Rien pour l’instant"
+		public static let plain: String = "Toujours : les démarrages, les mises à jour, les erreurs et les arrêts du clavier, sans rien du texte tapé. Chaque jour est effacé après {days} jours."
+		public static let detailed: String = "Logs détaillés : la place, la force et la durée de chaque appui, le texte tapé, les mots proposés et corrigés, et les temps du clavier. Jamais dans un mot de passe, un champ privé, une adresse, un code ou un écran verrouillé, ni le nom des applications, les contacts, les copies ou la dictée."
+		public static let stays: String = "Rien ne part sans un appui sur « Envoyer les logs », qui montre d’abord à qui les donner. Les sauvegardes ne les prennent pas."
+		public static let send: String = "Envoyer les logs"
+		public static let warning: String = "Le fichier contient le texte tapé pendant que les logs détaillés étaient activés."
+		public static let forget: String = "Effacer les logs"
+		public static let forgotten: String = "Logs effacés"
+		public static let failed: String = "Le fichier n’a pas pu être préparé"
+		public static let hand: String = "Afficher le clavier {app} avec la touche globe : il remet alors ses logs à l’application, même sans accès complet."
+		public static let handing: String = "Réception des logs : {percent} %"
+		public static let ready: String = "Les logs sont prêts : « Partager » montre à qui les donner."
+		public static let share: String = "Partager"
+		public static let noGroup: String = "iOS n’a donné aucun dossier commun à l’application et au clavier : les logs du clavier ne peuvent pas être repris."
+	}
+
 	public enum Themes {
 		public static let copy: String = "Copier le thème"
 		public static let copyHint: String = "Couleurs et forme des touches, en une ligne"

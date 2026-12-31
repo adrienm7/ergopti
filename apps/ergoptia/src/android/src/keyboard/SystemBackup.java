@@ -8,7 +8,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
-import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -67,7 +66,7 @@ public final class SystemBackup extends BackupAgent {
 		} catch (JSONException e) {
 			throw new IOException("settings", e);
 		} finally {
-			if (!settings.delete()) Log.w("Clavier", "settings of the backup not deleted");
+			if (!settings.delete()) Logger.warn("backup", "settings of the backup not deleted");
 		}
 		if (!on) return;
 		for (File f : Store.imported(this).listFiles()) if (f.getName().endsWith(".json")) take(f);
@@ -85,7 +84,7 @@ public final class SystemBackup extends BackupAgent {
 			for (Clips.Clip k : ClipFile.read(Clips.file(this)))
 				if (!k.picture.isEmpty()) take(Clips.picture(this, k), Clips.thumbnail(this, k));
 		} catch (IOException e) {
-			Log.w("Clavier", "pictures left out of the backup: " + e.getClass().getSimpleName());
+			Logger.warn("backup", "pictures left out of the backup: " + e.getClass().getSimpleName());
 		}
 	}
 
@@ -102,7 +101,7 @@ public final class SystemBackup extends BackupAgent {
 	/** A limit lower than the one it told: the backup made before stays, and Android tries again. */
 	@Override
 	public void onQuotaExceeded(long held, long limit) {
-		Log.w("Clavier", "backup of " + held + " bytes refused, limit " + limit);
+		Logger.warn("backup", "backup of " + held + " bytes refused, limit " + limit);
 	}
 
 	// ----- The settings -----
@@ -141,11 +140,11 @@ public final class SystemBackup extends BackupAgent {
 			try {
 				read(this, Store.json(Store.text(came)));
 			} catch (JSONException e) {
-				Log.e("Clavier", "settings of the backup unreadable");
+				Logger.error("backup", "settings of the backup unreadable");
 			} catch (IOException e) {
-				Log.e("Clavier", "settings of the backup unreadable", e);
+				Logger.error("backup", "settings of the backup unreadable", e);
 			}
-			if (!came.delete()) Log.w("Clavier", "settings of the backup not deleted");
+			if (!came.delete()) Logger.warn("backup", "settings of the backup not deleted");
 		}
 		mend(this);
 	}
@@ -176,7 +175,7 @@ public final class SystemBackup extends BackupAgent {
 
 	/** Writes at once: Android stops this process as soon as it answers, and what waits would be lost. */
 	private static void keep(SharedPreferences.Editor e) {
-		if (!e.commit()) Log.e("Clavier", "settings of the backup not kept");
+		if (!e.commit()) Logger.error("backup", "settings of the backup not kept");
 	}
 
 	/** Forgets what names a file that did not come. */
@@ -191,7 +190,7 @@ public final class SystemBackup extends BackupAgent {
 			for (Clips.Clip k : ClipFile.read(copies)) if (k.picture.isEmpty() || Clips.picture(c, k).isFile()) here.add(k);
 			ClipFile.write(copies, here);
 		} catch (IOException x) {
-			Log.w("Clavier", "copies of the backup: " + x.getClass().getSimpleName());
+			Logger.warn("backup", "copies of the backup: " + x.getClass().getSimpleName());
 		}
 	}
 }

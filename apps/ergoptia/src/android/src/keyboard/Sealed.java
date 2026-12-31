@@ -3,7 +3,6 @@ package keyboard;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.ParcelFileDescriptor;
-import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -103,7 +102,7 @@ final class Sealed {
 						out.close();
 					}
 				} catch (IOException e) {
-					Log.w("Clavier", "sensitive picture not given");
+					Logger.warn("clips", "sensitive picture not given");
 					failed(pipe[1]);
 				}
 			}
@@ -116,7 +115,7 @@ final class Sealed {
 		try {
 			end.closeWithError("unreadable");
 		} catch (IOException e) {
-			Log.w("Clavier", "nobody reads the picture any more");
+			Logger.warn("clips", "nobody reads the picture any more");
 		}
 	}
 
@@ -126,7 +125,7 @@ final class Sealed {
 			byte[] b = read(f);
 			return BitmapFactory.decodeByteArray(b, 0, b.length);
 		} catch (IOException e) {
-			Log.w("Clavier", "sensitive picture unreadable");
+			Logger.warn("clips", "sensitive picture unreadable");
 			return null;
 		}
 	}

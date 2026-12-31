@@ -1423,6 +1423,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [The app in 21 languages](#interface-languages) | Yes | Yes | Yes | Not yet | Not yet |
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
 | [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Yes |
+| [Logs that tell what went wrong](#phone-logs) | No | No | No | Yes | Not yet |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
 | [A low battery](#low-battery) | No | No | No | Yes | Yes |
@@ -1458,6 +1459,16 @@ The backups of the phone take the settings, the learned words and the copies. Th
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 
 Settings: Include in the backups of iOS
+
+<a id="phone-logs"></a>
+
+### Logs that tell what went wrong
+
+The keyboard notes its starts and its errors on the phone, never the typed text. Detailed logs, off at first, also keep each touch, the typed text, the words offered and the corrections, to understand the mistakes. Passwords and private fields are never in them. They turn themselves off after 7 days, and nothing leaves the phone until you send the file.
+
+- Windows, macOS, Linux: Only in the phone keyboard for now.
+
+Settings: Detailed logs
 
 <a id="pause-everything"></a>
 
@@ -1577,7 +1588,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Logs that tell what went wrong](#phone-logs), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

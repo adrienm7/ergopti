@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.util.JsonReader;
 import android.util.JsonWriter;
-import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -111,7 +110,7 @@ final class Memes {
 		try {
 			save(c, l);
 		} catch (IOException e) {
-			Log.w("Clavier", "pictures without words not saved", e);
+			Logger.warn("memes", "pictures without words not saved", e);
 		}
 		return l;
 	}
@@ -165,7 +164,7 @@ final class Memes {
 			return m;
 		} finally {
 			in.close();
-			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
+			if (part.exists() && !part.delete()) Logger.warn("memes", "part of a picture not deleted");
 		}
 	}
 
@@ -180,7 +179,7 @@ final class Memes {
 		List<Meme> left = new ArrayList<Meme>();
 		for (Meme m : all(c)) {
 			if (!m.file.equals(file)) left.add(m);
-			else if (!file(c, m).delete() | !small(c, m).delete()) Log.w("Clavier", "picture not deleted");
+			else if (!file(c, m).delete() | !small(c, m).delete()) Logger.warn("memes", "picture not deleted");
 		}
 		if (left.isEmpty()) Damaged.forget(list(c));
 		save(c, left);

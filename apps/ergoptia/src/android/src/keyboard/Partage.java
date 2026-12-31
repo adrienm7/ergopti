@@ -10,7 +10,7 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** Lets one application read the screenshot the user sent to it, and nothing else. */
+/** Lets one application read the screenshot or the logs the user sent to it, and nothing else. */
 public final class Partage extends ContentProvider {
 
 	/** The authority of the manifest: the application's identifier and this suffix. */
@@ -45,7 +45,7 @@ public final class Partage extends ContentProvider {
 			String n = f.getName();
 			if (!n.startsWith(GIVEN) && !n.startsWith(Sealed.GIVEN)) continue;
 			at = Math.max(at, Long.parseLong(n.substring(n.indexOf('-') + 1, n.indexOf('.'))) + 1);
-			if (alone && !f.delete()) android.util.Log.w("Clavier", "picture not deleted");
+			if (alone && !f.delete()) Logger.warn("share", "picture not deleted");
 		}
 		return new File(c.getCacheDir(), name + at + "." + type);
 	}
@@ -53,11 +53,14 @@ public final class Partage extends ContentProvider {
 	private File file(Uri u) throws FileNotFoundException {
 		String n = u.getLastPathSegment();
 		if (
-			n == null || !n.matches("(capture|image|given|sealed|lent)-\\d+\\.(png|jpe?g|webp|gif|heic|avif)")
+			n == null ||
+			!(n.matches("(capture|image|given|sealed|lent)-\\d+\\.(png|jpe?g|webp|gif|heic|avif)") || LogsPage.names(n))
 		) throw new FileNotFoundException("unknown file");
 		// The one just taken, or one kept with the copied texts.
 		return new File(
-			n.startsWith(GIVEN) || n.startsWith(Sealed.GIVEN) ? getContext().getCacheDir() : Clips.pictures(getContext()),
+			n.startsWith(GIVEN) || n.startsWith(Sealed.GIVEN) || LogsPage.names(n)
+				? getContext().getCacheDir()
+				: Clips.pictures(getContext()),
 			n
 		);
 	}
@@ -79,7 +82,8 @@ public final class Partage extends ContentProvider {
 
 	@Override
 	public String getType(Uri u) {
-		return ClipPictures.mime(String.valueOf(u.getLastPathSegment()));
+		String n = String.valueOf(u.getLastPathSegment());
+		return LogsPage.names(n) ? LogsPage.MIME : ClipPictures.mime(n);
 	}
 
 	@Override

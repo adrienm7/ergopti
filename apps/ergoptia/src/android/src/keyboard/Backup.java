@@ -24,6 +24,8 @@ final class Backup {
 		HeldUses.COUNTS,
 		Mails.KNOWN,
 		Clavier.LEARNED,
+		// What is typed is noted only on the phone where that was asked.
+		Logger.DETAILED,
 		PerApp.SEEN,
 		// The network is turned on by hand, on each phone.
 		Web.ON,

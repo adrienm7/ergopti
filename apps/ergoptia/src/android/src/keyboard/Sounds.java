@@ -5,7 +5,6 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
 import android.media.SoundPool;
-import android.util.Log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -131,7 +130,7 @@ final class Sounds {
 				}
 			} catch (IOException e) {
 				// The keys stay silent, which harms nothing they write.
-				Log.w("Clavier", "sound " + name, e);
+				Logger.warn("sounds", "sound " + name, e);
 				return;
 			}
 		}

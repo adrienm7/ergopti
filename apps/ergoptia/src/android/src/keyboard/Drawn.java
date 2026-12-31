@@ -2,7 +2,6 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
 import ergopti.dictionary.Rules;
 import ergopti.dictionary.WordEngine;
 import java.io.File;
@@ -115,7 +114,7 @@ final class Drawn {
 							r.add(read(words).after(Arrays.asList(rules.elisions(l[0]))));
 						} catch (IOException | RuntimeException e) {
 							// Of another version of the app: its own words are on their way, and are read when they arrive.
-							Log.w("Clavier", "drawn words of " + l[0], e);
+							Logger.warn("drawn", "drawn words of " + l[0], e);
 						}
 					}
 					return r.toArray(new Glide.Tree[0]);

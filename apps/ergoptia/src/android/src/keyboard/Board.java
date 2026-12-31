@@ -50,6 +50,11 @@ final class Board {
 	/** Before the place of a key in the layout, for « the key that stands there on a computer ». */
 	static final String OF_LAYOUT = "layout=";
 
+	/** The name of a key in the logs: that of its place, or of what it does. */
+	static String named(Key k) {
+		return k.code == null || k.kind != CHAR ? Shared.Tuning.LOGS_KEYS[k.kind] : k.code;
+	}
+
 	static final class Key {
 
 		int kind;

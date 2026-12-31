@@ -80,6 +80,7 @@ applications read stays here: the boards of big keys, their codes, the dictation
   (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
 - `morse.json`, `braille*.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
   ([how](docs/ways.md)).
+- The logs of both phones, what they hold and how they are read: [their format](docs/logs.md).
 - `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
 - `statistics.json`: the periods and the figures of the page of the typing statistics; the times they count by are those
   of the computers.

@@ -417,6 +417,7 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
+"slot:logs" = "the logs of the keyboard: Android has them first"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

@@ -9,7 +9,6 @@ import android.content.pm.ResolveInfo;
 import android.database.Cursor;
 import android.os.SystemClock;
 import android.provider.ContactsContract;
-import android.util.Log;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -148,7 +147,7 @@ final class Names {
 			}
 		} catch (SecurityException e) {
 			// The right was taken back meanwhile. The message may name a contact: only the fact is written.
-			Log.w("Clavier", "contacts not readable");
+			Logger.warn("names", "contacts not readable");
 		} finally {
 			if (q != null) q.close();
 		}

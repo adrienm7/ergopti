@@ -126,6 +126,11 @@ final class Aims {
 		this.c = c;
 	}
 
+	/** The board in use, as it was given. */
+	String where() {
+		return name;
+	}
+
 	/** The keyboard is now this one, in this place. */
 	void at(String name) {
 		on = Store.prefs(c).getBoolean(ON, Shared.Defaults.AIMS);

@@ -2,7 +2,6 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
 import ergopti.dictionary.LearnedCore;
 import ergopti.dictionary.LearnedShare;
 import ergopti.dictionary.Letters;
@@ -126,7 +125,7 @@ final class Learned {
 			k = o.optJSONArray("banned");
 			for (int i = 0; k != null && i < k.length(); i++) sendAway(k.getString(i));
 		} catch (IOException e) {
-			Log.w("Clavier", "learned words", e);
+			Logger.warn("learned", "learned words", e);
 		} catch (JSONException e) {
 			// Nothing is half read, and the message of this error quotes the whole file.
 			core = LearnedCore.create();
@@ -215,9 +214,9 @@ final class Learned {
 					.toString()
 			);
 			if (part.renameTo(file(c))) return;
-			Log.w("Clavier", "learned words not saved");
+			Logger.warn("learned", "learned words not saved");
 		} catch (IOException e) {
-			Log.w("Clavier", "learned words", e);
+			Logger.warn("learned", "learned words", e);
 		} catch (JSONException e) {
 			throw new IllegalStateException("learned words", e);
 		}

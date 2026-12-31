@@ -4,7 +4,6 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.os.Handler;
-import android.util.Log;
 import android.view.KeyEvent;
 import ergopti.workflows.Combo;
 import ergopti.workflows.Fields;
@@ -152,7 +151,7 @@ final class Workflows implements Runner.Host {
 		try {
 			return all(c);
 		} catch (Model.Refusal | JSONException e) {
-			Log.w("Clavier", "workflows", e);
+			Logger.warn("workflows", "workflows", e);
 			return new JSONArray();
 		}
 	}

@@ -6,7 +6,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -81,7 +80,7 @@ final class Fit {
 						r.taken = true;
 						first = false;
 					} catch (IOException e) {
-						Log.w("Clavier", "picture", e);
+						Logger.warn("pictures", "picture", e);
 					}
 				}
 				hand.post(then);

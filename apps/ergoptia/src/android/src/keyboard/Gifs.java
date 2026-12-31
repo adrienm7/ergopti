@@ -535,7 +535,7 @@ final class Gifs extends Page {
 							}
 						);
 					} catch (IOException e) {
-						android.util.Log.w("Clavier", "picture", e);
+						Logger.warn("gifs", "picture", e);
 						hand.post(
 							new Runnable() {
 								public void run() {

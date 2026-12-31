@@ -196,6 +196,8 @@ final class KeyboardView extends View {
 		boolean waits;
 		/** Whether it draws a letter. */
 		boolean inks;
+		/** What the detailed logs keep of it; null while they keep nothing. */
+		Trace.Touch log;
 		/** Around the circle of the loops, and the line since the last letter; null elsewhere. */
 		Loop loop;
 		android.graphics.Path round;
@@ -2643,20 +2645,29 @@ final class KeyboardView extends View {
 			spread = reach / 100f;
 		for (Board.Key k : board.keys) {
 			if (k.kind != Board.CHAR) continue;
-			float[] m = aims.shift(k);
-			float dx = (x - side) / unit - k.x - k.w / 2 - m[0],
-				dy = (y - keysTop - (k.y + k.h / 2 + m[1]) * rowH) / unit,
-				far = dx * dx + dy * dy;
-			if (k == near && far < HEART * HEART) return near;
-			String v = value(k, level());
-			float p = v == null || v.length() != 1 || !Layout.letter(v) ? SIGN : RARE + chance(v);
-			float score = -far / (2 * spread * spread) + (float) Math.log(p);
+			if (k == near && far(k, x, y) < HEART * HEART) return near;
+			float score = score(k, x, y, spread);
 			if (score > most) {
 				most = score;
 				best = k;
 			}
 		}
 		return best;
+	}
+
+	/** How far a touch is from where the fingers aim at this key, in keys, squared. */
+	private float far(Board.Key k, float x, float y) {
+		float[] m = aims.shift(k);
+		float dx = (x - side) / unit - k.x - k.w / 2 - m[0],
+			dy = (y - keysTop - (k.y + k.h / 2 + m[1]) * rowH) / unit;
+		return dx * dx + dy * dy;
+	}
+
+	/** The logarithm of the chance that a touch meant this key: how far it fell, and how expected its letter is. */
+	private float score(Board.Key k, float x, float y, float spread) {
+		String v = k.kind == Board.CHAR ? value(k, level()) : null;
+		float p = v == null || v.length() != 1 || !Layout.letter(v) ? SIGN : RARE + chance(v);
+		return -far(k, x, y) / (2 * spread * spread) + (float) Math.log(p);
 	}
 
 	/**
@@ -2752,6 +2763,7 @@ final class KeyboardView extends View {
 			case MotionEvent.ACTION_POINTER_DOWN:
 				if (Palm.refuses(prefs(), e, i, getWidth(), getResources().getDisplayMetrics())) break;
 				down(id, e.getX(i), e.getY(i));
+				if (Trace.now != null) landed(fingers.get(id), e, i);
 				break;
 			case MotionEvent.ACTION_MOVE: {
 				// A finger never keeps still: most of its moves change nothing on the screen.
@@ -2761,6 +2773,7 @@ final class KeyboardView extends View {
 				for (int j = 0; j < e.getPointerCount(); j++) {
 					Finger f = fingers.get(e.getPointerId(j));
 					if (f == null) continue;
+					if (f.log != null) went(f.log, e, j);
 					// What is no finger, from the size of the touch, is let go.
 					if (Palm.refuses(prefs(), e, j, getWidth(), getResources().getDisplayMetrics())) {
 						drop(e.getPointerId(j));
@@ -2785,8 +2798,15 @@ final class KeyboardView extends View {
 			case MotionEvent.ACTION_POINTER_UP:
 				Finger lifts = fingers.get(id);
 				if (lifts != null && lifts.stroke != null) lifts.stroke.to(e.getX(i), e.getY(i));
+				Trace.Touch log = lifts == null ? null : lifts.log;
+				if (log != null) {
+					went(log, e, i);
+					log.up = e.getEventTime();
+				}
 				if (Palm.takenBack(e)) drop(id);
 				up(id);
+				// One taken for a palm was told when it was dropped.
+				if (log != null && log.did != Trace.Did.PALM && Trace.now != null) Trace.now.lifts(log);
 				break;
 			case MotionEvent.ACTION_CANCEL:
 				stop();
@@ -2798,10 +2818,63 @@ final class KeyboardView extends View {
 		return true;
 	}
 
+	// ----- The detailed logs -----
+
+	/** Begins to follow a finger that has just landed on a key, with the keys it may have meant. */
+	private void landed(Finger f, MotionEvent e, int i) {
+		Trace t = Trace.now;
+		if (f == null || t == null) return;
+		f.log = t.lands(e.getEventTime());
+		if (f.log == null) return;
+		f.log.late = SystemClock.uptimeMillis() - e.getEventTime();
+		f.log.board = t.board(where(), new float[] { getWidth(), getHeight(), side, keysTop, unit, rowH }, places());
+		f.log.key = Board.named(f.key);
+		f.log.level = level();
+		if (big() == null) chances(e.getX(i), e.getY(i), f.log);
+		went(f.log, e, i);
+	}
+
+	/** The layout, the mode and the hand; the user named their own layouts, and the logs do not say how. */
+	private String where() {
+		return layout.id.startsWith("own-") ? "own" + aims.where().substring(layout.id.length()) : aims.where();
+	}
+
+	/** Every place where a finger was since the last time, those between two frames included. */
+	private static void went(Trace.Touch t, MotionEvent e, int i) {
+		for (int h = 0; h < e.getHistorySize(); h++) t.went(
+			e.getHistoricalEventTime(h),
+			e.getHistoricalX(i, h),
+			e.getHistoricalY(i, h),
+			e.getHistoricalPressure(i, h),
+			e.getHistoricalSize(i, h)
+		);
+		t.went(e.getEventTime(), e.getX(i), e.getY(i), e.getPressure(i), e.getSize(i));
+	}
+
+	/** The keys with their places, in keys and in rows. */
+	private List<Object[]> places() {
+		List<Object[]> l = new ArrayList<Object[]>();
+		for (Board.Key k : board.keys) {
+			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : null;
+			l.add(new Object[] { Board.named(k), v == null ? "" : v, k.x, k.y, k.w, k.h });
+		}
+		return l;
+	}
+
+	/** How likely each key is for a touch there, as `find` weighs them. */
+	private void chances(float x, float y, Trace.Touch into) {
+		float spread = Math.max(1, walk.reach(prefs().getInt("reach", Shared.Defaults.REACH))) / 100f;
+		for (Board.Key k : board.keys) into.may(Board.named(k), score(k, x, y, spread));
+	}
+
 	/** Forgets a finger that was a palm: its key is not written. */
 	private void drop(int id) {
 		Finger f = fingers.remove(id);
 		if (f == null) return;
+		if (f.log != null && Trace.now != null) {
+			f.log.did = Trace.Did.PALM;
+			Trace.now.lifts(f.log);
+		}
 		if (f.hold != null) hand.removeCallbacks(f.hold);
 		if (repeat != null) hand.removeCallbacks(repeat);
 		repeat = null;
@@ -3386,6 +3459,7 @@ final class KeyboardView extends View {
 	private void drew(Finger f) {
 		if (f.done) return;
 		f.done = true;
+		if (f.log != null) f.log.did = Trace.Did.DRAWN;
 		float[] x = new float[f.tn],
 			y = new float[f.tn];
 		for (int i = 0; i < f.tn; i++) {
@@ -3585,6 +3659,19 @@ final class KeyboardView extends View {
 	}
 
 	private void fire(Finger f) {
+		Trace t = f.log == null || f.done ? null : Trace.now;
+		if (t == null) {
+			fires(f);
+			return;
+		}
+		f.log.did = f.pick != null ? Trace.Did.HOLD : f.swipe > 0 || f.moved ? Trace.Did.SLIDE : Trace.Did.KEY;
+		long at = System.nanoTime();
+		t.acts(f.log);
+		fires(f);
+		t.acted(System.nanoTime() - at);
+	}
+
+	private void fires(Finger f) {
 		line.remove(f);
 		if (f.done) return;
 		f.done = true;

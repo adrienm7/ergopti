@@ -15614,6 +15614,106 @@
 			}
 		},
 		{
+			"id": "phone-logs",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "detailedLogs",
+					"name": {
+						"en": "Detailed logs",
+						"fr": "Logs détaillés"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Logs that tell what went wrong",
+					"summary": "The keyboard notes its starts and its errors on the phone, never the typed text.",
+					"details": "Detailed logs, off at first, also keep each touch, the typed text, the words offered and the corrections, to understand the mistakes. Passwords and private fields are never in them. They turn themselves off after 7 days, and nothing leaves the phone until you send the file.",
+					"keywords": [
+						"logs",
+						"crash",
+						"diagnosis"
+					]
+				},
+				"fr": {
+					"name": "Des journaux pour comprendre ce qui ne va pas",
+					"summary": "Le clavier note ses démarrages et ses erreurs sur le téléphone, jamais le texte tapé.",
+					"details": "Les logs détaillés, désactivés à l’origine, gardent aussi chaque appui, le texte tapé, les mots proposés et les corrections, pour comprendre les fautes. Les mots de passe et les champs privés n’y sont jamais. Ils s’éteignent seuls après 7 jours, et rien ne quitte le téléphone avant l’envoi du fichier.",
+					"keywords": [
+						"logs",
+						"journaux",
+						"plantage",
+						"diagnostic"
+					]
+				}
+			}
+		},
+		{
 			"id": "pause-everything",
 			"module": "apps/ergoptia",
 			"category": "comfort",
@@ -16843,6 +16943,7 @@
 						"phone-physical-shortcuts",
 						"phone-two-role-keys",
 						"phone-system-backup",
+						"phone-logs",
 						"spoken-keys",
 						"phone-settings-search"
 					]

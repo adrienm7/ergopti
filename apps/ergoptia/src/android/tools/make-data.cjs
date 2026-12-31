@@ -208,15 +208,19 @@ const TIMINGS = Object.freeze({
 	idle: 'wpm_idle_reset_ms'
 });
 
-/** What both phones are tuned by, with what the computers own: the word a speed counts, the signs a hotstring shifts. */
+/**
+ * What both phones are tuned by, with what the computers own: the word a speed counts, the signs a hotstring shifts, how
+ * long the log keeps back a line that says the same.
+ */
 function tuning() {
-	const { hotstrings, keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const { hotstrings, keystats, logger } = parse(fs.readFileSync(TIMING, 'utf8'));
 	const data = readJson(touch('tuning.json'));
 	return {
 		...data,
 		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
-		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
+		logs: { ...data.logs, sameMs: logger.dedup_window_ms }
 	};
 }
 

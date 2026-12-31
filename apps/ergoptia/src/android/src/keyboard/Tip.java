@@ -23,6 +23,14 @@ abstract class Tip implements Runnable {
 	String taker;
 	/** How much of the label is typed already: that key adds the rest, shown in gray. */
 	int stands;
+	/** What the detailed logs call it, and its text; null for what they never hold. */
+	String kind, said;
+
+	void told(String kind, String said) {
+		this.kind = kind;
+		this.said = said;
+	}
+
 	/** What a long press on it does; null when it does nothing. Such a suggestion is written when the finger leaves. */
 	Runnable held;
 

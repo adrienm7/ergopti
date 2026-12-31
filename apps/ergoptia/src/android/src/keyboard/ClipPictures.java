@@ -7,7 +7,6 @@ import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -172,7 +171,7 @@ final class ClipPictures {
 			new Runnable() {
 				public void run() {
 					if (part.renameTo(clips.picture(k)) && tiny.renameTo(clips.thumbnail(k))) then.kept(k, same, small);
-					else Log.w("Clavier", "copied picture not kept");
+					else Logger.warn("clips", "copied picture not kept");
 				}
 			}
 		);
@@ -199,11 +198,11 @@ final class ClipPictures {
 			Sealed.write(tiny, small.toByteArray());
 			named(part, tiny, k, same, b, then);
 		} catch (IOException e) {
-			Log.w("Clavier", "sensitive picture not kept: " + e.getMessage());
+			Logger.warn("clips", "sensitive picture not kept: ", e.getMessage());
 			part.delete();
 			tiny.delete();
 		} catch (SecurityException e) {
-			Log.w("Clavier", "copied picture out of reach");
+			Logger.warn("clips", "copied picture out of reach");
 		}
 	}
 
@@ -223,10 +222,10 @@ final class ClipPictures {
 			final Bitmap small = b;
 			named(part, tiny, k, same, small, then);
 		} catch (IOException e) {
-			Log.w("Clavier", "copied picture not kept: " + e.getMessage());
-			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
+			Logger.warn("clips", "copied picture not kept: ", e.getMessage());
+			if (part.exists() && !part.delete()) Logger.warn("clips", "part of a picture not deleted");
 		} catch (SecurityException e) {
-			Log.w("Clavier", "copied picture out of reach");
+			Logger.warn("clips", "copied picture out of reach");
 		}
 	}
 

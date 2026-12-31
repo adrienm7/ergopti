@@ -2846,6 +2846,27 @@
 				]
 			}
 		],
+		"logs": [
+			{
+				"title": "Comprendre ce qui ne va pas",
+				"help": "Le clavier note ses démarrages et ses erreurs sur cet appareil, jamais le texte. Pour les fautes de frappe et les lenteurs, il faut les logs détaillés.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "detailedLogs",
+						"label": "Logs détaillés",
+						"help": "Chaque appui, le texte tapé, les mots proposés et corrigés. Jamais dans un mot de passe ni un champ privé. S’éteint seul après 7 jours",
+						"default": false,
+						"redraws": true,
+						"platforms": ["android"]
+					},
+					{
+						"type": "slot",
+						"slot": "logs"
+					}
+				]
+			}
+		],
 		"home": [
 			{
 				"title": "Cette application",

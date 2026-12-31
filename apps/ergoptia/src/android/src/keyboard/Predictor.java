@@ -2,7 +2,6 @@ package keyboard;
 
 import android.content.Context;
 import android.os.Handler;
-import android.util.Log;
 import ergopti.dictionary.KeyNeighbours;
 import ergopti.dictionary.KeySearch;
 import ergopti.dictionary.Letters;
@@ -153,7 +152,7 @@ final class Predictor {
 				if (Store.prefs(c).getBoolean(MILD, Shared.Defaults.WORDS_MILD)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
-				Log.w("Clavier", "words of " + g[0], e);
+				Logger.warn("words", "words of " + g[0], e);
 			}
 		}
 		u.load(known);
@@ -209,7 +208,7 @@ final class Predictor {
 		if (prepared.isFile()) try {
 			return new Vocabulary(map(prepared), l);
 		} catch (RuntimeException e) {
-			Log.w("Clavier", prepared.getName() + ", made again", e);
+			Logger.warn("words", prepared.getName() + ", made again", e);
 		}
 		byte[][] from = Languages.read(words);
 		Vocabulary read = new Vocabulary(from[0], from[1], l);
@@ -217,7 +216,7 @@ final class Predictor {
 			prepare(read, prepared);
 		} catch (IOException e) {
 			// A full phone: the words serve from memory, and the next start tries again.
-			Log.w("Clavier", words.getName() + " not prepared", e);
+			Logger.warn("words", words.getName() + " not prepared", e);
 			return read;
 		}
 		return new Vocabulary(map(prepared), l);
@@ -245,7 +244,7 @@ final class Predictor {
 			}
 			if (!part.renameTo(to)) throw new IOException(to + " not written");
 		} finally {
-			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
+			if (part.exists() && !part.delete()) Logger.warn("words", part + " not deleted");
 		}
 	}
 
@@ -399,6 +398,9 @@ final class Predictor {
 		return l != null && engine.lacksAccents(l);
 	}
 
+	/** The scores of the words suggested last, kept for the detailed logs alone. */
+	final Map<String, Integer> scores = new HashMap<String, Integer>();
+
 	/** The likeliest words: the next one after a space, else the ends of the one being typed. */
 	List<String> suggest(String before) {
 		return suggest(before, 3);
@@ -406,11 +408,15 @@ final class Predictor {
 
 	List<String> suggest(String before, int count) {
 		List<String> r = new ArrayList<String>();
+		if (!scores.isEmpty()) scores.clear();
 		if (engine == null) return r;
 		boolean ligature = ligated(word(before));
 		for (WordEngine.Suggestion s : engine.suggest(context(before), strength(), count)) {
 			String w = mark(s.text, before);
-			if (!ligature || ligated(w)) r.add(w);
+			if (!ligature || ligated(w)) {
+				r.add(w);
+				if (Trace.now != null) scores.put(w, s.score);
+			}
 		}
 		return r;
 	}

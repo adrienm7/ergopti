@@ -2,7 +2,6 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.util.Log;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -335,7 +334,7 @@ final class Known {
 		for (Map.Entry<String, ?> e : p.getAll().entrySet())
 			if (rule(e.getKey()) != null && !takes(e.getKey(), e.getValue())) bad.add(e.getKey());
 		if (bad.isEmpty()) return;
-		Log.w("Clavier", "settings put back to their usual value: " + bad);
+		Logger.warn("settings", "settings put back to their usual value: ", bad.toString());
 		SharedPreferences.Editor e = p.edit();
 		for (String k : bad) e.remove(k);
 		e.commit();

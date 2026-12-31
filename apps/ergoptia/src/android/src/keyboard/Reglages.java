@@ -68,7 +68,8 @@ public final class Reglages
 		HELD = 21,
 		PHYSICAL = 22,
 		STATS = 23,
-		WORKFLOWS = 24;
+		WORKFLOWS = 24,
+		LOGS = 25;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -95,6 +96,7 @@ public final class Reglages
 		"Clavier physique",
 		"Statistiques de frappe",
 		Shared.Workflows.TITLE,
+		Shared.Texts.LOGS_TITLE,
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -122,6 +124,7 @@ public final class Reglages
 		Icons.KEYS,
 		Icons.CHART,
 		Icons.BOLT,
+		Icons.ROWS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -642,6 +645,9 @@ public final class Reglages
 			case STATS:
 				settings.draw(mode, "stats");
 				break;
+			case LOGS:
+				settings.draw(mode, "logs");
+				break;
 			case GESTURES:
 				gestures();
 				break;
@@ -726,6 +732,10 @@ public final class Reglages
 		for (InputMethodInfo i : ime().getEnabledInputMethodList()) on |= i.getPackageName().equals(getPackageName());
 		String now = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
 		boolean mine = on && now != null && now.startsWith(getPackageName() + "/");
+		if (Trace.now != null) {
+			ui.card(Shared.Texts.LOGS_TITLE);
+			ui.link(LogsPage.sign(), "", "", go(LOGS));
+		}
 		if (!mine) {
 			ui.card("Mise en route");
 			ui.note(
@@ -819,6 +829,7 @@ public final class Reglages
 			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
 		);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
+		entry(LOGS, LogsPage.summary());
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");
 		ui.link(
@@ -2018,6 +2029,7 @@ public final class Reglages
 		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
 		else if (slot.equals("shortcuts")) Shortcuts.rows(ui, again);
 		else if (slot.equals("stats")) StatsPage.rows(ui, System.currentTimeMillis(), again);
+		else if (slot.equals("logs")) LogsPage.rows(ui, again);
 		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
 		else if (slot.equals("sequences")) new StrikesPage(ui, again).rows();
 		else if (slot.equals("system")) PhysicalPage.system(ui);

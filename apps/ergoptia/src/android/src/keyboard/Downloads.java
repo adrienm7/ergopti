@@ -5,7 +5,6 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FilterOutputStream;
@@ -216,7 +215,7 @@ abstract class Downloads {
 			clear(c, o.code, file(c, o));
 			return "";
 		} catch (Full e) {
-			Log.w("Clavier", o.code + " not kept", e);
+			Logger.warn("downloads", o.code + " not kept", e);
 			return "Plus de place pour les " + named + " : nouvel essai bientôt";
 		} catch (Web.Refused e) {
 			// Not there: no network is to blame.
@@ -226,12 +225,12 @@ abstract class Downloads {
 		} catch (javax.net.ssl.SSLException e) {
 			return blocked(e);
 		} catch (IOException e) {
-			Log.w("Clavier", o.code + " did not come", e);
+			Logger.warn("downloads", o.code + " did not come", e);
 			return name + " en attente du réseau";
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException("SHA-256", e);
 		} finally {
-			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
+			if (part.exists() && !part.delete()) Logger.warn("downloads", part + " not deleted");
 		}
 	}
 
@@ -255,7 +254,7 @@ abstract class Downloads {
 
 	/** Something on the way answers in place of the site, as the filter of a company does. */
 	private String blocked(IOException e) {
-		Log.w("Clavier", named + " refused", e);
+		Logger.warn("downloads", named + " refused", e);
 		return "Ce réseau bloque le téléchargement des " + named + " : nouvel essai bientôt";
 	}
 

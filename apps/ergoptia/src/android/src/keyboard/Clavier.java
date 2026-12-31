@@ -96,6 +96,7 @@ public class Clavier
 	@Override
 	public void onCreate() {
 		Opening.begins(Opening.CREATED);
+		Logger.start("keyboard", "Creating the keyboard…");
 		Opening.begins(Opening.WINDOW);
 		setTheme(R.style.App);
 		super.onCreate();
@@ -144,6 +145,7 @@ public class Clavier
 		Web.clear(this);
 		hand.postDelayed(tidying, TIDY_MS);
 		Opening.ends(Opening.CREATED);
+		Logger.success("keyboard", "Keyboard created.");
 	}
 
 	/** How long the work that no drawing needs waits for a first one, when the keyboard shows no key at all. */
@@ -224,6 +226,7 @@ public class Clavier
 		dictee.stop();
 		lecture.stop();
 		Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this);
+		Logger.info("keyboard", "Keyboard closed by Android.");
 		super.onDestroy();
 	}
 
@@ -696,6 +699,7 @@ public class Clavier
 	@Override
 	public void onWindowShown() {
 		super.onWindowShown();
+		frames.follows(getWindow().getWindow());
 		if (frame != null) frame.requestApplyInsets();
 	}
 
@@ -858,6 +862,8 @@ public class Clavier
 	@Override
 	public void onStartInput(EditorInfo a, boolean restarting) {
 		super.onStartInput(a, restarting);
+		// Until this field is known, nothing of it is kept.
+		if (Trace.now != null) Trace.now.closes();
 		if (EmojiStyle.field(this, a)) restyled();
 		String from = app;
 		app = a.packageName == null ? "" : a.packageName;
@@ -943,6 +949,8 @@ public class Clavier
 		view.pad(Pad.of(a.inputType));
 		view.field(FieldKeys.of(a));
 		numbers = Pad.of(a.inputType) != null;
+		Trace t = Trace.now;
+		if (t != null) t.field(Trace.takes(learns, secret, plain, numbers, typing != null));
 		drawable();
 		others = null;
 		speed();
@@ -1271,11 +1279,40 @@ public class Clavier
 		notice = "";
 	}
 
+	/** What writes now, for the detailed logs: a text nobody claimed is only counted there. */
+	private Trace.By by = Trace.By.OTHER;
+
+	/** Writes a text, and says what wrote it. */
+	private void put(Trace.By by, int remove, CharSequence text) {
+		this.by = by;
+		put(remove, text);
+		this.by = Trace.By.OTHER;
+	}
+
 	/** Writes a text of the keys or of the bar. */
 	private void put(int remove, CharSequence text) {
 		made += Character.codePointCount(text, 0, text.length());
 		gone += remove;
 		swap(remove, text);
+	}
+
+	/** The detailed logs, where they may keep what is written now; else null. */
+	private Trace keeps() {
+		Trace t = Trace.now;
+		return t != null && t.open() ? t : null;
+	}
+
+	/** Tells the detailed logs what was written; a name of the contacts is only counted. */
+	private void trace(Trace.By by, int gone, String text) {
+		Trace t = keeps();
+		if (t != null) t.writes(text.length() > 1 && name(text.trim()) ? Trace.By.OTHER : by, gone, text);
+	}
+
+	/** Gives back what stood before the last change. */
+	private void takeBack(int remove, CharSequence text) {
+		by = Trace.By.UNDO;
+		swap(remove, text);
+		by = Trace.By.OTHER;
 	}
 
 	/** Writes a text that is no typing: one copied or dictated, or what comes back. */
@@ -1292,6 +1329,7 @@ public class Clavier
 		if (remove > 0) c.deleteSurroundingText(remove, 0);
 		c.commitText(text, 1);
 		c.endBatchEdit();
+		trace(by, remove, text.toString());
 	}
 
 	/** Looks for the hotstring that would have written the word that `ch` ends. */
@@ -1315,11 +1353,11 @@ public class Clavier
 	private String faced;
 
 	/** Writes a text and the space after it, when one is wanted there. */
-	private void apart(int remove, String text, boolean wanted) {
+	private void apart(Trace.By by, int remove, String text, boolean wanted) {
 		String b = before(),
 			whole = b.substring(0, Math.max(0, b.length() - remove)) + text;
 		boolean space = wanted && spaces && !quiet() && Apart.wanted(whole, following());
-		put(remove, space ? text + " " : text);
+		put(by, remove, space ? text + " " : text);
 		if (space) spaced = before();
 	}
 
@@ -1348,10 +1386,15 @@ public class Clavier
 	@Override
 	public void onWindowHidden() {
 		super.onWindowHidden();
+		frames.leaves(getWindow().getWindow());
+		Opening.tell();
 		// What it would write next is not for the field that comes next.
 		stopped();
 		if (view != null) view.quiet = false;
 	}
+
+	/** How the frames of the keys are drawn, for the detailed logs. */
+	private final Frames frames = new Frames();
 
 	/** The capitals of this field. */
 	private final Capitals capitals = new Capitals();
@@ -1365,7 +1408,7 @@ public class Clavier
 		String sign = last.insert.substring(last.insert.length() - 1);
 		if (!Token.goesOn(sign, ch) || !last.restore.endsWith(sign) || !stands(last.insert)) return false;
 		if (last == corrected) for (Part p : undoing.parts) mended.remove(p.good);
-		put(last.insert.length(), last.restore + ch);
+		put(Trace.By.UNDO, last.insert.length(), last.restore + ch);
 		last = null;
 		return true;
 	}
@@ -1378,7 +1421,7 @@ public class Clavier
 			String b = before(),
 				u = Extras.unit(b, ch);
 			if (u != null) {
-				put(u.length() - ch.length(), u);
+				put(Trace.By.KEY, u.length() - ch.length(), u);
 				last = null;
 				return true;
 			}
@@ -1388,12 +1431,12 @@ public class Clavier
 		char tie = Extras.tie(before(), ch, apart);
 		if (tie == 0) return false;
 		if (ch.equals(" ")) {
-			put(0, "" + tie);
+			put(Trace.By.KEY, 0, "" + tie);
 			return true;
 		}
 		// The sign is typed as usual after its new space: it still tells what the words before should have been.
 		List<Part> judged = new ArrayList<Part>(ended);
-		put(1, "" + tie);
+		put(Trace.By.KEY, 1, "" + tie);
 		ended.addAll(judged);
 		return false;
 	}
@@ -1413,7 +1456,7 @@ public class Clavier
 		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
 		if (
 			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
-		) put(0, " ");
+		) put(Trace.By.KEY, 0, " ");
 		if (spaced()) {
 			if (ch.equals(" ")) {
 				// The one that is there: it is now a space like another.
@@ -1422,7 +1465,7 @@ public class Clavier
 				return true;
 			}
 			if (Apart.takes(ch, spaced, words.apartIn(spaced))) {
-				put(1, "");
+				put(Trace.By.KEY, 1, "");
 				faced = Apart.faced(before(), ch);
 			}
 		} else if (faced != null) {
@@ -1431,7 +1474,7 @@ public class Clavier
 			faced = null;
 			// « hello » and « :) »: the colon was the eyes, and its space comes back.
 			if (face) {
-				put(1, " " + sign + ch);
+				put(Trace.By.KEY, 1, " " + sign + ch);
 				return true;
 			}
 		}
@@ -1442,7 +1485,7 @@ public class Clavier
 		if (chosen) {
 			// What is typed replaces the selection: the text before it is not being written, and stays.
 			last = null;
-			put(0, ch);
+			put(Trace.By.KEY, 0, ch);
 			return true;
 		}
 		if (!secret && mails && !ch.equals(Hotstrings.MAGIC)) {
@@ -1476,11 +1519,12 @@ public class Clavier
 			else written = e.insert.trim();
 			if (e != null) {
 				if (ch.equals(Hotstrings.MAGIC)) apart(
+					Trace.By.HOTSTRING,
 					e.remove,
 					e.insert,
 					Store.prefs(this).getBoolean(STAR_SPACE, Shared.Defaults.STAR_SPACE)
 				);
-				else put(e.remove, e.insert);
+				else put(Trace.By.HOTSTRING, e.remove, e.insert);
 				last = e;
 				lastAt = SystemClock.uptimeMillis();
 				return true;
@@ -1498,7 +1542,7 @@ public class Clavier
 				!Token.number(b.substring(0, n - 1)) &&
 				Store.prefs(this).getBoolean("point", Shared.Defaults.POINT)
 			) {
-				put(1, ". ");
+				put(Trace.By.KEY, 1, ". ");
 				last = new Hotstrings.Edit();
 				last.insert = ". ";
 				last.restore = "  ";
@@ -1508,13 +1552,13 @@ public class Clavier
 			if (ch.equals(Hotstrings.MAGIC) && !b.isEmpty()) {
 				int c = b.codePointBefore(b.length());
 				if (Character.isLetterOrDigit(c)) {
-					put(0, new String(Character.toChars(c)));
+					put(Trace.By.KEY, 0, new String(Character.toChars(c)));
 					return true;
 				}
 			}
 		}
 		if (ch.equals("\n")) return false;
-		put(0, ch);
+		put(Trace.By.KEY, 0, ch);
 		return true;
 	}
 
@@ -1577,7 +1621,7 @@ public class Clavier
 			public void write(int remove, String text) {
 				last = null;
 				words.lift();
-				put(remove, text);
+				put(Trace.By.KEY, remove, text);
 				view.buzz(android.view.HapticFeedbackConstants.CLOCK_TICK);
 				done();
 			}
@@ -1630,7 +1674,7 @@ public class Clavier
 				public void write(int remove, String text) {
 					last = null;
 					words.lift();
-					put(remove, text);
+					put(Trace.By.KEY, remove, text);
 				}
 			}
 		);
@@ -1772,7 +1816,10 @@ public class Clavier
 		view.used();
 		auto();
 		wrote = true;
+		Trace t = keeps();
+		long at = t == null ? 0 : System.nanoTime();
 		tips();
+		if (t != null) t.offered(System.nanoTime() - at);
 		wrote = false;
 		view.invalidate();
 	}
@@ -1785,12 +1832,12 @@ public class Clavier
 	private boolean ends(boolean line) {
 		remember();
 		boolean fixed = false;
-		if (spaced()) put(1, "");
+		if (spaced()) put(Trace.By.KEY, 1, "");
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
-				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
+				put(Trace.By.HOTSTRING, e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
 			} else {
 				if (!(guessing() && guess.live())) fixed = sent(before(), line ? LINE : "");
 				if (!fixed) count(before(), LINE);
@@ -1830,7 +1877,7 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		if (c != null && act != 0) c.performEditorAction(act);
 		else if (multi) {
-			if (!fixed) put(0, LINE);
+			if (!fixed) put(Trace.By.KEY, 0, LINE);
 		} else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
 		// Sent, the key stands for the line it does not write.
 		if (act != 0 || !multi) made++;
@@ -1916,7 +1963,7 @@ public class Clavier
 		) last = null;
 		if (spaced()) {
 			// The space first; what the hotstring replaced comes back with the next one.
-			swap(1, "");
+			takeBack(1, "");
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
@@ -1926,7 +1973,7 @@ public class Clavier
 					SystemClock.uptimeMillis() - lastAt < UNDO_MS)) &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
-			swap(last.insert.length(), last.restore);
+			takeBack(last.insert.length(), last.restore);
 			if (last == corrected) refuse(undoing);
 			if (last == tracedAs) {
 				undrawn = traced;
@@ -1939,6 +1986,7 @@ public class Clavier
 			if (before().endsWith(" ")) ended.clear();
 			words.erase(at);
 			view.aims.erase();
+			if (keeps() != null) keeps().erases();
 			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
 		}
@@ -1976,7 +2024,7 @@ public class Clavier
 			done();
 			return;
 		}
-		swap(i - Eraser.start(b, i), "");
+		takeBack(i - Eraser.start(b, i), "");
 		done();
 	}
 
@@ -2205,6 +2253,7 @@ public class Clavier
 		);
 		// The search of a page takes letters one by one.
 		view.drawable = !secret && !numbers && prose && typing == null && Drawn.on(Store.prefs(this));
+		if (Trace.now != null) Trace.now.aside(typing != null);
 	}
 
 	/** The word just drawn, and what else the trace could be; null once the text went on. */
@@ -2245,7 +2294,7 @@ public class Clavier
 		e.restore = "";
 		// The finger went down once, as for a key.
 		notes();
-		put(0, e.insert);
+		put(Trace.By.SLIDE, 0, e.insert);
 		counts(true);
 		last = e;
 		lastAt = SystemClock.uptimeMillis();
@@ -2410,6 +2459,7 @@ public class Clavier
 		late = false;
 		hand.removeCallbacks(again);
 		offer();
+		offered();
 		view.speaks(
 			Store.prefs(this).getBoolean(KeyboardView.LANGUAGE_CUE, Shared.Defaults.LANGUAGE_CUE) && !secret
 				? words.language(before())
@@ -2421,6 +2471,16 @@ public class Clavier
 		}
 		// The next key asks again: the application may have changed its text meanwhile.
 		read = null;
+	}
+
+	/** Tells the detailed logs which words the bar offers; the copies, the hotstrings and the names of the contacts are not said. */
+	private void offered() {
+		Trace t = keeps();
+		if (t == null) return;
+		List<Object[]> l = new ArrayList<Object[]>();
+		for (Tip x : view.tips)
+			if (x.kind != null && !name(x.said)) l.add(new Object[] { x.kind, x.said, words.scores.get(x.said) });
+		t.offers(l);
 	}
 
 	/** The workflows, once one was asked for. */
@@ -2548,7 +2608,7 @@ public class Clavier
 			final String text = Hotstrings.cased(e, w);
 			Tip t = new Tip(Hotstrings.shown(e, w), text, null) {
 				public void run() {
-					take(w.length(), text);
+					take(Trace.By.HOTSTRING, w.length(), text);
 				}
 			};
 			t.left = t.hint.substring(w.length());
@@ -2610,7 +2670,7 @@ public class Clavier
 					public void run() {
 						last = null;
 						// Its space is lent as after a word: a sign or another emoji needs none.
-						apart(0, (apart ? " " : "") + e.text, spaceAfterTip());
+						apart(Trace.By.BAR, 0, (apart ? " " : "") + e.text, spaceAfterTip());
 						done();
 					}
 				};
@@ -2725,10 +2785,12 @@ public class Clavier
 			whole = head + a.substring(0, n);
 		if (marked || head.isEmpty()) return false;
 		final String typed = mended.get(whole);
+		final String there = whole;
 		if (n == 0 && (typed == null || a.isEmpty())) return false;
 		if (typed != null) l.add(
 			new AsTyped(typed) {
 				public void run() {
+					if (keeps() != null) keeps().refuses(typed, there);
 					refuse(typed);
 					instead(head.length(), right, typed);
 				}
@@ -2756,6 +2818,7 @@ public class Clavier
 		made += text.codePointCount(0, text.length());
 		gone += left + right;
 		c.endBatchEdit();
+		trace(Trace.By.BAR, left + right, text);
 		done();
 	}
 
@@ -2764,6 +2827,7 @@ public class Clavier
 
 		Word(final String s) {
 			super("", s, null);
+			told("word", s);
 			held = new Runnable() {
 				public void run() {
 					held(s, true);
@@ -2777,6 +2841,7 @@ public class Clavier
 
 		AsTyped(final String s) {
 			super("", "« " + s + " »", null);
+			told("typed", s);
 			if (learnable(s)) held = new Runnable() {
 				public void run() {
 					held(s, false);
@@ -3305,7 +3370,8 @@ public class Clavier
 			at += p.good.length() + 1;
 		}
 		java.util.List<Part> older = new ArrayList<Part>(ended.subList(m.again, ended.size()));
-		put(m.from().length() + stood, marked);
+		if (keeps() != null) for (Part p : m.parts) if (p.changes()) keeps().mends(p.typed, p.good);
+		put(Trace.By.CORRECTION, m.from().length() + stood, marked);
 		for (int i = older.size() - 1; i >= 0; i--) end(older.get(i));
 		// Joined, its halves are no words any more, nor is what holds a sign: nothing judges them again.
 		for (Part p : m.parts) end(lettered(p.typed) && lettered(p.good) ? p : new Part(p.lead, p.good, p.good, p.good));
@@ -3351,6 +3417,7 @@ public class Clavier
 	private void refuse(Mend m) {
 		for (Part p : m.parts)
 			if (p.changes()) {
+				if (keeps() != null) keeps().refuses(p.typed, p.good);
 				if (p.typed.indexOf(' ') >= 0) refuse(p.typed);
 				else if (p == m.parts.getLast() && lettered(p.typed)) refuse(p.stood);
 				else refused.add(p.typed);
@@ -3397,10 +3464,12 @@ public class Clavier
 			}
 		};
 		t.sure = how.equals(CORRECTS[0]) && !spaced;
+		t.told("correction", good);
 		l.add(t);
 		if (t.sure) l.add(
 			new AsTyped(w) {
 				public void run() {
+					if (keeps() != null) keeps().refuses(w, good);
 					refuse(w);
 					take(0, "");
 				}
@@ -3447,8 +3516,8 @@ public class Clavier
 		Hotstrings.Edit e = new Hotstrings.Edit();
 		e.insert = good + (ch.equals(" ") ? ch : "");
 		e.restore = w + (ch.equals(" ") ? ch : "");
-		if (ch.equals(" ")) put(w.length(), e.insert);
-		else apart(w.length(), e.insert, spaceAfterTip());
+		if (ch.equals(" ")) put(Trace.By.BAR, w.length(), e.insert);
+		else apart(Trace.By.BAR, w.length(), e.insert, spaceAfterTip());
 		last = e;
 		lastAt = SystemClock.uptimeMillis();
 		return true;
@@ -3460,11 +3529,15 @@ public class Clavier
 	}
 
 	private void take(int remove, String text) {
+		take(Trace.By.BAR, remove, text);
+	}
+
+	private void take(Trace.By by, int remove, String text) {
 		last = null;
 		String b = before();
 		if (studies() && b.length() >= remove) learn(b.substring(0, b.length() - remove) + text);
 		words.lift();
-		apart(remove, text, spaceAfterTip());
+		apart(by, remove, text, spaceAfterTip());
 		done();
 	}
 
@@ -4183,7 +4256,7 @@ public class Clavier
 	/** Keeps the keys for the field, and says why: a keyboard left over another screen is understood by this line alone. */
 	private void stays(String why) {
 		hand.removeCallbacks(unseen);
-		android.util.Log.i("Clavier", "kept once the screen has turned: its field " + why);
+		Logger.info("keyboard", "kept once the screen has turned: its field " + why);
 	}
 
 	/** Asks the field where it is; false when it cannot say it. */
@@ -4205,7 +4278,7 @@ public class Clavier
 				if (answered) return;
 				hand.removeCallbacks(this);
 			}
-			android.util.Log.i("Clavier", "closed: no field waits for the keys once the screen has turned");
+			Logger.info("keyboard", "closed: no field waits for the keys once the screen has turned");
 			requestHideSelf(0);
 			leaves();
 		}
@@ -4236,7 +4309,7 @@ public class Clavier
 		android.graphics.RectF at = new android.graphics.RectF(editor);
 		i.getMatrix().mapRect(at);
 		android.graphics.Rect screen = getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
-		android.util.Log.i("Clavier", "field at " + at.toShortString() + " of a screen " + screen.toShortString());
+		Logger.info("keyboard", "field at " + at.toShortString() + " of a screen " + screen.toShortString());
 		return at.right > screen.width() || at.bottom > screen.height();
 	}
 

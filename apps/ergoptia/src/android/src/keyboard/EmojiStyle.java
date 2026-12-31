@@ -221,7 +221,7 @@ final class EmojiStyle {
 		try {
 			return new Typeface.Builder(f).build();
 		} catch (RuntimeException e) {
-			android.util.Log.w("Clavier", f + " is no font", e);
+			Logger.warn("emojis", f + " is no font", e);
 			return null;
 		}
 	}

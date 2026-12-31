@@ -1,6 +1,5 @@
 package keyboard;
 
-import android.util.Log;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +18,8 @@ final class Damaged {
 	static void aside(File f) {
 		File to = new File(f.getPath() + MARK);
 		for (int i = 2; to.exists(); i++) to = new File(f.getPath() + MARK + "-" + i);
-		if (f.renameTo(to)) Log.w("Clavier", f.getName() + " is damaged, now " + to.getName());
-		else Log.w("Clavier", f.getName() + " is damaged, and stays where it was");
+		if (f.renameTo(to)) Logger.warn("files", f.getName() + " is damaged, now " + to.getName());
+		else Logger.warn("files", f.getName() + " is damaged, and stays where it was");
 	}
 
 	/** Whether a version of this file was set aside. */

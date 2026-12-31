@@ -20,7 +20,7 @@ final class SharedPages {
 		void fill(String slot);
 	}
 
-	private static JSONObject pages;
+	private static volatile JSONObject pages;
 	private final Ui ui;
 	private final SharedPreferences prefs;
 	/** Draws the page again, for what a setting shows or hides. */
@@ -32,6 +32,11 @@ final class SharedPages {
 		this.again = again;
 		this.slots = slots;
 		prefs = Store.prefs(c);
+		read(c);
+	}
+
+	/** Reads the pages, once for the process. */
+	static void read(Context c) {
 		if (pages == null) try {
 			pages = new JSONObject(Store.asset(c, "settings.json"));
 		} catch (IOException e) {

@@ -6,7 +6,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
-import android.util.Log;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -214,7 +213,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	/** Deletes the files of a picture whose line is gone, where no keyboard does it. */
 	static void forget(Context c, Clip k) {
 		for (String n : new String[] { k.picture, k.picture + THUMB })
-			if (!new File(pictures(c), n).delete()) Log.w("Clavier", "picture not deleted");
+			if (!new File(pictures(c), n).delete()) Logger.warn("clips", "picture not deleted");
 	}
 
 	/** The small picture the page shows. */
@@ -251,7 +250,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 						return ClipFile.read(file(c));
 					} catch (IOException e) {
 						// The message of a reader may quote the file.
-						Log.w("Clavier", "clipboard history unreadable: " + e.getClass().getSimpleName());
+						Logger.warn("clips", "clipboard history unreadable: " + e.getClass().getSimpleName());
 						Damaged.aside(file(c));
 						return recovered();
 					}
@@ -312,10 +311,9 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			kept.add(k.picture + THUMB);
 		}
 		for (File f : files)
-			if (!kept.contains(f.getName()) && !ClipPictures.coming(f) && !f.delete()) Log.w(
-				"Clavier",
-				"screenshot not deleted"
-			);
+			if (!kept.contains(f.getName()) && !ClipPictures.coming(f) && !f.delete()) {
+				Logger.warn("clips", "screenshot not deleted");
+			}
 	}
 
 	/** The setting of how many texts are kept, what it is until the user chooses, and the most characters they hold together, pinned ones aside. */
@@ -435,9 +433,9 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 					new Vault(c, Vault.COPIES).write(safe);
 					try {
 						ClipFile.write(part, plain);
-						if (!part.renameTo(to)) Log.w("Clavier", "clipboard history not saved");
+						if (!part.renameTo(to)) Logger.warn("clips", "clipboard history not saved");
 					} catch (IOException e) {
-						Log.w("Clavier", "clipboard history", e);
+						Logger.warn("clips", "clipboard history", e);
 					}
 				}
 			}
@@ -646,7 +644,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		Captures.copy(new FileInputStream(picture), picture(k));
 		Bitmap b = Captures.small(new FileInputStream(picture), SMALLER);
 		if (b == null) {
-			if (!picture(k).delete()) Log.w("Clavier", "screenshot not deleted");
+			if (!picture(k).delete()) Logger.warn("clips", "screenshot not deleted");
 			return false;
 		}
 		OutputStream out = new FileOutputStream(thumbnail(k));

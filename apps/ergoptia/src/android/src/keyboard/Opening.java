@@ -53,6 +53,27 @@ final class Opening {
 		if (ENDED[step] == 0) ENDED[step] = SystemClock.elapsedRealtimeNanos();
 	}
 
+	private static boolean told;
+
+	/** Writes each step in the log, the first time the keys leave the screen: the slow ones are over by then. */
+	static void tell() {
+		Logger j = Logger.now();
+		if (told || j == null) return;
+		told = true;
+		for (int i = 0; i < NAMES.length; i++) if (ENDED[i] != 0) {
+			final String name = NAMES[i];
+			final long from = (BEGAN[i] - BEGAN[CREATED]) / 1000,
+				us = (ENDED[i] - BEGAN[i]) / 1000;
+			j.add(
+				new LogLine("phase") {
+					void fields(android.util.JsonWriter j) throws java.io.IOException {
+						j.name("name").value(name).name("from").value(from).name("us").value(us);
+					}
+				}
+			);
+		}
+	}
+
 	/** Each step that ended, « name began ended », in microseconds since the first one began. */
 	static String told() {
 		StringBuilder b = new StringBuilder();
