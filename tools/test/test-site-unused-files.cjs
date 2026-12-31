@@ -38,6 +38,11 @@ const ENGLISH = `${SITE}/lib/i18n/locales/en.json`;
 const FAMILIES = Object.freeze([
 	// PhonePictures.svelte: a scene in the light and in the dark theme.
 	{ pattern: /\/img\/phone\/([\w-]+)-(?:light|dark)\.png$/, user: ENGLISH },
+	// features.server.js: a window of the app, in each language and theme, on the guide that opens it.
+	{
+		pattern: /\/img\/windows\/(\w+)-[a-z]{2}-(?:light|dark)\.webp$/,
+		user: `${SITE}/content/data/_generated/user_guides.json`
+	},
 	// The flag of an application's language: its menus and the site's language choice.
 	{
 		pattern: /\/img\/flags\/(\w+)\.(?:png|bmp)$/,
