@@ -186,8 +186,14 @@ final class KeyboardUITests: XCTestCase {
 	/// Opens a page from the bar, or from the key that takes its place there.
 	private func openPage(_ name: String) {
 		let (inBar, inKeys, more) = (app.buttons["bar-\(name)"], key(name), app.buttons["bar-more"])
+		// The bar of a page leaves before the usual one is there: asked in between, none has a button (run 52933287235).
+		let limit = Date().addingTimeInterval(KeyboardUITests.patience)
+		while !inBar.exists, !more.exists, !inKeys.exists, Date() < limit { usleep(100_000) }
 		// The offers take the place of the buttons, which the arrow brings back.
-		if !inBar.exists, more.exists, name == "layouts" || !inKeys.exists { more.tap() }
+		if !inBar.exists, more.exists, name == "layouts" || !inKeys.exists {
+			more.tap()
+			_ = inBar.waitForExistence(timeout: KeyboardUITests.patience)
+		}
 		(inBar.exists ? inBar : inKeys).tap()
 	}
 
