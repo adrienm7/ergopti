@@ -25,6 +25,7 @@ Finished, their page kept for its notes and its equivalents:
 [actions-workflows-windows](actions-workflows-windows.md) (5 mutants of `mouse_control` wait for a real Windows),
 [metrics-linux](metrics-linux.md), [metrics-windows-capture](metrics-windows-capture.md),
 [outside_lots_test_runners](outside_lots_test_runners.md), [outside_lots_ci_readers](outside_lots_ci_readers.md),
+[outside_lots_powershell_network](outside_lots_powershell_network.md),
 [ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
 [gestures-windows](gestures-windows.md), [hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
