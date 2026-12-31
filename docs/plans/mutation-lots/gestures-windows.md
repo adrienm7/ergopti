@@ -2,7 +2,50 @@
 
 Gestures, screenshots, their settings. Branch `mutation/gestures-keyboard-windows-fin`. Tests: windows, under Wine. Rules: [README.md](README.md).
 
-**Finished: no mutant of this lot is left alive, unreached or not judged.** The whole configuration was judged on 29 and 30 December. The TSV beside this page holds only its header.
+**Finished on 30 December, then judged again from nothing: that second judgment is not finished (next section).** The whole configuration was judged on 29 and 30 December. The TSV beside this page holds only its header.
+
+## Judged again from nothing (31 December)
+
+The scores further down predate the confirmation of each kill in a fresh process. Branch `mutation/proof_windows_gestures` judges every mutant again without any kept verdict. **Not finished: see « Open ».**
+
+| File                             |  Mutants |   Killed | Timeout | Invalid | Equivalent |  Open | Load-time equivalents to judge |
+| -------------------------------- | -------: | -------: | ------: | ------: | ---------: | ----: | -----------------------------: |
+| `adapters/raw_touchpad.ahk`      |      453 |      439 |       0 |       0 |         13 |     0 |                              1 |
+| `adapters/screenshots.ahk`       |     1559 |     1403 |      30 |      11 |        100 |     1 |                             14 |
+| `adapters/touchpad_hid.ahk`      |      450 |      426 |       0 |       0 |         24 |     0 |                              0 |
+| `adapters/touchpad_registry.ahk` |      526 |      509 |       3 |       0 |         14 |     0 |                              0 |
+| `adapters/virtual_desktops.ahk`  |      218 |      214 |       0 |       1 |          3 |     0 |                              0 |
+| `adapters/window_cycle.ahk`      |      290 |      249 |      29 |       1 |         11 |     0 |                              0 |
+| `engine/click.ahk`               |      321 |      311 |       0 |       0 |         10 |     0 |                              0 |
+| `engine/constants.ahk`           |       36 |       36 |       0 |       0 |          0 |     0 |                              0 |
+| `engine/direction.ahk`           |      181 |      180 |       0 |       0 |          1 |     0 |                              0 |
+| `engine/incremental.ahk`         |       52 |       51 |       0 |       0 |          1 |     0 |                              0 |
+| `engine/incremental_tracker.ahk` |      206 |      187 |       0 |       0 |         19 |     0 |                              0 |
+| `engine/init.ahk`                |      236 |      226 |       5 |       1 |          2 |     0 |                              2 |
+| `engine/terminal_chords.ahk`     |       56 |       56 |       0 |       0 |          0 |     0 |                              0 |
+| `engine/worker_claim.ahk`        |       19 |       18 |       0 |       0 |          1 |     0 |                              0 |
+| `gestures/ui/conflicts.ahk`      |      199 |      182 |       0 |       0 |         17 |     0 |                              0 |
+| `gestures/ui/menu/gestures.ahk`  |      315 |      303 |       0 |       0 |         12 |     0 |                              0 |
+| **Total**                        | **5117** | **4790** |  **67** |  **14** |    **228** | **1** |                         **17** |
+
+Every kill counted as « killed » names its test and was confirmed. An equivalent counted here was tried again and survived.
+
+### Open
+
+- The load-time equivalents of the last column: code that runs as the script loads, so each meets the whole suite (6,112 tests, 27 minutes). None was judged to its end yet. The command below judges them.
+- `engine/config.ahk` (1,763 mutants, 16 of them load-time equivalents): not measured. One of its tests, « a lost restart reservation » of `test_touchpad_restart_launch.ahk`, is red on `integration-22` and repaired in `integration-23`: merge that first.
+- `adapters/screenshots.ahk` line 802, `!Ok` to `(true)`: not judged. « screenshots region save: the clipboard is held until the copy is reported » failed with it, then not at its replay. The command judges it again.
+
+### Resume
+
+`docs/plans/mutation-lots/proof_windows_gestures.verdicts.jsonl.gz` holds the verdicts, on the last commit of the branch only. From the root of that checkout:
+
+```bash
+mkdir -p .mutation-cache
+name=$(node -p 'require("node:crypto").createHash("sha256").update("tools/mutation/modules/gestures-windows.mutation.json").digest("hex").slice(0, 16)')
+gzip -dc docs/plans/mutation-lots/proof_windows_gestures.verdicts.jsonl.gz > .mutation-cache/$name.jsonl
+node tools/mutation/run.cjs tools/mutation/modules/gestures-windows.mutation.json --rejudge-unnamed --check-equivalents --workers=4 --report=<outside the checkout>
+```
 
 ## Scores
 

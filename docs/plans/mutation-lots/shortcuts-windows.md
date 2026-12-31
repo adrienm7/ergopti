@@ -2,7 +2,55 @@
 
 Shortcuts, key sequences, automatic clicks and their windows. Branch `mutation/gestures-keyboard-windows-fin`. Tests: windows, under Wine. Rules: [README.md](README.md).
 
-**Finished: no mutant of this lot is left alive, unreached or not judged.** The whole configuration was judged on 29 and 30 December.
+**Finished on 30 December, then judged again from nothing: that second judgment is not finished (next section).** The whole configuration was judged on 29 and 30 December.
+
+## Judged again from nothing (31 December)
+
+The scores further down predate the confirmation of each kill in a fresh process. Branch `mutation/proof_windows_gestures` judges every mutant again without any kept verdict. **Not finished: see « Open ».**
+
+| File                                     |  Mutants |   Killed | Timeout | Invalid | Equivalent |  Open | Load-time equivalents to judge |
+| ---------------------------------------- | -------: | -------: | ------: | ------: | ---------: | ----: | -----------------------------: |
+| `engine/auto_click.ahk`                  |      316 |      297 |       6 |       1 |          7 |     0 |                              5 |
+| `engine/auto_click_matcher.ahk`          |      867 |      845 |       9 |       0 |         13 |     0 |                              0 |
+| `engine/auto_click_policy.ahk`           |      153 |      152 |       0 |       0 |          1 |     0 |                              0 |
+| `engine/auto_click_session.ahk`          |      215 |      215 |       0 |       0 |          0 |     0 |                              0 |
+| `engine/keep_awake_library_window.ahk`   |      510 |      493 |       1 |       0 |         14 |     0 |                              2 |
+| `engine/keep_awake_presets.ahk`          |      575 |      560 |       0 |       0 |         15 |     0 |                              0 |
+| `engine/physical_delivery.ahk`           |      611 |      590 |       0 |       0 |         21 |     0 |                              0 |
+| `engine/physical_slots.ahk`              |      260 |      243 |       0 |       0 |          8 |     0 |                              9 |
+| `engine/sequences/engine.ahk`            |     1068 |     1046 |       0 |       0 |         22 |     0 |                              0 |
+| `engine/sequences/layout_switch.ahk`     |       45 |       43 |       0 |       0 |          2 |     0 |                              0 |
+| `engine/sequences/listing.ahk`           |      115 |      115 |       0 |       0 |          0 |     0 |                              0 |
+| `engine/sequences/release_chord.ahk`     |       61 |       58 |       0 |       0 |          3 |     0 |                              0 |
+| `engine/sequences/release_runtime.ahk`   |       99 |       98 |       0 |       0 |          1 |     0 |                              0 |
+| `engine/sequences/runtime.ahk`           |      872 |      847 |       0 |       3 |         22 |     0 |                              0 |
+| `engine/text_target.ahk`                 |      311 |      288 |       2 |       0 |         21 |     0 |                              0 |
+| `engine/timed_pause.ahk`                 |       78 |       67 |       0 |       0 |          8 |     0 |                              3 |
+| `engine/utils.ahk`                       |       14 |       14 |       0 |       0 |          0 |     0 |                              0 |
+| `shared/star_slot.ahk`                   |      301 |      283 |       0 |       0 |         18 |     0 |                              0 |
+| `shortcuts/ui/action_picker/init.ahk`    |      123 |      115 |       3 |       0 |          5 |     0 |                              0 |
+| `shortcuts/ui/action_picker_webview.ahk` |     1319 |     1257 |      17 |       0 |         38 |     0 |                              7 |
+| `shortcuts/ui/menu/shortcuts.ahk`        |      762 |      725 |       5 |       1 |         31 |     0 |                              0 |
+| `shortcuts/ui/sequences_editor.ahk`      |      744 |      722 |       2 |       0 |         19 |     0 |                              1 |
+| **Total**                                | **9419** | **9073** |  **45** |   **5** |    **269** | **0** |                         **27** |
+
+Every kill counted as « killed » names its test and was confirmed. An equivalent counted here was tried again and survived.
+
+### Open
+
+- The load-time equivalents of the last column: code that runs as the script loads, so each meets the whole suite (6,112 tests, 27 minutes). None was judged to its end yet. The command below judges them.
+- Nothing else.
+
+### Resume
+
+`docs/plans/mutation-lots/proof_windows_gestures.verdicts.jsonl.gz` holds the verdicts, on the last commit of the branch only. From the root of that checkout:
+
+```bash
+mkdir -p .mutation-cache
+name=$(node -p 'require("node:crypto").createHash("sha256").update("tools/mutation/modules/shortcuts-windows.mutation.json").digest("hex").slice(0, 16)')
+gzip -dc docs/plans/mutation-lots/proof_windows_gestures.verdicts.jsonl.gz > .mutation-cache/$name.jsonl
+node tools/mutation/run.cjs tools/mutation/modules/shortcuts-windows.mutation.json --rejudge-unnamed --check-equivalents --workers=4 --report=<outside the checkout>
+```
 
 ## Scores
 
