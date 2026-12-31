@@ -1,32 +1,11 @@
 # tools/test/windows_scripts/lib/ollama_watch.ps1
 
 # ==============================================================================
-# MODULE: What the Ollama Scripts Hold, and Why They Refuse
+# MODULE: Why the Ollama Scripts Refuse
 # DESCRIPTION:
-# Counts the digests and the readers a script opens and closes, and lets a case act
-# just before a file is read back. Dot-sourced after ollama_runtime.ps1.
+# Lets a case act just before a file is read back, and reads the rule behind a
+# refusal. Dot-sourced after ollama_runtime.ps1, with held_readers.ps1 before it.
 # ==============================================================================
-
-Add-Doubles @'
-using System;
-using System.IO;
-public static class Held { public static int Digests, Readers; }
-namespace Security.Cryptography {
-	public class SHA256 : IDisposable {
-		System.Security.Cryptography.SHA256 real = System.Security.Cryptography.SHA256.Create();
-		public static SHA256 Create() { Held.Digests++; return new SHA256(); }
-		public byte[] ComputeHash(byte[] bytes) { return real.ComputeHash(bytes); }
-		public byte[] ComputeHash(Stream stream) { return real.ComputeHash(stream); }
-		public void Dispose() { Held.Digests--; real.Dispose(); }
-	}
-}
-namespace IO {
-	public class StreamReader : System.IO.StreamReader {
-		public StreamReader(Stream stream, System.Text.Encoding encoding, bool detect, int size, bool open) : base(stream, encoding, detect, size, open) { Held.Readers++; }
-		protected override void Dispose(bool disposing) { if (disposing) Held.Readers--; base.Dispose(disposing); }
-	}
-}
-'@
 
 # Appended to the helper a script is given: what a case does before a file is read back.
 $Hooks = @'
@@ -54,4 +33,3 @@ function Assert-Reason([string]$Reason, [string]$What = '') {
 	if (-not $Said.StartsWith("$Reason ", [System.StringComparison]::Ordinal)) { throw "$What was refused for « $Said » instead of « $Reason »" }
 	Assert-Unheld $What
 }
-function Assert-Unheld([string]$What = '') { Assert-Equal @([Held]::Digests, [Held]::Readers) @(0, 0) "digests and readers still open $What" }

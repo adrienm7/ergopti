@@ -47,4 +47,9 @@ Test-Case 'an answer is found wherever it stands' {
 	foreach ($Raw in 'words', '', $null) { Assert-Equal (Send-One $Raw @() '' $false 0) @{ status = 0; headers = @{} } "« $Raw »" }
 }
 
+Test-Case 'the engine gives its seven calls, not what it is made of' {
+	$Engine = New-ErgoptiWinHttpAttemptEngine ([pscustomobject]@{}) @{}
+	Assert-Equal @($Engine.PSObject.Methods | Where-Object { $_ -is [Management.Automation.PSScriptMethod] } | ForEach-Object { $_.Name } | Sort-Object) @('ChildQuiesced', 'GetFailureReceipt', 'GetNativeRemainingBudget', 'GetRemainingBudget', 'InvokeRoute', 'ObserveCapability', 'TestFailover')
+}
+
 Complete-Test

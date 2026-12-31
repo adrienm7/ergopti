@@ -386,7 +386,7 @@ function Read-ErgoptiRelayProbe {
 		$Reason = $Matches[1]
 		$Known = @($Contract.refusals.PSObject.Properties | ForEach-Object { $_.Name })
 		if (($ExitCode -ne $Exits.refused -and $ExitCode -ne $Exits.invalid_arguments) -or
-			$Known -cnotcontains $Reason -or $Reason -ceq 'relay_unavailable') { return $Unavailable }
+			$Known -cnotcontains $Reason) { return $Unavailable }
 		return @{ Status = 'refused'; Reason = $Reason }
 	}
 	return $Unavailable

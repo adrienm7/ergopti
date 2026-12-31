@@ -9,6 +9,7 @@
 # ==============================================================================
 
 . (Join-Path $PSScriptRoot 'lib/world.ps1')
+. (Join-Path $PSScriptRoot 'lib/held_readers.ps1')
 . (Join-Path $PSScriptRoot 'lib/windows_disk.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_files.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_runtime.ps1')
@@ -99,6 +100,9 @@ Test-Case 'the parts of the launcher are read from its own folder, and only look
 	New-Server
 	[System.IO.File]::AppendAllText([Drive]::At('C:\app\ollama-runtime-launch.ps1'), "`nfunction Initialize-OllamaRuntimeObservation([string]`$Directory) { `$World.Directory = `$Directory }`n")
 	Assert-Equal @((Invoke-Pull @{ RuntimeLauncherSha256 = Get-FileDigest 'C:\app\ollama-runtime-launch.ps1' }), $World.Directory) @(0, 'C:\app') $World.Why
+	New-Server; $World.Read = @()
+	$World.Helper = Add-Hooks; $World.BeforeRead = { param($Path) $World.Read += $Path }
+	Assert-Equal @((Invoke-Pull), ($World.Read -ccontains $SignedFile)) @(0, $true) 'the helper it was given is the one it uses'
 	Assert-Equal @([Drive]::Calls | Where-Object { $_ -cmatch '^(?:lease|observe) folder .*\\1\.2\.3[^\\]*$' }) @("observe folder $($World.Published.version_path)") 'the server keeps the version it runs from'
 }
 
@@ -111,7 +115,9 @@ Test-Case 'a version that Windows does not let go is told' {
 
 $Mandatory = @{}
 foreach ($Name in 'ManagedHelperPath', 'ManagedHelperSha256', 'RuntimeLauncherPath', 'RuntimeLauncherSha256', 'ServeEnvironmentPath', 'ServeEnvironmentSha256', 'ManagedRoot', 'RootIdentity', 'PublishedPath', 'StageIdentity', 'TicketId', 'ManifestSha256', 'RuntimeTicket', 'ReadyFileIdentity', 'ReadyImageSha256', 'Model') { $Mandatory[$Name] = 'x' }
+[Spoken]::Clear(); Set-StrictMode -Off
 . $Pull @Mandatory -Port 1
+$World.Loaded = [Spoken]::Error()
 
 <#
 .SYNOPSIS
@@ -150,6 +156,11 @@ Test-Case 'the server is the program that was started, not one that took its num
 	foreach ($Created in '1007', $null, 1007.0, 0, -1, [long]0) { Assert-Refused { Assert-OllamaModelProcess $Server $Created 11434 } 'The originating server requires its typed native creation identity.' }
 	foreach ($Created in 1, 1008) { Assert-Refused { Assert-OllamaModelProcess $Server $Created 11434 } 'The originating server PID was replaced by another process object.' }
 	Assert-Equal @($World.Asked) @('7 on 11434', '7 on 11434') 'its port is looked at last'
+}
+
+Test-Case 'a script that borrows its checks starts no download, and gets them strict' {
+	Assert-Equal $World.Loaded ''
+	Assert-Refused { Assert-OllamaModelProcess ([pscustomobject]@{}) 1007 11434 } "The property 'Handle' cannot be found on this object. Verify that the property exists."
 }
 
 Complete-Test

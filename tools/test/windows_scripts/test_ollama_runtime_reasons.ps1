@@ -10,6 +10,7 @@
 # ==============================================================================
 
 . (Join-Path $PSScriptRoot 'lib/world.ps1')
+. (Join-Path $PSScriptRoot 'lib/held_readers.ps1')
 . (Join-Path $PSScriptRoot 'lib/windows_disk.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_files.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_runtime.ps1')
@@ -104,6 +105,13 @@ Test-Case 'a server is held as soon as it starts' {
 	Assert-Equal @([Scene]::Told)[$At + 1] 'handle 7'
 }
 
+Test-Case 'a receipt is one whole line' {
+	New-Watched
+	$World.Port = { if ($World.Glances -eq 6) { $World.Line = [System.IO.File]::ReadAllText([Drive]::At($ReceiptFile)) }; if ($World.Glances -gt 2) { & $Listen 7 } }
+	Assert-Equal (Invoke-Launch @{ StartedTick = 1 }).code 5 "from the first instant of the clock; $($World.Why)"
+	Assert-Equal ($World.Line -cmatch '^\{[^\r\n]+\}\n\z') $true $World.Line
+}
+
 Test-Case 'time that runs out stops the start where it stands' {
 	New-Watched
 	$World.Lookup = { function Resolve-ErgoptiNativeNetworkRoutes { 'asked' }; function Test-ErgoptiRelayReachable { [Scene]::Now = 99999 } }
@@ -141,6 +149,15 @@ Test-Case 'a receipt is shown and erased only while it is the same file, with th
 	New-Watched
 	[Drive]::Refuse('read', $ReceiptFile, 1, 5)
 	Assert-Equal @((Invoke-Launch).code, [System.IO.File]::Exists([Drive]::At($ReceiptFile)), @([Drive]::Calls | Where-Object { $_ -ceq "lease $ReceiptFile" })) @(1, $true, @()) 'one that cannot be read back is left to the driver'
+}
+
+Test-Case 'a receipt that is not erased is let go' {
+	New-Watched; $World.When = $true
+	$World.BeforeRead = { param($Path, $Retire) if ($Path -ceq $ReceiptFile -and $Retire) { & $Rewrite ([Drive]::At($Path)) } }
+	$Open = $null
+	try { [void](Invoke-Launch) } catch { $Open = @([Drive]::Held) }
+	[Drive]::Held.Clear()
+	Assert-Equal @(($Open.Count -gt 0), ($Open -ccontains "lease $ReceiptFile")) @($true, $false) 'the rest ends with the process'
 }
 
 Test-Case 'a receipt that cannot be written whole is not left behind' {

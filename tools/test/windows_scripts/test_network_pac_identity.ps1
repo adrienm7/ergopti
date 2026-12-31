@@ -9,6 +9,7 @@
 # ==============================================================================
 
 . (Join-Path $PSScriptRoot 'lib/world.ps1')
+. (Join-Path $PSScriptRoot 'lib/held_readers.ps1')
 Add-Doubles @'
 using System.IO;
 public class NativeAnswer { public bool Ok = true, OwnersRetired = true; public string Kind = "pac_routes", Proxy = "DIRECT"; }
@@ -53,6 +54,7 @@ Test-Case 'the three native parts are loaded with the routes' {
 Test-Case 'the file that names the program is held while it runs, then let go' {
 	Assert-Equal (Find-Pac $Utf8.GetBytes($Good)) 'DIRECT'
 	Assert-Equal @([ErgoptiNetworkPac]::Seen, [ErgoptiNetworkPac]::Look()) @('held', 'free')
+	Assert-Unheld
 	Assert-Refused { Find-Pac $Utf8.GetBytes($Good.Replace('"schema_version":1', '"schema_version":2')) } 'Native PAC source identity was refused.'
 	Assert-Refused { Find-Pac $Utf8.GetBytes($Good.PadRight(65537)) } 'Native PAC identity bound was refused.'
 	Assert-Equal @([ErgoptiNetworkPac]::Seen, [ErgoptiNetworkPac]::Look()) @('', 'free') 'a refused one too'
@@ -68,8 +70,8 @@ Test-Case 'the file that names the program is read as it was written' {
 	}
 }
 
-Test-Case 'the shared rules hold words, not lists that read the same' {
-	foreach ($Change in { $args[0].native_pac.source_acquisition.allowed_schemes = @(@(, 'http'), 'https') }, { $args[0].native_pac.source_acquisition.encodings = @(@(, 'utf-8'), 'utf-8-bom', 'utf-16le-bom', 'utf-16be-bom') }) {
+Test-Case 'the shared rules hold words, not things that read the same' {
+	foreach ($Change in { $args[0].native_pac.source_acquisition.allowed_schemes = @([System.Text.StringBuilder]::new('http'), 'https') }, { $args[0].native_pac.source_acquisition.encodings = @([System.Text.StringBuilder]::new('utf-8'), 'utf-8-bom', 'utf-16le-bom', 'utf-16be-bom') }) {
 		Assert-Refused { Find-Pac $Utf8.GetBytes($Good) $Change } 'Canonical PAC source acquisition was refused.'
 	}
 }

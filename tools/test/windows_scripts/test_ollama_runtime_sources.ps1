@@ -9,11 +9,14 @@
 # ==============================================================================
 
 . (Join-Path $PSScriptRoot 'lib/world.ps1')
+. (Join-Path $PSScriptRoot 'lib/held_readers.ps1')
 . (Join-Path $PSScriptRoot 'lib/windows_disk.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_files.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_runtime.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_watch.ps1')
+[Spoken]::Clear()
 . (Join-Path $PSScriptRoot 'lib/ollama_launcher_functions.ps1')
+$World.Loaded = [Spoken]::Error()
 $Utf8 = [System.Text.UTF8Encoding]::new($false)
 $Mark = [byte[]](0xef, 0xbb, 0xbf)
 
@@ -70,6 +73,23 @@ Test-Case 'settings that are no text are refused' {
 	Assert-NoText { Read-OllamaRuntimeJson 'C:\app\a.json' (Set-Bytes 'C:\app\a.json' $Latin) }
 	$Image = Open-OllamaRelayImage 'C:\app\a.json' (Get-FileDigest 'C:\app\a.json')
 	$Image.Dispose(); Assert-Unheld
+}
+
+Test-Case 'one byte is a size, though no setting' {
+	New-Scene
+	Assert-Refused { Read-OllamaServeEnvironment 'C:\app\a.json' (Set-Bytes 'C:\app\a.json' $Utf8.GetBytes('1')) } 'The serve environment declaration is invalid.'
+}
+
+Test-Case 'a job that says it is empty is told, and waited for' {
+	New-Scene; [Spoken]::Clear(); $global:Error.Clear()
+	foreach ($Count in 0, 1) { [Scene]::Members.Enqueue($Count) }
+	Wait-OllamaRuntimeDescendants
+	Assert-Equal @($World.Slept, [Spoken]::Error().Trim(), $global:Error[0].Exception.Message) @('50 ', 'Owned runtime retains image leases: exact job accounting is unavailable.', 'Current job accounting cannot exclude its live wrapper.')
+}
+
+Test-Case 'a script that borrows the checks starts no server, and gets them strict' {
+	Assert-Equal $World.Loaded ''
+	Assert-Refused { Get-OllamaRuntimeRemaining @{ deadline_ms = 5 } } "The property 'started_tick' cannot be found on this object. Verify that the property exists."
 }
 
 Complete-Test
