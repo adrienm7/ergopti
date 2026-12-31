@@ -93,6 +93,7 @@ return {
 	"tests.unit.metrics.engine.storage.ledger.test_history_read_back",
 	"tests.unit.metrics.engine.storage.ledger.test_import_media",
 	"tests.unit.metrics.engine.storage.ledger.test_import_replaced",
+	"tests.unit.metrics.engine.storage.ledger.test_ledger_ends",
 	"tests.unit.metrics.engine.storage.ledger.test_exporter_refusals",
 	"tests.unit.metrics.engine.storage.ledger.test_exporter_start",
 	"tests.unit.metrics.engine.storage.ledger.test_full_disk_identity",

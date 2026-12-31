@@ -32,9 +32,8 @@ end
 function M.is_whole(size, read, step)
 	return from_the_end(size, read, step, function(tail)
 		local rest = tail:match("^.*\nCOMMIT;\n(.*)$")
-		local statement = (rest or tail):gsub("%-%-[^\n]*\n", ""):find("%S")
-		if rest or statement then return not statement end
-		return nil
+		if not rest then return nil end
+		return not rest:gsub("%-%-[^\n]*\n", ""):find("%S")
 	end) == true
 end
 
