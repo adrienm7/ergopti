@@ -83,12 +83,13 @@ double replaces an absolute path only where the script names it, and a path no s
   script one line before the fallback written for it. Windows and Linux do not tint.
 - **A stopped Encryptor conversion left its hidden stage beside the output**, clear text while decrypting.
 
-## Seen, not fixed
+## Repaired afterwards (branch `mutation/repairs_shell`)
 
-- **Linux, Encryptor:** `encryptor_core.lua` writes its clear stage beside the output as well, and a driver that is
-  killed during a conversion leaves it.
-- **macOS, web clone:** the name is put as it is into a `PlistBuddy` command. A name with an apostrophe may be
-  refused by the quoting of that tool, and the clone with it. Only a Mac can tell.
+- **macOS, web clone:** a name with an apostrophe made the camera reason a broken `PlistBuddy` command, and the whole
+  clone was refused. `plutil` takes the text as an argument of its own.
+- **Linux, Encryptor:** a stopped conversion left its clear stage beside the output, and the password in its private
+  folder. A shell that holds a pipe from the program erases both once the program is gone.
+- **Windows, Encryptor:** a driver ended while it wrote left its clear stage. Windows erases an incomplete one itself.
 
 ## Scripts nothing calls
 
