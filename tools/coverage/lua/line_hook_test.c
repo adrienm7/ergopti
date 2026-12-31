@@ -8,6 +8,7 @@
  */
 #include "c_cases.h"
 #include <dirent.h>
+#include <fcntl.h>
 #include <setjmp.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -65,7 +66,8 @@ char *__wrap_getcwd(char *buffer, size_t size)
 
 static void ran(const char *source, int line)
 {
-	lua_Debug activation = {.event = EVENT_LINE};
+	/* 2 is the interpreters' own number for a line. */
+	lua_Debug activation = {.event = 2};
 	g_source = source;
 	g_line = line;
 	g_defined = -7;
@@ -81,6 +83,27 @@ static void called(const char *source, int defined)
 		g_defined = defined;
 		on_event(STATE, &activation);
 	}
+}
+
+/* What is said on the error stream, from hush() to heard(). */
+static int g_voice = -1;
+static FILE *g_whispers;
+static void hush(void)
+{
+	fflush(stderr);
+	g_whispers = tmpfile();
+	g_voice = dup(2);
+	CHECK(g_whispers != NULL && g_voice >= 0 && dup2(fileno(g_whispers), 2) == 2);
+}
+static const char *heard(void)
+{
+	static char words[256];
+	fflush(stderr);
+	CHECK(dup2(g_voice, 2) == 2 && close(g_voice) == 0);
+	rewind(g_whispers);
+	words[fread(words, 1, sizeof(words) - 1, g_whispers)] = 0;
+	CHECK(fclose(g_whispers) == 0);
+	return words;
 }
 
 static char g_folder[4096];
@@ -167,6 +190,8 @@ static void long_files(void)
 		snprintf(wanted + strlen(wanted), sizeof(wanted) - strlen(wanted), "%s%d", index ? "," : "", lines[index]);
 	}
 	strcat(wanted, "\t");
+	/* Back at the top: the set neither shrinks nor starts again. */
+	ran("@long.lua", 0);
 	publish();
 	CHECK(strcmp(row_of(published(), "long.lua"), wanted) == 0);
 }
@@ -187,8 +212,16 @@ static void many_sources(void)
 	ran("@Ba", 3);
 	/* Bytes above the letters of English. */
 	ran("@\xC3\xA9.lua", 4);
+	/* The very first bucket is written too. */
+	for (int source = 0; buckets[0] == NULL; ++source) {
+		snprintf(name, sizeof(name), "@first-%d.lua", source);
+		ran(name, 6);
+	}
+	char first[64];
+	snprintf(first, sizeof(first), "%s", buckets[0]->name + 1);
 	publish();
 	const char *text = published();
+	CHECK(strcmp(row_of(text, first), "6\t") == 0);
 	for (int source = 0; source < 1000; ++source) {
 		snprintf(name, sizeof(name), "%d.lua", source);
 		char wanted[32];
@@ -201,8 +234,10 @@ static void many_sources(void)
 
 static void where_it_writes(void)
 {
-	/* Never watched: nothing is written. */
+	/* Never watched: nothing is written, and nothing said. */
+	hush();
 	publish();
+	CHECK(strcmp(heard(), "") == 0);
 	DIR *scan = opendir(g_folder);
 	int entries = 0;
 	while (readdir(scan) != NULL) ++entries;
@@ -222,8 +257,21 @@ static void where_it_writes(void)
 	/* A folder that went away is said, and stops nothing. */
 	char *before = folder;
 	folder = "/nowhere/at/all";
+	hush();
 	publish();
+	CHECK(strcmp(heard(), "lua coverage: no output file: No such file or directory\n") == 0);
 	folder = before;
+}
+
+/* A program started without a standard input: its file gets the number 0. */
+static void without_an_input(void)
+{
+	begin();
+	ran("@lib/a.lua", 3);
+	CHECK(close(0) == 0);
+	publish();
+	CHECK(open("/dev/null", O_RDONLY) == 0);
+	CHECK(strcmp(row_of(published(), "lib/a.lua"), "3\t") == 0);
 }
 
 static void started_from_nowhere(void)
@@ -244,9 +292,12 @@ static void out_of_room(void)
 		snprintf(name, sizeof(name), "@out-%d.lua", at);
 		g_blocks = 0;
 		g_no_block_at = at;
-		bool ended = false;
+		/* It outlives the jump out of the hook. */
+		volatile bool ended = false;
+		hush();
 		if (setjmp(g_ended) == 0) ran(name, 1);
 		else ended = true;
+		CHECK(strcmp(heard(), "lua coverage: out of memory\n") == 0);
 		CHECK(ended);
 		g_no_block_at = 0;
 		latest = NULL;
@@ -265,6 +316,7 @@ static const CCase tests[] = {
 		{"long files", long_files},
 		{"many sources", many_sources},
 		{"where it writes", where_it_writes},
+		{"without an input", without_an_input},
 		{"started from nowhere", started_from_nowhere},
 		{"out of room", out_of_room}
 	};

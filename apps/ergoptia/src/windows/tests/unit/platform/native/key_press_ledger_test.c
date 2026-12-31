@@ -115,6 +115,24 @@ static void what_is_known_before_the_fate(void)
 	CHECK(flags(KEY, true) == 0);
 }
 
+/* What the system adds may have been kept back as well: once let go, it is no key down. */
+static void a_fake_key_kept_back(void)
+{
+	ErgoptiLedger_Reset(&g_ledger);
+	ErgoptiLedger_ObserveBefore(&g_ledger, 0x1D, false, ERGOPTI_LEDGER_ORIGIN_SYSTEM);
+	ErgoptiLedger_ObserveAfter(&g_ledger, 0x1D, false, CONSUMED);
+	CHECK(ErgoptiLedger_IsDownAny(&g_ledger, 0x1D));
+	ErgoptiLedger_ObserveBefore(&g_ledger, 0x1D, true, ERGOPTI_LEDGER_ORIGIN_SYSTEM);
+	CHECK(!ErgoptiLedger_IsDownAny(&g_ledger, 0x1D));
+	/* A release captured of a key that was never hidden owes nothing: its place is free again. */
+	ErgoptiLedger_Reset(&g_ledger);
+	edge(0x1D, false, ERGOPTI_LEDGER_ORIGIN_SYSTEM, PASSED);
+	edge(0x1D, false, PHYSICAL, PASSED);
+	edge(0x1D, true, PHYSICAL, CAPTURED);
+	edge(0x1D, true, ERGOPTI_LEDGER_ORIGIN_SYSTEM, PASSED);
+	CHECK(g_ledger.slots[0].state == 0);
+}
+
 /* The captured press goes out again later: the key is let go when its replay is. */
 static void a_replayed_press(void)
 {
@@ -233,6 +251,7 @@ static const CCase tests[] = {
 		{"where an edge comes from", where_an_edge_comes_from},
 		{"each fate", each_fate},
 		{"what is known before the fate", what_is_known_before_the_fate},
+		{"a fake key kept back", a_fake_key_kept_back},
 		{"a replayed press", a_replayed_press},
 		{"the order of the presses", the_order_of_the_presses},
 		{"a full ledger", a_full_ledger},
