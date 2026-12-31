@@ -52,11 +52,6 @@ local UTF8_WINDOW_AFTER = "aa" .. E_ACUTE .. "a/aa" .. HAN:rep(8) .. "aaa"
 local UTF8_WINDOW_TAIL = HAN .. UTF8_WINDOW_AFTER
 local UTF8_WINDOW_CORRECTED = "d" .. UTF8_WINDOW_AFTER
 
--- Longer than one text the parser compares (parser_limits.json), as a context of
--- several thousand characters is; the accents make a cut fall inside a letter.
-local LONG_CONTEXT = ("été après été, il pleut. "):rep(200)
-local MEDIUM_CONTEXT = ("été après été, il pleut. "):rep(140)
-
 -- The curated input vectors. Each exercises a distinct path of the algorithm.
 -- full_text is the whole buffer; tail_text is its trailing slice; block is the
 -- raw model output. min/max are the word limits the caller resolves.
@@ -407,33 +402,8 @@ local VECTORS = {
 		full_text = "il est", tail_text = "il est",
 		block = "REWRITE:\nRien à changer.\nfin", min_words = 1, max_words = 0,
 	},
-	{
-		id = "long_context_corrected",
-		description = "A long context does not keep its last word from being corrected.",
-		full_text = LONG_CONTEXT .. "je vai", tail_text = "je vai",
-		block = "TAIL_CORRECTED: je vais\nNEXT_WORDS: au marché", min_words = 1, max_words = 0,
-	},
-	{
-		id = "long_context_continued",
-		description = "A long context is continued by a plain answer, without the word it repeats.",
-		full_text = LONG_CONTEXT .. "je vais", tail_text = "je vais",
-		block = "vais au marché", min_words = 1, max_words = 0,
-	},
-	{
-		id = "long_context_rewritten",
-		description = "The end of a long context is rewritten as the end of a short one.",
-		full_text = LONG_CONTEXT .. "je va bien", tail_text = "je va bien",
-		block = "REWRITE: je vais bien", min_words = 1, max_words = 0,
-	},
-	{
-		id = "medium_context_long_correction",
-		description = "A correction of a whole sentence is compared with the end of the context alone.",
-		full_text = MEDIUM_CONTEXT .. "je vais au marché avec Paul et sa soeur demain matin a dix heure",
-		tail_text = "a dix heure",
-		block = "TAIL_CORRECTED: je vais au marché avec Paul et sa soeur demain matin a dix heures\nNEXT_WORDS: précises",
-		min_words = 1, max_words = 0,
-	},
 }
+for _, vector in ipairs(dofile(ROOT .. "/tools/build/process-prediction-long-contexts.lua")) do VECTORS[#VECTORS + 1] = vector end
 
 
 

@@ -71,6 +71,8 @@ global LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS := 3
 ; retire it costs the user their keystroke, so the budget exists for the same
 ; reason and is deliberately as small (llm-profile-receipt-retry-livelock).
 global LLM_NAV_EVENT_OWNER_PROFILE_MAX_ATTEMPTS := 3
+; Said of a receipt nobody can serve, whether the hook let it go or not.
+global _LLM_NAV_EVENT_OWNER_UNSERVED := "Navigation receipt could not be applied to its exact owner."
 global _LLM_NavEventOwnerLastQuarantineStopAttemptTick := 0
 global _LLM_NavEventOwnerReportTimes := Map()
 ; Why the last start failed (the DLL, an export, the hook or its publication),
@@ -1851,7 +1853,7 @@ _LLM_NavEventOwnerApplyProfileReceipt(Receipt, SelectFn := 0) {
 ; @param {Map} Owners The living owners of its kind, by token.
 ; @returns {Boolean} True once the native hook let it go.
 _LLM_NavEventOwnerReleaseOrphan(Receipt, Owners) {
-	global _LLM_NavEventOwnerClaimedReceipt, _LLM_NavEventOwnerLifecycleQuiesced
+	global _LLM_NavEventOwnerClaimedReceipt, _LLM_NavEventOwnerLifecycleQuiesced, _LLM_NAV_EVENT_OWNER_UNSERVED
 	Token := Receipt.Get("owner_token", 0)
 	PreviousCritical := Critical("On")
 	try {
@@ -1860,7 +1862,7 @@ _LLM_NavEventOwnerReleaseOrphan(Receipt, Owners) {
 			return false
 		_LLM_NavEventOwnerClaimedReceipt := 0
 	} finally Critical(PreviousCritical)
-	_LLM_NavEventOwnerReport("A receipt whose owner is gone was released without effect.")
+	_LLM_NavEventOwnerReport(_LLM_NAV_EVENT_OWNER_UNSERVED)
 	return true
 }
 
@@ -1889,7 +1891,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 	global _LLM_NavEventOwnerRepaintFailures
 	global _LLM_NavEventOwnerRecords
 	global _LLM_NavEventOwnerLifecycleQuiesced
-	global LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS
+	global LLM_NAV_EVENT_OWNER_REPAINT_MAX_ATTEMPTS, _LLM_NAV_EVENT_OWNER_UNSERVED
 	; Suspend is a hard UI boundary. Native suspension prevents new decisions,
 	; while receipts committed just before it remain queued for the next resume;
 	; no asynchronous wake/timer may mutate records or pixels during the pause.
@@ -1944,8 +1946,7 @@ _LLM_NavEventOwnerDrain(RenderFn := 0, DegradeFn := 0, ProfileSelectFn := 0,
 					Entry := _LLM_NavEventOwnerApplyReceipt(Receipt)
 					if !IsObject(Entry) {
 						if !_LLM_NavEventOwnerReleaseOrphan(Receipt, _LLM_NavEventOwnerRecords) {
-							FailureDetail :=
-								"Navigation receipt could not be applied to its exact owner."
+							FailureDetail := _LLM_NAV_EVENT_OWNER_UNSERVED
 							BreakDrain := true
 						}
 					} else if !_LLM_NavEventOwnerCompleteReceipt(

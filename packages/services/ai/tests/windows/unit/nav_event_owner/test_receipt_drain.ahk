@@ -357,7 +357,7 @@ _LNRD_OrphanReceipt(State) {
 		State.CompleteMode := "accept"
 		_LNAF_ClearReports()
 		AssertEqual(true, LLM_NavEventOwner_Drain((*) => 1, 0, Select))
-		AssertEqual("A receipt whose owner is gone was released without effect",
+		AssertEqual("Navigation receipt could not be applied to its exact owner",
 			_LNAF_OnlyReport("the released receipt is named"))
 		AssertEqual(0, _LLM_NavEventOwnerClaimedReceipt)
 		AssertEqual(0, State.Pending.Get(7, 0), "the hook lets its key go")

@@ -1,12 +1,12 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 2297,
-		"total": 23340,
+		"files": 2295,
+		"total": 23316,
 		"number_constant": 2966,
 		"text": 17591,
-		"word_list": 1131,
-		"regex": 1652
+		"word_list": 1129,
+		"regex": 1630
 	},
 	"files": {
 		"apps/ergoptia/src/android/src/keyboard/Actions.java": {
@@ -3942,7 +3942,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api/common.ahk": {
-			"regex": 9,
+			"regex": 3,
 			"text": 10,
 			"word_list": 1
 		},
@@ -4058,7 +4058,7 @@
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/exec.ahk": {
 			"number_constant": 1,
-			"regex": 6,
+			"regex": 5,
 			"text": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/live.ahk": {
@@ -4098,10 +4098,6 @@
 		"apps/ergoptia/src/windows/ai/engine/settings/models.ahk": {
 			"number_constant": 1,
 			"regex": 6
-		},
-		"apps/ergoptia/src/windows/ai/engine/settings/profiles.ahk": {
-			"regex": 4,
-			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/graph.ahk": {
 			"text": 1
@@ -7593,7 +7589,7 @@
 			"text": 1
 		},
 		"packages/services/ai/src/windows/engine/api/common.ahk": {
-			"regex": 9,
+			"regex": 3,
 			"text": 10,
 			"word_list": 1
 		},
@@ -7709,7 +7705,7 @@
 		},
 		"packages/services/ai/src/windows/engine/prediction/exec.ahk": {
 			"number_constant": 1,
-			"regex": 6,
+			"regex": 5,
 			"text": 4
 		},
 		"packages/services/ai/src/windows/engine/prediction/live.ahk": {
@@ -7749,10 +7745,6 @@
 		"packages/services/ai/src/windows/engine/settings/models.ahk": {
 			"number_constant": 1,
 			"regex": 6
-		},
-		"packages/services/ai/src/windows/engine/settings/profiles.ahk": {
-			"regex": 4,
-			"word_list": 1
 		},
 		"packages/services/ai/src/windows/graph.ahk": {
 			"text": 1

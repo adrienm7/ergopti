@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Process Prediction Generator Copy
  * DESCRIPTION:
- * A temporary folder holding gen-process-prediction-corpus.lua and the shared
- * Lua it requires, so a test run never writes the committed corpus.
+ * A temporary folder holding gen-process-prediction-corpus.lua, its long contexts
+ * and the shared Lua it requires, so a test run never writes the committed corpus.
  * ==============================================================================
  */
 
@@ -19,6 +19,7 @@ const { REPO } = require('./lua-script.cjs');
 const { tmpTree } = require('./tmp-tree.cjs');
 
 const SCRIPT = rel('tools.build', 'gen-process-prediction-corpus.lua');
+const LONG_CONTEXTS = rel('tools.build', 'process-prediction-long-contexts.lua');
 const SHARED = rel('ergoptia.shared');
 // The package holds the corpus; `npm run gen` copies it to the shared mount.
 const CORPUS = rel('ai.package', 'tests/common/unit/process_prediction_vectors.json');
@@ -31,7 +32,10 @@ const PARSER = rel('ergoptia.shared', 'ai/engine/api/parser_core.lua');
  * @returns {string} Its folder.
  */
 function copy(t, parser) {
-	const root = tmpTree(t, 'corpus-gen-', { [SCRIPT]: fs.readFileSync(path.join(REPO, SCRIPT)) });
+	const root = tmpTree(t, 'corpus-gen-', {
+		[SCRIPT]: fs.readFileSync(path.join(REPO, SCRIPT)),
+		[LONG_CONTEXTS]: fs.readFileSync(path.join(REPO, LONG_CONTEXTS))
+	});
 	fs.cpSync(path.join(REPO, SHARED), path.join(root, SHARED), {
 		recursive: true,
 		filter: (source) => fs.statSync(source).isDirectory() || source.endsWith('.lua')
