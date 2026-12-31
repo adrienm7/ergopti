@@ -3,24 +3,27 @@
 Branch `mutation/metrics-windows-walker-fin`. Five files taken over from the lot
 [metrics-windows-rest](metrics-windows-rest.md), under `packages/services/metrics/src/windows/engine`:
 `journal/prefetch.ahk`, `journal/prefetch_seed.ahk`, `walker/events.ahk`, `walker/walker_core.ahk` and
-`walker/sql.ahk`. Lane `windows`, configuration of the parent lot.
+`walker/sql.ahk`. Lane `windows`, configuration of the parent lot. The two files of the purge, `journal/purge_receipts.ahk` and
+`privacy/ledger_purge.ahk`, belong to the parent lot: a repair changed them here, so they are measured here too.
 
 ```sh
-node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation.json --file="packages/services/metrics/src/windows/engine/{journal/prefetch*,walker/*}.ahk" --check-equivalents --rejudge-unnamed --prove-kept --workers=4 --report=<json outside the checkout>
+node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation.json --file="packages/services/metrics/src/windows/engine/{journal/prefetch*,journal/purge_receipts,privacy/ledger_purge,walker/*}.ahk" --check-equivalents --rejudge-unnamed --prove-kept --workers=4 --report=<json outside the checkout>
 ```
 
 ## State
 
-- **30 December: 100 % over the 5258 mutants**, with every test and with the equivalents judged again.
+- **31 December, at `9ad1dcf265`: 100 % over the 6013 mutants**, with the equivalents judged again.
   Nothing survives, nothing is left not judged, no entry stands for several mutants.
 
-  | File                        | Killed | Time limit | Equivalent | Does not load |
-  | --------------------------- | ------ | ---------- | ---------- | ------------- |
-  | `journal/prefetch.ahk`      | 2727   | 8          | 89         | 1             |
-  | `journal/prefetch_seed.ahk` | 244    | 0          | 16         | 0             |
-  | `walker/events.ahk`         | 1273   | 0          | 3          | 0             |
-  | `walker/walker_core.ahk`    | 586    | 1          | 3          | 0             |
-  | `walker/sql.ahk`            | 307    | 0          | 0          | 0             |
+  | File                         | Killed | Time limit | Equivalent | Does not load |
+  | ---------------------------- | ------ | ---------- | ---------- | ------------- |
+  | `journal/prefetch.ahk`       | 2727   | 8          | 89         | 1             |
+  | `journal/prefetch_seed.ahk`  | 244    | 0          | 16         | 0             |
+  | `walker/events.ahk`          | 1273   | 0          | 3          | 0             |
+  | `walker/walker_core.ahk`     | 586    | 1          | 3          | 0             |
+  | `walker/sql.ahk`             | 307    | 0          | 0          | 0             |
+  | `journal/purge_receipts.ahk` | 99     | 0          | 1          | 0             |
+  | `privacy/ledger_purge.ahk`   | 614    | 12         | 29         | 0             |
 
 - `--prove-kept`: 5032 kept kills were played again, each alone with its test. 5023 held and 9
   fell; the 9 were judged again.
@@ -30,7 +33,7 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
   computer was not checked: a damaged one (`zzz`) sorts after every date, and this computer then removed its whole
   `data.sql`. Metadata cut short stopped the list of purges, hence the save of the reader image. The rule that
   read this computer's own purge rows now serves both, the pending request of `state.json` included. Files:
-  `privacy/ledger_purge.ahk`, `journal/purge_receipts.ahk`; tests: `test_purge_foreign_damaged.ahk`. The other two
+  `privacy/ledger_purge.ahk`, `journal/purge_receipts.ahk`; tests: `test_purge_foreign_damaged.ahk`. A purge whose local time alone is damaged is remembered after a stop too. The other two
   systems got the same check in `063e10d3f1`, on the branch of the lot `metrics-linux`.
 
 ## Two unstable tests, repaired
@@ -51,7 +54,8 @@ cause is in the tests, not in the shipped code. Each fixture has a test now, see
   `test_manifest_contract.ahk` red in some orders.
 
 With every metrics test in one process, as the mutation tool runs them, the shutdown test was red in 6 runs of
-12 before and in none of 10 after. No kill of the final run rests on either test: the two that rested on the
+12 before and in none of 10 after. The kills these two tests alone named are judged again with the repaired fixtures: no
+kill of the final run rests on either test: the two that rested on the
 shutdown test were removed and judged again; one is an equivalent, the other is killed by `walker-finger-map`.
 
 ## Changes in the shipped code
@@ -90,6 +94,11 @@ them by new tests, each seen red with the line broken. The 19 others cannot run 
 - A stored typing row that holds a number in place of a character makes the SQL of its batch throw: it is
   refused and not counted. Whether one such row stops a whole rebuild was read in the code, not reproduced. The
   Linux rebuild refuses such a row too.
+- `tools/mutation/ahk-process.cjs` reads the plan of a test process while it is written. A line read before it is
+  whole stops the run with « Cannot read properties of undefined » in `windowsTestName`, seen once here. The same
+  command goes on from the kept verdicts.
+- `page-receiver-reopened` failed under three mutants and passed when each was played again. No kill rests on it; its cause
+  was not looked for.
 - A mutation run that is stopped leaves its Wine folder. When a test had removed the right to read a folder
   there, the next run stops with `EACCES` until that folder is removed by hand.
 
