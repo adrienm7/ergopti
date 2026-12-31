@@ -318,9 +318,13 @@ _Onboarding_Commit(Locale, ConfigDir, Rows, TapHoldKeys, BeforeReloadFn := 0) {
 			; source would stay lent to this bundle: the next click would find it
 			; taken, and every later save would be refused until a restart.
 			if SourceLent {
-				Returned := ConfigTransitionRecoverOwned(_PathsFile, OwnerBundle)
-				if !ConfigTransitionResultIs(Returned, "absent")
-					ConfigTransitionLogFailure("Onboarding", Returned)
+				; A failure here must not keep the bundle from its release below.
+				try {
+					Returned := ConfigTransitionRecoverOwned(_PathsFile, OwnerBundle)
+					if !ConfigTransitionResultIs(Returned, "absent")
+						ConfigTransitionLogFailure("Onboarding", Returned)
+				} catch as ReturnError
+					LoggerError("Onboarding", "Could not give the configuration source back: {1}.", ReturnError.Message)
 			}
 			if ReleaseBundle
 				_ConfigWriteTerminalRelease(OwnerBundle)

@@ -233,3 +233,19 @@ _OBF_RetryAfterLogsFolder(World) {
 	AssertEqual(0, World.dialogs.Length, 'and says nothing')
 }
 Test('onboarding finish: a click after a refused one saves (onboarding-refused-then-retried)', _OBF_WithWorld.Bind(_OBF_RetryAfterLogsFolder))
+
+; onboarding-source-return-fails: a source that could not be given back, because
+; reading it failed, kept the files owned and no setting could be saved any more.
+_OBF_ReturnFails(World) {
+	global _LogsDir := 'relative\logs'
+	Broken(*) {
+		throw OSError(5)
+	}
+	ConfigTransitionRecoverOwned.DefineProp('Call', { Call: Broken })
+	try AssertEqual(0, _OBF_Commit(World.folder . '\moved'))
+	finally ConfigTransitionRecoverOwned.DeleteProp('Call')
+	AssertEqual(1, World.dialogs.Length, 'the refusal is told once')
+	AssertFalse(_ConfigWriteTerminalIsActive(), 'the files are free for the next save')
+}
+Test('onboarding finish: a source that cannot be given back frees the files all the same (onboarding-source-return-fails)',
+	_OBF_WithWorld.Bind(_OBF_ReturnFails))
