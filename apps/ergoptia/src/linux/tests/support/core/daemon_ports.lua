@@ -269,6 +269,7 @@ local INERT = {
 
 local function session_ports(world, ports)
 	ports["settings.engine.paths"] = { config = function(name) return world.root .. "/" .. name end,
+		state = function(name) return world.root .. "/state/" .. name end,
 		get_config_dir = function() return world.root end, data = function() return world.root .. "/data" end }
 	ports["core.fs.adapters.storage"] = require("tests.fakes").storage()
 	ports["core.events.timer_scheduler"] = world.timers

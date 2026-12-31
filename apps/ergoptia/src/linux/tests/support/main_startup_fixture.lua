@@ -327,6 +327,9 @@ function M.run(options)
 		elseif name == "clipboard.engine.history_owner" then
 			-- Its own lifecycle: tests/unit/clipboard/engine/test_history_owner.lua.
 			return { start = function() record("clipboard.history") end, stop = noop, session_left = noop }
+		elseif name == "metrics.ui.widgets.desk" then
+			-- Its own cases: test_desktop_widgets_desk, test_desktop_widgets_surface.
+			return { start = function() record("desktop.widgets") end }
 		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end
