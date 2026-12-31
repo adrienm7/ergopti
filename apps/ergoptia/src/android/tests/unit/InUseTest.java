@@ -651,4 +651,298 @@ public class InUseTest extends Bench {
 			all.add(o.id + " " + o.layout + " " + o.languages);
 		return all.toString();
 	}
+
+	// ----- What is rarer -----
+
+	private static android.content.Context app() {
+		return org.robolectric.RuntimeEnvironment.getApplication();
+	}
+
+	/** Keeps this keyboard in the place of the one of its id. */
+	private static void given(String id, String layout, List<String> languages, String name) {
+		OwnKeyboards all = InUse.all(app());
+		all.change(new OwnKeyboards.One(id, layout, languages, name));
+		InUse.write(app(), all, InUse.now(Store.prefs(app())));
+	}
+
+	/** As many keyboards as there may be. */
+	private static void filled() {
+		OwnKeyboards all = InUse.all(app());
+		while (!all.full()) all.add("azerty", Arrays.asList("fr"));
+		InUse.write(app(), all, "k1");
+	}
+
+	/** Presses what a screen reader calls so. */
+	private static void follow(android.view.View v, String said) {
+		android.view.View found = called(v, said);
+		assertNotNull(said, found);
+		found.performClick();
+		ShadowLooper.idleMainLooper();
+	}
+
+	private static android.view.View called(android.view.View v, String said) {
+		if (said.equals(String.valueOf(v.getContentDescription())) && v.hasOnClickListeners()) return v;
+		if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) {
+			android.view.View f = called(((android.view.ViewGroup) v).getChildAt(i), said);
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	/** The lines of the window that is open. */
+	private static List<String> lines() {
+		android.widget.ListAdapter l = ((android.app.AlertDialog) ShadowDialog.getLatestDialog())
+			.getListView()
+			.getAdapter();
+		List<String> all = new ArrayList<String>();
+		for (int i = 0; i < l.getCount(); i++) all.add(String.valueOf(l.getItem(i)));
+		return all;
+	}
+
+	@Test
+	public void theListInThePlaceOfTheKeysLeads() throws Exception {
+		three();
+		start(1080);
+		k.act("keyboards");
+		follow((OwnList) f(k, "list"), InUse.said(k, InUse.all(k).of("k3")));
+		assertEquals("bepo", layout());
+		assertNull(f(k, "list"));
+		k.act("keyboards");
+		follow(
+			(OwnList) f(k, "list"),
+			Shared.Texts.KEYBOARDS_USED_SAID.replace("{keyboard}", InUse.said(k, InUse.all(k).of("k3")))
+		);
+		assertEquals("The one in use only closes the list", "bepo", layout());
+		assertNull(f(k, "list"));
+		k.act("keyboards");
+		follow((OwnList) f(k, "list"), Shared.Texts.KEYBOARDS_EVERY);
+		assertTrue(f(k, "list") instanceof Chooser);
+		k.act("keyboards");
+		follow((OwnList) f(k, "list"), Shared.Texts.KEYBOARDS_SETTINGS);
+		assertEquals(
+			Reglages.class.getName(),
+			org.robolectric.Shadows.shadowOf(k).getNextStartedActivity().getComponent().getClassName()
+		);
+	}
+
+	/** With more keyboards than rows, the farthest row is the list of all of them. */
+	@Test
+	public void theFarthestRowIsTheWholeList() throws Exception {
+		three();
+		filled();
+		start(1080);
+		up(9);
+		assertEquals("azerty", layout());
+		assertTrue(f(k, "list") instanceof OwnList);
+	}
+
+	@Test
+	public void aFingerThatGoesOnAlongTheSpaceBarChangesOnce() throws Exception {
+		three();
+		p().edit().putBoolean("glide", false).commit();
+		start(1080);
+		float dp = k.getResources().getDisplayMetrics().density,
+			far = (Shared.Keyboards.SLIDE_DP + 5) * dp;
+		float[] s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		ev(2, s[0] + far, s[1]);
+		ev(2, s[0] + far + 9 * dp, s[1]);
+		ev(1, s[0] + far + 9 * dp, s[1]);
+		settled();
+		lay();
+		assertEquals("qwerty", layout());
+		// Held first, it chooses above the bar: along it, nothing changes.
+		s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		hold();
+		ev(2, s[0] + far, s[1]);
+		assertNotNull(above());
+		ev(1, s[0] + far, s[1]);
+		assertEquals("qwerty", layout());
+	}
+
+	/** Two keyboards with the same letters draw the same keys: a finger that goes on still changes once. */
+	@Test
+	public void aFingerThatGoesOnChangesOnceBetweenTwoOfTheSameLetters() throws Exception {
+		three();
+		given("k2", "azerty", Arrays.asList("en"), null);
+		p().edit().putBoolean("glide", false).commit();
+		start(1080);
+		float dp = k.getResources().getDisplayMetrics().density,
+			far = (Shared.Keyboards.SLIDE_DP + 5) * dp;
+		float[] s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		ev(2, s[0] + far, s[1]);
+		assertEquals("k2", InUse.now(p()));
+		ev(2, s[0] + 2 * far, s[1]);
+		ev(1, s[0] + 2 * far, s[1]);
+		assertEquals("k2", InUse.now(p()));
+		eq("");
+	}
+
+	/** What the finger on the space bar shows. */
+	private Object above() throws Exception {
+		for (Object finger : (Iterable<?>) ((java.util.Map<?, ?>) g("fingers")).values()) {
+			java.lang.reflect.Field f = finger.getClass().getDeclaredField("above");
+			f.setAccessible(true);
+			return f.get(finger);
+		}
+		return null;
+	}
+
+	@Test
+	public void withOneKeyboardASlideAlongTheSpaceBarDoesNothing() throws Exception {
+		p().edit().putBoolean("glide", false).commit();
+		start(1080);
+		String before = layout();
+		float far = (Shared.Keyboards.SLIDE_DP + 5) * k.getResources().getDisplayMetrics().density;
+		float[] s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		ev(2, s[0] + far, s[1]);
+		ev(1, s[0] + far, s[1]);
+		assertEquals(before, layout());
+		assertFalse(InUse.listed(p()));
+	}
+
+	/** A name of the user stands for that of the layout, on the space bar and aloud. */
+	@Test
+	public void aNameIsSaid() throws Exception {
+		three();
+		given("k1", "azerty", Arrays.asList("fr"), "Maison");
+		p().edit().putBoolean(InUse.ALWAYS, true).commit();
+		start(1080);
+		assertEquals("Maison · FR", g("title"));
+		assertEquals("Maison, Français", g("aloud"));
+		assertEquals("Maison", g("called"));
+		shot(v, "keyboards-told-always");
+	}
+
+	/** An application that was given a keyboard keeps another one chosen there, though the others share theirs. */
+	@Test
+	public void anApplicationGivenAKeyboardKeepsTheNextOne() throws Exception {
+		three();
+		String key = PerApp.key("org.mail", PerApp.LAYOUT);
+		p()
+			.edit()
+			.putString(key, Shared.Keyboards.BY_APP + "k2")
+			.commit();
+		start(1080);
+		in("org.mail");
+		assertEquals("qwerty", layout());
+		k.act("nextkeyboard");
+		assertEquals("bepo", layout());
+		assertEquals(Shared.Keyboards.BY_APP + "k3", p().getString(key, ""));
+		assertEquals("k1", InUse.now(p()));
+	}
+
+	@Test
+	public void theLanguagesOfAKeyboardAreTold() {
+		three();
+		assertEquals(Arrays.asList("en"), InUse.languages(app(), "k2"));
+		assertEquals(Arrays.asList("fr", "de"), InUse.languages(app(), ""));
+		assertEquals(
+			Shared.Texts.KEYBOARDS_NO_LANGUAGE,
+			InUse.told(app(), new OwnKeyboards.One("k1", "azerty", new ArrayList<String>(), null))
+		);
+		// The code of a language that this version does not know, and one whose words are not there.
+		assertEquals("ja", InUse.told(app(), new OwnKeyboards.One("k1", "azerty", Arrays.asList("ja"), null)));
+		given("k3", "bepo", Arrays.asList("es"), null);
+		String told = InUse.told(app(), InUse.all(app()).of("k3"));
+		assertTrue(told, told.startsWith("Espagnol\n"));
+		assertTrue(told, told.contains(Languages.status(app(), "es")));
+	}
+
+	/** Known.mend() takes such a list away before anyone reads it: one that is read all the same stops at once. */
+	@Test
+	public void aDamagedListIsNotReadAsAnother() {
+		p().edit().putString(InUse.LIST, "[{").commit();
+		try {
+			InUse.all(app());
+			fail("a damaged list was read");
+		} catch (IllegalStateException e) {
+			assertTrue(e.getCause() instanceof org.json.JSONException);
+		}
+	}
+
+	@Test
+	public void whoHasNoKeyboardInUseReadsInTheLanguageChosen() {
+		p().edit().putString(InUse.SPOKEN, "en-GB").commit();
+		Lecture.Host h = new Lecture.Host() {
+			public void said(String message) {}
+		};
+		assertEquals("en-GB", h.spoken(app()));
+	}
+
+	@Test
+	public void anActionAsksWhichKeyboard() throws Exception {
+		three();
+		final List<String> chosen = new ArrayList<String>();
+		Reglages a = page();
+		ActionPick.need(
+			new Ui(a),
+			Needs.KEYBOARD,
+			"",
+			new ActionPick.Chosen() {
+				void chosen(String action) {
+					chosen.add(action);
+				}
+			}
+		);
+		choose(InUse.title(a, InUse.all(a).of("k2")));
+		assertEquals("[keyboard=k2]", chosen.toString());
+	}
+
+	/** The long presses shown are those of the languages of the keyboard in use. */
+	@Test
+	public void thePageOfHeldKeysFollowsTheKeyboard() throws Exception {
+		three();
+		Reglages a = page();
+		a.show(Reglages.HELD);
+		settled();
+		String french = texts(a).toString();
+		given("k1", "azerty", Arrays.asList("de"), null);
+		a.show(Reglages.HELD);
+		settled();
+		assertNotEquals(french, texts(a).toString());
+	}
+
+	@Test
+	public void whatTheWindowOfAKeyboardOffers() throws Exception {
+		three();
+		given("k1", "azerty", Arrays.asList("fr", "ja"), "Maison");
+		Reglages a = page();
+		a.show(Reglages.LAYOUTS);
+		// A language this version does not know stays; one more comes after it.
+		touch(a, "Maison · FR JA");
+		choose(Shared.Texts.KEYBOARDS_LANGUAGES);
+		android.widget.ListView l = ((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+		l.performItemClick(l, Languages.place("es"), 0);
+		agree();
+		assertEquals(Arrays.asList("fr", "ja", "es"), InUse.all(a).of("k1").languages);
+		// The name is there to change; without any, the layout names the keyboard again.
+		touch(a, "Maison · FR JA ES");
+		choose(Shared.Texts.KEYBOARDS_NAME);
+		assertEquals("Maison", field(ShadowDialog.getLatestDialog().getWindow().getDecorView()).getText().toString());
+		named(" ");
+		assertNull(InUse.all(a).of("k1").name);
+	}
+
+	@Test
+	public void theListIsNeitherTooLongNorEmpty() throws Exception {
+		three();
+		filled();
+		Reglages a = page();
+		a.show(Reglages.LAYOUTS);
+		assertFalse(texts(a).contains(Shared.Texts.KEYBOARDS_ADD));
+		touch(a, InUse.title(a, InUse.all(a).of("k2")));
+		assertFalse(lines().contains(Shared.Texts.KEYBOARDS_COPY));
+		assertTrue(lines().contains(Shared.Texts.KEYBOARDS_REMOVE));
+		OwnKeyboards one = OwnKeyboards.first("azerty", Arrays.asList("fr"));
+		one.change(new OwnKeyboards.One("k1", "azerty", Arrays.asList("fr"), "Seul"));
+		InUse.write(a, one, "k1");
+		a.show(Reglages.LAYOUTS);
+		touch(a, "Seul · FR");
+		assertTrue(lines().contains(Shared.Texts.KEYBOARDS_COPY));
+		assertFalse("The last one stays", lines().contains(Shared.Texts.KEYBOARDS_REMOVE));
+	}
 }

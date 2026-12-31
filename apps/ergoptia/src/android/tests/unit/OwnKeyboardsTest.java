@@ -49,6 +49,45 @@ public class OwnKeyboardsTest extends Bench {
 		return r;
 	}
 
+	/** What is asked of a keyboard that is gone changes nothing, but giving it something is a fault. */
+	@Test
+	public void oneThatIsGoneIsLeftAlone() {
+		OwnKeyboards all = OwnKeyboards.first("azerty", Arrays.asList("fr"));
+		all.add("bepo", Arrays.asList("fr"));
+		String before = lines(all);
+		Assert.assertEquals("k2", all.remove("k9", "k2"));
+		all.move("k9", 0);
+		Assert.assertEquals(before, lines(all));
+		try {
+			all.change(new OwnKeyboards.One("k9", "bepo", Arrays.asList("fr"), null));
+			Assert.fail("a keyboard that is gone was changed");
+		} catch (IllegalArgumentException e) {
+			Assert.assertEquals("k9", e.getMessage());
+		}
+	}
+
+	/** A list as text() never writes it. */
+	@Test
+	public void aListNoOneWroteIsRefused() {
+		String one = "{\"id\":\"k%d\",\"layout\":\"%s\",\"languages\":[]}";
+		StringBuilder many = new StringBuilder(String.format(one, 1, "azerty"));
+		for (int i = 2; i <= Shared.Keyboards.MOST + 1; i++) many.append(',').append(String.format(one, i, "azerty"));
+		String fine = String.format(one, 1, "azerty");
+		for (String text : new String[] {
+			"[" + many + "]",
+			"[" + String.format(one, 1, "") + "]",
+			"[" + fine + "," + fine + "]",
+			"[" + fine.replace("k1", "K 1") + "]",
+			"[" + fine.replace("}", ",\"name\":\"\"}") + "]",
+		})
+			try {
+				OwnKeyboards.read(text);
+				Assert.fail(text);
+			} catch (JSONException e) {
+				Assert.assertTrue(e.getMessage(), e.getMessage().startsWith("keyboards: "));
+			}
+	}
+
 	@Test
 	public void whatIsStoredIsReadOrRefused() throws Exception {
 		JSONArray all = cases("texts", 15);
