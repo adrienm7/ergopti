@@ -335,6 +335,7 @@ _PathsEdWeb_PrepareLogsFolder(Override) {
 ; Persists the chosen folders and reloads.
 ; @param ConfigDir {String} Configuration folder from the page.
 ; @param LogsDir {String|Integer} Logs folder from the page, or 0 to keep it.
+; @returns {Boolean} False once a refusal is reported; the editor then stays open.
 _PathsEdWeb_Save(ConfigDir, LogsDir := 0) {
 	global _ConfigDir, _PathsFile, _DefaultConfigDir
 	N := StrReplace(Trim(ConfigDir), "/", "\")
@@ -361,8 +362,7 @@ _PathsEdWeb_Save(ConfigDir, LogsDir := 0) {
 	; read-only or locked target the user's chosen directory was discarded, the
 	; log asserted the opposite, and the Reload() dropped them back into the OLD
 	; directory with no error anywhere — the change simply appeared not to happen.
-	if !_PathsFile_Write(N, NewLogs)
-		return
+	return _PathsFile_Write(N, NewLogs)
 }
 
 ; Persist ``N`` as the configured directory in paths.toml. THE single writer.

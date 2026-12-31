@@ -206,6 +206,20 @@ Test("paths save: a relative logs folder writes nothing and keeps the editor ope
 Test("paths save: an uncreatable logs folder writes nothing and keeps the editor open",
 	_PES_World.Bind(_PES_BadLogs.Bind("{blocker}\sub")))
 
+; The page's own save, not the shared writer alone: the user can still pick another folder.
+_PES_SavedRelativeConfig(Root, Seen) {
+	global _PathsFile, _PathsEdWeb_Gui
+	Window := _PEB_Window()
+	_PathsEdWeb_Gui := Window
+	Before := _PES_Reloads()
+	AssertEqual(false, _PathsEdWeb_Save("relative/dir"), "the page's save tells the refusal of the writer")
+	_PES_AssertRefusal(Seen)
+	AssertFalse(FileExist(_PathsFile) != "", "nothing is written")
+	AssertEqual(Before, _PES_Reloads())
+	AssertEqual(0, Window.Destroyed, "the editor stays open")
+}
+Test("paths save: a relative configuration folder keeps the editor open", _PES_World.Bind(_PES_SavedRelativeConfig))
+
 _PES_RelativeConfig(Root, Seen) {
 	global _PathsFile
 	Before := _PES_Reloads()
