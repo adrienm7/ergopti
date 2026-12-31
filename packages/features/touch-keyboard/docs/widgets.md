@@ -88,3 +88,24 @@ reach 7 to 1. `transparency` is the share of that range the user takes, which is
 The tiles stay opaque.
 
 A color never says anything alone: today, the best hour or a fall also has a label, a sign or a shape.
+
+## A widget its user composes
+
+[`composed_widget.json`](../catalog/common/composed_widget.json) says what one may hold: figures, a text, an image,
+buttons, and a clock on the systems that draw one. The description is the same on a phone and on a computer, so that a set
+of them may be shared, and
+[`composed_widget_vectors.json`](../tests/common/unit/composed_widget_vectors.json) holds what each system answers.
+
+- **Reading.** A description of another `schema`, or with a field nobody knows, is refused whole and the field is named: it
+  may come from someone else, and half a widget would look like a mistake of its author.
+- **Order.** `parts` come in reading order and carry no place. Each system lays them out for its own screen, so nothing has
+  to be moved when a size changes.
+- **Room.** `rooms` gives the most of each kind a size shows, and the most of all together (`parts`). The image is not
+  counted: it lies behind the others. The first ones are drawn; the others are kept, and the editor tells which.
+- **Other systems.** A part or an action this system does not have is kept too, and written back as it was.
+- **Privacy.** A `private` part disappears while the screen is locked and keeps its place, so that the others do not move.
+  It never enters a picture shown before the widget is added, nor a backup without being asked.
+- **Reading over an image.** The image is drawn as it is, and each text on an opaque tile of the theme above it. The
+  contrast is then the one of every other widget, whatever the picture.
+- **Image.** The description names a file kept beside it, no larger than `image.side` on its longest side. `image.pattern`
+  leaves no way out of its folder.

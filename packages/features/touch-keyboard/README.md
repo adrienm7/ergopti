@@ -92,6 +92,7 @@ applications read stays here: the boards of big keys, their codes, the dictation
   each, and the lists one chooses from. What only code can draw has a `slot` there.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
 - `widgets.json`: the widgets of the home screen, their sizes, choices and colors ([how each number is computed](docs/widgets.md)).
+- `composed_widget.json`: what a widget composed by its user may hold ([its rules](docs/widgets.md#a-widget-its-user-composes)).
 
 ## Tests
 

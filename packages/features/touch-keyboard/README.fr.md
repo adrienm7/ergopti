@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 21271496bdc0 -->
+<!-- translates: d935852afb47 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -74,6 +74,8 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `settings/profiles.json` : les ensembles de réglages tout faits que les deux téléphones proposent comme point de départ.
 - `widgets.json` : les widgets de l’écran d’accueil, leurs tailles, leurs choix et leurs couleurs
   ([le calcul de chaque nombre](docs/widgets.md)).
+- `composed_widget.json` : ce que peut contenir un widget composé par son utilisateur
+  ([ses règles](docs/widgets.md#a-widget-its-user-composes)).
 
 ## Tests
 

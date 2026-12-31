@@ -60,6 +60,10 @@
 		{
 			"task": "Add or change a widget of the home screen of the phones",
 			"path": "catalog/common/widgets.json"
+		},
+		{
+			"task": "Change what a widget composed by its user may hold",
+			"path": "catalog/common/composed_widget.json"
 		}
 	]
 }

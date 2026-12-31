@@ -1,0 +1,139 @@
+{
+	"_comment": "A widget its user composes, the same description on a phone and on a computer, so that a set of them may be shared. The page widgets.md says what each system does with it, composed_widget_vectors.json holds the cases every one answers. parts come in reading order and carry no place: each system lays them out by rooms, the most of each kind a size shows, and parts the most of all together, the image not counted since it lies behind them. A part a system or a size does not have is kept and not drawn, and the editor says so. private: what the user wrote or chose, hidden while the screen is locked and never in a picture shown before. figures come from options.metric of widgets.json. actions: what a button does; takes says which field it needs. lengths are in Unicode code points. colors are names: what each one is drawn with follows the theme, moved until it reads. An image is a file kept beside, that the description names; each system scales it.",
+	"schema": 1,
+	"texts": "phone_widgets.composed.",
+	"id": "^[a-z0-9]{8,32}$",
+	"sizes": ["2x2", "4x2", "4x4"],
+	"kinds": [
+		{
+			"id": "figure",
+			"most": 6,
+			"private": false,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "text",
+			"most": 1,
+			"private": true,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "image",
+			"most": 1,
+			"private": true,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "button",
+			"most": 4,
+			"private": false,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "clock",
+			"most": 1,
+			"private": false,
+			"platforms": ["windows", "macos", "linux"]
+		}
+	],
+	"rooms": [
+		{
+			"size": "2x2",
+			"figure": 2,
+			"text": 1,
+			"image": 1,
+			"button": 2,
+			"clock": 1,
+			"parts": 3
+		},
+		{
+			"size": "4x2",
+			"figure": 3,
+			"text": 1,
+			"image": 1,
+			"button": 4,
+			"clock": 1,
+			"parts": 6
+		},
+		{
+			"size": "4x4",
+			"figure": 6,
+			"text": 1,
+			"image": 1,
+			"button": 4,
+			"clock": 1,
+			"parts": 13
+		}
+	],
+	"lengths": {
+		"name": 40,
+		"title": 40,
+		"text": 280,
+		"label": 24,
+		"value": 500
+	},
+	"colors": [
+		"theme",
+		"red",
+		"orange",
+		"amber",
+		"green",
+		"teal",
+		"cyan",
+		"sky",
+		"blue",
+		"indigo",
+		"purple",
+		"fuchsia",
+		"pink"
+	],
+	"transparency": [0, 50, 100],
+	"image": {
+		"pattern": "^[a-z0-9]{8,32}\\.(png|jpg|webp)$",
+		"side": 1024
+	},
+	"actions": [
+		{
+			"id": "copy",
+			"icon": "CLIPS",
+			"takes": "value",
+			"private": true,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "stats",
+			"icon": "CHART",
+			"takes": "",
+			"private": false,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "settings",
+			"icon": "SETTINGS",
+			"takes": "",
+			"private": false,
+			"platforms": ["android", "ios", "windows", "macos", "linux"]
+		},
+		{
+			"id": "exercise",
+			"icon": "GO",
+			"takes": "",
+			"private": false,
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "clips",
+			"icon": "CLIPS",
+			"takes": "",
+			"private": false,
+			"platforms": ["android", "ios"]
+		},
+		{
+			"id": "dictation",
+			"icon": "VOICE",
+			"takes": "",
+			"private": false,
+			"platforms": ["android"]
+		}
+	]
+}

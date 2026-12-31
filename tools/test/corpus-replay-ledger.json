@@ -79,6 +79,16 @@
 				]
 			}
 		},
+		"composed_widget": {
+			"why": "No system of the computers draws a composed widget yet: a JS check answers every case of the table until each brings its reader, which then leaves this list.",
+			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/composed_widget_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"one_reader": {
 			"why": "The OS named reads its settings through the shared TOML codec alone, which the codec suites hold: it has no scalar reader of its own to compare.",
 			"tables": {

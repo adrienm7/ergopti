@@ -841,6 +841,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-composed-widget",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/composed_widget.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-widgets",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/widgets.json"],
 			"version": 1

@@ -1,0 +1,872 @@
+{
+	"_comment": "What every system answers about a composed widget (composed_widget.json). read: refused names the field that is wrong, empty when the description is taken. shown: for these parts, this size and this system, the numbers of the parts that are drawn, and of those that are kept without being drawn, which the editor tells; a part hidden because the screen is locked is in neither.",
+	"read": [
+		{
+			"name": "one figure is enough",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": ""
+		},
+		{
+			"name": "each kind at once",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x4",
+				"color": "teal",
+				"transparency": 50,
+				"parts": [
+					{
+						"kind": "image",
+						"file": "a1b2c3d4.webp"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "words"
+					},
+					{
+						"kind": "text",
+						"text": "Penser au pain"
+					},
+					{
+						"kind": "button",
+						"action": "copy",
+						"label": "Adresse",
+						"value": "1 rue des Lilas"
+					},
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures"
+					}
+				],
+				"title": "Ma journée"
+			},
+			"refused": ""
+		},
+		{
+			"name": "a part of another system is kept",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "clock"
+					},
+					{
+						"kind": "figure",
+						"metric": "time"
+					}
+				]
+			},
+			"refused": ""
+		},
+		{
+			"name": "a description of a later version",
+			"description": {
+				"schema": 2,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "schema"
+		},
+		{
+			"name": "no schema",
+			"description": {
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "schema"
+		},
+		{
+			"name": "an id with a path",
+			"description": {
+				"schema": 1,
+				"id": "../../etc",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "id"
+		},
+		{
+			"name": "no name",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": " ",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "name"
+		},
+		{
+			"name": "a name too long",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "ééééééééééééééééééééééééééééééééééééééééé",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "name"
+		},
+		{
+			"name": "a name of forty characters written on two each",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍👍",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": ""
+		},
+		{
+			"name": "a title too long",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				],
+				"title": "ttttttttttttttttttttttttttttttttttttttttt"
+			},
+			"refused": "title"
+		},
+		{
+			"name": "an unknown size",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "1x1",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "size"
+		},
+		{
+			"name": "a color by its code",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "#ff0000",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "color"
+		},
+		{
+			"name": "a transparency between two",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 30,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "transparency"
+		},
+		{
+			"name": "nothing to show",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": []
+			},
+			"refused": "parts"
+		},
+		{
+			"name": "two texts",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "text",
+						"text": "Penser au pain"
+					},
+					{
+						"kind": "text",
+						"text": "Penser au pain"
+					}
+				]
+			},
+			"refused": "parts"
+		},
+		{
+			"name": "seven figures",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					},
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				]
+			},
+			"refused": "parts"
+		},
+		{
+			"name": "five buttons",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures"
+					},
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures"
+					},
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures"
+					},
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures"
+					},
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures"
+					}
+				]
+			},
+			"refused": "parts"
+		},
+		{
+			"name": "an unknown kind",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "video"
+					}
+				]
+			},
+			"refused": "kind"
+		},
+		{
+			"name": "an unknown figure",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "salary"
+					}
+				]
+			},
+			"refused": "metric"
+		},
+		{
+			"name": "an empty text",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "text",
+						"text": " \n"
+					}
+				]
+			},
+			"refused": "text"
+		},
+		{
+			"name": "a text too long",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "text",
+						"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				]
+			},
+			"refused": "text"
+		},
+		{
+			"name": "an image outside its folder",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "image",
+						"file": "../photo.png"
+					}
+				]
+			},
+			"refused": "file"
+		},
+		{
+			"name": "an image of another type",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "image",
+						"file": "a1b2c3d4.svg"
+					}
+				]
+			},
+			"refused": "file"
+		},
+		{
+			"name": "an unknown action",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "button",
+						"action": "shell",
+						"label": "x"
+					}
+				]
+			},
+			"refused": "action"
+		},
+		{
+			"name": "a button without a label",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": ""
+					}
+				]
+			},
+			"refused": "label"
+		},
+		{
+			"name": "a copy without its text",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "button",
+						"action": "copy",
+						"label": "x"
+					}
+				]
+			},
+			"refused": "value"
+		},
+		{
+			"name": "a field nobody knows",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "button",
+						"action": "stats",
+						"label": "Mesures",
+						"command": "rm"
+					}
+				]
+			},
+			"refused": "command"
+		}
+	],
+	"shown": [
+		{
+			"name": "everything in the largest",
+			"parts": [
+				{
+					"kind": "image",
+					"file": "a1b2c3d4.webp"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				},
+				{
+					"kind": "figure",
+					"metric": "words"
+				},
+				{
+					"kind": "figure",
+					"metric": "time"
+				},
+				{
+					"kind": "figure",
+					"metric": "saved"
+				},
+				{
+					"kind": "text",
+					"text": "Penser au pain"
+				},
+				{
+					"kind": "button",
+					"action": "copy",
+					"label": "Adresse",
+					"value": "1 rue des Lilas"
+				},
+				{
+					"kind": "button",
+					"action": "dictation",
+					"label": "Dicter"
+				},
+				{
+					"kind": "button",
+					"action": "stats",
+					"label": "Mesures"
+				}
+			],
+			"size": "4x4",
+			"platform": "android",
+			"locked": false,
+			"drawn": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+			"left": []
+		},
+		{
+			"name": "the fourth figure has no room in the medium one",
+			"parts": [
+				{
+					"kind": "image",
+					"file": "a1b2c3d4.webp"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				},
+				{
+					"kind": "figure",
+					"metric": "words"
+				},
+				{
+					"kind": "figure",
+					"metric": "time"
+				},
+				{
+					"kind": "figure",
+					"metric": "saved"
+				},
+				{
+					"kind": "text",
+					"text": "Penser au pain"
+				},
+				{
+					"kind": "button",
+					"action": "copy",
+					"label": "Adresse",
+					"value": "1 rue des Lilas"
+				},
+				{
+					"kind": "button",
+					"action": "dictation",
+					"label": "Dicter"
+				},
+				{
+					"kind": "button",
+					"action": "stats",
+					"label": "Mesures"
+				}
+			],
+			"size": "4x2",
+			"platform": "android",
+			"locked": false,
+			"drawn": [0, 1, 2, 3, 5, 6, 7],
+			"left": [4, 8]
+		},
+		{
+			"name": "a small one takes three parts beside the image",
+			"parts": [
+				{
+					"kind": "image",
+					"file": "a1b2c3d4.webp"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				},
+				{
+					"kind": "figure",
+					"metric": "words"
+				},
+				{
+					"kind": "figure",
+					"metric": "time"
+				},
+				{
+					"kind": "figure",
+					"metric": "saved"
+				},
+				{
+					"kind": "text",
+					"text": "Penser au pain"
+				},
+				{
+					"kind": "button",
+					"action": "copy",
+					"label": "Adresse",
+					"value": "1 rue des Lilas"
+				},
+				{
+					"kind": "button",
+					"action": "dictation",
+					"label": "Dicter"
+				},
+				{
+					"kind": "button",
+					"action": "stats",
+					"label": "Mesures"
+				}
+			],
+			"size": "2x2",
+			"platform": "android",
+			"locked": false,
+			"drawn": [0, 1, 2, 5],
+			"left": [3, 4, 6, 7, 8]
+		},
+		{
+			"name": "iOS has no dictation",
+			"parts": [
+				{
+					"kind": "image",
+					"file": "a1b2c3d4.webp"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				},
+				{
+					"kind": "figure",
+					"metric": "words"
+				},
+				{
+					"kind": "figure",
+					"metric": "time"
+				},
+				{
+					"kind": "figure",
+					"metric": "saved"
+				},
+				{
+					"kind": "text",
+					"text": "Penser au pain"
+				},
+				{
+					"kind": "button",
+					"action": "copy",
+					"label": "Adresse",
+					"value": "1 rue des Lilas"
+				},
+				{
+					"kind": "button",
+					"action": "dictation",
+					"label": "Dicter"
+				},
+				{
+					"kind": "button",
+					"action": "stats",
+					"label": "Mesures"
+				}
+			],
+			"size": "4x4",
+			"platform": "ios",
+			"locked": false,
+			"drawn": [0, 1, 2, 3, 4, 5, 6, 8],
+			"left": [7]
+		},
+		{
+			"name": "a clock is for computers",
+			"parts": [
+				{
+					"kind": "clock"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				}
+			],
+			"size": "4x2",
+			"platform": "android",
+			"locked": false,
+			"drawn": [1],
+			"left": [0]
+		},
+		{
+			"name": "a computer draws its clock",
+			"parts": [
+				{
+					"kind": "clock"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				}
+			],
+			"size": "4x2",
+			"platform": "linux",
+			"locked": false,
+			"drawn": [0, 1],
+			"left": []
+		},
+		{
+			"name": "locked, what the user wrote is hidden and keeps its place",
+			"parts": [
+				{
+					"kind": "image",
+					"file": "a1b2c3d4.webp"
+				},
+				{
+					"kind": "figure",
+					"metric": "speed"
+				},
+				{
+					"kind": "figure",
+					"metric": "words"
+				},
+				{
+					"kind": "figure",
+					"metric": "time"
+				},
+				{
+					"kind": "figure",
+					"metric": "saved"
+				},
+				{
+					"kind": "text",
+					"text": "Penser au pain"
+				},
+				{
+					"kind": "button",
+					"action": "copy",
+					"label": "Adresse",
+					"value": "1 rue des Lilas"
+				},
+				{
+					"kind": "button",
+					"action": "dictation",
+					"label": "Dicter"
+				},
+				{
+					"kind": "button",
+					"action": "stats",
+					"label": "Mesures"
+				}
+			],
+			"size": "4x4",
+			"platform": "android",
+			"locked": true,
+			"drawn": [1, 2, 3, 4, 7, 8],
+			"left": []
+		},
+		{
+			"name": "locked, nothing else is left",
+			"parts": [
+				{
+					"kind": "text",
+					"text": "Penser au pain"
+				},
+				{
+					"kind": "button",
+					"action": "copy",
+					"label": "Adresse",
+					"value": "1 rue des Lilas"
+				}
+			],
+			"size": "2x2",
+			"platform": "android",
+			"locked": true,
+			"drawn": [],
+			"left": []
+		}
+	]
+}

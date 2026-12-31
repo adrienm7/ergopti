@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { FIELDS, refused, shown } = require('./lib/composed-widget.cjs');
 
 const data = (...parts) =>
 	fs.readFileSync(
@@ -316,6 +317,35 @@ const texts = [
 ];
 for (const text of texts)
 	assert.ok(said.includes(widgets.texts + text), `i18n: no text ${widgets.texts}${text}`);
+/** The widget its user composes: each case has its answer, and every refusal and limit has its case. */
+const composed = JSON.parse(data('composed_widget.json'));
+const answers = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs(
+			'packages',
+			'features/touch-keyboard/tests/common/unit/composed_widget_vectors.json'
+		),
+		'utf8'
+	)
+);
+assert.deepEqual(composed.kinds.map(({ id }) => id).sort(), Object.keys(FIELDS).sort());
+assert.deepEqual(
+	composed.rooms.map(({ size }) => size),
+	composed.sizes,
+	'composed_widget.json: a size without its rooms'
+);
+for (const { id, most } of composed.kinds)
+	for (const room of composed.rooms)
+		assert.ok(room[id] >= 1 && room[id] <= most, `composed_widget.json: ${id} in ${room.size}`);
+for (const { name, description, refused: field } of answers.read)
+	assert.equal(refused(description, composed, widgets.options.metric), field, name);
+for (const { name, parts, drawn, left, ...where } of answers.shown)
+	assert.deepEqual(shown(parts, where, composed), { drawn, left }, name);
+const refusals = new Set(answers.read.map((it) => it.refused));
+for (const field of ['schema', 'id', 'name', 'title', 'size', 'color', 'transparency', 'parts'])
+	assert.ok(refusals.has(field), `composed_widget_vectors.json: nothing is refused for ${field}`);
+for (const field of ['kind', 'metric', 'text', 'file', 'action', 'label', 'value'])
+	assert.ok(refusals.has(field), `composed_widget_vectors.json: no part is refused for ${field}`);
 const abbreviations = new Map(
 	['french', 'english'].map((language) => [
 		`${language}_magickey`,
