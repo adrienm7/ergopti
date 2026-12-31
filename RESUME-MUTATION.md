@@ -68,6 +68,7 @@ From repairs_powershell, to repair next (one container, with others): proxy exce
 - 25: repairs_windows_network 78692f42d5 (goes on measuring points 4-5). Real Windows: proxy with exceptions [::1];a:80;10.0.0.0/8;<x>. TODO: prepare-linux-managed-http-snapshot.py unnamed bound; maintainer (minor): run_native.py former name kept on purpose, « -Layouts/1.0 » « -Changelog/1.0 » version that never existed.
 
 - 25: proof_windows_hotstrings_b e1d7c7d8fa (final, archived, 100 % of 11,813; at the join keep integration-23's side for what it took from ac7f0fab97 and f483fc36a8; real Windows: the 18 tests listed on its page)
+- 25: settings_windows_replay_b finished (archived, no branch): 6,547 mutants, 0 survivors; 8 listed equivalents fell, their entries are to remove by the owner of settings-windows-fin: engine/io.ahk 901 (2), engine/migration/unused_keys.ahk 150 (2) and 152 (4); see replay/settings_windows_replay_b
 
 ## Older text, 27 December
 
