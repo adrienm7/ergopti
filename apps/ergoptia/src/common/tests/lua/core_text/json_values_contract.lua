@@ -64,15 +64,6 @@ local function encoder(helpers, Json)
 			eq(Json.encode(1e300), "1e+300")
 		end)
 
-		helpers.it("writes an integer without the search a fraction needs", function()
-			local Instructions = require("tests.lua.core.instruction_count")
-			Json.encode(0.5)
-			local spent = Instructions.of(function()
-				for value = 1, INTEGERS do Json.encode(value) end
-			end) / INTEGERS
-			helpers.assert_true(spent > 0 and spent < INSTRUCTIONS_PER_INTEGER_MAX, spent .. " instructions an integer")
-		end)
-
 		helpers.it("writes a fraction with its shortest round-trip text", function()
 			eq(Json.encode(0.35), "0.35")
 			eq(Json.encode(-2.5), "-2.5")
@@ -116,6 +107,20 @@ local function encoder(helpers, Json)
 			local keyed = Json.array({ 1 })
 			keyed.name = "x"
 			eq(Json.encode(keyed), nil)
+		end)
+	end)
+end
+
+--- What writing the most common number costs.
+local function integer_cost(helpers, Json)
+	helpers.describe("shared JSON encoder: cost", function()
+		helpers.it("writes an integer without the search a fraction needs", function()
+			local Instructions = require("tests.lua.core.instruction_count")
+			Json.encode(0.5)
+			local spent = Instructions.of(function()
+				for value = 1, INTEGERS do Json.encode(value) end
+			end) / INTEGERS
+			helpers.assert_true(spent > 0 and spent < INSTRUCTIONS_PER_INTEGER_MAX, spent .. " instructions an integer")
 		end)
 	end)
 end
@@ -349,6 +354,7 @@ end
 --- @param Json table The shared codec.
 function M.register(helpers, Json)
 	encoder(helpers, Json)
+	integer_cost(helpers, Json)
 	identities(helpers, Json)
 	accepted(helpers, Json)
 	tolerated(helpers, Json)

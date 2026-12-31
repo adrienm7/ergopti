@@ -1,4 +1,4 @@
---- common/tests/lua/core/rsa_signature_cost_contract.lua
+--- common/tests/lua/core_fs/rsa_signature_cost_contract.lua
 
 --- ==============================================================================
 --- MODULE: RSA Signature Cost Contract
