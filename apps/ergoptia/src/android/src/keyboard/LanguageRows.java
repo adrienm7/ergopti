@@ -15,9 +15,16 @@ final class LanguageRows {
 
 	LanguageRows(final Activity a, Ui ui) {
 		this.a = a;
+		// With a list, each keyboard has its languages: here they are only told.
+		boolean listed = InUse.listed(ui.prefs);
+		if (listed) ui.note(Shared.Texts.KEYBOARDS_LANGUAGES_THERE);
 		for (int i = 0; i < status.length; i++) {
 			String code = Languages.ALL[i][0];
-			status[i] = ui.under(
+			if (listed && !Predictor.uses(a, code)) continue;
+			if (listed) {
+				status[i] = ui.text("", 13.5f, ui.dim, false);
+				((android.widget.LinearLayout) ui.row(Languages.ALL[i][1], "", null).getChildAt(0)).addView(status[i]);
+			} else status[i] = ui.under(
 				ui.toggle(
 					Languages.ALL[i][1],
 					"",
@@ -52,6 +59,7 @@ final class LanguageRows {
 
 	private void tell() {
 		for (int i = 0; i < status.length; i++) {
+			if (status[i] == null) continue;
 			String s = Languages.status(a, Languages.ALL[i][0]);
 			status[i].setText(s);
 			status[i].setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE);

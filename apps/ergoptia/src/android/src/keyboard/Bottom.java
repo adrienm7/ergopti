@@ -49,6 +49,7 @@ final class Bottom {
 		Board.STAR,
 		Board.ENTER,
 		Board.GLOBE,
+		Board.NEXT,
 		Board.LEFT,
 		Board.RIGHT,
 		Board.HIDE,

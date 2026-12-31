@@ -11,6 +11,27 @@
 		{ "id": "systemBackup", "default": true }
 	],
 	"pages": {
+		"keyboards": [
+			{
+				"title": "Changer de clavier",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "keyboardTold",
+						"label": "Nom et langues toujours sur Espace",
+						"help": "Sinon, un instant après chaque changement",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "keyboardByApp",
+						"label": "Chaque application garde son clavier",
+						"help": "Celui choisi dans une application y revient de lui-même",
+						"default": false
+					}
+				]
+			}
+		],
 		"typing": [
 			{
 				"title": "Majuscule et AltGr",

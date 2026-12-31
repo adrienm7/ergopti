@@ -1,0 +1,518 @@
+package keyboard;
+
+import static org.junit.Assert.*;
+
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import org.junit.Test;
+import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.shadows.ShadowLooper;
+
+/** Several keyboards in the settings, on the space bar and in the bar: what changes, and what never does with one alone. */
+public class InUseTest extends Bench {
+
+	private SharedPreferences p() {
+		return Store.prefs(org.robolectric.RuntimeEnvironment.getApplication());
+	}
+
+	/** AZERTY in French and German, then QWERTY in English, then Bépo in French. */
+	private void three() {
+		android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
+		p().edit().putString("layout", "azerty").commit();
+		words(c, "de");
+		OwnKeyboards all = InUse.all(c);
+		all.change(new OwnKeyboards.One("k1", "azerty", Arrays.asList("fr", "de"), null));
+		all.add("qwerty", Arrays.asList("en"));
+		all.add("bepo", Arrays.asList("fr"));
+		InUse.write(c, all, "k1");
+	}
+
+	private String layout() throws Exception {
+		return ((Layout) g("layout")).id;
+	}
+
+	private void hold() {
+		ShadowLooper.idleMainLooper(KeyboardView.HOLD_MS + 20, TimeUnit.MILLISECONDS);
+	}
+
+	private void settled() throws Exception {
+		quieted();
+		ShadowLooper.idleMainLooper();
+	}
+
+	/** Holds Space, goes up so many rows from its middle, and lifts. */
+	private void up(double rows) throws Exception {
+		float[] s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		hold();
+		float y = s[1] - (float) rows * (float) g("rowH");
+		ev(2, s[0], y);
+		ev(1, s[0], y);
+		settled();
+	}
+
+	// ----- One keyboard -----
+
+	@Test
+	public void oneKeyboardStaysAsItWas() throws Exception {
+		start(1080);
+		assertFalse(InUse.listed(p()));
+		assertNull(g("title"));
+		assertEquals(1, InUse.all(k).all.size());
+		assertEquals(Arrays.asList("fr", "en"), InUse.all(k).all.get(0).languages);
+		up(0);
+		assertEquals("A space held is a space", " ", k.f.e.toString());
+		k.act("nextkeyboard");
+		k.act("prevkeyboard");
+		assertFalse(InUse.listed(p()));
+	}
+
+	@Test
+	public void theLanguageSpokenComesFirst() {
+		p().edit().putString(InUse.SPOKEN, "en-GB").commit();
+		android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
+		assertEquals(Arrays.asList("en", "fr"), InUse.all(c).all.get(0).languages);
+	}
+
+	@Test
+	public void theLastOneGoesBackToTheSettingsOfOld() throws Exception {
+		three();
+		android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
+		OwnKeyboards all = InUse.all(c);
+		String now = all.remove("k1", "k1");
+		assertEquals("k2", now);
+		all.remove("k3", now);
+		InUse.write(c, all, now);
+		assertFalse(InUse.listed(p()));
+		assertEquals("qwerty", p().getString("layout", ""));
+		assertTrue(Predictor.uses(c, "en"));
+		assertFalse(Predictor.uses(c, "fr"));
+		// One that has a name, or a language this version does not know, needs the list to say it.
+		all.change(new OwnKeyboards.One(now, "qwerty", Arrays.asList("en"), "Travail"));
+		InUse.write(c, all, now);
+		assertTrue(InUse.listed(p()));
+		all.change(new OwnKeyboards.One(now, "qwerty", Arrays.asList("en", "ja"), null));
+		InUse.write(c, all, now);
+		assertTrue(InUse.listed(p()));
+	}
+
+	// ----- Changing -----
+
+	@Test
+	public void theHeldSpaceBarChanges() throws Exception {
+		three();
+		start(1080);
+		assertEquals("azerty", layout());
+		up(1);
+		assertEquals("qwerty", layout());
+		assertEquals("k2", InUse.now(p()));
+		assertEquals("qwerty", p().getString("layout", ""));
+		eq("");
+		up(1);
+		assertEquals("bepo", layout());
+		// The farthest row is the keyboard after the next one.
+		up(2);
+		assertEquals("qwerty", layout());
+	}
+
+	@Test
+	public void aHeldSpaceBarThatStaysWritesASpace() throws Exception {
+		three();
+		start(1080);
+		up(0);
+		assertEquals(" ", k.f.e.toString());
+		assertEquals("azerty", layout());
+	}
+
+	@Test
+	public void comingBackToTheSpaceBarChangesNothing() throws Exception {
+		three();
+		start(1080);
+		float[] s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		hold();
+		ev(2, s[0], s[1] - (float) g("rowH"));
+		shot(v, "keyboards-above");
+		ev(2, s[0], s[1]);
+		ev(1, s[0], s[1]);
+		eq("");
+		assertEquals("azerty", layout());
+	}
+
+	@Test
+	public void aSlideAlongTheSpaceBarStillMovesTheCursor() throws Exception {
+		three();
+		start(1080);
+		chars("abc");
+		float[] s = at(Board.SPACE, null);
+		for (boolean held : new boolean[] { false, true }) {
+			android.text.Selection.setSelection(k.f.e, 3);
+			ev(0, s[0], s[1]);
+			if (held) hold();
+			ev(2, s[0] - 60 * k.getResources().getDisplayMetrics().density, s[1]);
+			ev(1, s[0] - 60 * k.getResources().getDisplayMetrics().density, s[1]);
+			assertTrue(android.text.Selection.getSelectionEnd(k.f.e) < 3);
+		}
+		eq(k.f.e.toString().trim());
+		assertEquals("azerty", layout());
+	}
+
+	@Test
+	public void withoutThatSlideOneAlongItChanges() throws Exception {
+		three();
+		p().edit().putBoolean("glide", false).commit();
+		start(1080);
+		float far = (Shared.Keyboards.SLIDE_DP + 5) * k.getResources().getDisplayMetrics().density;
+		for (int way : new int[] { 1, -1, -1 }) {
+			float[] s = at(Board.SPACE, null);
+			ev(0, s[0], s[1]);
+			ev(2, s[0] + (way * far) / 2, s[1]);
+			ev(2, s[0] + way * far, s[1]);
+			ev(1, s[0] + way * far, s[1]);
+			settled();
+			lay();
+		}
+		assertEquals("bepo", layout());
+		eq("");
+	}
+
+	@Test
+	public void theActionsChange() throws Exception {
+		three();
+		start(1080);
+		k.act("nextkeyboard");
+		assertEquals("qwerty", layout());
+		k.act("prevkeyboard");
+		k.act("prevkeyboard");
+		assertEquals("bepo", layout());
+		k.act("keyboard=k2");
+		assertEquals("qwerty", layout());
+		k.act("keyboard=k9");
+		assertEquals("One that is gone changes nothing", "qwerty", layout());
+		assertEquals("Passer au clavier Bépo · FR", name("keyboard=k3").replace(Store.name(k, "bepo"), "Bépo"));
+		assertTrue(name("keyboard=k9").contains(Shared.Texts.KEYBOARDS_GONE));
+		k.act("keyboards");
+		assertTrue(f(k, "list") instanceof OwnList);
+		k.act("keyboards");
+		assertNull(f(k, "list"));
+	}
+
+	private String name(String action) {
+		return Gestes.name(k, action);
+	}
+
+	@Test
+	public void theNameChangesAndItsLongPressListsThem() throws Exception {
+		three();
+		start(1080);
+		shot(v, "keyboards-bar");
+		android.graphics.RectF b = (android.graphics.RectF) g("nameBox");
+		assertFalse(b.isEmpty());
+		ev(0, b.centerX(), b.centerY());
+		ev(1, b.centerX(), b.centerY());
+		assertEquals("qwerty", layout());
+		settled();
+		lay();
+		shot(v, "keyboards-told");
+		b = (android.graphics.RectF) g("nameBox");
+		ev(0, b.centerX(), b.centerY());
+		hold();
+		ev(1, b.centerX(), b.centerY());
+		assertEquals("qwerty", layout());
+		OwnList l = (OwnList) f(k, "list");
+		assertNotNull(l);
+		lay();
+		shot(fr, "keyboards-list");
+		OwnKeyboards.One third = InUse.all(k).of("k3");
+		k.changes(third);
+		assertNull(f(k, "list"));
+		assertEquals("bepo", layout());
+	}
+
+	@Test
+	public void theSpaceBarTellsItForAMoment() throws Exception {
+		three();
+		start(1080);
+		assertFalse((boolean) g("telling"));
+		k.act("nextkeyboard");
+		assertTrue((boolean) g("telling"));
+		assertTrue(((String) g("title")).endsWith(" · EN"));
+		assertTrue(((String) g("aloud")).endsWith(", Anglais"));
+		ShadowLooper.idleMainLooper(Shared.Keyboards.SHOWN_MS, TimeUnit.MILLISECONDS);
+		assertFalse((boolean) g("telling"));
+		p().edit().putBoolean(InUse.ALWAYS, true).commit();
+		assertTrue((boolean) g("told"));
+	}
+
+	@Test
+	public void aWordIsNeitherCutNorLost() throws Exception {
+		three();
+		start(1080);
+		k.f.e.append("Bonj");
+		android.text.Selection.setSelection(k.f.e, 4);
+		k.act("nextkeyboard");
+		settled();
+		lay();
+		chars("our");
+		eq("Bonjour");
+	}
+
+	// ----- What follows it -----
+
+	@Test
+	public void theWordsAreThoseOfTheKeyboard() throws Exception {
+		three();
+		start(1080);
+		settled();
+		Predictor w = (Predictor) f(k, "words");
+		assertTrue(w.knows("bonjour"));
+		assertTrue(w.knows("straße"));
+		assertFalse(w.knows("although"));
+		k.act("nextkeyboard");
+		assertFalse("Nothing is corrected with the words of another keyboard", w.fixes("bonjour "));
+		settled();
+		assertTrue(w.knows("although"));
+		assertFalse(w.knows("bonjour"));
+		assertTrue(w.fixes("although "));
+		assertEquals("", w.apartIn("hello"));
+		k.act("nextkeyboard");
+		settled();
+		assertFalse(w.knows("although"));
+		assertEquals(Apart.FRENCH, w.apartIn("bonjour"));
+		// The words of every keyboard stay on the phone.
+		for (String l : new String[] { "fr", "en", "de" }) assertTrue(Predictor.uses(k, l));
+		assertFalse(Predictor.uses(k, "it"));
+	}
+
+	@Test
+	public void theVoiceSpeaksItsMainLanguage() throws Exception {
+		three();
+		start(1080);
+		assertEquals("fr-FR", k.spoken(k));
+		k.act("nextkeyboard");
+		assertEquals("en-US", k.spoken(k));
+		p().edit().putString(InUse.SPOKEN, "en-GB").commit();
+		assertEquals("en-GB", k.spoken(k));
+		assertEquals("fr-FR", InUse.spoken(p(), Arrays.asList("fr", "de")));
+		assertEquals("Without a voice for them, the one chosen", "en-GB", InUse.spoken(p(), Arrays.asList("nl")));
+		assertEquals("en-GB", InUse.spoken(p(), null));
+	}
+
+	@Test
+	public void anApplicationKeepsItsOwn() throws Exception {
+		three();
+		start(1080);
+		in("org.mail");
+		k.act("nextkeyboard");
+		assertEquals("k2", InUse.now(p()));
+		p().edit().putBoolean(InUse.BY_APP, true).commit();
+		k.act("nextkeyboard");
+		assertEquals("bepo", layout());
+		assertEquals("Elsewhere nothing changed", "k2", InUse.now(p()));
+		// Another layout goes to the keyboard of this application, not to that of the others.
+		k.chosen("ergol");
+		assertEquals("ergol", layout());
+		assertEquals("ergol", InUse.all(k).of("k3").layout);
+		assertEquals("qwerty", p().getString("layout", ""));
+		in("org.web");
+		assertEquals("qwerty", layout());
+		k.chosen("azerty");
+		assertEquals("azerty", InUse.all(k).of("k2").layout);
+		in("org.mail");
+		assertEquals("ergol", layout());
+	}
+
+	private void in(String app) {
+		k.i.packageName = app;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		lay();
+	}
+
+	@Test
+	public void aScreenReaderHasEveryKeyboard() throws Exception {
+		three();
+		start(1080);
+		shot(v, "keyboards-one-of-three");
+		java.lang.reflect.Method m = KeyboardView.class.getDeclaredMethod("parts");
+		m.setAccessible(true);
+		Spoken.Part space = null,
+			name = null;
+		for (Object o : (List<?>) m.invoke(v)) {
+			Spoken.Part part = (Spoken.Part) o;
+			if (part.name.startsWith("Espace, ")) space = part;
+			if (part.name.startsWith("Clavier ")) name = part;
+		}
+		assertTrue(space.name, space.name.endsWith("Français, Allemand"));
+		assertEquals(2, space.does.size());
+		assertTrue(space.does.get(1).name.endsWith("Français"));
+		space.does.get(1).press.run();
+		assertEquals("bepo", layout());
+		name.press.run();
+		assertEquals("azerty", layout());
+		name.hold.run();
+		assertTrue(f(k, "list") instanceof OwnList);
+	}
+
+	@Test
+	public void theBackupCarriesThem() throws Exception {
+		three();
+		android.content.Context c = org.robolectric.RuntimeEnvironment.getApplication();
+		String list = p().getString(InUse.LIST, ""),
+			file = Backup.write(c);
+		p().edit().clear().commit();
+		Backup.read(c, file);
+		assertEquals(list, p().getString(InUse.LIST, ""));
+		assertEquals("k1", InUse.now(p()));
+		try {
+			Backup.read(c, file.replace("bepo", "gone"));
+			fail("a layout that is nowhere");
+		} catch (org.json.JSONException e) {
+			assertTrue(e.getMessage().contains("gone"));
+		}
+		p().edit().putString(InUse.LIST, "[]").commit();
+		Known.mend(c);
+		assertFalse("What cannot be read is let go", InUse.listed(p()));
+	}
+
+	// ----- The settings -----
+
+	private static void choose(String line) {
+		android.app.AlertDialog d = (android.app.AlertDialog) ShadowDialog.getLatestDialog();
+		android.widget.ListView l = d.getListView();
+		for (int i = 0; i < l.getAdapter().getCount(); i++) if (l.getAdapter().getItem(i).equals(line)) {
+			l.performItemClick(l, i, i);
+			ShadowLooper.idleMainLooper();
+			return;
+		}
+		throw new AssertionError("no line " + line);
+	}
+
+	private static void agree() {
+		((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getButton(-1).performClick();
+		ShadowLooper.idleMainLooper();
+	}
+
+	private static List<String> texts(android.view.View v, List<String> all) {
+		if (v instanceof android.widget.TextView) all.add(((android.widget.TextView) v).getText().toString());
+		if (v instanceof android.view.ViewGroup) for (
+			int i = 0;
+			i < ((android.view.ViewGroup) v).getChildCount();
+			i++
+		) texts(((android.view.ViewGroup) v).getChildAt(i), all);
+		return all;
+	}
+
+	private static List<String> texts(Reglages a) {
+		return texts(a.getWindow().getDecorView(), new ArrayList<String>());
+	}
+
+	/** Touches the line of the page that says this. */
+	private static void touch(Reglages a, String line) {
+		android.view.View v = found(a.getWindow().getDecorView(), line);
+		while (!v.hasOnClickListeners()) v = (android.view.View) v.getParent();
+		v.performClick();
+		ShadowLooper.idleMainLooper();
+	}
+
+	private static android.view.View found(android.view.View v, String line) {
+		if (v instanceof android.widget.TextView && line.contentEquals(((android.widget.TextView) v).getText())) return v;
+		if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) {
+			android.view.View f = found(((android.view.ViewGroup) v).getChildAt(i), line);
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	@Test
+	public void theSettingsChangeTheList() throws Exception {
+		p().edit().putString("layout", "azerty").commit();
+		Reglages a = page();
+		a.show(Reglages.LAYOUTS);
+		assertFalse(texts(a).contains(Shared.Texts.KEYBOARDS_MINE));
+		touch(a, Shared.Texts.KEYBOARDS_ADD);
+		pick("qwerty");
+		android.widget.ListView l = ((android.app.AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+		l.performItemClick(l, Languages.place("fr"), 0);
+		agree();
+		assertEquals("[k1 azerty [fr, en], k2 qwerty [en]]", said());
+		assertTrue(texts(a).contains(Shared.Texts.KEYBOARDS_MINE));
+		String first = InUse.title(a, InUse.all(a).of("k1")),
+			second = InUse.title(a, InUse.all(a).of("k2"));
+		touch(a, second);
+		choose(Shared.Texts.KEYBOARDS_USE);
+		assertEquals("k2", InUse.now(p()));
+		assertEquals("qwerty", p().getString("layout", ""));
+		touch(a, first);
+		choose(Shared.Texts.KEYBOARDS_MAIN);
+		choose("Anglais");
+		touch(a, InUse.title(a, InUse.all(a).of("k1")));
+		choose(Shared.Texts.KEYBOARDS_DOWN);
+		assertEquals("[k2 qwerty [en], k1 azerty [en, fr]]", said());
+		touch(a, second);
+		choose(Shared.Texts.KEYBOARDS_COPY);
+		touch(a, InUse.title(a, InUse.all(a).of("k1")));
+		choose(Shared.Texts.KEYBOARDS_UP);
+		assertEquals("[k2 qwerty [en], k1 azerty [en, fr], k3 qwerty [en]]", said());
+		touch(a, InUse.title(a, InUse.all(a).of("k1")));
+		choose(Shared.Texts.KEYBOARDS_LAYOUT);
+		pick("bepo");
+		touch(a, InUse.title(a, InUse.all(a).of("k1")));
+		choose(Shared.Texts.KEYBOARDS_LANGUAGES);
+		agree();
+		touch(a, InUse.title(a, InUse.all(a).of("k1")));
+		choose(Shared.Texts.KEYBOARDS_NAME);
+		named("Maison");
+		assertTrue(texts(a).contains("Maison · EN FR"));
+		touch(a, "Maison · EN FR");
+		choose(Shared.Texts.KEYBOARDS_REMOVE);
+		assertEquals("[k2 qwerty [en], k3 qwerty [en]]", said());
+		a.show(Reglages.SUGGESTIONS);
+		assertTrue(texts(a).contains(Shared.Texts.KEYBOARDS_LANGUAGES_THERE));
+		assertTrue(texts(a).contains("Anglais"));
+		assertFalse(texts(a).contains("Espagnol"));
+	}
+
+	/** Chooses a layout in the list that is open. */
+	private static void pick(String id) throws Exception {
+		Object c = chooser(ShadowDialog.getLatestDialog().getWindow().getDecorView());
+		java.lang.reflect.Field f = Chooser.class.getDeclaredField("host");
+		f.setAccessible(true);
+		((Chooser.Host) f.get(c)).chosen(id);
+		ShadowLooper.idleMainLooper();
+	}
+
+	private static android.view.View chooser(android.view.View v) {
+		if (v instanceof Chooser) return v;
+		if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) {
+			android.view.View f = chooser(((android.view.ViewGroup) v).getChildAt(i));
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	private static void named(String text) {
+		field(ShadowDialog.getLatestDialog().getWindow().getDecorView()).setText(text);
+		agree();
+	}
+
+	private static android.widget.EditText field(android.view.View v) {
+		if (v instanceof android.widget.EditText) return (android.widget.EditText) v;
+		if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++) {
+			android.widget.EditText f = field(((android.view.ViewGroup) v).getChildAt(i));
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	private String said() {
+		List<String> all = new ArrayList<String>();
+		for (OwnKeyboards.One o : InUse.all(org.robolectric.RuntimeEnvironment.getApplication()).all)
+			all.add(o.id + " " + o.layout + " " + o.languages);
+		return all.toString();
+	}
+}

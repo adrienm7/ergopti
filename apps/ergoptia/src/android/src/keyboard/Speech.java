@@ -37,7 +37,8 @@ final class Speech {
 		written.clear();
 	}
 
-	void begins(String line, int shift) {
+	/** @param now The language it is said in, with its country. */
+	void begins(String line, int shift, String now) {
 		this.line = line;
 		// Android waits for the space after a period before it asks for a capital, and that space comes with the words.
 		boolean ended =
@@ -46,7 +47,6 @@ final class Speech {
 			ENDS.indexOf(line.charAt(line.length() - 1)) >= 0 &&
 			prefs().getBoolean("caps", Shared.Defaults.CAPS);
 		this.shift = ended ? Math.max(1, shift) : shift;
-		String now = prefs().getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE);
 		if (now.equals(tag)) return;
 		tag = now;
 		heard = new Dictated(now);

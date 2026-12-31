@@ -138,6 +138,22 @@ final class KeyboardView extends View {
 		/** A finger drew this over the keys, in key widths. */
 		default void drew(float[] x, float[] y, int n, Glide.Keys keys) {}
 
+		/** The keyboards of the user to show above a held space bar, for so many rows; without any shown, there is one. */
+		default OwnKeyboards.Above above(int rows) {
+			return null;
+		}
+
+		/** The other keyboards of the user, the next one first. */
+		default List<OwnKeyboards.One> others() {
+			return new ArrayList<OwnKeyboards.One>();
+		}
+
+		/** The user chose another of the keyboards. */
+		default void changes(OwnKeyboards.One k) {}
+
+		/** The list of the keyboards of the user is asked for. */
+		default void keyboards() {}
+
 		/** Brings the keys back over a bar left alone. */
 		default void raise() {}
 
@@ -182,6 +198,8 @@ final class KeyboardView extends View {
 		int words;
 		List<String> pick;
 		int at;
+		/** The keyboards shown above the space bar it holds, or null. */
+		AboveSpace above;
 		Runnable hold;
 		RectF pop;
 		/** Where it went, in pixels, while a word may be drawn; null when none may. */
@@ -482,7 +500,23 @@ final class KeyboardView extends View {
 			if (!still) more(k, key);
 			if (big() != null && k.kind == Board.CHAR) sides(all, k, r);
 		}
-		if (!nameBox.isEmpty()) l.add(
+		if (!nameBox.isEmpty() && title != null) {
+			Spoken.Part name = part(
+				Shared.Texts.KEYBOARDS_BUTTON.replace("{keyboard}", aloud),
+				nameBox,
+				new Runnable() {
+					public void run() {
+						host.act(NEXT);
+					}
+				}
+			);
+			name.hold = new Runnable() {
+				public void run() {
+					host.keyboards();
+				}
+			};
+			l.add(name);
+		} else if (!nameBox.isEmpty()) l.add(
 			part(
 				"Disposition : " + layout.name,
 				nameBox,
@@ -617,6 +651,18 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		if (k.kind == Board.SPACE) for (final OwnKeyboards.One other : host.others())
+			key.does.add(
+				new Spoken.Part(
+					Shared.Texts.ACTIONS_GIVEN_KEYBOARD.replace("{keyboard}", InUse.said(getContext(), other)),
+					key.place,
+					new Runnable() {
+						public void run() {
+							host.changes(other);
+						}
+					}
+				)
+			);
 		if (k.kind == Board.SHIFT) key.hold = new Runnable() {
 			public void run() {
 				host.cased(true);
@@ -793,6 +839,7 @@ final class KeyboardView extends View {
 		String other = instead(k);
 		if (other != null) return Gestes.name(getContext(), other);
 		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
+		if (k.kind == Board.SPACE && aloud != null) return Bottom.named(k.kind) + ", " + aloud;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		return hidden() ? HIDDEN : named(value(k, level()));
 	}
@@ -826,12 +873,49 @@ final class KeyboardView extends View {
 
 	void setLayout(Layout l) {
 		layout = l;
+		called = l.name;
 		stale = true;
 		sym = false;
 		dead = null;
 		shift = alt = 0;
 		build(getWidth());
 		requestLayout();
+		invalidate();
+	}
+
+	/** What the space bar says of the keyboard when there are several, and a screen reader too; else null. */
+	private String title, aloud;
+	/** The name of the keyboard: its own, or that of its layout. */
+	private String called = "";
+	/** Whether the title is always there; whether it is there for a moment, after a change. */
+	private boolean told, telling;
+	private final Runnable toldEnough = new Runnable() {
+		public void run() {
+			telling = false;
+			forgetDrawings();
+			invalidate();
+		}
+	};
+
+	/** Tells which keyboard of the user this is; no title when there is a single one. */
+	void several(String title, String said, String called, boolean always) {
+		if (java.util.Objects.equals(this.title, title) && called.equals(this.called) && told == always) return;
+		this.title = title;
+		aloud = said;
+		this.called = called;
+		told = always;
+		forgetDrawings();
+		invalidate();
+	}
+
+	/** Says the keyboard after a change: on the space bar for a moment, and aloud. */
+	void tell() {
+		if (title == null) return;
+		telling = true;
+		hand.removeCallbacks(toldEnough);
+		hand.postDelayed(toldEnough, Shared.Keyboards.SHOWN_MS);
+		announceForAccessibility(aloud);
+		forgetDrawings();
 		invalidate();
 	}
 
@@ -1595,6 +1679,7 @@ final class KeyboardView extends View {
 			if (f.draws && !f.done) trace(c, f);
 			else if (f.loop != null) looping(c, f, lv);
 			else if (f.pick != null) drawPick(c, f);
+			else if (f.above != null) drawAbove(c, f.above);
 			else if (
 				bubble && !discreet && !f.done && f.key.kind == Board.CHAR && !f.inks && f.loop == null && value(f, lv) != null
 			) {
@@ -1730,7 +1815,8 @@ final class KeyboardView extends View {
 			if (!both.isEmpty() && !small) text(c, both, r.right - 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 			if (!u.isEmpty() && !small) text(c, u, r.left + 8 * dp, r.top + 9 * dp, t, 14 * dp, colors.dim, false);
 		} else if (k.kind == Board.SPACE && r.width() < NAMED * dp) Icons.draw(c, Icons.SPACE, x, y, 20 * dp, ink, false);
-		else if (k.kind == Board.SPACE && written == null) text(c, layout.name, x, y, 13 * dp, w, colors.dim, false);
+		else if (k.kind == Board.SPACE && title != null && (telling || told)) text(c, title, x, y, 13 * dp, w, ink, true);
+		else if (k.kind == Board.SPACE && written == null) text(c, called, x, y, 13 * dp, w, colors.dim, false);
 		else if (k.kind == Board.SPACE) text(c, Languages.named(written), x, y, 13 * dp, w, colors.language(written), true);
 		else if (k.kind == Board.STAR && !how.equals("style") && !hit) star(c, r, Math.min(big, 22 * dp), fill, ink, how);
 		else if ((k.kind == Board.ALT && thirdIcon() == null) || k.kind == Board.PAGE || k.kind == Board.STAR) text(
@@ -1817,6 +1903,8 @@ final class KeyboardView extends View {
 				return Icons.ENTER;
 			case Board.GLOBE:
 				return Icons.GLOBE;
+			case Board.NEXT:
+				return Icons.NEXT_KEYBOARD;
 			case Board.ALT:
 				return Icons.LAYERS;
 			case Board.HANDS:
@@ -2231,7 +2319,7 @@ final class KeyboardView extends View {
 	private String shortName() {
 		p.setTypeface(bold);
 		p.setTextSize(14 * dp);
-		return cut(layout.name, getWidth() * .32f) + "  ▾";
+		return cut(called, getWidth() * .32f) + "  ▾";
 	}
 
 	private float nameWidth() {
@@ -2434,6 +2522,25 @@ final class KeyboardView extends View {
 				i == f.at ? colors.chosenInk(colors.ink) : colors.onInk,
 				false
 			);
+		}
+	}
+
+	private void drawAbove(Canvas c, AboveSpace a) {
+		float round = 10 * dp;
+		RectF all = new RectF(a.rows.get(a.rows.size() - 1));
+		all.union(a.rows.get(0));
+		p.setColor(colors.ink);
+		c.drawRoundRect(all, round, round, p);
+		for (int i = 0; i < a.rows.size(); i++) {
+			RectF r = new RectF(a.rows.get(i));
+			r.inset(3 * dp, 2 * dp);
+			boolean on = i == a.at;
+			if (on) {
+				p.setColor(colors.chosen(colors.ink));
+				c.drawRoundRect(r, round, round, p);
+			}
+			int ink = on ? colors.chosenInk(colors.ink) : colors.onInk;
+			text(c, a.names.get(i), r.centerX(), r.centerY(), 17 * dp, r.width() - 16 * dp, ink, on);
 		}
 	}
 
@@ -2912,6 +3019,21 @@ final class KeyboardView extends View {
 				host.tool(EMOJI_TOOL);
 				return;
 			}
+			if (nameBox.contains(x, y) && title != null) {
+				// A touch changes to the next one, a long press shows them all.
+				pressed = new Tip("", called, null) {
+					public void run() {
+						host.act(NEXT);
+					}
+				};
+				pressed.held = new Runnable() {
+					public void run() {
+						host.keyboards();
+					}
+				};
+				hand.postDelayed(longer, prefs().getInt("hold", Shared.Defaults.HOLD));
+				return;
+			}
 			if (nameBox.contains(x, y)) host.list();
 			else if (gearBox.contains(x, y)) host.settings();
 			else if (offer != null) {
@@ -3032,6 +3154,19 @@ final class KeyboardView extends View {
 					f.done = true;
 					buzz(HapticFeedbackConstants.LONG_PRESS);
 					host.act("newline");
+				}
+			};
+			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
+		} else if ((kind == Board.SPACE || kind == Board.NEXT) && title != null) {
+			f.hold = new Runnable() {
+				public void run() {
+					if (kind == Board.SPACE) above(f);
+					else {
+						f.done = true;
+						buzz(HapticFeedbackConstants.LONG_PRESS);
+						host.keyboards();
+					}
+					invalidate();
 				}
 			};
 			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
@@ -3254,6 +3389,49 @@ final class KeyboardView extends View {
 		buzz(HapticFeedbackConstants.LONG_PRESS);
 	}
 
+	/** Shows the other keyboards above the space bar this finger holds still. */
+	private void above(Finger f) {
+		if (f.done || f.moved) return;
+		RectF r = new RectF();
+		box(f.key, r);
+		OwnKeyboards.Above all = host.above(AboveSpace.room(r.centerY(), rowH));
+		if (all == null || all.shown.isEmpty()) return;
+		List<String> names = new ArrayList<String>();
+		for (OwnKeyboards.One k : all.shown) names.add(InUse.title(getContext(), k));
+		if (all.all) names.add(Shared.Texts.KEYBOARDS_ALL);
+		// With room for all, the farthest one is that in use.
+		else names.add("✓ " + names.remove(names.size() - 1));
+		f.above = new AboveSpace(all, names, r, rowH, Math.min(r.left, side), Math.max(r.right, getWidth() - side));
+		buzz(HapticFeedbackConstants.LONG_PRESS);
+	}
+
+	/** Follows the finger from the space bar to a keyboard; one that goes along the bar moves the cursor, as ever. */
+	private void above(Finger f, float x, float y) {
+		if (f.above.to(y)) {
+			feel.at(Feel.Touch.STEP);
+			invalidate();
+		}
+		if (
+			f.above.left || Math.abs(x - f.sx) <= FIRST_DP * dp || !prefs().getBoolean("glide", Shared.Defaults.GLIDE)
+		) return;
+		f.above = null;
+		invalidate();
+		glide(f, x, y);
+	}
+
+	/** Without a cursor to move, a slide along the space bar goes to the next keyboard, or back to the one before. */
+	private void aside(Finger f, float x) {
+		if (f.done || title == null || Math.abs(x - f.sx) < Shared.Keyboards.SLIDE_DP * dp) return;
+		f.done = true;
+		if (f.hold != null) hand.removeCallbacks(f.hold);
+		buzz(HapticFeedbackConstants.LONG_PRESS);
+		host.act(x > f.sx ? NEXT : PREVIOUS);
+	}
+
+	/** The actions that go from one keyboard of the user to another. */
+	static final String NEXT = "nextkeyboard",
+		PREVIOUS = "prevkeyboard";
+
 	private void slide(Finger f, float x, float y) {
 		if (f == null) return;
 		if (group.contains(f)) {
@@ -3271,12 +3449,14 @@ final class KeyboardView extends View {
 			0,
 			Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp)))
 		);
+		else if (f.above != null) above(f, x, y);
 		else if (f.erases) erase(f, x);
 		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", Shared.Defaults.SWIPE)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
 		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", Shared.Defaults.GLIDE)) glide(f, x, y);
+		else if (f.key.kind == Board.SPACE) aside(f, x);
 		else if (f.signs || f.key.kind == Board.PAGE) signs(f, x, y);
 	}
 
@@ -3299,6 +3479,7 @@ final class KeyboardView extends View {
 		if (letters == 0 && lines == 0) return;
 		if (!f.moved) {
 			f.moved = true;
+			if (f.hold != null) hand.removeCallbacks(f.hold);
 			f.selects = far && held();
 			f.step = f.at0;
 		}
@@ -3595,6 +3776,14 @@ final class KeyboardView extends View {
 			gives(f.key, v);
 			return;
 		}
+		if (f.above != null && f.above.left) {
+			AboveSpace a = f.above;
+			f.above = null;
+			if (a.at < 0) return;
+			if (a.chosen() == null) host.keyboards();
+			else host.changes(a.chosen());
+			return;
+		}
 		if (f.signs) {
 			// Back on its key, it was a tap: the signs stay. On a key that writes nothing, only the letters come back.
 			if (f.key.kind == Board.PAGE) return;
@@ -3703,6 +3892,9 @@ final class KeyboardView extends View {
 				break;
 			case Board.GLOBE:
 				host.nextKeyboard();
+				break;
+			case Board.NEXT:
+				host.act(NEXT);
 				break;
 			case Board.HIDE:
 				host.hide();

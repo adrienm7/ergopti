@@ -189,6 +189,7 @@ final class ActionPick {
 		if (id.equals(Needs.APP)) apps(ui, then);
 		else if (id.equals(Needs.WRAP)) wraps(ui, given, then);
 		else if (id.equals(Needs.WORKFLOW)) workflows(ui, then);
+		else if (id.equals(Needs.KEYBOARD)) keyboards(ui, then);
 		else {
 			final boolean link = id.equals(Needs.LINK);
 			write(
@@ -208,6 +209,23 @@ final class ActionPick {
 				}
 			);
 		}
+	}
+
+	/** One of the keyboards of the user. */
+	private static void keyboards(Ui ui, final Chosen then) {
+		final List<OwnKeyboards.One> all = InUse.all(ui.a).all;
+		String[] names = new String[all.size()];
+		for (int i = 0; i < names.length; i++) names[i] = InUse.title(ui.a, all.get(i));
+		list(
+			ui,
+			Shared.Texts.KEYBOARDS_MINE,
+			names,
+			new Item() {
+				void chosen(int i) {
+					then.chosen(Needs.of(Needs.KEYBOARD, all.get(i).id));
+				}
+			}
+		);
 	}
 
 	private static void wraps(Ui ui, String given, final Chosen then) {

@@ -42,6 +42,10 @@
 			"name": "Changer de clavier"
 		},
 		{
+			"id": "nextkeyboard",
+			"name": "Mon clavier suivant"
+		},
+		{
 			"id": "left",
 			"name": "Curseur à gauche"
 		},

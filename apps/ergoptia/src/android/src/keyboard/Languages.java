@@ -35,6 +35,12 @@ final class Languages {
 		throw new IllegalArgumentException(code);
 	}
 
+	/** Whether this version knows a language. */
+	static boolean has(String code) {
+		for (String[] l : ALL) if (l[0].equals(code)) return true;
+		return false;
+	}
+
 	static String named(String code) {
 		return ALL[place(code)][1];
 	}

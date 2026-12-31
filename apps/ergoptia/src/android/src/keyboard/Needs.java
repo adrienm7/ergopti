@@ -17,14 +17,16 @@ final class Needs {
 	static final String WRAP = "wrap",
 		APP = "app",
 		LINK = "link",
-		WORKFLOW = "workflow";
+		WORKFLOW = "workflow",
+		KEYBOARD = "keyboard";
 	/** Their identities, in the order of their names; the text stays the last of all. */
-	static final String[] IDS = { WRAP, APP, LINK, WORKFLOW };
+	static final String[] IDS = { WRAP, APP, LINK, WORKFLOW, KEYBOARD };
 	static final String[] NAMES = {
 		Shared.Texts.ACTIONS_WRAP,
 		Shared.Texts.ACTIONS_APP,
 		Shared.Texts.ACTIONS_LINK,
 		Shared.Texts.ACTIONS_WORKFLOW,
+		Shared.Texts.ACTIONS_KEYBOARD,
 	};
 	/** What a link may open: a page, a message to write, a number to call. No file, nor the inside of an application. */
 	private static final List<String> SCHEMES = Arrays.asList(Shared.Tuning.LINKS_SCHEMES);
@@ -112,6 +114,7 @@ final class Needs {
 		if (id.equals(WRAP)) return "Encadrer : " + given + "…" + Shared.WrapSymbols.PAIRS_RIGHT[pair(given)];
 		if (id.equals(APP)) return "Ouvrir " + app(c, given);
 		if (id.equals(LINK)) return "Ouvrir " + given;
+		if (id.equals(KEYBOARD)) return Shared.Texts.ACTIONS_GIVEN_KEYBOARD.replace("{keyboard}", InUse.titled(c, given));
 		if (id.equals(WORKFLOW)) return Workflows.name(c, given);
 		return "« " + given + " »";
 	}

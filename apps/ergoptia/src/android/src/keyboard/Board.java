@@ -46,7 +46,9 @@ final class Board {
 		STAND = 36,
 		CTRL = 37,
 		META = 38,
-		ESCAPE = 39;
+		ESCAPE = 39,
+		/** To the next keyboard of the user, while GLOBE is that of the phone. */
+		NEXT = 40;
 	/** Before the place of a key in the layout, for « the key that stands there on a computer ». */
 	static final String OF_LAYOUT = "layout=";
 

@@ -1,6 +1,14 @@
 {
-	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features.",
+	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. texts: what the phones say elsewhere, by its exact French. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features.",
 	"rows": {
+		"keyboardTold": {
+			"label": "Name and languages always on Space",
+			"help": "Otherwise for a moment after each change"
+		},
+		"keyboardByApp": {
+			"label": "Each application keeps its keyboard",
+			"help": "The one chosen in an application comes back there by itself"
+		},
 		"momentary": {
 			"label": "Layer only while the key is held",
 			"help": "Lifting Shift or AltGr leaves it"
@@ -945,5 +953,43 @@
 			"label": "Speed in the bar",
 			"help": "Words per minute of the last seconds"
 		}
+	},
+	"texts": {
+		"Mes claviers": "My keyboards",
+		"Chaque clavier a sa disposition et ses langues. Pour en changer : maintenir Espace, glisser vers le haut, relâcher sur le clavier voulu. Le bouton de la disposition, dans la barre, passe au suivant.": "Each keyboard has its layout and its languages. To change: hold Space, slide up, lift on the keyboard wanted. The button of the layout, in the bar, goes to the next one.",
+		"Ajouter un clavier": "Add a keyboard",
+		"Une autre disposition, ou la même avec d’autres langues": "Another layout, or the same one with other languages",
+		"Utilisé": "In use",
+		"{keyboard}, utilisé": "{keyboard}, in use",
+		"Clavier {keyboard}. Un appui passe au suivant": "Keyboard {keyboard}. A tap goes to the next one",
+		"Clavier utilisé": "Keyboard in use",
+		"Tous mes claviers…": "All my keyboards…",
+		"Toutes les dispositions": "Every layout",
+		"Réglages du clavier": "Settings of the keyboard",
+		"Utiliser ce clavier": "Use this keyboard",
+		"Changer la disposition": "Change the layout",
+		"Choisir les langues": "Choose the languages",
+		"Langues de ce clavier": "Languages of this keyboard",
+		"Les langues se choisissent clavier par clavier, dans « Mes claviers », page « Disposition ».": "The languages are chosen keyboard by keyboard, in “My keyboards”, page “Layout”.",
+		"Aucune langue : rien n’est proposé ni corrigé": "No language: nothing is suggested nor corrected",
+		"{language} : {status}": "{language}: {status}",
+		"Langue de la dictée et de la lecture": "Language of dictation and reading aloud",
+		"Nom du clavier": "Name of the keyboard",
+		"Vide : celui de la disposition": "Empty: that of the layout",
+		"Monter": "Move up",
+		"Descendre": "Move down",
+		"Dupliquer": "Duplicate",
+		"Retirer": "Remove",
+		"Annuler": "Cancel",
+		"Enregistrer": "Save",
+		"retiré": "removed",
+		"Clavier": "Keyboard",
+		"Sa disposition et ses langues": "Its layout and its languages",
+		"Passer à l’un de mes claviers…": "Go to one of my keyboards…",
+		"Passer au clavier {keyboard}": "Go to the keyboard {keyboard}",
+		"Mon clavier suivant": "My next keyboard",
+		"Mon clavier précédent": "My previous keyboard",
+		"Choisir parmi mes claviers": "Choose among my keyboards",
+		"Changer de clavier": "Change keyboard"
 	}
 }

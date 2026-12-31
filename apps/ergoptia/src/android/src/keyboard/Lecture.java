@@ -12,6 +12,11 @@ final class Lecture implements TextToSpeech.OnInitListener {
 
 	interface Host {
 		void said(String message);
+
+		/** The language of the keyboard in use, with its country. */
+		default String spoken(Context c) {
+			return InUse.spoken(Store.prefs(c), null);
+		}
 	}
 
 	private final Context c;
@@ -79,7 +84,7 @@ final class Lecture implements TextToSpeech.OnInitListener {
 		SharedPreferences s = Store.prefs(c);
 		String text = waiting;
 		waiting = null;
-		Locale l = Locale.forLanguageTag(s.getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE));
+		Locale l = Locale.forLanguageTag(host.spoken(c));
 		if (t.setLanguage(l) < TextToSpeech.LANG_AVAILABLE) {
 			host.said("Voix absente pour cette langue : installe-la dans les réglages d’Android");
 			return;

@@ -88,8 +88,12 @@ final class Drawn {
 		typed = named = null;
 	}
 
-	Drawn(Context c) {
+	/** Tells which languages the keyboard in use writes. */
+	private final Predictor of;
+
+	Drawn(Context c, Predictor of) {
 		this.c = c;
+		this.of = of;
 	}
 
 	static boolean on(SharedPreferences p) {
@@ -111,7 +115,7 @@ final class Drawn {
 					Rules rules = new Rules(Store.asset(c, "words/context.toml"));
 					for (String[] l : Languages.ALL) {
 						File words = Languages.stored(c, l[0]);
-						if (words != null && Predictor.uses(c, l[0])) try {
+						if (words != null && of.speaking(l[0])) try {
 							r.add(read(words).after(Arrays.asList(rules.elisions(l[0]))));
 						} catch (IOException | RuntimeException e) {
 							// Of another version of the app: its own words are on their way, and are read when they arrive.

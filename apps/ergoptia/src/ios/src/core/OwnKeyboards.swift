@@ -25,10 +25,12 @@ public struct OwnKeyboards: Equatable, Sendable {
 		public let rise, row: Double
 		public let shownMs: Int
 		public let byApp: String
+		/// What the identity of a keyboard and the code of a language look like.
+		public let id, code: String
 		public let languages: [Language]
 
 		private enum CodingKeys: String, CodingKey {
-			case most, rise, row, languages
+			case most, rise, row, id, code, languages
 			case shownMs = "shown_ms"
 			case byApp = "by_app"
 		}
@@ -84,10 +86,10 @@ public struct OwnKeyboards: Equatable, Sendable {
 	/// - Throws: On anything it would not have given.
 	public init(text: String, _ rules: Rules) throws {
 		let all = try JSONDecoder().decode([Keyboard].self, from: Data(text.utf8))
-		func isLanguage(_ code: String) -> Bool { code.wholeMatch(of: /[a-z]{2,3}(-[a-z0-9]{2,8})*/) != nil }
+		let (id, code) = (try Regex(rules.id), try Regex(rules.code))
 		let isSound = (1...rules.most).contains(all.count) && Set(all.map(\.id)).count == all.count && all.allSatisfy { one in
-			OwnKeyboards.number(one.id) != nil && !one.layout.isEmpty && one.name?.isEmpty != true
-				&& one.languages.allSatisfy(isLanguage) && Set(one.languages).count == one.languages.count
+			one.id.wholeMatch(of: id) != nil && !one.layout.isEmpty && one.name?.isEmpty != true
+				&& one.languages.allSatisfy { $0.wholeMatch(of: code) != nil } && Set(one.languages).count == one.languages.count
 		}
 		guard isSound else { throw KeyboardDataError("keyboards: malformed list") }
 		self.all = all

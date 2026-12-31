@@ -25,6 +25,8 @@ final class Changes {
 		{ Modifiers.ROW, "Rangée d’un terminal" },
 		{ "tool", "Boutons de la barre" },
 		{ "layout", "Disposition" },
+		{ InUse.LIST, Shared.Texts.KEYBOARDS_MINE },
+		{ InUse.NOW, Shared.Texts.KEYBOARDS_CURRENT },
 		{ "last", "Dernière colonne à droite" },
 		{ "mine", "Mes hotstrings" },
 		{ "row", "Rangée du bas" },

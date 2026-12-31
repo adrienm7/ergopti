@@ -3,7 +3,9 @@ package keyboard;
 import android.content.Context;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -115,9 +117,15 @@ final class Backup {
 				Layout.parse(k, layouts.getJSONObject(k).toString());
 			}
 			String now = o.getJSONObject("texts").optString("layout", Shared.Defaults.LAYOUT);
-			boolean known = layouts.has(now);
-			if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(now);
-			if (!known) throw new JSONException("disposition absente : " + now);
+			List<String> used = new ArrayList<String>(Collections.singletonList(now));
+			// A list that cannot be read is left out, as any setting.
+			Object list = after.get(InUse.LIST);
+			if (list != null) for (OwnKeyboards.One k : OwnKeyboards.read((String) list).all) used.add(k.layout);
+			for (String id : used) {
+				boolean known = layouts.has(id);
+				if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(id);
+				if (!known) throw new JSONException("disposition absente : " + id);
+			}
 			if (learned != null) Learned.check(learned);
 		}
 

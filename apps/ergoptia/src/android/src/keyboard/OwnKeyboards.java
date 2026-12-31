@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -82,8 +81,6 @@ final class OwnKeyboards {
 	/** How a language is written: what the keys write is the text, or they spell and the text is chosen among candidates. */
 	private static final String LETTERS = "letters",
 		CONVERSION = "conversion";
-	private static final Pattern ID = Pattern.compile("k[1-9][0-9]{0,8}"),
-		LANGUAGE = Pattern.compile("[a-z]{2,3}(-[a-z0-9]{2,8})*");
 
 	final List<One> all = new ArrayList<One>();
 
@@ -112,8 +109,8 @@ final class OwnKeyboards {
 			JSONArray l = o.getJSONArray("languages");
 			List<String> languages = new ArrayList<String>();
 			for (int j = 0; j < l.length(); j++) languages.add(l.getString(j));
-			boolean sound = ID.matcher(id).matches() && ids.add(id) && !layout.isEmpty() && !"".equals(name);
-			for (String s : languages) sound &= LANGUAGE.matcher(s).matches();
+			boolean sound = id.matches(Shared.Keyboards.ID) && ids.add(id) && !layout.isEmpty() && !"".equals(name);
+			for (String s : languages) sound &= s.matches(Shared.Keyboards.CODE);
 			sound &= new HashSet<String>(languages).size() == languages.size();
 			if (!sound) throw new JSONException("keyboards: " + o);
 			r.all.add(new One(id, layout, languages, name));

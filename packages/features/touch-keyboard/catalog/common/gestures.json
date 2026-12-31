@@ -130,6 +130,18 @@
 			"name": "Disposition précédente"
 		},
 		{
+			"id": "nextkeyboard",
+			"name": "Mon clavier suivant"
+		},
+		{
+			"id": "prevkeyboard",
+			"name": "Mon clavier précédent"
+		},
+		{
+			"id": "keyboards",
+			"name": "Choisir parmi mes claviers"
+		},
+		{
 			"id": "globe",
 			"name": "Changer de clavier"
 		},

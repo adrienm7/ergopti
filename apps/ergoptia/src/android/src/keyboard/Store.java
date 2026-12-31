@@ -232,6 +232,18 @@ final class Store {
 		return layout(c, prefs(c).getString("layout", Shared.Defaults.LAYOUT));
 	}
 
+	/** The names of the layouts asked for: the space bar and the lists say them again and again. */
+	private static final java.util.Map<String, String> NAMES = new java.util.concurrent.ConcurrentHashMap<
+		String,
+		String
+	>();
+
+	static String name(Context c, String id) {
+		String name = NAMES.get(id);
+		if (name == null) NAMES.put(id, (name = layout(c, id).name));
+		return name;
+	}
+
 	/** Whether a layout chosen once is still there: a backup may have replaced those the user imported. */
 	static boolean has(Context c, String id) {
 		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
@@ -333,11 +345,20 @@ final class Store {
 		return l.id.startsWith("own-") || l.lang.equals("fr") || l.lang.equals("en");
 	}
 
+	/** Gives this layout to the keyboard in use. */
 	static void choose(Context c, String id) {
+		SharedPreferences.Editor e = prefs(c).edit();
+		lays(c, e, id);
+		if (InUse.listed(prefs(c))) InUse.lays(c, e, "", id);
+		e.apply();
+	}
+
+	/** Puts a layout to use, the first of those used last. */
+	static void lays(Context c, SharedPreferences.Editor e, String id) {
 		StringBuilder l = new StringBuilder(id);
 		int n = 1;
 		for (String s : recent(c)) if (!s.equals(id) && n++ < 10) l.append(',').append(s);
-		prefs(c).edit().putString("layout", id).putString("last", l.toString()).apply();
+		e.putString("layout", id).putString("last", l.toString());
 	}
 
 	/** The user's own hotstrings, one « abréviation = texte » per line. */

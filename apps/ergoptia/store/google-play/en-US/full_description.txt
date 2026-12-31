@@ -3,6 +3,7 @@ Ergoptia is a free and open keyboard for people who care about how they type.
 TYPING
 • Hundreds of layouts: The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.
 • A word drawn with one finger: One finger slides from letter to letter without lifting, and the word is written.
+• Several keyboards, several languages: A list of keyboards, each with its layout and its languages, and one slide to go from one to another.
 • Keyboards of big keys: Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one.
 • Morse code: One key or two write in Morse code, and the bar shows the letter as it forms.
 • Braille with six dots: Six dots, three for each hand, are pressed together and write a letter in braille.
@@ -32,11 +33,10 @@ CORRECTIONS
 • Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. In seven languages.
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
-• Words and apps left alone: A word, or a whole application, can be left out of the corrections.
-• A switch that leaves the text alone: One press stops the corrections, the automatic capitals and the added spaces.
 
 STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
+• Private moments left out: Passwords and private fields are not measured.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.

@@ -29,6 +29,12 @@ final class Dictee implements RecognitionListener {
 		/** At the `end` of what is said between two pauses, `on` tells whether it still listens. */
 		void heard(String text, boolean end);
 		void said(String message);
+
+		/** The language of the keyboard in use, with its country. */
+		default String spoken(Context c) {
+			return InUse.spoken(Store.prefs(c), null);
+		}
+
 		/** The microphone has to be allowed first. */
 		void ask();
 		/** Something has to be set before the engine can listen. */
@@ -124,10 +130,7 @@ final class Dictee implements RecognitionListener {
 		tried = false;
 		asked = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
 			.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-			.putExtra(
-				RecognizerIntent.EXTRA_LANGUAGE,
-				Store.prefs(c).getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE)
-			)
+			.putExtra(RecognizerIntent.EXTRA_LANGUAGE, host.spoken(c))
 			.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
 			.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
 			.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());

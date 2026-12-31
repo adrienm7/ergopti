@@ -4,7 +4,7 @@ import android.content.SharedPreferences;
 import java.util.ArrayList;
 import java.util.List;
 
-/** What one application changes: its layout, and which aids it keeps. Without a choice, it is as everywhere else. */
+/** What one application changes: its keyboard (InUse), or its layout alone, and which aids it keeps. Without a choice, it is as everywhere else. */
 final class PerApp {
 
 	/** The applications the keyboard wrote in, the last first, so that the settings can offer them. Never in a backup. */

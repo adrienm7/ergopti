@@ -55,7 +55,9 @@ final class Predictor {
 		return false;
 	}
 
+	/** Whether a language is typed on one of the keyboards of the user: its words are then kept on the phone. */
 	static boolean uses(Context c, String code) {
+		if (InUse.listed(Store.prefs(c))) return InUse.speaks(Store.prefs(c), code);
 		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
 	}
 
@@ -105,6 +107,25 @@ final class Predictor {
 		this.c = c;
 	}
 
+	/** The languages of the keyboard in use; null for all of those the user writes. */
+	private volatile List<String> spoken;
+	/** Whether the words read are still those of another keyboard: they correct nothing then. */
+	private volatile boolean stale;
+
+	/** The keys now write these languages, or all of them when null. Whether that changes anything: load() then reads them. */
+	boolean speak(List<String> languages) {
+		if (java.util.Objects.equals(spoken, languages)) return false;
+		stale = engine != null;
+		spoken = languages;
+		return true;
+	}
+
+	/** Whether a language is typed on the keyboard in use. */
+	boolean speaking(String code) {
+		List<String> now = spoken;
+		return now == null ? uses(c, code) : now.contains(code);
+	}
+
 	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
 	void load(final Future<Learned> learned, final Runnable then) {
 		final int turn;
@@ -140,7 +161,7 @@ final class Predictor {
 		Map<String, List<String>> coarse = new HashMap<String, List<String>>();
 		Map<String, Future<Vocabulary>> reading = vocabularies(l);
 		for (String[] g : Languages.ALL) {
-			if (!uses(c, g[0])) continue;
+			if (!speaking(g[0])) continue;
 			Collections.addAll(dots, r.shortened(g[0]));
 			if (!reading.containsKey(g[0])) continue;
 			try {
@@ -168,7 +189,8 @@ final class Predictor {
 			unfixed = left;
 			shortened = dots.toArray(new String[0]);
 			read = null;
-			french = uses(c, "fr");
+			french = speaking("fr");
+			stale = false;
 			WordEngine made = new WordEngine(l, r, offered, offered, keys, u);
 			made.setCoarse(coarse);
 			engine = made;
@@ -183,7 +205,7 @@ final class Predictor {
 		Map<String, Future<Vocabulary>> r = new HashMap<String, Future<Vocabulary>>();
 		ExecutorService readers = Executors.newFixedThreadPool(READ_TOGETHER);
 		for (String[] g : Languages.ALL) {
-			final File words = uses(c, g[0]) ? Languages.stored(c, g[0]) : null;
+			final File words = speaking(g[0]) ? Languages.stored(c, g[0]) : null;
 			if (words == null) continue;
 			r.put(
 				g[0],
@@ -310,7 +332,7 @@ final class Predictor {
 	 * are not plainly in another of its languages. Canada parts fewer of them.
 	 */
 	synchronized String apartIn(String before) {
-		if (!uses(c, "fr") || (engine != null && engine.isForeign("fr", context(before)))) return "";
+		if (!speaking("fr") || (engine != null && engine.isForeign("fr", context(before)))) return "";
 		return Region.country(c, "fr").equals(Region.CANADA) ? Apart.CANADIAN : Apart.FRENCH;
 	}
 
@@ -322,6 +344,7 @@ final class Predictor {
 	/** Whether mistakes are corrected in the language of this text. */
 	boolean fixes(String before) {
 		// Each key asks: the sentence is only read for whoever left a language out.
+		if (stale) return false;
 		return unfixed.isEmpty() || !unfixed.contains(language(before));
 	}
 

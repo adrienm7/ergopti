@@ -8424,6 +8424,10 @@
 					"path": "catalog/common/emoji/list.txt"
 				},
 				{
+					"task": "Let a user have several keyboards, or say how a language is written",
+					"path": "docs/keyboards.md"
+				},
+				{
 					"task": "Change the shapes and the rows of the phone keyboard",
 					"path": "catalog/common/shapes.json"
 				},

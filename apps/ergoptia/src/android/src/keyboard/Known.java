@@ -232,6 +232,19 @@ final class Known {
 		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
 		put(WORKFLOWS, Workflows.KEY);
+		put(
+			new Rule() {
+				boolean takes(Object v) {
+					try {
+						return v instanceof String && !OwnKeyboards.read((String) v).all.isEmpty();
+					} catch (JSONException e) {
+						return false;
+					}
+				}
+			},
+			InUse.LIST
+		);
+		put(TEXT, InUse.NOW);
 		put(one("", "image", "gif", "video"), "back");
 		put(one(both(Palette.THEMES, Palette.READY)), "theme");
 		put(one(with(both(Palette.THEMES, Palette.READY), "")), Palette.NIGHT);

@@ -876,6 +876,11 @@ public final class Reglages
 
 	private void layouts() {
 		final String id = prefs.getString("layout", Shared.Defaults.LAYOUT);
+		OwnRows mine = new OwnRows(ui, again);
+		if (InUse.listed(prefs)) {
+			mine.draw();
+			settings.draw(mode, "keyboards");
+		}
 		ui.card("Disposition");
 		ui.link(
 			"Disposition utilisée",
@@ -887,6 +892,7 @@ public final class Reglages
 				}
 			}
 		);
+		if (!InUse.listed(prefs)) mine.add();
 		Big big = Store.layout(this).big;
 		if (big != null && big.teaches()) ui.link(
 			"Apprendre les gestes",
@@ -1686,17 +1692,22 @@ public final class Reglages
 		ids.add(PerApp.SAME);
 		names.add("Comme partout");
 		String own = prefs.getString(PerApp.key(a, PerApp.LAYOUT), PerApp.SAME);
+		boolean listed = InUse.listed(prefs);
+		if (listed) for (OwnKeyboards.One k : InUse.all(this).all) {
+			ids.add(Shared.Keyboards.BY_APP + k.id);
+			names.add(InUse.title(this, k));
+		}
 		// The layouts used lately are enough: the whole list has its own page.
 		List<String> last = new ArrayList<String>(Store.recent(this));
 		if (!own.isEmpty() && !last.contains(own)) last.add(0, own);
 		for (Store.Item t : Store.items(this))
-			if (last.contains(t.id)) {
+			if (listed ? t.id.equals(own) : last.contains(t.id)) {
 				ids.add(t.id);
 				names.add(t.name);
 			}
 		ui.choice(
-			"Disposition",
-			"Parmi les dernières utilisées",
+			listed ? Shared.Texts.KEYBOARDS_ONE : "Disposition",
+			listed ? Shared.Texts.KEYBOARDS_ONE_HELP : "Parmi les dernières utilisées",
 			PerApp.key(a, PerApp.LAYOUT),
 			ids.toArray(new String[0]),
 			names.toArray(new String[0]),

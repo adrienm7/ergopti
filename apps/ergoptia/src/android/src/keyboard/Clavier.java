@@ -37,6 +37,7 @@ public class Clavier
 		Captures.Host,
 		Gifs.Host,
 		Chooser.Host,
+		OwnList.Host,
 		Dictee.Host,
 		Lecture.Host,
 		Stage.Host,
@@ -121,6 +122,7 @@ public class Clavier
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words = new Predictor(this);
+		speaks();
 		Languages.arrived = new Runnable() {
 			public void run() {
 				reread();
@@ -134,7 +136,7 @@ public class Clavier
 		};
 		read();
 		battery = new Sparing(this);
-		drawing = new Drawn(this);
+		drawing = new Drawn(this, words);
 		drawing.refresh(false);
 		named = new Names.Reader(this);
 		named.refresh(false);
@@ -238,9 +240,13 @@ public class Clavier
 			!"captureSeen".equals(key)
 		) {
 			changed = true;
+			// The list tells the layout of its keyboards, and changes with it.
+			if ("layout".equals(key) && InUse.listed(p)) return;
 			physical.changed(key);
 			// No key: everything was put back at once.
 			if (key == null || key.startsWith("words")) reread();
+			// A language more or less, on one keyboard or another, brings its words or lets them go.
+			if (InUse.LIST.equals(key)) Languages.sync(this);
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
 			if (Drawn.ON.equals(key) && view != null) drawable();
 			if (key == null || key.startsWith("clip")) clips.save();
@@ -260,11 +266,10 @@ public class Clavier
 			}
 			if (
 				key == null ||
-				key.equals("layout") ||
 				key.equals("mine") ||
 				key.startsWith("own_") ||
 				key.startsWith("family_") ||
-				PerApp.isKey(key)
+				key.endsWith(PerApp.HOT)
 			) dirty = true;
 			if (view != null && isInputViewShown()) refresh();
 		}
@@ -272,7 +277,8 @@ public class Clavier
 
 	private void load() {
 		SharedPreferences p = Store.prefs(this);
-		String id = physical.layout(PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Shared.Defaults.LAYOUT)));
+		speaks();
+		String id = physical.layout(keyboards.layout(InUse.now(p), apart(p)));
 		if (dirty || layout == null || !id.equals(layout.id)) {
 			layout = Store.layout(this, id);
 			spare = null;
@@ -287,6 +293,84 @@ public class Clavier
 			knownWords = Store.known(layout);
 			if (view != null) view.setLayout(layout);
 		}
+		if (view == null) return;
+		boolean several = keyboards.all.size() > 1;
+		view.several(
+			several ? InUse.title(this, keyboard) : null,
+			several ? InUse.said(this, keyboard) : null,
+			keyboard.name == null ? layout.name : keyboard.name,
+			several && p.getBoolean(InUse.ALWAYS, Shared.Defaults.KEYBOARD_TOLD)
+		);
+	}
+
+	// ----- The keyboards of the user -----
+
+	/** All of them, and the one in use here. */
+	private OwnKeyboards keyboards;
+	private OwnKeyboards.One keyboard;
+
+	/** What this application remembers of the keyboard, or nothing. */
+	private String apart(SharedPreferences p) {
+		return PerApp.get(p, app, PerApp.LAYOUT, PerApp.SAME);
+	}
+
+	/** Finds the keyboard in use, and reads the words of its languages when they are others. */
+	private void speaks() {
+		SharedPreferences p = Store.prefs(this);
+		keyboards = InUse.all(this);
+		keyboard = keyboards.used(InUse.now(p), apart(p));
+		if (!words.speak(InUse.listed(p) ? keyboard.languages : null) || drawing == null) return;
+		read();
+		drawing.refresh(true);
+	}
+
+	@Override
+	public OwnKeyboards.Above above(int rows) {
+		return keyboards.above(keyboard.id, rows);
+	}
+
+	@Override
+	public List<OwnKeyboards.One> others() {
+		List<OwnKeyboards.One> all = new ArrayList<OwnKeyboards.One>();
+		for (int i = 1; i < keyboards.all.size(); i++) all.add(keyboards.after(keyboard.id, i));
+		return all;
+	}
+
+	/** Puts a keyboard to use, and tells which one: on the space bar for a moment, and aloud. */
+	@Override
+	public void changes(OwnKeyboards.One k) {
+		if (list instanceof OwnList) closeList();
+		if (k.id.equals(keyboard.id)) return;
+		InUse.choose(this, keyboards, k.id, app);
+		// Nothing was on the screen to follow the setting.
+		load();
+		view.tell();
+	}
+
+	private void changes(int steps) {
+		if (keyboards.all.size() > 1) changes(keyboards.after(keyboard.id, steps));
+	}
+
+	/** The keyboards in the place of the keys. */
+	@Override
+	public void keyboards() {
+		view.stop();
+		boolean shown = list instanceof OwnList;
+		closeList();
+		if (shown) return;
+		raise();
+		list = new OwnList(this, this, view.colors, view.getWidth(), keyboards, keyboard.id);
+		over();
+	}
+
+	@Override
+	public void every() {
+		list();
+	}
+
+	@Override
+	public String spoken(android.content.Context c) {
+		return InUse.spoken(Store.prefs(c), InUse.listed(Store.prefs(c)) ? keyboard.languages : null);
 	}
 
 	/** What typing `ch` after `before` replaces: a shipped or own hotstring, else today's date when asked for. */
@@ -865,7 +949,6 @@ public class Clavier
 		capsWord.stop();
 		SharedPreferences p = Store.prefs(this);
 		if (!app.equals(from)) {
-			dirty |= PerApp.set(p, from) || PerApp.set(p, app);
 			if ((a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0) PerApp.see(p, app);
 		}
 		visit++;
@@ -2150,9 +2233,11 @@ public class Clavier
 			view.invalidate();
 		} else if (a.equals("emoji")) emojis();
 		else if (a.equals("layouts")) list();
+		else if (a.equals("keyboards")) keyboards();
+		else if (a.equals("nextkeyboard") || a.equals("prevkeyboard")) changes(a.equals("nextkeyboard") ? 1 : -1);
 		else if (a.equals("lastlayout")) {
 			List<String> l = Store.used(this);
-			if (l.size() > 1) Store.choose(this, l.get(1));
+			if (l.size() > 1) wears(l.get(1));
 		} else if (a.equals("globe")) nextKeyboard();
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
@@ -2172,6 +2257,9 @@ public class Clavier
 			put(0, given);
 			counts(true);
 			done();
+		} else if (id.equals(Needs.KEYBOARD)) {
+			OwnKeyboards.One k = keyboards.of(given);
+			if (k.id.equals(given)) changes(k);
 		} else Actions.open(this, Needs.of(id, given));
 	}
 
@@ -3769,7 +3857,7 @@ public class Clavier
 		last = null;
 		if (!hearing) {
 			remember(History.OTHER);
-			speech.begins(before(), view.shift);
+			speech.begins(before(), view.shift, spoken(this));
 		}
 		hearing = !end;
 		if (!end) {
@@ -3927,7 +4015,19 @@ public class Clavier
 	@Override
 	public void chosen(String id) {
 		closeList();
-		Store.choose(this, id);
+		wears(id);
+	}
+
+	/** Gives a layout to the keyboard in use, which may be that of this application alone. */
+	private void wears(String layout) {
+		SharedPreferences p = Store.prefs(this);
+		if (!InUse.listed(p) || keyboard.id.equals(keyboards.of(InUse.now(p)).id)) {
+			Store.choose(this, layout);
+			return;
+		}
+		SharedPreferences.Editor e = p.edit();
+		InUse.lays(this, e, keyboard.id, layout);
+		e.apply();
 	}
 
 	private void over() {
