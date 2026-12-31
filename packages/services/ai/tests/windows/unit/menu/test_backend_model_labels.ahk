@@ -5,13 +5,15 @@
 ; DESCRIPTION:
 ; The tray's one model button (maintainer, 2026-10-27) reads the backend's
 ; emoji, then the model: "🦙 qwen3:4b", "🌐 OpenAI/gpt-4o-mini". The emoji
-; comes from _shared/ai/data/backends.json and the API form names the
+; comes from common/ai/data/backends.json and the API form names the
 ; provider by its display name. The shown model follows the active backend:
 ; with backend api it is the selected entry, never the stale Ollama tag. The
 ; model the page adds is validated against the shared identifier corpus.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_ScriptDir%/support/core/timers_due.ahk
 
 
 
@@ -100,7 +102,7 @@ Test("model-selector-page: added model identifiers follow the shared corpus",
 
 
 ; model-selector-api-listing: the API rows follow the shared listing corpus the
-; macOS and Linux suites replay through _shared/ai/engine/api/model_listing.lua.
+; macOS and Linux suites replay through common/ai/engine/api/model_listing.lua.
 _LBMD_ApiListingCorpus() {
 	global _SharedDir, LLM_API_LISTING_MAX_MODELS, LLM_API_LISTING_MAX_ID_LENGTH, LLM_API_LISTING_MAX_ENTRIES
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\llm\api_model_listing_vectors.json", "UTF-8"))
@@ -474,14 +476,18 @@ _LBMD_ArchivePollPercent() {
 	Files := _LBMD_ArchiveFilesProbe(["", Line(0), Line(24), Line(2), Line(24) . Line(90), Line(150)])
 	Probe := _LBMD_BootstrapPullProbe()
 	Probe.Files := Files
-	Told := -1
-	loop 6 {
-		AssertTrue(Probe._PollArchivePercent("t1", Told), "the running download keeps polling")
-		Told := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : -1
+	; Each poll arms the next one: none may take a frame meant for a poll of this case.
+	TestTimersHeld(PollEachFrame)
+	PollEachFrame() {
+		Told := -1
+		loop 6 {
+			AssertTrue(Probe._PollArchivePercent("t1", Told), "the running download keeps polling")
+			Told := Probe.Shown.Length > 0 ? Probe.Shown[Probe.Shown.Length] : -1
+		}
+		AssertEqual("0,12,45,75", _LBMD_Join(Probe.Shown), "the bar takes each higher percentage once")
+		Files.Running := false
+		AssertFalse(Probe._PollArchivePercent("t1", Told), "a settled download stops polling")
 	}
-	AssertEqual("0,12,45,75", _LBMD_Join(Probe.Shown), "the bar takes each higher percentage once")
-	Files.Running := false
-	AssertFalse(Probe._PollArchivePercent("t1", Told), "a settled download stops polling")
 	; The download's start arms the poll and its verified receipt fills the bar.
 	Source := _DriverSourceNoComments()
 	AssertEqual(1, _LBMD_Count(Source, 'this._PollArchivePercent(Request["TicketId"], -1)'),

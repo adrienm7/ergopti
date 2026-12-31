@@ -1,11 +1,11 @@
---- _shared/ai/engine/policy/remote_response_classifier.lua
+--- common/ai/engine/policy/remote_response_classifier.lua
 
 --- ==============================================================================
 --- MODULE: Remote LLM Response Classifier — Shared Lua Implementation
 --- DESCRIPTION:
 --- Decodes one remote-provider response root and derives both the assistant
 --- text and the canonical token usage from that same root, then prices that
---- usage from the model_prices table of _shared/ai/data/api_providers.json.
+--- usage from the model_prices table of common/ai/data/api_providers.json.
 --- macOS and Linux both call it, so the dashboard's AI tab reads the same token
 --- and cost figures whichever Lua driver answered the request.
 ---
@@ -18,7 +18,7 @@
 ---    prices in US dollars per million tokens; an unpriced model costs 0.
 ---
 --- Windows reads the same catalogue in windows/ai/engine/api/remote.ahk. Both
---- Lua drivers replay _shared/tests/corpus/llm/remote_usage_vectors.json.
+--- Lua drivers replay common/tests/corpus/llm/remote_usage_vectors.json.
 --- ==============================================================================
 
 local M = {}

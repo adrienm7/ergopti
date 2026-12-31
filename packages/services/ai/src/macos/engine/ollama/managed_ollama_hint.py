@@ -14,7 +14,7 @@ import time
 import traceback
 
 DRIVER = Path(__file__).absolute().parents[3]
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 
 
 def load(name, path):
@@ -49,7 +49,7 @@ def receive(
     def read(path):
         return NATIVE.read_regular(path, maximum, progress=progress)
 
-    raw_budget = read(driver.parent / "_shared/core/network/data/bootstrap_retry.json")
+    raw_budget = read(driver.parent / "common/core/network/data/bootstrap_retry.json")
     if expected_policy_sha256 is not None and POLICY.sha256(raw_budget) != expected_policy_sha256:
         raise POLICY.RuntimeRefusal("metadata")
     selected_budgets = HINT.canonical_budgets(POLICY, raw_budget)
@@ -61,7 +61,7 @@ def receive(
     progress()
     if HINT.budgets(POLICY, read(driver / "ai/engine/network-retry.sh")) != selected_budgets:
         raise POLICY.RuntimeRefusal("metadata")
-    shared = driver.parent / "_shared/ai/data"
+    shared = driver.parent / "common/ai/data"
     bootstrap = POLICY.metadata_bytes(read(shared / "managed_ollama_bootstrap.json"))
     if (
         type(bootstrap.get("maximum_metadata_bytes")) is not int

@@ -36,13 +36,19 @@ const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
-const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
 const DICTIONARY = repoPaths.abs('dictionary.package');
+/** The classes that draw the pictures of the site. */
+const PICTURES = Object.freeze(
+	fs
+		.readdirSync(path.join(ANDROID, 'tests', 'pictures'))
+		.map((file) => path.join('tests', 'pictures', file))
+);
 const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
 /** Tells a test where the build wrote the files of the languages. */
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
@@ -65,8 +71,9 @@ const PERCENT = 100;
 const KEYS = ['lines', 'branches'];
 /** The lines or branches of one class that may run or not from one run to the next. */
 const VARYING = 2;
-/** The packages of the app: the keyboard, and the engines of the dictionary and tap-hold modules. */
-const OURS = 'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*';
+/** The packages of the app: the keyboard, and the engines of the dictionary, tap-hold, shortcuts and workflows modules. */
+const OURS =
+	'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';
 /**
  * The quick compiler alone, with room for what it compiles: alone, Java gives it 48 MB, which the longest worker filled
  * and then failed at random. And the files Android's own classes close through a private field of Java.
@@ -322,11 +329,22 @@ function readQueue(queue, names) {
 	return { lines, problems };
 }
 
+/**
+ * Deletes the coverage records of earlier runs. JaCoCo adds to a record that exists: one a
+ * full disk had cut stopped every later report, and a whole one lent its coverage to them.
+ * @param {string} folder Where the runs write.
+ */
+function dropRecords(folder) {
+	for (const name of fs.readdirSync(folder))
+		if (/^coverage-(?:engine|suites-\d+)\.exec$/.test(name)) fs.rmSync(path.join(folder, name));
+}
+
 /** Runs every suite, as many at a time as there are cores, and returns their records. */
 async function runSuites(agent, engine, screens) {
 	const queue = path.join(OUT, 'queue');
 	fs.rmSync(queue, { recursive: true, force: true });
 	fs.mkdirSync(queue);
+	dropRecords(OUT);
 	const records = [];
 	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
 	const watch = (name) => {
@@ -384,6 +402,8 @@ async function main() {
 		...['-nowarn', '-encoding', 'UTF-8', '-d', TESTS],
 		...['-classpath', classpath(needed, api, CLASSES)],
 		...suites.map((file) => path.join('tests', 'unit', file)),
+		// Never run here: compiled, so that the pictures of the site follow the source they draw.
+		...PICTURES,
 		REPLAY
 	]);
 	const records = await runSuites(
@@ -412,12 +432,14 @@ if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
 	CLASSES,
+	PICTURES,
 	WORDS,
 	asJar,
 	beside,
 	byClass,
 	classpath,
 	describeApp,
+	dropRecords,
 	ending,
 	fallen,
 	measured,

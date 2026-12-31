@@ -84,7 +84,7 @@ _USHF_Install(Attempts, RetryMs, ReleasedAfter := 0) {
 			Sleep(20) ; host-bound: the worker is another process, followed through the files it writes
 		}
 		Obstacle.Release()
-		return {ExitCode: FileRead(Folder . "\code.txt"), Current: FileRead(Current, "UTF-8-RAW"), Candidate: FileExist(Candidate) != "",
+		return {ExitCode: TestReadPublished(Folder . "\code.txt", "UTF-8-RAW"), Current: FileRead(Current, "UTF-8-RAW"), Candidate: FileExist(Candidate) != "",
 			Bak: FileExist(Current . ".bak") ? FileRead(Current . ".bak", "UTF-8-RAW") : "", Refusals: Told(),
 			Log: FileRead(Folder . "\swap.log", "UTF-8")}
 	} finally {

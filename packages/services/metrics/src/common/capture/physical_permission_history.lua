@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_permission_history.lua
+--- common/metrics/engine/capture/physical_permission_history.lua
 
 --- Dormant permission composition over exact bound receipts, never native admission.
 local M = {}

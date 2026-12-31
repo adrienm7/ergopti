@@ -5,12 +5,12 @@
 ; DESCRIPTION:
 ; The rules of design page typography.md: given the text before the caret and the
 ; character just typed, the edit that makes them typographic. A port of
-; _shared/hotstrings/engine/dynamic/typography/init.lua, held to it by
-; _shared/tests/corpus/hotstrings/typography_vectors.json.
+; common/hotstrings/engine/dynamic/typography/init.lua, held to it by
+; common/tests/corpus/hotstrings/typography.cases.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: no I/O and no logging. The data is the parsed
-;    _shared/hotstrings/data/typography.json, the settings are the caller's.
+;    common/hotstrings/data/typography.json, the settings are the caller's.
 ; 2. A character outside the few the rules concern costs one lookup.
 ; 3. A sign converted from a typed space stays provisional: the next character
 ;    confirms it or gives the typed text back.
@@ -121,8 +121,12 @@ Typography_Erased(Engine, Count) {
  * @param {Object} Engine
  * @param {String} Char The character the driver took from its own text, "" when that
  *   text was already empty and the kept one ends on screen.
+ * @param {Boolean} LeftEmpty Whether that emptied the driver's text: the caret is
+ *   back where the kept text ends, which still precedes it.
  */
-Typography_Backspaced(Engine, Char) {
+Typography_Backspaced(Engine, Char, LeftEmpty := false) {
+	if Char != "" && LeftEmpty
+		Engine.HeldIsFresh := true
 	Engine.Provisional := 0, Engine.Last := 0
 	if Char == "" {
 		Char := SubStr(Engine.Held, -1)

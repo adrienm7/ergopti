@@ -98,6 +98,11 @@
 			position: relative;
 		}
 
+		/* A group of one package gives its card the whole width: its lines stay short. */
+		.bento p {
+			max-inline-size: 34rem;
+		}
+
 		h3 {
 			font-family: var(--mono);
 			font-size: 1.125rem;

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/wpm/typing_keys.lua
+--- common/metrics/engine/wpm/typing_keys.lua
 
 --- ==============================================================================
 --- MODULE: Typing Burst Keys (Shared)

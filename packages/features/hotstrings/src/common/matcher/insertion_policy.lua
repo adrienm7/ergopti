@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/insertion_policy.lua
+--- common/hotstrings/engine/matcher/insertion_policy.lua
 
 --- ==============================================================================
 --- MODULE: Insertion Policy
@@ -7,11 +7,11 @@
 --- key at a time, or pasted once. The one rule of the three drivers, per
 --- application and per text: its length, its line breaks and whether the layout
 --- can type it. Windows runs the same rule in
---- hotstrings/engine/expander/insertion_policy.ahk; insertion_policy_vectors.json
+--- hotstrings/engine/expander/insertion_policy.ahk; insertion_policy.cases.json
 --- pins both.
 ---
 --- FEATURES & RATIONALE:
---- 1. One data file: _shared/hotstrings/data/insertion_policy.json holds the
+--- 1. One data file: common/hotstrings/data/insertion_policy.json holds the
 ---    applications (process name on Windows, bundle id on macOS, WM class or
 ---    app_id on Linux) and the thresholds, projected into insertion_policy_data.lua
 ---    so the key path never reads a file.

@@ -10,13 +10,26 @@
  * ==============================================================================
  */
 
-import model from '../../content/data/_generated/user_features.json';
+import written from '../../content/data/_generated/user_features.json';
 import statuses from '../../content/learn/statuses.json';
+import { withFrenchSpaces } from '../i18n/core.js';
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
 import { FEATURE_PAGES } from '../navigation.js';
 
 const PRESENT = Object.freeze(['done', 'beta']);
+/** The model, with the spaces of its French texts as every page writes them. */
+const typeset = (node) => {
+	if (Array.isArray(node)) return node.map(typeset);
+	if (node === null || typeof node !== 'object') return node;
+	return Object.fromEntries(
+		Object.entries(node).map(([key, value]) => [
+			key,
+			key === 'fr' ? withFrenchSpaces(value) : typeset(value)
+		])
+	);
+};
+const model = typeset(written);
 /** The versions of a system, by the family that numbers it. */
 const FAMILY = Object.freeze({
 	windows: 'computers',
@@ -83,6 +96,24 @@ export function comparedFeatures(lang = DEFAULT_LANGUAGE) {
 			features: model.features.filter((one) => one.category === category.id).map(compared)
 		}))
 	};
+}
+
+/**
+ * Some features as a page that is not about them all shows them.
+ * @param {readonly string[]} ids Their ids, in the order of the page.
+ * @param {string} system A system that must have each of them.
+ * @param {string} [lang] The language of the page's address.
+ * @returns {{id: string, name: string, summary: string, details: string|null,
+ *   example: string|null, on: boolean|null}[]} Their words, and whether each starts on.
+ * @throws {Error} On a feature that does not exist, or that the system does not have.
+ */
+export function shownFeatures(ids, system, lang = DEFAULT_LANGUAGE) {
+	return ids.map((id) => {
+		const feature = model.features.find((one) => one.id === id);
+		if (!feature || !has(feature, system)) throw new Error(`features: ${system} has no « ${id} »`);
+		const { name, summary, details = null, example = null } = feature.text[lang];
+		return { id, name, summary, details, example, on: feature.on[system] };
+	});
 }
 
 /** The features a system lacks, under what explains each: one reason is written once. */

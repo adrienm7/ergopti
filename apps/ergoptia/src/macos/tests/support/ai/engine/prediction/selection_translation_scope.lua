@@ -87,6 +87,7 @@ local OWNED = {
 	"core.timing.engine.timings_core",
 	"core.text.engine.toml_codec.basic_string",
 	"core.text.engine.toml_codec.bom",
+	"core.text.engine.toml_codec.damaged_line",
 	"core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.reader",
 	"core.text.engine.toml_codec.record_scanner",
@@ -99,6 +100,7 @@ local OWNED = {
 
 	-- The emitters read the insertion policy through the real text sender.
 	"hotstrings.engine.expander.insertion_tokens",
+	"hotstrings.engine.typing_pause",
 	"hotstrings.engine.matcher.insertion_policy",
 	"hotstrings.engine.matcher.insertion_policy_data",
 	"keyboard.engine.capsword_output",

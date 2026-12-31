@@ -7,7 +7,7 @@
 --- 78 and showed « send the diagnostics report », a network outage included,
 --- since no production script printed the network and checksum markers. The
 --- installer now prints one evidence line (OLLAMA_INSTALL_FAILURE) that the
---- shared classes of _shared/ai/data/ollama_install_errors.json name. Replays
+--- shared classes of common/ai/data/ollama_install_errors.json name. Replays
 --- the shared corpus and drives the real checker with fake task output; nothing
 --- is downloaded (ollama-install-errors).
 --- ==============================================================================

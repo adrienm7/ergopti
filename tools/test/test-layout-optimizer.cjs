@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Optimizer Gate
  * DESCRIPTION:
- * _shared/ui/layout_optimizer/optimizer_core.js searches the arrangement the
+ * common/ui/layout_optimizer/optimizer_core.js searches the arrangement the
  * layout analysis engine scores best. This gate holds it to
  * packages/analysis/optimizer/docs/layout-optimizer.md.
  *

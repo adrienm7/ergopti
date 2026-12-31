@@ -4,7 +4,7 @@
 --- MODULE: UI Builder Geometry Single-Source Test
 --- DESCRIPTION:
 --- Verifies ui_builder.get_app_geometry() resolves each webview's size from the
---- shared manifest (_shared/ui/apps.manifest.json) so macOS opens every window at
+--- shared manifest (common/ui/apps.manifest.json) so macOS opens every window at
 --- the one canonical size (SSoT, P0-A) instead of a hardcoded per-module constant.
 ---
 --- ROOT CAUSE ENCODED:
@@ -34,7 +34,7 @@ helpers.describe("ui_builder.get_app_geometry: single-sources window size from t
 			"ui_builder must expose get_app_geometry")
 		local geo = ui_builder.get_app_geometry("hotstring_editor")
 		helpers.assert_true(type(geo) == "table", "geometry must be a table for a known id")
-		-- Canonical hotstring_editor size in _shared/ui/apps.manifest.json.
+		-- Canonical hotstring_editor size in common/ui/apps.manifest.json.
 		helpers.assert_eq(geo.width, 960, "hotstring_editor width must come from the manifest")
 		helpers.assert_eq(geo.height, 660, "hotstring_editor height must come from the manifest")
 	end)

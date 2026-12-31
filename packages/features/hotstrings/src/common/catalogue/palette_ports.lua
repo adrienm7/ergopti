@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/palette_ports.lua
+--- common/hotstrings/engine/catalogue/palette_ports.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Palette Ports (Shared)

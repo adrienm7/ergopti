@@ -27,13 +27,13 @@ const drivers = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 // 1. Every driver and the shared tree are in the scan plan.
 const plan = audit.scanPlan().map((entry) => path.relative(drivers, entry.file).split(path.sep)[0]);
-for (const root of ['windows', 'macos', 'linux', '_shared']) {
+for (const root of ['windows', 'macos', 'linux', 'common']) {
 	assert(plan.includes(root), `the audit must scan ${root}`);
 }
 const sharedExtensions = new Set(
 	audit
 		.scanPlan()
-		.filter((entry) => path.relative(drivers, entry.file).startsWith('_shared'))
+		.filter((entry) => path.relative(drivers, entry.file).startsWith('common'))
 		.map((entry) => path.extname(entry.file))
 );
 for (const extension of ['.lua', '.js', '.html']) {

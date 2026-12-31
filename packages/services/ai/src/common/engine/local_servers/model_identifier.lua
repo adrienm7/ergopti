@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/model_identifier.lua
+--- common/ai/engine/local_servers/model_identifier.lua
 
 --- ==============================================================================
 --- MODULE: Model Identifier Validation
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One rule per backend, three implementations pinned to one corpus:
 ---    this module (macOS, Linux), the page script and windows/ai/engine/settings/models.ahk
----    all validate _shared/tests/corpus/llm/model_identifiers.json.
+---    all validate common/tests/corpus/llm/model_identifiers.json.
 --- 2. Pure: no I/O, so the drivers' unit suites call it directly.
 --- ==============================================================================
 

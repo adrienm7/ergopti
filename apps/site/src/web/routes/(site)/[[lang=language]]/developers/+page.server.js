@@ -5,7 +5,7 @@ import { pageHead } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 
-const GROUPS = ['layout', 'analysis', 'features', 'services'];
+const GROUPS = ['layout', 'analysis', 'features', 'core', 'services'];
 
 /** The packages by group. */
 export function load({ params }) {

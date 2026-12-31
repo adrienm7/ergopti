@@ -50,6 +50,17 @@ helpers.describe("what is kept for the Backspace", function()
 		end)
 	end)
 
+	helpers.it("leaves the last word typed behind a final expansion", function()
+		Ledger.with(function(w)
+			local left = {}
+			w.state.typed_word = { leave = function(_, _, _, caret) left[#left + 1] = caret end }
+			w.add("ab", "xyz", { auto_expand = true, final_result = true })
+			eq(w.type("ab"), true)
+			eq(w.state.buffer, "")
+			eq(left[#left], "here")
+		end)
+	end)
+
 	helpers.it("keeps nothing for a correction of no word", function()
 		Ledger.with(function(w)
 			w.state.backspace_restore_enabled = true
@@ -122,6 +133,25 @@ helpers.describe("the Backspace that brings the trigger back", function()
 			eq(told[5], "")
 			eq(w.asked.perf_done[#w.asked.perf_done][3], "0 event(s)")
 		end)
+	end)
+end)
+
+helpers.describe("the Backspace that undoes a correction", function()
+	helpers.it("tells the dictionary which word it had corrected wrongly", function()
+		for _, words in ipairs({ true, false }) do
+			local kept = {}
+			helpers.with_fresh_modules({ "dictionary.engine.dictionary_layer" }, function()
+				package.loaded["dictionary.engine.dictionary_layer"] = { undone = function(word) kept[#kept + 1] = word end }
+				Ledger.with(function(w)
+					w.state.backspace_restore_enabled = true
+					w.state.backspace_restore_window_ms = 60000
+					w.state.buffer = "teh "
+					eq(w.expander.try_dictionary_correction({ word = "teh", output = "the", erase = 3, words = words }, " ", 1), true)
+					eq(w.expander.undo_on_backspace(w.state.undoable), true)
+				end)
+			end)
+			eq(kept, words and { "teh" } or {})
+		end
 	end)
 end)
 

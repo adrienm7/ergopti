@@ -38,6 +38,8 @@ function aForeignContextIsRefused() {
 		(c) => (c.run_id = 'x1'),
 		(c) => (c.event_name = 'schedule'),
 		(c) => (c.release = 'false'),
+		(c) => (c.complete = 'false'),
+		(c) => delete c.complete,
 		(c) => (c.scenarios = 'clean'),
 		(c) => (c.scenarios = []),
 		(c) => (c.scenarios = [1]),
@@ -60,10 +62,22 @@ function anUnknownStageOrHostIsRefused() {
 		() => roles.priorStages('deploy'),
 		() => roles.plan('deploy', context),
 		() => roles.applePlan('deploy', context),
+		() => roles.jobOf('deploy', roles.plan('integration', context)[0], context),
 		() => roles.matrixOutput('deploy', 'launch'),
 		() => roles.matrixOutput('build', 'launch')
 	])
 		refuses(action, /Unknown stage|testbuild|Unknown stage job|Expected values/);
+	// The stage, then the context, are refused before any receipt is read.
+	for (const read of [
+		(stage, given) => roles.union(stage, [null], 'success', given, 1),
+		(stage, given) => roles.record(stage, {}, 'success', null, given, {}, 1)
+	]) {
+		assert.throws(() => read('deploy', context), assert.AssertionError);
+		assert.throws(() => read('unit', { ...context, run_id: '0' }), {
+			name: 'AssertionError',
+			actual: '0'
+		});
+	}
 	refuses(() => roles.macosName('stubbed'), /Not a macOS host/);
 	refuses(() => roles.macosName('riscv'), /Not a macOS host/);
 	refuses(() => roles.confirmMacosVersion({ runner: 'ubuntu-latest' }, '15'), /Not a macOS cell/);

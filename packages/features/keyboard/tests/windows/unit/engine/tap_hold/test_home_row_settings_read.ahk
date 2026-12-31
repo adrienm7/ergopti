@@ -4,7 +4,7 @@
 ; MODULE: The home row settings, read from tap_hold.toml
 ; DESCRIPTION:
 ; What a user's [home_row] tables mean over the shared board: each case of
-; _shared/tests/corpus/home_row/settings.json, the reason told for each refused
+; common/tests/corpus/home_row/settings.json, the reason told for each refused
 ; value, and the tables the decision machine is given.
 ; ==============================================================================
 
@@ -20,7 +20,7 @@
 ; =========================================
 ; =========================================
 
-_THHR_Board() => ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
+_THHR_Board() => ParseTomlFile(A_ScriptDir . "\..\..\common\tap_hold\data\home_row.toml")
 
 ; Reads Text, a tap_hold.toml, as System does. Told receives each refusal, sorted.
 _THHR_Read(Text, System, &Told) {
@@ -76,7 +76,7 @@ _THHR_CheckField(Settings, Name, Wanted, Where) {
 }
 
 _THHR_SettingsCorpus() {
-	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\home_row\settings.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\home_row\settings.json", "UTF-8"))
 	AssertTrue(Corpus["cases"].Length > 0, "the corpus holds cases")
 	for Row in Corpus["cases"] {
 		Settings := _THHR_Read(Row["toml"], Row["system"], &Told)

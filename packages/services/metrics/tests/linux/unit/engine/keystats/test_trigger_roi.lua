@@ -2,7 +2,7 @@
 
 --- The portable trigger metrics corpus runs under the Linux LuaJIT ABI.
 local helpers = require("tests.helpers")
-local corpus = assert(loadfile(helpers.driver_root() .. "/../_shared/tests/corpus/keystats/trigger_roi.lua"))()
+local corpus = assert(loadfile(helpers.driver_root() .. "/../common/tests/corpus/keystats/trigger_roi.lua"))()
 corpus(helpers)
 
 local Home = require("tests.support.metrics.home_fixture")

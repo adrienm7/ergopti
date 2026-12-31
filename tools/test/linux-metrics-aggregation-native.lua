@@ -5,8 +5,8 @@ local control = arg[3]
 assert(control == nil or control == 'legacy-global-column' or control == 'legacy-app-column',
 	'unknown raw projection contract control')
 package.path = root .. '/apps/ergoptia/src/linux/?.lua;'
-	.. root .. '/apps/ergoptia/src/_shared/?.lua;'
-	.. root .. '/apps/ergoptia/src/_shared/?/init.lua;' .. package.path
+	.. root .. '/apps/ergoptia/src/common/?.lua;'
+	.. root .. '/apps/ergoptia/src/common/?/init.lua;' .. package.path
 package.loaded['core.logger.engine.shim'] = {
 	debug = function() end, info = function() end,
 	warn = function(_, message) error(message) end,

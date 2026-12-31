@@ -18,7 +18,7 @@
  * The bundle must mirror the repo layout exactly: the payload manifest
  * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
  * Contents/Resources/apps) maps the driver to apps/ergoptia/src/macos and
- * _shared to apps/ergoptia/src/_shared, and main.swift points MJConfigDir at
+ * common to apps/ergoptia/src/common, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
  * prefix or the two stop agreeing.
  * ==============================================================================
@@ -30,7 +30,9 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const os = require('node:os');
+const { execFileSync } = require('node:child_process');
 const Archives = require('../build/macos-release-archives.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // The app folder and its name below the bundle's static root, from the manifest.
@@ -53,9 +55,9 @@ if (/drivers\/hammerspoon/.test(build)) {
 		"build_macos_app.sh: still bundles the driver under drivers/hammerspoon — must be the app folder's macos/ under the static root."
 	);
 }
-if (/drivers\/_shared/.test(build)) {
+if (/drivers\/common/.test(build)) {
 	errors.push(
-		"build_macos_app.sh: still bundles _shared under drivers/_shared — must be the app folder's _shared/ under the static root."
+		"build_macos_app.sh: still bundles common under drivers/common — must be the app folder's common/ under the static root."
 	);
 }
 // ...and the payload manifest must place both at the repo-mirroring location,
@@ -65,8 +67,8 @@ const mirrors = (source, target) =>
 if (!mirrors(`${APP_REL}/macos`, `${APP_TARGET}/macos`)) {
 	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/macos to ${APP_TARGET}/macos.`);
 }
-if (!mirrors(`${APP_REL}/_shared`, `${APP_TARGET}/_shared`)) {
-	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/_shared to ${APP_TARGET}/_shared.`);
+if (!mirrors(`${APP_REL}/common`, `${APP_TARGET}/common`)) {
+	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/common to ${APP_TARGET}/common.`);
 }
 if (
 	!build.includes('local static_root="$res/${P_ERGOPTIA%/*}"') ||
@@ -228,6 +230,22 @@ for (const mutate of [
 	);
 }
 
+// The program tar hands its stream to is run for real: the stream must come back
+// byte for byte, packed as the extreme strategy does and not as the plain preset.
+{
+	const sample = Buffer.from(build);
+	const python = (code, input) =>
+		execFileSync('python3', ['-c', `import lzma, sys; sys.stdout.buffer.write(${code})`], {
+			input
+		});
+	const packed = execFileSync(bashExecutable(), ['-c', Archives.EXTREME_XZ], { input: sample });
+	assert.deepEqual(python('lzma.decompress(sys.stdin.buffer.read())', packed), sample);
+	const preset = (level) =>
+		python(`lzma.compress(sys.stdin.buffer.read(), preset=${level})`, sample);
+	assert.deepEqual(packed, preset('9 | lzma.PRESET_EXTREME'));
+	assert.notDeepEqual(packed, preset('9'));
+}
+
 // Execute the actual producer with a recording native tool boundary. This
 // checks argument identity, publication, refusal and source preservation;
 // native XCTest supplies real Mac extraction, signatures and metadata proof.
@@ -265,7 +283,7 @@ function verifyArchiveProducerContracts(fs, Archives) {
 				zip || executable === '/usr/bin/tar',
 				'No alternate native archive process is admitted'
 			);
-			const create = args[0] === '-c' || args[0] === '-cJf';
+			const create = args[0] === '-c' || args[0] === '-cf';
 			if (create) {
 				if (zip)
 					assert.deepEqual(args.slice(0, 7), [
@@ -280,8 +298,8 @@ function verifyArchiveProducerContracts(fs, Archives) {
 				else {
 					assert.deepEqual(
 						args.slice(2, 4),
-						['--options', 'xz:compression-level=9'],
-						'The actual native producer must request the maximum exposed Apple libarchive XZ preset'
+						['--use-compress-program', Archives.EXTREME_XZ],
+						'The actual native producer must request the smallest XZ preset, which Apple libarchive does not expose'
 					);
 					assert.deepEqual(args.slice(4), ['-C', scratch, '--', 'Ergoptia.app']);
 				}

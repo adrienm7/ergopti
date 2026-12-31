@@ -3,13 +3,13 @@
 --- ==============================================================================
 --- TEST: Shared Logger Core Conformance
 --- DESCRIPTION:
---- Validates that the shared logger core in _shared/core/logger/engine/init.lua
+--- Validates that the shared logger core in common/core/logger/engine/init.lua
 --- produces lines that conform to the format contract in SPEC.md § 3.
 --- Exercises all 8 variants, the ring buffer and severity filtering, against
 --- expectations written inline in this file.
 ---
 --- This does NOT replay the shared corpus. It used to claim it did — "and the
---- test vectors from _shared/core/logger/data/test_vectors.json" — while never
+--- test vectors from common/core/logger/data/test_vectors.json" — while never
 --- opening the file; the only occurrence of that path was the sentence itself.
 --- The corpus replay lives in test_contract.lua (macOS),
 --- test_logger_contract.ahk (Windows) and tests/unit/core/logger/engine/test_contract.lua
@@ -27,7 +27,7 @@
 
 local helpers = require("tests.helpers")
 
--- Load the shared logger (resolved via _shared on package.path)
+-- Load the shared logger (resolved via common on package.path)
 local Logger = require("core.logger.engine")
 
 

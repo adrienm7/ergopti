@@ -13,8 +13,9 @@ local capture = require("tests.support.logger_capture")
 
 local TAG = " keymap.nav_layer_save "
 
-local SHARED_ROOT = helpers.driver_root() .. "/../_shared"
+local SHARED_ROOT = helpers.driver_root() .. "/../common"
 local FIXTURE = SHARED_ROOT .. "/tests/corpus/layer_editor/edited_layers.toml"
+local LAYER_KEYS = SHARED_ROOT .. "/tests/corpus/layer_editor/layer_keys.json"
 
 local function read_file(path)
 	local fh = assert(io.open(path, "rb"))
@@ -178,6 +179,16 @@ local function register_studio()
 		helpers.assert_eq(Save.layer_keys(failing, ctx, SHARED_ROOT), {})
 		helpers.assert_eq(Save.layer_keys({ tap_hold = { keys = function() return "none" end },
 			tap_hold_engine = Engine }, ctx, SHARED_ROOT), {})
+	end)
+
+	-- The macOS and Windows suites read the same file for their own key.
+	helpers.it("names the recommended layer key the shared table gives Linux", function()
+		local corpus = require("core.text.engine.json").decode(read_file(LAYER_KEYS))
+		local loaded = require("tap_hold.engine.loader").load_document(SHARED_ROOT .. "/tap_hold/data/defaults.toml",
+			{ tap_hold = { inherit_defaults = true } })
+		local state = { tap_hold = { keys = function() return loaded.keys end },
+			tap_hold_engine = require("tap_hold.engine.engine") }
+		helpers.assert_eq(Save.layer_keys(state, ctx, SHARED_ROOT), corpus.recommended_layer_keys.linux)
 	end)
 
 	helpers.it("shows the studio window the user's layer and the first key entering it", function()

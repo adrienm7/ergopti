@@ -1,4 +1,4 @@
-# _shared/tests/corpus/tap_hold_spellings/mac_thumb.toml
+# common/tests/corpus/tap_hold_spellings/mac_thumb.toml
 # A tap_hold.toml holding Mac thumb ids, as a Mac wrote them before the
 # decision « follow the position » (TCL-004): every driver reads each one as
 # the PC key at its place, and right_command loses to the alt_gr entry beside it.

@@ -68,7 +68,7 @@ const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const LINUX_BUILDER = appPath('linux', 'menu', 'ui', 'builder', 'builder.lua');
 
 // The separator id, which carries no identity and cannot be compared by name.
@@ -611,7 +611,7 @@ for (const locale of [
 	const dictionary = fillCatalogue(
 		JSON.parse(
 			fs.readFileSync(
-				appPath('_shared', 'core', 'i18n', 'data', 'locales', locale + '.json'),
+				appPath('common', 'core', 'i18n', 'data', 'locales', locale + '.json'),
 				'utf8'
 			)
 		)

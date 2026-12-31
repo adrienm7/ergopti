@@ -4,7 +4,7 @@
 ; MODULE: Wrap-symbol single-symbol domain regression
 ; DESCRIPTION:
 ; A custom wrap symbol is one user-perceived character, as on macOS and Linux
-; (_shared/keyboard/engine/wrap_symbol_input.lua). A supplementary scalar (two
+; (common/keyboard/engine/wrap_symbol_input.lua). A supplementary scalar (two
 ; UTF-16 units), an emoji with its skin tone, a flag and a letter with its
 ; combining accent are one; an empty value, two characters, a lone surrogate,
 ; a control character and a non-string stay refused (wrap-symbol-grapheme).

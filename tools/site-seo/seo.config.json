@@ -165,7 +165,13 @@
 		],
 		"other_section": "More",
 		"full_max_bytes": 2000000,
-		"full_leaves_out": ["/{app.route}/features"]
+		"full_leaves_out": ["/{app.route}/features"],
+		"full_once": [
+			"/{app.route}/text-expansion/english-autocorrection",
+			"/{app.route}/text-expansion/french-autocorrection",
+			"/{app.route}/text-expansion/french-magickey",
+			"/{app.route}/text-expansion/magickey"
+		]
 	},
 	"gate": {
 		"title_min": 10,

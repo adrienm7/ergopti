@@ -56,6 +56,7 @@ const vectors = JSON.parse(read(TESTS, 'unit', 'context.cases.json'));
 const learned = JSON.parse(read(PACKAGE, 'tests', 'common', 'unit', 'learned_vectors.json'));
 const floors = JSON.parse(read(QUALITY));
 const readHeld = (held) => read(expand(held.path));
+const readCoarse = (source) => read(expand(source.never_suggested));
 const expand = (template) => path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
 
 /**
@@ -322,7 +323,7 @@ async function main() {
 		const recorded = replayLines(vectors);
 		const lines = [
 			...recorded,
-			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld }),
+			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld, readCoarse }),
 			...regressionLines()
 		];
 		const names = sources.map(

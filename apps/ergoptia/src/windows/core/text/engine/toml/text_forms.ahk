@@ -41,6 +41,17 @@ HotstringsFileText(FilePath, ReadOwner := 0) {
 }
 
 /**
+ * The same content for a reader that registers, previews or counts the hotstrings:
+ * the damaged lines of a file of the user's own are left blank, and told.
+ * @param {String} FilePath The file.
+ * @param {Object} ReadOwner The admission of a derived cache (ReadTomlFile), or 0.
+ * @returns {String}
+ */
+HotstringsReadableText(FilePath, ReadOwner := 0) {
+	return TOML_OneLineTexts(HotstringReadableSource.TextOf(FilePath, ReadTomlFile(FilePath, ReadOwner)))
+}
+
+/**
  * Rewrites the literal and triple-quoted texts of a TOML text as one-line basic
  * strings, line by line. A header, a comment, and a line whose texts never close
  * stay as written.

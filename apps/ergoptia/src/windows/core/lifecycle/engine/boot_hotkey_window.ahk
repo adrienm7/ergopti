@@ -19,9 +19,10 @@
 ; 3. The window covers registration only, before the suspend watchdog, the
 ;    tray and the prefix watcher exist; a key pressed inside it passes natively,
 ;    as it did before its own hotkey was created.
-; 4. Its suspension is not a pause: a step that records the pause while it
-;    registers (the ★ broker's admission) asks BootHotkeyWindowHoldsSuspend,
-;    so it can register inside the window too.
+; 4. Its suspension is not a pause. A step that records the pause while it
+;    registers (the ★ broker's admission) asks BootHotkeyWindowHoldsSuspend, and
+;    work that a pause stops but a start must not (a network request) asks
+;    DriverIsPaused in the place of A_IsSuspended.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -101,6 +102,14 @@ BootHotkeyWindowIsOver(State := _BootHotkeyWindowState()) {
  */
 BootHotkeyWindowHoldsSuspend(State := _BootHotkeyWindowState()) {
 	return State["stage"] == "open" && State["took_suspend"]
+}
+
+/**
+ * Whether the driver is paused: its hotkeys are suspended, and not by this window.
+ * @returns {Boolean}
+ */
+DriverIsPaused() {
+	return A_IsSuspended && !BootHotkeyWindowHoldsSuspend() ? true : false
 }
 
 _BootHotkeyWindowIsSuspended() {

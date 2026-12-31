@@ -164,7 +164,7 @@ helpers.describe("the remap bridge reaches the owned runtime only after an opt-i
 		helpers.assert_true(source:find("M._owned.teardown_reason = reason", revoke, true) ~= nil)
 	end)
 
-	helpers.it("selects Ergopti's own runtime when the preference is absent, from the one default", function()
+	helpers.it("selects the app's own runtime when the preference is absent, from the one default", function()
 		local source = init_source()
 		helpers.assert_true(source:find("user_cfg.runtime or Config.RUNTIME_DEFAULT", 1, true) ~= nil)
 		package.loaded["keyboard.adapters.karabiner.ke_paths"] = nil

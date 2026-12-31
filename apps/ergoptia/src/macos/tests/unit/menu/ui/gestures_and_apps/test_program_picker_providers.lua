@@ -68,7 +68,6 @@ local function with_provider(kind, options, body)
 		llm_prompt_choices = function() return {} end,
 		llm_prompt_default_count = function() return 1 end,
 		llm_vision_choices = function() return {} end,
-		llm_language_choices = function() return {} end,
 	}
 	local binding = kind == "keyboard" and "keyboard__primary_1" or kind == "tap" and "tap_key__number_row_left" or "script__script_altgr_enter"
 	local picker_callback, rows, state

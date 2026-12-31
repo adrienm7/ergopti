@@ -4,7 +4,7 @@
 --- MODULE: Healthcheck Collectors (macOS)
 --- DESCRIPTION:
 --- The synchronous half of the diagnostics snapshot (version 2 of
---- _shared/diagnostics/data/schema.json): one collector per section, each
+--- common/diagnostics/data/schema.json): one collector per section, each
 --- returning that section's fields. The asynchronous probes (network, AI
 --- backend, sysctl, df) live in ui.healthcheck.probes.
 ---
@@ -33,7 +33,7 @@ local LOG = "healthcheck"
 -- The remap guardian states platform.remap.guardian_state() reports, as
 -- permission states: a guardian needing approval is a missing grant, one that
 -- is unavailable leaves every remap inert, and it is not used at all while
--- « Ergopti uses Karabiner » is off. Anything else reads as unknown.
+-- « The app uses Karabiner » is off. Anything else reads as unknown.
 local GUARDIAN_PERMISSION = {
 	ready             = "granted",
 	requires_approval = "missing",

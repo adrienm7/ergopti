@@ -44,7 +44,7 @@ const built = run('build-linux-driver.sh');
 const stagingArgs = (format) => [`--skip-${format}`];
 assert.equal(built.status, 0, built.stderr || built.stdout || built.error?.message);
 assert.equal(
-	fs.existsSync(path.join(BUILD, '_shared/settings/data/features/behaviors.json')),
+	fs.existsSync(path.join(BUILD, 'common/settings/data/features/behaviors.json')),
 	false,
 	'the shared review catalogue belongs to website generation, not the Linux runtime bundle'
 );
@@ -215,7 +215,13 @@ try {
 						'-bb',
 						path.join(root, 'SPECS/ergoptia.spec')
 					]
-				: ['--root-owner-group', '--build', root, path.join(BUILD, `${PKG}_1.0.3_amd64.deb`)]
+				: [
+						'--root-owner-group',
+						'-Sextreme',
+						'--build',
+						root,
+						path.join(BUILD, `${PKG}_1.0.3_amd64.deb`)
+					]
 		);
 		if (format === 'rpm') {
 			assert.deepEqual(fs.readFileSync(publicationReceipt, 'utf8').split('\0').slice(0, -1), [

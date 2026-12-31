@@ -20,7 +20,7 @@
  *    above HWND_TOP and the topmost MsgBox bits; Linux keep-above in the GI
  *    and FFI spellings, floating type hints, popup and override-redirect
  *    windows and wmctrl above; PowerShell topmost forms. The driver trees,
- *    the shared Lua they load, the extensions and Ergopti's own vendor
+ *    the shared Lua they load, the extensions and the app's own vendor
  *    scripts are walked, so a new window on any branch is caught when it
  *    lands.
  * 2. An explicit allowlist names the overlay surfaces that must stay above
@@ -52,14 +52,14 @@ const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
 const SKIPPED_DIRS = new Set(['tests', 'Tests', 'node_modules', '.build']);
 
 // Third-party code under a vendor directory, relative to apps/ergoptia.
-// Only these are skipped: Ergopti's own scripts shipped next to them are not.
+// Only these are skipped: the app's own scripts shipped next to them are not.
 const THIRD_PARTY = [
 	'windows/vendor/UIA.ahk',
 	'windows/vendor/WebView2.ahk',
 	'windows/vendor/ComVar.ahk',
 	'windows/vendor/Promise.ahk',
 	'macos/vendor/hs_asm/',
-	'_shared/ui/vendor/'
+	'common/ui/vendor/'
 ];
 
 // Every tree that can open a window, the detectors each extension runs and
@@ -73,7 +73,7 @@ const SCAN_ROOTS = [
 	{ dir: 'windows', min: 100, detectors: { '.ahk': ['windows'], '.ps1': ['powershell'] } },
 	{ dir: 'linux', min: 100, detectors: { '.lua': ['linux'], '.sh': ['shell'] } },
 	{
-		dir: '_shared',
+		dir: 'common',
 		min: 50,
 		detectors: {
 			'.lua': ['macos', 'linux'],

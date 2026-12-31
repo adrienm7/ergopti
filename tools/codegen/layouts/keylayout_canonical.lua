@@ -4,9 +4,9 @@
 --- MODULE: Keylayout Canonical Form for Code Generators
 --- DESCRIPTION:
 --- Prints the canonical form of one .keylayout as JSON so a Node code generator
---- converts what the shared reader (_shared/layouts/engine/composer/keylayout.lua) reads,
+--- converts what the shared reader (common/layouts/engine/composer/keylayout.lua) reads,
 --- instead of owning a second .keylayout reader:
---- `lua keylayout_canonical.lua <_shared dir> <file.keylayout>`.
+--- `lua keylayout_canonical.lua <common dir> <file.keylayout>`.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One reader: the XKB converter, the drivers and this generator share every
@@ -17,7 +17,7 @@
 
 local shared_dir, keylayout_path = arg[1], arg[2]
 if shared_dir == nil or keylayout_path == nil then
-	io.stderr:write("usage: lua keylayout_canonical.lua <_shared dir> <file.keylayout>\n")
+	io.stderr:write("usage: lua keylayout_canonical.lua <common dir> <file.keylayout>\n")
 	os.exit(2)
 end
 package.path = shared_dir .. "/?.lua;" .. shared_dir .. "/?/init.lua;" .. package.path

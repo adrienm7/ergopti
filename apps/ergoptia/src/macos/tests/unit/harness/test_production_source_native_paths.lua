@@ -69,7 +69,7 @@ local function with_fixture(prefix, body)
 	end
 	function fixture.load()
 		fixture.copy(helper_source, fixture.driver .. "/tests/helpers/init.lua")
-		fixture.copy(privacy_source, root .. "/" .. prefix .. "/_shared/diagnostics/data/redaction.json")
+		fixture.copy(privacy_source, root .. "/" .. prefix .. "/common/diagnostics/data/redaction.json")
 		return assert(loadfile(fixture.driver .. "/tests/helpers/init.lua"))()
 	end
 	function fixture.standard()

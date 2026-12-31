@@ -5,7 +5,7 @@
 ; DESCRIPTION: Adds up the hotstrings a range of the store recorded, by trigger and
 ; family, for the typing dashboard's ranking. Twin of the shared
 ; metrics/engine/view/hotstring_usage.lua; both replay
-; _shared/tests/corpus/metrics/hotstring_usage_vectors.json.
+; common/tests/corpus/metrics/hotstring_usage_vectors.json.
 ; The store seals each trigger under its own random IV, so every row is opened,
 ; counted and forgotten here. The sums are the only place the triggers are in
 ; clear: the detached worker that counts seals them again under an open vault

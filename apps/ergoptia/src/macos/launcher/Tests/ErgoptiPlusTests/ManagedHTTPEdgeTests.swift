@@ -56,7 +56,7 @@ final class ManagedHTTPEdgeTests: XCTestCase {
 	func testEachStageAllowsTheReasonsTheSharedTableGivesIt() throws {
 		var shared = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { shared.deleteLastPathComponent() }
-		let data = try Data(contentsOf: shared.appendingPathComponent("_shared/core/network/data/native_http_failure_stages.json"))
+		let data = try Data(contentsOf: shared.appendingPathComponent("common/core/network/data/native_http_failure_stages.json"))
 		let table = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
 		let stages = try XCTUnwrap(table["stages"] as? [[String: Any]])
 		XCTAssertEqual(stages.count, ManagedHTTPFailureStage.allCases.count)

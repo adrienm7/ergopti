@@ -6,7 +6,7 @@
 ; Owns live mode, turned on and off by the llm_live_prompt_toggle action and
 ; the AI menu: while it is on, the automatic typing trigger asks for
 ; predictions with the prompt and count live mode was started with, after the
-; debounce and with the minimum word count of _shared/ai/data/live.json.
+; debounce and with the minimum word count of common/ai/data/live.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One pipeline: live mode only redirects the automatic trigger through the

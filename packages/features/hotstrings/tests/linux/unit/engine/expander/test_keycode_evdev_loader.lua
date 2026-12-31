@@ -2,7 +2,7 @@
 
 local helpers = require("tests.helpers")
 
-helpers.describe("_shared/platform/input/keycodes/evdev.lua", function()
+helpers.describe("common/platform/input/keycodes/evdev.lua", function()
 	helpers.it("module loads without error", function()
 		local ok, mod = pcall(require, "platform.input.keycodes.evdev")
 		helpers.assert_true(ok, "require('platform.input.keycodes.evdev') should succeed")
@@ -18,7 +18,7 @@ helpers.describe("_shared/platform/input/keycodes/evdev.lua", function()
 		helpers.assert_true(type(err) == "string", "should return error message")
 	end)
 
-	helpers.it("load succeeds with _shared/core/text/engine/json.lua decoder", function()
+	helpers.it("load succeeds with common/core/text/engine/json.lua decoder", function()
 		-- Use the project's own pure-Lua JSON decoder
 		local json = require("core.text.engine.json")
 		local ok, data = pcall(evdev.load, json.decode)

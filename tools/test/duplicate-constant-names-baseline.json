@@ -34,12 +34,12 @@
 		"divergent": false
 	},
 	"LONG_SESSION_THRESHOLD_MS": {
-		"files": ["_shared/ui/metrics_apps/state.js", "_shared/ui/metrics_typing/data.js"],
+		"files": ["common/ui/metrics_apps/state.js", "common/ui/metrics_typing/data.js"],
 		"divergent": false
 	},
 	"MAX_BYTES": {
 		"files": [
-			"_shared/core/network/engine/pac_check.lua",
+			"common/core/network/engine/pac_check.lua",
 			"windows/settings/engine/publication/registry_cache.ahk"
 		],
 		"divergent": true
@@ -108,8 +108,8 @@
 	},
 	"UI_PAUSE_BUCKETS_MS": {
 		"files": [
-			"_shared/metrics/engine/aggregator/helpers.lua",
-			"_shared/ui/metrics_typing/state.js",
+			"common/metrics/engine/aggregator/helpers.lua",
+			"common/ui/metrics_typing/state.js",
 			"windows/metrics/engine/walker/walker_core.ahk"
 		],
 		"divergent": false

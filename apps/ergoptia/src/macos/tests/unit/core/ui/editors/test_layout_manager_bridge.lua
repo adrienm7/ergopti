@@ -7,7 +7,7 @@
 --- checked against the catalogue or the installed layouts, and every refresh
 --- or operation pushes the page the same state on every driver
 --- (layout-manager-bridge). These tests drive the shared controller
---- (_shared/layouts/engine/manager_bridge.lua) with a fake registry client and
+--- (common/layouts/engine/manager_bridge.lua) with a fake registry client and
 --- record what it pushes, opens and closes.
 --- ==============================================================================
 

@@ -32,4 +32,4 @@ LoggerWarn(Args*) => ""
 #Include %A_ScriptDir%\cloner_core.ahk
 #Include %A_ScriptDir%\bundled_apps.ahk
 
-BundledApp_Main(A_ScriptDir . "\..\..\_shared")
+BundledApp_Main(A_ScriptDir . "\..\..\common")

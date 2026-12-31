@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Programmable Hotstrings (macOS)
 --- DESCRIPTION:
---- Binds the shared programmable-hotstring lifecycle (_shared/
+--- Binds the shared programmable-hotstring lifecycle (common/
 --- hotstrings/engine/dynamic/user_code_driver.lua) to this driver: user callbacks are
 --- deferred outside the event tap through its consumed-input owner. Every
 --- driver output requires the original source, cursor and lifecycle receipt.

@@ -4,7 +4,7 @@
 --- MODULE: VirtualHIDDevice Driver Update Offer
 --- DESCRIPTION:
 --- Asks the user to replace an incompatible Karabiner virtual keyboard driver
---- with the version Ergopti's own runtime needs (ADR 011, "driver-only update
+--- with the version the app's own runtime needs (ADR 011, "driver-only update
 --- offer"), then says what happened and reloads after a success.
 ---
 --- FEATURES & RATIONALE:

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: LLM Reply Parser Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/parser_test_vectors.json through the reply
+--- Replays common/tests/corpus/llm/parser_test_vectors.json through the reply
 --- extraction the Linux driver actually runs, api_remote.extract_text().
 ---
 --- COVERAGE:
@@ -24,7 +24,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/llm/parser_test_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/llm/parser_test_vectors.json"
 local FORMATS = { "openai", "anthropic", "gemini" }
 
 --- Reads and decodes the shared corpus.

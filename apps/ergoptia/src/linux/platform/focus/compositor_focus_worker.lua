@@ -10,7 +10,7 @@ end
 --- ==============================================================================
 --- MODULE: Compositor Focus Worker (Linux)
 --- DESCRIPTION:
---- Owns the fr.ergopti.Focus session-bus name that the Ergopti GNOME Shell
+--- Owns the fr.ergopti.Focus session-bus name that the app's GNOME Shell
 --- extension and KWin script call back on every focus change, and turns each
 --- admitted call into one JSON line on stdout for adapters/compositor_focus.
 ---

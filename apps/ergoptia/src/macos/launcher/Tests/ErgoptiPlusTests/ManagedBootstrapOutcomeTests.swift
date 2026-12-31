@@ -106,7 +106,7 @@ final class ManagedBootstrapOutcomeTests: XCTestCase {
 		defer { try? handle.close() }
 		var shared = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { shared.deleteLastPathComponent() }
-		let policy = try Data(contentsOf: shared.appendingPathComponent("_shared/core/network/data/proxy_policy.json"))
+		let policy = try Data(contentsOf: shared.appendingPathComponent("common/core/network/data/proxy_policy.json"))
 		let status = ManagedBootstrapDownload.run(
 			arguments: ["launcher", ManagedBootstrapDownload.flag, milliseconds] + extra,
 			input: input, output: handle, policyBytes: { policy }, download: { _, _, _ in download })

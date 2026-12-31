@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Identifiers and Hosts Codegen
  * DESCRIPTION:
- * Emits _shared/core/text/engine/identifiers.lua, the shell, Python, Swift, AutoHotkey and
- * browser counterparts from _shared/core/text/data/identifiers.json: the
+ * Emits common/core/text/engine/identifiers.lua, the shell, Python, Swift, AutoHotkey and
+ * browser counterparts from common/core/text/data/identifiers.json: the
  * ErgoptiPlus file and bundle names, the bundle ids, the service labels and the
  * external hosts (GitHub, Ollama, Hugging Face) that the macOS and Linux Lua
  * drivers used to spell in dozens of files, and the field report names the
@@ -32,11 +32,11 @@ const products = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE = appPath('_shared/core/text/data/identifiers.json');
-const OUTPUT = appPath('_shared/core/text/engine/identifiers.lua');
-const OUTPUT_JS = appPath('_shared/ui/_generated/identifiers.js');
-const OUTPUT_SH = appPath('_shared/core/text/data/identifiers.sh');
-const OUTPUT_PY = appPath('_shared/core/text/data/identifiers.py');
+const SOURCE = appPath('common/core/text/data/identifiers.json');
+const OUTPUT = appPath('common/core/text/engine/identifiers.lua');
+const OUTPUT_JS = appPath('common/ui/_generated/identifiers.js');
+const OUTPUT_SH = appPath('common/core/text/data/identifiers.sh');
+const OUTPUT_PY = appPath('common/core/text/data/identifiers.py');
 const OUTPUT_AHK = appPath('windows/_generated/identifiers.ahk');
 const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/Identifiers.generated.swift');
 
@@ -56,6 +56,7 @@ const GROUPS = [
 	'linux_stage',
 	'linux_archive',
 	'hotstring_template',
+	'emoji_picker',
 	'hotstring_import',
 	'linux_launchers',
 	'linux_desktop',
@@ -68,7 +69,7 @@ const GROUPS = [
 // AutoHotkey projections: the bytecode package is the LuaJIT daemon's alone, and
 // so is the name its atomic-write stages carry (linux/core/lifecycle/engine/stage_owner.lua). The
 // catalogue shown for a system language without one also reaches AutoHotkey.
-// The Linux desktop names (the Ergopti GNOME Shell extension's D-Bus switch, the
+// The Linux desktop names (the app's GNOME Shell extension's D-Bus switch, the
 // Compose state file the user installer writes, the Wayland protocols of the
 // COSMIC focus worker, the environment variables of the dialog host's test
 // guard) are the Linux daemon's: its Python installer and the extension pin the
@@ -80,12 +81,14 @@ const GROUPS = [
 // install are the daemon's restart targets; tests/unit/updater/engine/install/
 // test_install_origin.lua holds the packagers to the same paths. The hotstring
 // template names (its counters file and its clipboard borrower family) are
-// read by the three template executors (AutoHotkey reads them too, below).
+// read by the three template executors (AutoHotkey reads them too, below), and
+// the emoji picker's state file by its three hosts.
 const LUA_ONLY_GROUPS = new Set([
 	'bytecode_package',
 	'linux_stage',
 	'linux_archive',
 	'hotstring_template',
+	'emoji_picker',
 	'hotstring_import',
 	'linux_launchers',
 	'linux_desktop',
@@ -114,11 +117,13 @@ const SWIFT_GROUPS = GROUPS.filter(
 );
 // The system-language fallback reaches AutoHotkey too: Windows falls back to the
 // same catalogue as the Lua drivers (core/i18n/engine/i18n.ahk _I18nDetectSystemLocale, I18W-001),
-// the Windows template executor reads the counters file name, and the import from
+// the Windows template executor reads the counters file name, the emoji picker
+// its state file name, and the import from
 // other applications its pending request and its catalogue.
 const AHK_GROUPS = [
 	...PROJECTED_GROUPS,
 	'hotstring_template',
+	'emoji_picker',
 	'hotstring_import',
 	'locales',
 	...WINDOWS_ONLY_GROUPS
@@ -204,8 +209,8 @@ function emitGroup(group) {
 	return `\t${group} = {\n${rows.join('\n')}\n\t},`;
 }
 
-const lua = `--- _shared/core/text/engine/identifiers.lua
---- AUTO-GENERATED from _shared/core/text/data/identifiers.json.
+const lua = `--- common/core/text/engine/identifiers.lua
+--- AUTO-GENERATED from common/core/text/data/identifiers.json.
 --- DO NOT EDIT BY HAND — run \`npm run codegen:identifiers\` to refresh.
 
 --- ==============================================================================
@@ -225,7 +230,7 @@ ${productRows((name, value) => `\t\t${name} = "${value}",`).join('\n')}
 `;
 
 const BANNER = (comment) =>
-	`${comment} AUTO-GENERATED from _shared/core/text/data/identifiers.json.\n` +
+	`${comment} AUTO-GENERATED from common/core/text/data/identifiers.json.\n` +
 	`${comment} DO NOT EDIT BY HAND — run \`npm run codegen:identifiers\` to refresh.`;
 
 /** The upper-case shell prefix of a group. */
@@ -240,7 +245,7 @@ const SHELL_PREFIX = {
 };
 
 const shell = `#!/bin/sh
-# _shared/core/text/data/identifiers.sh
+# common/core/text/data/identifiers.sh
 ${BANNER('#')}
 
 # Application names, bundle ids, service labels, external hosts and the field
@@ -260,7 +265,7 @@ ergopti_product_fill() {
 }
 `;
 
-const python = `# _shared/core/text/data/identifiers.py
+const python = `# common/core/text/data/identifiers.py
 ${BANNER('#')}
 """Application names, bundle ids, service labels and external hosts.
 
@@ -339,6 +344,7 @@ ${productRows((name, value) => `\t\t\t"${name}": "${value}",`).join('\n')}
 const AHK_CLASS = {
 	...SWIFT_ENUM,
 	hotstring_template: 'HotstringTemplate',
+	emoji_picker: 'EmojiPicker',
 	hotstring_import: 'HotstringImport',
 	locales: 'Locales',
 	windows_vendor: 'WindowsVendor'

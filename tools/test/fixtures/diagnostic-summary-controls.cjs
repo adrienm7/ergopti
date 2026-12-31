@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 exports.run = function run(root) {
-	const shared = path.join(root, 'apps/ergoptia/src/_shared');
+	const shared = path.join(root, 'apps/ergoptia/src/common');
 	const schema = JSON.parse(
 		fs.readFileSync(path.join(shared, 'diagnostics/data/schema.json'), 'utf8')
 	);

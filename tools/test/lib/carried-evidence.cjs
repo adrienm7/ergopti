@@ -107,7 +107,7 @@ function createCarrier({ earlier, files, changedSince, reached }) {
 /**
  * What createCarrier asks, answered by the planner's own selection.
  * @param {object} planner checks (the JS inventory), sourcesOf, ownerOf (the gate that
- *   covers another), and verify-change's changedFiles, diffTextReader, selectGates and
+ *   covers another), and verify-change's changedFiles, diffTextReader, selectPushGates and
  *   changeCheckIds.
  * @returns {{changedSince: Function, reached: Function}}
  */
@@ -129,7 +129,7 @@ function selectionSince({ checks, sourcesOf, ownerOf, ...planner }) {
 			const changedText = planner.diffTextReader(`${commit}..HEAD`);
 			return reachOf(
 				changed,
-				planner.selectGates(changed, { changedText }),
+				planner.selectPushGates(changed, { changedText }),
 				planner.changeCheckIds(changed, changedText),
 				{ isAlwaysRun, ownerOf }
 			);

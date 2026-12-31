@@ -3,7 +3,7 @@
 """Prove the owned Ollama start and its PAC-unreachable pull in a container.
 
 TODO « To confirm on Linux »: with `ollama serve` on 11434, enabling the AI
-starts Ergopti's Ollama on 11435; with the PAC unreachable, an Ollama pull
+starts the app's Ollama on 11435; with the PAC unreachable, an Ollama pull
 logs the WARNING and then succeeds direct. TODO « Linux PAC lists through
 GIO »: a PAC whose first relay is dead walks on to DIRECT or to a live relay.
 
@@ -52,7 +52,7 @@ APP_FOLDER = json.loads(
 
 HERE = Path(__file__).resolve().parent
 DRIVER = HERE.parent.parent
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 CONTROL = "linux/tests/hardware/run_owned_ollama_container.lua"
 STAND_IN = HERE / "core/fake_ollama_server.py"
 DEFAULTS = json.loads((SHARED / "ai/data/defaults.json").read_text())

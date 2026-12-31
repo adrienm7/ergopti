@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Webview i18n Browser-Fallback Path Guard
  * DESCRIPTION:
- * Verifies that the bridge-less locale fallback in _shared/ui/i18n.js resolves
+ * Verifies that the bridge-less locale fallback in common/ui/i18n.js resolves
  * to a directory that actually exists. The two fallback branches (script-src
  * relative and location.href relative) are replayed here against the real
  * repository layout, so the resolved URL is proven to hit
- * _shared/core/i18n/data/locales/<code>.json.
+ * common/core/i18n/data/locales/<code>.json.
  *
  * ROOT CAUSE ENCODED:
  * The original fallback pointed at "../../../locales/" — a static/locales/
@@ -56,7 +56,7 @@ if (!fs.existsSync(I18N_ABS)) {
 			`${I18N_REL}: script-src fallback replace() not found — did the resolver change shape?`
 		);
 	} else {
-		const scriptUrl = `https://example.org/${APP}/_shared/ui/i18n.js`;
+		const scriptUrl = `https://example.org/${APP}/common/ui/i18n.js`;
 		const resolved = new URL(scriptUrl.replace(/[^/]+$/, srcBranch[1]) + 'fr.json');
 		const repoPath = p.join(SERVE_ROOT, ...resolved.pathname.split('/').filter(Boolean));
 		if (!fs.existsSync(repoPath)) {
@@ -73,7 +73,7 @@ if (!fs.existsSync(I18N_ABS)) {
 	if (!hrefBranch || !hrefSuffix) {
 		errors.push(`${I18N_REL}: location.href fallback not found — did the resolver change shape?`);
 	} else {
-		const href = `https://example.org/${APP}/_shared/ui/metrics_typing/index.html`;
+		const href = `https://example.org/${APP}/common/ui/metrics_typing/index.html`;
 		const parts = href.split('/');
 		const baseParts = parts.slice(0, parts.length - Number(hrefBranch[1]));
 		const resolved = new URL(baseParts.join('/') + hrefSuffix[1] + 'fr.json');
@@ -93,5 +93,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-	'\x1b[32m[OK] i18n browser fallback resolves to the real _shared/core/i18n/data/locales/ directory (both branches replayed).\x1b[0m'
+	'\x1b[32m[OK] i18n browser fallback resolves to the real common/core/i18n/data/locales/ directory (both branches replayed).\x1b[0m'
 );

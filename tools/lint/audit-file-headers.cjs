@@ -12,8 +12,8 @@
  * Canonical form (matches the in-driver tests' ``rel = abs - DRIVER_ROOT``):
  *   - under a driver folder → path relative to that folder
  *     (e.g. ``core/ui/engine/window_utils.ahk``, ``ui/menu/init.lua``).
- *   - under _shared/        → ``_shared/<rest>`` (it is shared by all drivers,
- *     so the header keeps the _shared/ identifier).
+ *   - under common/        → ``common/<rest>`` (it is shared by all drivers,
+ *     so the header keeps the common/ identifier).
  *
  * SAFETY:
  * 1. Only a first comment line that is a path to the file's own name is

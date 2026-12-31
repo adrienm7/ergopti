@@ -37,7 +37,7 @@ BOOT = load(
 )
 PROXY = load(
     "daemon_proxy",
-    SOURCE / "apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py",
+    SOURCE / "apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py",
 )
 ALIASES = load(
     "daemon_alias_owner", SOURCE / "apps/ergoptia/src/macos/ai/adapters/source_alias_owner.py"

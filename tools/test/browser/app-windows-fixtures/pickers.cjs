@@ -2,15 +2,25 @@
 
 /**
  * ==============================================================================
- * MODULE: App Windows Fixtures — Palette and Sequence Editor
+ * MODULE: App Windows Fixtures — Palette, Emoji Picker and Sequence Editor
  * DESCRIPTION:
- * The hotstring palette and the shortcut sequence editor (../app-windows-fixtures.cjs).
+ * The hotstring palette, the emoji picker and the shortcut sequence editor
+ * (../app-windows-fixtures.cjs).
  * ==============================================================================
  */
 
 'use strict';
 
-module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
+const fs = require('node:fs');
+const repoPaths = require('../../../lib/repo-paths.cjs');
+
+/** The emojis' names as a host reads them, in the language of the pages under test. */
+const EMOJI_NAMES = fs.readFileSync(
+	repoPaths.abs('ergoptia.shared', 'ui', 'emoji_picker', 'data', 'locales', 'en.txt'),
+	'utf8'
+);
+
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ EMOJI_NAMES }, [
 	{
 		id: 'hotstring_palette',
 		bridge: 'hotstring_palette_bridge',
@@ -72,6 +82,39 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 			{
 				name: 'new-from-concealed-clipboard',
 				enter: (page) => page.click('#btn-new')
+			}
+		]
+	},
+	{
+		id: 'emoji_picker',
+		bridge: 'emoji_picker_bridge',
+		host: function (message) {
+			if (message !== 'ready') return;
+			window.receiveEmojiPicker({
+				session: 'emoji-picker-1',
+				recents: ['👍🏽', '🎉'],
+				tone: 3,
+				most: 24,
+				names: EMOJI_NAMES
+			});
+		},
+		ready: '#emojis button',
+		states: [
+			{
+				name: 'searched',
+				enter: (page) => page.fill('#search', 'cat')
+			},
+			{
+				name: 'no-match',
+				enter: (page) => page.fill('#search', 'qxqx')
+			},
+			{
+				name: 'a-group',
+				enter: (page) => page.click('#group-2')
+			},
+			{
+				name: 'skin-tones-of-an-emoji',
+				enter: (page) => page.press('#emojis button', 'Shift+Enter')
 			}
 		]
 	},

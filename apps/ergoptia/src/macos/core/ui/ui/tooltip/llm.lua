@@ -1030,7 +1030,7 @@ local function assemble_blocks(state, reserved_count)
 
 	local styled_gap = hs.styledtext.new("\n", { font = { name = Config.fonts.main, size = Config.sizes.gap }, color = Config.colors.invis })
 
-	-- The shortcut column (_shared/core/ui/data/tooltip/constants.toml [llm_ui]): every
+	-- The shortcut column (common/core/ui/data/tooltip/constants.toml [llm_ui]): every
 	-- prediction row shows the chord that inserts it, muted, in a text element of
 	-- its own laid over the predictions block and right-aligned in the block's
 	-- whole frame, so the column ends on the panel's inner edge. A tab stop placed

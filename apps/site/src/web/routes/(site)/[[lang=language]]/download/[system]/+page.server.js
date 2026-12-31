@@ -1,6 +1,7 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/download/[system]/+page.server.js
 
 import { error } from '@sveltejs/kit';
+import { android as SHOWN } from '../../../../../content/data/catalog/shown_features.json';
 import {
 	BREW_COMMAND,
 	DOWNLOADS,
@@ -12,11 +13,20 @@ import {
 	linuxMethods,
 	stageWord
 } from '#lib/server/downloads.server.js';
-import { libraryHundreds } from '#lib/server/android.server.js';
+import { shownFeatures } from '#lib/server/features.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { LANGUAGES, TRANSLATIONS } from '#lib/i18n/languages.js';
 import { DOWNLOAD_PAGES } from '#lib/navigation.js';
+
+const PROMISE = 'download.systems.android.features.items.private';
+
+/** What the keyboard promises, told among its features. */
+const kept = (t) => ({
+	id: 'private',
+	name: t(`${PROMISE}.title`),
+	summary: t(`${PROMISE}.text`, { internet: t('phone.privacy.internet') })
+});
 
 /** What to type, by the problem it answers. The Mac app of the 1.2 releases still has its former name. */
 const COMMANDS = {
@@ -28,18 +38,6 @@ const COMMANDS = {
 	uninstall: UNINSTALL_COMMAND,
 	diagnose: `${INSTALL_COMMAND} -s -- --diagnose`
 };
-
-/** What the Android keyboard does, in the order of the page. */
-const ANDROID_FEATURES = [
-	'layouts',
-	'hotstrings',
-	'split',
-	'shapes',
-	'themes',
-	'copied',
-	'dictation',
-	'private'
-];
 
 /** One page per system and language. */
 export function entries() {
@@ -73,13 +71,7 @@ export function load({ params }) {
 		kicker: optional ? t('app.download.kicker') : null,
 		file: { id: system, href, files, optional, stage: status },
 		hasLayout: layout !== null,
-		features:
-			system === 'android'
-				? {
-						ids: ANDROID_FEATURES,
-						values: { count: libraryHundreds(), internet: t('phone.privacy.internet') }
-					}
-				: null,
+		features: system === 'android' ? [...shownFeatures(SHOWN, system, params.lang), kept(t)] : null,
 		commands: COMMANDS,
 		methods,
 		style: methods && distributionStyle(methods),

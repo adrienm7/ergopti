@@ -338,14 +338,14 @@ do
 	require("tests.lua.settings.toml_leaf_rows_vectors_contract")(helpers, corpus, 12)
 end
 
-local noop_vectors_file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/config_noop/vectors.json", "rb"))
+local noop_vectors_file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/config_noop/vectors.json", "rb"))
 local noop_vectors = assert(require("core.text.engine.json").decode(noop_vectors_file:read("*a")))
 noop_vectors_file:close()
 require("tests.lua.settings.toml_noop_contract")(helpers, noop_vectors)
 
 require("tests.lua.settings.toml_dotted_keys_contract")(helpers)
 
-local source_vectors_file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/config_source_preservation/vectors.json", "rb"))
+local source_vectors_file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/config_source_preservation/vectors.json", "rb"))
 local source_vectors = assert(require("core.text.engine.json").decode(source_vectors_file:read("*a")))
 source_vectors_file:close()
 require("tests.lua.settings.toml_source_preservation_contract")(helpers, source_vectors)

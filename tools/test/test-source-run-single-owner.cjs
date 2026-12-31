@@ -33,7 +33,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 
 const failures = [];
 let checks = 0;

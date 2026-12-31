@@ -97,6 +97,19 @@ helpers.describe("a conditional hotkey its owner switched off", function()
 		end)
 	end)
 
+	helpers.it("stays off when macOS refused it at the grant, though it had once made way", function()
+		with_conditional(function(registrar, native)
+			registrar.unbind(registrar.bind("Cmd+A", nothing))
+			assert_eq(native.hotkeys[1].enabled, true, "back after the first ordinary hotkey")
+			native.gate.close("test")
+			native.hooks.enable = nothing
+			native.gate.open("test")
+			native.hooks.enable = nil
+			registrar.unbind(registrar.bind("Cmd+A", nothing))
+			assert_eq({ native.hotkeys[1].enabled, registrar.has_live_binding({ "cmd" }, A) }, { false, false })
+		end)
+	end)
+
 	helpers.it("asks nobody whether it may run", function()
 		with_registrar(function(registrar, native)
 			local runs, questions = 0, 0

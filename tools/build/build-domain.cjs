@@ -146,7 +146,7 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'apps/ergoptia/src/_shared/_generated/config_template.toml',
+			'apps/ergoptia/src/common/_generated/config_template.toml',
 			'apps/ergoptia/src/windows/_generated/features_manifest.ahk',
 			'apps/ergoptia/src/windows/_generated/config_template.toml',
 			'apps/ergoptia/src/macos/_generated/features_manifest.lua',
@@ -173,7 +173,7 @@ const PIPELINE = [
 		},
 		generated: [
 			'apps/ergoptia/src/windows/_generated/terminators.ahk',
-			'apps/ergoptia/src/_shared/layouts/engine/layers/terminators_catalogue.lua'
+			'apps/ergoptia/src/common/layouts/engine/layers/terminators_catalogue.lua'
 		]
 	},
 	{
@@ -215,8 +215,8 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'apps/ergoptia/src/_shared/menu/data/menu_manifest.json',
-			'apps/ergoptia/src/_shared/menu/data/startup_tray_projection.ahk'
+			'apps/ergoptia/src/common/menu/data/menu_manifest.json',
+			'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk'
 		]
 	},
 

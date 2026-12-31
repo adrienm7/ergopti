@@ -373,10 +373,10 @@ helpers.describe("tray_menu: the icon is named for screen readers (a11y-tray-des
 end)
 
 
-helpers.describe("tray_menu: the icon is the Ergopti logo", function()
+helpers.describe("tray_menu: the icon is the app's logo", function()
 
 	helpers.it("shows the bundled logo from the shared tree", function()
-		-- The candidates used to hang off "<driver root>/../_shared/tray/data", a
+		-- The candidates used to hang off "<driver root>/../common/tray/data", a
 		-- directory that did not exist: every Linux user got the themed
 		-- "input-keyboard" glyph instead of the logo macOS and Windows show.
 		local Paths = helpers.load_module("core.fs.engine.paths")
@@ -384,7 +384,7 @@ helpers.describe("tray_menu: the icon is the Ergopti logo", function()
 		local tray, log = with_indicator(true)
 		tray.setMenu({})
 		helpers.assert_eq(log.created.icon, expected,
-			"the tray must be created with the bundled Ergopti logo")
+			"the tray must be created with the bundled app logo")
 		local fh = io.open(log.created.icon, "rb")
 		helpers.assert_true(fh ~= nil, "the logo must exist on disk: " .. tostring(log.created.icon))
 		local magic = fh:read(8)
@@ -407,8 +407,8 @@ helpers.describe("tray_menu: the icon is the Ergopti logo", function()
 	end)
 
 	helpers.it("resolves from the shared root, whichever layout found it", function()
-		-- /usr/lib/ergopti nests _shared INSIDE the driver root; the old
-		-- "<driver>/../_shared" candidate addressed /usr/lib/_shared there.
+		-- /usr/lib/ergopti nests common INSIDE the driver root; the old
+		-- "<driver>/../common" candidate addressed /usr/lib/common there.
 		local Protocol = helpers.load_module("tray.protocol")
 		local Paths = helpers.load_module("core.fs.engine.paths")
 		local root = Paths.shared_root()

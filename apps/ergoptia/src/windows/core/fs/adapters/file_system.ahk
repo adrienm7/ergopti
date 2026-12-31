@@ -7,7 +7,7 @@
 ; MODULE: FileSystem Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the FileSystem port contract defined in
-; apps/ergoptia/src/_shared/core/ports/FileSystem.spec.js. Wraps AHK v2's
+; apps/ergoptia/src/common/core/ports/FileSystem.spec.js. Wraps AHK v2's
 ; FileRead, FileOpen, FileExist, and FileDelete built-ins behind the five
 ; canonical functions (FSRead, FSWrite, FSAppend, FSExists, FSDelete) so
 ; domain modules perform file I/O without coupling to AHK-specific APIs.
@@ -1083,14 +1083,15 @@ FSAtomicMoveCreate(Source, Destination) {
 		return 0
 }
 
-; Atomically replaces Destination with Source when both are on the same volume.
-; Kept in the adapter so domain modules never call FileMove directly.
-FSMove(Source, Destination, Overwrite := false) {
+; Moves a file to a free name; FSAtomicMoveReplace takes the name of another one.
+; FileMove would delete Destination first, and a reader that holds it open would then
+; lose both contents. Kept in the adapter so domain modules never call it directly.
+FSMove(Source, Destination) {
         if !FSPathIsAdmissible(Source) or !FSPathIsAdmissible(Destination)
                 return false
         FSAdmitWrite(Destination)
         try {
-                FileMove(Source, Destination, Overwrite)
+                FileMove(Source, Destination, false)
                 return true
         } catch {
                 return false
@@ -1299,8 +1300,8 @@ FSWriteFiletime(Path) {
 	} finally Reader.Close()
 }
 
-; Whether two texts hold the same characters. `==` stops at a NUL, which is what a
-; lost block of a file reads as.
+; Whether two texts hold the same characters. `=` and StrCompare stop at a NUL, which
+; is what a lost block of a file reads as.
 FSSameText(A, B) {
 	return _FSSameBuffers({Ptr: StrPtr(A), Size: StrLen(A) * 2}, {Ptr: StrPtr(B), Size: StrLen(B) * 2})
 }
@@ -1938,7 +1939,7 @@ FSUtf8Bytes(Content) {
 ; ==================================================
 ; ==================================================
 
-; The methods of _shared/core/fs/engine/ports.lua. AutoHotkey has no multiple
+; The methods of common/core/fs/engine/ports.lua. AutoHotkey has no multiple
 ; return, so a result is a Map: read_with_status gives content, status and
 ; detail, a publication gives committed and detail.
 global FS_STATUS_OK := "ok"

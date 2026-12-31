@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local CATEGORIES = { "productivity", "social-networking", "games", "entertainment", "utilities",
 	"education", "finance", "business", "graphics-design", "photography", "video", "music", "medical",
-	"health-fitness", "lifestyle", "news", "weather", "sports", "travel", "navigation", "reference",
+	"healthcare-fitness", "lifestyle", "news", "weather", "sports", "travel", "navigation", "reference",
 	"developer-tools" }
 
 local SLOTS = { "metrics.engine.reader.export", "core.logger.engine.logger", "core.i18n.engine.i18n",

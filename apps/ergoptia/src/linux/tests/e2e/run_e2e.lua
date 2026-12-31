@@ -35,9 +35,9 @@ local tests_dir = assert(self_path:match("^(.*)[/\\]e2e[/\\]run_e2e%.lua$"),
 local driver_root = assert(loadfile(tests_dir .. "/runner_root.lua"))()
 
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
-local shared_root  = drivers_root .. "/_shared"
+local shared_root  = drivers_root .. "/common"
 local shared_lua   = shared_root .. ""
-local corpus_path  = shared_root .. "/tests/corpus/hotstrings/vectors.json"
+local corpus_path  = shared_root .. "/tests/corpus/hotstrings/matcher.cases.json"
 
 package.path = table.concat({
 	driver_root .. "/?.lua",
@@ -316,7 +316,7 @@ end
 -- ============================================================================
 
 --- Runs a single corpus vector through the engine.
---- @param v table A vector from vectors.json.
+--- @param v table A vector from matcher.cases.json.
 local function run_corpus_vector(v)
 	local prefix = string.format("e2e[%s]", v.id)
 	-- The vector itself IS the flag set; forwarding a hand-picked subset is how
@@ -445,10 +445,10 @@ local function type_sequence(mappings, text)
 end
 
 local ok_sequences, sequences = pcall(function()
-	local handle = assert(io.open(shared_root .. "/tests/corpus/hotstrings/sequence_vectors.json", "r"))
+	local handle = assert(io.open(shared_root .. "/tests/corpus/hotstrings/sequence.cases.json", "r"))
 	local decoded = require("core.text.engine.json").decode(handle:read("*a"))
 	handle:close()
-	assert(type(decoded.vectors) == "table" and #decoded.vectors > 0, "sequence_vectors.json has no vectors")
+	assert(type(decoded.vectors) == "table" and #decoded.vectors > 0, "sequence.cases.json has no vectors")
 	return decoded.vectors
 end)
 if not ok_sequences then
@@ -475,7 +475,7 @@ end
 -- screen oracle; an empty modeled field never grants the engine that knowledge.
 local DAEMON_SCENARIOS = {
 	-- Item 50: fb gives facebook, facebook gives Facebook, as one edit; the
-	-- expectations are _shared/tests/corpus/hotstrings/cascade_vectors.json's
+	-- expectations are common/tests/corpus/hotstrings/cascade.cases.json's
 	-- fb_* vectors. cascade = "<arrows>[,consume]" sets the private config.
 	{ name = "item 50: fb + Space at three arrows cascades and keeps the Space", keys = " fb ", screen = " Facebook ",
 		cascade = "3" },
@@ -499,7 +499,7 @@ local DAEMON_SCENARIOS = {
 	{ name = "input queued during an expansion can complete the next trigger", keys = "pk★z", screen = "parce queMATCH", queue_output = true, llm = true, queue_ai = "pk★xz" },
 	-- "adn " → "ADN ", and the Backspace removes the REPLAYED space: undo must
 	-- count it, or the first character of the replacement stays ("Aadn"). What
-	-- comes back is what was typed (_shared/hotstrings/engine/backspace_restore.lua):
+	-- comes back is what was typed (common/hotstrings/engine/backspace_restore.lua):
 	-- the trigger and its terminator, and a trigger the magic key ended without
 	-- the star.
 	{ name = "Backspace after an end-char expansion restores the trigger and its terminator", keys = " adn {BS}",
@@ -612,7 +612,7 @@ local DYNAMIC_SCENARIOS = {
 
 -- Items 104, 105: each common autocorrection section fires alone. With only
 -- one section on, its trigger expands and the other sections' triggers
--- stay as typed (_shared/tests/corpus/hotstrings/common_autocorrection_entries.json).
+-- stay as typed (common/tests/corpus/hotstrings/common_autocorrection_entries.json).
 local AUTOCORRECT_SCENARIOS = {
 	{ name = "the consumer brands section alone expands a brand", autocorrect = "brands_consumer",
 		keys = " chatgpt api adaboost ", screen = " ChatGPT api adaboost " },

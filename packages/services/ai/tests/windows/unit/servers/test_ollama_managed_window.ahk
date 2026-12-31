@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -77,7 +79,10 @@ class _NBW_Native {
 	}
 }
 
-_NBW_With(Body, Model := "", Silent := false) {
+; The check a retry starts comes by a timer: none runs before the case has put the epoch back.
+_NBW_With(Body, Model := "", Silent := false) => TestTimersHeld(() => _NBW_WithRig(Body, Model, Silent))
+
+_NBW_WithRig(Body, Model, Silent) {
 	Rig := _NBF_Rig(Model, Silent)
 	Native := 0
 	try {
@@ -168,7 +173,7 @@ _NBW_Retry() {
 		AssertEqual(true, _LLM_Deps_Checking)
 	} finally Rig.Close()
 }
-Test("managed window: a retry needs the current flow, no owner and no pause", _NBW_Retry)
+Test("managed window: a retry needs the current flow, no owner and no pause", () => TestTimersHeld(_NBW_Retry))
 
 _NBW_InstallShown(Rig, Native) {
 	Flow := Rig.Flow

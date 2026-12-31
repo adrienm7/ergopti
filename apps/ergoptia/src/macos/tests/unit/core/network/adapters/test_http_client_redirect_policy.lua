@@ -163,7 +163,7 @@ helpers.describe("HttpClient redirect ownership", function()
 	end
 
 	helpers.it("pins redirect confidentiality in the shared port contract", function()
-		local file = assert(io.open("../_shared/core/ports/HttpClient.spec.js", "rb"))
+		local file = assert(io.open("../common/core/ports/HttpClient.spec.js", "rb"))
 		local contract = file:read("*a")
 		file:close()
 		helpers.assert_contains(contract, "Redirect confidentiality")

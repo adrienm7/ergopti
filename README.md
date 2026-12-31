@@ -57,7 +57,7 @@ the module manifests, lists every module and says where each task is done.
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | [`apps/`](apps)                              | The applications: the [website](apps/site/README.md) and the [promotional video](apps/video/README.md)          |
 | [`packages/`](packages)                      | Reusable packages in four groups (`layout`, `analysis`, `features`, `services`), published as `@ergopti/<name>` |
-| [`apps/ergoptia/`](apps/ergoptia)            | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`_shared`)                         |
+| [`apps/ergoptia/`](apps/ergoptia)            | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`common`)                          |
 | [`tools/`](tools), [`docs/`](docs/README.md) | Builds, generators, gates and tests; the engineering documentation                                              |
 
 ## Contributing
@@ -106,8 +106,11 @@ nothing about you or what you type to anyone. Its network requests are:
 - **Bug reports**: only when you choose to report one, it opens a prefilled
   GitHub issue in your browser, which you review before posting.
 
-The typing metrics are off by default. Once enabled, their data stays on your
-computer and nothing is uploaded. Content exclusions and optional payload
+The typing metrics are off by default on a computer and on by default in the
+phone keyboards, whose settings turn them off. Their data stays on your computer
+or your phone and nothing is uploaded. The phone keyboards keep numbers per day
+only, never the text nor the application, and count nothing in a password or
+private field; iOS tells a keyboard of password fields only. On a computer, content exclusions and optional payload
 encryption have platform-specific boundaries; they do not guarantee that every
 retained artifact or activity field is excluded or encrypted. See the
 [metrics privacy notes](apps/ergoptia/docs/security/keystats_privacy.md),

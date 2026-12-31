@@ -18,7 +18,8 @@
 ; Two comments actively told the next maintainer this was already handled
 ; ("WrapTextIfSelected stays OUT of Critical — it Sleeps"). The Sleep is long
 ; gone; the blocking is not. A stale comment asserting a safety property is
-; worse than no comment, because it stops the reader checking.
+; worse than no comment, because it stops the reader checking. That the wrap does
+; let the keyboard go meanwhile is run by the tests of the wrap itself.
 ;
 ; HotIf sets a PROCESS-WIDE criterion. A throw between setting and resetting it
 ; leaks that criterion into every later Hotkey() call in the driver.
@@ -32,34 +33,11 @@
 
 
 
-; ================================================
-; ================================================
-; ======= 1/ The wrap path yields the hook =======
-; ================================================
-; ================================================
-
-_KHG_WrapReleasesCriticalAroundTheClipboard() {
-	Body := _DriverFuncBody("WrapTextIfSelected")
-	Assert(Body != "", "WrapTextIfSelected() must exist")
-
-	CritPos := InStr(Body, 'Critical("Off")')
-	Assert(CritPos > 0,
-		"WrapTextIfSelected must RELEASE Critical around its clipboard round-trip — its callers wrap it in Critical(On), and CB_SaveAll() is an unbounded ClipboardAll() snapshot that blocks the keystroke thread past LowLevelHooksTimeout, at which point Windows drops the keys typed meanwhile")
-
-	SendPos := InStr(Body, "SendInstant(")
-	Assert(SendPos > CritPos,
-		"the release must come BEFORE the clipboard work it exists to yield across")
-	Assert(InStr(Body, "finally") > 0,
-		"the caller's Critical state must be restored on EVERY exit path, including the throwing one")
-}
-
-; The Features read on this path is one of three siblings; the other two guard.
-_KHG_WrapFeatureReadIsGuarded() {
-	Body := _DriverFuncBody("WrapTextIfSelected")
-	Assert(Body != "", "WrapTextIfSelected() must exist")
-	Assert(InStr(Body, 'Features["shortcuts"].Has("wrap_text_if_selected")') > 0,
-		"the wrap feature flag must be read through .Has() like its two siblings — ManifestBuildFeaturesMap returns an empty Map when the manifest fails to load, and a raw Map read throws on the keystroke thread")
-}
+; ===================================================
+; ===================================================
+; ======= 1/ No comment claims a false safety =======
+; ===================================================
+; ===================================================
 
 ; The stale comments claimed the hazard was already avoided.
 _KHG_StaleCriticalCommentsAreCorrected() {
@@ -102,10 +80,6 @@ _KHG_HotIfResetsAreExceptionSafe() {
 }
 
 
-Test("meta keymap: the wrap path releases Critical across its clipboard work",
-	_KHG_WrapReleasesCriticalAroundTheClipboard)
-Test("meta keymap: the wrap feature flag is read defensively",
-	_KHG_WrapFeatureReadIsGuarded)
 Test("meta keymap: the stale out-of-Critical comments stay corrected",
 	_KHG_StaleCriticalCommentsAreCorrected)
 Test("meta keymap: HotIf criteria are reset in a finally",

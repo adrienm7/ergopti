@@ -15,7 +15,9 @@
 #
 # Git passes one line per pushed ref: <local ref> <local sha> <remote ref> <remote sha>.
 # The range is what the remote does not have yet; a new remote branch is
-# measured from origin/dev, the base of all work.
+# measured from origin/dev, the base of all work. A working branch is measured
+# from the pushed commit it differs from the least (push-base.cjs of the test
+# tools): that tree passed this hook already. dev and main never are.
 #
 # Maintainer-only escape, never used by an agent: VERIFY_CHANGE_MAINTAINER_SKIP=1.
 if [ "${VERIFY_CHANGE_MAINTAINER_SKIP:-}" = "1" ]; then
@@ -50,13 +52,24 @@ while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
 			exit 1
 		}
 	fi
+	# What a remote that moves meanwhile is compared with: all this branch adds.
+	OWN_BASE="$BASE"
+	case "$REMOTE_REF" in
+	refs/heads/dev | refs/heads/main) ;;
+	refs/heads/*)
+		BASE=$(npm run --silent verdict -- base "$REMOTE_NAME" "$LOCAL_SHA" "$BASE" </dev/null) || {
+			echo "pre-push: cannot find what $LOCAL_REF is compared with — push aborted." >&2
+			exit 1
+		}
+		;;
+	esac
 	[ "$BASE" = "$LOCAL_SHA" ] && continue
 	PUSHED=$((PUSHED + 1))
 	LAST_LOCAL_REF="$LOCAL_REF"
 	LAST_LOCAL_SHA="$LOCAL_SHA"
 	LAST_REMOTE_REF="$REMOTE_REF"
 	LAST_REMOTE_SHA="$REMOTE_SHA"
-	LAST_BASE="$BASE"
+	LAST_BASE="$OWN_BASE"
 	DECISION=$(npm run --silent verdict -- plan "$BASE" "$LOCAL_SHA" </dev/null) || {
 		echo "pre-push: the verdict planner failed for $LOCAL_REF — push aborted." >&2
 		exit 1

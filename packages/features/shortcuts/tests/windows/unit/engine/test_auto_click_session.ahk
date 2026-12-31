@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Auto-Click Session (Windows port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keep_awake/auto_click_session_vectors.json,
+; Replays common/tests/corpus/keep_awake/auto_click_session_vectors.json,
 ; which the macOS and Linux suites replay through
-; _shared/shortcuts/engine/keep_awake/auto_click_session.lua, through
+; common/shortcuts/engine/keep_awake/auto_click_session.lua, through
 ; shortcuts/engine/auto_click_session.ahk.
 ;
 ; ROOT CAUSE ENCODED:

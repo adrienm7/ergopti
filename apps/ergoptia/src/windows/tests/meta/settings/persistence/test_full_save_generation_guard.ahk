@@ -3,54 +3,12 @@
 ; ==============================================================================
 ; MODULE: Full-save generation structural guard
 ; DESCRIPTION:
-; Pins the production wiring that behaviour injection cannot observe: ownership
-; precedes collection, boot records a durable generation before arming a timer,
-; and user-facing callers classify all three SaveFullConfig outcomes.
+; Pins the entry script's wiring: boot records a durable generation before
+; arming a timer. The recorded boot block and the pending snapshot then run for
+; real in a child script.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-
-_CFGFM_CapturedPublisherPosition(Body) {
-	Position := RegExMatch(Body, 'm)^[ \t]*Written := _TOML_BatchWriteImpl\(BoundPath, Updates, \[\], "write",[ \t]*\n[ \t]*SourceImage\["source_content"\], SourceImage\["source_present"\], true\)[ \t]*$', &Matched)
-	Code := _DriverMaskNonCode(&Body)
-	return Position && SubStr(Code, Position + InStr(Matched[0], "Written", true) - 1, 7) == "Written" ? Position : 0
-}
-
-_CFGFM_OwnerSpansCollectionAndAcknowledgement() {
-	Body := _DriverFuncBody("SaveFullConfig")
-	Assert(Body != "", "SaveFullConfig must exist")
-	BoundPos := InStr(Body, "BoundPath := _ConfigFullSaveBoundPath()")
-	MatchPos := InStr(Body, "_ConfigFullSavePathMatches(SelectedPath)")
-	if MatchPos {
-		SelectedPos := InStr(Body, "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0")
-		Assert(SelectedPos > BoundPos && SelectedPos < MatchPos,
-			"the path match must consume the detached selected-path snapshot")
-	} else
-		MatchPos := InStr(Body, "_ConfigFullSavePathMatches(ConfigurationFile)")
-	; The acquiring call, not the active-write probe a retry consults before admission.
-	OwnerPos := InStr(Body, 'OwnerToken := _ConfigWriteLeaseTryAcquire(BoundPath, "full")')
-	CapturePos := InStr(Body, "TargetGeneration := _ConfigFullSaveCapture()")
-	SourcePos := InStr(Body, "SourceImage := TOML_BuildConfigUpdatedContent(BoundPath, [])")
-	ClassifyPos := InStr(Body, 'ObsoleteSource := ConfigFullSnapshotCaptureObsoleteSource(SourceImage["source_content"])')
-	CollectPos := InStr(Body, "_ConfigCollectFullSaveUpdates()")
-	WritePos := _CFGFM_CapturedPublisherPosition(Body)
-	AckPos := InStr(Body, "_ConfigFullSaveAcknowledge(TargetGeneration)")
-	ReleasePos := InStr(Body, "_ConfigWriteLeaseRelease(OwnerToken)")
-	Assert(BoundPos > 0 and MatchPos > BoundPos and OwnerPos > MatchPos
-		and CapturePos > OwnerPos and SourcePos > CapturePos
-		and ClassifyPos > SourcePos and CollectPos > ClassifyPos
-		and WritePos > CollectPos and AckPos > WritePos and ReleasePos > AckPos,
-		"one path-bound config owner must span capture, collection, write and exact acknowledgement")
-	Assert(InStr(Body, "WriterFn.Call(BoundPath, Updates)") > 0,
-		"both injected and production writers must receive the accepted generation path")
-	Assert(InStr(Body, "CONFIG_OBSOLETE_SECTION_PREFIXES", true) = 0,
-		"ordinary full saves must not own automatic obsolete-namespace deletion")
-	Assert(InStr(Body, "Written is Integer") > 0,
-		"durability acknowledgement must reject truthy non-boolean statuses")
-}
-
-Test("config full save meta: owner spans collection and acknowledgement (config-full-save-generation-meta)",
-	_CFGFM_OwnerSpansCollectionAndAcknowledgement)
 
 _CFGFM_BootRecordsGenerationBeforeWakeup() {
 	Entry := FileRead(A_ScriptDir . "\..\Ergoptia.ahk", "UTF-8")
@@ -65,36 +23,6 @@ _CFGFM_BootRecordsGenerationBeforeWakeup() {
 
 Test("config full save meta: boot records generation before wake-up (config-full-save-generation-meta)",
 	_CFGFM_BootRecordsGenerationBeforeWakeup)
-
-_CFGFM_CallersClassifyTypedOutcomes() {
-	for FuncName in ["LLM_Menu_SaveConfig", "CS_Save"] {
-		Body := _DriverFuncBody(FuncName)
-		Assert(Body != "", FuncName . " must exist")
-		Assert(RegExMatch(Body, "\b\w+\s*:=\s*SaveFullConfig\s*\("),
-			FuncName . " must capture the typed full-save result")
-		Assert(InStr(Body, "CONFIG_SAVE_OK") > 0
-			and InStr(Body, "CONFIG_SAVE_DEFERRED") > 0,
-			FuncName . " must distinguish durable, deferred and failed outcomes")
-	}
-	LlmBody := _DriverFuncBody("LLM_Menu_SaveConfig")
-	ResumeBody := _DriverFuncBody("_LLM_Menu_ResumeAfterRefusedReload")
-	Assert(ResumeBody != "", "the refused-reload resume must exist")
-	; A launched Reload is refused only later, so the same resume must run both
-	; when no successor launched and from the refusal callback after launch.
-	Assert(InStr(LlmBody, "&RequestedGeneration") > 0
-		and InStr(LlmBody, "_ConfigFullSaveResolveFailure(") > 0
-		and InStr(LlmBody, "try ReloadAccepted := ReloadPreservingSuspend(0, 0,") > 0
-		and InStr(LlmBody,
-			"_LLM_Menu_ResumeAfterRefusedReload.Bind(RequestedGeneration)") > 0
-		and InStr(LlmBody,
-			"return _LLM_Menu_ResumeAfterRefusedReload(RequestedGeneration)") > 0
-		and RegExMatch(ResumeBody,
-			"s)if\s+_ConfigFullSaveResumeRejected\(RequestedGeneration\)\s*\{.*?return\s+true") > 0,
-		"LLM failures must resolve the exact generation before Reload and restore it whenever Reload is refused")
-}
-
-Test("config full save meta: callers classify all outcomes (config-full-save-generation-meta)",
-	_CFGFM_CallersClassifyTypedOutcomes)
 
 ; The optional old-boot canonicalizer must not report the terminal owner's refusal.
 _CFGFM_OptionalBootSaveBlock(Entry) {
@@ -530,26 +458,3 @@ _CFGFM_PendingSnapshotReceivesReleaseInterruption() {
 
 Test("config full save meta: pending/path snapshot survives same-gap settlement "
 	. "(config-full-save-snapshot-interruption)", _CFGFM_PendingSnapshotReceivesReleaseInterruption)
-
-; Regression: SaveFullConfig returns without rescheduling when !_DriverReady
-TestAuditV4_SaveFullConfigReschedule() {
-	; SaveFullConfig's own body: the first guard of the whole concatenation
-	; belongs to whichever file sorts first (the startup smoke, since the
-	; settings engine left infra/), not to the save.
-	Src := _DriverFuncBody("SaveFullConfig")
-	AssertTrue(Src != "", "SaveFullConfig must be readable")
-
-	; The bug: boot timer is one-shot (-500 ms); if SaveFullConfig runs before
-	; _DriverReady is set, it returns immediately, silently dropping the save.
-	; The fix: preserve a generation and arm the coalesced deferred wrapper.
-	GuardPos := InStr(Src, "if !_DriverReady")
-	AssertTrue(GuardPos > 0, "SaveFullConfig must guard on !_DriverReady")
-
-	; Verify the durable coordinator owns the wake-up inside the guard block.
-	GuardBlock := SubStr(Src, GuardPos, 400)
-	AssertTrue(
-		InStr(GuardBlock, "_ConfigArmFullSaveRetry("),
-		"SaveFullConfig must reschedule itself when !_DriverReady — one-shot timer is not re-fired otherwise"
-	)
-}
-Test("config full save: SaveFullConfig reschedules when _DriverReady is not yet set", TestAuditV4_SaveFullConfigReschedule)

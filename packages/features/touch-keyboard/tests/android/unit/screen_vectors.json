@@ -1,0 +1,155 @@
+{
+	"_comment": "How high the keys of the two halves are on each screen, for every phone keyboard. width, height: the whole screen as it is held, in dp or in points. lying, unfolded: what the screen is. on: the switches turned on. chosen: the sizes the user chose. keys: the height in use. No model of phone is named: the size alone tells.",
+	"cases": [
+		{
+			"name": "a phone upright",
+			"width": 390,
+			"height": 844,
+			"lying": false,
+			"unfolded": false,
+			"on": ["openApart", "sizesApart"],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "a phone on its side",
+			"width": 844,
+			"height": 390,
+			"lying": true,
+			"unfolded": false,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "the same with sizes of its own",
+			"width": 844,
+			"height": 390,
+			"lying": true,
+			"unfolded": false,
+			"on": ["openApart", "sizesApart"],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50, "height_openOpen": 70 },
+			"keys": 50
+		},
+		{
+			"name": "the largest phone on its side",
+			"width": 956,
+			"height": 440,
+			"lying": true,
+			"unfolded": false,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "the outer screen of a foldable",
+			"width": 466,
+			"height": 678,
+			"lying": false,
+			"unfolded": false,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "the outer one on its side",
+			"width": 678,
+			"height": 466,
+			"lying": true,
+			"unfolded": false,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "the inner screen, nothing asked",
+			"width": 951,
+			"height": 669,
+			"lying": true,
+			"unfolded": true,
+			"on": [],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "the inner screen",
+			"width": 951,
+			"height": 669,
+			"lying": true,
+			"unfolded": true,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 70
+		},
+		{
+			"name": "the inner screen upright",
+			"width": 669,
+			"height": 951,
+			"lying": false,
+			"unfolded": true,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 70
+		},
+		{
+			"name": "its own size before that of the side",
+			"width": 951,
+			"height": 669,
+			"lying": true,
+			"unfolded": true,
+			"on": ["openApart", "sizesApart"],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50, "height_openOpen": 70 },
+			"keys": 70
+		},
+		{
+			"name": "none of its own, so that of the side",
+			"width": 951,
+			"height": 669,
+			"lying": true,
+			"unfolded": true,
+			"on": ["openApart", "sizesApart"],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50 },
+			"keys": 50
+		},
+		{
+			"name": "none of its own, upright, so the usual one",
+			"width": 669,
+			"height": 951,
+			"lying": false,
+			"unfolded": true,
+			"on": ["openApart", "sizesApart"],
+			"chosen": { "heightOpen": 60, "height_flatOpen": 50 },
+			"keys": 60
+		},
+		{
+			"name": "a tablet",
+			"width": 820,
+			"height": 1180,
+			"lying": false,
+			"unfolded": true,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 70
+		},
+		{
+			"name": "the least side just too narrow",
+			"width": 579,
+			"height": 900,
+			"lying": false,
+			"unfolded": false,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 60
+		},
+		{
+			"name": "the least side just wide enough",
+			"width": 580,
+			"height": 900,
+			"lying": false,
+			"unfolded": true,
+			"on": ["openApart"],
+			"chosen": { "heightOpen": 60, "height_openOpen": 70 },
+			"keys": 70
+		}
+	]
+}

@@ -3,14 +3,14 @@
 ; ==============================================================================
 ; MODULE: Screen Reading (AHK)
 ; DESCRIPTION:
-; AutoHotkey port of _shared/ai/engine/prediction/vision.lua: the pure logic behind the
+; AutoHotkey port of common/ai/engine/prediction/vision.lua: the pure logic behind the
 ; llm_screen_region, llm_screen_full and llm_screen_error actions. A vision
 ; model transcribes a screenshot, then the AI menu's text backend drafts the
 ; answers offered in the prediction tooltip.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The binding names the vision backend: "local" (the local Ollama server)
-;    or a provider of _shared/ai/data/api_providers.json, optionally
+;    or a provider of common/ai/data/api_providers.json, optionally
 ;    followed by |model. Without a model the default of vision.json applies;
 ;    a backend without one needs the model in the binding, never a guess.
 ; 2. Each API dialect carries an image differently; LLM_Vision_BuildRequest
@@ -24,7 +24,7 @@
 ; the control class is the C-locale one (0x00-0x1F, 0x7F), whitespace is the
 ; Lua %s class, and tags compare case-insensitively on ASCII letters only.
 ;
-; Pinned with the Lua module by _shared/tests/corpus/llm/vision_vectors.json.
+; Pinned with the Lua module by common/tests/corpus/llm/vision_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -154,7 +154,7 @@ LLM_Vision_AnswersKey(ActionId) {
 
 /**
  * The binding value of a picked backend and a typed model, as
- * _shared/ai/engine/prediction/vision.lua compose_parameter: an empty model keeps the backend's
+ * common/ai/engine/prediction/vision.lua compose_parameter: an empty model keeps the backend's
  * default, and a backend with no default yields "<backend>|", which validation
  * refuses so the user is told a model is required.
  * @param {String} Backend The picked backend id.

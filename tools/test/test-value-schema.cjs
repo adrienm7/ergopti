@@ -5,7 +5,7 @@
  * MODULE: User Value Schema Contract
  * DESCRIPTION:
  * Pins the one validation contract of every user-entered value: the shared
- * declarations of _shared/settings/data/value_schema/value_schema.json, the
+ * declarations of common/settings/data/value_schema/value_schema.json, the
  * canonical check value_check.js and the vectors its Lua and AHK ports replay.
  *
  * FEATURES & RATIONALE:
@@ -35,20 +35,20 @@ const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DIR = appPath('_shared', 'settings', 'data', 'value_schema');
+const DIR = appPath('common', 'settings', 'data', 'value_schema');
 const SCHEMA_PATH = path.join(DIR, 'value_schema.json');
 const VECTORS_PATH = path.join(DIR, 'value_check_vectors.json');
 const CHECK_PATH = path.join(DIR, 'value_check.js');
-const MANIFEST_PATH = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
-const TIMINGS_PATH = appPath('_shared', 'core', 'timing', 'data', 'constants.toml');
+const MANIFEST_PATH = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const TIMINGS_PATH = appPath('common', 'core', 'timing', 'data', 'constants.toml');
 const CONFIG_SCHEMA_PATH = appPath(
-	'_shared',
+	'common',
 	'settings',
 	'data',
 	'config_schema',
 	'config.schema.json'
 );
-const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES_DIR = appPath('common', 'core', 'i18n', 'data', 'locales');
 const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'settings/codegen-value-schema.cjs');
 const LOCALE_COUNT = 21;
 
@@ -87,11 +87,11 @@ const MESSAGE_KEYS = [
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
 	{
-		port: '_shared/settings/engine/value_check.lua',
+		port: 'common/settings/engine/value_check.lua',
 		test: 'macos/tests/unit/settings/test_value_check_vectors.lua'
 	},
 	{
-		port: '_shared/settings/engine/value_check.lua',
+		port: 'common/settings/engine/value_check.lua',
 		test: 'linux/tests/unit/settings/test_value_check_vectors.lua',
 		wiring: {
 			file: 'linux/tests/test_manifest.lua',
@@ -288,7 +288,7 @@ function checkDeclarations(V, en) {
 			}
 			if (entry.max_from && entry.max_from.file) {
 				// A maximum another shared file owns: read it there, never restate it.
-				const text = fs.readFileSync(appPath('_shared', entry.max_from.file), 'utf8');
+				const text = fs.readFileSync(appPath('common', entry.max_from.file), 'utf8');
 				const found = new RegExp(entry.max_from.pattern).exec(text);
 				check(
 					found && Number(found[1]) === entry.max,
@@ -336,7 +336,7 @@ function checkDeclarations(V, en) {
 function checkGestureChoices(V, schema) {
 	const entry = schema.settings['gestures.sensitivities.*'];
 	const sources = [
-		['_shared/gestures/engine/sensitivity.lua', /local OPTIONS = \{([^}]*)\}/],
+		['common/gestures/engine/sensitivity.lua', /local OPTIONS = \{([^}]*)\}/],
 		['windows/gestures/adapters/raw_touchpad.ahk', /GESTURE_SENSITIVITY_OPTIONS := \[([^\]]*)\]/]
 	];
 	for (const [file, pattern] of sources) {
@@ -463,7 +463,7 @@ function checkBrowserCopy() {
 	check(!refused.ok && refused.reason === 'above_maximum', 'the browser copy refuses priority 101');
 	const delay = V.entryFor(V.SCHEMA, V.KEY.HOTSTRINGS_CONFIG_ANY_DELAY);
 	check(V.parseEntry(delay, '375').value === 0.375, 'the browser copy reads a typed delay in ms');
-	const page = appPath('_shared', 'ui', 'hotstrings_config_window');
+	const page = appPath('common', 'ui', 'hotstrings_config_window');
 	const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 	check(
 		html.indexOf('../value_check.js') > 0 &&

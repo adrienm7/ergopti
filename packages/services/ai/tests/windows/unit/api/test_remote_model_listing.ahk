@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -242,12 +244,15 @@ _LRML_Asks(Posts, Lines) {
 	_LTE_Answer(Posts[1], "", 503)
 	_LRML_AssertState(Heard, 1, "failed", "unavailable", "a listing without an answer")
 
-	Unsaved := LLM_RemoteListModels_Async(Map("Token", "other-key"), OnDone)
-	AssertEqual("api_listing:", Unsaved["kind"], "an entry without an id, of the compatible provider")
-	AssertEqual("", Unsaved["identity"])
-	AssertEqual("", Unsaved["endpoint"])
-	AssertTrue(LLM_AuxIsCurrent(Unsaved), "is asked all the same")
-	AssertEqual(1, Heard.Length)
+	TestTimersHeld(AskUnsaved)
+	AskUnsaved() {
+		Unsaved := LLM_RemoteListModels_Async(Map("Token", "other-key"), OnDone)
+		AssertEqual("api_listing:", Unsaved["kind"], "an entry without an id, of the compatible provider")
+		AssertEqual("", Unsaved["identity"])
+		AssertEqual("", Unsaved["endpoint"])
+		AssertTrue(LLM_AuxIsCurrent(Unsaved), "is asked all the same")
+		AssertEqual(1, Heard.Length)
+	}
 }
 Test("remote listing: an entry's listing is asked for that entry alone", _LRML_Run.Bind(_LRML_Asks))
 

@@ -101,8 +101,8 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
 . "$REPO_ROOT/tools/dev/field-report/machine/macos-field-shell-checks.sh"
 # shellcheck source=field-report-git.sh
@@ -118,7 +118,7 @@ bash "$REPO_ROOT/tools/dev/run-app/macos-accept-xcode-license.sh" \
 set +e
 # The folders and file names come from their shared declarations, never from
 # a copy here (tools/dev/field-report/field-report-paths.py).
-field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
+field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/common")" \
 	|| { printf '[field-report] ERROR: cannot resolve the driver folders.\n' >&2; exit 1; }
 eval "${field_paths}"
 # The application folder name, the last name of the default logs folder; the
@@ -261,7 +261,7 @@ finalize() {
 	# Resolved again: the app's first boot can write LogsDirPath during the run,
 	# and the folders read at start then pointed at yesterday's logs (field
 	# report 2026-11-05). Which one is said without the path, which names the home.
-	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
+	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/common")" \
 		&& eval "${field_paths}"
 	if [ "${LOG_DIR}" = "${LOG_DEFAULT_DIR}" ]; then
 		printf '%-28s default folder\n' "log_folder" >> "${steps}"
@@ -363,7 +363,7 @@ on_interrupt() {
 }
 trap on_interrupt INT TERM HUP
 
-# Says at once, in the terminal, when one phase saw two Ergopti drivers: a
+# Says at once, in the terminal, when one phase saw two Ergoptia drivers: a
 # release beside a developer app spoils every key check of the run.
 # $1: the instance step's name.
 warn_multiple_drivers() {
@@ -372,7 +372,7 @@ warn_multiple_drivers() {
 	launchers="$(grep -cE "^fact	instance	.*	role=driver	" "${out}/$1.txt" 2>/dev/null)"
 	engines="$(grep -cE "^fact	instance	.*	role=engine	" "${out}/$1.txt" 2>/dev/null)"
 	[ "${launchers:-0}" -gt 1 ] || [ "${engines:-0}" -gt 1 ] || return 0
-	log "⚠️  Two Ergopti drivers are running at once (see $1.txt): quit the one you are not testing."
+	log "⚠️  Two Ergoptia drivers are running at once (see $1.txt): quit the one you are not testing."
 	grep -E "^fact	instance	.*	role=(driver|engine)	" "${out}/$1.txt" \
 		| LC_ALL=C sed -n 's/.*	name=\([^	]*\)	pid=\([0-9]*\).*	origin=\([a-z_]*\)	path=\([^	]*\).*/[field-report]    \1 pid \2 (\3): \4/p'
 }
@@ -389,7 +389,7 @@ step karabiner sh -c '"/Library/Application Support/org.pqrs/Karabiner-Elements/
 # reasons so a failed signature check names its cause.
 step karabiner_signature sh -c 'codesign --verify --deep --strict --verbose=4 /Applications/Karabiner-Elements.app; echo "codesign exit=$?"; spctl -a -vv /Applications/Karabiner-Elements.app; echo "spctl exit=$?"'
 step memory sh -c 'memory_pressure | tail -1; vm_stat | head -5'
-# The process names of _shared/ai/data/local_servers.json (discovery) too,
+# The process names of common/ai/data/local_servers.json (discovery) too,
 # so a report shows which local API server runs
 step processes sh -c 'pgrep -ilf "$1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|llama-server|local-ai|LM Studio|llmster|Jan" || true' \
 	sh "${ERGOPTI_APP_NAME}" "${ERGOPTI_APP_ENGINE_EXECUTABLE}"
@@ -419,7 +419,7 @@ step trackpad_gestures sh -c '
 step power sh -c 'uptime; pmset -g batt | head -2; pmset -g log | grep -E " (Sleep|Wake|DarkWake) " | grep "$(date +%Y-%m-%d)" | tail -40'
 # Whether a proxy or a PAC file is set, never its address.
 step proxy sh -c 'scutil --proxy | LC_ALL=C sed -nE "s/^ *([A-Za-z]+Enable) : ([0-9]+)$/\1: \2/p; s/^ *([A-Za-z]*(Proxy|URLString)) : .+$/\1: set/p"; for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy; do eval "x=\${$v:-}"; [ -n "$x" ] && echo "$v: set" || echo "$v: unset"; done'
-# Crash reports of the day of the processes Ergopti runs or drives: named, not copied.
+# Crash reports of the day of the processes Ergoptia runs or drives: named, not copied.
 step crash_reports sh -c 'names="$(find "${HOME}/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -maxdepth 2 -type f -mtime -1 2>/dev/null | sed "s#.*/##" | grep -iE "^($1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|python|uv)[-_. ]")"; [ -n "$names" ] && printf "%s\n" "$names" || echo "no crash report today"' \
 	sh "${ERGOPTI_APP_NAME}" "${ERGOPTI_APP_ENGINE_EXECUTABLE}"
 step launch_agents sh -c 'ls "${HOME}/Library/LaunchAgents" /Library/LaunchAgents /Library/LaunchDaemons 2>/dev/null | grep -iE "ergopti|pqrs|karabiner|ollama|hammerspoon" || echo "none"'
@@ -432,7 +432,7 @@ step user_folders sh -c '
 		find "$base" -maxdepth 1 -iname "ergopti*" 2>/dev/null | sed "s#${HOME}#~#"
 	done
 '
-# Ergopti's own Karabiner runtime (ADR 011) without the app: both launchd jobs,
+# Ergoptia's own Karabiner runtime (ADR 011) without the app: both launchd jobs,
 # the installed files, the DriverKit approval, the verified download and the
 # signing authority of the installed app (the install needs a certificate).
 step owned_runtime sh -c '
@@ -467,7 +467,7 @@ OWNED_RUNTIME_JOURNAL='j="/Library/Application Support/Ergoptia/.runtime-install
 FIELD_STEP_HINT="type your administrator password if sudo asks (the journal is root-only)"
 step owned_runtime_journal sh -c "${OWNED_RUNTIME_JOURNAL}"
 FIELD_STEP_HINT=""
-# Every Ergopti launcher, embedded Hammerspoon and owned runtime helper now,
+# Every Ergoptia launcher, embedded Hammerspoon and owned runtime helper now,
 # before the run, every FIELD_SAMPLER_SECONDS during it and after it: a second
 # driver (release and developer app) or a restart is on record (2026-11-15).
 bstep instances_start 30 field_mac_instances start
@@ -703,8 +703,8 @@ run_field_run() {
 		accepted_name="$(spec_value files.accepted)"
 		done_name="$(spec_value files.done)"
 		deadline_seconds="$(spec_value deadline_seconds.default)"
-		log "Three steps may need you: if System Settings opens Accessibility, switch on the entry Ergopti's dialog"
-		log "names (never add one with +); type your password if macOS asks for it (Ergopti installs its own"
+		log "Three steps may need you: if System Settings opens Accessibility, switch on the entry Ergoptia's dialog"
+		log "names (never add one with +); type your password if macOS asks for it (Ergoptia installs its own"
 		log "Karabiner runtime); and if System Settings opens Login Items & Extensions, switch on the Karabiner driver."
 		log "Nothing else needs a click; the run waits for all three."
 	elif [ ! -x "${app_binary}" ]; then
@@ -785,7 +785,7 @@ run_field_attempt() {
 		if [ $((now - ready_note)) -ge "${FIELD_HEARTBEAT_SECONDS}" ]; then
 			ready_note="${now}"
 			log "  ... waiting for the app's readiness ($((now - started_at)) s of at most ${FIELD_RUN_READY_SECONDS} s)."
-			log "  ... waiting for you: if System Settings shows Accessibility, switch on the entry Ergopti's dialog names."
+			log "  ... waiting for you: if System Settings shows Accessibility, switch on the entry Ergoptia's dialog names."
 		fi
 		sleep "${FIELD_RUN_POLL_SECONDS}"
 	done
@@ -810,7 +810,7 @@ requested = json.loads(sys.argv[2])
 steps = json.load(open(sys.argv[1]))["steps"]
 print(len(steps) if requested == ["all"] else len(requested))' "${REPO_ROOT}/${FIELD_RUN_SPEC}" "${steps_json}" 2>/dev/null || echo "?")"
 	log "Developer app ready (pid ${pid}); requesting the field run (${requested_total} steps) within ${deadline_seconds} s."
-	log "The run is working now: do not reload or quit Ergopti; each step prints its verdict here."
+	log "The run is working now: do not reload or quit Ergoptia; each step prints its verdict here."
 
 	rm -f "${run_folder}/${refused_name}"
 	printf '{"schema":1,"request_id":"%s","steps":%s,"deadline_seconds":%s}\n' \
@@ -956,7 +956,7 @@ bstep crash_summaries_day 60 python3 "${REPO_ROOT}/tools/dev/field-report/field-
 
 # The native PTY guardian runs its installer as /bin/bash /dev/fd/3 over an
 # unlinked copy. On the 2026-10-27 runs that bash was killed by SIGKILL about
-# 10 s after it started, before any output, and nothing in Ergopti sent it.
+# 10 s after it started, before any output, and nothing in Ergoptia sent it.
 # The same shape from this shell, beside a plain script path, shows whether
 # an endpoint-security agent kills fileless script execution on this Mac.
 step security_agents sh -c '

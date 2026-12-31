@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Key Combination Pair Row Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/tap_hold/key_combination_pair_rows.json through
+--- Replays common/tests/corpus/tap_hold/key_combination_pair_rows.json through
 --- the shared summary the Linux menu draws its pair rows with: tap, hold and
 --- chord in that order, the Windows layout (maintainer decision KCD-8).
 --- ==============================================================================

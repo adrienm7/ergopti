@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.updater.schedule_contract")(helpers, helpers.driver_root() .. "/../_shared/updater/data/", "Linux")
+require("tests.lua.updater.schedule_contract")(helpers, helpers.driver_root() .. "/../common/updater/data/", "Linux")

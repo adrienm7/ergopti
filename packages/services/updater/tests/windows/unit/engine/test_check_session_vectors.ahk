@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Update Check Session Vectors (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/updater/check_session_vectors.json on the Windows
+; Replays common/tests/corpus/updater/check_session_vectors.json on the Windows
 ; host of the update-check window and on its rate-limit sentence, as the Lua
-; session of macOS and Linux does (_shared/tests/lua/check_session_contract.lua).
+; session of macOS and Linux does (common/tests/lua/check_session_contract.lua).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -85,7 +85,7 @@ _TUSV_ActionCase(Corpus, Name, Phase, Expected, Request, Shown) {
 	}
 	Effects := Map("install", Port, "changelog", Port, "open_url", Port, "set_channel", Port,
 		"report", Port, "open_log", Port, "close", Port)
-	UpdateCheck_Perform(Name, Corpus["switch_channel"], Effects, false, , Corpus["link"])
+	UpdateCheck_Perform(Name, Corpus["switch_channel"], Effects, , Corpus["link"])
 	AssertEqual(Expected ? 1 : 0, Reached.Length ? 1 : 0, Name . " in " . Phase)
 }
 Test("update check session vectors: each action reaches its effect in its phases only (PAR-76)", _TUSV_Actions)

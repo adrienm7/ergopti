@@ -230,7 +230,7 @@ final class Palette {
 		p.accent = accent;
 		p.accentInk = readable(ink(accent), accent, SIGN);
 		p.deep = readable(accent, WHITE, DEEP);
-		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", VIVID) / 100f);
+		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", Shared.Defaults.VIVID) / 100f);
 		p.pale = mix(WHITE, accent, .1f);
 		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);
@@ -324,6 +324,11 @@ final class Palette {
 		int r = 0xff000000;
 		for (int i = 0; i < 24; i += 8) r |= Math.round(((a >> i) & 255) * (1 - t) + ((b >> i) & 255) * t) << i;
 		return r;
+	}
+
+	/** What a key would add to the letters typed, on an offer: gray beside them, and read as well as any text. */
+	static int added(int ink, int back) {
+		return readable(mix(ink, back, Shared.Tuning.PALETTE_GRAY_OFFER), back, TEXT);
 	}
 
 	static int clear(int color, int alpha) {

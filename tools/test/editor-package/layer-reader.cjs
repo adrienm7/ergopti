@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Runs the package's layer_model.js in this realm on chosen inputs and checks
  * the layer-file reader (the format of
- * _shared/layouts/data/layer_actions.toml, "File format").
+ * common/layouts/data/layer_actions.toml, "File format").
  * ==============================================================================
  */
 

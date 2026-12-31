@@ -536,6 +536,14 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
+		; A line that assigns nothing is one opaque record, whatever bracket or quote it
+		; holds: the flat reader skips it alone, and both must see the same headers.
+		Line := Trim(SubStr(Source, Position, LineStop - Position), " `t`r")
+		if Line != "" && !InStr("[#", SubStr(Line, 1, 1)) && !_TOML_AssignmentDelimiter(Line) {
+			Position := LineEnd ? LineEnd + 1 : LineStop
+			Physical.Push({ Kind: "opaque", Section: NativeSection, Text: SubStr(Exact, Start, Position - Start) })
+			continue
+		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
 		RawRecord := SubStr(Exact, Start, Position - Start)
 		if Record == "" {
@@ -1530,6 +1538,12 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		}
 		if Covered
 			continue
+		; A table that keeps its value keeps its headers too: as a new row it would be
+		; declared twice, and the whole save refused.
+		Original := _TOML_DocumentLookup(Document, Parts)
+		if Original["found"] && TOML_SameValue(Original["value"], Desired["value"])
+				&& !_TOML_ConfigPathDropped(Parts, Dropped)
+			continue
 		SectionParts := []
 		loop Parts.Length - 1
 			SectionParts.Push(Parts[A_Index])
@@ -1589,7 +1603,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . Eol
 		; A table dotted keys already define takes the new key as one more dotted
 		; line after its last sibling, as the shared writer does
-		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
+		; (common/core/text/engine/toml_codec/writer.lua), not at its header.
 		Sibling := _TOML_ConfigLastDottedSibling(Records, Parts, Owner.Length, Dropped, Expected)
 		if Sibling {
 			if !AfterRecord.Has(Sibling)

@@ -47,7 +47,7 @@ _KLWF_StartCompanion() {
 	FileCopy(A_AhkPath, Exe, false)
 	_KLWF_Require(_MVSP_Hash(Exe) == _MVSP_Hash(A_AhkPath), "The distinct native process image must be the exact private runtime copy.")
 	Source := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n"
-		. 'Window := Gui(, "Ergopti owned foreground B")`nWindow.AddEdit("w240 r2", "Owned receiver B")`n'
+		. 'Window := Gui(, "App-owned foreground B")`nWindow.AddEdit("w240 r2", "Owned receiver B")`n'
 		. 'Window.Show("NoActivate")`nStarted := A_TickCount`n'
 		. 'while !FileExist(A_Args[1]) && A_TickCount - Started < 15000`n Sleep(10)`nExitApp(0)`n'
 	_KLWF_Require(FSWriteCreateDurable(Script, Source), "The private receiver script must be created exclusively.")
@@ -56,7 +56,7 @@ _KLWF_StartCompanion() {
 	State.Handle := ShellRunner_SpawnTreeOwned(Exe, ["/ErrorStdOut=UTF-8", Script, Gate], _KLWF_CompanionDone.Bind(State))
 	_KLWF_Require(State.Handle.start(), "The exact real companion process must start.")
 	State.Pid := State.Handle.processId()
-	State.Hwnd := WinWait("Ergopti owned foreground B ahk_pid " . State.Pid, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
+	State.Hwnd := WinWait("App-owned foreground B ahk_pid " . State.Pid, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000)
 	_KLWF_Require(State.Pid > 0 && State.Hwnd && WinGetPID("ahk_id " . State.Hwnd) == State.Pid
 		&& WinGetProcessName("ahk_id " . State.Hwnd) == "owned_foreground_b.exe",
 		"The actual distinct image must own the exact gated native receiver.")
@@ -137,7 +137,7 @@ _KLWF_Main() {
 	_MAD_CopyShared()
 	TimingsLoadShared()
 	KeystatsWalkerLoadTimings()
-	ReceiverGui := Gui(, "Ergopti owned live foreground worker receiver")
+	ReceiverGui := Gui(, "App-owned live foreground worker receiver")
 	Receiver := ReceiverGui.AddEdit("w320 r3", "owned receiver")
 	_KLWF_Receiver := ReceiverGui
 	_KLWF.Companion := 0

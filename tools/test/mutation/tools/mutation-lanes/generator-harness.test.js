@@ -24,25 +24,26 @@ const HARNESS = fileURLToPath(
 	new URL('../../../../mutation/modules/generator.harness.cjs', import.meta.url)
 );
 const MODULES_REL = repoPaths.rel('tools', 'mutation/modules');
+const UNIT = 'generator/tests/common/unit';
 const PASSING = "require('node:test')('passes', () => {});\n";
 const FAILING = "require('node:test')('fails', () => { throw new Error('seen'); });\n";
 
 /** The harness over a tree of these test files; returns its status and output. */
-function harness(tests, source = '') {
+function harness(tests, ...source) {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-harness-'));
 	try {
 		write(base, {
 			[repoPaths.rel('tools.lib', 'repo-paths.cjs')]:
-				"exports.abs = () => require('node:path').resolve(__dirname, '../../t');\n",
+				"exports.abs = (...parts) => require('node:path').resolve(__dirname, '../..', ...parts);\n",
 			[`${MODULES_REL}/generator.harness.cjs`]: fs.readFileSync(HARNESS, 'utf8'),
-			't/.keep': '',
-			...Object.fromEntries(Object.entries(tests).map(([name, text]) => [`t/${name}`, text]))
+			[`${UNIT}/.keep`]: '',
+			...Object.fromEntries(Object.entries(tests).map(([name, text]) => [`${UNIT}/${name}`, text]))
 		});
 		const env = { ...process.env };
 		delete env.NODE_TEST_CONTEXT;
 		return spawnSync(
 			process.execPath,
-			[path.join(base, MODULES_REL, 'generator.harness.cjs'), source],
+			[path.join(base, MODULES_REL, 'generator.harness.cjs'), ...source],
 			{ encoding: 'utf8', env, timeout: 30000 }
 		);
 	} finally {
@@ -76,10 +77,19 @@ test('the tests named after the mutated source run first', () => {
 	assert.match(harness(tests, 'klc.cjs').stderr, /^klc:/);
 	assert.match(harness(tests, 'none.js').stderr, /^other:/);
 	assert.match(harness(tests).stderr, /^other:/);
+	assert.match(harness(tests, '').stderr, /^other:/);
+	const entry = { 'a.test.cjs': mark('other'), 'entry-x.test.cjs': mark('entry') };
+	assert.match(harness(entry, 'index.js').stderr, /^entry:/);
 });
 
 test('a harness that finds no test file fails', () => {
 	const found = harness({});
 	assert.notEqual(found.status, 0);
 	assert.match(found.stderr, /no test in /);
+});
+
+test('test files that register nothing are no pass either', () => {
+	const silent = harness({ 'a.test.cjs': '' });
+	assert.notEqual(silent.status, 0);
+	assert.match(silent.stderr, /the harness ran no test/);
 });

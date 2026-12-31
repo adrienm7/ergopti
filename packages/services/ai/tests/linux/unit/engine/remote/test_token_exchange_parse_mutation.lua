@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Token Exchange Auth Blocks, Every Refusal (Linux)
 --- DESCRIPTION:
---- Pins _shared/ai/engine/api/token_exchange.lua parse(): the exact copy an
+--- Pins common/ai/engine/api/token_exchange.lua parse(): the exact copy an
 --- accepted auth block gives, the exact reason of each refusal, and both sides
 --- of every bound.
 ---

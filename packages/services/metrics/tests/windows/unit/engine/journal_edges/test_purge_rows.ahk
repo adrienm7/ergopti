@@ -81,7 +81,7 @@ Test("Purge of the rows: a row without a date goes with its neighbors (purge-row
 
 ; The cases every driver replays.
 _PGRW_Vectors(Home) {
-	Cases := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\purge_rewrite_vectors.json", "UTF-8"))["cases"]
+	Cases := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\keystats\purge_rewrite_vectors.json", "UTF-8"))["cases"]
 	AssertTrue(Cases.Length >= 19)
 	for Case_ in Cases {
 		Asked := "", Text := "", Path := Keystats.data_sql_path

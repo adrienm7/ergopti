@@ -4,7 +4,7 @@
 ; MODULE: Action Picker WebView2 Host
 ; DESCRIPTION:
 ; Renders the action chooser on Windows via WebView2, loading the shared frontend
-; at _shared/ui/action_picker/ so the AHK and Hammerspoon drivers show an
+; at common/ui/action_picker/ so the AHK and Hammerspoon drivers show an
 ; identical searchable, categorised picker. It is the only UI of
 ; ShowActionPicker (shortcuts/ui/action_picker/init.ahk): without WebView2 the picker
 ; refuses with the shared message (maintainer decision 2026-11-21).
@@ -463,7 +463,7 @@ _ActPickWeb_BindCreatedWorkflow(Callback, Id) {
 }
 
 ; The catalogue's items, then the user's workflows and the tray's rows as
-; presets (_shared/shortcuts/engine/actions/picker_sections.lua): a section is
+; presets (common/shortcuts/engine/actions/picker_sections.lua): a section is
 ; listed only when the picker offers its action enabled.
 ; @param {Array} Items The catalogue's picker items.
 ; @returns {Array} A new array.
@@ -719,7 +719,6 @@ _ActPickWeb_BuildInitJs(Title, Current, Items, ShowNative, BindingId := "") {
 		. _ActPickWeb_Kv("truncated", t("dialog.action_picker.program_provider_truncated")) . "},"
 		. '"promptChoices":' . _ActPickWeb_PromptChoicesJson() . ","
 		. '"visionChoices":' . _ActPickWeb_VisionChoicesJson() . ","
-		. '"languageChoices":' . _ActPickWeb_LanguageChoicesJson() . ","
 		. '"defaultCount":' . _ActPickWeb_DefaultCount() . ","
 		. _ActPickWeb_Kv("editCurrentLabel", t("dialog.action_picker.edit_current")) . ","
 		. '"items":[' . ItemsJson . "]"
@@ -754,8 +753,6 @@ _ActPickWeb_ParameterStringsJson() {
 	; Every screen action shares the kind, and so its prompt
 	Prompts .= "," . _ActPickWeb_Kv("llm_vision", GestureActionParameterPrompt("llm_screen_region"))
 	Errors .= "," . _ActPickWeb_Kv("llm_vision", t("dialog.gestures.param_err_llm_vision"))
-	Prompts .= "," . _ActPickWeb_Kv("llm_language", GestureActionParameterPrompt("llm_translate_selection"))
-	Errors .= "," . _ActPickWeb_Kv("llm_language", t("dialog.gestures.param_err_llm_language"))
 	Prompts .= "," . _ActPickWeb_Kv("program", t("dialog.gestures.param_program"))
 	Errors .= "," . _ActPickWeb_Kv("program", t("dialog.gestures.param_err_program"))
 	return "{"
@@ -770,7 +767,6 @@ _ActPickWeb_ParameterStringsJson() {
 		. _ActPickWeb_Kv("visionModelLabel", t("dialog.action_picker.vision_model_label")) . ","
 		. _ActPickWeb_Kv("visionModelDefault", t("dialog.action_picker.vision_model_default")) . ","
 		. _ActPickWeb_Kv("visionModelRequired", t("dialog.action_picker.vision_model_required")) . ","
-		. _ActPickWeb_Kv("languageLabel", t("dialog.action_picker.language_label")) . ","
 		. _ActPickWeb_Kv("programExecutableLabel", t("dialog.action_picker.program_executable")) . ","
 		. _ActPickWeb_Kv("programArgumentsLabel", t("dialog.action_picker.program_arguments")) . ","
 		. _ActPickWeb_Kv("programAddLabel", t("dialog.action_picker.program_add_argument")) . ","
@@ -798,17 +794,6 @@ _ActPickWeb_VisionChoicesJson() {
 			. _ActPickWeb_Kv("value", Choice["value"]) . ","
 			. _ActPickWeb_Kv("label", Choice["label"]) . ","
 			. _ActPickWeb_Kv("defaultModel", Choice["defaultModel"]) . "}"
-	return "[" . Json . "]"
-}
-
-; The target languages a llm_language value may name: the interface language,
-; then every shipped locale, as the native prompt lists them.
-_ActPickWeb_LanguageChoicesJson() {
-	Json := ""
-	for Choice in LLM_Translate_ShippedChoices()
-		Json .= (Json = "" ? "" : ",") . "{"
-			. _ActPickWeb_Kv("value", Choice["value"]) . ","
-			. _ActPickWeb_Kv("label", Choice["label"]) . "}"
 	return "[" . Json . "]"
 }
 

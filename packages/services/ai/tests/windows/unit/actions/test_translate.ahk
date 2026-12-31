@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Translating the Selection (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/translate_vectors.json, which the shared Lua
+; Replays common/tests/corpus/llm/translate_vectors.json, which the shared Lua
 ; module (macOS, Linux) replays too, through ai/engine/prediction/translate.ahk: the
 ; binding parameter, the target language, the prompt, the user turn and the
 ; answer reading. Then drives llm_translate_selection through the real code

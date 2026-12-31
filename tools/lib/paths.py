@@ -4,7 +4,7 @@
 ==============================================================================
 MODULE: Tooling Shared-Tree Paths (Python)
 DESCRIPTION:
-The single source of truth for the cross-platform _shared/ tree location used by
+The single source of truth for the cross-platform common/ tree location used by
 Python dev tools (data compaction, TOML formatting, locale checks). Tools used
 to each hardcode the shared tree's repository path; this module derives it from
 the "ergoptia.shared" anchor of manifest/paths.json, through the generated
@@ -39,7 +39,7 @@ REPO_ROOT: Path = _REPO_PATHS.repo_root(Path(__file__).parent)
 # The shared-tree location, forward-slash and repo-relative, from the manifest.
 SHARED_REL: str = _REPO_PATHS.rel("ergoptia.shared")
 
-# Absolute path to the _shared/ tree.
+# Absolute path to the common/ tree.
 SHARED_DIR: Path = REPO_ROOT / SHARED_REL
 
 
@@ -57,10 +57,10 @@ def repo(path_id: str, *parts: str) -> Path:
 
 
 def shared(*parts: str) -> Path:
-    """Resolves an absolute path inside the _shared/ tree.
+    """Resolves an absolute path inside the common/ tree.
 
     Args:
-            *parts: Path segments under _shared/, e.g. "data", "db", "schema.sql".
+            *parts: Path segments under common/, e.g. "data", "db", "schema.sql".
 
     Returns:
             Absolute filesystem path.
@@ -69,10 +69,10 @@ def shared(*parts: str) -> Path:
 
 
 def shared_rel(*parts: str) -> str:
-    """Resolves a repo-relative (forward-slash) path inside the _shared/ tree.
+    """Resolves a repo-relative (forward-slash) path inside the common/ tree.
 
     Args:
-            *parts: Path segments under _shared/.
+            *parts: Path segments under common/.
 
     Returns:
             Repo-relative path string, e.g. "<shared>/core/i18n/data/locales".

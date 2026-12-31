@@ -15,8 +15,8 @@ public class TextCaseTest extends Bench {
 	private static final String[] FIELDS = { "upper", "lower", "next" };
 
 	private static String cased(String field, String s) {
-		if (field.equals("upper")) return Hotstrings.upper(s);
-		if (field.equals("lower")) return Hotstrings.lower(s);
+		if (field.equals("upper")) return Words.capitals(s);
+		if (field.equals("lower")) return Words.small(s);
 		return Words.recased(s);
 	}
 

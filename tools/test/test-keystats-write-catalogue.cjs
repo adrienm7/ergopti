@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keystats Write-Catalogue Equivalence Test
  * DESCRIPTION:
- * Proves the typed-slot and keyed statements of `_shared/metrics/data/db/queries.sql`
+ * Proves the typed-slot and keyed statements of `common/metrics/data/db/queries.sql`
  * against the SQL the macOS and Linux drivers used to build by hand. Each
  * migrated family is executed twice on a fresh database made from the canonical
  * schema, once through the legacy statements (kept below as reference text) and
@@ -34,7 +34,7 @@ const path = require('node:path');
 const Codegen = require('../codegen/metrics/codegen-keystats-queries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const VECTORS = path.join(SHARED, 'tests', 'corpus', 'keystats', 'write_query_vectors.json');
 
 const silenced = process.emitWarning;
@@ -145,6 +145,29 @@ check('every write and keyed statement has a vector in both dialects', () => {
 			WRITES.some((query) => query.name === vector.name),
 			`${vector.name} is a write or keyed statement`
 		);
+});
+
+check('forgetting a replaced ledger keeps its purges, under numbers no ledger gives', () => {
+	const db = freshDb();
+	const event = db.prepare(
+		'INSERT INTO events_system (device_id, id, date, ts, action) VALUES (?, ?, ?, ?, ?)'
+	);
+	event.run('gone', 1, '2026-10-01', '2026-10-01T10:00:00', 'metrics_purge');
+	event.run('gone', 2, '2026-10-01', '2026-10-01T10:00:01', 'lock');
+	event.run('kept', 1, '2026-10-01', '2026-10-01T10:00:02', 'lock');
+	db.exec(
+		catalogue('ledger.forget_system_rows', { device_id: 'gone', kept_action: 'metrics_purge' })
+	);
+	db.exec(catalogue('ledger.renumber_purges', { device_id: 'gone' }));
+	const rows = db.prepare('SELECT device_id, id, action FROM events_system ORDER BY device_id');
+	const left = JSON.parse(JSON.stringify(rows.all()));
+	assert.deepEqual(left, [
+		{ device_id: 'gone', id: -1, action: 'metrics_purge' },
+		{ device_id: 'kept', id: 1, action: 'lock' }
+	]);
+	db.exec(catalogue('ledger.forget_rows', { table: 'events_system', device_id: 'kept' }));
+	assert.equal(rows.all().length, 1);
+	db.close();
 });
 
 check(

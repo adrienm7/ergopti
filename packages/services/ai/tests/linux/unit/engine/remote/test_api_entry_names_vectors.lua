@@ -4,8 +4,8 @@
 --- MODULE: API Entry Names Corpus (shared Lua oracle)
 --- DESCRIPTION:
 --- Regression api-entry-auto-name. Replays
---- _shared/tests/corpus/llm/api_entry_names_vectors.json through
---- _shared/ai/engine/api/entry_names.lua, the rule every tray names a remote API
+--- common/tests/corpus/llm/api_entry_names_vectors.json through
+--- common/ai/engine/api/entry_names.lua, the rule every tray names a remote API
 --- entry by: <provider>/<model>, told apart by host, then by order, when two
 --- entries share it. The AutoHotkey port replays the same corpus.
 --- ==============================================================================
@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local EntryNames = require("ai.engine.api.entry_names")

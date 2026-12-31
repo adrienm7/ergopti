@@ -36,7 +36,7 @@ _StyleLoading_Refusals() {
 	P := StyleLoadingPiece
 	return ["watch", "watched | message(1A,_UiStyleOnSystemChange,1) message(15,_UiStyleOnSystemChange,1) I<Watching the system accessibility settings.>",
 		"watch no more", "left | message(1A,_UiStyleOnSystemChange,0) message(15,_UiStyleOnSystemChange,0)",
-		"no file", "raised Error the program ended | file(SHARED\core\ui\data\tooltip\constants.toml) E<_shared/core/ui/data/tooltip/constants.toml not found — cannot start.> box(dialog.fatal_error.toml_not_found" . P.End,
+		"no file", "raised Error the program ended | file(SHARED\core\ui\data\tooltip\constants.toml) E<common/core/ui/data/tooltip/constants.toml not found — cannot start.> box(dialog.fatal_error.toml_not_found" . P.End,
 		"no first key", "raised Error the program ended | file(SHARED\core\ui\data\tooltip\constants.toml) typography.font_main_ahk E<dialog.fatal_error.toml_key_missing>" . P.Fatal . P.End,
 		"no colour", "raised Error the program ended | colors.bg_hex E<dialog.fatal_error.toml_key_missing>" . P.Fatal . P.End,
 		"a short colour", "raised Error the program ended | colors.bg_hex E<dialog.fatal_error.toml_key_missing\ninvalid colour: 12345>" . P.Fatal . "\ninvalid colour: 12345" . P.End,

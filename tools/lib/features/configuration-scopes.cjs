@@ -2,7 +2,7 @@
 
 'use strict';
 
-const schema = require('../../../apps/ergoptia/src/_shared/settings/data/features/manifest.schema.json');
+const schema = require('../../../apps/ergoptia/src/common/settings/data/features/manifest.schema.json');
 const parameterShape = schema.$defs.configuration_scope.properties.action_parameters;
 
 /**

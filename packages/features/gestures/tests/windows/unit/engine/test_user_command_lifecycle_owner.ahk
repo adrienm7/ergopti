@@ -45,7 +45,7 @@ _UCLC_Case(Mode) {
   Script := Directory . "\subject.ahk"
   AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . _UCLC_Source()))
   Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
-   ["/ErrorStdOut=UTF-8", Script, Mode, Directory, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+   ["/ErrorStdOut=UTF-8", Script, Mode, Directory, _DriverDir . "\..\common"], _LCPC_Done.Bind(State))
   AssertTrue(Handle.start())
   ; The child's own waits use the same bound inside this one, which leaves them
   ; room to report their own failure first.

@@ -155,6 +155,21 @@ _TACF_Uniform() {
 }
 Test("auto-click search: only a template flat at every tried scale answers template_uniform", _TACF_Uniform)
 
+; An exact copy of a 1 px dither was silently never found: halved, it is one gray.
+_TACF_UnseenByTheCoarsePass() {
+	Dither := { Width: 12, Height: 12, Pixels: [] }
+	Loop 144
+		Dither.Pixels.Push(Mod(((A_Index - 1) // 12) + Mod(A_Index - 1, 12), 2) = 0 ? 40 : 200)
+	Reason := ""
+	AssertEqual("", AutoClickFind(_TACF_Paste(_TACF_Blank(30, 20), Dither, 5, 3), Dither, _TACF_Options(), &Reason))
+	AssertEqual("template_uniform", Reason, "no scale could be searched")
+	Reason := "old"
+	AssertEqual("", AutoClickFind(_TACF_Blank(30, 20), Dither, _TACF_Options(Map("scales", [1, 1.25])), &Reason))
+	AssertEqual("", Reason, "a scale that could be searched gives no verdict on the template")
+}
+Test("auto-click search: a template the coarse pass cannot see is refused with its reason (auto-click-unseen)",
+	_TACF_UnseenByTheCoarsePass)
+
 _TACF_UnsupportedScale() {
 	Button := _TACF_Button(), Image := _TACF_Paste(_TACF_Blank(12, 10), Button, 5, 3)
 	AssertEqual("5.3.4.4.100", _TACF_Find(Image, Button, Map("scales", [1.3, 1])), "1.3 is skipped")

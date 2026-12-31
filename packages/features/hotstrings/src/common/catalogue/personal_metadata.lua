@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/personal_metadata.lua
+--- common/hotstrings/engine/catalogue/personal_metadata.lua
 
 --- ==============================================================================
 --- MODULE: Personal File Metadata Preparation (Shared)

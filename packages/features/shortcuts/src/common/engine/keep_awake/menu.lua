@@ -1,10 +1,10 @@
---- _shared/shortcuts/engine/keep_awake/menu.lua
+--- common/shortcuts/engine/keep_awake/menu.lua
 
 --- ==============================================================================
 --- MODULE: Anti-Sleep Menu Rows — Shared Lua Implementation
 --- DESCRIPTION:
 --- The runtime parts of the « Anti-veille » submenu
---- (_shared/menu/data/menu.toml, keep_awake_menu): the presets list as one
+--- (common/menu/data/menu.toml, keep_awake_menu): the presets list as one
 --- single-choice group and the status list (the click counter and the
 --- reason anything cannot run). The macOS and Linux drivers hand them to the
 --- shared renderer; the Windows driver builds the same in its twin.

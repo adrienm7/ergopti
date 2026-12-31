@@ -44,9 +44,9 @@ final class Guess {
 	}
 
 	/** How many words are looked at for the bar. */
-	static final int MOST = 8;
+	static final int MOST = Shared.Tuning.GUESS_MOST;
 	/** The same key again within this time goes to its next letter, where no word is looked for. */
-	private static final int AGAIN_MS = 900;
+	private static final int AGAIN_MS = Shared.Tuning.GUESS_AGAIN_MS;
 
 	private final Host host;
 	/** What each key meant, and whether it asked for a capital. */

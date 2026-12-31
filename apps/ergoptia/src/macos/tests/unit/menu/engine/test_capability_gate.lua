@@ -7,7 +7,7 @@
 --- renderer: every menu whose enable row requires a capability macOS probes is
 --- greyed but for its fix rows while the probe answers false, and left as built
 --- otherwise. On this driver that is the Tap-Holds submenu and the key
---- combinations, both on Ergopti's own Karabiner runtime.
+--- combinations, both on the app's own Karabiner runtime.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -18,6 +18,10 @@ helpers.describe("menu (macOS): the capability gate", function()
 			require("menu.engine.manifest_menu"), require("core.i18n.engine.i18n"), "hs")
 		helpers.assert_eq(table.concat(gated, ","), "key_combinations_group,tap_holds_menu",
 			"the tap-holds and the key combinations require the remap runtime")
+	end)
+
+	helpers.it("raises on a capability the menu does not declare", function()
+		require("tests.lua.menu.capability_gate_contract").assert_undeclared_names_raise(helpers)
 	end)
 
 	helpers.it("refuses a second owner for one capability, and lets its owner register again", function()

@@ -84,6 +84,14 @@ final class OwnedRuntimeCoreStartTests: XCTestCase {
 		}
 	}
 
+	/// The job runs at load, so launchd may have started it before it is asked to.
+	func testACoreTheLoadAlreadyStartedIsStarted() throws {
+		let machine = Machine()
+		machine.statuses["kickstart"] = EALREADY
+		XCTAssertEqual(try machine.start().provision(), "core")
+		XCTAssertEqual(machine.asked, whole)
+	}
+
 	func testEachRefusalOfLaunchdIsNamedAndLeavesDebt() throws {
 		for (step, asked) in [("bootstrap", 5), ("kickstart", 6)] {
 			let machine = Machine()

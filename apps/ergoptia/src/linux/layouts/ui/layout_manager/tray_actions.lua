@@ -34,7 +34,7 @@ local Logger = require("core.logger.engine.shim")
 local LOG = "layouts.ui.layout_manager.tray_actions"
 
 -- The registry failure codes with their own explanation, the page's
--- FAILURE_KEYS (_shared/ui/layout_manager/script.js) plus the Xorg refusal the
+-- FAILURE_KEYS (common/ui/layout_manager/script.js) plus the Xorg refusal the
 -- Linux registry explains (layout_registry user_message); any other code reads
 -- as the generic failure, its detail in the log.
 M.FAILURE_KEYS = {
@@ -97,7 +97,7 @@ local function default_layout_id()
 	local ok, doc = pcall(Json.decode, raw or "")
 	local id = ok and type(doc) == "table" and type(doc.registry) == "table" and doc.registry.ergopti_layout_id or nil
 	if type(id) ~= "string" or id == "" then
-		error("_shared/layouts/data/defaults.json declares no registry.ergopti_layout_id", 0)
+		error("common/layouts/data/defaults.json declares no registry.ergopti_layout_id", 0)
 	end
 	return id
 end

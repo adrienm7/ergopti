@@ -1,7 +1,7 @@
 --- tests/hardware/core/run_managed_python_live.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's Own Python, Downloaded For Real
+--- MODULE: The app's Own Python, Downloaded For Real
 --- DESCRIPTION:
 --- Drives the production managed Python of the layout registry (the managed
 --- HTTP download, the file digest, GNU or BusyBox tar, the publication by

@@ -41,21 +41,22 @@ from repo_paths import PRODUCTS as _PRODUCTS  # noqa: E402  (the generated produ
 # rebuilt after the history purge, whose deleted .5 tag name cannot be reused;
 # .7: the « Réparer le service » role, the stale runtime retirement before an
 # install, `refused-<case>:<file>:<line>` trail notes and the ErgoptiPlus folder; .8: the Ergoptia rename,
-# fr.ergopti identifiers, Ergoptia-* products and the Ergopti system folder). From .9 the
+# fr.ergopti identifiers, Ergoptia-* products and the app's system folder). From .9 the
 # revision names the application the runtime belongs to (maintainer decision of 2026-12-16):
 # 16.3.0-<app slug>.N, with its identifiers under the application's namespace and its system
 # folder named after the application; the slug and file stem come from manifest/products.json.
 # .10: every native custody check reads a missing ACL as the empty ACL (field report 2026-12-20;
-# never published); .11: .10 rebuilt with the current installer helper. The engine folders
+# never published); .11: .10 rebuilt with the current installer helper; .12: the Core job runs at load, so a
+# Mac restart no longer leaves it stopped (issue 122). The engine folders
 # core_sdk declares are not in it: the published build compiles the other source profile
 # (remap_runtime_engine_folders.py reads the built programs).
-RUNTIME_REVISION = 11
+RUNTIME_REVISION = 12
 RUNTIME_VERSION = "16.3.0-" + _PRODUCTS["app.slug"] + "." + str(RUNTIME_REVISION)
 FILE_PREFIX = _PRODUCTS["app.file_stem"] + "-Remap-Runtime-"
 FILE_SUFFIX = ".tar.gz"
 RELEASE_TAG_PREFIX = "remap-runtime-v"
 # The GitHub owner and repository have one declaration, the updater defaults.
-SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/_shared"
+SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/common"
 UPDATER_DEFAULTS = SHARED / "updater/data/defaults.json"
 # The GitHub host has one declaration too, the shared identifiers.
 GITHUB_HOST = json.loads((SHARED / "core/text/data/identifiers.json").read_text(encoding="utf-8"))[

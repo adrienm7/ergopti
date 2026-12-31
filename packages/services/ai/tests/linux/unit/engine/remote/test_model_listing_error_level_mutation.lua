@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: API Model Listing Misuse Location
 --- DESCRIPTION:
---- A misuse of _shared/ai/engine/api/model_listing.lua must name the line that
+--- A misuse of common/ai/engine/api/model_listing.lua must name the line that
 --- made the call, not the module and not the caller's caller.
 --- ==============================================================================
 

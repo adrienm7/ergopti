@@ -51,7 +51,7 @@ local _last_win_title       = nil
 local _last_win_time        = 0
 
 -- Incognito / private browsing window title markers. The list itself lives in
--- _shared/metrics/engine/view/private_window.lua: "drop keystrokes typed in a private
+-- common/metrics/engine/view/private_window.lua: "drop keystrokes typed in a private
 -- window" is one of the four categories of the shared no-persist corpus, so it
 -- cannot be one driver's private variable — the Linux driver had no such filter
 -- at all precisely because this list was never shared.
@@ -780,7 +780,7 @@ function M.update_ax_observer(app_pid)
 		if hs.processInfo and app_pid == hs.processInfo.processID then
 			mark_context("secure", false)
 			Logger.info(LOG,
-				"Accessibility observer not attached to Ergopti's own windows (PID %s): their typing is counted from the event tap, without secure-field or autocorrect hints.",
+				"Accessibility observer not attached to the app's own windows (PID %s): their typing is counted from the event tap, without secure-field or autocorrect hints.",
 				tostring(app_pid))
 			if stop_ax_observer("Accessibility observer rollback") ~= true then
 				Logger.error(LOG, "Accessibility observer cleanup remains pending.")
@@ -983,7 +983,7 @@ function M.split_active_app_at_midnight(previous_date)
 			previous_date .. " 23:59:59.999")
 	end
 	-- Keep tracking the same foreground app from this calendar day's boundary.
-	-- Maintenance can be delayed while Ergopti is paused: resetting to `now`
+	-- Maintenance can be delayed while the app is paused: resetting to `now`
 	-- would silently drop every foreground minute since midnight in that case.
 	-- A retried rollover cannot move a newer application interval into its past.
 	_state.active_app_start = math.max(_state.active_app_start, now - elapsed_today_ms)

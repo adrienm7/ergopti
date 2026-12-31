@@ -17,7 +17,7 @@ local WHOLE, HALF = Files.WHOLE, Files.HALF
 local type_now, holders, purge_elsewhere, tick = Files.type_now, Files.holders, Files.purge_elsewhere, Files.tick
 
 --- Records the two words, lets the ledger export them, then runs `purge`.
---- @param purge function
+--- @param purge function Returns false when the files keep the words, so nothing is awaited.
 --- @param journal string|nil A journal mode the store is switched to first.
 local function after(purge, journal)
 	local left
@@ -41,9 +41,10 @@ local function after(purge, journal)
 			return false
 		end
 		helpers.assert_true(tick(collector, exported), "the words are in data.sql before the purge")
-		purge(collector, metrics_dir)
-		-- This device's own file follows a purge from another computer
-		tick(collector, function() return #holders(root) == 0 end)
+		if purge(collector, metrics_dir) ~= false then
+			-- This device's own file follows a purge from another computer
+			tick(collector, function() return #holders(root) == 0 end)
+		end
 		left = holders(root)
 	end)
 	return left
@@ -115,6 +116,7 @@ helpers.describe("a purge whose data.sql cannot be replaced (Linux)", function()
 				answered = { success, recorded }
 			end))
 			helpers.assert_true(tick(collector, function() return answered ~= nil end), "the purge is answered")
+			return false
 		end)
 		os.rename = real
 		assert(ok, failure)

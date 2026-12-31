@@ -204,7 +204,7 @@ remaining call sites are ported.
 
 Add a comment at the top of `_LLM_DPAPI_Protect` / `_LLM_DPAPI_Unprotect`
 noting that the `8`-byte offset for `pbData` in the `DATA_BLOB` struct is
-correct only on 64-bit Windows (`A_PtrSize == 8`). Ergopti already requires
+correct only on 64-bit Windows (`A_PtrSize == 8`). Ergoptia already requires
 64-bit Windows, but the assumption should be explicit and fail-fast rather than
 silently wrong.
 

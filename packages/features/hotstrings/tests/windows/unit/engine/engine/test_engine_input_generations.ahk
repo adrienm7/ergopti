@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -414,7 +416,8 @@ Test("HSE unicode-context-cap: committed replacement retains a valid bounded suf
 
 /** Exercises pending output through TextSender and an owned native Edit boundary. */
 _HUE_NativeNotepad() {
-	_HNP_Run(_HUE_NativeNotepadBody)
+	; The verified fire waits in its queue for a timer: the case counts it before that.
+	TestTimersHeld(() => _HNP_Run(_HUE_NativeNotepadBody))
 }
 
 _HUE_NativeNotepadBody() {

@@ -1,5 +1,5 @@
 ﻿; _generated/registry_limits.ahk
-; AUTO-GENERATED from _shared/core/timing/data/constants.toml.
+; AUTO-GENERATED from common/core/timing/data/constants.toml.
 ; DO NOT EDIT BY HAND — run `npm run codegen:registry-constants` to refresh.
 #Requires AutoHotkey v2.0
 
@@ -37,6 +37,7 @@ RegistryLimitsCount(Section, Key) {
 		"system_install_output_bytes", 262144,
 		"ledger_verify_step_bytes", 524288,
 		"ledger_import_step_bytes", 262144,
+		"ledger_read_tail_bytes", 6144,
 		"ledger_rewrite_block_bytes", 65536,
 		"ledger_rewrite_checkpoint_bytes", 4194304,
 		"ledger_rewrite_tail_bytes", 256,

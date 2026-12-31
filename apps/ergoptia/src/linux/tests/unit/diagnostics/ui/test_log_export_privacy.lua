@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Doubles = require("tests.support.diagnostics.module_doubles")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 local HOME = "/home/zorblat"
 local MODULE = "diagnostics.ui.log_export"
 

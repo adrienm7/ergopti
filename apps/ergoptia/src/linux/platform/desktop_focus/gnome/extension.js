@@ -2,10 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti Focus (GNOME Shell extension)
+ * MODULE: Application Focus (GNOME Shell extension)
  * DESCRIPTION:
  * Reports the focused window's WM class, title, process and Mutter id to the
- * Ergopti daemon, which owns the session-bus name below. GNOME admits its own
+ * the app's daemon, which owns the session-bus name below. GNOME admits its own
  * Introspect interface to allow-listed senders only and removed Shell.Eval, so
  * code running inside the Shell is the only place that can answer.
  *

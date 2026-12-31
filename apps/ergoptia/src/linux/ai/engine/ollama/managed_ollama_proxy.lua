@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Resolves the desktop proxy configuration (GIO, including a company PAC) for
 --- every origin the Ollama daemon downloads from and turns the answers into the
---- HTTPS_PROXY / NO_PROXY entries of the daemon Ergopti starts. The daemon
+--- HTTPS_PROXY / NO_PROXY entries of the daemon the app starts. The daemon
 --- cannot evaluate a PAC itself, so without these entries a pull behind a
 --- PAC-only network is refused. The environment/loopback/selection rules are
 --- the shared proxy policy and the per-origin aggregation is the shared route
@@ -38,7 +38,7 @@
 --- 5. Logs name the outcome only: never an origin URL or the proxy.
 --- 6. A plain http relay the plan selected is probed once for the registry
 ---    ({ergoptia.docs}/design/proxy-auth-relay.md): a proxy that demands an NTLM or
----    Negotiate sign-in the daemon cannot give is answered by Ergopti's local
+---    Negotiate sign-in the daemon cannot give is answered by the app's local
 ---    relay, proven by the probe's own sign-in; the stage then names that relay
 ---    so the daemon starts under it. A refused sign-in starts the daemon without
 ---    the proxy, as Windows does: the models on disk keep working, and the result
@@ -73,7 +73,7 @@ M.VARIABLES = { M.VARIABLE, M.BYPASS_VARIABLES[1], M.BYPASS_VARIABLES[2] }
 --- child could not download is no failure: it answers DIRECT, and the
 --- receipt's pac_unavailable names that stage. A PAC that downloaded but
 --- raised, broke a bound or answered an unsupported entry is the evaluation
---- stage. Failures of Ergopti's own helper process, and a missing PAC engine,
+--- stage. Failures of the app's own helper process, and a missing PAC engine,
 --- are not listed and keep refusing.
 M.LOOKUP_STAGES = {
 	["proxy-lookup-failed"] = "native_proxy_lookup",

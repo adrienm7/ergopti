@@ -158,6 +158,25 @@ helpers.describe("focus walk over a smaller reader", function()
 		assert(called, detail)
 	end)
 
+	helpers.it("reads the name a reader does not give as an empty one", function()
+		local answer = snapshot(reader({ { focused = true, role = 61 } }, { identity = function() return {} end }))
+		helpers.assert_eq({ answer.name, answer.attributes }, { "", {} })
+	end)
+
+	helpers.it("asks for no owner when no single window is active", function()
+		local field, windowless = { focused = true, role = 61 }, 0
+		local function known(node) if node == nil then windowless = windowless + 1 end end
+		local first, second = { field }, { {} }
+		Focus._set_backend_for_test(reader({ { first, second } }, {
+			active = function(node) return node == first or node == second end,
+			retain = function(node) return node end, release = function() end,
+			identity = function(node) known(node); return { name = "", attributes = {} } end,
+			process_id = function(node) known(node); return 1 end }))
+		local called, answer, conclusive = pcall(Focus._get_native_context_snapshot)
+		Focus._set_backend_for_test(nil)
+		helpers.assert_eq({ called, answer, conclusive, windowless }, { true, nil, false, 0 })
+	end)
+
 	helpers.it("takes nothing but a reader or a command runner as a replacement", function()
 		local commands = 0
 		Focus._set_command_runner_for_test(function() commands = commands + 1; return false end)

@@ -56,9 +56,9 @@ const { WINDOWS } = require('../browser/app-windows-fixtures.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const STATIC_ROOT = APP_SERVE_ROOT;
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'), 'utf8')
+	fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, 'common', 'ui', 'apps.manifest.json'), 'utf8')
 );
 const BASELINE_PATH = path.join(__dirname, 'baseline.json');
 // Tab stops announced per target: enough to meet each kind of control a

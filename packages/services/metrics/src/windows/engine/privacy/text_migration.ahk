@@ -61,7 +61,7 @@ global KL_MIG_INSERT_PREFIX := "INSERT OR IGNORE INTO "
 #Include ../../../_generated/metrics_vault.ahk
 
 ; The columns that hold a text in each table, as the shared Lua plan lists them
-; (_shared/metrics/engine/privacy/text_migration_core.lua). The aggregates are
+; (common/metrics/engine/privacy/text_migration_core.lua). The aggregates are
 ; deliberately absent - the dashboard computes over them, and a sealed value in one
 ; would break every query while protecting nothing.
 global KL_MIG_TABLES := Map(
@@ -375,7 +375,7 @@ _KL_Mig_CommitMarker(path, posture) {
 				return false
 		if _KL_Mig_PauseRequested()
 				return false
-		if !FSMove(tmp, path, true) {
+		if !FSAtomicMoveReplace(tmp, path) {
 				FSDelete(tmp)
 				return false
 		}
@@ -673,12 +673,15 @@ _KL_Mig_ContinueFinish() {
 		; One move, and it is the only instant at which anything the user relies on
 		; changes. Everything before it wrote to the staging file alone.
 		if !commit["published"] {
+				Code := 0
 				if (_KL_Mig_StageSize(commit["stage"]) != commit["expected_bytes"]
-						|| !FSMove(commit["stage"], commit["source"], true)) {
-						FSDelete(commit["stage"])
+						|| !FSAtomicMoveReplace(commit["stage"], commit["source"], &Code)) {
+						; Without the history the stage would be all that is left
+						if FSExists(commit["source"])
+								FSDelete(commit["stage"])
 						KLMigration.commitPending := 0
 						try LoggerError("Keystats",
-								"At-rest migration could not validate and publish the converted ledger - data.sql is unchanged.")
+								"At-rest migration could not validate and publish the converted ledger{1} - data.sql is unchanged.", Code ? " (Win32 " . Code . ")" : "")
 						return false
 				}
 		}
@@ -774,13 +777,15 @@ _KL_Mig_SliceBody() {
 
 				statement := SubStr(KLMigration.buffer, 1, endPos)
 				KLMigration.buffer := SubStr(KLMigration.buffer, endPos + 1)
+				kept := KLMigration.kept
 				result := KL_Mig_ConvertStatement(statement, deviceIdLit)
 				if (!result["ok"])
 						return _KL_Mig_Abort("a row could not be converted")
 				; Suspend can interrupt the crypto call above. Put the statement back
-				; before yielding so resume neither drops nor duplicates it.
+				; before yielding so resume neither drops nor duplicates it, and forget what it counted.
 				if _KL_Mig_PauseRequested() {
 						KLMigration.buffer := statement . KLMigration.buffer
+						KLMigration.kept := kept
 						return true
 				}
 				if !_KL_Mig_WriteStage(result["sql"])

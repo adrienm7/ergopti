@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Isolation = require("tests.lua.core_lifecycle.module_isolation")
 
 local driver = helpers.driver_root()
-local shared = driver:match("^(.*)/[^/]+$") .. "/_shared"
+local shared = driver:match("^(.*)/[^/]+$") .. "/common"
 local VICTIM = "menu.engine.manifest_menu"
 
 --- Runs the body with every loaded module put back at its end.

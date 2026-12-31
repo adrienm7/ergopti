@@ -2,10 +2,10 @@
 // tools/test/test-menu-manifest.cjs
 //
 // Drift gate for the shared tray-menu manifest
-// (_shared/menu/data/menu_manifest.json). The menu is a single shared file
+// (common/menu/data/menu_manifest.json). The menu is a single shared file
 // both drivers read at runtime; its `feature` items reference canonical v2
-// feature paths declared in _shared/settings/data/features/manifest.toml, and every
-// item label is an i18n key resolved against _shared/core/i18n/data/locales/*.json. Those
+// feature paths declared in common/settings/data/features/manifest.toml, and every
+// item label is an i18n key resolved against common/core/i18n/data/locales/*.json. Those
 // references can silently drift (a renamed feature path, a removed locale key)
 // because nothing validated them — a stale `path` just renders a dead toggle,
 // a missing i18n key shows the raw key string.
@@ -51,7 +51,7 @@ const { MENU_SOURCE_PATH } = require('../lib/menu/menu-source.cjs');
 /**
  * The feature manifest and the menu source as one TOML text, for a compiler
  * fixture that mutates either. Valid TOML: menu.toml holds only [menu].
- * @param {string} sharedDir The _shared/ tree to read.
+ * @param {string} sharedDir The common/ tree to read.
  * @returns {string} The combined source.
  */
 function combinedCompilerSource(sharedDir = SHARED) {
@@ -72,7 +72,7 @@ function combinedCompilerSource(sharedDir = SHARED) {
  */
 function writeCompilerSources(fixtureRoot, text) {
 	const fs = require('fs');
-	const sharedDir = resolve(fixtureRoot, 'apps/ergoptia/src/_shared');
+	const sharedDir = resolve(fixtureRoot, 'apps/ergoptia/src/common');
 	for (const rel of ['settings/data/features/manifest.toml', 'menu/data/menu.toml']) {
 		fs.mkdirSync(dirname(resolve(sharedDir, rel)), { recursive: true });
 		fs.writeFileSync(resolve(sharedDir, rel), text);
@@ -351,7 +351,7 @@ function checkChoiceProjection() {
 			'tools/build/build-menu-manifest.js',
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
-			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
+			'apps/ergoptia/src/common/menu/data/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
 				(code) => repoPaths.rel('i18n', `data/locales/${code}.json`)
@@ -380,9 +380,9 @@ function checkChoiceProjection() {
 		);
 		const manifest = path.join(
 			fixture,
-			'apps/ergoptia/src/_shared/settings/data/features/manifest.toml'
+			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
 		);
-		const output = path.join(fixture, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json');
+		const output = path.join(fixture, 'apps/ergoptia/src/common/menu/data/menu_manifest.json');
 		fs.mkdirSync(path.dirname(manifest), { recursive: true });
 		fs.mkdirSync(path.dirname(output), { recursive: true });
 		const original = combinedCompilerSource();
@@ -2942,7 +2942,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		);
 	}
 	for (const relative of [
-		'_shared/menu/engine/renderer.lua',
+		'common/menu/engine/renderer.lua',
 		'windows/menu/engine/manifest_menu.ahk'
 	]) {
 		const renderer = readSourceFile(resolve(REPO_ROOT, 'apps/ergoptia/src', relative));
@@ -4458,7 +4458,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const vm = require('node:vm');
-	const shared = path.resolve(__dirname, '../../apps/ergoptia/src/_shared');
+	const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common');
 	const declared = JSON.parse(readSourceFile(path.join(shared, 'menu/data/menu_manifest.json')));
 	const expected = JSON.parse(
 		readSourceFile(path.join(shared, 'tests/corpus/menus/profile_section_headings.json'))
@@ -5758,7 +5758,7 @@ console.log(
 	}
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-inert-caption-'));
 	try {
-		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), { recursive: true });
+		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), { recursive: true });
 		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
 		fs.copyFileSync(
 			path.join(REPO_ROOT, 'tools/build/build-menu-manifest.js'),
@@ -5780,11 +5780,11 @@ console.log(
 		fs.writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}\n');
 		const manifest = path.join(
 			fixture,
-			'apps/ergoptia/src/_shared/settings/data/features/manifest.toml'
+			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
 		);
-		const output = path.join(fixture, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json');
+		const output = path.join(fixture, 'apps/ergoptia/src/common/menu/data/menu_manifest.json');
 		const en = path.join(fixture, repoPaths.rel('i18n', 'data/locales/en.json'));
-		const original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/_shared'));
+		const original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/common'));
 		const addition = corpus.rows
 			.map(
 				(row) =>
@@ -6243,7 +6243,7 @@ console.log(
 	];
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-caption-layout-'));
 	try {
-		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), {
+		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), {
 			recursive: true
 		});
 		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
@@ -6267,10 +6267,10 @@ console.log(
 		fs.writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}\n');
 		const manifest = path.join(
 			fixture,
-			'apps/ergoptia/src/_shared/settings/data/features/manifest.toml'
+			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
 		);
-		const output = path.join(fixture, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json');
-		const original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/_shared'));
+		const output = path.join(fixture, 'apps/ergoptia/src/common/menu/data/menu_manifest.json');
+		const original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/common'));
 		const compile = (rows, extra = '') => {
 			const addition = rows
 				.map(
@@ -7620,17 +7620,17 @@ console.log(
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'debug'),
 		[{ type: 'group', id: 'debug', i18n: 'menu.debug.title', rows: [] }]
 	);
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/debug_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/debug_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
 		const locale = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.debug.title']);
 		// « Detailed log » opens the Logs section, right under its header.
@@ -7873,17 +7873,17 @@ console.log(
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'configuration'),
 		[{ type: 'group', id: 'configuration', i18n: 'menu.configuration.title', rows: [] }]
 	);
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/configuration_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/configuration_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
 		const locale = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code].parent, locale['menu.configuration.title']);
 		// « — Title — » headers over every group (maintainer, 2026-11-24)
@@ -8160,9 +8160,9 @@ console.log(
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/apps_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/apps_parent.json'))
 	);
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'apps'),
@@ -8173,9 +8173,7 @@ console.log(
 	for (const [code, caption] of Object.entries(hand.captions)) {
 		assert.equal(
 			fillCatalogue(
-				JSON.parse(
-					readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json'))
-				)
+				JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 			)['menu.apps.title'],
 			caption
 		);
@@ -8373,7 +8371,7 @@ console.log(
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'metrics'),
 		[
@@ -8388,11 +8386,11 @@ console.log(
 		]
 	);
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/metrics_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/metrics_parent.json'))
 	);
 	for (const code of ['en', 'fr']) {
 		const locale = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(hand[code], locale['menu.metrics.title']);
 	}
@@ -8688,7 +8686,7 @@ console.log(
 			'tools/build/build-menu-manifest.js',
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
-			'apps/ergoptia/src/_shared/menu/data/startup_tray.toml',
+			'apps/ergoptia/src/common/menu/data/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
 				(code) => repoPaths.rel('i18n', `data/locales/${code}.json`)
@@ -8718,9 +8716,9 @@ console.log(
 		fs.writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}\n');
 		const manifest = path.join(
 			fixture,
-			'apps/ergoptia/src/_shared/settings/data/features/manifest.toml'
+			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
 		);
-		const output = path.join(fixture, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json');
+		const output = path.join(fixture, 'apps/ergoptia/src/common/menu/data/menu_manifest.json');
 		fs.mkdirSync(path.dirname(manifest), { recursive: true });
 		fs.mkdirSync(path.dirname(output), { recursive: true });
 		const toml = (rows) =>
@@ -10218,9 +10216,9 @@ console.log(
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
+	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
 	const hand = JSON.parse(
-		readSourceFile(path.join(base, '_shared/tests/corpus/menus/linux_about_parent.json'))
+		readSourceFile(path.join(base, 'common/tests/corpus/menus/linux_about_parent.json'))
 	);
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'about'),
@@ -10239,7 +10237,7 @@ console.log(
 	);
 	for (const [code, prior] of Object.entries(hand.locales)) {
 		const labels = fillCatalogue(
-			JSON.parse(readSourceFile(path.join(base, '_shared/core/i18n/data/locales', code + '.json')))
+			JSON.parse(readSourceFile(path.join(base, 'common/core/i18n/data/locales', code + '.json')))
 		);
 		assert.equal(labels['menu.about.title'], prior.about_parent);
 		assert.equal(labels['menu.about.changelog'], prior.changelog);
@@ -12538,7 +12536,7 @@ console.log(
 	);
 }
 
-// The tray menu is defined in one findable file, _shared/menu/data/menu.toml.
+// The tray menu is defined in one findable file, common/menu/data/menu.toml.
 // Its tables were interleaved with the feature tables of the feature manifest
 // until 2026-10-31, where a reader looking for a row had 9 500 lines to search;
 // a [menu] table back in that file would split the definition in two again.

@@ -622,7 +622,7 @@ helpers.describe("model selector page owner", function()
 end)
 
 -- MTPLX (2026-12-07): one model reads under every runtime that can run it,
--- and an MTPLX row starts Ergopti's own server before the API backend takes it.
+-- and an MTPLX row starts the app's own server before the API backend takes it.
 local MTP_CATALOGUE = { { label = "Alibaba", families = { { label = "Qwen", models = {
 	{ name = "Qwen-A", parameters = { total = "4B" },
 		hardware_requirements = { ollama = { download_gb = 2.5, ram_gb = 3 }, mlx = { download_gb = 2.2, ram_gb = 2.8 },

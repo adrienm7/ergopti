@@ -4,7 +4,7 @@
 --- MODULE: Bundled App Dialogs (Linux)
 --- DESCRIPTION:
 --- The few native dialogs the bundled apps ask through: a hidden or visible
---- text entry, a question, a message and a file chooser. Each runs Ergopti's own
+--- text entry, a question, a message and a file chooser. Each runs the app's own
 --- GTK host (core/ui/ui/native_dialog.lua), never the host's zenity.
 ---
 --- FEATURES & RATIONALE:

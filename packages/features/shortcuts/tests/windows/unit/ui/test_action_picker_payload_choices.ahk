@@ -19,7 +19,6 @@ _TAPS_Strings(F) {
 			"visionModelLabel", "dialog.action_picker.vision_model_label",
 			"visionModelDefault", "dialog.action_picker.vision_model_default",
 			"visionModelRequired", "dialog.action_picker.vision_model_required",
-			"languageLabel", "dialog.action_picker.language_label",
 			"programExecutableLabel", "dialog.action_picker.program_executable",
 			"programArgumentsLabel", "dialog.action_picker.program_arguments",
 			"programAddLabel", "dialog.action_picker.program_add_argument",
@@ -27,19 +26,18 @@ _TAPS_Strings(F) {
 		AssertTrue(t(Key) != "" && t(Key) != Key, "the locale holds " . Key)
 		AssertEqual(t(Key), Data[Field], Field)
 	}
-	AssertEqual(18, Data.Count)
+	AssertEqual(17, Data.Count)
 	Prompts := Data["prompts"], Errors := Data["errors"]
 	for Kind, Action in Map("text", "send_text", "key", "send_key", "shortcut", "send_shortcut",
-			"llm_prompt", "llm_prompt_prediction", "llm_vision", "llm_screen_region",
-			"llm_language", "llm_translate_selection")
+			"llm_prompt", "llm_prompt_prediction", "llm_vision", "llm_screen_region")
 		AssertEqual(GestureActionParameterPrompt(Action), Prompts[Kind], "prompt of " . Kind)
 	AssertEqual(t("dialog.gestures.param_program"), Prompts["program"])
-	AssertEqual(7, Prompts.Count)
+	AssertEqual(6, Prompts.Count)
 	for Kind in ["text", "key", "shortcut"]
 		AssertEqual(GestureSendKeysErrorText(Kind), Errors[Kind], "refusal of " . Kind)
-	for Kind in ["llm_prompt", "llm_vision", "llm_language", "program"]
+	for Kind in ["llm_prompt", "llm_vision", "program"]
 		AssertEqual(t("dialog.gestures.param_err_" . Kind), Errors[Kind], "refusal of " . Kind)
-	AssertEqual(7, Errors.Count)
+	AssertEqual(6, Errors.Count)
 }
 Test("action picker choices: each parameter editor gets its texts (action-picker-ui-choices)",
 	(*) => TAPW_With(TAPW_Scope(), _TAPS_Strings))
@@ -58,9 +56,8 @@ _TAPS_Same(Json, Choices, Fields) {
 _TAPS_Lists(F) {
 	_TAPS_Same(_ActPickWeb_PromptChoicesJson(), LLM_Menu_PromptChoices(), ["value", "label"])
 	_TAPS_Same(_ActPickWeb_VisionChoicesJson(), LLM_Vision_BackendChoices(), ["value", "label", "defaultModel"])
-	_TAPS_Same(_ActPickWeb_LanguageChoicesJson(), LLM_Translate_ShippedChoices(), ["value", "label"])
 }
-Test("action picker choices: prompts, vision backends and languages (action-picker-ui-choices)",
+Test("action picker choices: prompts and vision backends (action-picker-ui-choices)",
 	(*) => TAPW_With(TAPW_Scope(), _TAPS_Lists))
 
 _TAPS_Count(F) {

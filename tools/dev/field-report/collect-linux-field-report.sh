@@ -94,8 +94,8 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 # shellcheck source=field-report-git.sh
 . "$REPO_ROOT/tools/dev/field-report/field-report-git.sh"
 # shellcheck source=linux-field-shell-checks.sh
@@ -108,7 +108,7 @@ set -e
 . "$REPO_ROOT/tools/dev/field-report/machine/linux-field-diagnostics.sh"
 set +e
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
-SHARED_LUA="$REPO_ROOT/apps/ergoptia/src/_shared"
+SHARED_LUA="$REPO_ROOT/apps/ergoptia/src/common"
 # shellcheck source=../../lib/_generated/paths.env
 . "$REPO_ROOT/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="$REPO_ROOT/$P_ERGOPTIA_HOTSTRINGS_CATALOGUE"
@@ -172,13 +172,13 @@ bstep() {
 	return 0
 }
 
-# Says at once, in the terminal, when one phase saw two Ergopti daemons: the
+# Says at once, in the terminal, when one phase saw two app daemons: the
 # second one types every expansion twice. $1: the instance step's name.
 warn_multiple_drivers() {
 	local count
 	count="$(grep -cE "^fact	instance	.*	role=driver	" "${out}/$1.txt" 2>/dev/null)"
 	[ "${count:-0}" -gt 1 ] || return 0
-	log "⚠️  ${count} Ergopti daemons are running at once (see $1.txt): stop the one you are not testing."
+	log "⚠️  ${count} app daemons are running at once (see $1.txt): stop the one you are not testing."
 }
 
 # Maps a check verdict to the mark the maintainer scans the output for, as the
@@ -220,7 +220,7 @@ report_field_checks() {
 }
 
 # Prints the logs folder the driver resolves and the log file names of
-# _shared/core/fs/engine/app_dirs.lua, one per line: folder, unified prefix, errors prefix,
+# common/core/fs/engine/app_dirs.lua, one per line: folder, unified prefix, errors prefix,
 # extension, bootstrap log, crash reports folder, personal hotstrings file and
 # the Metrics database the guided steps count rows in.
 driver_log_layout() {
@@ -399,7 +399,7 @@ step proxy sh -c 'for v in HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_prox
 step crash_dumps sh -c 'command -v coredumpctl >/dev/null || { echo "no coredumpctl"; exit 0; }; coredumpctl list --since today --no-pager 2>&1 | grep -iE "luajit|ergopti|ydotool|ollama|COMMAND|No coredumps" || echo "no core dump today"'
 # The checks that need no person (tools/dev/field-report/machine/linux-field-shell-checks.sh).
 step collector_checks field_linux_checks "${REPO_ROOT}"
-# Every Ergopti daemon and helper now, before the run, every
+# Every app daemon and helper now, before the run, every
 # FIELD_SAMPLER_SECONDS during it and after it: two daemons or a restart are
 # on record; then the other remappers, the access the daemon needs and the
 # machine.
@@ -411,7 +411,7 @@ bstep environment 30 field_linux_environment
 bstep service_state 30 field_linux_service_state
 bstep app_folders 60 field_linux_app_folders
 # The daemon's Debug field checks, run with no window (tools/dev/field-report/machine/linux-field-run.sh).
-# The composer check needs Ergopti's Python; running the collector is the consent.
+# The composer check needs the app's Python; running the collector is the consent.
 field_linux_ensure_python "${REPO_ROOT}" 2>&1 | tee "${out}/field_python.txt" | sed 's/^/[field-report] /'
 printf '%-28s exit=%s\n' "field_python" "${PIPESTATUS[0]}" >> "${steps}"
 bstep instances_before_run 30 field_linux_instances before_run

@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/trigger_policy.lua
+--- common/ai/engine/policy/trigger_policy.lua
 
 --- ==============================================================================
 --- MODULE: Prediction Privacy Intent

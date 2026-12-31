@@ -516,7 +516,7 @@ local function with_fixture(plan, callback)
 			if plan.real_window then
 				_G.hs.timer.secondsSinceEpoch = function() return 100 end
 				package.loaded["core.fs.engine.paths"] = { shared = function()
-					return helpers.driver_root() .. "../_shared"
+					return helpers.driver_root() .. "../common"
 				end }
 				package.loaded["core.timing.engine.deferred_work"] = { after = function() return true end }
 				package.loaded["core.ui.ui.builder"] = {

@@ -26,13 +26,14 @@ final class OwnedRuntimeInstallAnswerTests: XCTestCase {
 	// ===== 1.1) The administrator shell ======
 	// =========================================
 
-	private func runs(_ script: String, mode: Main.Mode = .install, stage: String? = nil) throws -> (status: Int32, output: String, errors: String) {
+	private func runs(_ script: String, mode: Main.Mode = .install, stage: String? = nil, replacing: String = "/bin/launchctl", with other: String = "/usr/bin/true") throws -> (status: Int32, output: String, errors: String) {
 		let program = folder.appendingPathComponent("helper's program")
 		try ("#!/bin/sh\n" + script + "\n").write(to: program, atomically: true, encoding: .utf8)
 		XCTAssertEqual(chmod(program.path, 0o755), 0)
 		let shell = Process(), output = Pipe(), errors = Pipe()
 		shell.executableURL = URL(fileURLWithPath: "/bin/sh")
-		shell.arguments = ["-c", "set -eu; " + Main.helperTransaction(program.path, mode: mode, stage: stage ?? folder.appendingPathComponent("stage").path)]
+		shell.arguments = ["-c", "set -eu; " + Main.helperTransaction(program.path, mode: mode, stage: stage ?? folder.appendingPathComponent("stage").path)
+			.replacingOccurrences(of: replacing, with: other)]
 		shell.environment = ["ERGOPTI_TEST_INHERITED": "yes"]
 		shell.standardOutput = output
 		shell.standardError = errors
@@ -48,6 +49,16 @@ final class OwnedRuntimeInstallAnswerTests: XCTestCase {
 		let path = "/usr/bin:/bin:/usr/sbin:/sbin"
 		XCTAssertEqual(try runs(script).output, "1|--owned-install-first|\(path)|none\n")
 		XCTAssertEqual(try runs(script, mode: .repair).output, "1|\(OwnedRuntimeServiceRepairEntry.argument)|\(path)|none\n")
+	}
+
+	func testOnlyARepairThatSucceededStartsAStoppedCore() throws {
+		let start = "/bin/launchctl kickstart system/\(Identifiers.ServiceLabels.macosCore)"
+		let mark = folder.appendingPathComponent("started").path
+		for (mode, status, expected) in [(Main.Mode.repair, 0, true), (.repair, 77, false), (.install, 0, false)] {
+			_ = try runs("exit \(status)", mode: mode, replacing: start, with: "/usr/bin/touch " + OwnedVirtualHIDDaemonReportMainOperation.quote(mark))
+			XCTAssertEqual(FileManager.default.fileExists(atPath: mark), expected, "\(mode) \(status)")
+			try? FileManager.default.removeItem(atPath: mark)
+		}
 	}
 
 	func testAFinishedHelperSaysEverythingOnOneOutput() throws {

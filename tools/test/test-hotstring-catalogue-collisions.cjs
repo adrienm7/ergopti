@@ -10,7 +10,7 @@
  * abbreviation and silently hid the emoji). Every catalogue section and every
  * section of the Ergopti layout extension loads at once, as a user who ticks
  * them all gets them. An intended override is listed, with its winner and the
- * reason, in _shared/hotstrings/data/catalogue/collision_allowlist.json; a
+ * reason, in common/hotstrings/data/catalogue/collision_allowlist.json; a
  * listed override that no longer occurs fails too, so the list stays true.
  *
  * It also fails on a shipped entry that changes nothing: one whose output is
@@ -20,9 +20,9 @@
  * mask that no longer occurs fails too.
  *
  * The detection is the JavaScript port of the drivers' collision report
- * (_shared/hotstrings/engine/matcher/collisions.lua, windows
+ * (common/hotstrings/engine/matcher/collisions.lua, windows
  * matcher/collisions.ahk): it replays their shared corpus,
- * collision_report_vectors.json, before it reads the catalogue, and a fixture
+ * collision_report.cases.json, before it reads the catalogue, and a fixture
  * with a planted duplicate proves the gate can fail.
  * ==============================================================================
  */
@@ -35,10 +35,10 @@ const path = require('node:path');
 const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CATALOGUE = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const ALLOWLIST = path.join(CATALOGUE, 'collision_allowlist.json');
-const CORPUS = path.join(SHARED, 'tests', 'corpus', 'hotstrings', 'collision_report_vectors.json');
+const CORPUS = path.join(SHARED, 'tests', 'corpus', 'hotstrings', 'collision_report.cases.json');
 const EXTENSION = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'ergopti');
 const LIMIT = 3;
 
@@ -259,7 +259,7 @@ function noopEntries(records, masks) {
 
 function main() {
 	const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
-	assert.ok(corpus.vectors.length >= 10, 'collision_report_vectors.json holds its vectors');
+	assert.ok(corpus.vectors.length >= 10, 'collision_report.cases.json holds its vectors');
 	for (const vector of corpus.vectors) {
 		const report = detect(vector.records);
 		assert.deepEqual(

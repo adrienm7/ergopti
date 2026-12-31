@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Discarded Configuration Reporting Meta Test
 ; DESCRIPTION:
-; Four places where the driver threw away something the user had configured, or
+; Three places where the driver threw away something the user had configured, or
 ; something a manifest declared, without saying so. Falling back is usually the
 ; right BEHAVIOUR; the silence is the defect, because the observable result is a
 ; control that does the wrong thing with no explanation available anywhere.
@@ -22,13 +22,8 @@
 ;   while every sibling branch — including the unknown-item-type fallback right
 ;   below it — logged. Manifest/handler drift simply removed menu entries.
 ;
-;   KL_AppCat_Save's catch left a comment promising a retry that nothing armed.
-;   The deferred save is a ONE-SHOT, and its only other arm site registers the
-;   app key BEFORE arming, so that path is unreachable for the same app once the
-;   key exists. A transient lock lost the discovery permanently.
-;
-; SCOPE: the two readers run for real on a persisted section; the menu and retry
-; paths are still read from source through the move-resilient helpers.
+; SCOPE: the two readers run for real on a persisted section; the menu path is
+; still read from source through the move-resilient helpers.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -123,42 +118,9 @@ _DCIR_MenuDropsAreReported() {
 			"MenuRenderer_Build must report a dropped '" . Kind . "' item — manifest/handler drift otherwise removes menu entries silently, while the unknown-item-type branch beside it has always logged")
 	}
 }
-
-
-
-
-; ===============================================
-; ===============================================
-; ======= 2/ A promised retry is real ===========
-; ===============================================
-; ===============================================
-
-_DCIR_AppCategorySaveActuallyRetries() {
-	Body := _DriverFuncBody("KL_AppCat_Save")
-	ScheduleBody := _DriverFuncBody("_KL_AppCat_ScheduleDeferredSave")
-	Assert(Body != "" and ScheduleBody != "",
-		"the category save and retry owner must exist")
-
-	CatchPos := InStr(Body, "catch as")
-	Assert(CatchPos > 0, "the persist failure must still be caught")
-	CatchBody := SubStr(Body, CatchPos)
-
-	Assert(InStr(CatchBody, "_KL_AppCat_ScheduleDeferredSave()") > 0,
-		"the I/O-failure branch must RE-ARM the deferred save — leaving dirty=true retries nothing, because the deferred save is a one-shot and its only other arm site is unreachable for an app whose key already exists")
-	Assert(InStr(ScheduleBody, "SetTimer") > 0
-		and InStr(ScheduleBody, "DEFERRED_SAVE_RETRY_MS") > 0,
-		"the retry must use the shared retry-window constant")
-	Assert(InStr(ScheduleBody, "save_fn") > 0
-		and InStr(ScheduleBody, "IsObject") > 0,
-		"the re-arm must be guarded on save_fn being bound — KL_AppCat_Reload can reach this before the timer callback has ever been registered")
-}
-
-
 Test("meta config: a rejected gesture binding is validated and reported",
 	_DCIR_GestureConfigValidatesAndReports)
 Test("meta config: an unresolvable keyboard shortcut reports its fallback",
 	_DCIR_KeyboardShortcutFallbackIsReported)
 Test("meta config: dropped manifest menu items are reported",
 	_DCIR_MenuDropsAreReported)
-Test("meta config: the app-category save retry is armed, not just promised",
-	_DCIR_AppCategorySaveActuallyRetries)

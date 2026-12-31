@@ -96,7 +96,7 @@ try {
 				? path.join(stage, 'ergoptia.png')
 				: path.join(stage, 'usr/share/icons/hicolor/512x512/apps/ergoptia.png');
 		if (!fs.existsSync(icon) || !fs.readFileSync(icon).equals(logo)) {
-			failures.push(`${format} launcher must ship the real 512x512 Ergopti logo`);
+			failures.push(`${format} launcher must ship the real 512x512 app logo`);
 		}
 	}
 } finally {

@@ -4,9 +4,9 @@
 ; MODULE: Home Row Modifiers — The Settings
 ; DESCRIPTION:
 ; Reads the [home_row] tables of tap_hold.toml over the shared board and defaults
-; (_shared/tap_hold/data/home_row.toml): the port of _shared/tap_hold/engine/
+; (common/tap_hold/data/home_row.toml): the port of common/tap_hold/engine/
 ; home_row_settings.lua, whose header holds the rules. Both replay
-; _shared/tests/corpus/home_row/settings.json.
+; common/tests/corpus/home_row/settings.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. A value that cannot be read is reported and its default applies, so a mistake
@@ -42,14 +42,13 @@ _HomeRowReadValues(Stored, Board, Report) {
 	Values := Board["defaults"].Clone(), Bounds := Board["bounds"]
 	for Name, Value in Stored {
 		if (Name == "enabled" || Name == "layer_one_shots" || Name == "opposite_hand") {
-			; The parser reads true and false as 1 and 0, and a text as a String.
-			if IsInteger(Value) && !(Value is String) && (Value == 0 || Value == 1)
-				Values[Name] := Value
+			if Value is TOML_Bool
+				Values[Name] := Value.Value
 			else
 				Report.Call("home_row." . Name, "it must be true or false")
 		} else if Bounds.Has(Name) {
-			if IsInteger(Value) && !(Value is String) && Value >= Bounds[Name][1] && Value <= Bounds[Name][2]
-				Values[Name] := Value
+			if (Value is Number) && Value >= Bounds[Name][1] && Value <= Bounds[Name][2] && Value == Floor(Value)
+				Values[Name] := Integer(Value)
 			else
 				Report.Call("home_row." . Name,
 					Format("it must be a whole number of ms from {1} to {2}", Bounds[Name]*))
@@ -133,13 +132,14 @@ _HomeRowReadKeys(Settings, Stored, Sections, Board, System, Report) {
 
 ; The home row tables of a decoded tap_hold.toml, however the file spells them.
 ; @param Document {Map} TOML_ParseDocument's.
-; @returns {Map} "home_row", its values, and "home_row.keys" and "home_row.hands"
+; @returns {Map} "home_row", its values, true and false as TOML_Bool since the
+;          other systems read no switch from a number, and "home_row.keys" and "home_row.hands"
 ;          for the ones that are tables; empty when the file has no home row.
 HomeRowSections(Document) {
 	Sections := Map()
 	if !Document.Has("home_row")
 		return Sections
-	Root := _ConfigTomlNativeValue(Document["home_row"])
+	Root := _ConfigTomlNativeValue(Document["home_row"], false)
 	Sections["home_row"] := Root
 	if (Root is Map)
 		for Name in ["keys", "hands"]

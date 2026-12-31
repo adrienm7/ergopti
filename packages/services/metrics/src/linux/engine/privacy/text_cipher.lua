@@ -4,8 +4,8 @@
 --- MODULE: Typed-Text Cipher (Linux)
 --- DESCRIPTION:
 --- Supplies the ports of the shared cipher policy
---- (_shared/metrics/engine/privacy/text_cipher_core.lua), which runs the shared at-rest codec
---- (_shared/metrics/engine/privacy/text_crypto.lua) against the columns that hold literal
+--- (common/metrics/engine/privacy/text_cipher_core.lua), which runs the shared at-rest codec
+--- (common/metrics/engine/privacy/text_crypto.lua) against the columns that hold literal
 --- typed text. The metrics vault gives the key of what is stored now; one derived
 --- once from this machine's ID opens what older versions stored.
 ---

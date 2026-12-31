@@ -23,7 +23,6 @@
 
 'use strict';
 
-const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
@@ -33,6 +32,8 @@ const { addAll, OnceCredit } = require('./ahk-once.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { instrument, REACHED, readLogs, recording } = require('./ahk-recorder.cjs');
 const { RedTests } = require('./ahk-red.cjs');
+const { digest } = require('./digest.cjs');
+const { memo } = require('./memo.cjs');
 
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
@@ -40,8 +41,6 @@ const COVERAGE_LIMIT_MS = 600000;
 const COVERAGE_FORMAT = 6;
 const QUOTED_OUTPUT = 2000;
 const QUOTED_FAULT = 300;
-
-const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 
 /**
  * What some tests enter in one source, by the ordinals of its functions: the
@@ -91,7 +90,8 @@ class Coverage {
 		this.once = new Map();
 		this.failing = new Map();
 		this.red = new RedTests();
-		this.places = new Map();
+		// The place of a test file the runner names: its module may keep it.
+		this.tracked = memo((file) => keptPath(path.posix.join(this.suite, file)));
 	}
 
 	/**
@@ -207,12 +207,11 @@ class Coverage {
 		this.writeSources(sources, ({ source, functions, ids }, root) =>
 			instrument(source, functions, ids, childInclude(root))
 		);
-		this.roots.forEach((root) => tellChildren(root));
 		try {
 			await this.each(batches, async (batch, worker) => {
 				const { tests, loading, once } = await this.run(batch, worker);
 				// The files of a process share what its static values entered.
-				batch.forEach((file, index) => keep(file, tests, loading, index === 0 ? once : undefined));
+				batch.forEach((file) => keep(file, tests, loading, once));
 			});
 		} finally {
 			this.writeSources(sources, ({ source }) => source);
@@ -251,12 +250,11 @@ class Coverage {
 			outside.forEach((id) => children.add(id));
 			addAll(once, reached.once);
 			const open = results.findIndex(({ status }) => status === 'unfinished');
-			const ended = open === -1 ? results : results.slice(0, open);
-			settled.push(...this.settle(ended, reached));
+			settled.push(...this.settle(results, reached));
 			if (open !== -1) this.noteFailing(results[open]);
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
-		fs.rmSync(runner, { force: true });
+		fs.rmSync(runner);
 		if (children.size > 0 && batch.length > 1) return this.runApart(batch, worker);
 		const tests = settled.map((test) => ({
 			...test,
@@ -295,14 +293,8 @@ class Coverage {
 			}
 		);
 		const written = readLogs(folder, path.basename(log));
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 		return { results, output, ...written };
-	}
-
-	/** The place of a test file the runner names: its module may keep it. */
-	tracked(file) {
-		if (!this.places.has(file)) this.places.set(file, keptPath(path.posix.join(this.suite, file)));
-		return this.places.get(file);
 	}
 
 	/** Keeps the name of a test that fails here, or ends the process, without any mutant. */
@@ -315,8 +307,8 @@ class Coverage {
 	}
 
 	/** The passed tests with what each entered, its file's loading included. */
-	settle(ended, reached) {
-		return ended.flatMap(({ file, test, status, ms, detail }, index) => {
+	settle(results, reached) {
+		return results.flatMap(({ file, test, status, ms, detail }, index) => {
 			if (status === 'fail') this.noteFailing({ file, test, detail });
 			if (status !== 'pass') return [];
 			const at = this.tracked(file);
@@ -332,6 +324,5 @@ module.exports = {
 	isOf,
 	listDigest,
 	Coverage,
-	digest,
 	share
 };

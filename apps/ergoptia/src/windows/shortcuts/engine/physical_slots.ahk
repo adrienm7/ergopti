@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Physical Shortcut Slots
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/physical_slots.lua for the Windows delivery:
+; Port of common/shortcuts/engine/physical_slots.lua for the Windows delivery:
 ; names a physical key position and an exact modifier set in the existing
 ; shortcuts.keyboard namespace (physical_<mods>_<W3C code>). Native identity is
 ; the registry's ahk field (SCnnn); this owner never resolves logical text.
@@ -20,7 +20,7 @@ PhysicalShortcutsShared() {
 }
 
 class PhysicalSlots {
-	; The slot prefix every driver names, from _shared/shortcuts/data/physical_shortcuts.json.
+	; The slot prefix every driver names, from common/shortcuts/data/physical_shortcuts.json.
 	static PREFIX => PhysicalShortcutsShared()["slot_prefix"]
 	static MODIFIER_ORDER := ["ctrl", "alt", "shift", "super"]
 	; Modifier positions are held, never bound as a physical shortcut key.

@@ -15,6 +15,7 @@
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 
 #Include ../../../menu/engine/row_order.ahk
+#Include ../../engine/constants.ahk
 
 
 
@@ -28,8 +29,8 @@
 
 class WPMWidgetConst {
     ; ── Loaded at runtime by WPMWidget_LoadSharedConst() ─────────────────────────
-    ; From _shared/metrics/data/wpm_widget/constants.toml (the canon every driver
-    ; reads) and _shared/core/timing/data/constants.toml. Zero here, never a
+    ; From common/metrics/data/wpm_widget/constants.toml (the canon every driver
+    ; reads) and common/core/timing/data/constants.toml. Zero here, never a
     ; copied default: a key missing from the canon keeps the widget off.
     ; [compact]
     ; [typing_burst]: scan code name ("SC14B") → "ends", "modifier" or "neutral".
@@ -355,7 +356,7 @@ WPMWidget_Push(is_hs := false, is_ai := false, is_ac := false, category := "", s
 ; text an AI rewrite replaced): the newest samples at or before NowTick leave
 ; the window, so the live speed counts the produced text, not the keys pressed
 ; (maintainer decision MET-17, 21 November 2026, macOS's rule; vectors in
-; _shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json).
+; common/tests/corpus/metrics/live_wpm_produced_text_vectors.json).
 ; @param Count {Integer} Characters the producer erased.
 ; @param NowTick {Integer} The producer's tick; A_TickCount when unset.
 WPMWidget_Retract(Count, NowTick := unset) {
@@ -418,8 +419,7 @@ WPMWidget_Calc(NowTick := unset) {
     ; last keystroke the window grows and WPM decays naturally to 0.
     ; latest - earliest would freeze the WPM at the last typed value.
     elapsed_ms := Max(_WPMWidget_TickDelta(now, earliest), WPMWidgetConst.WPM_MIN_DURATION_MS)
-    wpm := (count / 5) / (elapsed_ms / 60000)
-    return Map("wpm", Round(wpm), "has_hs", has_hs, "has_ai", has_ai, "has_ac", has_ac)
+    return Map("wpm", Round(KL_Wpm(count, elapsed_ms)), "has_hs", has_hs, "has_ai", has_ai, "has_ac", has_ac)
 }
 
 
@@ -843,6 +843,7 @@ _WPMWidget_RebuildSurface() {
 WPMWidget_Tick() {
     if !WPMWidget.visible
         return
+    Revision := WPMWidget._visibility_revision
 
     ; While the script is paused the widget must show nothing. Hide the surface
     ; directly (not via WPMWidget_Hide, which would clear .visible and stop this
@@ -904,11 +905,13 @@ WPMWidget_Tick() {
             try _WPMWidget_HideSurface(gui_ref)
         return
     }
-    if !gui_ref {
-        if !_WPMWidget_RebuildSurface()
-            return
-        gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
-    }
+    ; Hidden or paused since this tick began: nothing is painted.
+    if WPMWidget._visibility_revision != Revision || A_IsSuspended
+        return
+    ; The surface of this moment: a resize can have replaced or lost the one read above.
+    if !_WPMWidget_RebuildSurface()
+        return
+    gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
 
     is_idle := false
     wpm_str := String(wpm)
@@ -969,6 +972,10 @@ WPMWidget_Tick() {
                 try LoggerError("WPMWidget", "The edit bar could not be shown: {1}.", _e.Message)
     }
     WPMWidget._last_wpm := wpm
+    ; Hidden while this tick painted: hiding stopped both timers, so no later tick
+    ; would take the surface down again.
+    if WPMWidget._visibility_revision != Revision
+        try _WPMWidget_HideSurface(WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui)
 }
 
 

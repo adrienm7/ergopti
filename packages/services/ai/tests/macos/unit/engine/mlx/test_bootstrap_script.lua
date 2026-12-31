@@ -10,11 +10,11 @@
 ---    imported the MLX packages; before, a venv that could not import mlx_lm
 ---    was published with its fingerprint and reused as installed for good.
 --- 2. An installed venv that no longer imports is rebuilt, never trusted.
---- 3. The repair mode removes Ergopti's own venv and its staging leftovers,
+--- 3. The repair mode removes the app's own venv and its staging leftovers,
 ---    and nothing else; it refuses a link or a folder without a Python
 ---    environment.
 --- 4. The interpreter is uv's own Apple Silicon build, and uv's files stay in
----    Ergopti's folder, so a foreign ~/.local or ~/.cache cannot refuse them.
+---    the app's folder, so a foreign ~/.local or ~/.cache cannot refuse them.
 --- 5. The script and the Lua import probe import the same packages.
 --- ==============================================================================
 
@@ -150,10 +150,10 @@ local function new_fixture()
 		.. sh_quote(driver .. "pyproject.toml") .. " " .. sh_quote(driver .. "uv.lock") .. " "
 		.. sh_quote(project .. "/")
 		-- network-retry.sh reads the shared origin inventory three folders up,
-		-- where the bundle and the checkout keep _shared beside the driver.
-		.. " && mkdir -p " .. sh_quote(root .. "/_shared/core/network/data") .. " && cp "
-		.. sh_quote(driver .. "../_shared/core/network/data/route_origins.json") .. " "
-		.. sh_quote(root .. "/_shared/core/network/data/"))
+		-- where the bundle and the checkout keep common beside the driver.
+		.. " && mkdir -p " .. sh_quote(root .. "/common/core/network/data") .. " && cp "
+		.. sh_quote(driver .. "../common/core/network/data/route_origins.json") .. " "
+		.. sh_quote(root .. "/common/core/network/data/"))
 	helpers.assert_eq(made, 0, "the fixture project must be created")
 	write(home .. "/.local/bin/uv", FAKE_UV)
 	run("chmod +x " .. sh_quote(home .. "/.local/bin/uv"))
@@ -383,7 +383,7 @@ helpers.describe("The MLX repair removes only Ergopti's venv (mlx-bootstrap-repa
 		local output, status = bootstrap(fixture, "ERGOPTI_MLX_REPAIR=1")
 		helpers.assert_eq(status, 5, output)
 		helpers.assert_eq(read(fixture.venv .. "/notes.txt"), "user data",
-			"a folder Ergopti did not create keeps its files")
+			"a folder the app did not create keeps its files")
 	end)
 end)
 
@@ -406,7 +406,7 @@ helpers.describe("The MLX venv uses uv's Apple Silicon Python in owned folders (
 			"the venv must not take a system, Homebrew or x86_64 Python: " .. uv_log)
 		helpers.assert_true(uv_log:find("preference=only-managed", 1, true) ~= nil, uv_log)
 		helpers.assert_true(uv_log:find("cache=" .. fixture.app_support .. "/mlx-uv/cache", 1, true) ~= nil,
-			"uv's cache lives in Ergopti's folder: " .. uv_log)
+			"uv's cache lives in the app's folder: " .. uv_log)
 		helpers.assert_true(uv_log:find("python_dir=" .. fixture.app_support .. "/mlx-uv/python", 1, true) ~= nil,
 			uv_log)
 		helpers.assert_true(uv_log:find("no_modify=1", 1, true) ~= nil,

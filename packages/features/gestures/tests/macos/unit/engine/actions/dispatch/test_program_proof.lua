@@ -21,6 +21,7 @@ helpers.describe("the proof given to the native owner", function()
 		{ "the file moved", function(w) w.path = Program.PATH .. ".moved" end },
 		{ "the stored value changed", function(w) w.state.action_params.tap_3__run_program = OTHER_PROGRAM end },
 		{ "the binding changed", function(w) w.state.ga.tap_3 = "none" end },
+		{ "the binding is gone", function(w) w.state.ga.tap_3 = nil end },
 		{ "the settings were read again", function(w) w.saved = { status = "ok", content = "changed" } end },
 		{ "the file changed", function(w) w.disk.content = w.disk.content .. "\n" end },
 		{ "the file cannot be read", function(w) w.disk.status = "unreadable" end },
@@ -40,7 +41,7 @@ helpers.describe("the proof given to the native owner", function()
 		end)
 	end
 
-	for _, index in ipairs({ 1, 3, 6, 9 }) do
+	for _, index in ipairs({ 1, 3, 7, 10 }) do
 		program_it("ends when " .. CHANGES[index][1] .. " during its own check", function(world)
 			eq(world.run(), true)
 			world.on_read = function()

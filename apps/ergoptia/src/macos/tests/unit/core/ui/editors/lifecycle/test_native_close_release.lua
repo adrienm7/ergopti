@@ -26,7 +26,7 @@ local function with_native_editor(name, scenario)
 		"core.ui.engine.window_titles", "core.ui.engine.webview.presentation", "core.lifecycle.engine.launcher_environment", "core.logger.adapters.log_transport",
 		"core.fs.engine.app_dirs", "core.logger.engine.logger", "core.i18n.engine.locale", "core.ui.engine.webview.i18n_seed",
 		"tests.support.core.native_webview_close_fixture", "core.text.engine.utils_core", "lfs", "core.fs.engine.module_source_identity",
-		"core.text.engine.toml_codec.writer", "core.text.engine.toml_codec.bom", "core.lifecycle.engine.compat.utf8", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.record_scanner",
+		"core.text.engine.toml_codec.writer", "core.text.engine.toml_codec.bom", "core.lifecycle.engine.compat.utf8", "core.text.engine.toml_codec.damaged_line", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.record_scanner",
 		"settings.engine.migration.migrate", "core.text.engine.toml_codec.leaf_rows", "core.fs.engine.module_source_directory", "core.text.engine.toml_codec.reader",
 		"core.text.engine.toml_codec.basic_string", "diagnostics.engine.operation_reporter", "core.fs.adapters.file_system",
 		"hotstrings.engine.publication_recovery", "hotstrings.engine.delay_resolver", "hotstrings.engine.catalogue.personal_files",

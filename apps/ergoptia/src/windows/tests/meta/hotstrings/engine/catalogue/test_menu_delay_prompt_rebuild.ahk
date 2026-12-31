@@ -90,7 +90,7 @@ _MDPN_Case(Mode) {
   Script := Root . "\subject.ahk"
   AssertEqual(1, FSWriteCreateDurable(Script, Chr(0xFEFF) . _MDPN_Source()))
   _TestPrint("# menu-numeric-prompt-domain source=" . CryptoSha256Bytes(FSReadBytesStrict(Script)))
-  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\_shared"], _MDPN_Done.Bind(State))
+  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\common"], _MDPN_Done.Bind(State))
   AssertTrue(Handle.start(), "The exact private timer child must really start")
   Started := A_TickCount
   while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {

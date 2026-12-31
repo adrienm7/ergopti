@@ -46,7 +46,7 @@ end
 --- Builds one fixture: a fresh cache module over a scratch cache file, with
 --- a content-exact hash and an optional edit of the parser or the source.
 local function fixture(name)
-	local scratch = helpers.temp_dir() .. "/ergopti_registry_cache_" .. name .. "_" .. tostring(os.time())
+	local scratch = require("tests.lua.core.scratch_path").new("registry_cache_" .. name)
 	os.remove(scratch)
 	local f = { cache_path = scratch, logs = {}, parser_suffix = "", source_suffix = "", parses = 0 }
 	local oracle = Digest.create()
@@ -212,7 +212,7 @@ helpers.describe("Registry parse cache", function()
 		local Migrate = require("settings.engine.migration.migrate")
 		local asked = nil
 		local result = Migrate.run({
-			path = helpers.temp_dir() .. "/ergopti_registry_loader_config.toml",
+			path = require("tests.lua.core.scratch_path").new("registry_loader_config", ".toml"),
 			driver = "hs",
 			registry_path = SOURCE,
 			registry_loader = function(path) asked = path; return nil, "the loader refused" end,

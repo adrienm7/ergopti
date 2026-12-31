@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Config Paths — First Launch Without the Managed Folder
 --- DESCRIPTION:
---- The packaged launcher exports ERGOPTI_PATHS_FILE inside the Ergopti support
+--- The packaged launcher exports ERGOPTI_PATHS_FILE inside the app support
 --- folder (app_dirs config.macos_paths_file), a folder the first save creates.
 ---
 --- ROOT CAUSE ENCODED:

@@ -12,7 +12,7 @@ local doubles = require("tests.support.menu.menu_mut_doubles")
 local DRIVER = helpers.driver_root()
 
 -- Paths.shared answers through the driver's parent, unnormalised.
-local SHARED = DRIVER .. "/../_shared"
+local SHARED = DRIVER .. "/../common"
 
 --- Loads the manifest renderer binding against a recording shared renderer.
 --- @param refusal string|nil Reason the shared renderer refuses with.

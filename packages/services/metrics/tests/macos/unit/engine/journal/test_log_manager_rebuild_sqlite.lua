@@ -124,7 +124,7 @@ end
 local function child()
  local temporary = assert(arg[2])
  local driver = assert(arg[1])
- local shared_dir = driver .. '/../_shared'
+ local shared_dir = driver .. '/../common'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared_dir .. '/?.lua;' .. shared_dir
   .. '/?/init.lua;' .. package.path
  require('tests.lua.core_lifecycle.driver_tests').install(driver)
@@ -154,7 +154,7 @@ local function child()
  result.kind = 'done'
  print(json.encode(result))
 end
-if arg and arg[0] and arg[0]:match('test_log_manager_rebuild_sqlite%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_log_manager_rebuild_sqlite%.lua$') then child(); os.exit(true, true) end
 
 local helpers = require('tests.helpers')
 helpers.describe('a fresh cache rebuilt from the ledger on real SQLite', function()

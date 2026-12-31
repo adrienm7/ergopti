@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/local_server_discovery.ahk
+﻿; common/ai/data/local_server_discovery.ahk
 
 ; ==============================================================================
 ; MODULE: Local Server Discovery Controller

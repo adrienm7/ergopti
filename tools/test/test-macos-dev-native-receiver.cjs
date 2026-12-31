@@ -25,10 +25,10 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const RECEIVER = 'apps/ergoptia/src/macos/core/network/adapters/native_http.py';
-const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.py';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.py';
 const DEV = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 		'utf8'
 	)
 ).dev_source;

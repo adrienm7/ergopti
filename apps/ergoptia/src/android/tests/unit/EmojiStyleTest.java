@@ -50,9 +50,8 @@ public class EmojiStyleTest extends Options {
 
 	/** The color in the middle of an emoji as a cell of the page draws it. */
 	private int drawn(String emoji) {
-		EmojiRows.Cell cell = new EmojiRows.Cell(k, v.colors);
-		cell.setTypeface(EmojiStyle.of(emoji));
-		cell.setText(emoji);
+		EmojiRows.Cell cell = new EmojiRows.Cell(k, new EmojiRows.Brush(k, v.colors));
+		cell.write(emoji);
 		cell.measure(
 			View.MeasureSpec.makeMeasureSpec(144, View.MeasureSpec.EXACTLY),
 			View.MeasureSpec.makeMeasureSpec(144, View.MeasureSpec.EXACTLY)

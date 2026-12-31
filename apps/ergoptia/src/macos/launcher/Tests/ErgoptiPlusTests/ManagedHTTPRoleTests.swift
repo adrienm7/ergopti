@@ -21,7 +21,7 @@ final class ManagedHTTPRoleTests: XCTestCase {
 	private var contents: URL { folder.appendingPathComponent("Fixture.app/Contents") }
 	private var program: String { contents.path + "/MacOS/Launcher" }
 	private var policy: URL {
-		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/_shared")
+		let shared = LuaSourceSelection.driverSubpath.replacingOccurrences(of: "/macos", with: "/common")
 		return contents.appendingPathComponent("Resources/" + shared + "/core/network/data/proxy_policy.json")
 	}
 

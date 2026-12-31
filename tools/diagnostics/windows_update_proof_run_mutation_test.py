@@ -28,7 +28,8 @@ class Updating(unittest.TestCase):
     """One published application, simulated through its files and logs."""
 
     def simulate(self, *, offers=True, opens=True, replaces=True, restarts=True, leaves=False,
-                 keeps=True, windows=(), hurried=False, crashes=False):  # fmt: skip
+                 keeps=True, windows=(), hurried=False, crashes=False,
+                 exits=None):  # fmt: skip
         root = folder(self)
         archive = root / "Published.exe"
         archive.write_bytes(b"old")
@@ -36,7 +37,7 @@ class Updating(unittest.TestCase):
         offered.write_bytes(b"new")
         home = root / "homes" / "v1"
         profile = home / "profile"
-        state = SimpleNamespace(popen=None, waits=[], alive=True, slowed=[])
+        state = SimpleNamespace(popen=None, waits=[], alive=True, slowed=[], stacks=[])
 
         def popen(command, cwd, env):
             state.popen = (command, cwd, env)
@@ -48,6 +49,7 @@ class Updating(unittest.TestCase):
             if offers:
                 log += "New release available: v99.0.0\n"
             (profile / "app.log").write_text(log)
+            return SimpleNamespace(poll=lambda: exits)
 
         def slow(process, percent):
             state.slowed.append(percent)
@@ -98,6 +100,7 @@ class Updating(unittest.TestCase):
             mock.patch.object(proof, "Slowed", side_effect=slow),
             mock.patch.object(proof.subprocess, "Popen", side_effect=popen),
             mock.patch.object(proof, "accept_update", side_effect=accept),
+            mock.patch.object(proof, "print_stacks", side_effect=state.stacks.append),
             mock.patch.object(proof, "wait_for", side_effect=wait_for),
             mock.patch.object(
                 proof,
@@ -115,6 +118,7 @@ class Updating(unittest.TestCase):
             observed,
             {
                 "hurried": False,
+                "process": "still running",
                 "offered": True,
                 "timely": True,
                 "asked": True,
@@ -125,11 +129,11 @@ class Updating(unittest.TestCase):
                 "personal_file": True,
                 "programs": ["Published.exe"],
                 "folders": ["Ergopti", "app.log"],
-                "windows": ["C1: T1"],
+                "windows": ["C1: T1", "C2: T2 (hidden)"],
             },
         )
         self.assertEqual(state.waits, [180, 180, 240, 120, 60])
-        self.assertEqual(state.slowed, [])
+        self.assertEqual((state.slowed, state.stacks), ([], []))
         command, cwd, environment = state.popen
         self.assertEqual(command, [str(state.home / "application/Published.exe")])
         self.assertEqual(cwd, state.home / "application")
@@ -171,6 +175,26 @@ class Updating(unittest.TestCase):
         self.assertEqual(self.simulate(replaces=False, crashes=True)[0]["crash"], crash)
         self.assertIsNone(self.simulate(replaces=False)[0]["crash"])
         self.assertIsNone(self.simulate(crashes=True)[0]["crash"])
+
+    def test_an_update_that_did_not_end_says_whether_the_application_crashed_or_waits(self):
+        observed, state = self.simulate(replaces=False)
+        self.assertEqual((observed["process"], len(state.stacks)), ("still running", 1))
+        observed, state = self.simulate(replaces=False, exits=-1073741819)
+        self.assertEqual((observed["process"], state.stacks), ("ended with 0xc0000005", []))
+        self.assertIsNone(self.simulate(opens=False)[0]["process"])
+
+    def test_the_threads_are_read_by_the_shared_debugger_script(self):
+        for failure in (None, proof.subprocess.TimeoutExpired("powershell", 1)):
+            output = io.StringIO()
+            with (
+                mock.patch.object(proof.subprocess, "run", side_effect=failure) as run,
+                contextlib.redirect_stdout(output),
+            ):
+                proof.print_stacks(SimpleNamespace(pid=42))
+            command = run.call_args.args[0]
+            self.assertEqual(command[-2:], ["-Running", "42"])
+            self.assertTrue(Path(command[-3]).is_file())
+            self.assertEqual("could not be read" in output.getvalue(), failure is not None)
 
     def test_a_changed_personal_file_is_reported(self):
         self.assertFalse(self.simulate(keeps=False)[0]["personal_file"])

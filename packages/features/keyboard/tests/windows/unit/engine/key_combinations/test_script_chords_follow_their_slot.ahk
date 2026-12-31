@@ -302,3 +302,50 @@ _SCFS_ParseBody() {
 }
 Test("script chords: the chords of pause time refuse a malformed file (paused-chord-change)",
 	_SCFS_ParseRefusesMalformedChords)
+
+; A pause that begins between the press and its action: the chord was already
+; taken, so an action the pause forbids gives the key back instead of running.
+; Each row: driver paused, action of the slot → what reaches the outside.
+_SCFS_ActionAfterAPause() {
+	global SCRIPT_SHORTCUT_FALLBACKS
+	Slot := "script_altgr_enter"
+	Key := "key {Enter}"
+	; The driver's boot sets this table; the suite does not include that file.
+	SavedFallbacks := IsSet(SCRIPT_SHORTCUT_FALLBACKS) ? SCRIPT_SHORTCUT_FALLBACKS : unset
+	SCRIPT_SHORTCUT_FALLBACKS := Map(Slot, "{Enter}")
+	Sent := []
+	GestureInvokeAction.DefineProp("Call", { Call: (_, Action, *) => Sent.Push("action " . Action) })
+	TextSender_SendBatch.DefineProp("Call", { Call: (_, Keys, *) => Sent.Push("key " . Keys) })
+	try {
+		for Row in [[false, "tab_next", "action tab_next"], [true, "tab_next", Key],
+			[true, "script_pause_toggle", "action script_pause_toggle"], [false, "none", Key]] {
+			Assignments := _SCFS_Assignments("")
+			Assignments[Slot] := Row[2]
+			Sent.Length := 0
+			Suspend(Row[1])
+			_SCFS_WithAssignments(Assignments, RunScriptShortcutAction.Bind(Slot))
+			Suspend(false)
+			AssertEqual(1, Sent.Length, "one press has one effect")
+			AssertEqual(Row[3], Sent[1], Row[2] . (Row[1] ? " while paused" : " while running"))
+		}
+	} finally {
+		Suspend(false)
+		SCRIPT_SHORTCUT_FALLBACKS := IsSet(SavedFallbacks) ? SavedFallbacks : unset
+		GestureInvokeAction.DeleteProp("Call")
+		TextSender_SendBatch.DeleteProp("Call")
+	}
+}
+Test("script chords: a pause between the press and its action gives the key back (altgr-dispatch-suspend-guard)",
+	_SCFS_ActionAfterAPause)
+
+; The twin that answers while paused sees every press of its key: with AltGr up,
+; Enter, Backspace, Delete and Escape stay ordinary keys.
+_SCFS_PausedKeysStayOrdinary() {
+	Suspend(true)
+	try {
+		AssertTrue(A_IsSuspended, "the paused twins are asked while paused")
+		_SCFS_CriteriaAskTheSlot(false)
+	} finally Suspend(false)
+}
+Test("script chords: while paused, a chord key without AltGr stays an ordinary key (altgr-dispatch-suspend-guard)",
+	_SCFS_PausedKeysStayOrdinary)

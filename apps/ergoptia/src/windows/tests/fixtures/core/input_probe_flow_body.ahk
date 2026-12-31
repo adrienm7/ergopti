@@ -25,7 +25,7 @@ _IPFL_Reset() {
 	_IPFL := {Focus: true, EditHwnd: 0, GuiHwnd: 0, WaitActive: true, Presented: 0, Sends: 0,
 		DropAtSend: 0, DropOnce: 0, OwnsCalls: 0, OwnsFailAt: 0, Drop: "", Lose: 0, Paste: "",
 		Timers: [], Status: "", Logs: [], Pending: false, Installs: 0, Removes: 0,
-		Busy: false, SaveFails: false, Restored: [], Ended: 0, Fired: 0, Tick: 0}
+		Busy: false, SaveFails: false, Restored: [], Ended: 0, Fired: 0, Tick: 0, Step: 1000}
 	_InputProbeBusy := false
 }
 
@@ -102,7 +102,7 @@ KS_CapsLockToggleState() => false
 PerfClockFrequency() => 1000000
 PerfClockTicks() {
 	global _IPFL
-	_IPFL.Tick += 1000
+	_IPFL.Tick += _IPFL.Step
 	return _IPFL.Tick
 }
 TimerSetCallback(Callback, Period) {
@@ -224,7 +224,9 @@ _IPFL_Compare() {
 
 _IPFL_CompareLossy() {
 	global _IPFL
-	_IPFL.Lose := 1
+	; Every repetition then waits for its whole deadline, which a clock of one
+	; millisecond per look made two thousand looks at the window long.
+	_IPFL.Lose := 1, _IPFL.Step := 100000
 	Result := InputProbe_RunSendComparison(1)
 	_IPFL_Require(Result["state"] == "done" && !Result["pass"], "A lost key fails the run.")
 	_IPFL_Require(_IPFL_Levels("success")[1].Values[1] == 0, "The log says the run did not pass.")

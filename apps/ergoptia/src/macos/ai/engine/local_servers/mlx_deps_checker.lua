@@ -39,7 +39,7 @@
 --- 7. Repair: a runtime whose import probe failed is flagged broken in
 ---    memory, so it never reads as installed even when its fingerprint
 ---    cannot be removed; the next selection, or the repair button, runs the
----    script in repair mode, which removes only Ergopti's own venv first.
+---    script in repair mode, which removes only the app's own venv first.
 --- ==============================================================================
 
 local M = {}
@@ -79,7 +79,7 @@ local MARKER_VENV_CREATE    = "VENV_CREATING"
 local MARKER_VENV_CREATED   = "VENV_CREATED"
 local MARKER_DEPS_SYNC      = "DEPS_SYNCING"
 local MARKER_DEPS_SYNCED    = "DEPS_SYNCED"
--- Repair mode removes Ergopti's own venv before rebuilding it, and every build
+-- Repair mode removes the app's own venv before rebuilding it, and every build
 -- imports the MLX packages before it is published.
 local MARKER_VENV_REMOVE    = "VENV_REMOVING"
 local MARKER_IMPORT_CHECK   = "IMPORT_CHECKING"
@@ -155,7 +155,7 @@ local _active_tasks = {}
 -- when activation or cancellation refuses, and the task descriptor survives
 -- until its one native terminal callback proves process settlement.
 -- The bootstrap's named timers (initial, hide, deadline), owned from request
--- to native settlement by the shared slots (_shared/core/timing/engine/owned_timer_slots.lua).
+-- to native settlement by the shared slots (common/core/timing/engine/owned_timer_slots.lua).
 local _timers = require("core.timing.engine.owned_timer_slots").new({ scheduler = TimerScheduler, logger = Logger, log = LOG })
 local _owned_timers = _timers.slots
 local _task_owner = nil
@@ -293,12 +293,12 @@ function M.foreign_interpreter_cause()
 	}
 end
 
---- Names the venv only when it is exactly the folder Ergopti owns and may
+--- Names the venv only when it is exactly the folder the app owns and may
 --- delete: the path venv_dir() derives, absolute, named mlx-venv (launcher) or
 --- .venv (checkout), without "." or ".." segments, and not a link or a file.
 --- ensure-mlx-deps.sh checks the same folder again before it removes it.
 --- @return string|nil venv Owned folder, or nil when it must not be removed.
---- @return string|nil refusal Why the folder is not treated as Ergopti's.
+--- @return string|nil refusal Why the folder is not treated as the app's.
 function M.owned_venv_dir()
 	local venv = M.venv_dir()
 	if type(venv) ~= "string" or venv:sub(1, 1) ~= "/" then return nil, "unnamed folder" end
@@ -974,12 +974,12 @@ function M.check_and_install_deps(on_complete, replay_token)
 		return settle_preflight_failure("Chemin du script MLX invalide.")
 	end
 
-	-- The repair deletes the venv: only the exact folder Ergopti owns, never a
+	-- The repair deletes the venv: only the exact folder the app owns, never a
 	-- link or a folder somewhere else. The script checks it again itself.
 	if repair then
 		local owned, refusal = M.owned_venv_dir()
 		if not owned then
-			Logger.error(LOG, "MLX repair refused: %s is not Ergopti's venv (%s).",
+			Logger.error(LOG, "MLX repair refused: %s is not the app's venv (%s).",
 				tostring(M.venv_dir()), tostring(refusal))
 			return settle_preflight_failure(nil, {
 				kind = "foreign_path", path = M.venv_dir(), line = refusal, repairable = false,

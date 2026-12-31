@@ -50,6 +50,11 @@ helpers.describe("uinput_writer: a dispatched event", function()
 				writer.emit(30, 1)
 				return true
 			end, "1:30:1!" },
+			{ "an adapter that hides an emission that raised", function(writer)
+				writer.transaction_emit = function() error("no emission") end
+				pcall(writer.emit, 30, 1)
+				return true
+			end, "" },
 			{ "an adapter that ends the reservation", function(writer, session, token)
 				writer.emit(30, 1)
 				helpers.assert_eq(writer.restore_transaction(token), true)

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Remote API Format Shape Pins
 --- DESCRIPTION:
---- Pins the guards and branches of _shared/ai/engine/api/remote_formats.lua that
+--- Pins the guards and branches of common/ai/engine/api/remote_formats.lua that
 --- the shared vectors leave open, for the Backboard, decisions, Agent API and
 --- error-field shapes.
 --- ==============================================================================

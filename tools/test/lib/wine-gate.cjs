@@ -5,7 +5,7 @@
  * MODULE: Wine Gate
  * DESCRIPTION:
  * How verify-change runs and judges the Windows driver's gates on a Linux host:
- * the load check, the test files of the change with every meta test, and the
+ * the load check, the listed test files (the planner lists every meta test), and the
  * end-to-end corpus.
  *
  * FEATURES & RATIONALE:
@@ -80,7 +80,7 @@ function run(gate, mode, files, root) {
 	if (mode !== 'suite') return execute([`--${mode}`], null, root);
 	if (!Array.isArray(files)) return execute(['--all', `--budget=${FULL_BUDGET_S}`], null, root);
 	const listed = files.map((file) => runnerPath(file).slice(TESTS_PREFIX.length));
-	return execute(['--with-meta'], listed, root);
+	return execute([], listed, root);
 }
 
 /**

@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 
 local LITERAL_LOADER = "core.lifecycle.engine.literal_module_loader"
 local DRIVER = "/opt/fixture-root/driver.d/"
-local ENTRY = DRIVER .. "../_shared/?.lua"
+local ENTRY = DRIVER .. "../common/?.lua"
 local ELSEWHERE = "./elsewhere/?.lua"
 local WRAPPER = "hotstrings.engine.engine"
 -- One ordinary load: the named loads below run the same source under another

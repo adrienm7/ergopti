@@ -84,7 +84,7 @@ _TKN_Inject() {
 }
 _TKN_Main() {
 	global _TKN
-	_TKN.Window := Gui(, "Ergopti owned native Kana tap probe")
+	_TKN.Window := Gui(, "App-owned native Kana tap probe")
 	_TKN.Edit := _TKN.Window.AddEdit("w360 r3")
 	try {
 		_TKN.Window.Show()

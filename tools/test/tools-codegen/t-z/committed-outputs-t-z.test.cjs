@@ -21,5 +21,6 @@ testCommittedOutputs({
 	'site/codegen-video-captions.cjs': 3,
 	'app/codegen-web-theme-scale.cjs': 3,
 	'menu/codegen-window-titles.cjs': 3,
-	'layouts/codegen-windows-keyboard-layout.cjs': 4
+	'layouts/codegen-windows-keyboard-layout.cjs': 4,
+	'metrics/codegen-wpm-canon.cjs': 1
 });

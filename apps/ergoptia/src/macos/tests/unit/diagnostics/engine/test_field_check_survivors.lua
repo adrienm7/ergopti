@@ -67,7 +67,7 @@ helpers.describe("toolchain: the shortcuts command", function()
 end)
 
 helpers.describe("login items: an entry named by its first word", function()
-	helpers.it("keeps an entry whose name alone starts with Ergopti or Hammerspoon", function()
+	helpers.it("keeps an entry whose name alone starts with the app or Hammerspoon", function()
 		Fixture.with_checks(function(Checks)
 			for _, name in ipairs({ "Ergopti", "Hammerspoon" }) do
 				local entries = Checks.parse_btm(" #1:\n  Name: " .. name .. "\n")

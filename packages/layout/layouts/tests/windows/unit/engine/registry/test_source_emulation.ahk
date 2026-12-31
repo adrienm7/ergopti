@@ -5,9 +5,9 @@
 ; DESCRIPTION:
 ; The AutoHotkey engine (layouts/engine/keylayout/source_emulation.ahk) replays
 ; the shared typing vectors the web and Lua engines replay
-; (_shared/tests/corpus/layouts/source/emulation_vectors.json, and for a
+; (common/tests/corpus/layouts/source/emulation_vectors.json, and for a
 ; layout's own repeat and magic keys context_vectors.json and
-; _shared/tests/corpus/layouts/magic_vectors.json), refuses the
+; common/tests/corpus/layouts/magic_vectors.json), refuses the
 ; malformed tables they refuse, and keylayout_emulation.ahk performs it for the
 ; composed layout: the composer-folder fallback of the boot, the hotkeys it
 ; registers before the layout's own, and what each action sends.
@@ -183,6 +183,7 @@ Test("layout source emulation: a layout's repeat and magic keys type from the te
 
 _LSE_ContextKeysCase() {
 	Vectors := JsonParse(FileRead(_LSE_CorpusDir() . "context_vectors.json", "UTF-8"))
+	AssertEqual("context_emulation.json", Vectors["table"], "the vectors are typed on the tables they were written for")
 	Tables := JsonParse(FileRead(_LSE_CorpusDir() . Vectors["table"], "UTF-8"))
 	Replayed := 0, Failures := []
 	for Platform in Vectors["platforms"] {

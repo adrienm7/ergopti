@@ -45,7 +45,10 @@ _TSWO_Quoting() {
 Test("updater swap: a path with spaces, quotes or final backslashes stays one argument", _TSWO_Quoting)
 
 _TSWO_Started() {
-	SwapStand_With(Check)
+	Asked := []
+	; Every event is signaled below: 50 ms later the driver itself would read them as a
+	; worker that answered, and leave, which ended the run on a busy host.
+	SwapStand_With(Check, [[_Updater_ArmSwapHandshakePoll, (Id) => Asked.Push(Id)]])
 	Check(Install, Stand) {
 		global _UpdaterExitIntent, _UpdaterExitInvocation, UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS
 		global UPDATER_SWAP_RESTORE_ATTEMPTS, UPDATER_SWAP_RESTORE_RETRY_MS
@@ -53,6 +56,8 @@ _TSWO_Started() {
 		Log := UpdaterLog_Of(() => SwapStand_Started(Install))
 		Owner := _UpdaterSwapOwner
 		AssertContains(Log, "[INFO] [Updater] Swap worker transaction " . Owner["Id"] . " launched; awaiting readiness")
+		AssertEqual(1, Asked.Length, "the worker's answer is waited for")
+		AssertEqual(Owner["Id"], Asked[1])
 		AssertFalse(IsObject(_UpdaterExitIntent) || IsObject(_UpdaterExitInvocation), "an older exit has no part in this swap")
 		AssertEqual(0x08000004, Stand.Flags, "no console appears and nothing runs before it is owned")
 		Words := _TSWO_Split(Stand.Command)

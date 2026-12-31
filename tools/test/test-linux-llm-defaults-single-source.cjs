@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * The Linux driver's Ollama defaults must equal the cross-driver canonicals so it
  * predicts with the same settings as macOS/Windows. They live once:
- *   - owned and stock ports / temperature / context-length / keep-alive → _shared/ai/data/defaults.json
- *   - max_tokens                                        → _shared/ai/engine/prediction/prompt_builder_core.lua
+ *   - owned and stock ports / temperature / context-length / keep-alive → common/ai/data/defaults.json
+ *   - max_tokens                                        → common/ai/engine/prediction/prompt_builder_core.lua
  *
  * ROOT CAUSE ENCODED:
  * Linux had silently diverged — temperature 0.3 (prediction_engine) and 0.7
@@ -29,7 +29,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS = JSON.parse(fs.readFileSync(appPath('_shared/ai/data/defaults.json'), 'utf8'));
+const DEFAULTS = JSON.parse(fs.readFileSync(appPath('common/ai/data/defaults.json'), 'utf8'));
 
 // Strip Lua line comments (`-- …` to EOL) so explanatory comments that mention a
 // value (e.g. "was a divergent 0.3") are never mistaken for live code.
@@ -149,10 +149,10 @@ if (!macOllama.includes('ApiCommon.OLLAMA_KEEP_ALIVE')) {
 // side is pinned to its key, and a typed copy of either budget is refused.
 // Scanned RAW (not comment-stripped): the literal lives in a shell string and
 // Lua's "--" comment marker would otherwise clip the max-time token.
-const timingsToml = read('_shared/core/timing/data/constants.toml');
+const timingsToml = read('common/core/timing/data/constants.toml');
 for (const key of ['request_timeout_ms', 'ollama_request_timeout_ms']) {
 	if (!new RegExp(`^${key}\\s*=\\s*\\d+`, 'm').test(timingsToml)) {
-		errors.push(`_shared/core/timing/data/constants.toml: [llm] ${key} is missing`);
+		errors.push(`common/core/timing/data/constants.toml: [llm] ${key} is missing`);
 	}
 }
 const readsKey = (src, key) =>

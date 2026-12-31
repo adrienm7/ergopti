@@ -4,7 +4,7 @@
 
 Low-level event tap daemon that intercepts, timestamps, and stores every human keystroke globally across the operating system. Drives context tracking (app focus, secure-field guard), hardware telemetry (battery, WiFi, mouse distance, system load), and persists everything to an SQLite database and a hot-path JSONL log.
 
-## Ports used (`_shared/core/ports/`)
+## Ports used (`common/core/ports/`)
 
 | Port                  | Usage                                                 |
 | --------------------- | ----------------------------------------------------- |
@@ -15,9 +15,9 @@ Low-level event tap daemon that intercepts, timestamps, and stores every human k
 | `Storage`             | SQLite writes via `sqlite_writer` and `sqlite_reader` |
 | `TimerScheduler`      | Idle check, maintenance, and flush timers             |
 
-## Domain module (`_shared/core/text/data/domain/`)
+## Domain module (`common/core/text/data/domain/`)
 
-No domain spec directly — the keystats implements the on-disk schema described in `_shared/data/KEYSTATS_SPEC.md`. The `kc_bridge` sub-module exposes keycode translation consumed by `karabiner`.
+No domain spec directly — the keystats implements the on-disk schema described in `common/data/KEYSTATS_SPEC.md`. The `kc_bridge` sub-module exposes keycode translation consumed by `karabiner`.
 
 ## Public API
 

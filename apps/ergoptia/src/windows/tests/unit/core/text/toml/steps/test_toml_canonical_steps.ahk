@@ -795,6 +795,7 @@ _TomlCanonical_All() {
 	Expected.Push(_TomlCanonical_Others1()*)
 	Expected.Push(_TomlCanonical_Others2()*)
 	Expected.Push(_TomlCanonical_Others3()*)
+	Expected.Push("a new process", "twin <> unread 0 |")
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\text\toml_canonical_body.ahk"))
 }
 Test("toml files: a file written again keeps the comments, the arrays and the tables nobody asked about (toml-canonical)", _TomlCanonical_All)

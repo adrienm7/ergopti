@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_bootstrap.py
+# common/ai/adapters/python/managed_ollama_bootstrap.py
 """Canonical private envelope and original network/store policy; no native effects."""
 
 import base64

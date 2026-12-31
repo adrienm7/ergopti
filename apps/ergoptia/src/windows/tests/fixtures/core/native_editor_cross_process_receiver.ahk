@@ -125,7 +125,7 @@ try {
 	NECR.Parent := DllCall("Kernel32\OpenProcess", "UInt", 0x100000, "Int", false,
 		"UInt", Integer(A_Args[4]), "Ptr")
 	_NECR_Require(NECR.Parent != 0, "receiver parent identity open refused")
-	NECR.Window := Gui(, "Ergopti owned native editor receiver")
+	NECR.Window := Gui(, "App-owned native editor receiver")
 	NECR.Edit := NECR.Window.AddEdit("w400 h80 Multi -Wrap", "left " . Chr(0x1F600) . " tail")
 	NECR.Window.Show()
 	NECR.Edit.Focus()

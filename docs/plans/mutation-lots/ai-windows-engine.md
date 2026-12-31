@@ -54,8 +54,7 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 
 ## Pitfalls
 
-- `nav_event_owner`: `test_terminal_route_metadata.ahk` takes 141 s and
-  `test_terminal_output_custody.ahk` 32 s; twenty of their tests start a copy of
+- `nav_event_owner`: `test_terminal_route_metadata.ahk` takes 141 s; many of its tests start a copy of
   the whole suite, about six seconds each. The other tests take five seconds
   together. The small children under `tests/fixtures/ai/nav_owner` play the same
   owner without loading the suite: add cases there.
@@ -68,8 +67,6 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 - `packages/services/ai/src/windows` is mounted byte for byte into
   `apps/ergoptia/src/windows/ai`: edit the package, then run `npm run gen`.
 - New tests of the module register themselves through `codegen-module-tests.cjs`.
-- `npm run test:windows-terminal-output-custody-adapter` pins source forms of
-  `nav_event_owner.ahk`: run it after each edit of that file.
 - Some tests cannot pass under Wine: `tools/test/ahk-wine-ledger.json`.
 - The `ahk-suite` gate stops after 900 s and still answers « pass »: run the files
   it names with `node tools/test/run-ahk-wine-suite.cjs --files=<list> --budget=5400`.

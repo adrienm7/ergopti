@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -414,9 +416,9 @@ _LRAW_StopDeadline() {
 	Fired := []
 	Deadline := (*) => Fired.Push(1)
 	Reservation := Map("access_deadline", Deadline)
-	SetTimer(Deadline, -20)
 	try {
-		AssertEqual(true, _LLMRemote_StopAccessDeadline(Reservation), "an armed deadline is stopped")
+		TestTimersHeld(() => (SetTimer(Deadline, -20),
+			AssertEqual(true, _LLMRemote_StopAccessDeadline(Reservation), "an armed deadline is stopped")))
 		AssertFalse(Reservation.Has("access_deadline"), "and forgotten")
 		AssertEqual(false, _LLMRemote_StopAccessDeadline(Reservation), "a second stop has nothing to do")
 		_LRAW_Elapse(80)

@@ -164,7 +164,7 @@ helpers.describe("tray host check: the user is told, in their language (tray-03)
 		local Json = require("core.text.engine.json")
 		for _, code in ipairs({ "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl", "no",
 			"pl", "pt", "ru", "sv", "tr", "uk", "zh" }) do
-			local fh = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. code .. ".json", "r"))
+			local fh = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/" .. code .. ".json", "r"))
 			local catalogue = Json.decode(fh:read("*a"))
 			fh:close()
 			helpers.assert_eq(type(catalogue["startup.linux_tray_host_missing_title"]), "string", code)

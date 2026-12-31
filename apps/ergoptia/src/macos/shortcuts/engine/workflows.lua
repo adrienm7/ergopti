@@ -4,11 +4,11 @@
 --- MODULE: User Workflows (macOS)
 --- DESCRIPTION:
 --- The macOS ports of the shared workflow owner
---- (_shared/shortcuts/engine/workflows/owner.lua): workflows.json and the
+--- (common/shortcuts/engine/workflows/owner.lua): workflows.json and the
 --- approvals in the config folder (atomic FileSystem writes), keys and text
 --- through the gesture registry's synthetic input, `open` for an app, a URL
 --- or a file, the clipboard adapter, the pointer adapter, the gesture
---- registry for Ergopti actions, the notification owner and a plain /bin/sh
+--- registry for the app's actions, the notification owner and a plain /bin/sh
 --- (never a login shell) for a shell step.
 ---
 --- FEATURES & RATIONALE:
@@ -192,8 +192,8 @@ return Owner.driver_module({
 	options = function(services)
 		local function shared_json(relative)
 			local text, status = services.file_system.read_with_status(services.shared_paths.shared(relative))
-			if status ~= "ok" then error("workflows: cannot read _shared/" .. relative) end
-			return assert(Json.decode(text), "workflows: _shared/" .. relative .. " is not JSON")
+			if status ~= "ok" then error("workflows: cannot read common/" .. relative) end
+			return assert(Json.decode(text), "workflows: common/" .. relative .. " is not JSON")
 		end
 		local Runner = require("shortcuts.engine.workflows.runner")
 		local timeouts = Runner.registry_timeouts()

@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- Loaded over the real reader, before a case below puts its own in place.
+require("hotstrings.engine.catalogue.readable_source")
 local Reader = require("core.text.engine.toml_codec.reader")
 
 local function parsed(trigger, replacement)
@@ -480,11 +482,12 @@ helpers.describe("hotstring catalogue: removed source lifetime", function()
 				helpers.assert_eq(first.replacement, "OLD")
 				-- A healthy sibling read in a refused aggregate is not the live source.
 				write('[probe]\n"owned" = { output = "UNPUBLISHED", auto_expand = true }\n')
-				local sibling = root .. "/incomplete.toml"
-				local f = assert(io.open(sibling, "wb")); assert(f:write('[probe]\n"broken" = { output = ')); assert(f:close())
+				local accepts = engine.load_mappings
+				engine.load_mappings = function() return false end
 				_, published = Config.reload(); helpers.assert_eq(published, false)
+				engine.load_mappings = accepts
 				helpers.assert_eq(match(engine).replacement, "OLD")
-				write('[probe]\n"owned" = { output = '); assert(os.remove(sibling))
+				write('[probe]\n"owned" = { output = ')
 				_, published = Config.reload(); helpers.assert_true(published)
 				helpers.assert_eq(match(engine).replacement, "OLD", "unpublished source cannot replace the active fallback")
 				assert(os.remove(path))
@@ -498,11 +501,11 @@ helpers.describe("hotstring catalogue: removed source lifetime", function()
 				local borrowed = require("hotstrings.engine.loader").capture_source_snapshots()
 				_, published = Config.load_all(); helpers.assert_true(published)
 				write('[probe]\n"owned" = { output = ')
-				_, published = Config.load_all()
-				helpers.assert_eq(published, false, "an ordinary candidate cannot borrow an inverse-only snapshot")
-				_, published = Config.load_all(nil, nil, borrowed)
-				helpers.assert_eq(published, false, "a public load cannot supply its own inverse receipt")
-				helpers.assert_nil(match(engine), "the removed mapping stays inactive during the transaction")
+				-- The shipped category takes the place of the user's unreadable copy.
+				_, published = Config.load_all(); helpers.assert_true(published)
+				helpers.assert_nil(match(engine), "an ordinary candidate cannot borrow an inverse-only snapshot")
+				_, published = Config.load_all(nil, nil, borrowed); helpers.assert_true(published)
+				helpers.assert_nil(match(engine), "a public load cannot supply its own inverse receipt")
 				helpers.assert_true(Config.restore_configuration(owner, inverse), "the explicit inverse may restore its retained source")
 				helpers.assert_eq(match(engine).replacement, "OLD")
 				helpers.assert_true(Config.release(owner))
@@ -510,8 +513,7 @@ helpers.describe("hotstring catalogue: removed source lifetime", function()
 				_, published = Config.reload(); helpers.assert_true(published)
 				helpers.assert_nil(match(engine), "a removed source is no longer live")
 				write('[probe]\n"owned" = { output = ')
-				_, published = Config.reload()
-				helpers.assert_eq(published, false, "a newly reappearing malformed source has no current snapshot")
+				_, published = Config.reload(); helpers.assert_true(published)
 				helpers.assert_nil(match(engine), "the old removed mapping must not be revived")
 			end)
 		end)

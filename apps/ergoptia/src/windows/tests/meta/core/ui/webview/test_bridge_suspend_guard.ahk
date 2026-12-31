@@ -191,12 +191,15 @@ _A0720WV_ManualBridgeHasSuspendPolicy(Fn, Body) {
 ; A pause stops typing, not configuration (EDD-1, maintainer decision
 ; 2026-11-12): these configuration pages save while suspended, so their
 ; handlers must NOT gate on A_IsSuspended (edd1-paused-writes). Every other
-; handler keeps its guard until its own page joins this list.
+; handler keeps its guard until its own page joins this list. The update window
+; joined it with the install itself: what the user asks for during a pause is
+; done (update-asked-while-paused, maintainer decision 2026-12-29).
 _A0720WV_ConfigurationHandlers() {
 	return Map("_HsEdWeb_OnWebMessage", true, "_PiEdWeb_OnWebMessage", true,
 		"_PromptEdWeb_OnWebMessage", true, "_PathsEdWeb_OnWebMessage", true,
 		"_HCWWeb_OnWebMessage", true, "_ActPickWeb_OnWebMessage", true,
-		"_LayMgrWeb_OnWebMessage", true, "_LLM_MBW_OnWebMessage", true)
+		"_LayMgrWeb_OnWebMessage", true, "_LLM_MBW_OnWebMessage", true,
+		"_UpdateCheck_OnWebMessage", true)
 }
 
 _A0720WV_EveryHandlerIsSuspendGuarded() {
@@ -207,7 +210,7 @@ _A0720WV_EveryHandlerIsSuspendGuarded() {
 		Assert(Body != "", Fn . " must exist — if a host was renamed, update this list rather than dropping the handler from the invariant")
 		if Configuration.Has(Fn)
 			Assert(InStr(Body, "A_IsSuspended") == 0,
-				Fn . " is a configuration page: a suspended driver still saves what it sends (EDD-1)")
+				Fn . " acts during a pause: a suspended driver still does what its page asks (EDD-1, update-asked-while-paused)")
 		else if InStr(Body, "_Updater_ReadManualBridgeMessage(")
 			_A0720WV_ManualBridgeHasSuspendPolicy(Fn, Body)
 		else

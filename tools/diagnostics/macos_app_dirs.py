@@ -5,7 +5,7 @@
 The launch diagnostics seed and inspect the folders the packaged application
 writes: the logs folder, the configuration folder and the paths.toml beside
 them. Spelling those paths here would drift the day a folder moves, so each
-one comes from _shared/core/fs/data/paths/app_dirs.toml, like the drivers'
+one comes from common/core/fs/data/paths/app_dirs.toml, like the drivers'
 generated files and tools/dev/field-report/field-report-paths.py.
 """
 
@@ -15,7 +15,7 @@ import tomllib
 
 APP_DIRS = (
     Path(__file__).resolve().parents[2]
-    / "apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml"
+    / "apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml"
 )
 
 with APP_DIRS.open("rb") as _handle:

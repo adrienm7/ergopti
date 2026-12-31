@@ -3,12 +3,12 @@
 --- ==============================================================================
 --- MODULE: Error Window (macOS)
 --- DESCRIPTION:
---- Opens the shared error window (_shared/ui/error_dialog/) when a logged ERROR
---- passes the shared policy (_shared/diagnostics/data/error_policy.json):
+--- Opens the shared error window (common/ui/error_dialog/) when a logged ERROR
+--- passes the shared policy (common/diagnostics/data/error_policy.json):
 --- what went wrong, where it is logged, and the buttons to report it on
 --- GitHub, copy the report, open the errors file or close the window.
 --- The host-independent half (policy load, Debug switch, report, first
---- message) is _shared/core/ui/engine/error_dialog_core.lua, shared with the other host.
+--- message) is common/core/ui/engine/error_dialog_core.lua, shared with the other host.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The logger hands every emitted ERROR here after its native ACK, from the
@@ -19,7 +19,7 @@
 ---    session, at most max_dialogs per window_sec, errors logged while a
 ---    window is open are counted in it, nothing while the Debug menu's "Show a
 ---    window for every error" is unticked.
---- 3. The window is presented like every Ergopti window (ui_builder.force_focus):
+--- 3. The window is presented like every app window (ui_builder.force_focus):
 ---    raised and focused when it opens, never given a level (maintainer rule,
 ---    2026-09-29). AppKit keeps a window of the inactive Hammerspoon app behind
 ---    the user's key window, so show() alone left the error invisible. It
@@ -29,7 +29,7 @@
 ---    snapshot and redacted before the page sees it; copy, report and open go
 ---    through the diagnostics window's own actions (ui.healthcheck.report),
 ---    which redact again before anything leaves the machine.
---- 5. One window at a time, owned by a generation: a late message or callback
+--- 5. One window at a time, owned by its session: a late message or callback
 ---    of a closed window is inert.
 --- 6. Never during a controlled reload or quit: the field run's timed reload of
 ---    2026-10-30 21:06 opened a window between its lease revocation and its
@@ -82,9 +82,8 @@ local _scheduled = nil
 -- Errors folded into the pending or open window
 local _folded = 0
 
--- The open window's session: { generation, webview, controller, record, report, paths }
+-- The open window's session: { webview, controller, record, report, paths }
 local _session = nil
-local _generation = 0
 
 -- Seconds on a monotonic clock, replaceable by tests
 M.clock = function() return TimerScheduler.now_ns() / 1e9 end
@@ -229,7 +228,6 @@ local function retire(session)
 	_session = nil
 	_busy = false
 	_folded = 0
-	_generation = _generation + 1
 	cancel_action(session)
 	local controller = session.controller
 	session.controller = nil
@@ -297,10 +295,10 @@ local function perform(session, name)
 	else
 		action = { action = "open_path", id = session.open_id }
 	end
-	local snapshot, generation = session.snapshot, session.generation
+	local snapshot = session.snapshot
 	local revision = snapshot.export_revision
 	local function current()
-		return package.loaded["diagnostics.ui.error_dialog"] == M and _session == session and session.action_epoch == epoch and session.generation == generation
+		return package.loaded["diagnostics.ui.error_dialog"] == M and _session == session and session.action_epoch == epoch
 			and session.snapshot == snapshot and snapshot.export_revision == revision
 	end
 	local completed = false
@@ -408,9 +406,7 @@ local function open_window(record)
 		return false
 	end
 
-	_generation = _generation + 1
 	local session = {
-		generation = _generation,
 		webview    = webview,
 		controller = controller,
 		record     = record,

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The run_apple_shortcut action of the shared catalogue and the listing its
 --- editor picks from. A binding stores one shortcut of the user's Shortcuts
---- library by identifier and name (_shared/shortcuts/engine/actions/user_action_parameter.lua);
+--- library by identifier and name (common/shortcuts/engine/actions/user_action_parameter.lua);
 --- running it lists the library, refuses a shortcut that was deleted or
 --- renamed with a named notice, then invokes it through the chosen Apple
 --- Shortcut owner (shortcuts/adapters/apple_shortcuts.lua) over the command-line

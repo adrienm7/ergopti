@@ -531,14 +531,14 @@ local function lease_worker(api)
 	end
 end
 
---- Whether every path a command names is inside Ergopti's own runtime folder.
+--- Whether every path a command names is inside the app's own runtime folder.
 --- @param args table Arguments of /bin/rm or /bin/mkdir.
 --- @return boolean inside
 local function owned_artifact_paths(args)
 	local paths = 0
 	for _, arg in ipairs(args) do
 		if tostring(arg):sub(1, 1) ~= "-" then
-			-- The owned folder's name comes from app_dirs (one Ergopti folder per OS).
+			-- The owned folder's name comes from app_dirs (one app folder per OS).
 			local artifact_home = require("keyboard.adapters.karabiner.ke_paths").OWNED.ARTIFACT_HOME:gsub("^~", "")
 			if not tostring(arg):find(artifact_home .. "/", 1, true) then
 				return false
@@ -641,7 +641,7 @@ local function machine_answer(path, args, helper, environment, launcher_environm
 		return machine_answer("/usr/bin/curl", curl_args, helper, environment, launcher_environment)
 	end
 	if path == "/bin/sh" or path == "/bin/zsh" or path == "/bin/bash" then return { code = 0, stdout = "" } end
-	-- Ergopti's own runtime artifact (keyboard/adapters/runtime/artifact_fetch.lua):
+	-- The app's own runtime artifact (keyboard/adapters/runtime/artifact_fetch.lua):
 	-- its folder steps succeed and the E2E Mac is offline, so the download fails
 	-- by name and the owned boot reports artifact_fetch_failed.
 	if (path == "/bin/rm" or path == "/bin/mkdir") and owned_artifact_paths(args) then return { code = 0 } end
@@ -1402,7 +1402,7 @@ function M.install(hs, options)
 	-- This headless world models an empty SQLite database, including the native
 	-- backup/revision protocol used by first-run aggregate recovery.
 	require("tests.e2e.boot.empty_sqlite").install(hs,
-		options.app_root .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared")
+		options.app_root .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src/common")
 	hs.configdir = env.ERGOPTI_CONFIG_DIR
 	local real_exit = os.exit
 	os.exit = function(code)

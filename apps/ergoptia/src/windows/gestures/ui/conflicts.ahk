@@ -4,7 +4,7 @@
 ; MODULE: System Gesture Availability (Windows)
 ; DESCRIPTION:
 ; Decides which gesture slots are usable. A slot is available when the Windows
-; Precision Touchpad settings send the shortcut Ergopti listens for (Ctrl + Win
+; Precision Touchpad settings send the shortcut the app listens for (Ctrl + Win
 ; + Shift + F1..F10, the generated touchpad table). The menu greys out every
 ; other slot with the reason, so no separate verification submenu exists.
 ;
@@ -14,7 +14,7 @@
 ; 2. One predicate, GestureSystemSlotConfigured, shared by the menu build and
 ;    the open-time check; a missing key or value means "not assigned".
 ; 3. Re-evaluated at three moments: every menu build, the open of the Gestures
-;    submenu (a stale tray is rebuilt once), and after Ergopti rewrites or
+;    submenu (a stale tray is rebuilt once), and after the app's rewrites or
 ;    restores the registry.
 ; 4. A registry read that fails is an ERROR and leaves the slots greyed with
 ;    their own reason; it is never treated as "available".
@@ -164,7 +164,7 @@ GestureSystemUnavailableReasons() {
 	return Reasons
 }
 
-; Re-reads the registry after Ergopti rewrote it and rebuilds the tray when the
+; Re-reads the registry after the app rewrote it and rebuilds the tray when the
 ; availability changed. Deferred so the caller never waits on a rebuild.
 GestureSystemRequestRefresh(*) {
 	SetTimer(_GestureSystemRefreshAndRebuild, -1)
@@ -197,7 +197,7 @@ _GestureSystemSameSnapshot(A, B) {
 }
 
 ; WM_INITMENUPOPUP: the Gestures submenu is about to open. A change made behind
-; Ergopti's back (Windows Settings, another tool) shows in the next build, so a
+; The app's back (Windows Settings, another tool) shows in the next build, so a
 ; stale tray is closed and rebuilt once instead of showing a wrong row.
 GestureSystemOnInitPopup(Handle, *) {
 	_GestureSystemCheckPopup(Handle)

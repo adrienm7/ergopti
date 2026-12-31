@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local OpenAI-Compatible Servers (macOS)
 --- DESCRIPTION:
---- Drives the real catalogue (_shared/ai/data/local_servers.json), the
+--- Drives the real catalogue (common/ai/data/local_servers.json), the
 --- detection (ai/engine/local_servers/local_servers.lua), the remote backend that sends
 --- their requests (ai/engine/api/remote.lua), the API entry persistence
 --- (ai/engine/init.lua) and the AI menus (local_server_panel, agent_panel),
@@ -324,7 +324,7 @@ local function with_persistence(store, entries, active_id, body)
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) fixture.errors[#fixture.errors + 1] = string.format(tostring(fmt), ...) end
 		package.loaded["core.logger.engine.logger"] = logger
-		package.loaded["core.fs.engine.paths"] = { shared = function(relative) return "apps/ergoptia/src/_shared/" .. relative end }
+		package.loaded["core.fs.engine.paths"] = { shared = function(relative) return "apps/ergoptia/src/common/" .. relative end }
 		package.loaded["core.events.timer_scheduler"] = {
 			after = function() return { timer = true }, true end, cancel = function() return true end,
 			now = function() return 0 end,

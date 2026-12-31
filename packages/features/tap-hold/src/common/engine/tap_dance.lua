@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/tap_dance.lua
+--- common/tap_hold/engine/tap_dance.lua
 
 --- ==============================================================================
 --- MODULE: Tap Dance (shared)
@@ -53,7 +53,7 @@
 --- 10. Pure and clock-injected: no timer, no IO, no logging. The host asks
 ---    deadline() for the next instant it must call tick(). The same machine
 ---    runs on Linux; Windows ports it in AutoHotkey, and both replay
----    _shared/tests/corpus/tap_dance/vectors.json.
+---    common/tests/corpus/tap_dance/vectors.json.
 --- ==============================================================================
 
 local MultiTap = require("keyboard.engine.multi_tap")

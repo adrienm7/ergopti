@@ -1,4 +1,4 @@
-<!-- _shared/tap_hold/data/SCHEMA.md -->
+<!-- common/tap_hold/data/SCHEMA.md -->
 
 # The shared tap_hold.toml
 
@@ -12,13 +12,13 @@ one OS to another works as it did, Cmd versus Ctrl aside.
 | `tap_hold.toml` | `[_meta]`, `[tap_hold]` `inherit_defaults` and the global delay, `[tap_hold.keys.<key id>]`, `[keyboards.<keyboard>]`, `[home_row]`, macOS `[karabiner]`                              |
 | `config.toml`   | every `[[features.*]]` row: `[tap_holds]` `enabled`, `lone_modifier_tap_max_ms`, `sticky_timeout_ms`; the whole `[mod_combos]`; `[category_enabled]`; `[shortcuts.key_combination_*]` |
 
-| Driver  | File                                 | Reader and writer                                                                                                     |
-| ------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `<config>/tap_hold.toml`             | `tap_hold/engine/loader.lua`, `tap_hold_writer.lua`, `tap_hold/engine/scope.lua`                                      |
-| macOS   | `<config>/hammerspoon/tap_hold.toml` | `keyboard/engine/runtime/config.lua` through `tap_hold/engine/file.lua` and `_shared/tap_hold/engine/shared_file.lua` |
-| Windows | `<config>/tap_hold.toml`             | `tap_hold/engine/loader.ahk`, `tap_hold_writer.ahk`, `tap_hold_migration.ahk`                                         |
+| Driver  | File                                 | Reader and writer                                                                                                    |
+| ------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `<config>/tap_hold.toml`             | `tap_hold/engine/loader.lua`, `tap_hold_writer.lua`, `tap_hold/engine/scope.lua`                                     |
+| macOS   | `<config>/hammerspoon/tap_hold.toml` | `keyboard/engine/runtime/config.lua` through `tap_hold/engine/file.lua` and `common/tap_hold/engine/shared_file.lua` |
+| Windows | `<config>/tap_hold.toml`             | `tap_hold/engine/loader.ahk`, `tap_hold_writer.ahk`, `tap_hold_migration.ahk`                                        |
 
-`tap_hold.schema.json` (in `_shared/settings/data/config_schema/`) is the JSON Schema of
+`tap_hold.schema.json` (in `common/settings/data/config_schema/`) is the JSON Schema of
 the file; `shared_file.toml` beside this page is the part of this
 specification a reader needs as data.
 
@@ -48,7 +48,7 @@ non-negative integer, and reads such a file as it is.
   `one_shot_shift`, `caps_word`). macOS translates its own spelling (`return`,
   `sticky_shift`, `capsword`) on read and write through the generated action
   catalogue's `tap_hold_spellings`, built from the one-to-one equivalents and
-  `[karabiner_aliases]` of `_shared/shortcuts/data/actions/actions.toml`.
+  `[karabiner_aliases]` of `common/shortcuts/data/actions/actions.toml`.
 
 ## Sections
 
@@ -75,7 +75,7 @@ schema v22 is warned once as outdated and never read.
 | `enabled`                 | boolean | `false` switches the key off on every driver; a driver that rebinds the key removes it.                                     |
 
 The tap-dance fields (every driver; the machine is
-`_shared/tap_hold/engine/tap_dance.lua`). `{n}` is a number of taps, and the
+`common/tap_hold/engine/tap_dance.lua`). `{n}` is a number of taps, and the
 most a dance counts is `max_tap_count` in `shared_file.toml` `[tap_dance]`, the
 one place it is written:
 
@@ -148,8 +148,8 @@ delivered, so it cannot, and leaves the table as it is.
   for them, and the chords. What a build does not run stays in the file, and the
   log says so.
 
-`_shared/tap_hold/engine/keyboards.lua` owns these names. The window that edits
-the table is `_shared/ui/keyboards_editor`, its session `keyboards_editor.lua`.
+`common/tap_hold/engine/keyboards.lua` owns these names. The window that edits
+the table is `common/ui/keyboards_editor`, its session `keyboards_editor.lua`.
 
 ### `[home_row]` (every driver)
 
@@ -184,10 +184,10 @@ page; `home_row_settings.lua` reads the table and `home_row.lua` decides.
   types its letter.
 - A key a keyboard sets apart (`[keyboards]`) is that keyboard's own there.
 - The table needs no new file version: a build that does not know it keeps it.
-- The window that sets and tries it is `_shared/ui/home_row`, its session
+- The window that sets and tries it is `common/ui/home_row`, its session
   `home_row_editor.lua`. It writes only what differs from the defaults.
 
-`_shared/tests/corpus/home_row/` holds the streams every driver must decide alike
+`common/tests/corpus/home_row/` holds the streams every driver must decide alike
 (`vectors.json`) and what each table must be read as (`settings.json`).
 
 ## The config.toml rows
@@ -217,7 +217,7 @@ taps and holds (`[shortcuts.key_combination_taps]` and `_holds`) and the
 
 ### `[karabiner]` (macOS only, tap_hold.toml)
 
-`integration_enabled`, `runtime`, `close_other_instances`: « Ergopti uses
+`integration_enabled`, `runtime`, `close_other_instances`: « Ergoptia uses
 Karabiner » and the runtime choice (ADR 011). Windows and Linux never read or
 write it.
 
@@ -241,7 +241,7 @@ The old homes move once:
   versions config.toml.
 - macOS and Linux `tap_hold.toml` `[tap_hold]` `enabled`, `sticky_timeout_ms`,
   `lone_modifier_tap_max_ms` and `[mod_combos]`: step `v21_to_v22` of
-  `_shared/settings/data/config_schema/migrations.toml` (op `import_companion`) copies
+  `common/settings/data/config_schema/migrations.toml` (op `import_companion`) copies
   them into config.toml where it holds none, after config.toml's own backup,
   then deletes them from tap_hold.toml line by line after a backup
   `tap_hold.pre-v22-<stamp>.toml` beside it. The config.toml stamp makes it
@@ -258,7 +258,7 @@ The old homes move once:
 
 ## Cross-driver corpus
 
-`_shared/tests/corpus/tap_hold_shared_file/` holds, for each driver, the
+`common/tests/corpus/tap_hold_shared_file/` holds, for each driver, the
 `tap_hold.toml` its writers write (`<driver>_written.toml`) and the config.toml
 rows written beside it (`<driver>_written.config.toml`), and what each driver
 must read from every pair (`expected.toml`, `[reads.<name>.<driver>]`). Each
@@ -267,4 +267,4 @@ and reads the three pairs with its own readers: Linux
 `tests/unit/keyboard/tap_hold/test_shared_file.lua`, macOS
 `tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua`, Windows
 `tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk`; the layout
-of every pair is pinned by `_shared/tests/lua/keyboard/tap_hold_shared_file_contract.lua`.
+of every pair is pinned by `common/tests/lua/keyboard/tap_hold_shared_file_contract.lua`.
