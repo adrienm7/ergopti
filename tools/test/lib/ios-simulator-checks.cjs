@@ -271,6 +271,10 @@ function checkParts() {
 	assert.match(source, /field\.tap\(\)\n\t*_ = XCTWaiter\(\)\.wait\(for: \[shown\]/);
 	// iOS folds a keyboard away beside that of the Mac, and then never calls it (run 52904877795).
 	assert.match(source, /func bring\([^\n]*\n\t*KeyboardUITests\.keepTheScreenKeyboard\(\)/);
+	// A slider under the middle of the screen takes each swipe: the page stood still (run 52904894077).
+	assert.ok(!source.includes('.swipeUp()'), 'a page is moved by its margin');
+	assert.match(source, /slides = slower > 1 \? 3 : 1$/m, 'Apple silicon drags a slider once');
+	assert.equal(source.match(/\.adjust\(/g).length, 1, 'a slider is dragged by slide alone');
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {

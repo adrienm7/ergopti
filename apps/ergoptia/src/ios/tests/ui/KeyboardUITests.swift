@@ -16,6 +16,8 @@ final class KeyboardUITests: XCTestCase {
 	/// then keeps its own keyboard until the field is left, however long a test waits. Apple silicon, as fast as a phone,
 	/// has one try, and each opening lost is told by the run (ios-openings.cjs).
 	private static let openings = slower > 1 ? 3 : 1
+	/// How many times a slider may be dragged: a loaded Intel Mac lost a drag (run 52904894077).
+	private static let slides = slower > 1 ? 3 : 1
 	private static let focusTime = 5.0 * slower
 	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
 	private static let eraseStep = 22.0
@@ -257,8 +259,33 @@ final class KeyboardUITests: XCTestCase {
 
 	private func openSettings(_ page: String) {
 		let row = app.descendants(matching: .any).matching(identifier: "page-\(page)").firstMatch
-		for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+		reach(row)
 		row.tap()
+	}
+
+	/// Moves the page until a line is in sight, by its left margin. A swipe from the middle may fall on the thumb of a slider,
+	/// which takes the finger, and so does the next one: six of them left the page where it was in run 52904894077.
+	private func reach(_ line: XCUIElement, isBelow: Bool = true) {
+		let (near, far) = (CGVector(dx: 0.02, dy: 0.25), CGVector(dx: 0.02, dy: 0.6))
+		let (start, end) = isBelow ? (far, near) : (near, far)
+		let limit = Date().addingTimeInterval(2 * KeyboardUITests.patience)
+		var drags = 0
+		while !line.exists || !line.isHittable, Date() < limit {
+			app.coordinate(withNormalizedOffset: start)
+				.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: end))
+			drags += 1
+		}
+		XCTContext.runActivity(named: "The page was dragged \(drags) times") { _ in }
+	}
+
+	/// Drags a slider until its value moved, and says each drag that was lost.
+	private func slide(_ slider: XCUIElement, to position: CGFloat) {
+		let before = slider.value as? String
+		for time in 1...KeyboardUITests.slides {
+			slider.adjust(toNormalizedSliderPosition: position)
+			if slider.value as? String != before { return }
+			XCTContext.runActivity(named: "The slider did not move, \(time) of \(KeyboardUITests.slides)") { _ in }
+		}
 	}
 
 	func testGivesANumberFieldItsPad() {
@@ -461,27 +488,27 @@ final class KeyboardUITests: XCTestCase {
 		app.buttons["preview"].tap()
 		// A name on two lines makes its tile longer: it is not to push the tile beside it down.
 		let (dark, light) = (app.buttons["theme-contrast_dark"], app.buttons["theme-contrast_light"])
-		for _ in 0..<6 where !dark.exists || !light.exists || !light.isHittable { app.swipeUp() }
+		reach(light)
 		XCTAssertEqual(dark.frame.minY, light.frame.minY, accuracy: 0.5)
 	}
 
 	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.
 	func testNarrowsTheKeyboard() {
 		let page = app.descendants(matching: .any).matching(identifier: "page-size").firstMatch
-		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
+		reach(page)
 		page.tap()
 		let width = app.sliders["width"]
 		XCTAssertTrue(width.waitForExistence(timeout: KeyboardUITests.patience))
 		let whole = width.value as? String
-		width.adjust(toNormalizedSliderPosition: 0.3)
+		slide(width, to: 0.3)
 		XCTAssertNotEqual(width.value as? String, whole)
 		app.buttons["preview"].tap()
 		picture("narrow")
 		app.buttons["preview"].tap()
 		let reset = app.buttons["slot:resetSize"]
-		for _ in 0..<6 where !reset.exists || !reset.isHittable { app.swipeUp() }
+		reach(reset)
 		reset.tap()
-		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeDown() }
+		reach(width, isBelow: false)
 		XCTAssertEqual(width.value as? String, whole)
 	}
 
@@ -543,10 +570,10 @@ final class KeyboardUITests: XCTestCase {
 		app.swipeDown()
 		openSettings("typing")
 		let row = app.descendants(matching: .any).matching(identifier: "slot:held").firstMatch
-		for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+		reach(row)
 		row.tap()
 		let held = app.descendants(matching: .any).matching(identifier: "held-KeyT").firstMatch
-		for _ in 0..<6 where !held.exists || !held.isHittable { app.swipeUp() }
+		reach(held)
 		picture("held-keys")
 		held.tap()
 		XCTAssertTrue(app.buttons["held-save"].waitForExistence(timeout: KeyboardUITests.patience))
@@ -555,7 +582,7 @@ final class KeyboardUITests: XCTestCase {
 
 	func testSortsTheLayouts() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		reach(layouts)
 		layouts.tap()
 		app.buttons["layouts-sort"].tap()
 		let best = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Performance'")).firstMatch
@@ -571,13 +598,13 @@ final class KeyboardUITests: XCTestCase {
 
 	func testChangesAKey() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		reach(layouts)
 		layouts.tap()
 		let keys = app.descendants(matching: .any).matching(identifier: "layout-keys").firstMatch
 		XCTAssertTrue(keys.waitForExistence(timeout: KeyboardUITests.patience))
 		keys.tap()
 		let row = app.descendants(matching: .any).matching(identifier: "change-KeyA").firstMatch
-		for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+		reach(row)
 		picture("keys")
 		row.tap()
 		XCTAssertTrue(app.buttons["key-save"].waitForExistence(timeout: KeyboardUITests.patience))
@@ -587,7 +614,7 @@ final class KeyboardUITests: XCTestCase {
 	func testChangesTheLayout() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
 		let choose = {
-			for _ in 0..<4 where !layouts.isHittable { self.app.swipeUp() }
+			self.reach(layouts)
 			layouts.tap()
 		}
 		choose()
