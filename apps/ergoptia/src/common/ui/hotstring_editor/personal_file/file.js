@@ -1,11 +1,11 @@
-// common/ui/hotstring_editor/personal_file.js
+// common/ui/hotstring_editor/personal_file/file.js
 
 /**
  * ==============================================================================
  * MODULE: Hotstring Editor — Personal File
  * DESCRIPTION:
  * Writes what the editor saves into personal_hotstrings.toml, on a phone. With
- * personal_shown.js, which reads it, it is the port of personal_model.lua and
+ * shown.js, which reads it, it is the port of personal_model.lua and
  * replays the same cases (personal_editor_preservation.json): comments,
  * settings and fields the editor does not show stay as they are.
  *

@@ -656,7 +656,7 @@ body {
 }
 
 /* The box already keeps the room under its only sentence. */
-.le-inspector > .le-note:only-child {
+:where(.le-inspector) > .le-note:only-child {
 	margin-block: 0;
 }
 

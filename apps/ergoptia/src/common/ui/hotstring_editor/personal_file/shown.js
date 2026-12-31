@@ -1,4 +1,4 @@
-// common/ui/hotstring_editor/personal_shown.js
+// common/ui/hotstring_editor/personal_file/shown.js
 
 /**
  * ==============================================================================
@@ -6,12 +6,12 @@
  * DESCRIPTION:
  * Turns personal_hotstrings.toml into the sections and the hotstrings the editor
  * shows on a phone, and finds where the file says each thing, for
- * personal_file.js, which writes it.
+ * file.js, which writes it.
  * ==============================================================================
  */
 
 /* global PERSONAL_TOML */
-// Read by personal_file.js.
+// Read by file.js.
 // eslint-disable-next-line no-unused-vars
 const PERSONAL_SHOWN = (() => {
 	'use strict';

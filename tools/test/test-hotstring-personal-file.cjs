@@ -17,13 +17,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 
-const ROOT = path.join(__dirname, '..', '..');
-const UI = path.join(ROOT, 'apps/ergoptia/src/common/ui/hotstring_editor');
-const CASES = path.join(ROOT, 'packages/features/hotstrings/tests/common/unit');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const SCRIPTS = repoPaths.abs('ergoptia.shared', 'ui', 'hotstring_editor', 'personal_file');
+const CASES = repoPaths.abs('hotstrings', 'tests', 'common', 'unit');
 
 // The page loads these scripts one after the other: they share their names.
-const scripts = ['personal_toml.js', 'personal_shown.js', 'personal_file.js'].map((name) =>
-	fs.readFileSync(path.join(UI, name), 'utf8')
+const scripts = ['toml.js', 'shown.js', 'file.js'].map((name) =>
+	fs.readFileSync(path.join(SCRIPTS, name), 'utf8')
 );
 const { file, toml } = new Function(
 	`${scripts.join('\n')}\nreturn { file: PERSONAL_FILE, toml: PERSONAL_TOML };`
@@ -33,10 +34,10 @@ const readJson = (name) => JSON.parse(fs.readFileSync(name, 'utf8'));
 const { vectors } = readJson(path.join(CASES, 'personal_editor_preservation.json'));
 const { adds, vectors: exchanges } = readJson(path.join(CASES, 'phone_exchange.cases.json'));
 const { vectors: readers } = readJson(
-	path.join(ROOT, 'apps/ergoptia/src/common/tests/corpus/toml/hotstring_reader_vectors.json')
+	repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'toml', 'hotstring_reader_vectors.json')
 );
 const { keys } = readJson(
-	path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/send_keys.json')
+	repoPaths.abs('ergoptia.shared', 'shortcuts', 'data', 'actions', 'send_keys.json')
 );
 const SPELLINGS = Object.fromEntries(
 	keys.flatMap((key) => [key.id, ...key.aliases].map((name) => [name, key.ahk]))

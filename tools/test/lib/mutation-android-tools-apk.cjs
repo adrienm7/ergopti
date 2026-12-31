@@ -13,6 +13,7 @@
 
 const fs = require('node:fs');
 const products = require('#products');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const { plantSharedData } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
@@ -96,10 +97,10 @@ function apkSandbox() {
 	plant(`${APP}/AndroidManifest.xml`, MANIFEST);
 	plant(`${APP}/res/values/colors.xml`, '<colors/>\n');
 	plant(`${APP}/src/keyboard/A.java`, '');
-	plant('packages/features/dictionary/src/android/engine/B.java', '');
-	plant('packages/features/dictionary/_generated/android/engine/C.java', '');
-	plant('packages/features/tap-hold/src/android/engine/D.java', '');
-	plant('packages/features/tap-hold/_generated/android/engine/E.java', '');
+	plant(repoPaths.rel('dictionary.package', 'src', 'android', 'engine', 'B.java'), '');
+	plant(repoPaths.rel('dictionary.package', '_generated', 'android', 'engine', 'C.java'), '');
+	plant(repoPaths.rel('tap_hold.package', 'src', 'android', 'engine', 'D.java'), '');
+	plant(repoPaths.rel('tap_hold.package', '_generated', 'android', 'engine', 'E.java'), '');
 	plantSharedData(plant);
 	plant(`${APP}/data/system-layouts.json`, JSON.stringify({ layouts: [SYSTEM_LAYOUT.id] }));
 	plant(

@@ -1,4 +1,4 @@
-// common/ui/hotstring_editor/personal_toml.js
+// common/ui/hotstring_editor/personal_file/toml.js
 
 /**
  * ==============================================================================
@@ -16,7 +16,7 @@
  * ==============================================================================
  */
 
-// Read by personal_file.js.
+// Read by file.js.
 const PERSONAL_TOML = (() => {
 	'use strict';
 

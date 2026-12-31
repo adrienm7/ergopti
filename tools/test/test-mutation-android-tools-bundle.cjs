@@ -20,6 +20,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { jarArguments } = require('../lib/android-app.cjs');
 const { APP } = require('./lib/mutation-android-tools-apk.cjs');
 const { sandbox, toolSource } = require('./lib/mutation-android-tools-sandbox.cjs');
@@ -60,7 +61,7 @@ plant(
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 plant(`${APP}/tests/device/AndroidManifest.xml`, '<probe package="{application_id}"/>\n');
 // The builder of the APK, which the bundle starts from, looks for the engines of the packages.
-plant('packages/features/dictionary/src/android/engine/B.java', '');
+plant(repoPaths.rel('dictionary.package', 'src', 'android', 'engine', 'B.java'), '');
 plant(`${APP}/tests/device/Probe.java`, '');
 plant(`${APP}/tests/device/note.txt`, '');
 
