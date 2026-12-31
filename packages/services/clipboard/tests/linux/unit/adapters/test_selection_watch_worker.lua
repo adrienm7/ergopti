@@ -56,7 +56,7 @@ end
 
 --- Runs the file as its own process does, up to its exit.
 local function run_as_process(world, arguments)
-	local path = require("core.fs.engine.paths").driver_root() .. "/clipboard/adapters/x11_selection_watch_worker.lua"
+	local path = assert(helpers.driver_module_path("clipboard.adapters.x11_selection_watch_worker"))
 	local held = { arg = _G.arg, exit = os.exit, stdout = io.stdout, stderr = io.stderr }
 	arguments[0] = path
 	world.said = ""
