@@ -1,0 +1,630 @@
+diff --git a/tools/test/mutation/tools/build/lib/phone_iphone_box.js b/tools/test/mutation/tools/build/lib/phone_iphone_box.js
+index dbfb47fe99..a9fa400318 100644
+--- a/tools/test/mutation/tools/build/lib/phone_iphone_box.js
++++ b/tools/test/mutation/tools/build/lib/phone_iphone_box.js
+@@ -32,6 +32,9 @@ const choice = (id, name = id) => ({ id, name });
+ const shared = (rows) => ({
+ 	look: { accents: [], sets: [] },
+ 	shapes: {},
++	themes: { groups: [], ready: [] },
++	typing: { accents: {} },
++	'settings/profiles': { profiles: [] },
+ 	arrangements: { actions: [choice('enter', 'Entrée')], androidOnly: [], bottom: [] },
+ 	gestures: {
+ 		moves: [{ id: 'up', name: 'Haut', two: 'copy' }],
+@@ -50,13 +53,21 @@ const shared = (rows) => ({
+  *   those of this one; `first` when no build came before.
+  */
+ export function plantPhone(box, { both, own, first }) {
+-	box.plant(`${IOS}/data/settings.toml`, stringify({ pages: [{ rows: own }], skipped: {} }));
++	box.plant(
++		`${IOS}/data/settings.toml`,
++		stringify({ profiles: {}, pages: [{ rows: own }], skipped: {} })
++	);
+ 	for (const [name, value] of Object.entries(shared(both)))
+ 		box.plant(`${TOUCH}/catalog/common/${name}.json`, value);
+ 	const clipboard = { days: [{ count: 7, name: 'A week' }], kinds: ['text'], usual: 7 };
+ 	box.plant('clipboard.package/catalog/common/clipboard.json', clipboard);
+ 	box.plant('keyboard.package/catalog/common/wrap_symbols/wrap_symbols.json', { groups: [] });
+ 	box.plant(`${ANDROID}/tools/layout-pack.mjs`, `export * from ${JSON.stringify(PACK)};\n`);
++	box.plant(`${ANDROID}/tools/make-data.cjs`, 'module.exports = { statistics: () => ({}) };');
++	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`);
++	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', '{}');
++	for (const language of ['french', 'english'])
++		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`);
+ 	box.plant('hotstrings.catalog/common/magic_key_space.json', '{}');
+ 	box.plant(`${TOUCH}/tests/android/unit/case.json`, '{}');
+ 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', '{}');
+@@ -77,8 +88,9 @@ export function assets(box) {
+ 	box.plant(`${out}/layouts/o.txt`, `one\t${writeLayout(layout)}\n`);
+ 	box.plant(`${out}/hotstrings/dates.tsv`);
+ 	box.plant(`${out}/index.json`, [['one', 'One']]);
+-	const texts = ['scores.tsv', 'emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt'];
++	const texts = ['scores.tsv', 'emoji-list.txt', 'emoji-license.txt', 'braille/fr.json'];
+ 	for (const name of ['boards.json', ...texts]) box.plant(`${out}/${name}`);
+ 	box.plant(`${out}/android-only/large.bin`, 'large');
+-	box.plant(`${ANDROID}/out/cases.tsv`);
++	for (const name of ['cases', 'braille', 'braille-likely'])
++		box.plant(`${ANDROID}/out/${name}.tsv`);
+ }
+diff --git a/tools/test/mutation/tools/build/phone_bench.test.js b/tools/test/mutation/tools/build/phone_bench.test.js
+index 2aa8a9027c..7bb1e92dd0 100644
+--- a/tools/test/mutation/tools/build/phone_bench.test.js
++++ b/tools/test/mutation/tools/build/phone_bench.test.js
+@@ -28,6 +28,11 @@ const BUDGETS = `${ANDROID}/tests/budgets.json`;
+ const LISTED = ` 9  Defl:N  2048  50% 2026-01-01 00:00 0a1b2c3d  classes.dex\n`;
+ const PRINTED = { Bench: 'a key\tB\t102400\t2\t3\t9\n', Pages: 'questions\t\t3\t3\t3\t1\n' };
+ const HELD = { java: 21, slack: 10, most: { 'a key': 102400, questions: 3 } };
++/** What makes a count the same from one run to the next. */
++const COUNTED = [
++	...['-XX:-DoEscapeAnalysis', '-XX:+UseSerialGC'],
++	'-XX:MarkSweepAlwaysCompactCount=1'
++];
+ 
+ /** The tool over these answers; nothing stands in out/ but the package. */
+ function bench(t, args = [], options = {}) {
+@@ -55,8 +60,9 @@ function bench(t, args = [], options = {}) {
+ 		fakes: {
+ 			...{ fs, child_process: { spawnSync }, '#paths': box.paths },
+ 			'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (start) => (ended = start()) },
+-			'./build-apk.cjs': {
+-				...{ OUT: box.at('out'), TEST_APK: 'test.apk' },
++			'./build-apk.cjs': { TEST_APK: 'test.apk' },
++			'./run-tool.cjs': {
++				OUT: box.at('out'),
+ 				run: (program, argv) => calls.push([program, ...argv])
+ 			},
+ 			'./word-files.cjs': { refuse: () => {} },
+@@ -79,7 +85,7 @@ test('both benchmarks are compiled over this build, then run without the network
+ 		await ended;
+ 		const here = box.at('out', 'bench-classes');
+ 		const java = (part) => [
+-			...[part, '-XX:-DoEscapeAnalysis', '-Drobolectric.offline=true'],
++			...[part, ...COUNTED, '-Drobolectric.offline=true'],
+ 			...[`-Drobolectric.dependency.dir=${box.at('out', 'sdk')}`, '-Dwords'],
+ 			...[`-Dbench.out=${box.at('out', `bench-${part}.tsv`)}`, '-cp'],
+ 			...[`${here}:classes:test.jar:api.jar`, 'org.junit.runner.JUnitCore', `keyboard.${part}`]
+@@ -100,7 +106,7 @@ test('--where asks for whole stacks', async (t) => {
+ 	const { ended, calls } = bench(t, ['--no-build', '--where']);
+ 	await ended;
+ 	const [, first] = calls;
+-	assert.equal(first[2], '-XX:FlightRecorderOptions=stackdepth=96');
++	assert.equal(first[1 + COUNTED.length], '-XX:FlightRecorderOptions=stackdepth=96');
+ });
+ 
+ test('the columns of the table stand under each other', async (t) => {
+@@ -138,7 +144,7 @@ test('a budget is held up to its slack, and a count up to itself', (t) => {
+ 	const row = (unit, median) => [{ name: 'it', unit, median }];
+ 	const wrong = (rows, limit) => over(rows, { slack: 10, most: { it: limit } });
+ 	assert.deepEqual(wrong(row('B', 1100), 1000), [], 'ten percent of slack');
+-	assert.deepEqual(wrong(row('B', 1101), 1000), ['it: 1.1 KiB, for 1.0 KiB at most']);
++	assert.deepEqual(wrong(row('B', 1101), 1000), ['it: 1.1 KiB, for 1.1 KiB at most']);
+ 	assert.deepEqual(wrong(row('', 3), 3), []);
+ 	assert.deepEqual(wrong(row('', 4), 3.9), ['it: 4, for 3.9 at most'], 'a question has none');
+ });
+diff --git a/tools/test/mutation/tools/build/phone_bundle.test.js b/tools/test/mutation/tools/build/phone_bundle.test.js
+index e255dfa972..7af8d0930c 100644
+--- a/tools/test/mutation/tools/build/phone_bundle.test.js
++++ b/tools/test/mutation/tools/build/phone_bundle.test.js
+@@ -104,6 +104,11 @@ function tool(t, options = {}) {
+ 		asked.push([program, args, settings]);
+ 		return program === 'keytool' ? keytool : { status: 0, stdout: verified };
+ 	};
++	const libraries = { files: (use) => jars[use] };
++	const build = { OUT: box.at('out'), run };
++	const { exports: google } = load(toolOf('android', 'bundletool.cjs'), {
++		fakes: { './libraries.cjs': libraries, './run-tool.cjs': build }
++	});
+ 	let wrong;
+ 	const loaded = load(toolOf('android', 'build-bundle.cjs'), {
+ 		main,
+@@ -118,11 +123,13 @@ function tool(t, options = {}) {
+ 				name: (product, kind) => `${product}-${kind}`
+ 			},
+ 			'./build-apk.cjs': {
+-				...{ OUT: box.at('out'), VERSION: { code: 45 }, VERSION_NAME: '1.2.3', run },
++				...{ VERSION: { code: 45 }, VERSION_NAME: '1.2.3' },
+ 				releaseKey: () => '/keys/release.jks'
+ 			},
++			'./bundletool.cjs': google,
++			'./run-tool.cjs': build,
+ 			'./libraries.cjs': {
+-				files: (use) => jars[use],
++				...libraries,
+ 				runTool: (start) => {
+ 					try {
+ 						start();
+diff --git a/tools/test/mutation/tools/build/phone_compared.test.js b/tools/test/mutation/tools/build/phone_compared.test.js
+index 11765baeea..212021e1a9 100644
+--- a/tools/test/mutation/tools/build/phone_compared.test.js
++++ b/tools/test/mutation/tools/build/phone_compared.test.js
+@@ -37,8 +37,11 @@ function picture(width, height, color) {
+ 		for (let x = 0; x < width; x++) raw.writeUInt32LE(color(x, y), 16 + (y * width + x) * 4);
+ 	return raw;
+ }
+-const KEYS = picture(WIDTH, HEIGHT, (x) => x);
+-const PLAIN = picture(WIDTH, HEIGHT, () => 0);
++/** The screen the way it is turned, whose points have these colors. */
++const screen = ({ side }, color) =>
++	side ? picture(HEIGHT, WIDTH, color) : picture(WIDTH, HEIGHT, color);
++const keys = (phone) => screen(phone, (x) => x);
++const plain = (phone) => screen(phone, () => 0);
+ const drawn = (visible) =>
+ 	`  Window #1 Window{a1 u0 InputMethod}:\n    isOnScreen=true\n    isVisible=${visible}\n`;
+ 
+@@ -51,7 +54,7 @@ function compared(t, { fault = () => undefined, fresh = false } = {}) {
+ 			const own = fault(line, phone);
+ 			if (own !== undefined) return own;
+ 			if (line === 'shell dumpsys window windows') return drawn(phone.shown);
+-			if (line === 'exec-out screencap') return phone.shown ? KEYS : PLAIN;
++			if (line === 'exec-out screencap') return phone.shown ? keys(phone) : plain(phone);
+ 			if (line.startsWith('shell input tap')) phone.shown = phone.page !== 'Home';
+ 			return undefined;
+ 		}
+@@ -68,32 +71,40 @@ function compared(t, { fault = () => undefined, fresh = false } = {}) {
+ 
+ const turn = (rotation) => `shell wm user-rotation lock ${rotation}`;
+ const HOME = 'shell input keyevent KEYCODE_HOME';
+-const LOOK = ['shell dumpsys window windows', 'exec-out screencap'];
++const SIZE = 'exec-out screencap';
++const LOOK = ['shell dumpsys window windows', SIZE];
+ /** A page opened, then its field pressed as a person does. */
+-const open = (page, app) => [
+-	...['shell getprop ro.build.version.sdk', `shell am start -W -n ${app}.probe/probe.${page}`],
+-	...['wait 1500', 'exec-out screencap', 'shell input tap 20 28', 'wait 1500', ...LOOK]
++const start = (page, app) => [
++	'shell getprop ro.build.version.sdk',
++	`shell am start -W -n ${app}.probe/probe.${page}`
+ ];
++const open = (page, app, side) => [
++	...[...start(page, app), turn(side), 'wait 1500', SIZE],
++	...[`shell input tap ${side ? '50 11' : '20 28'}`, 'wait 1500', ...LOOK]
++];
++/** A page turned on its side: the screen is measured before and after, then looked at. */
++const TURNED = [SIZE, turn(1), 'wait 4000', SIZE, ...LOOK];
+ const BELIEFS = ['shell dumpsys input_method', 'shell dumpsys window'];
+ 
+ test('each keyboard does each thing eight times, and is looked at once it had time to go', (t) => {
+ 	const { log, Phone, process } = compared(t);
+ 	assert.equal(process.exitCode, undefined);
+ 	const times = (...steps) => Array(8).fill(steps.flat()).flat();
+-	const page = (name) => open(name, Phone.APP);
+-	const anew = times(...[turn(0), page('Remade'), BELIEFS, turn(1), 'wait 4000', BELIEFS, LOOK]);
+-	const end = [...page('Field').slice(0, 2), turn(0), 'wait 1500', HOME];
++	const page = (name, side) => open(name, Phone.APP, side);
++	const anew = times(turn(0), page('Remade', 0), BELIEFS, TURNED, BELIEFS);
++	const end = [...start('Field', Phone.APP), turn(0), 'wait 1500', HOME];
+ 	const chosen = (id) => [`shell ime enable ${id}`, `shell ime set ${id}`, 'wait 1500'];
+ 	const both = [
+-		...times(turn(1), page('Field'), HOME, 'wait 4000', LOOK[0]),
+-		...times(turn(1), HOME, 'wait 1500', page('Field')),
+-		...times(turn(0), page('Field'), turn(1), 'wait 4000', LOOK),
++		...times(HOME, 'wait 1500', page('Field', 1), SIZE, HOME, 'wait 4000', LOOK[0]),
++		...times(turn(0), page('Field', 0), TURNED),
+ 		...[...anew, ...end]
+ 	];
+ 	const first = log.indexOf(`shell ime enable ${OTHER}`);
+ 	assert.deepEqual(log.slice(first), [
+ 		...[...chosen(OTHER), ...both, ...chosen(Phone.SERVICE), ...both],
+-		...[...chosen(`${Phone.APP}.probe/probe.Plain`), ...anew, ...end]
++		...[...chosen(`${Phone.APP}.probe/probe.Plain`), ...anew, ...end],
++		// Whatever stopped it, the phone is given back.
++		...end
+ 	]);
+ 	assert.deepEqual(log.slice(0, 2), ['shell getprop ro.build.version.sdk', 'shell ime list -a -s']);
+ });
+@@ -138,15 +149,15 @@ test('what Android believed is kept with its last requests, and the counts of ea
+ 
+ test('keys that no window draws are those of the picture before', (t) => {
+ 	const { read } = compared(t, {
+-		fault: (line) => (line === 'exec-out screencap' ? KEYS : undefined)
++		fault: (line, phone) => (line === SIZE ? keys(phone) : undefined)
+ 	});
+ 	// On the Home screen of the turn made anew, only the window tells that nothing is there.
+ 	const [counts] = Object.values(JSON.parse(read('results.json')));
+ 	assert.ok(Object.values(counts).every(({ good, tried }) => good === tried));
+ 	const blind = () =>
+ 		compared(t, {
+-			fault: (line) => {
+-				if (line === 'exec-out screencap') return KEYS;
++			fault: (line, phone) => {
++				if (line === SIZE) return keys(phone);
+ 				return line === 'shell dumpsys window windows' ? drawn(false) : undefined;
+ 			}
+ 		});
+diff --git a/tools/test/mutation/tools/build/phone_emoji_sources.test.js b/tools/test/mutation/tools/build/phone_emoji_sources.test.js
+index ecaced387d..f0e266f7e3 100644
+--- a/tools/test/mutation/tools/build/phone_emoji_sources.test.js
++++ b/tools/test/mutation/tools/build/phone_emoji_sources.test.js
+@@ -28,6 +28,18 @@ import { askedOf, watchedSharp } from './lib/watched_sharp.js';
+ const DATA = path.join('packages', 'features/touch-keyboard/catalog/common/emoji');
+ const CURL = ['--fail', '--silent', '--show-error', '--location', '--output'];
+ const LANGUAGES = ['fr', 'en', 'de', 'es', 'it', 'pt', 'nl'];
++/** What the packages beside the annotations say: they compose the names of flags and keycaps alone. */
++const COMPOSED = {
++	misc: ['main/fr/characterLabels.json', { main: { fr: { characterLabels: {} } } }],
++	localenames: [
++		'main/fr/territories.json',
++		{ main: { fr: { localeDisplayNames: { territories: {} } } } }
++	],
++	subdivisions: [
++		'subdivisions/fr/fr.json',
++		{ subdivisions: { localeDisplayNames: { subdivisions: {} } } }
++	]
++};
+ const line = (points, sign, name) => `${points} ; fully-qualified     # ${sign} E1.0 ${name}`;
+ 
+ /** The data of the emojis, made from this list; `annotations` are those of every language. */
+@@ -41,6 +53,11 @@ async function emojis(t, list, annotations) {
+ 		assert.ok(fs.statSync(folder).isDirectory(), 'tar writes in a folder that exists');
+ 		said.folders.push(path.basename(path.dirname(folder)));
+ 		const kind = path.basename(folder);
++		if (COMPOSED[kind]) {
++			const [file, value] = COMPOSED[kind];
++			box.plant(path.relative(box.at(), path.join(folder, 'package', file)), value);
++			return undefined;
++		}
+ 		for (const language of LANGUAGES) {
+ 			const to = path.join(folder, 'package', kind, language);
+ 			fs.mkdirSync(to, { recursive: true });
+@@ -50,6 +67,7 @@ async function emojis(t, list, annotations) {
+ 		return undefined;
+ 	};
+ 	fs.mkdirSync(box.at(DATA), { recursive: true });
++	box.plant('i18n.package/locales/fr.json', {});
+ 	const pins = fs.readFileSync(
+ 		repoPaths.abs('ergoptia.android', 'tools', 'make-emoji.mjs'),
+ 		'utf8'
+@@ -105,7 +123,7 @@ test('the sources are followed where they moved, and an error page is none', asy
+ 		PEOPLE
+ 	);
+ 	const curls = asked.filter(([program]) => program === 'curl');
+-	assert.equal(curls.length, 3);
++	assert.equal(curls.length, 1 + 2 + Object.keys(COMPOSED).length, 'the list and each package');
+ 	for (const [, ...args] of curls) {
+ 		assert.deepEqual(args.slice(0, 5), CURL);
+ 		assert.equal(path.basename(args[5]), path.basename(args[6]), 'under its own name');
+@@ -286,9 +304,10 @@ async function pictures(t, names, { fresh = false } = {}) {
+ 					}
+ 				}
+ 			},
+-			'./build-apk.cjs': { OUT: box.at('out'), run },
++			'./run-tool.cjs': { OUT: box.at('out'), run },
+ 			'./run-tests.cjs': {
+-				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => `jar of ${file}` },
++				...{ CLASSES: 'classes', WORDS: '-Dwords', PICTURES: ['tests/pictures/Scenes.java'] },
++				asJar: (file) => `jar of ${file}`,
+ 				...{ classpath: (...entries) => entries.flat().join(':'), sdkFolder: () => 'sdk' },
+ 				describeApp: () => {
+ 					assert.ok(!fs.existsSync(box.at('out', 'picture-classes')), 'no class of before');
+@@ -316,12 +335,12 @@ test('the pictures of the site are drawn by their own class over this build', as
+ 			[
+ 				...['javac', '-nowarn', '-encoding', 'UTF-8', '-d', here],
+ 				...['-classpath', 'jar of test.jar:api.jar:classes'],
+-				...['tests/unit/Bench.java', 'tests/pictures/Pictures.java']
++				...['tests/unit/Bench.java', 'tests/unit/BigBench.java', 'tests/pictures/Scenes.java']
+ 			],
+ 			[
+ 				...['java', '-Drobolectric.offline=true', '-Drobolectric.dependency.dir=sdk', '-Dwords'],
+ 				...['-cp', `${here}:classes:jar of test.jar:api.jar`],
+-				...['org.junit.runner.JUnitCore', 'keyboard.Pictures']
++				...['org.junit.runner.JUnitCore', 'keyboard.Scenes']
+ 			]
+ 		]);
+ 		assert.deepEqual(
+diff --git a/tools/test/mutation/tools/build/phone_fields.test.js b/tools/test/mutation/tools/build/phone_fields.test.js
+index 80da6c9ac8..f81fa32838 100644
+--- a/tools/test/mutation/tools/build/phone_fields.test.js
++++ b/tools/test/mutation/tools/build/phone_fields.test.js
+@@ -126,7 +126,7 @@ function bundled(t, { fresh = false } = {}) {
+ 	if (fresh) fs.rmSync(world.out(), { recursive: true });
+ 	const { console: said } = world.run('type-from-bundle.cjs', {
+ 		fakes: {
+-			'./build-bundle.cjs': {
++			'./bundletool.cjs': {
+ 				TEST_APKS: 'test.apks',
+ 				bundletool: (args) => {
+ 					asked.push(...args);
+diff --git a/tools/test/mutation/tools/build/phone_iphone_data.test.js b/tools/test/mutation/tools/build/phone_iphone_data.test.js
+index 08974588d5..f56c6514f8 100644
+--- a/tools/test/mutation/tools/build/phone_iphone_data.test.js
++++ b/tools/test/mutation/tools/build/phone_iphone_data.test.js
+@@ -46,10 +46,10 @@ test('the keyboard carries what it reads, and nothing else the Android build mad
+ 		const { error, box } = await made(t, { first });
+ 		assert.equal(error, undefined);
+ 		assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
+-			...['boards.json', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
++			...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
+ 			...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json'],
+ 			...['layouts', 'magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json'],
+-			...['words', 'wraps.json']
++			...['statistics.json', 'typing.json', 'words', 'wraps.json']
+ 		]);
+ 	}
+ });
+@@ -137,7 +137,7 @@ test('a slider may begin at either end, and each thing the keyboard keeps may be
+ 	];
+ 	assert.equal(await refusal(t, { own }), undefined);
+ 	assert.equal(
+-		await refusal(t, { own: [{ id: 'preview', type: 'slot' }] }),
++		await refusal(t, { own: [{ id: 'preview', type: 'slot', label: 'Preview' }] }),
+ 		'settings.toml: preview is no sound slot'
+ 	);
+ });
+@@ -147,16 +147,20 @@ test('the project is written again over the one before', async (t) => {
+ 	box.plant(`${IOS}/project.yml`, 'id: ${APP_ID}\n');
+ 	box.plant(`${IOS}/data/release.json`, { name: '1.2.3', code: 45 });
+ 	box.plant(`${IOS}/out/project.yml`, 'old');
++	const manifest = {
++		reverse_dns: { current: 'org.example' },
++		products: { app: { current: { display: 'Shown', asset_stem: 'shown' } } }
++	};
++	const names = await runModule(t, toolOf('ios', 'app-names.mjs'), {
++		env: { GITHUB_RUN_NUMBER: '' },
++		fakes: { '#paths': { default: box.paths }, '#products': { default: { manifest } } }
++	});
+ 	const { error } = await runModule(t, toolOf('ios', 'make-project.mjs'), {
+ 		fakes: {
+ 			'node:child_process': { execFileSync: () => '' },
+ 			'#paths': { default: box.paths },
+-			'#products': {
+-				manifest: {
+-					reverse_dns: { current: 'org.example' },
+-					products: { app: { current: { display: 'Shown' } } }
+-				}
+-			}
++			'./app-names.mjs': names.module,
++			'./make-icon.mjs': { ICON: 'Icon', writeIcon: async () => {} }
+ 		}
+ 	});
+ 	assert.equal(error, undefined);
+diff --git a/tools/test/mutation/tools/build/phone_lint.test.js b/tools/test/mutation/tools/build/phone_lint.test.js
+index 5bade78027..56d799f348 100644
+--- a/tools/test/mutation/tools/build/phone_lint.test.js
++++ b/tools/test/mutation/tools/build/phone_lint.test.js
+@@ -48,7 +48,8 @@ function tool(t, { issues = [issue('Old', 'Warning')], left = { Old: 1 }, main =
+ 				files: (use) => [`/lib/${use}-1.jar`, `/lib/${use}-2.jar`],
+ 				runTool: (start) => start()
+ 			},
+-			'./build-apk.cjs': { OUT: box.at('out'), UBUNTU_SDK: '/sdk', run }
++			'./build-apk.cjs': { UBUNTU_SDK: '/sdk' },
++			'./run-tool.cjs': { OUT: box.at('out'), run }
+ 		}
+ 	});
+ 	return { ...loaded, box, calls };
+diff --git a/tools/test/mutation/tools/build/phone_probe.test.js b/tools/test/mutation/tools/build/phone_probe.test.js
+index 9bc865ee93..1aa83a5d10 100644
+--- a/tools/test/mutation/tools/build/phone_probe.test.js
++++ b/tools/test/mutation/tools/build/phone_probe.test.js
+@@ -60,10 +60,12 @@ function probe(t, { main = true, first = false } = {}) {
+ 			...{ fs, '#paths': box.paths },
+ 			'#products': { manifest: { reverse_dns: { current: 'org.example' } } },
+ 			'./build-apk.cjs': {
+-				...{ OUT: box.at('out'), TEST_APK: 'test.apk', run },
++				TEST_APK: 'test.apk',
+ 				testKey: () => (calls.push(['key']), '/keys/test.jks')
+ 			},
+-			'./build-bundle.cjs': { TEST_APKS: 'test.apks', testApks: (key) => bundles.push(key) },
++			'./build-bundle.cjs': { testApks: (key) => bundles.push(key) },
++			'./bundletool.cjs': { TEST_APKS: 'test.apks' },
++			'./run-tool.cjs': { OUT: box.at('out'), run },
+ 			'./libraries.cjs': { files: (use) => [`/lib/${use}.jar`], runTool: (start) => start() }
+ 		}
+ 	});
+diff --git a/tools/test/mutation/tools/build/phone_runner.test.js b/tools/test/mutation/tools/build/phone_runner.test.js
+index 83c96044a1..a5f7fac6b8 100644
+--- a/tools/test/mutation/tools/build/phone_runner.test.js
++++ b/tools/test/mutation/tools/build/phone_runner.test.js
+@@ -25,6 +25,13 @@ import { sandbox, toolOf } from './lib/phone-tools.js';
+ const APP = 'ergoptia.android';
+ const FLOOR_FILE = `${APP}/tests/coverage.json`;
+ const HEAD = 'GROUP,PACKAGE,CLASS,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED';
++/** The packages whose coverage counts. */
++const OURS = [
++	...['keyboard', 'ergopti.dictionary', 'ergopti.taphold', 'ergopti.shortcuts'],
++	'ergopti.workflows'
++]
++	.map((name) => `${name}.*`)
++	.join(':');
+ /** One row of JaCoCo: a class, then its branches and its lines, missed and covered. */
+ const row = (name, ...counts) => `g,keyboard,${name},${counts.join(',')}`;
+ const table = (...rows) => `${[HEAD, ...rows].join('\n')}\n`;
+@@ -76,6 +83,7 @@ function tool(t, options = {}) {
+ 	box.plant(FLOOR_FILE, floor);
+ 	for (const [name, text] of Object.entries(tests ?? { OneTest: 'public class OneTest {}' }))
+ 		box.plant(`${APP}/tests/unit/${name}.java`, text);
++	box.plant(`${APP}/tests/pictures/Scenes.java`, 'class Scenes {}');
+ 	box.plant('kept/sdk-1.jar');
+ 	if (main) fs.mkdirSync(box.at('out'));
+ 	plant(box);
+@@ -94,7 +102,7 @@ function tool(t, options = {}) {
+ 			os: { tmpdir: () => box.at(), availableParallelism: () => 1 },
+ 			[box.at('tools.lib', 'android-app.cjs')]: { reaches: () => true },
+ 			'./libraries.cjs': { files: (use) => files[use], runTool: (start) => (ended = start()) },
+-			'./build-apk.cjs': { OUT: box.at('out'), run: world.run },
++			'./run-tool.cjs': { ANDROID: box.at(APP), OUT: box.at('out'), run: world.run },
+ 			'./lint-app.cjs': { lint: () => {} },
+ 			'./word-files.cjs': { refuse: () => {} }
+ 		}
+@@ -112,7 +120,7 @@ test('each suite gets the folders of the cases every system replays, and little
+ 	const [tests, classes] = [out('test-classes'), out('classes')];
+ 	const features = (...parts) => box.at('packages', 'features', ...parts);
+ 	const agent = (name) =>
+-		`-javaagent:agent.jar=destfile=${out(`coverage-${name}.exec`)},includes=keyboard.*:ergopti.dictionary.*:ergopti.taphold.*,inclnolocationclasses=true`;
++		`-javaagent:agent.jar=destfile=${out(`coverage-${name}.exec`)},includes=${OURS},inclnolocationclasses=true`;
+ 	const java = calls.filter(([program]) => program === 'java');
+ 	assert.deepEqual(java[0], [
+ 		...['java', agent('suites-1'), '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=240m'],
+@@ -150,6 +158,7 @@ test('the tests are compiled against this build, and its budgets checked last',
+ 			...['-nowarn', '-encoding', 'UTF-8', '-d', box.at('out', 'test-classes')],
+ 			...['-classpath', joined('t.jar', archive, 'api.jar', box.at('out', 'classes'))],
+ 			path.join('tests', 'unit', 'OneTest.java'),
++			path.join('tests', 'pictures', 'Scenes.java'),
+ 			box.at('dictionary.package', 'tests', 'android', 'unit', 'ReplayLearnedCases.java')
+ 		]
+ 	]);
+diff --git a/tools/test/mutation/tools/build/phone_shared_class.test.js b/tools/test/mutation/tools/build/phone_shared_class.test.js
+index b1d781df9a..b6274942ef 100644
+--- a/tools/test/mutation/tools/build/phone_shared_class.test.js
++++ b/tools/test/mutation/tools/build/phone_shared_class.test.js
+@@ -57,16 +57,18 @@ test('every shared file is a class of its own in one Java file', (t) => {
+ 	const { text, inside } = shared(t);
+ 	assert.deepEqual(Object.keys(inside), [
+ 		...['Shapes', 'Arrangements', 'Look', 'Themes', 'Hotstrings', 'Typing', 'Practice', 'Morse'],
+-		...['Braille', 'Chords', 'Loops', 'Dates', 'CapsWord', 'Emoji', 'Mail', 'Gestures'],
+-		...['Dictation', 'Choices', 'Clipboard', 'Settings', 'WrapSymbols', 'Defaults']
++		...['Chords', 'Loops', 'Dates', 'CapsWord', 'Emoji', 'Mail', 'Gestures'],
++		...['Strikes', 'Drawn', 'Dictation', 'Choices', 'Profiles', 'Clipboard'],
++		...['Settings', 'Statistics', 'Workflows', 'Sequences', 'WrapSymbols'],
++		...['Defaults', 'Tuning', 'Texts']
+ 	]);
+ 	assert.match(
+ 		text,
+ 		/^package keyboard;\n\n\/\*\* Written by make-data\.cjs [^\n]+ \*\/\nfinal class Shared \{\n\tstatic final class Shapes \{\n/
+ 	);
+-	assert.ok(text.endsWith('\n\t\tprivate Defaults() {}\n\t}\n\tprivate Shared() {}\n}\n'));
++	assert.ok(text.endsWith('\n\t\tprivate Texts() {}\n\t}\n\tprivate Shared() {}\n}\n'));
+ 	// One line of Java for each class that follows another.
+-	assert.equal(text.match(/^\t\}\n\t(?:static final class|private Shared)/gm).length, 22);
++	assert.equal(text.match(/^\t\}\n\t(?:static final class|private Shared)/gm).length, 29);
+ });
+ 
+ test('a list of objects is a list for each field, and a comment is no constant', (t) => {
+diff --git a/tools/test/mutation/tools/build/phone_simulator.test.js b/tools/test/mutation/tools/build/phone_simulator.test.js
+index 7693543b0c..3bedf8f428 100644
+--- a/tools/test/mutation/tools/build/phone_simulator.test.js
++++ b/tools/test/mutation/tools/build/phone_simulator.test.js
+@@ -20,12 +20,16 @@ import process from 'node:process';
+ import test from 'node:test';
+ import { promisify } from 'node:util';
+ 
++import repoPaths from '../../../../lib/repo-paths.cjs';
+ import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
+ 
+ const IOS = 'ergoptia.ios';
+ const OUT = `${IOS}/out`;
+ const APP = 'org.example.clavier';
+ const MINUTE = 60_000;
++const FIGURES_TOOL = JSON.stringify(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
++/** The Mac: one of Intel takes three times as long. */
++const MAC = process.arch === 'arm64' ? { arch: 'arm64', slower: 1 } : { arch: 'x86_64', slower: 3 };
+ const HEAP = ' 1  48  48  WordService  Swift  Keyboard\n';
+ 
+ /** The run on one device; `lasts` says how long a command takes, `answer` replaces what it says. */
+@@ -35,6 +39,7 @@ async function simulated(
+ ) {
+ 	const box = sandbox(t);
+ 	box.plant(`${OUT}/app-id.txt`, `${APP}\n`);
++	box.plant('tools.lib/ios-figures.cjs', `module.exports = require(${FIGURES_TOOL});`);
+ 	const [calls, waits] = [[], []];
+ 	const clock = { now: 5000 };
+ 	t.mock.method(Date, 'now', () => clock.now);
+@@ -64,8 +69,11 @@ async function simulated(
+ 	const said = await runModule(t, toolOf('ios', 'run-simulator.mjs'), {
+ 		argv,
+ 		fakes: {
+-			'node:child_process': { execFile, execFileSync: asked },
+-			'node:os': { default: { homedir: () => box.at() } },
++			'node:child_process': {
++				...{ execFile, execFileSync: asked },
++				spawnSync: () => assert.fail('only the device of the figures ends a program')
++			},
++			'node:os': { default: { homedir: () => box.at(), loadavg: () => [0.5], cpus: () => [{}] } },
+ 			'node:timers/promises': {
+ 				setTimeout: async (ms) => {
+ 					waits.push(ms);
+@@ -87,7 +95,9 @@ test('a device goes through the same commands each time, from its making to its
+ 	const inside = (words) => `xcrun simctl spawn ID ${words}`;
+ 	const write = (words) => inside(`defaults write ${words}`);
+ 	const project = `-project ${at('Keyboard.xcodeproj')} -scheme App -derivedDataPath ${at('build')} -skipPackagePluginValidation`;
+-	const arch = process.arch === 'arm64' ? 'arm64' : 'x86_64';
++	const goesOn =
++		'-IDEBuildingContinueBuildingAfterErrors=YES OTHER_SWIFT_FLAGS=$(inherited) -continue-building-after-errors';
++	const typing = '-skip-testing:KeyboardUITests/KeyboardUITests/testTypesForTheMeasures';
+ 	const shots = (seconds) =>
+ 		`xcrun simctl io ID screenshot ${at('shots', `ipad-opening-${seconds}.png`)}`;
+ 	const measure = [
+@@ -100,7 +110,7 @@ test('a device goes through the same commands each time, from its making to its
+ 	const ours = `${APP}.keyboard`;
+ 	assert.deepEqual(lines, [
+ 		'defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool NO',
+-		`xcodebuild build-for-testing ${project} -destination generic/platform=iOS Simulator CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=${arch}`,
++		`xcodebuild build-for-testing ${project} -configuration Debug -destination generic/platform=iOS Simulator ${goesOn} CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES ARCHS=${MAC.arch}`,
+ 		...['xcrun simctl create Keyboard iPad Air iPad Air', 'xcrun simctl bootstatus ID -b'],
+ 		`xcrun simctl install ID ${at('build', 'Build', 'Products', 'Debug-iphonesimulator', 'App.app')}`,
+ 		write(`-g AppleKeyboards -array ${ours} fr_FR@sw=AZERTY-French;hw=Automatic`),
+@@ -111,14 +121,14 @@ test('a device goes through the same commands each time, from its making to its
+ 		write('com.apple.Preferences AutomaticMinimizationEnabled -bool NO'),
+ 		`xcrun simctl launch ID ${APP} -tries`,
+ 		...[shots(15), shots(45), shots(90), inside('launchctl list'), ...measure],
+-		`xcodebuild test-without-building ${project} -destination id=ID -resultBundlePath ${result}`,
++		`xcodebuild test-without-building ${project} -destination id=ID ${typing} -resultBundlePath ${result}`,
+ 		...measure,
+ 		inside('pluginkit -m -v -p com.apple.keyboard-service'),
+ 		...[inside('defaults read -g AppleKeyboards')],
+ 		inside('defaults read com.apple.keyboard.preferences'),
+-		inside(`${recent} --last 30m --predicate subsystem == "${ours}"`),
++		inside(`${recent} --last ${30 * MAC.slower}m --predicate subsystem == "${ours}"`),
+ 		inside(
+-			`${recent} --info --last 30m --predicate process == "Keyboard" OR eventMessage CONTAINS "${ours}"`
++			`${recent} --info --last ${30 * MAC.slower}m --predicate process == "Keyboard" OR eventMessage CONTAINS "${ours}"`
+ 		),
+ 		`xcrun xcresulttool export attachments --path ${result} --output-path ${result}-pictures`,
+ 		'xcrun simctl delete ID'
+@@ -130,10 +140,19 @@ test('each step has its limit, and room for all it says', async (t) => {
+ 	const { calls } = await simulated(t);
+ 	const of = (words) => calls.find(({ line }) => line.includes(words)).options;
+ 	const command = { encoding: 'utf8', maxBuffer: 2 ** 28, killSignal: 'SIGKILL' };
++	const env = { ...process.env, TEST_RUNNER_SLOWER: String(MAC.slower) };
+ 	assert.deepEqual(of('simctl install'), { ...command, timeout: 8 * MINUTE });
+ 	assert.deepEqual(of('simctl bootstatus'), { ...command, timeout: 15 * MINUTE });
+-	assert.deepEqual(of('build-for-testing'), { maxBuffer: 2 ** 28, timeout: 10 * MINUTE });
+-	assert.deepEqual(of('test-without-building'), { maxBuffer: 2 ** 28, timeout: 22 * MINUTE });
++	assert.deepEqual(of('build-for-testing'), {
++		maxBuffer: 2 ** 28,
++		timeout: 10 * MINUTE * MAC.slower,
++		env
++	});
++	assert.deepEqual(of('test-without-building'), {
++		maxBuffer: 2 ** 28,
++		timeout: 22 * MINUTE * MAC.slower,
++		env
++	});
+ 	assert.deepEqual(of('sudo heap'), { encoding: 'utf8', timeout: MINUTE });
+ });
+ 
+@@ -163,15 +182,17 @@ test('what Xcode and the memory said is kept', async (t) => {
+ 	assert.equal(read('heap-tested.log'), HEAP);
+ });
+ 
+-test('sixty errors of a build are shown, the others left to the log', async (t) => {
+-	const stdout = Array.from({ length: 70 }, (_, i) => `${i}: error: x`).join('\n');
++test('every error of a build is shown, and sixty of the steps that failed because of them', async (t) => {
++	const steps = Array.from({ length: 70 }, (_, i) => `step ${i} failed`);
++	const errors = Array.from({ length: 70 }, (_, i) => `${i}: error: x`);
++	const stdout = [...steps, ...errors].join('\n');
+ 	const { err } = await simulated(t, {
+ 		answer: (line) =>
+ 			line.startsWith('xcodebuild build')
+ 				? Object.assign(new Error('failed'), { stdout, stderr: '' })
+ 				: undefined
+ 	});
+-	assert.equal(err[0].split('\n').length, 60);
++	assert.deepEqual(err[0].split('\n'), [...errors, ...steps.slice(0, 60)]);
+ });
+ 
+ test('two keyboards still in memory are one too many, and add to another red', async (t) => {
+diff --git a/tools/test/mutation/tools/build/phone_store_pictures.test.js b/tools/test/mutation/tools/build/phone_store_pictures.test.js
+index 8cf711a02c..e7d94dd985 100644
+--- a/tools/test/mutation/tools/build/phone_store_pictures.test.js
++++ b/tools/test/mutation/tools/build/phone_store_pictures.test.js
+@@ -64,6 +64,9 @@ async function store(t, { hues = [210, 40], shot = [540, 700], main = false } =
+ 		main,
+ 		fakes: {
+ 			...{ fs, sharp: watched, '#paths': { abs } },
++			[box.at('tools.lib', 'app-logo.cjs')]: {
++				LOGO: box.at('site_img', 'logo', 'logo_simple_square.svg')
++			},
+ 			'#products': { manifest: { products: { app: { current: { display: 'Shown' } } } } }
+ 		}
+ 	});
