@@ -167,11 +167,11 @@ Réglages : Glisser sur une touche · Glisser sur Espace · Glisser plus loin su
 
 ### Effacer mot par mot
 
-Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas. Revenir vers la droite rend les mots. La vitesse se règle.
+Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas. Revenir vers la droite rend les mots. La vitesse et le délai avant les mots se règlent.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Vitesse quand elle reste appuyée · Mots entiers après un moment · Glisser depuis Effacer
+Réglages : Vitesse quand elle reste appuyée · Mots entiers après un moment · Avant les mots entiers · Glisser depuis Effacer
 
 <a id="phone-gestures"></a>
 

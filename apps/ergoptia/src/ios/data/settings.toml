@@ -203,6 +203,7 @@ rows = [
 	{ id = "glideBack" },
 	{ id = "backSpeed" },
 	{ id = "backWords" },
+	{ id = "backWordsAfter" },
 	{ id = "backSlide" },
 	{ id = "fieldKeys" },
 	{ id = "lettersBack" },

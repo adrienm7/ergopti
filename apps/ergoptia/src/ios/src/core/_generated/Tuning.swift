@@ -76,7 +76,11 @@ public enum Tuning {
 
 	public enum Eraser {
 		public static let step: Int = 22
+		public static let firstMs: Int = 400
 		public static let slowMs: Int = 75
+		public static let fastMs: Int = 35
+		public static let fastAfter: Int = 12
+		public static let wordMs: Int = 170
 		public static let most: Int = 2000
 		public static let letter: Int = 24
 		public static let mostGone: Int = 24

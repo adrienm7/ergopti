@@ -92,7 +92,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private static let glowIn = 0.7
 	/// The glow rests this long after the last touch: nothing is drawn while nobody types.
 	private static let glowRest = 60.0
-	private static let repeatDelay = 0.4
 	/// How far past its edge the bar lends its corner to the nearest key.
 	static let reach: CGFloat = 8
 	/// A slide this long, in key heights, opens a layer.
@@ -109,6 +108,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private struct Press {
 		let key: Key
 		let start: CGPoint
+		let landed = ProcessInfo.processInfo.systemUptime
 		var level: Layout.Level?
 		/// Whether the key was already written, by repetition or by a slide of the cursor.
 		var isSpent = false
@@ -721,7 +721,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if KeyboardView.repeating.contains(key.kind) {
 				if key.kind == .back { model.landOnBack() }
 				write(touch)
-				schedule(touch, after: KeyboardView.repeatDelay) { [weak self] in self?.repeatKey(touch) }
+				schedule(touch, after: Eraser.first) { [weak self] in self?.repeatKey(touch) }
 			} else if key.kind == .character || key.kind == .text {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.hold(touch) }
 			} else if model.isHeld(key) {
@@ -808,13 +808,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func repeatKey(_ touch: UITouch) {
 		guard let press = presses[touch] else { return }
 		let kind = model.shown(press.key)
-		if model.eraser.takesWord(kind, after: press.repeats) {
+		let held = ProcessInfo.processInfo.systemUptime - press.landed
+		let takesWord = model.eraser.takesWord(kind, held: held)
+		// Read before the key acts: a word that ends the line leaves nothing to read after it.
+		let tookWord = takesWord && model.typist.hasLine
+		if takesWord {
 			delegate?.keyboardView(self, pressed: Key(kind: .word), on: nil, touch: nil)
 		} else {
 			write(touch)
 		}
 		presses[touch]?.repeats += 1
-		schedule(touch, after: model.eraser.wait(kind, after: press.repeats + 1)) { [weak self] in self?.repeatKey(touch) }
+		schedule(touch, after: model.eraser.wait(kind, after: press.repeats + 1, held: held, tookWord: tookWord)) { [weak self] in self?.repeatKey(touch) }
 	}
 
 	/// A long press shows the signs of this key: a finger that does not move takes the first after its own, and one that

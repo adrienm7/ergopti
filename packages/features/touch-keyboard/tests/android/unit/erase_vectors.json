@@ -1,0 +1,109 @@
+{
+	"_comment": "What a held Backspace removes, on every phone keyboard. The text is « word » written again and again; held: for how many ms the finger stays; settings: what is not at its default; shown: whether the application shows its text to the keyboard; gone: how many characters are gone.",
+	"word": "abcdefghi ",
+	"cases": [
+		{
+			"name": "one letter at once",
+			"settings": {},
+			"shown": true,
+			"held": 10,
+			"gone": 1
+		},
+		{
+			"name": "still letters just before a second",
+			"settings": {},
+			"shown": true,
+			"held": 990,
+			"gone": 9
+		},
+		{
+			"name": "the rest of the word at one second",
+			"settings": {},
+			"shown": true,
+			"held": 1010,
+			"gone": 10
+		},
+		{
+			"name": "then a word at a time",
+			"settings": {},
+			"shown": true,
+			"held": 1990,
+			"gone": 60
+		},
+		{
+			"name": "for as long as it is held",
+			"settings": {},
+			"shown": true,
+			"held": 2990,
+			"gone": 120
+		},
+		{
+			"name": "a field that shows no text gives letters, and keeps their pace",
+			"settings": {},
+			"shown": false,
+			"held": 1990,
+			"gone": 38
+		},
+		{
+			"name": "a field that shows no text, longer",
+			"settings": {},
+			"shown": false,
+			"held": 2990,
+			"gone": 66
+		},
+		{
+			"name": "half as fast, the words come at the same time",
+			"settings": {
+				"backSpeed": 50
+			},
+			"shown": true,
+			"held": 1010,
+			"gone": 10
+		},
+		{
+			"name": "half as fast, then half as many words",
+			"settings": {
+				"backSpeed": 50
+			},
+			"shown": true,
+			"held": 1990,
+			"gone": 30
+		},
+		{
+			"name": "words asked for later",
+			"settings": {
+				"backWordsAfter": 2000
+			},
+			"shown": true,
+			"held": 1990,
+			"gone": 33
+		},
+		{
+			"name": "words asked for later come",
+			"settings": {
+				"backWordsAfter": 2000
+			},
+			"shown": true,
+			"held": 2990,
+			"gone": 90
+		},
+		{
+			"name": "words asked for sooner",
+			"settings": {
+				"backWordsAfter": 500
+			},
+			"shown": true,
+			"held": 1010,
+			"gone": 40
+		},
+		{
+			"name": "only letters",
+			"settings": {
+				"backWords": false
+			},
+			"shown": true,
+			"held": 2990,
+			"gone": 62
+		}
+	]
+}

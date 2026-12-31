@@ -121,28 +121,4 @@ public class EraserTest extends Bench {
 		ev(1, x, y);
 		eq("mon secre");
 	}
-
-	private int after(int ms) {
-		StringBuilder b = new StringBuilder();
-		for (int i = 0; i < 100; i++) b.append("abcdefghi ");
-		text(b.toString());
-		ev(0, x, y);
-		ShadowLooper.idleMainLooper(ms, java.util.concurrent.TimeUnit.MILLISECONDS);
-		ev(1, x, y);
-		return 1000 - k.f.e.length();
-	}
-
-	/** Held, it goes by letters, then by words; as fast as the user asks. */
-	@Test
-	public void held() {
-		int letters = after(1200);
-		Assert.assertTrue("" + letters, letters > 8 && letters < 20);
-		int words = after(4000);
-		Store.prefs(k).edit().putBoolean(Eraser.WORDS, false).commit();
-		int without = after(4000);
-		Assert.assertTrue(words + " " + without, words > without + 20);
-		Store.prefs(k).edit().putInt(Eraser.SPEED, 200).commit();
-		int fast = after(4000);
-		Assert.assertTrue(fast + " " + without, fast > (3 * without) / 2);
-	}
 }

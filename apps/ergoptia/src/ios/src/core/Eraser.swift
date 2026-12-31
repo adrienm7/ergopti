@@ -5,9 +5,12 @@
 public struct Eraser: Sendable {
 	/// How far a finger goes for each word, in points.
 	public static let step = Double(Tuning.Eraser.step)
-	/// The wait between two letters, at first then once the finger clearly stays, in seconds; after so many of them, words.
-	private static let (slow, fast, word) = (0.075, 0.035, 0.17)
-	private static let (fastAfter, wordsAfter) = (12, 30)
+	/// The wait before a held key acts again for the first time, in seconds.
+	public static let first = seconds(Tuning.Eraser.firstMs)
+	/// The wait between two letters, at first then once the finger clearly stays, and between two words, in seconds.
+	private static let (slow, fast, word) = (
+		seconds(Tuning.Eraser.slowMs), seconds(Tuning.Eraser.fastMs), seconds(Tuning.Eraser.wordMs)
+	)
 	/// What a slide may remove at most: nobody means more.
 	private static let most = Tuning.Eraser.most
 	/// The longest text the key removes before the finger slides, in characters.
@@ -15,7 +18,8 @@ public struct Eraser: Sendable {
 
 	/// How fast the key goes, 1 being the usual pace.
 	private let speed: Double
-	private let hasWords: Bool
+	/// After how many milliseconds the words go, or nil when only letters do.
+	private let wordsAfter: Int?
 
 	/// The text before the key took its first letter.
 	private var landed = ""
@@ -23,18 +27,32 @@ public struct Eraser: Sendable {
 	private var slid: (text: [Character], kept: Int)?
 
 	public init(_ settings: Settings) {
-		(speed, hasWords) = (Double(settings.number("backSpeed")) / 100, settings.flag("backWords"))
+		speed = Double(settings.number("backSpeed")) / 100
+		wordsAfter = settings.flag("backWords") ? settings.number("backWordsAfter") : nil
 	}
+
+	private static func seconds(_ milliseconds: Int) -> Double { Double(milliseconds) / 1000 }
 
 	// ======= Held =======
 
-	/// Whether a key that has already repeated so many times removes a word this time.
-	public func takesWord(_ kind: KeyKind, after times: Int) -> Bool { kind == .back && hasWords && times >= Eraser.wordsAfter }
+	/// Whether a key held for so many seconds removes a word this time.
+	public func takesWord(_ kind: KeyKind, held: Double) -> Bool { kind == .back && left(held).map { $0 <= 0 } ?? false }
 
-	/// How long a held key waits before it acts again, in seconds, when it already did so many times.
-	public func wait(_ kind: KeyKind, after times: Int) -> Double {
-		let usual = takesWord(kind, after: times) ? Eraser.word : times > Eraser.fastAfter ? Eraser.fast : Eraser.slow
-		return kind == .back ? usual / speed : usual
+	/// The time before the words, in whole milliseconds: a sum of waits falls beside it by a hair.
+	private func left(_ held: Double) -> Int? { wordsAfter.map { $0 - Int((held * 1000).rounded()) } }
+
+	/// How long a held key waits before it acts again, in seconds.
+	/// - Parameters:
+	///   - times: How many times it already did.
+	///   - held: For how many seconds it is down.
+	///   - tookWord: Whether a word just went. A field that shows no text gives one letter instead, and keeps their pace.
+	public func wait(_ kind: KeyKind, after times: Int, held: Double, tookWord: Bool) -> Double {
+		let isFast = times > Tuning.Eraser.fastAfter || takesWord(kind, held: held)
+		let usual = tookWord ? Eraser.word : isFast ? Eraser.fast : Eraser.slow
+		guard kind == .back else { return usual }
+		// The words come when they were asked for, not at the letter after.
+		guard let left = left(held), left > 0 else { return usual / speed }
+		return min(usual / speed, Eraser.seconds(left))
 	}
 
 	// ======= Words =======

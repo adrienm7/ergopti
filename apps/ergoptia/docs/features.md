@@ -167,11 +167,11 @@ Settings: Slide on a key · Slide on Space · Slide further on Space · Slide fr
 
 ### Backspace erases by words
 
-Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. Sliding back to the right gives the words back. The speed can be set.
+Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. Sliding back to the right gives the words back. The speed can be set, and how long before the words.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Speed when it is held · Whole words after a while · Slide from Backspace
+Settings: Speed when it is held · Whole words after a while · Before the whole words · Slide from Backspace
 
 <a id="phone-gestures"></a>
 

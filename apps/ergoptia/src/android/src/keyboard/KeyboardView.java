@@ -114,7 +114,8 @@ final class KeyboardView extends View {
 		void tab();
 		void nextKeyboard();
 		void hide();
-		void word();
+		/** Removes the word before the cursor; false when no text shows there, and one letter went instead. */
+		boolean word();
 		void emojis();
 		void list();
 		void settings();
@@ -2837,7 +2838,7 @@ final class KeyboardView extends View {
 	private void again(Runnable what) {
 		if (repeat != null) hand.removeCallbacks(repeat);
 		repeat = what;
-		hand.postDelayed(repeat, 400);
+		hand.postDelayed(repeat, Eraser.FIRST_MS);
 	}
 
 	/** What the suggestion drawn under this point writes, even when others were found since; null elsewhere. */
@@ -3007,12 +3008,15 @@ final class KeyboardView extends View {
 			again(
 				new Runnable() {
 					int n;
+					final long from = SystemClock.uptimeMillis();
 
 					public void run() {
-						boolean word = Eraser.words(prefs(), kind, n);
+						long held = SystemClock.uptimeMillis() - from;
+						boolean word = Eraser.words(prefs(), kind, held);
 						if (word) feel.at(Feel.Touch.STEP);
-						again(word ? Board.WORD : kind);
-						hand.postDelayed(this, Eraser.wait(prefs(), kind, ++n));
+						if (word) word = words();
+						else again(kind);
+						hand.postDelayed(this, Eraser.wait(prefs(), kind, ++n, held, word));
 					}
 				}
 			);
@@ -3189,11 +3193,15 @@ final class KeyboardView extends View {
 		);
 	}
 
+	/** Removes a word; false when one letter went instead. */
+	private boolean words() {
+		dead = null;
+		return host.word();
+	}
+
 	private void again(int kind) {
-		if (kind == Board.WORD) {
-			dead = null;
-			host.word();
-		} else if (kind == Board.BACK) {
+		if (kind == Board.WORD) words();
+		else if (kind == Board.BACK) {
 			if (big() != null) big().turns.drop();
 			if (dead != null) dead = null;
 			else host.back();

@@ -1509,6 +1509,17 @@
 					]
 				},
 				{
+					"id": "backWordsAfter",
+					"name": {
+						"en": "Before the whole words",
+						"fr": "Avant les mots entiers"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "backSlide",
 					"name": {
 						"en": "Slide from Backspace",
@@ -1529,7 +1540,7 @@
 				"en": {
 					"name": "Backspace erases by words",
 					"summary": "Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.",
-					"details": "Sliding back to the right gives the words back. The speed can be set.",
+					"details": "Sliding back to the right gives the words back. The speed can be set, and how long before the words.",
 					"keywords": [
 						"backspace",
 						"erase",
@@ -1540,7 +1551,7 @@
 				"fr": {
 					"name": "Effacer mot par mot",
 					"summary": "Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.",
-					"details": "Revenir vers la droite rend les mots. La vitesse se règle.",
+					"details": "Revenir vers la droite rend les mots. La vitesse et le délai avant les mots se règlent.",
 					"keywords": [
 						"effacer",
 						"retour arrière",

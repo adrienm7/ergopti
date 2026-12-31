@@ -1958,13 +1958,13 @@ public class Clavier
 	}
 
 	@Override
-	public void word() {
+	public boolean word() {
 		pressed(true);
-		unword();
+		return unword();
 	}
 
-	/** Removes the word before the cursor, or what is selected. */
-	private void unword() {
+	/** Removes the word before the cursor, or what is selected; false when no text shows there, and one letter went. */
+	private boolean unword() {
 		last = null;
 		InputConnection c = getCurrentInputConnection();
 		CharSequence sel = c == null ? null : c.getSelectedText(0);
@@ -1974,10 +1974,11 @@ public class Clavier
 			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
 			done();
-			return;
+			return false;
 		}
 		swap(i - Eraser.start(b, i), "");
 		done();
+		return true;
 	}
 
 	@Override

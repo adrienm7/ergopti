@@ -104,30 +104,49 @@ final class EraserTests: XCTestCase {
 		XCTAssertEqual(eraser.ends(), "")
 	}
 
-	/// How many acts a key held for so long does, and how many of them take a word.
-	private func acts(_ eraser: Eraser, _ kind: KeyKind, _ seconds: Double) -> (all: Int, words: Int) {
-		var (time, all, words) = (0.0, 0, 0)
-		while time < seconds {
-			if eraser.takesWord(kind, after: all) { words += 1 }
-			all += 1
-			time += eraser.wait(kind, after: all)
+	private struct Held: Decodable {
+		struct Case: Decodable {
+			let name: String
+			let settings: [String: SettingsCatalog.Value]
+			let shown: Bool
+			let held, gone: Int
 		}
-		return (all, words)
+
+		let word: String
+		let cases: [Case]
 	}
 
-	/// Held, it goes by letters, then by words; as fast as the user asks.
+	/// Backspace held in a long text, then released: the cases both phones answer (erase_vectors.json).
 	func testHeld() throws {
+		let all = try JSONDecoder().decode(Held.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/erase_vectors.json")))
+		XCTAssertGreaterThan(all.cases.count, 10)
+		for item in all.cases {
+			let target = Hidden(isShown: item.shown)
+			let model = try Fixtures.model(target, nil) { settings in for (id, value) in item.settings { settings[id] = value } }
+			model.start(.text)
+			target.text = String(repeating: all.word, count: 100)
+			let eraser = model.eraser
+			_ = model.press(Key(kind: .back), time: 0)
+			// The loop of KeyboardView.repeatKey, with a clock of its own.
+			var (held, times) = (Eraser.first, 0)
+			while held * 1000 <= Double(item.held) {
+				let takesWord = eraser.takesWord(.back, held: held)
+				let tookWord = takesWord && model.typist.hasLine
+				_ = model.press(Key(kind: takesWord ? .word : .back), time: held)
+				times += 1
+				held += eraser.wait(.back, after: times, held: held, tookWord: tookWord)
+			}
+			XCTAssertEqual(1000 - target.text.count, item.gone, item.name)
+		}
+	}
+
+	/// The words and the pace are those of Backspace alone.
+	func testAnArrowGoesOnByLetters() throws {
 		var settings = try Fixtures.settings()
 		let usual = Eraser(settings)
-		XCTAssertEqual(acts(usual, .back, 0.8).words, 0)
-		XCTAssertGreaterThan(acts(usual, .back, 4).words, 5)
-		XCTAssertEqual(acts(usual, .left, 4).words, 0, "an arrow goes on by letters")
-		settings["backWords"] = .flag(false)
-		let letters = Eraser(settings)
-		XCTAssertEqual(acts(letters, .back, 4).words, 0)
+		XCTAssertFalse(usual.takesWord(.left, held: 9))
 		settings["backSpeed"] = .number(200)
-		let fast = Eraser(settings)
-		XCTAssertGreaterThan(acts(fast, .back, 4).all, acts(letters, .back, 4).all * 3 / 2)
-		XCTAssertEqual(fast.wait(.left, after: 1), usual.wait(.left, after: 1), "the speed is that of Backspace alone")
+		XCTAssertEqual(
+			Eraser(settings).wait(.left, after: 1, held: 1, tookWord: false), usual.wait(.left, after: 1, held: 1, tookWord: false))
 	}
 }

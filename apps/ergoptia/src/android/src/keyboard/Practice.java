@@ -397,7 +397,9 @@ public class Practice extends Activity implements KeyboardView.Host {
 	}
 
 	@Override
-	public void word() {}
+	public boolean word() {
+		return false;
+	}
 
 	@Override
 	public void emojis() {}

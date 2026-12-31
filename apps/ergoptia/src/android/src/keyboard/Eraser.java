@@ -11,15 +11,17 @@ final class Eraser {
 
 	static final String SPEED = "backSpeed",
 		WORDS = "backWords",
+		WORDS_AFTER = "backWordsAfter",
 		SLIDE = "backSlide";
 	/** How far a finger goes for each word, in dp. */
 	static final int STEP = Shared.Tuning.ERASER_STEP;
-	/** The wait between two letters, at first then once the finger clearly stays; after so many of them, words. */
+	/** The wait before a held key acts again for the first time. */
+	static final int FIRST_MS = Shared.Tuning.ERASER_FIRST_MS;
+	/** The wait between two letters, at first then once the finger clearly stays, and between two words. */
 	private static final int SLOW_MS = Shared.Tuning.ERASER_SLOW_MS,
-		FAST_MS = 35,
-		WORD_MS = 170,
-		FAST_AFTER = 12,
-		WORDS_AFTER = 30;
+		FAST_MS = Shared.Tuning.ERASER_FAST_MS,
+		FAST_AFTER = Shared.Tuning.ERASER_FAST_AFTER,
+		WORD_MS = Shared.Tuning.ERASER_WORD_MS;
 	/** What a slide may remove at most: nobody means more, and the application copies it all. */
 	private static final int MOST = Shared.Tuning.ERASER_MOST;
 	private static final int PERCENT = 100;
@@ -35,15 +37,29 @@ final class Eraser {
 		this.k = k;
 	}
 
-	/** Whether a key that has already repeated n times removes a word this time. */
-	static boolean words(SharedPreferences p, int kind, int n) {
-		return kind == Board.BACK && n >= WORDS_AFTER && p.getBoolean(WORDS, Shared.Defaults.BACK_WORDS);
+	/** Whether a key held for so many ms removes a word this time. */
+	static boolean words(SharedPreferences p, int kind, long held) {
+		return kind == Board.BACK && p.getBoolean(WORDS, Shared.Defaults.BACK_WORDS) && held >= wordsAfter(p);
 	}
 
-	/** How long a held key waits before it acts again, in ms, when it already did n times. */
-	static int wait(SharedPreferences p, int kind, int n) {
-		int ms = words(p, kind, n) ? WORD_MS : n > FAST_AFTER ? FAST_MS : SLOW_MS;
-		return kind == Board.BACK ? (ms * PERCENT) / p.getInt(SPEED, Shared.Defaults.BACK_SPEED) : ms;
+	private static int wordsAfter(SharedPreferences p) {
+		return p.getInt(WORDS_AFTER, Shared.Defaults.BACK_WORDS_AFTER);
+	}
+
+	/**
+	 * How long a held key waits before it acts again, in ms.
+	 *
+	 * @param n How many times it already did.
+	 * @param held For how many ms it is down.
+	 * @param word Whether a word just went. A field that shows no text gives one letter instead, and keeps their pace.
+	 */
+	static long wait(SharedPreferences p, int kind, int n, long held, boolean word) {
+		int ms = word ? WORD_MS : n > FAST_AFTER || words(p, kind, held) ? FAST_MS : SLOW_MS;
+		if (kind != Board.BACK) return ms;
+		long wait = (ms * PERCENT) / p.getInt(SPEED, Shared.Defaults.BACK_SPEED);
+		// The words come when they were asked for, not at the letter after.
+		long left = wordsAfter(p) - held;
+		return left > 0 && p.getBoolean(WORDS, Shared.Defaults.BACK_WORDS) ? Math.min(wait, left) : wait;
 	}
 
 	/** Where the word that ends here begins, with the spaces after it; signs in a row go together. */

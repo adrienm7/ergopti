@@ -737,6 +737,10 @@
 			"label": "Whole words after a while",
 			"help": "The key stays held: letters, then words"
 		},
+		"backWordsAfter": {
+			"label": "Before the whole words",
+			"help": "Counted from the start of the press"
+		},
 		"backSlide": {
 			"label": "Slide from Backspace",
 			"help": "To the left: one word less at each step. Back to the right gives them back"

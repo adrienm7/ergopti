@@ -447,4 +447,48 @@ public class FieldsTest extends Bench {
 		k.i.inputType = 0;
 		Assert.assertFalse("no text is asked for", k.onKeyDown(j, pressed(j, 36, 0)));
 	}
+
+	/**
+	 * Backspace held in a long text, then released: the cases both phones answer (erase_vectors.json). It took thirty
+	 * letters and two seconds before the first word, and a field that shows nothing then lost its pace.
+	 */
+	@Test
+	public void heldBackspace() throws Exception {
+		org.json.JSONObject all = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "erase_vectors.json")
+				),
+				"UTF-8"
+			)
+		);
+		StringBuilder text = new StringBuilder();
+		while (text.length() < 1000) text.append(all.getString("word"));
+		org.json.JSONArray cases = all.getJSONArray("cases");
+		Assert.assertTrue(cases.length() > 10);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject one = cases.getJSONObject(i),
+				settings = one.getJSONObject("settings");
+			open();
+			SharedPreferences.Editor e = Store.prefs(k)
+				.edit()
+				.remove(Eraser.SPEED)
+				.remove(Eraser.WORDS)
+				.remove(Eraser.WORDS_AFTER);
+			for (java.util.Iterator<String> names = settings.keys(); names.hasNext(); ) {
+				String name = names.next();
+				if (settings.get(name) instanceof Boolean) e.putBoolean(name, settings.getBoolean(name));
+				else e.putInt(name, settings.getInt(name));
+			}
+			e.commit();
+			ShadowLooper.idleMainLooper();
+			field.silent = field.mute = !one.getBoolean("shown");
+			holds(text.toString());
+			float[] p = at(Board.BACK, null);
+			ev(0, p[0], p[1]);
+			ShadowLooper.idleMainLooper(one.getInt("held"), java.util.concurrent.TimeUnit.MILLISECONDS);
+			ev(1, p[0], p[1]);
+			Assert.assertEquals(one.getString("name"), one.getInt("gone"), text.length() - field.e.length());
+		}
+	}
 }

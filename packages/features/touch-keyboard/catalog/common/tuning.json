@@ -63,7 +63,11 @@
 	},
 	"eraser": {
 		"step": 22,
+		"firstMs": 400,
 		"slowMs": 75,
+		"fastMs": 35,
+		"fastAfter": 12,
+		"wordMs": 170,
 		"most": 2000,
 		"letter": 24,
 		"mostGone": 24

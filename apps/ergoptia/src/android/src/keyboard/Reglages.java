@@ -2533,7 +2533,9 @@ public final class Reglages
 	public void hide() {}
 
 	@Override
-	public void word() {}
+	public boolean word() {
+		return false;
+	}
 
 	@Override
 	public void emojis() {}

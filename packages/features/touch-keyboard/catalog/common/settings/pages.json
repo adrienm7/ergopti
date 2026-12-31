@@ -447,6 +447,21 @@
 						"default": true
 					},
 					{
+						"type": "slider",
+						"id": "backWordsAfter",
+						"label": "Avant les mots entiers",
+						"help": "Compté depuis le début de l’appui",
+						"unit": " ms",
+						"default": 1000,
+						"min": 500,
+						"max": 3000,
+						"step": 100,
+						"when": {
+							"id": "backWords",
+							"in": [true]
+						}
+					},
+					{
 						"type": "switch",
 						"id": "backSlide",
 						"label": "Glisser depuis Effacer",
