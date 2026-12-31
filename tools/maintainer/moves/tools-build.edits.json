@@ -847,5 +847,10 @@
 		"file": "tools/test/mutation/tools/build/phone-commands.test.js",
 		"old": "'../coverage/phones/swift.cjs'",
 		"new": "'../../coverage/phones/swift.cjs'"
+	},
+	{
+		"file": "tools/compact_data_sql_mutation_support.py",
+		"old": "str(HERE / \"build\")",
+		"new": "str(HERE / \"build\" / \"tests\")"
 	}
 ]

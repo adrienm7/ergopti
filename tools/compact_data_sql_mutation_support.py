@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE / "build"))
+sys.path.insert(0, str(HERE / "build" / "tests"))
 from mutation_support import TempCase, load
 
 TOOL_PATH = HERE / "compact_data_sql.py"
