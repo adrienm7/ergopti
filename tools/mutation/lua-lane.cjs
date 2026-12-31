@@ -62,6 +62,8 @@ const MEMORY_KB = 1536 * 1024;
 const STATEMENT_LINES = 40;
 
 const MOST_OUTPUT = 200000;
+// Leaves the pipes time to give their last lines when a child in a group of its own holds them open.
+const DRAIN_MS = 1000;
 const LOADING = />>> Loading (\S+)/g;
 const LOADING_LINE = />>> Loading \S+\n/g;
 
@@ -125,7 +127,13 @@ function run(command, args, options) {
 			clearTimeout(timer);
 			// A child the test left behind would hold the output pipes open.
 			stop();
-			resolve({ status, timedOut, output: output.text() });
+			const pipes = [child.stdout, child.stderr];
+			const drain = setTimeout(() => pipes.forEach((pipe) => pipe.destroy()), DRAIN_MS);
+			// The exit may come before the last lines, which name the file that stopped the run.
+			child.on('close', () => {
+				clearTimeout(drain);
+				resolve({ status, timedOut, output: output.text() });
+			});
 		});
 	});
 }

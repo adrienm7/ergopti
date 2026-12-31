@@ -114,6 +114,26 @@ test(
 	}
 );
 
+test('what a run printed last is read, however many end at once', { skip }, async () => {
+	const all = await Promise.all(
+		Array.from({ length: 24 }, () => run('sh', ['-c', 'echo last'], { timeoutMs: 20000 }))
+	);
+	assert.deepEqual(
+		all.map(({ output }) => output),
+		Array(24).fill('last\n')
+	);
+});
+
+test('a child that left the group holds the answer a moment at most', { skip }, async () => {
+	const script = 'setsid sleep 30 & echo $!';
+	const started = Date.now();
+	const { output } = await run('bash', ['-c', script], { timeoutMs: 20000 });
+	const pid = Number(output.trim());
+	assert.ok(pid > 1);
+	if (runs(pid)) process.kill(pid, 'SIGKILL');
+	assert.ok(Date.now() - started < 15000);
+});
+
 test('a group that cannot be ended is not passed over', { skip }, () => {
 	// The refusal is raised in an event handler, so it ends a process of its own.
 	const script = `const { run } = require(${JSON.stringify(MODULE)});
