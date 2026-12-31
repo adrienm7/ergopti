@@ -30,7 +30,6 @@ Do not start these again. Each leaves the list once it is on `dev`.
       [restructure-final.md](docs/plans/restructure-final.md).
   - [ ] load the modules from their packages, put the packages in the bundles, then delete the mount copies one module at
         a time, each proven on a real Windows and macOS build;
-  - [ ] the application's own `catalog/`, `module.json` and `package.json`;
   - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
