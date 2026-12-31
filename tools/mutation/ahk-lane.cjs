@@ -71,12 +71,13 @@ function stagesOf(tests) {
 
 /** The functions of the mutated files, each with the number it reports. */
 function numberFunctions(mutated, files) {
-	let next = 1;
+	// Counted from 1: the recorder keeps 0 for a value set once.
+	const numbered = [];
 	return new Map(
 		mutated.map((file) => {
 			const source = read(file);
 			const functions = listFunctions(source);
-			const ids = functions.map(() => next++);
+			const ids = functions.map((found) => numbered.push(found));
 			return [file, { paths: twins(file, files), source, functions, ids }];
 		})
 	);

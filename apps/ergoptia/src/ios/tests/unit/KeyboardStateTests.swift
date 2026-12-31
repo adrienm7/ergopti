@@ -265,9 +265,9 @@ final class KeyboardStateTests: XCTestCase {
 			for group in ["", "_delimiters"] { settings["wrap" + group] = .flag(true) }
 			change(&settings)
 			let typist = Typist(
-				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: nil,
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: nil,
 				wraps: try Wraps(json: Data(Fixtures.text("wraps.json").utf8)), target: field)
-			let model = KeyboardModel(settings: settings, typist: typist, boards: [:], target: field)
+			let model = try KeyboardModel(settings: settings, typist: typist, boards: [:], target: field)
 			model.start(.text)
 			typist.type("(")
 			return field.before

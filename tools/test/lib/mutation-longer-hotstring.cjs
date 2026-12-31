@@ -23,7 +23,7 @@ function register_letter_tests({ test, typing, build, tiers, sharedRel }) {
 
 	test('replays the shared collision corpus, a longer hotstring over a shorter one included', () => {
 		const corpus = JSON.parse(
-			fs.readFileSync(sharedRel('tests/corpus/hotstrings/collision_priority_vectors.json'), 'utf8')
+			fs.readFileSync(sharedRel('tests/corpus/hotstrings/collision_priority.cases.json'), 'utf8')
 		);
 		let replayed = 0;
 		for (const v of corpus.vectors) {

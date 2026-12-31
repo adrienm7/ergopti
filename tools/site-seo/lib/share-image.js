@@ -27,7 +27,7 @@ const DESCRIPTION_LINES = 3;
 /** A title stays inside the card even in DejaVu Sans Bold, the widest of its fonts, which a build machine may use. */
 const TITLE = Object.freeze({ characters: 26, lines: 3, size: 56 });
 /** A card has flat colors: sixteen shades keep its letters smooth for a third of the bytes. */
-const PNG = Object.freeze({ palette: true, colours: 16, dither: 0, compressionLevel: 9 });
+const PNG = Object.freeze({ colours: 16, dither: 0, compressionLevel: 9 });
 
 /**
  * Wraps text into lines of an estimated width.
@@ -55,7 +55,7 @@ export function wrapText(text, maxChars, maxLines) {
 		);
 	const kept = lines.slice(0, maxLines);
 	const last = kept[maxLines - 1];
-	kept[maxLines - 1] = `${last.length > maxChars - 1 ? last.slice(0, maxChars - 1) : last}…`;
+	kept[maxLines - 1] = `${last.slice(0, maxChars - 1)}…`;
 	return kept;
 }
 

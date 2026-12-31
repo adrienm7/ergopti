@@ -1222,8 +1222,9 @@ collision_report_items = 3
 # French Shift level gives them. The forms multiply with each sign, up to five
 # each: with more signs than this, only the trigger as it is written is read. A
 # plain count, not a duration.
-# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua,
-# web, Android and iOS engines hold a copy the single-source test pins to it.
+# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua
+# and web engines hold a copy the single-source test pins to it; the builds of the
+# Android and iOS keyboards give it to theirs.
 shifted_signs_per_trigger = 4
 
 # How long after a complex keystroke the widening still carries to the next one:
@@ -2464,6 +2465,12 @@ system_install_output_bytes = 262144
 # LX: metrics/engine/ledger_import.lua.
 ledger_verify_step_bytes = 524288
 ledger_import_step_bytes = 262144
+
+# The last bytes read of a metrics ledger, whose digest tells the Windows dashboard an
+# append from another content written into the same file: a few rows, whose numbers and
+# times make them unlike those of any other content.
+# AHK: metrics/engine/reader/db.ahk.
+ledger_read_tail_bytes = 6144
 
 # The vault's copy of a stored ledger, in slices so the event loop stays free:
 # bytes read per block, bytes copied between two saved resume points, and the

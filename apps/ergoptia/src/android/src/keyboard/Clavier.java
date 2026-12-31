@@ -184,6 +184,7 @@ public class Clavier
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
 		hand.removeCallbacks(turned);
+		stopped();
 		hand.removeCallbacks(slowed);
 		stats.save();
 		captures.close();
@@ -258,16 +259,20 @@ public class Clavier
 		}
 	}
 
-	/** What typing `ch` after `before` replaces: a shipped or own hotstring, else today's date when asked for. */
-	private Hotstrings.Edit expansion(String before, String ch) {
-		Hotstrings.Edit e = hot().match(before, ch);
+	/**
+	 * What typing `ch` after `before` replaces: a shipped or own hotstring, else today's date when asked for.
+	 *
+	 * @param typed Whether the key is typed, not only announced.
+	 */
+	private Hotstrings.Edit expansion(String before, String ch, boolean typed) {
+		Hotstrings.Edit e = typed ? hot().press(before, ch) : hot().match(before, ch);
 		if (e != null || hotless || !Store.prefs(this).getBoolean(Dates.ON, Shared.Dates.ON)) return e;
 		return Dates.match(before, ch, java.util.Calendar.getInstance());
 	}
 
 	/** The same, unless the text around it keeps this key from it. */
-	private Hotstrings.Edit fired(String before, String ch) {
-		Hotstrings.Edit e = expansion(before, ch);
+	private Hotstrings.Edit fired(String before, String ch, boolean typed) {
+		Hotstrings.Edit e = expansion(before, ch, typed);
 		if (inside(e, ch)) return null;
 		if (!prose && !ch.equals(Hotstrings.MAGIC) && !Store.prefs(this).getBoolean(Extras.HOT_CODE, true)) return null;
 		return e;
@@ -815,6 +820,7 @@ public class Clavier
 		}
 		remember();
 		last = null;
+		signs.forget();
 		chosen = a.initialSelStart != a.initialSelEnd;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
 		mailField = mails && Mails.field(a);
@@ -858,6 +864,7 @@ public class Clavier
 			view.listening = false;
 		}
 		if (!restarting || secret) history.clear();
+		if (secret) stopped();
 	}
 
 	@Override
@@ -1041,7 +1048,10 @@ public class Clavier
 		// What the keys wrote comes back here: the bar already answers this very text.
 		if (seen != null && seen.equals(around())) return;
 		// The cursor went elsewhere: Backspace erases there, and gives nothing back.
-		if (seen != null) last = null;
+		if (seen != null) {
+			last = null;
+			signs.forget();
+		}
 		auto();
 		tips();
 		view.invalidate();
@@ -1280,7 +1290,8 @@ public class Clavier
 	@Override
 	public void onWindowHidden() {
 		super.onWindowHidden();
-		workflow.stop();
+		// What it would write next is not for the field that comes next.
+		stopped();
 		if (view != null) view.quiet = false;
 	}
 
@@ -1301,32 +1312,69 @@ public class Clavier
 		return true;
 	}
 
-	/** Writes the no-break space of a unit or of a French sign, where the user asked for it. True when the key is written too. */
-	private boolean tied(String ch) {
-		if (!spaces || secret || numbers || chosen || typing != null || quiet()) return false;
-		SharedPreferences p = Store.prefs(this);
-		if (p.getBoolean(Extras.UNITS, false)) {
-			String b = before(),
-				u = Extras.unit(b, ch);
-			if (u != null) {
-				put(u.length() - ch.length(), u);
-				last = null;
-				return true;
-			}
+	/**
+	 * Writes the no-break space of the unit that this key ends, where the user asked for it.
+	 *
+	 * @param written What the key writes after it: nothing when it sends the text.
+	 */
+	private boolean united(String ch, String written) {
+		if (!ties() || !Store.prefs(this).getBoolean(Extras.UNITS, false)) return false;
+		String u = Extras.unit(before(), ch);
+		if (u == null) return false;
+		int typed = u.length() - ch.length();
+		put(typed, u.substring(0, typed) + written);
+		last = null;
+		return true;
+	}
+
+	/** Whether a space of the user may become one at which no line breaks. */
+	private boolean ties() {
+		return spaces && !secret && !numbers && !chosen && typing == null && !quiet();
+	}
+
+	/** The spaces beside the signs of French, and what the last of them wrote. */
+	private final SignSpaces signs = new SignSpaces();
+	private Hotstrings.Edit parted;
+
+	/** Types one character, and settles the no-break space of the sign it is or follows, where the user asked for it. */
+	private void type(String ch) {
+		if (!ties() || !Store.prefs(this).getBoolean(Extras.FRENCH, false)) {
+			signs.forget();
+			write(ch);
+			return;
 		}
-		String apart = p.getBoolean(Extras.FRENCH, false) ? words.apartIn(before()) : "";
-		if (apart.isEmpty()) return false;
-		char tie = Extras.tie(before(), ch, apart);
-		if (tie == 0) return false;
-		if (ch.equals(" ")) {
-			put(0, "" + tie);
-			return true;
+		SignSpaces.Edit back = signs.settles(before(), ch);
+		if (back != null) {
+			replaces(back);
+			if (last == parted) last = null;
+			else if (last != null) last.insert = ended(last.insert, back);
 		}
-		// The sign is typed as usual after its new space: it still tells what the words before should have been.
+		write(ch);
+		String text = before();
+		if (back != null || !SignSpaces.reads(ch) || !text.endsWith(ch)) return;
+		SignSpaces.Edit e = signs.after(text, words.apartIn(text));
+		if (e == null) return;
+		replaces(e);
+		// What the sign made of the word before it comes back with the space.
+		if (last != null && last.insert.endsWith(e.erase)) {
+			last.insert = ended(last.insert, e);
+			return;
+		}
+		last = parted = new Hotstrings.Edit();
+		last.insert = e.insert;
+		last.restore = e.erase;
+		lastAt = SystemClock.uptimeMillis();
+	}
+
+	/** The words before still have to be judged once the end of the text changed. */
+	private void replaces(SignSpaces.Edit e) {
 		List<Part> judged = new ArrayList<Part>(ended);
-		put(1, "" + tie);
+		put(e.erase.length(), e.insert);
 		ended.addAll(judged);
-		return false;
+	}
+
+	private static String ended(String text, SignSpaces.Edit e) {
+		return text.substring(0, text.length() - e.erase.length()) + e.insert;
 	}
 
 	/** A hotstring that would open inside the name of a site, of a file or of a user; the magic key is always meant. */
@@ -1336,11 +1384,11 @@ public class Clavier
 		return quiet() || (e.remove < w.length() && Token.named(w));
 	}
 
-	/** Types one character through the hotstrings. */
-	private void type(String ch) {
+	/** Writes one character through the hotstrings. */
+	private void write(String ch) {
 		lesson = null;
 		capitals.typed(ch, before());
-		if (reopened(ch) || tied(ch)) return;
+		if (reopened(ch) || united(ch, ch)) return;
 		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
 		if (
 			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
@@ -1394,7 +1442,7 @@ public class Clavier
 		}
 		if (!secret) {
 			String b = before();
-			Hotstrings.Edit e = fired(b, ch);
+			Hotstrings.Edit e = fired(b, ch, true);
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
@@ -1445,13 +1493,16 @@ public class Clavier
 	@Override
 	public void touched(String v, float x, float y) {
 		// After a dead key the letter written is not that of the key.
-		if (v.length() == 1 && view.dead == null && Character.isLetter(v.charAt(0))) {
+		boolean letter = v.length() == 1 && view.dead == null && Character.isLetter(v.charAt(0));
+		if (letter) {
 			if (paced == pace.length) System.arraycopy(pace, 1, pace, 0, --paced);
 			pace[paced++] = view.moment();
-		} else paced = 0;
+		}
 		if (v.length() == 1 && view.dead == null) words.touch(v, x, y);
 		else words.lift();
 		value(v);
+		// The sign that ends a word still asks how its letters came.
+		if (!letter) paced = 0;
 	}
 
 	/** What makes letters of the signals of this board; null until one gives some. */
@@ -1712,7 +1763,7 @@ public class Clavier
 		boolean fixed = false;
 		if (spaced()) put(1, "");
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
-			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
+			Hotstrings.Edit e = quiet() ? null : hot().press(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
@@ -1751,7 +1802,8 @@ public class Clavier
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		String line = before();
 		notes();
-		boolean fixed = ends(lines(a));
+		boolean lines = lines(a),
+			fixed = united(LINE, lines ? LINE : "") || ends(lines);
 		InputConnection c = getCurrentInputConnection();
 		if (c != null && act != 0) c.performEditorAction(act);
 		else if (multi) {
@@ -1763,7 +1815,7 @@ public class Clavier
 		// Most of these fields send or search, and what was sent must not come back.
 		if (!multi || !no) history.clear();
 		done();
-		if (at != null && c != null && lines(a)) broken = Break.of(line, c.getTextBeforeCursor(BEFORE, 0), at);
+		if (at != null && c != null && lines) broken = Break.of(line, c.getTextBeforeCursor(BEFORE, 0), at);
 	}
 
 	/** Where the finger fell that pressed Enter near the edge of its key; or null. */
@@ -1843,11 +1895,14 @@ public class Clavier
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
-			Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
-			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
+			// A drawn word is one move, whenever it is taken back.
+			(last == tracedAs ||
+				(Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
+					SystemClock.uptimeMillis() - lastAt < UNDO_MS)) &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			swap(last.insert.length(), last.restore);
+			signs.undone(before());
 			if (last == corrected) refuse(undoing);
 			if (last == tracedAs) {
 				undrawn = traced;
@@ -1856,6 +1911,7 @@ public class Clavier
 			last = null;
 		} else {
 			last = null;
+			signs.erased();
 			insist(before());
 			if (before().endsWith(" ")) ended.clear();
 			words.erase(at);
@@ -1973,6 +2029,15 @@ public class Clavier
 	/** What a gesture of several fingers, or a key on another layer, does. */
 	@Override
 	public void act(String a) {
+		if (Workflows.is(a)) {
+			try {
+				if (suites == null) suites = new Workflows(this);
+			} catch (org.json.JSONException e) {
+				throw new IllegalStateException(e);
+			}
+			suites.start(Needs.given(a), secret);
+			return;
+		}
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		if (a.equals("capsword")) {
@@ -2067,15 +2132,11 @@ public class Clavier
 		else throw new IllegalArgumentException("action " + a);
 	}
 
-	/** The workflow under way, if one waits. */
-	private final WorkflowRun workflow = new WorkflowRun(this);
-
 	/** Does an action that needs something, with what the user gave; without it, there is nothing to do. */
 	private void given(InputConnection c, String id, String given) {
 		if (given == null) return;
 		last = null;
-		if (id.equals(Needs.WORKFLOW)) workflow.start(given);
-		else if (id.equals(Needs.WRAP)) {
+		if (id.equals(Needs.WRAP)) {
 			remember(History.OTHER);
 			Needs.wrap(given).around(c);
 			done();
@@ -2084,7 +2145,7 @@ public class Clavier
 			put(0, given);
 			counts(true);
 			done();
-		} else Actions.open(this, id, given);
+		} else Actions.open(this, Needs.of(id, given));
 	}
 
 	/** Selects the word at the cursor; what is selected already grows to its sentence, then to the whole text. */
@@ -2136,7 +2197,7 @@ public class Clavier
 		boolean apart = !chosen && joins(b);
 		if (apart && studies()) learn(b);
 		List<String> all = new ArrayList<String>();
-		drawing.own(learned().often(), named.names());
+		drawing.own(learned().often(), named.names(), words.elisions());
 		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
 			if (learned().offers(w)) all.add(cased(words.written(w)));
 		// Erased, then drawn again at the same place: it was not that word.
@@ -2286,7 +2347,7 @@ public class Clavier
 		done();
 	}
 
-	private void go(int key, int meta) {
+	void go(int key, int meta) {
 		last = null;
 		view.mods.send(getCurrentInputConnection(), key, meta);
 	}
@@ -2331,14 +2392,31 @@ public class Clavier
 		read = null;
 	}
 
+	/** The workflows, once one was asked for. */
+	private Workflows suites;
+
+	/** Stops the workflow that runs; whether there was one. */
+	boolean stopped() {
+		return suites != null && suites.stop();
+	}
+
+	/** What may follow in a shortcut of the physical keyboard, or the workflow that runs, changed; `said`, for a screen reader, is empty once none may. */
+	void follows(String said) {
+		tips();
+		view.invalidate();
+		if (!said.isEmpty()) view.announceForAccessibility(said);
+	}
+
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
-		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC) != null);
+		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC, false) != null);
 		if (selected.making()) {
 			selected.ask(l);
 			return;
 		}
+		if (suites != null) suites.offers(l);
+		if (physical.offers(l)) return;
 		if (!notice.isEmpty()) {
 			l.add(
 				new Tip("", notice, null) {
@@ -2757,7 +2835,7 @@ public class Clavier
 	private boolean knownWords;
 
 	/** When the last letters were typed, to tell who spells a word from who writes one. */
-	private final long[] pace = new long[24];
+	private final long[] pace = new long[Shared.Typing.SPELLED_MOST];
 	private int paced;
 
 	/** The last text a letter was erased from, and how many times: typed back twice, it is meant. */
@@ -3210,7 +3288,7 @@ public class Clavier
 		String key = taker(),
 			b = before();
 		final String w = Learned.last(b),
-			s = key == null || w.isEmpty() || !usable(learnedWords) || fired(b, key) != null ? null : taken(b, key);
+			s = key == null || w.isEmpty() || !usable(learnedWords) || fired(b, key, false) != null ? null : taken(b, key);
 		if (s == null) return;
 		Tip t = new Word(s) {
 			public void run() {

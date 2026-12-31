@@ -186,9 +186,9 @@ public class PrivateLimitsTest extends Bench {
 		} catch (IllegalStateException e) {
 			Assert.assertEquals("learned words", e.getMessage());
 		}
-		// What cannot be read at all is put aside as well, and the next words are kept.
+		// One that does not open is no damaged one: it stays, for the next time.
 		Assert.assertEquals("[]", new Learned(c).known().toString());
-		Assert.assertFalse(Learned.file(c).exists());
+		Assert.assertTrue(Learned.file(c).exists());
 	}
 
 	/** What could not be written is written the next time. */

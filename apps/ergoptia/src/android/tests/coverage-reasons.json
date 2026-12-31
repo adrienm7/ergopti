@@ -60,9 +60,19 @@
 		"pipe": {
 			"kind": "device",
 			"why": "The pipe breaks when the application that receives the picture goes away while it reads."
+		},
+		"checked-json": {
+			"kind": "unreachable",
+			"why": "org.json makes every caller foresee a wrong key or a wrong number: this object was made here, or the rules of the workflows accepted it before."
 		}
 	},
 	"files": {
+		"ActionPick.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			}
+		],
 		"Board.java": [
 			{
 				"at": "for (Key k : keys)",
@@ -164,6 +174,10 @@
 				"at": "return (writes() && physical.key(Event.Type.UP, e)) || super.onKeyUp(code, e);",
 				"missed": 1,
 				"why": "android-answer"
+			},
+			{
+				"at": "} catch (org.json.JSONException e) { throw new IllegalStateException(e);",
+				"why": "shipped"
 			}
 		],
 		"ClipCell.java": [
@@ -316,13 +330,6 @@
 			{
 				"at": ").start();",
 				"why": "moving-picture"
-			}
-		],
-		"Glide.java": [
-			{
-				"at": "if (deep == LONGEST) return;",
-				"missed": 1,
-				"why": "shipped-data"
 			}
 		],
 		"Held.java": [
@@ -654,8 +661,26 @@
 		],
 		"Workflows.java": [
 			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
+				"at": "} catch (IOException | JSONException e) { throw new IllegalStateException(e);",
 				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			}
+		],
+		"WorkflowsPage.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
 			}
 		],
 		"Worn.java": [

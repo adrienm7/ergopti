@@ -1,5 +1,5 @@
 {
-	"_comment": "Words drawn over the keys: an AZERTY grid in key widths (x, y the middle of each key, rows 1.4 apart, é on its own key), a scored dictionary and traces. Each trace lists the words found, the likeliest first, with their cost; a replay matches the words in order and each cost within tolerance. Computed by the Android Glide.java of 27 December 2026; iOS Glide.swift is the same search. Replayed by every copy, then by the shared core.",
+	"_comment": "Words drawn over the keys: an AZERTY grid in key widths (x, y the middle of each key, rows 1.4 apart, é on its own key), a scored dictionary and traces. Each trace lists the words found, the likeliest first, with their cost; a replay matches the words in order and each cost within tolerance. Computed by the Android Glide.java of 27 December 2026; iOS Glide.swift is the same search. elided holds a second dictionary whose words may follow what is elided (drawn.json says before which letters and at what cost), and its own traces: iOS does not have it yet. Replayed by every copy, then by the shared core.",
 	"schema": 1,
 	"tolerance": 0.01,
 	"keys": {
@@ -674,5 +674,213 @@
 				["bon", 28.958]
 			]
 		}
-	]
+	],
+	"elided": {
+		"elisions": ["c", "j", "l", "qu"],
+		"words": {
+			"est": 110,
+			"cet": 95,
+			"ai": 105,
+			"jambe": 60,
+			"homme": 80,
+			"comme": 100,
+			"il": 112,
+			"quelle": 80,
+			"office": 70,
+			"code": 60
+		},
+		"traces": [
+			{
+				"drawn": "cest",
+				"most": 3,
+				"trace": [
+					[3.25, 3.5],
+					[3.125, 3.033],
+					[3.0, 2.567],
+					[2.875, 2.1],
+					[2.75, 1.633],
+					[2.625, 1.167],
+					[2.5, 0.7],
+					[2.375, 0.933],
+					[2.25, 1.167],
+					[2.125, 1.4],
+					[2.0, 1.633],
+					[1.875, 1.867],
+					[1.75, 2.1],
+					[2.208, 1.867],
+					[2.667, 1.633],
+					[3.125, 1.4],
+					[3.583, 1.167],
+					[4.042, 0.933],
+					[4.5, 0.7]
+				],
+				"found": [
+					["c’est", -10.787],
+					["cet", -7.717],
+					["ai", 42.693]
+				]
+			},
+			{
+				"drawn": "jai",
+				"most": 3,
+				"trace": [
+					[6.75, 2.0999999999999996],
+					[5.708, 1.867],
+					[4.667, 1.633],
+					[3.625, 1.4],
+					[2.583, 1.167],
+					[1.542, 0.933],
+					[0.5, 0.7],
+					[1.667, 0.7],
+					[2.833, 0.7],
+					[4.0, 0.7],
+					[5.167, 0.7],
+					[6.333, 0.7],
+					[7.5, 0.7]
+				],
+				"found": [
+					["j’ai", -10.191],
+					["l’ai", -3.462],
+					["ai", 50.93]
+				]
+			},
+			{
+				"drawn": "lhomme",
+				"most": 3,
+				"trace": [
+					[8.75, 2.0999999999999996],
+					[8.25, 2.1],
+					[7.75, 2.1],
+					[7.25, 2.1],
+					[6.75, 2.1],
+					[6.25, 2.1],
+					[5.75, 2.1],
+					[6.208, 1.867],
+					[6.667, 1.633],
+					[7.125, 1.4],
+					[7.583, 1.167],
+					[8.042, 0.933],
+					[8.5, 0.7],
+					[8.708, 0.933],
+					[8.917, 1.167],
+					[9.125, 1.4],
+					[9.333, 1.633],
+					[9.542, 1.867],
+					[9.75, 2.1],
+					[8.542, 1.867],
+					[7.333, 1.633],
+					[6.125, 1.4],
+					[4.917, 1.167],
+					[3.708, 0.933],
+					[2.5, 0.7]
+				],
+				"found": [
+					["l’homme", -7.167],
+					["j’homme", 0.951],
+					["homme", 5.693]
+				]
+			},
+			{
+				"drawn": "quil",
+				"most": 3,
+				"trace": [
+					[0.75, 2.0999999999999996],
+					[1.708, 1.867],
+					[2.667, 1.633],
+					[3.625, 1.4],
+					[4.583, 1.167],
+					[5.542, 0.933],
+					[6.5, 0.7],
+					[6.667, 0.7],
+					[6.833, 0.7],
+					[7.0, 0.7],
+					[7.167, 0.7],
+					[7.333, 0.7],
+					[7.5, 0.7],
+					[7.708, 0.933],
+					[7.917, 1.167],
+					[8.125, 1.4],
+					[8.333, 1.633],
+					[8.542, 1.867],
+					[8.75, 2.1]
+				],
+				"found": [
+					["qu’il", -11.021],
+					["ai", 6.511]
+				]
+			},
+			{
+				"drawn": "coffice",
+				"most": 3,
+				"trace": [
+					[3.25, 3.5],
+					[4.125, 3.033],
+					[5.0, 2.567],
+					[5.875, 2.1],
+					[6.75, 1.633],
+					[7.625, 1.167],
+					[8.5, 0.7],
+					[7.708, 0.933],
+					[6.917, 1.167],
+					[6.125, 1.4],
+					[5.333, 1.633],
+					[4.542, 1.867],
+					[3.75, 2.1],
+					[4.375, 1.867],
+					[5.0, 1.633],
+					[5.625, 1.4],
+					[6.25, 1.167],
+					[6.875, 0.933],
+					[7.5, 0.7],
+					[6.792, 1.167],
+					[6.083, 1.633],
+					[5.375, 2.1],
+					[4.667, 2.567],
+					[3.958, 3.033],
+					[3.25, 3.5],
+					[3.125, 3.033],
+					[3.0, 2.567],
+					[2.875, 2.1],
+					[2.75, 1.633],
+					[2.625, 1.167],
+					[2.5, 0.7]
+				],
+				"found": [
+					["code", 1.685],
+					["cet", 110.688],
+					["ai", 122.236]
+				]
+			},
+			{
+				"drawn": "comme",
+				"most": 3,
+				"trace": [
+					[3.25, 3.5],
+					[4.125, 3.033],
+					[5.0, 2.567],
+					[5.875, 2.1],
+					[6.75, 1.633],
+					[7.625, 1.167],
+					[8.5, 0.7],
+					[8.708, 0.933],
+					[8.917, 1.167],
+					[9.125, 1.4],
+					[9.333, 1.633],
+					[9.542, 1.867],
+					[9.75, 2.1],
+					[8.542, 1.867],
+					[7.333, 1.633],
+					[6.125, 1.4],
+					[4.917, 1.167],
+					[3.708, 0.933],
+					[2.5, 0.7]
+				],
+				"found": [
+					["comme", -11.994],
+					["code", 3.087],
+					["ai", 108.406]
+				]
+			}
+		]
+	}
 }

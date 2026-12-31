@@ -14,7 +14,7 @@
  *    listed. A trigger fires at once even while a longer one that covers it can
  *    still be typed; that one is matched on the letters as typed, kept while
  *    `before` reads what the last answer left, and takes the shorter one's text back
- *    (maintainer decision 2026-12-24, collision_priority_vectors.json).
+ *    (maintainer decision 2026-12-24, collision_priority.cases.json).
  * 3. Case: strict compares exactly; the default conforms the output to a lower,
  *    Title or UPPER typed trigger and fires nothing on another casing; the
  *    literal mode (`conformCase: false`) folds and keeps the output verbatim.

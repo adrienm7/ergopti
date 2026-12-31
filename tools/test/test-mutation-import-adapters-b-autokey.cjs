@@ -100,6 +100,17 @@ run('AutoKey', [
 		}
 	],
 	[
+		'a phrase only a hotkey types is left out, and told',
+		() => {
+			const description = '{"type":"phrase","description":"Sign","hotkey":{"hotKey":"s"}}';
+			const result = read('autokey', { 'd/.p.json': description, 'd/p.txt': 'x' });
+			assert.deepEqual(result.items, []);
+			assert.deepEqual(result.skipped, [
+				{ code: 'no_trigger', label: 'Sign', where: 'd/.p.json', detail: null }
+			]);
+		}
+	],
+	[
 		'the description of a folder is not a phrase',
 		() => {
 			const result = read('autokey', {

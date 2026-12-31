@@ -46,11 +46,19 @@ Places() {
 	State := KL_JsonDecode(Text_("state.json"))
 	return State["next_event_id"] . " " . State["today_log_date"] . " " . State.Get("ledger_purge", "?")
 }
-Holding() {
+; The purge this looks at deletes and replaces these files meanwhile: one that is gone
+; between its name and its bytes holds nothing.
+Holding(Read := FileRead) {
+	static GONE := 2
 	Names := ""
 	loop files Keystats.by_device_dir . "*", "F"
-		if InStr(FileRead(A_LoopFileFullPath, "UTF-8"), WORD)
-			Names .= A_LoopFileName . " "
+		try {
+			if InStr(Read(A_LoopFileFullPath, "UTF-8"), WORD)
+				Names .= A_LoopFileName . " "
+		} catch OSError as Refusal {
+			if Refusal.Number != GONE
+				throw Refusal
+		}
 	return Names
 }
 Read_(Folder) => KLPF_WriteAtomic(KLPF_PurgeListPath(Folder, "read"), "other 3 2026-01-02 10:00:00.000|2026-01-02 11:00:00.000`n")
@@ -82,6 +90,18 @@ Case_FoundWhileOff() {
 	Same(true, KL_IngestOnce(true)["ok"])
 	Same(1, InStr(Text_("data.sql"), "back") > 0)
 	Same(true, KL_LiveStop())
+}
+
+; The purge deletes a file while its bytes are asked for.
+Case_GoneMeanwhile() {
+	Off()
+	Same("data.sql today.log ", Holding(), "setup: both hold it")
+	Same("data.sql ", Holding(LateRead))
+	LateRead(Path, Encoding) {
+		if InStr(Path, "today.log")
+			FileDelete(Path)
+		return FileRead(Path, Encoding)
+	}
 }
 
 ; The driver stopped before that, and starts again with the metrics off.
@@ -166,5 +186,5 @@ Case_AnyWindow() {
 	Same(true, KL_AppendLog(KL_MetricsTombstone(KL_NowTimestamp())))
 }
 
-Child_Main([Case_FoundWhileOff, Case_StartWhileOff, Case_OlderVersion, Case_UnreadPurge, Case_HeldWhileOff, Case_AnyWindow])
+Child_Main([Case_FoundWhileOff, Case_StartWhileOff, Case_OlderVersion, Case_UnreadPurge, Case_HeldWhileOff, Case_AnyWindow, Case_GoneMeanwhile])
 ExitApp(0)

@@ -29,9 +29,9 @@ public struct Carried: Sendable {
 
 	/// - Parameters:
 	///   - settings: Those that hold the keys the user changed in it.
-	///   - own: The file of a layout the user imported; nil for one of the library.
-	public func layout(_ id: String, _ settings: Settings, own: Data? = nil) throws -> Layout {
-		try Layout(id: id, json: own ?? data("layouts/\(id).json")).changed(settings.ownKeys(id))
+	///   - own: A layout the user imported, as its file has it; nil for one of the library.
+	public func layout(_ id: String, _ settings: Settings, own: Layout? = nil) throws -> Layout {
+		try (own ?? Layout(id: id, json: data("layouts/\(id).json"))).changed(settings.ownKeys(id))
 			.braille(settings.text("brailleCode")) { try data("braille/\($0).json") }
 	}
 
@@ -40,6 +40,9 @@ public struct Carried: Sendable {
 
 	/// The characters that decide of the space after a hotstring or a word of the bar.
 	public func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
+
+	/// The rules of typing that both phones share.
+	public func rules() throws -> TypingRules { try TypingRules(json: data("typing.json")) }
 
 	/// The families of hotstrings, in the order that decides between equals.
 	public func families() throws -> [SettingsCatalog.Family] {

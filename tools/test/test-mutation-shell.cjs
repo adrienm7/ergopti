@@ -165,7 +165,11 @@ async function lane(repo) {
 		const states = {};
 		for (const mutant of listShellMutants(SCRIPT)) {
 			fs.writeFileSync(path.join(root, 'install.sh'), applyMutant(SCRIPT, mutant));
-			const { state } = await opened.judge(0, ['checks/test-run.sh']);
+			const { state } = await opened.judge(0, ['checks/test-run.sh'], undefined, {
+				...mutant,
+				file: 'install.sh',
+				source: SCRIPT
+			});
 			states[`${mutant.operator} ${mutant.original} => ${mutant.replacement}`] = state;
 			assert.equal(fs.readFileSync(path.join(root, 'install.sh'), 'utf8'), SCRIPT, 'restored');
 		}

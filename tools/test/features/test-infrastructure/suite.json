@@ -2323,8 +2323,24 @@
 			"repro": "npm run test:ci-voiceover-setup"
 		},
 		{
+			"id": "lib-locale-set",
+			"ordinal": 1366,
+			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-locale-set.cjs"],
+			"repro": "npm run test:lib-locale-set"
+		},
+		{
+			"id": "american-english-command",
+			"ordinal": 1368,
+			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
+			"cmd": "node",
+			"args": ["tools/test/test-american-english-command.cjs"],
+			"repro": "npm run test:american-english-command"
+		},
+		{
 			"id": "ci-branch-run",
-			"ordinal": 1465,
+			"ordinal": 1467,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2332,7 +2348,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1467,
+			"ordinal": 1468,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2340,15 +2356,57 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1472,
+			"ordinal": 1477,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
 		},
 		{
+			"id": "coverage-measure",
+			"ordinal": 1479,
+			"name": "the coverage measure counts what ran, no more and no less",
+			"cmd": "node",
+			"args": ["tools/test/test-coverage-measure.cjs"],
+			"repro": "npm run test:coverage-measure",
+			"platforms": ["linux"],
+			"requires": ["python"]
+		},
+		{
+			"id": "python-rest",
+			"ordinal": 1481,
+			"name": "every Python test of the packages, the applications and the tools passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "rest"],
+			"repro": "node tools/test/run-python-tests.cjs rest",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
+		},
+		{
+			"id": "python-diagnostics",
+			"ordinal": 1482,
+			"name": "every Python test of the diagnostics passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
+			"repro": "node tools/test/run-python-tests.cjs diagnostics",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
+		},
+		{
+			"id": "js-lua-coverage",
+			"ordinal": 1483,
+			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
+			"cmd": "node",
+			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
+			"repro": "npm run test:lua-coverage",
+			"platforms": ["linux"],
+			"requires": ["lua", "luajit", "cc"]
+		},
+		{
 			"id": "js-phone-coverage",
-			"ordinal": 1473,
+			"ordinal": 1486,
 			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-coverage.cjs"],

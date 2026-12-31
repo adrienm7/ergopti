@@ -127,6 +127,33 @@ _TPR_UnownedStateIsPutBack() {
 }
 Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
+; A chord a test reserved in tables of its own was refused to a later test.
+_TPR_HotkeyTablesArePutBack() {
+	global HOTKEY_REGISTRAR_BINDINGS, HOTKEY_REGISTRAR_SPECS
+	Bindings := HOTKEY_REGISTRAR_BINDINGS, Specs := HOTKEY_REGISTRAR_SPECS
+	try {
+		HOTKEY_REGISTRAR_BINDINGS := Map(), HOTKEY_REGISTRAR_SPECS := Map("^j", Map())
+		ProcessStatePutBack()
+		; The very tables: they know which hotkeys this process has already made
+		AssertTrue(HOTKEY_REGISTRAR_BINDINGS == Bindings && HOTKEY_REGISTRAR_SPECS == Specs)
+	} finally HOTKEY_REGISTRAR_BINDINGS := Bindings, HOTKEY_REGISTRAR_SPECS := Specs
+}
+Test("process residue: no chord of an earlier test is taken (process-residue)", _TPR_HotkeyTablesArePutBack)
+
+; The loader of the emulated layout knows which one it loaded: tables put back by hand
+; are not its own, and no keyboard owner starts on them.
+_TPR_EmulatedLayoutIsPutBack() {
+	global KLE_Model, KLE_Id, KLE_KeyCodes, KLE_LevelIndex, KLE_State, KLE_Compositions
+	Saved := [KLE_Model, KLE_Id, KLE_KeyCodes, KLE_LevelIndex, KLE_State, KLE_Compositions]
+	_LNTR_LoadFixture("a")
+	KLE_Model := Saved[1], KLE_Id := Saved[2], KLE_KeyCodes := Saved[3]
+	KLE_LevelIndex := Saved[4], KLE_State := Saved[5], KLE_Compositions := Saved[6]
+	AssertThrows(KeylayoutEmulation_CaptureCanonicalSource, "setup: the loader refuses tables it did not load")
+	ProcessStatePutBack()
+	AssertFalse(KeylayoutEmulation_CaptureCanonicalSource()["active"], "no layout is emulated, and the loader agrees")
+}
+Test("process residue: no layout of an earlier test is being emulated (process-residue)", _TPR_EmulatedLayoutIsPutBack)
+
 ; What a test asked for « in a moment » is over before the next one starts.
 _TPR_LaterWorkIsOver() {
 	static TOKEN := 901

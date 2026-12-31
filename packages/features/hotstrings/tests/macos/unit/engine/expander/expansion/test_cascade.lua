@@ -432,21 +432,21 @@ end)
 -- =========================================
 -- =========================================
 
---- The shared cascade_vectors.json corpus, replayed by the three drivers.
+--- The shared cascade.cases.json corpus, replayed by the three drivers.
 --- @return table vectors
 local function corpus_vectors()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/cascade_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/cascade.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	local corpus = assert(require("core.text.engine.json").decode(raw), "cascade_vectors.json must be valid JSON")
-	assert(#corpus.vectors > 0, "cascade_vectors.json must hold vectors")
+	local corpus = assert(require("core.text.engine.json").decode(raw), "cascade.cases.json must be valid JSON")
+	assert(#corpus.vectors > 0, "cascade.cases.json must hold vectors")
 	return corpus.vectors
 end
 
 local DELIMITER_KEY = { [" "] = "space", ["\n"] = "enter", ["★"] = "star" }
 
-helpers.describe("keymap: the shared cascade_vectors.json corpus", function()
+helpers.describe("keymap: the shared cascade.cases.json corpus", function()
 	for _, vector in ipairs(corpus_vectors()) do
 		helpers.it(vector.id .. " (cascade-corpus)", function()
 			local entries = {}

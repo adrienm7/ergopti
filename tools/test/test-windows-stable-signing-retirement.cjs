@@ -93,6 +93,12 @@ check('a retired exception refuses every unsigned stable receipt', () => {
 		ERGOPTI_UNSIGNED_ARTIFACT_SHA256: 'b'.repeat(64)
 	});
 	assert.throws(() => run(['--receipt'], env, null), /retired: a stable release must be signed/);
+	const unnamed = { ...env, ERGOPTI_UNSIGNED_ARTIFACT_SHA256: undefined };
+	assert.throws(
+		() => run(['--receipt'], unnamed, Signing.EXCEPTION_RECORD),
+		/not admitted/,
+		'a receipt names the exact file it admits'
+	);
 	const receipt = JSON.parse(run(['--receipt'], env, Signing.EXCEPTION_RECORD)[0]);
 	assert.equal(
 		receipt.signature,

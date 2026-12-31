@@ -1,5 +1,7 @@
 // apps/ergoptia/src/ios/src/core/Hotstrings.swift
 
+import Foundation
+
 /// The hotstring rules of the Ergopti engine (matcher.ts of the browser
 /// package), without the overlap rule, as the Android keyboard has them.
 public final class Hotstrings {
@@ -17,6 +19,8 @@ public final class Hotstrings {
 		public static let fixedOutput = Flags(rawValue: 4)
 		/// Only in the case of the trigger.
 		public static let sameCase = Flags(rawValue: 8)
+		/// Nothing that is typed next may begin inside what it writes.
+		public static let final = Flags(rawValue: 16)
 	}
 
 	public struct Entry: Sendable {
@@ -61,6 +65,8 @@ public final class Hotstrings {
 
 	private var immediate: [String: [Int]] = [:]
 	private var ending: [String: [Int]] = [:]
+	/// The final entries that wait for the end of the word, once more: they may hold back one that does not wait.
+	private var finals: [String: [Int]] = [:]
 	private var entries: [Entry] = []
 	/// The capital forms whose signs are shifted: matched, never suggested.
 	private var forms: [Entry] = []
@@ -144,11 +150,17 @@ public final class Hotstrings {
 
 	private func place(_ added: Entry, at place: Int) {
 		let key = Hotstrings.key(added.lower)
-		let isImmediate = added.flags.contains(.immediate)
-		var same = (isImmediate ? immediate[key] : ending[key]) ?? []
-		// The highest priority first, then the oldest.
-		same.insert(place, at: same.firstIndex { entry(at: $0).priority < added.priority } ?? same.count)
-		if isImmediate { immediate[key] = same } else { ending[key] = same }
+		func insert(in table: inout [String: [Int]]) {
+			let same = table[key] ?? []
+			// The highest priority first, then the oldest.
+			table[key, default: []].insert(place, at: same.firstIndex { entry(at: $0).priority < added.priority } ?? same.count)
+		}
+		if added.flags.contains(.immediate) {
+			insert(in: &immediate)
+		} else {
+			insert(in: &ending)
+			if added.flags.contains(.final) { insert(in: &finals) }
+		}
 		longest = max(longest, added.trigger.utf16.count)
 	}
 
@@ -163,7 +175,8 @@ public final class Hotstrings {
 			|| ("A"..."Z").contains(c)
 	}
 
-	private func best(_ text: String, in table: [String: [Int]]) -> Hit? {
+	/// The entry that the end of a text completes, among those of a priority above `floor`.
+	private func best(_ text: String, in table: [String: [Int]], over floor: Int = .min) -> Hit? {
 		let scalars = text.unicodeScalars
 		// From the longest end of the text to the shortest.
 		var at = scalars.endIndex
@@ -179,7 +192,7 @@ public final class Hotstrings {
 			let typed = String(scalars[at...])
 			guard let candidates = table[Hotstrings.key(Casing.lower(typed))] else { continue }
 			let before = at > scalars.startIndex ? scalars[scalars.index(before: at)] : nil
-			for entry in candidates.map({ entry(at: $0) }) {
+			for entry in candidates.map({ entry(at: $0) }) where entry.priority > floor {
 				if entry.flags.contains(.wordStart), let before, Hotstrings.isInWord(before) { continue }
 				if let output = Hotstrings.output(entry, whole: typed) {
 					return Hit(entry: entry, output: output, typed: typed)
@@ -211,13 +224,60 @@ public final class Hotstrings {
 		typed.hasSuffix(magic) ? String(typed.dropLast()) : typed
 	}
 
-	/// What typing `key` after `before` replaces, or nil when the key is typed as it is.
+	/// What an entry does once it is found.
+	private enum Found {
+		case edit(Edit, isFinal: Bool)
+		/// It changes nothing, and no other takes its place.
+		case mask(isFinal: Bool)
+	}
+
+	/// The end of the text that a final entry wrote: nothing begins inside it.
+	private var sealed: String?
+	/// The text whose last word is that of a final entry that changes nothing: the next key ends no other there.
+	private var claimed: String?
+
+	/// What typing `key` after `before` would replace, or nil when the key would be typed as it is.
 	public func match(_ before: String, _ key: String) -> Edit? {
+		guard case .edit(let edit, _) = decide(before, key) else { return nil }
+		return edit
+	}
+
+	/// As match, for a key that is typed: what a final entry wrote is no part of the next abbreviation.
+	func press(_ before: String, _ key: String) -> Edit? {
+		if open(before) == before.startIndex { sealed = nil }
+		let found = decide(before, key)
+		claimed = nil
+		switch found {
+		case .edit(let edit, let isFinal):
+			if isFinal {
+				let text = String(decoding: before.utf16.dropLast(edit.remove), as: UTF16.self) + edit.insert
+				sealed = String(text.suffix(Tuning.Hotstrings.sealed))
+			}
+			return edit
+		case .mask(true): claimed = before + key
+		default: break
+		}
+		return nil
+	}
+
+	/// Where what the next key may complete begins.
+	private func open(_ before: String) -> String.Index {
+		sealed.flatMap { before.range(of: $0, options: .literal)?.upperBound } ?? before.startIndex
+	}
+
+	/// Whether a final entry that waits for the end of the word is worth more than this one, which does not wait.
+	private func holds(_ text: String, _ now: Hit) -> Bool {
+		guard !finals.isEmpty, let hit = best(text, in: finals, over: now.entry.priority) else { return false }
+		return hit.typed.utf16.count >= now.typed.utf16.count
+	}
+
+	private func decide(_ whole: String, _ key: String) -> Found? {
 		read()
-		let now = best(before + key, in: immediate)
+		let before = String(whole[open(whole)...])
+		let now = best(before + key, in: immediate).flatMap { holds(before + key, $0) ? nil : $0 }
 		var ended: Hit?
 		var space = ""
-		if Hotstrings.ends.contains(key) {
+		if Hotstrings.ends.contains(key), claimed.map({ !$0.isSame(as: whole) }) ?? true {
 			var body = before
 			// French typography puts a space before a colon: it goes with the sign.
 			if key == ":" || key == ";", let last = before.unicodeScalars.last, last.isNoBreak {
@@ -227,17 +287,21 @@ public final class Hotstrings {
 			ended = best(body, in: ending)
 		}
 		if let ended, now.map({ Hotstrings.wins(ended, over: $0) }) ?? true {
-			if ended.output.isSame(as: ended.typed) { return nil }
+			if ended.output.isSame(as: ended.typed) { return .mask(isFinal: false) }
 			let echo = key == Hotstrings.magic ? "" : space + key
-			return Edit(
+			let edit = Edit(
 				remove: ended.typed.utf16.count + space.utf16.count, insert: ended.output + echo,
 				restore: Hotstrings.bare(ended.typed) + echo
 			)
+			return .edit(edit, isFinal: ended.entry.flags.contains(.final))
 		}
-		guard let now, !now.output.isSame(as: now.typed) else { return nil }
-		return Edit(
+		guard let now else { return nil }
+		let isFinal = now.entry.flags.contains(.final)
+		if now.output.isSame(as: now.typed) { return .mask(isFinal: isFinal) }
+		let edit = Edit(
 			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed)
 		)
+		return .edit(edit, isFinal: isFinal)
 	}
 
 	private static func wins(_ a: Hit, over b: Hit) -> Bool {

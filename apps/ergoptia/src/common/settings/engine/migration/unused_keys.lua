@@ -475,7 +475,7 @@ end
 function M.backup_path(path, stamp)
 	local dir = NativePath.directory_prefix(path)
 	local name = dir and path:sub(#dir + 1)
-	if not name or name == "" then dir, name = "", path end
+	if not name then dir, name = "", path end
 	local stem, ext = name:match("^(.+)(%.[^%.]+)$")
 	if not stem then stem, ext = name, "" end
 	return dir .. stem .. ".backup-" .. stamp .. ext

@@ -15,6 +15,11 @@ public enum Tuning {
 		public static let most: Double = 0.4
 	}
 
+	public enum Aims {
+		public static let most: Double = 0.3
+		public static let far: Int = 1
+	}
+
 	public enum Backup {
 		public static let shown: Int = 12
 	}
@@ -249,15 +254,34 @@ public enum Tuning {
 	public enum Hotstrings {
 		public static let shortest: Int = 2
 		public static let ownPriority: Int = 1000
+		public static let sealed: Int = 40
 		public static let maxShiftedSigns: Int = 4
+	}
+
+	public enum Typography {
+		public static let placeMost: Int = 32
+		public static let quotes: String = "«»"
+		public static let quoteSpace: String = " "
+		public static let signSpaces: [String] = ["? ", "! ", "; ", ": "]
+		public static let afterSign: [String] = ["??!.…,)]»”\"'", "!?!.…,)]»”\"'", ":\"«“", ";"]
+		public static let noBreak: String = "  "
+		public static let beforeSpacedSign: String = ".)]»”’…%€$°*+\"'"
+		public static let beforeGluedSign: String = ")»”’…%€$°"
+		public static let wordChars: String = "/\\@_=<>{}#&|~^`[+$"
+		public static let lineMarkers: [String] = [" = ", "==", "!=", "~=", ":=", "<=", ">=", "+=", "=>", "->", "()", "</", "/>", "&&", "||", "${", "$(", "::", "`"]
+		public static let urlSchemes: [String] = ["data", "file", "ftp", "http", "https", "mailto", "sftp", "ssh", "tel", "ws", "wss"]
 	}
 
 	public enum MacLayout {
 		public static let deepest: Int = 8
 		public static let shown: Int = 40
+		public static let modifiers: [String] = ["Shift", "Option", "Control"]
 		public static let name: String = "</?([A-Za-z][A-Za-z0-9]*)"
 		public static let known: String = "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])"
 		public static let entity: String = "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"
+		public static let attribute: String = "[ \\t\\n\\x0B\\f\\r]+([A-Za-z_:][A-Za-z0-9_:.-]*)[ \\t\\n\\x0B\\f\\r]*=[ \\t\\n\\x0B\\f\\r]*([\"'])"
+		public static let end: String = "[ \\t\\n\\x0B\\f\\r]*(/?)>"
+		public static let number: String = "[ \\t\\n\\x0B\\f\\r]*([+-]?)(0[xX])?([0-9A-Fa-f]+)[ \\t\\n\\x0B\\f\\r]*"
 	}
 
 	public enum Predictor {

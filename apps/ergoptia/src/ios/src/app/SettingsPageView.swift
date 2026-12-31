@@ -105,6 +105,7 @@ struct SettingsPageView: View {
 						Button(row.forgets == .statistics ? "Tout effacer" : "Tout oublier", role: .destructive) {
 							switch row.forgets {
 							case .addresses: model.settings.forgottenAddresses = Date()
+							case .touches: model.settings.forgottenTouches = Date()
 							case .copies: model.settings.forgottenCopies = Date()
 							case .statistics: model.forgetStatistics()
 							default: model.settings.forgotten = Date()

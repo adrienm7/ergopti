@@ -244,6 +244,23 @@ def admitted_mirrors(raw):
     return raw
 
 
+def next_mirror_first(raw):
+    """The admitted list with its first mirror moved last; no mirror comes or goes."""
+    rows = [
+        line.split()
+        for line in admitted_mirrors(raw).decode("utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    if len(rows) == 1:
+        return raw
+    # APT tries the lowest priority number first, and an unnumbered mirror last.
+    rows.sort(key=lambda row: int(row[1].split(":")[1]) if len(row) == 2 else sys.maxsize)
+    ordered = rows[1:] + rows[:1]
+    return "".join(
+        "%s\tpriority:%d\n" % (row[0], place) for place, row in enumerate(ordered, 1)
+    ).encode("utf-8")
+
+
 def source_records(raw):
     """Parse the one canonical stanza grammar before selecting active origins."""
     if type(raw) is not bytes or not raw or len(raw) > ORIGIN_MAX_BYTES:
@@ -329,14 +346,17 @@ APT_COMMAND_TIMEOUT_SECONDS = 1200
 
 # The network calls (index update and archive download) are retried in the same
 # private lists and cache directories, so a later attempt resumes the archives
-# and partial files an earlier one left. On 2026-11-23 the Install and launch
-# browser install (run 45271461283) was still downloading 126 MB at a few
-# dozen KB/s when its step stopped it: one stalled mirror connection then cost
-# the whole run. Each attempt has its own deadline, and the last failure is
-# raised unchanged; the offline dpkg install is never retried, since killing
-# it could leave dpkg interrupted.
-APT_DOWNLOAD_ATTEMPTS = 3
-APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS = 600
+# and partial files an earlier one left. Acquire::http::Timeout sees a total
+# stall only: a mirror at a few dozen KB/s keeps its connection, and three
+# attempts of 600 s on that same mirror outlasted the 30-minute step of the
+# browser install (run 52755350586, 2026-12-30). So an attempt ended by its
+# deadline puts the next listed mirror first, and the first attempt is short: a
+# healthy mirror gives those 126 MB in under a minute. The later ones are
+# longer, for a runner whose every mirror is slow, and both calls together stay
+# under the 30 minutes. The last failure is raised unchanged; the offline dpkg
+# install is never retried, since killing it could leave dpkg interrupted.
+APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS = (120, 240, 480)
+APT_DOWNLOAD_ATTEMPTS = len(APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS)
 APT_DOWNLOAD_BACKOFF_SECONDS = (15, 30)
 
 # A caller that something waits for bounds the whole acquisition itself. Stopping
@@ -505,14 +525,26 @@ def export_used_archives(plan, archives, used, *, downloaded_only=False):
             target.write_bytes(source.read_bytes())
 
 
-def run_network_call(execute, argv, label, sleep):
+def turn_mirrors(directory):
+    """Republish the private mirror list, at the path the sources name, turned by one."""
+    path = directory / "apt-mirrors.txt"
+    turned = next_mirror_first(path.read_bytes())
+    directory.chmod(0o755)
+    path.unlink()
+    write_private(path, turned, "private-mirrors")
+    directory.chmod(0o555)
+
+
+def run_network_call(execute, argv, label, sleep, leave_slow_mirror=lambda: None):
     """Run one APT network call with bounded attempts; the last failure stands."""
     for attempt in range(1, APT_DOWNLOAD_ATTEMPTS):
+        bound = APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS[attempt - 1]
         try:
-            return execute(argv, check=True, timeout=APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS)
+            return execute(argv, check=True, timeout=bound)
         except subprocess.TimeoutExpired as failure:
-            reason = "exceeded %d s" % APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS
+            reason = "exceeded %d s" % bound
             stopped = failure
+            leave_slow_mirror()
         except subprocess.CalledProcessError as failure:
             reason = "exited with status %d" % failure.returncode
             stopped = failure
@@ -530,7 +562,7 @@ def run_network_call(execute, argv, label, sleep):
             raise stopped from None
         sleep(delay)
     try:
-        return execute(argv, check=True, timeout=APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS)
+        return execute(argv, check=True, timeout=APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS[-1])
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as failure:
         failure.add_note(
             "APT %s failed on each of its %d attempts" % (label, APT_DOWNLOAD_ATTEMPTS)
@@ -570,7 +602,13 @@ def acquire(
         for name in ("lists", "cache"):
             (directory / name).mkdir(mode=0o755)
         write_private(directory / "ubuntu-archive-keyring.gpg", keyring, "private-keyring")
-        if source_uses_mirrors(raw):
+        mirrored = source_uses_mirrors(raw)
+
+        def leave_slow_mirror():
+            if mirrored:
+                turn_mirrors(directory)
+
+        if mirrored:
             write_private(
                 directory / "apt-mirrors.txt", admitted_mirrors(mirrors), "private-mirrors"
             )
@@ -581,7 +619,7 @@ def acquire(
         directory.chmod(0o555)
         require_owned(directory.lstat(), "private-namespace", directory=True)
         prefix = command_prefix(directory)
-        run_network_call(execute, prefix + ["update"], "index update", sleep)
+        run_network_call(execute, prefix + ["update"], "index update", sleep, leave_slow_mirror)
         plan = []
         if deb_cache is not None:
             restored, used = deb_cache_directories(deb_cache)
@@ -610,7 +648,11 @@ def acquire(
             import_cached_archives(plan, digests, restored, archives)
         try:
             run_network_call(
-                execute, prefix + ["install", "--download-only", *arguments], "download", sleep
+                execute,
+                prefix + ["install", "--download-only", *arguments],
+                "download",
+                sleep,
+                leave_slow_mirror,
             )
             execute(
                 prefix + ["install", *arguments], check=True, timeout=APT_COMMAND_TIMEOUT_SECONDS

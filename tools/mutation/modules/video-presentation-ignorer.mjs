@@ -75,7 +75,7 @@ function isStatic(node) {
  * @returns {string | undefined}
  */
 function shouldIgnore(path) {
-	if (!PRESENTED.test(path.hub?.file?.opts?.filename ?? '')) return undefined;
+	if (!PRESENTED.test(path.hub?.file?.opts?.filename)) return undefined;
 	const { node } = path;
 	const name =
 		node.type === 'JSXAttribute'

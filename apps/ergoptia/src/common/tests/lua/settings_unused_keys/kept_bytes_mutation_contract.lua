@@ -48,6 +48,14 @@ return function(helpers)
 			end)
 		end)
 
+		helpers.it("refuses, without raising, when the pass after a table array cannot scan", function()
+			with_failing_scan(3, function()
+				local rows = { section = "a", key = "rows", path = { "a", "rows" } }
+				eq({ Engine.remove_from_source("[a]\nold = 1\n[[a.rows]]\nx = 1\n", { rows, listed("a", "old") }) },
+					{ nil, "the scan refused" })
+			end)
+		end)
+
 		helpers.it("refuses, without raising, when the pass after the whole roots cannot scan", function()
 			local source = "[gone]\na = 1\n[kept]\nstale = 2\n"
 			local preview = Engine.find({ path = "/c", whole_unread_roots = true,
@@ -61,6 +69,7 @@ return function(helpers)
 
 		helpers.it("names a copy of a path that ends in a separator", function()
 			eq(Engine.backup_path("folder/", "s"), "folder/.backup-s")
+			eq(Engine.backup_path("/x.d/", "s"), "/x.d/.backup-s", "a dot of the folder is no extension")
 		end)
 
 		helpers.it("touches nothing before any mark, the whole document included", function()

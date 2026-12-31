@@ -131,26 +131,14 @@ final class Learned {
 			k = o.optJSONArray("banned");
 			for (int i = 0; k != null && i < k.length(); i++) banned.add(k.getString(i));
 		} catch (IOException e) {
-			startAfresh();
+			Log.w("Clavier", "learned words", e);
 		} catch (JSONException e) {
-			startAfresh();
+			// Nothing is half read, and the message of this error quotes the whole file.
+			core = LearnedCore.create();
+			kept.clear();
+			banned.clear();
+			Damaged.aside(file(c));
 		}
-	}
-
-	/**
-	 * A damaged file is put aside, never written over, and the keyboard starts without it: half of the words read from
-	 * it would replace them all at the next writing. The error is not logged, its message quotes the whole file.
-	 */
-	private void startAfresh() {
-		core = LearnedCore.create();
-		kept.clear();
-		banned.clear();
-		File damaged = file(c),
-			aside = new File(damaged.getPath() + ".corrupt");
-		for (int i = 1; aside.exists(); i++) aside = new File(damaged.getPath() + ".corrupt." + i);
-		// A folder where nothing moves takes no new file either: the damaged one is not written over.
-		boolean isKept = damaged.renameTo(aside);
-		Log.e("Clavier", "learned words damaged, starting without them; put aside as " + aside.getName() + ": " + isKept);
 	}
 
 	/** Words, or pairs « word next ». */
@@ -519,7 +507,7 @@ final class Learned {
 	static void put(Context c, String text) throws IOException {
 		settle();
 		if (text.isEmpty()) {
-			clear(c);
+			erase(c);
 			return;
 		}
 		File part = new File(c.getFilesDir(), "mots-appris.part");
@@ -527,8 +515,14 @@ final class Learned {
 		if (!part.renameTo(file(c))) throw new IOException("copie impossible");
 	}
 
+	/** Forgets it all, a damaged list too: only the user asks for that. */
 	static void clear(Context c) {
 		settle();
+		erase(c);
+		Damaged.forget(file(c));
+	}
+
+	private static void erase(Context c) {
 		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
 	}
 }

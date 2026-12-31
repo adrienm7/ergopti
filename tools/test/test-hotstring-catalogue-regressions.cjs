@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shipped Hotstring Catalogue Regression Vectors
  * DESCRIPTION:
- * Replays common/tests/corpus/hotstrings/catalogue_regression_vectors.json
+ * Replays common/tests/corpus/hotstrings/catalogue_regression.cases.json
  * against the SHIPPED catalogue: every rule of the sections a vector names (by
  * default every section « Restore recommended » turns on) is loaded together,
  * then the vector's text is typed key by key through the dependency-free
@@ -37,7 +37,7 @@ const CORPUS = path.join(
 	'tests',
 	'corpus',
 	'hotstrings',
-	'catalogue_regression_vectors.json'
+	'catalogue_regression.cases.json'
 );
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 

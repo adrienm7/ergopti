@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4065,
-		"total": 17430,
-		"complex_function": 2992,
-		"dead_export": 378,
+		"files": 4064,
+		"total": 17425,
+		"complex_function": 2988,
+		"dead_export": 371,
 		"long_function": 4862,
 		"duplicate_block": 3284,
-		"long_file": 5607,
+		"long_file": 5605,
 		"import_cycle": 307
 	},
 	"files": {
@@ -3402,7 +3402,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua": {
-			"complex_function": 12,
+			"complex_function": 11,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 23,
@@ -3780,7 +3780,7 @@
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/helpers.lua": {
@@ -4129,7 +4129,7 @@
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/shortcuts.lua": {
 			"complex_function": 5,
 			"duplicate_block": 2,
-			"long_file": 6,
+			"long_file": 5,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
@@ -4143,7 +4143,6 @@
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 2
@@ -4195,8 +4194,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_adapter_wiring_reachability.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_karabiner_capsword_lock_release.lua": {
 			"duplicate_block": 1
@@ -8740,7 +8738,7 @@
 		"packages/features/shortcuts/src/macos/engine/bindings.lua": {
 			"complex_function": 4,
 			"import_cycle": 1,
-			"long_file": 7,
+			"long_file": 6,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/macos/engine/init.lua": {
@@ -8833,7 +8831,7 @@
 			"duplicate_block": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/keyboard/test_which_slots_exist.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -10315,7 +10313,7 @@
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_screen_answers.lua": {
 			"duplicate_block": 4,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 5
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_tone_selection.lua": {
@@ -10567,8 +10565,7 @@
 			"duplicate_block": 2
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
+			"complex_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_source.lua": {
 			"long_function": 2
@@ -11661,7 +11658,6 @@
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
 			"complex_function": 12,
-			"dead_export": 5,
 			"duplicate_block": 2,
 			"long_file": 29,
 			"long_function": 6
@@ -12740,8 +12736,7 @@
 			"long_function": 2
 		},
 		"tools/audit/structure/apply-step.cjs": {
-			"complex_function": 5,
-			"dead_export": 1,
+			"complex_function": 3,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -12749,9 +12744,6 @@
 			"complex_function": 1,
 			"dead_export": 1,
 			"long_function": 1
-		},
-		"tools/audit/structure/edits.cjs": {
-			"long_file": 6
 		},
 		"tools/audit/structure/plan.cjs": {
 			"complex_function": 11,
@@ -12762,12 +12754,10 @@
 		},
 		"tools/audit/structure/repin.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/audit/structure/rules.cjs": {
-			"complex_function": 3,
-			"long_file": 7,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"tools/audit/structure/run-phase2.cjs": {
@@ -15046,9 +15036,6 @@
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"long_file": 2
 		},
 		"tools/test/test-windows-llm-accept-injection.cjs": {
 			"duplicate_block": 1

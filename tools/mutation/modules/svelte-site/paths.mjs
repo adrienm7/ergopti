@@ -36,11 +36,11 @@ export const KIT_ROUTING_FILE = path.join(
 export const ASSET =
 	/\.(?:png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|otf|mp4|webm|zip|toml|keylayout|kbe|exe|ahk)$/;
 /** The folder of the site's package.json, whose imports leave it: Vite follows them, Node refuses. */
-const PACKAGE = path.dirname(findPackageJSON('.', path.join(SITE, 'app.html')));
+const PACKAGE = path.dirname(findPackageJSON('.', SITE));
 /** The folders and packages the site's files name with a `#` or a build alias. */
 const ALIASES = Object.entries({
 	...Object.fromEntries(
-		Object.entries(JSON.parse(fs.readFileSync(path.join(PACKAGE, 'package.json'), 'utf8')).imports)
+		Object.entries(JSON.parse(fs.readFileSync(path.join(PACKAGE, 'package.json'))).imports)
 			// A target that names a package is Node's to resolve.
 			.filter(([, target]) => target.startsWith('./'))
 			.map(([name, target]) => [

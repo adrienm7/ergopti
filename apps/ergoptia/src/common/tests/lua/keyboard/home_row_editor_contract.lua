@@ -115,6 +115,16 @@ local function register_test_field(helpers, driver, read_board)
 			helpers.assert_eq(host.pushed[#host.pushed].deadline, false)
 		end)
 
+		helpers.it("opens on a file with a wrong value, and still tells its decisions", function()
+			local host = session_over({ home_row = { enabled = true, hold_ms = 5 } }, read_board)
+			helpers.assert_eq({ host.first.settings.enabled, host.first.settings.hold_ms }, { true, 250 })
+			host.send("test", { on = true })
+			host.send("key", { code = "KeyF", value = 1, at = 1000 })
+			host.send("tick", { at = 1250 })
+			helpers.assert_eq(host.pushed[#host.pushed - 1].decision,
+				{ code = "KeyF", became = "modifier", why = "delay", waited = 250, modifier = "shift" })
+		end)
+
 		helpers.it("decides nothing while the setting is off", function()
 			local host = session_over({}, read_board)
 			host.send("test", { on = true })

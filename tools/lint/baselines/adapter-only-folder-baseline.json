@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2190,
-		"total": 21596,
-		"number_constant": 2794,
-		"word_list": 1042,
-		"text": 16098,
+		"total": 21456,
+		"number_constant": 2792,
+		"word_list": 1040,
+		"text": 15962,
 		"regex": 1662
 	},
 	"files": {
@@ -153,7 +153,6 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Extras.java": {
-			"number_constant": 1,
 			"regex": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Feel.java": {
@@ -320,8 +319,8 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Reglages.java": {
 			"number_constant": 7,
-			"text": 149,
-			"word_list": 3
+			"text": 148,
+			"word_list": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Roles.java": {
 			"number_constant": 2,
@@ -340,7 +339,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Selected.java": {
-			"number_constant": 2,
+			"number_constant": 1,
 			"text": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Sorted.java": {
@@ -441,7 +440,7 @@
 		},
 		"apps/ergoptia/src/android/tools/build-apk.cjs": {
 			"text": 3,
-			"word_list": 4
+			"word_list": 3
 		},
 		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
 			"word_list": 1
@@ -502,7 +501,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/tools/run-tests.cjs": {
-			"number_constant": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/tools/store-pictures.cjs": {
 			"number_constant": 2,
@@ -593,7 +592,7 @@
 			"number_constant": 5
 		},
 		"apps/ergoptia/src/ios/src/core/Keylayout.swift": {
-			"number_constant": 3
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Layout.swift": {
 			"number_constant": 2,
@@ -647,11 +646,10 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/keyboard/PageView.swift": {
-			"number_constant": 4,
-			"text": 3
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/ios/src/keyboard/TipsBar.swift": {
-			"text": 3
+			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/Feedback.swift": {
 			"number_constant": 1
@@ -2495,7 +2493,7 @@
 		},
 		"apps/ergoptia/src/macos/gestures/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/macos/gestures/engine/session_actions.lua": {
@@ -2958,7 +2956,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift": {
 			"number_constant": 1,
-			"text": 18
+			"text": 17
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift": {
 			"text": 3
@@ -3960,7 +3958,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/uninstall.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/transition.ahk": {
 			"text": 1,
@@ -4587,7 +4585,7 @@
 		"apps/ergoptia/src/windows/keyboard/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 7,
+			"text": 6,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
@@ -4962,12 +4960,12 @@
 		"apps/ergoptia/src/windows/metrics/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 53
+			"text": 23
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 214,
+			"text": 185,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/manifest.ahk": {
@@ -4991,7 +4989,7 @@
 		"apps/ergoptia/src/windows/metrics/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 45,
+			"text": 43,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/system/event_owner.ahk": {
@@ -5436,7 +5434,7 @@
 		"apps/ergoptia/src/windows/updater/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 34,
+			"text": 33,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
@@ -5783,7 +5781,7 @@
 		},
 		"packages/features/gestures/src/macos/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {
@@ -6381,7 +6379,7 @@
 		"packages/features/keyboard/src/windows/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 7,
+			"text": 6,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
@@ -7778,12 +7776,12 @@
 		"packages/services/metrics/src/windows/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 53
+			"text": 23
 		},
 		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 214,
+			"text": 185,
 			"word_list": 3
 		},
 		"packages/services/metrics/src/windows/engine/reader/manifest.ahk": {
@@ -7807,7 +7805,7 @@
 		"packages/services/metrics/src/windows/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 45,
+			"text": 43,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/system/event_owner.ahk": {
@@ -7951,7 +7949,7 @@
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 34,
+			"text": 33,
 			"word_list": 4
 		}
 	}

@@ -153,3 +153,35 @@ helpers.describe("archive tar feeder withdrawn consent", function()
 		helpers.assert_eq(done.results[1].ok, true, "a finished stream stays a success")
 	end)
 end)
+
+helpers.describe("archive tar feeder with a process that ends unheard", function()
+	--- A feed whose reader and timer are closed, and whose process ended without saying so.
+	local function unheard(prepare)
+		local h = World.feed(World.new())
+		prepare(h)
+		World.answer(h, "close")
+		h.timer.settle()
+		h.supervisor.physical = true
+		helpers.assert_eq({ h.operation:is_settled(), #h.results }, { false, 0 }, "nothing said it ended")
+		return h
+	end
+
+	helpers.it("(feeder-cancel) looks again at each further cancel", function()
+		local h = unheard(function(h)
+			h.operation:cancel()
+			World.answer(h, "read", nil, "abc")
+		end)
+		h.operation:cancel()
+		helpers.assert_eq({ h.operation:is_settled(), #h.results, h.results[1].ok }, { true, 1, false })
+		helpers.assert_eq(h.supervisor.cancels, 1, "it is told to stop once")
+	end)
+
+	helpers.it("(feeder-completion) refuses a second report and ends on it", function()
+		local h = unheard(function(h)
+			World.stream(h)
+			h.process.done({ ok = true, stdout = "linux/\n" })
+		end)
+		h.process.done({ ok = true, stdout = "other/\n" })
+		helpers.assert_eq({ h.operation:is_settled(), #h.results, h.results[1].ok }, { true, 1, false })
+	end)
+end)

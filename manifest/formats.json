@@ -702,6 +702,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-drawn",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/drawn.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-emoji",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji.json"],
 			"version": 1
@@ -779,6 +784,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-strikes",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/strikes.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-themes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/themes.json"],
 			"version": 1
@@ -834,6 +844,11 @@
 		{
 			"id": "updater-windows-release-toolchain",
 			"files": ["{updater.package}/catalog/common/windows_release_toolchain.json"],
+			"version": 1
+		},
+		{
+			"id": "workflows-phone",
+			"files": ["{workflows}/catalog/common/phone.json"],
 			"version": 1
 		},
 		{

@@ -268,6 +268,11 @@ ON CONFLICT(device_id) DO UPDATE SET
   name = excluded.name, os = excluded.os, os_version = excluded.os_version,
   host_signature = excluded.host_signature, updated_at = excluded.updated_at;
 
+-- name: devices.recorded_for_host
+-- doc: The id a store holds one machine's rows under. The first one: rows are
+-- doc: never moved from one device to another.
+SELECT device_id FROM devices WHERE os={{s os}} AND host_signature={{s host_signature}} ORDER BY created_at, device_id LIMIT 1;
+
 -- name: devices.import_watermark
 -- doc: Advances a device's imported data.sql watermark once its statements are
 -- doc: applied: the bytes read so far and the SHA-256 of that prefix.

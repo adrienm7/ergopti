@@ -20,6 +20,7 @@ import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
+import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
 
@@ -108,6 +109,7 @@ function layouts() {
 	index.unshift(...bigBoards(texts));
 	pack(texts, usual);
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
+	fs.writeFileSync(path.join(ASSETS, 'workflows.json'), JSON.stringify(workflows.rules()));
 	boards(data.boards);
 	return index.length;
 }
@@ -215,7 +217,8 @@ function hotstrings() {
 				(h.wordStart ? 1 : 0) |
 					(h.expand === 'immediate' ? 2 : 0) |
 					(h.conformCase === false ? 4 : 0) |
-					(h.caseSensitive ? 8 : 0),
+					(h.caseSensitive ? 8 : 0) |
+					(h.finalResult ? 16 : 0),
 				h.priority
 			].join('\t');
 		fs.writeFileSync(
@@ -387,7 +390,7 @@ function brailleCases(codes) {
 			(words) =>
 				new brailleWords.BrailleWords(base, more, words && ((word) => words.get(word) ?? 0))
 		);
-		return cells.map(([dots]) =>
+		return [...cells.map(([dots]) => dots), ...brailleMixed.swept(base, more)].map((dots) =>
 			[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
 		);
 	});

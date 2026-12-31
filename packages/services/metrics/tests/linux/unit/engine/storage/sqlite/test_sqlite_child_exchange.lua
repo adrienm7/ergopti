@@ -19,7 +19,7 @@ local with_child = Host.with_child
 local stand_in = Host.stand_in
 local alive = Host.alive
 local reaped = Host.reaped
-local descriptors = Host.descriptors
+local Held = require("tests.support.core.fs.held_descriptors")
 local seconds = Host.seconds
 
 if not rawget(_G, "jit") then return end
@@ -102,7 +102,7 @@ end)
 helpers.describe("sqlite child: a child that fails", function()
 	helpers.it("answers unavailable for a program that does not exist, and leaks nothing", function()
 		with_child(function(child, dir, db)
-			local before = descriptors()
+			local before = Held.take()
 			local lines = Store.logged(function()
 				for _ = 1, 3 do
 					local result = child.run(dir .. "/absent", db, "SELECT 1;", RUN)
@@ -110,7 +110,7 @@ helpers.describe("sqlite child: a child that fails", function()
 				end
 			end)
 			helpers.assert_nil(child.pid())
-			helpers.assert_eq(descriptors(), before)
+			helpers.assert_eq(Held.since(before), {})
 			helpers.assert_eq(Store.count(lines, "error", "could not start (posix_spawnp failed)"), 3)
 		end)
 	end)
@@ -145,7 +145,7 @@ helpers.describe("sqlite child: a child that fails", function()
 
 	helpers.it("keeps no descriptor and no zombie after refusals, deadlines and closes", function()
 		with_child(function(child, _, db)
-			local before, pids = descriptors(), {}
+			local before, pids = Held.take(), {}
 			for _ = 1, 3 do
 				helpers.assert_eq(child.run("sqlite3", db, "SELECT 1;", RUN).status, "ok")
 				pids[#pids + 1] = child.pid()
@@ -157,7 +157,7 @@ helpers.describe("sqlite child: a child that fails", function()
 				pids[#pids + 1] = child.pid()
 				helpers.assert_eq(child.close(RUN), true)
 			end
-			helpers.assert_eq(descriptors(), before)
+			helpers.assert_eq(Held.since(before), {})
 			for _, pid in ipairs(pids) do helpers.assert_true(reaped(pid), "child " .. pid .. " was not waited for") end
 		end)
 	end)
@@ -175,8 +175,9 @@ helpers.describe("sqlite child: a child that left or stayed", function()
 
 	helpers.it("waits for a child killed between two calls before starting the next", function()
 		with_child(function(child, _, db)
+			local before = Held.take()
 			helpers.assert_eq(child.run("sqlite3", db, "SELECT 1;", RUN).status, "ok")
-			local pid, before = child.pid(), descriptors()
+			local pid, one_child = child.pid(), #Held.since(before)
 			assert(require("luv").kill(pid, 9))
 			for _ = 1, 500 do
 				if not alive(pid) then break end
@@ -186,7 +187,8 @@ helpers.describe("sqlite child: a child that left or stayed", function()
 			local lines = Store.logged(function() result = child.run("sqlite3", db, "SELECT 2;", RUN) end)
 			helpers.assert_eq(result, { status = "ok", output = "2\n", stderr = "" })
 			helpers.assert_true(reaped(pid))
-			helpers.assert_eq(descriptors(), before)
+			helpers.assert_true(one_child > 0, "a running child holds its pipes")
+			helpers.assert_eq(#Held.since(before), one_child)
 			helpers.assert_eq(Store.count(lines, "warn", "had ended (status 9)"), 1)
 			helpers.assert_eq(Store.count(lines, "error", ""), 0)
 		end)

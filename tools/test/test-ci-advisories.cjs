@@ -97,6 +97,38 @@ function thePinsAreThoseOfTheRepository() {
 	assert.ok(locked.length > 0 && locked.every(({ ecosystem }) => ecosystem === 'PyPI'));
 }
 
+/** The registry each kind of file names, and only the workflows among the YAML files. */
+function eachFileIsReadForItsRegistry() {
+	const reads = [];
+	const real = fs.readFileSync;
+	fs.readFileSync = (file, ...more) => {
+		reads.push(path.relative(repoPaths.REPO_ROOT, String(file)).split(path.sep).join('/'));
+		return real(file, ...more);
+	};
+	let pins;
+	try {
+		pins = Advisories.pinnedDependencies();
+	} finally {
+		fs.readFileSync = real;
+	}
+	for (const [ending, ecosystem] of [
+		['package-lock.json', 'npm'],
+		['vendor-manifest.json', 'npm'],
+		['.yml', 'PyPI']
+	]) {
+		const held = pins.filter(({ files }) => files.some((file) => file.endsWith(ending)));
+		assert.ok(held.length > 0, ending);
+		assert.deepEqual([...new Set(held.map((pin) => pin.ecosystem))], [ecosystem], ending);
+	}
+	const workflows = reads.filter((file) => file.endsWith('.yml'));
+	assert.ok(workflows.length > 0);
+	const github = repoPaths.rel('github') + '/';
+	assert.deepEqual(
+		workflows.filter((file) => !file.startsWith(github)),
+		[]
+	);
+}
+
 /** A shipped binary without a version in its resources cannot be checked. */
 function aBinaryWithoutItsVersionIsRefused() {
 	const real = fs.readFileSync;
@@ -274,6 +306,7 @@ process.exitCode = 1;
 (async () => {
 	eachLockGivesItsRegistryPackages();
 	thePinsAreThoseOfTheRepository();
+	eachFileIsReadForItsRegistry();
 	aBinaryWithoutItsVersionIsRefused();
 	theVerdictNamesWhatToDo();
 	await theAnswersBecomeRecords();

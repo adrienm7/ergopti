@@ -43,7 +43,8 @@ public final class WordService {
 			if settings.flag("wordsMild") {
 				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
 			}
-			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+			let typing = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8))
+			titles = typing.titles
 		}
 
 		/// What typing.json holds that this keyboard reads.
@@ -105,7 +106,6 @@ public final class WordService {
 		let rules = try Rules(rules)
 		user = try UserWords(letters, rules)
 		user.setMinTimes(learnedAfter)
-		try WordService.load(learned, into: user, &parted, &banned, &days)
 		let every = try images.map(Vocabulary.init)
 		signs = try rules.signs(offered)
 		let languages = every.filter { offered.contains($0.language) }
@@ -125,30 +125,25 @@ public final class WordService {
 		writesFrench = offered.contains("fr")
 		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
 		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+		try remember(learned)
 	}
 
-	/// Takes what `learned` gave the last time. A damaged text is refused whole: half of it would then be all that is kept.
+	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
 	public func remember(_ learned: String) throws {
-		do { try WordService.load(learned, into: user, &parted, &banned, &days) } catch {
-			try WordService.load("", into: user, &parted, &banned, &days)
-			throw error
-		}
-	}
-
-	private static func load(
-		_ learned: String, into user: UserWords, _ parted: inout Set<String>, _ banned: inout Set<String>, _ days: inout [String: Int]
-	) throws {
 		let lines = learned.split(separator: "\n")
-		parted = Set(lines.filter { $0.hasPrefix(partedMark) }.map { String($0.dropFirst(partedMark.count)) })
-		banned = Set(lines.filter { $0.hasPrefix(bannedMark) }.map { String($0.dropFirst(bannedMark.count)) })
-		days = [:]
-		for line in lines where line.hasPrefix(dayMark) {
+		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
+		var days: [String: Int] = [:]
+		for line in lines where line.hasPrefix(WordService.dayMark) {
 			let fields = line.split(separator: "\t")
 			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
 			days[String(fields[2])] = day
 		}
-		let marks = [partedMark, bannedMark, dayMark]
-		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
+		let marks = [WordService.partedMark, WordService.bannedMark, WordService.dayMark]
+		do { try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined()) } catch {
+			user.clear()
+			throw error
+		}
+		(parted, banned, self.days) = (marked(WordService.partedMark), marked(WordService.bannedMark), days)
 	}
 
 	/// What the user's typing taught, to keep for the next time.
@@ -342,6 +337,23 @@ public final class WordService {
 		guard let made = engine.join(context, next: next, strength) else { return nil }
 		let shape = letters.shape(WordService.units(first))
 		return written(String(decoding: letters.write(WordService.units(made.text), shape), as: UTF16.self), before)
+	}
+
+	/// The word that the last two of a text make when they are one, « some thing », or that a hyphen joins, « porte
+	/// monnaie »; or nil. A short one is an accident: « a way » is not « away ».
+	/// - Parameter isHyphened: Whether a hyphen joins two words in lower case.
+	func whole(_ before: String, isHyphened: (String, String) -> Bool) -> (word: String, parts: String)? {
+		let parts = before.split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).suffix(2)
+		guard parts.count == 2, let start = parts.first, let end = parts.last,
+			parts.allSatisfy({ !$0.isEmpty && $0.unicodeScalars.allSatisfy(\.isLetter) }), before.hasSuffix(start + " " + end)
+		else { return nil }
+		let both = String(start + " " + end)
+		if isHyphened(start.lowercased(), end.lowercased()) { return ("\(start)-\(end.lowercased())", both) }
+		guard let one = letters.toLower(WordService.units(String(start) + end)), one.count >= Tuning.Predictor.wholeLeast,
+			engine.isListed(one)
+		else { return nil }
+		let shape = letters.shape(WordService.units(start))
+		return (written(String(decoding: letters.write(one, shape), as: UTF16.self), before), both)
 	}
 
 	/// The user parted two words again that a correction had joined.

@@ -19,6 +19,8 @@ final class Bottom {
 	static final String COMPACT = Shared.Arrangements.ROWS_COMPACT;
 	/** Put before a row, it gives its keys one width, Space aside. */
 	static final String EVEN = "even,";
+	/** Put before a row, it says that Backspace stands between the hands, where the row need not repeat it. */
+	static final String BETWEEN = "between,";
 	/** Ready-made rows: name, why, row. */
 	static final String[][] MODELS = models(
 		Shared.Arrangements.BOTTOM_NAME,
@@ -162,6 +164,8 @@ final class Bottom {
 			} catch (IllegalArgumentException e) {
 				continue;
 			}
+			// A key that writes nothing is none.
+			if (own.length == 3 && n.text.isEmpty()) continue;
 			r.add(n);
 		}
 		return r;

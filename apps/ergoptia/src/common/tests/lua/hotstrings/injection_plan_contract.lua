@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Injection Plan Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/injection_plan_vectors.json through
+--- Replays common/tests/corpus/hotstrings/injection_plan.cases.json through
 --- `hotstring_engine.injection_plan` on macOS and Linux: what to erase, what to
 --- type, which terminator to replay and what the buffer holds afterwards. The
 --- driver-specific engines are tied to the same plan by their own suites
@@ -24,7 +24,7 @@ return function(helpers, corpus, expected_count)
 	local Json = require("core.text.engine.json")
 	local Plan = require("hotstrings.engine.matcher.injection_plan")
 	assert(#corpus.vectors == expected_count,
-		"injection_plan_vectors.json holds " .. #corpus.vectors .. " vectors, the contract expects " .. expected_count)
+		"injection_plan.cases.json holds " .. #corpus.vectors .. " vectors, the contract expects " .. expected_count)
 
 	helpers.describe("shared hotstring injection plan vectors", function()
 		for _, vector in ipairs(corpus.vectors) do

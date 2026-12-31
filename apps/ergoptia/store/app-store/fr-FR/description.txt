@@ -9,6 +9,7 @@ TAPER
 • Écrire avec un seul bouton : Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.
 • Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
+• Des touches qui suivent les doigts : Après 200 appuis, la zone de chaque touche se décale là où les doigts se posent.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
 • Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.
 • Des gestes à deux ou trois doigts : Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix. Sans tout sélectionner, ce qu’iOS ne laisse faire à aucun clavier.
@@ -28,7 +29,6 @@ CORRECTIONS
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
 • Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
-• Un bouton qui laisse le texte tranquille : Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.
 
 STATISTIQUES
 • Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.

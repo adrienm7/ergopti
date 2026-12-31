@@ -67,7 +67,7 @@ return function(helpers, select_leaves)
 			local source = debug.getinfo(1, "S").source:gsub("^@", "")
 			local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
 			local path = assert(shared, "the shared tree encloses this contract")
-				.. "/tests/corpus/hotstrings/terminator_restoration_vectors.json"
+				.. "/tests/corpus/hotstrings/terminator_restoration.cases.json"
 			local handle = assert(io.open(path, "rb"))
 			local content = handle:read("*a")
 			handle:close()

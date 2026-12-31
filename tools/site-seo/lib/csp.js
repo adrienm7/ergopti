@@ -21,7 +21,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { escapeHtml, findAll, parseHtml } from './html.js';
+import { escapeHtml, findAll, parseHtml, textContent } from './html.js';
 import { statisticsEndpoint } from './statistics.js';
 
 const META_IGNORED = new Set(['frame-ancestors', 'report-uri', 'report-to', 'sandbox']);
@@ -32,7 +32,7 @@ const META_IGNORED = new Set(['frame-ancestors', 'report-uri', 'report-to', 'san
  * @returns {string} `'sha256-…'`.
  */
 export function hashSource(text) {
-	return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+	return `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 }
 
 /**
@@ -70,8 +70,7 @@ export function injectCsp(config, html) {
 		findAll(
 			tree,
 			(node) =>
-				node.tag === 'meta' &&
-				(node.attrs['http-equiv'] ?? '').toLowerCase() === 'content-security-policy'
+				node.tag === 'meta' && node.attrs['http-equiv']?.toLowerCase() === 'content-security-policy'
 		).length
 	)
 		throw new Error('site-seo CSP: the page already has a Content-Security-Policy meta');
@@ -87,8 +86,8 @@ export function injectCsp(config, html) {
 		(node) =>
 			node.tag === 'script' &&
 			node.attrs.src === undefined &&
-			!/json|template/i.test(node.attrs.type ?? '')
-	).map((node) => hashSource(node.children.map((child) => child.text).join('')));
+			!/json|template/i.test(node.attrs.type)
+	).map((node) => hashSource(textContent(node)));
 	const meta = `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(buildCsp(config, { scriptHashes: hashes }))}">`;
 	const charset = /<meta\s+charset=["']?[\w-]+["']?\s*\/?>/i.exec(html);
 	if (charset)

@@ -45,10 +45,10 @@ const SET_MIN = 3;
 const TEXT_WORDS = 3;
 /**
  * A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. The AutoHotkey
- * loggers carry their level in their name (LoggerInfo), and Swift stops a program with fatalError.
+ * loggers carry their level in their name (LoggerInfo, KLR_PrefetchDebug), and Swift stops a program with fatalError.
  */
 const DEVELOPER_LINE =
-	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug|Logger(?:Trace|Debug|Info|Success|Start|Done|Warn|Error|Evidence|AppendBootstrapLine|AppendBoundedDebug)|fatalError|precondition|preconditionFailure|assertionFailure)\b/;
+	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug|Logger(?:Trace|Debug|Info|Success|Start|Done|Warn|Error|Evidence|AppendBootstrapLine)|\w+Debug|fatalError|precondition|preconditionFailure|assertionFailure)\b/;
 
 const STRING = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`;
 /** AutoHotkey escapes with a backtick: the text of a folder may end with a backslash. */

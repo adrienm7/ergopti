@@ -87,18 +87,21 @@ _TAST_SignatureBudget() {
 Test("AssetSignature: a signature download has one bounded budget (asset-signature)", _TAST_SignatureBudget)
 
 
-; The request belongs to the install: a pause since the click revokes it.
-_TAST_OwnerFollowsThePause(Download) {
-	global _UpdaterPauseGeneration
-	Saved := _UpdaterPauseGeneration
+; The request belongs to the install: a pause since the click leaves it alone, a
+; change of channel revokes it.
+_TAST_OwnerFollowsTheInstall(Download) {
+	global _UpdaterPauseGeneration, _UpdaterChannelEpoch
+	Saved := _UpdaterPauseGeneration, Channel := _UpdaterChannelEpoch
 	try {
 		Owner := _Updater_NewRequestContext("manual", false)
 		Request := Download(Owner)
 		AssertTrue(Request.OwnerCurrent.Call(), "the install that asked owns the download")
 		_UpdaterPauseGeneration += 1
-		AssertFalse(Request.OwnerCurrent.Call(), "a pause since the click ends it")
+		AssertTrue(Request.OwnerCurrent.Call(), "a pause since the click does not end it")
+		_UpdaterChannelEpoch += 1
+		AssertFalse(Request.OwnerCurrent.Call(), "another channel does")
 	} finally
-		_UpdaterPauseGeneration := Saved
+		_UpdaterPauseGeneration := Saved, _UpdaterChannelEpoch := Channel
 }
 
 _TAST_SignatureOwner() {
@@ -106,10 +109,10 @@ _TAST_SignatureOwner() {
 		_TAST_Fetch({Status: 200, Text: "c2ln"}, &Request, Owner)
 		return Request
 	}
-	_TAST_OwnerFollowsThePause(Download)
+	_TAST_OwnerFollowsTheInstall(Download)
 }
 
-Test("AssetSignature: a pause ends the signature download (asset-signature)", _TAST_SignatureOwner)
+Test("AssetSignature: the signature download ends with its install, not with a pause (asset-signature)", _TAST_SignatureOwner)
 
 
 
@@ -169,11 +172,11 @@ _TAST_AssetOwner() {
 			_TAST_DownloadTo({Status: 200, Text: "bytes"}, Path, &Request, Owner)
 			return Request
 		}
-		_TAST_OwnerFollowsThePause(Download)
+		_TAST_OwnerFollowsTheInstall(Download)
 	}
 }
 
-Test("AssetSignature: a pause ends the asset download (feed-only-install)", _TAST_AssetOwner)
+Test("AssetSignature: the asset download ends with its install, not with a pause (feed-only-install)", _TAST_AssetOwner)
 
 
 _TAST_FeedUrl() {

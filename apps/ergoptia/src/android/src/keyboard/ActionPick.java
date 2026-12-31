@@ -7,12 +7,16 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import ergopti.workflows.Fields;
+import ergopti.workflows.Model;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONException;
 
 /** The windows that choose an action of the keyboard, then ask for what some of them need. */
 final class ActionPick {
@@ -32,7 +36,7 @@ final class ActionPick {
 	}
 
 	/** Receives a text; whether it was right, else the window says so and stays. */
-	private abstract static class Written {
+	abstract static class Written {
 
 		/** What is wrong with it, or null once it was taken. */
 		abstract String wrong(String text);
@@ -71,7 +75,7 @@ final class ActionPick {
 	}
 
 	/** Asks for a text; a wrong one is said and the window stays open. */
-	private static void write(
+	static AlertDialog write(
 		final Ui ui,
 		String title,
 		String hint,
@@ -106,6 +110,7 @@ final class ActionPick {
 				}
 			}
 		);
+		return d;
 	}
 
 	// ----- An action -----
@@ -179,7 +184,8 @@ final class ActionPick {
 			: names[Math.max(0, Arrays.asList(ids).indexOf(action))];
 	}
 
-	private static void need(final Ui ui, final String id, String given, final Chosen then) {
+	/** Asks for what an action needs. */
+	static void need(final Ui ui, final String id, String given, final Chosen then) {
 		if (id.equals(Needs.APP)) apps(ui, then);
 		else if (id.equals(Needs.WRAP)) wraps(ui, given, then);
 		else if (id.equals(Needs.WORKFLOW)) workflows(ui, then);
@@ -276,281 +282,63 @@ final class ActionPick {
 
 	// ----- Workflows -----
 
-	/** Chooses a workflow, or makes one. */
+	/** Chooses a workflow, or makes one, whose page then opens for its steps. */
 	private static void workflows(final Ui ui, final Chosen then) {
-		final List<Workflows.Workflow> all = Workflows.all(ui.prefs);
-		String[] names = new String[all.size() + 1];
-		for (int i = 0; i < all.size(); i++) names[i] = all.get(i).name;
-		names[all.size()] = "Nouveau workflow…";
+		final Reglages page = (Reglages) ui.a;
+		final JSONArray all;
+		try {
+			all = Workflows.all(page);
+		} catch (Model.Refusal | JSONException e) {
+			// Its page says what is wrong with the file, and nothing is written over it.
+			page.workflow(null);
+			return;
+		}
+		String[] names = new String[all.length() + 1];
+		for (int i = 0; i < all.length(); i++) names[i] = all.optJSONObject(i).optString(Fields.NAME);
+		names[all.length()] = Shared.Workflows.ADD + "…";
 		list(
 			ui,
-			"Workflow à lancer",
+			Shared.Workflows.WHICH,
 			names,
 			new Item() {
 				void chosen(int i) {
-					if (i < all.size()) then.chosen(Needs.of(Needs.WORKFLOW, all.get(i).id));
-					else make(
-						ui,
-						new Chosen() {
-							void chosen(String action) {
-								// It may have been deleted from its own window.
-								if (Workflows.get(ui.prefs, Needs.given(action)) != null) then.chosen(action);
-							}
-						}
-					);
+					if (i < all.length()) then.chosen(Needs.of(Needs.WORKFLOW, all.optJSONObject(i).optString(Fields.ID)));
+					else make(ui, all, then);
 				}
 			}
 		);
 	}
 
-	/** One line for each workflow, and what makes another. */
-	static void workflows(final Ui ui, final Act again) {
-		for (final Workflows.Workflow w : Workflows.all(ui.prefs))
-			ui.link(
-				w.name,
-				w.steps.isEmpty() ? "Aucune étape" : w.steps.size() > 1 ? w.steps.size() + " étapes" : "1 étape",
-				"",
-				new Act() {
-					void run() {
-						edit(ui, w, again);
-					}
-				}
-			);
-		ui.button(
-			"Nouveau workflow",
-			false,
-			new Act() {
-				void run() {
-					make(
-						ui,
-						new Chosen() {
-							void chosen(String action) {
-								again.run();
-							}
-						}
-					);
-				}
-			}
-		);
-	}
-
-	/** Asks for its name, then for its steps; it is chosen once its window closes. */
-	private static void make(final Ui ui, final Chosen then) {
-		if (!Workflows.room(ui.prefs)) {
+	/** Asks for its name: it is chosen, then its page opens. */
+	static void make(final Ui ui, final JSONArray all, final Chosen then) {
+		if (all.length() >= Shared.Workflows.WORKFLOWS_MAX) {
 			ui.say(Shared.Texts.WORKFLOWS_TOO_MANY);
 			return;
 		}
-		final Workflows.Workflow w = new Workflows.Workflow(
-			Long.toString(System.currentTimeMillis(), Character.MAX_RADIX),
-			""
-		);
-		name(
-			ui,
-			w,
-			new Act() {
-				void run() {
-					edit(
-						ui,
-						w,
-						new Act() {
-							void run() {
-								then.chosen(Needs.of(Needs.WORKFLOW, w.id));
-							}
-						}
-					);
-				}
-			}
-		);
-	}
-
-	private static void name(final Ui ui, final Workflows.Workflow w, final Act then) {
 		write(
 			ui,
 			Shared.Texts.WORKFLOWS_NAME,
 			Shared.Texts.WORKFLOWS_NAME_HINT,
-			w.name,
-			false,
-			false,
-			new Written() {
-				String wrong(String text) {
-					if (!Workflows.named(text)) return text.trim().isEmpty()
-						? Shared.Texts.WORKFLOWS_NEEDS_NAME
-						: Shared.Texts.WORKFLOWS_LONG_NAME;
-					w.name = text.trim();
-					Workflows.keep(ui.prefs, w);
-					then.run();
-					return null;
-				}
-			}
-		);
-	}
-
-	/** The window of a workflow: its name, then its steps in their order. */
-	private static void edit(final Ui ui, final Workflows.Workflow w, final Act after) {
-		final LinearLayout column = new LinearLayout(ui.a);
-		column.setOrientation(LinearLayout.VERTICAL);
-		column.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
-		android.widget.ScrollView scroll = new android.widget.ScrollView(ui.a);
-		scroll.addView(column);
-		final AlertDialog d = new AlertDialog.Builder(ui.a)
-			.setTitle("Workflow")
-			.setView(scroll)
-			.setPositiveButton("Fermer", null)
-			.create();
-		draw(ui, column, w, d);
-		d.setOnDismissListener(
-			new DialogInterface.OnDismissListener() {
-				public void onDismiss(DialogInterface x) {
-					after.run();
-				}
-			}
-		);
-		d.show();
-	}
-
-	private static void draw(final Ui ui, final LinearLayout column, final Workflows.Workflow w, final AlertDialog d) {
-		final Act again = new Act() {
-			void run() {
-				Workflows.keep(ui.prefs, w);
-				draw(ui, column, w, d);
-			}
-		};
-		column.removeAllViews();
-		Ui in = new Ui(ui.a);
-		in.begin(column);
-		in.link(
-			"Nom",
 			"",
-			w.name,
-			new Act() {
-				void run() {
-					name(ui, w, again);
-				}
-			}
-		);
-		for (int i = 0; i < w.steps.size(); i++) {
-			final int n = i;
-			final String title = i + 1 + ". " + named(ui, w.steps.get(i));
-			in.link(
-				title,
-				"",
-				"",
-				new Act() {
-					void run() {
-						step(ui, title, w, n, again);
-					}
-				}
-			);
-		}
-		if (w.steps.size() < Shared.Workflows.STEPS_MAX) in.button(
-			Shared.Texts.WORKFLOWS_ADD_STEP,
 			false,
-			new Act() {
-				void run() {
-					step(ui, w, w.steps.size(), again);
-				}
-			}
-		);
-		in.note(Shared.Texts.WORKFLOWS_WAITS);
-		in.button(
-			Shared.Texts.WORKFLOWS_DELETE,
 			false,
-			new Act() {
-				void run() {
-					Workflows.remove(ui.prefs, w.id);
-					d.dismiss();
-				}
-			}
-		);
-	}
-
-	private static String named(Ui ui, String step) {
-		int wait = Workflows.wait(step);
-		return wait < 0 ? Gestes.name(ui.a, step) : "Attendre " + wait + " ms";
-	}
-
-	/** What may be done with a step. */
-	private static void step(final Ui ui, String title, final Workflows.Workflow w, final int n, final Act again) {
-		manage(
-			ui,
-			title,
-			new String[] { "Changer", "Monter", "Descendre", "Retirer" },
-			new Act[] {
-				new Act() {
-					void run() {
-						step(ui, w, n, again);
-					}
-				},
-				swap(w, n, n - 1, again),
-				swap(w, n, n + 1, again),
-				new Act() {
-					void run() {
-						w.steps.remove(n);
-						again.run();
-					}
-				},
-			}
-		);
-	}
-
-	private static Act swap(final Workflows.Workflow w, final int n, final int to, final Act again) {
-		return new Act() {
-			void run() {
-				if (to < 0 || to >= w.steps.size()) return;
-				Collections.swap(w.steps, n, to);
-				again.run();
-			}
-		};
-	}
-
-	/** Chooses what a step does: the one at this place, or a new one after the last. */
-	private static void step(final Ui ui, final Workflows.Workflow w, final int n, final Act again) {
-		final List<String> ids = new ArrayList<String>(),
-			names = new ArrayList<String>();
-		ids.add(Workflows.WAIT);
-		names.add("Attendre…");
-		for (int i = 0; i < Gestes.IDS.length; i++) {
-			if (Gestes.IDS[i].equals(Gestes.NONE) || Gestes.IDS[i].equals(Needs.WORKFLOW)) continue;
-			ids.add(Gestes.IDS[i]);
-			names.add(Gestes.NAMES[i]);
-		}
-		final String now = n < w.steps.size() ? w.steps.get(n) : "";
-		final Chosen then = new Chosen() {
-			void chosen(String action) {
-				if (n < w.steps.size()) w.steps.set(n, action);
-				else w.steps.add(action);
-				again.run();
-			}
-		};
-		open(
-			ui,
-			"Étape",
-			ids.toArray(new String[0]),
-			names.toArray(new String[0]),
-			now,
-			new Chosen() {
-				void chosen(String action) {
-					if (action.equals(Workflows.WAIT)) waits(ui, Workflows.wait(now), then);
-					else then.chosen(action);
-				}
-			}
-		);
-	}
-
-	private static void waits(final Ui ui, int now, final Chosen then) {
-		write(
-			ui,
-			"Attendre",
-			Shared.Texts.WORKFLOWS_DURATION,
-			now < 0 ? "" : String.valueOf(now),
-			false,
-			true,
 			new Written() {
 				String wrong(String text) {
-					String step = Needs.of(Workflows.WAIT, text);
-					if (Workflows.wait(step) < 0) return "De 0 à " + Shared.Workflows.WAIT_MAX_MS + " millisecondes";
-					then.chosen(step);
-					return null;
+					String wrong = Workflows.wrongName(text);
+					if (wrong != null) return wrong;
+					try {
+						String id = Workflows.added(all, text).getString(Fields.ID);
+						wrong = Workflows.kept(ui.a, all);
+						if (wrong != null) {
+							all.remove(all.length() - 1);
+							return wrong;
+						}
+						if (then != null) then.chosen(Needs.of(Needs.WORKFLOW, id));
+						((Reglages) ui.a).workflow(id);
+						return null;
+					} catch (JSONException e) {
+						throw new IllegalStateException(e);
+					}
 				}
 			}
 		);

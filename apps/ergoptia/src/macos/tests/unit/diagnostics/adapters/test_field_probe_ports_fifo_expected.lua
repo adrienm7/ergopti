@@ -18,8 +18,8 @@ helpers.describe("field run FIFO check writers (fifo-expected-refusal)", functio
 			package.loaded["core.fs.adapters.file_system"] = {
 				followed_mode = function() return "present", "named pipe" end,
 				exists = function() return true end,
-				append_reporting = function(_, _, on_error) owners.append = on_error; return false end,
-				write_reporting = function(_, _, on_error) owners.write = on_error; return false, "not a regular file" end,
+				append_reporting = function(_, _, on_error) owners.append = on_error; on_error("inspect"); return false end,
+				write_reporting = function(_, _, on_error) owners.write = on_error; on_error("publication"); return false, "not a regular file" end,
 			}
 			package.loaded["diagnostics.adapters.field_probe_ports"] = nil
 			local Ports = helpers.load_with_stubs("diagnostics.adapters.field_probe_ports")

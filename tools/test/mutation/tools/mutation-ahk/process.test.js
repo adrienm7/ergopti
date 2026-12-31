@@ -75,6 +75,24 @@ test('a script is ended as soon as it is told to stop', { skip }, () =>
 	)
 );
 
+test('a script is looked at every forty milliseconds', { skip }, (t) => {
+	t.mock.timers.enable({ apis: ['setInterval'] });
+	return withWine('wait();', async (session, folder) => {
+		let asked = 0;
+		const running = runScript(session, session.desktops[0], path.join(folder, 'a.ahk'), {
+			dir: session.root,
+			env: {},
+			stop: () => ((asked += 1) === 2 ? 'enough' : null)
+		});
+		t.mock.timers.tick(39);
+		assert.equal(asked, 0);
+		t.mock.timers.tick(1);
+		assert.equal(asked, 1);
+		t.mock.timers.tick(40);
+		assert.equal((await running).end, 'enough');
+	});
+});
+
 test('a host without Wine says so', { skip }, () =>
 	withWine('', async (session, folder) => {
 		fs.rmSync(path.join(folder, 'bin', 'wine'));
@@ -89,17 +107,37 @@ test('a host without Wine says so', { skip }, () =>
 	})
 );
 
-/** Whether the desktop is stopped after a run beside which a program of that name lives. */
-const stops = (name, prefix) =>
+/** Shows a program as Linux does while it starts, for its first looks at each file. */
+function starting(t, pid, looks) {
+	const read = fs.readFileSync;
+	const left = { environ: looks, cmdline: looks };
+	t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+		const name = Object.keys(left).find((one) => file === `/proc/${pid}/${one}`);
+		return name && left[name]-- > 0 ? '' : read(file, ...rest);
+	});
+}
+
+/**
+ * Whether the desktop is stopped after a run beside which a program of that name lives.
+ * @param {string} name
+ * @param {string} [prefix] The desktop of the program, that of the run by default.
+ * @param {(pid: number) => void} [look] Told of the program before the run.
+ */
+const stops = (name, prefix, look = () => {}) =>
 	withWine('', async (session, folder) => {
 		const program = path.join(folder, name);
-		fs.copyFileSync('/bin/sleep', program);
+		// A shell, and not `sleep`: where one program is every command, it obeys its name.
+		fs.copyFileSync('/bin/sh', program);
 		fs.chmodSync(program, 0o755);
 		const [desktop] = session.desktops;
 		const env = { WINEPREFIX: prefix ?? desktop.env.WINEPREFIX, LAST: '1' };
-		const left = spawn(program, ['60'], { env, stdio: 'ignore' });
+		const left = spawn(program, ['-c', 'read line'], {
+			env,
+			stdio: ['pipe', 'ignore', 'ignore']
+		});
 		try {
 			await new Promise((resolve) => left.once('spawn', resolve));
+			look(left.pid);
 			const options = { dir: session.root, env: {}, stop: never };
 			await runScript(session, desktop, path.join(folder, 'a.ahk'), options);
 			assert.ok(session.stopped.every((one) => one === desktop));
@@ -114,6 +152,10 @@ test('a program that outlives its run ends with the whole desktop', { skip }, as
 	assert.equal(await stops('services.exe'), false, 'Wine runs this one itself');
 	assert.equal(await stops('my-start.exe'), true, 'its name only ends like one of Wine');
 	assert.equal(await stops('notepad.exe', '/another/prefix-10'), false, 'of another desktop');
+});
+
+test("a program that is still starting is not taken for nobody's", { skip }, async (t) => {
+	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, 3)), true);
 });
 
 const PLAN = `fs.writeFileSync(given('--dump-plan'),

@@ -374,11 +374,37 @@ _SettingEditorStep_Others() {
 		"link clicked", "1 editor closed RepeatEnabled=1" . P.Plain . "},shortcuts={chatgpt_url='https://b!'}} |" . P.Link . "https://a) window.add(Button,w100 Center,button.ok) show(Center) destroy(window) destroy(window) parse(entry of shortcuts.chatgpt_url,https://b,none) plan(c.toml,the ChatGPT link,[{Key='chatgpt_url',Section='shortcuts',Value='https://b!'}],0) commit reload destroy(window)"]
 }
 
+; A toggle of the hotstrings that starts on: its engine value, its key and its name in the log of the save.
+_SettingEditorStep_Toggle(Name, Engine, Key, What) {
+	P := SettingEditorStepPiece
+	Save := "save " . Name
+	Left := (Value) => " editor closed " . Engine . "=" . Value . " RepeatEnabled=1" . P.Plain . Key . "=" . Value . "},shortcuts={}} |"
+	Plan := (Value, Writer := 0) => " plan(c.toml," . What . ",[{Key='" . Key . "',Section='hotstrings',Value=" . Value . "}]," . Writer . ") commit"
+	Logged := (Value) => " I<hotstrings." . Key . " set to " . Value . ".>"
+	return [Save, "1" . Left(0) . " current" . Plan(0) . Logged(0) . " menu",
+		Save . " without current1", "1" . Left(1) . Plan(1) . Logged(1) . " menu",
+		Save . " without commit1", "0" . P.Untouched . P.Unsaved,
+		Save . " without menu1", "0" . Left(0) . " E<Post-commit tray rebuild" . P.Malformed,
+		Save . " without current1 raising", "raised Error no current1 |",
+		Save . " without commit1 raising", "raised Error no commit1 |",
+		Save . " without menu1 raising", "0" . Left(0) . " E<Post-commit tray rebuild" . P.Failed . "menu1.>",
+		Save . ", a text for an answer", "0" . Left(0) . " current" . Plan(0),
+		Save . " in the desired state", "1 editor closed " . Engine . "=0 RepeatEnabled=1" . P.Plain . "repeat_key_enabled='live'},shortcuts={}} | current plan(c.toml,"
+			. What . ",['desired','hotstrings." . Key . "',0,''],0) commit published" . Logged(0) . " menu",
+		Save . " in a hurry", "'1 critical 7'" . Left(0) . " current!" . Plan(0) . Logged(0) . " menu",
+		Save . " without the settings", "1 editor closed " . Engine . "=0 RepeatEnabled=1 key ★ {} | current" . Plan(0) . Logged(0) . " menu",
+		Save . " with callbacks", "1" . Left(0) . " current" . Plan(0, 1) . Logged(0) . " mine",
+		Save . " refused, with callbacks", "0" . P.Untouched . " current" . Plan(0, "function") . " told ['text','options']",
+		Save . ", its callback refused", "0" . Left(0) . " current" . Plan(0) . Logged(0) . " mine E<Post-commit tray rebuild" . P.Malformed]
+}
+
 _SettingEditorStep_All() {
 	Expected := _SettingEditorStep_MagicKey()
 	Expected.Push(_SettingEditorStep_Saves1()*)
 	Expected.Push(_SettingEditorStep_Saves2()*)
 	Expected.Push(_SettingEditorStep_Saves3()*)
+	Expected.Push(_SettingEditorStep_Toggle("space", "MagicKeySpaceEnabled", "magic_key_space_enabled", "the magic key space toggle")*)
+	Expected.Push(_SettingEditorStep_Toggle("sums", "TypedSumsEnabled", "typed_sums_enabled", "the typed sums toggle")*)
 	Expected.Push(_SettingEditorStep_Asks()*)
 	Expected.Push(_SettingEditorStep_Others()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\setting_editors_body.ahk"))

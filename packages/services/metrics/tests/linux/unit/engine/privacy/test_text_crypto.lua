@@ -43,14 +43,15 @@ local IV  = string.rep("cd", 16)
 
 local native_receipt = helpers.openssl_stdout_receipt
 
+-- One file for the whole suite, that no other process writes.
+local MACHINE_ID_PATH = require("tests.lua.core.scratch_path").new("machine_id")
+
 --- Writes a throwaway machine-id file and returns its path.
 local function write_machine_id(contents)
-	local dir  = os.getenv("TEMP") or os.getenv("TMPDIR") or "/tmp"
-	local path = (dir:gsub("[/\\]$", "")) .. "/ergopti_machine_id_test"
-	local fh = assert(io.open(path, "w"))
+	local fh = assert(io.open(MACHINE_ID_PATH, "w"))
 	fh:write(contents or "0123456789abcdef0123456789abcdef\n")
 	fh:close()
-	return path
+	return MACHINE_ID_PATH
 end
 
 --- Loads the real cipher against an explicit byte-provider port on both ABIs.
@@ -686,3 +687,5 @@ helpers.describe("sqlite_writer — every typed text goes through the cipher", f
 		helpers.assert_eq(Plan.iv_event_id(7, "events_json"), "7j", "the JSON column keeps a distinct IV id")
 	end)
 end)
+
+os.remove(MACHINE_ID_PATH)

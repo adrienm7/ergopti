@@ -27,4 +27,31 @@ helpers.describe("error window: a window that is closing", function()
 			helpers.assert_eq(#world.scripts, sent)
 		end)
 	end)
+
+	--- Opens a first window the system keeps, then logs a second error while the
+	--- native close of the first answers `answer`, its closing notice included.
+	--- @param answer boolean|nil What the native delete returns.
+	--- @return table world
+	local function reopened(answer)
+		local seen
+		Fixture.with_dialog({ html_nothing = true, delete_answer = false }, function(Dialog, world)
+			Fixture.open(Dialog, world)
+			helpers.assert_eq(world.windows, 1)
+			local close = world.window_callback
+			world.view.delete = function()
+				close("closing")
+				return answer
+			end
+			world.setup.html_nothing = nil
+			Dialog.on_error("n", "u %s", "u y")
+			Fixture.fire(world)
+			seen = { windows = world.windows, alerts = #world.alerts }
+		end)
+		return seen
+	end
+
+	helpers.it("opens the next window only when the close was not refused", function()
+		helpers.assert_eq(reopened(false), { windows = 1, alerts = 2 }, "refused, though the window went away")
+		helpers.assert_eq(reopened(nil), { windows = 2, alerts = 1 }, "accepted, the window already gone")
+	end)
 end)

@@ -57,6 +57,13 @@ class Roster(unittest.TestCase):
         self.assertNotIn(f"{UPSTREAM_TREE}/bin/cli/src/main.cpp", new)
 
 
+class Pin(unittest.TestCase):
+    """Apart from the composition, whose cases replace the pin with their own."""
+
+    def test_the_pinned_recipe_is_a_whole_digest(self):
+        self.assertRegex(SDK.CORE_RECIPE_PRE, r"\A[0-9a-f]{64}\Z")
+
+
 class Compose(unittest.TestCase):
     def setUp(self):
         self.inputs = {path: ("out " + path).encode() for path, _, _, _ in SDK.ROWS}

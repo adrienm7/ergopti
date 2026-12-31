@@ -137,6 +137,19 @@ _HTE_Resets() {
 }
 Test("typed events: a reset forgets all that rests on the text (typed-events)", _HTE_Resets)
 
+; What the typography rules lose with each place the caret went to.
+_HTE_CaretPlaces() {
+	Lost := 0
+	Body() {
+		for Caret, Expected in Map("here", 0, "new_line", 0, "rebound", 0, "undone", 0, "elsewhere", 1, "unsure", 1, "word_deleted", 1, "gone", 1) {
+			Lost := 0, _HTT_Set("ab"), HSE_FeedReset(true, false, false, Caret)
+			AssertEqual(Expected, Lost, Caret)
+		}
+	}
+	_HTE_With([], () => _HUI_With([[TypographyLayer_Forget, () => Lost += 1]], Body))
+}
+Test("typed events: the text before the caret is kept only while the caret is in it (typed-events)", _HTE_CaretPlaces)
+
 _HTE_Outputs() {
 	Calls := []
 	_HTE_With(Calls, Body)

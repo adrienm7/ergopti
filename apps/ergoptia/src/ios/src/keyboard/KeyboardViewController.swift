@@ -116,19 +116,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			laps.end("settings")
+			let wasDamaged = Store.hasDamagedWords
 			words = try Self.keptWords.value(for: Chosen(settings: settings, wishes: wishesDate)) { try Store.words(settings) }
+			if Store.hasDamagedWords, !wasDamaged { saying = Texts.Words.damagedNow }
 			laps.end("words")
 			hotstrings = Self.keptHotstrings.value(for: settings) { Store.hotstrings(settings) }
 			let typist = Typist(
-				layout: try Store.layout(settings.layout, settings), hotstrings: hotstrings, spaces: try Store.spaces(),
-				words: words, wraps: try Store.wraps(), target: target)
+				layout: try Store.typed(settings), hotstrings: hotstrings, spaces: try Store.spaces(),
+				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
 			laps.end("layout")
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			if settings.flag("stats") {
-				typist.counter = TypingCounter(try Store.statistics(settings), rules: try Store.statisticsRules())
+				typist.counter = TypingCounter(Store.statistics(settings), rules: try Store.statisticsRules())
 			}
-			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence())
-			model.thumbs = try Store.thumbs(settings)
+			model = try KeyboardModel(
+				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: Store.touches(settings))
+			model.thumbs = Store.thumbs(settings)
 			model.screen = teller
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
@@ -328,6 +331,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
 			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
+			if let aims = model.aims, aims.hasLearned, now.forgottenTouches == before.forgottenTouches { try Store.save(touches: aims.encoded()) }
 			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), Store.wishesDate == wishesDate
 			else { return }
 			try Store.save(learned: words.learned)
@@ -336,7 +340,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			if let addresses { try Store.save(addresses) }
 			if hasFullAccess {
 				let known = words.known
-				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? []))
+				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.hasDamagedWords))
 			}
 		} catch { Store.log.error("what was learned is not kept: \(error)") }
 	}
@@ -396,6 +400,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
 		let sizes = keys.look.sizes
+		let isLying = UIScreen.main.bounds.width > UIScreen.main.bounds.height
+		model.standing = "\(stand.side.rawValue)\(isLying ? "-flat" : "")"
 		model.setHand(isLeft: stand.side == .left || sizes.isLeft)
 		let ground = sizes.keys(in: panel.width, isPad: false)
 		model.setWidth(ground.width, centerMargin: sizes.apart)

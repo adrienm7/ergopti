@@ -121,7 +121,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       Bluetooth touchpad (the log says « lost … looking for a touchpad every 2000 ms » once and the gesture switch
       still commits), plug it back (« A touchpad is back » once) and a bound swipe fires.
 - [ ] <!-- field-point: item50_cascade --> Item 50 cascade on a physical keyboard (`fb` + Space, Enter and ★ at 1, 2
-      and 3 arrows, consumed and not, as `cascade_vectors.json` `fb_*`), and the composed layout typed on it.
+      and 3 arrows, consumed and not, as `cascade.cases.json` `fb_*`), and the composed layout typed on it.
 - [ ] <!-- field-point: reading_windows --> Reading font and spacing (field report of 2026-11-24): leave the typing
       dashboard open and choose Configuration > « Police des fenêtres » OpenDyslexic: the open dashboard turns to
       it at once, its title reads as a word (no « M é t r i q u e s ») and its toolbar keeps its rows;

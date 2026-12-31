@@ -132,6 +132,19 @@ function M.register(helpers)
 			helpers.assert_eq(candidate:find("Bonjour", 1, true), nil)
 			helpers.assert_true(candidate:find("# Row comment.", 1, true) ~= nil, "the deleted row's comment is the user's")
 		end)
+
+		helpers.it("(personal-model-contract) saves a row the user wrote in its short form", function()
+			local source = "[_meta]\nsections_order = [\"words\"]\n\n[[words]]\n\"bbq\" = \"barbecue\"\n"
+			local candidate, refusal = Personal.prepare({ status = "ok", content = source }, model({ row("bbq", "grill") }))
+			helpers.assert_nil(refusal)
+			helpers.assert_eq(Codec.decode(candidate).words[1].bbq.output, "grill")
+		end)
+
+		helpers.it("(personal-model-contract) refuses a save that would bring up a row the page never showed", function()
+			local source = table.concat({ "[_meta]", "description = \"Mine\"", "", "[[words]]",
+				"\"adn\" = { output = \"ADN\" }", "bbq = \"barbecue\"", "" }, "\n")
+			refuses({ status = "ok", content = source }, model({ row("adn", "ADN") }), "personal-projection-mismatch")
+		end)
 	end)
 end
 

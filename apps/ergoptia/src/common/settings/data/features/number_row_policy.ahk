@@ -152,7 +152,7 @@ NumberRowPolicyReady(Snapshot, Value) {
 		if !(FieldNumber is Integer) || (FieldNumber < 0 || FieldNumber > 9007199254740991)
 			return false
 	}
-	if !(Snapshot.Get("hkl", 0) is Integer) || Snapshot["hkl"] == 0
+	if !(Snapshot.Get("hkl", 0) is Integer) || Snapshot.Get("hkl", 0) == 0
 		return false
 	for Field in ["master", "paused", "symbols", "blocked", "caps"] {
 		Bool := Snapshot.Get(Field, -1)

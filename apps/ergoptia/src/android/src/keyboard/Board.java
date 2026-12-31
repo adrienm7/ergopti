@@ -475,7 +475,7 @@ final class Board {
 		if (beyond.equals(AS_KEYBOARD)) b.column(
 			l,
 			digits,
-			cols > 11 || !digits ? null : R0[12],
+			b.has(R0[12]) ? null : R0[12],
 			new int[] { BACK, ENTER, DELETE },
 			outside
 		);
@@ -510,6 +510,12 @@ final class Board {
 
 	/** A side column with the keys a real keyboard has there. */
 	static final String AS_KEYBOARD = "keyboard";
+
+	/** Whether this key of the layout already stands somewhere. */
+	private boolean has(String code) {
+		for (Key k : keys) if (code.equals(k.code)) return true;
+		return false;
+	}
 
 	/** Whether this key of the layout types a sign that no key of the board has yet. */
 	private boolean brings(Layout l, String code) {
@@ -554,7 +560,7 @@ final class Board {
 		return b;
 	}
 
-	/** The user's row, kept usable: ★ and Enter are always somewhere, digits stay in reach when their row is hidden, and a layout without AltGr gets the page of signs. */
+	/** The user's row, kept usable: ★, Enter and Backspace are always somewhere, digits stay in reach when their row is hidden, and a layout without AltGr gets the page of signs. */
 	private List<Bottom.Cell> last(String bottom, Layout l, boolean digits) {
 		List<Bottom.Cell> r = Bottom.parse(bottom);
 		boolean page = false,
@@ -572,19 +578,29 @@ final class Board {
 			r.add(new Bottom.Cell("back", 1));
 		}
 		boolean star = false,
-			enter = false;
+			enter = false,
+			back = Arrays.asList(bottom.split(",")).contains(Bottom.BETWEEN.substring(0, Bottom.BETWEEN.length() - 1));
 		for (Bottom.Cell c : r) {
 			star |= c.id.equals("star");
 			enter |= c.id.equals("enter");
+			back |= c.id.equals("back");
 		}
 		for (Key k : keys) {
 			star |= k.kind == STAR;
 			enter |= k.kind == ENTER;
+			back |= k.kind == BACK;
 		}
 		if (!star) r.add(Math.min(1, r.size()), new Bottom.Cell("star", 1.2f));
+		if (!back) r.add(beforeEnter(r), new Bottom.Cell("back", 1));
 		if (!enter) r.add(new Bottom.Cell("enter", 1.4f));
 		if (!digits && !page) r.add(0, new Bottom.Cell("page", 1.2f));
 		return r;
+	}
+
+	/** Where Backspace goes in a row without it: before the Enter of the right hand, else at the end. */
+	private static int beforeEnter(List<Bottom.Cell> r) {
+		for (int i = r.size() - 1; i >= 0 && !r.get(i).id.equals("|"); i--) if (r.get(i).id.equals("enter")) return i;
+		return r.size();
 	}
 
 	/** The one width of the keys of the last row, Space aside; 0 when each keeps its own. */
