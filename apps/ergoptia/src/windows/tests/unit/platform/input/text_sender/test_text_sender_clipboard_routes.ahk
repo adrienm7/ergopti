@@ -8,6 +8,8 @@
 ; what the diagnostic records say. The recorders are those of
 ; test_text_sender_output_guards.ahk; the clock and the clipboard owner are stood
 ; in for where a test must see what was asked of them.
+; What only a driver that just started shows runs in a process of its own,
+; fixtures/platform_child_text_sender_fresh.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
