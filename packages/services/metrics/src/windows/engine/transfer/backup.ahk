@@ -168,8 +168,8 @@ _KL_Backup_Save(MetricsDir, Path) {
 ; Writes the copy, one at a time.
 ; @returns {String} The reason it stopped, "" when it did not.
 _KL_Backup_Write(MetricsDir, State) {
-	Save := KLBackup.save, KLBackup.running := true
-	try Reason := Save(MetricsDir, _KL_Backup_Path(State))
+	WriteCopy := KLBackup.save, KLBackup.running := true
+	try Reason := WriteCopy(MetricsDir, _KL_Backup_Path(State))
 	finally KLBackup.running := false
 	return Reason == "" ? "" : KL_BACKUP_COPY_FAILED . Reason
 }

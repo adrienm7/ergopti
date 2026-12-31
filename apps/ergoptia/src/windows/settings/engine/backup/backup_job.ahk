@@ -165,7 +165,7 @@ _Backup_RestoreIn(MetricsDir, Opened, Ports, WithCode, Work) {
 	if FileExist(_BackupJob_Words(Work)) {
 		if FileGetSize(_BackupJob_Words(Work)) > BACKUP_MAX_WORDS_BYTES
 			_KL_Transfer_Refuse("damaged")
-		Words := Ports.BringWords(FileRead(_BackupJob_Words(Work), "UTF-8-RAW"))
+		Words := Ports.BringWords(FSReadStrict(_BackupJob_Words(Work)))
 		if Words.Refusal != ""
 			_KL_Transfer_Refuse(Words.Refusal)
 	}
