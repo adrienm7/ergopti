@@ -139,6 +139,11 @@
 			"file": "windows/layouts/adapters/keyboard_layout_install.ahk",
 			"lines": 3,
 			"reason": "the elevated process of a 32-bit program on a 64-bit Windows, and the failures of its system calls"
+		},
+		{
+			"file": "windows/metrics/engine/journal/prefetch.ahk",
+			"lines": 1,
+			"reason": "a linked folder among the private files a dead driver left: Wine makes no link, so its test runs on Windows only"
 		}
 	]
 }
