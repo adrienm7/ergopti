@@ -102,7 +102,16 @@ _HALF_Places(Home) {
 		_HALF_Judge(Path, Before, _HALF_Batch("'x'") . ");`n", "")
 		; The heading of a batch in other letters is a typed text
 		_HALF_Judge(Path, Before, Whole("'`n-- === INGEST BATCH y'"), Whole("'`n-- === INGEST BATCH y'"))
+		_HALF_Judge(Path, Before, Whole("'`n-- === INGEST BATCH y'") . "INSERT", Whole("'`n-- === INGEST BATCH y'"))
+		; A statement's end that is typed after the batch: the nearest true one before it counts
+		_HALF_Judge(Path, Before, Whole("'x'") . "SELECT 'b;", Whole("'x'"))
+		; The heading alone is the last batch, and the open quote before it is older
+		Older := _HALF_Batch("'cut") . "`n" . KeystatsConst.BATCH_MARKER
+		_HALF_Judge(Path, Before, Older, Older)
 	}
+	; The very first byte counts as well
+	_HALF_Judge(Path, "'a';`n", _HALF_Batch("'x"), "")
+	_HALF_Judge(Path, "", "'a;b", "'a;b")
 	; Before the first batch each whole statement stays, and one letter more is half of the next
 	for Row in [["PRAGMA a;`nI", "PRAGMA a;`n"], ["PRAGMA a;I", "PRAGMA a;"], ["PRAGMA a;`nPRAGMA b;`n", "PRAGMA a;`nPRAGMA b;`n"],
 			["SELECT ';';`nx", "SELECT ';';`n"], ["PRAGMA a;`nSELECT 'b;", "PRAGMA a;`n"], ["SELECT 'a', 'b;", "SELECT 'a', 'b;"]]
