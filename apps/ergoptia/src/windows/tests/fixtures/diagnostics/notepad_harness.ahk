@@ -50,11 +50,12 @@ HarnessStart() {
 HarnessStart()
 
 ; A host that keeps a child process off the foreground cannot run these cases.
+; The trial window stays until the process ends. When it was destroyed here, the desktop
+; took the foreground in its place, and on a busy host did so only after the fake editor
+; had been activated: the diagnostic then rightly said that its window was refused.
 HostGivesForeground() {
-	Window := Gui("+AlwaysOnTop", "foreground trial")
+	static Window := Gui("+AlwaysOnTop", "foreground trial")
 	Window.Show("w100 h50")
 	WinActivate("ahk_id " . Window.Hwnd)
-	Given := WinWaitActive("ahk_id " . Window.Hwnd, , 2) ; host-bound: a child without the framework asks once
-	Window.Destroy()
-	return Given != 0
+	return WinWaitActive("ahk_id " . Window.Hwnd, , 2) != 0 ; host-bound: a child without the framework asks once
 }
