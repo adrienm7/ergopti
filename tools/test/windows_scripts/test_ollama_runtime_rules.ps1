@@ -41,6 +41,15 @@ Test-Case 'code and settings are read only when they are the captured ones' {
 		foreach ($Wrong in @('app\a', $Case[3]), @('/app/a', $Case[3]), @($Case[4], 'x'), @($Case[4], "$($Case[3])`n"), @($Case[4], $Case[3].ToUpperInvariant())) { Assert-Closed { & $Case[0] $Wrong[0] $Wrong[1] } $Case[1] }
 		Assert-Closed { & $Case[0] $Case[4] ('0' * 64) } $Case[2]
 	}
+	foreach ($Row in @('a.ps1', { param($Path, $Hash) Read-OllamaRuntimeSource $Path $Hash }), @('b.json', { param($Path, $Hash) Read-OllamaRuntimeJson $Path $Hash }), @('c.json', { param($Path, $Hash) Read-OllamaServeEnvironment $Path $Hash })) {
+		$World.Path = "C:\app\$($Row[0])"
+		Write-WindowsFile $World.Path $(if ($Row[0] -eq 'a.ps1') { "'?'" } else { '{"schema_version":1,"serve_environment":{"A":"?"}}' })
+		$Bytes = [System.IO.File]::ReadAllBytes([Drive]::At($World.Path)); $Bytes[[Array]::IndexOf($Bytes, [byte]63)] = 0xff
+		[System.IO.File]::WriteAllBytes([Drive]::At($World.Path), $Bytes)
+		$Said = 'read'; try { [void](& $Row[1] $World.Path (& $Digest $World.Path)) } catch { $Said = $_.Exception.Message }
+		Assert-Equal ($Said -match 'Unable to translate bytes \[FF\]') $true "a letter that is not UTF-8 in $($Row[0]): $Said"
+		Assert-Equal @([Drive]::Held) @()
+	}
 	Write-WindowsFile 'C:\app\bad.ps1' 'if ('
 	Assert-Closed { Read-OllamaRuntimeSource 'C:\app\bad.ps1' (& $Digest 'C:\app\bad.ps1') } 'The captured managed runtime helper cannot be parsed.'
 }
@@ -64,6 +73,7 @@ Test-Case 'the settings of the server are plain variables, never its address or 
 	}
 	Assert-Refused { Read-Settings '{"schema_version":1,"serve_environment":{}}' } 'The serve environment declaration is empty.'
 	Assert-Refused { Read-Settings '' } 'The serve environment size is invalid.'
+	Assert-Refused { Read-Settings '1' } $Wrong
 	$Full = '{"schema_version":1,"serve_environment":{"A":"1"}}'
 	Assert-Equal (Read-Settings $Full.PadRight(65536)).Count 1
 	Assert-Refused { Read-Settings $Full.PadRight(65537) } 'The serve environment size is invalid.'
@@ -80,6 +90,9 @@ Test-Case 'the scripts of the proxy are taken as one list, or not at all' {
 	Assert-Equal @(@($Sources.Keys), (& $Sources['ergopti_network_pac.ps1'].block), $Sources['ergopti_network_pac.ps1'].block.File, @([Drive]::Held).Count) @($Names, 'ergopti_network_pac.ps1', 'C:\vendor\ergopti_network_pac.ps1', 5)
 	foreach ($Source in $Sources.Values) { $Source.stream.Dispose() }
 	foreach ($Wrong in @('vendor', $Captured), @('C:\vendor', 'x'), @('C:\vendor', "$Captured`n")) { Assert-Closed { Open-OllamaRuntimeVendor $Wrong[0] $Wrong[1] } 'The runtime proxy dependencies require their captured directory and digest.' }
+	[System.IO.File]::WriteAllBytes([Drive]::At('C:\vendor\ergopti_network_pac.ps1'), [byte[]](39, 0xff, 39))
+	$Said = 'read'; try { [void](Open-OllamaRuntimeVendor 'C:\vendor' (& $All)) } catch { $Said = $_.Exception.Message }
+	Assert-Equal @(($Said -match 'Unable to translate bytes \[FF\]'), @([Drive]::Held)) @($true, @()) $Said
 	Write-WindowsFile 'C:\vendor\ergopti_network_pac.ps1' "'other'"
 	Assert-Closed { Open-OllamaRuntimeVendor 'C:\vendor' $Captured } 'The runtime proxy dependency inventory changed.'
 	Write-WindowsFile 'C:\vendor\ergopti_network_pac.ps1' 'if ('
@@ -99,6 +112,12 @@ Test-Case 'the time left counts from the original request' {
 	Assert-Equal (Get-OllamaRuntimeRemaining @{ started_tick = 1000; deadline_ms = 501 }) 1
 	Assert-Equal (Get-OllamaRuntimeRemaining @{ started_tick = 1500; deadline_ms = 9 }) 9
 	foreach ($Request in @{ started_tick = 1000; deadline_ms = 500 }, @{ started_tick = 1501; deadline_ms = 500 }) { Assert-Refused { Get-OllamaRuntimeRemaining $Request } 'The original runtime readiness deadline expired.' }
+}
+
+Test-Case 'a request that misses a part is refused by its name' {
+	[Scene]::Now = 1500
+	$Said = ''; try { [void](Get-OllamaRuntimeRemaining @{ started_tick = 1000 }) } catch { $Said = $_.Exception.Message }
+	Assert-Equal ($Said -match 'deadline_ms') $true $Said
 }
 
 Test-Case 'only the program that was started may hold the port' {
