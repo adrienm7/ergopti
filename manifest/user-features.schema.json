@@ -115,10 +115,18 @@
 							"$ref": "#/$defs/names",
 							"description": "Pages of the Android settings that their code draws, by the name of their number, lowercased."
 						},
+						"keyboards": {
+							"$ref": "#/$defs/names",
+							"description": "Special keyboards of the phones: the files of the folder boards, without board-."
+						},
+						"widgets": {
+							"$ref": "#/$defs/names",
+							"description": "Kinds of widget, module/id, from the widgets.json or widgets.toml of the catalog of a module; module/* gives them all."
+						},
 						"internal": {
 							"type": "object",
 							"additionalProperties": { "type": "string", "minLength": 10 },
-							"description": "What nobody sees as a feature, each with its reason: a setting by its path, or window:id, menu:section, command:id, stored:id, notice:id, panel:id."
+							"description": "What nobody sees as a feature, each with its reason: a setting by its path, or window:id, menu:section, command:id, stored:id, notice:id, panel:id, keyboard:id, widget:module/id."
 						},
 						"actions": {
 							"$ref": "#/$defs/names",

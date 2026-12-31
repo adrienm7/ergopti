@@ -52,7 +52,8 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["bigSlide"]
+				"phone": ["bigSlide"],
+				"keyboards": ["ergopti", "honeycomb", "nine", "twelve", "wheel", "thumb*"]
 			},
 			"systems": {
 				"windows": {
@@ -93,7 +94,8 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["morsePause", "morseDash", "morseSound"]
+				"phone": ["morsePause", "morseDash", "morseSound"],
+				"keyboards": ["morse-*"]
 			},
 			"systems": {
 				"windows": {
@@ -134,7 +136,8 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["brailleCode", "braillePause"]
+				"phone": ["brailleCode", "braillePause"],
+				"keyboards": ["braille"]
 			},
 			"systems": {
 				"windows": {
@@ -183,7 +186,8 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["penPause"]
+				"phone": ["penPause"],
+				"keyboards": ["pen"]
 			},
 			"systems": {
 				"windows": {
@@ -224,7 +228,8 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["scanStep"]
+				"phone": ["scanStep"],
+				"keyboards": ["scan"]
 			},
 			"systems": {
 				"windows": {
@@ -290,6 +295,9 @@
 					"details": "Un doigt écrit les huit lettres les plus fréquentes, deux ou trois ensemble écrivent les autres. Un accord est une lettre, jamais un mot entier.",
 					"keywords": ["accords", "huit doigts", "tablette", "pliant"]
 				}
+			},
+			"covers": {
+				"keyboards": ["chords"]
 			}
 		},
 		{
@@ -300,7 +308,8 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"phone": ["loopSpace", "loopRest"]
+				"phone": ["loopSpace", "loopRest"],
+				"keyboards": ["loops"]
 			},
 			"systems": {
 				"windows": {

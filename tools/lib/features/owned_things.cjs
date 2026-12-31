@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What a person opens, starts or keeps without it being a setting, an action or a
  * hotstring family: the windows, the entries of the menus, the notifications, the
- * pages of the phones and the choices they store. Each must belong to a feature, or be internal with a reason, so
+ * widgets, the special keyboards and the pages of the phones, and the choices they store. Each must belong to a feature, or be internal with a reason, so
  * that nothing the app does is missing from the site and the documentation.
  *
  * FEATURES & RATIONALE:
@@ -22,6 +22,8 @@
 'use strict';
 
 const fs = require('node:fs');
+const path = require('node:path');
+const TOML = require('smol-toml');
 const repoPaths = require('../repo-paths.cjs');
 
 /** The rows of a menu a person can act on; the others only group, separate or name them. */
@@ -34,9 +36,11 @@ const KINDS = Object.freeze({
 	command: 'commands',
 	stored: 'stored',
 	notice: 'notices',
-	panel: 'panels'
+	panel: 'panels',
+	keyboard: 'keyboards',
+	widget: 'widgets'
 });
-/** What ends the name of a group of notifications: all those that start so. */
+/** What ends the name of a group: all those that start so. */
 const GROUP = '*';
 /** The texts of the notifications, in the locales. */
 const NOTICE = 'notify.';
@@ -96,13 +100,45 @@ function phonePanels() {
 	);
 }
 
+/** The files where a module lists its widgets, and how each gives them. */
+const WIDGETS = Object.freeze({
+	'widgets.json': (text) => JSON.parse(text).widgets,
+	'widgets.toml': (text) => TOML.parse(text).widget
+});
+
+/**
+ * The kinds of widget, on the computers and on the phones.
+ * @param {string[]} modules The folders of the modules.
+ * @param {string} [root] The root of the checkout.
+ * @returns {string[]} Each as « module/id »: two modules may use one id.
+ */
+function widgetKinds(modules, root = repoPaths.REPO_ROOT) {
+	return modules.flatMap((dir) =>
+		Object.entries(WIDGETS).flatMap(([name, read]) => {
+			const file = path.join(root, dir, 'catalog', 'common', name);
+			if (!fs.existsSync(file)) return [];
+			return read(fs.readFileSync(file, 'utf8')).map(({ id }) => `${path.basename(dir)}/${id}`);
+		})
+	);
+}
+
+/** The special keyboards of the phones, one file each: big keys, Morse, braille and the like. */
+function specialKeyboards() {
+	const BOARD = /^board-(.+)\.json$/;
+	return fs
+		.readdirSync(repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/boards'))
+		.map((name) => BOARD.exec(name)?.[1])
+		.filter(Boolean);
+}
+
 /**
  * Everything that must have a feature, read where the app reads it.
+ * @param {string[]} modules The folders of the modules.
  * @returns {{windows: string[], menu: object, stored: string[], notices: string[],
- *   drawn: string[], titles: object, panels: Map<string, string>}} The lists, and the names
+ *   drawn: string[], keyboards: string[], widgets: string[], titles: object, panels: Map<string, string>}} The lists, and the names
  *   the guides show.
  */
-function readOwnedThings() {
+function readOwnedThings(modules) {
 	const apps = readJson(repoPaths.abs('ergoptia.shared', 'ui', 'apps.manifest.json'));
 	const menu = readJson(repoPaths.abs('ergoptia.shared', 'menu', 'data', 'menu_manifest.json'));
 	const phone = readJson(
@@ -126,6 +162,8 @@ function readOwnedThings() {
 			.filter((key) => key.startsWith(NOTICE))
 			.map((key) => key.slice(NOTICE.length)),
 		drawn: [...panels.keys()].filter((panel) => !phone.pages[panel]),
+		keyboards: specialKeyboards(),
+		widgets: widgetKinds(modules),
 		titles: Object.fromEntries(
 			Object.entries(apps.apps).map(([id, { title_key: title }]) => [id, title])
 		),
@@ -190,14 +228,17 @@ function claimProblems(kind, known, claimed) {
  * @param {object} owned What readOwnedThings() gives.
  * @returns {{orphans: string[], problems: string[]}} The orphans as « kind:name », sorted.
  */
-function ownership(entries, { windows, menu, stored, notices, drawn }) {
+function ownership(entries, owned) {
+	const { menu } = owned;
 	const { owners, problems } = sectionClaims(entries, menu);
 	const names = {
-		window: windows,
+		window: owned.windows,
 		command: [...menu.entries.keys()],
-		stored,
-		notice: notices,
-		panel: drawn
+		stored: owned.stored,
+		notice: owned.notices,
+		panel: owned.drawn,
+		keyboard: owned.keyboards,
+		widget: owned.widgets
 	};
 	const inherited = (name) => {
 		const { sections, paths } = menu.entries.get(name);
@@ -231,4 +272,10 @@ function ownershipProblems(entries, owned) {
 	];
 }
 
-module.exports = Object.freeze({ isThing, menuEntries, ownershipProblems, readOwnedThings });
+module.exports = Object.freeze({
+	isThing,
+	menuEntries,
+	ownershipProblems,
+	readOwnedThings,
+	widgetKinds
+});

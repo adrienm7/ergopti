@@ -21,7 +21,9 @@
  * 3. The generated pages, documents and store texts are those of the features, and
  *    each store text is within its limit.
  * 4. The pages, the pictures and the numbers the features name exist.
- * 5. Every window, menu entry and stored choice is in a feature, or internal with a reason.
+ * 5. Every window, menu entry, notification, widget, special keyboard, phone page and
+ *    stored choice is in a feature, or internal with a
+ *    reason.
  * 6. The keys of one keyboard are said of the systems whose menu offers them.
  * ==============================================================================
  */
@@ -34,6 +36,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { DRIVERS } = require('../lib/features/user-feature-sources.cjs');
+const { ownedThingCases } = require('./lib/owned_thing_cases.cjs');
 const { featureProblems } = require('../lib/features/user-features-check.cjs');
 const { loadUserFeatures, plainLabel, readAll } = require('../lib/features/user-features.cjs');
 const { internetFact } = require('../lib/features/phone-network.cjs');
@@ -117,53 +120,7 @@ refuses(
 	({ sources }) => sources.families.push('german_magickey'),
 	/hotstring family « german_magickey » is in no feature/
 );
-refuses(
-	'a new window',
-	({ sources }) => sources.owned.windows.push('lamps'),
-	/« window:lamps » is in no feature/
-);
-refuses(
-	'a new menu entry in a section nobody has whole',
-	({ sources }) =>
-		sources.owned.menu.entries.set('lamp', { sections: new Set(['new_menu']), paths: new Set() }),
-	/« command:lamp » is in no feature/
-);
-assert.deepEqual(
-	planted(({ sources }) =>
-		sources.owned.menu.entries.set('lamp', {
-			sections: new Set(['new_menu']),
-			paths: new Set(['script.locale'])
-		})
-	),
-	[],
-	'a menu entry that writes a setting belongs to the feature of the setting'
-);
-refuses(
-	'a new choice a phone stores',
-	({ sources }) => sources.owned.stored.push('lamps'),
-	/« stored:lamps » is in no feature/
-);
-refuses(
-	'a new notification',
-	({ sources }) => sources.owned.notices.push('lamp_broken'),
-	/« notice:lamp_broken » is in no feature/
-);
-assert.deepEqual(
-	planted(({ sources }) => sources.owned.notices.push('screenshot_lamps')),
-	[],
-	'a notification of a group belongs to the feature of the group'
-);
-refuses(
-	'a new page of the phones that its code draws',
-	({ sources }) => sources.owned.drawn.push('lamps'),
-	/« panel:lamps » is in no feature/
-);
-refuses(
-	'a group of notifications that is gone',
-	({ sources }) =>
-		(sources.owned.notices = sources.owned.notices.filter((name) => !name.startsWith('touchpad.'))),
-	/covers the notice « touchpad\.\* », which does not exist/
-);
+ownedThingCases({ planted, refuses });
 const lamps = {
 	name: 'lamps',
 	dir: path.posix.join(repoPaths.rel('packages'), 'lamps'),

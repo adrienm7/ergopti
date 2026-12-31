@@ -164,6 +164,7 @@ function lists() {
  */
 function readSources(languages) {
 	const { features } = loadFeatureModel();
+	const modules = loadModules();
 	return {
 		settings: new Map(features.map((feature) => [feature.path, feature])),
 		network: readPhoneSources(),
@@ -173,9 +174,9 @@ function readSources(languages) {
 		ios: iosSettings(),
 		actions: actionHeadings(),
 		families: hotstringFamilies(),
-		owned: readOwnedThings(),
+		owned: readOwnedThings(modules.map(({ dir }) => dir)),
 		kinds: reasonKinds(),
-		modules: loadModules(),
+		modules,
 		locales: locales(languages),
 		lists: lists()
 	};
