@@ -1,3 +1,0 @@
-file	line	state	operator	original	replacement
-{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	535	survived	assignment	Host.WebView := WV	
-{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	538	survived	assignment	Subscription := 0, WV := 0, WVC := 0	
