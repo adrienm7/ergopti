@@ -43,3 +43,39 @@ _ESD_Stopped() {
 	} finally DirDelete(Dir, true)
 }
 Test("encryptor: a process ended while it writes leaves no clear text (encryptor-stopped)", _ESD_Stopped)
+
+; What the stage is while it is written, and what stays of it once published.
+_ESD_HeldStage() {
+	global _SharedDir
+	Dir := A_Temp . "\ergopti_test_encryptor_held_" . A_ScriptHwnd . "_" . A_TickCount
+	DirCreate(Dir)
+	Read := "not tried"
+	Look(Handle, Bytes) {
+		Written := Handle.RawWrite(Bytes, Bytes.Size)
+		loop files Dir . "\.sealed.*.tmp"
+			try Read := FileOpen(A_LoopFileFullPath, "r").Length . " bytes"
+			catch OSError as Err
+				Read := Err.Number
+		return Written
+	}
+	try {
+		FileAppend("the user's plain text", Dir . "\plain", "UTF-8-RAW")
+		AssertEqual("converted", Encryptor_ConvertFile(Encryptor_LoadFormat(_SharedDir), "encrypt",
+			Dir . "\plain", Dir . "\sealed", "pw", Look))
+		AssertEqual(32, Read, "another program cannot read an incomplete stage (sharing violation)")
+		AssertEqual("", RegExReplace(FileGetAttrib(Dir . "\sealed"), "[AN]"), "the output is an ordinary file")
+	} finally DirDelete(Dir, true)
+}
+Test("encryptor: the stage is held alone and published as an ordinary file (encryptor-stopped)", _ESD_HeldStage)
+
+_ESD_NoStage() {
+	Failure := ""
+	try BundledAppsNative_OpenStage(A_Temp . "\ergopti_absent_" . A_TickCount . "\stage")
+	catch OSError as Err
+		Failure := Err
+	AssertTrue(Failure is OSError, "a stage that cannot be created is an error")
+	AssertEqual(3, Failure.Number, "the reason of the system: no such folder")
+	AssertEqual("BundledAppsNative_OpenStage", Failure.What)
+	AssertEqual("the stage of a conversion", Failure.Extra)
+}
+Test("encryptor: a stage that cannot be created names its reason (encryptor-stopped)", _ESD_NoStage)
