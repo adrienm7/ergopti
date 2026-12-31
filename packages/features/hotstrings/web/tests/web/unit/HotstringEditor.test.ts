@@ -7,6 +7,7 @@ import HotstringEditor from '../../../src/web/HotstringEditor.svelte';
 import { emptyDraft } from '../../../src/web/editor_model.js';
 import { serializeHotstrings } from '../../../src/web/toml.js';
 import type { Hotstring } from '../../../src/web/types.js';
+import { chooseFile } from './choose_file.js';
 
 const btw: Hotstring = {
 	...emptyDraft(),
@@ -141,16 +142,7 @@ describe('HotstringEditor', () => {
 
 	it('imports a file, appending or replacing, and lists its errors', async () => {
 		const root = render({ hotstrings: [btw] });
-		const input = root.querySelector('input[type=file]') as HTMLInputElement;
-		const load = async (text: string) => {
-			const file = new File([text], 'h.toml');
-			// jsdom's File has no text(); every browser has it.
-			Object.defineProperty(file, 'text', { value: async () => text });
-			Object.defineProperty(input, 'files', { value: [file], configurable: true });
-			input.dispatchEvent(new Event('change', { bubbles: true }));
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			flushSync();
-		};
+		const load = (text: string) => chooseFile(root, text);
 		await load(serializeHotstrings([{ ...btw, trigger: 'omw' }]) + 'bad = ?\n');
 		expect(Array.from(root.querySelectorAll('code')).map((c) => c.textContent)).toEqual([
 			'btw',

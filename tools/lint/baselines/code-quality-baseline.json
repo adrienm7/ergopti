@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4063,
+		"files": 4062,
 		"total": 17375,
-		"complex_function": 2984,
-		"dead_export": 364,
+		"complex_function": 2979,
+		"dead_export": 359,
 		"long_function": 4860,
 		"duplicate_block": 3275,
 		"long_file": 5585,
@@ -13576,9 +13576,9 @@
 			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
-			"complex_function": 6,
+			"complex_function": 2,
 			"long_file": 10,
-			"long_function": 4
+			"long_function": 2
 		},
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
@@ -13669,9 +13669,6 @@
 		"tools/test/lib/app-window-host.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/lib/change-features.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/cognitive-checks.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
@@ -13721,9 +13718,6 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/test/lib/known-debt.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/linux-menu-split.cjs": {
 			"dead_export": 2
 		},
@@ -13771,7 +13765,6 @@
 		},
 		"tools/test/linux-feature-parity.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
@@ -13800,7 +13793,6 @@
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {
@@ -15085,11 +15077,10 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 4,
-			"dead_export": 2,
+			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 19,
-			"long_function": 4
+			"long_function": 3
 		}
 	}
 }

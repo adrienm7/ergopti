@@ -35,6 +35,10 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       on a real Mac.
 - [ ] **Mutation of the phones, once the engines are in Rust:** the core once, then the thin Java and Swift adapters that
       stay; `tools/mutation/run.cjs` reads neither language today.
+- [ ] **When the Java tap-hold engine leaves for the core:** delete `tools/build/gen-tap-hold-android-data.cjs` and
+      `apps/ergoptia/src/android/tools/tap-hold-cases.mjs` with it: they feed nothing else and have no mutation measure.
+- [ ] **Hotstring editor:** suggest a trigger for a text in a non-Latin alphabet too (`hotstring_trigger_conflicts.js`), and
+      let Stryker mutate `HotstringEditor.svelte` (`packages/features/hotstrings/web/stryker.config.mjs`).
 - [ ] **3.0, everything in Rust, decided system by system on measures:** first a study of the Windows and Linux shells
       with one small prototype each. Java and Swift stay as thin entries on the phones.
 - [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,

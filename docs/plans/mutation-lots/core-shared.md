@@ -40,8 +40,13 @@ session window passes its messages, close and reset on; a closed paste report cl
 
     node tools/mutation/run.cjs tools/mutation/modules/core-text-b.mutation.json --file="**/toml_codec/*.lua" --check-equivalents --report=report.json
 
-- 100 % of 7,946 mutants: 7,821 killed, 65 timeouts, 60 equivalent, 0 alive. The whole folder ran once;
-  the four files changed after it (`basic_string`, `damaged_line`, `reader`, `record_scanner`) ran again.
+- 100 % of 7,946 mutants: 7,820 killed, 65 timeouts, 61 equivalent, 0 alive. Judged whole in one run,
+  every kill confirmed by the tool. An earlier run with `nearest-killers.cjs` confirmed none of its
+  kills, and is not counted: that helper went past the tool's second run.
+- The other files of `core-text-b`: a kill given by one of the 22 tests that fail beside themselves
+  ([list](https://github.com/adrienm7/ergopti/blob/mutation/diagnostics-menu-lua-fin/docs/plans/mutation-lots/diagnostics-menu-lua-fin.md))
+  was in doubt. The 209 mutants these tests reach were judged again: 206 killed, 2 timeouts,
+  1 equivalent, 0 alive. The other 987 keep their verdicts.
 - `damaged_line.lua` and the numbers of the damaged lines were only tested from the hotstring
   package, outside this configuration: `damaged_lines_contract.lua` now states them here.
 - Repaired: a bare value such as `x = a[` ends with its line in every reader, Windows included

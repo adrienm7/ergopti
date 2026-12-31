@@ -528,6 +528,9 @@ Hands needed:
 
 ### Seen by the mutation campaign (2026-12-30)
 
+- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart. In the import window, « copy the report » fills the clipboard.
+- [ ] <!-- field-point: mutation_push_gates --> **The gates of a push on this system:** with Git 2.39 or later, run `node tools/test/verify-change.cjs` twice on one change: the second run takes up the green units; Ctrl+C during a run leaves no process.
+- [ ] <!-- field-point: mutation_ios_simulator --> **The iPhone simulator tool:** `node tools/build/ios.cjs simulator` makes, tries and deletes both devices.
 - [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
       the session or put the computer to sleep, let go, then type the password: no modifier stays held. With either
       hand allowed, fast overlaps of one hand leave no modifier.

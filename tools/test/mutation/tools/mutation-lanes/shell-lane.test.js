@@ -158,3 +158,14 @@ test('a check that cannot be started is refused, its time limit dropped', { skip
 		await new Promise((resolve) => setTimeout(resolve, 600));
 	})
 );
+
+test('the state of a check changes with the fixture it names', { skip }, async () => {
+	const states = [];
+	for (const text of ['1', '1', '2'])
+		await withLane(
+			{ 'checks/test-one.sh': `cat fixtures/cases.csv\n${RUNS}`, 'fixtures/cases.csv': text },
+			async ({ lane }) => states.push(lane.hashOf('checks/test-one.sh'))
+		);
+	assert.equal(states[0], states[1]);
+	assert.notEqual(states[0], states[2]);
+});

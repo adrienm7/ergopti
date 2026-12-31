@@ -1836,12 +1836,20 @@
 		},
 		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1485,
+			"ordinal": 1487,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],
 			"repro": "npm run test:hotstrings-web-package",
 			"platforms": ["linux"]
+		},
+		{
+			"id": "layout-drafts",
+			"ordinal": 1488,
+			"name": "the drafts that led to Ergopti say, as .keylayout files and drafts.json, every key and layer their sources said",
+			"cmd": "node",
+			"args": ["tools/test/test_layout_drafts.cjs"],
+			"repro": "npm run test:layout-drafts"
 		}
 	]
 }

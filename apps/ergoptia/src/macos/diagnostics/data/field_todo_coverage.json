@@ -1480,6 +1480,24 @@
 			"not_testable": "A person updates a Mac that has a 1.2 history and answers the login Keychain; the vault, its migration and a refused key are unit-tested over a scripted Keychain."
 		},
 		{
+			"id": "mutation_pages",
+			"title": "Import and typing charts",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_push_gates",
+			"title": "The gates of a push on this system",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_ios_simulator",
+			"title": "The iPhone simulator tool",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
 			"id": "mutation_home_row_lock",
 			"title": "Home row over a lock or a sleep",
 			"checks": [],

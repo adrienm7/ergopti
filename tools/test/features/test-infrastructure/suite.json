@@ -2403,6 +2403,23 @@
 			"cmd": "node",
 			"args": ["tools/test/test-american-english-command.cjs"],
 			"repro": "npm run test:american-english-command"
+		},
+		{
+			"id": "push-gates",
+			"ordinal": 1484,
+			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
+			"cmd": "node",
+			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
+			"repro": "npm run test:push-gates",
+			"requires": ["symlink"]
+		},
+		{
+			"id": "ci-readers",
+			"ordinal": 1485,
+			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
+			"cmd": "node",
+			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
+			"repro": "npm run test:ci-readers"
 		}
 	]
 }

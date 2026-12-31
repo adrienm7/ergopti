@@ -680,6 +680,12 @@
 			"not_testable": "A person runs a session with GNOME Keyring, one with KWallet and one without a store; the vault, its migration and a locked store are unit-tested over a scripted store."
 		},
 		{
+			"id": "mutation_pages",
+			"title": "Import and typing charts",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
 			"id": "mutation_home_row_lock",
 			"title": "Home row over a lock or a sleep",
 			"checks": [],

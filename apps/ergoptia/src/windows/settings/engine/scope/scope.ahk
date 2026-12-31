@@ -286,7 +286,6 @@ ConfigScopeCommitOperations(ScopeId, Mode, OperationsFn, Options, FileOwner := 0
 	Bundle := Acquired["bundle"]
 	Transferred := false
 	Targets := []
-	Transition := 0
 	Rollback() {
 		try Resolution := ConfigTransitionRollbackOwned(Locator, Bundle, Port)
 		catch as Err
