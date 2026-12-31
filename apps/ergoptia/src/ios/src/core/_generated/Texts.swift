@@ -148,6 +148,11 @@ public enum Texts {
 		public static let unknownSign: String = "Ce mot a un signe que les suggestions ne connaissent pas"
 	}
 
+	public enum Emojis {
+		public static let mostUsed: String = "Les plus utilisés"
+		public static let nothing: String = "Aucun emoji pour « {text} »"
+	}
+
 	public enum Clips {
 		public static let search: String = "Rechercher une copie"
 		public static let choose: String = "Choisir plusieurs copies"

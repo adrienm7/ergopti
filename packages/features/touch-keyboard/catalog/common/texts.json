@@ -145,6 +145,10 @@
 		"severalWords": "Un seul mot, sans espace ni ponctuation",
 		"unknownSign": "Ce mot a un signe que les suggestions ne connaissent pas"
 	},
+	"emojis": {
+		"mostUsed": "Les plus utilisés",
+		"nothing": "Aucun emoji pour « {text} »"
+	},
 	"clips": {
 		"search": "Rechercher une copie",
 		"choose": "Choisir plusieurs copies",

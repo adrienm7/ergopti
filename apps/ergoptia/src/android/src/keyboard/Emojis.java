@@ -50,7 +50,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 		return l;
 	}
 
-	private static final String MOST = "Les plus utilisés";
+	private static final String MOST = Shared.Texts.EMOJIS_MOST_USED;
 	/** Rows of the most used emojis, and of the results above the keys. */
 	private static final int MOST_ROWS = 3,
 		FOUND_ROWS = 2;
@@ -269,7 +269,7 @@ final class Emojis extends Page implements EmojiTones.Host {
 		sticky.setVisibility(searching ? GONE : VISIBLE);
 		boolean none = searching && found.isEmpty();
 		empty.setVisibility(none ? VISIBLE : GONE);
-		empty.setText(none ? "Aucun emoji pour « " + typed.trim() + " »" : "");
+		empty.setText(none ? Shared.Texts.EMOJIS_NOTHING.replace("{text}", typed.trim()) : "");
 		rows.notifyDataSetChanged();
 		list.setSelection(0);
 		scrolled(0);

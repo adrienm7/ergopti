@@ -8,10 +8,6 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 	private static let side: CGFloat = 44
 	private static let textSize: CGFloat = 30
 	private static let mostRows = 3
-	/// The sign of each group, in the order of Unicode, after that of the most used ones.
-	private static let symbols = [
-		"clock", "face.smiling", "person", "leaf", "cup.and.saucer", "car", "soccerball", "lightbulb", "heart", "flag"
-	]
 
 	private final class Cell: UICollectionViewCell {
 		static let id = "emoji"
@@ -54,19 +50,14 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 	var onEmoji: ((_ emoji: Emojis.Emoji, _ written: String) -> Void)?
 	/// The skin tone of an emoji was chosen.
 	var onTone: ((_ emoji: Emojis.Emoji, _ written: String) -> Void)?
-	private let emojis: Emojis
-	private let texts: Emojis.Texts
-	private let uses: [String: Double]
-	private var tones: [String: String]
-	private var sections: [(title: String, emojis: [Emojis.Emoji])] = []
+	private var shelf: EmojiShelf
 	private let grid: UICollectionView
 	private let tabs = UIStackView()
-	private var current = 0
 	private var toneRow: UIView?
 
 	/// - Parameter tones: The skin tone last chosen for each emoji.
 	init(emojis: Emojis, texts: Emojis.Texts, uses: [String: Double], tones: [String: String], look: Look) {
-		(self.emojis, self.texts, self.uses, self.tones) = (emojis, texts, uses, tones)
+		shelf = EmojiShelf(emojis: emojis, texts: texts, uses: uses, tones: tones)
 		let layout = UICollectionViewFlowLayout()
 		layout.itemSize = CGSize(width: EmojiPage.side, height: EmojiPage.side)
 		(layout.minimumInteritemSpacing, layout.minimumLineSpacing) = (0, 0)
@@ -88,44 +79,34 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 		showTabs()
 	}
 
-	private var most: [Emojis.Emoji] {
-		let columns = max(1, Int((screen.width - 2 * PageView.gap) / EmojiPage.side))
-		return emojis.mostUsed(uses, usual: texts.usual, max: EmojiPage.mostRows * columns)
-	}
+	/// How many of the most used emojis there is room for.
+	private var most: Int { EmojiPage.mostRows * max(1, Int((screen.width - 2 * PageView.gap) / EmojiPage.side)) }
 
 	override func fill() {
 		closeTones()
-		if search != nil {
-			let found = asked.contains { !$0.isWhitespace } ? emojis.search(asked, uses: uses, usual: texts.usual) : most
-			sections = [("", found)]
-			grid.backgroundView = found.isEmpty ? notice("Aucun emoji pour « \(asked) »") : nil
-		} else {
-			sections = [("Les plus utilisés", most)] + emojis.groups.map { (texts.titles[$0.name] ?? $0.name, $0.emojis) }
-			grid.backgroundView = nil
-		}
+		shelf.fill(search == nil ? nil : asked, most: most)
+		grid.backgroundView = shelf.notice.map { notice($0) }
 		grid.reloadData()
 		grid.contentOffset = .zero
 	}
 
 	/// Writes the first emoji found.
-	override func entered() { if let first = sections.first?.emojis.first { write(first) } }
+	override func entered() { if let first = shelf.first { write(first) } }
 
-	private func written(_ emoji: Emojis.Emoji) -> String { tones[emoji.id] ?? emoji.id }
-
-	private func write(_ emoji: Emojis.Emoji) { onEmoji?(emoji, written(emoji)) }
+	private func write(_ emoji: Emojis.Emoji) { onEmoji?(emoji, shelf.written(emoji)) }
 
 	// ======= Groups =======
 
 	private func showTabs() {
 		for view in tabs.arrangedSubviews { view.removeFromSuperview() }
-		for (i, symbol) in EmojiPage.symbols.prefix(sections.count).enumerated() {
+		for (i, tab) in shelf.tabs.enumerated() {
 			tabs.addArrangedSubview(
-				button(symbol, sections[i].title, id: "emoji-group-\(i)", isChosen: i == current) { [weak self] in self?.show(group: i) })
+				button(tab.symbol, tab.title, id: "emoji-group-\(i)", isChosen: i == shelf.current) { [weak self] in self?.show(group: i) })
 		}
 	}
 
 	private func show(group: Int) {
-		guard group < sections.count, !sections[group].emojis.isEmpty else { return }
+		guard shelf.has(group: group) else { return }
 		grid.layoutIfNeeded()
 		let first = IndexPath(item: 0, section: group)
 		guard let place = grid.layoutAttributesForItem(at: first) else { return }
@@ -136,9 +117,7 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 	}
 
 	private func select(_ group: Int) {
-		guard group != current else { return }
-		current = group
-		showTabs()
+		if shelf.stand(on: group) { showTabs() }
 	}
 
 	func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -152,21 +131,22 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 
 	@objc private func held(_ gesture: UILongPressGestureRecognizer) {
 		guard gesture.state == .began, let place = grid.indexPathForItem(at: gesture.location(in: grid)) else { return }
-		showTones(sections[place.section].emojis[place.item])
+		showTones(shelf.sections[place.section].emojis[place.item])
 	}
 
 	/// The tones of an emoji take the bottom of the list, in reach of the thumb: two persons have twenty-five of them.
 	private func showTones(_ emoji: Emojis.Emoji) {
 		closeTones()
-		if emoji.tones.isEmpty { return }
+		let choices = shelf.choices(emoji)
+		if choices.isEmpty { return }
 		let row = UIScrollView()
 		let stack = UIStackView()
-		for written in [emoji.id] + emoji.tones {
+		for written in choices {
 			let button = UIButton(
 				type: .custom,
 				primaryAction: UIAction { [weak self] _ in
 					guard let self else { return }
-					tones[emoji.id] = written == emoji.id ? nil : written
+					shelf.choose(written, for: emoji)
 					onTone?(emoji, written)
 					write(emoji)
 					closeTones()
@@ -174,14 +154,14 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 				})
 			button.setTitle(written, for: .normal)
 			button.titleLabel?.font = .systemFont(ofSize: EmojiPage.textSize)
-			button.accessibilityLabel = texts.name(emoji, as: written)
+			button.accessibilityLabel = shelf.name(emoji, as: written)
 			button.accessibilityIdentifier = "tone"
 			button.widthAnchor.constraint(equalToConstant: EmojiPage.side).isActive = true
 			stack.addArrangedSubview(button)
 		}
 		row.backgroundColor = UIColor(look.palette.key)
 		row.layer.cornerRadius = look.corner
-		let width = CGFloat(emoji.tones.count + 1) * EmojiPage.side
+		let width = CGFloat(choices.count) * EmojiPage.side
 		stack.frame = CGRect(x: 0, y: 0, width: width, height: EmojiPage.side)
 		row.contentSize = stack.frame.size
 		row.addSubview(stack)
@@ -200,14 +180,14 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 
 	// ======= List =======
 
-	func numberOfSections(in collectionView: UICollectionView) -> Int { sections.count }
+	func numberOfSections(in collectionView: UICollectionView) -> Int { shelf.sections.count }
 
-	func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { sections[section].emojis.count }
+	func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { shelf.sections[section].emojis.count }
 
 	func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
 		let cell = collectionView.dequeueReusableCell(withReuseIdentifier: Cell.id, for: indexPath) as! Cell
-		let emoji = sections[indexPath.section].emojis[indexPath.item]
-		cell.show(written(emoji), texts.name(emoji, as: written(emoji)), hasTones: !emoji.tones.isEmpty, look.palette.dimOnBack)
+		let emoji = shelf.sections[indexPath.section].emojis[indexPath.item]
+		cell.show(shelf.written(emoji), shelf.name(emoji), hasTones: !emoji.tones.isEmpty, look.palette.dimOnBack)
 		cell.accessibilityCustomActions = emoji.tones.isEmpty
 			? nil
 			: [UIAccessibilityCustomAction(name: "Couleurs de peau") { [weak self] _ in
@@ -221,16 +201,16 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 		_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath
 	) -> UICollectionReusableView {
 		let view = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: PageTitle.id, for: indexPath)
-		(view as! PageTitle).show(sections[indexPath.section].title, look.palette)
+		(view as! PageTitle).show(shelf.sections[indexPath.section].title, look.palette)
 		return view
 	}
 
 	func collectionView(
 		_ collectionView: UICollectionView, layout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int
-	) -> CGSize { sections[section].title.isEmpty ? .zero : CGSize(width: collectionView.bounds.width, height: PageTitle.height) }
+	) -> CGSize { shelf.sections[section].title.isEmpty ? .zero : CGSize(width: collectionView.bounds.width, height: PageTitle.height) }
 
 	func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
 		collectionView.deselectItem(at: indexPath, animated: false)
-		write(sections[indexPath.section].emojis[indexPath.item])
+		write(shelf.sections[indexPath.section].emojis[indexPath.item])
 	}
 }
