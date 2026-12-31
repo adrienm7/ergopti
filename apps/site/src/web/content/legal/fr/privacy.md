@@ -47,6 +47,14 @@ Elle utilise le réseau dans ces cas :
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+## Les widgets du bureau
+
+Le widget des touches et celui des mains montrent combien de fois chaque touche et chaque doigt ont servi, jamais le texte écrit. Ces nombres viennent des statistiques déjà gardées sur l’ordinateur.
+
+Le widget de la disposition lit seulement les lettres du clavier actif et n’enregistre rien.
+
+Un seul widget montre des mots tapés : celui des mots les plus tapés. Il n’est pas affiché au départ : il faut l’ajouter. Par défaut, les widgets se masquent pendant un partage d’écran, mais macOS 15 et Linux ne le permettent pas toujours.
+
 ## L’historique du presse-papiers sur ordinateur
 
 L’application garde ce qui est copié, pour le retrouver et le coller plus tard. L’historique est activé par défaut. Il reste sur l’ordinateur et n’est envoyé à personne.

@@ -40,6 +40,9 @@
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
+const toml = require('smol-toml');
+
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const P = (...parts) => path.join(ROOT, ...parts);
@@ -235,6 +238,49 @@ for (const id of [
 		);
 	}
 }
+
+// =====================================================
+// =====================================================
+// ======= 4/ The widgets that show typed text =========
+// =====================================================
+// =====================================================
+
+// The privacy page says that a single widget of the desktop shows typed words. What a
+// widget reads tells whether it can: a source this list does not know (copies, notes, the
+// last hotstring) counts as typed text, so it cannot arrive without this check failing.
+const WITHOUT_TYPED_TEXT = [
+	'days',
+	'hours',
+	'applications',
+	'shortcuts',
+	'strokes',
+	'live',
+	'letters'
+];
+const TYPED_WIDGETS = ['words'];
+const PRIVACY_PAGES = {
+	fr: 'Un seul widget montre des mots tapés : celui des mots les plus tapés.',
+	en: 'A single widget shows words you typed: the one of the most typed words.'
+};
+
+const widgets = toml.parse(
+	read(repoPaths.abs('metrics', 'catalog', 'common', 'widgets.toml'))
+).widget;
+for (const { id, needs, private: isPrivate = false } of widgets)
+	if (isPrivate === WITHOUT_TYPED_TEXT.includes(needs))
+		errors.push(
+			`the widget "${id}" reads "${needs}" and is ${isPrivate ? '' : 'not '}marked private: ` +
+				'one that shows typed text is, and only that one'
+		);
+const typed = widgets.filter((widget) => widget.private).map(({ id }) => id);
+if (typed.join() !== TYPED_WIDGETS.join())
+	errors.push(
+		`the widgets that show typed text are ${typed.join(', ')}: the privacy page names only ` +
+			`${TYPED_WIDGETS.join(', ')}. Change what it says, then this list`
+	);
+for (const [language, sentence] of Object.entries(PRIVACY_PAGES))
+	if (!read(repoPaths.abs('site', 'content', 'legal', language, 'privacy.md')).includes(sentence))
+		errors.push(`the privacy page (${language}) no longer says: ${sentence}`);
 
 if (errors.length > 0) {
 	console.error('\x1b[31m[ERROR] metrics privacy defaults are not single-sourced:\x1b[0m');

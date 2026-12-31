@@ -47,6 +47,14 @@ It uses the network in these cases:
 
 You can encrypt the typed text that the metrics keep. To erase everything, choose Uninstall in the menu, then “Erase everything”.
 
+## The widgets of the desktop
+
+The widget of the keys and the one of the hands show how many times each key and each finger was used, never the text you wrote. These numbers come from the metrics already kept on the computer.
+
+The widget of the layout only reads the letters of the active keyboard and records nothing.
+
+A single widget shows words you typed: the one of the most typed words. It is not shown at first: you have to add it. By default, the widgets hide while the screen is shared, but macOS 15 and Linux do not always allow it.
+
 ## The clipboard history on a computer
 
 The app keeps what is copied, to find it and paste it later. The history is on by default. It stays on the computer and is sent to nobody.
