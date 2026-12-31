@@ -1179,8 +1179,11 @@ GestureRestartTouchpadDevice(OnDone := 0) {
 		PreviousCritical := Critical("On")
 		try {
 				if (_GestureRestartJob["epoch"] != Epoch
-						|| !_GestureRestartJob.Get("starting", false))
-						throw Error("Touchpad restart reservation was lost before PID publication.")
+						|| !_GestureRestartJob.Get("starting", false)) {
+						; The caller reports the failure when it is told no; an exception skips that.
+						LoggerError("gestures", "Touchpad restart lost its reservation while its worker started.")
+						return False
+				}
 				_GestureRestartJob["pid"] := RestartPid
 				_GestureRestartJob["starting"] := false
 		} finally {
