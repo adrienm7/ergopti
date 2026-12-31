@@ -7,8 +7,8 @@
  * Judges what a real screen reader said (NVDA, VoiceOver or Orca, driven by
  * Guidepup in tools/test/screen-reader/run.cjs) against what the page's
  * accessibility tree says it should hear: each heading with its level, each
- * landmark with its name, each focused control with its name, role and state,
- * and each live region's new text. Pure, so test-screen-reader-phrases.cjs
+ * landmark with its name, and each live region's new text (control-phrases.cjs
+ * judges the focused controls with the same words). Pure, so test-screen-reader-phrases.cjs
  * proves without a reader that a wrong name, role, level or state, or a
  * silent live region, is refused.
  *
@@ -231,78 +231,6 @@ function orcaLandmarkMismatch(spoken, landmark) {
 }
 
 /**
- * Why the phrases said when a control took the focus do not announce it, or
- * null when they do: its name, a word for its role, and its checked, pressed,
- * expanded or disabled state when it has one. Orca says « expanded » of a combo
- * box only from inside it (51.1, _generate_combo_box): on the box itself it says
- * that a list opens and what is chosen, as for the native ones of GTK, so that is
- * what it is held to.
- * @param {string} spoken - Every phrase said after the key, joined.
- * @param {{role: string, name: string, checked?: boolean|'mixed', pressed?: boolean,
- *   expanded?: boolean, disabled?: boolean, value?: string}} control
- * @param {string} [reader] - The reader's name.
- * @returns {string|null}
- */
-function controlMismatch(spoken, control, reader = '') {
-	const phrase = normalize(spoken);
-	// A focusable element with no widget role (a scrolling text, a heading the
-	// page moves the focus to) is read by its content, which its snapshot
-	// does not name: nothing to compare.
-	if (!ROLE_WORDS[control.role] && !normalize(control.name)) return null;
-	if (!control.name || !normalize(control.name)) return 'the control has no accessible name';
-	// A name of symbols alone (« ↺ ») is said as the symbol's own name
-	// (« anticlockwise open circle arrow »), not as what the control does.
-	if (!/[\p{L}\p{N}]/u.test(control.name)) return 'its name « ' + control.name + ' » has no word';
-	if (!holdsName(phrase, control.name)) return 'not its name « ' + control.name + ' »';
-	const words = ROLE_WORDS[control.role];
-	if (words && !words.test(phrase)) return 'no role word for ' + control.role;
-	if (control.checked === true) {
-		const saidUnchecked = /\b(not checked|unchecked)\b/.test(phrase);
-		const saidChecked = /\bchecked\b/.test(phrase.replace(/\b(not checked|unchecked)\b/g, ''));
-		if (saidUnchecked || !(saidChecked || /\b(on|selected)\b/.test(phrase)))
-			return 'not said checked';
-	}
-	if (control.checked === false && !/\b(not checked|unchecked|off|not selected)\b/.test(phrase))
-		return 'not said unchecked';
-	if (control.pressed === true && !/\b(pressed|selected|on)\b/.test(phrase))
-		return 'not said pressed';
-	const orcaCombo = reader === 'orca' && control.role === 'combobox';
-	if (orcaCombo && !/\bopens (popup|listbox|menu|tree|grid|dialog)\b/.test(phrase))
-		return 'not said to open a list';
-	if (orcaCombo && control.value && !holdsName(phrase, control.value))
-		return 'not its value « ' + control.value + ' »';
-	if (control.expanded === true && !orcaCombo && !/\bexpanded\b/.test(phrase))
-		return 'not said expanded';
-	if (control.expanded === false && !/\bcollapsed\b/.test(phrase)) return 'not said collapsed';
-	if (control.disabled === true && !/\b(unavailable|dimmed|disabled|grayed|greyed)\b/.test(phrase))
-		return 'not said unavailable';
-	return null;
-}
-
-/**
- * Why the phrases said as an arrow moved through the list a field drives do not
- * tell which choice is active, or null when they do. The focus stays in the field,
- * so nothing else tells a blind user where they are.
- *
- * A search field is refused as such. WebKit, the engine of the windows on Linux and
- * macOS, follows the active choice of a combo box and of a text box, never of a search
- * field: with Orca 51.1, WebKitGTK 2.52.6 said nothing of it, and its page crashed when
- * the field also named its list (aria-controls). Chromium and Firefox say it.
- * @param {string} spoken - Every phrase said after the key, joined.
- * @param {string} role - The field's role.
- * @param {string|null} choice - The active choice's name; null when the field points at none.
- * @returns {string|null}
- */
-function choiceMismatch(spoken, role, choice) {
-	if (role === 'searchbox') return 'a search field tells no active choice in WebKit';
-	if (choice === null) return 'the arrow points at no choice';
-	if (!normalize(choice)) return 'the active choice has no accessible name';
-	return holdsName(normalize(spoken), choice)
-		? null
-		: 'active choice not said: « ' + choice.slice(0, 80) + ' »';
-}
-
-/**
  * Matches the expected items, in order, against the phrases a reader said
  * while it moved through them; a phrase may announce something the
  * expectation leaves out (a frame's heading, a landmark the tree folds), so
@@ -490,12 +418,8 @@ function outlineOfSnapshot(snapshot) {
 }
 
 module.exports = {
-	LANDMARK_ROLES,
-	NAME_PREFIX_CHARACTERS,
 	ROLE_WORDS,
-	choiceMismatch,
 	chosenValue,
-	controlMismatch,
 	headingMismatch,
 	headingProblems,
 	landmarkMismatch,
@@ -504,5 +428,6 @@ module.exports = {
 	liveRegionProblems,
 	normalize,
 	outlineOfSnapshot,
-	parseSnapshotLine
+	parseSnapshotLine,
+	holdsName
 };

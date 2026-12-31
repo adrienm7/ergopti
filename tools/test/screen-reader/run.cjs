@@ -45,6 +45,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const controls = require('./control-phrases.cjs');
 const phrases = require('./phrases.cjs');
 const { activeChoice, focusedControl } = require('./dry-reader.cjs');
 const { readerHealth } = require('./reader-health.cjs');
@@ -197,14 +198,14 @@ async function walkTarget(reader, page, target) {
 		if (seen.has(key)) continue;
 		seen.add(key);
 		heard.controls.push(key + ' ← ' + said.join(' | '));
-		const mismatch = phrases.controlMismatch(said.join(', '), control, reader.name);
+		const mismatch = controls.controlMismatch(said.join(', '), control, reader.name);
 		if (mismatch) problems.controls.push(key + ': ' + mismatch);
 		// A field that filters a list keeps the focus while the arrows move through it.
 		if (!(await activeChoice(page)).drives) continue;
 		const moved = await reader.arrow();
 		spoken += moved.length;
 		heard.controls.push(key + ', arrow down ← ' + moved.join(' | '));
-		const unsaid = phrases.choiceMismatch(
+		const unsaid = controls.choiceMismatch(
 			moved.join(', '),
 			control.role,
 			(await activeChoice(page)).choice
