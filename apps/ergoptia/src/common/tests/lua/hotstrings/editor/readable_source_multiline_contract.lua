@@ -44,5 +44,12 @@ return function(helpers)
 			local document = Readable.parse(HEAD .. VALUES[1][1] .. DAMAGED[1])
 			helpers.assert_eq(document.sections.a.entries[1].output, "one\ntwo\nthree")
 		end)
+
+		helpers.it("(damaged-line-multiline) looks for the end of a value over 200 lines, no further", function()
+			for lines, kept in pairs({ [200] = { "long", "last" }, [201] = { "last" } }) do
+				local value = '"long" = { output = "y", alternatives = [\n' .. ('"b",\n'):rep(lines - 2) .. "] }\n"
+				helpers.assert_eq(triggers(Readable.parse(HEAD .. value .. DAMAGED[1] .. LAST)), kept, lines .. " lines")
+			end
+		end)
 	end)
 end
