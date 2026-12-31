@@ -311,10 +311,13 @@ public enum Tuning {
 	}
 
 	public enum Themes {
-		public static let width: Int = 96
-		public static let height: Int = 56
+		public static let recent: Int = 12
+		public static let card: Int = 150
+		public static let across: Int = 2
+		public static let kept: Int = 40
+		public static let touch: Int = 44
+		public static let usualRatio: Double = 1.35
 		public static let gap: Int = 8
-		public static let accent: Int = 14
 		public static let ring: Int = 3
 		public static let line: Int = 1
 	}
@@ -341,6 +344,12 @@ public enum Tuning {
 	}
 
 	public enum Scene {
+		public static let width: Int = 1000
+		public static let named: Int = 16
+		public static let stop: Int = 3
+		public static let linear: Int = 4
+		public static let radial: Int = 3
+		public static let placed: Int = 4
 		public static let wideFrom: Int = 2
 		public static let cells: Int = 60
 		public static let leastOpaque: Int = 30

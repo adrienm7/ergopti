@@ -105,7 +105,7 @@ public class SceneTest extends BigBench {
 				(spot.getInt(1) + y) * w + spot.getInt(0) + x
 			] = Color.parseColor(spot.getString(4));
 		}
-		return new Behind(pixels, w, h);
+		return new Behind(pixels, w, h, w);
 	}
 
 	/** A line of each kind paints where it says: a tall and a wide keyboard each take their own picture. */

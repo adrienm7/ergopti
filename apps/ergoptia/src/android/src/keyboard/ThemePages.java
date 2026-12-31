@@ -9,6 +9,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,21 +21,24 @@ import java.util.Map;
 /** What the page of the themes shows besides its switches: the ready-made themes, that of the night, and how to share one. */
 final class ThemePages {
 
-	/** The fewest tiles side by side, and the least width of one, in dp. */
-	private static final int ACROSS = 3,
-		TILE = 150;
 	private final Ui ui;
 	private final SharedPreferences prefs;
 	/** Makes the whole page again, in the colors just chosen. */
 	private final Act worn;
 	private final int across;
+	/** The themes the user likes and those worn last, the latest first: their names, with commas. */
+	static final String LIKED = "themesLiked",
+		LAST = "themesLast";
 	/** The group in sight; none, the first themes of each. */
 	String kind = "";
-	private LinearLayout chips, tiles;
+	private LinearLayout chips;
+	private ThemeCards tiles;
+	private final KeyboardView.Host host;
 
-	/** @param width That of the page, in dp. */
-	ThemePages(Ui ui, int width, Act worn) {
-		across = Math.max(ACROSS, width / TILE);
+	/** @param width That of the page, in dp. @param host What the small keyboards belong to; they are never pressed. */
+	ThemePages(Ui ui, int width, KeyboardView.Host host, Act worn) {
+		this.host = host;
+		across = Math.max(Shared.Tuning.THEMES_ACROSS, width / Shared.Tuning.THEMES_CARD);
 		this.ui = ui;
 		this.worn = worn;
 		prefs = ui.prefs;
@@ -56,8 +60,7 @@ final class ThemePages {
 		final EditText field = ui.field(Shared.Texts.THEMES_SEARCH, false);
 		field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		ui.put(kinds());
-		tiles = new LinearLayout(ui.a);
-		tiles.setOrientation(LinearLayout.VERTICAL);
+		tiles = new ThemeCards(ui, host);
 		ui.put(tiles);
 		ui.into(card);
 		fill("");
@@ -71,6 +74,11 @@ final class ThemePages {
 		);
 	}
 
+	/** The pictures came: those in sight show theirs. */
+	void drawn() {
+		if (tiles != null) tiles.again();
+	}
+
 	/** One chip for each group, on a line that slides, the one in use in sight. */
 	private View kinds() {
 		HorizontalScrollView slides = new HorizontalScrollView(ui.a);
@@ -79,6 +87,8 @@ final class ThemePages {
 		chips = new LinearLayout(ui.a);
 		slides.addView(chips);
 		chip("", Shared.Texts.THEMES_ALL);
+		chip(LIKED, Shared.Texts.THEMES_LIKED);
+		chip(LAST, Shared.Texts.THEMES_LAST);
 		for (int g = 0; g < Shared.Themes.GROUPS_ID.length; g++) chip(
 			Shared.Themes.GROUPS_ID[g],
 			Shared.Themes.GROUPS_NAME[g]
@@ -133,8 +143,13 @@ final class ThemePages {
 			ui.press(t, on ? ui.hot : ui.soft, ui.px(Ui.TARGET / 2f));
 			t.setTextColor(on ? ui.onHot : ui.ink);
 			t.setSelected(on);
+			boolean list = LIKED.equals(t.getTag()) || LAST.equals(t.getTag());
+			t.setVisibility(on || !list || !kept(prefs, (String) t.getTag()).isEmpty() ? View.VISIBLE : View.GONE);
 		}
-		tiles.removeAllViews();
+		tiles.clear();
+		if (every) group(LIKED, Shared.Texts.THEMES_LIKED, kept(prefs, LIKED), true);
+		else if (sought.isEmpty() && kind.equals(LIKED)) group(LIKED, Shared.Texts.THEMES_LIKED, kept(prefs, LIKED), false);
+		else if (sought.isEmpty() && kind.equals(LAST)) group(LAST, Shared.Texts.THEMES_LAST, kept(prefs, LAST), false);
 		for (int g = 0; g < Shared.Themes.GROUPS_ID.length; g++) {
 			String id = Shared.Themes.GROUPS_ID[g];
 			if (!every && sought.isEmpty() && !kind.equals(id)) continue;
@@ -142,11 +157,42 @@ final class ThemePages {
 			for (int i = 0; i < Palette.READY.length; i++) if (
 				Shared.Themes.READY_GROUP[i].equals(id) && Finder.plain(Palette.READY_NAMES[i]).contains(sought)
 			) found.add(i);
-			if (found.isEmpty()) continue;
-			title(id, Shared.Themes.GROUPS_NAME[g], every && found.size() > across ? found.size() : 0);
-			lay(every && found.size() > across ? found.subList(0, across) : found);
+			group(id, Shared.Themes.GROUPS_NAME[g], found, every);
 		}
 		if (tiles.getChildCount() == 0) tiles.addView(ui.text(Shared.Texts.THEMES_NOT_FOUND, 15, ui.dim, false));
+	}
+
+	/** @param first Whether only the first ones show. */
+	private void group(String id, String name, List<Integer> found, boolean first) {
+		if (found.isEmpty()) return;
+		boolean cut = first && found.size() > across;
+		title(id, name, cut ? found.size() : 0);
+		lay(cut ? found.subList(0, across) : found);
+	}
+
+	/** The themes of one of the user's lists, those this version has. */
+	static List<Integer> kept(SharedPreferences prefs, String list) {
+		List<Integer> all = new ArrayList<Integer>();
+		for (String id : prefs.getString(list, "").split(",")) {
+			int i = Arrays.asList(Palette.READY).indexOf(id);
+			if (i >= 0) all.add(i);
+		}
+		return all;
+	}
+
+	/**
+	 * Puts a theme first in a list, or takes it out of it; what another version knew is skipped. The same cases judge it on
+	 * iOS (theme_list_vectors.json).
+	 */
+	static String with(String list, String id, boolean in, int most, List<String> known) {
+		List<String> all = new ArrayList<String>();
+		if (in) all.add(id);
+		for (String one : list.split(",")) if (all.size() < most && !one.equals(id) && known.contains(one)) all.add(one);
+		return android.text.TextUtils.join(",", all);
+	}
+
+	private String with(String list, String id, boolean in, int most) {
+		return with(prefs.getString(list, ""), id, in, most, Arrays.asList(Palette.READY));
 	}
 
 	/** @param more How many the group holds when only its first ones follow, else 0. */
@@ -192,17 +238,61 @@ final class ThemePages {
 	private View tile(int i) {
 		final String id = Palette.READY[i];
 		boolean now = id.equals(Palette.theme(prefs));
-		View tile = new ThemeTile(ui.a, Palette.READY_NAMES[i], Palette.of(ui.a, id), now, now ? ui.hot : ui.dim);
+		TextView tile = tiles.card(id, Palette.READY_NAMES[i], now);
+		tile.setTextColor(ui.ink);
 		Ui.tap(
 			tile,
 			new Act() {
 				void run() {
-					prefs.edit().putString("theme", id).remove("cHot").apply();
+					prefs
+						.edit()
+						.putString("theme", id)
+						.remove("cHot")
+						.putString(LAST, with(LAST, id, true, Shared.Tuning.THEMES_RECENT))
+						.apply();
 					worn.run();
 				}
 			}
 		);
-		return tile;
+		FrameLayout both = new FrameLayout(ui.a);
+		both.addView(tile, new FrameLayout.LayoutParams(-1, -1));
+		both.addView(heart(id, Palette.READY_NAMES[i]), new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END));
+		return both;
+	}
+
+	/** The heart beside a name: full, the theme is among those the user likes. */
+	private View heart(final String id, final String name) {
+		final FrameLayout h = new FrameLayout(ui.a);
+		h.setMinimumWidth(ui.px(Ui.TARGET));
+		h.setMinimumHeight(ui.px(Ui.TARGET));
+		ui.press(h, 0, ui.px(Ui.TARGET / 2f));
+		likes(h, id, name);
+		Ui.tap(
+			h,
+			new Act() {
+				void run() {
+					prefs
+						.edit()
+						.putString(LIKED, with(LIKED, id, !h.isSelected(), Integer.MAX_VALUE))
+						.apply();
+					likes(h, id, name);
+					chips
+						.findViewWithTag(LIKED)
+						.setVisibility(kind.equals(LIKED) || !kept(prefs, LIKED).isEmpty() ? View.VISIBLE : View.GONE);
+				}
+			}
+		);
+		return h;
+	}
+
+	private void likes(FrameLayout h, String id, String name) {
+		boolean on = kept(prefs, LIKED).contains(Arrays.asList(Palette.READY).indexOf(id));
+		h.setSelected(on);
+		h.setContentDescription((on ? Shared.Texts.THEMES_UNLIKE : Shared.Texts.THEMES_LIKE).replace("{theme}", name));
+		h.removeAllViews();
+		Ui.Picture heart = new Ui.Picture(ui.a, Icons.HEART, on ? ui.hot : ui.dim, ui.px(20));
+		heart.full = on;
+		h.addView(heart, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
 	}
 
 	/** The theme worn while Android is dark. */

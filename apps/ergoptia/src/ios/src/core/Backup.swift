@@ -58,6 +58,8 @@ public struct Backup: Sendable {
 	private static let colors = Set(["cHot", "cBack", "cTop", "cKey", "cFn", "cText", "cEnter"])
 	/// What Android calls a wide keyboard that is not cut, the layout, those used last, and the user's own hotstrings.
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
+	/// The themes the user likes, and those worn last.
+	private static let (liked, worn) = ("themesLiked", "themesLast")
 	/// What begins the name of the keys changed in a layout, and that of the signs of their long press.
 	private static let (ownKeys, held) = ("own_", "long_")
 
@@ -98,6 +100,8 @@ public struct Backup: Sendable {
 		for (id, keys) in saved.held ?? [:] where !keys.isEmpty { file.texts[held + id] = try json(keys) }
 		file.texts[layout] = settings.layout
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
+		if let liked = saved.likedThemes { file.texts[Backup.liked] = liked.joined(separator: ",") }
+		if let worn = saved.lastThemes { file.texts[Backup.worn] = worn.joined(separator: ",") }
 		if let own = saved.hotstrings {
 			file.texts[hotstrings] = lines(own)
 		}
@@ -135,6 +139,8 @@ public struct Backup: Sendable {
 		for (name, value) in values where name != Backup.layout && !Backup.local.contains(name) {
 			switch (name, value) {
 			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
+			case (Backup.liked, .text(let liked)): settings.likedThemes = liked.split(separator: ",").map(String.init)
+			case (Backup.worn, .text(let worn)): settings.lastThemes = worn.split(separator: ",").map(String.init)
 			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)
 			case (Backup.whole, .flag(let isWhole)): settings[Backup.split] = .flag(!isWhole)
 			case (_, .text(let json)) where name.hasPrefix(Backup.ownKeys):

@@ -1,0 +1,45 @@
+{
+	"_comment": "The lists of themes of a person: those they like and those worn last, the latest first, by their names with commas. Each case puts a theme first in a list or takes it out: « known » are the themes this version has, « most » is how many a list keeps. What another version knew is skipped. Android (ThemesTest) and iOS (ThemeShelfTests) replay them.",
+	"known": ["paper", "ocean", "planets", "eclipse"],
+	"cases": [
+		{ "list": "", "theme": "ocean", "in": true, "most": 12, "gives": "ocean" },
+		{ "list": "paper", "theme": "ocean", "in": true, "most": 12, "gives": "ocean,paper" },
+		{
+			"list": "paper,ocean,planets",
+			"theme": "planets",
+			"in": true,
+			"most": 12,
+			"gives": "planets,paper,ocean"
+		},
+		{
+			"list": "paper,ocean,planets",
+			"theme": "eclipse",
+			"in": true,
+			"most": 3,
+			"gives": "eclipse,paper,ocean"
+		},
+		{
+			"list": "paper,ocean,planets",
+			"theme": "planets",
+			"in": true,
+			"most": 3,
+			"gives": "planets,paper,ocean"
+		},
+		{
+			"list": "of_tomorrow,paper,,ocean",
+			"theme": "planets",
+			"in": true,
+			"most": 3,
+			"gives": "planets,paper,ocean"
+		},
+		{
+			"list": "paper,ocean,planets",
+			"theme": "ocean",
+			"in": false,
+			"most": 12,
+			"gives": "paper,planets"
+		},
+		{ "list": "ocean", "theme": "ocean", "in": false, "most": 12, "gives": "" },
+		{ "list": "paper", "theme": "ocean", "in": false, "most": 12, "gives": "paper" }
+	]
+}

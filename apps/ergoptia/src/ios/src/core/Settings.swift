@@ -218,6 +218,9 @@ public struct Settings: Equatable, Sendable {
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
 		var recent: [String]?
+		/// The themes the user likes, and those worn last, the latest first.
+		var likedThemes: [String]?
+		var lastThemes: [String]?
 		/// The keys the user changed, by layout.
 		var ownKeys: [String: Layout.Changes]?
 		/// The signs the user gave to a long press, by layout, then by key.
@@ -409,6 +412,32 @@ public struct Settings: Equatable, Sendable {
 		set { saved.recent = newValue }
 	}
 
+	/// The themes the user likes, the latest first.
+	public internal(set) var likedThemes: [String] {
+		get { saved.likedThemes ?? [] }
+		set { saved.likedThemes = newValue.isEmpty ? nil : newValue }
+	}
+
+	/// Those worn last, the latest first.
+	public internal(set) var lastThemes: [String] {
+		get { saved.lastThemes ?? [] }
+		set { saved.lastThemes = newValue.isEmpty ? nil : newValue }
+	}
+
+	/// Keeps a theme among those the user likes, or lets go of it.
+	public mutating func like(_ theme: Palette.Ready, _ likes: Bool) {
+		likedThemes = Settings.with(likedThemes, theme.id, isIn: likes, known: { ready[$0] != nil })
+	}
+
+	/// Leaves both lists, which change nothing of how a keyboard looks.
+	public mutating func forgetThemes() { (saved.likedThemes, saved.lastThemes) = (nil, nil) }
+
+	/// Puts a theme first in a list, or takes it out of it; what another version knew is skipped. The same cases judge it
+	/// on Android (theme_list_vectors.json).
+	static func with(_ list: [String], _ theme: String, isIn: Bool, most: Int = .max, known: (String) -> Bool) -> [String] {
+		Array(((isIn ? [theme] : []) + list.filter { $0 != theme && known($0) }).prefix(most))
+	}
+
 	public var hotstrings: [Own] {
 		get { saved.hotstrings ?? [] }
 		set { saved.hotstrings = newValue }
@@ -459,6 +488,7 @@ public struct Settings: Equatable, Sendable {
 	public mutating func wear(_ theme: Palette.Ready) {
 		self["theme"] = .text(theme.id)
 		restore("cHot")
+		lastThemes = Settings.with(lastThemes, theme.id, isIn: true, most: Tuning.Themes.recent, known: { ready[$0] != nil })
 	}
 
 	/// Takes the three colors of a set, and leaves the others to them.

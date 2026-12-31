@@ -36,6 +36,7 @@ final class Changes {
 		{ "middle", "Touche du milieu" },
 		{ "shape", "Géométrie" },
 		{ "digits", "Rangée des chiffres" },
+		{ ThemePages.LIKED, "Thèmes favoris" },
 		{ "theme", "Thème" },
 		{ "style", "Couleurs des touches" },
 		{ "cHot", "Couleur d’accent" },
@@ -57,8 +58,8 @@ final class Changes {
 				b = after.get(k);
 			// One of the two has it.
 			if (a != null && a.equals(b)) continue;
-			// The list of the layouts used lately follows the layout.
-			if (k.equals("last")) continue;
+			// The lists of what was used lately follow the layout and the theme.
+			if (k.equals("last") || k.equals(ThemePages.LAST)) continue;
 			JSONObject row = SharedPages.row(k);
 			if (row != null) {
 				String line = line(row, k, a, b);

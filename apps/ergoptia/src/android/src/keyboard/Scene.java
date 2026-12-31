@@ -20,15 +20,15 @@ import java.util.Map;
 final class Scene {
 
 	/** The width every picture is written in, and the height of the tall one, then of the wide one. */
-	private static final float WIDTH = 1000;
+	private static final float WIDTH = Shared.Tuning.SCENE_WIDTH;
 	private static final float[] HEIGHTS = { 700, 360 };
 	/** A keyboard this many times wider than high takes the wide picture. */
 	private static final float WIDE_FROM = (float) Shared.Tuning.SCENE_WIDE_FROM;
 	/** The places of a gradient come after its geometry, three words each: where, which color, how opaque. */
-	private static final int STOP = 3,
-		LINEAR = 4,
-		RADIAL = 3,
-		PLACED = 4;
+	private static final int STOP = Shared.Tuning.SCENE_STOP,
+		LINEAR = Shared.Tuning.SCENE_LINEAR,
+		RADIAL = Shared.Tuning.SCENE_RADIAL,
+		PLACED = Shared.Tuning.SCENE_PLACED;
 
 	private final String[] lines;
 	/** Where the lines of each symbol begin and end. */

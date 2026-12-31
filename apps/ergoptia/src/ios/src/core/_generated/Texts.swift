@@ -79,6 +79,10 @@ public enum Texts {
 	public enum Themes {
 		public static let all: String = "Tous"
 		public static let kinds: String = "Catégories de thèmes"
+		public static let liked: String = "Favoris"
+		public static let last: String = "Derniers portés"
+		public static let like: String = "Ajouter « {theme} » aux favoris"
+		public static let unlike: String = "Retirer « {theme} » des favoris"
 		public static let search: String = "Chercher un thème"
 		public static let seeAll: String = "Tout voir ({count})"
 		public static let notFound: String = "Aucun thème de ce nom"

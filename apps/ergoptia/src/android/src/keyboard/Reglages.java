@@ -202,7 +202,7 @@ public final class Reglages
 		ui.put(name);
 		search = new SearchBox(ui, searched());
 		body = column(rest);
-		looks = new ThemePages(ui, Math.min(COLUMN_DP, (int) (rest / ui.dp)), dressed);
+		looks = new ThemePages(ui, Math.min(COLUMN_DP, (int) (rest / ui.dp)), this, dressed);
 		if (b != null) looks.kind = b.getString("looks", "");
 		scroll = new ScrollView(this);
 		scroll.addView(body);
@@ -2464,6 +2464,7 @@ public final class Reglages
 		Drawings.changed = new Runnable() {
 			public void run() {
 				ground.refresh(picture.colors);
+				looks.drawn();
 			}
 		};
 		Drawings.FILES.sync(this);

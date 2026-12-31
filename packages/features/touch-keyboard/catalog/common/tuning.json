@@ -261,10 +261,13 @@
 		"pointedForce": 0.15
 	},
 	"themes": {
-		"width": 96,
-		"height": 56,
+		"recent": 12,
+		"card": 150,
+		"across": 2,
+		"kept": 40,
+		"touch": 44,
+		"usualRatio": 1.35,
 		"gap": 8,
-		"accent": 14,
 		"ring": 3,
 		"line": 1
 	},
@@ -287,7 +290,18 @@
 		"longest": 60,
 		"shortest": 24
 	},
-	"scene": { "wideFrom": 2, "cells": 60, "leastOpaque": 30, "longest": 1600 },
+	"scene": {
+		"width": 1000,
+		"named": 16,
+		"stop": 3,
+		"linear": 4,
+		"radial": 3,
+		"placed": 4,
+		"wideFrom": 2,
+		"cells": 60,
+		"leastOpaque": 30,
+		"longest": 1600
+	},
 	"palette": {
 		"steps": 25,
 		"gray": 0.1,

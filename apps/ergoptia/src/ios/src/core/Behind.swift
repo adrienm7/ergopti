@@ -7,8 +7,8 @@ import Foundation
 public final class Behind: Sendable {
 	/// A key shows its shape even where the picture is calm: it is never less opaque than this, in percent.
 	static let least = Tuning.Scene.leastOpaque
-	private static let bytes = 4
-	private static let channels = 3
+	private static let bytes = 4 // system-api: a point of a CGContext in RGBX
+	private static let channels = 3 // system-api: the red, green and blue of that point
 
 	/// The darkest and the brightest value of each channel, square by square.
 	private let low, high: [UInt8]

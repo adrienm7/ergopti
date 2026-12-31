@@ -20,7 +20,7 @@ final class Drawings {
 	private static final String NAMED = "pictures-",
 		ENDING = ".zip";
 	/** Enough of the digest to tell the files of two versions apart. */
-	private static final int DIGITS = 16;
+	private static final int DIGITS = Shared.Tuning.SCENE_NAMED;
 
 	/** The list of the app: where the file is, then its line. A test gives its own. */
 	static String list;

@@ -16,10 +16,14 @@ final class Behind {
 	private final int across, down;
 	private final float cell;
 
-	/** @param pixels The picture, line by line. */
-	Behind(int[] pixels, int w, int h) {
+	/**
+	 * @param pixels The picture, line by line.
+	 * @param wide How wide the keyboard over it is, which may be larger: a card of a theme draws its picture small.
+	 */
+	Behind(int[] pixels, int w, int h, int wide) {
 		across = Math.min(CELLS, w);
-		cell = w / (float) across;
+		float cell = w / (float) across;
+		this.cell = wide / (float) across;
 		down = (int) Math.ceil(h / cell);
 		low = new int[across * down];
 		high = new int[across * down];
@@ -39,11 +43,15 @@ final class Behind {
 	}
 
 	static Behind of(Bitmap b) {
+		return of(b, b.getWidth());
+	}
+
+	static Behind of(Bitmap b, int wide) {
 		int w = b.getWidth(),
 			h = b.getHeight();
 		int[] pixels = new int[w * h];
 		b.getPixels(pixels, 0, w, 0, 0, w, h);
-		return new Behind(pixels, w, h);
+		return new Behind(pixels, w, h, wide);
 	}
 
 	/**

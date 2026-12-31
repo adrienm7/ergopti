@@ -56,7 +56,7 @@ public struct ThemeScene: Sendable {
 	}
 
 	/// Every picture is this wide in its own units.
-	public static let width = 1000.0
+	public static let width = Double(Tuning.Scene.width)
 	/// That of the picture for a tall keyboard, then of the one for a wide keyboard.
 	private static let heights = [700.0, 360.0]
 	private static let separator = "\n\n"

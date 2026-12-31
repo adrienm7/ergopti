@@ -1297,17 +1297,30 @@ final class KeyboardView extends View {
 		cornerAlt = s.getBoolean(CORNER_ALT, false);
 		cornerBoth = s.getBoolean(CORNER_BOTH, false);
 		// Only a picture behind the keys is worth showing through them.
-		solid = s.getString("back", "").isEmpty() ? 255 : (s.getInt("solid", Shared.Defaults.SOLID) * 255) / 100;
+		solid = plain ? 255 : (s.getInt("solid", Shared.Defaults.SOLID) * 255) / 100;
 	}
 
 	/** The colors of the theme; they need no size, so what stands behind the keys can ask for them first. */
 	private void colors(SharedPreferences s) {
-		colors = appColor == 0 ? Palette.of(getContext()) : Palette.of(getContext(), Palette.theme(s), appColor);
-		plain = s.getString("back", "").isEmpty();
+		colors =
+			appColor == 0 && wears == null
+				? Palette.of(getContext())
+				: Palette.of(getContext(), wears == null ? Palette.theme(s) : wears, appColor);
+		plain = wears != null || s.getString("back", "").isEmpty();
 		boolean read = plain ? !colors.scene.isEmpty() : s.getString("back", "").equals("image");
 		around = plain || read ? colors.contrastOnBack() : Palette.WHITE;
 		// A gray that just reads on a key would ask for a key that hides the whole picture.
 		if (read) colors.dim = colors.ink;
+	}
+
+	/** The theme this keyboard shows whatever the settings say, over its own background; null to follow them. */
+	private String wears;
+
+	/** Puts a theme on this keyboard alone, to show what it looks like. */
+	void wear(String theme) {
+		wears = theme;
+		solid = 255;
+		colors(prefs());
 	}
 
 	/** The color of the application the keyboard writes in, or 0 to keep that of the theme. */

@@ -80,6 +80,10 @@
 	"themes": {
 		"all": "Tous",
 		"kinds": "Catégories de thèmes",
+		"liked": "Favoris",
+		"last": "Derniers portés",
+		"like": "Ajouter « {theme} » aux favoris",
+		"unlike": "Retirer « {theme} » des favoris",
 		"search": "Chercher un thème",
 		"seeAll": "Tout voir ({count})",
 		"notFound": "Aucun thème de ce nom",

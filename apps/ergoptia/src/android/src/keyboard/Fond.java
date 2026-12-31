@@ -36,7 +36,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		stamp = "";
 	private boolean live;
 	/** Draws the pictures and reads how dark they are, which a key pressed meanwhile never waits for. */
-	private static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+	static final ExecutorService WORK = Executors.newSingleThreadExecutor();
 	/** The last picture drawn, for the next keyboard that opens at the same size. */
 	private static Drawn last;
 	/** The keyboard over it, which learns what stands behind its keys. */

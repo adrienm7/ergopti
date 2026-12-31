@@ -169,26 +169,6 @@ public class LateEdgesTest extends Options {
 		}
 	}
 
-	/** Each theme's tile has the edge its colors ask for, or none. */
-	@Test
-	public void theEdgeOfATile() {
-		int edges = 0;
-		for (int edge : new int[] { 0, 2 }) {
-			Palette q = Palette.of(c);
-			ReflectionHelpers.setField(q, "edge", edge);
-			ThemeTile t = new ThemeTile(c, "Thème", q, false, 14);
-			t.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY), 0);
-			t.layout(0, 0, 400, t.getMeasuredHeight());
-			Bitmap b = Bitmap.createBitmap(400, t.getHeight(), Bitmap.Config.ARGB_8888);
-			t.draw(new Canvas(b));
-			int[] all = new int[400 * t.getHeight()];
-			b.getPixels(all, 0, 400, 0, 0, 400, t.getHeight());
-			edges = edges * 31 + Arrays.hashCode(all);
-			if (edge == 0) edges = -Arrays.hashCode(all) * 31;
-		}
-		assertNotEquals("the edge is seen", 0, edges);
-	}
-
 	/** A contact's name, an address in its place, and no more names than the keyboard keeps. */
 	@Test
 	public void theNamesOfTheContacts() {

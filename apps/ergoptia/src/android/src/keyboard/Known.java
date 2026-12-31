@@ -224,6 +224,8 @@ final class Known {
 		put(COLOR, Palette.TOP, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Tools.ORDER, Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
+		// A theme this version does not have is skipped.
+		put(TEXT, ThemePages.LIKED, ThemePages.LAST);
 		// A style this version does not know is drawn by the phone.
 		put(TEXT, EmojiStyle.STYLE);
 		put(COUNTED, EmojiUses.COUNTS);

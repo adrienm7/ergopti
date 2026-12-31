@@ -324,6 +324,128 @@ public class ThemesTest extends Bench {
 		v.performClick();
 	}
 
+	/** Draws the cards in view, as the frames of the page would. */
+	private static void cards(View root) throws Exception {
+		ThemeCards all = (ThemeCards) all(root, ThemeCards.class).get(0);
+		for (int i = 0; i < 2; i++) {
+			while (all.next());
+			Fond.WORK.submit(() -> {}).get();
+			ShadowLooper.idleMainLooper();
+		}
+		while (all.next());
+	}
+
+	/** A card shows the user's own keyboard in its theme, once in view; the pictures come when they are there. */
+	@Test
+	@Config(qualifiers = "w390dp-h3400dp-notnight-hdpi")
+	public void theCards() throws Exception {
+		open();
+		p.edit().putString("theme", "planets").commit();
+		Reglages r = page();
+		r.show(Reglages.THEME);
+		View root = r.findViewById(android.R.id.content);
+		root.findViewWithTag("sky").performClick();
+		root.measure(
+			View.MeasureSpec.makeMeasureSpec(WIDE, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(5000, View.MeasureSpec.EXACTLY)
+		);
+		root.layout(0, 0, WIDE, 5000);
+		List<View> tiles = all(root, ThemeTile.class);
+		cards(root);
+		for (View t : tiles) {
+			Assert.assertNotNull(((ThemeTile) t).theme, ((ThemeTile) t).keys);
+			Assert.assertNull("no picture is on the phone", ((ThemeTile) t).scene);
+		}
+		pictures(k);
+		Drawings.changed.run();
+		cards(root);
+		for (View t : tiles)
+			Assert.assertEquals(
+				((ThemeTile) t).theme,
+				!((ThemeTile) t).colors.scene.isEmpty(),
+				((ThemeTile) t).scene != null
+			);
+		shot(root, "page_cards");
+	}
+
+	private static View said(View in, String text) {
+		for (View t : all(in, View.class)) if (text.contentEquals(String.valueOf(t.getContentDescription()))) return t;
+		throw new AssertionError("nothing says « " + text + " »");
+	}
+
+	/** The lists of a person's themes, as iOS keeps them. */
+	@Test
+	public void theListsOfBothPhones() throws Exception {
+		org.json.JSONObject all = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "theme_list_vectors.json")
+				),
+				"UTF-8"
+			)
+		);
+		List<String> known = new ArrayList<String>();
+		for (int i = 0; i < all.getJSONArray("known").length(); i++) known.add(all.getJSONArray("known").getString(i));
+		org.json.JSONArray cases = all.getJSONArray("cases");
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject one = cases.getJSONObject(i);
+			Assert.assertEquals(
+				one.toString(),
+				one.getString("gives"),
+				ThemePages.with(one.getString("list"), one.getString("theme"), one.getBoolean("in"), one.getInt("most"), known)
+			);
+		}
+		// It follows the theme, whose own line says enough.
+		Map<String, Object> none = new java.util.HashMap<String, Object>(),
+			worn = new java.util.HashMap<String, Object>();
+		worn.put(ThemePages.LAST, "paper");
+		Assert.assertTrue(Changes.between(none, worn).isEmpty());
+	}
+
+	/** The heart of a card keeps its theme, and the last ones worn come first; what another version knew is skipped. */
+	@Test
+	public void theThemesOneLikes() throws Exception {
+		open();
+		p.edit().putString(ThemePages.LAST, "of_tomorrow,paper").commit();
+		Reglages r = page();
+		r.show(Reglages.THEME);
+		View root = r.findViewById(android.R.id.content);
+		View liked = root.findViewWithTag(ThemePages.LIKED);
+		Assert.assertEquals("no chip without a favorite", View.GONE, liked.getVisibility());
+		Assert.assertEquals(View.VISIBLE, root.findViewWithTag(ThemePages.LAST).getVisibility());
+		root.findViewWithTag("sky").performClick();
+		String planets = Palette.named("planets"),
+			eclipse = Palette.named("eclipse");
+		said(root, "Ajouter « " + planets + " » aux favoris").performClick();
+		said(root, "Ajouter « " + eclipse + " » aux favoris").performClick();
+		Assert.assertEquals("eclipse,planets", p.getString(ThemePages.LIKED, ""));
+		Assert.assertEquals(View.VISIBLE, liked.getVisibility());
+		liked.performClick();
+		Assert.assertEquals(2, all(root, ThemeTile.class).size());
+		said(root, "Retirer « " + eclipse + " » des favoris").performClick();
+		said(root, "Retirer « " + planets + " » des favoris").performClick();
+		Assert.assertEquals("the page in use keeps its chip", View.VISIBLE, liked.getVisibility());
+		said(root, "Ajouter « " + eclipse + " » aux favoris").performClick();
+		root.findViewWithTag("").performClick();
+		Assert.assertEquals(2 * Shared.Themes.GROUPS_ID.length + 1, all(root, ThemeTile.class).size());
+		said(root, "Retirer « " + eclipse + " » des favoris").performClick();
+		Assert.assertEquals(View.GONE, liked.getVisibility());
+		root.findViewWithTag("sky").performClick();
+		said(root, "Thème " + planets).performClick();
+		Assert.assertEquals("planets", Palette.theme(p));
+		Assert.assertEquals("planets,paper", p.getString(ThemePages.LAST, ""));
+		root.findViewWithTag(ThemePages.LAST).performClick();
+		Assert.assertEquals(2, all(root, ThemeTile.class).size());
+		for (String key : new String[] { ThemePages.LIKED, ThemePages.LAST })
+			Assert.assertTrue(key, Known.takes(key, p.getString(key, "")));
+		// The list does not grow for ever.
+		StringBuilder many = new StringBuilder();
+		for (String id : Palette.READY) many.append(id).append(',');
+		p.edit().putString(ThemePages.LAST, many.toString()).commit();
+		said(root, "Thème " + planets).performClick();
+		Assert.assertEquals(Shared.Tuning.THEMES_RECENT, ThemePages.kept(p, ThemePages.LAST).size());
+	}
+
 	/** The page of the themes: a tile wears its theme, a copied text too, and the sliders change the keyboard they show. */
 	@Test
 	public void thePageOfTheThemes() throws Exception {
@@ -331,7 +453,7 @@ public class ThemesTest extends Bench {
 		Reglages r = page();
 		r.show(Reglages.THEME);
 		View root = r.findViewById(android.R.id.content);
-		Assert.assertEquals("three of each group", 3 * Shared.Themes.GROUPS_ID.length, all(root, ThemeTile.class).size());
+		Assert.assertEquals("two of each group", 2 * Shared.Themes.GROUPS_ID.length, all(root, ThemeTile.class).size());
 		for (int g = 0; g < Shared.Themes.GROUPS_ID.length; g++) {
 			root.findViewWithTag(Shared.Themes.GROUPS_ID[g]).performClick();
 			int own = 0;
@@ -347,6 +469,7 @@ public class ThemesTest extends Bench {
 			View.MeasureSpec.makeMeasureSpec(7000, View.MeasureSpec.EXACTLY)
 		);
 		root.layout(0, 0, WIDE, 7000);
+		cards(root);
 		shot(root, "page_themes");
 		// The tiles stand by group, which is not the order of the list.
 		for (View tile : tiles)

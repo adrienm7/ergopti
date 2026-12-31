@@ -183,6 +183,7 @@ public class SettingEdgesTest extends Options {
 		ThemePages pages = new ThemePages(
 			page(l),
 			390,
+			null,
 			new Act() {
 				void run() {
 					worn[0]++;

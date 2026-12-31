@@ -30,6 +30,8 @@ final class Ui {
 
 		private final String icon;
 		private final int color, size;
+		/** Whether it is filled, for what is on. */
+		boolean full;
 
 		Picture(Context c, String icon, int color, int size) {
 			super(c);
@@ -45,7 +47,7 @@ final class Ui {
 
 		@Override
 		protected void onDraw(Canvas c) {
-			Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, size, color, false);
+			Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, size, color, full);
 		}
 	}
 
