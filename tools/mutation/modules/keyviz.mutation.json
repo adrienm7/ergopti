@@ -238,41 +238,6 @@
 		},
 		{
 			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "return point === undefined ? '' : String.fromCodePoint(point);",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "Only empty text reaches this branch; its one caller compares the result with the text and returns '' both for '' and for a different string."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "if (mac === undefined || index === undefined) return '';",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "The only caller has already refused a code without a mac keycode and passes ctrl, alt or win, whose levels compileLevels always sets, so the branch is unreachable."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "return point === undefined ? '' : String.fromCodePoint(point);",
-			"original": "point === undefined",
-			"replacement": "false",
-			"reason": "firstCodePoint only receives resolve()'s text of kind 'text', which printable() guarantees is non-empty."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "if (mac === undefined || index === undefined) return '';",
-			"original": "mac === undefined || index === undefined",
-			"replacement": "false",
-			"reason": "Its only caller checked macCodes.has(code), and compilation always sets levels.ctrl, alt and win: both operands are always false."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "if (mac === undefined || index === undefined) return '';",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Its only caller checked macCodes.has(code), and compilation always sets levels.ctrl, alt and win: both operands are always false."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
 			"source": "if (resolved.kind === 'dead')",
 			"original": "resolved.kind === 'dead'",
 			"replacement": "true",
@@ -298,13 +263,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "The descriptors only feed the number-row policy, whose descriptor() rejects undefined and every Kind but a complete text or dead."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "if (!(ctrl || alt || win) || !session.model.macCodes.has(code))",
-			"original": "!(ctrl || alt || win) || !session.model.macCodes.has(code)",
-			"replacement": "false",
-			"reason": "decide() calls chordChar only with a chord held and a code that has a macOS key code, so the guard is never true."
 		},
 		{
 			"file": "{layouts}/src/web/keylayout_emulation.js",

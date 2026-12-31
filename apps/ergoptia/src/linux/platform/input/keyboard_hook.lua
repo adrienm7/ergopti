@@ -246,6 +246,7 @@ for _, code in pairs(_locks.codes) do _locks.keys[code] = true end
 -- { emit, on_lost, owned }, `owned` when the session locked it itself. Kept in
 -- _locks, not a local of its own: this chunk is near LuaJIT's local budget.
 _locks.word = nil
+_locks.RETIRED = "keyboard capture retired"
 _locks.describe_failure = require("diagnostics.engine.reports.error_description").describe
 -- Caps Lock and AltGr presses the layout emulation holds a custom modifier on
 -- (start({ onHeldModifierKey })): the callback, and source key -> the press's
@@ -1820,6 +1821,8 @@ end
 function _number_row.deliver(plan, ev, source)
 	if plan.suppressed then return false end
 	local record = plan.record
+	-- A callback told of this release may have retired the row, which lifted the digit already.
+	if plan.release and not record.owners.has(plan.key) then return false end
 	record.event, record.source = ev, source
 	local called, accepted, outcome = pcall(record.owners.event, plan.key, ev, record.mode, ev.code - 1, _held.shift, plan.plan)
 	record.event, record.source = nil, nil
@@ -2570,8 +2573,11 @@ local function _dispatch_event(ev, source)
 			Perf.count("taphold.processed")
 			_buffer_dispatch = previous_buffer
 			if not called then error(rows,0) end
-			out,tap,binding,frame=rows,requested,selected,owned_frame
-			if _remapper.take_custody then custody = _remapper:take_custody() end
+			-- An engine taken out as it answered has let everything go: its answer goes with it.
+			if _remapper == original_engine then
+				out,tap,binding,frame=rows,requested,selected,owned_frame
+				if original_engine.take_custody then custody = original_engine:take_custody() end
+			end
 		end
 		local consuming = _armed_input
 		if consuming and _input_ports.input_owner_state(consuming.issuer) == "consumed" then consuming.consumed = true end
@@ -3992,6 +3998,9 @@ end
 local function _retire_source_transaction(tx, reason)
 	local settled = true
 	if tx.authority then
+		-- First, while the daemon's device can still carry the unlock: a CapsLock left
+		-- locked types every later letter in capitals.
+		pcall(_locks.end_word, true, _locks.RETIRED)
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
 			settled = called and acknowledged == true and settled
@@ -4023,8 +4032,8 @@ local function _retire_source_transaction(tx, reason)
 			_source_recovery.forget_capture()
 			_pending_events = {}
 			_absolute_motion.reset()
-			-- The output is retired too: the session hears that its CapsLock is lost.
-			_locks.end_word(false, "keyboard capture retired")
+			-- One whose unlock was refused above is given up with the output it needed.
+			_locks.end_word(false, _locks.RETIRED)
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then
 		-- Existing unmanaged recorder backends have no native source lease. They

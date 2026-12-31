@@ -176,8 +176,7 @@ window.LAYOUT_ANALYSIS_ANSWERS = (function () {
 	function analysers(kit) {
 		const { page, t, format, say, columns } = kit;
 		const found = page.analysers();
-		if (!found || found.firsts.length === 0)
-			return { title: t('layout_analysis.analysers.title'), note: '' };
+		if (found.firsts.length === 0) return { title: t('layout_analysis.analysers.title'), note: '' };
 		const [first] = found.firsts;
 		return {
 			title: say('analysers', {

@@ -117,7 +117,9 @@ local function scan_table(lines, target_header, field)
 					in_target = false
 				end
 			else
-				local key_text = in_target and Scanner.split_assignment(trimmed) or nil
+				-- A line without an equals sign opens no value: every reader passes over it alone.
+				local assigned, _, left_open, left_quote = Scanner.open_assignment(trimmed)
+				local key_text = in_target and assigned or nil
 				local key = key_text and KeyPath.parse(key_text) or nil
 				if key and #key == 1 and key[1] == field then
 					open_field_range = { first = index, last = index }
@@ -125,8 +127,7 @@ local function scan_table(lines, target_header, field)
 				else
 					open_field_range = nil
 				end
-				-- A line without an equals sign opens no value: every reader passes over it alone.
-				if Scanner.split_assignment(trimmed) then depth, multiline_quote = M.advance_continuation(raw, 0, nil) end
+				depth, multiline_quote = left_open, left_quote
 			end
 		end
 	end

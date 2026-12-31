@@ -53133,8 +53133,8 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1496,
-			"windows_ahk_files": 4299,
+			"js_checks": 1499,
+			"windows_ahk_files": 4312,
 			"macos_lua_files": 5701,
 			"linux_lua_files": 3457,
 			"shared_lua_files": 4

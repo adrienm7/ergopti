@@ -1,10 +1,11 @@
 --- tests/unit/ai/ui/test_ai_menu_exclusion_refusals.lua
 
 --- ==============================================================================
---- MODULE: Linux AI Submenu, Excluded Applications That Are Not Saved
+--- MODULE: Linux AI Submenu, Choices About An Application That Are Not Saved
 --- DESCRIPTION:
---- Excluding an application tells the user when nothing was saved, with the
---- notice of the other trigger settings, and only once per click.
+--- Excluding an application, from the AI or from its agent, and giving it a
+--- prompt of its own tell the user when nothing was saved, with the notice of
+--- the other AI settings, and only once per click.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -83,6 +84,28 @@ helpers.describe("AI submenu (linux): an exclusion that is not saved", function(
 			row.fn()
 			helpers.assert_eq(w.notices, {})
 			helpers.assert_eq(w.changed, 0)
+		end)
+	end)
+end)
+
+helpers.describe("AI submenu (linux): a prompt per application that is not saved", function()
+	local ADD = tr("menu.profiles.override_active_app_with_current")
+
+	--- The rows of the applications that have a prompt of their own.
+	local function rows_of(w)
+		local profile = must(w.build(), tr("menu.profiles.profile_label_prefix"):match("^[^%%]+"))
+		return must(profile.menu, tr("menu.profiles.per_app_overrides")).menu
+	end
+
+	helpers.it("says so, whether it is given or taken back, and says nothing once saved", function()
+		with_menu(typing_in_gimp(), function(w)
+			local FAILED_DIALOG = { tr("dialog.bulk_toggle.save_failed") }
+			helpers.assert_eq(w.refuse_writes(function() return must(rows_of(w), ADD).fn() end), false)
+			helpers.assert_eq({ #w.errors, w.errors[1], w.changed }, { 1, FAILED_DIALOG, 0 })
+			helpers.assert_eq(must(rows_of(w), ADD).fn(), true)
+			helpers.assert_eq({ #w.errors, w.changed }, { 1, 1 })
+			helpers.assert_eq(w.refuse_writes(function() return must(rows_of(w), "gimp").fn() end), false)
+			helpers.assert_eq({ #w.errors, w.errors[2], w.changed }, { 2, FAILED_DIALOG, 1 })
 		end)
 	end)
 end)

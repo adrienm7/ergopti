@@ -68,6 +68,12 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Measures what every check executes, half an hour of work asked for by hand; its
 	// own test is test-coverage-measure.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'measure.cjs'),
+	// Measures the Go tests, which gates of their own run; it needs Go and a module from
+	// the network. How it reads a profile is checked by test-coverage-measure.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'go.cjs'),
+	// Measures the macOS launcher's tests with a Swift toolchain, for minutes and by hand;
+	// its own tests are the folder coverage-swift of the tools tests.
+	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'swift.cjs'),
 	// Searches under Wine for minutes, on demand; its own test is test-find-order-culprit.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'find-order-culprit.cjs'),
 	// Gates of verify-change that take minutes: the build and the walk of the site, and the

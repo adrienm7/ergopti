@@ -85,12 +85,6 @@ const LEFT_OUT = [
 		'is given the reviewed files it receives (its README has the command)'
 	],
 	[
-		// The rename of the shared folder moved the reviewed file's SHA-256 and not its Git
-		// blob. The records that hold both are the maintainer's review: theirs to renew.
-		'{tools}/diagnostics/number_row_current_test_causal_admission_mutation_test.py',
-		'red until the maintainer renews the reviewed Git blob'
-	],
-	[
 		'{tools}/diagnostics/test_number_row_current_test_causal.py',
 		'test-number-row-current-test-causal.cjs starts it with its files'
 	],

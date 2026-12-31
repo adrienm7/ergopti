@@ -77,20 +77,19 @@ export function press(self, out, key) {
 
 /**
  * Releases a key for one holder; only the last sends it up, and only when the
- * hand does not still hold it.
+ * hand does not still hold it. Every caller releases what it pressed (press).
  * @param {TapHoldEngine} self
  * @param {EngineEvent[]} out
  * @param {string} key
  */
 export function release(self, out, key) {
-	const refs = (self.keyRefs.get(key) || 0) - 1;
+	const refs = self.keyRefs.get(key) - 1;
 	if (refs > 0) {
 		self.keyRefs.set(key, refs);
 		return;
 	}
 	self.keyRefs.delete(key);
-	const index = self.keyOrder.lastIndexOf(key);
-	if (index >= 0) self.keyOrder.splice(index, 1);
+	self.keyOrder.splice(self.keyOrder.lastIndexOf(key), 1);
 	if (!self.passedDown.has(key)) out.push({ type: UP, key });
 }
 
@@ -163,17 +162,15 @@ export function tapKey(self, out, key) {
 // ============================
 
 /**
- * Enters the hold's layer.
+ * Enters the hold's layer. One hold at a time has it: a bound key pressed
+ * while a layer is held never takes its own hold (events.js pressUnderLayer).
  * @param {TapHoldEngine} self
  * @param {EngineEvent[]} out
  * @param {string} layer
  */
 export function enterLayer(self, out, layer) {
-	self.layerDepth += 1;
-	if (self.layerDepth === 1) {
-		self.layerName = layer;
-		out.push({ type: 'layer', layer, active: true });
-	}
+	self.layerName = layer;
+	out.push({ type: 'layer', layer, active: true });
 }
 
 /**
@@ -182,11 +179,8 @@ export function enterLayer(self, out, layer) {
  * @param {EngineEvent[]} out
  */
 export function leaveLayer(self, out) {
-	self.layerDepth = Math.max(0, self.layerDepth - 1);
-	if (self.layerDepth === 0) {
-		out.push({ type: 'layer', layer: self.layerName, active: false });
-		self.layerName = null;
-	}
+	out.push({ type: 'layer', layer: self.layerName, active: false });
+	self.layerName = null;
 }
 
 /**
@@ -208,6 +202,8 @@ export function pressLayerKey(self, key) {
  */
 export function layerMaps(self, key) {
 	return (
-		self.layerDepth > 0 && self.layerMaps !== null && self.layerMaps(self.layerName, key) === true
+		self.layerName !== null &&
+		self.layerMaps !== null &&
+		self.layerMaps(self.layerName, key) === true
 	);
 }

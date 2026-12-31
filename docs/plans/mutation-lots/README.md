@@ -15,17 +15,19 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests    | Files | Mutants |
-| --------------------------------------------------------- | -------- | ----: | ------: |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows  |    12 |   8,958 |
-| [entry-points](entry-points.md)                           | per file |    35 |  14,308 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node     |   126 |  20,846 |
+| Lot                                                       | Tests   | Files | Mutants |
+| --------------------------------------------------------- | ------- | ----: | ------: |
+| [tap-hold-windows](tap-hold-windows.md)                   | windows |    12 |   8,958 |
+| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node    |   126 |  20,846 |
 
 Finished, their page kept for its notes and its equivalents:
 [actions-workflows-windows](actions-workflows-windows.md) (5 mutants of `mouse_control` wait for a real Windows),
 [metrics-linux](metrics-linux.md), [metrics-windows-capture](metrics-windows-capture.md),
 [outside_lots_test_runners](outside_lots_test_runners.md), [outside_lots_ci_readers](outside_lots_ci_readers.md),
-[outside_lots_powershell_network](outside_lots_powershell_network.md),
+[outside_lots_powershell_network](outside_lots_powershell_network.md), [outside_lots_powershell_system](outside_lots_powershell_system.md),
+[outside_lots_c](outside_lots_c.md), [outside_lots_c_macos](outside_lots_c_macos.md),
+[updater-windows](updater-windows.md) (one mutant of `shell_runner.ahk` ends the process before a test can report),
+[entry-points](entry-points.md) (but for 154 mutants of the Windows entry file, under way),
 [ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
 [gestures-windows](gestures-windows.md), [hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
@@ -47,7 +49,7 @@ The measuring tool missed some statements until 30 December; the mutants they ad
 Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)), and the Lua actions,
 shortcuts, platform, updater and tools ([last-actions-shortcuts-lua](last-actions-shortcuts-lua.md)),
 and `diagnostics`, `menu`, `keyboard-linux`, `linux-install`, the shared files of `keyboard-lua` and `go`
-([diagnostics-menu-lua-fin](diagnostics-menu-lua-fin.md); 246 mutants of `go` need Windows or a Mac),
+([diagnostics-menu-lua-fin](diagnostics-menu-lua-fin.md); 148 mutants of `go` need a Mac),
 [menu-windows-engine](menu-windows-engine.md), and all of the Windows core with [core-windows-ui](core-windows-ui.md) (10 of its
 384 equivalents by reason alone) and [core-windows-net-logger](core-windows-net-logger.md) (`core-windows.mutation.json` is gone:
 each part has its own; the pages [core-windows](core-windows.md) and [core-windows-b](core-windows-b.md) are kept for their notes),
@@ -65,10 +67,9 @@ Most of their mutants are killed; the page lists what is left.
 | --------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | [menu-windows](menu-windows.md)               | windows                    | `tray` and `clipboard` are done ([menu-windows-tray-clipboard](menu-windows-tray-clipboard.md)); its engine is done ([menu-windows-engine](menu-windows-engine.md)) but the 476 open on the frame path of `manifest_menu.ahk`, to remove (TODO.md)                                                    | `dev`          |
 | [ai-windows-engine](ai-windows-engine.md)     | windows                    | no mutant open; the confirmation of its equivalents and of its batch kills (`--prove-kept`) is under way                                                                                                                                                                                              | `dev`          |
-| [ai-windows-ui](ai-windows-ui.md)             | windows                    | about 800 open, 15 files to run again                                                                                                                                                                                                                                                                 | `dev`          |
+| [ai-windows-ui](ai-windows-ui.md)             | windows                    | no mutant open of 17,689; its last equivalents are under way                                                                                                                                                                                                                                          | `dev`          |
 | [settings-windows](settings-windows.md)       | windows                    | no mutant open of 28,432; the proof of its kept kills and 351 equivalents without a time budget are under way                                                                                                                                                                                         | `dev`          |
 | [diagnostics-windows](diagnostics-windows.md) | windows                    | the diagnostics themselves; `platform` is finished                                                                                                                                                                                                                                                    | `dev`          |
-| [updater-windows](updater-windows.md)         | windows                    | about 190 open, `shell_runner.ahk` to finish                                                                                                                                                                                                                                                          | `dev`          |
 | [metrics-windows](metrics-windows.md)         | windows                    | see the page; its reader is done                                                                                                                                                                                                                                                                      | `dev`          |
 | `outside_lots_*`                              | javascript, python, others | what no lot held until 30 December: about 43,000 mutants, mostly the runners of `tools/test`; one branch per part; also 21 shipped shell scripts and 27 shipped PowerShell scripts, for which a lane is being written. Lua, Windows and Go are done ([outside_lots_drivers](outside_lots_drivers.md)) | `dev`          |
 | [swift](swift.md)                             | swift                      | `mutation/swift-fin`; measured again since 30 December (a kill was counted without checking that the run passes on unchanged code), shared by three sessions of the main orchestrator. **Its code goes to `dev` only after the test on a real Mac the page describes**                                | **its branch** |

@@ -2536,7 +2536,7 @@ var LAYOUT_FORMATS = (function () {
 			if (set.length > 0) level.hold = set.slice();
 			return level;
 		});
-		const declared = new Map((doc.modifiers || []).map((m) => [m.id, m]));
+		const declared = new Map(doc.modifiers.map((m) => [m.id, m]));
 		const hand = (code) => String(fingering[code] || '')[0];
 		const modifiers = {};
 		for (const name of new Set(found.sets.flat())) {
@@ -2585,7 +2585,7 @@ var LAYOUT_FORMATS = (function () {
 			dead[entry.id] = rules;
 		}
 		const command = {};
-		const shortcuts = (doc.layers || []).find(
+		const shortcuts = doc.layers.find(
 			(layer) => layer.required.length === 1 && layer.required[0] === 'meta'
 		);
 		for (const [code, mapping] of Object.entries((shortcuts && shortcuts.keys) || {}))
@@ -2682,7 +2682,6 @@ var LAYOUT_FORMATS = (function () {
 		const otherFirst = (keys, side) =>
 			keys.filter((code) => hand(code) === side).concat(keys.filter((code) => hand(code) !== side));
 		const cellOf = (mapping) => {
-			if (!mapping) return NONE;
 			if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number') return NONE;
 			if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
 			if (typeof mapping.dead_key === 'string') return { dead: mapping.dead_key };
@@ -2772,7 +2771,7 @@ var LAYOUT_FORMATS = (function () {
 		}
 		const tapped = new Map(entries.map((entry) => [entry.key, entry.tap || {}]));
 		for (const code of tapKeys) {
-			const tap = tapped.get(code) || {};
+			const tap = tapped.get(code);
 			const cell =
 				typeof tap.text === 'string' ? cellOf(tap) : (layout.rows[tap.key || code] || [NONE])[0];
 			if (!rows[code]) rows[code] = new Array(levels.length).fill(NONE);

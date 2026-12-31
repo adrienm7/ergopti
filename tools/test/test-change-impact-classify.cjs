@@ -237,6 +237,8 @@ function siteChain() {
 	siteIfRead(SHARED + 'hotstrings/data/a.toml', unread);
 	siteIfRead(SHARED + 'tests/a.json', unread);
 	siteSays('copies/' + SHARED + 'tests/a.json', true, 'unclassified path');
+	for (const phone of [rel('ergoptia.android'), rel('ergoptia.ios')])
+		siteIfRead(`${phone}/src/a.txt`, 'phone source no site page reads');
 	for (const name of ['a.html', 'a.htm', 'a.css', 'a.js', 'a.mjs', 'a.cjs', 'a.svelte']) {
 		siteSays(`${APP}/macos/ui/${name}`, true, 'web asset in a driver tree');
 	}

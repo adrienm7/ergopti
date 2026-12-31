@@ -30,9 +30,10 @@ Test-Case 'time that runs out is told at its step' {
 }
 
 Test-Case 'a stack that is not there or breaks is told as such' {
-	Assert-Equal (Get-Step (Invoke-Download (Send) @{ NoStack = $true })) 'dotnet connect'
+	$Run = Invoke-Download (Send) @{ NoStack = $true }
+	Assert-Equal @((Get-Step $Run), $Run.state.Stage) @('dotnet connect', 'connect')
 	$Run = Invoke-Download (Send) @{ Breaks = $true }
-	Assert-Equal @(($Run.said -match 'the stack broke'), $Run.state.Receipt) @($true, $Stack)
+	Assert-Equal @(($Run.said -match 'the stack broke'), $Run.state.Receipt, $Run.state.Stage) @($true, $Stack, 'connect') 'its step too, which the Ollama download tells'
 }
 
 Test-Case 'a failure before never explains the next one' {
@@ -140,6 +141,24 @@ Test-Case 'what an owner hands over must be writable' {
 Test-Case 'the first number of Windows is a number' {
 	$State = @{ Stage = 'file_write'; Receipt = @{} }
 	Assert-Equal (Get-ErgoptiUpdaterFailureReceipt ([System.ComponentModel.Win32Exception]::new(1)) $State).native_errno '1'
+}
+
+Test-Case 'a capture folder that cannot be erased is owed' {
+	[Shared]::Unerasable = 'curl\.[0-9a-f]{32}$'
+	try { $Run = Invoke-Download (Send) } finally { [Shared]::Clear() }
+	Assert-Equal @($Run.said, $Run.state.CleanupDebt.Count, $Run.state.CleanupDebt[0].resource, $Run.state.CleanupDebt[0].receipt.stage, $Run.state.CleanupDebt[0].receipt.native_errno) @('Artifact resources have unacknowledged retirement.', 1, 'artifact_capture', 'file_remove', '5')
+}
+
+Test-Case 'no choice of routes is refused in the same words in strict mode' {
+	Set-StrictMode -Version Latest
+	Assert-Equal (Invoke-Download (Send) @{ Select = { $null } } @{ NativeCleanupDebt = $false }).said 'Canonical artifact routing was refused.'
+	Set-StrictMode -Off
+}
+
+Test-Case 'a copy that time cuts keeps whole blocks' {
+	$Large = { param($Path) [System.IO.File]::WriteAllBytes($Path, [byte[]]::new(70000)); @{ completed = $true; failure = ''; status = 200; delivered = 70000; proxy_answered = $false; headers = @{ headers = @{} } } }
+	$Run = Invoke-Download $Large @{ AuthenticatedSize = 70000; ExpiresAt = 5 }
+	Assert-Equal @($Run.state.Reason, $Run.file.Split(',').Count) @('deadline', 65536)
 }
 
 Complete-Test

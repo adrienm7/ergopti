@@ -1238,6 +1238,7 @@
 			"args": [
 				"--test",
 				"packages/layout/layouts/tests/web/unit/mutation_*.test.js",
+				"packages/layout/layouts/tests/common/unit/*.test.cjs",
 				"packages/layout/format/tests/common/unit/*.test.cjs"
 			],
 			"repro": "npm run test:layouts-format-behaviour"
@@ -1850,6 +1851,14 @@
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],
 			"repro": "npm run test:hotstrings-web-package",
 			"platforms": ["linux"]
+		},
+		{
+			"id": "outside-lots-pages",
+			"ordinal": 1498,
+			"name": "the map of the keys, the statistics and the imports show what their sources say",
+			"cmd": "node",
+			"args": ["--test", "tools/test/outside_lots/pages/*.test.cjs"],
+			"repro": "npm run test:outside-lots-pages"
 		}
 	]
 }

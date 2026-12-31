@@ -733,7 +733,7 @@ var LAYOUT_ANALYSIS_PDF = (function () {
 						break;
 					}
 					case 'TL':
-						pen.leading = number(1) || 0;
+						pen.leading = number(1);
 						break;
 					case 'BT':
 						pen.lineX = 0;

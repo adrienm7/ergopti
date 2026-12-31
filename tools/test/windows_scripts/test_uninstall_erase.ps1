@@ -59,6 +59,11 @@ Test-Case 'data that stays is named to the user' {
 	Assert-Equal @([Machine]::Loaded)[1] 'System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'
 }
 
+Test-Case 'one folder that stays is enough to say so' {
+	New-Application; & $Data
+	Assert-Equal @((Invoke-Uninstall @{ EraseData = $true; DataFolders = (& $All 'Documents') }).code, @([Machine]::Boxes)) @(1, @("Title: Left: $($World.Folder)/Documents"))
+}
+
 Test-Case 'the application has a minute to answer, and one to end' {
 	New-Application
 	[Desk]::Ended[1] = [System.Threading.EventWaitHandle]::new($false, 'ManualReset')
@@ -91,6 +96,8 @@ Test-Case 'one path written another way, or an empty one, stops nothing' {
 	New-Application; & $Data
 	Assert-Equal (Remove-ErgoptiDataFolders @('', "$($World.Folder)/b/../a/Current", "$($World.Folder)/b/Former") @('Current', 'Former')) @("$($World.Folder)/b/../a/Current")
 	Assert-Equal (Get-Files $World.Folder) @('Documents/kept', 'a/Current/kept', 'app/App.exe')
+	$Odd = "$($World.Folder)/$([char]0)/Current"
+	Assert-Equal (Remove-ErgoptiDataFolders @($Odd) @('Current')) @($Odd) 'one Windows cannot read is named'
 }
 
 Complete-Test

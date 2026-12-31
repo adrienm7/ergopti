@@ -407,7 +407,7 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	if !IsSet(ExactContent)
 		HotstringReadableSource.Tell(FilePath, Readable.lines)
 	; Normalise to LF so every line ends cleanly — eliminates CRLF anchor bugs
-	FileContent := StrReplace(Raw, "`r`n", "`n")
+	FileContent := StrReplace(TOML_LinesWithoutNul(Raw), "`r`n", "`n")
 	FileContent := StrReplace(FileContent, "`r", "`n")
 
 	; ── Extract sections_order directly from raw content ──

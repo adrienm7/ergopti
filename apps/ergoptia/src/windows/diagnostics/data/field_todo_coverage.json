@@ -1191,6 +1191,36 @@
 			"title": "Local AI and its network on an older Windows",
 			"checks": [],
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_updates_paused",
+			"title": "Updates during a pause",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_start_layout",
+			"title": "Start with a large configuration, then change the layout",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_diagnostic_worker",
+			"title": "The diagnostic, the crash report and the screen recorder",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_native_hook",
+			"title": "The native keyboard hook",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_former_folder",
+			"title": "A former settings folder that cannot be removed",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

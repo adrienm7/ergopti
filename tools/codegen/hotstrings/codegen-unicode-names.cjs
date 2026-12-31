@@ -127,7 +127,7 @@ function buildData() {
 	for (const [, name] of explicit)
 		for (const word of name.split(' ')) frequency.set(word, (frequency.get(word) || 0) + 1);
 	const words = [...frequency.keys()].sort(
-		(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)
+		(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : 1)
 	);
 	const index = new Map(words.map((word, i) => [word, i + 1]));
 	let names = '';

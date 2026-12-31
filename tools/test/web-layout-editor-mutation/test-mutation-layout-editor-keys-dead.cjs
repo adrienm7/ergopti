@@ -130,6 +130,31 @@ test('« Remove the dead key » takes it away and chooses none', async () => {
 	assert.equal(undoStep(page), 'change dead key acute');
 });
 
+test('the last dead key removed leaves a layout with none', async () => {
+	const page = await boot();
+	await page.startFrom('blank');
+	await page.openTool('dead_keys');
+	page.type('#le-dead-id', 'acute');
+	page.click('#le-dead-add');
+	assert.deepEqual(listed(page), ['acute ∅']);
+	page.click('#le-dead-remove');
+	assert.equal(page.message(), null);
+	assert.equal(page.doc().dead_keys, undefined);
+	assert.deepEqual(listed(page), []);
+	assert.equal(page.$('#le-dead-remove'), null);
+});
+
+test('a dead key refused in a layout that has none is neither added nor chosen', async () => {
+	const page = await boot();
+	await page.startFrom('blank');
+	await page.openTool('dead_keys');
+	page.type('#le-dead-id', 'Not an id');
+	page.click('#le-dead-add');
+	assert.equal(page.message().kind, 'error');
+	assert.equal(page.doc().dead_keys, undefined);
+	assert.equal(page.$('#le-dead-remove'), null);
+});
+
 test('a layout without dead keys says to create one first', async () => {
 	const page = await boot();
 	await page.startFrom('blank');

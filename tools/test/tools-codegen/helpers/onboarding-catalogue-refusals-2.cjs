@@ -321,6 +321,11 @@ const REFUSALS = [
 		/tap_holds recommends no tap-hold key on hs/
 	],
 	[
+		'a preset without a key',
+		(d) => delete d.defaults.tap_hold.keys,
+		/tap_holds recommends no tap-hold key on (?:ahk|linux)/
+	],
+	[
 		'a practice without path',
 		(d) => delete d.manifest.onboarding.practice.path,
 		/needs a path per platform and a trigger/

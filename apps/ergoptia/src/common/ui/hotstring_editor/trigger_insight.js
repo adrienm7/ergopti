@@ -40,12 +40,8 @@ var TRIGGER_INSIGHT = (function () {
 	let conflictsOnly = false;
 	let lost = new Map();
 
-	/** @returns {{terminators: string[], suffix?: string}} The analysis options. */
-	function options(suffix) {
-		const o = { terminators: Array.from(DEFAULT_TERMINATOR_CHARS) };
-		if (suffix) o.suffix = suffix;
-		return o;
-	}
+	/** @returns {{terminators: string[]}} The analysis options. */
+	const options = () => ({ terminators: Array.from(DEFAULT_TERMINATOR_CHARS) });
 
 	/**
 	 * Lists every entry of the library with its section, in file order.
@@ -62,11 +58,11 @@ var TRIGGER_INSIGHT = (function () {
 	/**
 	 * Finds the section an entry belongs to.
 	 * @param {Object} entry - A library entry.
-	 * @returns {string} The section's shown name, or an empty string.
+	 * @returns {string} The section's shown name.
 	 */
 	function sectionOf(entry) {
-		const row = rows().find((r) => r.entry === entry);
-		return row ? row.section.description || row.section.name : '';
+		const { section } = rows().find((r) => r.entry === entry);
+		return section.description || section.name;
 	}
 
 	/**

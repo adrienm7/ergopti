@@ -52,7 +52,12 @@ const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 const { batchesOf, gatherSources, replayArguments } = require('./lib/wine-batches.cjs');
 const { bootDriver } = require('./lib/wine-boot.cjs');
-const { OWNER_VARIABLE, ownerOf, removeLeftRunners } = require('./lib/private-runners.cjs');
+const {
+	OWNER_VARIABLE,
+	ownerOf,
+	putBackEntryBoot,
+	removeLeftRunners
+} = require('./lib/private-runners.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const {
 	E2E_RUNNER,
@@ -200,6 +205,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 	const at = (name) => path.join(dir, name);
 	const alone = files[0] === E2E_RUNNER;
 	removeLeftRunners(tests);
+	putBackEntryBoot(path.dirname(tests));
 	fs.writeFileSync(at('files.txt'), `${files.join('\n')}\n`);
 	if (only) fs.writeFileSync(at('names.txt'), `${only.map(({ test }) => test).join('\n')}\n`);
 	const result = await runAhk(
@@ -225,6 +231,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 		}
 	);
 	removeLeftRunners(tests, desktop);
+	putBackEntryBoot(path.dirname(tests), desktop);
 	const read = (name) => (fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '');
 	const tap = read('results.tap');
 	const joined = joinResults(read('plan.tsv'), tap);

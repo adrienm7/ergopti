@@ -520,19 +520,8 @@
 			"id": "package-units",
 			"ordinal": 980,
 			"name": "the packages npm receives pass their own unit tests",
-			"cmd": "$NODE_EXECUTABLE",
-			"args": [
-				"--test",
-				"packages/analysis/corpus/tests/common/unit/*.test.js",
-				"packages/features/dictionary/tests/common/integration/*.test.js",
-				"packages/features/touch-keyboard/tests/common/unit/*.test.js",
-				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
-				"packages/layout/format/tests/common/unit/*.test.cjs",
-				"packages/layout/generator/tests/common/unit/*.test.cjs",
-				"packages/layout/generator/tests/windows/unit/*.test.cjs",
-				"packages/services/ai/tests/common/integration/*.test.js",
-				"packages/services/i18n/tests/common/unit/*.test.js"
-			],
+			"cmd": "npm",
+			"args": ["run", "--silent", "test:package-units"],
 			"repro": "npm run test:package-units"
 		},
 		{
@@ -650,6 +639,14 @@
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
+		},
+		{
+			"id": "outside-lots-releases",
+			"ordinal": 1497,
+			"name": "what a release, an update and a lane leave as proof is refused once one field of it is wrong",
+			"cmd": "node",
+			"args": ["--test", "tools/test/outside_lots/releases/*/*.test.cjs"],
+			"repro": "npm run test:outside-lots-releases"
 		}
 	]
 }

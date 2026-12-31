@@ -109,9 +109,9 @@ function run(repo, args, { env = {}, plan = {}, markers = [], child = childProce
 	const steps = plan.steps || [{ id: 'S07', key: 'core/new', moves: MOVES }];
 	const map = new Map(plan.map || steps.flatMap((step) => step.moves));
 	const console = fakeConsole();
-	const process = fakeProcess({ argv: ['node', SCRIPT, ...args], env });
 	const asked = [];
-	const code = exitCode(() =>
+	const process = fakeProcess({ argv: ['node', SCRIPT, ...args], env });
+	const stopped = exitCode(() =>
 		load(SCRIPT, {
 			main: true,
 			console,
@@ -119,8 +119,8 @@ function run(repo, args, { env = {}, plan = {}, markers = [], child = childProce
 			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
 			fakes: {
 				fs,
-				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				child_process: child,
+				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				'./edits.cjs': { PLATFORM_MARKERS: markers },
 				'./plan.cjs': {
 					...Plan,
@@ -134,7 +134,7 @@ function run(repo, args, { env = {}, plan = {}, markers = [], child = childProce
 			}
 		})
 	);
-	return { code: process.exitCode ?? code, asked, out: console.out, err: console.err };
+	return { code: process.exitCode ?? stopped, asked, out: console.out, err: console.err };
 }
 
 test('without a step the command lists the steps, and an unknown one is refused', (t) => {
@@ -264,26 +264,24 @@ test('a marker without a source, or over an existing file, stops the step', (t) 
 
 test('a Git that fails is an error, never an empty answer', (t) => {
 	const repo = planted(t);
-	const failing = (word) => ({
+	const unlisted = {
+		...childProcess,
+		execFileSync: (program, args, options) =>
+			childProcess.execFileSync(program, args[0] === 'ls-files' ? ['no-command'] : args, options)
+	};
+	assert.throws(() => run(repo, ['S07', '--apply'], { env: GO, child: unlisted }), {
+		message: /'no-command' is not a git command/
+	});
+	const unanswered = {
 		...childProcess,
 		spawnSync: (program, args, options) =>
-			args[0] === word
+			args[0] === 'check-ignore'
 				? { status: 128, stdout: '', stderr: 'broken' }
 				: childProcess.spawnSync(program, args, options)
-	});
-	const noGuards = {
-		...childProcess,
-		execFileSync: (program, args, options) => {
-			if (args[0] === 'ls-files' && args.at(-1).endsWith('.cjs')) throw new Error('broken');
-			return childProcess.execFileSync(program, args, options);
-		}
 	};
-	assert.throws(() => run(repo, ['S07', '--apply'], { env: GO, child: noGuards }), {
-		message: 'broken'
-	});
 	const optional = '#Include *i ..\\build\\list.ahk\n';
 	const other = planted(t, { ...FILES, [at('windows/old/x.ahk')]: optional });
-	assert.throws(() => run(other, ['S07', '--apply'], { env: GO, child: failing('check-ignore') }), {
+	assert.throws(() => run(other, ['S07', '--apply'], { env: GO, child: unanswered }), {
 		message: `git check-ignore failed for ${at('windows/build/list.ahk')}`
 	});
 });
@@ -306,6 +304,24 @@ test('--check-all is green when every step of the sequence can run', (t) => {
 	]);
 });
 
+test('--check-all runs when every reference belongs to a step', (t) => {
+	const own = REFERENCES.filter(({ resolution }) => resolution.oldRepo);
+	const { code, out, err } = run(planted(t), ['--check-all'], { plan: { references: own } });
+	assert.deepEqual([code, err], [0, []]);
+	assert.deepEqual(out.slice(1), [
+		'S07\tcore/new\t3\t0\t3\t0\t0',
+		'\n[OK] 1 steps, 3 references: the sequence runs without design work.'
+	]);
+});
+
+test('--check-all counts both names of a staged rename as local changes', (t) => {
+	const repo = planted(t);
+	repo.git('mv', 'notes.md', 'a-new-name-for-the-notes.md');
+	const { code, err } = run(repo, ['--check-all']);
+	assert.equal(code, 1);
+	assert.match(err[0], /1 touched file\(s\) have local changes: notes\.md$/m);
+});
+
 test('--check-all names every reason the sequence cannot run', (t) => {
 	const repo = planted(t);
 	repo.write('notes.md', 'mine\n');
@@ -324,8 +340,7 @@ test('--check-all names every reason the sequence cannot run', (t) => {
 			],
 			references: [
 				...Array.from({ length: 21 }, (_, n) => split(n, A_OLD)),
-				split('unknown', 'elsewhere'),
-				row('notes.md', A_OLD, null, { resolution: { form: 'tree', oldRepo: A_OLD } })
+				split('unknown', 'elsewhere')
 			]
 		}
 	});

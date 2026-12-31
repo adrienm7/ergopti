@@ -49,7 +49,7 @@ for (const [alias, id] of Object.entries(data.aliases)) {
 const physical = data.physical;
 if (!physical || !/^key_name\.[a-z_]+$/.test(physical.numpad))
 	throw new Error('physical.numpad must name a key_name.* template');
-for (const [code, legend] of Object.entries(physical.legends || {}))
+for (const [code, legend] of Object.entries(physical.legends))
 	if (!/^[A-Z][A-Za-z]+$/.test(code) || typeof legend !== 'string' || legend === '')
 		throw new Error(`physical legend "${code}" must be a W3C code with a nonempty legend`);
 

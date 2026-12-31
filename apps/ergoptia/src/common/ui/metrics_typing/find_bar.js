@@ -53,16 +53,11 @@ function _clear_highlights() {
 	const parents = new Set();
 	document.querySelectorAll('mark.find-highlight').forEach((span) => {
 		const parent = span.parentNode;
-		if (!parent) return;
 		parent.replaceChild(document.createTextNode(span.textContent), span);
 		parents.add(parent);
 	});
 	// Merge adjacent text nodes so the next scan produces clean results
-	parents.forEach((p) => {
-		try {
-			p.normalize();
-		} catch (_) {}
-	});
+	parents.forEach((p) => p.normalize());
 }
 
 /**
@@ -75,7 +70,6 @@ function _scan_and_highlight(lower_query) {
 	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
 		acceptNode(node) {
 			const parent = node.parentElement;
-			if (!parent) return NodeFilter.FILTER_REJECT;
 			const tag = parent.tagName.toLowerCase();
 			// Skip containers that hold no user-visible text
 			if (['script', 'style', 'input', 'textarea', 'canvas'].includes(tag)) {
@@ -149,10 +143,7 @@ function _scan_and_highlight(lower_query) {
  */
 function _activate_match(idx) {
 	_find_matches.forEach((m) => m.classList.remove('find-highlight-current'));
-	if (idx < 0 || idx >= _find_matches.length) return;
 	const current = _find_matches[idx];
-	// Guard: the span may have been removed if the table re-rendered since the scan
-	if (!document.contains(current)) return;
 	current.classList.add('find-highlight-current');
 	current.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
 }

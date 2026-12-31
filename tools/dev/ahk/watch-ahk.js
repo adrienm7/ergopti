@@ -1,14 +1,13 @@
 import { execFileSync } from 'child_process';
 import { existsSync, readFileSync, watchFile } from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import repoPaths from '../../lib/repo-paths.cjs';
 
 // Watch the private AHK file and run the full update pipeline on every save.
 // Self-contained: does not rely on npm or PATH — safe to run from pm2 or any
 // process manager on macOS, Windows, and Linux.
 
-// This file lives in tools/dev/, so the repo root is two directories up.
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const PROJECT_DIR = repoPaths.REPO_ROOT;
 const NODE = process.execPath;
 
 const overrideFile = path.join(

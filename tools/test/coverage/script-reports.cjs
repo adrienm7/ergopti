@@ -16,7 +16,8 @@
  * 3. Types are blanked, not removed, before Node runs a TypeScript source, so its
  *    offsets still hold: such a file is recognized by its address and its length.
  * 4. A report cut short by the end of its process is counted, never read as
- *    « nothing ran ».
+ *    « nothing ran ». A process its parent killed while it wrote is not: without
+ *    that report it would have left none at all (hook.cjs).
  * ==============================================================================
  */
 
@@ -92,13 +93,15 @@ class ScriptReader {
 	placesIn(sha, textOf, address) {
 		const whole = this.byText.get(sha);
 		if (whole) return whole.map((source) => ({ source, at: 0, start: 0, end: source.text.length }));
-		if (this.places.has(sha)) return this.places.get(sha);
+		const named = this.compiled.named(address);
+		const key = `${sha} ${named?.file}`;
+		if (this.places.has(key)) return this.places.get(key);
 		const text = textOf();
 		const found =
 			this.typescript(text, address) ||
 			this.compiled.placesIn(sha, text, address) ||
-			this.assembled(text);
-		this.places.set(sha, found);
+			this.assembled(text, named);
+		this.places.set(key, found);
 		return found;
 	}
 
@@ -114,11 +117,12 @@ class ScriptReader {
 	/**
 	 * The pieces of sources a text holds word for word. A source counts only when a
 	 * piece no other source has is there: a script that opens with the same imports
-	 * is not the source.
+	 * is not the source. The source the address names counts by any piece: a loader
+	 * that adds a line leaves too little of a short file to know it otherwise.
 	 */
-	assembled(text) {
+	assembled(text, named) {
 		const found = [];
-		const told = new Set();
+		const told = new Set([named]);
 		let at = 0;
 		for (const line of text.split('\n')) {
 			const key = line.trim().replace(/^export (?:default )?/, '');
@@ -136,7 +140,8 @@ class ScriptReader {
 
 	/** Adds what one script executed to the units known to run. */
 	add(ran, places, functions) {
-		const length = functions[0].ranges[0].endOffset;
+		// The later reports of one process name only the functions that ran since.
+		const length = Math.max(...functions.map(({ ranges }) => ranges[0].endOffset));
 		if (places.length === 0) return;
 		const counts = countsOf(length, functions);
 		for (const { source, at, start, end, placed } of places) {
@@ -179,7 +184,7 @@ class ScriptReader {
 				({ result } = JSON.parse(readReport(path.join(folder, name))));
 			} catch (error) {
 				if (!(error instanceof SyntaxError)) throw error;
-				cut += 1;
+				if (!process || !names.includes(`writing-${process[1]}-${process[2]}`)) cut += 1;
 				continue;
 			}
 			const texts = process ? this.textsOf(folder, process) : null;

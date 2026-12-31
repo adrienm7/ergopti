@@ -35,6 +35,9 @@ function changed([id, step], from, to) {
 	);
 }
 
+/** The line of a step that names it. */
+const found = (body) => body.split('\n').find((text) => text.includes('name:'));
+
 /** The pipeline with a step of a job moved right before another one. */
 function moved(id, step, before) {
 	const job = Raw.locate(id);
@@ -238,6 +241,41 @@ refuses(
 test('a retired route cut over two lines is not one', () => {
 	const [entry, ...others] = files;
 	Full.validateRaw([{ ...entry, text: `${entry.text}\nx: --fast-\naction: 1\n` }, ...others]);
+});
+
+test('a step no run plays is refused, whether it is listed or not', () => {
+	for (const condition of [false, 0, '', 'false', '${{ false }}', "'a.b' == 'c(d'", '1 == 2'])
+		assert.equal(Full.neverRuns(condition), true, String(condition));
+	for (const condition of [
+		'false && always()',
+		'${{ (github.x && false) }}',
+		'${{ false && github.x }}',
+		'a.b && false && c.d'
+	])
+		assert.equal(Full.neverRuns(condition), true, condition);
+	for (const condition of [
+		true,
+		'true',
+		'${{ true }}',
+		'always()',
+		'${{ !inputs.release }}',
+		"github.ref == 'x'"
+	])
+		assert.equal(Full.neverRuns(condition), false, String(condition));
+	for (const condition of ['inputs.x == false && always()', "needs['a'].result == 'success'"])
+		assert.equal(Full.neverRuns(condition), false, condition);
+	const [entry, ...others] = files;
+	const [id, step] = files
+		.filter(({ rel }) => rel === entry.rel)
+		.flatMap(({ text, rel }) => Raw.jobsOfText(text, rel))
+		.flatMap((job) => Raw.steps(job.body).map((found) => [job, found]))
+		.find(([, found]) => found.name && Raw.stepField(found.body, 'if') === null);
+	const line = found(step.body);
+	const text = once(entry.text, step.body, step.body.replace(line, `${line}\n        if: false`));
+	assert.throws(
+		() => Full.validateRaw([{ ...entry, text }, ...others]),
+		refused(`${entry.rel} ${id.id}/${step.name} never runs`)
+	);
 });
 
 test('the lookups are given for an admitted pipeline only', () => {

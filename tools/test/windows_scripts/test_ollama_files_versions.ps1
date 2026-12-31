@@ -112,7 +112,9 @@ Test-Case 'a published version is the prepared one, moved whole' {
 	Assert-Equal @((Get-WindowsTree $Target).Count, [System.IO.Directory]::Exists([Drive]::At($Stage)), @([Drive]::Held)) @(7, $false, @())
 	Assert-Equal @($World.Open.publication_receipt.renamed, $World.Open.publication_receipt.version_path) @($true, $Target)
 	$Source = Open-OllamaReleaseSource 'C:\app\releases.json' $World.Catalogue 'windows-amd64'
+	[Drive]::Calls.Clear()
 	$Found = Use-Root { param($Root) Inspect-OllamaPublishedVersion $Root $Source }
+	Assert-Equal @([Drive]::Calls | Where-Object { $_ -match 'folder' -and $_ -match "versions\\[^\\]+$" } | ForEach-Object { $_.Split(' ')[0] }) @('lease') 'nobody else may move it or erase it meanwhile'
 	Assert-Equal @($Found.phase, $Found.ticket, $Found.version_identity, $Found.manifest_sha256, $Found.version_path, $Found.executable, $Found.archive_sha256, $Found.root_identity) @('published', $Ticket, $Receipt.stage_identity, $Receipt.manifest_sha256, $Target, "$Target\ollama.exe", (Get-Digest $World.Zip), $Receipt.root_identity)
 	$Source.stream.Dispose()
 	Assert-Equal @([Drive]::Held) @()

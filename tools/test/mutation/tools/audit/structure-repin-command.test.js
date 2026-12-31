@@ -50,9 +50,9 @@ function planted(t, files) {
 /** Loads the script in the planted repository; with `args`, runs its command. */
 function repinIn(repo, { args, derived = [], requalified = [] } = {}) {
 	const console = fakeConsole();
-	const process = fakeProcess({ argv: ['node', SCRIPT, ...(args || [])] });
 	let loaded;
-	const code = exitCode(() => {
+	const process = fakeProcess({ argv: ['node', SCRIPT, ...(args || [])] });
+	const stopped = exitCode(() => {
 		loaded = load(SCRIPT, {
 			main: Boolean(args),
 			console,
@@ -60,13 +60,13 @@ function repinIn(repo, { args, derived = [], requalified = [] } = {}) {
 			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
 			fakes: {
 				fs,
-				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				child_process: childProcess,
+				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				'./edits.cjs': { DERIVED_PINS: derived, REQUALIFIED_PINS: requalified }
 			}
 		});
 	});
-	return { code: process.exitCode ?? code, out: console.out, exports: loaded?.exports };
+	return { code: process.exitCode ?? stopped, out: console.out, exports: loaded?.exports };
 }
 
 test('the command rewrites the stale pins of the moved and the changed files', (t) => {
@@ -161,6 +161,7 @@ test('a derived pin that cannot be computed or found stops the step', (t) => {
 	assert.throws(() => repin({ derived: [entry], derivedBefore: { 'holder.txt': 'lost' } }), {
 		message: 'repin: holder.txt lost its pin lost'
 	});
+	repo.write('holder.txt', `${upper('beta\n')}\n`);
 	const same = { 'holder.txt': upper('beta\n') };
 	assert.throws(() => repin({ derived: [entry], derivedBefore: same }), /lost its pin/);
 	repo.write('holder.txt', `${upper('beta\n')}\n`);

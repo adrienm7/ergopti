@@ -316,7 +316,7 @@ function render(...sources) {
 				.filter((name) => row.platforms[name])
 				.join(', ');
 			lines.push(
-				`- [ ] \`${row.path}\` (${row.family}; declared: ${available}${row.reason_key ? `; reason: \`${row.reason_key}\`` : '; reason: review section/platform implementation'})`
+				`- [ ] \`${row.path}\` (${row.family}; declared: ${available}; reason: \`${row.reason_key}\`)`
 			);
 		}
 		lines.push('');

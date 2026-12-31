@@ -2,6 +2,7 @@
 	"js": {
 		"typical": 0.429,
 		"slow": {
+			"web-layout-editor-mutation": 173,
 			"js-0058": 139,
 			"js-0225": 108,
 			"js-0227": 96,

@@ -108,9 +108,8 @@ test('a host without Wine says so', { skip }, () =>
 );
 
 /** Shows a program as Linux does while it starts, for its first looks at each file. */
-function starting(t, pid, looks) {
+function starting(t, pid, left) {
 	const read = fs.readFileSync;
-	const left = { environ: looks, cmdline: looks };
 	t.mock.method(fs, 'readFileSync', (file, ...rest) => {
 		const name = Object.keys(left).find((one) => file === `/proc/${pid}/${one}`);
 		return name && left[name]-- > 0 ? '' : read(file, ...rest);
@@ -155,7 +154,11 @@ test('a program that outlives its run ends with the whole desktop', { skip }, as
 });
 
 test("a program that is still starting is not taken for nobody's", { skip }, async (t) => {
-	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, 3)), true);
+	const looks = { environ: 3, cmdline: 3 };
+	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, looks)), true);
+	// It received its memory after its environment was looked at, before its command line was.
+	const between = { environ: 1, cmdline: 0 };
+	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, between)), true);
 });
 
 const PLAN = `fs.writeFileSync(given('--dump-plan'),

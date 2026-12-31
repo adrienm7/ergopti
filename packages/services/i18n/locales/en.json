@@ -4306,6 +4306,7 @@
 	"mlx.launcher_failed": "MLX launch failed",
 	"mlx.launcher_failed_body": "The launcher failed (code %d).",
 	"mlx.model_deleted": "Deleted (MLX)",
+	"mlx.model_delete_failed": "MLX deletion failed",
 	"mlx.model_incompatible": "Model %s is not compatible with mlx-lm. Please choose another model.",
 	"mlx.model_incompatible_title": "Incompatible MLX model",
 	"mlx.model_installed": "MLX model installed",

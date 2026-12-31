@@ -42,9 +42,11 @@ function Add-Doubles([string]$Source) {
 	$Bytes = [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Source))
 	$File = "$Folder/$([BitConverter]::ToString($Bytes).Replace('-', '')).dll"
 	if (-not [System.IO.File]::Exists($File)) {
-		Add-Type -IgnoreWarnings -TypeDefinition $Source -OutputAssembly "$File.$PID"
-		# Whole or not at all, though another test compiles the same one meanwhile.
-		[System.IO.File]::Move("$File.$PID", $File, $true)
+		# Whole or not at all, though another test compiles the same one meanwhile. A
+		# process has the number of another one when each has processes of its own.
+		$Made = "$File.$([Guid]::NewGuid().ToString('N'))"
+		Add-Type -IgnoreWarnings -TypeDefinition $Source -OutputAssembly $Made
+		[System.IO.File]::Move($Made, $File, $true)
 	}
 	Add-Type -Path $File
 }
@@ -99,7 +101,8 @@ Requires two values to be the same, type, case and order included.
 function Assert-Equal($Actual, $Expected, [string]$What = 'value') {
 	$Is = Format-Value $Actual
 	$Wanted = Format-Value $Expected
-	if ($Is -cne $Wanted) { throw "$What is $Is instead of $Wanted" }
+	# « -cne » passes over the letters a culture ignores, such as a mark before a text.
+	if (-not [string]::Equals($Is, $Wanted, [System.StringComparison]::Ordinal)) { throw "$What is $Is instead of $Wanted" }
 }
 
 <#

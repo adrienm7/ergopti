@@ -406,9 +406,11 @@ var LayerModel = (function () {
 	 */
 	function serialize(doc, data) {
 		const lines = FILE_HEADER.concat(['', '[_meta]', `schema_version = ${data.schema_version}`]);
-		const layerIds = Object.keys(doc.layers).sort((a, b) =>
-			a === data.layer ? -1 : b === data.layer ? 1 : a < b ? -1 : a > b ? 1 : 0
-		);
+		// The registry's own layer first, the others by name.
+		const names = Object.keys(doc.layers).sort();
+		const layerIds = names
+			.filter((id) => id === data.layer)
+			.concat(names.filter((id) => id !== data.layer));
 		for (const layerId of layerIds) {
 			const layer = doc.layers[layerId];
 			const standard = [SECTION_ALL].concat(data.platforms);

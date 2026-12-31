@@ -220,6 +220,20 @@
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "local own_file = (SourceIdentity.normalize(own_source, source_directory) or \"\"):match(\"/([^/]+/settings/engine/migration/migrate%.lua)$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback is only matched against a pattern that asks for \u00ab /\u2026/migrate.lua \u00bb: the empty text and the replaced one both answer nil."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(node) ~= \"table\" then return nil end",
+			"original": "type(node) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The path is one the record scanner found, in a text the decoder accepted: since both read a quoted array header and an open bracket alike, every step before the last is a table. Tried: 14 odd or damaged texts, each refused before or read whole."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
 			"source": "return (spelling:sub(1, 1) == \"/\" and \"/\" or \"\") .. table.concat(parts, \"/\"), ambiguous",
 			"original": "==",
 			"replacement": "~=",

@@ -56,6 +56,22 @@ test('a letter whose Shift is a dead key never goes behind a dead key', () => {
 	assert.equal(O.allowed(p, unitOf(p, 'c'), slotOf(p, { code: 'KeyF' })), true);
 });
 
+test('the dead key with most rules opens the layer, one without any never before it', () => {
+	const rules = { circumflex: { a: 'â', b: 'ĉ' } };
+	// « bare » is first by name, and the start gives it no rule.
+	for (const [KeyK, KeyL] of [
+		['bare', 'circumflex'],
+		['circumflex', 'bare']
+	]) {
+		const start = layout({ KeyF: 'a', KeyJ: 'b' }, { dead: rules });
+		start.rows.KeyK = [{ dead: KeyK }, null, null, null];
+		start.rows.KeyL = [{ dead: KeyL }, null, null, null];
+		const { slots } = O.problem(E, start, { deadKeyLayer: true });
+		const states = slots.filter(({ kind }) => kind === 'dead').map(({ state }) => state);
+		assert.deepEqual([...new Set(states)], ['circumflex']);
+	}
+});
+
 test('a zone holds its character off a dead place', () => {
 	const start = layout({ KeyF: 'a', KeyJ: 'b' }, { dead: { circumflex: { a: 'â', b: 'ĉ' } } });
 	start.rows.KeyK = [{ dead: 'circumflex' }, null, 'x', null];

@@ -592,6 +592,30 @@ function requireBefore(job, first, second, label) {
 	requireEqual(names.slice(names.indexOf(first)).includes(second), true, label);
 }
 const LEASE_SILENCE_NATIVE_BODY = `    name: 'Native paired lease silence · \${{ matrix.architecture }}'\n    if: \${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: \${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node ${repoPaths.rel('tools.test')}/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash ${repoPaths.rel('tools')}/diagnostics/run_lease_silence_native.sh '\${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-\${{ github.sha }}-\${{ matrix.architecture }}-\${{ github.run_id }}-\${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            \${{ runner.temp }}/lease-silence-native/source.json\n            \${{ runner.temp }}/lease-silence-native/verdict.json\n            \${{ runner.temp }}/lease-silence-native/xctest.log\n            \${{ runner.temp }}/lease-silence-native/swift-status.txt\n            \${{ runner.temp }}/lease-silence-native/script-status.txt\n            \${{ runner.temp }}/lease-silence-native/capture-status.txt`;
+/**
+ * Whether a condition leaves its step out of every run: it reads nothing of the run, or
+ * holds « false && ». An unlisted step disabled so ran nowhere, and the graph was admitted.
+ * @param {unknown} condition The `if` of a step.
+ * @returns {boolean}
+ */
+function neverRuns(condition) {
+	const expression = String(condition)
+		.replace(/^\s*\$\{\{|\}\}\s*$/g, '')
+		.trim();
+	if (/(?:^|[(&|])\s*false\s*&&|&&\s*false\s*(?:$|[)&|])/.test(expression)) return true;
+	const unquoted = expression.split(/'[^']*'/);
+	return expression !== 'true' && !unquoted.some((part) => /[a-z_]\w*\s*[.([]/i.test(part));
+}
+
+/** Refuses a step no run plays, listed or not. */
+function validateSteps(files) {
+	for (const { rel, text } of files)
+		for (const [id, { steps = [] }] of Object.entries(YAML.parse(text).jobs))
+			for (const step of steps)
+				if ('if' in step && neverRuns(step.if))
+					refuse(`${rel} ${id}/${step.name ?? step.uses ?? step.id} never runs`);
+}
+
 function validateRaw(files) {
 	if (!Array.isArray(files)) refuse('workflow files must be an array');
 	const entries = new Map();
@@ -691,6 +715,7 @@ function validateRaw(files) {
 			`${id}/${name} failure must remain fatal`
 		);
 	}
+	validateSteps(files);
 	const macText = entries.get(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
 	const macContract = require('./fixtures/macos-stage-contract.json');
 	const macJobs = YAML.parse(macText).jobs;
@@ -851,4 +876,4 @@ function fromFiles(files) {
 function open(root) {
 	return fromFiles(raw.open(root).files());
 }
-module.exports = { ...open(ROOT), open, fromFiles, validateRaw };
+module.exports = { ...open(ROOT), open, fromFiles, neverRuns, validateRaw };

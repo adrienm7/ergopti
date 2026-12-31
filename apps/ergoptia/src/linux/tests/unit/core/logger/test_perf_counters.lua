@@ -25,6 +25,24 @@ local function fixture(level)
 	return perf, lines, logger
 end
 
+--- Loads fresh counters on a clock the case moves by hand: on the machine's, a pause
+--- of 2 ms between two lines of a case made a healthy segment slow.
+--- @param level number|nil Logger minimum level, WARNING by default.
+--- @return table perf, table lines, table clock { now } in milliseconds
+local function clocked(level)
+	local clock = { now = 10000 }
+	package.loaded["core.logger.engine"] = nil
+	package.loaded["core.logger.engine.shim"] = nil
+	local logger = require("core.logger.engine")
+	local lines = {}
+	logger.set_sink(function(line) lines[#lines + 1] = line end)
+	logger.set_level(level or 30)
+	local perf = helpers.load_module_with_dependency("core.logger.engine.perf_counters", "core.logger.engine.monotonic",
+		{ now_ms = function() return clock.now end })
+	perf._reset_for_test()
+	return perf, lines, clock
+end
+
 helpers.describe("perf counters: closed names and aggregation", function()
 	helpers.it("loads without reading the timings registry, as shell_runner workers require it", function()
 		-- Child workers load shell_runner with a minimal logger shim: a registry
@@ -76,9 +94,6 @@ helpers.describe("perf counters: spans are always timed", function()
 	--- @param clock_step_ms number Milliseconds the clock advances per read.
 	--- @return number grown_kb
 	local function hot_call_growth(perf, clock_step_ms)
-		-- The first closed span builds the slow-threshold table once; that
-		-- lazy setup is not the hot call, so it happens before the count.
-		perf.span("input.dispatch", perf.clock())
 		local Monotonic = require("core.logger.engine.monotonic")
 		local machine_clock = Monotonic.now_ms
 		local stepped = machine_clock()
@@ -86,6 +101,10 @@ helpers.describe("perf counters: spans are always timed", function()
 			stepped = stepped + clock_step_ms
 			return stepped
 		end
+		-- The first closed span builds the slow-threshold table once; that lazy
+		-- setup is not the hot call, so it happens before the count. On the machine's
+		-- clock the time it takes made that span slow on a loaded host.
+		perf.span("input.dispatch", perf.clock())
 		-- LuaJIT's trace compiler allocates its IR on the Lua heap whenever it
 		-- happens to record this loop, which made the count flaky (4 to 5 KB on
 		-- the distribution rows). Only the interpreter's own allocations are
@@ -163,7 +182,7 @@ helpers.describe("perf counters: slow segments", function()
 	local SLOW_MS = require("core.timing.engine.timings").ms("logger", "hotpath_slow_ms")
 
 	helpers.it("warns once with the name and duration when a segment exceeds its threshold", function()
-		local perf, lines = fixture(30)
+		local perf, lines = clocked(30)
 		perf.span("input.dispatch", perf.clock() - (SLOW_MS + 5))
 		helpers.assert_eq(#lines, 1)
 		helpers.assert_contains(lines[1], "[HotPath]")
@@ -172,27 +191,27 @@ helpers.describe("perf counters: slow segments", function()
 	end)
 
 	helpers.it("warns for a 6 ms segment, the 5 ms threshold shared with Windows", function()
-		local perf, lines = fixture(30)
+		local perf, lines = clocked(30)
 		perf.span("input.dispatch", perf.clock() - 6)
 		helpers.assert_eq(#lines, 1, "6 ms is over 5 ms; the old 20 ms threshold stayed silent")
 	end)
 
 	helpers.it("stays silent for a segment under its threshold", function()
-		local perf, lines = fixture(10)
+		local perf, lines = clocked(10)
 		perf.span("hotstring.match", perf.clock() - (SLOW_MS - 2))
 		helpers.assert_eq(#lines, 0, "a healthy keystroke produces no log line")
 		helpers.assert_eq(perf.snapshot().spans["hotstring.match"].slow, 0)
 	end)
 
 	helpers.it("never warns for a span that is not an inventory segment", function()
-		local perf, lines = fixture(10)
+		local perf, lines = clocked(10)
 		perf.span("loop.idle", perf.clock() - 5000)
 		helpers.assert_eq(#lines, 0, "an idle wait is long by design")
 		helpers.assert_eq(perf.snapshot().spans["loop.idle"].n, 1, "it is still timed")
 	end)
 
 	helpers.it("logs a repeating slow segment once per window yet counts every occurrence", function()
-		local perf, lines = fixture(30)
+		local perf, lines = clocked(30)
 		for _ = 1, 5 do perf.span("input.dispatch", perf.clock() - (SLOW_MS + 5)) end
 		helpers.assert_eq(#lines, 1, "the repeats inside the window are not logged")
 		helpers.assert_eq(perf.snapshot().spans["input.dispatch"].slow, 5, "the count stays exact")
@@ -201,7 +220,7 @@ helpers.describe("perf counters: slow segments", function()
 	end)
 
 	helpers.it("reports the slow count in the interval summary", function()
-		local perf, lines = fixture(20)
+		local perf, lines = clocked(20)
 		perf.maybe_flush(0)
 		perf.span("hotstring.expand", perf.clock() - 50)
 		lines[#lines] = nil -- the warning itself
@@ -258,21 +277,6 @@ helpers.describe("perf counters: interval summary", function()
 end)
 
 helpers.describe("perf counters: nesting attribution", function()
-	--- Loads fresh counters on a clock the case moves by hand.
-	local function clocked()
-		local clock = { now = 1000 }
-		package.loaded["core.logger.engine"] = nil
-		package.loaded["core.logger.engine.shim"] = nil
-		local logger = require("core.logger.engine")
-		local lines = {}
-		logger.set_sink(function(line) lines[#lines + 1] = line end)
-		logger.set_level(30)
-		local perf = helpers.load_module_with_dependency("core.logger.engine.perf_counters", "core.logger.engine.monotonic",
-			{ now_ms = function() return clock.now end })
-		perf._reset_for_test()
-		return perf, lines, clock
-	end
-
 	helpers.it("reports a slow expansion with the dispatch around it and does not bill the dispatch", function()
 		local perf, lines, clock = clocked()
 		local dispatch = perf.clock()

@@ -181,7 +181,8 @@ local function disabled_app_rows(llm, dialogs, changed)
 		if key then excluded[key] = true end
 	end
 	local function store(list)
-		if AgentSettings.set_disabled_apps(list) then changed() end
+		if AgentSettings.set_disabled_apps(list) then return changed() end
+		require("settings.engine.publication.save_failure").present(tr, dialogs.error)
 	end
 	-- Read again at click time: the list may have changed since the menu was built.
 	local function add(app)

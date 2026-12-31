@@ -1648,7 +1648,7 @@ const CHECKS = [
 			);
 			const registry = layouts
 				.filter((layout) => layout.id !== 'ergopti' && layout.id !== 'ergopti_plus')
-				.map((layout) => layout.name || layout.id);
+				.map((layout) => layout.name);
 			const { levels } = JSON.parse(
 				fs.readFileSync(
 					path.join(live.WINDOWS, 'tests', 'fixtures', 'ergopti_emulation_golden.json'),

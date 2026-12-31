@@ -110,6 +110,18 @@ test('a catalog refused is said as soon as it is known', async () => {
 	assert.match(error[1], /\(404\)$/);
 });
 
+test('a library layout can be chosen while the catalog is still being read', async () => {
+	const chosen = async (host) => {
+		const page = await starting(host);
+		page.choose('#le-start-layout', 'kn_14_maks');
+		page.click('#le-start-library-go');
+		return page.doc();
+	};
+	const early = await chosen({ loadSources: never });
+	assert.equal(early.layout.id, 'kn_14_maks_custom');
+	assert.deepEqual(early, await chosen({}));
+});
+
 test('the catalog is asked once, however many panels wait for it', async () => {
 	const page = await starting({ loadSources: never });
 	await page.openTool('fill');

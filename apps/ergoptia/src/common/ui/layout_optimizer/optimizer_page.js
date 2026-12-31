@@ -817,7 +817,7 @@
 					return option;
 				})
 			);
-			select.value = O.METHODS.includes(kept) ? kept : O.DEFAULT_METHOD;
+			select.value = kept;
 			syncMethod();
 		}
 
@@ -1043,7 +1043,7 @@
 		 * key's star.
 		 */
 		const deadKeyName = (layout, cell) =>
-			KEY_LEGEND.deadKeyText(((layout.dead || {})[cell.dead] || {})[' '] || '') || '◌';
+			KEY_LEGEND.deadKeyText((layout.dead[cell.dead] || {})[' '] || '') || '◌';
 
 		/** The legend of a key's base level: a dead key shows its bare accent. */
 		function legend(layout, code) {
@@ -1071,10 +1071,9 @@
 		 * @param {HTMLElement} box - The board element.
 		 * @param {object} layout - Library shape.
 		 * @param {{marked?: function(string): boolean, onKey?: function(string): void,
-		 *   changed?: function(string): boolean, label?: function(string): string}} [how]
+		 *   changed?: function(string): boolean, label?: function(string): string}} how
 		 */
 		function drawBoard(box, layout, how) {
-			const opts = how || {};
 			// The layout's own board: its Tab or Enter key, Caps Lock when it types there.
 			const board = E.layoutKeyboard(layout, $('lo-keyboard').value);
 			const modifiers = new Set(E.heldCodesOf(layout));
@@ -1091,13 +1090,13 @@
 			for (const code of board.codes) {
 				if (modifiers.has(code) || !drawn.has(code)) continue;
 				const cell = baseCell(layout, code);
-				const text = opts.label ? opts.label(code) : legend(layout, code);
-				if (!opts.label && cell && typeof cell === 'object')
+				const text = how.label ? how.label(code) : legend(layout, code);
+				if (!how.label && cell && typeof cell === 'object')
 					cells[code] = {
 						base: {
 							kind: 'dead',
 							state: cell.dead,
-							terminator: ((layout.dead || {})[cell.dead] || {})[' '] || ''
+							terminator: layout.dead[cell.dead][' '] || ''
 						}
 					};
 				else if (text) cells[code] = { base: { kind: 'text', text } };
@@ -1105,15 +1104,15 @@
 					// The visible character first (WCAG 2.5.3), then where the key is.
 					name: text ? `${text}, ${where.get(code)}` : where.get(code)
 				};
-				if (opts.changed && opts.changed(code)) custom.classes = [CHANGED_CLASS];
-				if (opts.onKey) custom.pressed = Boolean(opts.marked && opts.marked(code));
+				if (how.changed && how.changed(code)) custom.classes = [CHANGED_CLASS];
+				if (how.onKey) custom.pressed = Boolean(how.marked && how.marked(code));
 				keys[code] = custom;
 			}
 			KEYS.draw(box, {
 				model: KEYS.cellsModel(layout.name, cells, KEYS.model(layout).deadKeys),
 				geometry,
 				// A board of toggles: pressing a dead key pins it, it does not enter it.
-				...(opts.onKey ? { layerKeys: false, onKey: ({ key }) => opts.onKey(key.source) } : {}),
+				...(how.onKey ? { layerKeys: false, onKey: ({ key }) => how.onKey(key.source) } : {}),
 				options: { name: layout.name, single: 'base', remap, keys }
 			});
 		}
@@ -2057,7 +2056,7 @@
 
 		/** The round steps (1, 2 or 5 times a power of ten) that cover [low, high] in about three. */
 		function ticks(low, high) {
-			const raw = (high - low || 1) / 3;
+			const raw = (high - low) / 3;
 			const power = Math.pow(10, Math.floor(Math.log10(raw)));
 			const step = [1, 2, 5, 10].map((f) => f * power).find((f) => f >= raw);
 			const values = [];
@@ -2067,8 +2066,7 @@
 
 		function svg(tag, attrs, text) {
 			const node = document.createElementNS(SVG_NS, tag);
-			for (const [name, value] of Object.entries(attrs || {}))
-				node.setAttribute(name, String(value));
+			for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
 			// No text given leaves the node empty.
 			node.textContent = text;
 			return node;

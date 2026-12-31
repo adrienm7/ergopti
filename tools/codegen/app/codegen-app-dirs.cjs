@@ -55,7 +55,7 @@ function requireString(table, key, where) {
 
 /** Returns a required non-empty array of non-empty strings. */
 function requireSegments(table, key, where) {
-	const value = table ? table[key] : undefined;
+	const value = table[key];
 	if (!Array.isArray(value) || value.length === 0)
 		fail(`${where}.${key} must be a non-empty array.`);
 	for (const segment of value) {

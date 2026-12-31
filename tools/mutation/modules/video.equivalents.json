@@ -8,20 +8,6 @@
 	},
 	{
 		"file": "scripts/make-audio.mjs",
-		"source": "if (peak === 0) throw new Error('Silent buffer');",
-		"mutator": "ConditionalExpression",
-		"replacement": "false",
-		"reason": "normalize is private and only receives the five interface sounds, synthesized from constants and a seeded noise that no input reaches; none is silent, so the guard never fires."
-	},
-	{
-		"file": "scripts/make-audio.mjs",
-		"source": "if (peak === 0) throw new Error('Silent buffer');",
-		"mutator": "StringLiteral",
-		"replacement": "\"\"",
-		"reason": "normalize is private and only receives the five interface sounds, synthesized from constants and a seeded noise that no input reaches; none is silent, so the guard never fires."
-	},
-	{
-		"file": "scripts/make-audio.mjs",
 		"source": "for (let i = 0; i < buf.length; i++) buf[i] = (buf[i] / peak) * level;",
 		"mutator": "EqualityOperator",
 		"replacement": "i <= buf.length",
@@ -54,20 +40,6 @@
 		"mutator": "EqualityOperator",
 		"replacement": "i <= n",
 		"reason": "The extra index is past the end of L and R, where a write is ignored."
-	},
-	{
-		"file": "scripts/prepare.mjs",
-		"source": "if (!dest.startsWith(PUBLIC_ROOT)) throw new Error(`Refusing to write outside public/: ${dest}`);",
-		"mutator": "ConditionalExpression",
-		"replacement": "false",
-		"reason": "The published paths are the constant keys of PUBLIC_MIRRORS, all relative and without '..', so join keeps every destination under PUBLIC_ROOT and the guard never fires."
-	},
-	{
-		"file": "scripts/prepare.mjs",
-		"source": "if (!dest.startsWith(PUBLIC_ROOT)) throw new Error(`Refusing to write outside public/: ${dest}`);",
-		"mutator": "StringLiteral",
-		"replacement": "``",
-		"reason": "The published paths are the constant keys of PUBLIC_MIRRORS, all relative and without '..', so join keeps every destination under PUBLIC_ROOT and the guard never fires."
 	},
 	{
 		"file": "scripts/prepare.mjs",

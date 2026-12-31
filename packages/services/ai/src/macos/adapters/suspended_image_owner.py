@@ -476,8 +476,6 @@ class SuspendedImageOwner:
                 self._logs_closed = decimal(fields[2], 2**31 - 1)
                 self._retirement_started = True
             elif role == "RETIRED" and len(fields) == 9:
-                if self._retired is not None or self._refused is not None:
-                    raise ImageRefusal("protocol")
                 status = decimal(fields[2], 255)
                 if fields[3:6] != ["1", "1", "0"] or self._outgoing_closed is None:
                     raise ImageRefusal("protocol")

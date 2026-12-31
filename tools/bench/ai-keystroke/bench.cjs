@@ -361,7 +361,7 @@ async function main() {
 
 if (require.main === module)
 	main().catch((error) => {
-		process.stderr.write(`\n${error.stack || error}\n`);
+		process.stderr.write(`\n${error.stack}\n`);
 		process.exitCode = 1;
 	});
 

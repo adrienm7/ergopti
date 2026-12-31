@@ -61,9 +61,17 @@ local function stamp_vectors(helpers)
 		migrates("# top\n[a]\nb = 1\n", { { op = "delete", section = "a" } }, "# top\n\n[_meta]\nschema_version = 2\n")
 	end)
 
+	helpers.it("keeps the comment of the version alone: another changed value takes its own away", function()
+		local one = { { op = "map_value", section = "a", key = "b", map = { { from = 1, to = 2 } } },
+			{ op = "map_value", section = "a", key = "schema_version", map = { { from = 1, to = 2 } } },
+			{ op = "map_value", section = "_meta", key = "kept", map = { { from = 1, to = 2 } } } }
+		migrates("[_meta]\nschema_version = 1 # the version\nkept = 1 # one\n[a]\nb = 1 # one\nschema_version = 1 # one\n", one,
+			"[_meta]\nschema_version = 2 # the version\nkept = 2\n[a]\nb = 2\nschema_version = 2\n")
+	end)
+
 	helpers.it("replaces the version in place, or joins a table that has none", function()
-		migrates("[a]\nb = 1\n[_meta]\n\tschema_version = 1 # was one\nkept = 1\n", {},
-			"[a]\nb = 1\n[_meta]\n\tschema_version = 2\nkept = 1\n")
+		migrates("[a]\nb = 1\n[_meta]\n\tschema_version = 1  # the version\nkept = 1\n", {},
+			"[a]\nb = 1\n[_meta]\n\tschema_version = 2  # the version\nkept = 1\n")
 		migrates("[_meta]\nkept = 1\n\n[a]\nb = 1\n", {}, "[_meta]\nkept = 1\nschema_version = 2\n\n[a]\nb = 1\n")
 		migrates("[_meta]\n[a]\nb = 1\n", {}, "[_meta]\nschema_version = 2\n[a]\nb = 1\n")
 	end)

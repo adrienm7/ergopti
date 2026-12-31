@@ -127,6 +127,12 @@ _TXM_RetainedEntryRefusals() {
 		Run := _TXM_Api(Map("retained", true, Case_[1], Case_[2]))
 		_TXM_AssertApiRefused(Run, "notify", Cause, Case_[1] . " " . A_Index)
 	}
+	; AutoHotkey raises when it is asked whether a native object is callable: a
+	; request without an owner is reported before that question.
+	Run := _TXM_Api(Map("retained", true, "arg.owner", 0,
+		"arg.admission", ComObject("Scripting.FileSystemObject")))
+	AssertFalse(Run.raised, "a request without an owner never raises")
+	_TXM_AssertApiRefused(Run, "notify", Cause, "no owner, a native object as admission")
 	for Receipt in ["0", 5, ""] {
 		Run := _TXM_Api(Map("arg.receipt", Receipt))
 		_TXM_AssertApiRefused(Run, "notify", Cause, "a receipt that is not the integer 0 needs its owner")

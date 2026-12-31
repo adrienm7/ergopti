@@ -195,11 +195,9 @@ function parseArgs(argv) {
 	}
 	if (opts.moved && !opts.platform) throw new Error('--moved needs --platform.');
 	if (opts.moved && opts.emit) throw new Error('--moved and --emit exclude each other.');
-	const gates = opts.product ? PRODUCT_PLATFORM_GATES : PLATFORM_GATES;
-	if (opts.platform && !Object.hasOwn(gates, opts.platform))
-		throw new Error(
-			`--platform ${opts.platform} has no ${opts.product ? 'product' : 'folder'} gates.`
-		);
+	// Every platform has product gates; the folder gates leave Linux out.
+	if (opts.platform && !opts.product && !Object.hasOwn(PLATFORM_GATES, opts.platform))
+		throw new Error(`--platform ${opts.platform} has no folder gates.`);
 	return opts;
 }
 

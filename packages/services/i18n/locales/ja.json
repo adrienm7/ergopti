@@ -4204,6 +4204,7 @@
 	"mlx.launcher_failed": "MLX起動に失敗しました",
 	"mlx.launcher_failed_body": "ランチャーが失敗しました（コード %d）。",
 	"mlx.model_deleted": "削除済み (MLX)",
+	"mlx.model_delete_failed": "MLX の削除に失敗しました",
 	"mlx.model_incompatible": "モデル %s は mlx-lm と互換性がありません。別のモデルを選択してください。",
 	"mlx.model_incompatible_title": "互換性のない MLX モデル",
 	"mlx.model_installed": "MLXモデルをインストールしました",

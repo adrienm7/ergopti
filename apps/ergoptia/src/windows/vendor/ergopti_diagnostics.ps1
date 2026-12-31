@@ -23,7 +23,8 @@ if (!(Test-Path -LiteralPath $taskRoot -PathType Container)) { throw 'Missing ow
 if ((Get-Item -LiteralPath $taskRoot).Attributes -band [IO.FileAttributes]::ReparsePoint) {
 	throw 'Reparse session refused.'
 }
-$taskEncoding = [Text.UTF8Encoding]::new($false, $true)
+# With its mark: a reader that meets one its encoding does not name falls back to a lenient UTF-8.
+$taskEncoding = [Text.UTF8Encoding]::new($true, $true)
 # Framework assemblies are loaded by strong name: loading them through the
 # type compiler cmdlet counts toward the antivirus surface of the exe
 # (tools/ci/security/windows-exe-av-surface.json) although nothing is compiled.
@@ -182,9 +183,6 @@ if ($UiaChild) {
 		} elseif ($taskPatterns -contains [Windows.Automation.TextPattern]::Pattern.Id) {
 			$taskPatternId = [Windows.Automation.TextPattern]::Pattern.Id
 			$taskText = $taskElement.GetCurrentPattern([Windows.Automation.TextPattern]::Pattern).DocumentRange.GetText($taskContract.fixture.Length + 2).TrimEnd([char]13, [char]10)
-		} elseif ($taskPatterns -contains [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id) {
-			$taskPatternId = [Windows.Automation.LegacyIAccessiblePattern]::Pattern.Id
-			$taskText = $taskElement.GetCurrentPattern([Windows.Automation.LegacyIAccessiblePattern]::Pattern).Current.Value
 		} else { throw 'The owned receiver exposes no text-capable UIA pattern.' }
 		$taskMatched = $taskText -ceq $taskContract.fixture -and !$taskParent.HasExited
 		[ordered]@{ok=$taskMatched; owner_pid=$taskTarget.owner_pid; pattern_id=$taskPatternId; value_matches_fixture=$taskMatched} | ConvertTo-Json -Compress
@@ -314,7 +312,6 @@ function Add-CollectionResult($Id, $Status, $Evidence, $Reason, $Duration = 0, $
 		$taskContract.evidence_classes -cnotcontains $Evidence -or $Reason -cnotmatch '^[a-z0-9_]+$') {
 		throw 'Invalid collection result.'
 	}
-	if (@($taskRows | Where-Object { $_.id -ceq $Id }).Count) { throw 'Duplicate collection result.' }
 	$taskRows.Add([ordered]@{
 		id=$Id; status=$Status; evidence_class=$Evidence; duration_ms=$Duration
 		preconditions=@('exact_component_identity', 'owned_session'); reason=$Reason
@@ -490,7 +487,7 @@ try {
 	$taskPhysical = $null
 	if (Test-Path -LiteralPath (Join-Path $taskRoot 'physical.json')) {
 		$taskPhysical = Read-CollectionJson (Join-Path $taskRoot 'physical.json') $taskContract.max_output_bytes
-		if ($taskPhysical.session_id -cne $taskId) { throw 'Foreign physical acknowledgement refused.' }
+		if ($taskPhysical.session_id -cne $taskId) { throw 'Foreign physical acknowledgment refused.' }
 	}
 	foreach ($taskPhysicalId in @('physical_text','physical_display')) {
 		$taskPhysicalStatus = 'UNRUN'; $taskReason = 'physical_step_not_executed'
@@ -498,7 +495,7 @@ try {
 		elseif ($null -ne $taskPhysical) {
 			$taskPhysicalStatus = [string]$taskPhysical.$taskPhysicalId
 			$taskReason = 'explicit_guided_observation'
-			if (@('PASS','FAIL','SKIP') -cnotcontains $taskPhysicalStatus) { throw 'Invalid physical acknowledgement.' }
+			if (@('PASS','FAIL','SKIP') -cnotcontains $taskPhysicalStatus) { throw 'Invalid physical acknowledgment.' }
 		}
 		Add-CollectionResult $taskPhysicalId $taskPhysicalStatus 'physical' $taskReason
 	}
@@ -511,18 +508,20 @@ try {
 	Write-CollectionJson 'failure.json' $taskFailure
 } finally {
 	Close-CollectionChild
-	if($null -ne $taskForm){$taskForm.Dispose(); $taskForm=$null}
 	if ($taskIdentity.identity_status -ceq 'PASS' -and $taskComponents.Count -eq $taskContract.component_ids.Count) {
 		$taskStabilityWatch = [Diagnostics.Stopwatch]::StartNew()
 		try {
-			$taskStable = $true
+			$taskStability = @{status='PASS'; reason='components_unchanged_during_collection'; error_code=0}
 			foreach ($taskComponent in $taskComponents) {
-				if ((Get-CollectionHash $taskComponentPaths[$taskComponent.id]) -cne $taskComponent.sha256) { $taskStable = $false }
+				if ((Get-CollectionHash $taskComponentPaths[$taskComponent.id]) -cne $taskComponent.sha256) {
+					$taskStability = @{status='FAIL'; reason='component_changed_during_collection'; error_code=0}
+				}
 			}
-			Add-CollectionResult 'component_stability' $(if($taskStable){'PASS'}else{'FAIL'}) 'automatic' $(if($taskStable){'components_unchanged_during_collection'}else{'component_changed_during_collection'}) $taskStabilityWatch.ElapsedMilliseconds
 		} catch {
-			Add-CollectionResult 'component_stability' 'FAIL' 'automatic' 'component_stability_probe_failed' $taskStabilityWatch.ElapsedMilliseconds $null $_.Exception.HResult
+			$taskStability = @{status='FAIL'; reason='component_stability_probe_failed'; error_code=$_.Exception.HResult}
 		}
+		# Outside the try: a refusal to write this result is no failure of the probe, and must be said as it is.
+		Add-CollectionResult 'component_stability' $taskStability.status 'automatic' $taskStability.reason $taskStabilityWatch.ElapsedMilliseconds $null $taskStability.error_code
 	}
 	foreach ($taskPendingId in $taskContract.checks) {
 		if ($taskPendingId -ceq 'cleanup') { continue }

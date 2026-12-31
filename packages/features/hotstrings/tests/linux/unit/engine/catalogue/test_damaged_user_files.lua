@@ -149,6 +149,39 @@ helpers.describe("a damaged line of a file of the user's own (damaged-user-files
 	end)
 end)
 
+helpers.describe("a bound file that is missing (damaged-user-files)", function()
+	local MODULE = "hotstrings.engine.catalogue.damaged_files"
+	local LOGGER, SHIM = "core.logger.engine.logger", "core.logger.engine.shim"
+
+	--- The errors each logger received while a missing bound file was read.
+	--- @param usable boolean Whether the driver's own logger loads as a logger.
+	local function errors_of(usable)
+		local previous, seen = { [LOGGER] = package.loaded[LOGGER], [SHIM] = package.loaded[SHIM] }, {}
+		local function recording(name)
+			return { error = function(tag, format, ...) seen[#seen + 1] = { name, tag, format:format(...) } end }
+		end
+		package.loaded[LOGGER] = usable and recording("driver") or "not a logger"
+		package.loaded[SHIM] = recording("shared")
+		local missing = os.tmpname()
+		os.remove(missing)
+		local ok, problem = pcall(function()
+			local committed = select(3, helpers.fresh_module(MODULE).source({ path = missing, only_sections = { "near" } },
+				function() return nil, false end, false))
+			helpers.assert_eq(committed, false, "the category keeps its own sections")
+		end)
+		for _, name in ipairs({ LOGGER, SHIM }) do package.loaded[name] = previous[name] end
+		if not ok then error(problem, 0) end
+		return seen, "cannot parse the bound file '" .. missing .. "': the file is missing."
+	end
+
+	helpers.it("is told once, under this module's name, in the driver's log or the shared one without it", function()
+		for name, usable in pairs({ driver = true, shared = false }) do
+			local seen, message = errors_of(usable)
+			helpers.assert_eq(seen, { { name, MODULE, message } }, name)
+		end
+	end)
+end)
+
 helpers.describe("a section name of the user's own (damaged-user-files)", function()
 	helpers.it("leaves a section name TOML refuses bare as it is written", function()
 		for _, name in ipairs({ "Équipe d'été", "with spaces", ".probe", "a..b" }) do

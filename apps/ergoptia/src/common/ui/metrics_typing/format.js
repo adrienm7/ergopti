@@ -214,10 +214,7 @@ function format_seq_chips(str) {
  * @returns {string[]} Sorted parts.
  */
 function sort_modifier_parts(parts) {
-	const mod_idx = (p) => {
-		const i = MODIFIER_ORDER.indexOf(p.toLowerCase());
-		return i >= 0 ? i : 999;
-	};
+	const mod_idx = (p) => MODIFIER_ORDER.indexOf(p.toLowerCase());
 	const mods = parts
 		.filter((p) => MODIFIER_ORDER.includes(p.toLowerCase()))
 		.sort((a, b) => mod_idx(a) - mod_idx(b));
@@ -338,7 +335,6 @@ function get_trend_svg(valid_points) {
 	}
 
 	const denom = n * sum_xx - sum_x * sum_x;
-	if (denom === 0) return stable_svg;
 	const slope = (n * sum_xy - sum_x * sum_y) / denom;
 	const threshold = Math.max(...valid_points) * 0.01;
 

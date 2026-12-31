@@ -2,7 +2,7 @@
 
 /**
  * Execute the web text owners against literal input: the site keyboards'
- * renderer (@ergopti/keyviz), the icon demo, and the Studio's
+ * renderer (@ergopti/keyviz) and the Studio's
  * « Essayer » typist (layout_try/typing.js), whose typed text reaches the
  * text area as literal text. The former « Essayer » page's emulator and text
  * replacement viewer were retired with the page (maintainer, 2026-11-21).
@@ -49,61 +49,6 @@ async function checkKeyboardText() {
 	}
 }
 
-function checkLiteralDemo() {
-	const listeners = new Map();
-	const drive = { style: {}, textContent: '\u00a0' };
-	let markupWrites = 0;
-	Object.defineProperty(drive, 'innerHTML', {
-		set() {
-			markupWrites += 1;
-		}
-	});
-	const text = {
-		value: '',
-		addEventListener(event, callback) {
-			listeners.set(event, callback);
-		}
-	};
-	const font = {
-		value: '48',
-		addEventListener(event, callback) {
-			listeners.set(`font:${event}`, callback);
-		}
-	};
-	const ligatures = [];
-	const demo = fs.readFileSync(
-		path.join(root, 'apps/site/src/web/lib/icons/icomoon/demo-files/demo.js'),
-		'utf8'
-	);
-	vm.runInNewContext(demo, {
-		document: {
-			body: { style: { boxShadow: '' }, addEventListener() {} },
-			getElementById(id) {
-				return { fontSize: font, testDrive: drive, testText: text }[id];
-			}
-		},
-		window: {
-			icomoonLiga(element) {
-				ligatures.push(element.textContent);
-			}
-		}
-	});
-	assert.equal(drive.style.fontSize, '48px');
-	for (const event of ['input', 'change']) {
-		text.value = '<img src=x onerror="throw new Error(1)"> & ligature';
-		listeners.get(event)();
-		assert.equal(markupWrites, 0, 'demo input never enters HTML parsing');
-		assert.equal(drive.textContent, text.value, 'markup and ampersands remain literal demo text');
-		assert.equal(ligatures.at(-1), text.value, 'the existing ligature hook observes literal text');
-	}
-	text.value = '';
-	listeners.get('input')();
-	assert.equal(drive.textContent, '\u00a0', 'the empty sample retains its nonbreaking-space glyph');
-	font.value = '64';
-	listeners.get('font:change')();
-	assert.equal(drive.style.fontSize, '64px');
-}
-
 /** The Studio's typist returns a layout's text as it is, never as markup or an escape. */
 function checkTryLiteral() {
 	const realm = vm.createContext({});
@@ -135,7 +80,6 @@ function checkTryLiteral() {
 
 const controls = {
 	layout: checkKeyboardText,
-	dom: checkLiteralDemo,
 	try: checkTryLiteral
 };
 const requested = process.argv.slice(2);

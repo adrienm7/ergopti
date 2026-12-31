@@ -35,13 +35,6 @@ function parseArgs(argv) {
 	return { command, root };
 }
 
-function assertSafeDirectory(root, candidate, label) {
-	const relative = path.relative(root, candidate);
-	if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
-		fail(`${label} must be a child of the repository root`);
-	}
-}
-
 function listFiles(directory) {
 	if (!fs.existsSync(directory)) return [];
 	const files = [];
@@ -75,7 +68,6 @@ function compareTrees(source, target) {
 }
 
 function removeEmptyDirectories(directory, keepRoot = true) {
-	if (!fs.existsSync(directory)) return;
 	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
 		if (entry.isDirectory()) removeEmptyDirectories(path.join(directory, entry.name), false);
 	}
@@ -103,8 +95,6 @@ function run(argv) {
 	const { command, root } = parseArgs(argv);
 	const canonical = path.resolve(root, '.agents', 'skills');
 	const mirror = path.resolve(root, '.claude', 'skills');
-	assertSafeDirectory(root, canonical, 'canonical skill directory');
-	assertSafeDirectory(root, mirror, 'Claude mirror directory');
 
 	if (command === 'bootstrap-from-claude') {
 		if (listFiles(canonical).length > 0)

@@ -96,20 +96,7 @@ function Get-CimInstance([string]$ClassName, [string]$Filter, $ErrorAction) {
 	return [pscustomobject]@{ ParentProcessId = $World.Parents[[int]$Matches[1]] }
 }
 function Start-Sleep([int]$Milliseconds) { $World.Slept += "$Milliseconds "; if ($World.Slept.Length -gt 4000) { throw 'It waits for ever.' } }
-<#
-.SYNOPSIS
-Reads JSON as Windows PowerShell 5.1 does, for which a small number is an [int].
-#>
-function ConvertFrom-Json {
-	param([Parameter(ValueFromPipeline = $true)]$InputObject)
-	process { return ConvertTo-ShortNumbers (Microsoft.PowerShell.Utility\ConvertFrom-Json $InputObject) }
-}
-function ConvertTo-ShortNumbers($Value) {
-	if ($Value -is [long] -and $Value -ge [int]::MinValue -and $Value -le [int]::MaxValue) { return [int]$Value }
-	if ($Value -is [Management.Automation.PSCustomObject]) { foreach ($Property in $Value.PSObject.Properties) { $Property.Value = ConvertTo-ShortNumbers $Property.Value } }
-	elseif ($Value -is [array]) { return ,@($Value | ForEach-Object { ConvertTo-ShortNumbers $_ }) }
-	return $Value
-}
+. (Microsoft.PowerShell.Management\Join-Path $PSScriptRoot 'windows_json.ps1')
 $Launcher = Get-RepoPath 'ai.package' 'src', 'windows', 'engine', 'ollama', 'ollama-runtime-launch.ps1'
 
 <#

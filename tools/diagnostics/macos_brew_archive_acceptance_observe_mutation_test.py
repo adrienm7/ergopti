@@ -290,6 +290,23 @@ class Cleanup(Base):
             {"status": "cleanup-debt", "groups": ["group"], "debt_kinds": ["process-group"]},
         )
 
+    def test_a_receipt_that_cannot_be_written_gives_up_no_native_owner(self):
+        output, asked = self.world.output, []
+
+        def retire():
+            asked.append(None)
+            if len(asked) == 1:
+                output.mkdir()
+                return False
+            output.rmdir()
+            return True
+
+        self.world.retire_children = retire
+        receipt = self.world.run()
+        self.assertEqual((len(asked), self.sleeps), (2, [0.25]))
+        self.assertTrue(receipt["complete"])
+        self.assertTrue(receipt["ownership"]["closed"])
+
     def retained(self, *errors):
         with self.assertRaisesRegex(probe.AdmissionError, "^Native acceptance retained cleanup"):
             self.world.run()

@@ -45,17 +45,17 @@ function _t(key) {
 // generated from the one schema the three drivers read). A refusal is shown on
 // the field itself with the localized text naming the accepted range, and
 // nothing is sent; an admitted value is returned in the typed unit. Every
-// field of this page is an override: with `override`, a blank answers
-// INHERITED, and its caller removes the override.
+// field of this page is an override: a blank answers INHERITED, and its caller
+// removes the override.
 const INHERITED = Object.freeze({ inherited: true });
-function checkedField(input, key, override) {
+function checkedField(input, key) {
 	const V = window.ErgoptiValueCheck;
 	const entry = V.entryFor(V.SCHEMA, key);
 	// A number field hands text it cannot read over as an empty value: that is
 	// an unreadable answer, refused as such, never a blank that inherits.
 	const typed = input.validity?.badInput
 		? V.parseEntry(entry, 'NaN')
-		: V.parseEntry(entry, input.value, override ? V.INHERIT : undefined);
+		: V.parseEntry(entry, input.value, V.INHERIT);
 	if (!typed.ok) {
 		input.setCustomValidity(V.renderMessage(V.messageParts(entry, typed), _t));
 		input.reportValidity();
@@ -102,7 +102,6 @@ function labelFields(node, heading) {
 		// The reset button shows a glyph (↺) a reader says by its own name: it is
 		// named by what it does, then the field and the category it resets.
 		const reset = field.querySelector('.ctrl .reset');
-		if (!reset) return;
 		reset.id = control.id + '-reset';
 		reset.setAttribute('aria-label', reset.title);
 		reset.setAttribute('aria-labelledby', reset.id + ' ' + label.id + ' ' + heading.id);
@@ -160,7 +159,6 @@ function setAllGrey() {
 
 function renderGroupSelector() {
 	const sel = document.getElementById('group-select');
-	if (!sel) return;
 	sel.innerHTML = '';
 	(state.groups || []).forEach(function (g) {
 		const o = document.createElement('option');
@@ -172,8 +170,7 @@ function renderGroupSelector() {
 }
 
 function onGroupChange() {
-	const sel = document.getElementById('group-select');
-	if (sel) activeGroup = sel.value;
+	activeGroup = document.getElementById('group-select').value;
 	render();
 }
 
@@ -289,7 +286,6 @@ function applyMetadataAvailability(node, target) {
 	]) {
 		if (unavailable[key] !== true) continue;
 		const field = node.querySelector('.field-' + selector);
-		if (!field) continue;
 		field.title = target.readonly_metadata_reason || '';
 		for (const control of field.querySelectorAll('input, select, button')) control.disabled = true;
 	}
@@ -326,8 +322,7 @@ function bindDelay(field, cat, sec) {
 			input,
 			sec
 				? window.ErgoptiValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_ANY_DELAY
-				: window.ErgoptiValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_DELAY,
-			true
+				: window.ErgoptiValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_DELAY
 		);
 		// A blank delay removes the override, so the inherited delay applies
 		// again (maintainer decision of 2026-11-22, PCK-13 for overrides).
@@ -355,7 +350,6 @@ function bindDelay(field, cat, sec) {
 // shows the effective value and the placeholder shows the source/TOML default,
 // so an empty field means "inherit the default". Mirrors bindDelay.
 function bindPriority(field, cat, sec) {
-	if (!field) return;
 	const value = sec ? sec.priority : cat.priority;
 	const overridden = sec ? sec.priority_overridden : cat.priority_overridden;
 	const def = sec ? sec.priority_default : cat.priority_default;
@@ -382,8 +376,7 @@ function bindPriority(field, cat, sec) {
 			input,
 			sec
 				? window.ErgoptiValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_ANY_PRIORITY
-				: window.ErgoptiValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_PRIORITY,
-			true
+				: window.ErgoptiValueCheck.KEY.HOTSTRINGS_CONFIG_ANY_PRIORITY
 		);
 		if (v === INHERITED) {
 			clearPriority();
@@ -460,7 +453,6 @@ function bindColor(field, cat, sec) {
 }
 
 function bindTooltip(field, cat, sec) {
-	if (!field) return;
 	const showTooltip = sec ? sec.show_tooltip : cat.show_tooltip;
 	const overridden = sec ? sec.show_tooltip_overridden : cat.show_tooltip_overridden;
 	const chk = field.querySelector('.chk-tooltip');

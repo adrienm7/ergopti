@@ -105,6 +105,21 @@ function reading() {
 	assert.equal(typeof layout.command.KeyB, 'string');
 }
 
+/** A base layer the source gives no keys is an empty level. */
+function readingKeylessLayer() {
+	const keyless = F.fromSource(
+		{
+			layout: { id: 'k' },
+			modifiers: [held('mod3', ['CapsLock'])],
+			layers: [{ id: 'base', required: [], optional: [] }, layer('m', ['mod3'], A)]
+		},
+		{},
+		['KeyA']
+	);
+	assert.equal(keyless.levels[0].id, 'base');
+	same(keyless.rows, { KeyA: [null, null, 'a', null] });
+}
+
 function readingModifiers() {
 	// A declared AltGr keeps its own keys and is labelled by its id.
 	const declared = F.fromSource(
@@ -274,6 +289,7 @@ function context() {
 
 module.exports = async () => {
 	reading();
+	readingKeylessLayer();
 	readingModifiers();
 	readingBack();
 	context();

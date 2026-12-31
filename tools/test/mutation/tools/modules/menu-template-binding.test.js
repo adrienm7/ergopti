@@ -57,6 +57,20 @@ test('a Windows callback is the one function of its name', () => {
 	assert.equal(ahk(source, ['Act() {\n\tRun()\n']), true, 'one that never ends is none');
 	assert.equal(ahk(source.replace('return', 'Act := 0\n\treturn')), false, 'assigned again');
 	assert.equal(ahk(source.replace('Own()', 'Own(Act)')), false, 'hidden by a parameter');
+	const apart = (statement) => {
+		const [declared, caller] = source.split('\nOwn() {');
+		return Template.nativeTemplateBinding(
+			`Own() {\n\t${statement}${caller}`,
+			'.ahk',
+			's',
+			'go',
+			1,
+			[{ src: declared }]
+		);
+	};
+	for (const statement of ['Act()', 'Other := Act', 'Other.Act := 0'])
+		assert.equal(apart(statement), true, statement);
+	assert.equal(apart('Act := 0'), false, 'assigned again beside the call only');
 });
 
 test('the innermost Windows function around the call decides', () => {

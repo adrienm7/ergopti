@@ -107,11 +107,13 @@ static void on_event(lua_State *state, lua_Debug *activation) {
 
 static void write_set(FILE *file, const Set *set) {
 	const char *separator = "";
-	for (int value = 0; value < set->size * 8; value++)
-		if (set->bits[value >> 3] & (1 << (value & 7))) {
-			fprintf(file, "%s%d", separator, value);
-			separator = ",";
-		}
+	/* By byte: the bits of a very long file are more than an int counts. */
+	for (int at = 0; at < set->size; at++)
+		for (int bit = 0; set->bits[at] >> bit; bit++)
+			if (set->bits[at] >> bit & 1) {
+				fprintf(file, "%s%d", separator, at * 8 + bit);
+				separator = ",";
+			}
 }
 
 __attribute__((destructor)) static void publish(void) {

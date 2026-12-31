@@ -39,7 +39,7 @@
 			rows.filter(comesOn).map(({ item }) => ({ trigger: item.trigger, ...item.flags }))
 		);
 		const active = (data.sections || [])
-			.flatMap((section) => section.entries || [])
+			.flatMap((section) => section.entries)
 			.filter((entry) => entry.enabled !== false && !replaced.has(entry.trigger));
 		const lost = HOTSTRING_TRIGGER_CONFLICTS.losses([...active, ...imported]);
 		return [...lost]

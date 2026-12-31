@@ -70,6 +70,14 @@ for (const { portContract, validateAdapter, contractTestVectors } of CONTRACTS) 
 		}
 	});
 
+	test(`${name}: a method that becomes optional is no longer asked of a driver`, () => {
+		const asked = Object.entries(methods).map(([method, spec]) => [method, spec.required]);
+		for (const spec of Object.values(methods)) spec.required = false;
+		const violations = validateAdapter({});
+		for (const [method, required] of asked) methods[method].required = required;
+		assert.deepEqual(violations, []);
+	});
+
 	test(`${name}: each vector calls methods of the contract and states an answer`, () => {
 		const vectors = contractTestVectors();
 		const ids = vectors.map(({ id }) => id);

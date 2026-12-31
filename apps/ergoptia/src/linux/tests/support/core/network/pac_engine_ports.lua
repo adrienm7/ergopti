@@ -81,9 +81,11 @@ function M.scripted(script)
 		world.pushed_functions[#world.pushed_functions + 1] = arguments
 	end
 	function engine.duk_put_global_string(_, name) world.globals[name] = table.remove(world.stack) end
-	function engine.duk_get_global_string(_, name) world.called = name; return 1 end
+	-- No way to read a global: a getter of the script would run outside any protected call.
 	function engine.duk_eval_raw(_, source, length, flags)
-		world.evals[#world.evals + 1] = { source, length, flags }
+		world.evals[#world.evals + 1] = { source, length, flags, stacked = #world.stack }
+		-- Flag 256 (NORESULT) leaves nothing on the stack.
+		if math.floor(flags / 256) % 2 == 0 then world.stack[#world.stack + 1] = { source = source } end
 		return world.eval_status and world.eval_status[#world.evals] or 0
 	end
 	function engine.duk_push_lstring(_, text, length)
@@ -93,6 +95,7 @@ function M.scripted(script)
 	function engine.duk_push_null() world.stack[#world.stack + 1] = { null = true } end
 	function engine.duk_pcall(_, arguments)
 		world.arguments, world.stack = world.stack, {}
+		world.called = table.remove(world.arguments, 1)
 		helpers.assert_eq(#world.arguments, arguments)
 		local answer = script and script(world, world.arguments[1].text, world.arguments[2].text)
 		world.stack = { answer }

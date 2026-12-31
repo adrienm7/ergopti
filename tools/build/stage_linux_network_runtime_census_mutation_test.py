@@ -47,6 +47,14 @@ class Census(Base):
             time.sleep(0.02)
         self.assertEqual(STAGER.group_live_members(child.pid), [child.pid])
 
+    def test_a_leader_reaped_before_its_threads_are_counted_has_none(self):
+        child = subprocess.Popen([PYTHON, "-c", ""])
+        child.wait()
+        self.assertIs(STAGER.has_running_threads(child.pid), False)
+        self.assertIs(
+            STAGER.has_running_threads(os.getpid()), len(os.listdir("/proc/self/task")) > 1
+        )
+
     def test_a_headless_command_is_killed_at_its_deadline(self):
         started = time.monotonic()
         self.refused(LATE_REFUSAL, STAGER.run, [PYTHON, "-c", HEADLESS], budget_seconds=2)

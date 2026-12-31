@@ -209,16 +209,16 @@ helpers.describe("dormant physical capture stop notification", function()
 
 	helpers.it("defers notification and successor authority until clock publication unwinds", function()
 		with_capture(function(capture, observed, controls)
-			local calls = 0
+			local calls, answers = 0, {}
 			local function stopped() calls = calls + 1 end
+			-- The capture calls this port protected: an assertion in it could not fail the test.
 			controls.dependencies.clock_ready = function()
-				helpers.assert_eq(capture.stop(stopped), false)
-				helpers.assert_eq(calls, 0)
-				helpers.assert_eq(capture.start(controls.options), false)
+				answers[#answers + 1] = { stop = capture.stop(stopped), told = calls, start = capture.start(controls.options) }
 				return true
 			end
 			start(capture, controls, "clock")
 			controls.clocked()
+			helpers.assert_eq(answers, { { stop = false, told = 0, start = false } })
 			helpers.assert_eq(calls, 1)
 			helpers.assert_eq(#observed.spawns, 2)
 			helpers.assert_eq(capture.status().state, "stopped")
@@ -228,19 +228,17 @@ helpers.describe("dormant physical capture stop notification", function()
 
 	helpers.it("contains accounting release reentry until its exact publication unwinds", function()
 		with_capture(function(capture, observed, controls)
-			local calls, releasing = 0, false
+			local calls, releasing, answers = 0, false, {}
 			local function stopped() calls = calls + 1 end
 			controls.mode.bind_settlement({}, function()
-				if releasing then
-					helpers.assert_eq(capture.stop(stopped), false)
-					helpers.assert_eq(calls, 0)
-				end
+				if releasing then answers[#answers + 1] = { stop = capture.stop(stopped), told = calls } end
 				return true
 			end)
 			start(capture, controls, "verifier")
 			helpers.assert_eq(capture.stop(stopped), false)
 			releasing = true
 			observed.tasks[1].settle()
+			helpers.assert_eq(answers, { { stop = false, told = 0 } })
 			helpers.assert_eq(calls, 1)
 			helpers.assert_eq(controls.mode.credit_source(), "legacy")
 			helpers.assert_eq(observed.errors, {})

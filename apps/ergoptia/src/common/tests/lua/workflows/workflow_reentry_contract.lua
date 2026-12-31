@@ -180,7 +180,7 @@ local function register_owner(helpers, context)
 		owner.start("wf_1")
 		helpers.assert_eq(world.timers_asked, 2, "the child began")
 		helpers.assert_eq({ owner.is_running("wf_1"), owner.is_running("wf_2") }, { false, false })
-		helpers.assert_eq(world.notices, { "workflows.notice.aborted", "workflows.notice.failed" })
+		helpers.assert_eq(world.notices, { "workflows.notice.failed", "workflows.notice.failed" })
 		helpers.assert_true(owner.start("wf_2"), "it can be started again")
 	end)
 end

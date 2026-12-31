@@ -126,9 +126,7 @@ function filesOf(entry, names, mounts, where) {
 		if (mounts.has(prefix))
 			throw new Error(`${where}: ${prefix} is the mount of ${mounts.get(prefix)}`);
 		const under = names.filter(
-			(file) =>
-				(file === prefix || file.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`)) &&
-				!TEST_PATH.test(file)
+			(file) => (file === prefix || file.startsWith(`${prefix}/`)) && !TEST_PATH.test(file)
 		);
 		if (under.length === 0) throw new Error(`${where}: ${prefix} names no tracked file`);
 		found.push(...under.filter((file) => languageOf(file) && (!match || match.test(file))));
@@ -366,6 +364,4 @@ function main(argv) {
 		);
 }
 
-if (require.main === module) main(process.argv.slice(2));
-
-module.exports = { inventory };
+main(process.argv.slice(2));

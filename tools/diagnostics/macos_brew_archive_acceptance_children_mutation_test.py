@@ -160,6 +160,26 @@ class ChildrenTests(Ownership):
             {"schema": 1, "budget_seconds": 7, "started_ns": 10, "expired_ns": 25, "spent_ns": 15},
         )
 
+    def test_a_clock_that_fails_leaves_the_command_as_it_is(self):
+        children = self.owned(wait=subprocess.TimeoutExpired("t", 7))
+        children.evidence = mock.Mock(descriptor=3)
+        with mock.patch.object(probe.time, "monotonic_ns", side_effect=OSError("clock")):
+            self.refuses("exceeded deadline", children.run, ["t"], timeout=7)
+        self.assertEqual(len(self.launched), 1)
+        children.evidence.retain_timeout.assert_not_called()
+
+    def test_a_cancellation_before_the_command_starts_no_child(self):
+        children = self.owned()
+        children.evidence = mock.Mock(descriptor=3)
+        cancelled = probe.OwnedProcessInterrupted("cancelled")
+        with (
+            mock.patch.object(probe.time, "monotonic_ns", side_effect=cancelled),
+            self.assertRaises(probe.OwnedProcessInterrupted) as caught,
+        ):
+            children.run(["t"])
+        self.assertIs(caught.exception, cancelled)
+        self.assertEqual(self.launched, [])
+
     def test_retire_closes_servers_and_canaries(self):
         children = self.owned()
         closed, stuck, broken = mock.Mock(), mock.Mock(), mock.Mock()

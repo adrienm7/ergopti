@@ -104,6 +104,7 @@ readings('a tool names nothing it says nothing of', JS, false, [
 	"read('mm/x.json', DRIVER)",
 	"const SOURCES = ['mm/x.json'];\nSOURCES.map((s) => driver(s))",
 	"const SOURCES = ['mm/x.json'];\nSOURCES.map((s) => shared(t))",
+	"const SOURCES = ['mm/x.json'];\nSOURCES.map(() => shared(t))",
 	"const SOURCES = ['mm/x.json'];\nSOURCES.reduce((s) => shared(s))",
 	"const SOURCES = ['a'];\nconst OTHERS = ['mm/x.json'];\nSOURCES.map((s) => shared(s))",
 	"const OTHERS = ['mm/x.json'];\nconst SOURCES = ['a'];\nSOURCES.map((s) => shared(s))",

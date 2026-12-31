@@ -147,9 +147,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		const held = (layout) => E.layoutFromRows(formats.withTapHolds(layout, doc, fingering));
 		// The source's repeat and magic keys, which no .keylayout holds, on the levels read.
 		const withContext = (layout) => {
-			const found = window.LayoutSourceIO.isPreserved(doc)
-				? null
-				: formats.contextFromSource(doc, layout);
+			const found = formats.contextFromSource(doc, layout);
 			if (!found) return layout;
 			// The emulation takes such a key before the .keylayout: its cell there is not typed.
 			const rows = Object.assign({}, layout.rows);
@@ -170,7 +168,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			LAYOUT_COMPOSER_DATA
 		);
 		const layout = E.layoutFromComposerSource(source, E.typingCodes());
-		layout.name = doc.layout.name || doc.layout.id;
+		layout.name = doc.layout.name;
 		layout.origin = 'user';
 		return window.LayoutSourceIO.isPreserved(doc) ? layout : withContext(held(layout));
 	}
@@ -1169,7 +1167,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				state.heat === HEAT_SCORE
 					? E.keyScoreCost(result, settings.weights, settings.floors, settings.grades)
 					: null;
-			const used = Object.assign(E.defaultWeights(), settings.weights || {});
+			const used = Object.assign(E.defaultWeights(), settings.weights);
 			const typed = (code) => {
 				const row = layout.rows[code];
 				const first = row && row.find((cell) => typeof cell === 'string' && cell !== '');

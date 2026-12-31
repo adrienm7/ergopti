@@ -1231,6 +1231,8 @@ helpers.describe("Linux Agent complete excluded-applications frame (agent-disabl
 				local previous = settings.set_disabled_apps
 				local observed = {}
 				settings.set_disabled_apps = function(value) observed[#observed + 1] = value; return false end
+				local execute, dialogs = os.execute, {}
+				os.execute = function(command) dialogs[#dialogs + 1] = command; return true end
 				local ok, err = pcall(function()
 					helpers.assert_nil(parent.menu[1].fn())
 					helpers.assert_nil(parent.menu[3].fn())
@@ -1240,8 +1242,11 @@ helpers.describe("Linux Agent complete excluded-applications frame (agent-disabl
 					helpers.assert_eq(observed, { {}, { "editor", "terminal" }, { "editor", "another" } })
 					helpers.assert_eq(world.preferences.get("llm.agent_disabled_apps"), { "editor" })
 					helpers.assert_eq(world.redraws or 0, 0)
+					helpers.assert_eq(#dialogs, 3, "each refused write is said")
+					local notice = Scenario.text("dialog.bulk_toggle.save_failed", {})
+					for _, command in ipairs(dialogs) do helpers.assert_contains(command, notice) end
 				end)
-				settings.set_disabled_apps = previous
+				settings.set_disabled_apps, os.execute = previous, execute
 				if not ok then error(err, 0) end
 			end)
 		end)

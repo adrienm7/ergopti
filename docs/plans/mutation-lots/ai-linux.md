@@ -77,17 +77,11 @@ node tools/mutation/run.cjs tools/mutation/modules/ai-linux.mutation.json --work
 - `model_download`: `M.retry` clears `terminal` before `dispatch` checks the settlement again. A
   transport that stops confirming its closure between the two reads would leave the download open
   and `shutdown()` false until it is replaced. Found by reading, not reproduced.
-- `prediction/engine`: `drop_vision` clears the offer without checking whose it is; `clear_offer`
-  calls `on_dismiss` before revoking, so an observer that starts a request there would lose its
-  offer; a backend that streams after its final callback draws an offer nobody can accept. No
-  shipped caller does any of the three.
+- `prediction/engine`: `drop_vision` clears the offer without checking whose it is; a backend that
+  streams after its final callback draws an offer nobody can accept. No shipped caller does either.
 - `prediction/engine`: with `on_dismiss` and no `on_output`, an accepted translation counts as
   dismissed. The daemon passes both.
-- With the AI off, the grayed rows for the trigger, the display, the navigation, Ollama and the
-  number of suggestions give no reason.
-- The prompt per application and the applications excluded from the agent say nothing when they
-  are not saved.
-- A provider reply that comes twice was not checked on macOS and Windows.
+- A provider reply that comes twice was not checked on Windows.
 - Dead code: `add_model` and `actions` set twice in `model_browser/bridge`, `rows` of
   `llm_display_trailing` in `menu/llm`, `constructing` in `agent/connectors`.
 - `test_inventory_proof_mutation.lua`, "is never followed, from whichever proof…", counts the

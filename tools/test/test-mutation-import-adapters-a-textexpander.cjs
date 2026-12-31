@@ -155,6 +155,12 @@ for (const name of ['Home.textexpander', 'Home.XML', 'Home.plist']) {
 	assert.deepEqual(result.items, []);
 }
 
+// A list of snippets elsewhere than at the top of the file is not the group's.
+{
+	const result = group({ backup: { snippetsTE2: [{ abbreviation: 'a', plainText: 'A' }] } });
+	assert.deepEqual([result.items, result.skipped, result.warnings], [[], [], []]);
+}
+
 // ====================================
 // ======= 3/ HTML and CSV ============
 // ====================================

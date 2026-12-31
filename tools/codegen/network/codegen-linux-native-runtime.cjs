@@ -190,16 +190,8 @@ function requirements(data, format) {
 	// The .deb, the .rpm and the Arch repack of the release tarball carry the
 	// AppImage's private runtime prefix (tools/build/stage-linux-private-runtime.sh):
 	// LuaJIT, luv, curl and libcrypto come from there, never from a host package.
-	const privateRuntime = PRIVATE_RUNTIME_FORMATS.has(format);
-	const network = manager && !privateRuntime ? data.network_runtime.providers[manager] || [] : [];
-	const digest = privateRuntime
-		? []
-		: format === 'deb'
-			? [data.archive_digest_runtime.deb_dependency_alternatives.join(' | ')]
-			: format === 'nix_library_path'
-				? [data.archive_digest_runtime.nix_package]
-				: [];
-	return [...new Set([...data.package_requirements[format], ...native, ...network, ...digest])];
+	const digest = manager ? [] : [data.archive_digest_runtime.nix_package];
+	return [...new Set([...data.package_requirements[format], ...native, ...digest])];
 }
 
 /**
@@ -226,9 +218,6 @@ function rpmRequirements(data) {
 }
 
 /** Native Flatpak recipes use pinned canonical sources, never the build host ABI. */
-/** The package formats that ship the private runtime prefix instead of host packages. */
-const PRIVATE_RUNTIME_FORMATS = new Set(['deb', 'rpm', 'arch']);
-
 /** Sources pinned as a release archive by SHA-256; the others are Git commits. */
 const ARCHIVE_SOURCES = new Set(['duktape', 'sqlite', 'zstd', 'openssl']);
 

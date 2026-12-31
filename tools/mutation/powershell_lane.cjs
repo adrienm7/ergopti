@@ -12,8 +12,9 @@
  * 1. Each test first runs once over scripts that note their statements, so that
  *    a mutant is judged only by the tests that reach its statement. A statement
  *    is finer than a line: some workers hold a whole function on one.
- * 2. A test red over such a script reads its text or counts on its time: it is
- *    named and left out, as one red without any mutant is.
+ * 2. A test red over such a script reads its text or counts on its time: it judges
+ *    the other scripts, each noted alone. One red over each of them is named and
+ *    left out, as one red without any mutant is.
  * 3. The C# of the doubles is compiled once a run: it cost more than the tests.
  * 4. The scripts are written for Windows. A test that only runs there skips here,
  *    reaches no statement and judges nothing.
@@ -61,21 +62,39 @@ class PowerShellLane extends ShellLane {
 	async measure(file, worker) {
 		await super.measure(file, worker);
 		if (!this.limits.has(file)) return;
+		const every = this.scripts.map((_script, index) => index);
+		let reached = await this.reach(file, worker, every);
+		if (!reached && every.length > 1) {
+			for (const index of every) {
+				const alone = await this.reach(file, worker, [index]);
+				if (alone) reached = new Set([...(reached ?? []), ...alone]);
+			}
+		}
+		if (reached) this.reached.set(file, reached);
+		else {
+			console.log(`  red over a script that notes what it runs, left out: ${file}`);
+			this.limits.delete(file);
+		}
+	}
+
+	/**
+	 * Runs a test over some of the scripts, noting the statements it reaches.
+	 * @param {number[]} indexes The places of these scripts in this.scripts.
+	 * @returns {Promise<Set<string> | null>} Its statements, or null when it is red.
+	 */
+	async reach(file, worker, indexes) {
 		const { root } = this.sandboxes[worker];
 		const folder = `${root}-reached`;
 		fs.mkdirSync(folder);
 		try {
-			this.scripts.forEach(({ file: script, copies }, index) => {
+			for (const index of indexes) {
+				const { file: script, copies } = this.scripts[index];
 				const source = fs.readFileSync(path.join(this.tree, script), 'utf8');
 				const text = weave(source, `${folder}/${index}-`);
 				for (const copy of copies) fs.writeFileSync(path.join(root, copy), text);
-			});
-			const { status } = await this.run(worker, file, this.limits.get(file).limit, [folder]);
-			if (status === 0) this.reached.set(file, new Set(fs.readdirSync(folder)));
-			else {
-				console.log(`  red over a script that notes what it runs, left out: ${file}`);
-				this.limits.delete(file);
 			}
+			const { status } = await this.run(worker, file, this.limits.get(file).limit, [folder]);
+			return status === 0 ? new Set(fs.readdirSync(folder)) : null;
 		} finally {
 			fs.rmSync(folder, { recursive: true, force: true });
 			this.sandboxes[worker].clean();

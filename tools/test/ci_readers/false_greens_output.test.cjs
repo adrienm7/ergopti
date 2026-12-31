@@ -81,7 +81,7 @@ test('a pattern over its limit prints all it found, and how to go on', () => {
 		...pattern('OVER', 2, 'tautology', 1),
 		...HAND,
 		'find-false-greens: 1 new occurrence(s) above baseline — the ratchet only turns down.',
-		'If an occurrence is genuinely justified, say why in the test and re-run with --update-baseline.'
+		'Make the test able to fail (skill false-green-tests); --update-baseline refuses a higher count.'
 	]);
 });
 
@@ -122,7 +122,11 @@ test('an occurrence says what is wrong with it', () => {
 });
 
 test('the written baseline is said, with its counts', () => {
-	const { output } = run({ args: ['--update-baseline'], macos: 'assert_true(true)\n' });
+	const { output } = run({
+		args: ['--update-baseline'],
+		macos: 'assert_true(true)\n',
+		baseline: limits({ tautology: 2 })
+	});
 	const written = JSON.stringify({ ...COUNTS, tautology: 1 }, null, '\t');
 	assert.equal(
 		output,
@@ -173,7 +177,9 @@ test('each pattern is looked for in the trees that can hold it', () => {
 		'assert_true(pcall(f))',
 		'pcall(function() assert_true(x) end)'
 	].join('\n');
-	const written = (trees) => JSON.parse(run({ args: ['--update-baseline'], ...trees }).written);
+	const many = JSON.stringify(Object.fromEntries(Object.keys(COUNTS).map((name) => [name, 9])));
+	const written = (trees) =>
+		JSON.parse(run({ args: ['--update-baseline'], baseline: many, ...trees }).written);
 	const shared = { tautology: 1, 'dead-test': 1, 'corpus-skip': 1, 'unfloored-scan': 1 };
 	assert.deepEqual(written({ windows }), {
 		...COUNTS,

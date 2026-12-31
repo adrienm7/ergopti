@@ -88,7 +88,6 @@ const PUBLIC_MIRRORS = {
 function mirror(published, source) {
 	if (!existsSync(source)) throw new Error(`Missing source folder ${source}`);
 	const dest = join(PUBLIC_ROOT, published);
-	if (!dest.startsWith(PUBLIC_ROOT)) throw new Error(`Refusing to write outside public/: ${dest}`);
 	if (existsSync(dest) || isLink(dest)) {
 		// Earlier runs created junctions; remove the link, never its target.
 		if (isLink(dest)) unlinkSync(dest);

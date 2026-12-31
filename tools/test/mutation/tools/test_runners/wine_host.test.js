@@ -428,10 +428,10 @@ test('a session another run cleared meanwhile, or closed twice, is no error', (t
 	session.dispose();
 	assert.deepEqual(
 		removed.mock.calls.map(({ arguments: given }) => given),
-		[
-			[path.join(cache, 'sessions', '0-gone'), { recursive: true, force: true }],
-			...Array(2).fill([session.root, { recursive: true, force: true, maxRetries: 5 }])
-		]
+		[path.join(cache, 'sessions', '0-gone'), session.root, session.root].map((folder) => [
+			folder,
+			{ recursive: true, force: true, maxRetries: 5 }
+		])
 	);
 });
 

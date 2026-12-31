@@ -14,7 +14,7 @@
 		{
 			"file": "{lab.ui}/layout_editor/editor_view.js",
 			"mode": "fresh",
-			"tests": "layout-editor-(view|layers|keys-dead|fix-(key-draft|dead-rules))"
+			"tests": "layout-editor-(view|layers|keys-dead|fix-(key-draft|dead-rules|panel-drafts|magic-create))"
 		},
 		{ "file": "{lab.ui}/layout_editor/board_keys.js", "mode": "fresh", "tests": "layout-board" },
 		{ "file": "{lab.ui}/layout_editor/standalone.js", "mode": "fresh", "tests": "layout-board" },

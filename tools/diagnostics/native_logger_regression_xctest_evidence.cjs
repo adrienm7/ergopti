@@ -217,7 +217,6 @@ function sourceReceipt(repository, epoch) {
 	}
 	for (const [suite, methods] of Object.entries(METHODS)) {
 		const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
-		if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');
 		const actual = [
 			...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)
 		]

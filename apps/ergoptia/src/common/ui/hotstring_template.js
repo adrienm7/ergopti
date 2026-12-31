@@ -149,7 +149,7 @@ var HOTSTRING_TEMPLATE = (function () {
 	}
 
 	/** Splits at the separators a backslash does not protect (raw pieces). */
-	function split(text, separator, limit) {
+	function split(text, separator) {
 		const pieces = [];
 		let start = 0;
 		let index = 0;
@@ -157,7 +157,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			const character = text[index];
 			if (character === '\\') {
 				index += 2;
-			} else if (character === separator && (limit === undefined || pieces.length < limit - 1)) {
+			} else if (character === separator) {
 				pieces.push(text.slice(start, index));
 				start = index + 1;
 				index += 1;
@@ -279,7 +279,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			first = false;
 			let low = null;
 			if (character === '\\') {
-				const node = list[index + 1] === undefined ? null : escapeNode(list[index + 1], true);
+				const node = escapeNode(list[index + 1], true);
 				if (!node) return null;
 				index += 2;
 				if (node.t === 'class') items.push(...node.items);
@@ -293,7 +293,7 @@ var HOTSTRING_TEMPLATE = (function () {
 				if (list[index] === '-' && list[index + 1] !== undefined && list[index + 1] !== ']') {
 					let upper = list[index + 1];
 					if (upper === '\\') {
-						const node = list[index + 2] === undefined ? null : escapeNode(list[index + 2], true);
+						const node = escapeNode(list[index + 2], true);
 						if (!node || node.t !== 'char') return null;
 						upper = node.c;
 						index += 3;
@@ -337,7 +337,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			if (character === '^') return { t: 'bol' };
 			if (character === '$') return { t: 'eol' };
 			if (character === '\\') {
-				const node = list[index] === undefined ? null : escapeNode(list[index], false);
+				const node = escapeNode(list[index], false);
 				if (!node) return null;
 				index++;
 				return node;
@@ -887,11 +887,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			return { from: found.name, category: found.category };
 		}
 
-		function choices(text, separator, pos) {
-			const options = split(text, separator).map(literal);
-			if (options.length < 1) fail('bad_argument', pos);
-			return options;
-		}
+		const choices = (text, separator) => split(text, separator).map(literal);
 
 		function parseFilter(segment, pos, state) {
 			const colon = findUnescaped(segment, ':');
@@ -934,7 +930,8 @@ var HOTSTRING_TEMPLATE = (function () {
 					node.text = literal(pieces[1]);
 					if (length(node.text) !== 1) fail('bad_argument', pos, name);
 				}
-			} else if (kind === 'name') {
+			} else {
+				// `name`, the one kind left.
 				node.nameArg = nameOf(argument, pos);
 				state.locals.add(node.nameArg);
 			}
@@ -997,8 +994,8 @@ var HOTSTRING_TEMPLATE = (function () {
 					if (length(clean) > limits.calc_max_chars) fail('bad_expression', pos, name);
 					node.expression = parseCalc(clean);
 					if (!node.expression) fail('bad_expression', pos, name);
-				} else if (kind === 'choices_pipe') node.options = choices(argument, '|', pos);
-				else if (kind === 'choices_comma') node.options = choices(argument, ',', pos);
+				} else if (kind === 'choices_pipe') node.options = choices(argument, '|');
+				else if (kind === 'choices_comma') node.options = choices(argument, ',');
 				else if (kind === 'chord') node.chord = chord(unescapeTag(argument), pos);
 				else if (kind === 'text') node.text = literal(argument);
 				else if (kind === 'duration') node.ms = duration(unescapeTag(argument), pos);
@@ -1456,8 +1453,7 @@ var HOTSTRING_TEMPLATE = (function () {
 					else if (name === 'store') context.locals.set(filter.nameArg, value);
 					else {
 						const result = applyFilter(filter, value, filterContext);
-						if (result.value === undefined)
-							refuse(result.reason || 'provider_unavailable', node.name);
+						if (result.value === undefined) refuse(result.reason, node.name);
 						value = result.value;
 						filterContext.mark = null;
 					}

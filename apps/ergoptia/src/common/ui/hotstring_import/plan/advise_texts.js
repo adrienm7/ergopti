@@ -28,7 +28,7 @@
 	/** Every hotstring of one text the user would have after the import, its own first. */
 	function hotstringsAfter(planned, data) {
 		const existing = (data.sections || []).flatMap((section) =>
-			(section.entries || [])
+			section.entries
 				.filter(typesOneText)
 				.map(({ trigger, output }) => ({ trigger, output, from: 'existing' }))
 		);

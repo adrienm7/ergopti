@@ -9,6 +9,7 @@ Decision and shape:
 Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](docs/plans/core-hotstrings.md),
 [tap-hold](docs/plans/core-tap-hold.md), [layouts](docs/plans/shared-core-layouts.md).
 
+- [ ] **Cover or remove `tools/prototypes`**: 224 places no check runs.
 - [ ] **Engines in one Rust core,** in this order. The tested prototypes go under
       `packages/core/ergopti-core/src/common/`; each passes every shared case on a system before the copy there is
       deleted.

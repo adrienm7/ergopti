@@ -43,7 +43,6 @@ _REQUIRE = BASE.require
 _RUN_PHASE = BASE.run_phase
 _BEGIN_PHASE = BASE.begin_phase
 _FINISH_PHASE = BASE.finish_phase
-_PHASE_READY = BASE.phase_ready
 _READ_REGULAR = BASE.read_regular
 _WRITE_EXCLUSIVE = BASE.write_exclusive
 _OWNER = BASE.validate_owner_root
@@ -483,8 +482,6 @@ class _BoundaryJournal:
             info = path.lstat()
             if not stat.S_ISDIR(info.st_mode) or _directory_identity(info) != stamp:
                 raise _BoundaryStopped()
-        if self.owner.resolve(strict=True) != self.owner:
-            raise _BoundaryStopped()
 
     def _guard(self):
         self._ancestors_current()
@@ -2385,8 +2382,9 @@ class _DistributionSink(_SigningSink):
 
     def prepare(self, record, inputs, image, retained_products, deadline):
         result = super().prepare(record, inputs, image, retained_products, deadline)
-        if self.exported is None or type(result.signing) is SigningFailure:
-            self.exported = DistributionFailure(getattr(result.signing, "code", "signing_refused"))
+        # Nothing is exported before the signing continuation, nor kept once it is refused.
+        if type(result.signing) is SigningFailure:
+            self.exported = DistributionFailure(result.signing.code)
         return CompilationDistribution(
             result.compilation, result.preparation, result.signing, self.exported
         )
@@ -2458,25 +2456,6 @@ def _compile_product_images(
             _preparation_current(shipping_sink, retained, deadline)
             check_deadline(deadline)
             _current_build_inputs(source_snapshot, deadline, staged_image)
-            if staged_image is not None and suffix == "generate":
-                # Retain actual project inputs before the native compiler reads
-                # them. Names come from the already verified canonical recipe.
-                recipe_input = _ordinary(
-                    project / "project.yml", source_snapshot.root, BASE.MAX_INPUT_BYTES
-                )
-                name_rows = [
-                    line[6:].strip()
-                    for line in recipe_input.data.decode("utf-8").splitlines()
-                    if line.startswith("name: ")
-                ]
-                _REQUIRE(
-                    len(name_rows) == 1 and re.fullmatch(r"[A-Za-z0-9_-]+", name_rows[0]),
-                    "source_identity",
-                    "The actual verified project name is not closed",
-                )
-                project_file = project / (name_rows[0] + ".xcodeproj") / "project.pbxproj"
-                native_recipe = product_snapshot(project_file, source_snapshot.root)
-                retained.append((native_recipe, source_snapshot.root))
             for previous, root in retained:
                 current_product(previous, root)
             if shipping_sink is not None and suffix == "build":
@@ -2505,12 +2484,7 @@ def _compile_product_images(
         if label in {"core", "console"}:
             plist = product_snapshot(output.parents[1] / "Info.plist", source_snapshot.root)
             retained.append((plist, source_snapshot.root))
-            validate_plist(
-                plist.data,
-                label,
-                repository=staged_image.projection.repository if staged_image is not None else None,
-                deadline=deadline,
-            )
+            validate_plist(plist.data, label, deadline=deadline)
             current_product(plist, source_snapshot.root)
             current_product(image, source_snapshot.root)
             _current_build_inputs(source_snapshot, deadline, staged_image)
@@ -2537,10 +2511,7 @@ def _compile_product_images(
         current_product(previous, root)
         check_deadline(deadline)
     _current_build_inputs(source_snapshot, deadline, staged_image)
-    observed = validate_products(products)
-    if staged_image is not None:
-        return observed, tuple(phases), tuple(retained)
-    return observed, tuple(phases)
+    return validate_products(products), tuple(phases)
 
 
 def _compile_owned_product_images(
@@ -2669,8 +2640,6 @@ def _compile_owned_product_images(
 
     def complete(entry, *, observations):
         label, operation, token = entry
-        if token.finished:
-            return
         try:
             record = _FINISH_PHASE(operation)
         except BaseException as error:
@@ -2701,10 +2670,6 @@ def _compile_owned_product_images(
         for label, recipe, relative in TARGETS[1:]:
             generate(label, recipe, relative)
         for label, recipe, _ in TARGETS[1:]:
-            current()
-            for entry in tuple(owners):
-                if not entry[2].finished and _PHASE_READY(entry[1]):
-                    complete(entry, observations=True)
             current()
             token = _begin_dispatch_span(label + "_build")
             registered = []
@@ -2739,8 +2704,6 @@ def _compile_owned_product_images(
             # overcommit a hosted runner's memory and never reach the deadline
             # check. The retained owner still drains through the finally below.
             complete(owners[-1], observations=True)
-        for entry in owners:
-            complete(entry, observations=True)
         current()
     except BaseException as error:
         primary = error
@@ -2750,10 +2713,8 @@ def _compile_owned_product_images(
                 try:
                     complete(entry, observations=False)
                 except BaseException as error:
-                    if primary is None:
-                        primary = error
-                    else:
-                        secondary_failures.append(error)
+                    # An owner is left unfinished only by a failure, the primary one.
+                    secondary_failures.append(error)
         # The retaining list stays live through every attempted drain; no canceled
         # future or direct-child wait becomes the Guardian's group retirement ACK.
     if primary is not None:

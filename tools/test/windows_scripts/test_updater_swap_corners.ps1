@@ -195,4 +195,10 @@ Test-Case 'a receipt announced before the update is announced again after it' {
 	try { Assert-Equal (Invoke-Swap).code 1 } finally { $env:ERGOPTI_UPDATER_SWAP_TERMINAL = $null }
 }
 
+Test-Case 'a handle it replaced by that of a program is closed' {
+	New-Desk
+	Assert-Equal (Invoke-Swap).code 0
+	Assert-Equal @([Desk]::Replaced | ForEach-Object { $_.IsClosed }) @($true, $true) 'one for the driver, one for the new version'
+}
+
 Complete-Test

@@ -189,7 +189,7 @@ Test("repeat streaks: dropping the oldest streak leaves the next one its window"
 	() => _LgRp_Run(_LgRp_EvictionKeepsWindow))
 
 _LgRp_ClockRollover(Probe) {
-	for Row in [[5, 2, 3], [2, 0xFFFFFFFF, 3], [7, 7, 0], [0xFFFFFFFF, 0, 0xFFFFFFFF]]
+	for Row in [[5, 2, 3], [2, 0xFFFFFFFF, 3], [7, 7, 0], [0x7FFFFFFF, 0, 0x7FFFFFFF], [0x80000000, 0, 0], [5, 6, 0]]
 		AssertEqual(Row[3], _LoggerElapsedMs(Row[1], Row[2]), "from " . Row[2] . " to " . Row[1])
 	Probe.Now := 0xFFFFFFFF
 	LoggerInfo("T", "a"), _LgRp_Gap(), LoggerInfo("T", "a"), _LgRp_Gap()
@@ -201,6 +201,31 @@ _LgRp_ClockRollover(Probe) {
 	AssertEqual(2, _LgRp_Written(Probe), "600000 ms went by across the 32-bit rollover")
 }
 Test("repeat streaks: a window is measured across the 32-bit tick rollover", () => _LgRp_Run(_LgRp_ClockRollover))
+
+; A hotkey may log between the moment a line, or the periodic flush, reads the clock
+; and the moment it closes what is due: Outer is what that hotkey interrupts.
+_LgRp_OpenedMeanwhile(Outer, Probe) {
+	global _LOGGER_CLOCK_FN
+	LoggerInfo("early", "a"), _LgRp_Gap()
+	; Its window ends now: the streak opened meanwhile is then the only one left.
+	Probe.Now += 600000
+	Steady := _LOGGER_CLOCK_FN
+	Interrupted() {
+		_LOGGER_CLOCK_FN := Steady
+		Read := Probe.Now
+		Probe.Now += 5
+		LoggerInfo("T", "b"), _LgRp_Gap()
+		return Read
+	}
+	_LOGGER_CLOCK_FN := Interrupted
+	Outer.Call()
+	LoggerInfo("T", "b")
+	_LgRp_Check(["[INFO] [early] a", "[INFO] [T] b"], Probe, "the streak opened meanwhile holds its repeat back")
+}
+Test("repeat streaks: a streak opened while a flush runs stays open (streak-opened-meanwhile)",
+	() => _LgRp_Run(_LgRp_OpenedMeanwhile.Bind(() => _LoggerFlushRepeats(false))))
+Test("repeat streaks: a streak opened while another line is written stays open (streak-opened-meanwhile)",
+	() => _LgRp_Run(_LgRp_OpenedMeanwhile.Bind(_LgRp_Gap)))
 
 _LgRp_Arming(Probe) {
 	global _LOGGER_REPEAT_STREAKS, _LOGGER_REPEAT_ENABLED

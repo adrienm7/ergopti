@@ -104,6 +104,8 @@ test('the dotted capital only when two keys would read I', () => {
 	assert.equal(turkish.cap('Quote'), 'İ');
 	assert.equal(turkish.cap('KeyI'), 'I');
 	assert.equal(turkish.cap('KeyQ'), 'A', 'other letters keep theirs');
+	const typed = entry({ family: 'chord', keys: ['char:i', 'char:z'], action: 'copy' });
+	assert.equal(say({ levels: {} }).trigger(typed), 'I + Z', 'a layout the system does not tell');
 });
 
 test('a key is named by its character, else by its name on this system', () => {

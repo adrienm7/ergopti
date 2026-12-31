@@ -14,6 +14,7 @@ import ctypes.util
 import io
 import itertools
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -267,6 +268,22 @@ class CommandTests(unittest.TestCase):
             [sys.executable, upstream_variant.__file__, "--nothing"], capture_output=True
         )
         self.assertEqual(unknown.returncode, 2)
+
+    def test_the_file_started_as_a_program_ends_with_the_status_of_the_command(self):
+        with (
+            mock.patch.object(sys, "argv", ["upstream_variant.py", "--check"]),
+            self.assertRaises(SystemExit) as fresh,
+        ):
+            runpy.run_path(upstream_variant.__file__, run_name="__main__")
+        self.assertEqual(fresh.exception.code, 0)
+        with (
+            mock.patch.object(sys, "argv", ["upstream_variant.py", "--check"]),
+            mock.patch.object(Path, "exists", lambda path: path.name != "symbols-fr.txt"),
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as stale,
+        ):
+            runpy.run_path(upstream_variant.__file__, run_name="__main__")
+        self.assertEqual(stale.exception.code, 1)
 
 
 if __name__ == "__main__":

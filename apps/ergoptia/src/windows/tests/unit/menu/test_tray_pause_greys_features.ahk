@@ -15,6 +15,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/core/thread_cycles.ahk
 
 ; The greying owners are gone, and nothing on the pause path disables a head row.
 _TPGF_NoHeadGreying() {
@@ -108,4 +109,4 @@ Test("tray pause: a settled transition rebuilds the published root, never the bo
 Test("tray pause: every Layout row stays live while paused (paused-layout-live)",
 	_TPGF_LayoutRowsAllLive)
 Test("tray pause: a pause or a resume builds the live Layout submenu again (paused-layout-live)",
-	_TPGF_RearmRebuildsAtNextOpen)
+	TestWithThreadCycles.Bind(_TPGF_RearmRebuildsAtNextOpen))

@@ -2420,6 +2420,16 @@
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
 			"repro": "npm run test:ci-readers"
+		},
+		{
+			"id": "c-tests",
+			"ordinal": 1499,
+			"name": "the C test programs no other gate runs pass, under the address and undefined behavior sanitizers",
+			"cmd": "node",
+			"args": ["tools/test/run_c_tests.cjs"],
+			"repro": "npm run test:c",
+			"platforms": ["linux"],
+			"requires": ["cc"]
 		}
 	]
 }

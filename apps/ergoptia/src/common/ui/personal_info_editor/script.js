@@ -72,7 +72,7 @@ window.initData = function (data) {
 	const rows = document.getElementById('rows');
 	rows.innerHTML = '';
 	_initialValues = new WeakMap();
-	(data.fields || []).forEach(function (f) {
+	data.fields.forEach(function (f) {
 		// A label and its field: the paragraph of a form row.
 		const row = document.createElement('p');
 		row.className = 'row';

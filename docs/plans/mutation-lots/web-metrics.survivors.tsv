@@ -48,7 +48,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	1315	survived	condition	col_a.includes('thumb') || col_b.includes('thumb')	false
 {lab.ui}/metrics_typing/data.js	1315	survived	logic	||	&&
 {lab.ui}/metrics_typing/data.js	1350	survived	condition	col_a.startsWith('r_')	true
-{lab.ui}/metrics_typing/data.js	1350	survived	string	'r_'	''
 {lab.ui}/metrics_typing/data.js	1356	survived	condition	typeof left === 'string' && left && typeof right === 'string' && right && typeof other === 'string'	true
 {lab.ui}/metrics_typing/data.js	1356	survived	logic	&&	||
 {lab.ui}/metrics_typing/data.js	1357	survived	logic	&&	||
@@ -147,7 +146,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/data.js	3148	survived	condition	!container	false
 {lab.ui}/metrics_typing/data.js	3167	survived	condition	max_chars > 0	true
 {lab.ui}/metrics_typing/data.js	3167	survived	comparison	>	>=
-{lab.ui}/metrics_typing/data.js	3167	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	3228	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	3229	survived	number	0	1
 {lab.ui}/metrics_typing/data.js	3246	survived	number	0	1
@@ -344,7 +342,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/format.js	273	survived	condition	is_mod	true
 {lab.ui}/metrics_typing/format.js	279	survived	logic	&&	||
 {lab.ui}/metrics_typing/format.js	341	survived	condition	denom === 0	false
-{lab.ui}/metrics_typing/format.js	341	survived	return	stable_svg	undefined
 {lab.ui}/metrics_typing/hotstring_habit.js	26	survived	number	0	1
 {lab.ui}/metrics_typing/find_bar.js	18	survived	sign	-	
 {lab.ui}/metrics_typing/find_bar.js	18	survived	number	1	2
@@ -354,7 +351,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/metrics_typing/find_bar.js	44	survived	string	''	'mutated'
 {lab.ui}/metrics_typing/find_bar.js	56	survived	condition	!parent	false
 {lab.ui}/metrics_typing/find_bar.js	78	survived	condition	!parent	false
-{lab.ui}/metrics_typing/find_bar.js	78	survived	return	NodeFilter.FILTER_REJECT	undefined
 {lab.ui}/metrics_typing/find_bar.js	81	survived	string	'input'	''
 {lab.ui}/metrics_typing/find_bar.js	82	survived	return	NodeFilter.FILTER_REJECT	undefined
 {lab.ui}/metrics_typing/find_bar.js	86	survived	return	NodeFilter.FILTER_REJECT	undefined

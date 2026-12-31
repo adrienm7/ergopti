@@ -97,8 +97,6 @@ file	line	state	operator	original	replacement
 {tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	168	survived	logic	||	&&
 {tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	169	survived	number	1	2
 {tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	186	survived	logic	&&	||
-{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	220	survived	condition	!Object.hasOwn(sources, relative)	false
-{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	220	uncovered	statement	throw new Error('Original logger tests unavailable.');	{}
 {tools}/diagnostics/sdk_permission_xctest_evidence.cjs	60	survived	condition	!line.trim()	false
 {tools}/diagnostics/sdk_permission_xctest_evidence.cjs	63	survived	string	''	'mutated'
 {tools}/diagnostics/sdk_permission_xctest_evidence.cjs	68	survived	logic	||	&&
@@ -131,6 +129,4 @@ file	line	state	operator	original	replacement
 {tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	80	survived	logic	&&	||
 {tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	81	survived	logic	&&	||
 {tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	82	survived	logic	&&	||
-{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	132	survived	condition	!Object.hasOwn(sources, relative)	false
-{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	132	uncovered	statement	throw new Error('Numeric logger tests unavailable.');	{}
 {tools}/diagnostics/windows_group7_receipt.cjs	55	survived	number	7	8

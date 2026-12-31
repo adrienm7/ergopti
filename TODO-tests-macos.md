@@ -525,10 +525,18 @@ Hands needed:
       is readable in `data.sql` or `today.log` once the log says « Metrics ledger sealed ». Restart the Mac: the Keychain
       asks nothing, the totals are the same. Deny the Keychain once (delete the item's access in Keychain Access): the
       statistics go on, the menu says « not encrypted », no password question comes back by itself.
+- [ ] <!-- field-point: launcher_owned_programs --> **Programs the app starts end with it, on the installed signed app:** with a managed Ollama
+      model answering and the remap engine running, note the ids of `pgrep -fl 'ollama|Ergoptia'`. (1) Ask the model
+      something: it answers (the server is recognized by its connection, its file and its birth, never by its port).
+      (2) Turn the local model off: its server and its helpers are gone within a few seconds. (3) Turn it on
+      again, then quit the app normally: nothing of the first list is left but the system services of the remap engine.
+      (4) Start again, then `kill -9` the main process: the server ends too, and the next start of the app works. (5) An
+      `ollama serve` started by hand in a terminal before all this is still running at the end. (6) The Tap-Holds menu
+      reports the virtual keyboard's daemon as running, which proves the signature and the peer read by the kernel.
 
 ### Seen by the mutation campaign (2026-12-30)
 
-- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart. In the import window, « copy the report » fills the clipboard.
+- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart. In the import window, « copy the report » fills the clipboard. In the error window, press Copy then Report: the status line shows a success, and a failure when the action fails. In the analyzer, compare two layouts and tick the shortcuts: the page still answers. In the layout editor, compare with a version that had one more dead key: it is named.
 - [ ] <!-- field-point: mutation_push_gates --> **The gates of a push on this system:** with Git 2.39 or later, run `node tools/test/verify-change.cjs` twice on one change: the second run takes up the green units; Ctrl+C during a run leaves no process.
 - [ ] <!-- field-point: mutation_ios_simulator --> **The iPhone simulator tool:** `node tools/build/ios.cjs simulator` makes, tries and deletes both devices.
 - [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
@@ -558,6 +566,8 @@ Hands needed:
       real Mac » of the [page](docs/plans/mutation-lots/metrics-macos.md); steps 12 to 17 try the repair of a history
       file and the purge question.
 - [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `npm run test:ci-readers`; `node tools/test/run-macos-swift-launcher.cjs`; the Lua suite once; the screen reader walk with VoiceOver; the 148 mutants of the Go helpers only macOS can judge.
+- [ ] <!-- field-point: mutation_notices --> **What the app says when something fails:** write `x = [` as a line of `config.toml`, change a setting: the other lines stay; delete an MLX model that is in use: the title does not say « Deleted »; with the AI off, each gray row gives its reason; make `config.toml` read-only and choose a model: a notice says it was not saved; a workflow whose step fails ends.
+- [ ] <!-- field-point: mutation_start_no_launcher --> **Start with the launcher stopped:** the app starts without remapping, keeps its menu and says so once ([page](docs/plans/mutation-lots/entry-points.md)).
 
 ## Layout matrix plan (code work)
 

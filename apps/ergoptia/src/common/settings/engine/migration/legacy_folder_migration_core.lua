@@ -544,8 +544,9 @@ end
 ---
 --- A rule without a `source` is kept as it is. A rule whose source was kept
 --- (its move was refused, or a backup slot was taken), or still holds an entry
---- that was, is dropped: the old folder still holds the data the file names. A rule whose source moved
---- rebases a folder chosen below it to where the source went.
+--- that was, is dropped: the old folder still holds the data the file names. One that was
+--- only emptied, and could not be removed, holds nothing: its rule applies. A rule whose
+--- source moved rebases a folder chosen below it to where the source went.
 --- @param rules table Array of { key, old, new, source }.
 --- @param report table Report from apply.
 --- @return table rewrites For rewrite_paths_text.
@@ -559,7 +560,7 @@ function M.settle_rewrites(rules, report)
 			-- backup included; the old folder itself becomes the new default.
 			settled[#settled + 1] = { key = rule.key, old = rule.old, new = rule.new, under = entry.to,
 				renamed = rule.renamed }
-		elseif kind ~= "kept" and not (rule.source and holds_refused(report, rule.source)) then
+		elseif not (rule.source and holds_refused(report, rule.source)) then
 			settled[#settled + 1] = rule
 		end
 	end

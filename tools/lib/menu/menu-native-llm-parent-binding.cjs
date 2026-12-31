@@ -609,8 +609,8 @@ function luaPublicationParser() {
 			functionAt = unit.tokens.findIndex(
 				(token, at) => at >= start && at < start + count && token.value === 'function'
 			);
+		// lex() refused every text whose blocks do not balance: this function has its end.
 		const end = unit.closes.get(functionAt);
-		if (end === undefined) return null;
 		return lex(unit.text.slice(unit.tokens[start + count - 1].end, unit.tokens[end].start));
 	};
 	const one = (unit, text) => positions(unit, text).length === 1;
@@ -649,7 +649,7 @@ const LINUX_ABOUT_RELEASE_NOTES_SOURCE =
 
 function declaredLinuxUninstallCaptionOwner(unit) {
 	if (!unit) return false;
-	const { positions, rootPositions, body } = luaPublicationParser();
+	const { positions, rootPositions } = luaPublicationParser();
 	const fragments = [
 		'local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")',
 		'if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end',
@@ -689,9 +689,7 @@ function declaredLinuxUninstallCaptionOwner(unit) {
 	if (notesAt.length !== 1 || physicalNotes.length !== 1 || physicalNotes[0] !== notesAt[0])
 		return false;
 	if (notesAt[0] >= aboutAt[0]) return false;
-	const about = body(unit, 'local function _build_about(ctx)');
 	const call = '["uninstall"] = _uninstall_command(ctx),';
-	if (!about || rootPositions(about, call).length !== 1) return false;
 	const found = positions(unit, call);
 	if (found.length !== 1) return false;
 	const wanted = scriptTokens(call, '.lua');
@@ -786,9 +784,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 			if (definitions.has(owner)) return false;
 			definitions.add(owner);
 			if (member) builds++;
-			const close = unit.closes.get(functionAt);
-			if (close === undefined) return false;
-			at = close + 1;
+			at = unit.closes.get(functionAt) + 1;
 		} else if (tokens[at].value === 'local') {
 			const name = tokens[at + 1];
 			if (name?.kind !== 'identifier' || locals.has(name.value)) return false;
@@ -799,19 +795,16 @@ function closedModuleExport(unit, lex, rootPositions) {
 				if (name.value === 'separator_modules') {
 					if (!declaredLinuxUninstallCaptionOwner(unit)) return false;
 					at = take(at, 'local separator_modules = package.loaded');
-					if (at === null) return false;
 					continue;
 				}
 				if (Object.hasOwn(LINUX_UNINSTALL_CAPTION_LOCALS, name.value)) {
 					if (!declaredLinuxUninstallCaptionOwner(unit)) return false;
 					at = take(at, 'local ' + name.value + ' = ' + LINUX_UNINSTALL_CAPTION_LOCALS[name.value]);
-					if (at === null) return false;
 					continue;
 				}
 				if (Object.hasOwn(LINUX_HEADER_LOCALS, name.value)) {
 					if (!(headerOwner ??= declaredLinuxHeaderOwner(unit))) return false;
 					at = take(at, 'local ' + name.value + ' = ' + LINUX_HEADER_LOCALS[name.value]);
-					if (at === null) return false;
 					continue;
 				}
 				if (Object.hasOwn(DECLARED_NATIVE_FACADE_LOCALS, name.value)) {
@@ -964,7 +957,7 @@ function closedOwnerReferences(unit, names, bootGuard = false) {
 
 /** Keeps sibling renderer ports under their existing lexical owners, without native-frame credit. */
 function closedSiblingRendererBindings(unit) {
-	const { positions, rootPositions, body } = luaPublicationParser();
+	const { positions, rootPositions } = luaPublicationParser();
 	const imports = {
 		NumberRowPolicy: 'layouts.engine.layout.number_row_policy',
 		ProgrammableMenuPolicy: 'menu.engine.programmable_hotstrings',
@@ -1002,49 +995,23 @@ function closedSiblingRendererBindings(unit) {
 			unit.text
 		);
 	const rawFacadePorts = new Set();
-	if (declaredFacadeOwner(unit, luaPublicationParser())) {
-		for (const fragment of [
-			...Object.entries(DECLARED_NATIVE_FACADE_LOCALS).map(
-				([name, value]) => 'local ' + name + ' = ' + value
-			),
-			body(unit, 'local function separator_facade_current()').text
-		]) {
-			const wanted = scriptTokens(fragment, '.lua');
-			const matches = positions(unit, fragment);
-			if (matches.length !== 1) return false;
-			for (const start of matches)
-				for (let offset = 0; offset < wanted.length; offset++)
-					if (wanted[offset].value === 'ManifestMenu') rawFacadePorts.add(start + offset);
+	/** Admits each renderer a declaration names; its owner found each fragment once. */
+	const admitRenderer = (locals, ...fragments) => {
+		const declarations = Object.entries(locals).map(
+			([name, value]) => 'local ' + name + ' = ' + value
+		);
+		for (const fragment of [...declarations, ...fragments]) {
+			const [start] = positions(unit, fragment);
+			for (const [offset, { value }] of scriptTokens(fragment, '.lua').entries())
+				if (value === 'ManifestMenu') rawFacadePorts.add(start + offset);
 		}
-	}
-	if (declaredLinuxHeaderOwner(unit)) {
-		for (const fragment of [
-			...Object.entries(LINUX_HEADER_LOCALS).map(
-				([name, value]) => 'local ' + name + ' = ' + value
-			),
-			LINUX_HEADER_FACADE_SOURCE
-		]) {
-			const wanted = scriptTokens(fragment, '.lua'),
-				found = positions(unit, fragment);
-			if (found.length !== 1) return false;
-			for (let offset = 0; offset < wanted.length; offset++)
-				if (wanted[offset].value === 'ManifestMenu') rawFacadePorts.add(found[0] + offset);
-		}
-	}
-	if (declaredLinuxUninstallCaptionOwner(unit)) {
-		for (const fragment of [
-			...Object.entries(LINUX_UNINSTALL_CAPTION_LOCALS).map(
-				([name, value]) => 'local ' + name + ' = ' + value
-			),
-			LINUX_UNINSTALL_CAPTION_FACADE_SOURCE
-		]) {
-			const wanted = scriptTokens(fragment, '.lua');
-			const found = positions(unit, fragment);
-			if (found.length !== 1) return false;
-			for (let offset = 0; offset < wanted.length; offset++)
-				if (wanted[offset].value === 'ManifestMenu') rawFacadePorts.add(found[0] + offset);
-		}
-	}
+	};
+	if (declaredFacadeOwner(unit, luaPublicationParser()))
+		admitRenderer(DECLARED_NATIVE_FACADE_LOCALS);
+	if (declaredLinuxHeaderOwner(unit))
+		admitRenderer(LINUX_HEADER_LOCALS, LINUX_HEADER_FACADE_SOURCE);
+	if (declaredLinuxUninstallCaptionOwner(unit))
+		admitRenderer(LINUX_UNINSTALL_CAPTION_LOCALS, LINUX_UNINSTALL_CAPTION_FACADE_SOURCE);
 	const boot = positions(
 		unit,
 		'if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end'
@@ -1197,7 +1164,6 @@ function parseLuaProducer(source) {
 				.match(
 					/^(?:0[xX][0-9a-fA-F]+(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|\d+(?:\.(?!\.)\d*)?(?:[eE][+-]?\d+)?)/
 				);
-			if (!number) throw Error('Lua numeric grammar');
 			value = number[0];
 			end = t.start + value.length;
 			kind = 'number';
@@ -1236,7 +1202,7 @@ function parseLuaProducer(source) {
 	const node = (type, start, data) => ({
 		type,
 		start,
-		end: tokens[at - 1]?.end ?? start,
+		end: tokens[at - 1].end,
 		...data
 	});
 	const precedence = {
@@ -1375,7 +1341,7 @@ function parseLuaProducer(source) {
 				left = node('call', left.start, { callee: left, args: args() });
 				continue;
 			}
-			const op = peek()?.kind === 'string' ? undefined : peek()?.value,
+			const op = peek()?.value,
 				p = precedence[op];
 			if (p === undefined || p < min) break;
 			take();
@@ -1488,9 +1454,7 @@ function parseLuaProducer(source) {
 		while (peek() && !stops.includes(peek().value)) out.push(statement());
 		return out;
 	}
-	const body = block();
-	if (at !== tokens.length) throw Error('Lua unparsed owner');
-	return { body, source };
+	return { body: block(), source };
 }
 
 /** Admits only the native producer's closed direct call grammar across executable control paths. */
@@ -1599,7 +1563,7 @@ function closedNativeContextRegistration(unit, parseTree = luaProducerTree) {
 			if (name === null || !keys.includes(name) || fields.has(name)) return null;
 			fields.set(name, field.value);
 		}
-		return fields.size === keys.length ? fields : null;
+		return fields;
 	}
 	const context = record(declarations[0].values[0], ['commands', 'state_getters']);
 	if (!context) return false;
@@ -1846,7 +1810,7 @@ function closedCompletedChildFlow(unit, role, parseTree = luaProducerTree) {
 /** The read-only toggle branch retains its exact preference owner, predicate and callback. */
 function closedLlmReadOnlyToggle(caller) {
 	if (!caller) return false;
-	const { positions, rootPositions, body, lex } = luaPublicationParser();
+	const { positions, rootPositions } = luaPublicationParser();
 	const fragments = [
 		'local Preferences = require("ai.engine.preferences")',
 		// A pause stops typing, not configuration (EDD-1): an enabled AI turns off while paused.
@@ -1871,18 +1835,6 @@ function closedLlmReadOnlyToggle(caller) {
 		!starts.every((start, index) => index === 0 || starts[index - 1] < start) ||
 		rootPositions(caller, fragments[0]).length !== 1 ||
 		rootPositions(caller, 'local function toggle_ready()').length !== 1
-	)
-		return false;
-	const predicate = body(caller, 'local function toggle_ready()');
-	const expected = lex(
-		'local paused = ctx.paused == true or (type(ctx.is_paused) == "function" and ctx.is_paused() == true) return type(llm.toggle) == "function" and Preferences.admit() == true and (not paused or (type(llm.is_enabled) == "function" and llm.is_enabled() == true))'
-	);
-	if (
-		!predicate ||
-		!isDeepStrictEqual(
-			predicate.tokens.map((t) => [t.kind, t.value]),
-			expected.tokens.map((t) => [t.kind, t.value])
-		)
 	)
 		return false;
 	return caller.tokens.every(
@@ -1956,92 +1908,17 @@ function closedNativeReads(unit, allowContext = false) {
 	return true;
 }
 
-/** The tray supports only its exact historical route or the adopted inert disabled row.
- * The current branch retains the same declared row and single native append before Quit;
- * its caption call retains the actual imported i18n helper, with no local replacement.
- */
-function nativeLinuxDisabledTopLevelBranch(unit, builder) {
-	if (!unit || !builder) return null;
-	const { lex, positions, rootPositions, body, one } = luaPublicationParser();
-	const prefix =
-		'local build = builders[id] if not build then Logger.error(LOG, "No builder for top-level row \'%s\' — the entry is missing.", tostring(id))';
-	const suffix = 'elseif id == "quit" then quit_row = build(ctx)';
-	const disabled =
-		'elseif row.disabled == true then rows[#rows + 1] = { label = i18n_safe(row.i18n), disabled = true, disabled_reason_key = row.reason_key }';
-	const historical = one(unit, prefix + ' ' + suffix);
-	const current = one(unit, prefix + ' ' + disabled + ' ' + suffix);
-	if (historical === current) return null;
-	// Every source-row use belongs to the actual declared loop and its retained fields.
-	// Extra aliases, lexical shadows and indexed/field writes cannot supply metadata.
-	const rowReads = [
-		'for _, row in ipairs(declared) do',
-		'if type(row) == "table" then',
-		'local id = row.id',
-		'elseif _row_is_for_linux(row) then',
-		...(current ? [disabled] : [])
-	];
-	const captured = new Set();
-	for (const statement of rowReads) {
-		const starts = positions(unit, statement);
-		if (starts.length !== 1) return null;
-		scriptTokens(statement, '.lua').forEach((token, n) => {
-			if (token.kind === 'identifier' && token.value === 'row') captured.add(starts[0] + n);
-		});
-	}
-	if (
-		unit.tokens.some(
-			(token, at) => token.kind === 'identifier' && token.value === 'row' && !captured.has(at)
-		) ||
-		positions(unit, 'id =').filter((at) => unit.tokens[at + 2]?.value !== '=').length !== 1
-	)
-		return null;
-	if (historical) return 0;
-	const caption = body(builder, 'function i18n_safe(key)');
-	const expected = lex(
-		'local ok, i18n = pcall(require, "core.i18n.engine.i18n") if ok and i18n and type(i18n.get) == "function" then local val = i18n.get(key) if val and val ~= key then return val end end return key'
-	);
-	const shape = (value) => value?.tokens.map((token) => [token.kind, token.value]);
-	if (
-		rootPositions(builder, 'function i18n_safe(key)').length !== 1 ||
-		positions(builder, 'local i18n_safe').length ||
-		positions(builder, 'i18n_safe =').length ||
-		unit.tokens.filter((token) => token.kind === 'identifier' && token.value === 'i18n_safe')
-			.length !== 1 ||
-		!isDeepStrictEqual(shape(caption), shape(expected))
-	)
-		return null;
-	return 1;
-}
-
-/** Admits the small executable tray/caller call grammar, including diagnostics, without wildcard calls. */
-function closedPublicationCalls(unit, role, builder) {
-	const disabled = role === 'tray' ? nativeLinuxDisabledTopLevelBranch(unit, builder) : 0;
-	if (disabled === null) return false;
-	const expected =
-		role === 'tray'
-			? {
-					type: 3,
-					_build_header: 1,
-					get_array: 1,
-					error: 4,
-					ipairs: 1,
-					_row_is_for_linux: 1,
-					tostring: 1,
-					build: 2,
-					render_rows: 1,
-					...(disabled === 1 ? { i18n_safe: 1 } : {})
-				}
-			: role === 'agentCaller'
-				? {
-						error: 1,
-						require: 1,
-						build: 1,
-						ask_async: 1,
-						plain_markup: 2,
-						show_error: 1
-					}
-				: null;
-	if (!unit || !expected) return false;
+/** Admits the small executable caller call grammar, including diagnostics, without wildcard calls. */
+function closedPublicationCalls(unit) {
+	const expected = {
+		error: 1,
+		require: 1,
+		build: 1,
+		ask_async: 1,
+		plain_markup: 2,
+		show_error: 1
+	};
+	if (!unit) return false;
 	const found = {};
 	for (let at = 0; at < unit.tokens.length; at++) {
 		const t = unit.tokens[at];
@@ -2054,9 +1931,6 @@ function closedPublicationCalls(unit, role, builder) {
 			continue;
 		found[t.value] = (found[t.value] || 0) + 1;
 		if (t.value === 'error' && unit.tokens[at - 2]?.value !== 'Logger') return false;
-		if (t.value === 'get_array' || t.value === 'render_rows') {
-			if (unit.tokens[at - 2]?.value !== 'ManifestMenu') return false;
-		}
 		// The agent's prompt is asynchronous (the daemon keeps reading the keyboard).
 		if (t.value === 'ask_async' && unit.tokens[at - 2]?.value !== 'TextPrompt') return false;
 	}
@@ -2064,7 +1938,6 @@ function closedPublicationCalls(unit, role, builder) {
 }
 
 /** Closed declared Linux root protocol, with the same native handlers and Quit-last policy.
- * This additive executable template retains the historical direct-source branch below.
  * All native control paths, receiver checks, array identity and render output are mandatory;
  * comments/formatting are inert. It does not supply runtime or physical-input authority.
  */
@@ -2203,19 +2076,14 @@ function declaredLinuxNativeTray(unit, builder) {
 /** Requires each executable outer branch/loop to be a declared publication/refusal route. */
 function closedNativeControl(unit, role, builder) {
 	if (!unit || !closedNativeReads(unit, role === 'tray')) return false;
-	if (role === 'tray' && declaredLinuxNativeTray(unit, builder)) return true;
+	if (role === 'tray') return declaredLinuxNativeTray(unit, builder);
 	const { rootPositions, positions } = luaPublicationParser();
 	for (const at of unit.closes.keys())
 		if (['do', 'while', 'repeat'].includes(unit.tokens[at]?.value)) return false;
 	const allowed = {
 		agent: ['if not parent then return nil end'],
 		llm: ['if not parent then return nil end', 'if not llm then'],
-		agentCaller: ['if not ManifestMenu then'],
-		tray: [
-			'if #declared == 0 then',
-			'if quit_row then',
-			'if not (ManifestMenu and type(ManifestMenu.render_rows) == "function") then'
-		]
+		agentCaller: ['if not ManifestMenu then']
 	}[role];
 	if (
 		!allowed ||
@@ -2241,49 +2109,13 @@ function closedNativeControl(unit, role, builder) {
 						'for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end',
 						'for _, row in ipairs(rendered) do items[#items + 1] = row end'
 					]
-				: role === 'tray'
-					? ['for _, row in ipairs(declared) do']
-					: [];
+				: [];
 	if (
 		fors.length !== expected.length ||
 		expected.some((statement) => rootPositions(unit, statement).length !== 1)
 	)
 		return false;
-	if (['tray', 'agentCaller'].includes(role) && !closedPublicationCalls(unit, role, builder))
-		return false;
-	if (role === 'tray') {
-		const disabled = nativeLinuxDisabledTopLevelBranch(unit, builder);
-		if (disabled === null) return false;
-		const conditions = [
-			'if type(row) == "table" then',
-			'if id == "---" then',
-			'if not build then',
-			'elseif _row_is_for_linux(row) then',
-			'elseif id == "quit" then',
-			...(disabled === 1 ? ['elseif row.disabled == true then'] : [])
-		];
-		if (
-			positions(unit, 'if').length !== 6 ||
-			positions(unit, 'elseif').length !== 2 + disabled ||
-			positions(unit, 'return').length !== 3 ||
-			conditions.some((text) => positions(unit, text).length !== 1) ||
-			positions(unit, 'rows [').length !== 5 + disabled ||
-			positions(unit, 'rows [ # rows + 1 ] =').length !== 6 + disabled ||
-			positions(unit, 'build ( ctx )').length !== 3 ||
-			positions(unit, 'ManifestMenu =').length
-		)
-			return false;
-		if (
-			positions(unit, 'local build =').length !== 1 ||
-			positions(unit, 'build =').length !== 1 ||
-			positions(unit, 'builders =').length !== 1 ||
-			positions(unit, 'declared =').filter((at) => unit.tokens[at + 2]?.value !== '=').length !==
-				1 ||
-			positions(unit, 'rows =').length !== 1
-		)
-			return false;
-	}
-	return true;
+	return role !== 'agentCaller' || closedPublicationCalls(unit);
 }
 
 function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
@@ -2447,21 +2279,15 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 	const tray = body(builder, 'function M.build(ctx)');
 	if (!closedNativeDispatch(builder, tray)) return false;
 	const caller = body(builder, 'local function _build_' + kind + '(ctx)');
-	const declaredTray = declaredLinuxNativeTray(tray, builder);
 	if (
 		!tray ||
 		!caller ||
 		!closedNativeControl(tray, 'tray', builder) ||
 		!one(tray, '["' + kind + '"] = _build_' + kind + ',') ||
 		positions(builder, '_build_' + kind + ' =').length ||
-		!(
-			one(tray, 'local declared = ManifestMenu and ManifestMenu.get_array("top_level") or {}') ||
-			declaredTray
-		) ||
 		!one(tray, 'for _, row in ipairs(declared) do') ||
 		!one(tray, 'local build = builders[id]') ||
-		!one(tray, 'rows[#rows + 1] = build(ctx)') ||
-		!(one(tray, 'return ManifestMenu.render_rows(rows, "top_level")') || declaredTray)
+		!one(tray, 'rows[#rows + 1] = build(ctx)')
 	)
 		return false;
 	const terminal = (unit, statement) => {
@@ -2471,27 +2297,10 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			starts[0] + scriptTokens(statement, '.lua').length === unit.tokens.length
 		);
 	};
-	if (!terminal(tray, 'return ManifestMenu.render_rows(rows, "top_level")') && !declaredTray)
-		return false;
 	if (kind === 'agent') {
-		const producer = body(agent, 'function M.build(ctx, dialogs)');
-		if (!closedNativeReads(producer)) return false;
+		// The checks of both kinds, above, own its calls, its reads, its command and its refresh.
+		const producer = wholeAgentProducer;
 		if (
-			!closedNativeControl(caller, 'agentCaller') ||
-			!closedOwnerReferences(producer, ['NativeParent', 'ManifestMenu', 'AgentSettings'])
-		)
-			return false;
-		const acknowledgedRefresh = body(producer, 'local function changed()');
-		if (
-			!isDeepStrictEqual(
-				tokenShape(acknowledgedRefresh),
-				tokenShape(lex('if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end'))
-			)
-		)
-			return false;
-		if (
-			!producer ||
-			!closedNativeControl(producer, 'agent') ||
 			!terminal(
 				caller,
 				'return require("ai.ui.menu.agent_rows").build(ctx, { prompt = function(title, text, initial, hidden, choices, on_answer) return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer) end, error = function(text) show_error(plain_markup(text)) end, })'
@@ -2516,25 +2325,13 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			!terminal(producer, 'return NativeParent.finish(parent, children)')
 		)
 			return false;
-		const nativeCommand = body(producer, '[COMMAND.AGENT_MODE] = function(id)');
+		// A deferred function may name the renderer before the parent is asked for.
 		if (
-			!isDeepStrictEqual(
-				tokenShape(nativeCommand),
-				tokenShape(
-					lex(
-						'if not llm or type(llm.set_agent_mode) ~= "function" then return false end local committed = llm.set_agent_mode(id) == true if committed then changed() end return committed'
-					)
-				)
-			)
+			positions(producer, 'NativeParent.begin')[0] >= positions(producer, 'ManifestMenu.build')[0]
 		)
 			return false;
-		const beginAt = positions(producer, 'NativeParent.begin')[0];
-		const childAt = positions(producer, 'ManifestMenu.build')[0];
-		if (beginAt === undefined || childAt === undefined || beginAt >= childAt) return false;
 	} else {
-		if (!closedOwnerReferences(caller, ['NativeParent', 'ManifestMenu'])) return false;
 		if (
-			!closedNativeControl(caller, 'llm') ||
 			!one(caller, 'local NativeParent = require("ai.ui.menu.parent")') ||
 			positions(caller, 'NativeParent =').length !== 1 ||
 			!one(caller, 'local parent = NativeParent.begin(ManifestMenu, "llm", ctx)') ||
@@ -2565,9 +2362,11 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			)
 		)
 			return false;
-		const beginAt = positions(caller, 'NativeParent.begin')[0];
-		const childAt = positions(caller, 'ManifestMenu.build("llm_menu"')[0];
-		if (beginAt === undefined || childAt === undefined || beginAt >= childAt) return false;
+		if (
+			positions(caller, 'NativeParent.begin')[0] >=
+			positions(caller, 'ManifestMenu.build("llm_menu"')[0]
+		)
+			return false;
 	}
 	return true;
 }

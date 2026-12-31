@@ -1182,7 +1182,7 @@ local function create_menu(deps)
 				ModelSelectorPage.refresh()
 				local model_rows = { {
 						label    = rich_model_title,
-						disabled = MenuLayout.row_disabled("llm_model", is_disabled, paused),
+						disabled = MenuLayout.row_disabled("llm_model", paused),
 						action   = function() return ModelSelectorPage.open() end,
 				} }
 
@@ -1197,7 +1197,7 @@ local function create_menu(deps)
 
 
 				local profiles_item = profiles_mgr.get_menu_item()
-				profiles_item.disabled = MenuLayout.row_disabled("llm_profile", is_disabled, paused)
+				profiles_item.disabled = MenuLayout.row_disabled("llm_profile", paused)
 				-- The profile owner returns a DATA caption over completed native children.
 				-- The renderer materializes only that parent; `submenu` keeps the
 				-- existing child tree by identity.
@@ -1224,7 +1224,7 @@ local function create_menu(deps)
 						settings_mgr       = settings_mgr,
 				})
 
-				child_group_for("llm_trigger", trigger_menu, MenuLayout.row_disabled("llm_trigger", is_disabled, paused))
+				child_group_for("llm_trigger", trigger_menu, MenuLayout.row_disabled("llm_trigger", paused))
 
 
 				-- ===== Generation settings submenu =====
@@ -1315,7 +1315,7 @@ local function create_menu(deps)
 				child_group_for("llm_generation_settings", ManifestMenu.build("llm_generation_menu", "LLM", nil, nil, generation_ctx, {
 					["llm_generation_values"] = function() return generation_rows end,
 					["llm_generation_context_values"] = function() return context_rows end,
-				}), MenuLayout.row_disabled("llm_generation_settings", is_disabled, paused))
+				}), MenuLayout.row_disabled("llm_generation_settings", paused))
 
 
 				-- ===== Display submenu =====
@@ -1330,7 +1330,7 @@ local function create_menu(deps)
 						settings_mgr = settings_mgr,
 				})
 
-				child_group_for("llm_display", display_menu, MenuLayout.row_disabled("llm_display", is_disabled, paused))
+				child_group_for("llm_display", display_menu, MenuLayout.row_disabled("llm_display", paused))
 
 
 				-- ===== Navigation submenu =====
@@ -1368,7 +1368,7 @@ local function create_menu(deps)
 					end
 				end
 
-				child_group_for("llm_navigation", ManifestMenu.render_rows(nav_rows, "llm_navigation"), MenuLayout.row_disabled("llm_navigation", is_disabled, paused))
+				child_group_for("llm_navigation", ManifestMenu.render_rows(nav_rows, "llm_navigation"), MenuLayout.row_disabled("llm_navigation", paused))
 
 				-- The app's Ollama (llm_ollama_runtime_rows, OLL-11): each row runs
 				-- the owner that already did it; ai/ui/menu/ollama_runtime.lua says which.
@@ -1408,7 +1408,7 @@ local function create_menu(deps)
 						runtime_getters, {})
 					child_group_for("llm_ollama_runtime",
 						ManifestMenu.render_rows(runtime_rows or {}, "llm_ollama_runtime_rows"),
-						MenuLayout.row_disabled("llm_ollama_runtime", is_disabled, paused))
+						MenuLayout.row_disabled("llm_ollama_runtime", paused))
 				end
 
 				-- One handler per declared row, each appending what was collected for

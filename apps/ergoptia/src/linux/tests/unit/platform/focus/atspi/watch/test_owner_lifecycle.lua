@@ -240,3 +240,29 @@ helpers.describe("focus watch owner: the session's accessibility switch", functi
 		helpers.assert_eq(restored, 1)
 	end)
 end)
+
+helpers.describe("focus watch owner: stopped by its own listener", function()
+	helpers.it("reads nothing more, whatever its worker had already sent", function()
+		for _, told in ipairs({ "session_left", "snapshot" }) do
+			local state
+			state = Owner.new({ on_session_left = function() if told == "session_left" then state.watch.stop() end end })
+			state.watch.on_change(function(snapshot)
+				state.changes[#state.changes + 1] = snapshot or false
+				if told == "snapshot" and #state.changes == 2 then state.watch.stop() end
+			end)
+			state.open()
+			local reads, changes = state.reads, #state.changes
+			-- The frame that stops it, one more in the same read, and one still in the pipe.
+			state.chunks[1] = (told == "snapshot" and state.line("snapshot", { path = "/field/two" })
+				or state.line("session_left")) .. state.line("snapshot", { path = "/field/three" })
+			state.send("snapshot", { path = "/field/four" })
+			local logs = state.logged(function() helpers.assert_eq(state.watch.pump(), false, told) end)
+			helpers.assert_eq(logs.warn, 0, told .. ": a stop asked for is no failure")
+			helpers.assert_eq(state.reads - reads, 1, told)
+			for index = changes + 1, #state.changes do
+				helpers.assert_true(state.changes[index] == false or state.changes[index].path == "/field/two", told)
+			end
+			helpers.assert_eq(state.watch.authority(), "unavailable", told)
+		end
+	end)
+end)

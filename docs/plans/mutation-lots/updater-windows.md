@@ -1,9 +1,11 @@
-# Mutation lot updater-windows: handover
+# Mutation lot updater-windows: finished
 
 Branch `mutation/updater-windows-fin`, on `dev` at `acfc93334a`. Scope:
 `packages/services/updater/src/windows`, what `apps/ergoptia/src/windows/updater`
 holds that is not a mounted copy, and `apps/ergoptia/src/windows/core/process`.
-19 files. Lane `windows` (AutoHotkey under Wine), configurations
+19 files, seven of them measured on `mutation/updater-windows-b-fin`, whose page
+`updater-windows-b.md` has their scores. Lane `windows` (AutoHotkey under Wine),
+configurations
 `tools/mutation/modules/updater-windows.mutation.json` and
 `tools/mutation/modules/process-windows.mutation.json`.
 
@@ -11,34 +13,30 @@ holds that is not a mounted copy, and `apps/ergoptia/src/windows/core/process`.
 
 ```
 node tools/mutation/run.cjs tools/mutation/modules/updater-windows.mutation.json \
-  --file=<path of the source> --check-equivalents --rejudge-unnamed --workers=4 \
+  --file=<path of the source> --check-equivalents --rejudge-unnamed --prove-kept --workers=4 \
   --report=<file.json>
 ```
 
 Without `--check-equivalents` the recorded equivalents are left out. No budget
 for a final verdict.
 
-## State on 29 December
+## Result
 
-Final runs of this branch, before the pause change below: `self_update`
-(3,604 mutants, no survivor), `core` (3,600, one survivor since killed),
-`update_check` (883, none), `session` (205, none), `release_install` (542, two
-survivors whose code is gone), Versions window `changelog/init` (1,217, one
-survivor recorded as an equivalent). The 81 timeouts of these files were planted
-one by one with 200 s to answer: each test fails or never ends, none passes.
+Nine files measured on 30 and 31 December, 15,140 mutants: none survives, one is
+not judged by the tool.
 
-## To do
-
-1. Measure again the files the pause change edited: `core`, `self_update`,
-   `update_check`, `asset_signature`, `release_install`, `changelog`.
-2. `lifecycle`, then `shell_runner` to its end.
-3. A last run of the others: `curl_capture`, `download_window/init`,
-   `config_backup`, `schedule`, `channels`, `minimum_system`, `uia_worker`,
-   `program_providers`, `system_programs`.
-4. A second reader for each equivalent recorded since: `changelog/init` line 190.
-
-`updater-windows.survivors.tsv` still describes the runs before this branch; it
-is written again with the last measures.
+- **The one not judged**: `shell_runner.ahk` line 1503, `Offset += ...` made `-=`.
+  The mutant writes in front of the environment block and ends the process before a
+  test can report, so no named test kills it. It is the only row of
+  `updater-windows.survivors.tsv`.
+- **Kills kept from earlier runs, proved again alone** (`--prove-kept`): 10,827 to
+  prove, 10,801 proved, 26 fell (25 in `self_update`, 1 in `shell_runner`). The 26
+  were judged again and are killed. The kills of the four other files were judged
+  anew in the same runs, so there was nothing to prove.
+- **Timeouts**: each of the 84 was planted by hand and given time to answer. The
+  test fails or never ends; none passes.
+- **Equivalents**: 620, each naming one mutant with its own reason; the new ones
+  were read by a second reader told to refute them.
 
 ## An update during a pause
 
@@ -46,10 +44,14 @@ Decision of the maintainer: what the user asks for during a pause is done, on th
 three systems. On Windows since `feat(updater): install during a pause`: an
 install starts, goes on when a pause begins, and the new version starts paused.
 
-To try on a real machine: an install during a pause from the menu row, the check
-window, the Versions window and the prompt; a pause in the middle of a download;
-the new version coming back paused, and the chord that resumes; a manual check
-during a pause; an install that fails during a pause.
+To try on a real machine, none of it was tried:
+
+- an install during a pause, from the menu row, the check window, the Versions
+  window and the prompt;
+- a pause in the middle of a download;
+- the new version coming back paused, and the chord that resumes;
+- a manual check during a pause;
+- an install that fails during a pause.
 
 Known limits, read in the code and not tried: a failure during a pause is told in
 a message box, since the window with Retry waits for the resume; the progress
@@ -62,10 +64,15 @@ Cancel until the resume.
   for a mutant (coordinator's rule): a survivor gets a test or a recorded reason.
 - An equivalent names exactly one mutant (`occurrence` when lines look alike),
   with a reason written after a real input was tried.
-- One product repair since: `98c50811e6`, a job task whose program cannot start
-  logged a false first error about its output.
-- `test_download_reentrancy_guard` was unstable because another test of the
-  process left a recovery target or a held capture: repaired in `9bd031fd68`.
+- Product repairs of this lot, each with its test: a second click in the Versions
+  window took the page messages of the running install (`acdbbef1b2`); a manual
+  check during a pause was accepted and its request never left (`b0458cd056`); a
+  canceled update without a record did not redraw the tray (`b6a704e1b4`); the
+  exit record of a program could hold a time without its count (`c6344b9118`); a
+  job task whose program cannot start logged a false first error (before this
+  branch).
+- `test_download_reentrancy_guard` was unstable because another test of the process
+  left a recovery target or a held capture: repaired before this branch.
 
 ## Product work left
 
@@ -90,31 +97,23 @@ not played again.
   run `npm run record:check-scans`.
 - The site counts tracked AutoHotkey files: run `npm run gen` after a new test.
 
-## Verdict cache
-
-`.mutation-cache` is not tracked and goes with the machine of this session.
-Without it, a run judges everything again.
-
 ## Scores
 
-| File                                                                    | Score at its last run | Open survivors | Not judged | Measure                                                                                                                       |
-| ----------------------------------------------------------------------- | --------------------- | -------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `packages/services/updater/src/windows/engine/minimum_system.ahk`       | 100.00 % of 56        | 0              | 0          | final run, equivalents checked; 0 equivalents, 0 timeouts                                                                     |
-| `packages/services/updater/src/windows/engine/channels.ahk`             | 100.00 % of 325       | 0              | 0          | final run, equivalents checked; 0 equivalents, 4 timeouts                                                                     |
-| `packages/services/updater/src/windows/engine/schedule.ahk`             | 100.00 % of 376       | 0              | 0          | final run, equivalents checked; 1 equivalents, 0 timeouts                                                                     |
-| `packages/services/updater/src/windows/engine/asset_signature.ahk`      | 100.00 % of 441       | 0              | 0          | final run, equivalents checked; 0 equivalents, 0 timeouts                                                                     |
-| `packages/services/updater/src/windows/engine/config_backup.ahk`        | 100.00 % of 615       | 0              | 0          | final run, equivalents checked; 8 equivalents, 1 timeouts                                                                     |
-| `packages/services/updater/src/windows/engine/changelog.ahk`            | 100.00 % of 366       | 0              | 0          | final run, equivalents checked; 7 equivalents (report overwritten, figures from the log)                                      |
-| `packages/services/updater/src/windows/engine/release_install.ahk`      | 99.80 % of 527        | 0              | 0          | final run; its survivor was recorded as an equivalent after it, not re-run; 19 equivalents, 0 timeouts                        |
-| `packages/services/updater/src/windows/engine/core.ahk`                 | 99.97 % of 3599       | 1              | 0          | final run, equivalents checked; 115 equivalents, 6 timeouts                                                                   |
-| `packages/services/updater/src/windows/engine/self_update.ahk`          | 100.00 % of 3606      | 0              | 0          | final run, equivalents checked, timeouts to check; 141 equivalents, 70 timeouts                                               |
-| `packages/services/updater/src/windows/adapters/curl_capture.ahk`       | 100.00 % of 830       | 0              | 0          | final run, equivalents checked; 20 equivalents, 0 timeouts                                                                    |
-| `apps/ergoptia/src/windows/updater/ui/download_window/init.ahk`         | 100.00 % of 571       | 0              | 0          | final run, equivalents checked; 29 equivalents, 0 timeouts                                                                    |
-| `apps/ergoptia/src/windows/updater/ui/download_window/session.ahk`      | 99.48 % of 205        | 0              | 0          | final run; its survivor was recorded as an equivalent after it, not re-run; 12 equivalents, 0 timeouts                        |
-| `apps/ergoptia/src/windows/updater/ui/changelog/init.ahk`               | -                     | 0              | about 90   | stopped part way with equivalents; verdicts in the cache; one survivor got its test                                           |
-| `apps/ergoptia/src/windows/updater/ui/update_check.ahk`                 | 97.51 % of 883        | 7              | 0          | older run without its equivalents; 15 of its 22 survivors recorded since, 7 have a test not re-run; 0 equivalents, 0 timeouts |
-| `apps/ergoptia/src/windows/core/process/adapters/system_programs.ahk`   | 100.00 % of 64        | 0              | 0          | final run, equivalents checked; 2 equivalents, 0 timeouts                                                                     |
-| `apps/ergoptia/src/windows/core/process/adapters/program_providers.ahk` | 100.00 % of 431       | 0              | 0          | final run, equivalents checked; 17 equivalents, 3 timeouts                                                                    |
-| `apps/ergoptia/src/windows/core/process/adapters/uia_worker.ahk`        | 100.00 % of 1135      | 0              | 0          | final run, equivalents checked; 58 equivalents, 1 timeouts                                                                    |
-| `apps/ergoptia/src/windows/core/process/adapters/lifecycle.ahk`         | 99.62 % of 817        | 0              | 0          | final run; its 3 survivors got tests seen red on each, not re-run; 24 equivalents, 8 timeouts                                 |
-| `apps/ergoptia/src/windows/core/process/adapters/shell_runner.ahk`      | - of 3917             | 0              | 113 + 255  | stopped twice: 113 unlisted and the 255 recorded equivalents have no final verdict; the others are in the cache               |
+Every file is at 100 %, equivalents judged again.
+
+| File                                                               | Mutants | Killed | Timeout | Equivalent | Invalid | Kept kills to prove |
+| ------------------------------------------------------------------ | ------: | -----: | ------: | ---------: | ------: | ------------------- |
+| `packages/services/updater/src/windows/engine/asset_signature.ahk` |     443 |    443 |       0 |          0 |       0 | judged anew         |
+| `packages/services/updater/src/windows/engine/release_install.ahk` |     542 |    523 |       0 |         19 |       0 | 202, 0 fell         |
+| `packages/services/updater/src/windows/engine/core.ahk`            |   3,462 |  3,348 |       8 |        106 |       0 | 3,240, 0 fell       |
+| `packages/services/updater/src/windows/engine/self_update.ahk`     |   3,597 |  3,394 |      59 |        138 |       6 | 2,926, 25 fell      |
+| `apps/ergoptia/src/windows/updater/ui/download_window/session.ahk` |     205 |    192 |       0 |         13 |       0 | judged anew         |
+| `apps/ergoptia/src/windows/updater/ui/changelog/init.ahk`          |   1,235 |  1,184 |       2 |         49 |       0 | judged anew         |
+| `apps/ergoptia/src/windows/updater/ui/update_check.ahk`            |     896 |    881 |       0 |         15 |       0 | judged anew         |
+| `apps/ergoptia/src/windows/core/process/adapters/lifecycle.ahk`    |     823 |    792 |       7 |         24 |       0 | 792, 0 fell         |
+| `apps/ergoptia/src/windows/core/process/adapters/shell_runner.ahk` |   3,937 |  3,668 |       8 |        256 |       4 | 3,667, 1 fell       |
+| Total                                                              |  15,140 | 14,425 |      84 |        620 |      10 | 10,827, 26 fell     |
+
+Three files of `core/process/adapters` were finished before and are not part of
+these runs: `system_programs` (100 % of 64), `program_providers` (100 % of 431) and
+`uia_worker` (100 % of 1,135), equivalents judged again, without `--prove-kept`.

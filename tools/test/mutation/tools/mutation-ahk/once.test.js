@@ -134,6 +134,21 @@ test('a test of a function counts for all its values lead to', () => {
 	});
 });
 
+test('a value nobody told of, or whose function no test enters, adds nothing', () => {
+	const tests = { One: ['first'], Two: ['second'] };
+	assert.deepEqual(credited({}, tests), { ...tests, Deep: undefined }, 'no run noted anything');
+	assert.deepEqual(credited({ One: ['Two'] }, tests), {
+		One: ['first'],
+		Two: ['second', 'first'],
+		Deep: undefined
+	});
+	assert.deepEqual(credited({ One: ['Two'], Two: ['Deep'] }, { Two: ['second'] }), {
+		One: undefined,
+		Two: ['second'],
+		Deep: ['second']
+	});
+});
+
 test('values that lead to each other are followed once', () => {
 	const entered = { One: ['Two'], Two: ['One'] };
 	assert.deepEqual(credited(entered, { One: ['first'], Two: ['second'] }), {

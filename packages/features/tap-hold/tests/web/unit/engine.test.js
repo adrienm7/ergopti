@@ -170,6 +170,32 @@ test('the layer swallows LAlt tapping Backspace while another key holds it', () 
 	]);
 });
 
+test('a layer key tapping Backspace waits for CapsLock only when it is LAlt', () => {
+	const events = [
+		['down', 'caps_lock', 0],
+		['down', 'thumb', 10],
+		['up', 'thumb', 100]
+	];
+	const typed = (id) =>
+		strokes(
+			play(
+				engineOf({ [id]: { tap: 'backspace', hold_layer: 'nav', threshold_ms: 200 } }),
+				events.map(([type, key, at]) => [type, key === 'thumb' ? id : key, at])
+			)
+		);
+	assert.deepEqual(typed('left_alt'), ['caps_lock'], 'CapsLock is down at the release: no tap');
+	assert.deepEqual(typed('right_ctrl'), ['caps_lock', 'backspace']);
+});
+
+test('the snapshot names the layer held, and none once it is left', () => {
+	const engine = engineOf(recommendedBindings());
+	assert.equal(engine.snapshot(0).layer, null);
+	play(engine, [['down', 'left_alt', 0]]);
+	assert.equal(engine.snapshot(10).layer, 'nav');
+	play(engine, [['up', 'left_alt', 400]]);
+	assert.equal(engine.snapshot(400).layer, null);
+});
+
 test('on a layer, another key that would hold it is an ordinary key', () => {
 	const hold = { hold_layer: 'nav', threshold_ms: TAP_HOLD_DATA.timings.default_activation_ms };
 	const engine = engineOf({ caps_lock: hold, left_ctrl: hold });

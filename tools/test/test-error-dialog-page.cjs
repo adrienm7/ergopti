@@ -159,17 +159,21 @@ const ERROR = {
 
 	// Action results; AHK sends 1 for true
 	page.sandbox.window.receiveErrorDialog({ type: 'action', action: 'copy', ok: 1 });
-	if (el.status.textContent !== en['healthcheck.status.copied'] || !/ok/.test(el.status.className))
+	if (
+		el.status.textContent !== en['healthcheck.status.copied'] ||
+		el.status.classList.value !== 'status ok'
+	)
 		fail('a copy is not confirmed');
 	page.sandbox.window.receiveErrorDialog({ type: 'action', action: 'report', ok: true });
 	if (el.status.textContent !== en['notify.report_bug_body'])
 		fail('a report does not say what happened');
 	page.sandbox.window.receiveErrorDialog({ type: 'action', action: 'report', ok: false });
-	if (!/fail/.test(el.status.className)) fail('a failed action is not shown as a failure');
+	if (el.status.classList.value !== 'status fail')
+		fail('a failed action is not shown as a failure');
 	page.sandbox.window.receiveErrorDialog({ type: 'action', action: 'open_log', ok: 0, missing: 1 });
 	if (
 		el.status.textContent !== en['healthcheck.status.missing'] ||
-		/fail/.test(el.status.className)
+		el.status.classList.value !== 'status info'
 	) {
 		fail('a log file not created yet is shown as a failure');
 	}

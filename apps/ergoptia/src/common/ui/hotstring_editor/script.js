@@ -223,10 +223,10 @@ const _bridge = makeHostBridge('hsEditor');
 /**
  * Sends an action message to the native host.
  * @param {string} action - The action identifier (e.g., 'save', 'close').
- * @param {Object} [data] - The payload to send along with the action.
+ * @param {Object} data - The payload to send along with the action.
  */
 function toLua(action, data) {
-	_bridge({ action: action, data: data || {} });
+	_bridge({ action: action, data: data });
 }
 
 // ====================================
@@ -270,10 +270,7 @@ function openModal(id) {
 		openModals.push({ id, opener: document.activeElement });
 	modal.classList.add('on');
 	syncModalInertness();
-	if (!modal.contains(document.activeElement)) {
-		const first = modal.querySelector(MODAL_FOCUSABLE);
-		if (first) first.focus();
-	}
+	if (!modal.contains(document.activeElement)) modal.querySelector(MODAL_FOCUSABLE).focus();
 }
 
 /**
@@ -361,25 +358,19 @@ function showConfirm(msg, fn, opts = {}) {
 function setFieldError(fieldId, errId, msg) {
 	const field = document.getElementById(fieldId);
 	const err = document.getElementById(errId);
-	if (field) {
-		field.classList.remove('field-error');
-		void field.offsetWidth;
-		field.classList.add('field-error');
-	}
-	if (err && msg) {
-		err.textContent = msg;
-		err.classList.add('on');
-	}
+	field.classList.remove('field-error');
+	void field.offsetWidth;
+	field.classList.add('field-error');
+	err.textContent = msg;
+	err.classList.add('on');
 }
 
 function clearFieldError(fieldId, errId) {
 	const field = document.getElementById(fieldId);
 	const err = document.getElementById(errId);
-	if (field) field.classList.remove('field-error');
-	if (err) {
-		err.textContent = '';
-		err.classList.remove('on');
-	}
+	field.classList.remove('field-error');
+	err.textContent = '';
+	err.classList.remove('on');
 }
 
 function clearEntryErrors() {
@@ -431,17 +422,14 @@ function updateCbDescs() {
 
 /** Shows the configured magic key on its button and in the form, which may be open. */
 function updateHints() {
-	const mb = document.getElementById('magic-btn');
-	if (mb) mb.textContent = magicKeyDisplay(TRIGGER_CHAR);
+	document.getElementById('magic-btn').textContent = magicKeyDisplay(TRIGGER_CHAR);
 	updateAutoDesc();
 }
 
 function updateCompactBtn() {
-	const b = document.getElementById('compact-btn');
-	if (b)
-		b.textContent = compactView
-			? _t('editor.hotstrings.btn_view_expanded')
-			: _t('editor.hotstrings.btn_view_compact');
+	document.getElementById('compact-btn').textContent = compactView
+		? _t('editor.hotstrings.btn_view_expanded')
+		: _t('editor.hotstrings.btn_view_compact');
 }
 
 function toggleCompact() {
@@ -526,7 +514,7 @@ function parseToNodes(text, plain) {
 			if (i > 0) nodes.push(makeEnterBreak());
 			if (part) nodes.push(...SPACE_MARKS.nodes(part));
 		});
-		return nodes.length > 0 ? nodes : [document.createTextNode('')];
+		return nodes;
 	}
 	const re = /\{([^}]+)\}/g;
 	let last = 0;
@@ -613,8 +601,8 @@ function insertChipAtCursor(name) {
 	const ed = document.getElementById('e-out');
 	ed.focus();
 	const chip = makeChip(normToken(name));
-	let sel = window.getSelection();
-	if (sel && sel.rangeCount) {
+	const sel = window.getSelection();
+	if (sel.rangeCount) {
 		const r = sel.getRangeAt(0);
 		if (ed.contains(r.commonAncestorContainer)) {
 			r.deleteContents();
@@ -632,11 +620,8 @@ function insertChipAtCursor(name) {
 	const nr = document.createRange();
 	nr.setStartAfter(chip);
 	nr.collapse(true);
-	sel = window.getSelection();
-	if (sel) {
-		sel.removeAllRanges();
-		sel.addRange(nr);
-	}
+	sel.removeAllRanges();
+	sel.addRange(nr);
 	checkPh();
 }
 
@@ -644,8 +629,8 @@ function insertMagicKey() {
 	const te = document.getElementById('e-trig');
 	te.focus();
 	const chip = makeTrigChip();
-	let sel = window.getSelection();
-	if (sel && sel.rangeCount) {
+	const sel = window.getSelection();
+	if (sel.rangeCount) {
 		const r = sel.getRangeAt(0);
 		if (te.contains(r.commonAncestorContainer)) {
 			r.deleteContents();
@@ -662,11 +647,8 @@ function insertMagicKey() {
 	const nr = document.createRange();
 	nr.setStartAfter(chip);
 	nr.collapse(true);
-	sel = window.getSelection();
-	if (sel) {
-		sel.removeAllRanges();
-		sel.addRange(nr);
-	}
+	sel.removeAllRanges();
+	sel.addRange(nr);
 }
 
 function tryConvertToken(editor) {
@@ -696,8 +678,8 @@ function tryConvertToken(editor) {
 	if (tokenName === 'Enter') {
 		const anch = sel.getRangeAt(0);
 		const br = makeEnterBreak();
+		// The insertion splits the text the caret is in: there is always one after.
 		anch.insertNode(br);
-		if (!br.nextSibling) br.parentNode.appendChild(document.createTextNode(''));
 		const nr = document.createRange();
 		nr.setStartAfter(br);
 		nr.collapse(true);
@@ -717,22 +699,18 @@ function tryConvertToken(editor) {
 	checkPh();
 }
 
-let _ejecting = false;
 function ejectFromChip() {
-	if (_ejecting) return;
 	const sel = window.getSelection();
 	if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
 	const range = sel.getRangeAt(0);
 	const node = range.startContainer;
 	const el = node.nodeType === 3 ? node.parentElement : node;
 	if (el && el.classList && el.classList.contains('token-chip')) {
-		_ejecting = true;
 		const nr = document.createRange();
 		nr.setStartAfter(el);
 		nr.collapse(true);
 		sel.removeAllRanges();
 		sel.addRange(nr);
-		_ejecting = false;
 	}
 }
 
@@ -763,12 +741,7 @@ function showAc(matches) {
 	acItems = matches;
 	acIdx = 0;
 	popup.innerHTML = '';
-	const sel = window.getSelection();
-	if (!sel || !sel.rangeCount) {
-		hideAc();
-		return;
-	}
-	const rect = sel.getRangeAt(0).getBoundingClientRect();
+	const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
 	// A list box the output editor owns: the editor keeps the focus and names
 	// the highlighted suggestion through aria-activedescendant, so the arrow
 	// keys' choice is announced (WCAG 4.1.2).
@@ -825,8 +798,8 @@ function applyAc(name) {
 		const sel2 = window.getSelection();
 		const anch = sel2.getRangeAt(0);
 		const br = makeEnterBreak();
+		// The insertion splits the text the caret is in: there is always one after.
 		anch.insertNode(br);
-		if (!br.nextSibling) br.parentNode.appendChild(document.createTextNode(''));
 		const nr = document.createRange();
 		nr.setStartAfter(br);
 		nr.collapse(true);
@@ -889,8 +862,7 @@ function onDragOver(e, si) {
 
 function onDrop(e, si) {
 	e.preventDefault();
-	const c = document.getElementById('sc-' + si);
-	if (c) c.draggable = false;
+	document.getElementById('sc-' + si).draggable = false;
 	if (dragSrcIdx === null || dragSrcIdx === si) {
 		cleanDrag();
 		return;
@@ -918,8 +890,7 @@ function moveSection(si, step) {
 	const moved = D.sections.splice(si, 1)[0];
 	D.sections.splice(to, 0, moved);
 	persist();
-	const handle = document.getElementById('dh-' + to);
-	if (handle) handle.focus();
+	document.getElementById('dh-' + to).focus();
 	const shown = { name: moved.description || moved.name, n: to + 1, total: D.sections.length };
 	document.getElementById('move-status').textContent = _t(
 		'editor.hotstrings.section_moved'
@@ -1097,8 +1068,7 @@ function entryMatches(e) {
 window.onSearch = function (v) {
 	// « #name » words narrow the list to a category; the rest is the text sought.
 	searchQuery = PLACES.takeCategories((v || '').toLowerCase().trim());
-	const clr = document.getElementById('search-clear');
-	if (clr) clr.style.display = (v || '').trim() ? 'flex' : 'none';
+	document.getElementById('search-clear').style.display = (v || '').trim() ? 'flex' : 'none';
 	render(rowsToView());
 };
 
@@ -1115,11 +1085,9 @@ function rowsToView() {
 }
 
 window.clearSearch = function () {
-	const inp = document.getElementById('search-input');
-	if (inp) inp.value = '';
+	document.getElementById('search-input').value = '';
 	searchQuery = PLACES.takeCategories('');
-	const clr = document.getElementById('search-clear');
-	if (clr) clr.style.display = 'none';
+	document.getElementById('search-clear').style.display = 'none';
 	render(rowsToView());
 };
 
@@ -1169,7 +1137,7 @@ function render(first = Infinity) {
 	const drawing = ++lastDrawing;
 
 	empty.style.display = 'none';
-	if (noRes) noRes.style.display = 'none';
+	noRes.style.display = 'none';
 
 	if (!D || !D.sections || !D.sections.length) {
 		cont.innerHTML = '';
@@ -1254,7 +1222,7 @@ function render(first = Infinity) {
 	TRIGGER_INSIGHT.afterRender(shownRows, totalRows);
 	if (narrowed && shownSections === 0) {
 		cont.innerHTML = '';
-		if (noRes) noRes.style.display = 'block';
+		noRes.style.display = 'block';
 		return;
 	}
 
@@ -1389,7 +1357,7 @@ function delSec(si) {
  * @returns {number|null} The parsed priority or null.
  */
 function parsePrio(raw) {
-	const s = String(raw == null ? '' : raw).trim();
+	const s = raw.trim();
 	if (s === '') return null;
 	const n = parseInt(s, 10);
 	if (!Number.isFinite(n)) return null;
@@ -1860,8 +1828,7 @@ window.updateData = function (d) {
  */
 function setDefaultPrio(value) {
 	defaultPrio = typeof value === 'number' ? value : null;
-	const pe = document.getElementById('e-prio');
-	if (pe) pe.placeholder = defaultPrio !== null ? String(defaultPrio) : '';
+	document.getElementById('e-prio').placeholder = defaultPrio !== null ? String(defaultPrio) : '';
 }
 
 // ====================================
@@ -2125,7 +2092,8 @@ function buildTemplatePanel() {
 				badge.className = 'tpl-avail';
 				badge.textContent =
 					_t('hotstring_template.availability.' + entry.availability) +
-					(entry.reason ? ' — ' + _t('hotstring_template.reason.' + entry.reason) : '');
+					' — ' +
+					_t('hotstring_template.reason.' + entry.reason);
 				button.appendChild(badge);
 			}
 			button.addEventListener('mousedown', (event) => event.preventDefault());
@@ -2668,15 +2636,11 @@ document.addEventListener('click', function (e) {
 
 // Keep the priority field a bare integer within the accepted 0–100 range, even
 // when typed (the number input's spinner already enforces the step and bounds).
-(function () {
-	const pe = document.getElementById('e-prio');
-	if (!pe) return;
-	pe.addEventListener('input', function () {
-		let v = this.value.replace(/[^0-9]/g, '');
-		if (v !== '') v = String(Math.min(100, parseInt(v, 10)));
-		if (v !== this.value) this.value = v;
-	});
-})();
+document.getElementById('e-prio').addEventListener('input', function () {
+	let v = this.value.replace(/[^0-9]/g, '');
+	if (v !== '') v = String(Math.min(100, parseInt(v, 10)));
+	if (v !== this.value) this.value = v;
+});
 
 document.addEventListener('DOMContentLoaded', function () {
 	TRIGGER_INSIGHT.wire();

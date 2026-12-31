@@ -66,3 +66,27 @@ for (const [when, press] of [
 		assert.equal(output(page), '');
 	});
 }
+
+test('a kept import has no navigation layer to show: the tool opens and says so', async () => {
+	const page = await kept();
+	const before = page.source();
+	page.editor.showNav({});
+	await page.settle();
+	assert.ok(page.$('#le-navigation'));
+	assert.equal(page.message().kind, 'error');
+	assert.match(page.message().text, /^This layout has no navigation layer yet/);
+	assert.equal(page.source(), before);
+});
+
+test('a kept import restored with the tabs keeps its name', async () => {
+	const first = await kept();
+	await first.advance(1000);
+	// Taken for unsaved, the tab would be left alone whatever it holds.
+	const stored = JSON.parse(first.stored());
+	for (const tab of stored.tabs) tab.dirty = false;
+	const page = await boot({ workspace: JSON.stringify(stored) });
+	assert.ok(page.doc().imported_keylayout);
+	assert.deepEqual(page.tabs(), first.tabs());
+	assert.equal(page.source(), first.source());
+	assert.equal(page.message(), null);
+});

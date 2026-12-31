@@ -115,13 +115,13 @@ test('a guard follows a reader that gained a line, by the only line that fits', 
 });
 
 test('a derived pin whose source lost its landmark has no value, never a wrong one', () => {
-	const heldBy = (name) => Edits.DERIVED_PINS.find(({ file }) => file.includes(name));
-	const menu = heldBy('personal-section-owner');
+	const pinnedIn = (name) => Edits.DERIVED_PINS.find(({ file }) => file.endsWith(name));
+	const menu = pinnedIn('/personal-section-owner-counterexamples.cjs');
 	const lib = () => ({ expandConfigKeys: (text) => text });
 	const holder = 'const ORIGINAL_SECTION_ROW = `row`;';
 	const start = '\n\t\t\t\tlocal ready = group_enabled';
 	for (const source of ['', start]) assert.equal(menu.derive(source, holder, lib), null);
-	const owner = heldBy('ergopti_nav_owner');
+	const owner = Edits.DERIVED_PINS.find(({ source }) => source.endsWith('.ps1'));
 	const builder = path.join(REPO, currentPath(owner.source));
 	const text = fs.readFileSync(builder, 'utf8');
 	assert.equal(owner.derive('', '{}', lib, builder), null, 'no source folder is named');

@@ -426,18 +426,14 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		return c;
 	}
 
-	/** The KLA simulation of a layout, shared by KLA and KLAnext. */
+	/** The KLA simulation of a layout on the board of one of KLA's variants. */
 	function klaRun(ctx, id, move) {
-		const key = `kla:${id}`;
-		if (ctx.cache.has(key)) return ctx.cache.get(key);
 		const model = entry(id).model;
 		const board = klaBoard(model, ctx);
 		const strokes = klaStrokes(model, ctx.layout, board);
 		const bigrams = klaBigrams(ctx.table, strokes);
 		const counters = klaSimulate(board, strokes, bigrams, move(model, board));
-		const run = { model, board, strokes, bigrams, counters };
-		ctx.cache.set(key, run);
-		return run;
+		return { model, bigrams, counters };
 	}
 
 	/** Euclidean distance between key centres, in pixels (KLA, KLAnext). */
@@ -603,8 +599,6 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 	 * Shift layer, from the layout's fingering.
 	 */
 	function charFingers(ctx, layers) {
-		const key = `fingers:${layers.join('')}`;
-		if (ctx.cache.has(key)) return ctx.cache.get(key);
 		const { board, finger } = ourFingers(
 			ctx.layout,
 			ctx.keyboard,
@@ -617,9 +611,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			out.set(char, finger.get(code));
 			row.set(char, board.row[board.index.get(code)]);
 		}
-		const result = { finger: out, row };
-		ctx.cache.set(key, result);
-		return result;
+		return { finger: out, row };
 	}
 
 	/**
@@ -1503,9 +1495,9 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 				const r = shareOf(held, w, a);
 				if (r > 0) next.set(a + b, (next.get(a + b) || 0) + n * r);
 			}
+			// A pair a pass reached is reached by every later one: next holds held's keys.
 			let moved = 0;
 			for (const [key, n] of next) moved += Math.abs(n - (held.get(key) || 0));
-			for (const [key, n] of held) if (!next.has(key)) moved += n;
 			held = next;
 			if (moved <= HELD_SHIFT_PRECISION * total) break;
 		}

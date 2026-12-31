@@ -4204,6 +4204,7 @@
 	"mlx.launcher_failed": "MLX starten mislukt",
 	"mlx.launcher_failed_body": "De launcher is mislukt (code %d).",
 	"mlx.model_deleted": "Verwijderd (MLX)",
+	"mlx.model_delete_failed": "MLX-verwijdering mislukt",
 	"mlx.model_incompatible": "Model %s is niet compatibel met mlx-lm. Kies een ander model.",
 	"mlx.model_incompatible_title": "Incompatibel MLX-model",
 	"mlx.model_installed": "MLX-model geïnstalleerd",

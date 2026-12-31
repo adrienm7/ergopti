@@ -26,6 +26,9 @@ const digest = (text) => createHash('sha256').update(text).digest('hex');
 
 // A shorter line, such as a brace, is only the next one: it is found anywhere.
 const TELLING_LENGTH = 12;
+const GLOB = 'import.meta.glob(';
+/** No length: the line is another one. */
+const LOST = -1;
 
 /** The index of the first pair whose first number is not under a value. */
 function firstFrom(pairs, value) {
@@ -61,6 +64,13 @@ function linesOf(text) {
 	});
 }
 
+/** How far a line is still the original one: the bundler writes a glob's files in its place. */
+function keptLength(line, original) {
+	if (line === original) return line.length;
+	const at = original.indexOf(GLOB);
+	return at >= TELLING_LENGTH && line.startsWith(original.slice(0, at)) ? at : LOST;
+}
+
 /** The lines a changed text kept, in order: where each is in it and in the original. */
 function keptLines(changed, original) {
 	const theirs = linesOf(original);
@@ -70,9 +80,10 @@ function keptLines(changed, original) {
 		const telling = line.trim().length >= TELLING_LENGTH;
 		const last = telling ? theirs.length : Math.min(next + 1, theirs.length);
 		let index = next;
-		while (index < last && theirs[index].line !== line) index += 1;
+		let length = LOST;
+		while (index < last && (length = keptLength(line, theirs[index].line)) === LOST) index += 1;
 		if (index === last) continue;
-		kept.push([start, theirs[index].start, line.length]);
+		kept.push([start, theirs[index].start, length]);
 		next = index + 1;
 	}
 	return kept;
@@ -129,11 +140,13 @@ class CompiledTexts {
 		return [{ source, placed: finder(swapped.map(([at, from]) => [from, at])) }];
 	}
 
-	/** The source an address or a relative path ends with. */
+	/** The source an address or a relative path ends with, the deepest when several do. */
 	named(address) {
-		const name = address.replace(/[?#].*$/, '');
+		const bare = address.replace(/[?#].*$/, '');
+		const name = bare.startsWith('file:') ? decodeURIComponent(bare) : bare;
 		const found = this.byName.get(name.split('/').at(-1)) || [];
-		return found.find(({ file }) => name.endsWith(`/${file}`));
+		const own = found.filter(({ file }) => name.endsWith(`/${file}`));
+		return own.sort((one, other) => other.file.length - one.file.length)[0];
 	}
 
 	/** The places of the sources in a bundle. */

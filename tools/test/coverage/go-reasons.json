@@ -1,0 +1,9 @@
+{
+	"native_http": [
+		{
+			"file": "serve_environment.go",
+			"source": "return refused",
+			"reason": "the system refuses a name with = or an empty byte, which serveEnvironment has refused before"
+		}
+	]
+}
