@@ -41,6 +41,8 @@ test('each layout analysis target has a script, and tests that load it', async (
 	const existing = Object.entries(targets).map(([name, target]) => [name, target.existing.length]);
 	assert.deepEqual(Object.fromEntries(existing.filter(([, count]) => count > 0)), {
 		layout_formats: 6,
+		layout_us_keys: 1,
+		layout_text_levels: 1,
 		pdf_text: 1,
 		corpus_files: 2,
 		analysis_panel: 3,
