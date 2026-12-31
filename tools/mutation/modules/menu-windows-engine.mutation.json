@@ -1468,6 +1468,27 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ListProviders == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Omitted providers then stay the empty string; their one reader asks `ListProviders is Map` first, so a list entry is skipped with the same warning as from an empty Map."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ListProviders == \"\") {",
+			"original": "(ListProviders == \"\")",
+			"replacement": "(false)",
+			"reason": "Never replaced, omitted providers stay the empty string, which the one reader refuses behind `ListProviders is Map` with the warning an empty Map gets."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "ListProviders := Map()",
+			"original": "ListProviders := Map()",
+			"replacement": "",
+			"reason": "Without the assignment omitted providers stay the empty string; `ListProviders is Map` then skips a list entry as `Has` on an empty Map does, with the same warning."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
 			"original": "1",
 			"replacement": "2",
