@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 18 files, {"killed":5101,"equivalent":135,"timeout":5,"survived":10}.
+Code measured: `d03c065f9b`. 19 files, {"killed":5430,"equivalent":142,"timeout":5,"survived":10}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 79, occurrence 1: `M.utf16_length(word) == nil` -> `true`: survived (older code: 23c61e35ff or before)
