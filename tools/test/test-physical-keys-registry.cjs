@@ -51,7 +51,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const REGISTRY = appPath('common', 'layouts', 'data', 'keycodes', 'physical_keys.json');
 const HID_USAGES = appPath('common', 'layouts', 'data', 'keycodes', 'hid_usages.json');
 const KEYBOARD_FORMS = appPath('common', 'layouts', 'data', 'keycodes', 'keyboard_forms.json');

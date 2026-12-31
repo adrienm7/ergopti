@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The touchpad lines of TODO-tests-linux.md "To confirm on Linux" asked for a real pad.
 --- The maintainer's rule of 2026-11-10 closes a check the cloud cannot run on
---- hardware with a container proof (docs/memory/maintainer-decisions.md). Each
+--- hardware with a container proof ({docs.memory}/maintainer-decisions.md). Each
 --- case here replays a trace in `libinput record` format, kept under
 --- tests/fixtures, through the daemon's own chain: the bytes the kernel would
 --- deliver, with their stamps, into the real evdev reader, the real

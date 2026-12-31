@@ -23,7 +23,7 @@
 --- nobody calls is silent, and silence was the whole defect.
 ---
 --- Reachability across all three drivers is ratcheted by
---- tools/test/test-adapter-reachability.cjs; this is the Linux-side runtime half,
+--- {tools.test}/test-adapter-reachability.cjs; this is the Linux-side runtime half,
 --- because a file can be required by name and still fail to load.
 --- ==============================================================================
 

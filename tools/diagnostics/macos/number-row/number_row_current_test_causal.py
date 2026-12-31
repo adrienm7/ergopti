@@ -9,21 +9,22 @@ import subprocess
 import sys
 from types import ModuleType
 
-OWNER_PATH = "tools/diagnostics/macos/number-row/number_row_current_test_causal.py"
-NETWORK_PATH = "tools/diagnostics/macos/number-row/number_row_current_network_causal.py"
-NETWORK_SHA = "7a21ad8d34117d34f8f95cf521f3e2e95c86b1a032ec0f3f9536f21e1bde78ec"
-TEST_PATH = (
-    "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+OWNER_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_test_causal.py")
+NETWORK_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_network_causal.py")
+NETWORK_SHA = "3c5ae1be91f1e38f21f225d9ecf33b308193a9ce7ff34da4ccbc5d2447d74bfd"
+TEST_PATH = rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift")
 # Independently reviewed fixture v3 (maintainer review, 2026-12-30); neither a
 # transcript nor an approval may select another test image or move the
 # permitted causal assertion.
 CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
 CURRENT_TEST_BLOB = "157fee6c27d9640325db55bee2a404ecc39fcc53"
 CURRENT_ASSERTION_LINE = 339
-ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "bad15c789d5d4bf3620f06d821603d6e67eea0420aca5562d936c88da159249f"
-LAUNCHER = "apps/ergoptia/src/macos/launcher/"
+ROSTER_PATH = rel("tools", "diagnostics/fixtures/number-row-current-test/build-inputs.json.raw")
+ROSTER_SHA = "a57b373d19352d0facd682af04680cfd8a04e8ed904e5047c271d9064a6e9cdd"
+LAUNCHER = rel("ergoptia.macos", "launcher/")
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",
     LAUNCHER + "Sources/ErgoptiPlus/",
@@ -34,9 +35,9 @@ CONTROL_INPUTS = {
     LAUNCHER + "Package.resolved": "dependency-lock",
     # The approved roster is a record of its own date: it keeps the two files the
     # retired release exceptions were read from.
-    ".github/ci/dev_release_qualification_exceptions.json": "qualification-policy",
-    ".github/ci/stable_release_qualification_exception.json": "qualification-policy",
-    "apps/ergoptia/src/common/tests/corpus/layouts/number_row_levels.json": (
+    rel("github", "ci/dev_release_qualification_exceptions.json"): "qualification-policy",
+    rel("github", "ci/stable_release_qualification_exception.json"): "qualification-policy",
+    rel("ergoptia.shared", "tests/corpus/layouts/number_row_levels.json"): (
         "selected-test-runtime-fixture"
     ),
 }
@@ -195,7 +196,7 @@ def current_build_contract(
     legacy, approved, predecessor = current_test_contract(
         core, network, contract, test_approval, test_approval_sha
     )
-    roster = core._closed_json(Path(__file__).resolve().parents[4] / ROSTER_PATH, ROSTER_SHA)
+    roster = core._closed_json(repo_root() / ROSTER_PATH, ROSTER_SHA)
     if (
         not isinstance(roster, dict)
         or set(roster) != {"schema", "role", "target_input_count", "local_input_count", "paths"}

@@ -329,7 +329,11 @@ try {
 		assert.ok(fs.existsSync(wrapper), 'a running daemon keeps its installed files');
 		assert.equal(fs.readFileSync(ownershipPath, 'utf8'), validOwnership);
 	}
-	for (const invalidPath of ['linux/../../another-app/keep', 'linux//file', '@unknown']) {
+	for (const invalidPath of [
+		'linux/../../another-app/keep', // move-folder: history
+		'linux//file',
+		'@unknown'
+	]) {
 		for (const terminator of ['\n', '']) {
 			fs.writeFileSync(
 				ownershipPath,
@@ -1256,7 +1260,7 @@ const reportSuccess = () =>
 if (process.platform === 'linux') {
 	const transaction = spawnSync(
 		pythonExecutable(),
-		[path.join(ROOT, 'tools/test/linux_uninstall_transaction_test.py'), ROOT],
+		[repoPaths.abs('tools.test', 'linux_uninstall_transaction_test.py'), ROOT],
 		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	const diagnostics = [transaction.stdout, transaction.stderr]
@@ -1275,7 +1279,7 @@ if (process.platform === 'linux') {
 		// Every declared case runs: the count comes from the fixture's own test methods.
 		const declared = (
 			fs
-				.readFileSync(path.join(ROOT, 'tools/test/linux_uninstall_transaction_test.py'), 'utf8')
+				.readFileSync(repoPaths.abs('tools.test', 'linux_uninstall_transaction_test.py'), 'utf8')
 				.match(/^\s+def test_\w+\(/gm) || []
 		).length;
 		assert.ok(declared >= 13, 'the native transaction fixture declares its cases');

@@ -47,9 +47,8 @@ const ROOT = repoPaths.REPO_ROOT;
 const MOVES = path.join(__dirname, 'moves');
 const HELPERS = path.join(MOVES, 'helpers.json');
 const PROJECTIONS = path.join(MOVES, 'projections.json');
-/** The npm scripts of the ratchets a move lowers: paths, names, styles and code. */
+/** The npm scripts of the ratchets a move lowers: names, styles and code. */
 const RATCHETS = Object.freeze([
-	'test:repo-path-literals',
 	'test:product-name-literals',
 	'test:css-quality-ratchet',
 	'test:code-quality-ratchet',

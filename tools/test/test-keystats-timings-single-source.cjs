@@ -46,7 +46,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const REGISTRY_PATH = 'common/core/timing/data/constants.toml';
 const MS_PER_SEC = 1000;
 

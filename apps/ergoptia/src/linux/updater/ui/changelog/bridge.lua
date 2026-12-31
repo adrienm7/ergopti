@@ -53,7 +53,7 @@ local Paths = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
 
 -- The owner and the repository come from the shared updater defaults, their
--- single source (tools/test/test-repo-url-single-source.cjs). The loader is
+-- single source ({tools.test}/test-repo-url-single-source.cjs). The loader is
 -- defined with the native fetch below.
 local load_sources
 local APP_NAME = "changelog"

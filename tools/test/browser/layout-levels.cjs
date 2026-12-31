@@ -7,7 +7,7 @@
  * A layout's own levels in the Studio (comparer-levels): the Comparer's
  * boards show Neo 2's Mod3 and Mod4 characters through a level choice, each
  * key naming what it types on every level. The editor's round trip of the
- * same levels is tools/test/test-layout-editor-levels.cjs.
+ * same levels is {tools.test}/test-layout-editor-levels.cjs.
  * Run by layout-editor.playwright.cjs with its browser and loopback origin.
  * ==============================================================================
  */

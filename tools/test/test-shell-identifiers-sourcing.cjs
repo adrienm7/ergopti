@@ -34,20 +34,22 @@
 'use strict';
 
 const fs = require('fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const payload = require('../build/macos/macos-bundle-payload.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.sh');
 const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia', 'src');
-const BUILD_LINE =
-	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m;
+const BUILD_LINE = matching.m`^\. "\$(?:REPO_ROOT|PROJECT_ROOT)/{ergoptia.shared}/core/text/data/identifiers\.sh"$`;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
 // install.sh names the shared tree by the variable common_folder.sh sets: the
 // folder's checkout name in a checkout, its package name in a release tarball.
@@ -88,22 +90,22 @@ function classify(file, text) {
 // Self-test: the runtime form must reach the real file from the script's folder.
 for (const [file, line, expected] of [
 	[
-		'apps/ergoptia/src/macos/modules/llm/x.sh',
-		'. "$SCRIPT_DIR/../../../common/core/text/data/identifiers.sh"',
+		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
+		`. "$SCRIPT_DIR/${up(3)}common/core/text/data/identifiers.sh"`,
 		IDENTIFIERS_REL
 	],
 	[
-		'apps/ergoptia/src/macos/modules/llm/x.sh',
-		'. "$SCRIPT_DIR/../../common/core/text/data/identifiers.sh"',
-		'apps/ergoptia/src/macos/common/core/text/data/identifiers.sh'
+		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
+		`. "$SCRIPT_DIR/${up(2)}common/core/text/data/identifiers.sh"`,
+		repoPaths.expand('{ergoptia.macos}/common/core/text/data/identifiers.sh')
 	],
 	[
-		'apps/ergoptia/src/common/modules/llm/install/x.sh',
-		'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',
+		repoPaths.expand('{ergoptia.shared}/modules/llm/install/x.sh'),
+		`. "$SCRIPT_DIR/${up(3)}core/text/data/identifiers.sh"`,
 		IDENTIFIERS_REL
 	],
 	[
-		'apps/ergoptia/src/linux/x.sh',
+		repoPaths.expand('{ergoptia.linux}/x.sh'),
 		'. "${DRIVERS_ROOT}/common/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
@@ -133,8 +135,7 @@ const scripts = execFileSync('git', ['ls-files', '-z', '--', 'tools', DRIVERS_RO
 	// its caller sources it), and a quoted list entry (the files build-linux-driver.sh
 	// requires) names it as data; only an executable line is a sourcing to check.
 	.filter((file) =>
-		fs
-			.readFileSync(path.join(ROOT, file), 'utf8')
+		readSpelled(path.join(ROOT, file))
 			.split('\n')
 			.some(
 				(line) =>
@@ -152,18 +153,15 @@ const macosPayload = new Set(
 		.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest))
 		.files.map((file) => file.source)
 );
-const linuxBundle = fs.readFileSync(
-	path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'),
-	'utf8'
-);
+const linuxBundle = readSpelled(repoPaths.abs('tools.build', 'linux/build-linux-driver.sh'));
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
-const LINUX_BUNDLED = /^apps\/ergoptia\/src\/(?:linux|common)\//;
+const LINUX_BUNDLED = matching`^{ergoptia}/src/(?:linux|common)/`;
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {
-	const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+	const text = readSpelled(path.join(ROOT, file));
 	const found = classify(file, text);
 	assert.ok(found, `${file}: sources identifiers.sh in an unrecognised way`);
 	counts[found.form]++;
@@ -249,10 +247,7 @@ for (const file of scripts) {
 // download, ollama_install.sh) were retired; fewer means the listing broke.
 assert.ok(counts.runtime >= 2, `only ${counts.runtime} runtime script(s) source identifiers.sh`);
 
-const appimage = fs.readFileSync(
-	path.join(ROOT, 'tools/build/linux/appimage/appimage-oldest-lts.sh'),
-	'utf8'
-);
+const appimage = readSpelled(repoPaths.abs('tools.build', 'linux/appimage/appimage-oldest-lts.sh'));
 const mounts = [...appimage.matchAll(/-v "\$PROJECT_ROOT:\/src(:ro)?"/g)];
 assert.equal(
 	mounts.length,

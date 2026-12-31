@@ -33,13 +33,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const HARNESS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests', 'support');
+const HARNESS_DIR = repoAbs('ergoptia.windows', 'tests', 'support');
 const HARNESS = path.join(HARNESS_DIR, 'feature_state_boot_smoke.ahk');
 
 // The fixtures the harness dispatches on. Kept here rather than discovered, so

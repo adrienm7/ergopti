@@ -8,8 +8,13 @@ import sqlite3
 import subprocess
 import tempfile
 from contextlib import closing
+import sys
+from pathlib import Path
 
-root = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+root = repo_root()
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
     "--readers-root",
@@ -33,11 +38,11 @@ with tempfile.TemporaryDirectory(prefix="ergopti-histogram-regression-") as temp
     database = pathlib.Path(temporary) / "fixture.sqlite"
     with closing(sqlite3.connect(database)) as connection:
         connection.executescript(
-            (root / "apps/ergoptia/src/common/metrics/data/db/schema.sql").read_text()
+            (root / rel("ergoptia.shared", "metrics/data/db/schema.sql")).read_text()
         )
         # Both readers project media aggregates alongside the histogram queries.
         connection.executescript(
-            (root / "apps/ergoptia/src/common/metrics/data/db/media_schema.sql").read_text(
+            (root / rel("ergoptia.shared", "metrics/data/db/media_schema.sql")).read_text(
                 encoding="utf-8"
             )
         )
@@ -75,7 +80,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-histogram-regression-") as temp
         subprocess.run(
             [
                 interpreter,
-                str(root / "tools/test/metrics-histogram-native.lua"),
+                str(root / rel("tools.test", "metrics-histogram-native.lua")),
                 str(root),
                 str(database),
                 str(arguments.readers_root.resolve()),

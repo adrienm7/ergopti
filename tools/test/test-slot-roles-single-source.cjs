@@ -22,17 +22,17 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const json = (...parts) => JSON.parse(fs.readFileSync(path.join(...parts), 'utf8'));
 
 const roles = json(SHARED, 'shortcuts', 'data', 'actions', 'slot_roles.json');
 const chords = json(SHARED, 'shortcuts', 'data', 'actions', 'modifier_chords.json');
-const inventory = json(ROOT, 'docs', 'audits', '2026-10-27-shortcut-inventory.json');
+const inventory = json(ROOT, repoPath('{docs.audits}'), '2026-10-27-shortcut-inventory.json');
 const corpus = json(SHARED, 'tests', 'corpus', 'shortcuts', 'neutral_slots.json');
 const DRIVERS = ['windows', 'macos', 'linux'];
 

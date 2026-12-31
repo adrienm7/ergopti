@@ -13,18 +13,21 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = fs.realpathSync(path.resolve(__dirname, '../..'));
-const DIRECTORY = 'tools/diagnostics/apple_shortcuts_installed_target';
+const DIRECTORY = repoPaths.expand('{tools}/diagnostics/apple_shortcuts_installed_target');
+/** The reader the dependencies import, relative to the root. */
+const PATHS_READER = repoPaths.rel('tools.lib', '_generated/repo_paths.py');
 const FILES = {
-	'collect_installed_target.py': '0d496e64d9fac50e77b047cfed7e4e380e68529071f688348e96452cef116b9e',
+	'collect_installed_target.py': 'a99499b84e46b029ab6a0a51783d76b34847df95c0106c42c84ca807eb92bba7',
 	'installed_target_reader.py': 'd55059b1591d1d370c4dd4c11a7a6be806ebc2e123c2f03c44377d9c7d4751a5',
 	'test_collector_source_binding.py':
-		'8436b06c3f496272e1b39fae32daa6b6b0cb4ce1a6da9de0a7740c9f77b486a7',
+		'9bf33097d10f6bef7901feb9756c4a1648ac47ca3717be32350e5a92f658103c',
 	'resolve_installed_target.swift':
 		'8a6c93b202dbfd38d8c404b5f55ae60f63ecacc82b7c240f6d9fcaffcef4fc92',
 	'test_installed_target_reader.py':
@@ -33,10 +36,10 @@ const FILES = {
 	'portable_cases.json': 'f6f4f3a6bc475d353fa351dfdf288c4e2f267f5b6cb28f5227ef6efcdc19182b'
 };
 const DEPENDENCIES = {
-	'tools/diagnostics/macos/processes/macos_owned_process.py':
+	[repoPaths.expand('{tools}/diagnostics/macos/processes/macos_owned_process.py')]:
 		'fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b',
-	'tools/diagnostics/apple_shortcuts_probe/run_probe.py':
-		'9ead7a28542f9ef415ea3a5b34d457e0a884cd57e3e0b931ab1b61586b0555d1'
+	[repoPaths.expand('{tools}/diagnostics/apple_shortcuts_probe/run_probe.py')]:
+		'3680b0665d66f5a241d7bb0c7059a2a53d2dd8b8000378a05e3e908cc6a42bad'
 };
 // These names/order come from the original independently frozen corpus (19+15)
 // and the two folder controls added since.
@@ -229,6 +232,13 @@ if (WINDOWS) {
 		write(path.join(worker, 'dependencies', relative), before[relative].bytes);
 		projection['dependencies/' + relative] = retained(worker, 'dependencies/' + relative);
 	}
+	// The dependencies name their folders through the generated reader. It follows
+	// the manifest, so no reviewed hash holds it; the projection keeps its custody.
+	write(
+		path.join(worker, 'dependencies', PATHS_READER),
+		fs.readFileSync(repoPaths.abs('tools.lib', '_generated/repo_paths.py'))
+	);
+	projection['dependencies/' + PATHS_READER] = retained(worker, 'dependencies/' + PATHS_READER);
 	write(
 		path.join(evidence, 'source-before.json'),
 		JSON.stringify(census(before), null, '\t') + '\n'
@@ -257,7 +267,12 @@ if (WINDOWS) {
 			const started = Date.now();
 			const raw = spawnSync('python3', args, {
 				cwd: worker,
-				env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', TMPDIR: scratch },
+				env: {
+					...process.env,
+					PYTHONDONTWRITEBYTECODE: '1',
+					PYTHONPATH: path.join(worker, 'dependencies', path.posix.dirname(PATHS_READER)),
+					TMPDIR: scratch
+				},
 				timeout: CHILD_TIMEOUT_MS,
 				maxBuffer: CHILD_OUTPUT_LIMIT,
 				killSignal: 'SIGTERM'

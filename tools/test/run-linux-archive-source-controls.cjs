@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const {
 	ownPhase,
@@ -96,17 +97,18 @@ async function run({
 		fs.chmodSync(work, 0o700);
 		const snapshot = path.join(work, 'source');
 		const inputs = [
-			'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
-			'tools/lib/host/git_bash.py',
-			'tools/__init__.py',
-			'tools/test/run-linux-managed-http-phase.py',
-			'tools/test/fixtures/linux-explicit-crypto-staging.py',
-			'tools/test/fixtures/linux-native-bin-parents.py',
-			'apps/ergoptia/src/linux/install.sh',
-			'tools/test/test-linux-updater-archive-snapshot.py',
-			'tools/test/prepare-linux-updater-archive-snapshot.py',
-			'tools/test/fixtures/linux-connect-terminal-protocol.py',
-			'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
+			repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py'),
+			repoPaths.expand('{tools.lib}/host/git_bash.py'),
+			repoPaths.expand('{tools}/__init__.py'),
+			repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py'),
+			repoPaths.expand('{tools.test}/fixtures/linux-explicit-crypto-staging.py'),
+			repoPaths.expand('{tools.test}/fixtures/linux-native-bin-parents.py'),
+			repoPaths.expand('{ergoptia.linux}/install.sh'),
+			repoPaths.expand('{tools.test}/test-linux-updater-archive-snapshot.py'),
+			repoPaths.expand('{tools.test}/prepare-linux-updater-archive-snapshot.py'),
+			repoPaths.expand('{tools.test}/fixtures/linux-connect-terminal-protocol.py'),
+			repoPaths.expand('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.py'),
+			...repoPaths.PYTHON_FILES
 		];
 		const identities = new Map();
 		for (const relative of inputs) {
@@ -127,31 +129,34 @@ async function run({
 		fs.mkdirSync(bin, { mode: 0o700 });
 		fs.writeFileSync(path.join(bin, 'bash'), bash.bytes, { flag: 'wx', mode: 0o700 });
 		const env = { ...environment, PYTHONDONTWRITEBYTECODE: '1', LC_ALL: 'C.UTF-8' };
-		const worker = path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py');
+		const worker = path.join(
+			snapshot,
+			repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py')
+		);
 		const owner = path.join(
 			snapshot,
-			'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
+			repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py')
 		);
 		const phases = [
 			[
 				'crypto',
-				'tools/test/fixtures/linux-explicit-crypto-staging.py',
-				'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
+				repoPaths.expand('{tools.test}/fixtures/linux-explicit-crypto-staging.py'),
+				repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py')
 			],
 			[
 				'parents',
-				'tools/test/fixtures/linux-native-bin-parents.py',
-				'apps/ergoptia/src/linux/install.sh'
+				repoPaths.expand('{tools.test}/fixtures/linux-native-bin-parents.py'),
+				repoPaths.expand('{ergoptia.linux}/install.sh')
 			],
 			[
 				'snapshot',
-				'tools/test/test-linux-updater-archive-snapshot.py',
-				'tools/test/prepare-linux-updater-archive-snapshot.py'
+				repoPaths.expand('{tools.test}/test-linux-updater-archive-snapshot.py'),
+				repoPaths.expand('{tools.test}/prepare-linux-updater-archive-snapshot.py')
 			],
 			[
 				'connect',
-				'tools/test/fixtures/linux-connect-terminal-protocol.py',
-				'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
+				repoPaths.expand('{tools.test}/fixtures/linux-connect-terminal-protocol.py'),
+				repoPaths.expand('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.py')
 			]
 		];
 		for (const [kind, control, source] of phases) {
@@ -168,7 +173,7 @@ async function run({
 			if (kind === 'connect') {
 				if (
 					identities.get(source) !==
-					'3ec851442dff87fd83c8b871c86abe6eb452d377bed43b7636524428116b7fc0'
+					'2b13a252d167effcf22ee09baac4615cdf0ee55f990793dabb8e7cfb70129cdb'
 				)
 					throw new Error('CONNECT fixture identity refused');
 				args = [
@@ -190,7 +195,7 @@ async function run({
 				worker,
 				owner,
 				ownerSha: identities.get(
-					'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
+					repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py')
 				),
 				kind: 'command',
 				budgetMs: kind === 'snapshot' ? 60000 : 30000,

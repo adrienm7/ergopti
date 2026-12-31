@@ -13,7 +13,7 @@
  * purpose, meta-refresh-no-exceptions) and none wcag21aaa or wcag22aaa; those
  * two tags stay listed so a later axe release that adds such rules is run
  * without a change here. The AAA criteria no tool measures are listed with
- * their manual check in docs/audits/accessibility/aaa-criteria.md.
+ * their manual check in {docs.audits}/accessibility/aaa-criteria.md.
  * ==============================================================================
  */
 

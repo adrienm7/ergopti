@@ -5,7 +5,7 @@
 # DESCRIPTION:
 # What « Export the logs (zip) » in the Debug menu puts in its one archive, on
 # every driver (maintainer decision, 2026-11-25: testers had to send dozens of
-# log files). tools/codegen/metrics/codegen-log-export.cjs emits this file for the
+# log files). {tools.codegen}/metrics/codegen-log-export.cjs emits this file for the
 # shared Lua tree (macOS and Linux) and for AutoHotkey; no driver parses it at
 # runtime.
 #
@@ -21,7 +21,7 @@
 #
 # PRIVACY:
 # Every entry is copied through the [scrub] rules below before it is archived,
-# the runtime port of tools/dev/field-report/field-log-scrub.py: the user's typed text
+# the runtime port of {tools}/dev/field-report/field-log-scrub.py: the user's typed text
 # (expansions, prompts, model text, selections, typed characters) never leaves
 # the machine. The rule whose `marker` (a plain substring) comes first in a line
 # applies, whatever the order below: a crash report keeps several records on one
@@ -32,7 +32,7 @@
 # timestamp or a "=====" banner), because a multi-line body has no timestamp
 # of its own. Unlike the field report, a bundled trigger is withheld as well:
 # the runtime has no list of public triggers, and withholding more is safe.
-# tools/test/test-log-export-contract.cjs checks every vector of
+# {tools.test}/test-log-export-contract.cjs checks every vector of
 # common/tests/corpus/logger/log_export_vectors.json against both this port
 # and field-log-scrub.py.
 # ==============================================================================

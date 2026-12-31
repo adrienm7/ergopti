@@ -6,7 +6,7 @@
 --- The diagnostics are the only place a user can ask why a menu row they read
 --- about is not in their menu. The collector lists every absence the manifest
 --- ships, explained or not, with the platforms that have it and the reason key
---- the page translates (tools/test/test-reason-keys-are-readable.cjs).
+--- the page translates ({tools.test}/test-reason-keys-are-readable.cjs).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

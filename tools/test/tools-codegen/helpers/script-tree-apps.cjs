@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { plantPaths } = require('../../lib/planted-paths.cjs');
 
 const REPO = require('#paths').REPO_ROOT;
 
@@ -34,6 +35,7 @@ function sandbox({ copy = [], files = {} } = {}) {
 		fs.mkdirSync(path.dirname(at(rel)), { recursive: true });
 		fs.writeFileSync(at(rel), content);
 	};
+	plantPaths(root);
 	for (const rel of copy) {
 		fs.mkdirSync(path.dirname(at(rel)), { recursive: true });
 		fs.cpSync(path.join(REPO, rel), at(rel), { recursive: true });

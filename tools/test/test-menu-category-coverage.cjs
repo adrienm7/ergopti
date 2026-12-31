@@ -36,6 +36,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
@@ -52,6 +53,7 @@ const {
 
 const { publicationReaders } = require('../lib/menu/menu-publication-readers.cjs');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const {
 	validateChildTemplates,
@@ -102,8 +104,7 @@ const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-bin
 const { namesCommandConstant } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const manifest = JSON.parse(
 	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
@@ -1252,7 +1253,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 
 // Additive source-only fragment for existing test-menu-parity.cjs and
 // test-menu-category-coverage.cjs; UNRUN. Original controls remain unchanged.
-// Loader belongs in tools/lib/menu/menu-native-startup-binding.cjs, exported there.
+// Loader belongs in {tools.lib}/menu/menu-native-startup-binding.cjs, exported there.
 // It reads actual installed sources/artifact; no generated expected artifact.
 {
 	const assert = require('node:assert/strict');
@@ -1308,16 +1309,16 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
+				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
+				`; #Include ${up(2)}common/menu/data/startup_tray_projection.ahk`
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
+				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
+				`QuotedInclude := "#Include ${up(2)}common/menu/data/startup_tray_projection.ahk"`
 			)
 		],
 		[
@@ -1634,10 +1635,7 @@ for (const [key, list] of Object.entries(manifest)) {
 	let producerParses = 0;
 	let producerSource = producer;
 	const isolated = { exports: {} };
-	const helper = fs.readFileSync(
-		path.join(ROOT, 'tools/lib/menu/menu-shared-delegation.cjs'),
-		'utf8'
-	);
+	const helper = fs.readFileSync(repoAbs('tools.lib', 'menu/menu-shared-delegation.cjs'), 'utf8');
 	new Function('require', 'module', helper)((name) => {
 		if (name === '../drivers/script-source.cjs')
 			return {
@@ -1647,7 +1645,7 @@ for (const [key, list] of Object.entries(manifest)) {
 					return scriptTokens(source, extension);
 				}
 			};
-		return name.startsWith('.') ? require(path.join(ROOT, 'tools/lib/menu', name)) : require(name);
+		return name.startsWith('.') ? require(repoAbs('tools.lib', 'menu', name)) : require(name);
 	}, isolated);
 	const makeReader = isolated.exports.menuTemplatePublicationReader;
 	assert.equal(typeof makeReader, 'function', 'The genuine invocation-owned publisher must exist');

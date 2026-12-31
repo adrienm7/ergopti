@@ -1,6 +1,6 @@
 --- common/tests/lua/layouts/composer_check_contract.lua
 
---- Exercises the Debug check « Test the composed layout » (packages/layout/editor/docs/layout-composer.md)
+--- Exercises the Debug check « Test the composed layout » ({editor}/docs/layout-composer.md)
 --- over a driver's real layout registry with the shared check composition:
 --- a fresh run installs, verifies and removes it; a user's own composition is
 --- only read; every way the host can fail is a failed step, never a silent pass.

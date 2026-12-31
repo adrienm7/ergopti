@@ -13,11 +13,14 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 # The owners under test refuse files their group can write, which an ordinary
 # Ubuntu account creates by default (umask 002). A Mac account does not.
 os.umask(0o022)
 
-PACKET = Path(__file__).resolve().parents[5]
+PACKET = repo_root()
 
 
 def load(name, path):
@@ -31,7 +34,7 @@ WORKER = load(
     "qualified_outgoing", Path(__file__).parents[2] / "update/macos_qualified_outgoing_worker.py"
 )
 OWNER = load(
-    "suspended_owner", PACKET / "apps/ergoptia/src/macos/ai/adapters/suspended_image_owner.py"
+    "suspended_owner", PACKET / rel("ergoptia.macos", "ai/adapters/suspended_image_owner.py")
 )
 
 PEER = r"""
@@ -696,7 +699,7 @@ class DaemonLogProtocolControls(unittest.TestCase):
         )
         subject = load(
             "daily_log_serve",
-            PACKET / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_serve.py",
+            PACKET / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_serve.py"),
         )
         retired = []
         caller = SimpleNamespace(

@@ -2,18 +2,21 @@
 
 /** Raw full-default controls; source models never qualify skipped native work. */
 const assert = require('node:assert/strict');
+const { asRun } = require('../ci/runner/paths-env.cjs');
 const fs = require('node:fs');
+const { expand: repoPath } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const Full = require('./ci-full-default.cjs');
 const Raw = require('./ci-pipeline.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const Publication = require('../ci/release/publication-plan.cjs');
 const source = Raw.files();
-const MAC = '.github/workflows/ci-macos.yml';
-const ENTRY = '.github/workflows/ci.yml';
+const MAC = repoPath('{github.workflows}/ci-macos.yml');
+const ENTRY = repoPath('{github.workflows}/ci.yml');
 let passed = 0;
 function check(name, fn) {
 	fn();
@@ -75,7 +78,9 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n',
+				run: repoPath(
+					'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" {tools}/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" {ergoptia.macos}/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" {ergoptia.macos}/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n'
+				),
 				'timeout-minutes': 5
 			}
 		],
@@ -87,7 +92,7 @@ function receiveClockWorkflow(files) {
 	const actual = files.find((entry) => entry.rel === MAC);
 	assert.ok(actual, 'Actual macOS workflow source must be present.');
 	const expected = YAML.parse(
-		fs.readFileSync(`${Raw.ROOT}/tools/test/fixtures/native_http_clock_workflow.yml`, 'utf8')
+		readSpelled(`${Raw.ROOT}/${repoPath('{tools.test}')}/fixtures/native_http_clock_workflow.yml`)
 	);
 	assertNativeHTTPClockWorkflow(YAML.parse(actual.text), expected);
 }
@@ -127,12 +132,14 @@ for (const [name, before, after] of [
 	],
 	[
 		'clock source-after judge cannot be omitted',
-		'          node tools/ci/verdicts/native_http_clock_evidence.cjs judge ',
+		repoPath('          node {tools.ci}/verdicts/native_http_clock_evidence.cjs judge '),
 		'          true omitted_clock_judge '
 	],
 	[
 		'Package keeps its owned-process command',
-		"      - name: Receive actual managed HTTP native clients\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}\n        run: |\n          set -euo pipefail\n          status=0\n          \"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1\n",
+		repoPath(
+			"      - name: Receive actual managed HTTP native clients\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}\n        run: |\n          set -euo pipefail\n          status=0\n          \"$ERGOPTI_NATIVE_HTTP_PYTHON\" {tools}/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1\n"
+		),
 		"      - name: Receive actual managed HTTP native clients\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}\n        run: |\n          set -euo pipefail\n          status=0\n          true omitted_package_owned_process\n"
 	]
 ]) {
@@ -146,10 +153,12 @@ check('raw loader and full view retain every exact source byte', () => {
 	for (const entry of source) {
 		// Every byte of the file, plus the steps of each local composite action
 		// it runs, inlined after the step that calls it.
-		const disk = fs.readFileSync(`${Raw.ROOT}/${entry.rel}`, 'utf8');
+		const disk = asRun(fs.readFileSync(`${Raw.ROOT}/${entry.rel}`, 'utf8'));
 		assert.equal(
 			entry.text,
-			Raw.inlineActions(disk, entry.rel, (rel) => fs.readFileSync(`${Raw.ROOT}/${rel}`, 'utf8'))
+			Raw.inlineActions(disk, entry.rel, (rel) =>
+				asRun(fs.readFileSync(`${Raw.ROOT}/${rel}`, 'utf8'))
+			)
 		);
 		assert.equal(entry.text === disk, !/uses: \.\/\.github\/actions\//.test(disk));
 		assert.equal(view.file(entry.rel), entry.text);
@@ -202,7 +211,7 @@ check('mandatory default predicates are the actual workflow predicates', () => {
 	);
 });
 check('Common TOML receiving retains its owned step, identity and check command', () => {
-	const rel = '.github/workflows/ci-common.yml';
+	const rel = repoPath('{github.workflows}/ci-common.yml');
 	const original = source.find((entry) => entry.rel === rel);
 	const job = Raw.jobsOfText(original.text, rel).find((entry) => entry.id === 'shared-validation');
 	const step = Raw.step(job.body, 'Check hotstring TOML files are sorted and formatted');
@@ -277,11 +286,19 @@ for (const entry of source) {
 	for (const [name, fragment] of [
 		['public input', '      fast_prerelease: true\n'],
 		['environment authority', '  ERGOPTI_FAST_PRERELEASE: true\n'],
-		['selector', '        run: node tools/ci/dev-release-qualification.cjs --fast-action select\n'],
-		['admission', '        run: node tools/ci/dev-release-qualification.cjs --fast-action admit\n'],
+		[
+			'selector',
+			repoPath('        run: node {tools.ci}/dev-release-qualification.cjs --fast-action select\n')
+		],
+		[
+			'admission',
+			repoPath('        run: node {tools.ci}/dev-release-qualification.cjs --fast-action admit\n')
+		],
 		[
 			'receipt',
-			'        run: node tools/ci/dev-release-qualification.cjs --fast-action receipt --lane macos\n'
+			repoPath(
+				'        run: node {tools.ci}/dev-release-qualification.cjs --fast-action receipt --lane macos\n'
+			)
 		]
 	])
 		check(`${entry.rel} refuses retired ${name}`, () => {
@@ -327,7 +344,7 @@ for (const lane of ['macos', 'windows', 'linux']) {
 	);
 	check(`${lane} cannot substitute a foreign caller`, () => {
 		const body = job.body.replace(
-			`uses: ./.github/workflows/ci-${lane}.yml`,
+			`uses: ./${repoPath('{github.workflows}')}/ci-${lane}.yml`,
 			'uses: foreign/workflow@main'
 		);
 		assert.notEqual(body, job.body);
@@ -349,17 +366,17 @@ for (const lane of ['macos', 'windows', 'linux']) {
 }
 for (const [rel, id, name] of [
 	[
-		'.github/workflows/ci-common.yml',
+		repoPath('{github.workflows}/ci-common.yml'),
 		'shared-validation',
 		'Check hotstring TOML files are sorted and formatted'
 	],
 	[
-		'.github/workflows/ci-common.yml',
+		repoPath('{github.workflows}/ci-common.yml'),
 		'common-build',
 		'Build and seal production site — ${{ matrix.lot }}'
 	],
 	[
-		'.github/workflows/ci-common.yml',
+		repoPath('{github.workflows}/ci-common.yml'),
 		'common-testbuild',
 		'Test received production site — ${{ matrix.lot }}'
 	],
@@ -371,8 +388,16 @@ for (const [rel, id, name] of [
 	[MAC, 'e2e-hs', 'Qualify actual SDK accepted-owner and deadline XCTest controls'],
 	[MAC, 'e2e-hs', 'Qualify actual native PAC and WPAD XCTest controls'],
 	[MAC, 'macos-ok', 'Verify mandatory jobs and launch scenarios'],
-	['.github/workflows/ci-windows.yml', 'windows-ok', 'Verify mandatory jobs and launch scenarios'],
-	['.github/workflows/ci-linux.yml', 'linux-ok', 'Assert all mandatory subjects ran and passed']
+	[
+		repoPath('{github.workflows}/ci-windows.yml'),
+		'windows-ok',
+		'Verify mandatory jobs and launch scenarios'
+	],
+	[
+		repoPath('{github.workflows}/ci-linux.yml'),
+		'linux-ok',
+		'Assert all mandatory subjects ran and passed'
+	]
 ]) {
 	const job = Raw.jobsOfText(source.find((entry) => entry.rel === rel).text, rel).find(
 		(entry) => entry.id === id
@@ -447,7 +472,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.deepEqual(Raw.needsOf(preflight), []);
 	assert.equal(Raw.field(publication, 'if'), 'always() && !cancelled()');
 	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core', 'complete']);
-	assert.equal(Raw.field(publication, 'uses'), './.github/workflows/ci-release.yml');
+	assert.equal(Raw.field(publication, 'uses'), repoPath('./{github.workflows}/ci-release.yml'));
 	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
 		'publication-plan',
 		'promo-film',
@@ -508,7 +533,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 check('a released Linux package keeps the strict chain and no manual receiving allowance', () => {
 	const seam = require('./fixtures/lane-start-conditions.cjs')['package-linux'];
 	assert.equal(Raw.field(Raw.job('package-linux'), 'if'), seam);
-	const LINUX = '.github/workflows/ci-linux.yml';
+	const LINUX = repoPath('{github.workflows}/ci-linux.yml');
 	for (const condition of [
 		'${{ !cancelled() }}',
 		"${{ !cancelled() && (needs.e2e-linux.result == 'success' || github.event_name == 'workflow_dispatch') }}",
@@ -558,7 +583,10 @@ check('a released Linux package keeps the strict chain and no manual receiving a
 		[
 			'closed parser control omitted',
 			parser,
-			parser.replace('node tools/test/test-lease-silence-xctest-evidence.cjs', 'echo omitted')
+			parser.replace(
+				repoPath('node {tools.test}/test-lease-silence-xctest-evidence.cjs'),
+				'echo omitted'
+			)
 		],
 		[
 			'artifact missing status',

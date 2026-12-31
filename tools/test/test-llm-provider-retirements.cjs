@@ -27,11 +27,9 @@
 'use strict';
 
 const fs = require('node:fs');
-const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CATALOG = path.join(ROOT, repoPaths.rel('ai'), 'data', 'api_providers.json');
+const CATALOG = repoPaths.abs('ai', 'data', 'api_providers.json');
 
 // Model ids each provider's retirement notice names, as prefixes of the
 // lowercased last path segment (the normalization thinking_off.json uses).

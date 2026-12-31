@@ -1,10 +1,14 @@
 # tools/test/test_managed_remote_retirement.ps1
 # Exercise the actual accept and retirement bodies using owned loopback sockets.
 param(
-    [string]$FixturePath = (Join-Path $PSScriptRoot '../../apps/ergoptia/src/windows/tests/fixtures/core/managed_remote_transport.ps1')
+    [string]$FixturePath
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+if (-not $FixturePath) {
+    Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
+    $FixturePath = Get-RepoPath -Id 'ergoptia.windows' -Child 'tests/fixtures/core/managed_remote_transport.ps1'
+}
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $Text = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $FixturePath), [Text.Encoding]::UTF8)
 function Get-Body([string]$Pattern) {

@@ -20,13 +20,13 @@ local Json = require("core.text.engine.json")
 
 local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local CHANNEL = require("updater.engine.manager").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergol/ergol.keylayout"
 local PYTHON_MESSAGE = "translated: layouts.linux_needs_python"
 -- The interpreter the managed Python dependency answers with.
 local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.18+20261215-x86_64-gnu/python/bin/python3"
 local LOCAL_DIR = "/cfg/layouts/"
-local SHIPPED_DIR = "/pkg/linux/packages/layout/layouts/catalog/common/"
+local SHIPPED_DIR = "/pkg/linux/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
 local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"
 local XKB_GENERATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_generation"]
 local XKB_INSTALLATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_installation"]
@@ -1016,24 +1016,24 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		local present = {
 			["/pkg/linux/xkb_generation/data/key_sym.json"] = true,
 			["/pkg/linux/xkb_installation/user_layout_installer.py"] = true,
-			["/pkg/linux/packages/layout/layouts/catalog/common/index.json"] = true,
+			["/pkg/linux/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json"] = true,
 		}
 		local function exists(path) return present[path] == true end
 		helpers.assert_eq(LayoutRegistry.converter_data_path("/pkg/linux", exists), CONVERTER_DATA)
 		helpers.assert_eq(LayoutRegistry.installer_path("/pkg/linux", exists), INSTALLER)
 		helpers.assert_eq(LayoutRegistry.bundled_dir("/pkg/linux", settings, exists), SHIPPED_DIR)
 		local checkout = {
-			["/repo/apps/ergoptia/src/linux/" .. require("core.text.engine.repo_root").from_tree(XKB_INSTALLATION) .. "/user_layout_installer.py"] = true,
-			["/repo/apps/ergoptia/src/linux/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry", "index.json")] = true,
+			["/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/" .. require("core.text.engine.repo_root").from_tree(XKB_INSTALLATION) .. "/user_layout_installer.py"] = true,
+			["/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry", "index.json")] = true,
 		}
 		local function in_checkout(path) return checkout[path] == true end
-		checkout["/repo/apps/ergoptia/src/linux/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/key_sym.json"] = true
-		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/apps/ergoptia/src/linux", in_checkout),
+		checkout["/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/key_sym.json"] = true
+		helpers.assert_contains(LayoutRegistry.converter_data_path("/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"], in_checkout),
 			XKB_GENERATION .. "/data")
-		helpers.assert_contains(LayoutRegistry.installer_path("/repo/apps/ergoptia/src/linux", in_checkout),
+		helpers.assert_contains(LayoutRegistry.installer_path("/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"], in_checkout),
 			XKB_INSTALLATION .. "/user_layout_installer.py")
-		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/apps/ergoptia/src/linux", settings, in_checkout),
-			"/packages/layout/layouts/catalog/common/")
+		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"], settings, in_checkout),
+			"/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/")
 		helpers.assert_nil(LayoutRegistry.installer_path("/nowhere", function() return false end))
 		helpers.assert_nil(LayoutRegistry.converter_data_path("/nowhere", function() return false end))
 	end)

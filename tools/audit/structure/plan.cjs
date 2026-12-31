@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Generator (Rule B)
  * DESCRIPTION:
- * Computes the move map of docs/design/structure-plan.md from the Git index
+ * Computes the move map of {docs}/design/structure-plan.md from the Git index
  * and the target rules (rules.cjs): the target path of every tracked file of
  * windows/, macos/, linux/ and common/, the singleton pass, the ordered
  * steps, and the references each step has to rewrite (Lua require names,
@@ -16,9 +16,9 @@
  * from the index of the day instead of trusting the appendix.
  *
  * USAGE:
- *   node tools/audit/structure/plan.cjs            print the summary
- *   node tools/audit/structure/plan.cjs --write    rewrite docs/design/structure-plan/
- *   node tools/audit/structure/plan.cjs --map-all  print the move map of every file
+ *   node <this file>            print the summary
+ *   node <this file> --write    rewrite {docs}/design/structure-plan/
+ *   node <this file> --map-all  print the move map of every file
  * ==============================================================================
  */
 
@@ -28,6 +28,13 @@
 require('../../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
+const { matching } = require('../../lib/path_pattern.cjs');
+const {
+	REPO_ROOT: ROOT,
+	expand: repoPath,
+	abs: repoAbs,
+	rel: repoRel
+} = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const Census = require('./census.cjs');
 const Rules = require('./rules.cjs');
@@ -39,25 +46,27 @@ const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text/text-escap
 // its file keeps its own name (clipboard/engine/x.lua → clipboard/x.lua).
 const SUB_NAMES = new Set(Rules.SUBS);
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const OUT_DIR = 'docs/design/structure-plan';
+const OUT_DIR = repoPath('{docs}/design/structure-plan');
 const PREFIX = `${Census.BASE}/`;
+
+/** The files of one folder of the application whose rest matches. */
+const belowApp = (folder, rest) => new RegExp(`^${escapeRegExp(PREFIX + folder)}${rest.source}`);
 
 // History is not rewritten: dated audit records name the paths of their day.
 // The plan, its appendices, its own tools and tests describe today's tree on
 // purpose (their tables and fixtures name old paths); a migration's rules.json
 // is rewritten, since its runtime sites name files that move.
 const NEVER_REWRITTEN = [
-	/^docs\/audits\//,
-	/^docs\/design\/structure-plan(\.md$|\/(?!\d{4}-\d{2}\/rules\.json$))/,
+	matching`^{docs.audits}/`,
+	matching`^{docs}/design/structure-plan(\.md$|/(?!\d{4}-\d{2}/rules\.json$))`,
 	/^CHANGELOG/,
-	/^tools\/audit\/structure\//,
-	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
-	/^tools\/test\/mutation\/tools\/(?:structure\/|lib\/structure-)/,
+	matching`^{tools}/audit/structure/`,
+	matching`^{tools.test}/test-structure-[\w-]+\.cjs$`,
+	matching`^{tools.test}/mutation/tools/(?:structure/|lib/structure-)`,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
-	/^apps\/ergoptia\/src\/common\/ui\/vendor\/[^/]+\.js$/,
-	/^apps\/ergoptia\/src\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
-	/^apps\/ergoptia\/src\/macos\/vendor\/hs_asm\//
+	belowApp('common/ui/vendor/', /[^/]+\.js$/),
+	belowApp('windows/vendor/', /(?:ComVar|Promise|UIA|WebView2)\.ahk$/),
+	belowApp('macos/vendor/hs_asm/', /./)
 ];
 
 /** True for a file no structure step rewrites. */
@@ -382,7 +391,7 @@ function steps(map, done = committedSteps()) {
  * stepped: one of its moves is already made (the old path gone, the new there).
  */
 function committedSteps(
-	tsv = fs.readFileSync(path.join(ROOT, 'docs/design/structure-plan/move-map.tsv'), 'utf8'),
+	tsv = fs.readFileSync(repoAbs('docs', 'design/structure-plan/move-map.tsv'), 'utf8'),
 	has = (f) => EXISTING.has(f)
 ) {
 	const byOld = new Map();
@@ -443,11 +452,11 @@ function textFiles() {
 
 /** The category a referencing file falls in, which decides its gate. */
 function categoryOf(file) {
-	if (/^\.github\/workflows\//.test(file)) return 'ci-workflow';
-	if (/^tools\/build\/.*manifest/i.test(file) || /manifest.*\.json$/i.test(file))
+	if (matching`^{github.workflows}/`.test(file)) return 'ci-workflow';
+	if (matching.i`^{tools.build}/.*manifest`.test(file) || /manifest.*\.json$/i.test(file))
 		return 'packaging-manifest';
-	if (/^tools\/build\//.test(file)) return 'build';
-	if (/^tools\/(test|lint)\//.test(file)) return 'repo-test';
+	if (matching`^{tools.build}/`.test(file)) return 'build';
+	if (matching`^{tools}/(test|lint)/`.test(file)) return 'repo-test';
 	if (/^tools\//.test(file)) return 'tooling';
 	if (/^docs\/|\.md$/.test(file)) return 'docs';
 	if (/\/tests?\//.test(file)) return 'driver-test';
@@ -570,7 +579,7 @@ function resolvePathToken(
 		if (abs.startsWith(`${PREFIX}windows/`))
 			candidates.push({ form: 'tests-relative', lead: '', keep: base, abs });
 	}
-	// require('../../apps/ergoptia/common/x.json') from a tool.
+	// require('../../{ergoptia}/common/x.json') from a tool.
 	if (!inTree && /^\.\.?\//.test(token))
 		candidates.push({
 			form: 'file',
@@ -900,10 +909,11 @@ function configKeys() {
 	// The generator names its output (and the steps rewrite that name with the
 	// move): the key list is found wherever the plan has put it, renamed or not.
 	const generator = fs.readFileSync(
-		path.join(ROOT, 'tools/codegen/settings/codegen-config-keys.cjs'),
+		repoAbs('tools.codegen', 'settings/codegen-config-keys.cjs'),
 		'utf8'
 	);
-	const output = (generator.match(/\bLUA_OUTPUT\s*=\s*'([^']+)'/) || [])[1];
+	const named = (generator.match(/\bLUA_OUTPUT\s*=\s*(?:[\w.]+\()?'([^']+)'/) || [])[1];
+	const output = named && repoPath(named);
 	if (!output || !fs.existsSync(path.join(ROOT, output)))
 		throw new Error(
 			`codegen-config-keys.cjs names no Lua output the index holds (${output}): the plan needs the key list`
@@ -1257,7 +1267,7 @@ function loadedAliases(text) {
 
 // Today the shared Lua root is common/lua; in the target it is common itself.
 // The step that empties common/lua turns every resolver into one of common in
-// the same commit (docs/design/structure-plan.md, Lua module names), so there
+// the same commit ({docs}/design/structure-plan.md, Lua module names), so there
 // is never a period with two shared roots.
 const SHARED_LUA_ROOT = 'common/lua/';
 
@@ -1703,10 +1713,10 @@ function scanFile(file, text, ctx) {
 	const code = /\.(lua|ahk)$/.test(file) ? stripComments(text, path.extname(file)) : null;
 	const inTree = file.startsWith(PREFIX) ? file.slice(PREFIX.length).split('/')[0] : null;
 	// A tool that names no driver but requires a module only one driver has
-	// (tools/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua: adapters.json_codec)
+	// ({tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua: adapters.json_codec)
 	// runs on that driver's package.path.
 	// The modules a file loads: required, or stubbed by their package.loaded /
-	// package.preload key (tools/test/metrics-histogram-native.lua stubs the
+	// package.preload key ({tools.test}/metrics-histogram-native.lua stubs the
 	// macOS logger as package.loaded['infra.logger'] while its path names
 	// only linux/, and S07 left the stub on the old name).
 	const required = [
@@ -1790,7 +1800,7 @@ function scanFile(file, text, ctx) {
 	// not scans of a driver.
 	if (
 		/\.(ahk|lua|c?js|mjs)$/.test(file) &&
-		!file.startsWith('tools/audit/structure/') &&
+		!file.startsWith(repoPath('{tools}/audit/structure/')) &&
 		treeGains.length > 0
 	) {
 		// A file inside a driver lists that driver's folders: a Windows suite
@@ -1956,7 +1966,7 @@ function scanFile(file, text, ctx) {
 	// escaped for a JavaScript regular expression, relative to a folder the
 	// tool does not spell. A tail exactly one file ends with follows that file
 	// from the same base, escaped the same way.
-	if (/^tools\/.*\.(c?js|mjs)$/.test(file))
+	if (matching`^{tools}/.*\.(c?js|mjs)$`.test(file))
 		// The path ends where no word or escaped path character follows: \s*$
 		// after it is the expression's own syntax.
 		for (const m of text.matchAll(/(?<![\w\\/])((?:[\w-]+\\\/)+[\w-]+)\\\.(\w+)(?!\w|\\[./-])/g)) {
@@ -1999,7 +2009,7 @@ function scanFile(file, text, ctx) {
 		...(/^tools\//.test(file) && !/\.txt$/.test(file)
 			? text.matchAll(/(["'`])([\w.-]+(?:\/[\w.-]+)+\.[A-Za-z0-9]+)\1/g)
 			: []),
-		...(/^tools\/.*\.sh$/.test(file)
+		...(matching`^{tools}/.*\.sh$`.test(file)
 			? [
 					...text.matchAll(/(--exclude[= ])()([\w.-]+(?:\/[\w.-]+)+\.[A-Za-z0-9]+)(?![\w.\/-])/g)
 				].map((x) => Object.assign([x[0], x[1], x[3]], { unquoted: true, index: x.index }))
@@ -2166,7 +2176,7 @@ function scanFile(file, text, ctx) {
 		else add(prose ? 'dir-split-prose' : 'dir-split', raw, '(split)', hit);
 	}
 	const jsEnv = /\.(c?js|mjs)$/.test(file) ? jsConstants(text, file) : new Map();
-	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/src/macos/':
+	// MAC + 'tests/support/x.swift', with const MAC = '{ergoptia.macos}/':
 	// a path concatenated onto a constant the file defines follows its file,
 	// spelled from the same base.
 	for (const m of text.matchAll(/\b([A-Za-z_$][\w$]*)\s*\+\s*(['"])([\w.-]+(?:\/[\w.-]+)+)\2/g)) {
@@ -2234,7 +2244,7 @@ function scanFile(file, text, ctx) {
 			add('lua-concat', m[0], m[0].replace(j.text, `${m[1]}${lead}${piece}${trail}${m[1]}`), hit);
 		}
 	}
-	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\common' and
+	// $shared = Join-Path $PSScriptRoot '..\..\{ergoptia}\common' and
 	// then Join-Path $shared 'modules\control\x.json': a PowerShell path joined
 	// onto a base the script anchors on itself follows its file, spelled from
 	// the same base.
@@ -2247,7 +2257,7 @@ function scanFile(file, text, ctx) {
 				m[1].toLowerCase(),
 				path.posix.normalize(`${path.posix.dirname(file)}/${m[2].replace(/\\/g, '/')}`)
 			);
-		// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia',
+		// $SharedRoot = [IO.Path]::Combine($RepoRoot, 'a', 'b',
 		// 'common'), then [IO.Path]::Combine($SharedRoot, 'data', 'x.json'): the
 		// same base and joined path, in pieces ($RepoRoot names the checkout).
 		const pieces = (list) => [...list.matchAll(/'([\w.-]+)'/g)].map((x) => x[1]);
@@ -2349,7 +2359,7 @@ function scanFile(file, text, ctx) {
 					add('lua-module-quoted', m[0], respelled, { oldRepo: file, newRepo: newFile });
 			}
 	}
-	// ROOT / "static" / "ergopti_plus" / "common" / "data" / "x.sql": a Python
+	// ROOT / "a" / "b" / "common" / "data" / "x.sql": a Python
 	// path joined with the / operator, read from the tree it passes through;
 	// os.path.join(root, "common", "data", "locales") the same with commas.
 	// A script with a Python shebang and no extension is Python too.
@@ -2567,7 +2577,7 @@ function scanFile(file, text, ctx) {
 		}
 	// /\\modules\\llm\\x\.json"/ in a tool: an AutoHotkey path, joined onto
 	// _SharedDir (or the driver's own folder), checked with a regular expression.
-	if (/^tools\/.*\.(c?js|mjs)$/.test(file))
+	if (matching`^{tools}/.*\.(c?js|mjs)$`.test(file))
 		for (const m of text.matchAll(
 			/(?<![\w\\])(common|windows)?(?:\\\\[\w-]+)+(?:\\\.[A-Za-z0-9]+)(?![\w\\])/g
 		)) {
@@ -2613,7 +2623,7 @@ function scanFile(file, text, ctx) {
 		}
 	// A Lua module name in a tool's regular expression: /tap_hold\.hold_options/.test(src).
 	// Tools only: a page's /^network\.failure\./ matches a locale key.
-	if (/^tools\/.*\.(c?js|mjs)$/.test(file))
+	if (matching`^{tools}/.*\.(c?js|mjs)$`.test(file))
 		for (const rx of text.matchAll(/(?<=[(=!,:&|?]\s*)\/((?:\\.|[^/\\\n])+)\/[dgimsuy]*/g))
 			for (const m of rx[1].matchAll(/(?<![\w\\])[A-Za-z_]\w*(?:\\\.[A-Za-z_]\w*)+(?![\w])/g)) {
 				const name = m[0].replace(/\\\./g, '.');
@@ -2653,12 +2663,12 @@ function scanFile(file, text, ctx) {
 			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}
 	}
-	// A path in a regular expression: /apps\/ergoptia\/common\/x\.json/.
+	// A path in a regular expression: /{ergoptia}\/common\/x\.json/.
 	if (/\.(c?js|mjs)$/.test(file))
 		for (const found of text.matchAll(/(?<![\w-])[\w-]+(?:\\\/[\w-]+)+(?:\\\.[A-Za-z0-9]+)?/g)) {
-			// \$REPO_ROOT\/apps\/ergoptia\/…: the path starts at the tree,
+			// \$REPO_ROOT\/{ergoptia}\/…: the path starts at the tree,
 			// after the variable that holds the checkout.
-			const anchor = found[0].indexOf('apps\\/ergoptia\\/');
+			const anchor = found[0].indexOf(`${repoRel('ergoptia').replaceAll('/', '\\/')}\\/`);
 			const m = anchor > 0 ? [found[0].slice(anchor)] : found;
 			const plain = m[0].replace(/\\\//g, '/').replace(/\\\./g, '.');
 			const isFile = /\.[A-Za-z0-9]+$/.test(plain);
@@ -2689,7 +2699,7 @@ function scanFile(file, text, ctx) {
 	// A_ScriptDir . "\..\adapters\x.ahk" in a test run_all.ahk includes: the
 	// script is run_all.ahk, so the climb starts at windows/tests, not at the
 	// test's own folder (a standalone fixture's own folder is the file reading).
-	if (/^apps\/ergoptia\/src\/windows\/tests\/(?:unit|meta|support)\/.*\.ahk$/.test(file)) {
+	if (matching`^{ergoptia.windows}/tests/(?:unit|meta|support)/.*\.ahk$`.test(file)) {
 		const base = `${PREFIX}windows/tests`;
 		for (const m of text.matchAll(/A_ScriptDir\s*\.\s*(["'])(\\\.\.\\[^"'\n]*)\1/g)) {
 			const plain = m[2].replace(/\\/g, '/');
@@ -3438,8 +3448,8 @@ function luaConstants(text, file, inTree) {
 
 /**
  * The path constants a JavaScript file defines, evaluated to repository
- * paths ('' is the repository root): `ROOT = path.resolve(__dirname, '..', '..')`,
- * `SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common')`,
+ * paths ('' is the repository root): `ROOT = path.resolve(__dirname, '..')`,
+ * `SHARED = path.join(ROOT, 'a', 'b', 'common')`,
  * `DATA = path.join(SHARED, 'data')`, `` X = `${SHARED}/data` ``.
  * @returns {Map<string, string>}
  */
@@ -3505,7 +3515,9 @@ function jsConstants(text, file) {
 			return norm(path.posix.dirname(env.get(dirnameCall[1]) || '.'));
 		const tpl = expr.match(/^`\$\{([A-Za-z_$][\w$]*)\}\/([^`$]*)`$/);
 		if (tpl && env.has(tpl[1])) return norm(`${env.get(tpl[1]) || '.'}/${tpl[2]}`);
-		const lit = expr.match(/^(['"])((?:apps\/ergoptia|tools|docs)(?:\/[^'"]*)?)\1$/);
+		const lit = expr.match(
+			new RegExp(String.raw`^(['"])((?:${repoRel('ergoptia')}|tools|docs)(?:/[^'"]*)?)\1$`)
+		);
 		if (lit) return norm(lit[2]);
 		return null;
 	};
@@ -3658,7 +3670,7 @@ const REVIEWED_KINDS = new Set([
 
 // Every step runs the base gates; a step that rewrites a reference of a
 // category also runs that category's gates. The ids are defined in
-// docs/design/structure-plan.md, section "Gates".
+// {docs}/design/structure-plan.md, section "Gates".
 const BASE_GATES = ['G-lint', 'G-tree', 'G-bounds', 'G-js'];
 
 const CATEGORY_GATES = {
@@ -3748,7 +3760,7 @@ function sharedLuaFolders(files) {
 }
 
 function header(title, source) {
-	return `<!-- ${source} -->\n\n# ${title}\n\nGENERATED by \`node tools/audit/structure/plan.cjs --write\` from the Git index; do not edit.\n`;
+	return `<!-- ${source} -->\n\n# ${title}\n\nGENERATED by \`node ${repoPath('{tools}')}/audit/structure/plan.cjs --write\` from the Git index; do not edit.\n`;
 }
 
 /** Formats one repository file in place with the repository's Prettier. */
@@ -3841,7 +3853,9 @@ function main() {
 		`${OUT_DIR}/target-tree.md`,
 		[
 			header('Target driver trees (structure plan, appendix 2)', `${OUT_DIR}/target-tree.md`),
-			'The same rules (tools/audit/structure/rules.cjs) applied to the three drivers. Bold counts are outside the bounds.\n',
+			repoPath(
+				'The same rules ({tools}/audit/structure/rules.cjs) applied to the three drivers. Bold counts are outside the bounds.\n'
+			),
 			sideBySide([...map.values()].filter(Boolean), 3),
 			'\n## Residual folders outside the bounds (code)\n',
 			violationList(after, false),
@@ -3908,7 +3922,7 @@ function main() {
 
 	const lines = [
 		header('Ordered steps (structure plan, appendix 3)', `${OUT_DIR}/steps.md`),
-		`${plan.length} steps, ${movedCount} moved files (${renamedCount} of them renamed), ${retired.length} retired files, ${refs.length} reference rewrites (${reviewed} to read in review, ${refused} refused). Each step moves one feature on every tree at once and is applied by \`node tools/audit/structure/apply-step.cjs <feature>\`.\n`,
+		`${plan.length} steps, ${movedCount} moved files (${renamedCount} of them renamed), ${retired.length} retired files, ${refs.length} reference rewrites (${reviewed} to read in review, ${refused} refused). Each step moves one feature on every tree at once and is applied by \`node ${repoPath('{tools}')}/audit/structure/apply-step.cjs <feature>\`.\n`,
 		'| step | feature | moves | renames | rewrites | review | rewrite categories | gates beyond the base set |',
 		'| --- | --- | --: | --: | --: | --: | --- | --- |'
 	];
@@ -3935,7 +3949,7 @@ function main() {
 	}
 	lines.push(
 		'',
-		`Base gates of every step: ${BASE_GATES.join(', ')} (defined in docs/design/structure-plan.md).`
+		`Base gates of every step: ${BASE_GATES.join(', ')} (defined in ${repoPath('{docs}')}/design/structure-plan.md).`
 	);
 	lines.push('', '## Retired files', '', ...retired.map((r) => `- \`${PREFIX}${r}\``));
 	write(`${OUT_DIR}/steps.md`, lines.join('\n'));

@@ -45,8 +45,7 @@ The dry run (the default) prints each move and the files it would rewrite.
 7. runs every generator (`npm run gen`), unless `--no-gen`;
 8. stages exactly the moved, rewritten and generated paths and commits nothing.
 
-Then run `node tools/test/test-repo-path-literals.cjs` (and `--shrink` when
-counts fell), the site build and the targeted tests before committing.
+Then run `node tools/test/test-repo-path-literals.cjs`, the site build and the targeted tests before committing.
 
 Three traps a move met (part 3 of the app batch, 2026-12-21):
 

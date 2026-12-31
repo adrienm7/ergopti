@@ -43,7 +43,9 @@ REPO_URL="https://github.com/adrienm7/ergopti.git"
 # script reads: the layout's version folders (P_ERGOPTI_LINUX) and this
 # installer's own folder (P_ERGOPTI_LINUX_XKB_INSTALLATION). A packaged copy
 # sits beside its version folders instead (xkb_system/, install/xkb_helpers.sh).
-PATHS_ENV_REL="tools/lib/_generated/paths.env"
+# A remote branch is asked for the file by its name alone, wherever it keeps it.
+PATHS_ENV_NAME="paths.env"
+CHECKOUT_PATHS_ENV="manifest/_generated/$PATHS_ENV_NAME"
 TARGET_DIR=""
 INSTALLER_DIR=""
 SCRIPT_NAME_LEGACY="xkb_files_installer_legacy.py"
@@ -628,10 +630,10 @@ local_layouts_root() {
         dirname "$dir"
         return 0
     fi
-    while [ "$dir" != "/" ] && [ ! -f "$dir/$PATHS_ENV_REL" ]; do
+    while [ "$dir" != "/" ] && [ ! -f "$dir/$CHECKOUT_PATHS_ENV" ]; do
         dir=$(dirname "$dir")
     done
-    [ -f "$dir/$PATHS_ENV_REL" ] && read_paths_env "$dir/$PATHS_ENV_REL" || return 0
+    [ -f "$dir/$CHECKOUT_PATHS_ENV" ] && read_paths_env "$dir/$CHECKOUT_PATHS_ENV" || return 0
     if finds_any "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*'; then
         printf '%s' "$dir/$TARGET_DIR"
     fi
@@ -768,11 +770,16 @@ else
     run_step "Récupération de la liste des fichiers" "Métadonnées synchronisées" \
         git fetch --depth 1 --filter=blob:none origin "$SELECTED_BRANCH"
     git config core.sparseCheckout true
-    printf '%s\n' "$PATHS_ENV_REL" > .git/info/sparse-checkout
+    printf '%s\n' "$PATHS_ENV_NAME" > .git/info/sparse-checkout
     run_step "Lecture des chemins du dépôt" "Chemins lus" \
         git checkout "$SELECTED_BRANCH"
-    read_paths_env "$REPO_DIR/$PATHS_ENV_REL" \
-        || fail "La branche $SELECTED_BRANCH ne nomme pas les dossiers de l'installeur ($PATHS_ENV_REL)."
+    remote_paths_env=$(
+        shopt -s globstar nullglob
+        set -- "$REPO_DIR"/**/_generated/"$PATHS_ENV_NAME"
+        printf '%s' "${1:-}"
+    )
+    { [ -n "$remote_paths_env" ] && read_paths_env "$remote_paths_env"; } \
+        || fail "La branche $SELECTED_BRANCH ne nomme pas les dossiers de l'installeur ($PATHS_ENV_NAME)."
     printf '%s\n' "$INSTALLER_DIR" >> .git/info/sparse-checkout
     run_step "Téléchargement de l'installeur" "Installeur récupéré" \
         git checkout "$SELECTED_BRANCH"

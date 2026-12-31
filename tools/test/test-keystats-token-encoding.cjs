@@ -12,14 +12,13 @@
  */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const { spawnSync } = require('child_process');
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.join(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const shared = JSON.parse(read('common/metrics/data/keystats_tokens.json'));
@@ -30,7 +29,7 @@ assert.strictEqual(vectors.version, shared.version, 'the corpus follows the shar
 
 const codegen = spawnSync(
 	process.execPath,
-	[path.join(ROOT, 'tools/codegen/metrics/codegen-keystats-tokens.cjs'), '--check'],
+	[repoAbs('tools.codegen', 'metrics/codegen-keystats-tokens.cjs'), '--check'],
 	{ encoding: 'utf8' }
 );
 assert.strictEqual(codegen.status, 0, `generated tables are stale: ${codegen.stderr}`);

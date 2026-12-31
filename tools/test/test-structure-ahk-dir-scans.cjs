@@ -16,13 +16,14 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'apps/ergoptia/src/windows/tests/meta/zz_probe/test_zz_probe.ahk';
+const FILE = repoPath('{ergoptia.windows}/tests/meta/zz_probe/test_zz_probe.ahk');
 
 /** Scans `text` as the probe test under `map` and applies its rows. */
 function rewrite(text, map) {

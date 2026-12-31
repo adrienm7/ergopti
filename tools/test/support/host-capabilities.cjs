@@ -19,22 +19,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
 
-const HOST_BRIDGE = path.resolve(
-	__dirname,
-	'..',
-	'..',
-	'..',
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'ui',
-	'host_bridge.js'
-);
+const HOST_BRIDGE = repoAbs('lab.ui', 'host_bridge.js');
 
 /**
  * Runs the real host_bridge.js in a contextified sandbox, then restores every

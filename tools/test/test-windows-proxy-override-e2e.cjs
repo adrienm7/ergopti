@@ -24,12 +24,13 @@
  *    --required, which the Windows CI step passes, turns it into a failure.
  *
  * USAGE:
- *   node tools/test/test-windows-proxy-override-e2e.cjs [--required] [--only=<substring>]
+ *   node <this file> [--required] [--only=<substring>]
  * ==============================================================================
  */
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -51,9 +52,8 @@ const {
 const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
 const ScriptAssembly = require('./lib/script-assembly.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/windows');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
+const DRIVER = repoAbs('ergoptia.windows');
+const SHARED = repoAbs('ergoptia.shared');
 const VENDOR = path.join(DRIVER, 'vendor');
 const OWNER = path.join(DRIVER, 'tests/live/proxy_override_owner.ahk');
 const AUTOHOTKEY = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';

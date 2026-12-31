@@ -13,7 +13,7 @@
 #                  host only lends it a keyboard and a screen; clients reach
 #                  it through WAYLAND_DISPLAY alone, without Xwayland). The
 #                  overview GNOME opens at login is closed first.
-# The maintainer decision of 2026-11-10 (docs/memory/maintainer-decisions.md)
+# The maintainer decision of 2026-11-10 ({docs.memory}/maintainer-decisions.md)
 # lets such a session close a Linux check that needs a desktop.
 # ERGOPTI_PROOF_HOST_DISPLAY names the Xvfb display, through which xdotool
 # types on the session's real keyboard (the nested compositor's too).

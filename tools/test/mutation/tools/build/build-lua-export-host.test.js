@@ -172,7 +172,10 @@ test('the build runs tar, the compiler, the host, its self-test and both uses in
 			],
 			['/out/lua_host_test', ['/repo/shared', '/out/scratch']],
 			['/out/lua_host', ['--identity']],
-			['/fake/node', ['/repo/tools/test/test-layout-editor-target-exports.cjs']],
+			[
+				'/fake/node',
+				[repoPaths.expand('/repo/{tools.test}/test-layout-editor-target-exports.cjs')]
+			],
 			['/fake/node', [WORDS_TEST, '--host', '/out/lua_host']]
 		]
 	);

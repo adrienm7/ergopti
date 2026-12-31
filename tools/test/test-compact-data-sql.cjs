@@ -3,19 +3,18 @@
 /** Run real SQLite and public CLI compaction regressions on the native Python. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
-const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
 // The 15 tests own 11 CLI calls (each bounded at 30 s), five standalone disk
 // schema constructions and one startup allowance. Budget the whole protocol;
 // Windows run 39168988892 took 175.412 s with every individual CLI below 30 s.
 const operationBudgetMs = 30000;
 const protocol = { cliCalls: 11, diskSchemas: 5, startup: 1 };
 const timeoutMs = operationBudgetMs * (protocol.cliCalls + protocol.diskSchemas + protocol.startup);
-const result = spawnSync(pythonExecutable(), ['tools/test/test_compact_data_sql.py'], {
+const result = spawnSync(pythonExecutable(), [repoPath('{tools.test}/test_compact_data_sql.py')], {
 	cwd: root,
 	env: {
 		...process.env,

@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert/strict');
 const fs = require('fs');
@@ -20,8 +21,8 @@ const { spawnSync } = require('child_process');
 const { createHash } = require('node:crypto');
 const { bashExecutable, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
-const root = path.resolve(__dirname, '../..');
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-login-startup-'));
 let stagingRoot;
 const posix = (value) =>
@@ -36,13 +37,10 @@ try {
 	fs.mkdirSync(installed, { recursive: true });
 	fs.mkdirSync(stubs);
 	const script = path.join(installed, 'start_at_login.sh');
-	fs.copyFileSync(path.join(root, 'apps/ergoptia/src/linux/install/start_at_login.sh'), script);
+	fs.copyFileSync(repoAbs('ergoptia.linux', 'install/start_at_login.sh'), script);
 	fs.mkdirSync(path.join(installed, 'startup'));
 	for (const helper of ['startup/desktop_entry.sh', 'startup/public_names.sh', 'config_home.sh']) {
-		fs.copyFileSync(
-			path.join(root, 'apps/ergoptia/src/linux/install', helper),
-			path.join(installed, helper)
-		);
+		fs.copyFileSync(repoAbs('ergoptia.linux', 'install', helper), path.join(installed, helper));
 	}
 	provideShellMessages(installed);
 	// Git Bash cannot reliably chmod NTFS directories; permission semantics are
@@ -76,7 +74,7 @@ try {
 		{ mode: 0o755 }
 	);
 	const fragment = path.join(sandbox, 'selected-unit.service');
-	const selectedLauncher = path.resolve(installed, '../../../../bin/ergopti-hotstrings');
+	const selectedLauncher = path.resolve(installed, `${up(4)}bin/ergopti-hotstrings`);
 	fs.writeFileSync(
 		fragment,
 		`[Service]\nExecStart=/bin/bash "${posix(selectedLauncher)}" --tray\n`
@@ -129,7 +127,7 @@ try {
 		);
 		assert.match(fs.readFileSync(unit, 'utf8'), /\/other\/installation/);
 		assert.match(fs.readFileSync(desktop, 'utf8'), /^Hidden=true$/m);
-		const ownLauncher = path.resolve(installed, '../../../../bin/ergopti-hotstrings');
+		const ownLauncher = path.resolve(installed, `${up(4)}bin/ergopti-hotstrings`);
 		const ownExec = spawnBashScript(
 			'source "$1"; ergopti_systemd_exec "$2"',
 			[posix(path.join(installed, 'startup/desktop_entry.sh')), posix(ownLauncher)],
@@ -149,7 +147,7 @@ try {
 			const otherHome = path.join(sandbox, 'different-account');
 			fs.mkdirSync(accountHome);
 			fs.mkdirSync(path.join(otherHome, '.local'), { recursive: true });
-			fs.symlinkSync(path.resolve(installed, '../../../..'), path.join(accountHome, '.local'));
+			fs.symlinkSync(path.resolve(installed, `${up(3)}..`), path.join(accountHome, '.local'));
 			fs.writeFileSync(path.join(stubs, 'id'), '#!/bin/bash\n[ "$1" = -u ] && echo 1001\n', {
 				mode: 0o755
 			});
@@ -475,7 +473,7 @@ try {
 			assert.equal(fs.readFileSync(former, 'utf8'), foreign, "a foreign entry stays the user's");
 			fs.rmSync(former);
 		}
-		const manifest = path.resolve(installed, '../../.ergopti-owned-files');
+		const manifest = path.resolve(installed, `${up(2)}.ergopti-owned-files`);
 		const manifestArgument = path.dirname(installed) + '/../.ergopti-owned-files';
 		const receiptTarget = path.join(sandbox, 'unrelated-receipt');
 		const receiptBytes = 'Unrelated receipt must remain unchanged.\n';
@@ -793,7 +791,7 @@ try {
 					'package.path="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;"..package.path; io.write(require("settings.engine.paths").config_home())'
 				],
 				{
-					cwd: path.join(root, 'apps/ergoptia/src/linux'),
+					cwd: repoAbs('ergoptia.linux'),
 					env: { ...process.env, ...variables },
 					encoding: 'utf8',
 					timeout: HANG_BOUND_MS
@@ -871,9 +869,9 @@ try {
 		const copied = spawnSync(
 			process.execPath,
 			[
-				path.join(root, 'tools/build/mounts/copy-tracked-tree.cjs'),
+				repoAbs('tools.build', 'mounts/copy-tracked-tree.cjs'),
 				root,
-				path.join(root, 'apps/ergoptia/src/linux/install'),
+				repoAbs('ergoptia.linux', 'install'),
 				staged
 			],
 			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
@@ -881,13 +879,10 @@ try {
 		assert.equal(copied.status, 0, copied.stderr || copied.error?.message);
 		assert.deepEqual(
 			fs.readFileSync(path.join(staged, 'config_home.sh')),
-			fs.readFileSync(path.join(root, 'apps/ergoptia/src/linux/install/config_home.sh')),
+			fs.readFileSync(repoAbs('ergoptia.linux', 'install/config_home.sh')),
 			'the canonical shell resolver reaches actual tracked staging unchanged'
 		);
-		const builder = fs.readFileSync(
-			path.join(root, 'tools/build/linux/build-linux-driver.sh'),
-			'utf8'
-		);
+		const builder = fs.readFileSync(repoAbs('tools.build', 'linux/build-linux-driver.sh'), 'utf8');
 		const requiredStart = builder.indexOf('REQUIRED_FILES=(');
 		const declarationEnd = builder.indexOf('\nMISSING=0', requiredStart);
 		const scanEnd = builder.indexOf('\n# The WebView asset set', declarationEnd);

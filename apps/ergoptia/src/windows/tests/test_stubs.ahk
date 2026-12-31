@@ -90,7 +90,7 @@ global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 ; Features directly.
 ;
 ; The fixture below mirrors the manifest defaults — extend it alongside
-; any new feature added to apps/ergoptia/src/common/settings/data/features/manifest.toml
+; any new feature added to {ergoptia.shared}/settings/data/features/manifest.toml
 ; so existing tests don't break when a new HotIf reads Features["…"].
 global Features := Map(
     "layout", Map(

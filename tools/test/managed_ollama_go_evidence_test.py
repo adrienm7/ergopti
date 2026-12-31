@@ -17,9 +17,14 @@ import unittest
 import unittest.mock
 from types import SimpleNamespace
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
+
 SPEC = importlib.util.spec_from_file_location(
-    "managed_go_producer", ROOT / "tools/build/macos/managed-ollama/build-macos-managed-ollama.py"
+    "managed_go_producer",
+    ROOT / rel("tools.build", "macos/managed-ollama/build-macos-managed-ollama.py"),
 )
 PRODUCER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PRODUCER)
@@ -114,7 +119,7 @@ ADDED_IDENTITIES = (
     + RANGE_ALIGNMENT_IDENTITIES
 )
 TOP_LEVEL_TEST = re.compile(r"^func (Test\w+)\(t \*testing\.T\)", re.MULTILINE)
-FROZEN = ROOT / "tools/test/fixtures/managed-ollama-go/linux-44.jsonl"
+FROZEN = ROOT / rel("tools.test", "fixtures/managed-ollama-go/linux-44.jsonl")
 PACKAGE = "ergopti/nativehttp"
 
 
@@ -220,7 +225,7 @@ class NativeGoEvidenceTests(unittest.TestCase):
         declared = []
         for relative in CONTRACT["source_fingerprint_paths"]:
             if relative.endswith("_test.go"):
-                source = (ROOT / relative).read_text(encoding="utf-8")
+                source = (ROOT / expand(relative)).read_text(encoding="utf-8")
                 declared.extend(name for name in TOP_LEVEL_TEST.findall(source))
         self.assertIn("TestAlignRangeKeepsTheBodyOfTheAskedRange", declared)
         top_level = [name for name in POLICY["required_passes"] if "/" not in name]
@@ -523,7 +528,8 @@ class NativeGoPublisherPolicyTests(unittest.TestCase):
     def setUpClass(cls):
         spec = importlib.util.spec_from_file_location(
             "managed_go_publisher",
-            ROOT / "tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py",
+            ROOT
+            / rel("tools.build", "macos/managed-ollama/stage-macos-managed-ollama-catalogue.py"),
         )
         cls.publisher = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.publisher)
@@ -639,7 +645,7 @@ def signal_control_caller(root, mode):
     """Keep a refused controlled child owned until the observer permits rescue."""
     from types import SimpleNamespace
 
-    owner = root / "tools/diagnostics/macos/processes/macos_owned_process.py"
+    owner = root / rel("tools", "diagnostics/macos/processes/macos_owned_process.py")
     options = SimpleNamespace(repository=root, output=root, go=sys.executable)
     contract = {
         "native_http_go_test_policy": {
@@ -662,9 +668,9 @@ def signal_control_caller(root, mode):
                 dict(os.environ),
                 contract,
                 {
-                    "tools/diagnostics/macos/processes/macos_owned_process.py": PRODUCER.sha256(
-                        owner
-                    )
+                    rel(
+                        "tools", "diagnostics/macos/processes/macos_owned_process.py"
+                    ): PRODUCER.sha256(owner)
                 },
                 "arm64",
             )
@@ -901,7 +907,7 @@ class NativeGoSignalOwnershipTests(unittest.TestCase):
     def run_control(self, signum, mode="normal", repeated=False):
         with tempfile.TemporaryDirectory(prefix="managed-go-signal-") as temporary:
             root = Path(temporary)
-            owner = root / "tools/diagnostics/macos/processes/macos_owned_process.py"
+            owner = root / rel("tools", "diagnostics/macos/processes/macos_owned_process.py")
             owner.parent.mkdir(parents=True)
             owner.write_text(SIGNAL_OWNER_PORT, encoding="utf-8")
             env = dict(

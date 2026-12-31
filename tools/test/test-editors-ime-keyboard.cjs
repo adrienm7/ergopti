@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { shared } = require('../lib/paths.cjs');
 function fixture(name) {
 	const posts = [];
 	const elements = new Map();
@@ -55,7 +56,7 @@ function fixture(name) {
 	context.window = context;
 	context.addEventListener = () => {};
 	context.getSelection = () => null;
-	const script = path.join(__dirname, `../../apps/ergoptia/src/common/ui/${name}/script.js`);
+	const script = shared('ui', name, 'script.js');
 	// The hotstring page loads the generated template registry and the engine and picker
 	// libraries, then its own parts, before its script; load the same files in the same order.
 	const page = fs.readFileSync(path.join(path.dirname(script), 'index.html'), 'utf8');

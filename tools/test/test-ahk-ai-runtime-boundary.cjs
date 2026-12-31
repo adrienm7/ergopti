@@ -32,11 +32,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 const GRAPH = path.join(WINDOWS, 'ai', 'graph.ahk');
 const PORT = path.join(WINDOWS, 'ai', 'graph_off.ahk');

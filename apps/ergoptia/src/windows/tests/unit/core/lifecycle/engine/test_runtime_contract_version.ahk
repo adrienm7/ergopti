@@ -29,7 +29,7 @@ _RCV_ContractRuntimeVersion() {
 
 ; Whether this run is a CI run: GitHub Actions sets GITHUB_ACTIONS=true in the
 ; environment of every step, and the workflow never overrides it
-; (tools/test/test-release-packaging-workflow.cjs).
+; ({tools.test}/test-release-packaging-workflow.cjs).
 _RCV_IsCi() {
 	return EnvGet("GITHUB_ACTIONS") = "true"
 }

@@ -130,6 +130,17 @@ class StepTests(unittest.TestCase):
             "steady": [{"id": q} for q in steady],
         }
 
+    def test_a_gesture_names_folders_by_id(self) -> None:
+        folder = MODULE.rel("tools.test")
+        self.assertEqual(
+            MODULE.spelled("Run {tools.test}/a and {tools.test}/b, {tools.test}."),
+            f"Run {folder}/a and {folder}/b, {{tools.test}}.",
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            MODULE.announce({"id": "i", "mode": "attest", "gesture": "{tools.test}/a"}, 5)
+        self.assertIn(f": {folder}/a\n", out.getvalue())
+
     def test_skip_reads_every_probe(self) -> None:
         for mode in ("observe", "attest"):
             (verdict, codes, steps), waits, _ = self.guided(

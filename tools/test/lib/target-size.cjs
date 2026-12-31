@@ -22,7 +22,7 @@
  * 3. User agent: a range or colour field the page leaves unstyled keeps the
  *    browser's size; it is still counted when the page sized it.
  * The « essential » exception needs a person's judgement and is left to the
- * manual audit (docs/audits/accessibility/aaa-criteria.md). Targets are
+ * manual audit ({docs.audits}/accessibility/aaa-criteria.md). Targets are
  * counted once per kind (tag, classes, role and type): a style rule to
  * fix, not a row of the page's data.
  * ==============================================================================

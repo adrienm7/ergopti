@@ -24,6 +24,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '#paths';
 import { parse as parseToml } from 'smol-toml';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, resolve, join, relative } from 'path';
@@ -32,9 +33,9 @@ import sharedPaths from '../lib/paths.cjs';
 
 const { shared } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(__dirname, '..', '..');
+const REPO_ROOT = repoPaths.REPO_ROOT;
 const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
-const AHK_ROOT = resolve(REPO_ROOT, 'apps/ergoptia/src/windows');
+const AHK_ROOT = repoPaths.abs('ergoptia.windows');
 
 // Directories whose .ahk files are NOT hand-written driver code reading the
 // live map: tests build their own fixtures, _generated is codegen output, and

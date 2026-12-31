@@ -8,7 +8,7 @@
  * no help line of its own, so every setting row (check, choice and toggle) of
  * menu.toml was reviewed: its label either says its effect, or it needs a
  * help text, and the reason says what that text must add. The review lives in
- * docs/audits/accessibility/tray-settings-help-review.json; this test requires exactly one
+ * {docs.audits}/accessibility/tray-settings-help-review.json; this test requires exactly one
  * entry per setting row, so a new row fails until it is reviewed and a removed
  * row cannot leave a stale entry behind.
  *
@@ -30,27 +30,9 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { parse } = require('smol-toml');
 
-const MENU_DATA = path.join(
-	__dirname,
-	'..',
-	'..',
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'data'
-);
-const REVIEW_PATH = path.join(
-	__dirname,
-	'..',
-	'..',
-	'docs',
-	'audits',
-	'accessibility',
-	'tray-settings-help-review.json'
-);
-const LOCALES_DIR = path.join(__dirname, '..', '..', repoPaths.rel('i18n'), 'data', 'locales');
+const MENU_DATA = repoPaths.abs('ergoptia.shared', 'menu/data');
+const REVIEW_PATH = repoPaths.abs('docs.audits', 'accessibility/tray-settings-help-review.json');
+const LOCALES_DIR = path.join(repoPaths.REPO_ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 const LOCALE_COUNT = 21;
 const SETTING_TYPES = new Set(['check', 'choice', 'toggle']);
 const VERDICTS = new Set(['self_explained', 'needs_help']);

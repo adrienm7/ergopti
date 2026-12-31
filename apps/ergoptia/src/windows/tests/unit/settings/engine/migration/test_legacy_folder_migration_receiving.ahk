@@ -4,7 +4,7 @@
 ; MODULE: Legacy Folder Migration Receiving Scenarios
 ; DESCRIPTION:
 ; The native receiving scenarios of the Windows migration recovery audit
-; (docs/audits/platform-parity/2026-11-04-recovery/windows-migration). Each case
+; ({docs.audits}/platform-parity/2026-11-04-recovery/windows-migration). Each case
 ; runs the boot chain itself (migration, transition recovery, ReadPathsToml,
 ; boot folder selection) over a real configuration tree in the isolated
 ; receiving profile, whose LOCALAPPDATA, APPDATA and USERPROFILE the runner

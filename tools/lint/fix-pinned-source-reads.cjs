@@ -26,7 +26,7 @@
  *    i18n key. "Needs a human" meant "needs a selector the fixer cannot
  *    generate", which is a gap in the generator, not a property of the test.
  * 4. It shares its notion of a pinned path with the ratchet
- *    (tools/lint/pinned-source-read.cjs). While each carried its own regex they
+ *    ({tools.lint}/pinned-source-read.cjs). While each carried its own regex they
  *    disagreed by a factor of five, so the fixer reported "0 convertible" against
  *    a population it could not see.
  * 5. Default scope is staged files, so the pre-commit hook can block a NEW pinned
@@ -35,10 +35,10 @@
  *    without a test, is never « no pinned read ».
  *
  * USAGE:
- *   node tools/lint/fix-pinned-source-reads.cjs            # staged files, report
- *   node tools/lint/fix-pinned-source-reads.cjs --fix      # staged files, rewrite
- *   node tools/lint/fix-pinned-source-reads.cjs --all      # whole test tree, report
- *   node tools/lint/fix-pinned-source-reads.cjs --all --fix
+ *   node <this file>            # staged files, report
+ *   node <this file> --fix      # staged files, rewrite
+ *   node <this file> --all      # whole test tree, report
+ *   node <this file> --all --fix
  * ==============================================================================
  */
 

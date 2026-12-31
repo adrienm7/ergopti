@@ -8,7 +8,7 @@
  * went: the wall clock of each lane, the slowest jobs with their queue time and
  * the slowest steps. It answers "what is on the critical path" without opening
  * hundreds of job pages, and it is the evidence the CI duration target in
- * docs/memory/workflow-and-verification.md is measured against.
+ * {docs.memory}/workflow-and-verification.md is measured against.
  *
  * ROOT CAUSE ENCODED:
  * A partial rerun lists the jobs it did not execute again as copies under the new
@@ -24,8 +24,8 @@
  * summary and raised as a warning annotation, and publication goes on.
  *
  * USAGE:
- *   node tools/ci/verdicts/run-timing.cjs <run-id> [--top N]
- *   node tools/ci/verdicts/run-timing.cjs --step-summary [--top N]   (in GitHub Actions)
+ *   node <this file> <run-id> [--top N]
+ *   node <this file> --step-summary [--top N]   (in GitHub Actions)
  * Needs an authenticated `gh`. The page size is the shared one
  * (github-api-page.cjs): the API answers 502 for larger pages.
  * ==============================================================================

@@ -109,12 +109,14 @@ helpers.describe("field run step declaration behaviour", function()
 		helpers.assert_eq(shipped().clone_folder, protocol().folder.clone)
 	end)
 
-	helpers.it("refuses a steps file outside the driver and an unreadable declaration file", function()
-		local prefix = require("core.lifecycle.engine.dev_source").DRIVER_SUBPATH:sub(2) .. "/"
-		for _, bad in ipairs({ "other/x.json", 5 }) do
-			local ok, err = pcall(FieldRun.steps_relative, bad)
-			helpers.assert_eq(ok, false)
-			helpers.assert_contains(err, "steps_file.linux is not inside " .. prefix)
+	helpers.it("refuses a protocol without a Linux steps file and an unreadable declaration file", function()
+		local read_declaration = FieldRun.read_declaration
+		for _, broken in ipairs({ {}, { steps_file = {} }, { steps_file = { linux = 5 } } }) do
+			FieldRun.read_declaration = function() return broken end
+			local loaded, refusal = pcall(FieldRun.load, "/shared", "/driver")
+			FieldRun.read_declaration = read_declaration
+			helpers.assert_eq(loaded, false)
+			helpers.assert_contains(refusal, "field run: steps_file.linux is missing")
 		end
 		local ok, err = pcall(FieldRun.read_declaration, "/nonexistent/x.json")
 		helpers.assert_eq(ok, false)

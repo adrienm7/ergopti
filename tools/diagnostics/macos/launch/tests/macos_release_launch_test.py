@@ -14,7 +14,7 @@ from unittest.mock import patch
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 spec = importlib.util.spec_from_file_location(
@@ -356,13 +356,13 @@ class PublishedArchiveTests(unittest.TestCase):
     @contextmanager
     def policy_fixture(self):
         """Give the actual Node owner an independent classified data fixture."""
-        original_root = Path(observer.__file__).resolve().parents[4]
+        original_root = repo_root()
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for relative in (
-                "tools/build/macos/release/macos-release-archives.cjs",
-                "tools/lib/host/owned-descriptor-read.cjs",
-                "tools/lib/paths.cjs",
+                rel("tools.build", "macos/release/macos-release-archives.cjs"),
+                rel("tools.lib", "host/owned-descriptor-read.cjs"),
+                rel("tools.lib", "paths.cjs"),
                 rel("updater", "data/defaults.json"),
                 *self.manifest_dependencies(original_root),
             ):
@@ -370,11 +370,7 @@ class PublishedArchiveTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(original_root / relative, target)
             config = root / rel("updater", "data/defaults.json")
-            with patch.object(
-                observer,
-                "__file__",
-                str(root / "tools/diagnostics/macos/launch/macos-release-launch.py"),
-            ):
+            with patch.object(observer, "repo_root", lambda: root):
                 yield config
 
     def test_real_node_policy_refusal_does_not_return_local_defaults(self):

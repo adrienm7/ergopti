@@ -1,5 +1,5 @@
 {
-	"_about": "Ledger of tools/test/test-driver-tree-parity.cjs (invariant I1): every depth-2 directory of the three drivers (tree:), of their tests/ trees (tests:) and every canonical feature (canonical:), with the drivers that hold it. Record convergence with --record-convergence; divergence is recorded by the structure phase 2 runner or by hand with its reason in the commit.",
+	"_about": "Ledger of {tools.test}/test-driver-tree-parity.cjs (invariant I1): every depth-2 directory of the three drivers (tree:), of their tests/ trees (tests:) and every canonical feature (canonical:), with the drivers that hold it. Record convergence with --record-convergence; divergence is recorded by the structure phase 2 runner or by hand with its reason in the commit.",
 	"canonical:infra/paths": "none",
 	"canonical:modules/apps": "none",
 	"canonical:modules/diagnostics": "none",

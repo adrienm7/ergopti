@@ -41,13 +41,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 const { hotkeysAsDeclared } = require('../lib/drivers/created-hotkeys.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WIN = repoAbs('ergoptia.windows');
 
 const errors = [];
 let checks = 0;
@@ -71,17 +71,7 @@ const ARROW_STEPS = new Map([
 // from the physical-key registry every driver shares.
 const REGISTRY = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'layouts',
-			'data',
-			'keycodes',
-			'physical_keys.json'
-		),
+		repoAbs('ergoptia.shared', 'layouts', 'data', 'keycodes', 'physical_keys.json'),
 		'utf8'
 	)
 );

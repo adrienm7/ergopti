@@ -47,7 +47,6 @@ const KeyNames = require('../lib/layouts/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const { expectedTapHold } = require('./lib/onboarding-tap-holds.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const SHARED = appPath('common');
 const source = fs.readFileSync(path.join(SHARED, 'ui/onboarding/script.js'), 'utf8');
 const catalogueScript = fs.readFileSync(
@@ -1145,7 +1144,7 @@ function assertSeparated(row, where) {
 	// + V » in every language); each modifier is now a key_name.* segment the
 	// page translates, so no literal segment of the catalogue names one.
 	const catalogue = fs.readFileSync(
-		path.join(ROOT, repoPaths.rel('lab.ui'), '_generated', 'onboarding_catalogue.json'),
+		repoPaths.abs('lab.ui', '_generated', 'onboarding_catalogue.json'),
 		'utf8'
 	);
 	const spelled = [...catalogue.matchAll(/"text":\s*"([^"]*)"/g)]
@@ -1591,7 +1590,7 @@ function assertSeparated(row, where) {
 })();
 
 (function triggerOptionProjectionRejectsInvalidDeclarations() {
-	const generatorPath = path.join(ROOT, 'tools/codegen/settings/codegen-onboarding-catalogue.cjs');
+	const generatorPath = repoPaths.abs('tools.codegen', 'settings/codegen-onboarding-catalogue.cjs');
 	const generatorSource = fs.readFileSync(generatorPath, 'utf8');
 	const originalRequire = require('node:module').createRequire(generatorPath);
 	const manifestPath = path.join(SHARED, 'settings/data/features/manifest.toml');

@@ -13,12 +13,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { findRuntime } = require('./run-linux-lua.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 const ABIS = ['luajit', 'lua5.4'];
 const PROBES = [
@@ -63,7 +63,7 @@ function run({
 		);
 		return 0;
 	}
-	const driver = path.join(root, 'apps/ergoptia/src/linux');
+	const driver = path.join(root, repoPath('{ergoptia.linux}'));
 	const hardware = path.join(driver, 'tests/hardware');
 	const env = { ...environment, LUA_PATH: LUA_PATH + (environment.LUA_PATH || '') };
 	const python = environment.PYTHON || 'python3';

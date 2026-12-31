@@ -15,11 +15,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createRequire } = require('node:module');
-const { rel } = require('../lib/repo-paths.cjs');
+const { rel, expand: repoPath } = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const WORKFLOWS = rel('github.workflows');
 // Only a require at the start of a line runs when the module loads: one inside a
@@ -27,8 +29,8 @@ const WORKFLOWS = rel('github.workflows');
 const LOADED = /^(?:const |let |var |\}|require\()?[^\t\n]*?\brequire\(\s*['"]([^'"]+)['"]\s*\)/gm;
 // Straight in a command, or as PowerShell and shell scripts name it from a folder they found.
 const STARTED = /\bnode['"]?\s[^|;&]*?([\w.\\/-]+\.cjs)\b/g;
-const ACTION = /^\s*(?:- )?uses:\s*['"]?\.\/(\.github\/actions\/[\w.-]+)\/?['"]?\s*$/;
-const SCRIPT = /\b(tools[\\/][\w.\\/-]+\.(?:ps1|sh))\b/g;
+const ACTION = matching`^\s*(?:- )?uses:\s*['"]?\./({github}/actions/[\w.-]+)/?['"]?\s*$`;
+const SCRIPT = matching.g`\b({tools}[\\/][\w.\\/-]+\.(?:ps1|sh))\b`;
 const NPM_SCRIPT =
 	/\bnpm['"]?\s+(?:@\()?['"]?run(?:['"]?,?\s+['"]?--?[\w-]+)*['"]?,?\s+['"]?([\w:.-]+)/g;
 
@@ -80,7 +82,7 @@ function packagesOf(file) {
 function commandsOf(text, within = []) {
 	const inside = (name, read) =>
 		within.includes(name) ? [] : commandsOf(read(), [...within, name]);
-	const fileText = (file) => () => fs.readFileSync(path.join(pipeline.ROOT, file), 'utf8');
+	const fileText = (file) => () => readSpelled(path.join(pipeline.ROOT, file));
 	return text.split('\n').flatMap((line) => {
 		if (line.trimStart().startsWith('#')) return [];
 		const action = ACTION.exec(line);
@@ -137,7 +139,7 @@ let scripts = 0;
 for (const name of fs.readdirSync(path.join(pipeline.ROOT, WORKFLOWS))) {
 	if (!name.endsWith('.yml')) continue;
 	const workflow = `${WORKFLOWS}/${name}`;
-	const source = fs.readFileSync(path.join(pipeline.ROOT, workflow), 'utf8');
+	const source = readSpelled(path.join(pipeline.ROOT, workflow));
 	for (const job of pipeline.jobsOfText(source, workflow)) {
 		const body = Array.isArray(job.body) ? job.body.join('\n') : String(job.body);
 		scripts += [...commandsOf(body).join('\n').matchAll(STARTED)].length;

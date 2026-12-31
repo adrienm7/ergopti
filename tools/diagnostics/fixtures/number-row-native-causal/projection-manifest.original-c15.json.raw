@@ -293,7 +293,7 @@
     {
       "git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift",
-      "sha256": "ae46fbb9671dca059109a57447ff603be7db7269e10b9d64f3d31c0f67ddd1d4"
+      "sha256": "b3f800374ce1921c83d13b25ff237d8ed14b956653f4528a62d76350b1abbf95"
     },
     {
       "git_blob": "be052cb57c6bd23c7f1be7a7716724ff48c7c938",
@@ -303,7 +303,7 @@
     {
       "git_blob": "af305b05eab172998ff247cb29a261b8549c72b6",
       "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift",
-      "sha256": "d9d1b5a5bac8dd6fdd14fd5b6ec39dac271e5e30bae48f85bf11de4aec6b6213"
+      "sha256": "7484960442427617f046c2313ef45c2ef169530b3a5d0cbca56871525c31e042"
     },
     {
       "git_blob": "a27f56938d4a9a9d035e74a87cdbcdef48551b36",

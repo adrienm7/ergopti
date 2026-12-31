@@ -8,7 +8,7 @@
  * by hand. A statement both Lua drivers run belongs in the named catalogue
  * (common/metrics/data/db/queries.sql) and is rendered by name, so one edit changes
  * both and the query-results corpus proves it. The census of
- * tools/audit/keystats-sql-census.cjs counts catalogue call sites by name and
+ * {tools}/audit/keystats-sql-census.cjs counts catalogue call sites by name and
  * every other statement by its normalized text.
  *
  * FEATURES & RATIONALE:
@@ -29,7 +29,7 @@ const path = require('node:path');
 const Census = require('../audit/keystats-sql-census.cjs');
 const Codegen = require('../codegen/metrics/codegen-keystats-queries.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 // Transaction control is the SQLite dialect itself, not a statement worth a catalogue name.
 const TRANSACTION_VERBS = new Set(['begin', 'begin immediate', 'commit', 'rollback']);
 

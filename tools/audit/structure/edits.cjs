@@ -23,7 +23,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { expand, findRepoRoot } = require('../../lib/repo-paths.cjs');
+const { expand, findRepoRoot, rel } = require('../../lib/repo-paths.cjs');
 const { navigationOwner, proxyRelay } = require('../../lib/source-identities.cjs');
 const { readTables } = require('./migration.cjs');
 
@@ -48,7 +48,7 @@ const SYNTHETIC_PATHS = located(Tables.syntheticPaths);
  * platform/ sub-folder; one with nothing to put there explains the mechanism
  * it uses instead). A step that moves `moves` into a platform domain writes
  * each listed marker of the drivers without that domain, from its authored
- * source under tools/audit/structure/markers/.
+ * source under {tools}/audit/structure/markers/.
  * @type {{moves: string, file: string}[]}
  */
 const PLATFORM_MARKERS = located(Tables.platformMarkers);
@@ -78,7 +78,7 @@ const sha256 = (content) => crypto.createHash('sha256').update(content).digest('
 
 /** The menu producer as its counterexamples pin it: with its former section row. */
 function menuProducerPin(raw, holder, lib) {
-	const source = lib('tools/lib/drivers/config-key-tokens.cjs').expandConfigKeys(raw);
+	const source = lib(expand('{tools.lib}/drivers/config-key-tokens.cjs')).expandConfigKeys(raw);
 	const row = holder.match(/const ORIGINAL_SECTION_ROW = `([^`]*)`;/)[1];
 	const start = source.indexOf('\n\t\t\t\tlocal ready = group_enabled');
 	const end = '\n\t\t\t\ttarget[#target + 1] = row';
@@ -115,10 +115,12 @@ function relaySourcesPin(_goMod, holder, _lib, goModPath) {
 /** The identity of the navigation owner's sources and recipe, as its builder computes it. */
 function navigationOwnerPin(builder, holder, _lib, builderPath) {
 	const root = findRepoRoot(path.dirname(builderPath));
-	const folder = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
+	const folder = builder.match(
+		/^\$sourceDir = Join-Path \$repoRoot \(Get-RepoRel -Id '([^']+)' -Child '([^']+)'\)$/m
+	);
 	if (!folder) return null;
 	const manifest = JSON.parse(holder);
-	const home = folder[1].replaceAll('\\', '/');
+	const home = rel(folder[1], folder[2]);
 	const besides = manifest.fingerprint_files?.filter((file) => !file.startsWith(`${home}/`));
 	const own = path.relative(root, builderPath).split(path.sep).join('/');
 	// The builder is the one source beside its folder; it rejects any other list.
@@ -138,8 +140,8 @@ function navigationOwnerPin(builder, holder, _lib, builderPath) {
 // `sourcePath` is the source's absolute path in that tree.
 const DERIVED_PINS = [
 	{
-		file: 'tools/test/fixtures/personal-section-owner-counterexamples.cjs',
-		source: 'apps/ergoptia/src/macos/ui/menu/menu_hotstrings_custom.lua',
+		file: expand('{tools.test}/fixtures/personal-section-owner-counterexamples.cjs'),
+		source: expand('{ergoptia.macos}/ui/menu/menu_hotstrings_custom.lua'),
 		// It pins the producer, read through the config-key source view, with its
 		// section row restored to ORIGINAL_SECTION_ROW.
 		derive: menuProducerPin
@@ -149,8 +151,8 @@ const DERIVED_PINS = [
 		// binary was built from. A step that rewrites only their comments, the
 		// module path kept (apply-step.cjs GO_MODULE_PATH), builds the same binary
 		// (checked with the pinned Go on S01), so the pin follows them.
-		file: 'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
-		source: 'apps/ergoptia/src/_shared/go/native_http/go.mod',
+		file: expand('{ergoptia.windows}/vendor/ergopti-proxy-relay.json'),
+		source: expand('{ergoptia}/src/_shared/go/native_http/go.mod'),
 		derive: relaySourcesPin
 	},
 	{
@@ -159,8 +161,8 @@ const DERIVED_PINS = [
 		// their comments and the builder's paths; no __FILE__ and no debug record
 		// reach the /Brepro DLL, and every Windows CI lane recompiles and tests the
 		// moved sources.
-		file: 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json',
-		source: 'tools/build/windows/build_windows_nav_owner.ps1',
+		file: expand('{ergoptia.windows}/vendor/ergopti_nav_owner.manifest.json'),
+		source: expand('{tools.build}/windows/build_windows_nav_owner.ps1'),
 		derive: navigationOwnerPin
 	}
 ];

@@ -48,7 +48,7 @@
  * spelt `save_failure` on one driver and `save_failed` on another is two
  * diagnoses of one event, and a log reader filtering for one never sees the
  * other. Prose and runtime-built values cannot be enum members; their count per
- * file is held to tools/lint/baselines/log-vocabulary-free-form-baseline.json, which may
+ * file is held to {tools.lint}/baselines/log-vocabulary-free-form-baseline.json, which may
  * only go down (`--shrink` writes a lower count back).
  *
  * NOTE — duplication is still duplication:
@@ -63,14 +63,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const toml = require('smol-toml');
 const LogVocabulary = require('../lib/drivers/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators/generators.cjs');
 const { appPath } = require('../lib/paths.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 const registry = toml.parse(
 	fs.readFileSync(appPath('common/core/timing/data/constants.toml'), 'utf8')
@@ -130,7 +128,7 @@ function check(file, name, pattern, expected, note) {
  * source. So the assertion is inverted instead of dropped, and it is the stronger
  * of the two: not "these numbers agree" but "there is only one number".
  *
- * @param {string} file Path relative to apps/ergoptia.
+ * @param {string} file Path relative to {ergoptia}.
  * @param {string} name The constant that must not reappear.
  * @param {RegExp} pattern Global regex matching its declaration.
  * @param {string} why What holds the value instead.
@@ -607,9 +605,9 @@ mustNotDeclare(
 
 // ── Closed log vocabulary: reasons, phases, tags, evidence fields ───────────
 
-const FREE_FORM_BASELINE = path.join(
-	ROOT,
-	'tools/lint/baselines/log-vocabulary-free-form-baseline.json'
+const FREE_FORM_BASELINE = repoAbs(
+	'tools.lint',
+	'baselines/log-vocabulary-free-form-baseline.json'
 );
 const FREE_FORM_KINDS = ['reason', 'phase'];
 
@@ -697,7 +695,9 @@ function vocabularyViolations(hits, enums, baseline) {
 
 {
 	const contracts = JSON.parse(read('common/core/ports/contracts.json'));
-	const vocabulary = JSON.parse(read('common/core/logger/data/vocabulary.json'));
+	const vocabulary = require('#paths').expandData(
+		JSON.parse(read('common/core/logger/data/vocabulary.json'))
+	);
 	const enums = contracts.enums || {};
 	for (const kind of LogVocabulary.KINDS) {
 		if (JSON.stringify(enums[kind]) !== JSON.stringify(vocabulary[kind]))
@@ -733,19 +733,19 @@ function vocabularyViolations(hits, enums, baseline) {
 		errors.push(
 			`the vocabulary scan found only ${hits.length} literal(s); the scanner stopped matching`
 		);
-	let baseline = JSON.parse(fs.readFileSync(FREE_FORM_BASELINE, 'utf8'));
+	let baseline = require('#paths').readData(FREE_FORM_BASELINE);
 	if (process.argv.includes('--shrink')) {
 		const { free } = vocabularyViolations(hits, enums, baseline);
 		for (const kind of FREE_FORM_KINDS) {
 			const lowered = {};
 			for (const file of Object.keys(baseline[kind] || {}).sort()) {
 				const n = Math.min(free[kind][file] || 0, baseline[kind][file]);
-				if (n > 0) lowered[file] = n;
+				if (n > 0) lowered[require('#paths').toTemplate(file)] = n;
 			}
 			baseline[kind] = lowered;
 		}
 		fs.writeFileSync(FREE_FORM_BASELINE, JSON.stringify(baseline, null, '\t') + '\n', 'utf8');
-		baseline = JSON.parse(fs.readFileSync(FREE_FORM_BASELINE, 'utf8'));
+		baseline = require('#paths').readData(FREE_FORM_BASELINE);
 	}
 	const { unknown, grown, stale } = vocabularyViolations(hits, enums, baseline);
 	for (const u of unknown)
@@ -756,7 +756,7 @@ function vocabularyViolations(hits, enums, baseline) {
 		errors.push(`${g} — use a closed-enum value and put the detail in the message`);
 	for (const st of stale)
 		errors.push(
-			`${st} — lower it with node tools/test/test-logger-scalars-single-source.cjs --shrink`
+			`${st} — lower it with node ${repoPath('{tools.test}')}/test-logger-scalars-single-source.cjs --shrink`
 		);
 	vocabularyCount = hits.length;
 }
@@ -764,7 +764,9 @@ function vocabularyViolations(hits, enums, baseline) {
 if (errors.length > 0) {
 	console.error('\x1b[31m[ERROR] logger scalars have drifted from the shared registry:\x1b[0m');
 	for (const e of errors) console.error('    - ' + e);
-	console.error('    Registry: apps/ergoptia/src/common/core/timing/data/constants.toml [logger]');
+	console.error(
+		repoPath('    Registry: {ergoptia.shared}/core/timing/data/constants.toml [logger]')
+	);
 	process.exit(1);
 }
 

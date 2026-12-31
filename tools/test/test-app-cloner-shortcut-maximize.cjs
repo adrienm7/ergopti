@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -24,13 +25,8 @@ const {
 	createNativeStatResources
 } = require('./lib/app-cloner-native-stat-port.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE_SCRIPT = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
+const SOURCE_SCRIPT = repoAbs(
+	'ergoptia.macos',
 	'apps',
 	'App Cloner.app',
 	'Contents',

@@ -83,12 +83,18 @@ const ids = Object.freeze(resolveIds(manifest));
  * The repository-relative POSIX path of a root or anchor, optionally extended.
  * @param {string} id Root or anchor id, e.g. "ergoptia.windows".
  * @param {...string} segments Path segments below it.
- * @returns {string} e.g. "apps/ergoptia/src/windows/tests".
+ * @returns {string} The folder of the id, then the parts below it.
  */
 function rel(id, ...segments) {
 	if (!Object.hasOwn(ids, id)) throw new Error(`${MANIFEST_REL}: unknown path id "${id}".`);
 	return [ids[id], ...segments].join('/');
 }
+
+/**
+ * What a Python program needs beside it to read its folders, relative to the
+ * root: a run that copies one into a private folder copies these too.
+ */
+const PYTHON_FILES = Object.freeze([MANIFEST_REL, rel('tools.lib', '_generated/repo_paths.py')]);
 
 /**
  * The absolute filesystem path of a root or anchor, optionally extended.
@@ -108,6 +114,43 @@ function abs(id, ...segments) {
 function expand(template) {
 	return template.replace(/\{([\w.]+)\}/g, (_, id) => rel(id));
 }
+
+/** An id a text starts with, or one that a folder follows further on. */
+const DATA_PATH = /^\{[a-z][\w.]*\}(?=\/|$)|\{[a-z][\w.]*\}(?=\/)/g;
+
+/**
+ * Expands the ids of a data document, in every text and every key: an unknown id is
+ * refused, and a pattern such as `a{2}` or a `{word}` alone in a sentence is no path.
+ * @param {*} value A parsed document.
+ * @returns {*} The same document with its paths.
+ */
+function expandData(value) {
+	if (typeof value === 'string') return value.replace(DATA_PATH, expand);
+	if (Array.isArray(value)) return value.map(expandData);
+	if (value === null || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, child]) => [expandData(key), expandData(child)])
+	);
+}
+
+/**
+ * Writes a path by the deepest id that holds it, the inverse of expand.
+ * @param {string} target Repository-relative POSIX path.
+ * @returns {string} e.g. "{ergoptia.windows}/tests"; the path itself when no id holds it.
+ */
+function toTemplate(target) {
+	const [id] = Object.keys(ids)
+		.filter((each) => target === ids[each] || target.startsWith(`${ids[each]}/`))
+		.sort((a, b) => ids[b].length - ids[a].length);
+	return id ? `{${id}}${target.slice(ids[id].length)}` : target;
+}
+
+/**
+ * Reads a JSON file whose paths are written by id.
+ * @param {string} file Absolute path.
+ * @returns {*} The document, with repository-relative paths.
+ */
+const readData = (file) => expandData(JSON.parse(fs.readFileSync(file, 'utf8')));
 
 /**
  * Every former path of a manifest with the current place of its id, longest first.
@@ -159,12 +202,16 @@ const APP_ID = Object.keys(manifest.anchors)
 module.exports = Object.freeze({
 	APP_ID,
 	MANIFEST_REL,
+	PYTHON_FILES,
 	REPO_ROOT,
 	manifest: Object.freeze(manifest),
 	ids,
 	rel,
 	abs,
 	expand,
+	expandData,
+	readData,
+	toTemplate,
 	currentPath,
 	formerPaths,
 	findRepoRoot,

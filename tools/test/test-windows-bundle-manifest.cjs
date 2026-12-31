@@ -5,7 +5,7 @@
  * MODULE: Windows Bundle Completeness Gate
  * DESCRIPTION:
  * The compiled Ergoptia.exe reads its data files from the zip that
- * tools/build/release/build_static_bundle.py assembles from windows_bundle_manifest.json,
+ * {tools.build}/release/build_static_bundle.py assembles from windows_bundle_manifest.json,
  * while a source run reads the checkout. A file the manifest leaves out therefore
  * breaks only the shipped exe, and no source-run test can see it. This gate asks
  * the builder for the exact selection CI embeds and fails when a path the Windows
@@ -48,10 +48,12 @@ const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILDER = path.join(ROOT, 'tools', 'build', 'release/build_static_bundle.py');
-const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows/windows_bundle_manifest.json');
-const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
+const ROOT = repoPaths.REPO_ROOT;
+const BUILDER = repoPaths.abs('tools.build', 'release/build_static_bundle.py');
+const MANIFEST_REL = repoPaths.rel('tools.build', 'windows/windows_bundle_manifest.json');
+const MANIFEST = path.join(ROOT, MANIFEST_REL);
+const FIXTURE_BUILDER = repoPaths.expand('{tools.build}/build_fixture.ps1');
+const REQUIRED_RUNTIME_ASSETS = repoPaths.readData(MANIFEST).required;
 const DRIVER_REL = repoPaths.rel('ergoptia.windows');
 // The app folder holds the driver folder; the gate names it through the driver's id.
 const APP_REL = path.posix.dirname(DRIVER_REL);
@@ -81,7 +83,6 @@ const PATH_TOKEN = new RegExp(
 
 // Licence notices ship even though they are Markdown.
 const LICENSE_NOTICES = new Set([`${SHARED_REL}/ui/vendor/LICENSES.md`]);
-
 const WORD_ENGINE_LUA = wordEngineLua(ROOT);
 
 // Categories no Windows code can need at run time, judged by what the file is,
@@ -254,7 +255,7 @@ function builderContract() {
 		])
 			write(rel, '{}');
 		const list = (manifest) => {
-			write('tools/build/windows/windows_bundle_manifest.json', JSON.stringify(manifest));
+			write(MANIFEST_REL, JSON.stringify(manifest));
 			return runBuilder(['--repo-root', fixture, '--list']);
 		};
 		const ok = list(manifestWith({}));
@@ -336,11 +337,11 @@ function builderContract() {
 		// A build output (the screen vision assembly) is listed with its builder
 		// while absent, since only a Windows job can build it, but a bundle
 		// written without it is refused.
-		write('tools/build/build_fixture.ps1', '# fixture builder');
+		write(FIXTURE_BUILDER, '# fixture builder');
 		const builtAsset = {
 			source: 'tree/built.dll',
 			dest: 'static/tree/built.dll',
-			built_by: 'tools/build/build_fixture.ps1'
+			built_by: FIXTURE_BUILDER
 		};
 		const unbuilt = list(manifestWith({ required: [builtAsset] }));
 		const unbuiltRow =
@@ -363,7 +364,7 @@ function builderContract() {
 		const looseAsset = {
 			source: 'loose/built.dll',
 			dest: 'static/loose/built.dll',
-			built_by: 'tools/build/build_fixture.ps1'
+			built_by: FIXTURE_BUILDER
 		};
 		const looseInclude = { source: looseAsset.source, dest: looseAsset.dest, why: 'fixture' };
 		const withLoose = manifestWith({});
@@ -383,7 +384,7 @@ function builderContract() {
 		for (const [label, asset, message] of [
 			[
 				'a built asset whose builder is missing',
-				{ ...builtAsset, built_by: 'tools/build/gone.ps1' },
+				{ ...builtAsset, built_by: repoPaths.expand('{tools.build}/gone.ps1') },
 				/missing builder/
 			],
 			[
@@ -408,9 +409,7 @@ function builderContract() {
 		}
 		const plainBuiltBy = list(
 			manifestWith({
-				include: [
-					{ source: 'tree', dest: 'static/tree', built_by: 'tools/build/build_fixture.ps1' }
-				]
+				include: [{ source: 'tree', dest: 'static/tree', built_by: FIXTURE_BUILDER }]
 			})
 		);
 		if (plainBuiltBy.status === 0 || !/unknown key/.test(plainBuiltBy.stderr || ''))
@@ -509,13 +508,13 @@ if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]
 // registry folder, _ImgDir (tray icons, flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field
 // run steps, field report coverage and generated files. Chains that reach anywhere else are reported
 // below instead of passing silently.
-const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
+const registryFolder = repoPaths.rel(JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder_id);
 // What the index says of a layout the app downloads is no read of the bundle.
 const isDownloadOnly = require('../lib/layouts/download-only-layouts.cjs').filesOf(registryFolder);
 NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
-	'apps/ergoptia/src/extensions',
+	repoPaths.expand('{ergoptia.extensions}'),
 	registryFolder,
 	IMG_REL,
 	VENDOR_REL,
@@ -676,7 +675,9 @@ function ahkReferences() {
 	}
 
 	// Runtime data a dynamic operand is known to hold.
-	const knownOperands = [[/LayoutRegistry_Settings\(\)\["folder"\]/, registryFolder]];
+	const knownOperands = [
+		[/RepoPaths\.Ids\[LayoutRegistry_Settings\(\)\["folder_id"\]\]/, registryFolder]
+	];
 
 	const literals = [];
 	const chains = [];
@@ -1102,7 +1103,7 @@ if (selection && refs) {
 		['drop', 'vendor/ergopti_user_hotstrings.ahk', 'the separately executed user callback worker'],
 		[
 			'drop',
-			'packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml',
+			repoPaths.expand('{layouts.registry}/ergopti/hotstrings/suffixes_a.toml'),
 			'the shipped French suffix pack'
 		],
 		['drop', `${SHARED_REL}/core/i18n/data/locales/fr.json`, 'a dynamic locale path'],
@@ -1117,7 +1118,7 @@ if (selection && refs) {
 		['drop', `${SHARED_REL}/ui/host_bridge.js`, 'a script a page loads'],
 		[
 			'drop',
-			'apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
+			repoPaths.expand('{ergoptia.extensions}/ergopti-demo/hotstrings/demo-phrases.toml'),
 			'a file of a directory the driver lists'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],
@@ -1174,7 +1175,7 @@ if (selection && refs) {
 
 	// An exclude group that removes nothing is stale unless it only guards
 	// against development leftovers.
-	const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
+	const manifest = repoPaths.readData(MANIFEST);
 	for (const group of manifest.exclude) {
 		if (!group.may_be_empty && !(selection.excluded[group.name] > 0))
 			errors.push(`exclude group "${group.name}" removes no file: delete it or fix its globs`);

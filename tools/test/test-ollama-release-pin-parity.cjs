@@ -26,6 +26,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -35,19 +36,22 @@ const zlib = require('node:zlib');
 const generators = require('../build/generators/generators.cjs');
 const PinTool = require('../build/macos/managed-ollama/pin-ollama-release.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
+const ROOT = repoPaths.REPO_ROOT;
+const SELF = repoPaths.expand('{tools.test}/test-ollama-release-pin-parity.cjs');
 const RELEASE = repoPaths.rel('ai', 'data/ollama_release.json');
 const RUNTIME = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
-const PRODUCER = 'tools/build/macos/managed-ollama/build-macos-managed-ollama.py';
-const BRIDGE = 'apps/ergoptia/src/common/core/network/native/go/native_http';
+const PRODUCER = repoPaths.expand(
+	'{tools.build}/macos/managed-ollama/build-macos-managed-ollama.py'
+);
+const BRIDGE = repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http');
 
 // Independent transcription of the official v0.40.6 release (its sha256sum.txt,
 // cross-checked by streaming each asset through SHA-256) and of its tag commit.
 // The third value of an asset is its unpacked size, measured on the real
-// archives by tools/build/macos/managed-ollama/pin-ollama-release.cjs --write (OLL-14) and checked
-// against them by .github/workflows/ollama-release-pin.yml.
+// archives by {tools.build}/macos/managed-ollama/pin-ollama-release.cjs --write (OLL-14) and checked
+// against them by {github.workflows}/ollama-release-pin.yml.
 const PINNED = {
 	version: '0.40.6',
 	source_commit: '2476d5ead197abe04629651028f83d48dc75d2b2',
@@ -114,7 +118,7 @@ const RETIRED_SEAMS = [
 	'http.DefaultClient.Do(req)'
 ];
 
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 const release = JSON.parse(read(RELEASE));
 const runtime = JSON.parse(read(RUNTIME));
 const producer = read(PRODUCER);
@@ -142,9 +146,9 @@ check('the macOS native source contract names the same release and tag commit', 
 });
 
 check('no unread projection of the catalogue is generated (oll-12)', () => {
-	const retired = 'apps/ergoptia/src/macos/ai/engine/ollama/ollama-release.sh';
+	const retired = repoPaths.expand('{ergoptia.macos}/ai/engine/ollama/ollama-release.sh');
 	assert.equal(fs.existsSync(path.join(ROOT, retired)), false, retired);
-	assert.equal(fs.existsSync(path.join(ROOT, 'tools/codegen/codegen-ollama-release.cjs')), false);
+	assert.equal(fs.existsSync(repoPaths.abs('tools.codegen', 'codegen-ollama-release.cjs')), false);
 	const outputs = generators.GENERATORS.flatMap((generator) => generator.outputs);
 	assert.ok(outputs.length > 10, 'the generator inventory must be read');
 	assert.equal(outputs.includes(retired), false, retired);
@@ -152,11 +156,11 @@ check('no unread projection of the catalogue is generated (oll-12)', () => {
 
 check('Windows and Linux read the catalogue at runtime instead of a copy', () => {
 	assert.match(
-		read('apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk'),
+		read(repoPaths.expand('{ergoptia.windows}/ai/engine/ollama/managed_bootstrap.ahk')),
 		/\\ai\\data\\ollama_release\.json"/
 	);
 	assert.match(
-		read('apps/ergoptia/src/linux/ai/engine/ollama/install_resolver.lua'),
+		read(repoPaths.expand('{ergoptia.linux}/ai/engine/ollama/install_resolver.lua')),
 		/shared\("ai\/data\/ollama_release\.json"\)/
 	);
 });
@@ -209,7 +213,7 @@ check('both checked transfer seams keep the address policy through WrapChecked',
 });
 
 check('every native Go source joins the producer inventory', () => {
-	const inventory = new Set(runtime.source_fingerprint_paths);
+	const inventory = new Set(repoPaths.expandData(runtime.source_fingerprint_paths));
 	const sources = fs
 		.readdirSync(path.join(ROOT, BRIDGE))
 		.filter((name) => name.endsWith('.go'))
@@ -220,7 +224,9 @@ check('every native Go source joins the producer inventory', () => {
 	const lane = JSON.parse(read(repoPaths.rel('tools', 'mutation/modules/go.mutation.json')));
 	const own = new Set(
 		lane.targets.some(({ mutate }) =>
-			mutate.includes('{ergoptia.shared}/core/network/native/go/**/*.go')
+			mutate
+				.map((glob) => repoPaths.expand(glob))
+				.includes(repoPaths.rel('ergoptia.shared', 'core/network/native/go/**/*.go'))
 		)
 			? sources.filter((source) => source.endsWith('_test.go'))
 			: []
@@ -243,14 +249,17 @@ check('every pinned asset names its unpacked size (oll-14)', () => {
 // run whenever the catalogue or the tool changes, fetch every pinned asset and
 // fail on any drift, with no step forgiven.
 check('a CI job checks the pins against the downloaded archives (oll-14)', () => {
-	const workflow = read('.github/workflows/ollama-release-pin.yml');
-	for (const watched of [RELEASE, 'tools/build/macos/managed-ollama/pin-ollama-release.cjs'])
+	const workflow = read(repoPaths.expand('{github.workflows}/ollama-release-pin.yml'));
+	for (const watched of [
+		RELEASE,
+		repoPaths.expand('{tools.build}/macos/managed-ollama/pin-ollama-release.cjs')
+	])
 		assert.equal(workflow.split(`- '${watched}'`).length - 1, 2, watched);
 	assert.match(workflow, /releases\/download\/v\$version\/\$filename/);
 	assert.match(workflow, /Object\.values\(require\('\.\/\$catalogue'\)\.assets\)/);
 	assert.match(
 		workflow,
-		/node tools\/build\/macos\/managed-ollama\/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n/
+		matching`node {tools.build}/macos/managed-ollama/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n`
 	);
 	assert.doesNotMatch(workflow, /continue-on-error|\|\| true|--write/);
 });

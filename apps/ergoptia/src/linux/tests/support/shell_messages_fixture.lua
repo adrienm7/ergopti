@@ -8,7 +8,7 @@
 --- that copies a script into a sandbox driver tree provides both through this
 --- helper, the way the real driver tree carries them, instead of the script
 --- special-casing their absence. The JavaScript gates use
---- tools/test/lib/shell-messages-fixture.cjs for the same purpose.
+--- {tools.test}/lib/shell-messages-fixture.cjs for the same purpose.
 --- ==============================================================================
 
 local M = {}

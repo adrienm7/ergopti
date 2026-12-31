@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Dev-Tool Path Guard
  * DESCRIPTION:
- * Regression guard for the private-AHK workflow tools under tools/dev/ (the
+ * Regression guard for the private-AHK workflow tools under {tools}/dev/ (the
  * sync/strip/watch scripts plus the pm2 install/uninstall-ahk-watcher.js pair). The
- * static/drivers -> apps/ergoptia and scripts -> tools/dev reorg left
+ * static/drivers -> {ergoptia} and scripts -> {tools}/dev reorg left
  * sync-private-ahk.js, watch-ahk.js and the watcher installers pointing at dead pre-reorg paths
  * (static/hotstrings/.local_ahk_path, static/drivers/autohotkey/Ergoptia.ahk,
  * scripts/*.js, the removed update-ahk-date.js, and the removed Python hotstrings
@@ -30,9 +30,10 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('os');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DEV = path.join(ROOT, 'tools', 'dev', 'ahk');
+const ROOT = repoPaths.REPO_ROOT;
+const DEV = repoPaths.abs('tools', 'dev', 'ahk');
 
 const SCRIPTS = [
 	'sync-private-ahk.js',
@@ -44,7 +45,7 @@ const SCRIPTS = [
 
 // Canonical post-reorg override location, expressed both as a slash path (for
 // .gitignore) and as a path.join segment sequence (for the JS sources).
-const OVERRIDE_SLASH = 'apps/ergoptia/src/windows/.local_ahk_path';
+const OVERRIDE_SLASH = repoPaths.expand('{ergoptia.windows}/.local_ahk_path');
 
 // Dead path signatures — matched in BOTH `path.join('a', 'b')` segment form and
 // 'a/b' slash-literal form so a regression in either style is caught.
@@ -61,26 +62,23 @@ const DEAD = [
 
 // path.join segment form of the canonical override: 'ergoptia', 'windows', '.local_ahk_path'.
 const APP_FOLDER = path.basename(repoPaths.rel(repoPaths.APP_ID));
+// The folders one by one, or the driver's folder as the paths manifest gives it.
+const DRIVER_FOLDERS = String.raw`(?:['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]|['"]${repoPaths.rel('ergoptia.windows')}['"])`;
 const OVERRIDE_JOIN_RE = new RegExp(
-	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*['"]\.local_ahk_path['"]`
+	String.raw`${DRIVER_FOLDERS}\s*,\s*['"]\.local_ahk_path['"]|['"]${OVERRIDE_SLASH.replaceAll('.', String.raw`\.`)}['"]`
 );
 // The entry file name comes from the shared identifiers (app.ahk), never typed again.
-const PUBLIC_JOIN_RE = new RegExp(
-	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)`
-);
+const PUBLIC_JOIN_RE = new RegExp(String.raw`${DRIVER_FOLDERS}\s*,\s*app\.ahk\s*\)`);
 const IDENTIFIERS_IMPORT_RE =
 	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/product\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 );
 
 const errors = [];
 
 function read(rel) {
-	return fs.readFileSync(path.join(DEV, rel), 'utf8');
+	return readSpelled(path.join(DEV, rel));
 }
 
 // 1. No dead path signature in any of the three tools.
@@ -96,7 +94,9 @@ for (const s of SCRIPTS) {
 // 2. The tools that read the override must agree on the canonical location.
 for (const s of ['sync-private-ahk.js', 'watch-ahk.js', 'install-ahk-watcher.js']) {
 	if (!OVERRIDE_JOIN_RE.test(read(s))) {
-		errors.push(`${s}: must read .local_ahk_path from apps/ergoptia/src/windows/.local_ahk_path.`);
+		errors.push(
+			`${s}: must read .local_ahk_path from ${repoPaths.expand('{ergoptia.windows}')}/.local_ahk_path.`
+		);
 	}
 }
 
@@ -104,16 +104,16 @@ for (const s of ['sync-private-ahk.js', 'watch-ahk.js', 'install-ahk-watcher.js'
 if (
 	!PUBLIC_JOIN_RE.test(read('sync-private-ahk.js')) ||
 	!IDENTIFIERS_IMPORT_RE.test(read('sync-private-ahk.js')) ||
-	!fs.existsSync(path.join(ROOT, 'apps/ergoptia/src/windows', identifiers.app.ahk))
+	!fs.existsSync(repoPaths.abs('ergoptia.windows', identifiers.app.ahk))
 ) {
 	errors.push(
-		`sync-private-ahk.js: public file must be apps/ergoptia/src/windows/${identifiers.app.ahk}, ` +
-			'named through app.ahk of tools/lib/product/identifiers.cjs.'
+		`sync-private-ahk.js: public file must be ${repoPaths.expand('{ergoptia.windows}')}/${identifiers.app.ahk}, ` +
+			repoPaths.expand('named through app.ahk of {tools.lib}/product/identifiers.cjs.')
 	);
 }
 
 // 4. .gitignore must actually protect that override location.
-const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
+const gitignore = readSpelled(path.join(ROOT, '.gitignore'));
 if (!gitignore.split(/\r?\n/).some((l) => l.trim() === OVERRIDE_SLASH)) {
 	errors.push(
 		`.gitignore: must ignore "${OVERRIDE_SLASH}" so the private override pointer is never tracked.`
@@ -122,7 +122,7 @@ if (!gitignore.split(/\r?\n/).some((l) => l.trim() === OVERRIDE_SLASH)) {
 
 // 5. NO tool anywhere under tools/ may hardcode one machine's checkout.
 //
-// This check used to be scoped to tools/dev/, and tools/build/ carried two:
+// This check used to be scoped to {tools}/dev/, and {tools.build}/ carried two:
 // gen-process-prediction-corpus.lua resolved both its module path and its output
 // path from "D:/Documents/GitHub/ergopti/…". The generator therefore could not
 // run on any other machine or in CI — it would fail to require the shared parser,
@@ -149,8 +149,8 @@ function toolFiles(dir, acc = []) {
 	return acc;
 }
 
-const SELF = path.join(ROOT, 'tools', 'test', 'test-dev-tool-paths.cjs');
-for (const abs of toolFiles(path.join(ROOT, 'tools'))) {
+const SELF = repoPaths.abs('tools.test', 'test-dev-tool-paths.cjs');
+for (const abs of toolFiles(repoPaths.abs('tools'))) {
 	if (abs === SELF) continue;
 	const text = fs.readFileSync(abs, 'utf8');
 	const rel = path.relative(ROOT, abs).replace(/\\/g, '/');
@@ -239,7 +239,7 @@ function testPrivateSyncEncoding() {
 	for (const test of cases) {
 		const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-private-sync-'));
 		try {
-			const directory = path.join(temporary, 'apps', 'ergoptia', 'src', 'windows');
+			const directory = path.join(temporary, repoPaths.expand('{ergoptia.windows}'));
 			fs.mkdirSync(directory, { recursive: true });
 			const privateFile = path.join(temporary, 'private-input.ahk');
 			const publicFile = path.join(directory, 'Ergoptia.ahk');

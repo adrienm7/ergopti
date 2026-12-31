@@ -3,6 +3,9 @@
 from pathlib import Path, PurePosixPath
 import hashlib, json, subprocess, sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel as repo_rel  # noqa: E402  (the generated projection)
+
 # This opt-in source composition is not an invocation/native acceptance path.
 # External approval/composition digests must come from independent receiving.
 if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-controls"):
@@ -24,22 +27,31 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
         approval_sha,
     ) = sys.argv[2:12]
     if (
-        receiver_path != "tools/diagnostics/macos/number-row/number_row_native_causal.py"
-        or receiver_sha != "8163e2f3794b502a84ab7745592c995efe5d8e7edc9cf38693c84f9b159f302e"
+        receiver_path
+        != repo_rel("tools", "diagnostics/macos/number-row/number_row_native_causal.py")
+        or receiver_sha != "62cf8a65a783ca15086237ba49b42ac2b8d2eb212e14966c68d7b95eb08ad08b"
     ):
         raise SystemExit("exact reviewed composition receiver required")
-    if (
-        recipe_path
-        != "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw"
+    if recipe_path != repo_rel(
+        "tools",
+        "diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw",
     ):
         raise SystemExit("original historical recipe path required")
     control_pins = {
         receiver_path: receiver_sha,
-        recipe_path: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
-        "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/macos/xctest/tis_evidence_transport.cjs": "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
-        "tools/diagnostics/macos/number-row/tests/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
-        "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
+        recipe_path: "b3f62a4dbf5bdcc216b3854a708bedeaf6b70c9733dd2df1ad30e29185a42a6d",
+        repo_rel(
+            "tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
+        ): "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
+        repo_rel(
+            "tools", "diagnostics/macos/xctest/tis_evidence_transport.cjs"
+        ): "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
+        repo_rel(
+            "tools", "diagnostics/macos/number-row/tests/test_number_row_native_causal.py"
+        ): "80cd001e787dd1f8d9a57155f3f3e4cf6f11578d8825439946d8e02ba046b780",
+        repo_rel(
+            "tools", "diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw"
+        ): "14b126a0b9fcf2386a24cc8163fd16d5efb4a2ca6c741c2893f1275a0f593206",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != head:
         raise SystemExit("actual source commit refused")
@@ -57,7 +69,9 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
         admitted_images[path] = data
     from types import ModuleType
 
-    positive_path = "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
+    positive_path = repo_rel(
+        "tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
+    )
     positive_name = "keyboard_geometry_xctest_receipt"
     missing = object()
     previous = sys.modules.get(positive_name, missing)
@@ -108,23 +122,25 @@ projection, evidence = Path(projection_path), Path(evidence_path)
 if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != head:
     raise SystemExit("actual CI source commit refused")
 for path, expected in [
-    (recipe_path, "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471"),
-    (receiver_path, "8163e2f3794b502a84ab7745592c995efe5d8e7edc9cf38693c84f9b159f302e"),
+    (recipe_path, "b3f62a4dbf5bdcc216b3854a708bedeaf6b70c9733dd2df1ad30e29185a42a6d"),
+    (receiver_path, "62cf8a65a783ca15086237ba49b42ac2b8d2eb212e14966c68d7b95eb08ad08b"),
     (
-        "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py",
+        repo_rel("tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"),
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     ),
     (
-        "tools/diagnostics/macos/xctest/tis_evidence_transport.cjs",
+        repo_rel("tools", "diagnostics/macos/xctest/tis_evidence_transport.cjs"),
         "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
     ),
     (
-        "tools/diagnostics/macos/number-row/tests/test_number_row_native_causal.py",
-        "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+        repo_rel("tools", "diagnostics/macos/number-row/tests/test_number_row_native_causal.py"),
+        "80cd001e787dd1f8d9a57155f3f3e4cf6f11578d8825439946d8e02ba046b780",
     ),
     (
-        "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw",
-        "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
+        repo_rel(
+            "tools", "diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw"
+        ),
+        "14b126a0b9fcf2386a24cc8163fd16d5efb4a2ca6c741c2893f1275a0f593206",
     ),
 ]:
     data = Path(path).read_bytes()
@@ -136,7 +152,7 @@ for path, expected in [
 recipe_bytes = Path(recipe_path).read_bytes()
 if (
     hashlib.sha256(recipe_bytes).hexdigest()
-    != "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471"
+    != "b3f62a4dbf5bdcc216b3854a708bedeaf6b70c9733dd2df1ad30e29185a42a6d"
 ):
     raise SystemExit("reviewed source-image recipe refused")
 recipe = json.loads(recipe_bytes)

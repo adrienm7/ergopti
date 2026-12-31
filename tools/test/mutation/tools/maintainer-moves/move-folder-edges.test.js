@@ -63,7 +63,7 @@ test('the manifest keeps one field a line after a move', (t) => {
 });
 
 test('a moved file keeps its own count over a stale one at its new place', (t) => {
-	const baseline = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
+	const baseline = repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json');
 	const counts = json({
 		files: { 'pkg/app/main.js': { slash: 9 }, 'old/app/main.js': { slash: 1 } }
 	});

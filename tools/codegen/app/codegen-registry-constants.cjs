@@ -27,7 +27,7 @@
  * run without the shared tree, so its durations are generated the same way as
  * Identifiers.generated.swift.
  *
- * USAGE:  node tools/codegen/app/codegen-registry-constants.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -38,7 +38,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE_REL = 'common/core/timing/data/constants.toml';
 const OUTPUT_LUA = appPath('macos/_generated/registry_limits.lua');
 const OUTPUT_AHK = appPath('windows/_generated/registry_limits.ahk');

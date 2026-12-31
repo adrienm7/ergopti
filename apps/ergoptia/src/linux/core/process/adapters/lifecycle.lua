@@ -4,7 +4,7 @@
 --- MODULE: ProcessLifecycle Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the ProcessLifecycle port contract defined in
---- apps/ergoptia/src/common/core/ports/ProcessLifecycle.spec.js. Wraps a polling
+--- {ergoptia.shared}/core/ports/ProcessLifecycle.spec.js. Wraps a polling
 --- loop backed by xdotool to detect focused-window changes, and a background
 --- shell process monitoring loop for app launch/quit events.
 ---

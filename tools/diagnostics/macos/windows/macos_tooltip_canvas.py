@@ -53,22 +53,22 @@ def identities(repo):
     """Fence every copied Mac/shared source and the actual ownership helper."""
     paths = []
     for name in ("macos", "common"):
-        directory = repo / "apps/ergoptia/src" / name
+        directory = repo / rel("ergoptia", "src") / name
         require(directory.is_dir() and not directory.is_symlink(), "Source root unavailable")
         for path in directory.rglob("*"):
             require(not path.is_symlink(), "Redirected production snapshot input: " + str(path))
             if path.is_file():
                 paths.append(path)
     paths += [
-        repo / "tools/diagnostics/macos/processes/macos_owned_process.py",
-        repo / "tools/build/macos/build_macos_app.sh",
+        repo / rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+        repo / rel("tools.build", "macos/build_macos_app.sh"),
     ]
     return {str(path.relative_to(repo)): digest(path) for path in sorted(paths)}
 
 
 def selected_version(repo):
     """Read the unchanged repository-selected runtime rather than inventing a fallback."""
-    source = (repo / "tools/build/macos/build_macos_app.sh").read_text(encoding="utf-8")
+    source = (repo / rel("tools.build", "macos/build_macos_app.sh")).read_text(encoding="utf-8")
     versions = re.findall(
         r'^HAMMERSPOON_VERSION="\$\{HAMMERSPOON_VERSION:-([^}]+)\}"$', source, re.MULTILINE
     )
@@ -264,12 +264,12 @@ def qualify_script_scope(copied_app, source_root, scratch, output, version, canv
         type(domain) is str and domain != "",
         "Native Script runtime has no actual preference domain",
     )
-    destination = overlay / "Contents/Resources/apps/ergoptia/src"
+    destination = overlay / f"Contents/Resources/{rel('ergoptia')}/src"
     destination.parent.mkdir(parents=True)
-    shutil.copytree(source_root / "apps/ergoptia/src", destination)
+    shutil.copytree(source_root / rel("ergoptia", "src"), destination)
     copied = {
-        str(path.relative_to(source_root / "apps/ergoptia/src")): digest(path)
-        for path in (source_root / "apps/ergoptia/src").rglob("*")
+        str(path.relative_to(source_root / rel("ergoptia", "src"))): digest(path)
+        for path in (source_root / rel("ergoptia", "src")).rglob("*")
         if path.is_file()
     }
     for relative, expected in copied.items():
@@ -336,7 +336,9 @@ def run(repo, app, output):
         before = identities(repo)
         require(
             Path(owner.__file__).resolve()
-            == (repo / "tools/diagnostics/macos/processes/macos_owned_process.py").resolve(),
+            == (
+                repo / rel("tools", "diagnostics/macos/processes/macos_owned_process.py")
+            ).resolve(),
             "Native ownership helper loaded from another source",
         )
         names = (
@@ -373,7 +375,7 @@ def run(repo, app, output):
         source_root = scratch / "source"
         for name in ("macos", "common"):
             shutil.copytree(
-                repo / "apps/ergoptia/src" / name, source_root / "apps/ergoptia/src" / name
+                repo / rel("ergoptia", "src") / name, source_root / rel("ergoptia", "src") / name
             )
         for relative, expected in before.items():
             if relative.startswith(SOURCE_PREFIX):

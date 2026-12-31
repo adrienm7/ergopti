@@ -31,6 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
@@ -40,7 +41,9 @@ const FRONT_DIR = repoPaths.rel('lab.ui', 'hotstrings_config_window');
 const SCRIPT = `${FRONT_DIR}/script.js`;
 const INDEX = `${FRONT_DIR}/index.html`;
 const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
-const WIN_HOST = 'apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/webview.ahk';
+const WIN_HOST = repoPaths.expand(
+	'{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk'
+);
 
 let total_pass = 0;
 let total_fail = 0;
@@ -122,7 +125,7 @@ check(
 check(
 	'index.html loads ../i18n.js (shared loader, correct depth)',
 	/src=["']\.\.\/i18n\.js["']/.test(index) && !/\.\.\/\.\.\/i18n\.js/.test(index),
-	'After the move to common/ui/<name>/, i18n.js sits at ../i18n.js, not ../../.'
+	`After the move to common/ui/<name>/, i18n.js sits at ../i18n.js, not ${up(2)}.`
 );
 
 // 3. Action parity — every action the page posts is handled by the Windows host.

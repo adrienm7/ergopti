@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -13,7 +14,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { spawnBashScript } = require('../lib/host/git-bash.cjs');
 
-const VENDOR = path.join(__dirname, '../../apps/ergoptia/src/windows/vendor');
+const VENDOR = repoAbs('ergoptia.windows', 'vendor');
 const SCRIPT = path.join(__dirname, 'test_crash_worker_partial_write.ps1');
 const RUNTIME =
 	process.platform === 'win32'

@@ -26,7 +26,7 @@ end
 function M.coerce(value)
 	local number = tonumber(value)
 	-- The range is the shared value schema declaration (1 to 60 mm); the
-	-- menu choices above stay inside it (tools/test/test-value-schema.cjs).
+	-- menu choices above stay inside it ({tools.test}/test-value-schema.cjs).
 	local checked = ValueCheck.check_value(ValueCheck.declaration(ValueCheck.KEY.GESTURES_SENSITIVITIES_ANY), number)
 	if not checked.ok then return nil end
 	return number

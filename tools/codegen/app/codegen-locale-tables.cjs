@@ -26,7 +26,7 @@
  * each target rather than forcing one representation on all three. The Windows
  * tag is derived from the code and therefore carries no data of its own.
  *
- * USAGE:  node tools/codegen/app/codegen-locale-tables.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -37,7 +37,7 @@ const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 const { quoteAhk, quoteLua } = require('../../lib/text/text-escape.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SHARED = appPath('common');
 
 const order = JSON.parse(

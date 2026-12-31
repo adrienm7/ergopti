@@ -17,10 +17,11 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { askedWindows } from './lib/asked-windows.js';
 import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
+import { matching } from '../../../../lib/path_pattern.cjs';
 
 const SCRIPT = 'move-folder.cjs';
 const UP = '..';
-const BASELINE = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
+const BASELINE = repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json');
 const DOCS = repoPaths.rel('docs');
 const GUIDE = `${DOCS}/guide.md`;
 const GEN = repoPaths.rel('tools.build', 'generators/gen-all.cjs');
@@ -95,7 +96,7 @@ test('a dry run prints the plan and writes nothing', (t) => {
 	assert.deepEqual(repo.snapshot(), before);
 	assert.deepEqual(repo.status(), []);
 	const bare = repo.run(SCRIPT, [...MOVE, '--no-gen']);
-	assert.match(bare.stdout, /^Then: node tools\/test\/test-repo-path-literals\.cjs$/m);
+	assert.match(bare.stdout, matching.m`^Then: node {tools.test}/test-repo-path-literals\.cjs$`);
 });
 
 test('a long list of rewritten files is cut after forty', (t) => {

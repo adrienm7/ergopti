@@ -10,6 +10,9 @@ import sys
 
 import keyboard_geometry_xctest_receipt as positive
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 CLASS = "NumberRowSourceProbeTests"
 TARGET = "testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject"
 # Independently enrolled identities, not generated from the changed producer.
@@ -29,7 +32,7 @@ METHODS = (
 )
 PRODUCER_SHA = "6b09c1ba4203f7b20bdabeac2800c2547898a75b9fdd6135dfa5bb18b680cd02"
 TEST_SHA = "f0016539c49886ee5630754936a2df28c227bd5ed72aaef359c0b576900a2d9e"
-MANIFEST_SHA = "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471"
+MANIFEST_SHA = "b3f62a4dbf5bdcc216b3854a708bedeaf6b70c9733dd2df1ad30e29185a42a6d"
 NEEDLE = b"Data(bytes: currentBytes, count: CFDataGetLength(currentData)) == originalBytes"
 POSITIVE_SHA = "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094"
 TRANSPORT_SHA = "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8"
@@ -269,9 +272,7 @@ def evaluate(test_source, log, swift_exit, capture_exit, tis, tis_exit):
 
 # This is build provenance. Approval digests must be received independently;
 # computing an expected digest from unreviewed current bytes grants no authority.
-AUXILIARY_PATH = (
-    "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
-)
+AUXILIARY_PATH = rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift")
 
 
 def _closed_json(path, expected):
@@ -300,8 +301,8 @@ def _closed_json(path, expected):
 COMPOSABLE_AUXILIARY_PATHS = frozenset(
     (
         AUXILIARY_PATH,
-        "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
-        "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+        rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift"),
+        rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift"),
     )
 )
 

@@ -6,15 +6,17 @@ require('../lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 /** Constructed native receipts and isolated real Git/CLI controls; no Darwin credit. */
 const assert = require('node:assert/strict');
+const { plantPaths } = require('../lib/planted-paths.cjs');
 const fs = require('node:fs');
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const reader = require('../../diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs');
-const ROOT = path.resolve(__dirname, '../../..');
-const NUMERIC_SOURCE =
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift';
+const NUMERIC_SOURCE = repoPath(
+	'{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift'
+);
 const expected = [
 	'testUnrepresentableEnvelopeNumbersRefuseWithoutCrashingOrConfiguring',
 	'testUnrepresentableConfigureNumbersCannotCreateAConfiguredDirectory',
@@ -80,7 +82,7 @@ module.exports = function run({
 
 	assert.ok(
 		LOGGER_NUMERIC_COMMAND.startsWith(
-			'          bash tools/diagnostics/macos/xctest/run_logger_numeric_native.sh '
+			repoPath('          bash {tools}/diagnostics/macos/xctest/run_logger_numeric_native.sh ')
 		)
 	);
 	assert.notEqual(admitNativeSdkSelector(workflow), null);
@@ -154,12 +156,14 @@ module.exports = function run({
 	const inputs = [
 		...new Set([
 			...reader.INPUTS,
-			'tools/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs',
+			repoPath('{tools}/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs'),
 			...[
 				'ReleaseArchiveStagingTests',
 				'SparkleArchiveUpdateAcceptanceTests',
 				'HomebrewArchiveAcceptanceTests'
-			].map((name) => `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
+			].map(
+				(name) => `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${name}.swift`
+			)
 		])
 	];
 	let sourceControls = 0;
@@ -169,9 +173,9 @@ module.exports = function run({
 			fs.mkdirSync(path.dirname(dest), { recursive: true });
 			fs.copyFileSync(path.join(ROOT, file), dest);
 		}
+		plantPaths(fixture);
 		git(['init', '--quiet']);
-		// The top-level folders of the copied inputs, wherever the manifest puts them.
-		git(['add', '--', ...new Set(inputs.map((file) => file.split('/')[0]))]);
+		git(['add', '--all']);
 		git([
 			'-c',
 			'user.name=Numeric logger control',
@@ -189,7 +193,7 @@ module.exports = function run({
 		fs.writeFileSync(transcript, valid);
 		const script = path.join(
 			fixture,
-			'tools/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs'
+			repoPath('{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs')
 		);
 		let serial = 0;
 		const fresh = (name) => path.join(evidence, `${name}-${++serial}.json`);
@@ -248,7 +252,7 @@ module.exports = function run({
 		fs.writeFileSync(transcript, valid);
 		const extra = path.join(
 			fixture,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/Untracked.swift'
+			repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/Untracked.swift')
 		);
 		fs.writeFileSync(extra, '// compiler input\n');
 		assert.notEqual(begin(fresh('extra')).status, 0);
@@ -314,7 +318,7 @@ exit "\${NUMERIC_FIXTURE_CAPTURE_STATUS:-0}"
 			const result = spawnSync(
 				bashExecutable(),
 				[
-					'tools/diagnostics/macos/xctest/run_logger_numeric_native.sh',
+					repoPath('{tools}/diagnostics/macos/xctest/run_logger_numeric_native.sh'),
 					candidate,
 					'12345',
 					'1',
@@ -345,7 +349,7 @@ exit "\${NUMERIC_FIXTURE_CAPTURE_STATUS:-0}"
 		assert.deepEqual(JSON.parse(fs.readFileSync(healthy.argsFile)), [
 			'test',
 			'--package-path',
-			'apps/ergoptia/src/macos/launcher',
+			repoPath('{ergoptia.macos}/launcher'),
 			'--scratch-path',
 			healthy.out + '/swift',
 			'--filter',

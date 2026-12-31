@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Accessibility Ratchet Contract
  * DESCRIPTION:
- * The browser scan (tools/test/browser/site-accessibility.playwright.cjs) runs
+ * The browser scan ({tools.test}/browser/site-accessibility.playwright.cjs) runs
  * in CI on the built site; this check runs everywhere, without a browser, and
  * proves the parts a passing scan cannot: the ratchet refuses a new or higher
  * count, the committed baseline is well formed, every real page of the site
@@ -204,9 +204,9 @@ function checkStatementTarget() {
 	}
 }
 
-/** Every page of apps/site/src/web/routes is audited, except the former addresses that redirect. */
+/** Every page of {site.routes} is audited, except the former addresses that redirect. */
 function checkRouteCoverage() {
-	const routesRoot = path.join(ROOT, 'apps/site/src/web/routes');
+	const routesRoot = repoPaths.abs('site.routes');
 	const pages = [];
 	const walk = (directory) => {
 		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -344,7 +344,7 @@ function checkPreferences() {
 	assert.equal(loaded.attributes.has('data-a11y-colors'), false, 'Unknown colour value ignored');
 	assert.equal(loaded.attributes.has('data-a11y-align'), false, 'Unknown alignment ignored');
 	for (const font of ['atkinson-hyperlegible', 'opendyslexic']) {
-		const folder = path.join(ROOT, repoPaths.rel('lab.ui'), 'fonts', font);
+		const folder = repoPaths.abs('lab.ui', 'fonts', font);
 		assert.ok(fs.existsSync(path.join(folder, 'OFL.txt')), font + ' ships its licence');
 		const css = fs.readFileSync(path.join(folder, 'font.css'), 'utf8');
 		for (const [, file] of css.matchAll(/url\('([^']+)'\)/g))

@@ -27,6 +27,7 @@ const TOOLS = [
 	STRUCTURE,
 	rel('tools.lib', 'paths.cjs'),
 	rel('tools.lib', 'repo-paths.cjs'),
+	rel('tools.lib', 'path_pattern.cjs'),
 	rel('tools.lib', 'source-identities.cjs'),
 	rel('tools.lib', 'drivers', 'script-source.cjs'),
 	rel('tools.lib', 'text', 'text-escape.cjs'),

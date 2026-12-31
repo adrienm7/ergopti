@@ -25,7 +25,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rel, abs, REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const TOOL = abs('tools.build', 'macos/compile-macos-applescripts.py');
 const APPS = rel('ergoptia.macos', 'apps');
@@ -48,7 +50,7 @@ const sources = tracked.filter(
 assert.ok(sources.length > 0, 'no droplet source is left to check');
 for (const file of sources)
 	assert.doesNotMatch(
-		fs.readFileSync(path.join(REPO_ROOT, file), 'utf8').replace(/^\s*--.*$/gm, ''),
+		readSpelled(path.join(REPO_ROOT, file)).replace(/^\s*--.*$/gm, ''),
 		/-pass pass:/,
 		`${file} passes a password as a process argument`
 	);
@@ -69,14 +71,14 @@ for (const [folder, ignored] of [
 }
 
 // 2. The build compiles, then verifies, the staged scripts before it signs the bundle.
-const build = fs.readFileSync(abs('tools.build', 'macos/build_macos_app.sh'), 'utf8');
+const build = readSpelled(abs('tools.build', 'macos/build_macos_app.sh'));
 const assemble = build.slice(
 	build.indexOf('assemble_app() {'),
 	build.indexOf('\n}\n', build.indexOf('assemble_app() {'))
 );
 const staged = assemble.indexOf('macos-bundle-payload.cjs" stage');
 const compiled = assemble.search(
-	/for action in compile verify; do\n\t\tpython3 "\$REPO_ROOT\/tools\/build\/macos\/compile-macos-applescripts\.py" "\$action" "\$app_root\/macos" \\\n\t\t\t\|\| fail /
+	matching`for action in compile verify; do\n\t\tpython3 "\$REPO_ROOT/{tools.build}/macos/compile-macos-applescripts\.py" "\$action" "\$app_root/macos" \\\n\t\t\t\|\| fail `
 );
 assert.ok(
 	staged > 0 && compiled > staged,
@@ -88,7 +90,7 @@ assert.ok(
 	'the scripts are compiled before the bundle is sealed'
 );
 assert.match(
-	fs.readFileSync(abs('tools', 'dev/run-app/run-macos-dev-app.sh'), 'utf8'),
+	readSpelled(abs('tools', 'dev/run-app/run-macos-dev-app.sh')),
 	/compile-macos-applescripts\.py" compile "\$DRIVER_ROOT\//,
 	'the developer app runs the droplets of the clone, which need compiling there'
 );

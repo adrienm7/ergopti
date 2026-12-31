@@ -2,6 +2,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -9,6 +10,7 @@ const YAML = require('yaml');
 const roles = require('../ci/verdicts/macos-stage-roles.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 let controls = 0;
 function check(name, body) {
 	body();
@@ -18,9 +20,7 @@ function check(name, body) {
 const { admitted, complete, context, host, needsOf } = require('./fixtures/macos-stage-chain.cjs');
 const completed = complete();
 check('exact six visible jobs with only their declared predecessor edges', () => {
-	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	const jobs = [
 		'test-hs',
 		'integration-hs',
@@ -221,9 +221,7 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		() => roles.aggregate({ 'e2e-hs': { result: 'success' } }, ['e2e']),
 		/Closed stage/
 	);
-	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	assert.equal(
 		workflow.jobs['e2e-hs'].if,
 		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
@@ -304,9 +302,7 @@ function checkManagedNativeSplit(workflow) {
 		assert.match(step.with.name, /env\.MACOS_STAGE_SCENARIO/, step.name + ' names its scenario');
 }
 check('the Intel managed native role splits XCTest from runtime without dropping a step', () => {
-	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	checkManagedNativeSplit(workflow);
 	const sdk = 'Qualify actual SDK accepted-owner and deadline XCTest controls';
 	const model = 'Receive actual native model create, pull, inference and retirement';
@@ -1182,7 +1178,7 @@ function assertLiteralIntegration(source) {
 		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
 		env: { LUA: 'lua5.4' },
 		run:
-			'node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
+			`node "$GITHUB_WORKSPACE/${repoPaths.rel('tools.test')}/report.cjs" --name macos-lua --json "\${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=` +
 			cell.scenario
 	});
 	exact('Resolve exact E2E stage roles', {
@@ -1215,10 +1211,7 @@ function assertLiteralIntegration(source) {
 	return job;
 }
 
-const literalUnitSource = fs.readFileSync(
-	path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-	'utf8'
-);
+const literalUnitSource = readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml'));
 check('actual Unit source is the group matrix and retains its exact custody', () => {
 	assertLiteralUnit(literalUnitSource);
 });
@@ -1809,7 +1802,7 @@ function checkLaunchLotLoop(workflow) {
 	// The reset runs after every scenario, outside the scenario's own failure.
 	assert.match(
 		body,
-		/scenario_status=\$\?[\s\S]*python3 tools\/diagnostics\/macos\/launch\/macos_launch_reset\.py restore "\$RUNNER_TEMP\/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"/
+		matching`scenario_status=\$\?[\s\S]*python3 {tools}/diagnostics/macos/launch/macos_launch_reset\.py restore "\$RUNNER_TEMP/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"`
 	);
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
@@ -1894,9 +1887,7 @@ check(
 		checkLaunchCells();
 		// A single Apple silicon lot would leave macOS 15 without a launch.
 		assert.throws(() => roles.appleLaunches(['upgraded']), /macOS 15 and a macOS 26 lot/);
-		const workflow = YAML.parse(
-			fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
-		);
+		const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 		checkLaunchLotLoop(workflow);
 		const loopName = 'Install, launch and judge every scenario of the lot';
 		for (const [label, mutate] of [
@@ -1948,9 +1939,7 @@ check('macOS cells name their version from one host table and refuse another', (
 		}
 	}
 	const build = roles.plan('build', context)[0];
-	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	const packaging = workflow.jobs['package-macos'];
 	assert.equal(packaging['runs-on'], build.runner);
 	assert.equal(build.runner, 'macos-26-intel');
@@ -1966,10 +1955,7 @@ check('macOS cells name their version from one host table and refuse another', (
 		),
 		'the repeated Swift run names its macOS'
 	);
-	const source = fs.readFileSync(
-		path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-		'utf8'
-	);
+	const source = readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml'));
 	assert.match(
 		source,
 		/deliberate cross-version coverage, not duplicated work; do not deduplicate\n# it\./
@@ -1997,7 +1983,7 @@ const BUILD_TESTS = [
 	/\brecord-cold-macos\b/,
 	/\bswift test\b/,
 	/\bunittest\b/,
-	/\btools\/test\/test-[\w-]+\.(?:cjs|py)\b/,
+	matching`\b{tools.test}/test-[\w-]+\.(?:cjs|py)\b`,
 	/_test\.py\b/,
 	/\btest_[\w]+\.(?:py|cjs)\b/,
 	/\bplutil -lint\b/,
@@ -2018,7 +2004,7 @@ function withCompositeSteps(steps) {
 	return steps.flatMap((step) => {
 		if (!/^\.\/\.github\//.test(step.uses ?? '')) return [step];
 		const action = YAML.parse(
-			fs.readFileSync(path.resolve(__dirname, '../..', step.uses, 'action.yml'), 'utf8')
+			readSpelled(path.resolve(__dirname, '../..', step.uses, 'action.yml'))
 		);
 		assert.equal(action.runs?.using, 'composite', step.uses + ' must be a composite action');
 		assert.ok(action.runs.steps.length > 0, step.uses + ' must run steps');
@@ -2042,7 +2028,9 @@ function buildTestProblems(workflow) {
 	const lot = workflow.jobs.launch.steps.filter((step) => step.name === LOT_COLD_RECEIVER);
 	if (
 		lot.length !== 1 ||
-		!/python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap\.py/.test(lot[0].run ?? '') ||
+		!matching`python3 {tools}/diagnostics/macos/launch/macos_cold_bootstrap\.py`.test(
+			lot[0].run ?? ''
+		) ||
 		!/record-cold-macos/.test(lot[0].run ?? '') ||
 		!(lot[0].if ?? '').includes(
 			"env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && "
@@ -2054,10 +2042,7 @@ function buildTestProblems(workflow) {
 check(
 	`Build only builds, ${repoPaths.rel('packages')} and signs; the launcher cell owns the build-host tests`,
 	() => {
-		const text = fs.readFileSync(
-			path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'),
-			'utf8'
-		);
+		const text = readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml'));
 		const workflow = YAML.parse(text);
 		workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
 		assert.ok(
@@ -2148,7 +2133,7 @@ check(
 				(moved) => {
 					const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
 					step.run = step.run.replace(
-						/node tools\/test\/desktop-ci-evidence\.cjs record-cold-macos[^]*$/,
+						matching`node {tools.test}/desktop-ci-evidence\.cjs record-cold-macos[^]*$`,
 						''
 					);
 				}

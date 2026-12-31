@@ -18,11 +18,11 @@
 #     extracted from its release zip after checking that file's sha256.
 #
 # Usage:
-#   bash tools/test/run-ahk-under-wine.sh --ahk <AutoHotkey64.exe> [options] [-- runner-args...]
+#   bash <this file> --ahk <AutoHotkey64.exe> [options] [-- runner-args...]
 #
 # Options:
 #   --ahk <path>      AutoHotkey64.exe to run (required).
-#   --runner <file>   Runner relative to apps/ergoptia/src/windows/tests,
+#   --runner <file>   Runner relative to {ergoptia.windows}/tests,
 #                     default run_all.ahk (e.g. e2e/run_e2e.ahk).
 #   --results <file>  TAP receipt the runner writes (ERGOPTI_AHK_RESULTS_FILE),
 #                     default a new temporary file whose path is printed.
@@ -31,18 +31,20 @@
 #
 # Example:
 #   Xvfb :99 & export DISPLAY=:99 WINEPREFIX=$HOME/.wine-ergopti
-#   bash tools/test/run-ahk-under-wine.sh --ahk ~/ahk/AutoHotkey64.exe -- --module=config-transition
+#   bash <this file> --ahk ~/ahk/AutoHotkey64.exe -- --module=config-transition
 #
 # run_all.ahk is #SingleInstance Force: a second runner in the same WINEPREFIX
 # silently kills the first, so the script refuses to start next to one. Use one
 # WINEPREFIX (and one display) per concurrent run.
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
-TESTS_DIR="$PROJECT_ROOT/apps/ergoptia/src/windows/tests"
-SELF="tools/test/run-ahk-under-wine.sh"
+TESTS_DIR="$PROJECT_ROOT/${P_ERGOPTIA_WINDOWS}/tests"
+SELF="${P_TOOLS_TEST}/run-ahk-under-wine.sh"
 
 die() {
 	echo "$SELF: $*" >&2

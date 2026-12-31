@@ -22,7 +22,7 @@ local WAIT_ATTEMPTS = 100
 local WAIT_SECONDS  = 0.05
 
 --- The actions and the page each toggles: the ten the maintainer decision of
---- 2026-10-27 lists (docs/memory/maintainer-decisions.md), then the typing
+--- 2026-10-27 lists ({docs.memory}/maintainer-decisions.md), then the typing
 --- trainer's.
 local ACTIONS = {
 	{ "open_metrics_typing", "metrics_typing" },

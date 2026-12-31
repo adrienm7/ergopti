@@ -43,13 +43,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { delegatedMenuSources } = require('../lib/menu/menu-shared-delegation.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 
 // Floors — a scan that finds nothing must not pass for free.

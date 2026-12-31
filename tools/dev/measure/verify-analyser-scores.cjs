@@ -11,7 +11,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. KLAnext (closed source): its own numbers, read on its site, are kept in
- *    tools/dev/measure/klanext-reference.json; its preset texts, whose
+ *    {tools}/dev/measure/klanext-reference.json; its preset texts, whose
  *    licence is unknown, are downloaded at run time and never stored in the
  *    repository. Each layout is scored twice: our library's layout (what the
  *    Studio shows) and the same layout with the keys KLAnext's own layout
@@ -64,10 +64,10 @@
  * 10. Every tool that prints sub-scores is compared metric by metric too.
  * 11. Exit status: 0 when every comparison ran, 1 when a download, a run or a
  *    parse failed. The gaps are reported, not judged: the fidelity of each
- *    analyser is recorded in packages/analysis/analyzer/docs/analyser-scores.md.
+ *    analyzer is recorded in {analyzer}/docs/analyser-scores.md.
  *
  * Usage:
- *   node tools/dev/measure/verify-analyser-scores.cjs [--analyser=<id>] [--verbose]
+ *   node <this file> [--analyser=<id>] [--verbose]
  *        [--oxeylyzer=<exe> --oxeylyzer-data=<dir> [--oxeylyzer-config=<file>]]
  *        [--genkey=<exe> --genkey-data=<dir>] [--keygen=<exe> --keygen-data=<dir>]
  *        [--perl=<exe> --carpalx-data=<dir> [--carpalx-perl5lib=<dirs>]]
@@ -365,17 +365,22 @@ async function verifyKlanext() {
 // ======= 3/ Oxeylyzer ======
 // ===========================
 
+/** The folder Oxeylyzer keeps its layouts and texts in, below its own root. */
+const OXEYLYZER_DATA = 'static';
+
 function verifyOxeylyzer(exe, data, configFile) {
 	if (!fs.existsSync(configFile)) throw new Error(`no Oxeylyzer config at ${configFile}`);
 	if (!fs.existsSync(exe)) throw new Error(`no Oxeylyzer executable at ${exe}`);
-	if (!fs.existsSync(path.join(data, 'static', 'layouts')))
-		throw new Error(`${data} is not Oxeylyzer's data folder (no static/layouts)`);
+	if (!fs.existsSync(path.join(data, OXEYLYZER_DATA, 'layouts')))
+		throw new Error(
+			`${data} is not Oxeylyzer's data folder (no ${path.posix.join(OXEYLYZER_DATA, 'layouts')})`
+		);
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oxeylyzer-'));
 	try {
 		fs.cpSync(data, root, { recursive: true });
-		const configs = path.join(root, 'static', 'corpus_configs', 'provided');
+		const configs = path.join(root, OXEYLYZER_DATA, 'corpus_configs', 'provided');
 		for (const [id, file] of Object.entries(OXEYLYZER_TEXTS)) {
-			const dir = path.join(root, 'static', 'text', id);
+			const dir = path.join(root, OXEYLYZER_DATA, 'text', id);
 			fs.mkdirSync(dir, { recursive: true });
 			fs.copyFileSync(path.join(REPO_ROOT, file), path.join(dir, `${id}.txt`));
 			fs.writeFileSync(
@@ -387,9 +392,9 @@ function verifyOxeylyzer(exe, data, configFile) {
 		// pointed at the copy: its English layouts, our texts' language data.
 		const toml = (p) => JSON.stringify(p.split(path.sep).join('/'));
 		const paths = {
-			corpus: path.join(root, 'static', 'language_data', 'english.json'),
-			layouts: path.join(root, 'static', 'layouts', 'english', '*.dof'),
-			corpus_configs: path.join(root, 'static', 'corpus_configs', '**', '*.toml')
+			corpus: path.join(root, OXEYLYZER_DATA, 'language_data', 'english.json'),
+			layouts: path.join(root, OXEYLYZER_DATA, 'layouts', 'english', '*.dof'),
+			corpus_configs: path.join(root, OXEYLYZER_DATA, 'corpus_configs', '**', '*.toml')
 		};
 		let config = fs.readFileSync(configFile, 'utf8');
 		for (const [key, value] of Object.entries(paths)) {
@@ -1048,7 +1053,7 @@ const A200_RUNNER = `
 import json, os, sys, tempfile
 root, text, names = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 os.chdir(root)
-sys.path.insert(0, os.path.join(root, 'src'))
+sys.path.insert(0, os.path.abspath('src'))
 import analyzer, gendata, layout
 with open(text, encoding='utf-8') as f:
     words = f.read().split()

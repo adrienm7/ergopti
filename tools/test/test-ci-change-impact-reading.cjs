@@ -162,8 +162,10 @@ function searched(Impact, base) {
 function readsCheckoutOnce(Impact) {
 	const files = [[`${APP}/common/feature/q.lua`], ['notes/q.lua'], [`${rel('docs')}/a.lua`]];
 	const mentions = () =>
-		git.calls.filter((args) => args[0] === 'grep' && args.some((arg) => arg.startsWith('tools/[')))
-			.length;
+		git.calls.filter(
+			(args) =>
+				args[0] === 'grep' && args.some((arg) => arg.startsWith(repoPaths.expand('{tools}/[')))
+		).length;
 	const facts = ({ closure, domains, siteClosure }) => ({ closure, domains, siteClosure });
 	const read = Impact.repositoryPortsReader();
 	git.calls = [];
@@ -207,7 +209,7 @@ function failures(Impact, base) {
 		}
 	};
 	const has = (flag) => (args) => args[0] === 'grep' && args.includes(flag);
-	failing(has('-o'), 2, () => Impact.laneToolClosure(() => new Set()), /planted git grep/);
+	failing(has('-l'), 2, () => Impact.laneToolClosure(() => new Set()), /planted git grep/);
 	const port = () => Impact.quotedReadPort(['notes/a/b']);
 	// One process searches the projections once: only a planner that has not yet can fail there.
 	const unread = () => planner().quotedReadPort(['notes/a/b']);

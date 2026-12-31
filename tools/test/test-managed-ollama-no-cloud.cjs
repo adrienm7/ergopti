@@ -20,6 +20,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -27,10 +28,11 @@ const os = require('node:os');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 const { execFileSync } = require('node:child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const DECLARATION = repoPaths.rel('ai', 'data/managed_ollama_environment.json');
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 let checks = 0;
 
 function check(name, run) {
@@ -47,15 +49,19 @@ check('the shared declaration disables Ollama cloud contact', () => {
 });
 
 check('Windows passes the captured declaration to every managed serve launch', () => {
-	const bootstrap = read('apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk');
+	const bootstrap = read(
+		repoPaths.expand('{ergoptia.windows}/ai/engine/ollama/managed_bootstrap.ahk')
+	);
 	assert.match(bootstrap, /\\ai\\data\\managed_ollama_environment\.json"/);
 	assert.match(
 		bootstrap,
 		/"environment", ServeEnvironment, "environment_sha256", this\.Sources\[ServeEnvironment\]/
 	);
-	const owner = read('apps/ergoptia/src/windows/ai/engine/ollama/runtime_owner.ahk');
+	const owner = read(repoPaths.expand('{ergoptia.windows}/ai/engine/ollama/runtime_owner.ahk'));
 	assert.match(owner, /"-ServeEnvironmentPath", this\.Options\["environment"\]/);
-	const launcher = read('apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1');
+	const launcher = read(
+		repoPaths.expand('{ergoptia.windows}/ai/engine/ollama/ollama-runtime-launch.ps1')
+	);
 	assert.equal(launcher.split("Arguments = 'serve'").length - 1, 1, 'one serve child builder');
 	assert.match(
 		launcher,
@@ -70,10 +76,14 @@ check('Windows passes the captured declaration to every managed serve launch', (
 check(
 	'Windows model CLI inherits the captured serve policy before it can start descendants',
 	() => {
-		const bootstrap = read('apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk');
+		const bootstrap = read(
+			repoPaths.expand('{ergoptia.windows}/ai/engine/ollama/managed_bootstrap.ahk')
+		);
 		assert.match(bootstrap, /"-ServeEnvironmentPath", this\.Plan\["environment"\]/);
 		assert.match(bootstrap, /"-ServeEnvironmentSha256", this\.Plan\["environment_sha256"\]/);
-		const worker = read('apps/ergoptia/src/windows/ai/engine/ollama/ollama-model-pull.ps1');
+		const worker = read(
+			repoPaths.expand('{ergoptia.windows}/ai/engine/ollama/ollama-model-pull.ps1')
+		);
 		assert.match(
 			worker,
 			/environment = \$ServeEnvironmentPath; environment_hash = \$ServeEnvironmentSha256/
@@ -92,7 +102,7 @@ check(
 			/\.EnvironmentVariables\[/,
 			'the CLI must share the actual serve environment owner'
 		);
-		const collector = read('tools/test/test-managed-ollama-protocol.cjs');
+		const collector = read(repoPaths.expand('{tools.test}/test-managed-ollama-protocol.cjs'));
 		assert.match(collector, /\['test_ollama_model_pull\.ps1', 10\]/);
 		assert.match(collector, /\['test_ollama_model_environment\.ps1', 3\]/);
 		assert.equal(collector.split('\n\treceiveWindowsModelEnvironment();').length - 1, 3);
@@ -100,23 +110,27 @@ check(
 );
 
 check('Linux loads the declaration and applies it to the owned serve child', () => {
-	const factory = read('apps/ergoptia/src/linux/ai/engine/local_servers/runtime_factory.lua');
+	const factory = read(
+		repoPaths.expand('{ergoptia.linux}/ai/engine/local_servers/runtime_factory.lua')
+	);
 	assert.match(factory, /require\("ai\.engine\.ollama\.managed_ollama_environment"\)\.load\(\)/);
 	assert.match(factory, /serve_environment = serve_environment,/);
-	const loader = read('apps/ergoptia/src/linux/ai/engine/ollama/managed_ollama_environment.lua');
+	const loader = read(
+		repoPaths.expand('{ergoptia.linux}/ai/engine/ollama/managed_ollama_environment.lua')
+	);
 	assert.match(loader, /"ai\/data\/managed_ollama_environment\.json"/);
 	const composition = read(
-		'apps/ergoptia/src/linux/ai/engine/local_servers/runtime_composition.lua'
+		repoPaths.expand('{ergoptia.linux}/ai/engine/local_servers/runtime_composition.lua')
 	);
 	assert.match(composition, /for _,row in ipairs\(serve_environment\) do env\[#env\+1\]=row end/);
 });
 
 check('macOS builds the declaration into the managed server it starts', () => {
-	const contract = JSON.parse(read(repoPaths.rel('ai', 'data/managed_ollama_runtime.json')));
+	const contract = repoPaths.readData(repoPaths.abs('ai', 'data/managed_ollama_runtime.json'));
 	assert.ok(contract.source_fingerprint_paths.includes(DECLARATION));
 	assert.ok(
 		contract.source_fingerprint_paths.includes(
-			'apps/ergoptia/src/common/core/network/native/go/native_http/serve_environment.go'
+			repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/serve_environment.go')
 		)
 	);
 	assert.ok(
@@ -125,30 +139,36 @@ check('macOS builds the declaration into the managed server it starts', () => {
 		)
 	);
 	const go = read(
-		'apps/ergoptia/src/common/core/network/native/go/native_http/serve_environment.go'
+		repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/serve_environment.go')
 	);
 	assert.match(go, /^\/\/go:embed managed_ollama_environment\.json$/m);
 	assert.deepEqual(
 		fs.readFileSync(
-			path.join(
-				ROOT,
-				'apps/ergoptia/src/common/core/network/native/go/native_http/managed_ollama_environment.json'
+			repoPaths.abs(
+				'ergoptia.shared',
+				'core/network/native/go/native_http/managed_ollama_environment.json'
 			)
 		),
 		fs.readFileSync(path.join(ROOT, DECLARATION))
 	);
-	const producer = read('tools/build/macos/managed-ollama/build-macos-managed-ollama.py');
+	const producer = read(
+		repoPaths.expand('{tools.build}/macos/managed-ollama/build-macos-managed-ollama.py')
+	);
 	assert.match(producer, /nativehttp\.ApplyServeEnvironment\(\); err != nil \{ return err \}/);
 });
 
 check('no driver keeps its own OLLAMA_NO_CLOUD literal', () => {
-	const tracked = execFileSync('git', ['ls-files', '-z', '--', 'apps/ergoptia/src'], {
-		cwd: ROOT,
-		encoding: 'utf8',
-		maxBuffer: 256 * 1024 * 1024
-	})
+	const tracked = execFileSync(
+		'git',
+		['ls-files', '-z', '--', repoPaths.expand('{ergoptia}/src')],
+		{
+			cwd: ROOT,
+			encoding: 'utf8',
+			maxBuffer: 256 * 1024 * 1024
+		}
+	)
 		.split('\0')
-		.filter((name) => /^apps\/ergoptia\/src\/(?:windows|macos|linux)\//.test(name))
+		.filter((name) => matching`^{ergoptia}/src/(?:windows|macos|linux)/`.test(name))
 		.filter((name) => !/\/tests\//.test(name) && fs.existsSync(path.join(ROOT, name)));
 	assert.ok(tracked.length > 500, 'the driver inventory must not be empty');
 	const offenders = tracked.filter((name) => {
@@ -159,7 +179,7 @@ check('no driver keeps its own OLLAMA_NO_CLOUD literal', () => {
 });
 
 check('Windows model-only receiving bypasses unrelated component prerequisites', () => {
-	const file = path.join(ROOT, 'tools/test/test-managed-ollama-protocol.cjs');
+	const file = repoPaths.abs('tools.test', 'test-managed-ollama-protocol.cjs');
 	const collector = fs.readFileSync(file, 'utf8');
 	const owned = path.join(os.tmpdir(), 'controlled-model-port-no-files');
 	const boundary = new Error('controlled model child boundary; no PowerShell executed');
@@ -236,10 +256,11 @@ check('Windows model-only receiving bypasses unrelated component prerequisites',
 	]) {
 		assert.ok(collector.indexOf(sibling) > position, 'the early route must precede ' + sibling);
 	}
-	const workflow = read('.github/workflows/windows-test-replay.yml');
+	const workflow = read(repoPaths.expand('{github.workflows}/windows-test-replay.yml'));
 	assert.equal(
-		workflow.split('node tools/test/test-managed-ollama-protocol.cjs --windows-model-port').length -
-			1,
+		workflow.split(
+			repoPaths.expand('node {tools.test}/test-managed-ollama-protocol.cjs --windows-model-port')
+		).length - 1,
 		1,
 		'the Windows replay must invoke the model-only route once'
 	);

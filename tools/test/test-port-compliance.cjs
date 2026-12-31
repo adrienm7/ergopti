@@ -11,7 +11,7 @@
  * Previously this script validated a hand-typed table of JS adapter stubs
  * (HS_ADAPTERS) — itself a fourth mirror of the contract that had to be kept in
  * sync by hand. That mirror is gone: contracts.json is now projected directly
- * from the spec.js files by tools/codegen/settings/codegen-contracts-json.cjs, and the
+ * from the spec.js files by {tools.codegen}/settings/codegen-contracts-json.cjs, and the
  * macOS + Linux drivers validate their real adapters against that JSON at
  * runtime in their own Lua suites.
  *
@@ -30,6 +30,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -39,28 +40,27 @@ const {
 } = require('../codegen/settings/codegen-contracts-json.cjs');
 const { shared } = require('../lib/paths.cjs');
 
-const ROOT = path.join(__dirname, '../..');
 const CONTRACTS_PATH = shared('core/ports/contracts.json');
 const AHK_ADAPTERS_DIRS = [
-	path.join(ROOT, 'apps/ergoptia/src/windows/updater/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/shortcuts/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/layouts/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/hotstrings/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/diagnostics/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/clipboard/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/apps/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/ai/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/tray/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/platform/system'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/platform/input'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/platform/focus'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/ui/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/process/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/network/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/lifecycle'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/fs/adapters'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/events'),
-	path.join(ROOT, 'apps/ergoptia/src/windows/core/crypto')
+	repoAbs('ergoptia.windows', 'updater/adapters'),
+	repoAbs('ergoptia.windows', 'shortcuts/adapters'),
+	repoAbs('ergoptia.windows', 'layouts/adapters'),
+	repoAbs('ergoptia.windows', 'hotstrings/adapters'),
+	repoAbs('ergoptia.windows', 'diagnostics/adapters'),
+	repoAbs('ergoptia.windows', 'clipboard/adapters'),
+	repoAbs('ergoptia.windows', 'apps/adapters'),
+	repoAbs('ergoptia.windows', 'ai/adapters'),
+	repoAbs('ergoptia.windows', 'tray/adapters'),
+	repoAbs('ergoptia.windows', 'platform/system'),
+	repoAbs('ergoptia.windows', 'platform/input'),
+	repoAbs('ergoptia.windows', 'platform/focus'),
+	repoAbs('ergoptia.windows', 'core/ui/adapters'),
+	repoAbs('ergoptia.windows', 'core/process/adapters'),
+	repoAbs('ergoptia.windows', 'core/network/adapters'),
+	repoAbs('ergoptia.windows', 'core/lifecycle'),
+	repoAbs('ergoptia.windows', 'core/fs/adapters'),
+	repoAbs('ergoptia.windows', 'core/events'),
+	repoAbs('ergoptia.windows', 'core/crypto')
 ];
 
 const PASS = '✓';
@@ -273,7 +273,7 @@ if (validHeaderInventory) pass('HTTP redirect sensitive-header inventory is vali
 else fail('HTTP redirect sensitive-header inventory is valid and unique');
 
 const macHttpSource = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/macos/core/network/adapters/http_client.lua'),
+	repoAbs('ergoptia.macos', 'core/network/adapters/http_client.lua'),
 	'utf8'
 );
 const macHeaderBlock = macHttpSource.match(/local SENSITIVE_HEADERS = \{([\s\S]*?)\n\}/);

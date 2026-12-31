@@ -16,7 +16,7 @@ final class AppClonerWizardLocaleTests: XCTestCase {
 	private static var payloadURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
 		for _ in 0..<8 { root.deleteLastPathComponent() }
-		return root.appendingPathComponent("apps/ergoptia/src")
+		return root.appendingPathComponent("\(RepoPaths.ergoptia)/src")
 	}
 
 	private func observePicker(locale: String, oldFrenchMutant: Bool = false) throws -> [String: String] {

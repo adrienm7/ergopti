@@ -17,10 +17,10 @@
  * generated copy instead of a hand-maintained one. The Lua drivers resolve the
  * shared folder differently (and a packaged build has no source tree), so a
  * required module serves them; the web pages import the JSON. The declarations are checked by
- * tools/test/test-value-schema.cjs, which also compares this output with a
+ * {tools.test}/test-value-schema.cjs, which also compares this output with a
  * fresh render.
  *
- * USAGE:  node tools/codegen/settings/codegen-value-schema.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('common', 'settings', 'data', 'value_schema', 'value_schema.json');
 const OUTPUT = appPath('windows', '_generated', 'value_schema.ahk');
 const LUA_OUTPUT = appPath('common', 'settings', 'engine', 'value_schema_data.lua');
@@ -148,7 +148,7 @@ function keyConstants(schema) {
 }
 
 // Where a default or a maximum comes from (another shared file, the timing
-// registry): checked by tools/test/test-value-schema.cjs against the source
+// registry): checked by {tools.test}/test-value-schema.cjs against the source
 // schema, read by no runtime. A runtime projection carries only the resolved
 // values, so the Windows exe never names a Lua or JSON path it does not ship.
 const PROVENANCE_FIELDS = ['default_from', 'max_from'];

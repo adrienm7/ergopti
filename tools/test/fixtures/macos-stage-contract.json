@@ -46,7 +46,7 @@
 				{
 					"name": "Run unit + meta tests",
 					"if": "steps.unit-scope.outputs.run == 'true'",
-					"working-directory": "apps/ergoptia/src/macos"
+					"working-directory": "{ergoptia.macos}"
 				},
 				{
 					"name": "Retain macOS Lua timing diagnostics",
@@ -100,7 +100,7 @@
 				},
 				{
 					"name": "Run integration tests",
-					"working-directory": "apps/ergoptia/src/macos"
+					"working-directory": "{ergoptia.macos}"
 				},
 				{
 					"name": "Retain integration Lua timing diagnostics",
@@ -158,7 +158,7 @@
 				{
 					"name": "Build the clean native source asset",
 					"id": "ollama-native-producer",
-					"uses": "./.github/actions/build-managed-ollama",
+					"uses": "./{github}/actions/build-managed-ollama",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' }}"
 				},
 				{
@@ -193,7 +193,7 @@
 				},
 				{
 					"name": "Hand the clean native source build to its receiving cell",
-					"uses": "./.github/actions/upload-artifact",
+					"uses": "./{github}/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled() && steps.ollama-native-seal.outcome == 'success') }}"
 				},
 				{
@@ -281,7 +281,7 @@
 					"name": "Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 					"timeout-minutes": 5,
-					"working-directory": "apps/ergoptia/src/macos"
+					"working-directory": "{ergoptia.macos}"
 				},
 				{
 					"uses": "actions/setup-node@v4",
@@ -337,7 +337,7 @@
 				},
 				{
 					"name": "Retain selected-release native ownership receiving",
-					"uses": "./.github/actions/upload-artifact",
+					"uses": "./{github}/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
 				},
 				{
@@ -377,7 +377,7 @@
 				},
 				{
 					"name": "Retain independent native launcher compiler diagnostics",
-					"uses": "./.github/actions/upload-artifact",
+					"uses": "./{github}/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
 				},
 				{
@@ -416,7 +416,7 @@
 				},
 				{
 					"name": "Retain actual private-session and numeric TLS peer diagnostics",
-					"uses": "./.github/actions/upload-artifact",
+					"uses": "./{github}/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
 				},
 				{
@@ -566,7 +566,7 @@
 				},
 				{
 					"name": "Upload qualified native inputs for the application catalogue",
-					"uses": "./.github/actions/upload-artifact",
+					"uses": "./{github}/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_SCENARIO != 'xctest') }}"
 				},
 				{
@@ -918,7 +918,7 @@
 				},
 				{
 					"name": "Build, sign and upload the application",
-					"uses": "./.github/actions/build-macos",
+					"uses": "./{github}/actions/build-macos",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}"
 				},
 				{

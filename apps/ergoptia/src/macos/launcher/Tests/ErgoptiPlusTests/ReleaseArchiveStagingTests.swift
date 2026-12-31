@@ -138,7 +138,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 	private func archive(_ format: String, app: URL, root: URL) throws -> URL {
 		let output = root.appendingPathComponent("produced-" + UUID().uuidString)
 		try manager.createDirectory(at: output, withIntermediateDirectories: false)
-		let owner = Self.repositoryURL.appendingPathComponent("tools/build/macos/release/macos-release-archives.cjs")
+		let owner = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-archives.cjs")
 		let produced = try successful("/usr/bin/env", ["node", owner.path, app.path, output.path], root: root)
 		XCTAssertEqual(produced.stdout,
 			"Created \(Identifiers.App.bundle).tar.xz\nCreated \(Identifiers.App.bundle).zip\n",
@@ -161,7 +161,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 	/// The archive bounds updater/engine/release_installer.lua passes to the
 	/// staging script, read from their one declaration in the shared updater defaults.
 	private static func archiveBounds() throws -> (absoluteMs: Int, idleMs: Int) {
-		let defaults = repositoryURL.appendingPathComponent("apps/ergoptia/src/common/updater/data/defaults.json")
+		let defaults = repositoryURL.appendingPathComponent("\(RepoPaths.updater)/data/defaults.json")
 		let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: defaults)) as? [String: Any])
 		let transfer = try XCTUnwrap(object["archive_transfer"] as? [String: Any])
 		let phases = try XCTUnwrap(transfer["phase_timeout_ms"] as? [String: Any])
@@ -191,7 +191,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 		/bin/cp \(quote(payload.path)) "${16}"
 		""".write(to: copier, atomically: true, encoding: .utf8)
 		try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: copier.path)
-		let owner = Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos/updater/adapters/release_stage.sh")
+		let owner = Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaMacos)/updater/adapters/release_stage.sh")
 		let original = try String(contentsOf: owner, encoding: .utf8)
 		XCTAssertEqual(original.components(separatedBy: "/usr/bin/curl").count, 2, "Only the owned network call is replaced")
 		let script = original.replacingOccurrences(of: "/usr/bin/curl", with: quote(copier.path))
@@ -337,7 +337,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 		let root = try scratch()
 		defer { retire(root) }
 		let app = try signedBundle(root: root)
-		let owner = Self.repositoryURL.appendingPathComponent("tools/build/macos/release/macos-release-archives.cjs")
+		let owner = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-archives.cjs")
 		for format in ["tar.xz", "zip"] {
 			let payload = try archive(format, app: app, root: root)
 			let input = payload.deletingLastPathComponent()
@@ -380,7 +380,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 		let root = try scratch()
 		defer { retire(root) }
 		let app = try signedBundle(root: root)
-		let owner = Self.repositoryURL.appendingPathComponent("tools/build/macos/release/macos-release-archives.cjs")
+		let owner = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-archives.cjs")
 		for refusal in ["digest", "extract", "signature"] {
 			let payload = try archive("tar.xz", app: app, root: root)
 			let input = payload.deletingLastPathComponent()
@@ -465,7 +465,7 @@ final class ReleaseArchiveStagingTests: XCTestCase {
 		}
 		let keyAttributes = try manager.attributesOfItem(atPath: key.path)
 		XCTAssertEqual((keyAttributes[.posixPermissions] as? NSNumber)?.intValue, 0o600)
-		let owner = Self.repositoryURL.appendingPathComponent("tools/build/macos/release/macos-release-publication.cjs")
+		let owner = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-publication.cjs")
 		let published = try privateSparkleChild("/usr/bin/env",
 			["node", owner.path, "sign", directory.path, signer, key.path], root: root)
 		XCTAssertEqual(published.status, 0, "The actual publication owner must use the native file-key signer")

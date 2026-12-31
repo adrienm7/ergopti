@@ -13,6 +13,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
+const { matching } = require('../../../lib/path_pattern.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -94,6 +95,9 @@ test('the command refuses other arguments', (t) => {
 	for (const args of [['--root'], ['--here', fixture.root], ['x']]) {
 		const run = cli(args);
 		assert.equal(run.status, 1, args.join(' '));
-		assert.match(run.stderr, /usage: node tools\/agents\/audit-skills\.cjs \[--root <repo>\]/);
+		assert.match(
+			run.stderr,
+			matching`usage: node {tools}/agents/audit-skills\.cjs \[--root <repo>\]`
+		);
 	}
 });

@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,9 +25,8 @@ const Apply = require('../audit/structure/apply-step.cjs');
 const { escapeRegExpLiteral } = require('../lib/text/text-escape.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
 const DIGEST = 'linux/infra/openssl_digest.lua';
-const FILE = 'tools/test/test-zz-probe.cjs';
+const FILE = repoPath('{tools.test}/test-zz-probe.cjs');
 
 function run() {
 	// Once the step that moves the digest has landed, the case is gone.

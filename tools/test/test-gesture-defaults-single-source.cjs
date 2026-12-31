@@ -42,7 +42,7 @@ const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 
 const MACOS_FILE = 'macos/gestures/engine/init.lua';

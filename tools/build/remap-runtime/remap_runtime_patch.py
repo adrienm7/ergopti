@@ -38,6 +38,9 @@ OWNED_CORE_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["core"]
 OWNED_CONSOLE_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["console"]
 OWNED_CLI_BUNDLE_IDENTIFIER = dict(OWNED_PRODUCT_IDENTIFIERS)["cli"]
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
+# The upstream folders its own project files name, from the folder of one program.
+UPSTREAM_SHARE = "../" * 2 + "apps/share/swift"
+UPSTREAM_VENDOR = "../" * 3 + "vendor"
 
 
 class PatchRefusal(RuntimeError):
@@ -602,27 +605,27 @@ def assemble_headless_namespace(
     )
     replace(
         "src/apps/ConsoleUserServer/project.yml",
-        "      - path: ../../apps/share/swift/KarabinerAppHelper.swift\n",
+        f"      - path: {UPSTREAM_SHARE}/KarabinerAppHelper.swift\n",
         "",
     )
     replace(
         "src/apps/ConsoleUserServer/project.yml",
-        "      - path: ../../apps/share/swift/Views/MouseInsideModifier.swift\n",
+        f"      - path: {UPSTREAM_SHARE}/Views/MouseInsideModifier.swift\n",
         "",
     )
     replace(
         "src/apps/ConsoleUserServer/project.yml",
-        "      - path: ../../apps/share/swift/Views/Color+Extensions.swift\n",
+        f"      - path: {UPSTREAM_SHARE}/Views/Color+Extensions.swift\n",
         "",
     )
     replace(
         "src/apps/ConsoleUserServer/project.yml",
-        "      - path: ../../apps/share/swift/Views/View+Extensions.swift\n",
+        f"      - path: {UPSTREAM_SHARE}/Views/View+Extensions.swift\n",
         "",
     )
     replace(
         "src/apps/ConsoleUserServer/project.yml",
-        "      - path: ../../apps/share/swift/NSImage+Extensions.swift\n",
+        f"      - path: {UPSTREAM_SHARE}/NSImage+Extensions.swift\n",
         "",
     )
     replace(
@@ -1043,8 +1046,8 @@ def assemble_auth_link_dependencies(
         text += "      - sdk: Security.framework\n"
         text = _replace(
             text,
-            "      OTHER_LDFLAGS:\n        - ../../../vendor/duktape-src/build/Release/libduktape.a\n",
-            "      OTHER_LDFLAGS:\n        - $(inherited)\n        - ../../../vendor/duktape-src/build/Release/libduktape.a\n        - -lbsm\n",
+            f"      OTHER_LDFLAGS:\n        - {UPSTREAM_VENDOR}/duktape-src/build/Release/libduktape.a\n",
+            f"      OTHER_LDFLAGS:\n        - $(inherited)\n        - {UPSTREAM_VENDOR}/duktape-src/build/Release/libduktape.a\n        - -lbsm\n",
         )
         output[path] = text.encode("utf-8")
     _deadline(absolute_deadline)

@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { abs: repoAbs, expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,6 +19,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const recipe = pipeline
 	.runOf(
@@ -41,12 +43,9 @@ const recipe = pipeline
 		(match) => match[1]
 	);
 	assert.ok(tokens.length >= 5, `the stamp steps must replace their placeholders: ${tokens}`);
-	const bundleSource = fs
-		.readFileSync(
-			path.join(__dirname, '../../apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk'),
-			'utf8'
-		)
-		.split('\n');
+	const bundleSource = readSpelled(
+		repoAbs('ergoptia.windows', 'core/lifecycle/engine/bundle.ahk')
+	).split('\n');
 	for (const token of tokens) {
 		const codeLines = bundleSource.filter((line) => line.includes(token) && !/^\s*;/.test(line));
 		const name = token.slice(2, -2);
@@ -73,7 +72,7 @@ if (process.platform !== 'win32') {
 } else {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-bundle-stamp-'));
 	try {
-		const file = path.join(root, 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk');
+		const file = path.join(root, repoPath('{ergoptia.windows}/core/lifecycle/engine/bundle.ahk'));
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		const source =
 			'\uFEFF; Unicode: café / 𐐀 / 中文\n' +

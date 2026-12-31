@@ -12,12 +12,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { scriptTokens, stripComments } = require('../lib/drivers/script-source.cjs');
 
-const root = path.resolve(__dirname, '../../apps/ergoptia/src');
+const root = repoAbs('ergoptia', 'src');
 const policy = stripComments(
 	fs.readFileSync(path.join(root, 'common/core/fs/engine/sqlite/event_id_policy.lua'), 'utf8'),
 	'.lua'

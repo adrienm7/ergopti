@@ -48,10 +48,31 @@ public final class Suites {
 				continue;
 			}
 			failed += run(a[i], mine);
+			forget(a[i], Paths.get(System.getProperty("java.io.tmpdir")));
 			// The pictures a suite drew are given back only once Java has cleaned: they would add up from suite to suite.
 			System.gc();
 		}
 		return failed;
+	}
+
+	/**
+	 * Removes what the tests of a suite kept on the disk. Robolectric does it when the worker ends: each test unpacks the
+	 * dictionaries for itself, and the thousand tests together filled twelve gigabytes. The folder is this worker's own. The
+	 * empty folder of each test stays: Robolectric looks for it at the end.
+	 */
+	static void forget(String name, Path own) throws IOException {
+		try (DirectoryStream<Path> kept = Files.newDirectoryStream(own, "robolectric-" + name + "_*")) {
+			for (Path test : kept) empty(test);
+		}
+	}
+
+	private static void empty(Path folder) throws IOException {
+		try (DirectoryStream<Path> inside = Files.newDirectoryStream(folder)) {
+			for (Path one : inside) {
+				if (Files.isDirectory(one, LinkOption.NOFOLLOW_LINKS)) empty(one);
+				Files.delete(one);
+			}
+		}
 	}
 
 	private static int run(String name, Path mine) throws ClassNotFoundException, IOException {

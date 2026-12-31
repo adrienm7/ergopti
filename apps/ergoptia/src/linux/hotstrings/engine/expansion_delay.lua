@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Decides whether a completed match still expands, from the gap between the last
 --- letter of the input and the expander (see the project-hotstring-expansion-
---- delay-definition entry of docs/memory/text-input-and-config.md), widened for
+--- delay-definition entry of {docs.memory}/text-input-and-config.md), widened for
 --- a Shift, Alt or AltGr keystroke exactly as the Windows and macOS gates are.
 ---
 --- FEATURES & RATIONALE:

@@ -22,15 +22,15 @@
 // The targets live in the shared tree, whose location the paths manifest owns.
 import os from 'node:os';
 
-import paths from './tools/lib/paths.cjs';
+import repoPaths from '#paths';
 
-const { sharedRel } = paths;
+const sharedRel = (below) => repoPaths.rel('ergoptia.shared', below);
 
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 const config = {
 	testRunner: 'command',
 	commandRunner: {
-		command: 'node tools/test/test-mutation-targets.cjs'
+		command: repoPaths.expand('node {tools.test}/test-mutation-targets.cjs')
 	},
 
 	mutate: [

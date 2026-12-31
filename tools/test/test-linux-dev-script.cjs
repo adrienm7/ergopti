@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Developer Daemon Runner Tests
  * DESCRIPTION:
- * Runs the real tools/dev/run-app/run-linux-dev.sh from a fixture clone whose native
+ * Runs the real {tools}/dev/run-app/run-linux-dev.sh from a fixture clone whose native
  * build script, install/launch.sh, uname, luajit and systemctl are recording
  * shims. Proves it starts the packages' entry point with --service and the
  * tray, names the clone in the developer variable the daemon checks, puts the
@@ -16,7 +16,9 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -24,10 +26,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/run-app/run-linux-dev.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
-const DRIVER = 'apps/ergoptia/src/linux';
+const SCRIPT = repoPath('{tools}/dev/run-app/run-linux-dev.sh');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
+const DRIVER = repoPath('{ergoptia.linux}');
 const LIBRARY = `${DRIVER}/bin/libergopti_archive_publication.so`;
 const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 
@@ -53,6 +54,7 @@ function fixture(name) {
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
+	plantPaths(clone);
 	// No bin folder: it is ignored by Git, so a fresh clone has none
 	// (linux-dev-fresh-clone-bin).
 	for (const folder of ['install', 'updater/native']) {
@@ -66,9 +68,9 @@ function fixture(name) {
 		path.join(clone, DRIVER, 'install/launch.sh'),
 		`echo "launch $* root=$ERGOPTI_DEV_SOURCE_ROOT path=$LUA_PATH" >> "${log}"\n`
 	);
-	fs.mkdirSync(path.join(clone, 'tools/build/linux'), { recursive: true });
+	fs.mkdirSync(path.join(clone, repoPath('{tools.build}/linux')), { recursive: true });
 	fs.writeFileSync(
-		path.join(clone, 'tools/build/linux/build-linux-native-output.sh'),
+		path.join(clone, repoPath('{tools.build}/linux/build-linux-native-output.sh')),
 		`echo "native $*" >> "${log}"\n[ "\${FIXTURE_NATIVE_FAILS:-0}" = 1 ] && exit 1\nprintf so > "$4/libergopti_archive_publication.so"\n`
 	);
 	fs.mkdirSync(bin);

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Action Catalogue Codegen Guard
  * DESCRIPTION:
- * Pins the contract of tools/codegen/actions/codegen-action-catalogue.cjs, which turns
+ * Pins the contract of {tools.codegen}/actions/codegen-action-catalogue.cjs, which turns
  * common/shortcuts/data/actions/actions.toml into one catalogue per driver.
  *
  * ROOT CAUSES ENCODED:
@@ -55,7 +55,7 @@ const {
 	HEADER_KEY_PREFIX
 } = require('../codegen/actions/codegen-action-catalogue.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const SOURCE = fs.readFileSync(
 	appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml'),
 	'utf8'

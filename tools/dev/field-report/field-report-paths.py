@@ -18,6 +18,10 @@ import os
 import pathlib
 import shlex
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
 
 # Beside this script, wherever it was loaded from.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -74,11 +78,7 @@ def main():
     dirs = field_toml.load(arguments.shared / "core/fs/data/paths/app_dirs.toml")
     # The folder is the application's file stem in the
     # manifest/products.json of the clone this script belongs to.
-    products = json.loads(
-        (pathlib.Path(__file__).resolve().parents[3] / "manifest/products.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    products = json.loads((repo_root() / "manifest/products.json").read_text(encoding="utf-8"))
     app = products["products"]["app"]["current"][dirs["app"]["folder_name_field"]]
     logs = dirs["logs"]
     files = logs["files"]

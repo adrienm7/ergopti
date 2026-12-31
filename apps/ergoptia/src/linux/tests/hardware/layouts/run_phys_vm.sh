@@ -28,6 +28,7 @@ while [ ! -f "${REPO_ROOT}/manifest/paths.json" ]; do
 	[ -n "${REPO_ROOT}" ] || { echo "no manifest/paths.json above ${BASH_SOURCE[0]}" >&2; exit 2; }
 	REPO_ROOT="${REPO_ROOT%/*}"
 done
+. "${REPO_ROOT}/manifest/_generated/paths.env"
 WORK="${ERGOPTI_PHYS_VM_DIR:-$(mktemp -d)}"
 SSH_PORT="${ERGOPTI_PHYS_SSH_PORT:-2222}"
 need() {
@@ -87,14 +88,15 @@ fi
 guest 'apt-get update -qq'
 
 # Only what the installer and the scenarios read from a checkout.
-tar -C "${REPO_ROOT}" -czf src.tgz apps/ergoptia/src/linux apps/ergoptia/src/common \
-	packages/layout/layouts/catalog/common package.json tools/build/linux/build-linux-native-output.sh tools/control
+tar -C "${REPO_ROOT}" -czf src.tgz "${P_ERGOPTIA_LINUX}" "${P_ERGOPTIA_SHARED}" \
+	"${P_LAYOUTS_REGISTRY}" package.json manifest "${P_TOOLS_LIB}/_generated" \
+	"${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${P_TOOLS}/control"
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" src.tgz root@127.0.0.1:/root/src.tgz
 guest 'rm -rf /src && mkdir /src && tar -xzf /root/src.tgz -C /src'
 
 set +e
 guest "https_proxy='${GUEST_PROXY}' HTTPS_PROXY='${GUEST_PROXY}' ERGOPTI_PHYS_RECEIPTS=/root/phys-receipts \
-	bash /src/apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh"
+	bash /src/${P_ERGOPTIA_LINUX}/tests/hardware/layouts/phys_live_guest.sh"
 STATUS=$?
 set -e
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" -r 'root@127.0.0.1:/root/phys-receipts/*' "${RECEIPTS}/" || true

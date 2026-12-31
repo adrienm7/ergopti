@@ -30,7 +30,7 @@ const { appPath } = require('../lib/paths.cjs');
 const repoPaths = require('#paths');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const CORPUS = appPath('common', 'tests', 'corpus', 'text_case', 'vectors.json');
 const DRIVERS = ['hs', 'linux', 'ahk'];
 const FIELDS = ['upper', 'lower', 'title', 'toggle_upper', 'toggle_title', 'next'];

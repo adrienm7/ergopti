@@ -2,6 +2,8 @@
 
 /** Exercises mandatory network runtime admission; real native probes are opt-in. */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { LOST_STATUS } = require('./lib/bash-lost-status.cjs');
@@ -11,12 +13,11 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
-const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = 'apps/ergoptia/src/linux';
+const DRIVER = repoPath('{ergoptia.linux}');
 // The installer's functions print through its message reader; a harness that
 // runs them sources the genuine one, as install.sh does.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
-const SHARED = 'apps/ergoptia/src/common';
+const SHARED = repoPath('{ergoptia.shared}');
 const source = JSON.parse(fs.readFileSync(path.join(ROOT, generator.SOURCE), 'utf8'));
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const outputs = generator.render(source, read);
@@ -71,7 +72,7 @@ function portable() {
 				const result = spawnSync(
 					bashExecutable(),
 					[
-						path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
+						repoAbs('tools.build', 'linux/stage-linux-private-runtime.sh'),
 						app,
 						path.join(scratch, `runtime-${partial}`),
 						'/usr/lib/ergopti'
@@ -117,7 +118,7 @@ function portable() {
 				const result = spawnSync(
 					bashExecutable(),
 					[
-						path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
+						repoAbs('tools.build', 'linux/stage-linux-private-runtime.sh'),
 						app,
 						destination,
 						'/usr/lib/ergopti'
@@ -164,7 +165,7 @@ function portable() {
 					const result = spawnSync(
 						bashExecutable(),
 						[
-							path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
+							repoAbs('tools.build', 'linux/stage-linux-private-runtime.sh'),
 							app,
 							destination,
 							'/usr/lib/ergopti'
@@ -201,7 +202,7 @@ function portable() {
 			const result = spawnSync(
 				bashExecutable(),
 				[
-					path.join(ROOT, 'tools/build/linux/stage-linux-private-runtime.sh'),
+					repoAbs('tools.build', 'linux/stage-linux-private-runtime.sh'),
 					app,
 					destination,
 					'/usr/lib/ergopti'
@@ -463,7 +464,7 @@ function portable() {
 			assert.match(prepare, /_network_runtime_available; then return 0; fi/);
 			assert.match(
 				prepare,
-				/if \[ "\$SRC_DRIVER" != "\$\{repository\}\/apps\/ergoptia\/src\/linux" \]; then return 0; fi/
+				matching`if \[ "\$SRC_DRIVER" != "\$\{repository\}/{ergoptia.linux}" \]; then return 0; fi`
 			);
 			assert.match(prepare, /NATIVE_LUV_CMAKE_OPTIONS\[@\]/);
 			const admission = installer.indexOf(
@@ -566,7 +567,7 @@ function portable() {
 			);
 			assert.match(
 				sourceBranch,
-				/if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}\/apps\/ergoptia\/src\/linux" \]; then/
+				matching`if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}/{ergoptia.linux}" \]; then`
 			);
 			assert.ok(
 				sourceBranch.indexOf('_ensure_native_output_toolchain || exit 1') <
@@ -597,7 +598,7 @@ function portable() {
 				assert.ok(generator.requirements(source, format).includes(requirement));
 		}
 	});
-	// The Arch recipe repacks the release tarball (tools/build/linux/PKGBUILD), so it
+	// The Arch recipe repacks the release tarball ({tools.build}/linux/PKGBUILD), so it
 	// ships the same private runtime as the .deb and the .rpm; a format that lost
 	// it would name the host's LuaJIT, curl or luv package again.
 	check('private-runtime packages name no host LuaJIT, curl or luv', () => {

@@ -7,7 +7,7 @@
 --- missing assertion fails a test, a missing segment yields a profile that
 --- looks clean because nothing measured the slow part. This contract holds a
 --- Lua driver to the shared inventory (metrics/engine/perf/hotpath_segments.lua) the way
---- tools/test/test-hotpath-segments-declared.cjs holds the Windows driver to its
+--- {tools.test}/test-hotpath-segments-declared.cjs holds the Windows driver to its
 --- own: every declared segment is still emitted, every emitted segment is
 --- declared, and the parse that proves it cannot silently match nothing.
 ---

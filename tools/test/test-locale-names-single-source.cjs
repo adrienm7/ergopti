@@ -40,8 +40,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoPaths.abs('ergoptia', 'src');
 const DATA = appPath('common');
 const FILM_LOADER = fs.readFileSync(
 	repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'),

@@ -2,6 +2,7 @@
 
 /** Executes the actual public receiver AST against private JSON files. */
 'use strict';
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -118,7 +119,7 @@ function runResult({ root, source, spec, invoke, runtimeVersion, receiptPath }) 
 	try {
 		const prepared = invoke([
 			'-File',
-			path.join(root, 'tools/test/support/windows_control_cli_poll.ps1'),
+			path.join(root, repoPath('{tools.test}/support/windows_control_cli_poll.ps1')),
 			'-Source',
 			source,
 			'-Destination',
@@ -147,7 +148,7 @@ function runResult({ root, source, spec, invoke, runtimeVersion, receiptPath }) 
 				'-Folder',
 				folder,
 				'-SpecPath',
-				path.join(root, 'apps/ergoptia/src/common/diagnostics/data/control/driver_control.json'),
+				path.join(root, repoPath('{ergoptia.shared}/diagnostics/data/control/driver_control.json')),
 				'-RequestId',
 				requestId,
 				'-DriverPid',
@@ -289,7 +290,7 @@ function heldRecordControl({
 				'-Folder',
 				folder,
 				'-SpecPath',
-				path.join(root, 'apps/ergoptia/src/common/diagnostics/data/control/driver_control.json'),
+				path.join(root, repoPath('{ergoptia.shared}/diagnostics/data/control/driver_control.json')),
 				'-RequestId',
 				requestId,
 				'-DriverPid',

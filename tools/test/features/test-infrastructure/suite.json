@@ -7,16 +7,16 @@
 			"ordinal": 1,
 			"name": "native qualification JS controls have one default/full and direct CLI owner",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-js-native-qualification-ownership.cjs"],
-			"repro": "node tools/test/test-js-native-qualification-ownership.cjs"
+			"args": ["{tools.test}/test-js-native-qualification-ownership.cjs"],
+			"repro": "node {tools.test}/test-js-native-qualification-ownership.cjs"
 		},
 		{
 			"id": "js-0016",
 			"ordinal": 26,
 			"name": "JS suite failures preserve error headlines and process status",
 			"cmd": "node",
-			"args": ["tools/test/test-js-suite-failure-diagnostics.cjs"],
-			"repro": "node tools/test/test-js-suite-failure-diagnostics.cjs"
+			"args": ["{tools.test}/test-js-suite-failure-diagnostics.cjs"],
+			"repro": "node {tools.test}/test-js-suite-failure-diagnostics.cjs"
 		},
 		{
 			"id": "js-0017",
@@ -24,7 +24,7 @@
 			"ordinal": 27,
 			"name": "Agent Skills canonical tree matches the generated Claude mirror",
 			"cmd": "node",
-			"args": ["tools/test/test-agent-skills-sync.cjs"],
+			"args": ["{tools.test}/test-agent-skills-sync.cjs"],
 			"repro": "npm run test:agent-skills"
 		},
 		{
@@ -32,7 +32,7 @@
 			"ordinal": 28,
 			"name": "audit manifests and dedicated worktrees obey the portable workflow contract",
 			"cmd": "node",
-			"args": ["tools/test/test-audit-workflow.cjs"],
+			"args": ["{tools.test}/test-audit-workflow.cjs"],
 			"repro": "npm run test:audit-workflow"
 		},
 		{
@@ -40,7 +40,7 @@
 			"ordinal": 29,
 			"name": "verify-change distinguishes current regressions, historical debt, and environment failures",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-red-classification.cjs"],
+			"args": ["{tools.test}/test-verify-change-red-classification.cjs"],
 			"repro": "npm run test:verify-red-classification"
 		},
 		{
@@ -48,7 +48,7 @@
 			"ordinal": 30,
 			"name": "native AHK gates report parse failures without dialogs",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-ahk-launch.cjs"],
+			"args": ["{tools.test}/test-verify-change-ahk-launch.cjs"],
 			"repro": "npm run test:verify-change-ahk-launch"
 		},
 		{
@@ -56,7 +56,7 @@
 			"ordinal": 33,
 			"name": "AHK E2E admission requires every pure and native Edit corpus result",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ahk-e2e-manifest.cjs"],
+			"args": ["{tools.test}/test-ahk-e2e-manifest.cjs"],
 			"repro": "npm run test:ahk-e2e-manifest"
 		},
 		{
@@ -64,8 +64,8 @@
 			"ordinal": 34,
 			"name": "AHK live TAP follower preserves UTF-8 and native receipt authority",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ahk-tap-follower.cjs"],
-			"repro": "node tools/test/test-ahk-tap-follower.cjs"
+			"args": ["{tools.test}/test-ahk-tap-follower.cjs"],
+			"repro": "node {tools.test}/test-ahk-tap-follower.cjs"
 		},
 		{
 			"id": "js-0025",
@@ -73,7 +73,7 @@
 			"always": true,
 			"name": "AHK suite manifest rejects early completion before the slow tail",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-suite-manifest.cjs"],
+			"args": ["{tools.test}/test-ahk-suite-manifest.cjs"],
 			"repro": "npm run test:ahk-suite-manifest"
 		},
 		{
@@ -81,7 +81,7 @@
 			"ordinal": 36,
 			"name": "repository text resolves to LF on every platform",
 			"cmd": "node",
-			"args": ["tools/test/test-repository-eol-policy.cjs"],
+			"args": ["{tools.test}/test-repository-eol-policy.cjs"],
 			"repro": "npm run test:repository-eol-policy"
 		},
 		{
@@ -89,7 +89,7 @@
 			"ordinal": 37,
 			"name": "project RTK bootstrap stays pinned and network-free in CI",
 			"cmd": "node",
-			"args": ["tools/test/test-rtk-project-integration.cjs"],
+			"args": ["{tools.test}/test-rtk-project-integration.cjs"],
 			"repro": "npm run test:project-rtk"
 		},
 		{
@@ -97,7 +97,7 @@
 			"ordinal": 38,
 			"name": "tools spawn the Git for Windows bash through one resolver, never the WSL launcher",
 			"cmd": "node",
-			"args": ["tools/test/test-bash-resolution.cjs"],
+			"args": ["{tools.test}/test-bash-resolution.cjs"],
 			"repro": "npm run test:bash-resolution",
 			"requires": ["lua", "sqlite3"]
 		},
@@ -106,15 +106,15 @@
 			"ordinal": 39,
 			"name": "Node runtime is exact and single-sourced across CI and Unicode generation",
 			"cmd": "node",
-			"args": ["tools/test/test-node-runtime-single-source.cjs"],
-			"repro": "node tools/test/test-node-runtime-single-source.cjs"
+			"args": ["{tools.test}/test-node-runtime-single-source.cjs"],
+			"repro": "node {tools.test}/test-node-runtime-single-source.cjs"
 		},
 		{
 			"id": "js-0030",
 			"ordinal": 40,
 			"name": "VS Code and Zed format on save with the repository Prettier only",
 			"cmd": "node",
-			"args": ["tools/test/test-editor-format-on-save.cjs"],
+			"args": ["{tools.test}/test-editor-format-on-save.cjs"],
 			"repro": "npm run test:editor-format-on-save"
 		},
 		{
@@ -130,87 +130,87 @@
 			"ordinal": 45,
 			"name": "lint banner-marker safety (no hardcoded-prefix corruption of \"--\"-marker Lua banners)",
 			"cmd": "node",
-			"args": ["tools/test/test-lint-banner-marker-safety.cjs"],
-			"repro": "node tools/test/test-lint-banner-marker-safety.cjs"
+			"args": ["{tools.test}/test-lint-banner-marker-safety.cjs"],
+			"repro": "node {tools.test}/test-lint-banner-marker-safety.cjs"
 		},
 		{
 			"id": "js-0079",
 			"ordinal": 89,
 			"name": "every skipped conformance case names a ledger row (skips are data, not prose)",
 			"cmd": "node",
-			"args": ["tools/test/test-conformance-skips-declared.cjs"],
-			"repro": "node tools/test/test-conformance-skips-declared.cjs"
+			"args": ["{tools.test}/test-conformance-skips-declared.cjs"],
+			"repro": "node {tools.test}/test-conformance-skips-declared.cjs"
 		},
 		{
 			"id": "js-0110",
 			"ordinal": 120,
 			"name": "no new location-pinned source reads in AHK tests (ratchet)",
 			"cmd": "node",
-			"args": ["tools/test/test-no-pinned-source-reads.cjs"],
-			"repro": "node tools/test/test-no-pinned-source-reads.cjs"
+			"args": ["{tools.test}/test-no-pinned-source-reads.cjs"],
+			"repro": "node {tools.test}/test-no-pinned-source-reads.cjs"
 		},
 		{
 			"id": "js-0111",
 			"ordinal": 121,
 			"name": "no new location-pinned source reads in macOS tests (ratchet)",
 			"cmd": "node",
-			"args": ["tools/test/test-no-pinned-source-reads-lua.cjs"],
-			"repro": "node tools/test/test-no-pinned-source-reads-lua.cjs"
+			"args": ["{tools.test}/test-no-pinned-source-reads-lua.cjs"],
+			"repro": "node {tools.test}/test-no-pinned-source-reads-lua.cjs"
 		},
 		{
 			"id": "js-0113",
 			"ordinal": 123,
 			"name": "AHK test coverage (every test_*.ahk reachable from run_all)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-test-coverage.cjs"],
-			"repro": "node tools/test/test-ahk-test-coverage.cjs"
+			"args": ["{tools.test}/test-ahk-test-coverage.cjs"],
+			"repro": "node {tools.test}/test-ahk-test-coverage.cjs"
 		},
 		{
 			"id": "js-0114",
 			"ordinal": 124,
 			"name": "AHK changed tests require transitive registration at every depth",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-ahk-registration.cjs"],
-			"repro": "node tools/test/test-verify-change-ahk-registration.cjs"
+			"args": ["{tools.test}/test-verify-change-ahk-registration.cjs"],
+			"repro": "node {tools.test}/test-verify-change-ahk-registration.cjs"
 		},
 		{
 			"id": "js-0115",
 			"ordinal": 125,
 			"name": "e2e gate symmetry (every driver e2e runner is selected by verify-change)",
 			"cmd": "node",
-			"args": ["tools/test/test-e2e-gate-symmetry.cjs"],
-			"repro": "node tools/test/test-e2e-gate-symmetry.cjs"
+			"args": ["{tools.test}/test-e2e-gate-symmetry.cjs"],
+			"repro": "node {tools.test}/test-e2e-gate-symmetry.cjs"
 		},
 		{
 			"id": "js-0116",
 			"ordinal": 126,
 			"name": "verify-change recognizes multiline AHK definitions without accepting call sites",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-ahk-function-definitions.cjs"],
-			"repro": "node tools/test/test-verify-change-ahk-function-definitions.cjs"
+			"args": ["{tools.test}/test-verify-change-ahk-function-definitions.cjs"],
+			"repro": "node {tools.test}/test-verify-change-ahk-function-definitions.cjs"
 		},
 		{
 			"id": "js-0117",
 			"ordinal": 127,
 			"name": "shared-contract gate coverage (common + common/tests select all three driver suites)",
 			"cmd": "node",
-			"args": ["tools/test/test-shared-contract-gate-coverage.cjs"],
-			"repro": "node tools/test/test-shared-contract-gate-coverage.cjs"
+			"args": ["{tools.test}/test-shared-contract-gate-coverage.cjs"],
+			"repro": "node {tools.test}/test-shared-contract-gate-coverage.cjs"
 		},
 		{
 			"id": "js-0118",
 			"ordinal": 128,
 			"name": "shared Lua sources select both consumer unit and E2E gates",
 			"cmd": "node",
-			"args": ["tools/test/test-shared-lua-gate-coverage.cjs"],
-			"repro": "node tools/test/test-shared-lua-gate-coverage.cjs"
+			"args": ["{tools.test}/test-shared-lua-gate-coverage.cjs"],
+			"repro": "node {tools.test}/test-shared-lua-gate-coverage.cjs"
 		},
 		{
 			"id": "js-0119",
 			"ordinal": 129,
 			"name": "Git change paths preserve filenames and both renamed drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-git-paths.cjs"],
+			"args": ["{tools.test}/test-verify-change-git-paths.cjs"],
 			"repro": "npm run test:verify-change-git-paths"
 		},
 		{
@@ -218,7 +218,7 @@
 			"ordinal": 130,
 			"name": "explicit full verification includes every declared gate",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-full-plan.cjs"],
+			"args": ["{tools.test}/test-verify-change-full-plan.cjs"],
 			"repro": "npm run test:verify-change-full-plan"
 		},
 		{
@@ -226,31 +226,31 @@
 			"ordinal": 132,
 			"name": "AHK parse coverage (Ahk2Exe compiles the whole #Include graph — Windows only, self-validating)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-parse-coverage.cjs"],
-			"repro": "node tools/test/test-ahk-parse-coverage.cjs"
+			"args": ["{tools.test}/test-ahk-parse-coverage.cjs"],
+			"repro": "node {tools.test}/test-ahk-parse-coverage.cjs"
 		},
 		{
 			"id": "js-0127",
 			"ordinal": 137,
 			"name": "AHK runners are invoked (no run_*/bench_* file referenced by nothing)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-runners-are-invoked.cjs"],
-			"repro": "node tools/test/test-ahk-runners-are-invoked.cjs"
+			"args": ["{tools.test}/test-ahk-runners-are-invoked.cjs"],
+			"repro": "node {tools.test}/test-ahk-runners-are-invoked.cjs"
 		},
 		{
 			"id": "js-0128",
 			"ordinal": 138,
 			"name": "AHK runner references stream without retaining the full text corpus",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-runner-scan-streaming.cjs"],
-			"repro": "node tools/test/test-ahk-runner-scan-streaming.cjs"
+			"args": ["{tools.test}/test-ahk-runner-scan-streaming.cjs"],
+			"repro": "node {tools.test}/test-ahk-runner-scan-streaming.cjs"
 		},
 		{
 			"id": "js-0129",
 			"ordinal": 139,
 			"name": "AHK runner rejects malformed filters before loading tests",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-runner-arguments.cjs"],
+			"args": ["{tools.test}/test-ahk-runner-arguments.cjs"],
 			"repro": "npm run test:ahk-runner-arguments"
 		},
 		{
@@ -258,32 +258,32 @@
 			"ordinal": 140,
 			"name": "AHK loop capture (no closure over a for-loop variable, no looped Test registration closing over the loop)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-loop-capture.cjs"],
-			"repro": "node tools/test/test-ahk-loop-capture.cjs"
+			"args": ["{tools.test}/test-ahk-loop-capture.cjs"],
+			"repro": "node {tools.test}/test-ahk-loop-capture.cjs"
 		},
 		{
 			"id": "js-0134",
 			"ordinal": 144,
 			"name": "source encoding (no double-encoded UTF-8, no repeated BOM, valid UTF-8 — every driver)",
 			"cmd": "node",
-			"args": ["tools/test/test-source-encoding.cjs"],
-			"repro": "node tools/test/test-source-encoding.cjs"
+			"args": ["{tools.test}/test-source-encoding.cjs"],
+			"repro": "node {tools.test}/test-source-encoding.cjs"
 		},
 		{
 			"id": "js-0139",
 			"ordinal": 149,
 			"name": "Lua test fixtures stay out of the repository (no working-directory fallback)",
 			"cmd": "node",
-			"args": ["tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs"],
-			"repro": "node tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs"
+			"args": ["{tools.test}/test-lua-fixtures-stay-out-of-the-repo.cjs"],
+			"repro": "node {tools.test}/test-lua-fixtures-stay-out-of-the-repo.cjs"
 		},
 		{
 			"id": "js-0242",
 			"ordinal": 254,
 			"name": "stubs intercept something (no package.loaded key naming a missing module)",
 			"cmd": "node",
-			"args": ["tools/test/test-stubs-intercept-something.cjs"],
-			"repro": "node tools/test/test-stubs-intercept-something.cjs"
+			"args": ["{tools.test}/test-stubs-intercept-something.cjs"],
+			"repro": "node {tools.test}/test-stubs-intercept-something.cjs"
 		},
 		{
 			"id": "js-0251",
@@ -291,24 +291,24 @@
 			"ordinal": 263,
 			"name": "npm alias ⇄ suite parity (no alias names a gate the suite does not run; the aliasless count only falls)",
 			"cmd": "node",
-			"args": ["tools/test/test-npm-aliases-match-the-suite.cjs"],
-			"repro": "node tools/test/test-npm-aliases-match-the-suite.cjs"
+			"args": ["{tools.test}/test-npm-aliases-match-the-suite.cjs"],
+			"repro": "node {tools.test}/test-npm-aliases-match-the-suite.cjs"
 		},
 		{
 			"id": "js-0280",
 			"ordinal": 293,
 			"name": "source-tree scan coverage (no scanner list forgets platform/)",
 			"cmd": "node",
-			"args": ["tools/test/test-source-trees-are-scanned.cjs"],
-			"repro": "node tools/test/test-source-trees-are-scanned.cjs"
+			"args": ["{tools.test}/test-source-trees-are-scanned.cjs"],
+			"repro": "node {tools.test}/test-source-trees-are-scanned.cjs"
 		},
 		{
 			"id": "js-0281",
 			"ordinal": 294,
 			"name": "untracked driver artifacts cannot contaminate commit-candidate gates",
 			"cmd": "node",
-			"args": ["tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs"],
-			"repro": "node tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs",
+			"args": ["{tools.test}/test-untracked-driver-artifacts-do-not-affect-gates.cjs"],
+			"repro": "node {tools.test}/test-untracked-driver-artifacts-do-not-affect-gates.cjs",
 			"exclusive": true
 		},
 		{
@@ -316,7 +316,7 @@
 			"ordinal": 302,
 			"name": "AHK source encoding (UTF-8 BOM + LF)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-encoding.cjs"],
+			"args": ["{tools.test}/test-ahk-encoding.cjs"],
 			"repro": "npm run test:ahk-encoding"
 		},
 		{
@@ -324,8 +324,8 @@
 			"ordinal": 303,
 			"name": "mutation-test harness passes un-mutated (Stryker precondition)",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-targets.cjs"],
-			"repro": "node tools/test/test-mutation-targets.cjs"
+			"args": ["{tools.test}/test-mutation-targets.cjs"],
+			"repro": "node {tools.test}/test-mutation-targets.cjs"
 		},
 		{
 			"id": "js-0296",
@@ -333,7 +333,7 @@
 			"ordinal": 309,
 			"name": "formatting gate (hook formats staged files, CI checks the tree with the pinned Ruff, generated files ignored)",
 			"cmd": "node",
-			"args": ["tools/test/test-format-gate.cjs"],
+			"args": ["{tools.test}/test-format-gate.cjs"],
 			"repro": "npm run test:format-gate"
 		},
 		{
@@ -341,48 +341,48 @@
 			"ordinal": 340,
 			"name": "CPython resolution refuses configured interpreter substitution",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-python-resolution.cjs"],
-			"repro": "node tools/test/test-python-resolution.cjs"
+			"args": ["{tools.test}/test-python-resolution.cjs"],
+			"repro": "node {tools.test}/test-python-resolution.cjs"
 		},
 		{
 			"id": "js-0328",
 			"ordinal": 343,
 			"name": "every gate script is actually wired into a runner",
 			"cmd": "node",
-			"args": ["tools/test/test-gate-scripts-are-wired.cjs"],
-			"repro": "node tools/test/test-gate-scripts-are-wired.cjs"
+			"args": ["{tools.test}/test-gate-scripts-are-wired.cjs"],
+			"repro": "node {tools.test}/test-gate-scripts-are-wired.cjs"
 		},
 		{
 			"id": "js-0357",
 			"ordinal": 367,
 			"name": "file-path headers (convention 3, every source file names itself)",
 			"cmd": "node",
-			"args": ["tools/lint/audit-file-headers.cjs"],
-			"repro": "node tools/lint/audit-file-headers.cjs"
+			"args": ["{tools.lint}/audit-file-headers.cjs"],
+			"repro": "node {tools.lint}/audit-file-headers.cjs"
 		},
 		{
 			"id": "js-0362",
 			"ordinal": 372,
 			"name": "git-mv resilience (every path pin in the three suites resolves — macOS + Linux files, AHK dirs)",
 			"cmd": "node",
-			"args": ["tools/test/test-git-mv-resilience.cjs"],
-			"repro": "node tools/test/test-git-mv-resilience.cjs"
+			"args": ["{tools.test}/test-git-mv-resilience.cjs"],
+			"repro": "node {tools.test}/test-git-mv-resilience.cjs"
 		},
 		{
 			"id": "js-0408",
 			"ordinal": 405,
 			"name": "expected pcall rejection stays distinct from weak success assertions",
 			"cmd": "node",
-			"args": ["tools/test/test-false-green-pcall-rejection.cjs"],
-			"repro": "node tools/test/test-false-green-pcall-rejection.cjs"
+			"args": ["{tools.test}/test-false-green-pcall-rejection.cjs"],
+			"repro": "node {tools.test}/test-false-green-pcall-rejection.cjs"
 		},
 		{
 			"id": "js-0412",
 			"ordinal": 408,
 			"name": "every Windows meta test census the Linux lane can recompute matches the driver source (hardening-f)",
 			"cmd": "node",
-			"args": ["tools/test/test-hardening-f-ahk-meta-counts.cjs"],
-			"repro": "node tools/test/test-hardening-f-ahk-meta-counts.cjs"
+			"args": ["{tools.test}/test-hardening-f-ahk-meta-counts.cjs"],
+			"repro": "node {tools.test}/test-hardening-f-ahk-meta-counts.cjs"
 		},
 		{
 			"id": "js-0414",
@@ -390,48 +390,48 @@
 			"always": true,
 			"name": "tests that cannot fail (tautologies, vacuous absence assertions, dead tests, pcall-only — ratchet against a growing false green)",
 			"cmd": "node",
-			"args": ["tools/test/find-false-greens.cjs"],
-			"repro": "node tools/test/find-false-greens.cjs"
+			"args": ["{tools.test}/find-false-greens.cjs"],
+			"repro": "node {tools.test}/find-false-greens.cjs"
 		},
 		{
 			"id": "js-0415",
 			"ordinal": 411,
 			"name": "literal JS feature inventory preserves ordered default projections and refuses invalid plans",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-js-feature-inventory.cjs"],
-			"repro": "node tools/test/test-js-feature-inventory.cjs"
+			"args": ["{tools.test}/test-js-feature-inventory.cjs"],
+			"repro": "node {tools.test}/test-js-feature-inventory.cjs"
 		},
 		{
 			"id": "js-0416",
 			"ordinal": 412,
 			"name": "JS feature journals require a complete source-bound successful exact union",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-js-feature-results.cjs"],
-			"repro": "node tools/test/test-js-feature-results.cjs"
+			"args": ["{tools.test}/test-js-feature-results.cjs"],
+			"repro": "node {tools.test}/test-js-feature-results.cjs"
 		},
 		{
 			"id": "js-0433",
 			"ordinal": 413,
 			"name": "Retained publication plans require every selected lane and exact source/run identity",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-publication-plan.cjs"],
-			"repro": "node tools/test/test-publication-plan.cjs"
+			"args": ["{tools.test}/test-publication-plan.cjs"],
+			"repro": "node {tools.test}/test-publication-plan.cjs"
 		},
 		{
 			"id": "js-0434",
 			"ordinal": 414,
 			"name": "Adjacent OS scheduler custody preserves strict original verdicts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-stage-status.cjs"],
-			"repro": "node tools/test/test-ci-stage-status.cjs"
+			"args": ["{tools.test}/test-ci-stage-status.cjs"],
+			"repro": "node {tools.test}/test-ci-stage-status.cjs"
 		},
 		{
 			"id": "js-0435",
 			"ordinal": 415,
 			"name": "Mac matrix stage roles preserve complete native qualification custody",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-stage-roles.cjs"],
-			"repro": "node tools/test/test-macos-stage-roles.cjs",
+			"args": ["{tools.test}/test-macos-stage-roles.cjs"],
+			"repro": "node {tools.test}/test-macos-stage-roles.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -439,7 +439,7 @@
 			"ordinal": 416,
 			"name": "Current Carbon fixture causal controls preserve historical source and exact native refusal",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-number-row-current-test-causal.cjs"],
+			"args": ["{tools.test}/test-number-row-current-test-causal.cjs"],
 			"repro": "npm run test:number-row-current-test-causal",
 			"requires": ["python3"]
 		},
@@ -448,7 +448,7 @@
 			"ordinal": 419,
 			"name": "the Windows AHK compiler-warning gate fails on real /ErrorStdOut warnings and load errors",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-warning-gate.cjs"],
+			"args": ["{tools.test}/test-ahk-warning-gate.cjs"],
 			"repro": "npm run test:ahk-warning-gate"
 		},
 		{
@@ -456,7 +456,7 @@
 			"ordinal": 421,
 			"name": "the Windows unit matrix runs exactly the AHK module groups, once each",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-module-matrix.cjs"],
+			"args": ["{tools.test}/test-ahk-module-matrix.cjs"],
 			"repro": "npm run test:ahk-module-matrix"
 		},
 		{
@@ -464,7 +464,7 @@
 			"ordinal": 422,
 			"name": "the cached script tokenizer returns fresh, mode-specific scans after eviction",
 			"cmd": "node",
-			"args": ["tools/test/test-script-source.cjs"],
+			"args": ["{tools.test}/test-script-source.cjs"],
 			"repro": "npm run test:script-source"
 		},
 		{
@@ -472,7 +472,7 @@
 			"ordinal": 429,
 			"name": "AHK cases the host cannot run are reported as not executed, never passed",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-not-executed.cjs"],
+			"args": ["{tools.test}/test-ahk-not-executed.cjs"],
 			"repro": "npm run test:ahk-not-executed"
 		},
 		{
@@ -480,23 +480,23 @@
 			"ordinal": 435,
 			"name": "Windows native owner hook stays first after the AutoHotkey SendInput rehook",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-native-hook-front.cjs"],
-			"repro": "node tools/test/test-windows-native-hook-front.cjs"
+			"args": ["{tools.test}/test-windows-native-hook-front.cjs"],
+			"repro": "node {tools.test}/test-windows-native-hook-front.cjs"
 		},
 		{
 			"id": "js-0461",
 			"ordinal": 436,
 			"name": "Windows replayed edge: what AutoHotkey consumers make of it",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-replay-consumers.cjs"],
-			"repro": "node tools/test/test-windows-replay-consumers.cjs"
+			"args": ["{tools.test}/test-windows-replay-consumers.cjs"],
+			"repro": "node {tools.test}/test-windows-replay-consumers.cjs"
 		},
 		{
 			"id": "js-0477",
 			"ordinal": 460,
 			"name": "local runners refuse a host whose toolchain differs from CI (pinned Node, Lua 5.4, non-root, pwsh)",
 			"cmd": "node",
-			"args": ["tools/test/test-host-toolchain.cjs"],
+			"args": ["{tools.test}/test-host-toolchain.cjs"],
 			"repro": "npm run test:host-toolchain"
 		},
 		{
@@ -504,8 +504,8 @@
 			"ordinal": 481,
 			"name": "Wine runner preserves process exclusion without forking per unrelated PID",
 			"cmd": "node",
-			"args": ["tools/test/test-wine-runner-process-guard.cjs"],
-			"repro": "node tools/test/test-wine-runner-process-guard.cjs",
+			"args": ["{tools.test}/test-wine-runner-process-guard.cjs"],
+			"repro": "node {tools.test}/test-wine-runner-process-guard.cjs",
 			"platforms": ["linux"]
 		},
 		{
@@ -513,8 +513,8 @@
 			"ordinal": 503,
 			"name": "Linux private helper failures stay private while canonical failures remain reportable",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-runner-private-output.cjs"],
-			"repro": "node tools/test/test-linux-runner-private-output.cjs",
+			"args": ["{tools.test}/test-linux-runner-private-output.cjs"],
+			"repro": "node {tools.test}/test-linux-runner-private-output.cjs",
 			"platforms": ["linux"]
 		},
 		{
@@ -522,15 +522,15 @@
 			"ordinal": 506,
 			"name": "Windows SendInput: every direct call is decided in the input hooks design note",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-sendinput-consumers.cjs"],
-			"repro": "node tools/test/test-windows-sendinput-consumers.cjs"
+			"args": ["{tools.test}/test-windows-sendinput-consumers.cjs"],
+			"repro": "node {tools.test}/test-windows-sendinput-consumers.cjs"
 		},
 		{
 			"id": "js-no-pinned-source-reads-linux",
 			"ordinal": 544,
 			"name": "no new location-pinned source reads in Linux tests (ratchet)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-no-pinned-source-reads-linux.cjs"],
+			"args": ["{tools.test}/test-no-pinned-source-reads-linux.cjs"],
 			"repro": "npm run test:no-pinned-source-reads-linux"
 		},
 		{
@@ -538,7 +538,7 @@
 			"ordinal": 557,
 			"name": "parallel AHK runner reads results by exact test name",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ahk-parallel.cjs"],
+			"args": ["{tools.test}/test-ahk-parallel.cjs"],
 			"repro": "npm run test:ahk-parallel-tool"
 		},
 		{
@@ -546,7 +546,7 @@
 			"ordinal": 587,
 			"name": "Git path inventories retain every record beyond the default capture ceiling",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-git-paths.cjs"],
+			"args": ["{tools.test}/test-git-paths.cjs"],
 			"repro": "npm run test:git-paths"
 		},
 		{
@@ -554,7 +554,7 @@
 			"ordinal": 663,
 			"name": "commit identity gate refuses AI assistant identities and attribution trailers",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-commit-identity.cjs"],
+			"args": ["{tools.test}/test-commit-identity.cjs"],
 			"repro": "npm run test:commit-identity"
 		},
 		{
@@ -562,7 +562,7 @@
 			"ordinal": 675,
 			"name": "startup benchmark fixture paths follow app_dirs.toml",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-bench-ahk-startup-paths.cjs"],
+			"args": ["{tools.test}/test-bench-ahk-startup-paths.cjs"],
 			"repro": "npm run test:bench-ahk-startup-paths"
 		},
 		{
@@ -571,7 +571,7 @@
 			"ordinal": 715,
 			"name": "every file-writing codegen script is in the generator registry, and the pre-commit hook regenerates before formatting",
 			"cmd": "node",
-			"args": ["tools/test/test-generators-registered.cjs"],
+			"args": ["{tools.test}/test-generators-registered.cjs"],
 			"repro": "npm run test:generators-registered"
 		},
 		{
@@ -579,47 +579,47 @@
 			"ordinal": 718,
 			"name": "Windows native test waits read the shared settle bound, children included",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-native-settle-bound.cjs"],
-			"repro": "node tools/test/test-ahk-native-settle-bound.cjs"
+			"args": ["{tools.test}/test-ahk-native-settle-bound.cjs"],
+			"repro": "node {tools.test}/test-ahk-native-settle-bound.cjs"
 		},
 		{
 			"id": "js-0552",
 			"ordinal": 749,
 			"name": "The Windows C# matcher corpus replay stays wired after the assembly build",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-screen-vision-replay-contract.cjs"],
-			"repro": "node tools/test/test-windows-screen-vision-replay-contract.cjs"
+			"args": ["{tools.test}/test-windows-screen-vision-replay-contract.cjs"],
+			"repro": "node {tools.test}/test-windows-screen-vision-replay-contract.cjs"
 		},
 		{
 			"id": "js-0553",
 			"ordinal": 750,
 			"name": "The report-sharing Windows replay selection matches the AutoHotkey test names",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-report-sharing-selection.cjs"],
-			"repro": "node tools/test/test-windows-report-sharing-selection.cjs"
+			"args": ["{tools.test}/test-windows-report-sharing-selection.cjs"],
+			"repro": "node {tools.test}/test-windows-report-sharing-selection.cjs"
 		},
 		{
 			"id": "js-0561",
 			"ordinal": 786,
 			"name": "AHK tests read driver source no more often than the shrinking baseline",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-source-read-ratchet.cjs"],
-			"repro": "node tools/test/test-ahk-source-read-ratchet.cjs"
+			"args": ["{tools.test}/test-ahk-source-read-ratchet.cjs"],
+			"repro": "node {tools.test}/test-ahk-source-read-ratchet.cjs"
 		},
 		{
 			"id": "js-python-tls-floor",
 			"ordinal": 790,
 			"name": "every Python TLS context refuses TLS 1.0 and 1.1 (CodeQL py/insecure-protocol)",
 			"cmd": "node",
-			"args": ["tools/test/test-python-tls-floor.cjs"],
-			"repro": "node tools/test/test-python-tls-floor.cjs"
+			"args": ["{tools.test}/test-python-tls-floor.cjs"],
+			"repro": "node {tools.test}/test-python-tls-floor.cjs"
 		},
 		{
 			"id": "js-verify-change-features",
 			"ordinal": 791,
 			"name": "verify-change reaches every test and every feature folder, and a feature change runs its tests on every OS",
 			"cmd": "node",
-			"args": ["tools/test/test-verify-change-features.cjs"],
+			"args": ["{tools.test}/test-verify-change-features.cjs"],
 			"repro": "npm run test:verify-change-features"
 		},
 		{
@@ -627,7 +627,7 @@
 			"ordinal": 792,
 			"name": "a hook's GIT_DIR never reaches a fixture repository, and every repository-creating fixture isolates its git calls",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-fixture-git-isolation.cjs"],
+			"args": ["{tools.test}/test-fixture-git-isolation.cjs"],
 			"repro": "npm run test:fixture-git-isolation"
 		},
 		{
@@ -635,7 +635,7 @@
 			"ordinal": 793,
 			"name": "the pre-push hook lets a push through only on a verify-change pass and aborts it when interrupted",
 			"cmd": "node",
-			"args": ["tools/test/test-pre-push-hook.cjs"],
+			"args": ["{tools.test}/test-pre-push-hook.cjs"],
 			"repro": "npm run test:pre-push-hook"
 		},
 		{
@@ -643,7 +643,7 @@
 			"ordinal": 794,
 			"name": "verify-change blocks only on reds a change introduces: missing prerequisites skip, reds also red on the base pass",
 			"cmd": "node",
-			"args": ["tools/test/test-change-verdict.cjs"],
+			"args": ["{tools.test}/test-change-verdict.cjs"],
 			"repro": "npm run test:change-verdict"
 		},
 		{
@@ -651,7 +651,7 @@
 			"ordinal": 799,
 			"name": "The change impact planner runs a feature's lanes only, no native lane for docs, and every lane for shared infrastructure",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-change-impact.cjs"],
+			"args": ["{tools.test}/test-change-impact.cjs"],
 			"repro": "npm run test:change-impact"
 		},
 		{
@@ -659,7 +659,7 @@
 			"ordinal": 801,
 			"name": "A passing pre-push verdict is reused for the same patches rebased onto upstream commits that leave their files alone",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-push-verdict.cjs"],
+			"args": ["{tools.test}/test-push-verdict.cjs"],
 			"repro": "npm run test:push-verdict"
 		},
 		{
@@ -667,7 +667,7 @@
 			"ordinal": 807,
 			"name": "A lane's Unit stage runs only the tests of the features a change touches, every row for anything else",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-unit-scope.cjs"],
+			"args": ["{tools.test}/test-unit-scope.cjs"],
 			"repro": "npm run test:unit-scope"
 		},
 		{
@@ -675,7 +675,7 @@
 			"ordinal": 809,
 			"name": "The Common verdict accepts a skipped site chain only when the persisted plan skipped it",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-common-site-verdict.cjs"],
+			"args": ["{tools.test}/test-common-site-verdict.cjs"],
 			"repro": "npm run test:common-site-verdict"
 		},
 		{
@@ -683,7 +683,7 @@
 			"ordinal": 844,
 			"name": "CODEOWNERS has one catch-all owner and the pull request template carries the delivery sections",
 			"cmd": "node",
-			"args": ["tools/test/test-contributor-templates.cjs"],
+			"args": ["{tools.test}/test-contributor-templates.cjs"],
 			"repro": "npm run test:contributor-templates"
 		},
 		{
@@ -691,15 +691,15 @@
 			"ordinal": 849,
 			"name": "npm run doctor reports every host problem with its fix and mise.toml keeps the single version pins",
 			"cmd": "node",
-			"args": ["tools/test/test-doctor.cjs"],
+			"args": ["{tools.test}/test-doctor.cjs"],
 			"repro": "npm run test:doctor"
 		},
 		{
 			"id": "js-howto-recipes",
 			"ordinal": 883,
-			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
+			"name": "every {docs}/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
-			"args": ["tools/test/test-howto-recipes.cjs"],
+			"args": ["{tools.test}/test-howto-recipes.cjs"],
 			"repro": "npm run test:howto-recipes"
 		},
 		{
@@ -707,7 +707,7 @@
 			"ordinal": 884,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
-			"args": ["tools/test/test-shared-config.cjs"],
+			"args": ["{tools.test}/test-shared-config.cjs"],
 			"repro": "npm run test:shared-config"
 		},
 		{
@@ -715,7 +715,7 @@
 			"ordinal": 885,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
-			"args": ["tools/test/test-deprecations.cjs"],
+			"args": ["{tools.test}/test-deprecations.cjs"],
 			"repro": "npm run test:deprecations"
 		},
 		{
@@ -724,7 +724,7 @@
 			"ordinal": 886,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
-			"args": ["tools/test/test-agent-skills-references.cjs"],
+			"args": ["{tools.test}/test-agent-skills-references.cjs"],
 			"repro": "npm run test:agent-skills-references"
 		},
 		{
@@ -732,7 +732,7 @@
 			"ordinal": 888,
 			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
 			"cmd": "node",
-			"args": ["tools/test/test-parallel-runners.cjs"],
+			"args": ["{tools.test}/test-parallel-runners.cjs"],
 			"repro": "npm run test:parallel-runners",
 			"requires": ["lua", "pwsh"]
 		},
@@ -741,7 +741,7 @@
 			"ordinal": 889,
 			"name": "the sharded Lua suites run every listed file and name each red one",
 			"cmd": "node",
-			"args": ["tools/test/test-lua-shards.cjs"],
+			"args": ["{tools.test}/test-lua-shards.cjs"],
 			"repro": "npm run test:lua-shards",
 			"requires": ["lua"]
 		},
@@ -750,7 +750,7 @@
 			"ordinal": 890,
 			"name": "a cached computation is reused only for the exact inputs that made it",
 			"cmd": "node",
-			"args": ["tools/test/test-derived-cache.cjs"],
+			"args": ["{tools.test}/test-derived-cache.cjs"],
 			"repro": "npm run test:derived-cache"
 		},
 		{
@@ -758,7 +758,7 @@
 			"ordinal": 892,
 			"name": "a gate that passed is reused only on the exact commit, history, host and files",
 			"cmd": "node",
-			"args": ["tools/test/test-gate-evidence.cjs"],
+			"args": ["{tools.test}/test-gate-evidence.cjs"],
 			"repro": "npm run test:gate-evidence"
 		},
 		{
@@ -766,7 +766,7 @@
 			"ordinal": 893,
 			"name": "page test scenarios all run, one per browser, and every fault is reported",
 			"cmd": "node",
-			"args": ["tools/test/test-browser-scenarios.cjs"],
+			"args": ["{tools.test}/test-browser-scenarios.cjs"],
 			"repro": "npm run test:browser-scenarios"
 		},
 		{
@@ -774,7 +774,7 @@
 			"ordinal": 903,
 			"name": "a Linux host runs the Windows suite under Wine, and the ledger of what Wine cannot pass only shrinks",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-wine-suite.cjs"],
+			"args": ["{tools.test}/test-ahk-wine-suite.cjs"],
 			"repro": "npm run test:ahk-wine-suite"
 		},
 		{
@@ -782,15 +782,15 @@
 			"ordinal": 915,
 			"name": "AHK reserved words (no variable named after a word AutoHotkey refuses at load, which ends the whole suite)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-reserved-words.cjs"],
-			"repro": "node tools/test/test-ahk-reserved-words.cjs"
+			"args": ["{tools.test}/test-ahk-reserved-words.cjs"],
+			"repro": "node {tools.test}/test-ahk-reserved-words.cjs"
 		},
 		{
 			"id": "js-ci-part-plan",
 			"ordinal": 920,
 			"name": "a dev push runs only what its files can break, carries every older red until it is green, and leaves no path unclassified",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-part-plan.cjs"],
+			"args": ["{tools.test}/test-ci-part-plan.cjs"],
 			"repro": "npm run test:ci-part-plan"
 		},
 		{
@@ -798,7 +798,7 @@
 			"ordinal": 928,
 			"name": "typing through a Windows reload loses no key and always leaves a driver (real driver, under Wine)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],
+			"args": ["{tools.test}/test-ahk-reload-while-typing.cjs"],
 			"repro": "npm run test:ahk-reload-while-typing"
 		},
 		{
@@ -806,7 +806,7 @@
 			"ordinal": 935,
 			"name": "a Windows boot that has not taken over yet writes nothing and owns nothing",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-reload-prepared-boot.cjs"],
+			"args": ["{tools.test}/test-ahk-reload-prepared-boot.cjs"],
 			"repro": "npm run test:ahk-reload-prepared-boot"
 		},
 		{
@@ -814,7 +814,7 @@
 			"ordinal": 940,
 			"name": "a prepared Windows reload hands the keys over while typing, and every fallback ends with a driver",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-reload-prepared.cjs"],
+			"args": ["{tools.test}/test-ahk-reload-prepared.cjs"],
 			"repro": "npm run test:ahk-reload-prepared"
 		},
 		{
@@ -822,7 +822,7 @@
 			"ordinal": 942,
 			"name": "a stress run is replayable from its seed, runs every file and names the tests that give two answers",
 			"cmd": "node",
-			"args": ["tools/test/test-stress-plan.cjs"],
+			"args": ["{tools.test}/test-stress-plan.cjs"],
 			"repro": "npm run test:stress-plan"
 		},
 		{
@@ -830,7 +830,7 @@
 			"ordinal": 943,
 			"name": "no test gains a wait, a budget or a sleep that answers for the host instead of the code (ratchet)",
 			"cmd": "node",
-			"args": ["tools/test/find-unstable-tests.cjs"],
+			"args": ["{tools.test}/find-unstable-tests.cjs"],
 			"repro": "npm run test:unstable-tests",
 			"always": true
 		},
@@ -839,7 +839,7 @@
 			"ordinal": 944,
 			"name": "the unstable-test detector finds each shape that failed a correct driver and leaves its replacement alone",
 			"cmd": "node",
-			"args": ["tools/test/test-find-unstable-tests.cjs"],
+			"args": ["{tools.test}/test-find-unstable-tests.cjs"],
 			"repro": "npm run test:unstable-tests:detector"
 		},
 		{
@@ -847,7 +847,7 @@
 			"ordinal": 982,
 			"name": "Linux session bench: the pasted expansions have a daemon of their own and their own budgets",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-session-bench.cjs"],
+			"args": ["{tools.test}/test-linux-session-bench.cjs"],
 			"repro": "npm run test:linux-session-bench"
 		},
 		{
@@ -855,7 +855,7 @@
 			"ordinal": 983,
 			"name": "the search for the earlier test that turns one red names exactly the tests that are needed",
 			"cmd": "node",
-			"args": ["tools/test/test-find-order-culprit.cjs"],
+			"args": ["{tools.test}/test-find-order-culprit.cjs"],
 			"repro": "npm run test:find-order-culprit"
 		},
 		{
@@ -863,7 +863,7 @@
 			"ordinal": 984,
 			"name": "no shell script or shared page compares letters by the user's language (Turkish leaves i out of a-z and turns I into ı)",
 			"cmd": "node",
-			"args": ["tools/test/test-letters-in-every-language.cjs"],
+			"args": ["{tools.test}/test-letters-in-every-language.cjs"],
 			"repro": "npm run test:letters-in-every-language",
 			"always": true
 		},
@@ -872,7 +872,7 @@
 			"ordinal": 988,
 			"name": "the home row modifiers of the real Windows driver type timed streams right, on the system layout and the emulated one",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-home-row-live.cjs"],
+			"args": ["{tools.test}/test-ahk-home-row-live.cjs"],
 			"repro": "npm run test:ahk-home-row-live"
 		},
 		{
@@ -880,7 +880,7 @@
 			"ordinal": 989,
 			"name": "the build, release, developer, site, benchmark and diagnostics scripts keep every behaviour their tests state",
 			"cmd": "node",
-			"args": ["tools/test/test-tools-behaviour.cjs"],
+			"args": ["{tools.test}/test-tools-behaviour.cjs"],
 			"repro": "npm run test:tools-behaviour"
 		},
 		{
@@ -888,7 +888,7 @@
 			"ordinal": 990,
 			"name": "the layout readers, the PDF reader, the corpus list and the analysis widgets keep what they promise",
 			"cmd": "node",
-			"args": ["tools/test/test-analyzer-formats-behaviour.cjs"],
+			"args": ["{tools.test}/test-analyzer-formats-behaviour.cjs"],
 			"repro": "npm run test:analyzer-formats-behaviour"
 		},
 		{
@@ -896,7 +896,7 @@
 			"ordinal": 991,
 			"name": "the driver mutation tool lists every Lua and AutoHotkey mutant and reads every module configuration",
 			"cmd": "node",
-			"args": ["tools/test/test-driver-mutation.cjs"],
+			"args": ["{tools.test}/test-driver-mutation.cjs"],
 			"repro": "npm run test:driver-mutation-tool"
 		},
 		{
@@ -904,16 +904,16 @@
 			"ordinal": 992,
 			"name": "the Node mutation lane lists every mutant and gives the right verdict on a small repository",
 			"cmd": "node",
-			"args": ["tools/test/test-node-mutation.cjs"],
-			"repro": "node tools/test/test-node-mutation.cjs"
+			"args": ["{tools.test}/test-node-mutation.cjs"],
+			"repro": "node {tools.test}/test-node-mutation.cjs"
 		},
 		{
 			"id": "js-go-mutation",
 			"ordinal": 993,
 			"name": "a Go mutant woven behind the switch is listed, reached and judged as its own build would be",
 			"cmd": "node",
-			"args": ["tools/test/test-go-mutation.cjs"],
-			"repro": "node tools/test/test-go-mutation.cjs",
+			"args": ["{tools.test}/test-go-mutation.cjs"],
+			"repro": "node {tools.test}/test-go-mutation.cjs",
 			"requires": ["go"]
 		},
 		{
@@ -921,641 +921,641 @@
 			"ordinal": 994,
 			"name": "the Python mutation lane lists every mutant and gives the exact verdict of each kind of test",
 			"cmd": "node",
-			"args": ["tools/test/test-python-mutation.cjs"],
-			"repro": "node tools/test/test-python-mutation.cjs",
+			"args": ["{tools.test}/test-python-mutation.cjs"],
+			"repro": "node {tools.test}/test-python-mutation.cjs",
 			"platforms": ["linux"],
 			"requires": ["python3"]
 		},
 		{
 			"id": "lib-ahk-include-merge",
 			"ordinal": 995,
-			"name": "tools/lib AutoHotkey include merge: every include is written once, in its place",
+			"name": "{tools.lib} AutoHotkey include merge: every include is written once, in its place",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-ahk-include-merge.cjs"],
-			"repro": "node tools/test/test-lib-ahk-include-merge.cjs"
+			"args": ["{tools.test}/test-lib-ahk-include-merge.cjs"],
+			"repro": "node {tools.test}/test-lib-ahk-include-merge.cjs"
 		},
 		{
 			"id": "lib-app-metadata",
 			"ordinal": 996,
-			"name": "tools/lib application metadata: every rendered line, refusal and command",
+			"name": "{tools.lib} application metadata: every rendered line, refusal and command",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-app-metadata.cjs"],
-			"repro": "node tools/test/test-lib-app-metadata.cjs"
+			"args": ["{tools.test}/test-lib-app-metadata.cjs"],
+			"repro": "node {tools.test}/test-lib-app-metadata.cjs"
 		},
 		{
 			"id": "lib-behavior-capabilities",
 			"ordinal": 997,
-			"name": "tools/lib reviewed behaviours: every invalid declaration or stale receipt is refused",
+			"name": "{tools.lib} reviewed behaviors: every invalid declaration or stale receipt is refused",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-behavior-capabilities.cjs"],
-			"repro": "node tools/test/test-lib-behavior-capabilities.cjs"
+			"args": ["{tools.test}/test-lib-behavior-capabilities.cjs"],
+			"repro": "node {tools.test}/test-lib-behavior-capabilities.cjs"
 		},
 		{
 			"id": "lib-cli-option",
 			"ordinal": 998,
-			"name": "tools/lib command line options: the last exact name wins, else the default",
+			"name": "{tools.lib} command line options: the last exact name wins, else the default",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-cli-option.cjs"],
-			"repro": "node tools/test/test-lib-cli-option.cjs"
+			"args": ["{tools.test}/test-lib-cli-option.cjs"],
+			"repro": "node {tools.test}/test-lib-cli-option.cjs"
 		},
 		{
 			"id": "lib-colour-vision",
 			"ordinal": 999,
-			"name": "tools/lib colour vision: the smallest distance and its reader match the references",
+			"name": "{tools.lib} color vision: the smallest distance and its reader match the references",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-colour-vision.cjs"],
-			"repro": "node tools/test/test-lib-colour-vision.cjs"
+			"args": ["{tools.test}/test-lib-colour-vision.cjs"],
+			"repro": "node {tools.test}/test-lib-colour-vision.cjs"
 		},
 		{
 			"id": "lib-commit-scopes",
 			"ordinal": 1000,
-			"name": "tools/lib commit scope rules: sources, folders and histories are read as declared",
+			"name": "{tools.lib} commit scope rules: sources, folders and histories are read as declared",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-commit-scopes.cjs"],
-			"repro": "node tools/test/test-lib-commit-scopes.cjs"
+			"args": ["{tools.test}/test-lib-commit-scopes.cjs"],
+			"repro": "node {tools.test}/test-lib-commit-scopes.cjs"
 		},
 		{
 			"id": "lib-competitors-readme",
 			"ordinal": 1001,
-			"name": "tools/lib competitors README section: every line of it, in two languages",
+			"name": "{tools.lib} competitors README section: every line of it, in two languages",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-competitors-readme.cjs"],
-			"repro": "node tools/test/test-lib-competitors-readme.cjs"
+			"args": ["{tools.test}/test-lib-competitors-readme.cjs"],
+			"repro": "node {tools.test}/test-lib-competitors-readme.cjs"
 		},
 		{
 			"id": "lib-competitors-site",
 			"ordinal": 1002,
-			"name": "tools/lib competitors site projection: each module speaks of its own products",
+			"name": "{tools.lib} competitors site projection: each module speaks of its own products",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-competitors-site.cjs"],
-			"repro": "node tools/test/test-lib-competitors-site.cjs"
+			"args": ["{tools.test}/test-lib-competitors-site.cjs"],
+			"repro": "node {tools.test}/test-lib-competitors-site.cjs"
 		},
 		{
 			"id": "lib-competitors-translation",
 			"ordinal": 1003,
-			"name": "tools/lib competitors translation: every shown sentence is translated, or named",
+			"name": "{tools.lib} competitors translation: every shown sentence is translated, or named",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-competitors-translation.cjs"],
-			"repro": "node tools/test/test-lib-competitors-translation.cjs"
+			"args": ["{tools.test}/test-lib-competitors-translation.cjs"],
+			"repro": "node {tools.test}/test-lib-competitors-translation.cjs"
 		},
 		{
 			"id": "lib-competitors",
 			"ordinal": 1004,
-			"name": "tools/lib competitors registry: every planted mistake is refused, every fact is placed",
+			"name": "{tools.lib} competitors registry: every planted mistake is refused, every fact is placed",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-competitors.cjs"],
-			"repro": "node tools/test/test-lib-competitors.cjs"
+			"args": ["{tools.test}/test-lib-competitors.cjs"],
+			"repro": "node {tools.test}/test-lib-competitors.cjs"
 		},
 		{
 			"id": "lib-config-key-source-view",
 			"ordinal": 1005,
-			"name": "tools/lib config-key source view: only the text of driver sources changes",
+			"name": "{tools.lib} config-key source view: only the text of driver sources changes",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-config-key-source-view.cjs"],
-			"repro": "node tools/test/test-lib-config-key-source-view.cjs"
+			"args": ["{tools.test}/test-lib-config-key-source-view.cjs"],
+			"repro": "node {tools.test}/test-lib-config-key-source-view.cjs"
 		},
 		{
 			"id": "lib-config-key-tokens",
 			"ordinal": 1006,
-			"name": "tools/lib config-key references: only a whole reference reads as its literal",
+			"name": "{tools.lib} config-key references: only a whole reference reads as its literal",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-config-key-tokens.cjs"],
-			"repro": "node tools/test/test-lib-config-key-tokens.cjs"
+			"args": ["{tools.test}/test-lib-config-key-tokens.cjs"],
+			"repro": "node {tools.test}/test-lib-config-key-tokens.cjs"
 		},
 		{
 			"id": "lib-configuration-scopes",
 			"ordinal": 1007,
-			"name": "tools/lib configuration scope types: each default has one type, or is refused",
+			"name": "{tools.lib} configuration scope types: each default has one type, or is refused",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-configuration-scopes.cjs"],
-			"repro": "node tools/test/test-lib-configuration-scopes.cjs"
+			"args": ["{tools.test}/test-lib-configuration-scopes.cjs"],
+			"repro": "node {tools.test}/test-lib-configuration-scopes.cjs"
 		},
 		{
 			"id": "lib-corpus-table-pack",
 			"ordinal": 1008,
-			"name": "tools/lib corpus table packing: every table shape reads back whole",
+			"name": "{tools.lib} corpus table packing: every table shape reads back whole",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-corpus-table-pack.cjs"],
-			"repro": "node tools/test/test-lib-corpus-table-pack.cjs"
+			"args": ["{tools.test}/test-lib-corpus-table-pack.cjs"],
+			"repro": "node {tools.test}/test-lib-corpus-table-pack.cjs"
 		},
 		{
 			"id": "lib-deprecations",
 			"ordinal": 1009,
-			"name": "tools/lib deprecation rules: every bound of the policy holds on planted entries",
+			"name": "{tools.lib} deprecation rules: every bound of the policy holds on planted entries",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-deprecations.cjs"],
-			"repro": "node tools/test/test-lib-deprecations.cjs"
+			"args": ["{tools.test}/test-lib-deprecations.cjs"],
+			"repro": "node {tools.test}/test-lib-deprecations.cjs"
 		},
 		{
 			"id": "lib-derived-cache",
 			"ordinal": 1010,
-			"name": "tools/lib derived cache bound: the oldest entries beyond it, and only they, are dropped",
+			"name": "{tools.lib} derived cache bound: the oldest entries beyond it, and only they, are dropped",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-derived-cache.cjs"],
-			"repro": "node tools/test/test-lib-derived-cache.cjs"
+			"args": ["{tools.test}/test-lib-derived-cache.cjs"],
+			"repro": "node {tools.test}/test-lib-derived-cache.cjs"
 		},
 		{
 			"id": "lib-download-only-layouts",
 			"ordinal": 1012,
-			"name": "tools/lib download-only layouts: their files, and no other, are told apart",
+			"name": "{tools.lib} download-only layouts: their files, and no other, are told apart",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-download-only-layouts.cjs"],
-			"repro": "node tools/test/test-lib-download-only-layouts.cjs"
+			"args": ["{tools.test}/test-lib-download-only-layouts.cjs"],
+			"repro": "node {tools.test}/test-lib-download-only-layouts.cjs"
 		},
 		{
 			"id": "lib-driver-roots",
 			"ordinal": 1013,
-			"name": "tools/lib driver roots: a driver is a folder with its marker, the shared tree is none",
+			"name": "{tools.lib} driver roots: a driver is a folder with its marker, the shared tree is none",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-driver-roots.cjs"],
-			"repro": "node tools/test/test-lib-driver-roots.cjs"
+			"args": ["{tools.test}/test-lib-driver-roots.cjs"],
+			"repro": "node {tools.test}/test-lib-driver-roots.cjs"
 		},
 		{
 			"id": "lib-driver-source-owner",
 			"ordinal": 1015,
-			"name": "tools/lib driver source owner: one production file answers, or the lookup says which do",
+			"name": "{tools.lib} driver source owner: one production file answers, or the lookup says which do",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-driver-source-owner.cjs"],
-			"repro": "node tools/test/test-lib-driver-source-owner.cjs"
+			"args": ["{tools.test}/test-lib-driver-source-owner.cjs"],
+			"repro": "node {tools.test}/test-lib-driver-source-owner.cjs"
 		},
 		{
 			"id": "lib-feature-family-rule",
 			"ordinal": 1017,
-			"name": "tools/lib feature family rule: every value is judged on its own platform",
+			"name": "{tools.lib} feature family rule: every value is judged on its own platform",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-feature-family-rule.cjs"],
-			"repro": "node tools/test/test-lib-feature-family-rule.cjs"
+			"args": ["{tools.test}/test-lib-feature-family-rule.cjs"],
+			"repro": "node {tools.test}/test-lib-feature-family-rule.cjs"
 		},
 		{
 			"id": "lib-feature-platform-reads",
 			"ordinal": 1018,
-			"name": "tools/lib feature platform reads: every spelling of an undeclared read is reported",
+			"name": "{tools.lib} feature platform reads: every spelling of an undeclared read is reported",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-feature-platform-reads.cjs"],
-			"repro": "node tools/test/test-lib-feature-platform-reads.cjs"
+			"args": ["{tools.test}/test-lib-feature-platform-reads.cjs"],
+			"repro": "node {tools.test}/test-lib-feature-platform-reads.cjs"
 		},
 		{
 			"id": "lib-figures",
 			"ordinal": 1020,
-			"name": "tools/lib figures: one number reads the same in both languages",
+			"name": "{tools.lib} figures: one number reads the same in both languages",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-figures.cjs"],
-			"repro": "node tools/test/test-lib-figures.cjs"
+			"args": ["{tools.test}/test-lib-figures.cjs"],
+			"repro": "node {tools.test}/test-lib-figures.cjs"
 		},
 		{
 			"id": "lib-french-voice",
 			"ordinal": 1022,
-			"name": "tools/lib French voice: only the words that address the reader are found",
+			"name": "{tools.lib} French voice: only the words that address the reader are found",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-french-voice.cjs"],
-			"repro": "node tools/test/test-lib-french-voice.cjs"
+			"args": ["{tools.test}/test-lib-french-voice.cjs"],
+			"repro": "node {tools.test}/test-lib-french-voice.cjs"
 		},
 		{
 			"id": "lib-generated-file",
 			"ordinal": 1024,
-			"name": "tools/lib generated file command: it writes, or refuses a stale file untouched",
+			"name": "{tools.lib} generated file command: it writes, or refuses a stale file untouched",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-generated-file.cjs"],
-			"repro": "node tools/test/test-lib-generated-file.cjs"
+			"args": ["{tools.test}/test-lib-generated-file.cjs"],
+			"repro": "node {tools.test}/test-lib-generated-file.cjs"
 		},
 		{
 			"id": "lib-generated-outputs",
 			"ordinal": 1026,
-			"name": "tools/lib generated outputs command: every output is written, or each stale one named",
+			"name": "{tools.lib} generated outputs command: every output is written, or each stale one named",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-generated-outputs.cjs"],
-			"repro": "node tools/test/test-lib-generated-outputs.cjs"
+			"args": ["{tools.test}/test-lib-generated-outputs.cjs"],
+			"repro": "node {tools.test}/test-lib-generated-outputs.cjs"
 		},
 		{
 			"id": "lib-hotstring-import",
 			"ordinal": 1028,
-			"name": "tools/lib hotstring import entries: every file of a source, in one order, as bytes",
+			"name": "{tools.lib} hotstring import entries: every file of a source, in one order, as bytes",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-hotstring-import.cjs"],
-			"repro": "node tools/test/test-lib-hotstring-import.cjs"
+			"args": ["{tools.test}/test-lib-hotstring-import.cjs"],
+			"repro": "node {tools.test}/test-lib-hotstring-import.cjs"
 		},
 		{
 			"id": "lib-html-strip",
 			"ordinal": 1031,
-			"name": "tools/lib HTML strip: each comment, element and tag ends where HTML ends it",
+			"name": "{tools.lib} HTML strip: each comment, element and tag ends where HTML ends it",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-html-strip.cjs"],
-			"repro": "node tools/test/test-lib-html-strip.cjs"
+			"args": ["{tools.test}/test-lib-html-strip.cjs"],
+			"repro": "node {tools.test}/test-lib-html-strip.cjs"
 		},
 		{
 			"id": "lib-log-vocabulary-scan",
 			"ordinal": 1033,
-			"name": "tools/lib log vocabulary scan: every shape stops where it should, on its own line",
+			"name": "{tools.lib} log vocabulary scan: every shape stops where it should, on its own line",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-log-vocabulary-scan.cjs"],
-			"repro": "node tools/test/test-lib-log-vocabulary-scan.cjs"
+			"args": ["{tools.test}/test-lib-log-vocabulary-scan.cjs"],
+			"repro": "node {tools.test}/test-lib-log-vocabulary-scan.cjs"
 		},
 		{
 			"id": "lib-logger-lifecycle-pairing",
 			"ordinal": 1035,
-			"name": "tools/lib logger lifecycle census: every call shape is counted once",
+			"name": "{tools.lib} logger lifecycle census: every call shape is counted once",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-logger-lifecycle-pairing.cjs"],
-			"repro": "node tools/test/test-lib-logger-lifecycle-pairing.cjs"
+			"args": ["{tools.test}/test-lib-logger-lifecycle-pairing.cjs"],
+			"repro": "node {tools.test}/test-lib-logger-lifecycle-pairing.cjs"
 		},
 		{
 			"id": "quality-js-facts",
 			"ordinal": 1036,
 			"name": "Quality scan: the functions, complexity and tokens read in JavaScript",
 			"cmd": "node",
-			"args": ["tools/test/test-quality-js-facts.cjs"],
-			"repro": "node tools/test/test-quality-js-facts.cjs"
+			"args": ["{tools.test}/test-quality-js-facts.cjs"],
+			"repro": "node {tools.test}/test-quality-js-facts.cjs"
 		},
 		{
 			"id": "quality-lua-facts",
 			"ordinal": 1037,
 			"name": "Quality scan: the functions, complexity and tokens read in Lua",
 			"cmd": "node",
-			"args": ["tools/test/test-quality-lua-facts.cjs"],
-			"repro": "node tools/test/test-quality-lua-facts.cjs"
+			"args": ["{tools.test}/test-quality-lua-facts.cjs"],
+			"repro": "node {tools.test}/test-quality-lua-facts.cjs"
 		},
 		{
 			"id": "quality-cross-file",
 			"ordinal": 1038,
 			"name": "Quality scan: clones and import cycles across files",
 			"cmd": "node",
-			"args": ["tools/test/test-quality-cross-file.cjs"],
-			"repro": "node tools/test/test-quality-cross-file.cjs"
+			"args": ["{tools.test}/test-quality-cross-file.cjs"],
+			"repro": "node {tools.test}/test-quality-cross-file.cjs"
 		},
 		{
 			"id": "quality-css-scan",
 			"ordinal": 1039,
 			"name": "Quality scan: colours, pixels and !important counted in styles",
 			"cmd": "node",
-			"args": ["tools/test/test-quality-css-scan.cjs"],
-			"repro": "node tools/test/test-quality-css-scan.cjs"
+			"args": ["{tools.test}/test-quality-css-scan.cjs"],
+			"repro": "node {tools.test}/test-quality-css-scan.cjs"
 		},
 		{
 			"id": "quality-engine-floor",
 			"ordinal": 1040,
 			"name": "Quality scan: syntax and APIs the oldest engines lack",
 			"cmd": "node",
-			"args": ["tools/test/test-quality-engine-floor.cjs"],
-			"repro": "node tools/test/test-quality-engine-floor.cjs"
+			"args": ["{tools.test}/test-quality-engine-floor.cjs"],
+			"repro": "node {tools.test}/test-quality-engine-floor.cjs"
 		},
 		{
 			"id": "script-source-reader",
 			"ordinal": 1041,
 			"name": "Script source reader: comments, strings and labels of AutoHotkey and Lua",
 			"cmd": "node",
-			"args": ["tools/test/test-script-source-reader.cjs"],
-			"repro": "node tools/test/test-script-source-reader.cjs"
+			"args": ["{tools.test}/test-script-source-reader.cjs"],
+			"repro": "node {tools.test}/test-script-source-reader.cjs"
 		},
 		{
 			"id": "onboarding-page-parts",
 			"ordinal": 1042,
 			"name": "Onboarding generators: ticks, options, practice and tap-holds of a page",
 			"cmd": "node",
-			"args": ["tools/test/test-onboarding-page-parts.cjs"],
-			"repro": "node tools/test/test-onboarding-page-parts.cjs"
+			"args": ["{tools.test}/test-onboarding-page-parts.cjs"],
+			"repro": "node {tools.test}/test-onboarding-page-parts.cjs"
 		},
 		{
 			"id": "package-readme-checks",
 			"ordinal": 1043,
 			"name": "Published README checks: examples that run and links that resolve",
 			"cmd": "node",
-			"args": ["tools/test/test-package-readme-checks.cjs"],
-			"repro": "node tools/test/test-package-readme-checks.cjs"
+			"args": ["{tools.test}/test-package-readme-checks.cjs"],
+			"repro": "node {tools.test}/test-package-readme-checks.cjs"
 		},
 		{
 			"id": "payload-exclusion-rules",
 			"ordinal": 1044,
 			"name": "Payload exclusions: what each rule leaves out and refuses",
 			"cmd": "node",
-			"args": ["tools/test/test-payload-exclusion-rules.cjs"],
-			"repro": "node tools/test/test-payload-exclusion-rules.cjs"
+			"args": ["{tools.test}/test-payload-exclusion-rules.cjs"],
+			"repro": "node {tools.test}/test-payload-exclusion-rules.cjs"
 		},
 		{
 			"id": "text-and-colour-helpers",
 			"ordinal": 1045,
-			"name": "tools/lib helpers: text escapes, MD4, sentences, OKLCH and TOML values",
+			"name": "{tools.lib} helpers: text escapes, MD4, sentences, OKLCH and TOML values",
 			"cmd": "node",
-			"args": ["tools/test/test-text-and-colour-helpers.cjs"],
-			"repro": "node tools/test/test-text-and-colour-helpers.cjs"
+			"args": ["{tools.test}/test-text-and-colour-helpers.cjs"],
+			"repro": "node {tools.test}/test-text-and-colour-helpers.cjs"
 		},
 		{
 			"id": "tool-owned-readers",
 			"ordinal": 1046,
-			"name": "tools/lib readers: menu source, Python host, shell names and descriptors",
+			"name": "{tools.lib} readers: menu source, Python host, shell names and descriptors",
 			"cmd": "node",
-			"args": ["tools/test/test-tool-owned-readers.cjs"],
-			"repro": "node tools/test/test-tool-owned-readers.cjs"
+			"args": ["{tools.test}/test-tool-owned-readers.cjs"],
+			"repro": "node {tools.test}/test-tool-owned-readers.cjs"
 		},
 		{
 			"id": "site-readers",
 			"ordinal": 1047,
 			"name": "Site content readers: README parts and their translations",
 			"cmd": "node",
-			"args": ["tools/test/test-site-readers.cjs"],
-			"repro": "node tools/test/test-site-readers.cjs"
+			"args": ["{tools.test}/test-site-readers.cjs"],
+			"repro": "node {tools.test}/test-site-readers.cjs"
 		},
 		{
 			"id": "site-js-api-reader",
 			"ordinal": 1048,
 			"name": "Site API reader: the public functions of a package and their documentation",
 			"cmd": "node",
-			"args": ["tools/test/test-site-js-api-reader.cjs"],
-			"repro": "node tools/test/test-site-js-api-reader.cjs"
+			"args": ["{tools.test}/test-site-js-api-reader.cjs"],
+			"repro": "node {tools.test}/test-site-js-api-reader.cjs"
 		},
 		{
 			"id": "repository-naming-readers",
 			"ordinal": 1049,
 			"name": "Path and product manifests: ids, moved paths, names and placeholders",
 			"cmd": "node",
-			"args": ["tools/test/test-repository-naming-readers.cjs"],
-			"repro": "node tools/test/test-repository-naming-readers.cjs"
+			"args": ["{tools.test}/test-repository-naming-readers.cjs"],
+			"repro": "node {tools.test}/test-repository-naming-readers.cjs"
 		},
 		{
 			"id": "module-registry-rules",
 			"ordinal": 1050,
 			"name": "Module registry: schema, places, graph, READMEs and template rules",
 			"cmd": "node",
-			"args": ["tools/test/test-module-registry-rules.cjs"],
-			"repro": "node tools/test/test-module-registry-rules.cjs"
+			"args": ["{tools.test}/test-module-registry-rules.cjs"],
+			"repro": "node {tools.test}/test-module-registry-rules.cjs"
 		},
 		{
 			"id": "owned-runtimes-registry",
 			"ordinal": 1051,
 			"name": "Owned runtimes registry: refused rows, tables and regions",
 			"cmd": "node",
-			"args": ["tools/test/test-owned-runtimes-registry.cjs"],
-			"repro": "node tools/test/test-owned-runtimes-registry.cjs"
+			"args": ["{tools.test}/test-owned-runtimes-registry.cjs"],
+			"repro": "node {tools.test}/test-owned-runtimes-registry.cjs"
 		},
 		{
 			"id": "platform-parity-rules",
 			"ordinal": 1052,
 			"name": "Platform parity table: spellings, owners and refusals of the gate",
 			"cmd": "node",
-			"args": ["tools/test/test-platform-parity-rules.cjs"],
-			"repro": "node tools/test/test-platform-parity-rules.cjs"
+			"args": ["{tools.test}/test-platform-parity-rules.cjs"],
+			"repro": "node {tools.test}/test-platform-parity-rules.cjs"
 		},
 		{
 			"id": "catalogue-label-and-layout-readers",
 			"ordinal": 1053,
 			"name": "Menu label order and the analyzer data the site reads",
 			"cmd": "node",
-			"args": ["tools/test/test-catalogue-label-and-layout-readers.cjs"],
-			"repro": "node tools/test/test-catalogue-label-and-layout-readers.cjs"
+			"args": ["{tools.test}/test-catalogue-label-and-layout-readers.cjs"],
+			"repro": "node {tools.test}/test-catalogue-label-and-layout-readers.cjs"
 		},
 		{
 			"id": "lib-codegen-startup-tray",
 			"ordinal": 1054,
-			"name": "tools/lib startup tray projection: three commands, one title, in every language or not at all",
+			"name": "{tools.lib} startup tray projection: three commands, one title, in every language or not at all",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-codegen-startup-tray.cjs"],
-			"repro": "node tools/test/test-lib-codegen-startup-tray.cjs"
+			"args": ["{tools.test}/test-lib-codegen-startup-tray.cjs"],
+			"repro": "node {tools.test}/test-lib-codegen-startup-tray.cjs"
 		},
 		{
 			"id": "lib-config-template-projection",
 			"ordinal": 1055,
-			"name": "tools/lib config template projection: each driver gets back its own view, byte for byte",
+			"name": "{tools.lib} config template projection: each driver gets back its own view, byte for byte",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-config-template-projection.cjs"],
-			"repro": "node tools/test/test-lib-config-template-projection.cjs"
+			"args": ["{tools.test}/test-lib-config-template-projection.cjs"],
+			"repro": "node {tools.test}/test-lib-config-template-projection.cjs"
 		},
 		{
 			"id": "lib-feature-requirements",
 			"ordinal": 1056,
-			"name": "tools/lib feature requirements: every use is credited, and every disagreement is named",
+			"name": "{tools.lib} feature requirements: every use is credited, and every disagreement is named",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-feature-requirements.cjs"],
-			"repro": "node tools/test/test-lib-feature-requirements.cjs"
+			"args": ["{tools.test}/test-lib-feature-requirements.cjs"],
+			"repro": "node {tools.test}/test-lib-feature-requirements.cjs"
 		},
 		{
 			"id": "lib-generator",
 			"ordinal": 1057,
-			"name": "tools/lib generator binding: both conversions receive the key registry of the repository",
+			"name": "{tools.lib} generator binding: both conversions receive the key registry of the repository",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-generator.cjs"],
-			"repro": "node tools/test/test-lib-generator.cjs"
+			"args": ["{tools.test}/test-lib-generator.cjs"],
+			"repro": "node {tools.test}/test-lib-generator.cjs"
 		},
 		{
 			"id": "lib-git-bash",
 			"ordinal": 1058,
-			"name": "tools/lib spawned bash: the right one on each system, and the way a script ended",
+			"name": "{tools.lib} spawned bash: the right one on each system, and the way a script ended",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-git-bash.cjs"],
-			"repro": "node tools/test/test-lib-git-bash.cjs"
+			"args": ["{tools.test}/test-lib-git-bash.cjs"],
+			"repro": "node {tools.test}/test-lib-git-bash.cjs"
 		},
 		{
 			"id": "lib-git-paths",
 			"ordinal": 1059,
-			"name": "tools/lib git path inventories: complete to the last NUL, or refused",
+			"name": "{tools.lib} git path inventories: complete to the last NUL, or refused",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-git-paths.cjs"],
-			"repro": "node tools/test/test-lib-git-paths.cjs"
+			"args": ["{tools.test}/test-lib-git-paths.cjs"],
+			"repro": "node {tools.test}/test-lib-git-paths.cjs"
 		},
 		{
 			"id": "lib-hotstring-catalogue",
 			"ordinal": 1060,
-			"name": "tools/lib hotstring catalogue paths: each path leads to the package, or is refused",
+			"name": "{tools.lib} hotstring catalogue paths: each path leads to the package, or is refused",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-hotstring-catalogue.cjs"],
-			"repro": "node tools/test/test-lib-hotstring-catalogue.cjs"
+			"args": ["{tools.test}/test-lib-hotstring-catalogue.cjs"],
+			"repro": "node {tools.test}/test-lib-hotstring-catalogue.cjs"
 		},
 		{
 			"id": "lib-hotstring-import-file",
 			"ordinal": 1061,
-			"name": "tools/lib hotstring import file: every other line is kept and a later edit is never undone",
+			"name": "{tools.lib} hotstring import file: every other line is kept and a later edit is never undone",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-hotstring-import-file.cjs"],
-			"repro": "node tools/test/test-lib-hotstring-import-file.cjs"
+			"args": ["{tools.test}/test-lib-hotstring-import-file.cjs"],
+			"repro": "node {tools.test}/test-lib-hotstring-import-file.cjs"
 		},
 		{
 			"id": "lib-hotstring-template-locales",
 			"ordinal": 1062,
-			"name": "tools/lib hotstring template locale shapes: the formats of eight languages as published",
+			"name": "{tools.lib} hotstring template locale shapes: the formats of eight languages as published",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-hotstring-template-locales.cjs"],
-			"repro": "node tools/test/test-lib-hotstring-template-locales.cjs"
+			"args": ["{tools.test}/test-lib-hotstring-template-locales.cjs"],
+			"repro": "node {tools.test}/test-lib-hotstring-template-locales.cjs"
 		},
 		{
 			"id": "lib-hotstring-web-replay",
 			"ordinal": 1063,
-			"name": "tools/lib shipped catalogue replay: each rule keeps its switches, each key is typed once",
+			"name": "{tools.lib} shipped catalogue replay: each rule keeps its switches, each key is typed once",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-hotstring-web-replay.cjs"],
-			"repro": "node tools/test/test-lib-hotstring-web-replay.cjs"
+			"args": ["{tools.test}/test-lib-hotstring-web-replay.cjs"],
+			"repro": "node {tools.test}/test-lib-hotstring-web-replay.cjs"
 		},
 		{
 			"id": "lib-hotstring-word-lists",
 			"ordinal": 1064,
-			"name": "tools/lib hotstring word lists: both formats, their forms and their masks",
+			"name": "{tools.lib} hotstring word lists: both formats, their forms and their masks",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-hotstring-word-lists.cjs"],
-			"repro": "node tools/test/test-lib-hotstring-word-lists.cjs"
+			"args": ["{tools.test}/test-lib-hotstring-word-lists.cjs"],
+			"repro": "node {tools.test}/test-lib-hotstring-word-lists.cjs"
 		},
 		{
 			"id": "lib-identifiers",
 			"ordinal": 1065,
-			"name": "tools/lib tooling identifiers: complete and frozen, or refused at load",
+			"name": "{tools.lib} tooling identifiers: complete and frozen, or refused at load",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-identifiers.cjs"],
-			"repro": "node tools/test/test-lib-identifiers.cjs"
+			"args": ["{tools.test}/test-lib-identifiers.cjs"],
+			"repro": "node {tools.test}/test-lib-identifiers.cjs"
 		},
 		{
 			"id": "lib-key-names",
 			"ordinal": 1066,
-			"name": "tools/lib key names: every spelling has one key, and each platform its name",
+			"name": "{tools.lib} key names: every spelling has one key, and each platform its name",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-key-names.cjs"],
-			"repro": "node tools/test/test-lib-key-names.cjs"
+			"args": ["{tools.test}/test-lib-key-names.cjs"],
+			"repro": "node {tools.test}/test-lib-key-names.cjs"
 		},
 		{
 			"id": "lib-keyboard-forms",
 			"ordinal": 1067,
-			"name": "tools/lib keyboard forms: a derived board is its base, minus and plus its own keys",
+			"name": "{tools.lib} keyboard forms: a derived board is its base, minus and plus its own keys",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-keyboard-forms.cjs"],
-			"repro": "node tools/test/test-lib-keyboard-forms.cjs"
+			"args": ["{tools.test}/test-lib-keyboard-forms.cjs"],
+			"repro": "node {tools.test}/test-lib-keyboard-forms.cjs"
 		},
 		{
 			"id": "lib-keymap-layers",
 			"ordinal": 1068,
-			"name": "tools/lib keymap layers: the bounds of the format, of each binding and of each system",
+			"name": "{tools.lib} keymap layers: the bounds of the format, of each binding and of each system",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-keymap-layers.cjs"],
-			"repro": "node tools/test/test-lib-keymap-layers.cjs"
+			"args": ["{tools.test}/test-lib-keymap-layers.cjs"],
+			"repro": "node {tools.test}/test-lib-keymap-layers.cjs"
 		},
 		{
 			"id": "lib-layout-composer",
 			"ordinal": 1069,
-			"name": "tools/lib layout composer: every layout and reference is a source of its own",
+			"name": "{tools.lib} layout composer: every layout and reference is a source of its own",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-layout-composer.cjs"],
-			"repro": "node tools/test/test-lib-layout-composer.cjs"
+			"args": ["{tools.test}/test-lib-layout-composer.cjs"],
+			"repro": "node {tools.test}/test-lib-layout-composer.cjs"
 		},
 		{
 			"id": "lib-layout-source",
 			"ordinal": 1070,
-			"name": "tools/lib layout source exports: each target compiles, or gives its reason",
+			"name": "{tools.lib} layout source exports: each target compiles, or gives its reason",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-layout-source.cjs"],
-			"repro": "node tools/test/test-lib-layout-source.cjs"
+			"args": ["{tools.test}/test-lib-layout-source.cjs"],
+			"repro": "node {tools.test}/test-lib-layout-source.cjs"
 		},
 		{
 			"id": "lib-literal-ratchet",
 			"ordinal": 1071,
-			"name": "tools/lib literal ratchet: a rise and an unwritten fall fail, and a baseline only shrinks",
+			"name": "{tools.lib} literal ratchet: a rise and an unwritten fall fail, and a baseline only shrinks",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-literal-ratchet.cjs"],
-			"repro": "node tools/test/test-lib-literal-ratchet.cjs"
+			"args": ["{tools.test}/test-lib-literal-ratchet.cjs"],
+			"repro": "node {tools.test}/test-lib-literal-ratchet.cjs"
 		},
 		{
 			"id": "lib-load-cjs-module",
 			"ordinal": 1072,
-			"name": "tools/lib CommonJS loader: the exports as written, or a refusal",
+			"name": "{tools.lib} CommonJS loader: the exports as written, or a refusal",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-load-cjs-module.cjs"],
-			"repro": "node tools/test/test-lib-load-cjs-module.cjs"
+			"args": ["{tools.test}/test-lib-load-cjs-module.cjs"],
+			"repro": "node {tools.test}/test-lib-load-cjs-module.cjs"
 		},
 		{
 			"id": "lib-lua-manifest-view",
 			"ordinal": 1073,
-			"name": "tools/lib Lua manifest view: each driver reads its own manifest",
+			"name": "{tools.lib} Lua manifest view: each driver reads its own manifest",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-lua-manifest-view.cjs"],
-			"repro": "node tools/test/test-lib-lua-manifest-view.cjs"
+			"args": ["{tools.test}/test-lib-lua-manifest-view.cjs"],
+			"repro": "node {tools.test}/test-lib-lua-manifest-view.cjs"
 		},
 		{
 			"id": "menu-declaration-rules",
 			"ordinal": 1074,
 			"name": "Menu declarations: what each row may declare, and each refusal in its words",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-declaration-rules.cjs"],
-			"repro": "node tools/test/test-menu-declaration-rules.cjs"
+			"args": ["{tools.test}/test-menu-declaration-rules.cjs"],
+			"repro": "node {tools.test}/test-menu-declaration-rules.cjs"
 		},
 		{
 			"id": "menu-delegation-evidence",
 			"ordinal": 1075,
 			"name": "Shared menu evidence: the calls, renders and wirings that count, lookalikes refused",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-delegation-evidence.cjs"],
-			"repro": "node tools/test/test-menu-delegation-evidence.cjs"
+			"args": ["{tools.test}/test-menu-delegation-evidence.cjs"],
+			"repro": "node {tools.test}/test-menu-delegation-evidence.cjs"
 		},
 		{
 			"id": "lib-linux-menu-parts",
 			"ordinal": 1076,
-			"name": "tools/lib Linux menu wiring: a faithful split composes as written, and any other is refused",
+			"name": "{tools.lib} Linux menu wiring: a faithful split composes as written, and any other is refused",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-linux-menu-parts.cjs"],
-			"repro": "node tools/test/test-lib-linux-menu-parts.cjs"
+			"args": ["{tools.test}/test-lib-linux-menu-parts.cjs"],
+			"repro": "node {tools.test}/test-lib-linux-menu-parts.cjs"
 		},
 		{
 			"id": "menu-template-ports",
 			"ordinal": 1077,
 			"name": "Menu template ports: which call and table bind a row to a real handler",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-template-ports.cjs"],
-			"repro": "node tools/test/test-menu-template-ports.cjs"
+			"args": ["{tools.test}/test-menu-template-ports.cjs"],
+			"repro": "node {tools.test}/test-menu-template-ports.cjs"
 		},
 		{
 			"id": "menu-parent-source-gate",
 			"ordinal": 1078,
 			"name": "Menu parent source gate: one line changed in the shared module, a driver or a reader is refused",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-parent-source-gate.cjs"],
-			"repro": "node tools/test/test-menu-parent-source-gate.cjs"
+			"args": ["{tools.test}/test-menu-parent-source-gate.cjs"],
+			"repro": "node {tools.test}/test-menu-parent-source-gate.cjs"
 		},
 		{
 			"id": "menu-caption-rules",
 			"ordinal": 1079,
 			"name": "Menu captions: which captions a row may declare, and each refusal in its words",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-caption-rules.cjs"],
-			"repro": "node tools/test/test-menu-caption-rules.cjs"
+			"args": ["{tools.test}/test-menu-caption-rules.cjs"],
+			"repro": "node {tools.test}/test-menu-caption-rules.cjs"
 		},
 		{
 			"id": "menu-include-and-policy-rules",
 			"ordinal": 1080,
 			"name": "Menu includes and fixed policies: what each accepts, and each refusal in its words",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-include-and-policy-rules.cjs"],
-			"repro": "node tools/test/test-menu-include-and-policy-rules.cjs"
+			"args": ["{tools.test}/test-menu-include-and-policy-rules.cjs"],
+			"repro": "node {tools.test}/test-menu-include-and-policy-rules.cjs"
 		},
 		{
 			"id": "module-tree-rules",
 			"ordinal": 1081,
 			"name": "Module tree: reads between modules, README sections and allowed folders",
 			"cmd": "node",
-			"args": ["tools/test/test-module-tree-rules.cjs"],
-			"repro": "node tools/test/test-module-tree-rules.cjs"
+			"args": ["{tools.test}/test-module-tree-rules.cjs"],
+			"repro": "node {tools.test}/test-module-tree-rules.cjs"
 		},
 		{
 			"id": "platform-parity-gate",
 			"ordinal": 1082,
 			"name": "Platform parity gate: each refusal of a planted table in its words",
 			"cmd": "node",
-			"args": ["tools/test/test-platform-parity-gate.cjs"],
-			"repro": "node tools/test/test-platform-parity-gate.cjs"
+			"args": ["{tools.test}/test-platform-parity-gate.cjs"],
+			"repro": "node {tools.test}/test-platform-parity-gate.cjs"
 		},
 		{
 			"id": "lib-feature-requirements-sources",
 			"ordinal": 1084,
-			"name": "tools/lib feature requirements sources: comments, tables and selectors read as written",
+			"name": "{tools.lib} feature requirements sources: comments, tables and selectors read as written",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-feature-requirements-sources.cjs"],
-			"repro": "node tools/test/test-lib-feature-requirements-sources.cjs"
+			"args": ["{tools.test}/test-lib-feature-requirements-sources.cjs"],
+			"repro": "node {tools.test}/test-lib-feature-requirements-sources.cjs"
 		},
 		{
 			"id": "menu-native-owner-routes",
 			"ordinal": 1086,
 			"name": "Native owners of a menu row: the committed owner accepted, any line lost or misspelt refused",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-native-owner-routes.cjs"],
-			"repro": "node tools/test/test-menu-native-owner-routes.cjs"
+			"args": ["{tools.test}/test-menu-native-owner-routes.cjs"],
+			"repro": "node {tools.test}/test-menu-native-owner-routes.cjs"
 		},
 		{
 			"id": "file-header-lint",
 			"ordinal": 1087,
 			"name": "every driver file opens with its own path, and the header lint refuses an empty walk",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-file-header-lint.cjs"],
+			"args": ["{tools.test}/test-file-header-lint.cjs"],
 			"repro": "npm run test:file-header-lint"
 		},
 		{
@@ -1563,7 +1563,7 @@
 			"ordinal": 1088,
 			"name": "a native lane ends at its Unit stage only on the persisted plan's word",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-unit-verdict.cjs"],
+			"args": ["{tools.test}/test-unit-verdict.cjs"],
 			"repro": "npm run test:unit-verdict"
 		},
 		{
@@ -1571,7 +1571,7 @@
 			"ordinal": 1089,
 			"name": "a site is deployed only from the run that built and tested it",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-site-admission.cjs"],
+			"args": ["{tools.test}/test-site-admission.cjs"],
 			"repro": "npm run test:site-admission"
 		},
 		{
@@ -1579,7 +1579,7 @@
 			"ordinal": 1090,
 			"name": "a site build is received only as the exact files its receipt sealed",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-site-artifact.cjs"],
+			"args": ["{tools.test}/test-site-artifact.cjs"],
 			"repro": "npm run test:site-artifact"
 		},
 		{
@@ -1587,7 +1587,7 @@
 			"ordinal": 1091,
 			"name": "one definition of a pinned driver source read, on planted files",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-pinned-source-read.cjs"],
+			"args": ["{tools.test}/test-pinned-source-read.cjs"],
 			"repro": "npm run test:pinned-source-read"
 		},
 		{
@@ -1595,7 +1595,7 @@
 			"ordinal": 1092,
 			"name": "each command of the formatter on planted checkouts, and how the tree check shares its work",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-format-entry.cjs"],
+			"args": ["{tools.test}/test-format-entry.cjs"],
 			"repro": "npm run test:format-entry"
 		},
 		{
@@ -1603,7 +1603,7 @@
 			"ordinal": 1093,
 			"name": "the translation audit on a planted checkout: what it reads, reports and writes, and a driver that yields no file",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-translation-audit.cjs"],
+			"args": ["{tools.test}/test-translation-audit.cjs"],
 			"repro": "npm run test:translation-audit"
 		},
 		{
@@ -1611,7 +1611,7 @@
 			"ordinal": 1094,
 			"name": "what the window title audit reads and refuses, on snippets and a planted checkout, a platform without a source included",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-gui-title-rules.cjs"],
+			"args": ["{tools.test}/test-gui-title-rules.cjs"],
 			"repro": "npm run test:gui-title-rules"
 		},
 		{
@@ -1619,7 +1619,7 @@
 			"ordinal": 1095,
 			"name": "what the pinned source-read fixer rewrites, refuses and prints on a planted driver",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-pinned-read-fixer.cjs"],
+			"args": ["{tools.test}/test-pinned-read-fixer.cjs"],
 			"repro": "npm run test:pinned-read-fixer"
 		},
 		{
@@ -1627,7 +1627,7 @@
 			"ordinal": 1096,
 			"name": "the window title audit command on a planted checkout: what it reads, prints and refuses",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-gui-title-command.cjs"],
+			"args": ["{tools.test}/test-gui-title-command.cjs"],
 			"repro": "npm run test:gui-title-command"
 		},
 		{
@@ -1635,7 +1635,7 @@
 			"ordinal": 1097,
 			"name": "what the convention lint refuses, rewrites and prints on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-convention-lint.cjs"],
+			"args": ["{tools.test}/test-convention-lint.cjs"],
 			"repro": "npm run test:convention-lint"
 		},
 		{
@@ -1643,7 +1643,7 @@
 			"ordinal": 1098,
 			"name": "what the convention lint fixers write on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-convention-lint-fixers.cjs"],
+			"args": ["{tools.test}/test-convention-lint-fixers.cjs"],
 			"repro": "npm run test:convention-lint-fixers"
 		},
 		{
@@ -1651,7 +1651,7 @@
 			"ordinal": 1106,
 			"name": "The site Verdict refuses every change made while it reads the two proof bundles",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-site-verdict.cjs"],
+			"args": ["{tools.test}/test-site-verdict.cjs"],
 			"repro": "npm run test:site-verdict"
 		},
 		{
@@ -1659,7 +1659,7 @@
 			"ordinal": 1107,
 			"name": "Every check of the persisted publication plan refuses a plan that is wrong in that way only",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-publication-plan-refusals.cjs"],
+			"args": ["{tools.test}/test-publication-plan-refusals.cjs"],
 			"repro": "npm run test:publication-plan-refusals"
 		},
 		{
@@ -1667,7 +1667,7 @@
 			"ordinal": 1108,
 			"name": "A lane's Unit job gets the answer of the scope it received, and a malformed scope is refused",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-unit-scope-command.cjs"],
+			"args": ["{tools.test}/test-unit-scope-command.cjs"],
 			"repro": "npm run test:unit-scope-command"
 		},
 		{
@@ -1675,7 +1675,7 @@
 			"ordinal": 1109,
 			"name": "Each change impact class gives its paths the lanes and reason it declares, and leaves near misses alone",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-impact-classes.cjs"],
+			"args": ["{tools.test}/test-impact-classes.cjs"],
 			"repro": "npm run test:impact-classes"
 		},
 		{
@@ -1683,7 +1683,7 @@
 			"ordinal": 1110,
 			"name": "Each change impact rule runs the lanes and the site chain its file needs, and says why",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-change-impact-classify.cjs"],
+			"args": ["{tools.test}/test-change-impact-classify.cjs"],
 			"repro": "npm run test:change-impact-classify"
 		},
 		{
@@ -1691,7 +1691,7 @@
 			"ordinal": 1111,
 			"name": "The change impact planner writes every output a CI run reads, complete or narrowed",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-change-impact-run.cjs"],
+			"args": ["{tools.test}/test-change-impact-run.cjs"],
 			"repro": "npm run test:change-impact-run"
 		},
 		{
@@ -1699,7 +1699,7 @@
 			"ordinal": 1112,
 			"name": "Site deployment admission refuses each wrong API answer, identity, job and producer by the check that owns it",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-site-admission-refusals.cjs"],
+			"args": ["{tools.test}/test-site-admission-refusals.cjs"],
 			"repro": "npm run test:site-admission-refusals"
 		},
 		{
@@ -1707,7 +1707,7 @@
 			"ordinal": 1113,
 			"name": "The site admission receipt and its three commands refuse wrong arguments, files and a moved branch",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-site-admission-command.cjs"],
+			"args": ["{tools.test}/test-site-admission-command.cjs"],
 			"repro": "npm run test:site-admission-command"
 		},
 		{
@@ -1715,7 +1715,7 @@
 			"ordinal": 1114,
 			"name": "The site artifact refuses one foreign field, one byte or one member past each limit, and closes what it reads",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-site-artifact-limits.cjs"],
+			"args": ["{tools.test}/test-site-artifact-limits.cjs"],
 			"repro": "npm run test:site-artifact-limits"
 		},
 		{
@@ -1723,7 +1723,7 @@
 			"ordinal": 1115,
 			"name": "The package API release check refuses a breaking change no major version announces, on planted releases",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-package-api-release.cjs"],
+			"args": ["{tools.test}/test-package-api-release.cjs"],
 			"repro": "npm run test:package-api-release"
 		},
 		{
@@ -1731,7 +1731,7 @@
 			"ordinal": 1116,
 			"name": "Workflow steps read the environment lines and the site matrix the two scripts write",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-environment-lines.cjs"],
+			"args": ["{tools.test}/test-ci-environment-lines.cjs"],
 			"repro": "npm run test:ci-environment-lines"
 		},
 		{
@@ -1739,7 +1739,7 @@
 			"ordinal": 1118,
 			"name": "The change impact run summary shows every part, its reason and what only a complete run checks",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-plan-summary.cjs"],
+			"args": ["{tools.test}/test-plan-summary.cjs"],
 			"repro": "npm run test:plan-summary"
 		},
 		{
@@ -1747,7 +1747,7 @@
 			"ordinal": 1119,
 			"name": "The change impact planner reads a planted checkout's tools, quoting sources and history",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-change-impact-repository.cjs"],
+			"args": ["{tools.test}/test-change-impact-repository.cjs"],
 			"repro": "npm run test:change-impact-repository"
 		},
 		{
@@ -1755,7 +1755,7 @@
 			"ordinal": 1120,
 			"name": "The change impact command plans a planted checkout and writes what CI reads",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-change-impact-command.cjs"],
+			"args": ["{tools.test}/test-change-impact-command.cjs"],
 			"repro": "npm run test:change-impact-command"
 		},
 		{
@@ -1763,7 +1763,7 @@
 			"ordinal": 1121,
 			"name": "the American English check refuses planted British forms and keeps names and other languages",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-american-english.cjs"],
+			"args": ["{tools.test}/test-american-english.cjs"],
 			"repro": "npm run test:american-english"
 		},
 		{
@@ -1771,7 +1771,7 @@
 			"ordinal": 1122,
 			"name": "every English text a user reads is American",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/lint/check-american-english.cjs"],
+			"args": ["{tools.lint}/check-american-english.cjs"],
 			"repro": "npm run lint:american-english",
 			"always": true
 		},
@@ -1780,7 +1780,7 @@
 			"ordinal": 1124,
 			"name": "the release stage of each system comes from the platforms manifest: one value changes every surface, and no text types it",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-platform-stages.cjs"],
+			"args": ["{tools.test}/test-platform-stages.cjs"],
 			"repro": "npm run test:platform-stages",
 			"always": true
 		},
@@ -1789,7 +1789,7 @@
 			"ordinal": 1125,
 			"name": "every check that reads driver tests takes them from the one shared list, so a test kept elsewhere stays read",
 			"cmd": "node",
-			"args": ["tools/test/test-driver-files-single-list.cjs"],
+			"args": ["{tools.test}/test-driver-files-single-list.cjs"],
 			"repro": "npm run test:driver-files-single-list"
 		},
 		{
@@ -1797,7 +1797,7 @@
 			"ordinal": 1126,
 			"name": "a function of a child script is no helper of the suite for the false-green scan",
 			"cmd": "node",
-			"args": ["tools/test/test-false-green-child-scripts.cjs"],
+			"args": ["{tools.test}/test-false-green-child-scripts.cjs"],
 			"repro": "npm run test:false-green-child-scripts"
 		},
 		{
@@ -1805,7 +1805,7 @@
 			"ordinal": 1128,
 			"name": "a driver test kept beside its module has one name for the runners and one tracked place, each found from the other",
 			"cmd": "node",
-			"args": ["tools/test/test-driver-tests.cjs"],
+			"args": ["{tools.test}/test-driver-tests.cjs"],
 			"repro": "npm run test:driver-tests"
 		},
 		{
@@ -1813,55 +1813,55 @@
 			"ordinal": 1134,
 			"name": "Menu parent gate: the altered texts it hands its readers, and the refusals it accepts",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-parent-source-candidates.cjs"],
-			"repro": "node tools/test/test-menu-parent-source-candidates.cjs"
+			"args": ["{tools.test}/test-menu-parent-source-candidates.cjs"],
+			"repro": "node {tools.test}/test-menu-parent-source-candidates.cjs"
 		},
 		{
 			"id": "menu-declaration-edges",
 			"ordinal": 1135,
 			"name": "Menu declarations: values that only just break a rule",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-declaration-edges.cjs"],
-			"repro": "node tools/test/test-menu-declaration-edges.cjs"
+			"args": ["{tools.test}/test-menu-declaration-edges.cjs"],
+			"repro": "node {tools.test}/test-menu-declaration-edges.cjs"
 		},
 		{
 			"id": "menu-construction-reader-edges",
 			"ordinal": 1136,
 			"name": "Windows construction reader: moved, hidden and imitated definitions",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-construction-reader-edges.cjs"],
-			"repro": "node tools/test/test-menu-construction-reader-edges.cjs"
+			"args": ["{tools.test}/test-menu-construction-reader-edges.cjs"],
+			"repro": "node {tools.test}/test-menu-construction-reader-edges.cjs"
 		},
 		{
 			"id": "menu-delegation-edges",
 			"ordinal": 1137,
 			"name": "Shared menu delegation: what only looks like a binding, a call or a wiring",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-delegation-edges.cjs"],
-			"repro": "node tools/test/test-menu-delegation-edges.cjs"
+			"args": ["{tools.test}/test-menu-delegation-edges.cjs"],
+			"repro": "node {tools.test}/test-menu-delegation-edges.cjs"
 		},
 		{
 			"id": "menu-selected-group",
 			"ordinal": 1138,
 			"name": "Selected group proof: built, handed on and consumed once, in order",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-selected-group.cjs"],
-			"repro": "node tools/test/test-menu-selected-group.cjs"
+			"args": ["{tools.test}/test-menu-selected-group.cjs"],
+			"repro": "node {tools.test}/test-menu-selected-group.cjs"
 		},
 		{
 			"id": "menu-reader-memory",
 			"ordinal": 1139,
 			"name": "Menu publication readers remember 64 MiB of source and no more",
 			"cmd": "node",
-			"args": ["tools/test/test-menu-reader-memory.cjs"],
-			"repro": "node tools/test/test-menu-reader-memory.cjs"
+			"args": ["{tools.test}/test-menu-reader-memory.cjs"],
+			"repro": "node {tools.test}/test-menu-reader-memory.cjs"
 		},
 		{
 			"id": "tools-ci-repository-labels",
 			"ordinal": 1141,
 			"name": "the Labels workflow command creates, corrects and puts the labels it says, and refuses the rest",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-repository-labels.cjs"],
+			"args": ["{tools.test}/test-repository-labels.cjs"],
 			"repro": "npm run test:repository-labels"
 		},
 		{
@@ -1869,7 +1869,7 @@
 			"ordinal": 1142,
 			"name": "each Common lot runs what its changed files call for, and a lot job refuses a foreign scope",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-common-lot-scope.cjs"],
+			"args": ["{tools.test}/test-common-lot-scope.cjs"],
 			"repro": "npm run test:common-lot-scope"
 		},
 		{
@@ -1877,7 +1877,7 @@
 			"ordinal": 1144,
 			"name": "the pipeline reads a small file whole or not at all, and names the macOS Unit cells from well formed groups",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-bounded-readers.cjs"],
+			"args": ["{tools.test}/test-ci-bounded-readers.cjs"],
 			"repro": "npm run test:ci-bounded-readers"
 		},
 		{
@@ -1885,7 +1885,7 @@
 			"ordinal": 1146,
 			"name": "a manual CI run selects its operating systems and its verdict refuses any gap",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-manual-lanes.cjs"],
+			"args": ["{tools.test}/test-ci-manual-lanes.cjs"],
 			"repro": "npm run test:ci-manual-lanes"
 		},
 		{
@@ -1893,7 +1893,7 @@
 			"ordinal": 1148,
 			"name": "a part of a narrowed run is proved or condemned only by the past run that did it",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-job-ledger.cjs"],
+			"args": ["{tools.test}/test-ci-job-ledger.cjs"],
 			"repro": "npm run test:ci-job-ledger"
 		},
 		{
@@ -1901,7 +1901,7 @@
 			"ordinal": 1150,
 			"name": "each part of a narrowed run is left out only on its own proof and the changes since",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-part-decisions.cjs"],
+			"args": ["{tools.test}/test-ci-part-decisions.cjs"],
 			"repro": "npm run test:ci-part-decisions"
 		},
 		{
@@ -1909,7 +1909,7 @@
 			"ordinal": 1152,
 			"name": "the Linux install map chooses its lots and containers and refuses a malformed map",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-linux-install-matrix.cjs"],
+			"args": ["{tools.test}/test-ci-linux-install-matrix.cjs"],
 			"repro": "npm run test:ci-linux-install-matrix"
 		},
 		{
@@ -1917,7 +1917,7 @@
 			"ordinal": 1154,
 			"name": "the CI GitHub reader keeps its pauses, its request and its size limit",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-github-api-read-limits.cjs"],
+			"args": ["{tools.test}/test-github-api-read-limits.cjs"],
 			"repro": "npm run test:github-api-read-limits"
 		},
 		{
@@ -1925,7 +1925,7 @@
 			"ordinal": 1156,
 			"name": "the Common verdict counts each lot only as its one successful job and writer step",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-unit-admission.cjs"],
+			"args": ["{tools.test}/test-ci-unit-admission.cjs"],
 			"repro": "npm run test:ci-unit-admission"
 		},
 		{
@@ -1933,7 +1933,7 @@
 			"ordinal": 1158,
 			"name": "the Common verdict command prints what it received and fails with its reason",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-unit-admission-command.cjs"],
+			"args": ["{tools.test}/test-ci-unit-admission-command.cjs"],
 			"repro": "npm run test:ci-unit-admission-command"
 		},
 		{
@@ -1941,7 +1941,7 @@
 			"ordinal": 1160,
 			"name": "the Common plan and each lot job receive exactly what they run",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-feature-matrix-command.cjs"],
+			"args": ["{tools.test}/test-ci-feature-matrix-command.cjs"],
 			"repro": "npm run test:ci-feature-matrix-command"
 		},
 		{
@@ -1949,7 +1949,7 @@
 			"ordinal": 1162,
 			"name": "an unsigned stable exe is published only with its receipt, and every other case is refused",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-stable-signing-publication.cjs"],
+			"args": ["{tools.test}/test-ci-stable-signing-publication.cjs"],
 			"repro": "npm run test:ci-stable-signing-publication"
 		},
 		{
@@ -1957,7 +1957,7 @@
 			"ordinal": 1164,
 			"name": "the daily advisory check reads every pin and fails on an answer it cannot trust",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-advisories.cjs"],
+			"args": ["{tools.test}/test-ci-advisories.cjs"],
 			"repro": "npm run test:ci-advisories"
 		},
 		{
@@ -1965,7 +1965,7 @@
 			"ordinal": 1166,
 			"name": "the wait for never started jobs keeps its limits, says why and asks GitHub for the re-run",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-rerun-limits.cjs"],
+			"args": ["{tools.test}/test-ci-rerun-limits.cjs"],
 			"repro": "npm run test:ci-rerun-limits"
 		},
 		{
@@ -1973,7 +1973,7 @@
 			"ordinal": 1168,
 			"name": "the changeset command reads the repository and refuses a change no changeset tells",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-changesets-command.cjs"],
+			"args": ["{tools.test}/test-ci-changesets-command.cjs"],
 			"repro": "npm run test:ci-changesets-command"
 		},
 		{
@@ -1981,7 +1981,7 @@
 			"ordinal": 1169,
 			"name": "the antivirus surface gate knows each executable header, refuses a malformed policy and reads the Linux bundle",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-av-surface-limits.cjs"],
+			"args": ["{tools.test}/test-ci-av-surface-limits.cjs"],
 			"repro": "npm run test:ci-av-surface-limits",
 			"requires": ["python3"]
 		},
@@ -1990,7 +1990,7 @@
 			"ordinal": 1170,
 			"name": "the browser preparation command runs what it says, waits what it says and refuses before any process",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-playwright-command.cjs"],
+			"args": ["{tools.test}/test-ci-playwright-command.cjs"],
 			"repro": "npm run test:ci-playwright-command"
 		},
 		{
@@ -1998,7 +1998,7 @@
 			"ordinal": 1171,
 			"name": "the download gate refuses a malformed policy, names each violation and fails its command on them",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-download-policy.cjs"],
+			"args": ["{tools.test}/test-ci-download-policy.cjs"],
 			"repro": "npm run test:ci-download-policy"
 		},
 		{
@@ -2006,7 +2006,7 @@
 			"ordinal": 1172,
 			"name": "packing gives an installer exactly what its users load and refuses what it cannot pack",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-pack-package.cjs"],
+			"args": ["{tools.test}/test-ci-pack-package.cjs"],
 			"repro": "npm run test:ci-pack-package"
 		},
 		{
@@ -2014,7 +2014,7 @@
 			"ordinal": 1173,
 			"name": "the macOS build installs, writes and says exactly which managed Ollama inputs it uses",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-ollama-reuse-command.cjs"],
+			"args": ["{tools.test}/test-ci-ollama-reuse-command.cjs"],
 			"repro": "npm run test:ci-ollama-reuse-command"
 		},
 		{
@@ -2022,7 +2022,7 @@
 			"ordinal": 1174,
 			"name": "the managed Ollama handoff commands download, admit and refuse exactly what they say",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-ollama-handoff-command.cjs"],
+			"args": ["{tools.test}/test-ci-ollama-handoff-command.cjs"],
 			"repro": "npm run test:ci-ollama-handoff-command"
 		},
 		{
@@ -2030,7 +2030,7 @@
 			"ordinal": 1175,
 			"name": "each macOS stage command writes exactly what the next job reads",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-macos-stage-command.cjs"],
+			"args": ["{tools.test}/test-ci-macos-stage-command.cjs"],
 			"repro": "npm run test:ci-macos-stage-command",
 			"requires": ["python3"]
 		},
@@ -2039,7 +2039,7 @@
 			"ordinal": 1176,
 			"name": "every foreign or altered input of the macOS stage receipts is refused with its reason",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-macos-stage-refusals.cjs"],
+			"args": ["{tools.test}/test-ci-macos-stage-refusals.cjs"],
 			"repro": "npm run test:ci-macos-stage-refusals"
 		},
 		{
@@ -2047,7 +2047,7 @@
 			"ordinal": 1177,
 			"name": "Executable surface refusals and command",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-exe-av-limits.cjs"],
+			"args": ["{tools.test}/test-ci-exe-av-limits.cjs"],
 			"repro": "npm run test:ci-exe-av-limits"
 		},
 		{
@@ -2055,7 +2055,7 @@
 			"ordinal": 1178,
 			"name": "Rename drill command chain",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-rename-drill-command.cjs"],
+			"args": ["{tools.test}/test-ci-rename-drill-command.cjs"],
 			"repro": "npm run test:ci-rename-drill-command"
 		},
 		{
@@ -2063,7 +2063,7 @@
 			"ordinal": 1179,
 			"name": "CI run timing report and command",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-run-timing.cjs"],
+			"args": ["{tools.test}/test-ci-run-timing.cjs"],
 			"repro": "npm run test:ci-run-timing"
 		},
 		{
@@ -2071,7 +2071,7 @@
 			"ordinal": 1180,
 			"name": "Windows test replay selection, receipts and whole replay",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-windows-test-replay.cjs"],
+			"args": ["{tools.test}/test-ci-windows-test-replay.cjs"],
 			"repro": "npm run test:ci-windows-test-replay"
 		},
 		{
@@ -2079,7 +2079,7 @@
 			"ordinal": 1181,
 			"name": "Windows test replay refusals and written receipts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-windows-test-replay-refusals.cjs"],
+			"args": ["{tools.test}/test-ci-windows-test-replay-refusals.cjs"],
 			"repro": "npm run test:ci-windows-test-replay-refusals"
 		},
 		{
@@ -2087,7 +2087,7 @@
 			"ordinal": 1182,
 			"name": "Change impact boundaries of folders, named tools and site reads",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-change-impact-limits.cjs"],
+			"args": ["{tools.test}/test-ci-change-impact-limits.cjs"],
 			"repro": "npm run test:ci-change-impact-limits"
 		},
 		{
@@ -2095,7 +2095,7 @@
 			"ordinal": 1183,
 			"name": "CI clock evidence command",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-clock-evidence-command.cjs"],
+			"args": ["{tools.test}/test-ci-clock-evidence-command.cjs"],
 			"repro": "npm run test:ci-clock-evidence-command"
 		},
 		{
@@ -2103,7 +2103,7 @@
 			"ordinal": 1184,
 			"name": "CI clock evidence source receipt",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-clock-evidence-source.cjs"],
+			"args": ["{tools.test}/test-ci-clock-evidence-source.cjs"],
 			"repro": "npm run test:ci-clock-evidence-source"
 		},
 		{
@@ -2111,7 +2111,7 @@
 			"ordinal": 1185,
 			"name": "CI clock evidence payload",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-clock-evidence-payload.cjs"],
+			"args": ["{tools.test}/test-ci-clock-evidence-payload.cjs"],
 			"repro": "npm run test:ci-clock-evidence-payload"
 		},
 		{
@@ -2119,7 +2119,7 @@
 			"ordinal": 1186,
 			"name": "CI clock evidence observations",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-clock-evidence-facts.cjs"],
+			"args": ["{tools.test}/test-ci-clock-evidence-facts.cjs"],
 			"repro": "npm run test:ci-clock-evidence-facts"
 		},
 		{
@@ -2127,7 +2127,7 @@
 			"ordinal": 1187,
 			"name": "CI clock evidence byte receiving",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-clock-evidence-bytes.cjs"],
+			"args": ["{tools.test}/test-ci-clock-evidence-bytes.cjs"],
 			"repro": "npm run test:ci-clock-evidence-bytes"
 		},
 		{
@@ -2135,7 +2135,7 @@
 			"ordinal": 1188,
 			"name": "CI change impact checkout edges",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-change-impact-reading.cjs"],
+			"args": ["{tools.test}/test-ci-change-impact-reading.cjs"],
 			"repro": "npm run test:ci-change-impact-reading"
 		},
 		{
@@ -2143,7 +2143,7 @@
 			"ordinal": 1189,
 			"name": "CI change impact rule edges and run messages",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ci-change-impact-outputs.cjs"],
+			"args": ["{tools.test}/test-ci-change-impact-outputs.cjs"],
 			"repro": "npm run test:ci-change-impact-outputs"
 		},
 		{
@@ -2151,7 +2151,7 @@
 			"ordinal": 1190,
 			"name": "the shared literal inventory lists each hand-typed value and Lua twin, and writes its appendices",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-literal-inventory-scan.cjs"],
+			"args": ["{tools.test}/test-literal-inventory-scan.cjs"],
 			"repro": "npm run test:literal-inventory-scan"
 		},
 		{
@@ -2159,7 +2159,7 @@
 			"ordinal": 1191,
 			"name": "the shared literal inventory prints its counts, writes its appendices and lists the gates",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-literal-inventory-report.cjs"],
+			"args": ["{tools.test}/test-literal-inventory-report.cjs"],
 			"repro": "npm run test:literal-inventory-report"
 		},
 		{
@@ -2167,7 +2167,7 @@
 			"ordinal": 1192,
 			"name": "the keystats SQL census reads each statement out of Lua and AutoHotkey sources",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-keystats-sql-extraction.cjs"],
+			"args": ["{tools.test}/test-keystats-sql-extraction.cjs"],
 			"repro": "npm run test:keystats-sql-extraction"
 		},
 		{
@@ -2175,7 +2175,7 @@
 			"ordinal": 1193,
 			"name": "the keystats SQL census lists planted driver trees and prints its report",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-keystats-sql-report.cjs"],
+			"args": ["{tools.test}/test-keystats-sql-report.cjs"],
 			"repro": "npm run test:keystats-sql-report"
 		},
 		{
@@ -2183,7 +2183,7 @@
 			"ordinal": 1194,
 			"name": "the product name inventory reads its rules and classifies an occurrence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-product-name-rules.cjs"],
+			"args": ["{tools.test}/test-product-name-rules.cjs"],
 			"repro": "npm run test:product-name-rules"
 		},
 		{
@@ -2191,7 +2191,7 @@
 			"ordinal": 1195,
 			"name": "the product name inventory answers each command line on a planted checkout",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-product-name-command.cjs"],
+			"args": ["{tools.test}/test-product-name-command.cjs"],
 			"repro": "npm run test:product-name-command"
 		},
 		{
@@ -2199,7 +2199,7 @@
 			"ordinal": 1196,
 			"name": "the audit workflow accepts only a well-formed command line and report",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-audit-workflow-reports.cjs"],
+			"args": ["{tools.test}/test-audit-workflow-reports.cjs"],
 			"repro": "npm run test:audit-workflow-reports"
 		},
 		{
@@ -2207,7 +2207,7 @@
 			"ordinal": 1197,
 			"name": "the audit workflow judges the fix worktree, its commits and their status",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
+			"args": ["{tools.test}/test-audit-workflow-worktrees.cjs"],
 			"repro": "npm run test:audit-workflow-worktrees"
 		},
 		{
@@ -2215,7 +2215,7 @@
 			"ordinal": 1199,
 			"name": "the accent gap census proposes the frequent words no rule corrects and says why it skips the others",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-accent-gap-census.cjs"],
+			"args": ["{tools.test}/test-accent-gap-census.cjs"],
 			"repro": "npm run test:accent-gap-census"
 		},
 		{
@@ -2223,7 +2223,7 @@
 			"ordinal": 1204,
 			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-log-vocabulary-census.cjs"],
+			"args": ["{tools.test}/test-log-vocabulary-census.cjs"],
 			"repro": "npm run test:log-vocabulary-census"
 		},
 		{
@@ -2231,7 +2231,7 @@
 			"ordinal": 1211,
 			"name": "the parity census says which campaigns cover each area and how far it drifted since",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-parity-census.cjs"],
+			"args": ["{tools.test}/test-parity-census.cjs"],
 			"repro": "npm run test:parity-census"
 		},
 		{
@@ -2239,7 +2239,7 @@
 			"ordinal": 1215,
 			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-mutation-shell.cjs"],
+			"args": ["{tools.test}/test-mutation-shell.cjs"],
 			"repro": "npm run test:mutation-shell"
 		},
 		{
@@ -2247,7 +2247,7 @@
 			"ordinal": 1229,
 			"name": "Java files are formatted by their own Prettier in the folders that opted in, and left alone elsewhere",
 			"cmd": "node",
-			"args": ["tools/test/test-format-java.cjs"],
+			"args": ["{tools.test}/test-format-java.cjs"],
 			"repro": "npm run test:format-java"
 		},
 		{
@@ -2255,7 +2255,7 @@
 			"ordinal": 1239,
 			"name": "no tool gives import() a file path, which only Windows refuses",
 			"cmd": "node",
-			"args": ["tools/test/test-import-addresses.cjs"],
+			"args": ["{tools.test}/test-import-addresses.cjs"],
 			"repro": "npm run test:import-addresses"
 		},
 		{
@@ -2263,7 +2263,7 @@
 			"ordinal": 1242,
 			"name": "no script with pipefail pipes a command into grep -q, which misses a word now and then",
 			"cmd": "node",
-			"args": ["tools/test/test-quiet-grep-pipes.cjs"],
+			"args": ["{tools.test}/test-quiet-grep-pipes.cjs"],
 			"repro": "npm run test:quiet-grep-pipes"
 		},
 		{
@@ -2271,7 +2271,7 @@
 			"ordinal": 1354,
 			"name": "no CI step installs Ubuntu packages under the time limit of a test",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-apt-steps.cjs"],
+			"args": ["{tools.test}/test-ci-apt-steps.cjs"],
 			"repro": "npm run test:ci-apt-steps"
 		},
 		{
@@ -2279,7 +2279,7 @@
 			"ordinal": 1356,
 			"name": "a red gate is compared with the base failure by failure, and one that names none stops the push",
 			"cmd": "node",
-			"args": ["tools/test/test-gate-failures.cjs"],
+			"args": ["{tools.test}/test-gate-failures.cjs"],
 			"repro": "npm run test:gate-failures"
 		},
 		{
@@ -2287,7 +2287,7 @@
 			"ordinal": 1357,
 			"name": "a red JS check is excused only when it says nothing the base does not say",
 			"cmd": "node",
-			"args": ["tools/test/test-check-outputs.cjs"],
+			"args": ["{tools.test}/test-check-outputs.cjs"],
 			"repro": "npm run test:check-outputs"
 		},
 		{
@@ -2295,7 +2295,7 @@
 			"ordinal": 1358,
 			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
 			"cmd": "node",
-			"args": ["tools/test/test-wine-batches.cjs"],
+			"args": ["{tools.test}/test-wine-batches.cjs"],
 			"repro": "npm run test:wine-batches"
 		},
 		{
@@ -2303,7 +2303,7 @@
 			"ordinal": 1359,
 			"name": "the record of what the checks read is merged check by check, and what a side never saw is judged again",
 			"cmd": "node",
-			"args": ["tools/test/test-merge-check-scans.cjs"],
+			"args": ["{tools.test}/test-merge-check-scans.cjs"],
 			"repro": "npm run test:merge-check-scans"
 		},
 		{
@@ -2311,7 +2311,7 @@
 			"ordinal": 1360,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-network-retry.cjs"],
+			"args": ["{tools.test}/test-ci-network-retry.cjs"],
 			"repro": "npm run test:ci-network-retry"
 		},
 		{
@@ -2319,15 +2319,15 @@
 			"ordinal": 1362,
 			"name": "a hosted Mac is prepared for VoiceOver again after a stuck Control Center",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
+			"args": ["{tools.test}/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
 		},
 		{
 			"id": "lib-locale-set",
 			"ordinal": 1367,
-			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
+			"name": "{tools.lib} shipped locales: each code once, and any other list stops the tool",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-locale-set.cjs"],
+			"args": ["{tools.test}/test-lib-locale-set.cjs"],
 			"repro": "npm run test:lib-locale-set"
 		},
 		{
@@ -2335,7 +2335,7 @@
 			"ordinal": 1369,
 			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
 			"cmd": "node",
-			"args": ["tools/test/test-american-english-command.cjs"],
+			"args": ["{tools.test}/test-american-english-command.cjs"],
 			"repro": "npm run test:american-english-command"
 		},
 		{
@@ -2343,7 +2343,7 @@
 			"ordinal": 1466,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-branch-run.cjs"],
+			"args": ["{tools.test}/test-ci-branch-run.cjs"],
 			"repro": "npm run test:ci-branch-run"
 		},
 		{
@@ -2351,7 +2351,7 @@
 			"ordinal": 1469,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-push-base.cjs"],
+			"args": ["{tools.test}/test-push-base.cjs"],
 			"repro": "npm run test:push-base"
 		},
 		{
@@ -2359,7 +2359,7 @@
 			"ordinal": 1475,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
-			"args": ["tools/test/test-chromium-executable.cjs"],
+			"args": ["{tools.test}/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
 		},
 		{
@@ -2367,7 +2367,7 @@
 			"ordinal": 1479,
 			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
+			"args": ["{tools.test}/test-ahk-written-hotkeys.cjs"],
 			"repro": "npm run test:ahk-written-hotkeys"
 		},
 		{
@@ -2375,113 +2375,113 @@
 			"ordinal": 1485,
 			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
 			"cmd": "node",
-			"args": ["tools/test/test-start-under-keys.cjs"],
+			"args": ["{tools.test}/test-start-under-keys.cjs"],
 			"repro": "npm run test:start-under-keys"
 		},
 		{
 			"id": "ahk-key-struck-in-a-tap",
-			"ordinal": 1487,
+			"ordinal": 1488,
 			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],
+			"args": ["{tools.test}/test-ahk-key-struck-in-a-tap.cjs"],
 			"repro": "npm run test:ahk-key-struck-in-a-tap"
 		},
 		{
 			"id": "lib-own-side",
-			"ordinal": 1497,
+			"ordinal": 1498,
 			"name": "our own answers in the comparisons are computed from what each product does",
 			"cmd": "node",
-			"args": ["tools/test/test-lib-own-side.cjs"],
+			"args": ["{tools.test}/test-lib-own-side.cjs"],
 			"repro": "npm run test:lib-own-side"
 		},
 		{
 			"id": "js-phone-coverage",
-			"ordinal": 1498,
+			"ordinal": 1499,
 			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
 			"cmd": "node",
-			"args": ["tools/test/test-phone-coverage.cjs"],
+			"args": ["{tools.test}/test-phone-coverage.cjs"],
 			"repro": "npm run test:phone-coverage"
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1499,
+			"ordinal": 1500,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
-			"args": ["tools/test/test-coverage-measure.cjs"],
+			"args": ["{tools.test}/test-coverage-measure.cjs"],
 			"repro": "npm run test:coverage-measure",
 			"platforms": ["linux"],
 			"requires": ["python"]
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1500,
+			"ordinal": 1501,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
-			"args": ["tools/test/run-python-tests.cjs", "rest"],
-			"repro": "node tools/test/run-python-tests.cjs rest",
+			"args": ["{tools.test}/run-python-tests.cjs", "rest"],
+			"repro": "node {tools.test}/run-python-tests.cjs rest",
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1501,
+			"ordinal": 1502,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
-			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
-			"repro": "node tools/test/run-python-tests.cjs diagnostics",
+			"args": ["{tools.test}/run-python-tests.cjs", "diagnostics"],
+			"repro": "node {tools.test}/run-python-tests.cjs diagnostics",
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1502,
+			"ordinal": 1503,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
-			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
+			"args": ["--test", "{tools.test}/test-lua-coverage.cjs"],
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
 		},
 		{
 			"id": "source-identities",
-			"ordinal": 1503,
+			"ordinal": 1504,
 			"name": "The tracked Windows binaries name the sources of this tree, and a folder move carries their record",
 			"cmd": "node",
-			"args": ["tools/test/test-source-identities.cjs"],
+			"args": ["{tools.test}/test-source-identities.cjs"],
 			"repro": "npm run test:source-identities"
 		},
 		{
 			"id": "ci-local",
-			"ordinal": 1504,
+			"ordinal": 1505,
 			"name": "ci:local reads the jobs of the workflows as GitHub does, and is never green with one left out",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-local.cjs"],
+			"args": ["{tools.test}/test-ci-local.cjs"],
 			"repro": "npm run test:ci-local"
 		},
 		{
 			"id": "ci-readers",
-			"ordinal": 1505,
+			"ordinal": 1506,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
-			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
+			"args": ["--test", "{tools.test}/ci_readers/*.test.cjs"],
 			"repro": "npm run test:ci-readers"
 		},
 		{
 			"id": "unit-durations-update",
-			"ordinal": 1506,
+			"ordinal": 1507,
 			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
 			"cmd": "node",
-			"args": ["tools/test/test-unit-durations-update.cjs"],
+			"args": ["{tools.test}/test-unit-durations-update.cjs"],
 			"repro": "npm run test:unit-durations-update"
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1507,
+			"ordinal": 1508,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
-			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
+			"args": ["--test", "{tools.test}/push_gates/*.test.cjs"],
 			"repro": "npm run test:push-gates",
 			"requires": ["symlink"]
 		}

@@ -36,12 +36,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCAN_DIRS = ['apps/ergoptia', 'tools', 'src', 'apps'];
+const SCAN_DIRS = [repoPath('{ergoptia}'), 'tools', 'src', 'apps'];
 const EXTENSIONS = ['.lua', '.ahk', '.js', '.cjs', '.mjs', '.json', '.toml', '.py', '.md'];
 const SKIP_DIRS = new Set([
 	'node_modules',

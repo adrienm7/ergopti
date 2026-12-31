@@ -26,7 +26,7 @@
  * placeholders differ from English would drop or invent an argument: both stop
  * the generator before anything is written.
  *
- * USAGE:  node tools/codegen/app/codegen-linux-shell-messages.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 

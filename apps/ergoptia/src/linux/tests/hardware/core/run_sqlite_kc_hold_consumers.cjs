@@ -11,11 +11,11 @@
  * ==============================================================================
  */
 
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const vm = require('vm');
-const root = path.resolve(__dirname, '../../../../../../../');
 const os = require('os');
 const childProcess = require('child_process');
 const ownedProof =
@@ -26,7 +26,7 @@ const native = childProcess.spawnSync(
 	runtime,
 	[path.join(__dirname, 'run_sqlite_kc_hold_projection.lua')],
 	{
-		cwd: path.join(root, 'apps/ergoptia/src/linux'),
+		cwd: repoAbs('ergoptia.linux'),
 		env: { ...process.env, OWNED_READER_PROOF: ownedProof },
 		encoding: 'utf8'
 	}
@@ -48,9 +48,7 @@ if (
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(ownedProof, 'manifest.json'), 'utf8'));
 // The real page declaration owns the Apps consumer's dependency order.
-const { loadMetricsAppsPage } = require(
-	path.join(root, 'tools/test/support/metrics-apps-page.cjs')
-);
+const { loadMetricsAppsPage } = require(repoAbs('tools.test', 'support/metrics-apps-page.cjs'));
 const appsPage = loadMetricsAppsPage('linux');
 const context = appsPage.context;
 context.__hostBridgeResponse(

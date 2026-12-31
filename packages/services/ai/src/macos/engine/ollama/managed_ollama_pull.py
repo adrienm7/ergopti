@@ -169,7 +169,7 @@ def select_alias_owner(
     )
     catalogue = RUNTIME.POLICY.metadata_bytes(catalogue_bytes)
     expected_policy = catalogue["repository_source_sha256"].get(
-        "apps/ergoptia/src/common/ai/data/managed_ollama_bootstrap.json"
+        "{ai}/data/managed_ollama_bootstrap.json"
     )
     if expected_policy is None:
         raise POLICY.RuntimeRefusal("session")

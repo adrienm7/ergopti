@@ -19,7 +19,10 @@ baselines that only shrink.
 | AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |
 | Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).                     |
 | PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                              |
-| CI workflows             | `node tools/ci/runner/paths-env.cjs >> "$GITHUB_ENV"` gives `P_<ID>`; `on.*.paths` filters are rewritten by `tools/codegen/repository/codegen-workflow-path-filters.cjs`. |
+| Swift (native launcher)  | `RepoPaths.<id>` in `RepoPaths.generated.swift`: constants a release build removes when nothing reads them; `RepoPaths.root(above:)` exists in debug builds only. |
+| Java (Android tests)     | `RepoPaths.<ID>` and `RepoPaths.root()`, among the tests: the shipped keyboard holds none of them.                                                      |
+| Go (mutation tool)       | `path<Id>` constants and `repositoryRoot(start)` in `tools/mutation/go/repo_paths.go`.                                                                  |
+| CI workflows             | The step `uses: ./.github/actions/repo-paths`, after the checkout, gives `${{ env.P_<ID> }}` to the steps below it, on every OS; `on.*.paths` filters are rewritten by `tools/codegen/repository/codegen-workflow-path-filters.cjs`. |
 | Docs (every Markdown file) | Literal paths stay so GitHub renders links (`literal_holders`); the mover rewrites them.                                                              |
 
 All generated files are registered in `tools/build/generators/generators.cjs`, so
@@ -28,18 +31,61 @@ All generated files are registered in `tools/build/generators/generators.cjs`, s
 ## Ratchets
 
 - `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
-  backslash and piecewise forms of every root and anchor) and `../` chains that
-  climb out of the file's root. Baseline:
-  `tools/lint/baselines/repo-path-literal-baseline.json`.
+  backslash and piecewise forms of every root and anchor, also after a root
+  variable: `"$ROOT/…"`, and `escaped`: the same in a regular expression, with
+  `\/`) and `../` chains that climb out of the file's root. A folder the
+  repository no longer has and whose name is one common word (`src`, `static`)
+  counts only after a root variable. A path below any other folder counts too
+  (`held`: `…/Contents/Resources/<folder>`, a clone a test plants), but not in the
+  address of a site. GitHub reads a workflow's `on.*.paths` and `uses: ./…` before
+  any step, so those lines are not places. The gate is hard: no ledger, no count; it
+  prints the file and line of each place and fails. In a regular expression,
+  write `` matching`^{tools.test}/` `` (`tools/lib/path_pattern.cjs`).
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The
   bare « Ergopti » is also the project brand, so it is not ratcheted. Baseline:
   `tools/lint/baselines/product-name-literal-baseline.json`.
 
-A file may only go down; a new file starts at zero. After removing literals,
-run the test with `--shrink` and commit the lower baseline in the same commit.
+For the product names, a file may only go down and a new file starts at zero.
+After removing some, run the test with `--shrink` and commit the lower baseline
+in the same commit. The ledgers name their files by folder id
+(`tools/lib/quality/ledger.cjs`), so a moved folder changes none of them.
 Each test has `--self-test`, which plants a literal in a scratch copy and
 asserts the gate fails.
+
+## Replacing the literals
+
+`tools/maintainer/derive-repo-paths.cjs` rewrites the literals the ratchet
+counts into reads of the manifest, in every language with a reader. Comments name the id in braces: `{tools.test}/x.cjs`.
+
+```sh
+node tools/maintainer/derive-repo-paths.cjs                        # dry run
+node tools/maintainer/derive-repo-paths.cjs --area=tools/build --apply
+node tools/maintainer/derive-repo-paths.cjs --report=left.json     # what is left, and why
+```
+
+A second run changes nothing. It leaves what it cannot decide with its reason:
+data whose reader must expand the ids first, a driver script that does not load
+its reader (a shell or PowerShell tool gets the line that loads it), a former
+path, a climb from another start than the file. Format the files after it, then
+lower the baseline.
+
+### Paths in data
+
+A data file writes `{tools.test}/x.cjs`, and its reader expands it:
+`repoPaths.readData(file)` in Node, `Expand-RepoPath` in PowerShell, the `ids`
+table in Lua and AutoHotkey. Then add the file to `EXPANDED` in
+`tools/lib/path-literals/data.cjs`, and the codemod converts it. A tool that
+writes such a file writes the ids too (`repoPaths.toTemplate`). A `description`,
+or a key that starts with `$` or `_`, is read by people only and needs no reader.
+
+### Paths kept as written
+
+A path that states a fact (the source a capture was taken from, the command of a
+receipt, a path at a named commit) is not a reference: neither the ratchet nor a
+move touches it. A source marks the line `move-folder: history`; a data file is
+declared in `tools/lib/path-literals/history.cjs`, by field when its other fields
+are references, with the reason. A declaration that hides no path fails its test.
 
 ## Moving a folder
 

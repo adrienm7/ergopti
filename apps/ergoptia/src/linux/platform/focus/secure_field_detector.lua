@@ -4,7 +4,7 @@
 --- MODULE: SecureFieldDetector Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the SecureFieldDetector port contract defined in
---- apps/ergoptia/src/common/core/ports/SecureFieldDetector.spec.js. Uses
+--- {ergoptia.shared}/core/ports/SecureFieldDetector.spec.js. Uses
 --- libatspi to detect whether the currently focused element is a password field,
 --- and the shared known-app list (common/data/secure_apps.json) for apps that
 --- render secure views in WebKit or Electron without exposing the AT-SPI role.

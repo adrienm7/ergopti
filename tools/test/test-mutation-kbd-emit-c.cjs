@@ -17,8 +17,7 @@ const assert = require('node:assert/strict');
 const { kbdDll } = require('../lib/layouts/generator.cjs');
 const { FULL_C } = require('./lib/mutation-kbd-emit-golden-c.cjs');
 const { fullModel, minimalModel } = require('./lib/mutation-kbd-emit-model.cjs');
-const repoPaths = require('../lib/repo-paths.cjs');
-const CLI = repoPaths.rel('tools', 'kbd-dll.cjs');
+const CLI = 'npm run kbd-dll';
 const Emit = kbdDll('emit-c.cjs');
 const Model = kbdDll('model.cjs');
 

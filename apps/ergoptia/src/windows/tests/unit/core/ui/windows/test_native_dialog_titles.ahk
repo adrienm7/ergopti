@@ -433,13 +433,13 @@ _NDT_RunPolicyFamily(Family, CheckPolicy) {
 			. 'fs.writeFileSync(source, JSON.stringify({window_title:policy, apps:{}}));' . "`n"
 			. 'generator.main(target); } process.stdout.write(String(policies.length));' . "`n",
 			Bootstrap, "UTF-8-RAW")
-		Generator := _StaticDir . "\..\tools\codegen\menu\codegen-window-titles.cjs"
+		Generator := RepoPaths.Abs("tools.codegen") . "\menu\codegen-window-titles.cjs"
 		AssertEqual("5", _NDT_RunChild("node.exe", [Bootstrap, Root, Generator], Ownership),
 			"the actual generator owns every private dialog policy")
 		Owner := _NDT_NativeDialogOwner()
 		for Index, Spec in Cases {
 			Fixture := Root . "\" . Index
-			Artifact := Fixture . "\apps\ergoptia\src\windows\_generated\window_titles.ahk"
+			Artifact := Fixture . "\" . RepoPaths.Ids["ergoptia.windows"] . "\_generated\window_titles.ahk"
 			CheckPolicy.Call(Index, Spec, Fixture, Artifact, Owner, Ownership)
 		}
 	} finally {

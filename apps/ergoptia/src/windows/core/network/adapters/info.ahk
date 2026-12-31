@@ -4,7 +4,7 @@
 ; MODULE: NetworkInfo Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the NetworkInfo port contract defined in
-; apps/ergoptia/src/common/core/ports/NetworkInfo.spec.js. Wraps native Win32 APIs
+; {ergoptia.shared}/core/ports/NetworkInfo.spec.js. Wraps native Win32 APIs
 ; (wlanapi.dll, wininet.dll, iphlpapi.dll) behind four canonical functions so
 ; domain modules can query network context without coupling to OS-specific APIs.
 ;
@@ -419,7 +419,7 @@ NI_IsVpnActive() {
 
 ; Port dispatch map (ADAPTER_NETWORK_INFO) — the single-source-of-truth contract
 ; surface, verified against common/core/ports/contracts.json by
-; tools/test/test-port-compliance.cjs.
+; {tools.test}/test-port-compliance.cjs.
 global ADAPTER_NETWORK_INFO := Map(
     "getSignalStrength", NI_GetSignalStrength,
     "getSsidHash", NI_GetSsidHash,

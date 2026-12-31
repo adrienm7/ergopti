@@ -37,6 +37,7 @@ const Impact = require('../ci/scope/change-impact.cjs');
 const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { checkAction, checkCallers, checkRelease } = require('./lib/android-release-checks.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
@@ -87,9 +88,9 @@ function checkJava() {
 		['workflows', 'android-emulator.yml']
 	].flatMap((parts) =>
 		[
-			...fs
-				.readFileSync(path.join(repoPaths.abs('github'), ...parts), 'utf8')
-				.matchAll(/java-version: '(\d+)'/g)
+			...readSpelled(path.join(repoPaths.abs('github'), ...parts)).matchAll(
+				/java-version: '(\d+)'/g
+			)
 		].map((found) => Number(found[1]))
 	);
 	assert.deepEqual(pinned, [java, java], 'the jobs take the Java of the budgets');
@@ -269,10 +270,7 @@ function checkEmojiStyles() {
 	assert.equal(text, `${JSON.stringify(styles, null, '\t')}\n`, 'its tool compares every byte');
 	// Its release stands beside those of the app: no program may take it for a version (channel_vectors.json).
 	assert.doesNotMatch(styles.release, /^v?\d/);
-	const release = fs.readFileSync(
-		repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'),
-		'utf8'
-	);
+	const release = readSpelled(repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'));
 	for (const told of ['--prerelease', '--latest=false', '--check', 'github.repository_owner'])
 		assert.ok(release.includes(told), told);
 	assert.deepEqual(Object.keys(YAML.parse(release).on), ['workflow_dispatch']);
@@ -303,10 +301,7 @@ function checkLint() {
 
 /** EngineCheck can fail: each of its findings is counted, and a count ends it in error. */
 function checkEngineCheck() {
-	const java = fs.readFileSync(
-		repoPaths.abs('ergoptia.android', 'tests', 'unit', 'EngineCheck.java'),
-		'utf8'
-	);
+	const java = readSpelled(repoPaths.abs('ergoptia.android', 'tests', 'unit', 'EngineCheck.java'));
 	for (const word of ['DIFF', 'LOST', 'OUT', 'OVERLAP', 'MISSING', 'STAR', 'NOTHING'])
 		assert.match(java, new RegExp(`problem\\(\\s*"${word}`), `${word} is counted`);
 	assert.match(java, /if \(problems > 0\) \{[^}]*System\.exit\(1\);/);

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Port Vector Traceability Ledger
  * DESCRIPTION:
- * Runs the real tools/test/test-port-vector-traceability.cjs on a copy of its
+ * Runs the real {tools.test}/test-port-vector-traceability.cjs on a copy of its
  * inputs in which the macOS mirror stops naming one traced vector and names an
  * untraced one instead. The gate used to compare the number of traced vectors
  * with a recorded number, so that swap kept the count and passed; the ledger names each
@@ -14,27 +14,30 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const GATE = 'tools/test/test-port-vector-traceability.cjs';
-const LEDGER = 'tools/test/port-vector-traceability-baseline.json';
-const MIRROR_DIR = 'apps/ergoptia/src/macos/tests/unit/core/lifecycle/adapters';
+const GATE = repoPath('{tools.test}/test-port-vector-traceability.cjs');
+const LEDGER = repoPath('{tools.test}/port-vector-traceability-baseline.json');
+const MIRROR_DIR = repoPath('{ergoptia.macos}/tests/unit/core/lifecycle/adapters');
 const MIRROR = `${MIRROR_DIR}/test_adapter_contract_vectors_input_and_system.lua`;
 const INPUTS = [
 	GATE,
 	LEDGER,
-	'tools/lib/host/load-cjs-module.cjs',
-	'apps/ergoptia/src/common/core/ports',
+	repoPath('{tools.lib}/host/load-cjs-module.cjs'),
+	repoPath('{ergoptia.shared}/core/ports'),
 	MIRROR_DIR,
-	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',
-	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors.ahk',
-	'apps/ergoptia/src/linux/tests/unit/platform/focus/atspi/test_secure_field_detector.lua',
-	'apps/ergoptia/src/linux/tests/unit/platform/system/test_tray_menu_adapter.lua'
+	repoPath(
+		'{ergoptia.windows}/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk'
+	),
+	repoPath('{ergoptia.windows}/tests/unit/platform/system/test_adapter_contract_vectors.ahk'),
+	repoPath('{ergoptia.linux}/tests/unit/platform/focus/atspi/test_secure_field_detector.lua'),
+	repoPath('{ergoptia.linux}/tests/unit/platform/system/test_tray_menu_adapter.lua')
 ];
 // A vector the mirror traces, and one of a port it does not trace at all.
 const TRACED = 'is_running_returns_boolean';
@@ -53,6 +56,7 @@ try {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.cpSync(path.join(ROOT, input), target, { recursive: true });
 	}
+	plantPaths(fixture);
 	const clean = gate();
 	assert.equal(clean.status, 0, `the copied inputs pass\n${clean.stdout}${clean.stderr}`);
 	const tracedCount = () => Number(gate(['--measure']).stdout.match(/TOTAL (\d+)\//)[1]);

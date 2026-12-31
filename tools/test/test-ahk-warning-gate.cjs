@@ -13,12 +13,11 @@
 
 'use strict';
 
+const { abs: repoAbs, rel: repoRel } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
-const path = require('path');
 const pipeline = require('./ci-full-default.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const step = pipeline.step(pipeline.job('test-ahk'), 'Check for AHK compiler warnings');
 const run = pipeline.runOf(step).join('\n');
 
@@ -39,10 +38,9 @@ assert.match(run, /if \(\$warnings\) \{[\s\S]*?exit 1/);
 const isWarning = (line) => new RegExp(warningPattern[1]).test(line);
 const isError = (line) =>
 	new RegExp(errorPattern[1]).test(line) && !new RegExp(errorPattern[2]).test(line);
-const warning =
-	'D:\\a\\ergopti\\apps\\ergoptia\\src\\windows\\tests\\unit\\test_x.ahk (55) : ==> Warning: This variable appears to never be assigned a value.';
-const loadError =
-	'D:\\a\\ergopti\\apps\\ergoptia\\src\\windows\\tests\\run_all.ahk (12) : ==> Missing ")"';
+const tests = `D:\\a\\ergopti\\${repoRel('ergoptia.windows', 'tests').replaceAll('/', '\\')}`;
+const warning = `${tests}\\unit\\test_x.ahk (55) : ==> Warning: This variable appears to never be assigned a value.`;
+const loadError = `${tests}\\run_all.ahk (12) : ==> Missing ")"`;
 assert.ok(isWarning(warning), 'a real /ErrorStdOut warning line fails the gate');
 assert.ok(!isError(warning), 'a warning is not double-counted as an error');
 assert.ok(isError(loadError), 'a real /ErrorStdOut load error fails the gate');
@@ -50,11 +48,8 @@ assert.ok(!isWarning('ok 1 - Warning: in a test name'), 'ordinary text is not a 
 assert.ok(!isError('# 1..12 plan line'), 'ordinary text is not an error');
 
 // The runner mirrors the driver's #Warn policy, so the gate sees every other class.
-const runner = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/windows/tests/run_all.ahk'),
-	'utf8'
-);
-const driver = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/windows/Ergoptia.ahk'), 'utf8');
+const runner = fs.readFileSync(repoAbs('ergoptia.windows', 'tests/run_all.ahk'), 'utf8');
+const driver = fs.readFileSync(repoAbs('ergoptia.windows', 'Ergoptia.ahk'), 'utf8');
 const policy = (source) =>
 	source
 		.match(/^#Warn .*$/gm)

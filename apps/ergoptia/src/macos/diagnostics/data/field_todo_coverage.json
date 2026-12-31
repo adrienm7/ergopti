@@ -1,5 +1,5 @@
 {
-	"_comment": "Maps every point of TODO-tests-macos.md « To confirm on the Mac » to the field report evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a field run step of diagnostics/data/field_run.json (optionally the report steps that decide it, and a max for a count or duration) or a collector step of steps.txt. A point with no check states why a field report cannot test it (not_testable), and a point with a remainder no run can test says so too. tools/dev/field-report/field-todo-summary.py turns a report into one verdict per point (docs/tooling/macos-field-report-coverage.md); tests/unit/diagnostics/engine/field_run/test_field_todo_coverage.lua fails when a TODO line has no entry or an entry names a missing step.",
+	"_comment": "Maps every point of TODO-tests-macos.md « To confirm on the Mac » to the field report evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a field run step of diagnostics/data/field_run.json (optionally the report steps that decide it, and a max for a count or duration) or a collector step of steps.txt. A point with no check states why a field report cannot test it (not_testable), and a point with a remainder no run can test says so too. {tools}/dev/field-report/field-todo-summary.py turns a report into one verdict per point ({docs.tooling}/macos-field-report-coverage.md); tests/unit/diagnostics/engine/field_run/test_field_todo_coverage.lua fails when a TODO line has no entry or an entry names a missing step.",
 	"schema": 1,
 	"todo": {
 		"file": "TODO-tests-macos.md",
@@ -325,7 +325,7 @@
 					"step": "field_network_hosts"
 				}
 			],
-			"condition": "Rebuilt with tools/build/macos/managed-ollama/build-macos-managed-ollama.py, behind a PAC-only or explicit proxy with no direct route."
+			"condition": "Rebuilt with {tools.build}/macos/managed-ollama/build-macos-managed-ollama.py, behind a PAC-only or explicit proxy with no direct route."
 		},
 		{
 			"id": "managed_ollama_proxy_relay",
@@ -1163,7 +1163,7 @@
 			"id": "app_metadata",
 			"title": "Finder and Quick Look show the copyright and category",
 			"checks": [],
-			"not_testable": "Needs a person to read Finder's Quick Look and Get Info panes: the field report reads no Finder window; tools/test/test-app-metadata.cjs pins the Info.plist keys the build writes."
+			"not_testable": "Needs a person to read Finder's Quick Look and Get Info panes: the field report reads no Finder window; {tools.test}/test-app-metadata.cjs pins the Info.plist keys the build writes."
 		},
 		{
 			"id": "bug_report_link",

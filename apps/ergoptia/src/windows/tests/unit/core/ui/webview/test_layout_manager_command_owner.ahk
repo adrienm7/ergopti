@@ -105,6 +105,8 @@ _LMCT_ChildSource() {
 		Code .= "#Include " . _LMCT_GeneratedOwner(Symbol) . "`n"
 	; The updater owner of this graph builds its URLs from the generated hosts.
 	Code .= "#Include " . _DriverDir . "\_generated\identifiers.ahk`n"
+	; Its body names the folder of the registry by id.
+	Code .= "#Include " . _DriverDir . "\_generated\repo_paths.ahk`n"
 	Seen := Map()
 	for Symbol in ["UpdateChannels_Ids", "UpdateSchedule_Timing", "Updater_IsLocalSource",
 		"ErgoptiLayout_BuiltinVariant", "LayoutCatalogue_WriteInstalled", "LayoutExtension_Problem",

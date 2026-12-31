@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Re-exports the canonical TOML codec from the shared Lua library.
 --- Callers: require("core.text.engine.toml.codec"). The real implementation lives at:
----   apps/ergoptia/src/common/core/text/engine/toml_codec/codec.lua
+---   {ergoptia.shared}/core/text/engine/toml_codec/codec.lua
 ---
 --- RATIONALE:
 --- The codec was extracted to common/ so all Lua-based drivers (Hammerspoon,

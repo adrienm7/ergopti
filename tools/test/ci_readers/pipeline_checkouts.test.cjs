@@ -147,7 +147,7 @@ test('an action that is absent, empty or not composite is refused', (t) => {
 	for (const [message, content] of [
 		[`${rel} (run from ${W}/one.yml) does not exist`, null],
 		[`${rel} (run from ${W}/one.yml) is empty`, ' \n'],
-		[`${rel} is not a composite action`, ACTION.replace("'composite'", 'node20')],
+		[`${rel} is not a composite action`, ACTION.replace("'composite'", 'docker')],
 		[`${rel} has no runs.steps block at two spaces`, ACTION.replace('  steps:', '    steps:')],
 		[
 			`${rel} declares no step`,

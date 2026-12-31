@@ -1,5 +1,5 @@
 'use strict';
-// tools/test/test-hotstring-editor-template-tokens.cjs
+// <this file>
 //
 // Field bug (v1.1.3): an output written with command chips or an Enter line
 // break, then turned into a template, kept the command spelling {Enter}; the
@@ -9,11 +9,12 @@
 const assert = require('node:assert/strict');
 const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const fs = require('node:fs');
+const { abs: repoAbs } = require('#paths');
 const path = require('node:path');
 const vm = require('node:vm');
 const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
-const ui = path.join(__dirname, '../../apps/ergoptia/src/common/ui');
+const ui = repoAbs('lab.ui');
 const source = fs.readFileSync(path.join(ui, 'hotstring_editor/script.js'), 'utf8');
 const marker = source.indexOf('// ======= 15/ Event Wiring');
 assert.ok(marker > 0, 'the editor script keeps its event-wiring section');

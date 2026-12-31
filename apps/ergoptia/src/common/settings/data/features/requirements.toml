@@ -5,11 +5,11 @@
 # Every feature of manifest.toml declares `requires = { macos = [...],
 # linux = [...], windows = [...] }` with exactly the OS it is available on, each
 # list naming ids of this file in alphabetical order (an empty list means
-# nothing external). tools/test/test-feature-requirements.cjs derives the same
+# nothing external). {tools.test}/test-feature-requirements.cjs derives the same
 # lists from the code and fails in both directions: a feature that reaches a
 # requirement without declaring it, and a declared requirement nothing reaches.
 # {ergoptia.docs}/design/feature-requirements.md is the generated table
-# (tools/codegen/settings/codegen-feature-requirements.cjs).
+# ({tools.codegen}/settings/codegen-feature-requirements.cjs).
 #
 # What is in the vocabulary: a component a feature reaches that the OS does not
 # provide by itself (an application, a runtime, an optional program — the PIN and

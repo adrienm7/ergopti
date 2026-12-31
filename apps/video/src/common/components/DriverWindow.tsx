@@ -17,7 +17,7 @@ import {
 	driverWindowSrc,
 	hostDriverWindow,
 	settleDriverWindow
-} from '../../../../site/src/web/lib/js/driverWindowHost.js';
+} from '../_generated/driverWindowHost.js';
 import { webviewSize } from '../lib/data';
 import { OsWindow, chromeHeight, type Os } from './OsWindow';
 

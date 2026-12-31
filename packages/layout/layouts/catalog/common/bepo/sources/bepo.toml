@@ -1,7 +1,7 @@
-# Bépo, the layout source of the official bépo Windows layout (packages/layout/format/schema/layout-source-format.md).
-# Converted from https://cdn.bepo.fr/windows/bepo.klc (tools/test/fixtures/kbd-dll/bepo.klc, see its NOTICE).
-# Licence: CC BY-SA (packages/layout/layouts/catalog/common/bepo/LICENSE); this derived file is shared under the same licence.
-# tools/test/test-layout-sources.cjs proves it gives back that KLC's tables, every key, level and dead key,
+# Bépo, the layout source of the official bépo Windows layout ({format}/schema/layout-source-format.md).
+# Converted from https://cdn.bepo.fr/windows/bepo.klc ({tools.test}/fixtures/kbd-dll/bepo.klc, see its NOTICE).
+# License: CC BY-SA ({layouts.registry}/bepo/LICENSE); this derived file is shared under the same license.
+# {tools.test}/test-layout-sources.cjs proves it gives back that KLC's tables, every key, level and dead key,
 # and that the four DLLs built from it read back as those tables.
 format = "ergopti-layout"
 version = 1

@@ -4,12 +4,12 @@
 # ==============================================================================
 # MODULE: Linux field report diagnostics
 # DESCRIPTION:
-# The machine facts tools/dev/field-report/collect-linux-field-report.sh adds to each
-# report, the Linux counterpart of tools/dev/field-report/machine/macos-field-diagnostics.sh: a
+# The machine facts {tools}/dev/field-report/collect-linux-field-report.sh adds to each
+# report, the Linux counterpart of {tools}/dev/field-report/machine/macos-field-diagnostics.sh: a
 # failure the day log cannot explain (keys counted twice, an extra byte, idle
 # CPU no timer explains) still has its context. Each function prints raw
 # evidence plus machine-readable lines "fact<TAB><type><TAB>key=value..." that
-# tools/dev/field-report/field-report-facts.py turns into env.json, which the analysis reads.
+# {tools}/dev/field-report/field-report-facts.py turns into env.json, which the analysis reads.
 #
 # FEATURES & RATIONALE:
 # 1. Instances: every Ergoptia daemon and helper with its executable, origin
@@ -29,6 +29,8 @@
 # Sourced only; defines functions and runs nothing.
 # ==============================================================================
 
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/_generated/paths.env"
 # The quiet window of the idle CPU step; the contract test shortens it.
 FIELD_IDLE_SECONDS="${FIELD_IDLE_SECONDS_OVERRIDE:-20}"
 # The daemon's entry script, which every driver process runs.
@@ -77,7 +79,7 @@ field_linux_instances() {
 		rss="$(awk '/^VmRSS:/ { print $2 }' "/proc/${pid}/status" 2>/dev/null)"
 		parent="$(sed -n 's/^Name:[[:space:]]*//p' "/proc/${ppid:-1}/status" 2>/dev/null)"
 		case "${cmd}" in
-			*/apps/ergoptia/src/linux/*) origin=dev ;;
+			*/${P_ERGOPTIA_LINUX}/*) origin=dev ;;
 			*/.local/*|/usr/*|/opt/*) origin=installed ;;
 			*) origin=other ;;
 		esac

@@ -44,6 +44,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -53,17 +54,7 @@ const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
 const { openSheet, openView, viewNames } = require('./comparer-frame.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const KEYLAYOUT = path.join(
-	ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
-	'ergopti',
-	'ergopti.keylayout'
-);
+const KEYLAYOUT = repoAbs('layouts.registry', 'ergopti', 'ergopti.keylayout');
 // The page's former name for its Ergopti start copy (before 2026-11-19).
 const RETIRED_NAME = 'Mon Ergopti';
 const TYPES = {
@@ -574,7 +565,7 @@ async function exercisePlusTyping(browser, origin) {
 	await context.close();
 }
 
-/** Serves a built-in corpus's text (packages/analysis/corpus/…), which the shared tree lacks. */
+/** Serves a built-in corpus's text ({corpus}/…), which the shared tree lacks. */
 async function routeCorpusTexts(context) {
 	await context.route('**/corpus/**', (route) => {
 		// The site serves the corpus folder at corpus/ (a public map entry); it

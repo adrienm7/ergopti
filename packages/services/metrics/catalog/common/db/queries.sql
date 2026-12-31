@@ -4,7 +4,7 @@
 -- ERGOPTI METRICS — NAMED KEYSTATS QUERIES
 --
 -- Single source of truth for the keystats SQL that more than one driver runs.
--- tools/codegen/metrics/codegen-keystats-queries.cjs compiles this file into
+-- {tools.codegen}/metrics/codegen-keystats-queries.cjs compiles this file into
 -- `common/metrics/engine/queries.lua` (macOS and Linux) and
 -- `windows/_generated/keystats_queries.ahk` (Windows); a driver renders a query
 -- by name and never retypes its text.
@@ -29,7 +29,7 @@
 --                       JSON mode cuts raw TEXT at NUL, so its dialect selects
 --                       `json_quote(<expr>) AS <name>_json` and decodes it.
 --                       `<expr>` is a column, or `EXPR AS name`.
--- Census and parity findings: node tools/audit/keystats-sql-census.cjs.
+-- Census and parity findings: node {tools}/audit/keystats-sql-census.cjs.
 -- ============================================================================
 
 

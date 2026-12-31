@@ -11,6 +11,7 @@
  * ==============================================================================
  */
 
+import repoPaths from '#paths';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -161,7 +162,7 @@ function asked(failure) {
 			'./run-generator.cjs': {}
 		},
 		globals: {
-			__filename: '/repo/tools/build/settle-generators.cjs',
+			__filename: repoPaths.expand('/repo/{tools.build}/generators/settle-generators.cjs'),
 			process: { execPath: '/bin/node' }
 		}
 	});
@@ -172,7 +173,11 @@ test('a synchronous script gets the answer of a process of its own', () => {
 	const proved = asked(null);
 	assert.equal(proved.answer(), true);
 	assert.deepEqual(proved.calls, [
-		['/bin/node', ['/repo/tools/build/settle-generators.cjs'], { cwd: '/repo', stdio: 'pipe' }]
+		[
+			'/bin/node',
+			[repoPaths.expand('/repo/{tools.build}/generators/settle-generators.cjs')],
+			{ cwd: '/repo', stdio: 'pipe' }
+		]
 	]);
 	assert.equal(asked(Object.assign(new Error('unsettled'), { status: 3 })).answer(), false);
 });

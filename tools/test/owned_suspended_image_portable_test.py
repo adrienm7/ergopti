@@ -13,9 +13,12 @@ import tempfile
 import time
 import unittest
 
-REPOSITORY = Path(__file__).resolve().parents[2]
-NATIVE = REPOSITORY / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility"
-FIXTURE = REPOSITORY / "tools/test/fixtures/owned_suspended_image_portable.c"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+REPOSITORY = repo_root()
+NATIVE = REPOSITORY / rel("ergoptia.macos", "launcher/Sources/CPOSIXCompatibility")
+FIXTURE = REPOSITORY / rel("tools.test", "fixtures/owned_suspended_image_portable.c")
 EXPECTED = (
     "PASS 20 actual-C receiving-boundary controls; native SDK functions are explicit test doubles\n"
 )

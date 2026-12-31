@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
@@ -42,20 +43,14 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
-const NETWORK_RETRY = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh'),
-	'utf8'
-);
-const CREATE = path.join(ROOT, 'tools/build/macos/release/create_macos_signing_identity.sh');
+const BUILD = readSpelled(repoAbs('tools.build', 'macos/build_macos_app.sh'));
+const NETWORK_RETRY = readSpelled(repoAbs('ergoptia.macos', 'ai/engine/network-retry.sh'));
+const CREATE = repoAbs('tools.build', 'macos/release/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 );
 const INSTALLED_SOURCE_ID = IDENTIFIERS.signing_ids.installed_physical_source;
 // The embedded engine's folder, as the build reads it from identifiers.sh.
@@ -203,12 +198,12 @@ assemble_native_runtime() {
 assemble_app() {
 	assemble_native_runtime
 	mkdir -p "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" \\
-		"$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/socket"
-	: > "$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/socket/core.so"
+		"$APP_PATH/Contents/Resources/${repoPath('{ergoptia.macos}')}/socket"
+	: > "$APP_PATH/Contents/Resources/${repoPath('{ergoptia.macos}')}/socket/core.so"
 }
 bash() { :; }
 build_installed_source_module() {
-	local module="$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE"
+	local module="$APP_PATH/Contents/Resources/${repoPath('{ergoptia.macos}')}/$INSTALLED_SOURCE_MODULE"
 	mkdir -p "$(dirname "$module")"
 	: > "$module"
 }
@@ -227,12 +222,12 @@ python3() {
 # signing replay accepts only that exact boundary; it does not create archives.
 node() {
 	# The required-outputs guard on the signed app, just before the producer.
-	if [ "$#" -eq 4 ] && [ "$1" = "$REPO_ROOT/tools/build/macos/macos-bundle-payload.cjs" ] && \
+	if [ "$#" -eq 4 ] && [ "$1" = "$REPO_ROOT/${repoPath('{tools.build}')}/macos/macos-bundle-payload.cjs" ] && \
 		[ "$2" = require-externals ] && [ "$3" = "$REPO_ROOT" ] && [ "$4" = "$APP_PATH" ]; then
 		record externals-guard
 		return 0
 	fi
-	[ "$#" -eq 3 ] && [ "$1" = "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" ] && \
+	[ "$#" -eq 3 ] && [ "$1" = "$REPO_ROOT/${repoPath('{tools.build}')}/macos/release/macos-release-archives.cjs" ] && \
 		[ "$2" = "$APP_PATH" ] && [ "$3" = "$BUILD_DIR" ] || fail "Unexpected archive producer invocation."
 	record archive-producer "$@"
 	# ZIP is one output of this admitted producer, preserving the signing-order check.
@@ -474,7 +469,7 @@ check(
 				'archive-producer',
 				path.posix.join(
 					path.posix.dirname(fullBuild),
-					'repo/tools/build/macos/release/macos-release-archives.cjs'
+					repoPath('repo/{tools.build}/macos/release/macos-release-archives.cjs')
 				),
 				fullApp,
 				fullBuild
@@ -608,17 +603,25 @@ if (adHocOnly === BUILD) {
 }
 
 // Self-check the narrowly admitted producer boundary, not a generic node double.
-const archiveInvocation =
-	'node "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
+const archiveInvocation = repoPath(
+	'node "$REPO_ROOT/{tools.build}/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
+);
 for (const [label, invocation] of [
-	['wrong producer', 'node "$REPO_ROOT/tools/build/foreign-archives.cjs" "$APP_PATH" "$BUILD_DIR"'],
+	[
+		'wrong producer',
+		repoPath('node "$REPO_ROOT/{tools.build}/foreign-archives.cjs" "$APP_PATH" "$BUILD_DIR"')
+	],
 	[
 		'wrong app',
-		'node "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$BUILD_DIR" "$BUILD_DIR"'
+		repoPath(
+			'node "$REPO_ROOT/{tools.build}/macos/release/macos-release-archives.cjs" "$BUILD_DIR" "$BUILD_DIR"'
+		)
 	],
 	[
 		'wrong output',
-		'node "$REPO_ROOT/tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$APP_PATH"'
+		repoPath(
+			'node "$REPO_ROOT/{tools.build}/macos/release/macos-release-archives.cjs" "$APP_PATH" "$APP_PATH"'
+		)
 	]
 ]) {
 	const source = BUILD.replace(archiveInvocation, invocation);
@@ -666,11 +669,11 @@ check(
 
 // No workflow signs ad hoc: build_macos_app.sh alone owns the signature.
 for (const rel of [
-	'.github/workflows/ci-macos.yml',
-	'.github/workflows/ci.yml',
-	'.github/workflows/ci-release.yml'
+	repoPath('{github.workflows}/ci-macos.yml'),
+	repoPath('{github.workflows}/ci.yml'),
+	repoPath('{github.workflows}/ci-release.yml')
 ]) {
-	const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+	const text = readSpelled(path.join(ROOT, rel));
 	check(
 		!/codesign[^\n]*--sign -/.test(text),
 		`${rel} must not sign ad hoc; build_macos_app.sh owns the signature`
@@ -821,9 +824,8 @@ check(
 
 // The SDK diagnostic must enter only after the existing helper signature and
 // signed build receipt admission; its metadata never admits business success.
-const queryObserver = fs.readFileSync(
-	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py'),
-	'utf8'
+const queryObserver = readSpelled(
+	repoAbs('tools', 'diagnostics/program_actions/run_signed_query_probe.py')
 );
 const diagnosticLoad = queryObserver.indexOf(
 	'permission_query = load_permission_query(root, args.source_sha, hashes)'

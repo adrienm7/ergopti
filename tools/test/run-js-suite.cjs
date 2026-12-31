@@ -49,7 +49,7 @@ const { hostJobs, runPool } = require('./lib/job-slots.cjs');
 const { expectedSeconds } = require('./lib/unit-durations.cjs');
 const { createReadGuard } = require('./lib/read-guard.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 let FULL = false;
 let FEATURE = null;
 let LIST_FEATURES = false;

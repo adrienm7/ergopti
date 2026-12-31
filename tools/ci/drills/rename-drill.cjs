@@ -7,7 +7,7 @@
  * Proves on every CI run that the repository survives a folder move (restructure
  * plan section 1.8): exports HEAD to a scratch folder, makes it a Git
  * repository, moves every movable root to a throwaway place with
- * tools/maintainer/move-folder.cjs, regenerates, then runs the path ratchet, the
+ * {tools.maintainer}/move-folder.cjs, regenerates, then runs the path ratchet, the
  * site build and a fast subset of Node gates in the scratch copy.
  *
  * TWO WAYS TO MOVE:
@@ -35,7 +35,7 @@
  * per OS, the folder-migration tests, which must move the folders of the
  * replaced name with no other edit.
  *
- * USAGE: node tools/ci/drills/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
+ * USAGE: node <this file> [--scratch <dir>] [--skip-build] [--list]
  *                                       [--product]
  *                                       [--platform windows|macos] [--emit <tar>]
  *        (the same script) --moved <tar> --platform windows|macos
@@ -56,8 +56,8 @@ const { drillTarget, fixedRoots, readyRoots } = require('./rename-drill-roots.cj
 
 /** The Node gates run in the moved copy: fast, and each reads the manifest. */
 const FAST_SUBSET = [
-	// Moved files change their baseline keys, so the ratchets compare totals.
-	['tools.test', 'test-repo-path-literals.cjs', '--totals'],
+	['tools.test', 'test-repo-path-literals.cjs'],
+	// A renamed file changes its key in the ledger, so the ratchet compares totals.
 	['tools.test', 'test-product-name-literals.cjs', '--totals'],
 	['tools.test', 'test-move-folder.cjs'],
 	['tools.test', 'test-rename-product.cjs'],
@@ -132,7 +132,7 @@ const PRODUCT_FAST_SUBSET = [
 	['tools.test', 'test-log-file-names-single-source.cjs'],
 	// Every reader of the repository's paths, of the renamed files and of the pins
 	// a rename carries along: the paths it broke went unseen until 2026-12-25.
-	['tools.test', 'test-repo-path-literals.cjs', '--totals'],
+	['tools.test', 'test-repo-path-literals.cjs'],
 	['tools.test', 'test-packaging-paths-exist.cjs'],
 	['tools.test', 'test-markdown-links.cjs'],
 	['tools.test', 'test-dev-tool-paths.cjs'],

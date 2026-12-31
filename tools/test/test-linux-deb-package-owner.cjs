@@ -11,13 +11,13 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { REPO_ROOT: ROOT, abs: repoAbs, expand: repoPath } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const bundle = path.join(ROOT, 'build/linux');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-deb-owner-'));
 const dataName = 'package-permission-data-probe';
@@ -51,7 +51,7 @@ function archiveRows(archive, env) {
 		});
 }
 
-const packager = path.join(ROOT, 'tools/build/linux/build-linux-deb.sh');
+const packager = path.join(ROOT, repoPath('{tools.build}/linux/build-linux-deb.sh'));
 
 try {
 	assert.equal(process.platform, 'linux', 'native DEB attributes require Linux');
@@ -66,7 +66,7 @@ try {
 			};
 			const assembled = run(
 				'set -euo pipefail; umask "$1"; bash "$2"',
-				[mask, path.join(ROOT, 'tools/build/linux/build-linux-driver.sh')],
+				[mask, repoAbs('tools.build', 'linux/build-linux-driver.sh')],
 				env
 			);
 			assert.equal(

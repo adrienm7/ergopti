@@ -587,7 +587,7 @@ tbody tr.selected .status.remote {
    column names covered the rows, so no backend's group could be unfolded.
    The document grows with its content and scrolls instead, its toolbar
    wraps, and the column names scroll with the rows
-   (tools/test/browser/app-windows-zoom). */
+   ({tools.test}/browser/app-windows-zoom). */
 @media (max-width: 25em), (max-height: 18.75em) {
 	html,
 	body {

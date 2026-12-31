@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hex Colour Scanner Guard
  * DESCRIPTION:
- * Pins what `tools/lint/hex-colours.cjs` counts as a colour literal, and that
+ * Pins what `{tools.lint}/hex-colours.cjs` counts as a color literal, and that
  * its census reads the real driver tree.
  *
  * ROOT CAUSE ENCODED:
@@ -24,7 +24,7 @@ const { spawnSync } = require('node:child_process');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const hex = require('../lint/hex-colours.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 /** The lower-cased literal values one text yields. */
 function values(text, extension) {

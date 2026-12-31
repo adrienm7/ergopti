@@ -20,13 +20,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
-const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
-const MACOS = path.join(ROOT, 'apps/ergoptia/src/macos');
+const SHARED = repoAbs('ergoptia.shared');
+const LINUX = repoAbs('ergoptia.linux');
+const MACOS = repoAbs('ergoptia.macos');
 
 function read(rel, base) {
 	return fs.readFileSync(path.join(base, rel), 'utf8');

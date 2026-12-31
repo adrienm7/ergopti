@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { REPO_ROOT, expand: repoPath } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -32,7 +33,6 @@ const { appPath } = require('../lib/paths.cjs');
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
-const REPO_ROOT = path.resolve(__dirname, '../..');
 const SHARED = appPath('common');
 
 let totalPass = 0;
@@ -57,7 +57,7 @@ function report(label, ok, violation) {
 
 /**
  * Reads a repository file.
- * @param {string} rel Path under apps/ergoptia/.
+ * @param {string} rel Path under {ergoptia}/.
  * @returns {string}
  */
 function read(rel) {
@@ -66,7 +66,7 @@ function read(rel) {
 
 /**
  * Every file of a folder, concatenated.
- * @param {string} rel Folder under apps/ergoptia/.
+ * @param {string} rel Folder under {ergoptia}/.
  * @returns {string}
  */
 function readFolder(rel) {
@@ -252,7 +252,7 @@ function rowPattern(label, value) {
 		versions: { commit: 'f58d15798 (build)' },
 		paths: {
 			config_dir: '/Volumes/Fixture/alice/Chosen/Ergopti',
-			app_dir: '/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos'
+			app_dir: repoPath('/Applications/Ergoptia.app/Contents/Resources/{ergoptia.macos}')
 		}
 	});
 	report(
@@ -261,7 +261,7 @@ function rowPattern(label, value) {
 			html.includes('/Volumes/Fixture/alice/Chosen/Ergopti') &&
 			rowPattern(
 				t('healthcheck.field.app_dir'),
-				'/Applications/Ergoptia\\.app/Contents/Resources/apps/ergoptia/src/macos'
+				repoPath('/Applications/Ergoptia\\.app/Contents/Resources/{ergoptia.macos}')
 			).test(html),
 		'a commit, config or app folder row is missing'
 	);
@@ -626,6 +626,10 @@ if (process.argv.includes('--native-collection')) {
 			fixture,
 			'-Checkout',
 			REPO_ROOT,
+			'-Driver',
+			appPath('windows'),
+			'-Shared',
+			SHARED,
 			'-Runtime',
 			runtime
 		],

@@ -32,8 +32,6 @@ Do not start these again. Each leaves the list once it is on `dev`.
         a time, each proven on a real Windows and macOS build;
   - [ ] the application's own `catalog/`, `module.json` and `package.json`;
   - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
-  - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
-        Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
 - [ ] **`ahk-reload-prepared` fails now and then** until the hotkeys are created from the script
       (« Small repairs », Windows). The other tests that did are repaired
       (`unstable-tests-causes`).
@@ -361,11 +359,16 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       area. The branch `reorg/tools-build-diagnostics` replayed the paths; the builds on a real Mac and Windows were
       not run.
 - [ ] **Runtime module roots through the module mount:** `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` stay out
-      of `movable`, since the drivers reach them by module name. Add each id in the commit where its Windows and macOS
-      drill gates pass.
-- [ ] **Rename drill on every root:** left are `ergopti`, `layouts`, `site` (79 literals) and the application root
-      (about 3,500); `rename-drill.cjs --list` gives the counts. The paths read from `manifest/paths.json` close most
-      of them.
+      of `movable`, since the drivers reach them by module name and only deleting the shipped copies frees them
+      ([plan](docs/plans/restructure-final.md), step 3.4). Decided on 2026-12-30: before 2.0, load the modules from the
+      packages in the tests only, then read the shared data through one function on each system. After 2.0, ship the
+      packages in the bundles and delete the copies. An installed Linux version refuses an update without
+      `linux/updater/engine/version.lua`, which is one of them (`test-linux-published-updaters.cjs`). `lab.ui` has no
+      resolver for the pages of the three web views yet.
+- [ ] **Rename drill, the application root:** every root moves in the drill or has its reason
+      (`rename-drill.cjs --list`). Four move with the manifest alone; the application still needs 26 literals rewritten
+      by the drill. They are the includes of C++ and Swift, `.luacheckrc`, the hash table of the Ollama catalogue,
+      whose keys are paths, two step files the field report reads, and fixtures that name a path on purpose.
 - [ ] **One shape for every module:** hand-edited data in a nested `catalog/` package published apart, with a gate
       that keeps the engine reading the catalog and never the reverse; tests beside each module; `movable` completed.
 - [ ] **Task runner with a cache** (Turborepo), now that `keyviz`, `metrics` and `corpus` are packages; and only the

@@ -24,7 +24,7 @@
  * tolerance keeps a regeneration on another machine from rewriting a binary
  * that did not really change.
  *
- * USAGE:  node tools/codegen/app/codegen-macos-app-icon.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 

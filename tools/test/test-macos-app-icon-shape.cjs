@@ -22,13 +22,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { GRID, MARGIN } = require('../codegen/app/codegen-macos-app-icon.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh');
+const BUILD_SCRIPT = repoAbs('tools.build', 'macos/build_macos_app.sh');
 const MASTER_REL = require('../lib/repo-paths.cjs').rel(
 	'site_img',
 	'logo',
@@ -128,7 +128,7 @@ expect(start !== -1 && end !== -1, 'build_macos_app.sh has no build_icon functio
 const buildIcon = script.slice(start, end);
 expect(
 	buildIcon.includes('local src="$REPO_ROOT/$P_SITE_IMG/logo/logo_macos_app_icon.png"') &&
-		buildIcon.includes('. "$REPO_ROOT/tools/lib/_generated/paths.env"'),
+		buildIcon.includes('. "$REPO_ROOT/manifest/_generated/paths.env"'),
 	`build_icon must make the .icns from the shaped master ${MASTER_REL}`
 );
 expect(

@@ -249,7 +249,7 @@ check(
 );
 
 // A shared comparison is the framing site page's address: the site hands on
-// exactly the parameters the page reads (apps/site/src/web/lib/js/comparerLink.js).
+// exactly the parameters the page reads ({site.lib}/js/comparerLink.js).
 {
 	const listOf = (text, name) => {
 		const m = text.match(new RegExp(`${name}\\s*=\\s*(?:Object\\.freeze\\()?\\[([^\\]]*)\\]`));

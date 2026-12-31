@@ -52,7 +52,7 @@ function Get-AdmittedWorkerDependencies {
         @{ bundle = $userCode;
            source = $userCode },
         @{ bundle = 'vendor/ergopti_user_hotstrings.ahk';
-           source = 'apps/ergoptia/src/windows/vendor/ergopti_user_hotstrings.ahk' }
+           source = (Get-RepoRel -Id 'ergoptia.windows' -Child 'vendor/ergopti_user_hotstrings.ahk') }
     )) {
         $runtimeDigest = (Get-FileHash -LiteralPath (Join-Path $RuntimeRoot $pair.bundle) -Algorithm SHA256).Hash.ToLowerInvariant()
         $sourceDigest = (Get-FileHash -LiteralPath (Join-Path $SourceRoot $pair.source) -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -82,7 +82,7 @@ try {
     $checkoutSha = & git -C $Checkout rev-parse HEAD
     if ($LASTEXITCODE -ne 0 -or $checkoutSha -cne $env:GITHUB_SHA) { throw 'The probe checkout is from another commit.' }
     $failure = 'package_admission_contract'
-    & (Join-Path $Checkout 'tools/test/fixtures/test_compiled_user_hotstrings_package.ps1') -Probe $PSCommandPath -Checkout $Checkout
+    & (Join-Path $Checkout (Get-RepoRel -Id 'tools.test' -Child 'fixtures/test_compiled_user_hotstrings_package.ps1')) -Probe $PSCommandPath -Checkout $Checkout
     $failure = 'admission'
     $startup = Get-Content -LiteralPath $StartupEvidence -Raw -Encoding utf8 | ConvertFrom-Json
     $digest = (Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -117,7 +117,7 @@ try {
     $env:ERGOPTI_AHK_RESULTS_FILE = [IO.Path]::GetFullPath($tapFile)
     $env:ERGOPTI_STARTUP_SMOKE_DIR = $null
     $env:ERGOPTI_STARTUP_SMOKE_NONCE = $null
-    $runner = Join-Path $Checkout 'apps/ergoptia/src/windows/tests/run_all.ahk'
+    $runner = Join-Path $Checkout (Get-RepoRel -Id 'ergoptia.windows' -Child 'tests/run_all.ahk')
     $failure = 'native_launch'
     $probe = [CompiledHotstringsProcess]::new($Executable, $runner, $Checkout,
         (Join-Path $sandbox 'stdout.txt'), (Join-Path $sandbox 'stderr.txt'))
@@ -131,7 +131,7 @@ try {
     if (!$probe.WaitForIdle(5000)) { throw 'The native suite left owned descendants alive.' }
     $receipt.cleanup_acknowledged = $true
     $failure = 'execution_manifest'
-    & node (Join-Path $Checkout 'tools/test/validate-ahk-suite-manifest.cjs') --input $tapFile --json $manifestFile
+    & node (Join-Path $Checkout (Get-RepoRel -Id 'tools.test' -Child 'validate-ahk-suite-manifest.cjs')) --input $tapFile --json $manifestFile
     if ($LASTEXITCODE -ne 0) { throw 'The packaged runtime did not produce a complete exact TAP manifest.' }
     $manifest = Get-Content -LiteralPath $manifestFile -Raw -Encoding utf8 | ConvertFrom-Json
     if (!$manifest.complete -or $manifest.planned -le 0 -or $manifest.executed_count -ne $manifest.planned -or
@@ -182,7 +182,7 @@ try {
     if (!$receipt.cleanup_acknowledged) { $receipt.complete = $false; $receipt.failure = 'cleanup_debt' }
     if (!(Test-Path -LiteralPath $manifestFile)) {
         try {
-            & node (Join-Path $Checkout 'tools/test/validate-ahk-suite-manifest.cjs') --input $tapFile --json $manifestFile *> $null
+            & node (Join-Path $Checkout (Get-RepoRel -Id 'tools.test' -Child 'validate-ahk-suite-manifest.cjs')) --input $tapFile --json $manifestFile *> $null
         } catch { } # The negative native receipt must survive a missing validator.
     }
     Write-Evidence

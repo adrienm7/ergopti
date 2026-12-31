@@ -7,7 +7,7 @@
 --- (common/tests/corpus/layouts/source/emulation_vectors.json) against
 --- `layouts.source_emulation`, on the golden table the source compiler writes
 --- for each platform (emulation.json). The web engine replays the same vectors
---- (tools/test/test-layout-source-emulation.cjs), so a custom modifier, a
+--- ({tools.test}/test-layout-source-emulation.cjs), so a custom modifier, a
 --- shortcut or a tap-hold does the same on macOS, Linux and the site. Both Lua
 --- drivers register it with their own paths.
 --- ==============================================================================

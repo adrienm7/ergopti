@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Folder Mover Test
  * DESCRIPTION:
- * tools/maintainer/move-folder.cjs must record every old path in `former`,
+ * {tools.maintainer}/move-folder.cjs must record every old path in `former`,
  * keep templated anchors under their moved root, let a remote contract move
  * (build-remote-mirrors.cjs keeps its frozen copy), refuse a literal anchor
  * stranded inside a moved root, rewrite paths only at path boundaries,
@@ -16,6 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { parts } = require('./lib/path_spellings.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -98,8 +99,8 @@ assert.equal(
 
 // Piecewise spellings move too, keeping their quotes.
 assert.equal(
-	rewritePaths("path.join(ROOT, 'old', 'app', 'x')", renames),
-	"path.join(ROOT, 'src', 'app', 'x')"
+	rewritePaths(`path.join(ROOT, ${parts('old/app/x')})`, renames),
+	`path.join(ROOT, ${parts('src/app/x')})`
 );
 
 // A contents move puts the children inside the old folder itself.
@@ -121,21 +122,27 @@ const tracked = new Set([
 	'old/data',
 	'old/data/a.json',
 	'tools',
-	'tools/t.cjs'
+	repoPaths.expand('{tools}/t.cjs')
 ]);
 const exists = (p) => tracked.has(p);
 assert.equal(
 	fixRelative(
-		"import d from '../../../old/data/a.json';",
+		"import d from '../../../old/data/a.json';", // move-folder: history
 		'web/routes/x/p.js',
 		'web/site/routes/x/p.js',
 		moves,
 		exists
 	),
-	"import d from '../../../../old/data/a.json';"
+	"import d from '../../../../old/data/a.json';" // move-folder: history
 );
 assert.equal(
-	fixRelative("require('../web/routes/x/p.js')", 'tools/t.cjs', 'tools/t.cjs', moves, exists),
+	fixRelative(
+		"require('../web/routes/x/p.js')",
+		repoPaths.expand('{tools}/t.cjs'),
+		repoPaths.expand('{tools}/t.cjs'),
+		moves,
+		exists
+	),
 	"require('../web/site/routes/x/p.js')"
 );
 assert.equal(

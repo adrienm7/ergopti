@@ -26,6 +26,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
@@ -34,6 +35,7 @@ const { allOutputs } = require('../build/generators/generators.cjs');
 const sbom = require('../build/release/build-sbom.cjs');
 const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const DEPENDABOT_REL = repoPaths.rel('github', 'dependabot.yml');
@@ -50,7 +52,7 @@ const LOCKFILES = Object.freeze({
 const FIXTURES = `${repoPaths.rel('tools.test', 'fixtures')}/`;
 const ACTION_DIRECTORIES = Object.freeze(['/', '/.github/actions/*']);
 
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel) => readSpelled(path.join(ROOT, rel));
 const failures = [];
 
 /**
@@ -209,7 +211,7 @@ assert.deepEqual(
 );
 const publish = read(PUBLISH_REL);
 if (
-	!/node tools\/build\/release\/build-sbom\.cjs --version "\$VERSION" --out "release-assets\/\$SBOM_ASSET"/.test(
+	!matching`node {tools.build}/release/build-sbom\.cjs --version "\$VERSION" --out "release-assets/\$SBOM_ASSET"`.test(
 		publish
 	)
 )

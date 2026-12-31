@@ -1,4 +1,4 @@
-# apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/tint_icon.py
+# {ergoptia.macos}/apps/App Cloner.app/Contents/Resources/tint_icon.py
 
 """
 ==============================================================================

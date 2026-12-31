@@ -37,13 +37,15 @@
 # Three packagers agreeing on one layout is worth more than each being clever.
 #
 # Usage:
-#   bash tools/build/linux/appimage/build-linux-appimage.sh
+#   bash <this file>
 #     (stage the AppDir, then package it with appimagetool)
 #
-#   bash tools/build/linux/appimage/build-linux-appimage.sh --skip-appimage
+#   bash <this file> --skip-appimage
 #     (stage and validate the AppDir only — never invokes appimagetool)
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/_generated/paths.env"
 
 # Parsed up front and strictly: a mistyped flag that is silently ignored turns a
 # "validated" build into a build that validated nothing. The sibling packagers
@@ -88,7 +90,7 @@ echo ""
 # ----------------------------------------------------------------------
 if [ ! -d "$BUILD_DIR" ] || [ ! -f "$BUILD_DIR/linux/ergopti_hotstrings.lua" ]; then
   echo "[ERR] Driver bundle not found at $BUILD_DIR"
-  echo "      Run 'bash tools/build/linux/build-linux-driver.sh' first."
+  echo "      Run 'bash ${P_TOOLS_BUILD}/linux/build-linux-driver.sh' first."
   exit 1
 fi
 
@@ -158,7 +160,7 @@ done
 
 if [ "$MISSING" -gt 0 ]; then
   echo "[ERR] $MISSING required payload file(s) absent from the staged AppDir."
-  echo "      Rebuild the bundle with 'bash tools/build/linux/build-linux-driver.sh'."
+  echo "      Rebuild the bundle with 'bash ${P_TOOLS_BUILD}/linux/build-linux-driver.sh'."
   exit 1
 fi
 
@@ -173,7 +175,7 @@ echo "  Payload check: all ${#REQUIRED_PAYLOAD[@]} required file(s) present"
 # executable alone is not ELF closure.
 python3 "$SCRIPT_DIR/../network-runtime/stage-linux-network-runtime.py" \
   --appdir "$APPDIR" \
-  --catalogue "$PROJECT_ROOT/apps/ergoptia/src/common/core/network/data/linux_native_runtime.json" \
+  --catalogue "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/network/data/linux_native_runtime.json" \
   --template "$SCRIPT_DIR/../templates/linux-portable-runtime-env.sh"
 
 # A core dump of the bundled luajit names only its GNU build-id: the stager
@@ -261,7 +263,7 @@ cat > "$APPDIR/usr/bin/ergoptia" << 'WRAPPER_EOF'
 set -euo pipefail
 SELF="$(readlink -f "$0")"
 BIN_DIR="${SELF%/*}"
-exec "$BIN_DIR/../../AppRun" "$@"
+exec "${BIN_DIR%/usr/bin}/AppRun" "$@"
 WRAPPER_EOF
 chmod 755 "$APPDIR/usr/bin/ergoptia"
 echo "  Launcher: usr/bin/ergoptia"
@@ -271,9 +273,9 @@ echo "  Launcher: usr/bin/ergoptia"
 # ----------------------------------------------------------------------
 # appimagetool refuses an AppDir without a top-level .desktop file, and matches
 # its Icon key against the icon file sitting beside it.
-# The entry comes from tools/lib/product/app-metadata.cjs, shared with the other
+# The entry comes from {tools.lib}/product/app-metadata.cjs, shared with the other
 # packages and the macOS and Windows builds.
-node "$PROJECT_ROOT/tools/lib/product/app-metadata.cjs" desktop-entry --exec ergoptia --icon ergoptia --autostart \
+node "$PROJECT_ROOT/${P_TOOLS_LIB}/product/app-metadata.cjs" desktop-entry --exec ergoptia --icon ergoptia --autostart \
   > "$APPDIR/ergoptia.desktop"
 echo "  Desktop entry: ergoptia.desktop"
 

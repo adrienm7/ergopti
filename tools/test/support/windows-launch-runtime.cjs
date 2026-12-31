@@ -3,6 +3,7 @@
 /** Executes the actual workflow observer against native children without input hooks. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -125,7 +126,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 			[
 				'-Command',
 				"$ErrorActionPreference = 'Stop'; Add-Type -TypeDefinition ([IO.File]::ReadAllText(" +
-					quote(path.join(root, 'tools/test/fixtures/windows_launch_child.cs')) +
+					quote(path.join(root, repoPath('{tools.test}/fixtures/windows_launch_child.cs'))) +
 					')) -ReferencedAssemblies System.dll,System.Core.dll,System.Web.Extensions.dll -OutputType ConsoleApplication -OutputAssembly ' +
 					quote(executable)
 			],
@@ -147,7 +148,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 			30000
 		);
 		const fixtureSource = fs.readFileSync(
-			path.join(root, 'tools/test/fixtures/windows_launch_child.cs'),
+			path.join(root, repoPath('{tools.test}/fixtures/windows_launch_child.cs')),
 			'utf8'
 		);
 		assert.equal(
@@ -223,7 +224,7 @@ module.exports = function checkWindowsLaunchRuntime() {
 					'\n'
 			);
 			const container = path.join(temporary, scenario);
-			const installed = path.join(container, 'package/apps/ergoptia/src/windows/Ergoptia.exe');
+			const installed = path.join(container, repoPath('package/{ergoptia.windows}/Ergoptia.exe'));
 			fs.mkdirSync(path.dirname(installed), { recursive: true });
 			fs.copyFileSync(executable, installed);
 			const result = invoke(

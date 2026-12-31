@@ -4,13 +4,14 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const registry = require('../build/generators/generators.cjs');
 const sourcePath = path.join(__dirname, 'test-features-manifest-no-drift.cjs');
 const source = fs.readFileSync(sourcePath, 'utf8');
-const root = path.resolve(__dirname, '..', '..');
+const root = repoPaths.REPO_ROOT;
 const outputs = registry.allOutputs();
 assert.ok(outputs.length >= 15, 'exercise the actual complete generator registry');
 
@@ -97,6 +98,7 @@ for (const mode of [
 						return true;
 					}
 				};
+			if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 			throw new Error(`Unexpected boundary: ${name}`);
 		}
 	};

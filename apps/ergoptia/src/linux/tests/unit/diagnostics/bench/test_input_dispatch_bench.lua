@@ -158,7 +158,7 @@ helpers.describe("input dispatch bench: edges and refusals", function()
 	helpers.it("runs only from the driver folder, with a known focus scenario", function()
 		dispatch({ "3" }, 3, nil, "", function(result)
 			helpers.assert_eq(result.status, 3)
-			helpers.assert_true(result.err:find("run from " .. RepoPaths.ids["ergoptia.linux"], 1, true) ~= nil,
+			helpers.assert_true(result.err:find("run from the root of the Linux driver", 1, true) ~= nil,
 				result.err)
 		end)
 		dispatch({ "3", "elsewhere" }, 3, nil, nil, function(result)

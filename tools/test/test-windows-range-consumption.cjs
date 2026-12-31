@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -26,7 +27,7 @@ async function main() {
 	assert.ok(ahk, 'native range script verification requires AutoHotkey v2');
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-range-consumption-'));
 	try {
-		const windows = path.resolve(__dirname, '../../apps/ergoptia/src/windows');
+		const windows = repoAbs('ergoptia.windows');
 		const wrapper = path.join(root, 'build.ahk');
 		fs.writeFileSync(
 			wrapper,

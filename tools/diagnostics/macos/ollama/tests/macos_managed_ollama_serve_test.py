@@ -18,11 +18,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "launch"))
 import macos_app_dirs as app_dirs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[5]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 DEPENDENCY = Path(os.environ.get("ERGOPTI_SERVE_DEPENDENCY", ROOT))
+
+
+def fingerprinted(name):
+    """The runtime contract's own spelling of a source, which its catalogue repeats."""
+    contract = json.loads((ROOT / rel("ai", "data/managed_ollama_runtime.json")).read_text("utf-8"))
+    return next(path for path in contract["source_fingerprint_paths"] if path.endswith("/" + name))
 
 
 def load(name, path):
@@ -40,7 +46,7 @@ bootstrap = pathlib.Path(request['bootstrap_path'])
 assert session.read_bytes() == bootstrap.read_bytes() == b''
 assert request['proxy_url'] == '' and request['arguments'] == ['serve']
 assert not any(name in request for name in ('token','environment','outgoing_worker'))
-mode = pathlib.Path(__file__).parents[2] / 'mode'
+mode = pathlib.Path(__file__).parents[2] / 'mode'  # move-folder: history
 if mode.read_text() == 'refuse':
     print('V1 REFUSED 116', flush=True)
     raise SystemExit(0)
@@ -93,7 +99,7 @@ class ProductionServeControls(unittest.TestCase):
         self.launcher.write_text("#!" + sys.executable + "\n" + PEER)
         self.launcher.chmod(0o755)
         (self.app / "mode").write_text("normal")
-        payload = self.app / "Contents/Resources/apps/ergoptia/src"
+        payload = self.app / f"Contents/Resources/{rel('ergoptia')}/src"
         dependencies = [
             "macos/ai/adapters/suspended_image_owner.py",
             "macos/ai/adapters/ollama_bootstrap_owner.py",
@@ -114,7 +120,7 @@ class ProductionServeControls(unittest.TestCase):
         for relative in dependencies:
             target = payload / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(DEPENDENCY / "apps/ergoptia/src" / relative, target)
+            shutil.copy2(DEPENDENCY / rel("ergoptia", "src") / relative, target)
         for relative in (
             "macos/ai/adapters/source_alias_owner.py",
             "macos/core/network/adapters/native_http.py",
@@ -124,10 +130,10 @@ class ProductionServeControls(unittest.TestCase):
         ):
             target = payload / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(SOURCE / "apps/ergoptia/src" / relative, target)
+            shutil.copy2(SOURCE / rel("ergoptia", "src") / relative, target)
         destination = payload / "macos/ai/engine/ollama/managed_ollama_serve.py"
         shutil.copy2(
-            ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_serve.py", destination
+            ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_serve.py"), destination
         )
         self.subject = load("actual_production_serve", destination)
         self.target = self.home / app_dirs.SUPPORT_RELATIVE / "ollama-native-http"
@@ -148,7 +154,7 @@ class ProductionServeControls(unittest.TestCase):
         catalogue = json.dumps(
             {
                 "repository_source_sha256": {
-                    rel("ai", "data/managed_ollama_bootstrap.json"): hashlib.sha256(
+                    fingerprinted("managed_ollama_bootstrap.json"): hashlib.sha256(
                         (payload / "common/ai/data/managed_ollama_bootstrap.json").read_bytes()
                     ).hexdigest()
                 }
@@ -702,7 +708,7 @@ class ProductionServeControls(unittest.TestCase):
         terminal = (
             active
             + "            import select\n"
-            + "            ack = pathlib.Path(__file__).parents[2] / 'lifecycle-active-ack'\n"
+            + "            ack = pathlib.Path(__file__).parents[2] / 'lifecycle-active-ack'\n"  # move-folder: history
             + "            while not ack.exists():\n"
             + "                if select.select([sys.stdin], [], [], 0.01)[0]:\n"
             + "                    command = sys.stdin.readline()\n"
@@ -779,9 +785,9 @@ import hashlib, hmac, json, pathlib, struct, sys, time
 
 if len(sys.argv) > 1 and sys.argv[1] in ('--managed-ollama-listener-probe', '--managed-ollama-api-worker'):
     request = json.loads(sys.stdin.buffer.readline())
-    with open(pathlib.Path(__file__).parents[2] / 'api-executables.txt', 'a') as seen:
+    with open(pathlib.Path(__file__).parents[2] / 'api-executables.txt', 'a') as seen:  # move-folder: history
         seen.write(request['executable'] + '\n')
-    fixture = json.loads((pathlib.Path(__file__).parents[2] / 'api-fixture.json').read_text())
+    fixture = json.loads((pathlib.Path(__file__).parents[2] / 'api-fixture.json').read_text())  # move-folder: history
     session, identity = fixture['session'], fixture['listener']
     mode = fixture['mode']
     def frame(tag, value):

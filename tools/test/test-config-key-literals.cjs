@@ -28,24 +28,25 @@
  * cannot keep headroom that a later edit would silently spend.
  *
  * USAGE:
- *   node tools/test/test-config-key-literals.cjs           check
- *   node tools/test/test-config-key-literals.cjs --shrink  lower the baseline to today's counts
+ *   node <this file>           check
+ *   node <this file> --shrink  lower the baseline to today's counts
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { readLedger, writeLedger } = require('../lib/quality/ledger.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const Codegen = require('../codegen/settings/codegen-config-keys.cjs');
 const { allOutputs } = require('../build/generators/generators.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BASELINE = 'tools/lint/baselines/config-key-literal-baseline.json';
+const BASELINE = repoPath('{tools.lint}/baselines/config-key-literal-baseline.json');
 const SCANNED_EXTENSIONS = /\.(lua|ahk|js|cjs|mjs)$/;
 // The drivers and the Node tools: a tool that spells a key by hand drifts from the schema the same way.
-const SCANNED_ROOTS = ['apps/ergoptia', 'tools'];
+const SCANNED_ROOTS = [repoPath('{ergoptia}'), 'tools'];
 // Tests spell keys on purpose (they assert the spelling); vendored code is not ours.
 const EXCLUDED = /(^|\/)(tests|test|vendor|node_modules)\//;
 const COMMENT_LINE = /^\s*(--|;|\/\/|\*|\/\*)/;
@@ -186,7 +187,7 @@ function shrunk(current, baseline) {
 }
 
 function readBaseline() {
-	const parsed = JSON.parse(fs.readFileSync(path.join(ROOT, BASELINE), 'utf8'));
+	const parsed = readLedger(path.join(ROOT, BASELINE));
 	if (!parsed || typeof parsed.files !== 'object')
 		throw new Error(`${BASELINE}: expected a "files" object`);
 	return parsed;
@@ -195,7 +196,7 @@ function readBaseline() {
 function writeBaseline(previous, files) {
 	const out = { ...previous, files };
 	// host-bound: the maintenance flag rewrites the tracked ledger on request, never in a run.
-	fs.writeFileSync(path.join(ROOT, BASELINE), JSON.stringify(out, null, '\t') + '\n', 'utf8');
+	writeLedger(path.join(ROOT, BASELINE), out);
 }
 
 function total(counts) {
@@ -236,7 +237,7 @@ function selfTest(words) {
 	if (n !== 5) throw new Error(`self-test: expected 5 counted literals in the probe, got ${n}`);
 	if (
 		!SCANNED_ROOTS.includes('tools') ||
-		!['tools/x.cjs', 'tools/x.mjs'].every((f) => SCANNED_EXTENSIONS.test(f))
+		![repoPath('{tools}/x.cjs'), repoPath('{tools}/x.mjs')].every((f) => SCANNED_EXTENSIONS.test(f))
 	)
 		throw new Error('self-test: the Node tools must stay under the ratchet');
 	const { grown, stale } = compare({ 'a.lua': 2, 'b.lua': 1 }, { 'a.lua': 1, 'c.lua': 4 });
@@ -273,7 +274,7 @@ function main() {
 		if (stale.length > 0) {
 			console.error(
 				'\x1b[31m[ERROR] the baseline allows more literals than remain; lower it with ' +
-					'`node tools/test/test-config-key-literals.cjs --shrink`:\x1b[0m'
+					repoPath('`node {tools.test}/test-config-key-literals.cjs --shrink`:\x1b[0m')
 			);
 			for (const s of stale) console.error('    - ' + s);
 		}

@@ -9,6 +9,7 @@
 --- back a layout only when its size and checksum match, answering once.
 --- ==============================================================================
 
+local RepoPaths = require("core.text.engine.repo_paths")
 local Registry = require("layouts.engine.registry.registry_core")
 
 local M = {}
@@ -19,7 +20,7 @@ local SHA = "ab12cd34"
 local function defaults(key, value)
 	local registry = {
 		raw_url_template = "https://raw/{owner}/{repo}/{branch}/{folder}/{path}",
-		folder = "layouts/registry", index_file = "index.json", branch = "main", local_folder = "layouts",
+		folder_id = "layouts.registry", index_file = "index.json", branch = "main", local_folder = "layouts",
 		installed_file = "installed.json", etag_file = "index.etag", session_selection_file = "selection.json",
 		ergopti_family = "sample_family", download_timeout_sec = 7, max_file_bytes = 5,
 	}
@@ -33,7 +34,7 @@ local function settings_cases(helpers)
 		local settings, reason = Registry.resolve(defaults())
 		helpers.assert_nil(reason)
 		local expected = {
-			owner = "Own.er", repo = "re-po_1", folder = "layouts/registry", index_file = "index.json",
+			owner = "Own.er", repo = "re-po_1", folder = RepoPaths.ids["layouts.registry"], index_file = "index.json",
 			branch = "main", url_template = "https://raw/{owner}/{repo}/{branch}/{folder}/{path}",
 			local_folder = "layouts", installed_file = "installed.json", etag_file = "index.etag",
 			session_selection_file = "selection.json", ergopti_family = "sample_family", timeout_ms = 7000,
@@ -58,8 +59,8 @@ local function settings_cases(helpers)
 		{ "repo", "a/b", NO_GITHUB }, { "repo", 7, NO_GITHUB },
 		{ "raw_url_template", "http://raw/{owner}{repo}{branch}{folder}{path}", "registry.raw_url_template is not an https URL template" },
 		{ "raw_url_template", 4, "registry.raw_url_template is not an https URL template" },
-		{ "folder", "a b", "registry.folder is not a repository path" },
-		{ "folder", 4, "registry.folder is not a repository path" },
+		{ "folder_id", "a b", "registry.folder_id names no folder of the paths manifest" },
+		{ "folder_id", 4, "registry.folder_id is not a string" },
 		{ "ergopti_family", "Sample", "registry.ergopti_family is not a registry id" },
 		{ "download_timeout_sec", 0, "registry.download_timeout_sec is not a positive integer" },
 		{ "download_timeout_sec", 1.5, "registry.download_timeout_sec is not a positive integer" },

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Page Images Contract
  * DESCRIPTION:
- * Proves without a browser that tools/test/lib/page-images.cjs refuses an img
+ * Proves without a browser that {tools.test}/lib/page-images.cjs refuses an img
  * without alt, a shown svg neither hidden nor named and an element with role
  * img and no name, and passes decorative, named and contained images and a
  * named group of focusable named marks (a keyviz board). The

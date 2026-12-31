@@ -1,15 +1,20 @@
-// tools/test/lib/workflow_lines.cjs
+// tools/test/lib/ci-yaml-lines.cjs
 
 /**
  * ==============================================================================
- * MODULE: Lines Of A Workflow
+ * MODULE: CI Workflow Lines
  * DESCRIPTION:
- * What ci-pipeline.cjs asks of one line of YAML: its column, whether it is a comment, and
- * where a block really ends. A layout it cannot read is refused in the pipeline's name.
+ * What the CI pipeline loader and its helpers share to read a workflow by its
+ * columns: the depth of a line, its comments, and the one way they refuse.
  * ==============================================================================
  */
 
 'use strict';
+
+/** Throws a loader error that names the pipeline. */
+function fail(message) {
+	throw new Error(`[ci-pipeline] ${message}`);
+}
 
 /** Returns the column of the first non-space character, or -1 for a blank line. */
 function indentOf(line) {
@@ -20,11 +25,6 @@ function indentOf(line) {
 /** True for a full-line YAML comment. */
 function isComment(line) {
 	return line.trimStart().startsWith('#');
-}
-
-/** Throws a loader error that names the pipeline. */
-function fail(message) {
-	throw new Error(`[ci-pipeline] ${message}`);
 }
 
 /**

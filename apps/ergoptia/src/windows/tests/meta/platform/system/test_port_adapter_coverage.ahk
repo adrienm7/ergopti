@@ -65,16 +65,20 @@ _MetaRunAdapterPresenceTests() {
 	RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 	; A_ScriptDir is always the main script's dir (tests/) regardless of which
 	; #Include'd file is executing — strip everything from /static/... onward.
-	RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
+	RepoRoot := RegExReplace(RepoRoot, "/" . RepoPaths.Ids["ergoptia.windows"] . "/tests(/meta)?$", "")
 
-	SharedPorts := RepoRoot . "/apps/ergoptia/src/common/core/ports"
+	SharedPorts := RepoRoot . "/" . RepoPaths.Ids["ergoptia.shared"] . "/core/ports"
 	; Where each adapter lives, by repository path: the structure plan moves
 	; adapters into the features they serve, often renamed, so one table
 	; (shared with the JS matrix and the macOS coverage test) follows each move.
 	Adapters := JsonParse(FileRead(StrReplace(SharedPorts . "/adapters.json", "/", "\"), "UTF-8"))["adapters"]
 	AdapterPath(Port, Driver) {
-		if Adapters.Has(Port) && Adapters[Port].Has(Driver)
-			return RepoRoot . "/" . Adapters[Port][Driver]
+		if Adapters.Has(Port) && Adapters[Port].Has(Driver) {
+			Home := Adapters[Port][Driver]
+			if RegExMatch(Home, "^\{([\w.]+)\}", &Id)
+				Home := RepoPaths.Ids[Id[1]] . SubStr(Home, Id.Len + 1)
+			return RepoRoot . "/" . Home
+		}
 		return "(no " . Driver . " entry in adapters.json)"
 	}
 
@@ -128,7 +132,7 @@ _MetaRunAdapterPresenceTests() {
 	;
 	; The count is still computed and reported, because "which ports does Linux
 	; not implement?" is a useful thing to be able to read. What IS enforced is
-	; the other direction, by tools/test/test-adapter-reachability.cjs: an adapter
+	; the other direction, by {tools.test}/test-adapter-reachability.cjs: an adapter
 	; that exists must be required by something, held at zero on all three drivers.
 	_ResultAdapterLinux() {
 		Assert(SpecCount > 0, "no *.spec.js files found  --  the scan is broken and this reports nothing")
@@ -155,11 +159,11 @@ _MetaRunDomainCoverageTests() {
 	RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 	; A_ScriptDir is always the main script's dir (tests/) regardless of which
 	; #Include'd file is executing — strip everything from /static/... onward.
-	RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
+	RepoRoot := RegExReplace(RepoRoot, "/" . RepoPaths.Ids["ergoptia.windows"] . "/tests(/meta)?$", "")
 
-	DomainDir  := RepoRoot . "/apps/ergoptia/src/common/core/text/data/domain"
-	AhkTests   := RepoRoot . "/apps/ergoptia/src/windows/tests"
-	HsTests    := RepoRoot . "/apps/ergoptia/src/macos/tests"
+	DomainDir  := RepoRoot . "/" . RepoPaths.Ids["ergoptia.shared"] . "/core/text/data/domain"
+	AhkTests   := RepoRoot . "/" . RepoPaths.Ids["ergoptia.windows"] . "/tests"
+	HsTests    := RepoRoot . "/" . RepoPaths.Ids["ergoptia.macos"] . "/tests"
 
 	DomainSpecs  := _MetaPACListFiles(DomainDir, "js")
 	AllAhkTests  := _MetaPACListFiles(AhkTests,  "ahk")
@@ -226,8 +230,8 @@ _MetaCheckSharedPurity(SharedDir := unset) {
 	if !IsSet(SharedDir) {
 		RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 		; A_ScriptDir remains the main runner directory through includes.
-		RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
-		SharedDir := RepoRoot . "/apps/ergoptia/src/common"
+		RepoRoot := RegExReplace(RepoRoot, "/" . RepoPaths.Ids["ergoptia.windows"] . "/tests(/meta)?$", "")
+		SharedDir := RepoRoot . "/" . RepoPaths.Ids["ergoptia.shared"]
 	}
 	if !(SharedDir is String) || SharedDir == "" || !DirExist(SharedDir)
 		throw ValueError("The shared purity census requires an existing directory.")

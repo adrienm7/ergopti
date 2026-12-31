@@ -25,7 +25,8 @@
 
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/common"
+	local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+	local driver, shared = root .. "/" .. path_ids["ergoptia.macos"], root .. "/" .. path_ids["ergoptia.shared"]
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;"
 		.. package.path
 	local json = require("core.text.engine.json")
@@ -188,10 +189,10 @@ helpers.describe("metrics maintenance corpus on macOS", function()
 import importlib.util,json,os,re,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/']=] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [=[/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
-vectors=json.loads((root/'apps/ergoptia/src/common/tests/corpus/keystats/metrics_maintenance_vectors.json').read_text('utf-8'))
+vectors=json.loads((root/']=] .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. [=[/tests/corpus/keystats/metrics_maintenance_vectors.json').read_text('utf-8'))
 tomb,export,replay=vectors['tombstone'],vectors['export'],vectors['replay']
 # A POSIX zone east of UTC, needing no zone database: local ts and UTC differ.
 os.environ['TZ']='ERG-1'

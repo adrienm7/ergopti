@@ -5,8 +5,8 @@
  * MODULE: Script Assembly Test Helpers
  * DESCRIPTION:
  * The shipped PowerShell workers load C# assemblies built at build time
- * (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json, built
- * by tools/build/windows/build_windows_script_assemblies.ps1). A test that runs a
+ * ({ergoptia.windows}/platform/script_native/script_assemblies/assemblies.json, built
+ * by {tools.build}/windows/build_windows_script_assemblies.ps1). A test that runs a
  * worker from a copied folder copies the worker's assemblies with it, and a
  * test that needs a test double inside that C# builds the double from a
  * patched copy of the source into its own folder, never into the checkout.
@@ -15,22 +15,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE_DIR = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'platform',
-	'script_native',
-	'script_assemblies'
-);
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, 'assemblies.json'), 'utf8'));
+const SOURCE_DIR = repoAbs('ergoptia.windows', 'platform', 'script_native', 'script_assemblies');
+const MANIFEST = require('#paths').readData(path.join(SOURCE_DIR, 'assemblies.json'));
 
 /**
  * The manifest entry of a script's assembly, by the assembly's file name.
@@ -45,7 +36,7 @@ function entry(name) {
 
 /**
  * The built assemblies the scripts of a folder load, by file name.
- * @param {string} folder Repository-relative POSIX folder, e.g. apps/ergoptia/src/windows/vendor.
+ * @param {string} folder Repository-relative POSIX folder, e.g. {ergoptia.windows}/vendor.
  * @returns {string[]}
  */
 function assembliesOf(folder) {
@@ -65,7 +56,7 @@ function copyAssemblies(names, directory) {
 		const built = path.join(ROOT, entry(name).output);
 		if (!fs.existsSync(built))
 			throw new Error(
-				`${built} is not built: run tools/build/windows/build_windows_script_assemblies.ps1`
+				`${built} is not built: run ${repoPath('{tools.build}')}/windows/build_windows_script_assemblies.ps1`
 			);
 		fs.copyFileSync(built, path.join(directory, name));
 	}

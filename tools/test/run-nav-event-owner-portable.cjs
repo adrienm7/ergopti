@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -18,8 +19,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = path.join(ROOT, 'apps/ergoptia/src/windows/platform/native');
+const SOURCE = repoAbs('ergoptia.windows', 'platform/native');
 const SUPPORT = path.join(__dirname, 'support/nav_event_owner_portable');
 const NATIVE_ONLY = 'native editor receiver matrix';
 

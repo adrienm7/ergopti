@@ -191,7 +191,7 @@ class BuildContract(Contracts):
             "local_input_count": 145,
             "paths": self.rows,
         }
-        self.patch(subject, "__file__", str(self.root / subject.OWNER_PATH))
+        self.patch(subject, "repo_root", lambda: self.root)
 
     def build(self, record=None, composition=None, **changes):
         path = self.root / subject.ROSTER_PATH
@@ -262,7 +262,7 @@ class BuildContract(Contracts):
             )
 
     def test_reads_the_roster_beside_the_committed_owner(self):
-        self.patch(subject, "__file__", str(REPOSITORY / subject.OWNER_PATH))
+        self.patch(subject, "repo_root", lambda: REPOSITORY)
         self.refused("reviewed provenance image refused", self.build)
 
     def test_refuses_an_incomplete_roster(self):

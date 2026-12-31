@@ -17,6 +17,9 @@ import tempfile
 import tarfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 # Paths are explicit enrollment inputs; canonical installation must not infer a
 # private packet or fall back to another checkout/artifact directory.
 parser = argparse.ArgumentParser(description=__doc__)
@@ -31,7 +34,7 @@ for name in (
 ):
     parser.add_argument("--" + name, type=Path, required=True)
 args, unittest_args = parser.parse_known_args()
-FIXTURE_MANIFEST_SHA = "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d"
+FIXTURE_MANIFEST_SHA = "14b126a0b9fcf2386a24cc8163fd16d5efb4a2ca6c741c2893f1275a0f593206"
 fixture_data = args.fixture_manifest.read_bytes()
 if hashlib.sha256(fixture_data).hexdigest() != FIXTURE_MANIFEST_SHA:
     raise ValueError("immutable portable fixture manifest refused")
@@ -602,7 +605,7 @@ class ProjectionControls(unittest.TestCase):
             self.verify()
 
     def test_projection_foreign_source_change_refused(self):
-        path = self.root / "apps/ergoptia/src/macos/launcher/Package.swift"
+        path = self.root / rel("ergoptia.macos", "launcher/Package.swift")
         path.write_bytes(path.read_bytes() + b"\n// unadmitted difference\n")
         with self.assertRaises(ValueError):
             self.verify()

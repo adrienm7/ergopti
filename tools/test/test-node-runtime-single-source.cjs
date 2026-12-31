@@ -12,18 +12,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WORKFLOWS = path.join(ROOT, '.github', 'workflows');
+const WORKFLOWS = repoAbs('github.workflows');
 const VERSION_FILE = path.join(ROOT, '.node-version');
-const UNICODE_GENERATOR = path.join(
-	ROOT,
-	'tools',
-	'codegen',
-	'hotstrings/codegen-unicode-case.cjs'
-);
+const UNICODE_GENERATOR = repoAbs('tools.codegen', 'hotstrings/codegen-unicode-case.cjs');
 const errors = [];
 
 const pinnedVersion = fs.readFileSync(VERSION_FILE, 'utf8').trim();

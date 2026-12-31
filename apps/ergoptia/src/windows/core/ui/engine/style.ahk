@@ -4,7 +4,7 @@
 ; MODULE: UI Style Constants
 ; DESCRIPTION:
 ; AHK-side consumer of the cross-driver tooltip visual constants.  The canonical
-; source of truth is apps/ergoptia/src/common/core/ui/data/tooltip/constants.toml — all
+; source of truth is {ergoptia.shared}/core/ui/data/tooltip/constants.toml — all
 ; values are loaded at boot by UiStyle_LoadSharedConst() (fail-fast; any missing
 ; key aborts startup).  Do NOT edit the numbers below; edit constants.toml.
 ;

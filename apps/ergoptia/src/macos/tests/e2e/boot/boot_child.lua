@@ -28,9 +28,11 @@ local REPO_DRIVER, APP_ROOT, MACHINE_ROOT, HOME, ACTION, ARCH, SETTINGS_FILE, MA
 assert(REPO_DRIVER and APP_ROOT and MACHINE_ROOT and HOME and ACTION and ARCH,
 	"usage: boot_child.lua <repo driver> <app root> <machine root> <home> <action> <arch>")
 
-local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src"
-local DRIVER = RESOURCES .. "/macos"
-local SHARED = RESOURCES .. "/common"
+-- The driver of the repository names the folders the bundle keeps below its resources.
+local IDS = dofile(REPO_DRIVER .. "/../common/core/text/engine/repo_paths.lua").ids
+local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/"
+local DRIVER = RESOURCES .. IDS["ergoptia.macos"]
+local SHARED = RESOURCES .. IDS["ergoptia.shared"]
 
 -- Production modules resolve only inside the installed copy; test support
 -- modules (the hs stub and this harness) come from the repository.

@@ -1560,7 +1560,7 @@ _KLDL_Frontend(Root, Kind) {
 	static RetirementDebt := 0
 	AssertFalse(IsObject(RetirementDebt), "An unresolved frontend child must retain its exact owned input directory")
 	Repo := RepoPaths.RepoRoot()
-	Script := Repo . "\tools\test\support\typing-live-inventory.cjs"
+	Script := Repo . "\" . StrReplace(RepoPaths.Ids["tools.test"], "/", "\") . "\support\typing-live-inventory.cjs"
 	AssertTrue(FSStrictExists(Script), "The actual frontend fixture must exist")
 	Directory := A_Temp . "\ergopti_live_inventory_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	AssertEqual(1, FSCreateDirectoryExclusiveStrict(Directory), "The frontend inputs require an exclusively acquired directory")

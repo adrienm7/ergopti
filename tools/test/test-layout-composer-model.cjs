@@ -8,7 +8,7 @@
  * layout from four layers and a shortcuts layer, and writes it as one complete
  * .keylayout that the three drivers consume through the readers they already
  * have. This gate holds the model to the shared layout vectors and to the
- * composition contract of packages/layout/editor/docs/layout-composer.md.
+ * composition contract of {editor}/docs/layout-composer.md.
  *
  * WHAT IS CHECKED:
  * 1. Reader: the model types what common/tests/corpus/layouts/keylayout_vectors.json
@@ -29,18 +29,18 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { shared } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const MODEL_PATH = shared('ui', 'layout_composer', 'composer_model.js');
 const REFERENCE_PATH = shared('ui', 'layout_composer', 'reference_layouts.js');
 const TABLE_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const DATA_PATH = shared('ui', 'layout_composer', '_generated', 'composer_data.js');
 const VECTORS_PATH = shared('tests', 'corpus', 'layouts', 'keylayout_vectors.json');
-const REGISTRY_DIR = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const REGISTRY_DIR = repoAbs('layouts.registry');
 
 // Floors: nothing compared must not read as everything agreeing.
 const MIN_VECTORS = 30;

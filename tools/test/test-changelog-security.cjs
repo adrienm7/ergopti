@@ -19,9 +19,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_CHANGELOG = path.join(ROOT, repoPaths.rel('lab.ui'), 'changelog');
-const WINDOWS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const SHARED_CHANGELOG = repoPaths.abs('lab.ui', 'changelog');
+const WINDOWS_ROOT = repoPaths.abs('ergoptia.windows');
 
 const index = fs.readFileSync(path.join(SHARED_CHANGELOG, 'index.html'), 'utf8');
 const script = fs.readFileSync(path.join(SHARED_CHANGELOG, 'script.js'), 'utf8');

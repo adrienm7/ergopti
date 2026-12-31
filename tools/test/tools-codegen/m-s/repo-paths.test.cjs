@@ -24,7 +24,10 @@ const OUT = {
 	python: 'kit/lib/_generated/repo_paths.py',
 	shell: 'kit/lib/_generated/paths.env',
 	lua: 'app/shared/core/text/engine/repo_paths.lua',
+	lua_root: 'manifest/_generated/paths.lua',
+	shell_root: 'manifest/_generated/paths.env',
 	ahk: 'app/win/_generated/repo_paths.ahk',
+	shell_linux: 'app/lin/_generated/repo_folders.sh',
 	docs: 'notes/tooling/repo-paths.md'
 };
 const BEGIN = '<!-- BEGIN GENERATED: repo-paths table -->';
@@ -42,10 +45,14 @@ const paths = () => ({
 	anchors: {
 		'ergoptia.shared': '{app}/shared',
 		'ergoptia.windows': '{app}/win',
+		'ergoptia.linux': '{app}/lin',
+		'ergoptia.macos': '{app}/mac',
+		'layouts.registry': '{kit}/registry',
 		'tools.lib': '{kit}/lib',
 		'docs.tooling': '{notes}/tooling',
 		'site-web.x_y': '{ergoptia.windows}/a much longer folder'
-	}
+	},
+	former: { app: ['first/app', 'second/app'] }
 });
 
 const products = () => ({
@@ -78,6 +85,9 @@ const IDS = {
 	notes: 'notes',
 	'ergoptia.shared': 'app/shared',
 	'ergoptia.windows': 'app/win',
+	'ergoptia.linux': 'app/lin',
+	'ergoptia.macos': 'app/mac',
+	'layouts.registry': 'kit/registry',
 	'tools.lib': 'kit/lib',
 	'docs.tooling': 'notes/tooling',
 	'site-web.x_y': 'app/win/a much longer folder'
@@ -109,7 +119,8 @@ test('the Python module exposes ids, products, rel and the marker walk', (t) => 
 		'except FileNotFoundError:',
 		'    missing = True',
 		'print(json.dumps([r.MANIFEST_REL, r.IDS, r.PRODUCTS, r.rel("app"),',
-		'    r.rel("ergoptia.windows", "a", "b"), str(r.repo_root()), missing]))'
+		'    r.rel("ergoptia.windows", "a", "b"), str(r.repo_root()), missing,',
+		'    [r.expand(x) for x in ("{ergoptia.windows}/a", "{app}", "a/{app}", "{app}x")]]))'
 	].join('\n');
 	const out = execFileSync('python3', ['-B', '-c', probe, path.dirname(box.abs(OUT.python))], {
 		encoding: 'utf8'
@@ -121,7 +132,8 @@ test('the Python module exposes ids, products, rel and the marker walk', (t) => 
 		'app',
 		'app/win/a/b',
 		box.root,
-		true
+		true,
+		['app/win/a', 'app', 'a/{app}', '{app}x']
 	]);
 });
 
@@ -142,9 +154,10 @@ test('the shell file defines every id and product as a variable', (t) => {
 		{ encoding: 'utf8', env: { PATH: process.env.PATH, HOME: '' } }
 	);
 	const values = out.trimEnd().split('\n');
-	assert.deepEqual(values.slice(0, 8), Object.values(IDS));
-	assert.equal(values[8], 'org.example');
-	assert.deepEqual(values.slice(9, 13), ['My App', 'my-app', 'Lab', 'lab']);
+	const fields = values.splice(Object.keys(IDS).length);
+	assert.deepEqual(values, Object.values(IDS));
+	assert.equal(fields[0], 'org.example');
+	assert.deepEqual(fields.slice(1, 5), ['My App', 'my-app', 'Lab', 'lab']);
 	assert.ok(names.includes('P_SITE_WEB_X_Y'));
 	assert.match(box.read(OUT.shell), /^# kit\/lib\/_generated\/paths\.env\n# AUTO-GENERATED/);
 });
@@ -167,7 +180,18 @@ test('the Lua table holds the manifest, the ids and the products', (t) => {
 		...rows(IDS),
 		...rows(NAMES)
 	]);
-	assert.match(box.read(OUT.lua), /^--- shared\/core\/text\/engine\/repo_paths\.lua\n/);
+	assert.match(
+		box.read(OUT.lua),
+		/^\tpublished_macos = "first\/app\/mac",$/m,
+		'the first folder the root of the macOS driver ever had'
+	);
+	const shared = '--- shared/core/text/engine/repo_paths.lua\n';
+	assert.ok(box.read(OUT.lua).startsWith(shared));
+	assert.equal(
+		box.read(OUT.lua_root),
+		box.read(OUT.lua).replace(shared, '--- manifest/_generated/paths.lua\n'),
+		'a script that knows only the root reads the same tables'
+	);
 });
 
 test('the AutoHotkey class starts with a BOM and lists both maps', (t) => {
@@ -246,7 +270,7 @@ test('each output names its sources and the command that refreshes it', (t) => {
 		box
 			.read(OUT.shell)
 			.includes(
-				`\n# Source after a marker walk (${repoPath('{tools.lib}')}/repo_root.sh): every root and anchor\n` +
+				`\n# Source after a marker walk (repo_root.sh): every root and anchor\n` +
 					'# as P_<ID>, repository-relative, and every current product name as\n' +
 					'# PRODUCT_<PRODUCT>_<FIELD>.\n\n'
 			)

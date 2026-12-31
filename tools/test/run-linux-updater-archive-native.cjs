@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
 const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
 const ROOT = path.resolve(__dirname, '../..');
@@ -178,14 +179,16 @@ function executable(name, environment) {
 }
 /** The files a run copies from the checked repository before it trusts any. */
 const OWNER_INPUTS = [
-	'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
-	'tools/lib/host/git_bash.py',
-	'tools/test/run-linux-managed-http-phase.py',
-	'tools/__init__.py',
-	'tools/test/prepare-linux-updater-archive-snapshot.py',
-	'tools/lib/host/git-bash.cjs',
+	repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py'),
+	repoPaths.expand('{tools.lib}/host/git_bash.py'),
+	repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py'),
+	repoPaths.expand('{tools}/__init__.py'),
+	repoPaths.expand('{tools.test}/prepare-linux-updater-archive-snapshot.py'),
+	repoPaths.expand('{tools.lib}/host/git-bash.cjs'),
 	'package.json',
-	'tools/build/release/write_build_stamp.sh'
+	repoPaths.expand('{tools.build}/release/write_build_stamp.sh'),
+	// The Python programs name their folders through the generated reader.
+	...repoPaths.PYTHON_FILES
 ];
 async function run({
 	root = ROOT,
@@ -289,7 +292,10 @@ async function run({
 			'python3',
 			[
 				'-B',
-				path.join(ownerRoot, 'tools/test/prepare-linux-updater-archive-snapshot.py'),
+				path.join(
+					ownerRoot,
+					repoPaths.expand('{tools.test}/prepare-linux-updater-archive-snapshot.py')
+				),
 				'--repository',
 				root,
 				'--clone',
@@ -317,12 +323,16 @@ async function run({
 			ordinary(path.join(clone, relative));
 			if (hash(fs.readFileSync(path.join(clone, relative))) !== identities[relative]) refused();
 		}
-		const resolver = path.join(root, 'tools/lib/host/git-bash.cjs');
+		const resolver = path.join(root, repoPaths.expand('{tools.lib}/host/git-bash.cjs'));
 		// The canonical resolver is the only Bash selector; refuse an unqualified bare fallback.
 		if (require.resolve('../lib/host/git-bash.cjs') !== resolver) refused();
 		const resolverCurrent = () => {
 			ordinary(resolver);
-			if (hash(fs.readFileSync(resolver)) !== identities['tools/lib/host/git-bash.cjs']) refused();
+			if (
+				hash(fs.readFileSync(resolver)) !==
+				identities[repoPaths.expand('{tools.lib}/host/git-bash.cjs')]
+			)
+				refused();
 			current();
 		};
 		resolverCurrent();
@@ -372,7 +382,10 @@ async function run({
 		const buildEnv = { ...env };
 		// A private source-validation build uses actual admitted repository metadata,
 		// never a fabricated release or handwritten stamp. Explicit CI release input wins.
-		const versionInputs = ['package.json', 'tools/build/release/write_build_stamp.sh'];
+		const versionInputs = [
+			'package.json',
+			repoPaths.expand('{tools.build}/release/write_build_stamp.sh')
+		];
 		const versionCurrent = () => {
 			for (const relative of versionInputs) {
 				for (const base of [root, ownerRoot, clone]) {
@@ -419,7 +432,7 @@ async function run({
 		versionCurrent();
 		const built = await child(
 			bash,
-			[path.join(clone, 'tools/build/linux/build-linux-driver.sh')],
+			[path.join(clone, repoPaths.expand('{tools.build}/linux/build-linux-driver.sh'))],
 			buildEnv,
 			clone,
 			'command',
@@ -455,7 +468,9 @@ async function run({
 					version_source: versionSource,
 					bash_sha256: bashSha,
 					builder_sha256: hash(
-						fs.readFileSync(path.join(clone, 'tools/build/linux/build-linux-driver.sh'))
+						fs.readFileSync(
+							path.join(clone, repoPaths.expand('{tools.build}/linux/build-linux-driver.sh'))
+						)
 					),
 					backend_sha256: hash(fs.readFileSync(backend)),
 					payload_inventory_sha256: inventory,
@@ -490,7 +505,7 @@ async function run({
 		ordinary(key);
 		fs.chmodSync(key, 0o600);
 		phase = 'archive';
-		const hardware = path.join(clone, 'apps/ergoptia/src/linux/tests/hardware');
+		const hardware = path.join(clone, repoPaths.expand('{ergoptia.linux}/tests/hardware'));
 		const fixture = path.join(hardware, 'updater/run_updater_archive_pipeline.py');
 		ordinary(fixture);
 		const lua = path.join(hardware, 'updater/run_archive_pipeline.lua');

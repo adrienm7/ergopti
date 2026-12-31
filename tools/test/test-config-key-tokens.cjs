@@ -5,7 +5,7 @@
  * MODULE: Config-Key Constant Tokens
  * DESCRIPTION:
  * Source-shape gates pin the string a Lua call passes. When the call names the
- * generated constant instead, the shared tokenizer (tools/lib/drivers/script-source.cjs)
+ * generated constant instead, the shared tokenizer ({tools.lib}/drivers/script-source.cjs)
  * must read it as the same string, and must still refuse a constant that does
  * not exist or that stands for another key.
  * ==============================================================================
@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const {
@@ -124,9 +125,9 @@ assert.equal(
 {
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const root = path.resolve(__dirname, '..', '..');
+	const root = require('#paths').REPO_ROOT;
 	const raw = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/shortcuts/ui/menu/scope.lua'),
+		path.join(root, repoPath('{ergoptia.macos}/shortcuts/ui/menu/scope.lua')),
 		'utf8'
 	);
 	assert.ok(
@@ -135,7 +136,7 @@ assert.equal(
 	);
 	require('../lib/drivers/config-key-source-view.cjs').install();
 	const viewed = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/shortcuts/ui/menu/scope.lua'),
+		path.join(root, repoPath('{ergoptia.macos}/shortcuts/ui/menu/scope.lua')),
 		'utf8'
 	);
 	assert.ok(

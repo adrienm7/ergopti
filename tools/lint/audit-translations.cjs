@@ -29,14 +29,14 @@
  *    cannot be traced statically, so any literal ending in "." protects the keys
  *    below it; that errs towards keeping a key, never towards deleting one.
  * 4. A manifest row's label key is used. The drivers derive it from the row's
- *    description_key and path (tools/lib/menu/manifest-label-keys.cjs ports that
+ *    description_key and path ({tools.lib}/menu/manifest-label-keys.cjs ports that
  *    chain), so it appears in no source; only a coincidental prefix literal
  *    used to keep the folded French autocorrection labels alive.
  *
  * 5. Every function takes the checkout's root, so the tests run it on planted
  *    trees.
  *
- * USAGE:  node tools/lint/audit-translations.cjs [--write-baseline]
+ * USAGE:  node <this file> [--write-baseline]
  * ==============================================================================
  */
 

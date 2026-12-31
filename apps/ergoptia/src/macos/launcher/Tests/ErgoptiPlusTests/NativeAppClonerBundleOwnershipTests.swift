@@ -20,7 +20,7 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 	}
 
 	private static var resourcesURL: URL {
-		Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources")
+		Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaMacos)/apps/App Cloner.app/Contents/Resources")
 	}
 
 	private struct Result {
@@ -274,10 +274,10 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 
 	func testActualNativeCliLogLimitsRetireOwnedResourcesAndPreserveRawPaths() throws {
 		try fixture { root in
-			let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-log-cleanup-probe.py")
+			let probe = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsTest)/lib/app-cloner-log-cleanup-probe.py")
 			fixtureCanRetire = false
 			let result = try run(["-c", #"exec /usr/bin/env python3 "$1" --resources "$2" --shell /bin/zsh --fixture "$3" --palette "$4""#,
-				"native-cli-log-cleanup", probe.path, Self.resourcesURL.path, root.appendingPathComponent("physical-cases").path, Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/common/core/ui/data/native_theme.toml").path], root: root)
+				"native-cli-log-cleanup", probe.path, Self.resourcesURL.path, root.appendingPathComponent("physical-cases").path, Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaShared)/core/ui/data/native_theme.toml").path], root: root)
 			let report = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(result.output.utf8)) as? [String: Any])
 			fixtureCanRetire = report["ownership_closed"] as? Bool == true
 			XCTAssertTrue(fixtureCanRetire, "Retain the exact native CLI fixture if any child retirement is unknown")
@@ -425,7 +425,7 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 			let helper = Self.resourcesURL.appendingPathComponent("reserve_bundle.sh")
 			let raceRoot = root.appendingPathComponent("race")
 			try FileManager.default.createDirectory(at: raceRoot, withIntermediateDirectories: false)
-			let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-reservation-race.sh")
+			let probe = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsTest)/lib/app-cloner-reservation-race.sh")
 			let race = try run([probe.path, helper.path, raceRoot.path], root: root)
 			XCTAssertEqual(race.status, 0, "The actual native Perl must retain the kernel EEXIST: \(race.stderr)")
 			XCTAssertEqual(race.output, raceRoot.appendingPathComponent("Contended_1.app").path + "\0")
@@ -481,7 +481,7 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 
 	func testActualZshDispatchesTheTeamsURIsAcceptedByTheActualUIHandler() throws {
 		try fixture { root in
-			let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-url-routing-probe.py")
+			let probe = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsTest)/lib/app-cloner-url-routing-probe.py")
 			let source = Self.resourcesURL.appendingPathComponent("clone_app.sh")
 			let wizard = Self.resourcesURL.appendingPathComponent("ShortcutBuilder.applescript")
 			let result = try run(["-c", #"exec /usr/bin/env python3 "$1" "$2" "$3" /bin/zsh "$3" "$4""#,
@@ -557,8 +557,8 @@ final class NativeAppClonerBundleOwnershipTests: XCTestCase {
 
 	func testActualNativeUUIDsKeepSameSecondBundlesAndCloneConsumersDistinct() throws {
 		try fixture { root in
-			let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-identity-probe.py")
-			let palette = Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/common/core/ui/data/native_theme.toml")
+			let probe = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsTest)/lib/app-cloner-identity-probe.py")
+			let palette = Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaShared)/core/ui/data/native_theme.toml")
 			fixtureCanRetire = false
 			let result = try run(["-c", #"exec /usr/bin/env python3 "$1" --resources "$2" --shell /bin/zsh --fixture "$3" --palette "$4""#,
 				"native-bundle-identity", probe.path, Self.resourcesURL.path,

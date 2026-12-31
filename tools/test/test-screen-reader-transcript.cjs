@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Proves, with a fake clock and a fake Guidepup client, the bounds that make
  * the real NVDA and Orca walks say the same thing twice
- * (tools/test/screen-reader/transcript.cjs): speech said while no command
+ * ({tools.test}/screen-reader/transcript.cjs): speech said while no command
  * captures (a live region, Orca's late « Finished loading ») is kept; a move
  * holds every utterance until the reader is silent, so a phrase said after
  * Guidepup's one-second capture is not lost nor counted in the next move; a

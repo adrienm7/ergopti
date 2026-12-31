@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { parseArgs, PLATFORM_GATES } = require('../ci/drills/rename-drill.cjs');
-const { drillTarget, fixedRoots } = require('../ci/drills/rename-drill-roots.cjs');
+const { drillTarget, fixedRoots, referencesOf } = require('../ci/drills/rename-drill-roots.cjs');
 
 // A served root stays below its longest serving folder; an unserved one leaves it.
 const servers = repoPaths.manifest.public.map((entry) => repoPaths.rel(entry.from));
@@ -50,6 +50,26 @@ const moduleRoot = Object.keys(repoPaths.ids).find((id) =>
 );
 assert(moduleRoot, 'some manifest id names a module root');
 assert.throws(() => drillTarget(moduleRoot, '1'), /is a module root/);
+
+// A captured path is evidence: it does not hold its folder in place, a reference does.
+const evidence = repoPaths.rel(
+	'ergoptia.shared',
+	'tests/corpus/menus/macos_native_root_order.json'
+);
+const application = repoPaths.manifest.movable
+	.map((id) => repoPaths.rel(id))
+	.find((root) => !servers.some((from) => root.startsWith(`${from}/`)));
+assert(
+	fs
+		.readFileSync(
+			repoPaths.abs('ergoptia.shared', 'tests/corpus/menus/macos_native_root_order.json'),
+			'utf8'
+		)
+		.includes(application)
+);
+const [[, captured], [, reference]] = referencesOf([evidence, repoPaths.MANIFEST_REL]);
+assert(!captured.includes(application), 'evidence ties no root to its place');
+assert(reference.includes(application), 'a reference does');
 
 // Every other root says why it cannot move, and the application itself is no such root.
 const fixed = fixedRoots();

@@ -11,8 +11,8 @@ It runs on the maintainer's machine: a cloud agent session may not edit
 releases. It needs the GitHub CLI (`gh`) signed in with write access.
 
 Usage:
-    python3 tools/dev/scrub-release-notes.py            list what would change
-    python3 tools/dev/scrub-release-notes.py --apply    edit those releases
+    python3 {tools}/dev/scrub-release-notes.py            list what would change
+    python3 {tools}/dev/scrub-release-notes.py --apply    edit those releases
 
 Before editing, each original body is saved under build/release-notes-backup/
 so a change can be undone by hand.
@@ -25,9 +25,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "build"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build/release"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build" / "release"))
 from build_changelog import TOOL_ATTRIBUTION_RE
 
 REPO = "adrienm7/ergopti"

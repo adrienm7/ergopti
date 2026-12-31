@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,8 +24,7 @@ const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
-const FILE = 'apps/ergoptia/src/macos/infra/zz_probe_sections.lua';
+const FILE = repoPath('{ergoptia.macos}/infra/zz_probe_sections.lua');
 
 function run() {
 	const { map } = Plan.moveMap();
@@ -47,7 +47,7 @@ function run() {
 	const rows = Plan.scanFile(FILE, text, Plan.referenceContext(stepMap));
 	assert.equal(Apply.rewriteText(text, rows, new Map(), FILE), text);
 	// The same names in a tool still read the Windows suite's folders.
-	const tool = 'tools/test/test-zz-probe.cjs';
+	const tool = repoPath('{tools.test}/test-zz-probe.cjs');
 	const toolText = "const UNIT = ['updater', 'ui'];\n";
 	const toolRows = Plan.scanFile(tool, toolText, Plan.referenceContext(stepMap));
 	assert.ok(

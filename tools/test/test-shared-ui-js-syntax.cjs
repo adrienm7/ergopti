@@ -26,8 +26,8 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_UI_ROOT = path.join(ROOT, repoPaths.rel('lab.ui'));
+const ROOT = repoPaths.REPO_ROOT;
+const SHARED_UI_ROOT = repoPaths.abs('lab.ui');
 
 let passCount = 0;
 let failCount = 0;

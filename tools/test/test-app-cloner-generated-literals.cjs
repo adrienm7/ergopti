@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
@@ -24,18 +25,7 @@ const {
 	createNativeStatResources
 } = require('./lib/app-cloner-native-stat-port.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const RESOURCES = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
-	'apps',
-	'App Cloner.app',
-	'Contents',
-	'Resources'
-);
+const RESOURCES = repoAbs('ergoptia.macos', 'apps', 'App Cloner.app', 'Contents', 'Resources');
 const EMITTER = path.join(RESOURCES, 'quote_launcher_values.py');
 const CLONE_SCRIPT = path.join(RESOURCES, 'clone_app.sh');
 const SHORTCUT_SCRIPT = path.join(RESOURCES, 'make_shortcut.sh');
@@ -190,7 +180,7 @@ try {
 					'unknown = probe.retire_group(2 ** 22 + 7, time.monotonic() + 0.1)',
 					'print(json.dumps(dict(closed=closed, unknown=unknown), separators=(",", ":")))'
 				].join('\n'),
-				path.join(ROOT, 'tools/test/lib/app-cloner-log-cleanup-probe.py')
+				repoAbs('tools.test', 'lib/app-cloner-log-cleanup-probe.py')
 			],
 			{ encoding: 'utf8', timeout: PHYSICAL_CLI_PROBE_TIMEOUT_MS }
 		);
@@ -204,9 +194,9 @@ try {
 		const physicalRun = spawnSync(
 			physicalPython,
 			[
-				path.join(ROOT, 'tools/test/lib/app-cloner-log-cleanup-probe.py'),
+				repoAbs('tools.test', 'lib/app-cloner-log-cleanup-probe.py'),
 				'--palette',
-				path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/native_theme.toml'),
+				repoAbs('ergoptia.shared', 'core/ui/data/native_theme.toml'),
 				'--resources',
 				path.dirname(portedCloneScript),
 				'--shell',
@@ -408,7 +398,7 @@ try {
 		const identityRun = spawnSync(
 			physicalPython,
 			[
-				path.join(ROOT, 'tools/test/lib/app-cloner-identity-probe.py'),
+				repoAbs('tools.test', 'lib/app-cloner-identity-probe.py'),
 				'--resources',
 				RESOURCES,
 				'--shell',
@@ -416,7 +406,7 @@ try {
 				'--fixture',
 				path.join(fixtureRoot, 'identity'),
 				'--palette',
-				path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/native_theme.toml')
+				repoAbs('ergoptia.shared', 'core/ui/data/native_theme.toml')
 			],
 			{ encoding: 'utf8', timeout: PHYSICAL_CLI_PROBE_TIMEOUT_MS }
 		);
@@ -1351,7 +1341,7 @@ exec '${realRm.stdout.trim().replaceAll("'", "'\\''")}' "$@"
 	const retirementRace = spawnSync(
 		bash,
 		[
-			toBashPath(path.join(ROOT, 'tools', 'test', 'lib', 'app-cloner-reservation-race.sh')),
+			toBashPath(repoAbs('tools.test', 'lib', 'app-cloner-reservation-race.sh')),
 			reserveHelper,
 			toBashPath(reservationRaceRoot)
 		],
@@ -1425,7 +1415,7 @@ exec '${realRm.stdout.trim().replaceAll("'", "'\\''")}' "$@"
 	const routingRun = spawnSync(
 		python,
 		[
-			path.join(ROOT, 'tools', 'test', 'lib', 'app-cloner-url-routing-probe.py'),
+			repoAbs('tools.test', 'lib', 'app-cloner-url-routing-probe.py'),
 			CLONE_SCRIPT,
 			routingRoot,
 			bash,

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Field Report Collector Tests
  * DESCRIPTION:
- * Pins tools/dev/field-report/collect-windows-field-report.ps1 to the contract of the macOS
+ * Pins {tools}/dev/field-report/collect-windows-field-report.ps1 to the contract of the macOS
  * and Linux collectors, in two layers:
  * 1. source: the field report names come from identifiers.json and the log
  *    names from app_dirs.toml, the branch is derived from the current one, the
@@ -28,6 +28,8 @@
 'use strict';
 
 const { today } = require('./lib/away-from-midnight.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -44,31 +46,37 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/field-report/collect-windows-field-report.ps1';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
-const APP_DIRS = 'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml';
-const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
-const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
-const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+const SCRIPT = repoPaths.expand('{tools}/dev/field-report/collect-windows-field-report.ps1');
+const IDENTIFIERS = repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.json');
+const APP_DIRS = repoPaths.expand('{ergoptia.shared}/core/fs/data/paths/app_dirs.toml');
+const LOG_SCRUB = repoPaths.expand('{tools}/dev/field-report/field-log-scrub.py');
+const REPORT_REDACT = repoPaths.expand('{tools}/dev/field-report/field-report-redact.py');
+const COLLISIONS = repoPaths.expand('{tools}/dev/field-report/hotstring-collisions.py');
 // The TOML reader the scrubber and the collisions share.
 const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
 // The analyser and the declarations it reads its budgets from.
-const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
+const ANALYSER = repoPaths.expand('{tools}/dev/field-report/field-log-analyse.py');
 // The machine facts and timeline builder the analysis reads first.
-const FACTS = 'tools/dev/field-report/field-report-facts.py';
+const FACTS = repoPaths.expand('{tools}/dev/field-report/field-report-facts.py');
 // The field run protocol every driver shares, and the Windows steps.
-const FIELD_RUN_PROTOCOL = 'apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json';
-const FIELD_RUN_STEPS = 'apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json';
-const BUNDLED_SAMPLE =
-	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
+const FIELD_RUN_PROTOCOL = repoPaths.expand(
+	'{ergoptia.shared}/diagnostics/data/field_run_protocol.json'
+);
+const FIELD_RUN_STEPS = repoPaths.expand(
+	'{ergoptia.windows}/diagnostics/data/field_run_steps.json'
+);
+const BUNDLED_SAMPLE = repoPaths.expand(
+	'{ergoptia.hotstrings_catalogue}/french/autocorrection.toml'
+);
 
-const source = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
+const source = readSpelled(path.join(ROOT, SCRIPT));
 const code = source
 	.split('\n')
 	.filter((line) => !/^\s*#/.test(line))
 	.join('\n');
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS), 'utf8')).field_report;
-const appDirs = fs.readFileSync(path.join(ROOT, APP_DIRS), 'utf8');
+names.folder = repoPaths.expand(names.folder);
+const appDirs = readSpelled(path.join(ROOT, APP_DIRS));
 /** A report file wherever field-report-tidy.py sorted it (0_main, 1_logs, 2_digests, 3_system), else at the root. */
 function reportFile(folder, name) {
 	for (const sub of ['', '0_main', '1_logs', '2_digests', '3_system']) {
@@ -101,7 +109,7 @@ check('the field report names come from identifiers.json, never a second literal
 	for (const value of Object.values(names))
 		assert(!code.includes(value), `the collector spells ${value} instead of $Names`);
 	assert.match(code, /\$Names\.branch_prefix/);
-	assert.match(code, /\$Names\.folder/);
+	assert.match(code, /^\$Names\.folder = Expand-RepoPath -Path \$Names\.folder$/m);
 	assert.match(code, /\$\(\$Names\.base_config_key\)/);
 });
 
@@ -483,8 +491,7 @@ function fixture(name, start = 'dev') {
 	for (const relative of [
 		IDENTIFIERS,
 		APP_DIRS,
-		// The collector reads the folder name from the products manifest.
-		'manifest/products.json',
+		...PATH_FILES,
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,

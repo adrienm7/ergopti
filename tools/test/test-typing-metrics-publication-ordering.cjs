@@ -1,5 +1,5 @@
 /**
- * tools/test/test-typing-metrics-publication-ordering.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Typing Metrics Publication Ordering
  * DESCRIPTION:
@@ -9,6 +9,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,7 +18,7 @@ const {
 	actualLuaPublications,
 	actualLuaFallback
 } = require('./support/typing-publication-fixture.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/src');
+const root = repoAbs('ergoptia', 'src');
 const source = fs.readFileSync(path.join(root, 'common/ui/metrics_typing/data.js'), 'utf8');
 const stateSource = fs.readFileSync(path.join(root, 'common/ui/metrics_typing/state.js'), 'utf8');
 const watchdog = stateSource.match(/const RANGE_REQUEST_WATCHDOG_MS = ([\d_]+);/);

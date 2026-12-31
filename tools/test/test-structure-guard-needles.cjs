@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Step Guard Needles
  * DESCRIPTION:
- * tools/test/test-macos-bundle-payload.cjs pairs each reader with the exact
+ * {tools.test}/test-macos-bundle-payload.cjs pairs each reader with the exact
  * source text it must still contain. S08 to S12 recounted three readers'
  * climbs (a Path(__file__) parents index, a Lua `_base .. "../"` ladder, a
  * Python parent join) and left the quoted needles on the old text, so the
@@ -21,6 +21,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { escapeSingleQuoted } = require('../lib/text/text-escape.cjs');
+const { parents, up } = require('./lib/path_spellings.cjs');
 
 const READER = 'ergopti_plus/macos/core/zz_probe/reader.py';
 
@@ -32,34 +33,34 @@ function guard(...needles) {
 function run() {
 	const before = [
 		'import x',
-		'    alias = Path(__file__).resolve().parents[3] / "common/ai/alias.py"',
+		`    alias = Path(__file__).resolve()${parents(3)} / "common/ai/alias.py"`,
 		'    path = Path(__file__).parent / "network/native_http.py"',
-		'_logo_path  = _base .. "../../../img/logo/logo_simple.png"',
+		`_logo_path  = _base .. "${up(3)}img/logo/logo_simple.png"`,
 		'keep()',
 		''
 	].join('\n');
 	const after = [
 		'import x',
-		'    alias = Path(__file__).resolve().parents[4] / "common/ai/alias.py"',
+		`    alias = Path(__file__).resolve()${parents(4)} / "common/ai/alias.py"`,
 		'    path = Path(__file__).parent.parent / "core/network/adapters/native_http.py"',
-		'_logo_path  = _base .. "../../../../../img/logo/logo_simple.png"',
+		`_logo_path  = _base .. "${up(5)}img/logo/logo_simple.png"`,
 		'keep()',
 		''
 	].join('\n');
 	const texts = (reader) => (reader === READER ? { before, after } : null);
 	const text = guard(
-		'Path(__file__).resolve().parents[3] / "common/ai/alias.py"',
+		`Path(__file__).resolve()${parents(3)} / "common/ai/alias.py"`,
 		'Path(__file__).parent / "network/native_http.py"',
-		'_base .. "../../../img/logo/logo_simple.png"',
+		`_base .. "${up(3)}img/logo/logo_simple.png"`,
 		'keep()'
 	);
 	const out = Apply.followGuardNeedles(text, texts);
 	assert.equal(
 		out,
 		guard(
-			'Path(__file__).resolve().parents[4] / "common/ai/alias.py"',
+			`Path(__file__).resolve()${parents(4)} / "common/ai/alias.py"`,
 			'Path(__file__).parent.parent / "core/network/adapters/native_http.py"',
-			'_base .. "../../../../../img/logo/logo_simple.png"',
+			`_base .. "${up(5)}img/logo/logo_simple.png"`,
 			'keep()'
 		)
 	);

@@ -218,7 +218,7 @@ assert.strictEqual(saved.template, true, 'windows: with its flag');
 assert.strictEqual(saved.output, 'Hello {clipboard}', 'windows: and its text as written');
 
 // 4. The AutoHotkey sources.
-const WINDOWS = path.join(REPO_ROOT, 'apps/ergoptia/src/windows');
+const WINDOWS = path.join(REPO_ROOT, repoPaths.expand('{ergoptia.windows}'));
 const ahk = (relative) => fs.readFileSync(testPath('windows', relative), 'utf8');
 const loader = ahk('core/text/engine/toml/loader.ahk');
 assert.match(
@@ -285,7 +285,7 @@ assert.match(
 	'the AutoHotkey tests are included'
 );
 const design = fs.readFileSync(
-	path.join(REPO_ROOT, 'packages/features/hotstrings/docs/hotstring-templates.md'),
+	path.join(REPO_ROOT, repoPaths.expand('{hotstrings}/docs/hotstring-templates.md')),
 	'utf8'
 );
 for (const name of ahk(

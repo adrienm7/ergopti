@@ -1,7 +1,7 @@
 # .github/workflows/finished-branches.yml
 #
 # Removes the branches whose work is on dev, a day after their last push
-# (tools/ci/runner/finished-branches.cjs). A branch that holds anything dev does
+# ({tools.ci}/runner/finished-branches.cjs). A branch that holds anything dev does
 # not have is only listed in the run's log, whatever its age.
 #
 # GitHub starts a schedule only from the default branch, so until a release brings
@@ -44,5 +44,8 @@ jobs:
         with:
           node-version-file: '.node-version'
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Remove the branches whose work is on dev
-        run: node tools/ci/runner/finished-branches.cjs remove
+        run: node ${{ env.P_TOOLS_CI }}/runner/finished-branches.cjs remove

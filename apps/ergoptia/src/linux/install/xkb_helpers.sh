@@ -6,7 +6,7 @@
 # installer with the two modules it imports. The daemon looks for them below
 # the driver root (layouts/engine/registry/registry.lua converter_data_path and
 # installer_path). The release tarball and every package already carry them
-# below linux/ (tools/build/linux/build-linux-driver.sh stages them with this file);
+# below linux/ ({tools.build}/linux/build-linux-driver.sh stages them with this file);
 # a source checkout keeps them in three folders the paths manifest names
 # (ergopti.linux, ergopti.linux.xkb_generation, ergopti.linux.xkb_installation,
 # read from the checkout's generated paths.env), outside the copied driver tree,
@@ -26,7 +26,7 @@ XKB_HELPERS_INSTALLER_FOLDER="xkb_installation"
 XKB_HELPERS_DATA_FILES=(key_sym.json xkb_symbols.txt xkb_types.txt)
 XKB_HELPERS_INSTALLER_FILES=(user_layout_installer.py layout_package.py desktop_activation.py)
 XKB_HELPERS_CHECKOUT_ROOT="../../.."
-XKB_HELPERS_PATHS_ENV="tools/lib/_generated/paths.env"
+XKB_HELPERS_PATHS_ENV="manifest/_generated/paths.env"
 XKB_SYSTEM_FOLDER="xkb_system"
 XKB_SYSTEM_INSTALLER_FILES=(install.sh detect_installation_method.sh xkb_files_installer_clean.py
 	xkb_files_installer_legacy.py layout_package.py desktop_activation.py)

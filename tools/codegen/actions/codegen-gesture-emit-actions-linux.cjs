@@ -22,7 +22,7 @@
  * platforms and one Mac-convention platform. That is visible in the catalogue
  * now instead of being buried in three registries.
  *
- * USAGE:  node tools/codegen/actions/codegen-gesture-emit-actions-linux.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -33,7 +33,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const OUT = appPath('linux', '_generated', 'gesture_emit_actions.lua');
 

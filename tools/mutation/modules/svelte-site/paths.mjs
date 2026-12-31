@@ -97,7 +97,7 @@ export function aliased(specifier) {
  * The address a file imported with `?url` (or an image) is given: stable from
  * one copy of the repository to the next.
  * @param {string} file An absolute path.
- * @returns {string} For example `/@site/apps/site/src/web/lib/images/a.jpg`.
+ * @returns {string} For example `/@site/{site.lib}/images/a.jpg`.
  */
 export function fileAddress(file) {
 	const posix = file.split(path.sep).join('/');

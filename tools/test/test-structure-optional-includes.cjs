@@ -17,11 +17,12 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const OLD = 'apps/ergoptia/src/windows/infra/bundle.ahk';
-const NEW = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
+const OLD = repoPath('{ergoptia.windows}/infra/bundle.ahk');
+const NEW = repoPath('{ergoptia.windows}/core/lifecycle/engine/bundle.ahk');
 
 function run() {
 	const text = [
@@ -32,7 +33,7 @@ function run() {
 	const out = Apply.rewriteOwnIncludes(text, OLD, NEW, new Map());
 	assert.equal(
 		out.split('\n')[0],
-		'#Include *i ../../../build/bundle_inventory.ahk',
+		'#Include *i ../../../build/bundle_inventory.ahk', // move-folder: history
 		'the optional build include keeps naming windows/build/'
 	);
 	assert.equal(

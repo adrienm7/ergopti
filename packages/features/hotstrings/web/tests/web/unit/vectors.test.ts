@@ -2,7 +2,7 @@
 
 /**
  * Replays the app's own cross-driver hotstring corpus against this engine.
- * The vectors are read live from apps/ergoptia/src/common/tests/corpus/
+ * The vectors are read live from {ergoptia.shared}/tests/corpus/
  * hotstrings/, the files the Lua (macOS, Linux) and AutoHotkey (Windows) test
  * suites replay, so a change of contract there reaches this package's tests.
  */
@@ -72,7 +72,7 @@ function typeKeys(matcher: HotstringMatcher, keys: string[], line = '') {
 	return { line, last };
 }
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json, "vectors":
+// {ergoptia.shared}/tests/corpus/hotstrings/matcher.cases.json, "vectors":
 // single-trigger matching. A unit replay matches as the trigger's last
 // character is typed; the terminator only matters when it is consumed.
 describe('matcher.cases.json single-trigger contract', () => {
@@ -118,7 +118,7 @@ describe('matcher.cases.json single-trigger contract', () => {
 	}
 });
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json,
+// {ergoptia.shared}/tests/corpus/hotstrings/matcher.cases.json,
 // "collision_vectors": length > priority > first registered.
 describe('matcher.cases.json collision contract', () => {
 	interface Collision {
@@ -138,7 +138,7 @@ describe('matcher.cases.json collision contract', () => {
 	}
 });
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/end_character.cases.json:
+// {ergoptia.shared}/tests/corpus/hotstrings/end_character.cases.json:
 // a bare or typographic (NBSP / NNBSP) colon or semicolon ends a trigger.
 describe('end_character.cases.json', () => {
 	interface EndVector {
@@ -164,7 +164,7 @@ describe('end_character.cases.json', () => {
 	}
 });
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/backspace_restore.cases.json:
+// {ergoptia.shared}/tests/corpus/hotstrings/backspace_restore.cases.json:
 // what a Backspace after an expansion leaves on screen, then the keys after it.
 describe('backspace_restore.cases.json', () => {
 	interface RestoreVector {

@@ -5,30 +5,30 @@
  * MODULE: Driver-Doc Path Guard
  * DESCRIPTION:
  * Regression guard for stale pre-reorg paths in the driver documentation. The
- * static/drivers -> apps/ergoptia reorg renamed every driver root, but the
+ * static/drivers -> {ergoptia} reorg renamed every driver root, but the
  * path-migration commit (a3590e6) fixed only SOME blocks of
  * macos/tests/README.md and left the Windows/PowerShell block instructing
  * `cd static\drivers\hammerspoon` — a directory that no longer exists. A
  * contributor following that README lands in a dead path and the suite is silent.
  *
  * ROOT CAUSE ENCODED:
- * Markdown docs under apps/ergoptia/ must never instruct a path into the
+ * Markdown docs under {ergoptia}/ must never instruct a path into the
  * pre-reorg driver layout (drivers/hammerspoon, drivers/autohotkey, drivers/linux).
  * This guard scans only *.md (so the deliberate dead-path *guards* in .ahk/.lua
  * test sources — which assert the old path never returns — are not flagged) and
  * fails with file:line if any dead driver path reappears in a doc. It is scoped
- * to apps/ergoptia/ so the historical record in docs/memory and
+ * to {ergoptia}/ so the historical record in {docs.memory} and
  * the archived audits are untouched.
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DOCS_ROOT = path.join(ROOT, 'apps', 'ergoptia');
+const DOCS_ROOT = repoAbs('ergoptia');
 
 // Dead pre-reorg driver roots (slash form). The matcher below checks each one in
 // BOTH slash and backslash form, so a regression in either a bash or a PowerShell
@@ -65,7 +65,7 @@ for (const file of collectMarkdown(DOCS_ROOT, [])) {
 			) {
 				const rel = path.relative(ROOT, file).replace(/\\/g, '/');
 				errors.push(
-					`${rel}:${i + 1} references dead pre-reorg path "static/${dead}" — use apps/ergoptia/<driver>.`
+					`${rel}:${i + 1} references dead pre-reorg path "static/${dead}" — use ${repoRel('ergoptia')}/<driver>.`
 				);
 			}
 		}

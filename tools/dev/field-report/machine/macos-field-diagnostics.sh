@@ -4,13 +4,13 @@
 # ==============================================================================
 # MODULE: macOS field report diagnostics
 # DESCRIPTION:
-# The machine facts tools/dev/field-report/collect-macos-field-report.sh adds to each
+# The machine facts {tools}/dev/field-report/collect-macos-field-report.sh adds to each
 # report so a failure the logs cannot explain still has its context: the
 # 2026-11-15 report counted keys three times, typed one extra byte, spent
 # 785 ms of idle CPU no timer explained and could not say whether a second
 # Ergoptia (release and developer app) or a full Karabiner-Elements ran beside
 # the driver. Each function prints raw evidence plus machine-readable lines
-# "fact<TAB><type><TAB>key=value..." that tools/dev/field-report/field-report-facts.py
+# "fact<TAB><type><TAB>key=value..." that {tools}/dev/field-report/field-report-facts.py
 # turns into env.json, which the analysis reads.
 #
 # FEATURES & RATIONALE:
@@ -34,6 +34,8 @@
 # Bash 3.2 compatible.
 # ==============================================================================
 
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/_generated/paths.env"
 # The quiet window of the idle CPU step; the contract test shortens it.
 FIELD_IDLE_SECONDS="${FIELD_IDLE_SECONDS_OVERRIDE:-20}"
 # The owned runtime's install folder and the Karabiner-Elements locations.
@@ -140,7 +142,7 @@ field_mac_remappers() {
 		"${FIELD_KARABINER_CLI}" --list-connected-devices > "${tmp}" 2>/dev/null || : > "${tmp}"
 		echo "== Karabiner-Elements configuration (counts and device flags only)"
 		if [ -f "${HOME}/.config/karabiner/karabiner.json" ]; then
-			python3 "${root}/tools/dev/field-report/field-report-facts.py" karabiner "${HOME}/.config/karabiner/karabiner.json" \
+			python3 "${root}/${P_TOOLS}/dev/field-report/field-report-facts.py" karabiner "${HOME}/.config/karabiner/karabiner.json" \
 				"$([ -s "${tmp}" ] && printf '%s' "${tmp}")"
 		else
 			echo "no karabiner.json"
@@ -223,7 +225,7 @@ field_mac_input_devices() {
 	local root="$1" tmp current
 	tmp="$(mktemp "${TMPDIR:-/tmp}/ergopti-hid.XXXXXX")"
 	ioreg -a -r -c IOHIDDevice -d 1 > "${tmp}" 2>/dev/null
-	python3 "${root}/tools/dev/field-report/field-report-facts.py" hid "${tmp}"
+	python3 "${root}/${P_TOOLS}/dev/field-report/field-report-facts.py" hid "${tmp}"
 	rm -f "${tmp}"
 	current="$(defaults read com.apple.HIToolbox AppleCurrentKeyboardLayoutInputSourceID 2>/dev/null)"
 	echo "current input source: ${current:-unknown}"
@@ -258,7 +260,7 @@ field_mac_environment() {
 # when it spent more than the idle budget. $1: clone root.
 field_mac_idle_cpu() {
 	local root="$1" pids pid name before after percent budget hs="" hs_percent=0 tmp
-	budget="$(sed -n 's/^M\.IDLE_CPU_PERCENT_MAX = \([0-9.]*\)$/\1/p' "${root}/apps/ergoptia/src/macos/diagnostics/engine/field_check/session.lua")"
+	budget="$(sed -n 's/^M\.IDLE_CPU_PERCENT_MAX = \([0-9.]*\)$/\1/p' "${root}/${P_ERGOPTIA_MACOS}/diagnostics/engine/field_check/session.lua")"
 	pids="$(pgrep -f "${FIELD_INSTANCE_PATTERN}|org.pqrs" 2>/dev/null | tr '\n' ' ')"
 	# Without a driver the window still runs: the busiest processes of an
 	# idle Mac are evidence too.

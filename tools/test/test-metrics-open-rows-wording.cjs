@@ -25,6 +25,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
@@ -32,7 +33,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const locales = path.resolve(__dirname, '../../apps/ergoptia/src/common/core/i18n/data/locales');
+const locales = repoAbs('i18n', 'data/locales');
 const KEYS = ['menu.metrics.show_typing', 'menu.metrics.show_apps'];
 
 // How each locale said « open » while the rows carried the verb.
@@ -110,7 +111,7 @@ console.log(
 
 // A retired feature must not return through a generated default or a scope.
 const TOML = require('smol-toml');
-const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common');
+const shared = repoAbs('ergoptia.shared');
 const manifest = TOML.parse(
 	fs.readFileSync(path.join(shared, 'settings/data/features/manifest.toml'), 'utf8')
 );

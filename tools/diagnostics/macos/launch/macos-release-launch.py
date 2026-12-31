@@ -18,7 +18,7 @@ import macos_app_dirs as app_dirs
 import macos_engine
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 # The job log shows the failure without downloading the artifact; the full logs
 # stay in the artifact, so a noisy failure is capped here.
@@ -80,7 +80,7 @@ def published_archive_bindings(execute=None):
     """Read the same validated archive policy the actual producer consumes."""
     if execute is None:
         execute = subprocess.run
-    root = Path(__file__).resolve().parents[4]
+    root = repo_root()
     program = (
         "const fs = require('node:fs');"
         "const {resolveArchives} = require(process.argv[1]);"
@@ -92,7 +92,7 @@ def published_archive_bindings(execute=None):
             "node",
             "-e",
             program,
-            str(root / "tools/build/macos/release/macos-release-archives.cjs"),
+            str(root / rel("tools.build", "macos/release/macos-release-archives.cjs")),
             str(root / rel("updater", "data/defaults.json")),
         ],
         execute,

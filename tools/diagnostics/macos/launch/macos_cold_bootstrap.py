@@ -20,10 +20,10 @@ import macos_app_dirs as app_dirs
 import macos_engine
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-REPOSITORY = Path(__file__).resolve().parents[4]
-PREFIX = Path("apps/ergoptia/src")
+REPOSITORY = repo_root()
+PREFIX = Path(rel("ergoptia", "src"))
 SOURCE_PATHS = (
     "macos/ai/engine/network-retry.sh",
     "macos/ai/engine/ensure-mlx-deps.sh",
@@ -47,7 +47,7 @@ SOURCE_PATHS = (
 
 HAMMERSPOON_ARCHIVE_SHA256 = "11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa"
 HAMMERSPOON_ARCHIVE_BYTES = 9704557
-# Where tools/build/macos/build_macos_app.sh keeps the verified zip across builds
+# Where {tools.build}/macos/build_macos_app.sh keeps the verified zip across builds
 # (HAMMERSPOON_CACHE_DIR): outside build/macos, which every build wipes.
 HAMMERSPOON_CACHE = REPOSITORY / "build/cache/hammerspoon"
 # What takes the comments out of a package's Lua.

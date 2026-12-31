@@ -2,20 +2,21 @@
 --- Preserve resolver input families while receiving the actual foreground contract.
 --- Foreign or unclassified runtimes no longer grant an implicit shell launch.
 local root, production = assert(arg[1]), assert(arg[2])
-local Ports = assert(loadfile(root .. "/tools/test/fixtures/managed_ollama_foreground_ports.lua"))()
+local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+local Ports = assert(loadfile(root .. "/" .. path_ids["tools.test"] .. "/fixtures/managed_ollama_foreground_ports.lua"))()
 local function read(name)
-	local file = assert(io.open(root .. "/apps/ergoptia/src/macos/" .. name, "rb"))
+	local file = assert(io.open(root .. "/" .. path_ids["ergoptia.macos"] .. "/" .. name, "rb"))
 	local source = assert(file:read("*a")); assert(file:close()); return source
 end
 local api = read("ai/engine/api/ollama.lua")
 local body = assert(api:match("(local resolved_ok, ollama_bin, binary_err, source_kind.-)\n%s*local serve_handle"),
 	"The canonical API must classify before foreground acquisition")
-local Choice = assert(loadfile(root .. "/apps/ergoptia/src/common/core/lifecycle/engine/core/ollama_runtime_choice.lua"))()
+local Choice = assert(loadfile(root .. "/" .. path_ids["ergoptia.shared"] .. "/core/lifecycle/engine/core/ollama_runtime_choice.lua"))()
 local binary, source_kind, authorized = "/canonical/ollama", "native_managed", true
 local built, failure, detail = {}, nil, nil
 -- The extracted body names its refusals by the API's module-level `Errors`
 -- upvalue (the closed adapter error ids); provide the same real module.
-local Errors = assert(loadfile(production .. "/apps/ergoptia/src/common/diagnostics/engine/adapter_errors.lua"))()
+local Errors = assert(loadfile(production .. "/" .. path_ids["ergoptia.shared"] .. "/diagnostics/engine/adapter_errors.lua"))()
 local environment = setmetatable({
 	Errors = Errors,
 	OllamaBinary = { resolve = function() return binary, "controlled-refusal", source_kind end },

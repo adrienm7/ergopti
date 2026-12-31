@@ -11,7 +11,7 @@ does not match its extension, or when its name table does not carry the family
 and PostScript names the manifest declares: the drivers select the face by them.
 
 Run it after replacing a WOFF2 source, then commit the files it writes. It needs
-`pip install fonttools brotli`; CI never runs it, tools/test/test-menu-font-faces.cjs
+`pip install fonttools brotli`; CI never runs it, {tools.test}/test-menu-font-faces.cjs
 checks the committed files without it.
 """
 
@@ -29,9 +29,10 @@ except ModuleNotFoundError:
     )
     sys.exit(2)
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(REPO_ROOT / "tools" / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
+
+REPO_ROOT = repo_root()
 
 FONTS = REPO_ROOT / rel("lab.ui", "fonts")
 

@@ -171,7 +171,7 @@ E2E_HOME="$(getent passwd "${E2E_USER}" | cut -d: -f6)"
 # repository would drag node_modules along.
 rm -rf "${E2E_HOME}/ergopti"
 # shellcheck source=/dev/null
-. "${SRC}/tools/lib/_generated/paths.env"
+. "${SRC}/manifest/_generated/paths.env"
 LINUX_REL="${P_ERGOPTIA_LINUX}"
 # The folder that holds the driver, the shared tree and the extensions side by side.
 TREES_REL="${LINUX_REL%/*}"
@@ -184,12 +184,14 @@ cp -r "${SRC}/${TREES_REL}" "${E2E_HOME}/ergopti/${TREES_REL%/*}/"
 cp -r "${SRC}/${P_ERGOPTI_LINUX}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX%/*}/"
 cp -r "${SRC}/${P_ERGOPTI_LINUX_XKB_GENERATION}" "${E2E_HOME}/ergopti/${P_ERGOPTI_LINUX_XKB_GENERATION%/*}/"
 cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env" "${E2E_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"
+mkdir -p "${E2E_HOME}/ergopti/manifest/_generated"
+cp "${SRC}/manifest/_generated/paths.env" "${E2E_HOME}/ergopti/manifest/_generated/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${E2E_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${E2E_HOME}/ergopti/"
 # Source installs require the reviewed canonical builder, not a host binary.
 # Its explicit source/output arguments need no other tools-tree files.
-mkdir -p "${E2E_HOME}/ergopti/tools/build/linux"
-cp "${SRC}/tools/build/linux/build-linux-native-output.sh" "${E2E_HOME}/ergopti/tools/build/linux/"
+mkdir -p "${E2E_HOME}/ergopti/${P_TOOLS_BUILD}/linux"
+cp "${SRC}/${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${E2E_HOME}/ergopti/${P_TOOLS_BUILD}/linux/"
 chown -R "${E2E_USER}" "${E2E_HOME}/ergopti"
 
 as_user() {

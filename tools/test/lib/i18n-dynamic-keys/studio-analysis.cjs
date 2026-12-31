@@ -17,7 +17,7 @@
 
 const ctx = require('./context.cjs');
 
-const UI = 'apps/ergoptia/src/common/ui/';
+const UI = `${ctx.repoRel('ergoptia.shared', 'ui')}/`;
 const LA = UI + 'layout_analysis/';
 const LO = UI + 'layout_optimizer/';
 const PANEL = LA + 'analysis_panel.js';

@@ -23,10 +23,9 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 function read(rel) {
 	return fs.readFileSync(appPath(rel), 'utf8');

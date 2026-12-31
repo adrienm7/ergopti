@@ -25,6 +25,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
@@ -32,8 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const LOCALES_DIR = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const DRIVERS = ['windows', 'macos', 'linux'];
 const FIELD_TYPES = [

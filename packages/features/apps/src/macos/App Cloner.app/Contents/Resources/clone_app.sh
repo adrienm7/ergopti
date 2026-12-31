@@ -198,7 +198,7 @@ mkdir -p "$USER_DATA_DIR"
 # so the clone inherits settings/keybindings/snippets/themes/globalStorage
 # from the main VSCode instance and doesn't re-install extensions.
 # The folders are families.json's vscode `user_folders`, held to it by
-# tools/test/test-app-cloner-families.cjs.
+# {tools.test}/test-app-cloner-families.cjs.
 case "${VSCODE_CLI:-${SRC_EXE_NAME:l}}" in
 	"code-insiders"|"code - insiders")
 		VSCODE_SETTINGS="Code - Insiders"; VSCODE_EXTENSIONS=".vscode-insiders" ;;

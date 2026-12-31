@@ -396,11 +396,11 @@ _WMPW_GeneratedTitlePoliciesExecuteNatively() {
 			. 'fs.writeFileSync(source, JSON.stringify({window_title:policy, apps:{}}));' . "`n"
 			. 'generator.main(target); } process.stdout.write(String(policies.length));' . "`n",
 			Bootstrap, "UTF-8-RAW")
-		Generator := _StaticDir . "\..\tools\codegen\menu\codegen-window-titles.cjs"
+		Generator := RepoPaths.Abs("tools.codegen") . "\menu\codegen-window-titles.cjs"
 		AssertEqual("5", _WMPW_TitlePolicyChild("node.exe", [Bootstrap, Root, Generator]),
 			"the actual generator must emit every private policy")
 		for Index, Spec in Cases {
-			Artifact := Root . "\" . Index . "\apps\ergoptia\src\windows\_generated\window_titles.ahk"
+			Artifact := Root . "\" . Index . "\" . RepoPaths.Ids["ergoptia.windows"] . "\_generated\window_titles.ahk"
 			AssertTrue(FileExist(Artifact), "the actual generator owns the AHK artifact")
 			Harness := Root . "\policy_" . Index . ".ahk"
 			FileAppend("#Requires AutoHotkey v2.0`n#SingleInstance Off`n#Warn All, StdOut`n"

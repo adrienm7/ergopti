@@ -95,7 +95,7 @@ GestureCoerceSensitivity(Value) {
 		return ""
 	Parsed := Value + 0
 	; The range is the shared value schema declaration (1 to 60 mm); the menu
-	; choices stay inside it (tools/test/test-value-schema.cjs).
+	; choices stay inside it ({tools.test}/test-value-schema.cjs).
 	if !ValueCheckValue(ValueCheckEntryFor("gestures.sensitivities.*"), Parsed)["ok"]
 		return ""
 	return Parsed

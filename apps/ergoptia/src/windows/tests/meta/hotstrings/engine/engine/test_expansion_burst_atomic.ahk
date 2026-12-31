@@ -30,7 +30,7 @@
 ; matching/test_engine_uninterruptible.ahk). What stays pinned at source level is
 ; what a run cannot show: the single native send, its level and its provenance.
 ;
-; See docs/memory, project-typing-order-and-atomicity.
+; See {docs.memory}, project-typing-order-and-atomicity.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

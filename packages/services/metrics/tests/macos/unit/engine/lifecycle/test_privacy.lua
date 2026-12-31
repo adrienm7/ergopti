@@ -6,7 +6,7 @@
 --- Verifies the security guarantee that passwords, API keys, and 2FA codes
 --- are never persisted by the keystats when the correct privacy filters are
 --- active. Each test case corresponds to a vector in:
----   apps/ergoptia/src/common/tests/corpus/security/keystats_no_persist_vectors.json
+---   {ergoptia.shared}/tests/corpus/security/keystats_no_persist_vectors.json
 ---
 --- F-HIGH-15 (false-green test): earlier revisions of this file drove a
 --- hand-copied push_char() harness that only replicated 4 of the real
@@ -412,7 +412,7 @@ end
 
 -- Load the shared security corpus so vector definitions stay in one place.
 -- The corpus path is two levels above the HS driver root: common/ lives at
--- apps/ergoptia/src/common/ while we are under apps/ergoptia/src/macos/.
+-- {ergoptia.shared}/ while we are under {ergoptia.macos}/.
 local _corpus_path = helpers.shared("tests/corpus/security/keystats_no_persist_vectors.json")
 
 --- Reads and JSON-decodes the corpus file.

@@ -10,7 +10,7 @@
  * engines (test-word-engine-host.cjs) then go through it, so the host's
  * restriction and its results are proven on any machine before the Windows build
  * makes the executable (build_windows_lua_export.ps1).
- * USAGE: node tools/build/linux/build-lua-export-host.cjs --archive <lua-5.4.x.tar.gz>
+ * USAGE: node <this file> --archive <lua-5.4.x.tar.gz>
  *          --out <new empty folder> [--cc gcc]
  *
  * FEATURES & RATIONALE:
@@ -29,16 +29,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
+const { expandData, expand: repoPath } = require('../../lib/repo-paths.cjs');
 
-const NATIVE = path.join(
-	REPO_ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'platform',
-	'script_native'
-);
+const NATIVE = path.join(REPO_ROOT, repoPath('{ergoptia.windows}'), 'platform', 'script_native');
 const PIN_PATH = path.join(NATIVE, 'ergopti_lua_export.pin.json');
 const HOST_SOURCE = path.join(NATIVE, 'lua_host.c');
 const TEST_SOURCE = path.join(NATIVE, 'lua_host_test.c');
@@ -110,7 +103,9 @@ function main() {
 	fs.mkdirSync(path.join(out, 'objects'), { recursive: true });
 	run('tar', ['-xzf', archive, '-C', out]);
 	const src = path.join(out, pin.archive_root, 'src');
-	const license = fs.readFileSync(path.join(REPO_ROOT, pin.license_file), 'utf8').trimEnd();
+	const license = fs
+		.readFileSync(path.join(REPO_ROOT, expandData(pin.license_file)), 'utf8')
+		.trimEnd();
 	if (!noticeMatches(fs.readFileSync(path.join(src, 'lua.h'), 'utf8'), license))
 		fail('the archive lua.h does not carry the committed licence notice');
 
@@ -159,7 +154,7 @@ function main() {
 	process.stdout.write(
 		run(
 			process.execPath,
-			[path.join(REPO_ROOT, 'tools', 'test', 'test-layout-editor-target-exports.cjs')],
+			[path.join(REPO_ROOT, repoPath('{tools.test}'), 'test-layout-editor-target-exports.cjs')],
 			{
 				env: { ...process.env, ERGOPTI_LUA_EXPORT_HOST: host }
 			}

@@ -38,14 +38,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const PLUS = repoAbs('ergoptia', 'src');
 const PATHS = { font: 'script.reading_font', spacing: 'script.reading_spacing' };
 const LUA_BUILDERS = ['macos/core/ui/ui/builder.lua', 'linux/core/ui/ui/webkit_host.lua'];
 const LUA_SCOPES = [
@@ -124,7 +124,7 @@ const READING_MODULE = 'windows/core/ui/engine/webview/reading_preferences.ahk';
 const WEBVIEW_UTILITIES = 'windows/core/ui/engine/webview/utils.ahk';
 
 /**
- * The files one Windows file includes, as paths under apps/ergoptia.
+ * The files one Windows file includes, as paths under {ergoptia}.
  * `%A_LineFile%\..` is the file's folder, and a relative path is read from it.
  */
 function includesOf(file, source) {

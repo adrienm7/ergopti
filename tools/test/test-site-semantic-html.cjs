@@ -217,7 +217,7 @@ function main(args = process.argv.slice(2)) {
 		madeUpEntries({ elements: [{ file: 'a.svelte', element: 'div.keyboard-drawing' }] }),
 		[]
 	);
-	const allowlist = JSON.parse(fs.readFileSync(ALLOWLIST_PATH, 'utf8'));
+	const allowlist = require('#paths').readData(ALLOWLIST_PATH);
 	const problems = [
 		...allowlistProblems(allowlist),
 		...madeUpEntries(allowlist),

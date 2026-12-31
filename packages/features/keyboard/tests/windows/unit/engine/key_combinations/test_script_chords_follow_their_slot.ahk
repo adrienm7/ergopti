@@ -11,7 +11,7 @@
 ; Every chord hotkey now comes from ScriptAltGrChordPlan with a criterion bound
 ; to its slot, which asks ScriptShortcutSlotRunsAction. These tests evaluate
 ; the real plan and the real criteria; the source-level gate is
-; tools/test/test-windows-script-chords-follow-their-slot.cjs.
+; {tools.test}/test-windows-script-chords-follow-their-slot.cjs.
 ; ==============================================================================
 
 ; The Windows script slots the manifest declares, in manifest order.

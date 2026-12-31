@@ -59,7 +59,7 @@ jobs:
     name: 'Build and type on a simulator (${{ matrix.part }})'
     if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
     runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
-    # The parts of tools/lib/ios-parts.cjs, which need nothing of each other: one Intel Mac took three hours for all.
+    # The parts of {tools.lib}/ios-parts.cjs, which need nothing of each other: one Intel Mac took three hours for all.
     strategy:
       fail-fast: false
       matrix:
@@ -122,10 +122,13 @@ jobs:
           path: measured
           merge-multiple: true
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: List the lines no test ran
         run: |
           shopt -s globstar
-          node tools/coverage/phones/screens.cjs measured/**/*.lcov | tee -a "$GITHUB_STEP_SUMMARY"
+          node ${{ env.P_TOOLS }}/coverage/phones/screens.cjs measured/**/*.lcov | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
 
   ipa:

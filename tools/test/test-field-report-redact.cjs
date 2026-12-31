@@ -8,7 +8,7 @@
  * A field report is pushed to a public repository. The macOS reports of
  * 2026-10-30 to 2026-11-09 published the company directory login of the
  * maintainer's Mac in every `ls -la` and `lsof` step output: those outputs were
- * committed raw. tools/dev/field-report/field-report-redact.py now rewrites every file of a
+ * committed raw. {tools}/dev/field-report/field-report-redact.py now rewrites every file of a
  * report folder before the commit and refuses a folder it cannot prove clean;
  * the pre-commit hook refuses any added line naming this machine.
  *
@@ -26,6 +26,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -390,7 +391,7 @@ check('every collector redacts its folder before `git add`, the hook runs the ga
 	const redact = windows.indexOf("'field-report-redact.py'");
 	assert(redact !== -1, 'the Windows collector redacts');
 	assert(redact < windows.indexOf("Invoke-Git add '-f'"), 'before git add');
-	const hook = fs.readFileSync(path.join(ROOT, '.husky/pre-commit'), 'utf8');
+	const hook = readSpelled(path.join(ROOT, '.husky/pre-commit'));
 	assert.match(hook, /field-report-redact\.py --staged \|\| exit 1/);
 });
 

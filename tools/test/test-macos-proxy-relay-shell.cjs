@@ -17,6 +17,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -24,18 +25,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
-const SCRIPT = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
-	'ai',
-	'engine',
-	'network-retry.sh'
-);
+const SHARED = repoAbs('ergoptia.shared');
+const SCRIPT = repoAbs('ergoptia.macos', 'ai', 'engine', 'network-retry.sh');
 const VECTORS = JSON.parse(
 	fs.readFileSync(
 		path.join(SHARED, 'tests', 'corpus', 'network', 'proxy_auth_relay_probe_vectors.json'),
@@ -43,17 +34,7 @@ const VECTORS = JSON.parse(
 	)
 ).vectors;
 const COMMAND = fs.readFileSync(
-	path.join(
-		ROOT,
-		'apps',
-		'ergoptia',
-		'src',
-		'macos',
-		'ai',
-		'engine',
-		'ollama',
-		'server_command.lua'
-	),
+	repoAbs('ergoptia.macos', 'ai', 'engine', 'ollama', 'server_command.lua'),
 	'utf8'
 );
 const PROXY = 'http://proxy.corp.example:3128';

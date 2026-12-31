@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Platform Parity Census Reconciliation
  * DESCRIPTION:
- * Reconciles a source-area census (tools/audit/source-areas.py output) with the
- * dated parity campaigns under docs/audits/platform-parity/. For every census
+ * Reconciles a source-area census ({tools}/audit/source-areas.py output) with the
+ * dated parity campaigns under {docs.audits}/platform-parity/. For every census
  * area, and for every finer unit (the area plus the layer folder below it), it
  * records which campaigns named its files, the pinned source of the latest
  * one, and how far the sources drifted since that pin.
@@ -26,7 +26,7 @@
  * its lines. Both numbers choose the next campaign; they judge no module.
  *
  * USAGE:
- *   node tools/audit/parity-census.cjs --census <source-areas.json>
+ *   node <this file> --census <source-areas.json>
  *        [--previous <older source-areas.json>] [--output <reconciliation.json>]
  * ==============================================================================
  */
@@ -34,16 +34,17 @@
 'use strict';
 
 const fs = require('node:fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
 const { TREES_REL } = require('../lib/paths.cjs');
 const { patchParser } = require('./parity-patch.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
 
 const ROOT = REPO_ROOT;
 const BASE = `${TREES_REL}/`;
-const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
+const CAMPAIGNS_DIR = repoPath('{docs.audits}/platform-parity');
 // One name per driver plus common: a bare name past that is a common file
 // name (init.lua, README) and says nothing about the campaign's scope.
 const MAX_BARE_MATCHES = 4;
@@ -58,8 +59,7 @@ const PATH_TOKEN = new RegExp(
 	'g'
 );
 // A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
-const FOLDER_TOKEN =
-	/`(?:apps\/ergoptia\/)?((?:windows|macos|linux|common)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
+const FOLDER_TOKEN = matching.g`\x60(?:{ergoptia}/)?((?:windows|macos|linux|common)(?:/[A-Za-z0-9_. *-]+)+)/?\x60`;
 // The pinned-source line every report since 2026-11-04 opens with.
 const PIN_LINE =
 	/(?:Audited (?:source|SHA|revision)|Revision inspected|Reviewed [^\n]*? at)[^`\n]*`([0-9a-f]{7,40})`/;
@@ -72,7 +72,7 @@ const DECLARED_SCOPE = {
 	'2026-11-13-tooltips-wpm': [/\/tooltip\//, /\/wpm\//, /wpm_widget/, /wpm_surface/],
 	// « the personal information, prompt, paths and personal hotstrings editors »: their shared pages
 	'2026-11-12-editors': [
-		/^apps\/ergoptia\/src\/common\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
+		matching`^{ergoptia.shared}/ui/(?:personal_info|prompt|paths|hotstring)_editor/`
 	]
 };
 
@@ -104,7 +104,7 @@ function campaignTokens(dir) {
 				const text = fs.readFileSync(full, 'utf8');
 				for (const raw of text.match(PATH_TOKEN) || [])
 					for (const token of expandBraces(raw)) {
-						const clean = token.replace(/^\.?\/+/, '').replace(/^apps\/ergoptia\//, '');
+						const clean = token.replace(/^\.?\/+/, '').replace(matching`^{ergoptia}/`, '');
 						files.add(clean);
 					}
 				// A file path in backticks names no folder: nothing lies below it.
@@ -412,7 +412,7 @@ async function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
 		meaning:
 			'Lexical reconciliation of a source-area census with the dated parity campaigns: a campaign covers a file its Markdown names. Not proof of review. Drift ignores pure renames; behavioural lines leave out path-only hunks.',
 		census_sha: head,
-		tool: 'tools/audit/parity-census.cjs',
+		tool: repoPath('{tools}/audit/parity-census.cjs'),
 		campaigns: campaignRows,
 		areas: summarise(census, (area) => `${area.os}/${area.area}`, coverage, lines),
 		units: summarise(

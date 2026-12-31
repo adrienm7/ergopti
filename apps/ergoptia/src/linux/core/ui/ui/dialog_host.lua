@@ -368,7 +368,7 @@ local function frame(lib, window, request)
 	lib.gtk.gtk_window_set_title(window, M.window_title(request))
 	lib.gtk.gtk_window_set_position(window, GTK_WIN_POS_CENTER)
 	-- Focused when it opens (gtk_dialog_run presents it), never kept on top:
-	-- tools/test/test-ui-focus-fix.cjs holds every window to that rule.
+	-- {tools.test}/test-ui-focus-fix.cjs holds every window to that rule.
 	if request.options.width or request.options.height then
 		lib.gtk.gtk_window_set_default_size(window, request.options.width or -1, request.options.height or -1)
 	end

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field Run Protocol Tests
  * DESCRIPTION:
- * Pins apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json, the request
+ * Pins {ergoptia.shared}/diagnostics/data/field_run_protocol.json, the request
  * and result files every driver and field report collector shares:
  * 1. the declaration is well formed: closed names, patterns that compile,
  *    one document key list per file, a steps file and a folder per driver
@@ -40,8 +40,8 @@ const AppDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const PROTOCOL = 'apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json';
-const MACOS = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
+const PROTOCOL = repoPaths.expand('{ergoptia.shared}/diagnostics/data/field_run_protocol.json');
+const MACOS = repoPaths.expand('{ergoptia.macos}/diagnostics/data/field_run.json');
 // The keys the macOS declaration carries for the protocol, beside its steps.
 const SHARED_KEYS = [
 	'schema',
@@ -55,6 +55,13 @@ const SHARED_KEYS = [
 
 const read = (relative) => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
 const protocol = read(PROTOCOL);
+const DRIVERS = {
+	macos: 'ergoptia.macos',
+	linux: 'ergoptia.linux',
+	windows: 'ergoptia.windows'
+};
+/** The steps file of a driver, which the declaration names from the driver's own folder. */
+const stepsFile = (os) => repoPaths.rel(DRIVERS[os], protocol.steps_file[os]);
 let checks = 0;
 
 /** Runs one named check. */
@@ -115,7 +122,7 @@ check('the shared declaration is well formed', () => {
 		new RegExp(protocol.request_id_pattern)
 	);
 	const inApp = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/diagnostics/engine/field_run/in_app.lua'),
+		repoPaths.abs('ergoptia.shared', 'diagnostics/engine/field_run/in_app.lua'),
 		'utf8'
 	);
 	assert.equal(
@@ -132,13 +139,14 @@ check('the macOS field run keeps every protocol key of the shared declaration', 
 	for (const key of SHARED_KEYS)
 		assert.deepEqual(macos[key], protocol[key], `${MACOS} ${key} differs from ${PROTOCOL}`);
 	assert.equal(macos.folder, protocol.folder.clone);
-	assert.equal(protocol.steps_file.macos, MACOS);
+	assert.equal(stepsFile('macos'), MACOS);
 });
 
 check('every driver steps file declares steps the protocol accepts', () => {
 	const stepId = new RegExp(protocol.step_id_pattern);
 	let found = 0;
-	for (const [os, relative] of Object.entries(protocol.steps_file)) {
+	for (const os of Object.keys(protocol.steps_file)) {
+		const relative = stepsFile(os);
 		if (!fs.existsSync(path.join(ROOT, relative))) continue;
 		found++;
 		const steps = read(relative).steps;
@@ -176,7 +184,7 @@ check('every driver steps file declares steps the protocol accepts', () => {
 });
 
 check('the Windows driver implements the protocol from the declarations', () => {
-	const WINDOWS = 'apps/ergoptia/src/windows/';
+	const WINDOWS = repoPaths.expand('{ergoptia.windows}/');
 	const source = fs.readFileSync(
 		path.join(ROOT, WINDOWS, 'diagnostics/engine/field_run/field_run.ahk'),
 		'utf8'
@@ -194,7 +202,7 @@ check('the Windows driver implements the protocol from the declarations', () => 
 			assert(!code.includes(`"${name}"`), `field_run.ahk spells the file name ${name} itself`);
 	const runners = code.match(/^FieldRun_Runners\(\) \{\n([\s\S]*?)^\}$/m);
 	assert(runners, 'no FieldRun_Runners');
-	for (const step of read(protocol.steps_file.windows).steps)
+	for (const step of read(stepsFile('windows')).steps)
 		if (step.kind === 'field_check')
 			assert(runners[1].includes(`"${step.check}", `), `no runner for the check ${step.check}`);
 	const verdicts = [
@@ -236,7 +244,7 @@ check('the Windows driver implements the protocol from the declarations', () => 
 });
 
 check('the Linux field run declares its steps and repeats no protocol key', () => {
-	const relative = protocol.steps_file.linux;
+	const relative = stepsFile('linux');
 	assert(fs.existsSync(path.join(ROOT, relative)), `${relative} is missing`);
 	for (const key of Object.keys(read(relative)))
 		assert(key === '_comment' || !(key in protocol), `${relative} repeats the protocol key ${key}`);
@@ -244,12 +252,13 @@ check('the Linux field run declares its steps and repeats no protocol key', () =
 
 check('every reload step writes the declared resume document', () => {
 	const sources = {
-		macos: 'apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua',
-		linux: 'apps/ergoptia/src/linux/diagnostics/engine/field_run/field_run.lua',
-		windows: 'apps/ergoptia/src/windows/diagnostics/engine/field_run/field_run.ahk'
+		macos: repoPaths.expand('{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua'),
+		linux: repoPaths.expand('{ergoptia.linux}/diagnostics/engine/field_run/field_run.lua'),
+		windows: repoPaths.expand('{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk')
 	};
 	let drivers = 0;
-	for (const [os, relative] of Object.entries(protocol.steps_file)) {
+	for (const os of Object.keys(protocol.steps_file)) {
+		const relative = stepsFile(os);
 		if (!fs.existsSync(path.join(ROOT, relative))) continue;
 		if (!read(relative).steps.some((step) => step.kind === 'reload')) continue;
 		drivers++;

@@ -2,6 +2,7 @@
 
 /** Private validation-tool prerequisite; every child uses the caller's original ownPhase. */
 'use strict';
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -392,7 +393,10 @@ async function prepareLua54Provider({ child, current, env, work, lua54, compiler
 		flags.some((flag) => !/^-(?:I|L|l)[^\s\0]+$/.test(flag) && flag !== '-pthread')
 	)
 		refused();
-	const witnessSource = path.join(sourceRoot, 'tools/test/fixtures/lua54-provider-entry.c');
+	const witnessSource = path.join(
+		sourceRoot,
+		repoPath('{tools.test}/fixtures/lua54-provider-entry.c')
+	);
 	ordinary(witnessSource);
 	const witnessSha = hash(fs.readFileSync(witnessSource));
 	const witness = path.join(directory, 'native-entry-witness');

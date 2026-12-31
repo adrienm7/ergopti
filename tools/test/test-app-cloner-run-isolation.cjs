@@ -11,20 +11,15 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
-const path = require('path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE_PATH = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
+const SOURCE_PATH = repoAbs(
+	'ergoptia.macos',
 	'apps',
 	'App Cloner.app',
 	'Contents',
@@ -89,11 +84,7 @@ if (process.platform !== 'win32') {
 	const bash = bashExecutable();
 	const produced = spawnSync(
 		pythonExecutable(),
-		[
-			path.join(ROOT, 'tools', 'test', 'lib', 'app-cloner-worker-signal-probe.py'),
-			SOURCE_PATH,
-			bash
-		],
+		[repoAbs('tools.test', 'lib', 'app-cloner-worker-signal-probe.py'), SOURCE_PATH, bash],
 		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	if (produced.error || produced.status !== 0) {

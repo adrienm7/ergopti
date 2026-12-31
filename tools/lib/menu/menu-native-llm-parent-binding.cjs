@@ -226,9 +226,11 @@ const FACADE_CAPTURE_CURRENT_BODY = `
 		if type(fn) ~= "function" or rawget(module, field) ~= fn then return false end
 	end
 	return true`;
-const FACADE_CAPTURE_PATH = require('node:path').join(
-	__dirname,
-	'../../../apps/ergoptia/src/common/core/lifecycle/engine/facade_capture.lua'
+const FACADE_CAPTURE_PATH = require('../paths.cjs').shared(
+	'core',
+	'lifecycle',
+	'engine',
+	'facade_capture.lua'
 );
 
 /** The shared FacadeCapture module still performs every raw custody check, unshadowed. */
@@ -705,7 +707,7 @@ function declaredLinuxUninstallCaptionOwner(unit) {
 
 /**
  * Admits the closed top-level grammar of a Linux menu module. For the tray root
- * it reads the root composed by tools/lib/menu/linux-menu-parts.cjs, which carries
+ * it reads the root composed by {tools.lib}/menu/linux-menu-parts.cjs, which carries
  * each part's own imports ahead of that part, so the import table below covers
  * every import a part holds as well as the root's own.
  */

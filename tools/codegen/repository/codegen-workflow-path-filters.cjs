@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Workflow Path Filters Codegen
  * DESCRIPTION:
- * Expands tools/ci/scope/workflow-path-filters.json, whose entries are templates
+ * Expands {tools.ci}/scope/workflow-path-filters.json, whose entries are templates
  * over manifest/paths.json ids, into the marked `paths:` blocks of the
  * workflows. Each block sits between
  *   # BEGIN GENERATED path filter: <name>
@@ -13,10 +13,10 @@
  *
  * WHY THIS EXISTS:
  * `on.*.paths` cannot read `env`, so the paths environment step
- * (tools/ci/runner/paths-env.cjs) cannot reach it; a folder move regenerates these
+ * ({tools.ci}/runner/paths-env.cjs) cannot reach it; a folder move regenerates these
  * blocks instead of editing YAML by hand.
  *
- * USAGE:  node tools/codegen/repository/codegen-workflow-path-filters.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 

@@ -3,6 +3,7 @@
 /** Receive controlled Carbon fixture contracts without granting native credit. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -22,7 +23,7 @@ try {
 		pythonExecutable(),
 		[
 			'-B',
-			'tools/diagnostics/macos/number-row/tests/test_number_row_current_test_causal.py',
+			repoPath('{tools}/diagnostics/macos/number-row/tests/test_number_row_current_test_causal.py'),
 			'--receiving',
 			canonical
 		],

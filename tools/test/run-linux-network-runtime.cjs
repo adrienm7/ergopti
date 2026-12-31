@@ -9,16 +9,16 @@
  * ==============================================================================
  */
 'use strict';
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
-const FACTORY = path.join(ROOT, 'tools/test/fixtures/linux-network-runtime-factory.lua');
-const NATIVE = path.join(ROOT, 'tools/test/test-linux-network-runtime.cjs');
+const DRIVER = repoAbs('ergoptia.linux');
+const FACTORY = repoAbs('tools.test', 'fixtures/linux-network-runtime-factory.lua');
+const NATIVE = repoAbs('tools.test', 'test-linux-network-runtime.cjs');
 const FACTORY_OUTPUT = 'PASS network runtime factory controls: 4 passed; 0 skipped\n';
 const NATIVE_OUTPUT = [
 	'PASS actual LuaJIT refuses missing luv from an unrelated installed CWD',

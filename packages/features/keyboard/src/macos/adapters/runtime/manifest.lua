@@ -17,7 +17,7 @@
 ---    requirement under the stable signing identity, pinned from a release
 ---    build log.
 --- 2. One Field List: M.FIELDS is the single list of what a complete pin
----    contains. The build gate (tools/test/test-remap-runtime-manifest.cjs)
+---    contains. The build gate ({tools.test}/test-remap-runtime-manifest.cjs)
 ---    reads this list from this file, so the gate and the runtime cannot
 ---    disagree about what "pinned" means.
 --- 3. Shapes, Not Trust: a digest is 64 lower-case hex characters, a URL is an

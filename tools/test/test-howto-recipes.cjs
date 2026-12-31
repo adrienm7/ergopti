@@ -29,7 +29,14 @@ const HOWTO_REL = repoPaths.rel('docs', 'howto');
 // A folder no package group holds, for the planted recipe.
 const ABSENT_PACKAGE = repoPaths.rel('packages', 'a');
 const INDEX = 'README.md';
-const ROOTS = Object.freeze(['apps/', 'packages/', 'tools/', 'docs/', '.github/', 'manifest/']);
+const ROOTS = Object.freeze([
+	'apps/',
+	repoPaths.expand('{packages}/'),
+	repoPaths.expand('{tools}/'),
+	repoPaths.expand('{docs}/'),
+	repoPaths.expand('{github}/'),
+	'manifest/'
+]);
 
 /**
  * Lists the problems of one recipe.

@@ -7,7 +7,7 @@
  * Loads the shared Versions page (common/ui/changelog/index.html) in headless
  * Chromium and WebKit through Playwright, as a Linux-hosted window with a recording bridge,
  * lists a fixture release list and checks the install buttons and the message
- * a click posts. It complements tools/test/test-changelog-release-install.cjs,
+ * a click posts. It complements {tools.test}/test-changelog-release-install.cjs,
  * which runs the same scripts against a recording DOM in the JS suite: this one
  * proves the real document, stylesheet and layout (a button that is present
  * but invisible, or a script the document does not load, fails here).
@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -30,8 +31,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const PAGE = path.join(SHARED, 'ui', 'changelog', 'index.html');
 const EN = fillCatalogue(
 	JSON.parse(

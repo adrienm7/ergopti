@@ -1,23 +1,26 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
+# The folders by id (P_…): Git runs a hook at the root of the checkout.
+. ./manifest/_generated/paths.env
+
 # Sort and format any staged hotstring TOML files before committing.
 # Only processes files that are actually staged to avoid touching unrelated
 # files in the working tree. Re-stages each file after formatting so the
 # commit includes the sorted version without requiring a manual git add.
 
-# The same files tools/format_toml.py --all discovers: the catalogue's common rules,
+# The same files {tools}/format_toml.py --all discovers: the catalogue's common rules,
 # its language packs (french/, english/, …, in the hotstrings catalog package,
 # never the generated mount) and each layout extension's
 # hotstrings/ folder, without the catalogue's index and defaults, which hold no
 # rules. The root-only pattern used here before never formatted a language pack.
 STAGED=$(git diff --cached --name-only --diff-filter=ACM \
-    | grep -E '^(packages/features/hotstrings/catalog/(common/catalogue|languages)/(.+/)?[^/]+|packages/layout/layouts/catalog/common/[^/]+/hotstrings/[^/]+)\.toml$' \
-    | grep -v -E '^packages/features/hotstrings/catalog/common/catalogue/(_index|defaults)\.toml$' || true)
+    | grep -E "^(${P_HOTSTRINGS_CATALOG}/(common/catalogue|languages)/(.+/)?[^/]+|${P_LAYOUTS_REGISTRY}/[^/]+/hotstrings/[^/]+)\.toml\$" \
+    | grep -v -E "^${P_HOTSTRINGS_CATALOG}/common/catalogue/(_index|defaults)\.toml\$" || true)
 
 if [ -n "$STAGED" ]; then
     for f in $STAGED; do
-        python tools/format_toml.py --hotstrings "$f"
+        python ${P_TOOLS}/format_toml.py --hotstrings "$f"
         git add "$f"
     done
 fi
@@ -26,12 +29,12 @@ fi
 # is missing them. AHK v2 silently aborts mid-file when the BOM is absent, which
 # causes silent CI failures with no error message; the LF half keeps one
 # line-ending convention repo-wide so no mixed-ending parser edge case can hide a
-# test. Both halves are exactly what tools/test/test-ahk-encoding.cjs enforces.
+# test. Both halves are exactly what {tools.test}/test-ahk-encoding.cjs enforces.
 # The fixer reads Git's NUL-delimited staged destinations, validates that every
 # selected path is a regular in-repository AHK file, and re-stages only those
 # destinations. Unstaged AHK files are never scanned or rewritten; a partially
 # staged destination fails before any file or index entry is changed.
-node tools/deploy/fix-ahk-encoding.cjs --staged
+node ${P_TOOLS}/deploy/fix-ahk-encoding.cjs --staged
 
 # Location-pinned source reads in macOS tests — block them at the source rather
 # than discovering them later via the JS ratchet. A test that reads a driver file
@@ -41,9 +44,9 @@ node tools/deploy/fix-ahk-encoding.cjs --staged
 # module has no declaration unique across the production tree, because
 # read_driver_source would then return several files concatenated and silently
 # change what a position-comparing assertion means.
-STAGED_LUA_TESTS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^apps/ergoptia/src/macos/tests/.*\.lua$' || true)
+STAGED_LUA_TESTS=$(git diff --cached --name-only --diff-filter=ACM | grep -E "^${P_ERGOPTIA_MACOS}/tests/.*\.lua\$" || true)
 if [ -n "$STAGED_LUA_TESTS" ]; then
-    if ! node tools/lint/fix-pinned-source-reads.cjs; then
+    if ! node ${P_TOOLS_LINT}/fix-pinned-source-reads.cjs; then
         echo ""
         echo "[pre-commit] Run 'npm run fix:pinned-reads' to convert them, then re-stage."
         exit 1
@@ -57,25 +60,25 @@ fi
 # The first Python that runs: python3 is a Store stub on a Windows without it.
 IDENTITY_PYTHON=python3
 python3 -c '' 2>/dev/null || IDENTITY_PYTHON=python
-"$IDENTITY_PYTHON" tools/dev/field-report/field-report-redact.py --staged || exit 1
+"$IDENTITY_PYTHON" ${P_TOOLS}/dev/field-report/field-report-redact.py --staged || exit 1
 
 # A module mount is a generated copy of a package: an edit made only in the
 # copy is refused here, since the regeneration below would silently undo it.
-node tools/lint/check-mount-edits.cjs --staged || exit 1
+node ${P_TOOLS_LINT}/check-mount-edits.cjs --staged || exit 1
 
-# Generated projections follow their staged sources (tools/dev/regen-staged.cjs):
+# Generated projections follow their staged sources ({tools}/dev/regen-staged.cjs):
 # a manifest change once reached dev without its parity table. It runs before
 # the formatter so the regenerated files are formatted and checked like the rest.
-node tools/dev/regen-staged.cjs || exit 1
+node ${P_TOOLS}/dev/regen-staged.cjs || exit 1
 
 # Formatting — Prettier and Ruff rewrite the staged files they own and
 # re-stage them, so every commit carries formatted bytes; CI's check then
 # never finds a diff. A staged file with unstaged changes is refused.
-node tools/lint/format.cjs --staged
+node ${P_TOOLS_LINT}/format.cjs --staged
 
 # Lint coding conventions — blocks commit on any violation.
-node tools/lint/lint-conventions.js --fail-on-violations
+node ${P_TOOLS_LINT}/lint-conventions.js --fail-on-violations
 
 # American English — a British form in an English text of the commit is refused;
-# npm run fix:american-english rewrites it (tools/lint/american-english.toml).
-node tools/lint/check-american-english.cjs --staged
+# npm run fix:american-english rewrites it ({tools.lint}/american-english.toml).
+node ${P_TOOLS_LINT}/check-american-english.cjs --staged

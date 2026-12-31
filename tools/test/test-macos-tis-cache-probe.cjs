@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: macOS TIS Cache Probe Workflow
  * DESCRIPTION:
- * .github/workflows/probe-macos-tis-cache.yml runs
- * tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift, which changes the input source
+ * {github.workflows}/probe-macos-tis-cache.yml runs
+ * {tools}/diagnostics/macos/text-input/macos_tis_cache_probe.swift, which changes the input source
  * of the runner it runs on, so it must stay a manual probe: dispatched by hand
  * or pushed on a temporary ci/verify-macos-* branch only, read-only token, on the hosted macOS images the refusals were seen on.
  * This test holds the workflow to that, and to the probe itself: every run-loop
@@ -17,26 +17,31 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 const { REPO_ROOT } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const WORKFLOWS = path.join(REPO_ROOT, '.github', 'workflows');
+const WORKFLOWS = path.join(REPO_ROOT, repoPath('{github.workflows}'));
 const WORKFLOW = path.join(WORKFLOWS, 'probe-macos-tis-cache.yml');
-const PROBE = 'tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift';
+const PROBE = repoPath('{tools}/diagnostics/macos/text-input/macos_tis_cache_probe.swift');
 let checks = 0;
 
-const text = fs.readFileSync(WORKFLOW, 'utf8');
+const text = readSpelled(WORKFLOW);
 const workflow = YAML.parse(text);
-const probe = fs.readFileSync(path.join(REPO_ROOT, PROBE), 'utf8');
+const probe = readSpelled(path.join(REPO_ROOT, PROBE));
 
 // A manual probe: dispatched, or pushed on a temporary verification branch,
 // never on dev, main, a pull request or a schedule; a read-only token.
 assert.deepEqual(Object.keys(workflow.on).sort(), ['push', 'workflow_dispatch']);
 assert.deepEqual(workflow.on.push.branches, ['ci/verify-macos-*']);
-assert.deepEqual(workflow.on.push.paths, [PROBE, '.github/workflows/probe-macos-tis-cache.yml']);
+assert.deepEqual(workflow.on.push.paths, [
+	PROBE,
+	repoPath('{github.workflows}/probe-macos-tis-cache.yml')
+]);
 assert.deepEqual(workflow.permissions, { contents: 'read' });
 assert.equal(workflow.on.workflow_dispatch.inputs.cycles.default, '30');
 checks++;

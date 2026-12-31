@@ -10,7 +10,7 @@
  * shape back as an Ergopti layout source, a Keyboard Layout Analyzer JSON, a
  * Kalamine TOML, an Oxeylyzer DOF, a genkey layout or a cmini JSON. Every
  * reader and writer returns what it could not map instead of guessing it. The
- * formats are described in packages/analysis/analyzer/docs/layout-analysis.md.
+ * formats are described in {analyzer}/docs/layout-analysis.md.
  *
  * FEATURES & RATIONALE:
  * 1. Formats read: Keyboard Layout Analyzer JSON (KLA, KLAnext and their
@@ -63,7 +63,7 @@ var LAYOUT_FORMATS = (function () {
 	// A UTF-16 code unit as a KLC writes it.
 	const HEX4 = /^[0-9a-fA-F]{4}$/;
 	// KbdEdit's .kbe header, read from the samples it exports
-	// (packages/layout/layouts/catalog/common/bepo/kbdedit, packages/layout/layouts/catalog/platforms/windows): a UInt16
+	// ({layouts.registry}/bepo/kbdedit, {layouts.windows_installers}): a UInt16
 	// length and the ASCII signature, a UInt32 format version, a UInt32 field
 	// (0x40, 0x7c or 0x7f), then a UInt16 length of the rest of the file. The
 	// rest has the byte statistics of random data, and two layouts that differ by
@@ -73,7 +73,7 @@ var LAYOUT_FORMATS = (function () {
 	const KBE_HEADER_SIZE = 2 + KBE_SIGNATURE.length + 4 + 4 + 2;
 	// The file types the Studio opens, for the pages' file pickers; the app's
 	// native panel reads the same list from the layout defaults
-	// (source.pick_extensions, held equal by tools/test/test-layout-formats.cjs).
+	// (source.pick_extensions, held equal by {tools.test}/test-layout-formats.cjs).
 	const EXTENSIONS = [
 		'toml',
 		'keylayout',
@@ -91,7 +91,7 @@ var LAYOUT_FORMATS = (function () {
 	// Kawalyzer's replacement files (fromKawalyzerRules): the two lists of
 	// rules, the characters its key strings write for its special keys, and the
 	// longest context and longest typed text a magic table holds
-	// (source_model.js CONTEXT_KEYS, held equal by tools/test/test-layout-formats.cjs).
+	// (source_model.js CONTEXT_KEYS, held equal by {tools.test}/test-layout-formats.cjs).
 	const KAWALYZER_LISTS = ['essentialCorrections', 'optionalCorrections'];
 	const KAWALYZER_KEYS = Object.freeze({ magic: '#', repeat: '$', dead: '*' });
 	const KAWALYZER_CONTEXT_MAX = 2;
@@ -2105,7 +2105,7 @@ var LAYOUT_FORMATS = (function () {
 	 * keys write the magic key « # », the repeat key « $ » and the dead key
 	 * « * »; nbodinripert/kawalyzer, GPL-3.0, its format read on 2026-11-25
 	 * without copying its code) as the rules of one magic key's table
-	 * (packages/layout/format/docs/magic-and-repeat-keys.md). A rule maps when its keys are
+	 * ({format}/docs/magic-and-repeat-keys.md). A rule maps when its keys are
 	 * characters typed as themselves then the magic key, and its text is those
 	 * characters then the text the magic key types (a text of several
 	 * characters is kept, since a rule may type one; the « Clever Keys » such
@@ -2386,7 +2386,7 @@ var LAYOUT_FORMATS = (function () {
 
 	/**
 	 * Writes a layout as an Ergopti layout source document (the TOML model of
-	 * docs/design/layout-source-format.md, before TOML encoding). A layout's
+	 * {docs}/design/layout-source-format.md, before TOML encoding). A layout's
 	 * own levels become custom held modifiers and their layers (sourceLevels),
 	 * a dead key typed in another dead key's state an `input_dead_key` rule.
 	 * @param {object} layout - The layout (library shape).

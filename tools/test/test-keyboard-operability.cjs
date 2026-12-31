@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard Operability Judgement Test
  * DESCRIPTION:
- * Proves without a browser that tools/test/lib/keyboard-operability.cjs
+ * Proves without a browser that {tools.test}/lib/keyboard-operability.cjs
  * refuses every way a control can be left to the mouse, and accepts the
  * keyboard-operable ones, so the browser gates that feed it real pages
  * (keyboard-operability.playwright.cjs, app-windows-accessibility.playwright.cjs)
@@ -15,9 +15,11 @@
 
 'use strict';
 
+const { abs: repoAbs, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	operabilityProblems,
 	widgetProblems,
@@ -25,8 +27,6 @@ const {
 	POINTER_EVENTS,
 	KEY_EVENTS
 } = require('./lib/keyboard-operability.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 /** A reported row with sensible defaults: a focusable native button. */
 function row(fields) {
@@ -121,24 +121,23 @@ function checkWidgets() {
 }
 
 function checkWiring() {
-	const ci = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-common.yml'), 'utf8');
+	const ci = readSpelled(repoAbs('github.workflows', 'ci-common.yml'));
 	assert.match(
 		ci,
-		/node tools\/test\/browser\/keyboard-operability\.playwright\.cjs "\$RUNNER_TEMP\/received-site\/site" "\$BASE_PATH"/,
+		matching`node {tools.test}/browser/keyboard-operability\.playwright\.cjs "\$RUNNER_TEMP/received-site/site" "\$BASE_PATH"`,
 		'CI runs the keyboard operability gate on the received production site'
 	);
 	// The keyboards those pages draw, on the app's windows; test-ci-pipeline-wiring.cjs pins the site's.
 	assert.match(ci, /run: npm run test:browser:app-keyboards$/m, 'CI reads the keyboards drawn');
-	const app = fs.readFileSync(
-		path.join(ROOT, 'tools/test/browser/app-windows-accessibility.playwright.cjs'),
-		'utf8'
+	const app = readSpelled(
+		repoAbs('tools.test', 'browser/app-windows-accessibility.playwright.cjs')
 	);
 	assert.match(app, /operabilityProblems\(/, 'The app windows gate judges their operability');
 	assert.match(app, /rule: OPERABILITY_RULE/, 'Its mouse-only controls are counted by its ratchet');
 	assert.match(app, /instrumentListeners/, 'The app windows gate records their listeners');
 	// The Studio gate judges its pages in its operability module.
 	const studio = ['studio-keyboard.playwright.cjs', 'studio-operability.cjs']
-		.map((name) => fs.readFileSync(path.join(ROOT, 'tools/test/browser', name), 'utf8'))
+		.map((name) => readSpelled(repoAbs('tools.test', 'browser', name)))
 		.join('\n');
 	assert.match(studio, /operabilityProblems\(rows\)/, 'The Studio keyboard gate judges its pages');
 	assert.match(

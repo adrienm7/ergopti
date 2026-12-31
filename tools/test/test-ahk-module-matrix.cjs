@@ -30,7 +30,7 @@ const groups = [...table[1].matchAll(/^\t\["([a-z][a-z0-9-]*)",/gm)].map((match)
 assert.ok(groups.length >= 2, 'the suite is split into module groups');
 assert.equal(new Set(groups).size, groups.length, 'every module group name is unique');
 
-// The rows come from the change impact plan (tools/ci/scope/unit-scope.cjs), which
+// The rows come from the change impact plan ({tools.ci}/scope/unit-scope.cjs), which
 // reads this same table: every group in order, or on a narrowed run the groups
 // holding the change's tests. The matrix must take them from the plan alone.
 const MATRIX = '        module: ${{ fromJSON(inputs.unit_scope).rows }}';

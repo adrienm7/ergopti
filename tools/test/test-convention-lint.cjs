@@ -15,7 +15,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { rel, expand } = require('../lib/repo-paths.cjs');
+const { rel, expand, toTemplate } = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const { mountList } = require('../build/mounts/build-module-mounts.cjs');
@@ -267,7 +267,7 @@ function repository(repo) {
 	]);
 	const written = lint(root, '--update-hex-baseline');
 	assert.ok(written.printed.includes(`  Wrote ${path.join(root, baseline)} (1 file(s)).`));
-	assert.equal(read(baseline), `{\n\t"${used}": 2\n}\n`);
+	assert.equal(read(baseline), `{\n\t"${toTemplate(used)}": 2\n}\n`);
 	assert.deepEqual(lint(root).warned, []);
 	write(used, 'a { color: #abc }\n');
 	assert.deepEqual(lint(root).warned, [

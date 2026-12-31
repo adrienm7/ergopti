@@ -4,10 +4,10 @@
 /** Owns only the input-source native selector, refusal controls and portable isolation tests. */
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pythonExecutable } = require('../../lib/host/python.cjs');
-const ROOT = path.resolve(__dirname, '../../..');
 
 module.exports = function createInputSourceQualification(guardedStep) {
 	// This independent selector qualifies the native command and launcher cohorts, retaining the
@@ -15,7 +15,7 @@ module.exports = function createInputSourceQualification(guardedStep) {
 	const INPUT_SOURCE_FILTER = '--filter "(^|[.])$classname([/.]|$)"';
 	const INPUT_SOURCE_STEP_SOURCE = guardedStep(
 		'managed-ollama-native',
-		fs.readFileSync(path.join(__dirname, 'native-input-source-command-step.txt'), 'utf8')
+		repoPath(fs.readFileSync(path.join(__dirname, 'native-input-source-command-step.txt'), 'utf8'))
 	);
 	function admitNativeInputSourceSelector(mac) {
 		if (mac.split(INPUT_SOURCE_FILTER).length !== 2) return null;
@@ -91,8 +91,8 @@ module.exports = function createInputSourceQualification(guardedStep) {
 		for (const [from, to] of [
 			['for phase in forward reverse; do', 'for phase in forward; do'],
 			[
-				'tools/diagnostics/macos/number-row/input_source_xctest_isolation.py',
-				'tools/diagnostics/foreign.py'
+				repoPath('{tools}/diagnostics/macos/number-row/input_source_xctest_isolation.py'),
+				repoPath('{tools}/diagnostics/foreign.py')
 			],
 			[
 				'--phase "$phase"; then\n              overall_status=1',

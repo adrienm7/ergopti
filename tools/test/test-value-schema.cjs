@@ -28,13 +28,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = appPath('common', 'settings', 'data', 'value_schema');
 const SCHEMA_PATH = path.join(DIR, 'value_schema.json');
 const VECTORS_PATH = path.join(DIR, 'value_check_vectors.json');
@@ -49,7 +49,7 @@ const CONFIG_SCHEMA_PATH = appPath(
 	'config.schema.json'
 );
 const LOCALES_DIR = appPath('common', 'core', 'i18n', 'data', 'locales');
-const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'settings/codegen-value-schema.cjs');
+const GENERATOR = repoAbs('tools.codegen', 'settings/codegen-value-schema.cjs');
 const LOCALE_COUNT = 21;
 
 const FILES = [

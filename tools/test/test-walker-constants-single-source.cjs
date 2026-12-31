@@ -35,11 +35,10 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const P = (rel) => path.join(ROOT, 'apps/ergoptia/src', rel);
+const P = (rel) => repoAbs('ergoptia', 'src', rel);
 
 const SHARED = 'common/metrics/engine/aggregator/helpers.lua';
 const AHK_WALKER = 'windows/metrics/engine/walker/walker_core.ahk';

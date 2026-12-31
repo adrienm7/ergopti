@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Regression — the "macOS E2E" CI job no longer overclaims coverage (F-HIGH-30)
 --- DESCRIPTION:
---- .github/workflows/ci.yml's `e2e-hs` job was named 'macOS · E2E' and ran on
+--- {github.workflows}/ci.yml's `e2e-hs` job was named 'macOS · E2E' and ran on
 --- ubuntu-latest, executing tests/e2e/run_e2e.lua — which drives Registry +
 --- Expander directly via Expander.try_expand(), the EXACT SAME in-memory
 --- tests/stubs/hs.lua fake that tests/unit uses. No real Hammerspoon process,
@@ -28,7 +28,7 @@
 --- coverage.
 ---
 --- The harness runs in the separate `e2e-hs` job after integration tests in
---- .github/workflows/ci-macos.yml, which ci.yml calls as its 'macOS' box, so
+--- {github.workflows}/ci-macos.yml, which ci.yml calls as its 'macOS' box, so
 --- its check reads 'macOS / <job name>'. This test is a source-invariant check
 --- on that file: the step that runs the harness and the job that owns it must
 --- both say "stub", the comment block right above the step must explain why,
@@ -43,10 +43,10 @@ local helpers = require("tests.helpers")
 local DRIVER_ROOT = helpers.driver_root()
 local REPO_ROOT   = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 
-local PIPELINE  = ".github/workflows/ci.yml"
-local MACOS_BOX = ".github/workflows/ci-macos.yml"
+local PIPELINE  = require("core.text.engine.repo_paths").ids["github.workflows"] .. "/ci.yml"
+local MACOS_BOX = require("core.text.engine.repo_paths").ids["github.workflows"] .. "/ci-macos.yml"
 local HARNESS   = "tests/e2e/run_e2e.lua"
-local ROLE_PLAN = "tools/ci/verdicts/macos-stage-roles.cjs"
+local ROLE_PLAN = require("core.text.engine.repo_paths").ids["tools.ci"] .. "/verdicts/macos-stage-roles.cjs"
 
 --- Reads one repository file, asserting that it exists and is not empty.
 --- @param rel string Repository-relative path.
@@ -58,6 +58,17 @@ local function read_repo_file(rel)
 	local src = fh:read("*a"); fh:close()
 	helpers.assert_true(#src > 0, rel .. " must not be empty")
 	return src
+end
+
+--- Reads the macOS box as the runner sees it, each `env.P_<ID>` path resolved.
+--- @return string
+local function read_macos_box()
+	local folders = {}
+	for id, folder in pairs(require("core.text.engine.repo_paths").ids) do
+		folders["P_" .. id:gsub("%W", "_"):upper()] = folder
+	end
+	-- A name no id owns stays as written, and fails the lookup that needs it.
+	return (read_repo_file(MACOS_BOX):gsub("%${{ env%.(P_[%u%d_]+) }}", folders))
 end
 
 --- Returns a YAML scalar without its surrounding whitespace and quotes.
@@ -103,7 +114,7 @@ local function matrix_harness_name(src, job_at, step_at, name, roles)
 		"the Integration output must forward its actual role-plan step")
 	once(planner, "      e2e_metadata: ${{ steps.stage-plan.outputs.e2e_metadata }}",
 		"the Integration output must forward the complete role map")
-	once(planner, "        id: stage-plan\n        run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e\n",
+	once(planner, "        id: stage-plan\n        run: node " .. require("core.text.engine.repo_paths").ids["tools.ci"] .. "/verdicts/macos-stage-roles.cjs plan e2e\n",
 		"the Integration step must invoke the canonical E2E plan")
 	local step_end = src:find("\n      %- ", step_at + 1) or (#src + 1)
 	once(src:sub(step_at, step_end - 1),
@@ -223,7 +234,7 @@ helpers.describe("F-HIGH-30: the macOS virtual-keyboard CI job no longer overcla
 	end)
 
 	helpers.it("the harness step and its job flag themselves as stubbed / not real Hammerspoon", function()
-		local harness = locate_harness(read_repo_file(MACOS_BOX))
+		local harness = locate_harness(read_macos_box())
 		helpers.assert_true(harness.job_id == "e2e-hs",
 			"the stubbed harness must run in the Hammerspoon E2E job e2e-hs (got: " .. harness.job_id .. ")")
 		helpers.assert_true(flags_stub(harness.step_name),
@@ -236,7 +247,7 @@ helpers.describe("F-HIGH-30: the macOS virtual-keyboard CI job no longer overcla
 	end)
 
 	helpers.it("no macOS job or step is named a bare, overclaiming 'E2E'", function()
-		local src = read_repo_file(MACOS_BOX)
+		local src = read_macos_box()
 		local names = 0
 		for raw in src:gmatch("\n +%-? *name:([^\n]*)") do
 			local name = unquote(raw)
@@ -249,7 +260,7 @@ helpers.describe("F-HIGH-30: the macOS virtual-keyboard CI job no longer overcla
 	end)
 
 	helpers.it("ci-macos.yml documents WHY the harness is not real macOS/Hammerspoon coverage", function()
-		local src = read_repo_file(MACOS_BOX)
+		local src = read_macos_box()
 		local harness = locate_harness(src)
 
 		-- The explanatory comment block sits directly above the step.
@@ -337,7 +348,7 @@ helpers.describe("F-HIGH-30: matrix role name custody", function()
 		return source:sub(1, at - 1) .. replace_once(source:sub(at, stop - 1), before, after) .. source:sub(stop)
 	end
 	helpers.it("the actual role label resolves and a changed producer label cannot claim stub coverage", function()
-		local workflow, roles = read_repo_file(MACOS_BOX), read_repo_file(ROLE_PLAN)
+		local workflow, roles = read_macos_box(), read_repo_file(ROLE_PLAN)
 		local original = locate_harness(workflow, roles)
 		helpers.assert_true(flags_stub(original.job_name))
 		local changed = replace_once(roles,
@@ -349,7 +360,7 @@ helpers.describe("F-HIGH-30: matrix role name custody", function()
 			and reason:find("the displayed stub lot must retain its stubbed runtime", 1, true) ~= nil)
 	end)
 	helpers.it("a stubbed host moved onto a macOS runner cannot keep the stub label", function()
-		local workflow, roles = read_repo_file(MACOS_BOX), read_repo_file(ROLE_PLAN)
+		local workflow, roles = read_macos_box(), read_repo_file(ROLE_PLAN)
 		local changed = replace_once(roles,
 			"stubbed: Object.freeze({ runner: 'ubuntu-latest', macos: null }),",
 			"stubbed: Object.freeze({ runner: 'macos-15', macos: null }),")
@@ -359,7 +370,7 @@ helpers.describe("F-HIGH-30: matrix role name custody", function()
 			and reason:find("the replay retains its non-Hammerspoon runner", 1, true) ~= nil)
 	end)
 	helpers.it("foreign matrix, output, command and role bindings cannot borrow the stub label", function()
-		local workflow, roles = read_repo_file(MACOS_BOX), read_repo_file(ROLE_PLAN)
+		local workflow, roles = read_macos_box(), read_repo_file(ROLE_PLAN)
 		for _, mutation in ipairs({
 			{ "e2e_metadata: ${{ steps.stage-plan.outputs.e2e_metadata }}", "e2e_metadata: {}",
 				"the Integration output must forward the complete role map" },
@@ -370,7 +381,7 @@ helpers.describe("F-HIGH-30: matrix role name custody", function()
 				"the harness matrix must consume the actual Integration plan output" },
 			{ "e2e_matrix: ${{ steps.stage-plan.outputs.e2e_matrix }}", "e2e_matrix: []",
 				"the Integration output must forward its actual role-plan step" },
-			{ "run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e", "run: echo fake-plan",
+			{ "run: node " .. require("core.text.engine.repo_paths").ids["tools.ci"] .. "/verdicts/macos-stage-roles.cjs plan e2e", "run: echo fake-plan",
 				"the Integration step must invoke the canonical E2E plan" },
 			{ "Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 				"Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)\n        if: ${{ env.MACOS_STAGE_ROLE == 'foreign' }}",

@@ -102,13 +102,13 @@ const NOT_PLAIN =
 
 const ROOT_PREFIXES = [
 	'apps/',
-	'packages/',
-	'tools/',
-	'docs/',
+	repoPaths.expand('{packages}/'),
+	repoPaths.expand('{tools}/'),
+	repoPaths.expand('{docs}/'),
 	'manifest/',
-	'.github/',
+	repoPaths.expand('{github}/'),
 	'.husky/',
-	'.agents/'
+	repoPaths.expand('{agents}/')
 ];
 
 // ==========================================

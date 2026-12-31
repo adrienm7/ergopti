@@ -50,8 +50,7 @@ const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const rootArg = process.argv.indexOf('--root');
-const ROOT =
-	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
+const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : require('#paths').REPO_ROOT;
 
 const errors = [];
 let checks = 0;
@@ -62,7 +61,7 @@ const check = (ok, message) => {
 
 /**
  * Reads one file of the tree, BOM removed; an absent file reads as "".
- * @param {...string} parts Path below apps/ergoptia.
+ * @param {...string} parts Path below {ergoptia}.
  * @returns {string} Content.
  */
 const read = (...parts) => {

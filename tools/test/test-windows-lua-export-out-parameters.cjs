@@ -20,20 +20,13 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 
-const NATIVE = path.join(
-	REPO_ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'platform',
-	'script_native'
-);
+const NATIVE = path.join(REPO_ROOT, repoPath('{ergoptia.windows}'), 'platform', 'script_native');
 const SOURCES = ['lua_host.c', 'lua_host_test.c'];
 // Statement keywords a declaration-shaped line can start with.
 const KEYWORDS = new Set(['return', 'goto', 'break', 'continue', 'else', 'case', 'do']);

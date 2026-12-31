@@ -5,7 +5,7 @@
  * MODULE: macOS Bundle Payload Guard
  * DESCRIPTION:
  * Stages the packaged app's Contents/Resources/apps payload exactly as
- * build_macos_app.sh does (tools/build/macos/macos-bundle-payload.cjs) and proves
+ * build_macos_app.sh does ({tools.build}/macos/macos-bundle-payload.cjs) and proves
  * that every path the macOS runtime reads is inside it, and that no group the
  * runtime never reads has come back.
  *
@@ -52,17 +52,20 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const payload = require('../build/macos/macos-bundle-payload.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isContributorTable } = require('./lib/contributor-tables.cjs');
+const { parents } = require('./lib/path_spellings.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_REL = 'tools/build/macos/build_macos_app.sh';
-const BUILD = fs.readFileSync(path.join(ROOT, BUILD_REL), 'utf8');
+const ROOT = repoPaths.REPO_ROOT;
+const BUILD_REL = repoPaths.expand('{tools.build}/macos/build_macos_app.sh');
+const BUILD = readSpelled(path.join(ROOT, BUILD_REL));
 
 // Static-root-relative roots the runtime resolves literals against
 const DRIVER_ROOT = 'ergoptia/src/macos';
@@ -76,16 +79,18 @@ const ALLOWED_TOP_LEVEL = new Set([path.basename(repoPaths.rel(repoPaths.APP_ID)
 // or, for the launcher, a repository path; every `needle` must still be in it.
 const CURATED_READS = [
 	{
-		reader: 'repo:apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift',
+		reader: repoPaths.expand('repo:{ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift'),
 		needles: ['bundledConfigDir() + "/init.lua"'],
 		targets: ['ergoptia/src/macos/init.lua'],
 		why: 'the launcher points MJConfigFile at the bundled init.lua'
 	},
 	{
-		reader: 'repo:apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift',
+		reader: repoPaths.expand(
+			'repo:{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift'
+		),
 		needles: [
 			'"\\(bundlePath)/Contents/Resources/\\(driverSubpath)"',
-			'static let driverSubpath = "apps/ergoptia/src/macos"'
+			repoPaths.expand('static let driverSubpath = "{ergoptia.macos}"')
 		],
 		targets: ['ergoptia/src/macos/init.lua'],
 		why: 'a packaged launcher selects the bundled driver folder'
@@ -363,7 +368,7 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
-			'Path(__file__).absolute().parents[3] / "common/ai/adapters/python/managed_ollama_bootstrap.py"'
+			`Path(__file__).absolute()${parents(3)} / "common/ai/adapters/python/managed_ollama_bootstrap.py"`
 		],
 		targets: [
 			'ergoptia/src/macos/ai/adapters/suspended_image_owner.py',
@@ -375,7 +380,7 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/ai/adapters/ollama_daemon_authority.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
-			'Path(__file__).absolute().parents[3]\n    / "common/ai/adapters/python/managed_ollama_daemon_authority.py"'
+			`Path(__file__).absolute()${parents(3)}\n    / "common/ai/adapters/python/managed_ollama_daemon_authority.py"`
 		],
 		targets: [
 			'ergoptia/src/macos/ai/adapters/suspended_image_owner.py',
@@ -398,7 +403,7 @@ const CURATED_READS = [
 	{
 		reader: 'ergoptia/src/macos/ai/adapters/source_alias_owner.py',
 		needles: [
-			'Path(__file__).resolve().parents[3] / "common/ai/adapters/python/managed_source_alias.py"'
+			`Path(__file__).resolve()${parents(3)} / "common/ai/adapters/python/managed_source_alias.py"`
 		],
 		targets: ['ergoptia/src/common/ai/adapters/python/managed_source_alias.py'],
 		why: 'the native alias owner retains the canonical private namespace admission'
@@ -407,7 +412,7 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/core/network/adapters/native_ollama_api.py',
 		needles: [
 			'Path(__file__).with_name("native_http.py")',
-			'Path(__file__).resolve().parents[4] / "common/ai/adapters/python/managed_source_alias.py"'
+			`Path(__file__).resolve()${parents(4)} / "common/ai/adapters/python/managed_source_alias.py"`
 		],
 		targets: [
 			'ergoptia/src/macos/core/network/adapters/native_http.py',
@@ -816,10 +821,13 @@ const OWNED_COPIES = new Set(['bundle_layout_registry']);
 // This one absent repository file is generated only by its exact qualified
 // owner. An external entry inventories an output; it never supplies its bytes.
 const MANAGED_CATALOGUE_TARGET = 'ergoptia/src/common/ai/data/managed_ollama_release.json';
-const MANAGED_CATALOGUE_OWNER =
-	'tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py';
+const MANAGED_CATALOGUE_OWNER = repoPaths.expand(
+	'{tools.build}/macos/managed-ollama/stage-macos-managed-ollama-inputs.py'
+);
 const MANAGED_CATALOGUE_RECIPE = [
-	'python3 "$REPO_ROOT/tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py" \\',
+	repoPaths.expand(
+		'python3 "$REPO_ROOT/{tools.build}/macos/managed-ollama/stage-macos-managed-ollama-inputs.py" \\'
+	),
 	'--repository "$REPO_ROOT" --inputs "$ERGOPTI_MANAGED_OLLAMA_INPUTS" \\',
 	'--source "${ERGOPTI_OLLAMA_SOURCE:?native source inputs are required}" \\',
 	'--official-archive "${ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE:?official archive is required}" \\',
@@ -880,7 +888,7 @@ function buildScriptProblems(source, externals) {
 	const assembleApp = shellFunction(source, 'assemble_app');
 	if (assembleApp === '') problems.push(`${BUILD_REL}: assemble_app() not found`);
 	if (
-		!/^\tnode "\$REPO_ROOT\/tools\/build\/macos\/macos-bundle-payload\.cjs" stage "\$REPO_ROOT" "\$static_root"$/m.test(
+		!matching.m`^\tnode "\$REPO_ROOT/{tools.build}/macos/macos-bundle-payload\.cjs" stage "\$REPO_ROOT" "\$static_root"$`.test(
 			assembleApp
 		)
 	) {
@@ -935,19 +943,22 @@ errors.push(...buildScriptProblems(BUILD, manifest.external));
 // for, must still run that validation, or a bad pin first fails on a new
 // user's onboarding.
 const e2eJob =
-	(fs
-		.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
-		.match(/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m) || [])[0] || '';
+	(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')).match(
+		/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m
+	) || [])[0] || '';
 check(
-	/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s tools\/build\/macos -p 'karabiner_manifest_test\.py'$/m.test(
+	matching.m`^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s {tools.build}/macos -p 'karabiner_manifest_test\.py'$`.test(
 		e2eJob
 	),
-	'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin (tools/build/macos/karabiner_manifest_test.py)'
+	repoPaths.expand(
+		'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin ({tools.build}/macos/karabiner_manifest_test.py)'
+	)
 );
 
 // Self-check: each way of bypassing the manifest must be reported
-const stageLine =
-	'\tnode "$REPO_ROOT/tools/build/macos/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"\n';
+const stageLine = repoPaths.expand(
+	'\tnode "$REPO_ROOT/{tools.build}/macos/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"\n'
+);
 const bypasses = [
 	['the staging call removed', BUILD.replace(stageLine, '')],
 	[
@@ -961,7 +972,7 @@ const bypasses = [
 		'a duplicate copy at the static root',
 		BUILD.replace(
 			stageLine,
-			`${stageLine}\tcp -R "$REPO_ROOT/apps/ergoptia/src/common/core/i18n/data/locales" "$static_root/"\n`
+			`${stageLine}\tcp -R "$REPO_ROOT/${repoPaths.expand('{i18n}')}/data/locales" "$static_root/"\n`
 		)
 	],
 	[
@@ -1166,7 +1177,7 @@ try {
 		spawnSync(
 			process.execPath,
 			[
-				path.join(ROOT, 'tools/build/macos/macos-bundle-payload.cjs'),
+				repoPaths.abs('tools.build', 'macos/macos-bundle-payload.cjs'),
 				'stage',
 				checkout,
 				destination
@@ -1196,7 +1207,7 @@ try {
 
 	const read = (target) =>
 		target.startsWith('repo:')
-			? fs.readFileSync(path.join(ROOT, target.slice('repo:'.length)), 'utf8')
+			? readSpelled(path.join(ROOT, target.slice('repo:'.length)))
 			: fs.readFileSync(path.join(staticRoot, target), 'utf8');
 	// Outputs below Contents/Resources rather than the static root hold no
 	// static-root reference.
@@ -1273,7 +1284,7 @@ try {
 	// Dropping a manifest exclusion must bring its files into the audit's view
 	const withoutTests = payload.parseManifest(
 		JSON.stringify({
-			...JSON.parse(fs.readFileSync(path.join(ROOT, payload.MANIFEST_REL), 'utf8')),
+			...repoPaths.readData(path.join(ROOT, payload.MANIFEST_REL)),
 			exclude: manifest.exclude
 				.filter((group) => group.group !== 'tests')
 				.map(({ group, reason, patterns }) => ({ group, reason, patterns }))
@@ -1288,10 +1299,7 @@ try {
 		read: (target) =>
 			target.startsWith('repo:')
 				? read(target)
-				: fs.readFileSync(
-						path.join(ROOT, leaked.files.find((file) => file.target === target).source),
-						'utf8'
-					)
+				: readSpelled(path.join(ROOT, leaked.files.find((file) => file.target === target).source))
 	}).problems;
 	check(
 		leakedFound.some((problem) => problem.includes('excluded group tests')),
@@ -1313,11 +1321,16 @@ try {
 // tap-holds stayed off. The module is a declared external with a real owner in
 // the build, at the path the Lua adapter loads, and the archive producer
 // refuses a built bundle that lacks it (installed-source-module-2026-11-26).
-const MODULE_LUA = 'apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua';
-const moduleRelative =
-	(fs
-		.readFileSync(path.join(ROOT, MODULE_LUA), 'utf8')
-		.match(/^M\.MODULE_RELATIVE = "([^"\n]+)"$/m) || [])[1] || '';
+const MODULE_LUA = repoPaths.expand(
+	'{ergoptia.macos}/layouts/adapters/installed_physical_source.lua'
+);
+const moduleRelative = (
+	readSpelled(path.join(ROOT, MODULE_LUA)).match(
+		/^M\.MODULE_RELATIVE = "([^"\n]+)" \.\. "([^"\n]+)"$/m
+	) || []
+)
+	.slice(1)
+	.join('');
 check(moduleRelative !== '', `${MODULE_LUA}: MODULE_RELATIVE not found`);
 const STATIC_PREFIX = '/Contents/Resources/apps/';
 const moduleExternal = manifest.external.find(
@@ -1334,13 +1347,15 @@ const buildModule = (BUILD.match(/^INSTALLED_SOURCE_MODULE="([^"\n]+)"$/m) || []
 check(
 	DRIVER_PREFIX + buildModule === moduleRelative &&
 		BUILD.includes(
-			'"$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE"'
+			repoPaths.expand('"$APP_PATH/Contents/Resources/{ergoptia.macos}/$INSTALLED_SOURCE_MODULE"')
 		) &&
 		BUILD.includes('"$driver_root/$INSTALLED_SOURCE_MODULE"'),
 	`${BUILD_REL}: INSTALLED_SOURCE_MODULE must stage and sign ${moduleRelative}, the path the Lua adapter loads`
 );
 const buildMain = shellFunction(BUILD, 'main');
-const luasocketAt = buildMain.indexOf('tools/build/macos/bundle-macos-luasocket.sh');
+const luasocketAt = buildMain.indexOf(
+	repoPaths.expand('{tools.build}/macos/bundle-macos-luasocket.sh')
+);
 const moduleAt = buildMain.indexOf('\n\tbuild_installed_source_module\n');
 const signAt = buildMain.indexOf('\n\tcodesign_app\n');
 check(
@@ -1348,7 +1363,7 @@ check(
 	`${BUILD_REL}: main() must build the installed source module after the LuaSocket headers exist and before codesign_app`
 );
 check(
-	/^\tpython3 "\$REPO_ROOT\/tools\/build\/remap-runtime\/publisher\/build_installed_source_module\.py" /m.test(
+	matching.m`^\tpython3 "\$REPO_ROOT/{tools.build}/remap-runtime/publisher/build_installed_source_module\.py" `.test(
 		shellFunction(BUILD, 'build_installed_source_module')
 	),
 	`${BUILD_REL}: build_installed_source_module() must compile through build_installed_source_module.py`
@@ -1360,16 +1375,16 @@ const roster = spawnSync(
 	'python3',
 	[
 		'-B',
-		path.join(
-			ROOT,
-			'tools/build/remap-runtime/publisher/tests/build_installed_source_module_test.py'
+		repoPaths.abs(
+			'tools.build',
+			'remap-runtime/publisher/tests/build_installed_source_module_test.py'
 		)
 	],
 	{ encoding: 'utf8' }
 );
 check(
 	roster.status === 0,
-	`tools/build/remap-runtime/publisher/tests/build_installed_source_module_test.py failed: ${(roster.stderr || String(roster.error)).trim().split('\n').slice(-3).join(' | ')}`
+	`${repoPaths.expand('{tools.build}')}/remap-runtime/publisher/tests/build_installed_source_module_test.py failed: ${(roster.stderr || String(roster.error)).trim().split('\n').slice(-3).join(' | ')}`
 );
 
 /**
@@ -1413,18 +1428,26 @@ try {
 	// receipts it (the producer itself also serves the launcher's fixture apps).
 	const guard = spawnSync(
 		process.execPath,
-		[path.join(ROOT, 'tools/build/macos/macos-bundle-payload.cjs'), 'require-externals', ROOT, app],
+		[
+			repoPaths.abs('tools.build', 'macos/macos-bundle-payload.cjs'),
+			'require-externals',
+			ROOT,
+			app
+		],
 		{ encoding: 'utf8' }
 	);
 	check(
 		guard.status !== 0 && guard.stderr.includes(moduleExternal?.target ?? '<no module entry>'),
 		`macos-bundle-payload.cjs require-externals: a bundle without the installed source module must be refused, got ${guard.status}: ${guard.stderr.trim().split('\n').slice(-3).join(' | ')}`
 	);
-	const guardCall =
-		'tools/build/macos/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"';
-	const builder = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
+	const guardCall = repoPaths.expand(
+		'{tools.build}/macos/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"'
+	);
+	const builder = readSpelled(repoPaths.abs('tools.build', 'macos/build_macos_app.sh'));
 	const archiveCall = builder.indexOf(
-		'tools/build/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
+		repoPaths.expand(
+			'{tools.build}/macos/release/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
+		)
 	);
 	check(
 		builder.split(guardCall).length === 2 &&
@@ -1434,13 +1457,14 @@ try {
 	);
 	// The receipt step lives in the shared macOS build action, which
 	// ci-macos.yml's package-macos and prerelease-fast.yml both run.
-	const workflow = fs.readFileSync(
-		path.join(ROOT, '.github/actions/build-macos/action.yml'),
-		'utf8'
-	);
+	const workflow = readSpelled(repoPaths.abs('github', 'actions/build-macos/action.yml'));
 	const receiptGuard =
-		'node tools/build/macos/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n' +
-		'        node tools/build/macos/release/macos-release-archives.cjs --ci-receipt';
+		repoPaths.expand(
+			'node {tools.build}/macos/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n'
+		) +
+		repoPaths.expand(
+			'        node {tools.build}/macos/release/macos-release-archives.cjs --ci-receipt'
+		);
 	check(
 		workflow.split(receiptGuard).length === 2,
 		'the CI receipt step must refuse a bundle missing a required output before receipting it'

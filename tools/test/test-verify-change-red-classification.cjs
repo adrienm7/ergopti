@@ -8,6 +8,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -73,7 +74,7 @@ console.log('verify-change red classification: ok');
 function reportCli(
 	failedScript,
 	full = true,
-	files = ['docs/audits/performance/ahk/report.md'],
+	files = [repoPath('{docs.audits}/performance/ahk/report.md')],
 	absent = []
 ) {
 	const source = path.join(__dirname, 'verify-change.cjs');
@@ -184,7 +185,7 @@ console.log(
 	'verify-change report coverage: standalone, covering and unrelated failures classified correctly.'
 );
 
-const ahkTest = 'apps/ergoptia/src/windows/tests/unit/ai/menu/test_regressions.ahk';
+const ahkTest = repoPath('{ergoptia.windows}/tests/unit/ai/menu/test_regressions.ahk');
 cli = reportCli('test:ahk-loop-capture', false, [ahkTest]);
 assert.equal(cli.exitCode, 1, 'a static loop-capture refusal must block an AHK-only change');
 assert.deepEqual(cli.commands, [
@@ -194,7 +195,7 @@ assert.deepEqual(cli.commands, [
 	'test:js'
 ]);
 assert.match(cli.output, /ahk-loop-capture CANDIDATE-REGRESSION/);
-cli = reportCli('test:js', false, [ahkTest, 'tools/test/probe.cjs']);
+cli = reportCli('test:js', false, [ahkTest, repoPath('{tools.test}/probe.cjs')]);
 assert.equal(cli.exitCode, 1, 'the covering JS refusal must still block a mixed AHK change');
 assert.equal(cli.commands.filter((script) => script === 'test:js').length, 1);
 assert(

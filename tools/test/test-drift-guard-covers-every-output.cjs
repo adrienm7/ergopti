@@ -35,6 +35,8 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -43,12 +45,11 @@ const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
-const ROOT = path.resolve(__dirname, '..', '..');
 const PREVIOUSLY_UNGUARDED = [
-	'apps/ergoptia/src/macos/_generated/config_template.toml',
-	'apps/ergoptia/src/windows/_generated/config_template.toml',
-	'apps/ergoptia/src/linux/_generated/config_template.toml',
-	'apps/ergoptia/src/linux/_generated/features_manifest.lua'
+	repoPath('{ergoptia.macos}/_generated/config_template.toml'),
+	repoPath('{ergoptia.windows}/_generated/config_template.toml'),
+	repoPath('{ergoptia.linux}/_generated/config_template.toml'),
+	repoPath('{ergoptia.linux}/_generated/features_manifest.lua')
 ];
 
 /**
@@ -59,7 +60,7 @@ const PREVIOUSLY_UNGUARDED = [
 function runGuardNative(root, options = []) {
 	const result = spawnSync(
 		process.execPath,
-		[path.join(root, 'tools/test/test-features-manifest-no-drift.cjs'), ...options],
+		[path.join(root, repoPath('{tools.test}/test-features-manifest-no-drift.cjs')), ...options],
 		{
 			cwd: root,
 			encoding: 'utf8'

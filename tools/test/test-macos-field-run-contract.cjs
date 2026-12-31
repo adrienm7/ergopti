@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: macOS Field Run Contract Tests
  * DESCRIPTION:
- * Pins the contract between tools/dev/field-report/collect-macos-field-report.sh and the
- * developer app's field run (apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua),
- * both of which read apps/ergoptia/src/macos/diagnostics/data/field_run.json:
+ * Pins the contract between {tools}/dev/field-report/collect-macos-field-report.sh and the
+ * developer app's field run ({ergoptia.macos}/diagnostics/engine/field_run/field_run.lua),
+ * both of which read {ergoptia.macos}/diagnostics/data/field_run.json:
  * 1. the declaration: a step for every Debug field check, the person verdicts,
  *    progress-aware AI downloads, and a request deadline that covers every
  *    step at its bound and ends before the collector stops waiting, and a
@@ -27,6 +27,9 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/product/products.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -36,31 +39,32 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { expand: repoPath } = repoPaths;
 const { spawn, spawnSync } = require('node:child_process');
 const { runChecks } = require('./lib/concurrent-checks.cjs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const TIS_PROBE = 'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift';
-const SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
-const SPEC_PATH = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
-const CHECKS_PATH = 'apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
-const SHELL_CHECKS = 'tools/dev/field-report/machine/macos-field-shell-checks.sh';
-const PRIVACY_PANES = 'apps/ergoptia/src/macos/onboarding/privacy_panes.json';
-const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
+const TIS_PROBE = repoPath('{tools}/diagnostics/macos/text-input/macos_tis_register_probe.swift');
+const SCRIPT = repoPath('{tools}/dev/field-report/collect-macos-field-report.sh');
+const SPEC_PATH = repoPath('{ergoptia.macos}/diagnostics/data/field_run.json');
+const CHECKS_PATH = repoPath('{ergoptia.macos}/diagnostics/engine/field_check/checks.lua');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
+const SHELL_CHECKS = repoPath('{tools}/dev/field-report/machine/macos-field-shell-checks.sh');
+const PRIVACY_PANES = repoPath('{ergoptia.macos}/onboarding/privacy_panes.json');
+const FIELD_GIT = repoPath('{tools}/dev/field-report/field-report-git.sh');
 // A pending Xcode license is accepted before any /usr/bin shim runs.
-const XCODE_LICENSE = 'tools/dev/run-app/macos-accept-xcode-license.sh';
+const XCODE_LICENSE = repoPath('{tools}/dev/run-app/macos-accept-xcode-license.sh');
 // The logs are scrubbed of typed text before they reach the pushed branch.
-const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
-const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
-const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+const LOG_SCRUB = repoPath('{tools}/dev/field-report/field-log-scrub.py');
+const REPORT_REDACT = repoPath('{tools}/dev/field-report/field-report-redact.py');
+const COLLISIONS = repoPath('{tools}/dev/field-report/hotstring-collisions.py');
 // The TOML reader the scrubber, the folder reader and the collisions share.
-const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
+const TOML_READER = repoPath('{tools}/dev/field-report/field_toml.py');
 // The per-TODO-point summary and the coverage table it reads.
-const TODO_SUMMARY = 'tools/dev/field-report/field-todo-summary.py';
-const TODO_COVERAGE = 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json';
+const TODO_SUMMARY = repoPath('{tools}/dev/field-report/field-todo-summary.py');
+const TODO_COVERAGE = repoPath('{ergoptia.macos}/diagnostics/data/field_todo_coverage.json');
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
 const TODO_SUMMARY_SOURCES = [
@@ -69,27 +73,26 @@ const TODO_SUMMARY_SOURCES = [
 ];
 const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
-	'apps/ergoptia/src/macos/diagnostics/engine/field_check',
-	'apps/ergoptia/src/common/diagnostics/engine/field_check'
+	repoPath('{ergoptia.macos}/diagnostics/engine/field_check'),
+	repoPath('{ergoptia.shared}/diagnostics/engine/field_check')
 ];
 // The app's own crash reports are summarized without paths or user data.
-const IPS_SUMMARY = 'tools/dev/field-report/field-ips-summary.py';
+const IPS_SUMMARY = repoPath('{tools}/dev/field-report/field-ips-summary.py');
 // The analyser and the declarations it reads its budgets from.
-const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
+const ANALYSER = repoPath('{tools}/dev/field-report/field-log-analyse.py');
 // The step runner, the machine diagnostics and the facts builder.
-const STEPS_LIB = 'tools/dev/field-report/field-report-steps.sh';
-const DIAGNOSTICS = 'tools/dev/field-report/machine/macos-field-diagnostics.sh';
-const FACTS = 'tools/dev/field-report/field-report-facts.py';
+const STEPS_LIB = repoPath('{tools}/dev/field-report/field-report-steps.sh');
+const DIAGNOSTICS = repoPath('{tools}/dev/field-report/machine/macos-field-diagnostics.sh');
+const FACTS = repoPath('{tools}/dev/field-report/field-report-facts.py');
 const ANALYSER_SOURCES = JSON.parse(
 	spawnSync('python3', [path.join(ROOT, ANALYSER), '--repo', ROOT, '--describe'], {
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE =
-	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
+const BUNDLED_SAMPLE = repoPath('{ergoptia.hotstrings_catalogue}/french/autocorrection.toml');
 // The folders and log names come from their shared declarations.
-const FIELD_PATHS = 'tools/dev/field-report/field-report-paths.py';
-const APP_DIRS = 'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml';
+const FIELD_PATHS = repoPath('{tools}/dev/field-report/field-report-paths.py');
+const APP_DIRS = repoPath('{ergoptia.shared}/core/fs/data/paths/app_dirs.toml');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The macOS field report collector is a macOS shell tool; not run on Windows.');
@@ -97,7 +100,7 @@ if (process.platform === 'win32') {
 }
 
 const spec = JSON.parse(fs.readFileSync(path.join(ROOT, SPEC_PATH), 'utf8'));
-const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
+const collector = readSpelled(path.join(ROOT, SCRIPT));
 
 /** Reads a dotted key of the declaration, as plutil -extract does. */
 function specValue(keyPath, document = spec) {
@@ -161,7 +164,7 @@ function fixture(name, { onDev = false } = {}) {
 		// The folder name is the products manifest's (2026-12-16).
 		'manifest/products.json',
 		// The collector reads the bundled catalogue's path from the generated paths file.
-		repoPaths.rel('tools.lib', '_generated/paths.env'),
+		...PATH_FILES,
 		ANALYSER,
 		STEPS_LIB,
 		DIAGNOSTICS,
@@ -175,25 +178,28 @@ function fixture(name, { onDev = false } = {}) {
 	fs.writeFileSync(path.join(clone, '.gitignore'), '/build/\n*.log\n');
 	// A launcher source, a build recipe and a developer app built after both:
 	// the running app is current, so the collector must reuse it.
-	const launcherSource = path.join(clone, 'apps/ergoptia/src/macos/launcher/Sources/main.swift');
+	const launcherSource = path.join(clone, repoPath('{ergoptia.macos}/launcher/Sources/main.swift'));
 	fs.mkdirSync(path.dirname(launcherSource), { recursive: true });
 	fs.writeFileSync(launcherSource, '// launcher\n');
-	fs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });
-	fs.writeFileSync(path.join(clone, 'tools/build/macos/build_macos_app.sh'), '# recipe\n');
+	fs.mkdirSync(path.join(clone, repoPath('{tools.build}/macos')), { recursive: true });
+	fs.writeFileSync(
+		path.join(clone, repoPath('{tools.build}/macos/build_macos_app.sh')),
+		'# recipe\n'
+	);
 	const appBinary = path.join(clone, 'build/macos/Ergoptia.app/Contents/MacOS/Ergoptia');
 	fs.mkdirSync(path.dirname(appBinary), { recursive: true });
 	fs.writeFileSync(appBinary, '', { mode: 0o755 });
 	const past = new Date(Date.now() - 3600 * 1000);
 	fs.utimesSync(launcherSource, past, past);
-	fs.utimesSync(path.join(clone, 'tools/build/macos/build_macos_app.sh'), past, past);
+	fs.utimesSync(path.join(clone, repoPath('{tools.build}/macos/build_macos_app.sh')), past, past);
 	// The runner records how it was asked; it starts nothing.
 	const runnerLog = path.join(base, 'runner.log');
-	const runner = path.join(clone, 'tools/dev/run-app/run-macos-dev-app.sh');
+	const runner = path.join(clone, repoPath('{tools}/dev/run-app/run-macos-dev-app.sh'));
 	fs.writeFileSync(runner, `printf '%s\\n' "run $*" >> "${runnerLog}"\n`);
 	// The managed Ollama stager records its call; it builds nothing.
 	const stagerLog = path.join(base, 'stager.log');
 	fs.writeFileSync(
-		path.join(clone, 'tools/dev/run-app/stage-macos-dev-ollama-catalogue.py'),
+		path.join(clone, repoPath('{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py')),
 		`open(${JSON.stringify(stagerLog)}, "a").write("stage\\n")\n`
 	);
 	fs.mkdirSync(bin, { recursive: true });
@@ -444,7 +450,7 @@ function reportFile(folder, ...segments) {
 
 /** The single report folder a collector run committed. */
 function reportFolder(paths) {
-	const reports = path.join(paths.clone, 'docs/field-reports');
+	const reports = path.join(paths.clone, repoPath('{docs}/field-reports'));
 	const folders = fs.readdirSync(reports);
 	assert.equal(folders.length, 1, `expected one report folder, found ${folders.join(', ')}`);
 	return path.join(reports, folders[0]);
@@ -455,7 +461,7 @@ runChecks(
 	'macOS field run contract',
 	async (check) => {
 		check('declares a step for every Debug field check and the person verdicts', () => {
-			const source = fs.readFileSync(path.join(ROOT, CHECKS_PATH), 'utf8');
+			const source = readSpelled(path.join(ROOT, CHECKS_PATH));
 			const table = source.match(/M\.checks = \{([^}]*)\}/);
 			assert(table, 'field_check_checks.lua has no M.checks table');
 			const names = [...table[1].matchAll(/(\w+)\s*=/g)].map((match) => match[1]);
@@ -487,10 +493,7 @@ runChecks(
 				assert(spec.verdicts.includes(step.person), `${step.id} names an undeclared verdict`);
 			// The maintainer reads what each step proves in the declaration, and its
 			// codes and reading notes in the macOS memory's field run entry.
-			const memory = fs.readFileSync(
-				repoPaths.abs('ergoptia.docs', 'memory/macos-hammerspoon.md'),
-				'utf8'
-			);
+			const memory = readSpelled(repoPaths.abs('ergoptia.docs', 'memory/macos-hammerspoon.md'));
 			const stepDetails = memory.slice(
 				memory.indexOf('### project-macos-field-run-step-details'),
 				memory.indexOf('\n## ', memory.indexOf('### project-macos-field-run-step-details'))
@@ -601,7 +604,7 @@ runChecks(
 				for (const name of fs
 					.readdirSync(path.join(ROOT, dir))
 					.filter((file) => file.endsWith('.lua'))) {
-					const source = fs.readFileSync(path.join(ROOT, dir, name), 'utf8');
+					const source = readSpelled(path.join(ROOT, dir, name));
 					// A step id built with .. names its subject in its suffix and keeps its code
 					for (const match of source.matchAll(/report\.step\(\s*"([a-z0-9_]+)"(?!\s*\.\.)/g)) {
 						seen++;
@@ -662,9 +665,8 @@ runChecks(
 		});
 
 		check('a managed Mac installs the dev prerelease with one administrator password', () => {
-			const installer = fs.readFileSync(
-				path.join(ROOT, 'tools/dev/run-app/install-macos-dev-prerelease.sh'),
-				'utf8'
+			const installer = readSpelled(
+				repoPaths.abs('tools', 'dev/run-app/install-macos-dev-prerelease.sh')
 			);
 			assert.doesNotMatch(
 				installer,
@@ -739,10 +741,7 @@ runChecks(
 			assert.match(collector, /printf '%-28s LogsDirPath\\n' "log_folder"/);
 			// The driver appends its folder to a LogsDirPath that does not end with it
 			// or with a former name of it (2026-12-16)
-			const paths = fs.readFileSync(
-				path.join(ROOT, 'tools/dev/field-report/field-report-paths.py'),
-				'utf8'
-			);
+			const paths = readSpelled(repoPaths.abs('tools', 'dev/field-report/field-report-paths.py'));
 			assert.match(
 				paths,
 				/os\.path\.basename\(log_dir\) not in \{app, \*former\}:\n\s+log_dir = os\.path\.join\(log_dir, app\)/
@@ -802,14 +801,14 @@ runChecks(
 				collector,
 				/field run still running: \$\{seen_count\} of \$\{requested_total\} step results/
 			);
-			const diagnostics = fs.readFileSync(path.join(ROOT, DIAGNOSTICS), 'utf8');
+			const diagnostics = readSpelled(path.join(ROOT, DIAGNOSTICS));
 			// The shell function log() would shadow macOS log(1).
 			assert.match(diagnostics, /\/usr\/bin\/log show --style compact --start/);
 			assert.doesNotMatch(diagnostics, /^\tlog show/m);
 			// Read only: the TCC databases are opened read-only and never written.
 			assert.match(diagnostics, /sqlite3 -readonly/);
 			assert.doesNotMatch(diagnostics, /tccutil|defaults write|INSERT|UPDATE access/);
-			const steps = fs.readFileSync(path.join(ROOT, STEPS_LIB), 'utf8');
+			const steps = readSpelled(path.join(ROOT, STEPS_LIB));
 			assert.match(
 				steps,
 				/^FIELD_HEARTBEAT_SECONDS="\$\{FIELD_HEARTBEAT_SECONDS_OVERRIDE:-15\}"$/m
@@ -825,18 +824,18 @@ runChecks(
 		// removes an unfinished install's leftovers before it installs.
 		check('an --installed run resets an unfinished owned runtime install before installing', () => {
 			const reset = collector.indexOf(
-				'bash "${REPO_ROOT}/tools/dev/run-app/reset-macos-owned-runtime.sh"'
+				`bash "\${REPO_ROOT}/${repoPaths.expand('{tools}/dev/run-app/reset-macos-owned-runtime.sh')}"`
 			);
 			const install = collector.indexOf(
-				'bash "${REPO_ROOT}/tools/dev/run-app/install-macos-dev-prerelease.sh"'
+				`bash "\${REPO_ROOT}/${repoPaths.expand('{tools}/dev/run-app/install-macos-dev-prerelease.sh')}"`
 			);
 			assert(reset > 0 && reset < install, 'the reset runs before the install');
 			assert(
 				reset > collector.indexOf('if [ "${installed}" = true ]; then'),
 				'only for --installed'
 			);
-			const todo = fs.readFileSync(path.join(ROOT, 'TODO-tests-macos.md'), 'utf8');
-			assert.doesNotMatch(todo, /Run\s+`tools\/dev\/run-app\/reset-macos-owned-runtime\.sh` first/);
+			const todo = readSpelled(path.join(ROOT, 'TODO-tests-macos.md'));
+			assert.doesNotMatch(todo, matching`{tools}/dev/run-app/reset-macos-owned-runtime\.sh. first`);
 		});
 
 		check('the collector runs the shell checklist steps from their own file', () => {
@@ -849,10 +848,10 @@ runChecks(
 				/^step privacy_pane_urls field_privacy_pane_urls "\$\{REPO_ROOT\}"$/m
 			);
 			assert.match(collector, /^step system_bash field_system_bash$/m);
-			const checks = fs.readFileSync(path.join(ROOT, SHELL_CHECKS), 'utf8');
+			const checks = readSpelled(path.join(ROOT, SHELL_CHECKS));
 			assert.match(
 				checks,
-				/PRIVACY_PANES_SPEC="apps\/ergoptia\/src\/macos\/onboarding\/privacy_panes\.json"/
+				matching`PRIVACY_PANES_SPEC="{ergoptia.macos}/onboarding/privacy_panes\.json"`
 			);
 			// System Settings is quit only when the run opened it
 			assert.match(
@@ -953,7 +952,7 @@ runChecks(
 		check(
 			'the input-source probe answers every question it declares, without the v4 defects',
 			() => {
-				const probe = fs.readFileSync(path.join(ROOT, TIS_PROBE), 'utf8');
+				const probe = readSpelled(path.join(ROOT, TIS_PROBE));
 				for (const question of [
 					'P0',
 					'P1',
@@ -1425,7 +1424,7 @@ runChecks(
 				await waitFor(driver.readyPath);
 				const result = await runCollector(paths, (child) => {
 					const poll = setInterval(() => {
-						const reports = path.join(paths.clone, 'docs/field-reports');
+						const reports = path.join(paths.clone, repoPath('{docs}/field-reports'));
 						const folders = fs.existsSync(reports) ? fs.readdirSync(reports) : [];
 						const text = folders.length ? path.join(reports, folders[0], 'field_run.txt') : '';
 						if (

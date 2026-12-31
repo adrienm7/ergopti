@@ -22,8 +22,12 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('node:os');
+const { REPO_ROOT: REPOSITORY_ROOT, abs: repoAbs, expand: repoPath } = require('#paths');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
@@ -34,9 +38,8 @@ const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 // ===================================
 // ===================================
 
-const ROOT = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'src', 'windows');
-const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.resolve(REPOSITORY_ROOT, 'apps', 'ergoptia', 'src', 'common');
+const ROOT = repoAbs('ergoptia.windows');
+const SHARED_ROOT = repoAbs('ergoptia.shared');
 const FIXER = path.join(REPOSITORY_ROOT, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 const HOOK = path.join(REPOSITORY_ROOT, '.husky', 'pre-commit');
 
@@ -132,6 +135,7 @@ function testStagedFixerDoesNotMutateUnstagedAhk() {
 		const fixtureFixer = path.join(temporary, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 		fs.mkdirSync(path.dirname(fixtureFixer), { recursive: true });
 		fs.copyFileSync(FIXER, fixtureFixer);
+		plantPaths(temporary);
 		const result = spawnSync(process.execPath, [fixtureFixer, '--staged'], {
 			cwd: temporary,
 			encoding: 'utf8'
@@ -153,10 +157,10 @@ function testStagedFixerDoesNotMutateUnstagedAhk() {
 		fs.rmSync(temporary, { recursive: true, force: true });
 	}
 
-	const hook = fs.readFileSync(HOOK, 'utf8');
+	const hook = readSpelled(HOOK);
 	assert.match(
 		hook,
-		/node tools\/deploy\/fix-ahk-encoding\.cjs --staged/,
+		matching`node {tools}/deploy/fix-ahk-encoding\.cjs --staged`,
 		'the pre-commit hook must invoke the fixer in staged-only mode'
 	);
 }
@@ -192,6 +196,7 @@ function testStagedFixerRefusesPartiallyStagedAhkAtomically() {
 		const fixtureFixer = path.join(temporary, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 		fs.mkdirSync(path.dirname(fixtureFixer), { recursive: true });
 		fs.copyFileSync(FIXER, fixtureFixer);
+		plantPaths(temporary);
 		const result = spawnSync(process.execPath, [fixtureFixer, '--staged'], {
 			cwd: temporary,
 			encoding: 'utf8'

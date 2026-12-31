@@ -7,7 +7,7 @@
 			"ordinal": 25,
 			"name": "Windows packaging stamp preserves exact AHK source encoding",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-bundle-stamp-encoding.cjs"],
+			"args": ["{tools.test}/test-windows-bundle-stamp-encoding.cjs"],
 			"repro": "npm run test:windows-bundle-stamp-encoding"
 		},
 		{
@@ -15,39 +15,39 @@
 			"ordinal": 103,
 			"name": "every source path a packaging script copies exists (no suite runs a build)",
 			"cmd": "node",
-			"args": ["tools/test/test-packaging-paths-exist.cjs"],
-			"repro": "node tools/test/test-packaging-paths-exist.cjs"
+			"args": ["{tools.test}/test-packaging-paths-exist.cjs"],
+			"repro": "node {tools.test}/test-packaging-paths-exist.cjs"
 		},
 		{
 			"id": "js-0095",
 			"ordinal": 105,
 			"name": "every website build names its branch and its commit, and a received build must match them",
 			"cmd": "node",
-			"args": ["tools/test/test-site-build-identity.cjs"],
-			"repro": "node tools/test/test-site-build-identity.cjs"
+			"args": ["{tools.test}/test-site-build-identity.cjs"],
+			"repro": "node {tools.test}/test-site-build-identity.cjs"
 		},
 		{
 			"id": "js-0096",
 			"ordinal": 106,
 			"name": "every asset the release notes link to is uploaded by a build job (no dead download button)",
 			"cmd": "node",
-			"args": ["tools/test/test-release-notes-assets-are-uploaded.cjs"],
-			"repro": "node tools/test/test-release-notes-assets-are-uploaded.cjs"
+			"args": ["{tools.test}/test-release-notes-assets-are-uploaded.cjs"],
+			"repro": "node {tools.test}/test-release-notes-assets-are-uploaded.cjs"
 		},
 		{
 			"id": "js-0097",
 			"ordinal": 107,
 			"name": "every macOS/Linux package build stamps the commit its diagnostics report (no \"unknown\" in a release)",
 			"cmd": "node",
-			"args": ["tools/test/test-package-builds-stamp-commit.cjs"],
-			"repro": "node tools/test/test-package-builds-stamp-commit.cjs"
+			"args": ["{tools.test}/test-package-builds-stamp-commit.cjs"],
+			"repro": "node {tools.test}/test-package-builds-stamp-commit.cjs"
 		},
 		{
 			"id": "js-0100",
 			"ordinal": 110,
 			"name": "Linux native packages provision graphical input access",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-package-setup.cjs"],
+			"args": ["{tools.test}/test-linux-package-setup.cjs"],
 			"repro": "npm run test:linux-package-setup"
 		},
 		{
@@ -55,7 +55,7 @@
 			"ordinal": 111,
 			"name": "Linux login startup preserves explicit user choices",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-start-at-login.cjs"],
+			"args": ["{tools.test}/test-linux-start-at-login.cjs"],
 			"repro": "npm run test:linux-start-at-login"
 		},
 		{
@@ -63,7 +63,7 @@
 			"ordinal": 113,
 			"name": "Windows uninstall requires terminal authorization and preserves replaced files",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-uninstall.cjs"],
+			"args": ["{tools.test}/test-windows-uninstall.cjs"],
 			"repro": "npm run test:windows-uninstall"
 		},
 		{
@@ -71,47 +71,47 @@
 			"ordinal": 117,
 			"name": "Linux modules resolve common through infra/paths.lua",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-shared-path-resolver.cjs"],
-			"repro": "node tools/test/test-linux-shared-path-resolver.cjs"
+			"args": ["{tools.test}/test-linux-shared-path-resolver.cjs"],
+			"repro": "node {tools.test}/test-linux-shared-path-resolver.cjs"
 		},
 		{
 			"id": "js-0123",
 			"ordinal": 133,
 			"name": "AHK startup contract (early globals + actionable fatal diagnostics)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-startup-contract.cjs"],
-			"repro": "node tools/test/test-ahk-startup-contract.cjs"
+			"args": ["{tools.test}/test-ahk-startup-contract.cjs"],
+			"repro": "node {tools.test}/test-ahk-startup-contract.cjs"
 		},
 		{
 			"id": "js-0124",
 			"ordinal": 134,
 			"name": "AHK startup smoke requires fresh process-bound warm readiness (inert admission)",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-startup-smoke-readiness.cjs"],
-			"repro": "node tools/test/test-ahk-startup-smoke-readiness.cjs"
+			"args": ["{tools.test}/test-ahk-startup-smoke-readiness.cjs"],
+			"repro": "node {tools.test}/test-ahk-startup-smoke-readiness.cjs"
 		},
 		{
 			"id": "js-0152",
 			"ordinal": 162,
 			"name": "Linux version single source (one BUNDLE_VERSION-style source, no re-typed 3.0.0; P0-E)",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-version-single-source.cjs"],
-			"repro": "node tools/test/test-linux-version-single-source.cjs"
+			"args": ["{tools.test}/test-linux-version-single-source.cjs"],
+			"repro": "node {tools.test}/test-linux-version-single-source.cjs"
 		},
 		{
 			"id": "js-0155",
 			"ordinal": 165,
 			"name": "version compare parity (JS over shared vectors; AHK+macOS suites read the same table)",
 			"cmd": "node",
-			"args": ["tools/test/test-version-compare-contract.cjs"],
-			"repro": "node tools/test/test-version-compare-contract.cjs"
+			"args": ["{tools.test}/test-version-compare-contract.cjs"],
+			"repro": "node {tools.test}/test-version-compare-contract.cjs"
 		},
 		{
 			"id": "js-0168",
 			"ordinal": 178,
 			"name": "update-check page (checking, up to date, new release, no release, failure, other channels, 21 locales, centered)",
 			"cmd": "node",
-			"args": ["tools/test/test-update-check-dialog.cjs"],
+			"args": ["{tools.test}/test-update-check-dialog.cjs"],
 			"repro": "npm run test:update-check-dialog"
 		},
 		{
@@ -119,31 +119,31 @@
 			"ordinal": 184,
 			"name": "Hammerspoon integrity (no global leaks, M.stop present, shutdown wired)",
 			"cmd": "node",
-			"args": ["tools/test/test-hammerspoon-integrity.cjs"],
-			"repro": "node tools/test/test-hammerspoon-integrity.cjs"
+			"args": ["{tools.test}/test-hammerspoon-integrity.cjs"],
+			"repro": "node {tools.test}/test-hammerspoon-integrity.cjs"
 		},
 		{
 			"id": "js-0176",
 			"ordinal": 186,
 			"name": "macOS bundle layout (build script + launcher mirror the repo)",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-bundle-layout.cjs"],
-			"repro": "node tools/test/test-macos-bundle-layout.cjs"
+			"args": ["{tools.test}/test-macos-bundle-layout.cjs"],
+			"repro": "node {tools.test}/test-macos-bundle-layout.cjs"
 		},
 		{
 			"id": "js-0179",
 			"ordinal": 188,
 			"name": "macOS launcher universal binary (arm64 + x86_64 verified)",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-launcher-universal.cjs"],
-			"repro": "node tools/test/test-macos-launcher-universal.cjs"
+			"args": ["{tools.test}/test-macos-launcher-universal.cjs"],
+			"repro": "node {tools.test}/test-macos-launcher-universal.cjs"
 		},
 		{
 			"id": "js-0180",
 			"ordinal": 189,
 			"name": "macOS native launcher CI (release build + XCTest + success-only aggregate)",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-swift-launcher-ci.cjs"],
+			"args": ["{tools.test}/test-macos-swift-launcher-ci.cjs"],
 			"repro": "npm run test:macos-swift-launcher-ci"
 		},
 		{
@@ -151,7 +151,7 @@
 			"ordinal": 191,
 			"name": "macOS native launcher local gate (plist + release build + XCTest, deferred off macOS)",
 			"cmd": "node",
-			"args": ["tools/test/run-macos-swift-launcher.cjs"],
+			"args": ["{tools.test}/run-macos-swift-launcher.cjs"],
 			"repro": "npm run test:macos-swift-launcher"
 		},
 		{
@@ -159,24 +159,24 @@
 			"ordinal": 192,
 			"name": "Linux package layout (.deb/.rpm install into /usr/lib/ergopti; wrapper boots the same bundle entry)",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-package-layout.cjs"],
-			"repro": "node tools/test/test-linux-package-layout.cjs"
+			"args": ["{tools.test}/test-linux-package-layout.cjs"],
+			"repro": "node {tools.test}/test-linux-package-layout.cjs"
 		},
 		{
 			"id": "js-0194",
 			"ordinal": 203,
 			"name": "Compiled upgrade admission requires actual prior-package and committed full-save evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-compiled-save-upgrade.cjs"],
-			"repro": "node tools/test/test-compiled-save-upgrade.cjs"
+			"args": ["{tools.test}/test-compiled-save-upgrade.cjs"],
+			"repro": "node {tools.test}/test-compiled-save-upgrade.cjs"
 		},
 		{
 			"id": "js-0201",
 			"ordinal": 210,
 			"name": "release packaging workflow (live Windows stamp path + no Linux pipefail/SIGPIPE trap)",
 			"cmd": "node",
-			"args": ["tools/test/test-release-packaging-workflow.cjs"],
-			"repro": "node tools/test/test-release-packaging-workflow.cjs",
+			"args": ["{tools.test}/test-release-packaging-workflow.cjs"],
+			"repro": "node {tools.test}/test-release-packaging-workflow.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -184,7 +184,7 @@
 			"ordinal": 221,
 			"name": "test:linux-updater-temp-receipt",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-updater-temp-native.cjs"],
+			"args": ["{tools.test}/test-linux-updater-temp-native.cjs"],
 			"repro": "npm run test:linux-updater-temp-receipt"
 		},
 		{
@@ -192,7 +192,7 @@
 			"ordinal": 223,
 			"name": "test:linux-updater-archive-receipt",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-updater-archive-receipt.cjs"],
+			"args": ["{tools.test}/test-linux-updater-archive-receipt.cjs"],
 			"repro": "npm run test:linux-updater-archive-receipt"
 		},
 		{
@@ -200,7 +200,7 @@
 			"ordinal": 225,
 			"name": "Linux native digest runtime preserves exact OpenSSL 3 projection and build owners",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-crypto-runtime.cjs"],
+			"args": ["{tools.test}/test-linux-crypto-runtime.cjs"],
 			"repro": "npm run test:linux-crypto-runtime"
 		},
 		{
@@ -208,24 +208,24 @@
 			"ordinal": 226,
 			"name": "extension-pack paths resolve (every read site lands on a real pack; pre-reorg prefix ratcheted out)",
 			"cmd": "node",
-			"args": ["tools/test/test-extensions-path-resolves.cjs"],
-			"repro": "node tools/test/test-extensions-path-resolves.cjs"
+			"args": ["{tools.test}/test-extensions-path-resolves.cjs"],
+			"repro": "node {tools.test}/test-extensions-path-resolves.cjs"
 		},
 		{
 			"id": "js-0224",
 			"ordinal": 234,
 			"name": "launcher single-instance guard (LSMultipleInstancesProhibited in Info.plist)",
 			"cmd": "node",
-			"args": ["tools/test/test-launcher-single-instance.cjs"],
-			"repro": "node tools/test/test-launcher-single-instance.cjs"
+			"args": ["{tools.test}/test-launcher-single-instance.cjs"],
+			"repro": "node {tools.test}/test-launcher-single-instance.cjs"
 		},
 		{
 			"id": "js-0291",
 			"ordinal": 304,
 			"name": "macOS Sparkle feed, URL command, and sole-owner cadence",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-sparkle-feed.cjs"],
-			"repro": "node tools/test/test-macos-sparkle-feed.cjs",
+			"args": ["{tools.test}/test-macos-sparkle-feed.cjs"],
+			"repro": "node {tools.test}/test-macos-sparkle-feed.cjs",
 			"requires": ["python3", "xmllint"]
 		},
 		{
@@ -233,7 +233,7 @@
 			"ordinal": 305,
 			"name": "macOS launcher declares every driver language so Sparkle windows follow it",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-launcher-localizations.cjs"],
+			"args": ["{tools.test}/test-macos-launcher-localizations.cjs"],
 			"repro": "npm run test:macos-launcher-localizations",
 			"requires": ["python3"]
 		},
@@ -242,7 +242,7 @@
 			"ordinal": 306,
 			"name": "macOS embedded Hammerspoon and native helper cannot update themselves",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-sparkle-disarmed-bundles.cjs"],
+			"args": ["{tools.test}/test-macos-sparkle-disarmed-bundles.cjs"],
 			"repro": "npm run test:macos-sparkle-disarmed-bundles"
 		},
 		{
@@ -250,7 +250,7 @@
 			"ordinal": 307,
 			"name": "macOS app signed with the stable certificate when set, ad hoc loudly otherwise, identity never overwritten",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-stable-signing-identity.cjs"],
+			"args": ["{tools.test}/test-macos-stable-signing-identity.cjs"],
 			"repro": "npm run test:macos-stable-signing-identity"
 		},
 		{
@@ -258,7 +258,7 @@
 			"ordinal": 308,
 			"name": "Homebrew casks follow the release channel, let brew upgrade quit, replace and relaunch the app, and name what the release published",
 			"cmd": "node",
-			"args": ["tools/test/test-homebrew-cask.cjs"],
+			"args": ["{tools.test}/test-homebrew-cask.cjs"],
 			"repro": "npm run test:homebrew-cask",
 			"requires": ["python3"]
 		},
@@ -267,7 +267,7 @@
 			"ordinal": 310,
 			"name": "updater copy shown before consent claims no download, in all 21 locales",
 			"cmd": "node",
-			"args": ["tools/test/test-updater-copy-before-consent.cjs"],
+			"args": ["{tools.test}/test-updater-copy-before-consent.cjs"],
 			"repro": "npm run test:updater-copy-before-consent"
 		},
 		{
@@ -275,7 +275,7 @@
 			"ordinal": 311,
 			"name": "every updater catalogue string is shown by a driver",
 			"cmd": "node",
-			"args": ["tools/test/test-updater-copy-is-shown.cjs"],
+			"args": ["{tools.test}/test-updater-copy-is-shown.cjs"],
 			"repro": "npm run test:updater-copy-is-shown"
 		},
 		{
@@ -283,8 +283,8 @@
 			"ordinal": 314,
 			"name": "Karabiner package identity is shared and cached bytes are verified",
 			"cmd": "node",
-			"args": ["tools/test/test-karabiner-package-manifest.cjs"],
-			"repro": "node tools/test/test-karabiner-package-manifest.cjs",
+			"args": ["{tools.test}/test-karabiner-package-manifest.cjs"],
+			"repro": "node {tools.test}/test-karabiner-package-manifest.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -292,7 +292,7 @@
 			"ordinal": 318,
 			"name": "PTY process groups escalate and reap bounded descendants",
 			"cmd": "node",
-			"args": ["tools/test/test-pty-process-group-escalation.cjs"],
+			"args": ["{tools.test}/test-pty-process-group-escalation.cjs"],
 			"repro": "npm run test:pty-process-group-escalation",
 			"requires": ["python"]
 		},
@@ -301,15 +301,15 @@
 			"ordinal": 331,
 			"name": "macOS guardian preserves public strict and offline signature flags",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-guardian-signature-flags.cjs"],
-			"repro": "node tools/test/test-macos-guardian-signature-flags.cjs"
+			"args": ["{tools.test}/test-macos-guardian-signature-flags.cjs"],
+			"repro": "node {tools.test}/test-macos-guardian-signature-flags.cjs"
 		},
 		{
 			"id": "bundle-trusted-types",
 			"ordinal": 335,
 			"name": "a compiled boot trusts on size and date no bundled file Windows runs, and every type shipped is classed",
 			"cmd": "node",
-			"args": ["tools/test/test-bundle-trusted-types.cjs"],
+			"args": ["{tools.test}/test-bundle-trusted-types.cjs"],
 			"repro": "npm run test:bundle-trusted-types",
 			"requires": ["python3"]
 		},
@@ -318,7 +318,7 @@
 			"ordinal": 357,
 			"name": "Windows children inherit only their own streams and a held capture is retried, not an error",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-child-handle-inheritance.cjs"],
+			"args": ["{tools.test}/test-windows-child-handle-inheritance.cjs"],
 			"repro": "npm run test:windows-child-handle-inheritance"
 		},
 		{
@@ -326,15 +326,15 @@
 			"ordinal": 369,
 			"name": "updater constants single source (owner/repo/timing literals match defaults.json)",
 			"cmd": "node",
-			"args": ["tools/test/test-updater-constants-single-source.cjs"],
-			"repro": "node tools/test/test-updater-constants-single-source.cjs"
+			"args": ["{tools.test}/test-updater-constants-single-source.cjs"],
+			"repro": "node {tools.test}/test-updater-constants-single-source.cjs"
 		},
 		{
 			"id": "js-0364",
 			"ordinal": 373,
 			"name": "changelog remote content and native bridge stay inside their authenticated boundary",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-security.cjs"],
+			"args": ["{tools.test}/test-changelog-security.cjs"],
 			"repro": "npm run test:changelog-security"
 		},
 		{
@@ -342,7 +342,7 @@
 			"ordinal": 374,
 			"name": "changelog release notes render as sanitized Markdown (DOM-only, repository links only)",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-markdown.cjs"],
+			"args": ["{tools.test}/test-changelog-markdown.cjs"],
 			"repro": "npm run test:changelog-markdown"
 		},
 		{
@@ -350,7 +350,7 @@
 			"ordinal": 376,
 			"name": "release bodies split into changelog, downloads, intro and footer (CI markers, legacy and feed bodies)",
 			"cmd": "node",
-			"args": ["tools/test/test-release-body-sections.cjs"],
+			"args": ["{tools.test}/test-release-body-sections.cjs"],
 			"repro": "npm run test:release-body-sections"
 		},
 		{
@@ -358,7 +358,7 @@
 			"ordinal": 377,
 			"name": "update channel registry: shared vectors, locales, generated data and release tag families agree",
 			"cmd": "node",
-			"args": ["tools/test/test-update-channels-contract.cjs"],
+			"args": ["{tools.test}/test-update-channels-contract.cjs"],
 			"repro": "npm run test:update-channels-contract"
 		},
 		{
@@ -366,7 +366,7 @@
 			"ordinal": 378,
 			"name": "update-check schedule: shared vectors, presets, locales and generated Windows data agree",
 			"cmd": "node",
-			"args": ["tools/test/test-update-schedule-contract.cjs"],
+			"args": ["{tools.test}/test-update-schedule-contract.cjs"],
 			"repro": "npm run test:update-schedule-contract"
 		},
 		{
@@ -374,7 +374,7 @@
 			"ordinal": 379,
 			"name": "Versions page: tabs change the view, the banner subscribes through the host",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-channel-sync.cjs"],
+			"args": ["{tools.test}/test-changelog-channel-sync.cjs"],
 			"repro": "npm run test:changelog-channel-sync"
 		},
 		{
@@ -382,7 +382,7 @@
 			"ordinal": 382,
 			"name": "Versions page: one click installs a chosen release through the host, restore banner",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-release-install.cjs"],
+			"args": ["{tools.test}/test-changelog-release-install.cjs"],
 			"repro": "npm run test:changelog-release-install"
 		},
 		{
@@ -390,7 +390,7 @@
 			"ordinal": 383,
 			"name": "release install: only clicks install on every driver, one set of install reasons",
 			"cmd": "node",
-			"args": ["tools/test/test-release-install-contract.cjs"],
+			"args": ["{tools.test}/test-release-install-contract.cjs"],
 			"repro": "npm run test:release-install-contract"
 		},
 		{
@@ -398,7 +398,7 @@
 			"ordinal": 384,
 			"name": "one installed-build-or-source-run owner per driver; Uninstall greyed on a source run",
 			"cmd": "node",
-			"args": ["tools/test/test-source-run-single-owner.cjs"],
+			"args": ["{tools.test}/test-source-run-single-owner.cjs"],
 			"repro": "npm run test:source-run-single-owner"
 		},
 		{
@@ -406,7 +406,7 @@
 			"ordinal": 394,
 			"name": "HS-274 native run refuses a Hammerspoon consumer on Linux while the producer and consumer baseline versions differ",
 			"cmd": "node",
-			"args": ["tools/test/test-hs274-baseline-contract.cjs"],
+			"args": ["{tools.test}/test-hs274-baseline-contract.cjs"],
 			"repro": "npm run test:hs274-baseline-contract",
 			"requires": ["python3"]
 		},
@@ -415,8 +415,8 @@
 			"ordinal": 423,
 			"name": "Linux AppImage loads on the oldest supported LTS glibc and its asset name carries no linux",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-appimage-portability.cjs"],
-			"repro": "node tools/test/test-linux-appimage-portability.cjs",
+			"args": ["{tools.test}/test-linux-appimage-portability.cjs"],
+			"repro": "node {tools.test}/test-linux-appimage-portability.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -424,7 +424,7 @@
 			"ordinal": 430,
 			"name": "Ergoptia.exe carries its own version resource derived from the stamped release version",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-exe-version-info.cjs"],
+			"args": ["{tools.test}/test-windows-exe-version-info.cjs"],
 			"repro": "npm run test:windows-exe-version-info"
 		},
 		{
@@ -432,7 +432,7 @@
 			"ordinal": 431,
 			"name": "HS-274 producer and native-fixture tooling: Python suites and portable C++ tests",
 			"cmd": "node",
-			"args": ["tools/test/run-hs274-diagnostics-tests.cjs"],
+			"args": ["{tools.test}/run-hs274-diagnostics-tests.cjs"],
 			"repro": "npm run test:hs274-diagnostics",
 			"platforms": ["linux"],
 			"requires": ["lua5.4", "python3"]
@@ -442,7 +442,7 @@
 			"ordinal": 432,
 			"name": "Ergoptia.exe antivirus surface: no inline P/Invoke or PowerShell unzip stage, launch patterns held at their ceilings",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-exe-av-surface.cjs"],
+			"args": ["{tools.test}/test-windows-exe-av-surface.cjs"],
 			"repro": "npm run test:windows-exe-av-surface",
 			"requires": ["python"]
 		},
@@ -451,7 +451,7 @@
 			"ordinal": 461,
 			"name": "Linux code launches only programs the minimal Arch, Fedora and openSUSE images ship, CI installs or a package declares",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-portable-commands.cjs"],
+			"args": ["{tools.test}/test-linux-portable-commands.cjs"],
 			"repro": "npm run test:linux-portable-commands"
 		},
 		{
@@ -459,7 +459,7 @@
 			"ordinal": 470,
 			"name": "macOS developer app runner builds in source mode and opens only this clone's developer app",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-dev-app-script.cjs"],
+			"args": ["{tools.test}/test-macos-dev-app-script.cjs"],
 			"repro": "npm run test:macos-dev-app-script",
 			"platforms": ["linux", "darwin"],
 			"requires": ["python3"]
@@ -469,8 +469,8 @@
 			"ordinal": 471,
 			"name": "HS-274 aggregate failure receipts preserve failed child diagnostics after later healthy suites",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-hs274-diagnostic-receipts.cjs"],
-			"repro": "node tools/test/test-hs274-diagnostic-receipts.cjs",
+			"args": ["{tools.test}/test-hs274-diagnostic-receipts.cjs"],
+			"repro": "node {tools.test}/test-hs274-diagnostic-receipts.cjs",
 			"platforms": ["linux", "darwin"]
 		},
 		{
@@ -478,7 +478,7 @@
 			"ordinal": 478,
 			"name": "macOS journal retries and initial ledger publication recover from actual Common Linux write and close failures",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-journal-native-receipt.cjs"],
+			"args": ["{tools.test}/test-macos-journal-native-receipt.cjs"],
 			"repro": "npm run test:macos-journal-native-receipt",
 			"platforms": ["linux"],
 			"requires": ["python3"]
@@ -488,7 +488,7 @@
 			"ordinal": 482,
 			"name": "AppImage needed-library closure (every ELF library is in the image or on the documented recipient list)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-elf-needed-closure.cjs"],
+			"args": ["{tools.test}/test-linux-elf-needed-closure.cjs"],
 			"repro": "npm run test:linux-elf-needed-closure"
 		},
 		{
@@ -496,7 +496,7 @@
 			"ordinal": 484,
 			"name": "one .keylayout reader in the Lua drivers and tooling",
 			"cmd": "node",
-			"args": ["tools/test/test-keylayout-single-parser.cjs"],
+			"args": ["{tools.test}/test-keylayout-single-parser.cjs"],
 			"repro": "npm run test:keylayout-single-parser"
 		},
 		{
@@ -504,7 +504,7 @@
 			"ordinal": 486,
 			"name": "build scripts source identifiers.sh fail-fast and the AppImage containers mount the checkout",
 			"cmd": "node",
-			"args": ["tools/test/test-shell-identifiers-sourcing.cjs"],
+			"args": ["{tools.test}/test-shell-identifiers-sourcing.cjs"],
 			"repro": "npm run test:shell-identifiers-sourcing"
 		},
 		{
@@ -512,7 +512,7 @@
 			"ordinal": 487,
 			"name": "a developer source Ergoptia.app is refused as a release and by every archive entry",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-dev-source-build.cjs"],
+			"args": ["{tools.test}/test-macos-dev-source-build.cjs"],
 			"repro": "npm run test:macos-dev-source-build",
 			"requires": ["python3"]
 		},
@@ -521,7 +521,7 @@
 			"ordinal": 488,
 			"name": "the macOS build keeps the Hammerspoon zip outside the wiped build folder and admits only the pinned digest",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-hammerspoon-cache.cjs"],
+			"args": ["{tools.test}/test-macos-hammerspoon-cache.cjs"],
 			"repro": "npm run test:macos-hammerspoon-cache"
 		},
 		{
@@ -529,7 +529,7 @@
 			"ordinal": 490,
 			"name": "a developer app admits the bundled native network receiver only for the clone its sealed plist records",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-dev-native-receiver.cjs"],
+			"args": ["{tools.test}/test-macos-dev-native-receiver.cjs"],
 			"repro": "npm run test:macos-dev-native-receiver",
 			"platforms": ["linux", "darwin"],
 			"requires": ["python3"]
@@ -539,7 +539,7 @@
 			"ordinal": 491,
 			"name": "the macOS field report collector and the developer app's field run share one request and result contract",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-field-run-contract.cjs"],
+			"args": ["{tools.test}/test-macos-field-run-contract.cjs"],
 			"repro": "npm run test:macos-field-run-contract",
 			"platforms": ["linux", "darwin"]
 		},
@@ -548,7 +548,7 @@
 			"ordinal": 493,
 			"name": "Linux developer runner starts the packages' entry point from this clone with its native backend",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-dev-script.cjs"],
+			"args": ["{tools.test}/test-linux-dev-script.cjs"],
 			"repro": "npm run test:linux-dev-script",
 			"platforms": ["linux", "darwin"]
 		},
@@ -557,7 +557,7 @@
 			"ordinal": 494,
 			"name": "Windows developer runner starts this clone's Ergoptia.ahk with the shared developer variable",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-dev-script.cjs"],
+			"args": ["{tools.test}/test-windows-dev-script.cjs"],
 			"repro": "npm run test:windows-dev-script"
 		},
 		{
@@ -565,7 +565,7 @@
 			"ordinal": 499,
 			"name": "Windows control CLI runs both session and result admissions through its standalone entrypoint",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-control-cli.cjs"],
+			"args": ["{tools.test}/test-windows-control-cli.cjs"],
 			"repro": "npm run test:windows-control-cli"
 		},
 		{
@@ -573,15 +573,15 @@
 			"ordinal": 500,
 			"name": "Windows control CLI accepts only typed matching result records and exact protocol states",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-control-cli.cjs", "--phase=result"],
-			"repro": "node tools/test/test-windows-control-cli.cjs --phase=result"
+			"args": ["{tools.test}/test-windows-control-cli.cjs", "--phase=result"],
+			"repro": "node {tools.test}/test-windows-control-cli.cjs --phase=result"
 		},
 		{
 			"id": "js-linux-field-report-contract",
 			"ordinal": 501,
 			"name": "the Linux field report collector derives its field branch, names its base and commits its logs like the macOS one",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-field-report-contract.cjs"],
+			"args": ["{tools.test}/test-linux-field-report-contract.cjs"],
 			"repro": "npm run test:linux-field-report-contract",
 			"platforms": ["linux", "darwin"]
 		},
@@ -590,7 +590,7 @@
 			"ordinal": 502,
 			"name": "the Windows field report collector derives its field branch, names its base and commits its logs like the macOS one",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-field-report-contract.cjs"],
+			"args": ["{tools.test}/test-windows-field-report-contract.cjs"],
 			"repro": "npm run test:windows-field-report-contract",
 			"requires": ["python3"]
 		},
@@ -599,7 +599,7 @@
 			"ordinal": 504,
 			"name": "a field report pushes no typed text: every driver's log spelling is scrubbed and the collectors copy no raw log",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-log-scrub.cjs"],
+			"args": ["{tools.test}/test-field-log-scrub.cjs"],
 			"repro": "npm run test:field-log-scrub"
 		},
 		{
@@ -607,7 +607,7 @@
 			"ordinal": 507,
 			"name": "one log analyser reads every driver's spelling, judges each measure against the budget its code declares and ranks what to fix first",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-log-analyse.cjs"],
+			"args": ["{tools.test}/test-field-log-analyse.cjs"],
 			"repro": "npm run test:field-log-analyse"
 		},
 		{
@@ -615,7 +615,7 @@
 			"ordinal": 540,
 			"name": "every driver and collector shares one field run request and result protocol, and the macOS field run keeps its keys",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-run-protocol.cjs"],
+			"args": ["{tools.test}/test-field-run-protocol.cjs"],
 			"repro": "npm run test:field-run-protocol"
 		},
 		{
@@ -623,7 +623,7 @@
 			"ordinal": 543,
 			"name": "the field report row stands before Tests and runs each driver's own field run in-app",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-report-row.cjs"],
+			"args": ["{tools.test}/test-field-report-row.cjs"],
 			"repro": "npm run test:field-report-row"
 		},
 		{
@@ -631,8 +631,8 @@
 			"ordinal": 555,
 			"name": "the App Cloner's PyObjC wheels are pinned, verified, installed offline into the managed Python and imported",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-managed-pyobjc.cjs"],
-			"repro": "node tools/test/test-managed-pyobjc.cjs",
+			"args": ["{tools.test}/test-managed-pyobjc.cjs"],
+			"repro": "node {tools.test}/test-managed-pyobjc.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -640,31 +640,31 @@
 			"ordinal": 558,
 			"name": "App Cloner refuses to start without the managed Python, never executes /usr/bin/python3, and its clones exec the versionless link",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-app-cloner-managed-python.cjs"],
-			"repro": "node tools/test/test-app-cloner-managed-python.cjs"
+			"args": ["{tools.test}/test-app-cloner-managed-python.cjs"],
+			"repro": "node {tools.test}/test-app-cloner-managed-python.cjs"
 		},
 		{
 			"id": "js-windows-builder-boundaries",
 			"ordinal": 560,
 			"name": "Windows native builders enter literal paths and refuse a mistyped manifest schema",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-builder-boundaries.cjs"],
-			"repro": "node tools/test/test-windows-builder-boundaries.cjs"
+			"args": ["{tools.test}/test-windows-builder-boundaries.cjs"],
+			"repro": "node {tools.test}/test-windows-builder-boundaries.cjs"
 		},
 		{
 			"id": "js-macos-owned-runtime-code-hash-rule",
 			"ordinal": 588,
 			"name": "macOS owned runtime install and report paths admit the helper's code hashes through one rule",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-owned-runtime-code-hash-rule.cjs"],
-			"repro": "node tools/test/test-macos-owned-runtime-code-hash-rule.cjs"
+			"args": ["{tools.test}/test-macos-owned-runtime-code-hash-rule.cjs"],
+			"repro": "node {tools.test}/test-macos-owned-runtime-code-hash-rule.cjs"
 		},
 		{
 			"id": "js-macos-build-scripts-bash32",
 			"ordinal": 595,
 			"name": "the macOS app build and the scripts it starts use only Bash 3.2 cd options",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-build-scripts-bash32.cjs"],
+			"args": ["{tools.test}/test-macos-build-scripts-bash32.cjs"],
 			"repro": "npm run test:macos-build-scripts-bash32"
 		},
 		{
@@ -672,7 +672,7 @@
 			"ordinal": 597,
 			"name": "a field report names neither the user nor the machine: every collector redacts its folder before the commit and the pre-commit hook refuses an added line naming this machine",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-report-redact.cjs"],
+			"args": ["{tools.test}/test-field-report-redact.cjs"],
 			"repro": "npm run test:field-report-redact"
 		},
 		{
@@ -680,7 +680,7 @@
 			"ordinal": 600,
 			"name": "Linux installs, enables once and removes the GNOME Shell extension and KWin script that report the focused window",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-compositor-focus-install.cjs"],
+			"args": ["{tools.test}/test-linux-compositor-focus-install.cjs"],
 			"repro": "npm run test:linux-compositor-focus-install",
 			"platforms": ["linux"]
 		},
@@ -689,7 +689,7 @@
 			"ordinal": 603,
 			"name": "one macOS field report gives every TODO « To confirm on the Mac » point its verdict, and says why a point cannot be tested",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-todo-summary.cjs"],
+			"args": ["{tools.test}/test-field-todo-summary.cjs"],
 			"repro": "npm run test:field-todo-summary",
 			"requires": ["python3"]
 		},
@@ -698,7 +698,7 @@
 			"ordinal": 605,
 			"name": "a field report's collector-side probes and guided steps observe counts, name what they could not read and never pass without a gesture",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-guided.cjs"],
+			"args": ["{tools.test}/test-field-guided.cjs"],
 			"repro": "npm run test:field-guided",
 			"requires": ["python3"]
 		},
@@ -707,15 +707,15 @@
 			"ordinal": 681,
 			"name": "update asset signatures sign and verify the canonical record, refuse enforcement without a key and reach both release lanes with the signing secret",
 			"cmd": "node",
-			"args": ["tools/test/test-update-asset-signature.cjs"],
-			"repro": "node tools/test/test-update-asset-signature.cjs"
+			"args": ["{tools.test}/test-update-asset-signature.cjs"],
+			"repro": "node {tools.test}/test-update-asset-signature.cjs"
 		},
 		{
 			"id": "linux-appimage-container-path",
 			"ordinal": 689,
 			"name": "the oldest-LTS AppImage container fronts the runner's node executable alone on its PATH, so no runner program is staged",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-appimage-container-path.cjs"],
+			"args": ["{tools.test}/test-linux-appimage-container-path.cjs"],
 			"repro": "npm run test:linux-appimage-container-path"
 		},
 		{
@@ -723,7 +723,7 @@
 			"ordinal": 691,
 			"name": "Linux AppImage self-update: one asset name, published checksum and signature, the sha256sum record format, refusal wording in every locale and an AppImage no longer refused as an origin",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-appimage-self-update.cjs"],
+			"args": ["{tools.test}/test-linux-appimage-self-update.cjs"],
 			"repro": "npm run test:linux-appimage-self-update"
 		},
 		{
@@ -731,7 +731,7 @@
 			"ordinal": 713,
 			"name": "macOS app icon is built from the shaped master so macOS 26 shows it in its own rounded shape",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-app-icon-shape.cjs"],
+			"args": ["{tools.test}/test-macos-app-icon-shape.cjs"],
 			"repro": "npm run test:macos-app-icon-shape"
 		},
 		{
@@ -739,7 +739,7 @@
 			"ordinal": 716,
 			"name": "every package shows the LICENSE copyright, the website and the description from one metadata source",
 			"cmd": "node",
-			"args": ["tools/test/test-app-metadata.cjs"],
+			"args": ["{tools.test}/test-app-metadata.cjs"],
 			"repro": "npm run test:app-metadata"
 		},
 		{
@@ -747,7 +747,7 @@
 			"ordinal": 748,
 			"name": "no file the Windows, macOS or Linux packages ship carries an encoded executable, a dropper or loader pattern, or a temp-staged script outside its reasoned allow-list",
 			"cmd": "node",
-			"args": ["tools/test/test-shipped-av-surface.cjs"],
+			"args": ["{tools.test}/test-shipped-av-surface.cjs"],
 			"repro": "npm run test:shipped-av-surface",
 			"requires": ["python"]
 		},
@@ -756,7 +756,7 @@
 			"ordinal": 752,
 			"name": "the shipped PowerShell workers load their C# from assemblies built at build time and compile none at run time",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-script-assemblies.cjs"],
+			"args": ["{tools.test}/test-windows-script-assemblies.cjs"],
 			"repro": "npm run test:windows-script-assemblies"
 		},
 		{
@@ -764,7 +764,7 @@
 			"ordinal": 777,
 			"name": "Linux release aliases: every Linux asset is also published under its former name with a checksum record, signature and .zsync a 1.1.x updater accepts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-release-aliases.cjs"],
+			"args": ["{tools.test}/test-linux-release-aliases.cjs"],
 			"repro": "npm run test:linux-release-aliases"
 		},
 		{
@@ -772,7 +772,7 @@
 			"ordinal": 814,
 			"name": "the macOS field run's Shortcuts shortcut is named after the app, derived from the product names, never typed",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-field-test-shortcut-name.cjs"],
+			"args": ["{tools.test}/test-field-test-shortcut-name.cjs"],
 			"repro": "npm run test:field-test-shortcut-name",
 			"requires": ["python3"]
 		},
@@ -781,7 +781,7 @@
 			"ordinal": 874,
 			"name": "the site publishes the shared pages' scripts without comments and spacing, with the same global names, texts and analysis results, and lighter",
 			"cmd": "node",
-			"args": ["tools/test/test-site-compact-scripts.cjs"],
+			"args": ["{tools.test}/test-site-compact-scripts.cjs"],
 			"repro": "npm run test:site-compact-scripts"
 		},
 		{
@@ -789,7 +789,7 @@
 			"ordinal": 875,
 			"name": "each Lab page the site frames gets a locale file with its own families of keys in every language, complete and within its share of the whole locale",
 			"cmd": "node",
-			"args": ["tools/test/test-site-locale-packs.cjs"],
+			"args": ["{tools.test}/test-site-locale-packs.cjs"],
 			"repro": "npm run test:site-locale-packs"
 		},
 		{
@@ -797,7 +797,7 @@
 			"ordinal": 898,
 			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
 			"cmd": "node",
-			"args": ["tools/test/test-site-layout-library.cjs"],
+			"args": ["{tools.test}/test-site-layout-library.cjs"],
 			"repro": "npm run test:site-layout-library"
 		},
 		{
@@ -805,7 +805,7 @@
 			"ordinal": 901,
 			"name": "the ranking the site publishes for the editor's default analysis holds the engine's exact numbers and serves no other corpus, keyboard or setting",
 			"cmd": "node",
-			"args": ["tools/test/test-site-library-ranking.cjs"],
+			"args": ["{tools.test}/test-site-library-ranking.cjs"],
 			"repro": "npm run test:site-library-ranking"
 		},
 		{
@@ -813,7 +813,7 @@
 			"ordinal": 932,
 			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
 			"cmd": "node",
-			"args": ["tools/test/test-minimum-system.cjs"],
+			"args": ["{tools.test}/test-minimum-system.cjs"],
 			"repro": "npm run test:minimum-system"
 		},
 		{
@@ -821,7 +821,7 @@
 			"ordinal": 934,
 			"name": "the Versions page greys a release this computer cannot run and says which system it needs",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-minimum-system.cjs"],
+			"args": ["{tools.test}/test-changelog-minimum-system.cjs"],
 			"repro": "npm run test:changelog-minimum-system"
 		},
 		{
@@ -829,7 +829,7 @@
 			"ordinal": 936,
 			"name": "test:scratch-copies",
 			"cmd": "node",
-			"args": ["tools/test/test-scratch-copies.cjs"],
+			"args": ["{tools.test}/test-scratch-copies.cjs"],
 			"repro": "npm run test:scratch-copies"
 		},
 		{
@@ -837,7 +837,7 @@
 			"ordinal": 1129,
 			"name": "the upgrade check starts the prior release again for its own log refusal only, from a new profile",
 			"cmd": "node",
-			"args": ["tools/test/test-prior-release-retry.cjs"],
+			"args": ["{tools.test}/test-prior-release-retry.cjs"],
 			"repro": "npm run test:prior-release-retry",
 			"requires": ["pwsh"]
 		},
@@ -846,7 +846,7 @@
 			"ordinal": 1480,
 			"name": "a Lab page the site publishes loads every script once and in order from a few files, and the registry's index holds its layouts",
 			"cmd": "node",
-			"args": ["tools/test/test-site-page-bundles.cjs"],
+			"args": ["{tools.test}/test-site-page-bundles.cjs"],
 			"repro": "npm run test:site-page-bundles"
 		}
 	]

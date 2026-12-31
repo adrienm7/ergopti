@@ -22,13 +22,8 @@
 			"of": "remap_runtime_build.py",
 			"steps": [
 				{
-					"dropLine": "\"tools/build/fixtures/owned_runtime_queue_test.cpp\":"
-				},
-				{
-					"dropLine": "\"tools/build/fixtures/owned_runtime_queue_ports.hpp\":"
-				},
-				{
-					"dropLine": "\"tools/build/fixtures/owned_runtime_dispatcher_test.cpp\":"
+					"cutFrom": "                rel(\n                    \"tools.build\", \"fixtures/owned_runtime_queue_test.cpp\"\n",
+					"cutTo": "            },\n"
 				},
 				{
 					"pinOf": "remap_runtime_queue_test.py"

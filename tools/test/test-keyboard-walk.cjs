@@ -5,7 +5,7 @@
  * MODULE: Keyboard Walk Analysis Tests
  * DESCRIPTION:
  * Proves, without a browser, that the analysis the Studio keyboard walk relies
- * on (tools/test/lib/keyboard-walk.cjs) refuses each failure it exists for: a
+ * on ({tools.test}/lib/keyboard-walk.cjs) refuses each failure it exists for: a
  * trap in either direction, a stop met twice, a hidden or positive-tabindex
  * stop, a jump back up the page, and a Shift+Tab order that differs.
  * ==============================================================================

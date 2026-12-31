@@ -14,6 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,7 +29,7 @@ const {
 	refusals
 } = require('../ci/release/remap-runtime-run-admission.cjs');
 
-const read = (relative) => fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(REPO_ROOT, relative));
 
 // 1. The names are the build workflow's own, its matrix expanded: a renamed job cannot be missed.
 const names = [];

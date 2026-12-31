@@ -1,4 +1,4 @@
-# ABNT keyboard fixture (tools/test/test-layout-jis-abnt.cjs): a layout for a
+# ABNT keyboard fixture ({tools.test}/test-layout-jis-abnt.cjs): a layout for a
 # Brazilian ABNT 2 keyboard. The key between Slash and the right Shift (IntlRo,
 # ABNT C1) types « / » and « ? », the keypad's extra key (NumpadComma, ABNT C2)
 # types « . », and the ISO key left of Z is still there.

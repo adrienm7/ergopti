@@ -16,7 +16,7 @@
  *    %LOCALAPPDATA%\Programs\ergopti-ollama-e2e-<version>.
  *
  * USAGE:
- *   node tools/test/fetch-real-ollama.cjs [--keep-archive]
+ *   node <this file> [--keep-archive]
  * ==============================================================================
  */
 

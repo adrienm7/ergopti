@@ -2,7 +2,9 @@
 
 /** Source capability probes, closed package projections and genuine Linux clone receiving. */
 'use strict';
+const { REPO_ROOT: root, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -12,8 +14,8 @@ const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const root = path.resolve(__dirname, '../..');
-const driver = path.join(root, 'apps/ergoptia/src/linux');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
+const driver = repoAbs('ergoptia.linux');
 const installer = fs.readFileSync(process.argv[2] || path.join(driver, 'install.sh'), 'utf8');
 const helper = path.join(driver, 'install/native_source_build.sh');
 const data = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
@@ -47,15 +49,16 @@ function run(script) {
 	return result;
 }
 try {
-	const sourceDriver = path.join(scratch, 'model repository\n/apps/ergoptia/src/linux');
+	const sourceDriver = path.join(scratch, repoPath('model repository\n/{ergoptia.linux}'));
 	const sourceDirectory = path.join(sourceDriver, 'updater/native');
-	const builderRelative = 'tools/build/linux/build-linux-native-output.sh';
+	const builderRelative = repoPath('{tools.build}/linux/build-linux-native-output.sh');
 	fs.mkdirSync(sourceDirectory, { recursive: true });
 	for (const file of ['archive_publication.c', 'archive_publication.h'])
 		fs.copyFileSync(path.join(driver, 'updater/native', file), path.join(sourceDirectory, file));
 	const copiedBuilder = path.join(scratch, 'model repository\n', builderRelative);
 	fs.mkdirSync(path.dirname(copiedBuilder), { recursive: true });
 	fs.copyFileSync(path.join(root, builderRelative), copiedBuilder);
+	plantPaths(path.join(scratch, 'model repository\n'));
 	if (process.platform === 'linux') {
 		const unusualSource = path.join(scratch, 'source with trailing newline\n');
 		const unusualOutput = path.join(scratch, 'output with trailing newline\n');
@@ -195,7 +198,7 @@ ${acquisition}`;
 	if (process.platform === 'linux') {
 		const lifecycle = spawnSync(
 			'python3',
-			[path.join(root, 'tools/test/test-linux-archive-native-lifecycle.py')],
+			[repoAbs('tools.test', 'test-linux-archive-native-lifecycle.py')],
 			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(lifecycle.status, 0, lifecycle.stderr || lifecycle.error?.message);
@@ -218,7 +221,7 @@ ${acquisition}`;
 			if (checkout === root) data.control_head = head.stdout.trim();
 			else assert.equal(head.stdout.trim(), data.control_head);
 		}
-		const clonedDriver = path.join(clone, 'apps/ergoptia/src/linux');
+		const clonedDriver = path.join(clone, repoPath('{ergoptia.linux}'));
 		const actualSource = path.join(clonedDriver, 'updater/native');
 		const compiler = run('command -v cc');
 		assert.equal(compiler.status, 0, 'receiving requires a genuine compiler');
@@ -271,7 +274,7 @@ bash ${quote(path.join(clone, builderRelative))} --source-directory ${quote(actu
 assert.equal(data.archive_build_packages.xbps, null);
 assert.equal(data.network_runtime.providers.dnf, null);
 assert.ok(data.network_runtime.source_luv_build_packages.dnf.includes('luajit-devel'));
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
+const workflow = readSpelled(repoAbs('github.workflows', 'ci-linux.yml'));
 const { plan } = linuxInstall.read(root, workflow);
 function sourcePrerequisites(source, selectedPlan, recipe) {
 	const { job } = linuxInstall.admit(source, selectedPlan);
@@ -304,8 +307,8 @@ function sourceTransportControls(source, selectedPlan) {
 		['missing producer', '        id: install-plan\n', ''],
 		[
 			'foreign producer',
-			'run: node tools/ci/scope/linux-install-matrix.cjs',
-			'run: node tools/ci/foreign.cjs'
+			repoPath('run: node {tools.ci}/scope/linux-install-matrix.cjs'),
+			repoPath('run: node {tools.ci}/foreign.cjs')
 		],
 		[
 			'conditional producer',
@@ -424,15 +427,15 @@ assert.match(verification, /git -c safe\.directory="\$GITHUB_WORKSPACE" rev-pars
 assert.match(pipeline.runOf(check).join('\n'), /native_source_compile_probe/);
 assert.ok(job.indexOf(check) < job.indexOf(pipeline.step(job, 'Create the installation user')));
 assert.ok(
-	fs
-		.readFileSync(path.join(root, 'tools/build/linux/build-linux-driver.sh'), 'utf8')
-		.includes('"linux/install/native_source_build.sh"')
+	readSpelled(repoAbs('tools.build', 'linux/build-linux-driver.sh')).includes(
+		'"linux/install/native_source_build.sh"'
+	)
 );
 const recipe = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
-const outputs = generator.render(recipe, (name) => fs.readFileSync(path.join(root, name), 'utf8'));
+const outputs = generator.render(recipe, (name) => readSpelled(path.join(root, name)));
 for (const [file, output] of Object.entries(outputs))
 	assert.equal(
-		fs.readFileSync(path.join(root, file), 'utf8'),
+		readSpelled(path.join(root, file)),
 		output,
 		'canonical generated output exact: ' + file
 	);

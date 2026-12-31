@@ -36,10 +36,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../../../..');
 const AI_DATA = repoPaths.abs('ai', 'data');
-const PROMPT_BUILDER = path.join(
-	ROOT,
-	'apps/ergoptia/src/common/core/text/data/domain/PromptBuilder.js'
-);
+const PROMPT_BUILDER = repoPaths.abs('ergoptia.shared', 'core/text/data/domain/PromptBuilder.js');
 
 /**
  * Loads the canonical PromptBuilder. It is written as CommonJS inside a folder

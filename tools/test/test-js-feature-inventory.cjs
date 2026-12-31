@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -38,13 +39,16 @@ for (const platform of ['win32', 'linux', 'darwin']) {
 	for (const leaf of ['test-js-feature-inventory.cjs', 'test-js-feature-results.cjs'])
 		assert.equal(
 			selected.filter(
-				(check) => check.args[0] === `tools/test/${leaf}` && check.feature === 'test-infrastructure'
+				(check) =>
+					check.args[0] === `${repoPaths.expand('{tools.test}')}/${leaf}` &&
+					check.feature === 'test-infrastructure'
 			).length,
 			1
 		);
 }
 const nativeReceiver = inventory.checks.filter(
-	(check) => check.args[0] === 'tools/test/test-macos-release-stage-native-receiving.cjs'
+	(check) =>
+		check.args[0] === repoPaths.expand('{tools.test}/test-macos-release-stage-native-receiving.cjs')
 );
 assert.equal(nativeReceiver.length, 1);
 assert.deepEqual(nativeReceiver[0].platforms, ['linux']);
@@ -62,7 +66,7 @@ assert.equal(
 );
 
 const portableNavigation = inventory.checks.filter(
-	(check) => check.args[0] === 'tools/test/run-nav-event-owner-portable.cjs'
+	(check) => check.args[0] === repoPaths.expand('{tools.test}/run-nav-event-owner-portable.cjs')
 );
 assert.equal(portableNavigation.length, 1, 'portable navigation retains one execution owner');
 assert.deepEqual(portableNavigation[0].platforms, ['linux']);
@@ -77,7 +81,7 @@ for (const platform of ['linux', 'win32', 'darwin']) {
 }
 
 const wineGuard = inventory.checks.filter(
-	(check) => check.args[0] === 'tools/test/test-wine-runner-process-guard.cjs'
+	(check) => check.args[0] === repoPaths.expand('{tools.test}/test-wine-runner-process-guard.cjs')
 );
 assert.equal(wineGuard.length, 1, 'the Wine admission guard retains one execution owner');
 assert.deepEqual(wineGuard[0].platforms, ['linux']);
@@ -112,7 +116,7 @@ for (const platform of ['linux', 'win32', 'darwin']) {
 
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-js-feature-inventory-'));
 const fixtureRoot = path.join(temporaryRoot, 'fixture');
-const featuresRoot = path.join(fixtureRoot, 'tools/test/features');
+const featuresRoot = path.join(fixtureRoot, repoPaths.expand('{tools.test}/features'));
 const fixtures = [
 	{
 		schema_version: 1,
@@ -343,6 +347,7 @@ try {
 								return { status: 0 };
 							}
 						};
+					if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 					if (name === 'node:perf_hooks') return { performance: { now: () => ++clock } };
 					if (name === './lib/host-toolchain.cjs')
 						return { requireCiEquivalentHost: (entry) => hostGuards.push(entry) };

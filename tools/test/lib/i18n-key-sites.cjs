@@ -24,12 +24,12 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO_ROOT, abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
-const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS_DIR = repoAbs('ergoptia', 'src');
 
 // Directories that never carry shipped, user-facing source.
 const SKIPPED = new Set(['node_modules', '.git', '_generated', 'tests', 'vendor']);

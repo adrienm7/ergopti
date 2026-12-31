@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Installs and uninstalls a Windows keyboard layout DLL the layout editor or the
 ; layout manager's « Install for all users » wrote in the page
-; (packages/layout/editor/docs/layout-editor.md « Windows host »), with the steps
-; and the order of the NSIS installer of packages/layout/generator/src/windows/kbd-dll/installer.cjs: the
+; ({editor}/docs/layout-editor.md « Windows host »), with the steps
+; and the order of the NSIS installer of {generator}/src/windows/kbd-dll/installer.cjs: the
 ; System32 and SysWOW64 copies, the Keyboard Layouts\<KLID> key, the input
 ; profile through InstallLayoutOrTip and the Ergopti_kbd_<dll> uninstall entry,
 ; then the reverse. kbd_register.ahk runs it elevated (one UAC prompt); the

@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { matching } from '../../../../lib/path_pattern.cjs';
 import { PINS_HOLD, plantRunner, stopsAtOne } from '../lib/structure-runner.cjs';
 
 test('pins and generators that never agree stop the step after three rounds', (t) => {
@@ -119,7 +120,7 @@ test('a receipt keeps the last forty lines of a command, both outputs', (t) => {
 	assert.deepEqual(tail.split('\n'), [...lines.split('\n').slice(-39), 'the end']);
 	assert.match(
 		command,
-		/^\S+node\S* tools\/audit\/structure\/apply-step\.cjs one --apply --moves-out=/
+		matching`^\S+node\S* {tools}/audit/structure/apply-step\.cjs one --apply --moves-out=`
 	);
 });
 

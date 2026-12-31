@@ -24,7 +24,7 @@ local tests_dir = assert(self_path:match("^(.*)[/\\]run%.lua$"), "the unit runne
 local driver_root = assert(loadfile(tests_dir .. "/runner_root.lua"))()
 
 -- The common/ Lua libraries live one level above the linux driver root
--- (i.e. in apps/ergoptia/src/common/).
+-- (i.e. in {ergoptia.shared}/).
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
 local shared_lua   = drivers_root .. "/common"
 
@@ -38,6 +38,9 @@ package.path = table.concat({
 	driver_root .. "/tests/?/init.lua",
 	package.path,
 }, ";")
+-- A module that a package mounts comes from the package, not from its copy
+-- (common/tests/lua/module_roots/runner.lua).
+require("tests.lua.module_roots.runner").install(drivers_root, "linux")
 
 -- Windows test mode: on a Windows checkout the POSIX layer the Linux driver
 -- targets is absent (no HOME, no /tmp, rename cannot replace, no

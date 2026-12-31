@@ -40,18 +40,18 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const DRIVERS = Object.freeze({
-	linux: 'apps/ergoptia/src/linux',
-	macos: 'apps/ergoptia/src/macos',
-	windows: 'apps/ergoptia/src/windows'
+	linux: repoPath('{ergoptia.linux}'),
+	macos: repoPath('{ergoptia.macos}'),
+	windows: repoPath('{ergoptia.windows}')
 });
 // The shared names of the executables the Windows driver runs from its vendor
 // folder: the generated identifiers.ahk that carries them is not read.
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.json');
 const WINDOWS_VENDOR_GROUP = 'windows_vendor';
 
 // Folders that hold tests, vendored libraries or generated data, not driver code.

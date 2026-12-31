@@ -8,15 +8,14 @@
  * shared helper must parse as Python 3.9 and call os.stat for a no-follow stat.
  */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../..');
 const SCAN = String.raw`
 import ast, pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
-roots = [root / "apps/ergoptia/src/macos", root / "apps/ergoptia/src/common"]
+roots = [root / "${repoPath('{ergoptia.macos}')}", root / "${repoPath('{ergoptia.shared}')}"]
 problems, count = [], 0
 for base in roots:
     for path in sorted(base.rglob("*.py")):

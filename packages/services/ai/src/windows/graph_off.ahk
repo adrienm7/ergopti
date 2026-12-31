@@ -11,7 +11,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Same names and parameters as the runtime:
-;    tools/test/test-ahk-ai-runtime-boundary.cjs compares the signatures and
+;    {tools.test}/test-ahk-ai-runtime-boundary.cjs compares the signatures and
 ;    requires every unguarded reference to name a symbol defined here.
 ; 2. Nothing runs, so nothing stops: the lifecycle's pause, resume and quit
 ;    steps succeed, the bridge hooks do nothing, Tab stays a plain Tab.

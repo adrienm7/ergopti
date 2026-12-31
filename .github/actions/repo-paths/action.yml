@@ -1,0 +1,14 @@
+# .github/actions/repo-paths/action.yml
+#
+# Gives every later step of the job each repository path as env.P_<ID> and each
+# product name as env.PRODUCT_<PRODUCT>_<FIELD>, so that a workflow spells no
+# folder: a moved folder changes one line of the paths manifest.
+# It runs on the runner's own Node, before any toolchain step and on every
+# system. The caller checks out the source first.
+
+name: Repository paths
+description: Exports every path of the paths manifest to the steps that follow.
+
+runs:
+  using: node24
+  main: index.cjs

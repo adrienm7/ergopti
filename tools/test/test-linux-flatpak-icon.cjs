@@ -3,7 +3,8 @@
 /**
  * MODULE: Flatpak Desktop Icon Staging Regression
  * Runs the real package staging owner and replays its icon install command
- * with GNU install into a private app prefix. No SDK build is claimed here.
+ * with GNU install into a private app prefix, then the native compile commands
+ * inside the staged payload. No SDK build is claimed here.
  */
 'use strict';
 
@@ -16,6 +17,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { parse } = require('yaml');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-icon-'));
@@ -34,8 +36,8 @@ function bash(file, args = []) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'native GNU install replay requires Linux');
-	bash(path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'));
-	bash(path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'), ['--skip-flatpak']);
+	bash(repoPaths.abs('tools.build', 'linux/build-linux-driver.sh'));
+	bash(repoPaths.abs('tools.build', 'linux/build-linux-flatpak.sh'), ['--skip-flatpak']);
 	const staging = path.join(BUILD, 'flatpak');
 	const payload = path.join(staging, 'payload');
 	const manifest = parse(fs.readFileSync(path.join(staging, 'fr.ergopti.Ergoptia.yml'), 'utf8'));
@@ -43,10 +45,7 @@ try {
 	// The manifest and AppStream file take the host and repository from their single
 	// sources (identifiers.sh, the updater defaults); both must expand to real URLs.
 	const github = JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-			'utf8'
-		)
+		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 	).hosts.github;
 	const updater = JSON.parse(
 		fs.readFileSync(repoPaths.abs('updater', 'data/defaults.json'), 'utf8')
@@ -55,7 +54,7 @@ try {
 	// PIN), never from a moving branch.
 	const pinned = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json'),
+			repoPaths.abs('ergoptia.shared', 'core/network/data/linux_native_runtime.json'),
 			'utf8'
 		)
 	).network_runtime.portable.flatpak_sources.luajit;
@@ -65,11 +64,11 @@ try {
 	assert.equal(luajit.sources[0].commit, pinned.commit);
 	assert.equal(luajit.sources[0].branch, undefined, 'a branch would move under the pin');
 	const metainfo = fs.readFileSync(path.join(payload, `share/metainfo/${id}.metainfo.xml`), 'utf8');
-	// The website is the homepage (tools/lib/product/app-metadata.cjs, from CNAME); the
+	// The website is the homepage ({tools.lib}/product/app-metadata.cjs, from CNAME); the
 	// repository the runtime updater follows is the source browser.
 	assert.equal(
 		metainfo.match(/<url type="homepage">([^<]+)<\/url>/)?.[1],
-		`https://${fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim()}`
+		`https://${readSpelled(path.join(ROOT, 'CNAME')).trim()}`
 	);
 	assert.equal(
 		metainfo.match(/<url type="vcs-browser">([^<]+)<\/url>/)?.[1],
@@ -89,6 +88,24 @@ try {
 		'the exported desktop icon must use the real canonical tray logo'
 	);
 	const commands = manifest.modules.flatMap((module) => module['build-commands'] || []);
+	// The SDK compiles from the payload alone: a script staged without a file it
+	// sources stops the real build, which no staging check sees. The commands are
+	// the manifest's own; only the SDK's profile, absent here, is left out.
+	const SDK_PROFILE = 'source /usr/lib/sdk/golang/enable.sh; ';
+	const compile = commands.filter((command) =>
+		/--output(-directory)? "\$PWD\/native/.test(command)
+	);
+	assert.equal(compile.length, 2, 'the SDK compiles the publication library and the relay');
+	fs.mkdirSync(path.join(payload, 'native-output'));
+	for (const command of compile) {
+		const built = spawnSync(bashExecutable(), ['-euc', command.replace(SDK_PROFILE, '')], {
+			cwd: payload,
+			env,
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS
+		});
+		assert.equal(built.status, 0, built.stderr || built.error?.message);
+	}
 	const install = commands.filter(
 		(command) => command.startsWith('install ') && command.includes('share/icons/')
 	);
@@ -137,7 +154,7 @@ try {
 	try {
 		const absentAsset = spawnSync(
 			bashExecutable(),
-			[path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'), '--skip-flatpak'],
+			[repoPaths.abs('tools.build', 'linux/build-linux-flatpak.sh'), '--skip-flatpak'],
 			{
 				cwd: ROOT,
 				env,
@@ -165,7 +182,7 @@ try {
 	for (const key of ['dev', 'ino', 'mode', 'uid', 'gid', 'nlink', 'size', 'mtimeNs']) {
 		assert.equal(restoredMetadata[key], originalMetadata[key], `original icon ${key} must survive`);
 	}
-	bash(path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'), ['--skip-flatpak']);
+	bash(repoPaths.abs('tools.build', 'linux/build-linux-flatpak.sh'), ['--skip-flatpak']);
 	console.log(
 		'PASS flatpak-real-canonical-icon staging=1 native-install=1 missing-source-refusals=2'
 	);

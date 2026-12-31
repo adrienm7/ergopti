@@ -37,27 +37,19 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const P = (...parts) => path.join(ROOT, ...parts);
 
-const MANIFEST = P(
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'settings',
-	'data',
-	'features',
-	'manifest.toml'
-);
-const AHK_FILTERS = P('apps', 'ergoptia', 'src', 'windows', 'metrics', 'engine', 'filters.ahk');
-const AHK_LOADER = P('apps', 'ergoptia', 'src', 'windows', 'settings', 'engine', 'shortcuts.ahk');
-const AHK_WRITER = P('apps', 'ergoptia', 'src', 'windows', 'settings', 'engine', 'io.ahk');
-const HS_KEYSTATS = P('apps', 'ergoptia', 'src', 'macos', 'metrics', 'engine', 'init.lua');
+const MANIFEST = P(repoPath('{ergoptia.shared}'), 'settings', 'data', 'features', 'manifest.toml');
+const AHK_FILTERS = P(repoPath('{ergoptia.windows}'), 'metrics', 'engine', 'filters.ahk');
+const AHK_LOADER = P(repoPath('{ergoptia.windows}'), 'settings', 'engine', 'shortcuts.ahk');
+const AHK_WRITER = P(repoPath('{ergoptia.windows}'), 'settings', 'engine', 'io.ahk');
+const HS_KEYSTATS = P(repoPath('{ergoptia.macos}'), 'metrics', 'engine', 'init.lua');
 
 // The canonical id of each setting, and the default it must resolve to.
 const CANONICAL = [
@@ -209,10 +201,7 @@ for (const retired of RETIRED_IDS) {
 // three filters are asserted here — they are the ones that decide whether a
 // keystroke is recorded at all. The driver names each key through the generated
 // constant table, so the constant must be the one that table maps to the key.
-const configKeys = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/common/settings/engine/keys.lua'),
-	'utf8'
-);
+const configKeys = fs.readFileSync(repoAbs('ergoptia.shared', 'settings/engine/keys.lua'), 'utf8');
 const keyConstantsBound =
 	hsKeystats !== null &&
 	/^local ConfigKeys = require\("settings.engine.keys"\)$/m.test(hsKeystats) &&

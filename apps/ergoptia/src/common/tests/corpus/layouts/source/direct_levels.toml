@@ -1,4 +1,4 @@
-# Direct XKB and KLC compiler fixture (tools/test/test-layout-source-compiler.cjs,
+# Direct XKB and KLC compiler fixture ({tools.test}/test-layout-source-compiler.cjs,
 # test-layout-editor-target-exports.cjs): layers held by modifiers no .keylayout has,
 # Right Ctrl (sided), a held and a locked custom modifier and Kana on a plain key.
 format = "ergopti-layout"

@@ -153,9 +153,7 @@ function assertRun(repo) {
 	// What ran, in order.
 	assert.equal(
 		repo.read('calls.tmp'),
-		['formats --record', 'codegen ', 'gen ', 'sync ', 'paths --shrink', 'names --shrink', ''].join(
-			'\n'
-		)
+		['formats --record', 'codegen ', 'gen ', 'sync ', 'names --shrink', ''].join('\n')
 	);
 	assert.ok(repo.has('package-lock.json'));
 	assert.equal(repo.has(PREPARED), false);

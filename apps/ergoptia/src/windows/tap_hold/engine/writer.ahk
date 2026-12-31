@@ -54,7 +54,7 @@
 ; ``tap_hold_keys_catalog`` that never existed, while the macOS and Linux trays
 ; kept lists of their own. Those read the same table through
 ; common/tap_hold/engine/key_catalog.lua, and
-; tools/test/test-tap-hold-key-catalog-single-source.cjs holds each column to
+; {tools.test}/test-tap-hold-key-catalog-single-source.cjs holds each column to
 ; the keys its engine arms.
 global _TH_KeyDefs := _TH_BuildKeyDefs()
 
@@ -112,7 +112,7 @@ _TH_BuildKeyDefs() {
 ; never existed in that file. So the canonical list was a copy pointing at
 ; nothing, and the two Lua drivers offered no hold picker at all. They read the
 ; same table now through common/tap_hold/engine/hold_options.lua, and
-; tools/test/test-tap-hold-hold-options-parity.cjs holds the two enumerations
+; {tools.test}/test-tap-hold-hold-options-parity.cjs holds the two enumerations
 ; together.
 global _TH_HoldOptions := _TH_BuildHoldOptions()
 

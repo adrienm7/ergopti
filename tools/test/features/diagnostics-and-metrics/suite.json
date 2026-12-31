@@ -7,7 +7,7 @@
 			"ordinal": 8,
 			"name": "Windows bounded hook trace core retains exact ownership and loss receipts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/run-windows-hook-trace-core.cjs"],
+			"args": ["{tools.test}/run-windows-hook-trace-core.cjs"],
 			"repro": "npm run test:windows-hook-trace-core",
 			"requires": ["cc"]
 		},
@@ -16,7 +16,7 @@
 			"ordinal": 9,
 			"name": "Windows native callback trace reader refuses missing or malformed observations",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/diagnostics/windows/test_windows_group7_trace.cjs"],
+			"args": ["{tools}/diagnostics/windows/test_windows_group7_trace.cjs"],
 			"repro": "npm run test:windows-hook-trace-protocol"
 		},
 		{
@@ -24,7 +24,7 @@
 			"ordinal": 10,
 			"name": "Windows hook tracing remains opt-in, isolated and bound to native source inputs",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-hook-trace-source.cjs"],
+			"args": ["{tools.test}/test-windows-hook-trace-source.cjs"],
 			"repro": "npm run test:windows-hook-trace-source"
 		},
 		{
@@ -32,23 +32,23 @@
 			"ordinal": 51,
 			"name": "fast repeating timers are inventoried (no silent poller)",
 			"cmd": "node",
-			"args": ["tools/test/test-fast-timer-inventory.cjs"],
-			"repro": "node tools/test/test-fast-timer-inventory.cjs"
+			"args": ["{tools.test}/test-fast-timer-inventory.cjs"],
+			"repro": "node {tools.test}/test-fast-timer-inventory.cjs"
 		},
 		{
 			"id": "js-0042",
 			"ordinal": 52,
 			"name": "metrics categories are id-keyed (colours survive a language switch)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-category-ids.cjs"],
-			"repro": "node tools/test/test-metrics-category-ids.cjs"
+			"args": ["{tools.test}/test-metrics-category-ids.cjs"],
+			"repro": "node {tools.test}/test-metrics-category-ids.cjs"
 		},
 		{
 			"id": "js-0043",
 			"ordinal": 53,
 			"name": "metrics apps revision-aware publication ordering",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-apps-publication-order.cjs"],
+			"args": ["{tools.test}/test-metrics-apps-publication-order.cjs"],
 			"repro": "npm run test:metrics-apps-publication-order",
 			"requires": ["lua"]
 		},
@@ -57,7 +57,7 @@
 			"ordinal": 54,
 			"name": "metrics filter projection caches and native invalidation",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-filter-cache.cjs"],
+			"args": ["{tools.test}/test-metrics-filter-cache.cjs"],
 			"repro": "npm run test:metrics-filter-cache"
 		},
 		{
@@ -65,7 +65,7 @@
 			"ordinal": 56,
 			"name": "typing metrics mailbox ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-mailbox-ownership.cjs"],
+			"args": ["{tools.test}/test-typing-metrics-mailbox-ownership.cjs"],
 			"repro": "npm run test:typing-metrics-mailbox",
 			"requires": ["lua"]
 		},
@@ -74,7 +74,7 @@
 			"ordinal": 57,
 			"name": "typing metrics revision-aware publication ordering",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-publication-ordering.cjs"],
+			"args": ["{tools.test}/test-typing-metrics-publication-ordering.cjs"],
 			"repro": "npm run test:typing-metrics-publication-order",
 			"requires": ["lua"]
 		},
@@ -83,7 +83,7 @@
 			"ordinal": 58,
 			"name": "typing metrics range selection supersession",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-range-supersession.cjs"],
+			"args": ["{tools.test}/test-typing-metrics-range-supersession.cjs"],
 			"repro": "npm run test:typing-metrics-range-supersession"
 		},
 		{
@@ -91,7 +91,7 @@
 			"ordinal": 59,
 			"name": "typing metrics reset transaction ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-reset-transaction.cjs"],
+			"args": ["{tools.test}/test-typing-metrics-reset-transaction.cjs"],
 			"repro": "npm run test:typing-metrics-reset",
 			"requires": ["lua"]
 		},
@@ -100,31 +100,31 @@
 			"ordinal": 100,
 			"name": "WPM divisor single source (Lua drivers use the shared constant; WebView copies frozen at 5)",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-chars-per-word-single-source.cjs"],
-			"repro": "node tools/test/test-wpm-chars-per-word-single-source.cjs"
+			"args": ["{tools.test}/test-wpm-chars-per-word-single-source.cjs"],
+			"repro": "node {tools.test}/test-wpm-chars-per-word-single-source.cjs"
 		},
 		{
 			"id": "js-0105",
 			"ordinal": 115,
 			"name": "the apps metrics window keeps its state across the Linux poll",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-apps-linux-poll.cjs"],
-			"repro": "node tools/test/test-metrics-apps-linux-poll.cjs"
+			"args": ["{tools.test}/test-metrics-apps-linux-poll.cjs"],
+			"repro": "node {tools.test}/test-metrics-apps-linux-poll.cjs"
 		},
 		{
 			"id": "js-0136",
 			"ordinal": 146,
 			"name": "unified reporter parses TAP + Lua output (report.cjs)",
 			"cmd": "node",
-			"args": ["tools/test/test-report.cjs"],
-			"repro": "node tools/test/test-report.cjs"
+			"args": ["{tools.test}/test-report.cjs"],
+			"repro": "node {tools.test}/test-report.cjs"
 		},
 		{
 			"id": "js-0151",
 			"ordinal": 161,
 			"name": "diagnostic snapshot fields, vectors and boot emission agree across the three drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-diagnostic-snapshot-parity.cjs"],
+			"args": ["{tools.test}/test-diagnostic-snapshot-parity.cjs"],
 			"repro": "npm run test:diagnostic-snapshot-parity"
 		},
 		{
@@ -132,47 +132,47 @@
 			"ordinal": 172,
 			"name": "diagnostic UI integrity (macOS + Windows healthcheck render path)",
 			"cmd": "node",
-			"args": ["tools/test/test-diagnostic-ui-integrity.cjs"],
-			"repro": "node tools/test/test-diagnostic-ui-integrity.cjs"
+			"args": ["{tools.test}/test-diagnostic-ui-integrity.cjs"],
+			"repro": "node {tools.test}/test-diagnostic-ui-integrity.cjs"
 		},
 		{
 			"id": "js-0163",
 			"ordinal": 173,
 			"name": "GitHub issue link builder replays its vectors (bounded, UTF-8 percent-encoded prefill)",
 			"cmd": "node",
-			"args": ["tools/test/test-issue-link-vectors.cjs"],
-			"repro": "node tools/test/test-issue-link-vectors.cjs"
+			"args": ["{tools.test}/test-issue-link-vectors.cjs"],
+			"repro": "node {tools.test}/test-issue-link-vectors.cjs"
 		},
 		{
 			"id": "js-0164",
 			"ordinal": 174,
 			"name": "diagnostics page redactor replays the Lua and AHK redaction vectors",
 			"cmd": "node",
-			"args": ["tools/test/test-diagnostics-redaction-vectors.cjs"],
-			"repro": "node tools/test/test-diagnostics-redaction-vectors.cjs"
+			"args": ["{tools.test}/test-diagnostics-redaction-vectors.cjs"],
+			"repro": "node {tools.test}/test-diagnostics-redaction-vectors.cjs"
 		},
 		{
 			"id": "js-0165",
 			"ordinal": 175,
 			"name": "diagnostics page model renders, summarises and exports the v2 schema on every driver, in 21 locales",
 			"cmd": "node",
-			"args": ["tools/test/test-healthcheck-model.cjs"],
-			"repro": "node tools/test/test-healthcheck-model.cjs"
+			"args": ["{tools.test}/test-healthcheck-model.cjs"],
+			"repro": "node {tools.test}/test-healthcheck-model.cjs"
 		},
 		{
 			"id": "js-0166",
 			"ordinal": 176,
 			"name": "diagnostics page behaviour (ready, preview of what is shared, buttons by id, details, probes, report mode)",
 			"cmd": "node",
-			"args": ["tools/test/test-healthcheck-page.cjs"],
-			"repro": "node tools/test/test-healthcheck-page.cjs"
+			"args": ["{tools.test}/test-healthcheck-page.cjs"],
+			"repro": "node {tools.test}/test-healthcheck-page.cjs"
 		},
 		{
 			"id": "js-0167",
 			"ordinal": 177,
 			"name": "error window page behaviour (ready, report shown as sent, crash notice, buttons by name, folds, results, 21 locales)",
 			"cmd": "node",
-			"args": ["tools/test/test-error-dialog-page.cjs"],
+			"args": ["{tools.test}/test-error-dialog-page.cjs"],
 			"repro": "npm run test:error-dialog-page"
 		},
 		{
@@ -180,15 +180,15 @@
 			"ordinal": 180,
 			"name": "GitHub issue forms declare every field the app prefills, and a worst-case prefill fits the URL budget",
 			"cmd": "node",
-			"args": ["tools/test/test-issue-templates.cjs"],
-			"repro": "node tools/test/test-issue-templates.cjs"
+			"args": ["{tools.test}/test-issue-templates.cjs"],
+			"repro": "node {tools.test}/test-issue-templates.cjs"
 		},
 		{
 			"id": "js-0197",
 			"ordinal": 206,
 			"name": "Linux metrics polling follows native and document visibility lifecycles",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-metrics-webview-lifecycle.cjs"],
+			"args": ["{tools.test}/test-linux-metrics-webview-lifecycle.cjs"],
 			"repro": "npm run test:linux-metrics-webview-lifecycle"
 		},
 		{
@@ -196,24 +196,24 @@
 			"ordinal": 229,
 			"name": "the preview bubble is rendered from the shared masking corpus (ratchet: which drivers carry it)",
 			"cmd": "node",
-			"args": ["tools/test/test-preview-masking-cross-driver.cjs"],
-			"repro": "node tools/test/test-preview-masking-cross-driver.cjs"
+			"args": ["{tools.test}/test-preview-masking-cross-driver.cjs"],
+			"repro": "node {tools.test}/test-preview-masking-cross-driver.cjs"
 		},
 		{
 			"id": "js-0222",
 			"ordinal": 232,
 			"name": "metrics privacy defaults single-sourced (one id per filter; no driver keeps a hardcoded copy)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-privacy-single-source.cjs"],
-			"repro": "node tools/test/test-metrics-privacy-single-source.cjs"
+			"args": ["{tools.test}/test-metrics-privacy-single-source.cjs"],
+			"repro": "node {tools.test}/test-metrics-privacy-single-source.cjs"
 		},
 		{
 			"id": "js-0223",
 			"ordinal": 233,
 			"name": "every log/persist sink that can carry a hotstring trigger is redacted or judged (derived list, not a written one)",
 			"cmd": "node",
-			"args": ["tools/test/test-personal-info-log-sinks-are-judged.cjs"],
-			"repro": "node tools/test/test-personal-info-log-sinks-are-judged.cjs"
+			"args": ["{tools.test}/test-personal-info-log-sinks-are-judged.cjs"],
+			"repro": "node {tools.test}/test-personal-info-log-sinks-are-judged.cjs"
 		},
 		{
 			"id": "js-0233",
@@ -221,15 +221,15 @@
 			"ordinal": 243,
 			"name": "logger scalars single-source (retention/ring/dedup/flush vs the timing registry) and closed reason/phase/tag/evidence-field enums",
 			"cmd": "node",
-			"args": ["tools/test/test-logger-scalars-single-source.cjs"],
-			"repro": "node tools/test/test-logger-scalars-single-source.cjs"
+			"args": ["{tools.test}/test-logger-scalars-single-source.cjs"],
+			"repro": "node {tools.test}/test-logger-scalars-single-source.cjs"
 		},
 		{
 			"id": "js-0547",
 			"ordinal": 244,
 			"name": "logger lifecycle pairing on every driver (per file: a START has a SUCCESS, no TRACE outnumbers its DONE)",
 			"cmd": "node",
-			"args": ["tools/test/test-logger-lifecycle-pairing.cjs"],
+			"args": ["{tools.test}/test-logger-lifecycle-pairing.cjs"],
 			"repro": "npm run test:logger-lifecycle-pairing"
 		},
 		{
@@ -237,7 +237,7 @@
 			"ordinal": 245,
 			"name": "log file names single-source (only the generated app_dirs data spells a log prefix)",
 			"cmd": "node",
-			"args": ["tools/test/test-log-file-names-single-source.cjs"],
+			"args": ["{tools.test}/test-log-file-names-single-source.cjs"],
 			"repro": "npm run test:log-file-names-single-source"
 		},
 		{
@@ -245,31 +245,31 @@
 			"ordinal": 264,
 			"name": "keystats walker constants single source (bucket edges and caps: shared helpers vs both walkers)",
 			"cmd": "node",
-			"args": ["tools/test/test-walker-constants-single-source.cjs"],
-			"repro": "node tools/test/test-walker-constants-single-source.cjs"
+			"args": ["{tools.test}/test-walker-constants-single-source.cjs"],
+			"repro": "node {tools.test}/test-walker-constants-single-source.cjs"
 		},
 		{
 			"id": "js-0254",
 			"ordinal": 266,
 			"name": "HotPath segment inventory (every measured hot path declared with what it covers)",
 			"cmd": "node",
-			"args": ["tools/test/test-hotpath-segments-declared.cjs"],
-			"repro": "node tools/test/test-hotpath-segments-declared.cjs"
+			"args": ["{tools.test}/test-hotpath-segments-declared.cjs"],
+			"repro": "node {tools.test}/test-hotpath-segments-declared.cjs"
 		},
 		{
 			"id": "js-0286",
 			"ordinal": 299,
 			"name": "metrics heatmap translation coverage",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-heatmap-translation.cjs"],
-			"repro": "node tools/test/test-metrics-heatmap-translation.cjs"
+			"args": ["{tools.test}/test-metrics-heatmap-translation.cjs"],
+			"repro": "node {tools.test}/test-metrics-heatmap-translation.cjs"
 		},
 		{
 			"id": "js-0287",
 			"ordinal": 300,
 			"name": "metrics rebuild banner (partial snapshots are labelled)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-rebuild-banner.cjs"],
+			"args": ["{tools.test}/test-metrics-rebuild-banner.cjs"],
 			"repro": "npm run test:metrics-rebuild-banner"
 		},
 		{
@@ -277,7 +277,7 @@
 			"ordinal": 301,
 			"name": "metrics freshness banner (cached snapshots carry their date)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-freshness-banner.cjs"],
+			"args": ["{tools.test}/test-metrics-freshness-banner.cjs"],
 			"repro": "npm run test:metrics-freshness-banner"
 		},
 		{
@@ -285,7 +285,7 @@
 			"ordinal": 345,
 			"name": "metrics menu: the two dashboard rows start with the same word and carry no verb in the 21 locales",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-open-rows-wording.cjs"],
+			"args": ["{tools.test}/test-metrics-open-rows-wording.cjs"],
 			"repro": "npm run test:metrics-open-rows-wording"
 		},
 		{
@@ -293,7 +293,7 @@
 			"ordinal": 346,
 			"name": "report button is white on blue with enough contrast in both appearances (diagnostics and error windows)",
 			"cmd": "node",
-			"args": ["tools/test/test-report-button-contrast.cjs"],
+			"args": ["{tools.test}/test-report-button-contrast.cjs"],
 			"repro": "npm run test:report-button-contrast"
 		},
 		{
@@ -301,79 +301,79 @@
 			"ordinal": 390,
 			"name": "metrics manifest payload contract (reader vocabulary reaches real consumers)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-manifest-contract.cjs"],
-			"repro": "node tools/test/test-metrics-manifest-contract.cjs"
+			"args": ["{tools.test}/test-metrics-manifest-contract.cjs"],
+			"repro": "node {tools.test}/test-metrics-manifest-contract.cjs"
 		},
 		{
 			"id": "js-0383",
 			"ordinal": 391,
 			"name": "typing-speed source toggles (net expansion gain and filter semantics)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-speed-source-filters.cjs"],
-			"repro": "node tools/test/test-metrics-speed-source-filters.cjs"
+			"args": ["{tools.test}/test-metrics-speed-source-filters.cjs"],
+			"repro": "node {tools.test}/test-metrics-speed-source-filters.cjs"
 		},
 		{
 			"id": "js-0384",
 			"ordinal": 392,
 			"name": "Linux metrics SQLite bridge (persistent manifest + selected-range refresh)",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-metrics-sqlite-bridge.cjs"],
-			"repro": "node tools/test/test-linux-metrics-sqlite-bridge.cjs"
+			"args": ["{tools.test}/test-linux-metrics-sqlite-bridge.cjs"],
+			"repro": "node {tools.test}/test-linux-metrics-sqlite-bridge.cjs"
 		},
 		{
 			"id": "js-0385",
 			"ordinal": 393,
 			"name": "Windows metrics range bridge (native selected date/app refresh)",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-metrics-range-bridge.cjs"],
-			"repro": "node tools/test/test-windows-metrics-range-bridge.cjs"
+			"args": ["{tools.test}/test-windows-metrics-range-bridge.cjs"],
+			"repro": "node {tools.test}/test-windows-metrics-range-bridge.cjs"
 		},
 		{
 			"id": "js-0403",
 			"ordinal": 400,
 			"name": "pinned AHK timing copies match the shared timing registry",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-timings-single-source.cjs"],
-			"repro": "node tools/test/test-keystats-timings-single-source.cjs"
+			"args": ["{tools.test}/test-keystats-timings-single-source.cjs"],
+			"repro": "node {tools.test}/test-keystats-timings-single-source.cjs"
 		},
 		{
 			"id": "js-0404",
 			"ordinal": 401,
 			"name": "SQLite event cursor numeric policy single source",
 			"cmd": "node",
-			"args": ["tools/test/test-sqlite-event-id-single-source.cjs"],
-			"repro": "node tools/test/test-sqlite-event-id-single-source.cjs"
+			"args": ["{tools.test}/test-sqlite-event-id-single-source.cjs"],
+			"repro": "node {tools.test}/test-sqlite-event-id-single-source.cjs"
 		},
 		{
 			"id": "js-0406",
 			"ordinal": 403,
 			"name": "WPM readout constants single source (every canon key read by a driver, none restated)",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-constants-single-source.cjs"],
-			"repro": "node tools/test/test-wpm-constants-single-source.cjs"
+			"args": ["{tools.test}/test-wpm-constants-single-source.cjs"],
+			"repro": "node {tools.test}/test-wpm-constants-single-source.cjs"
 		},
 		{
 			"id": "js-0407",
 			"ordinal": 404,
 			"name": "WPM strip darkening cross-driver drift (Lua model and AHK round-half-up on the canon factor; golden vectors)",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-color-normalisation-single-source.cjs"],
-			"repro": "node tools/test/test-wpm-color-normalisation-single-source.cjs"
+			"args": ["{tools.test}/test-wpm-color-normalisation-single-source.cjs"],
+			"repro": "node {tools.test}/test-wpm-color-normalisation-single-source.cjs"
 		},
 		{
 			"id": "js-0413",
 			"ordinal": 409,
 			"name": "every dialog or notice that reports a fixable state offers its fix as an action (hardening-g)",
 			"cmd": "node",
-			"args": ["tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs"],
-			"repro": "node tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs"
+			"args": ["{tools.test}/test-hardening-g-fixable-errors-offer-an-action.cjs"],
+			"repro": "node {tools.test}/test-hardening-g-fixable-errors-offer-an-action.cjs"
 		},
 		{
 			"id": "compact-data-sql",
 			"ordinal": 424,
 			"name": "SQL compaction retains captured markers and refuses partial projections",
 			"cmd": "node",
-			"args": ["tools/test/test-compact-data-sql.cjs"],
+			"args": ["{tools.test}/test-compact-data-sql.cjs"],
 			"repro": "npm run test:compact-data-sql",
 			"requires": ["python"]
 		},
@@ -382,7 +382,7 @@
 			"ordinal": 425,
 			"name": "SQL compaction wrapper receives native duration and exact failed-child diagnostics",
 			"cmd": "node",
-			"args": ["tools/test/test-compact-data-sql-protocol.cjs"],
+			"args": ["{tools.test}/test-compact-data-sql-protocol.cjs"],
 			"repro": "npm run test:compact-data-sql-protocol"
 		},
 		{
@@ -390,7 +390,7 @@
 			"ordinal": 440,
 			"name": "metrics menu carries no collection pause or session reset on any driver, command id or locale",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-collection-controls.cjs"],
+			"args": ["{tools.test}/test-metrics-collection-controls.cjs"],
 			"repro": "npm run test:metrics-collection-controls"
 		},
 		{
@@ -398,23 +398,23 @@
 			"ordinal": 454,
 			"name": "keystats SQL census extractor counts concatenated statements once and groups CLI and in-process spellings by shape",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-sql-census.cjs"],
-			"repro": "node tools/test/test-keystats-sql-census.cjs"
+			"args": ["{tools.test}/test-keystats-sql-census.cjs"],
+			"repro": "node {tools.test}/test-keystats-sql-census.cjs"
 		},
 		{
 			"id": "keystats-query-catalogue",
 			"ordinal": 455,
 			"name": "keystats named-query catalogue returns the legacy rows on a realistic fixture in both dialects and its compiled outputs are current",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-query-catalogue.cjs"],
-			"repro": "node tools/test/test-keystats-query-catalogue.cjs"
+			"args": ["{tools.test}/test-keystats-query-catalogue.cjs"],
+			"repro": "node {tools.test}/test-keystats-query-catalogue.cjs"
 		},
 		{
 			"id": "keystats-sql-shared-spelling",
 			"ordinal": 474,
 			"name": "no keystats statement is spelled by hand in both Lua drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-sql-shared-spelling.cjs"],
+			"args": ["{tools.test}/test-keystats-sql-shared-spelling.cjs"],
 			"repro": "npm run test:keystats-sql-shared-spelling"
 		},
 		{
@@ -422,7 +422,7 @@
 			"ordinal": 476,
 			"name": "keystats write statements of the catalogue leave the rows the legacy driver SQL left and render to the shared vectors",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-write-catalogue.cjs"],
+			"args": ["{tools.test}/test-keystats-write-catalogue.cjs"],
 			"repro": "npm run test:keystats-write-catalogue"
 		},
 		{
@@ -430,7 +430,7 @@
 			"ordinal": 573,
 			"name": "legacy folder names (only the one-time migration spells a data folder of the builds before the single folder name)",
 			"cmd": "node",
-			"args": ["tools/test/test-legacy-folder-names.cjs"],
+			"args": ["{tools.test}/test-legacy-folder-names.cjs"],
 			"repro": "npm run test:legacy-folder-names"
 		},
 		{
@@ -438,7 +438,7 @@
 			"ordinal": 731,
 			"name": "macOS default configuration folder (the lower-case application folder under ~/.config declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-config-folder.cjs"],
+			"args": ["{tools.test}/test-macos-config-folder.cjs"],
 			"repro": "npm run test:macos-config-folder",
 			"requires": ["python3"]
 		},
@@ -447,32 +447,32 @@
 			"ordinal": 734,
 			"name": "application filter matches canonically equivalent Unicode names",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-app-unicode-search.cjs"],
-			"repro": "node tools/test/test-metrics-app-unicode-search.cjs"
+			"args": ["{tools.test}/test-metrics-app-unicode-search.cjs"],
+			"repro": "node {tools.test}/test-metrics-app-unicode-search.cjs"
 		},
 		{
 			"id": "js-metrics-app-fallback-icon-unicode",
 			"ordinal": 736,
 			"name": "typing metrics fallback badges preserve Unicode initials",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-app-fallback-icon-unicode.cjs"],
-			"repro": "node tools/test/test-metrics-app-fallback-icon-unicode.cjs"
+			"args": ["{tools.test}/test-metrics-app-fallback-icon-unicode.cjs"],
+			"repro": "node {tools.test}/test-metrics-app-fallback-icon-unicode.cjs"
 		},
 		{
 			"id": "typing-metrics-partial-live",
 			"ordinal": 737,
 			"name": "typing metrics partial live slots preserve calendar and selected-range ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-typing-metrics-partial-live.cjs"],
-			"repro": "node tools/test/test-typing-metrics-partial-live.cjs"
+			"args": ["{tools.test}/test-typing-metrics-partial-live.cjs"],
+			"repro": "node {tools.test}/test-typing-metrics-partial-live.cjs"
 		},
 		{
 			"id": "js-crash-worker-partial-write",
 			"ordinal": 738,
 			"name": "Windows crash workers publish only complete reports after a refused write",
 			"cmd": "node",
-			"args": ["tools/test/test-crash-worker-partial-write.cjs"],
-			"repro": "node tools/test/test-crash-worker-partial-write.cjs",
+			"args": ["{tools.test}/test-crash-worker-partial-write.cjs"],
+			"repro": "node {tools.test}/test-crash-worker-partial-write.cjs",
 			"requires": ["pwsh"]
 		},
 		{
@@ -480,32 +480,32 @@
 			"ordinal": 739,
 			"name": "metrics heatmap names its special keys from the key name table in every locale",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-key-names.cjs"],
-			"repro": "node tools/test/test-metrics-key-names.cjs"
+			"args": ["{tools.test}/test-metrics-key-names.cjs"],
+			"repro": "node {tools.test}/test-metrics-key-names.cjs"
 		},
 		{
 			"id": "js-metrics-maintenance",
 			"ordinal": 740,
 			"name": "dashboard export and purge: a tombstone purges every device in any replay order and the page answers only its own request",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-maintenance.cjs"],
-			"repro": "node tools/test/test-metrics-maintenance.cjs"
+			"args": ["{tools.test}/test-metrics-maintenance.cjs"],
+			"repro": "node {tools.test}/test-metrics-maintenance.cjs"
 		},
 		{
 			"id": "keystats-roi-case-profile",
 			"ordinal": 741,
 			"name": "trigger ROI lowercase projection replays its qualified native Windows profile and rejects changed receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-keystats-roi-case.cjs"],
-			"repro": "node tools/test/test-keystats-roi-case.cjs"
+			"args": ["{tools.test}/test-keystats-roi-case.cjs"],
+			"repro": "node {tools.test}/test-keystats-roi-case.cjs"
 		},
 		{
 			"id": "js-windows-diagnostic-progress-reader",
 			"ordinal": 742,
 			"name": "Windows diagnostic worker commits its archive while the host reads its progress",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-diagnostic-progress-reader.cjs"],
-			"repro": "node tools/test/test-windows-diagnostic-progress-reader.cjs",
+			"args": ["{tools.test}/test-windows-diagnostic-progress-reader.cjs"],
+			"repro": "node {tools.test}/test-windows-diagnostic-progress-reader.cjs",
 			"platforms": ["win32"]
 		},
 		{
@@ -513,7 +513,7 @@
 			"ordinal": 743,
 			"name": "typing dashboard cards each say what they count (help text, WCAG 3.3.5)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-cards-explained.cjs"],
+			"args": ["{tools.test}/test-metrics-cards-explained.cjs"],
 			"repro": "npm run test:metrics-cards-explained"
 		},
 		{
@@ -521,7 +521,7 @@
 			"ordinal": 744,
 			"name": "metrics pages format every number in the interface language (MET-07)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-number-locale.cjs"],
+			"args": ["{tools.test}/test-metrics-number-locale.cjs"],
 			"repro": "npm run test:metrics-number-locale"
 		},
 		{
@@ -529,7 +529,7 @@
 			"ordinal": 745,
 			"name": "metrics dashboards show their empty, error and value states (MET-13, MET-14, MET-16)",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-view-states.cjs"],
+			"args": ["{tools.test}/test-metrics-view-states.cjs"],
 			"repro": "npm run test:metrics-view-states"
 		},
 		{
@@ -537,7 +537,7 @@
 			"ordinal": 746,
 			"name": "log export archive: generated data, every scrub rule exercised, field report scrubber agrees",
 			"cmd": "node",
-			"args": ["tools/test/test-log-export-contract.cjs"],
+			"args": ["{tools.test}/test-log-export-contract.cjs"],
 			"repro": "npm run test:log-export-contract"
 		},
 		{
@@ -545,15 +545,15 @@
 			"ordinal": 811,
 			"name": "every literal field check step of the three drivers has its label in every locale",
 			"cmd": "node",
-			"args": ["tools/test/test-field-check-step-labels.cjs"],
-			"repro": "node tools/test/test-field-check-step-labels.cjs"
+			"args": ["{tools.test}/test-field-check-step-labels.cjs"],
+			"repro": "node {tools.test}/test-field-check-step-labels.cjs"
 		},
 		{
 			"id": "metrics-shared-purity",
 			"ordinal": 812,
 			"name": "no shared metrics engine file opens a file, reads the clock or resolves a driver path; the list of the files that still do only shrinks",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-shared-purity.cjs"],
+			"args": ["{tools.test}/test-metrics-shared-purity.cjs"],
 			"repro": "npm run test:metrics-shared-purity"
 		},
 		{
@@ -561,7 +561,7 @@
 			"ordinal": 821,
 			"name": "a private-root WPM child stages and loads the canon it reads",
 			"cmd": "node",
-			"args": ["tools/test/test-wpm-child-fixture-canon.cjs"],
+			"args": ["{tools.test}/test-wpm-child-fixture-canon.cjs"],
 			"repro": "npm run test:wpm-child-fixture-canon"
 		},
 		{
@@ -569,7 +569,7 @@
 			"ordinal": 822,
 			"name": "the shared web pages' words per minute (metrics_wpm.js) replays the same vectors as the Lua drivers' metrics.lua canon and counts the same characters per word",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
+			"args": ["{tools.test}/test-metrics-wpm-canon.cjs"],
 			"repro": "npm run test:metrics-wpm-canon"
 		},
 		{
@@ -577,7 +577,7 @@
 			"ordinal": 837,
 			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-metrics-web-recorder.cjs"],
+			"args": ["{tools.test}/test-metrics-web-recorder.cjs"],
 			"repro": "npm run test:metrics-web-recorder"
 		},
 		{
@@ -585,7 +585,7 @@
 			"ordinal": 840,
 			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
 			"cmd": "node",
-			"args": ["tools/test/test-ledger-row-format.cjs"],
+			"args": ["{tools.test}/test-ledger-row-format.cjs"],
 			"repro": "npm run test:ledger-row-format"
 		},
 		{
@@ -593,7 +593,7 @@
 			"ordinal": 842,
 			"name": "the metrics vault corpus (envelope version 2, key ids, recovery codes) matches an independent implementation",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-vault-codec.cjs"],
+			"args": ["{tools.test}/test-metrics-vault-codec.cjs"],
 			"repro": "npm run test:metrics-vault-codec"
 		},
 		{
@@ -601,7 +601,7 @@
 			"ordinal": 867,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
+			"args": ["{tools.test}/test-metrics-formatter-reuse.cjs"],
 			"repro": "npm run test:metrics-formatter-reuse"
 		},
 		{
@@ -609,7 +609,7 @@
 			"ordinal": 870,
 			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-hotstrings.cjs"],
+			"args": ["{tools.test}/test-metrics-hotstrings.cjs"],
 			"repro": "npm run test:metrics-hotstrings"
 		},
 		{
@@ -617,7 +617,7 @@
 			"ordinal": 872,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
-			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],
+			"args": ["{tools.test}/test-ui-translated-elements-hold-text-only.cjs"],
 			"repro": "npm run test:ui-translated-elements-hold-text-only"
 		},
 		{
@@ -625,7 +625,7 @@
 			"ordinal": 949,
 			"name": "metrics windows never subtract lock and sleep from application time",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-passive-partition.cjs"],
+			"args": ["{tools.test}/test-metrics-passive-partition.cjs"],
 			"repro": "npm run test:metrics-passive-partition"
 		},
 		{
@@ -634,7 +634,7 @@
 			"always": true,
 			"name": "metrics windows load no more bytes than their budget",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-windows-weight.cjs"],
+			"args": ["{tools.test}/test-metrics-windows-weight.cjs"],
 			"repro": "npm run test:metrics-windows-weight"
 		},
 		{
@@ -642,7 +642,7 @@
 			"ordinal": 953,
 			"name": "the typing window gives each finger to the hand that has it",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-hands.cjs"],
+			"args": ["{tools.test}/test-metrics-hands.cjs"],
 			"repro": "npm run test:metrics-hands"
 		},
 		{
@@ -650,7 +650,7 @@
 			"ordinal": 955,
 			"name": "metrics: one name per speed unit, in every language",
 			"cmd": "node",
-			"args": ["tools/test/test-metrics-words.cjs"],
+			"args": ["{tools.test}/test-metrics-words.cjs"],
 			"repro": "npm run test:metrics-words"
 		},
 		{
@@ -658,511 +658,511 @@
 			"ordinal": 1200,
 			"name": "Dashboard Period, Source and Reset Filters",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-controls-filters.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-controls-filters.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-controls-filters.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-controls-filters.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-controls-keys",
 			"ordinal": 1202,
 			"name": "Dashboard Keyboard Geometry, Fingers and Key Names",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-controls-keys.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-controls-keys.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-controls-keys.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-controls-keys.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-controls-maintenance",
 			"ordinal": 1206,
 			"name": "Dashboard Export and Purge Controls",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-controls-maintenance.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-controls-maintenance.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-controls-maintenance.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-controls-maintenance.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-controls-modal",
 			"ordinal": 1212,
 			"name": "Dashboard Application Window",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-controls-modal.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-controls-modal.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-controls-modal.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-controls-modal.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-ngrams",
 			"ordinal": 1216,
 			"name": "Typing Metrics N-Gram Merging",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-ngrams.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-ngrams.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-ngrams.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-ngrams.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-answer-parts",
 			"ordinal": 1220,
 			"name": "Parts Of The Metrics Answers",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-answer-parts.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-answer-parts.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-answer-parts.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-answer-parts.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-computer-cards",
 			"ordinal": 1224,
 			"name": "Computer Figures Of The Screen-Time Window",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-computer-cards.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-computer-cards.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-computer-cards.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-computer-cards.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-day-cards",
 			"ordinal": 1228,
 			"name": "Day And Focus Figures Of The Screen-Time Window",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-day-cards.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-day-cards.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-day-cards.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-day-cards.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-format-keys",
 			"ordinal": 1232,
 			"name": "Key Sequences And Shortcut Chips Of The Typing Dashboard",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-format-keys.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-format-keys.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-format-keys.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-format-keys.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-format-numbers",
 			"ordinal": 1236,
 			"name": "Typing Dashboard Numbers, Dates And Trend Arrows",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-format-numbers.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-format-numbers.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-format-numbers.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-format-numbers.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-numbers",
 			"ordinal": 1240,
 			"name": "Numbers, Percentages And Durations Of The Metrics Windows",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-numbers.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-numbers.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-numbers.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-numbers.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-records-cards",
 			"ordinal": 1244,
 			"name": "Streaks, Records And Daily Goal Of The Screen-Time Window",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-records-cards.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-records-cards.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-records-cards.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-records-cards.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-typing-parts",
 			"ordinal": 1248,
 			"name": "Stored Keys, Finger Names And Typing Answer Parts",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-typing-parts.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-typing-parts.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-typing-parts.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-typing-parts.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-figures-work-cards",
 			"ordinal": 1252,
 			"name": "Application, Typing And Switch Figures Of The Screen-Time Window",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-figures-work-cards.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-figures-work-cards.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-figures-work-cards.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-figures-work-cards.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-characters",
 			"ordinal": 1256,
 			"name": "Typing Metrics Characters and Modifiers Tabs",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-characters.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-characters.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-characters.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-characters.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-colors",
 			"ordinal": 1260,
 			"name": "Typing Metrics Table Colors and Finger Distance",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-colors.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-colors.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-colors.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-colors.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-projection",
 			"ordinal": 1264,
 			"name": "Typing Metrics Table Figures",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-projection.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-projection.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-projection.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-projection.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-rows",
 			"ordinal": 1268,
 			"name": "Typing Metrics Table Rows, a Batch at a Time",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-rows.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-rows.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-rows.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-rows.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-tabs",
 			"ordinal": 1272,
 			"name": "Typing Metrics Table Tabs, Search and Sort",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-tabs.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-tabs.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-tabs.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-tabs.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-tools-find-bar",
 			"ordinal": 1276,
 			"name": "Find in Page Test",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-tools-find-bar.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-tools-find-bar.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-tools-find-bar.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-tools-find-bar.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-tools-hotstring-habit",
 			"ordinal": 1280,
 			"name": "Hotstring Habit Card Figures Test",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-tools-hotstring-habit.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-tools-hotstring-habit.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-tools-hotstring-habit.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-tools-hotstring-habit.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-tools-hotstring-usage",
 			"ordinal": 1284,
 			"name": "Hotstring Usage Request Test",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-tools-hotstring-usage.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-tools-hotstring-usage.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-tools-hotstring-usage.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-tools-hotstring-usage.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-tools-page-entry",
 			"ordinal": 1288,
 			"name": "Typing Page Entry Point Test",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-tools-page-entry.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-tools-page-entry.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-tools-page-entry.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-tools-page-entry.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-tools-pc-keycodes",
 			"ordinal": 1292,
 			"name": "PC Scan Codes on the Heatmap Test",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-tools-pc-keycodes.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-tools-pc-keycodes.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-tools-pc-keycodes.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-tools-pc-keycodes.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-tools-time-axis",
 			"ordinal": 1296,
 			"name": "Typing Charts Time Axis Test",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-tools-time-axis.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-tools-time-axis.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-tools-time-axis.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-tools-time-axis.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-publications",
 			"ordinal": 1300,
 			"name": "Screen-Time Publications and Retained Figures",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-publications.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-publications.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-publications.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-publications.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-rollup",
 			"ordinal": 1304,
 			"name": "Screen-Time Figures of a Selection",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-rollup.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-rollup.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-rollup.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-rollup.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-selection",
 			"ordinal": 1308,
 			"name": "Screen-Time Selection Rules",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-selection.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-selection.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-selection.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-selection.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-controls-state",
 			"ordinal": 1312,
 			"name": "Dashboard Opening State, Finger Names and Pause Buckets",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-controls-state.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-controls-state.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-controls-state.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-controls-state.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-cells",
 			"ordinal": 1321,
 			"name": "Typing Metrics Sequence Cells and Search Words",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-cells.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-cells.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-cells.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-cells.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-manifest",
 			"ordinal": 1325,
 			"name": "Typing Metrics Manifest Figures",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-manifest.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-manifest.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-manifest.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-manifest.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-publication",
 			"ordinal": 1329,
 			"name": "Typing Metrics Publication And Scope",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-publication.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-publication.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-publication.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-publication.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-heatmap",
 			"ordinal": 1361,
 			"name": "Typing Metrics Key Heatmap",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-heatmap.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-heatmap.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-heatmap.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-heatmap.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-keyboard",
 			"ordinal": 1371,
 			"name": "Typing Metrics Heatmap Keyboard Shape and Caps",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-keyboard.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-keyboard.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-keyboard.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-keyboard.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-popups",
 			"ordinal": 1373,
 			"name": "Typing Metrics Heatmap Popups",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-popups.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-popups.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-popups.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-popups.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-sfb",
 			"ordinal": 1379,
 			"name": "Typing Metrics Same-Finger Heatmap",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-sfb.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-sfb.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-sfb.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-sfb.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-drilldown",
 			"ordinal": 1384,
 			"name": "Drill-Down of an Application",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-drilldown.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-drilldown.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-drilldown.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-drilldown.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-helpers",
 			"ordinal": 1386,
 			"name": "Screen-Time Types, Durations and Dates",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-helpers.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-helpers.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-helpers.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-helpers.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-views",
 			"ordinal": 1389,
 			"name": "Screen-Time Views",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-views.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-views.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-views.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-views.cjs"
 		},
 		{
 			"id": "js-mutation-screen-time-state-window",
 			"ordinal": 1392,
 			"name": "Screen-Time Window and Its Filters",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-screen-time-state-window.cjs"],
-			"repro": "node tools/test/test-mutation-screen-time-state-window.cjs"
+			"args": ["{tools.test}/test-mutation-screen-time-state-window.cjs"],
+			"repro": "node {tools.test}/test-mutation-screen-time-state-window.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-projection",
 			"ordinal": 1394,
 			"name": "Typing Metrics Card Projection",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-cards-projection.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-cards-projection.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-cards-projection.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-cards-projection.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-ranges",
 			"ordinal": 1396,
 			"name": "Typing Metrics Range Reads",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-ranges.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-ranges.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-ranges.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-ranges.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-requests",
 			"ordinal": 1398,
 			"name": "Typing Metrics Period Answers",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-requests.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-requests.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-requests.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-requests.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-speed",
 			"ordinal": 1400,
 			"name": "Typing Metrics Speed Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-speed.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-speed.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-speed.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-speed.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-bigrams",
 			"ordinal": 1402,
 			"name": "Typing Metrics Ergonomic Bigram Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-bigrams.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-bigrams.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-bigrams.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-bigrams.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-trigrams",
 			"ordinal": 1404,
 			"name": "Typing Metrics Ergonomic Trigram Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-trigrams.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-trigrams.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-trigrams.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-trigrams.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-media",
 			"ordinal": 1406,
 			"name": "Typing Metrics Media Key List",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-media.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-media.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-media.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-media.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-repetitions",
 			"ordinal": 1408,
 			"name": "Typing Metrics Repetitions Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-cards-repetitions.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-cards-repetitions.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-cards-repetitions.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-cards-repetitions.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-charmix",
 			"ordinal": 1410,
 			"name": "Typing Metrics Character Mix Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-charmix.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-charmix.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-charmix.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-charmix.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-errors",
 			"ordinal": 1412,
 			"name": "Typing Metrics Errors Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-errors.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-errors.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-errors.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-errors.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-lexical",
 			"ordinal": 1414,
 			"name": "Typing Metrics Words Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-lexical.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-lexical.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-lexical.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-lexical.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-records",
 			"ordinal": 1416,
 			"name": "Typing Metrics Personal Records Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-records.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-records.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-records.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-records.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-rhythm",
 			"ordinal": 1418,
 			"name": "Typing Metrics Rhythm and Sessions Cards",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-rhythm.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-rhythm.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-rhythm.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-rhythm.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-roi",
 			"ordinal": 1420,
 			"name": "Typing Metrics Saved Typing Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-roi.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-roi.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-roi.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-roi.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-sfb-table",
 			"ordinal": 1424,
 			"name": "Typing Metrics Same-Finger Table",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-cards-sfb-table.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-cards-sfb-table.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-cards-sfb-table.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-cards-sfb-table.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-sfb",
 			"ordinal": 1426,
 			"name": "Typing Metrics Same-Finger Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-cards-sfb.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-cards-sfb.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-cards-sfb.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-cards-sfb.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-apps",
 			"ordinal": 1428,
 			"name": "Typing Metrics Applications Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-apps.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-apps.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-apps.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-apps.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-wellness",
 			"ordinal": 1430,
 			"name": "Typing Metrics Wellness Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-wellness.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-wellness.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-wellness.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-wellness.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-rest-rows",
 			"ordinal": 1432,
 			"name": "Typing Metrics Table Rows, Characters and Figures",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-rest-rows.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-rest-rows.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-rest-rows.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-rest-rows.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-distance",
 			"ordinal": 1434,
 			"name": "Typing Metrics Finger Distance Card",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-cards-distance.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-cards-distance.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-cards-distance.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-cards-distance.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-ergonomics",
 			"ordinal": 1436,
 			"name": "Typing Metrics Ergonomic Bigrams",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-cards-ergonomics.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-cards-ergonomics.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-cards-ergonomics.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-cards-ergonomics.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-request",
 			"ordinal": 1438,
 			"name": "Typing Metrics Range Request Delay",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-data-insights-request.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-data-insights-request.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-data-insights-request.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-data-insights-request.cjs"
 		},
 		{
 			"id": "js-mutation-metrics-table-rest-frequency",
 			"ordinal": 1441,
 			"name": "Typing Metrics Heatmap Key Frequency",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-metrics-table-rest-frequency.cjs"],
-			"repro": "node tools/test/test-mutation-metrics-table-rest-frequency.cjs"
+			"args": ["{tools.test}/test-mutation-metrics-table-rest-frequency.cjs"],
+			"repro": "node {tools.test}/test-mutation-metrics-table-rest-frequency.cjs"
 		},
 		{
 			"id": "windows-group7-send-bindings",
 			"ordinal": 1442,
 			"name": "the manual Windows send probe binds sources that exist",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-group7-send-bindings.cjs"],
+			"args": ["{tools.test}/test-windows-group7-send-bindings.cjs"],
 			"repro": "npm run test:windows-group7-send-bindings",
 			"requires": ["pwsh"]
 		}

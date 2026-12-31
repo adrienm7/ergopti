@@ -17,7 +17,7 @@
  * 2. Forbidden patterns fail on a single occurrence; ceilings fail when
  *    exceeded and ask for a lower ceiling when the count drops.
  * 3. Reported script counts are printed without gating here: the compiled
- *    script has lost its file boundaries, so tools/test/test-windows-exe-av-surface.cjs
+ *    script has lost its file boundaries, so {tools.test}/test-windows-exe-av-surface.cjs
  *    gates them site by site from the sources against windows-exe-av-sites.json.
  *    Ledgered bundle patterns are gated here site by site: every occurrence is
  *    named by its bundle member and owner, with the member's reason, in that
@@ -512,7 +512,7 @@ function scanExecutable(
 	image,
 	policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')),
 	ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8')),
-	manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
+	manifest = repoPaths.readData(MANIFEST_PATH)
 ) {
 	validatePolicy(policy);
 	validateSiteLedger(ledger, policy);
@@ -595,8 +595,9 @@ if (require.main === module) {
 	const positional = args.filter((arg) => arg !== '--breakdown');
 	if (positional.length !== 1) {
 		process.stderr.write(
-			'Usage: node tools/ci/security/windows-exe-av-surface.cjs [--breakdown] [--sources <windows dir>] ' +
-				`[--sites <sites.json>] [--record <counts.json>] <${app.exe}>\n`
+			repoPaths.expand(
+				'Usage: node {tools.ci}/security/windows-exe-av-surface.cjs [--breakdown] [--sources <windows dir>] '
+			) + `[--sites <sites.json>] [--record <counts.json>] <${app.exe}>\n`
 		);
 		process.exit(2);
 	}

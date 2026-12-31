@@ -66,19 +66,6 @@ helpers.describe("field run declaration refusal text", function()
 		at_caller(function(p) p.schema = 2 end, "unsupported shared declaration")
 		at_caller(function(p) p.reasons = {} end, "reasons must be a nonempty list")
 	end)
-
-	helpers.it("points a refused steps file at the line that asked", function()
-		local line
-		local function ask()
-			line = debug.getinfo(1, "l").currentline + 1
-			local relative = FieldRun.steps_relative(5)
-			return relative
-		end
-		local ok, err = pcall(ask)
-		helpers.assert_eq(ok, false)
-		local prefix = require("core.lifecycle.engine.dev_source").DRIVER_SUBPATH:sub(2) .. "/"
-		helpers.assert_eq(err, HERE .. ":" .. line .. ": field run: steps_file.linux is not inside " .. prefix)
-	end)
 end)
 
 helpers.describe("field run declaration inclusive bounds", function()

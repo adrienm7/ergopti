@@ -21,6 +21,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
+import planted from '../../../../lib/planted-paths.cjs';
+
 const BUILD = path.resolve(import.meta.dirname, '../../../../../build');
 
 /** The tools folder of the repository a loaded script believes it belongs to. */
@@ -66,6 +68,8 @@ export function loadScript(
 	const file = path.join(BUILD, name);
 	const module = { exports: {} };
 	const require = (specifier) => {
+		if (planted.isPathReader(specifier))
+			return planted.readerFor({ REPO_ROOT: path.dirname(FAKE_TOOLS), ...modules[specifier] });
 		if (!Object.hasOwn(modules, specifier)) throw new Error(`unexpected module ${specifier}`);
 		return modules[specifier];
 	};

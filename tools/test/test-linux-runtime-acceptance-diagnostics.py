@@ -16,7 +16,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import MANIFEST_REL, rel  # noqa: E402  (the generated path projection)
 
 
 SOURCE = None
@@ -216,7 +216,7 @@ class MainDiagnosticTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="safe-acceptance-") as directory:
             temporary = Path(directory)
             repository = temporary / "repository"
-            relative = Path("apps/ergoptia/src/linux/tests/hardware")
+            relative = Path(rel("ergoptia.linux", "tests/hardware"))
             hardware = repository / relative
             for feature in ("ai", "core"):
                 (hardware / feature).mkdir(parents=True)
@@ -230,10 +230,12 @@ class MainDiagnosticTests(unittest.TestCase):
                 shutil.copyfile(REPOSITORY / rel("ai", "data") / name, shared / name)
             # The script names its application folder from the products manifest.
             for native_source in (
+                MANIFEST_REL,
                 "manifest/products.json",
-                "tools/build/linux/build-linux-native-output.sh",
-                "apps/ergoptia/src/linux/updater/native/archive_publication.c",
-                "apps/ergoptia/src/linux/updater/native/archive_publication.h",
+                rel("tools.lib", "_generated/repo_paths.py"),
+                rel("tools.build", "linux/build-linux-native-output.sh"),
+                rel("ergoptia.linux", "updater/native/archive_publication.c"),
+                rel("ergoptia.linux", "updater/native/archive_publication.h"),
             ):
                 destination = repository / native_source
                 destination.parent.mkdir(parents=True, exist_ok=True)

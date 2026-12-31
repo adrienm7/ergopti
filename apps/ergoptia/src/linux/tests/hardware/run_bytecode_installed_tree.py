@@ -5,7 +5,7 @@
 Builds an installed tree the way install.sh lays it out (linux/, _shared/ and
 the ownership receipt written by install/ownership.sh), compiles it with
 install/compile_bytecode.lua, then boots the real daemon from that tree through
-tools/bench/linux-session-bench.py --boot-only, twice:
+{tools}/bench/linux-session-bench.py --boot-only, twice:
 
 1. With its package: the daemon says it loads from the bytecode package and
    warns nothing.

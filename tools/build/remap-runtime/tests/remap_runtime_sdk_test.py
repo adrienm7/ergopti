@@ -3,6 +3,7 @@
 from contextlib import ExitStack
 import importlib.util
 import inspect
+import re
 import subprocess
 from pathlib import Path
 import sys
@@ -11,6 +12,9 @@ import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 
 def load(name, path):
@@ -170,7 +174,7 @@ class SDKRouteControls(unittest.TestCase):
             "sdk_source_roster_control",
             Path(__file__).parents[2] / "core_sdk/operational_core_source.py",
         )
-        repository = Path(__file__).resolve().parents[4]
+        repository = repo_root()
         rows = source.rows(repository, time.monotonic() + 30)
         self.assertEqual(len(rows), 53)
         self.assertEqual(len({row[0] for row in rows}), 53)
@@ -193,7 +197,7 @@ class SDKRouteControls(unittest.TestCase):
             "sdk_source_detached_control",
             Path(__file__).parents[2] / "core_sdk/operational_core_source.py",
         )
-        repository = Path(__file__).resolve().parents[4]
+        repository = repo_root()
         source._load_build(repository, time.monotonic() + 30)
 
         class DetachedImage:
@@ -205,10 +209,12 @@ class SDKRouteControls(unittest.TestCase):
             source.current(DetachedImage(), time.monotonic() + 30)
         with tempfile.TemporaryDirectory() as temporary:
             alternate = Path(temporary).resolve()
-            copied = alternate / "tools/build/remap-runtime/remap_runtime_build.py"
+            copied = alternate / rel("tools.build", "remap-runtime/remap_runtime_build.py")
             copied.parent.mkdir(parents=True)
             copied.write_bytes(
-                (repository / "tools/build/remap-runtime/remap_runtime_build.py").read_bytes()
+                (
+                    repository / rel("tools.build", "remap-runtime/remap_runtime_build.py")
+                ).read_bytes()
             )
             with self.assertRaisesRegex(
                 RuntimeError, "Original SDK build owner incarnation changed"
@@ -348,7 +354,7 @@ class SDKRouteControls(unittest.TestCase):
         """Exercise the real continuation with finite claims, never native authority."""
         sink = object.__new__(BUILD._ProductionSink)
         record = self.record(sdk=sdk, production=True)
-        repository = Path(__file__).resolve().parents[4]
+        repository = repo_root()
         inputs = SimpleNamespace(root=Path("/finite/source"))
 
         class FiniteImage:
@@ -435,35 +441,35 @@ class SDKRouteControls(unittest.TestCase):
             with self.subTest(sdk=sdk):
                 self.report_package_route(sdk=sdk, refuse_source=True)
 
-    QUEUE_BUILD_SHA = "79e111b9d51516f3f7d551269a00ac7f57ee5a7fd8e61a73cd948d7b656e3724"
-    PREVIOUS_BUILD_SHA = "db2af26a54ebfec761f94c3f46cb2021ea6c9a95026582ed06f82579e6c6e742"
+    QUEUE_BUILD_SHA = "5dbf473c68b6d0051f5101ebbef303b62ccd4c70210fe1be7f0414efabf0c694"
+    PREVIOUS_BUILD_SHA = "4632bc71261ffab0e496f5d5e139c35e6cad0730bccdf2223ca6530b23da5191"
 
     def protected_source_fixture(self, root):
-        repository = Path(__file__).resolve().parents[4]
+        repository = repo_root()
         for relative in (
-            "tools/diagnostics/hs274/session/hs274_native_build.py",
-            "tools/build/remap-runtime/source/remap_runtime_source.py",
-            "tools/build/remap-runtime/remap_runtime_build.py",
-            "tools/build/core_sdk/operational_core_source.py",
-            "tools/build/core_sdk/receive_core_sdk.py",
-            "tools/build/core_sdk/run_core_sdk.py",
+            rel("tools", "diagnostics/hs274/session/hs274_native_build.py"),
+            rel("tools.build", "remap-runtime/source/remap_runtime_source.py"),
+            rel("tools.build", "remap-runtime/remap_runtime_build.py"),
+            rel("tools.build", "core_sdk/operational_core_source.py"),
+            rel("tools.build", "core_sdk/receive_core_sdk.py"),
+            rel("tools.build", "core_sdk/run_core_sdk.py"),
         ):
             leaf = root / relative
             leaf.parent.mkdir(parents=True, exist_ok=True)
             leaf.write_bytes((repository / relative).read_bytes())
-        return root / "tools/build/core_sdk"
+        return root / rel("tools.build", "core_sdk")
 
     def previous_protected_builder(self, current):
-        fixture_paths = (
-            b'"tools/build/fixtures/owned_runtime_queue_test.cpp":',
-            b'"tools/build/fixtures/owned_runtime_queue_ports.hpp":',
-            b'"tools/build/fixtures/owned_runtime_dispatcher_test.cpp":',
+        rows = rb"queue_test\.cpp|queue_ports\.hpp|dispatcher_test\.cpp"
+        previous, removed = re.subn(
+            rb'[ ]+rel\(\s*"[\w.]+", "fixtures/owned_runtime_(?:'
+            + rows
+            + rb')"\s*\): "[0-9a-f]{64}",\n',
+            b"",
+            current,
         )
-        previous = b"".join(
-            line
-            for line in current.splitlines(keepends=True)
-            if not any(path in line for path in fixture_paths)
-        ).replace(
+        self.assertEqual(removed, 3)
+        previous = previous.replace(
             b"90cc380d4c4d9a410fd69557caf5adea2221df217c76ab887e7fcbafc6d3f92b",
             b"ba32060cba317d143b8a11292fcd6a60b1a5b4ff7eddea1a1b3719705a71fa99",
         )
@@ -471,8 +477,10 @@ class SDKRouteControls(unittest.TestCase):
         return previous
 
     def test_queue_only_builder_has_genuine_source_issuer(self):
-        repository = Path(__file__).resolve().parents[4]
-        current = (repository / "tools/build/remap-runtime/remap_runtime_build.py").read_bytes()
+        repository = repo_root()
+        current = (
+            repository / rel("tools.build", "remap-runtime/remap_runtime_build.py")
+        ).read_bytes()
         self.assertEqual(BUILD.BASE.digest(current), self.QUEUE_BUILD_SHA)
         source = load(
             "queue_sdk_actual_source",
@@ -484,17 +492,21 @@ class SDKRouteControls(unittest.TestCase):
         ):
             build, factory, path, _, data = source._load_build(repository, time.monotonic() + 30)
             self.assertEqual(data, current)
-            self.assertEqual(path, repository / "tools/build/remap-runtime/remap_runtime_build.py")
+            self.assertEqual(
+                path, repository / rel("tools.build", "remap-runtime/remap_runtime_build.py")
+            )
             self.assertIs(build._source_factory(), factory)
             self.assertEqual(
                 build.SOURCE_FACTORY_SHA256,
-                "0c174db3b883dc25db0b933a9cf3c016bed90e77534735986968d9de4de888c7",
+                "4dc53df518974ffe3271665a347f661c6ffabf8aa0ede769e4490f1050fd2479",
             )
             self.assertFalse(hasattr(build, "DRIVER_UPDATE_OWNED_SOURCE_PROFILE"))
 
     def test_old_or_altered_builder_refuses_before_native(self):
-        repository = Path(__file__).resolve().parents[4]
-        current = (repository / "tools/build/remap-runtime/remap_runtime_build.py").read_bytes()
+        repository = repo_root()
+        current = (
+            repository / rel("tools.build", "remap-runtime/remap_runtime_build.py")
+        ).read_bytes()
         self.assertEqual(BUILD.BASE.digest(current), self.QUEUE_BUILD_SHA)
         for data in (self.previous_protected_builder(current), current + b"\n# altered builder\n"):
             with (
@@ -503,7 +515,9 @@ class SDKRouteControls(unittest.TestCase):
             ):
                 root = Path(temporary).resolve()
                 directory = self.protected_source_fixture(root)
-                (root / "tools/build/remap-runtime/remap_runtime_build.py").write_bytes(data)
+                (root / rel("tools.build", "remap-runtime/remap_runtime_build.py")).write_bytes(
+                    data
+                )
                 source = load("queue_sdk_refused_source", directory / "operational_core_source.py")
                 with (
                     patch.object(

@@ -44,6 +44,10 @@ from hs_script_scope_probe import (
     validate_claim,
     recover_claim,
 )
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 CONTRACT = "hs.startup.native-feature"
 CONFIG_KEY = "MJConfigFile"
@@ -112,7 +116,7 @@ def publish(path, value):
 
 def module_roots(app):
     """Return the installed Lua module roots the native fixtures load."""
-    macos = app / "Contents/Resources/apps/ergoptia/src/macos"
+    macos = app / f"Contents/Resources/{rel('ergoptia.macos')}"
     return macos, macos.parent / "common"
 
 

@@ -25,10 +25,9 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const Generator = require('../codegen/actions/codegen-action-catalogue.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
@@ -61,7 +60,7 @@ end
 
 /**
  * Runs a Lua chunk with a driver's require paths and returns its stdout.
- * @param {string} driverRoot Driver directory under apps/ergoptia.
+ * @param {string} driverRoot Driver directory under {ergoptia}.
  * @param {string} body Lua source run after the serializer.
  * @returns {{status: number, stdout: string, stderr: string}}
  */

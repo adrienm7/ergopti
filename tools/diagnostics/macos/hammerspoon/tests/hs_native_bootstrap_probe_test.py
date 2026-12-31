@@ -13,6 +13,9 @@ import unittest
 from unittest import mock
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "launch"))
 import macos_engine
 
@@ -44,7 +47,7 @@ class NativeFixture:
             plistlib.dump(
                 {"CFBundleIdentifier": DOMAIN, "CFBundleShortVersionString": "1.1.1"}, handle
             )
-        macos = self.app / "Contents/Resources/apps/ergoptia/src/macos"
+        macos = self.app / f"Contents/Resources/{rel('ergoptia.macos')}"
         macos.mkdir(parents=True)
         (macos / "init.lua").write_text("-- Must never execute the full driver.")
         (macos.parent / "common").mkdir(parents=True)
@@ -594,7 +597,7 @@ class BudgetAndProductTests(unittest.TestCase):
             def swapped(path, timeout):
                 result = original_settle(path, timeout)
                 if path.name == "settled.json":
-                    macos = fixture.app / "Contents/Resources/apps/ergoptia/src/macos"
+                    macos = fixture.app / f"Contents/Resources/{rel('ergoptia.macos')}"
                     (macos / "init.lua").write_text("-- swapped during qualification")
                 return result
 
@@ -773,7 +776,7 @@ class NativeScriptOwnershipTests(unittest.TestCase):
         # native qualification ("Declared native field has no diagnostic getter").
         here = Path(__file__).resolve().parents[3]
         scope = (
-            here.parents[1] / "apps/ergoptia/src/macos/settings/engine/scope/script_scope.lua"
+            here.parents[1] / rel("ergoptia.macos", "settings/engine/scope/script_scope.lua")
         ).read_text(encoding="utf-8")
         owners = re.search(r"local NATIVE_OWNERS = \{(.*?)\n\}", scope, re.S)
         self.assertIsNotNone(owners)

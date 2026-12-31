@@ -23,14 +23,14 @@
  * reported **eleven** inert fields. Every one was a false positive:
  * `test_process_prediction_vectors.lua` and `test_tooltip_dequeue_contract.lua`
  * are consumers whose names say nothing about a corpus. Widening to all driver
- * tests left three; adding `tools/` cleared `expected_ids`, which
+ * tests left three; adding `{tools}/` cleared `expected_ids`, which
  * `test-metrics-category-ids.cjs` asserts on. The last survivor looked like a
  * genuine find — `terminator`, carried by all 24 hotstring vectors — and it is
  * NOT inert either: all three **e2e** runners inject it as a real keystroke.
  * A narrow reader scan does not under-report, it over-reports, and each false
  * positive invites deleting a field that something depends on. Hence: every
  * `.lua`, `.ahk`, `.cjs` and `.js` under the three suites, their shared Lua
- * replay helpers and `tools/`.
+ * replay helpers and `{tools}/`.
  *
  * AN EXPORT FIXTURE'S READER IS ITS IMPORTER:
  * The files under `<import corpus>/<format>/input/` are other tools' exports:
@@ -47,13 +47,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const CORPUS_DIR = appPath('common', 'tests', 'corpus');
 
 // Structural keys that describe the corpus rather than a vector.
@@ -87,7 +87,7 @@ const readerRoots = [
 	appPath('macos', 'tests'),
 	appPath('linux', 'tests'),
 	appPath('common', 'tests', 'lua'),
-	path.join(ROOT, 'tools')
+	repoAbs('tools')
 ];
 const importReaderRoots = IMPORT_CORPORA.map((name) => appPath('common', 'ui', name));
 for (const base of [...readerRoots, ...importReaderRoots]) {

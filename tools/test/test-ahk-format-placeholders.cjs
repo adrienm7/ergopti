@@ -28,9 +28,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
-const windowsDir = path.join(root, 'apps', 'ergoptia', 'src', 'windows');
-const localesDir = path.join(root, repoPaths.rel('i18n'), 'data', 'locales');
+const root = repoPaths.REPO_ROOT;
+const windowsDir = repoPaths.abs('ergoptia.windows');
+const localesDir = repoPaths.abs('i18n', 'data', 'locales');
 const errors = [];
 
 const FORMAT_OF_TRANSLATION = /\bFormat\(\s*t\(\s*["']([^"']+)["']\s*\)/g;

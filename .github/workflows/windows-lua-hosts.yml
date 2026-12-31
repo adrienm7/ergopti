@@ -36,9 +36,12 @@ jobs:
       - name: Install the packages of the self-test
         run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Build and self-test the Lua host
         shell: pwsh
-        run: ./tools/build/windows/build_windows_lua_export.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/windows/build_windows_lua_export.ps1
 
       - name: Retain the Lua host and its source identity
         uses: actions/upload-artifact@v4

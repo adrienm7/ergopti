@@ -4,7 +4,7 @@
 --- MODULE: Keyboard Layout Scope Participant (macOS)
 --- DESCRIPTION:
 --- A global restore or clear that changes the number-row rows settles only once
---- the layout typing them was built and selected (docs/design/
+--- the layout typing them was built and selected ({docs}/design/
 --- layout-option-emulation.md, section 5); a layout the system did not take
 --- reverts the rows; a choice with no layout of ours is acknowledged with its
 --- reason (layout-scope-participant). The scope also holds the layout

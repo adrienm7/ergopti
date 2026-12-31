@@ -1,6 +1,6 @@
 // tools/lib/menu/menu-native-root-binding-predecessor.cjs
 
-// tools/lib/menu/menu-native-root-binding.cjs
+// {tools.lib}/menu/menu-native-root-binding.cjs
 
 'use strict';
 

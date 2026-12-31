@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: format_toml CLI — Behavioral / Importability Guard
  * DESCRIPTION:
- * tools/format_toml.py is a load-bearing dev tool: the pre-commit hook and the
+ * {tools}/format_toml.py is a load-bearing dev tool: the pre-commit hook and the
  * "Validate · hotstrings" CI job shell out to it, and any silent breakage (an
  * import error from the tools.lib.paths SSOT, a mangled CLI contract) surfaces
  * only when a contributor tries to commit. Nothing in the JS validation layer
@@ -37,6 +37,8 @@
 'use strict';
 
 const fs = require('fs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -44,8 +46,8 @@ const { isDeepStrictEqual } = require('util');
 const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(ROOT, 'tools', 'format_toml.py');
+const ROOT = repoPaths.REPO_ROOT;
+const SCRIPT = repoPaths.abs('tools', 'format_toml.py');
 
 // python3 first (ubuntu CI), python second (Windows dev — its Store python3 shim
 // exits non-zero on --version and is skipped by the status check below).
@@ -366,7 +368,7 @@ try {
 	};
 	walk(catalogue);
 	walk(languages);
-	const registry = path.join(ROOT, 'packages/layout/layouts/catalog/common');
+	const registry = repoPaths.abs('layouts.registry');
 	for (const layout of fs.readdirSync(registry, { withFileTypes: true })) {
 		const folder = path.join(registry, layout.name, 'hotstrings');
 		if (!layout.isDirectory() || !fs.existsSync(folder)) continue;
@@ -438,15 +440,16 @@ try {
 
 	// The pre-commit hook formats the same files --all checks: its old pattern
 	// matched the catalogue root only and never formatted a language pack.
-	const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
-	const include = hook.match(/grep -E '(\^\(packages\/features\/hotstrings[^']+)'/);
-	const exclude = hook.match(/grep -v -E '([^']+)'/);
+	const hook = readSpelled(path.join(ROOT, '.husky', 'pre-commit'));
+	const include = hook.match(matching`grep -E "(\^\({hotstrings}[^"]+)"`);
+	const exclude = hook.match(/grep -v -E "([^"]+)"/);
+	// The shell removes the backslash that keeps the final dollar for grep.
+	const [included, excluded] = [include, exclude].map(
+		(found) => found && new RegExp(found[1].replaceAll('\\$', '$'))
+	);
 	const relative = expected.map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
 	const unhooked = include
-		? relative.filter(
-				(file) =>
-					!new RegExp(include[1]).test(file) || (exclude && new RegExp(exclude[1]).test(file))
-			)
+		? relative.filter((file) => !included.test(file) || excluded?.test(file))
 		: relative;
 	test(
 		'the pre-commit hook formats every hotstring file --all checks',
@@ -456,12 +459,8 @@ try {
 	test(
 		'the pre-commit hook leaves the catalogue index and defaults alone',
 		exclude !== null &&
-			new RegExp(exclude[1]).test(
-				repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', '_index.toml')
-			) &&
-			new RegExp(exclude[1]).test(
-				repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', 'defaults.toml')
-			),
+			excluded.test(repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', '_index.toml')) &&
+			excluded.test(repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', 'defaults.toml')),
 		exclude ? exclude[1] : 'no exclusion pattern'
 	);
 } finally {

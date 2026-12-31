@@ -12,6 +12,9 @@ import time
 import unittest
 from unittest import mock
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 SPEC = importlib.util.spec_from_file_location(
     "owned_four_target_preparation", Path(__file__).parents[2] / "remap_runtime_build.py"
 )
@@ -300,7 +303,7 @@ class PreparationControls(unittest.TestCase):
         self.refusal("product_identity", lambda: SUBJECT.validate_plist(data, "core"))
 
     def test_unreleased_dependency_refuses_without_child_or_pass_receipt(self):
-        repository = Path(__file__).resolve().parents[5]
+        repository = repo_root()
         self.refusal(
             "dependency_unreleased",
             lambda: SUBJECT.preflight(repository, self.root, 300),
@@ -310,11 +313,11 @@ class PreparationControls(unittest.TestCase):
 
     def test_unreviewed_factory_never_loaded(self):
         repository = self.root / "repository"
-        (repository / "tools/build/remap-runtime/source").mkdir(parents=True)
+        (repository / rel("tools.build", "remap-runtime/source")).mkdir(parents=True)
         sentinel = self.root / "forbidden"
-        (repository / "tools/build/remap-runtime/source/remap_runtime_source.py").write_text(
-            "from pathlib import Path\nPath(" + repr(str(sentinel)) + ").touch()\n"
-        )
+        (
+            repository / rel("tools.build", "remap-runtime/source/remap_runtime_source.py")
+        ).write_text("from pathlib import Path\nPath(" + repr(str(sentinel)) + ").touch()\n")
         self.refusal("source_identity", lambda: SUBJECT.preflight(repository, self.root, 300))
         self.assertFalse(sentinel.exists())
 
@@ -322,7 +325,7 @@ class PreparationControls(unittest.TestCase):
         for value in [True, 301, 600, 300.0, 0, 299]:
             self.refusal(
                 "invalid_budget",
-                lambda: SUBJECT.preflight(Path(__file__).resolve().parents[5], self.root, value),
+                lambda: SUBJECT.preflight(repo_root(), self.root, value),
             )
 
     def test_owned_compilation_admits_only_its_two_named_deadlines(self):
@@ -331,9 +334,7 @@ class PreparationControls(unittest.TestCase):
         for value in [True, 301, hosted - 1, hosted + 1, 300.0, float(hosted), 0]:
             self.refusal(
                 "invalid_budget",
-                lambda: SUBJECT.compile_owned(
-                    Path(__file__).resolve().parents[5], self.root, value
-                ),
+                lambda: SUBJECT.compile_owned(repo_root(), self.root, value),
             )
 
     def test_hosted_runner_flag_selects_its_deadline(self):
@@ -371,7 +372,7 @@ class PreparationControls(unittest.TestCase):
         command = [
             sys.executable,
             str(Path(__file__).parents[2] / "remap_runtime_build.py"),
-            str(Path(__file__).resolve().parents[5]),
+            str(repo_root()),
             str(self.root),
             "--preflight",
             "--budget",
@@ -1062,13 +1063,13 @@ def concurrent_owned_control_suite():
 class ProductionControlSourceControls(unittest.TestCase):
     """Exercise genuine protected capture without compiling or signing any product."""
 
-    QUEUE = "tools/build/remap-runtime/tests/remap_runtime_queue_test.py"
+    QUEUE = rel("tools.build", "remap-runtime/tests/remap_runtime_queue_test.py")
     CURRENT_QUEUE = "90cc380d4c4d9a410fd69557caf5adea2221df217c76ab887e7fcbafc6d3f92b"
     PREVIOUS_QUEUE = "ba32060cba317d143b8a11292fcd6a60b1a5b4ff7eddea1a1b3719705a71fa99"
     FIXTURES = (
-        "tools/build/fixtures/owned_runtime_queue_test.cpp",
-        "tools/build/fixtures/owned_runtime_queue_ports.hpp",
-        "tools/build/fixtures/owned_runtime_dispatcher_test.cpp",
+        rel("tools.build", "fixtures/owned_runtime_queue_test.cpp"),
+        rel("tools.build", "fixtures/owned_runtime_queue_ports.hpp"),
+        rel("tools.build", "fixtures/owned_runtime_dispatcher_test.cpp"),
     )
 
     def setUp(self):
@@ -1080,13 +1081,13 @@ class ProductionControlSourceControls(unittest.TestCase):
         self.owner = self.root / "owner"
         self.owner.mkdir(mode=0o700)
         self.deadline = time.monotonic() + 10
-        repository = Path(__file__).resolve().parents[5]
+        repository = repo_root()
         relatives = (
             SUBJECT.ARTIFACT_RELATIVE,
             SUBJECT.MACHO_RELATIVE,
             SUBJECT.PRODUCTION_RELATIVE,
-            "tools/build/remap-runtime/tests/remap_runtime_idle_test.py",
-            "tools/build/fixtures/owned_runtime_idle_test.cpp",
+            rel("tools.build", "remap-runtime/tests/remap_runtime_idle_test.py"),
+            rel("tools.build", "fixtures/owned_runtime_idle_test.cpp"),
             self.QUEUE,
             *self.FIXTURES,
         )

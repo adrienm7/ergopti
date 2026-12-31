@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Developer Driver Runner Tests
  * DESCRIPTION:
- * tools/dev/run-app/run-windows-dev.ps1 starts Ergoptia.ahk from this clone with
+ * {tools}/dev/run-app/run-windows-dev.ps1 starts Ergoptia.ahk from this clone with
  * AutoHotkey v2 and names the clone in the shared developer variable, which
  * core/lifecycle/engine/dev_source.ahk checks. Actual PowerShell AST selection runs against real
  * private files on every host. Entry-body controls observe only process effects;
@@ -16,22 +16,20 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = path.join(ROOT, 'tools/dev/run-app/run-windows-dev.ps1');
+const SCRIPT = repoAbs('tools', 'dev/run-app/run-windows-dev.ps1');
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 );
-const source = fs.readFileSync(SCRIPT, 'utf8');
+const source = readSpelled(SCRIPT);
 let checks = 0;
 
 function check(name, body) {
@@ -41,7 +39,7 @@ function check(name, body) {
 }
 
 check('reads the developer variable from the shared identifiers', () => {
-	assert.match(source, /common\\core\\text\\data\\identifiers\.json/);
+	assert.match(source, /common[\\/]core[\\/]text[\\/]data[\\/]identifiers\.json/);
 	assert.match(source, /\$Identifiers\.dev_source\.environment/);
 	assert.ok(
 		!source.includes(IDENTIFIERS.dev_source.environment),
@@ -50,7 +48,7 @@ check('reads the developer variable from the shared identifiers', () => {
 });
 
 check("starts the clone's Ergoptia.ahk with AutoHotkey v2 x64", () => {
-	assert.match(source, /'apps\\ergoptia\\src\\windows'/);
+	assert.match(source, /'apps[\\/]ergoptia[\\/]src[\\/]windows'/);
 	assert.match(source, /Join-Path \$DriverDir \$Identifiers\.app\.ahk/);
 	assert.match(source, /AutoHotkey\\v2\\AutoHotkey64\.exe/);
 	assert.match(source, /Start-Process -FilePath \$Interpreter/);
@@ -63,10 +61,7 @@ check('asks a running ErgoptiPlus to close and never forces it', () => {
 });
 
 check('the driver reads the same variable name it is handed', () => {
-	const driver = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/windows/core/lifecycle/engine/dev_source.ahk'),
-		'utf8'
-	);
+	const driver = readSpelled(repoAbs('ergoptia.windows', 'core/lifecycle/engine/dev_source.ahk'));
 	assert.match(driver, /Data\["dev_source"\]\["environment"\]/);
 });
 
@@ -74,7 +69,7 @@ const interpreter =
 	process.platform === 'win32'
 		? path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
 		: 'pwsh';
-const fixture = path.join(ROOT, 'tools/test/fixtures/windows_dev_interpreter_controls.ps1');
+const fixture = repoAbs('tools.test', 'fixtures/windows_dev_interpreter_controls.ps1');
 const version = spawnSync(
 	interpreter,
 	['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.ToString()'],
@@ -208,7 +203,7 @@ try {
 					} else {
 						const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
 						const clone = path.join(directory, 'clone space é');
-						const driver = path.join(clone, 'apps/ergoptia/src/windows');
+						const driver = path.join(clone, repoPath('{ergoptia.windows}'));
 						const expected = ['explicit-existing', 'environment-existing'].includes(scenario)
 							? path.join(directory, 'requested interpreter.exe')
 							: scenario === 'default-user'

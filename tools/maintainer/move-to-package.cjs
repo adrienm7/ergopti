@@ -62,6 +62,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules/modules.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
+const { readLedger, writeLedger } = require('../lib/quality/ledger.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const identifiers = require('../lib/product/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
@@ -95,8 +96,8 @@ const IGNORE_FILE = '.prettierignore';
 const README_FILE = 'README.md';
 const FRENCH_README = 'README.fr.md';
 const COMPETITORS_FILE = 'competitors.json';
-/** The ratchets that count paths and names: a move lowers them, never raises them. */
-const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-name-literals.cjs']);
+/** The ratchet that counts names: a move lowers it, never raises it. */
+const NAME_RATCHET = 'test-product-name-literals.cjs';
 /** The package's code folder, written {src} in move.json. */
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
@@ -260,9 +261,9 @@ function followReferences(move, files, tracked) {
 	const counted = (f) =>
 		f.startsWith(`${lint}/`) && f.endsWith('.json') && f !== `${lint}/${MOUNT_BASELINE}`;
 	for (const file of tracked.filter(counted)) {
-		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file))), byFile);
+		const next = rekey(readLedger(path.join(ROOT, file)), byFile);
 		if (!next) continue;
-		writeJson(file, next);
+		writeLedger(path.join(ROOT, file), next);
 		written.push(file);
 	}
 	const whole = move.rules
@@ -374,8 +375,7 @@ function ratchetBaselines() {
  * @returns {void}
  */
 function lowerRatchets(prettier) {
-	for (const test of RATCHETS)
-		run(process.execPath, [repoPaths.abs('tools.test', test), '--shrink']);
+	run(process.execPath, [repoPaths.abs('tools.test', NAME_RATCHET), '--shrink']);
 	const baselines = ratchetBaselines();
 	run(process.execPath, [prettier, '--write', '--log-level', 'warn', ...baselines]);
 	run('git', ['add', '-u', '--', ...baselines]);

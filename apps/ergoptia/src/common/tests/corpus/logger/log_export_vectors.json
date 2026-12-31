@@ -1,5 +1,5 @@
 {
-	"//": "Shared vectors of « Export the logs (zip) »: the file selection and the privacy scrub of common/core/logger/data/log_export.toml. Replayed by the macOS and Linux Lua suites (common/tests/lua/core/log_export_contract.lua), the Windows AHK suite and tools/test/test-log-export-contract.cjs, which also runs field-log-scrub.py on every scrub input: neither may keep a listed secret.",
+	"//": "Shared vectors of « Export the logs (zip) »: the file selection and the privacy scrub of common/core/logger/data/log_export.toml. Replayed by the macOS and Linux Lua suites (common/tests/lua/core/log_export_contract.lua), the Windows AHK suite and {tools.test}/test-log-export-contract.cjs, which also runs field-log-scrub.py on every scrub input: neither may keep a listed secret.",
 	"archive_name": {
 		"stamp": {
 			"year": 2026,

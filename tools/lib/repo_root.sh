@@ -6,7 +6,7 @@
 # DESCRIPTION:
 # repo_root prints the first folder at or above its argument (default: the
 # current folder) that holds manifest/paths.json. Scripts source this file,
-# then tools/lib/_generated/paths.env, and build every repository path from
+# then {tools.lib}/_generated/paths.env, and build every repository path from
 # the P_<ID> variables instead of counting ../ hops.
 # ==============================================================================
 

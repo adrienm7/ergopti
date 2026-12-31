@@ -9,9 +9,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../../lib/RepoPaths.psm1') -Force
 $RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
-$BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
-$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
-$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\common'
+$BuildRoot = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'build/native/lua_export')
+$NativeSource = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'platform/script_native')
+$SharedRoot = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared')
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 if (Test-Path -LiteralPath $BuildRoot) { Remove-Item -LiteralPath $BuildRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
@@ -85,7 +85,7 @@ Invoke-LuaExportBuildCommand 'tar.exe' @('-xzf', $SourceArchive, '-C', $BuildRoo
 $LuaSource = Join-Path (Join-Path $BuildRoot $Pin.archive_root) 'src'
 
 # The committed licence must be the archive's own notice (the end of src/lua.h).
-$License = Join-Path $RepoRoot $Pin.license_file
+$License = Join-Path $RepoRoot (Expand-RepoPath $Pin.license_file)
 $LicenseLines = @((Get-Content -LiteralPath $License -Raw -Encoding UTF8).TrimEnd() -split "`n")
 $Notice = @($LicenseLines[([Array]::IndexOf($LicenseLines, '') + 1)..($LicenseLines.Count - 1)])
 $Header = @((Get-Content -LiteralPath (Join-Path $LuaSource 'lua.h') -Raw -Encoding UTF8) -split "`n" |
@@ -185,7 +185,7 @@ finally {
 	Remove-Item Env:ERGOPTI_LUA_EXPORT_HOST
 }
 if ($Publish) {
-	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
+	$Vendor = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'vendor')
 	foreach ($Extension in @('.exe', '.json')) {
 		Copy-Item -LiteralPath (Join-Path $BuildRoot ('lua_host' + $Extension)) -Destination (Join-Path $Vendor ('lua_host' + $Extension))
 	}

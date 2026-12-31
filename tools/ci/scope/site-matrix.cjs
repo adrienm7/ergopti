@@ -3,6 +3,7 @@
 /** Transport the complete authored site map through adjacent Build and Testbuild stages. */
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const { siteLots, selectSiteLot } = require('../../dev/site/site-context.cjs');
 const { planShards } = require('../../test/browser/site-accessibility.playwright.cjs');
@@ -26,7 +27,9 @@ function planSiteLots(mode, env) {
 
 if (require.main === module) {
 	if (process.argv.length !== 3 || !process.env.GITHUB_OUTPUT)
-		throw new Error('Usage: node tools/ci/scope/site-matrix.cjs plan|admit with GITHUB_OUTPUT');
+		throw new Error(
+			repoPath('Usage: node {tools.ci}/scope/site-matrix.cjs plan|admit with GITHUB_OUTPUT')
+		);
 	const { matrix, metadata, a11yMatrix } = planSiteLots(process.argv[2], process.env);
 	fs.appendFileSync(
 		process.env.GITHUB_OUTPUT,

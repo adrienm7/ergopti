@@ -26,8 +26,8 @@
  *     chosen by the rules of their record (inflected-words.cjs).
  *
  * USAGE:
- *     node tools/build/generators/build-dictionaries.cjs [--lexique <Lexique4.1.tsv>] [--inputs <folder>]
- *     node tools/build/generators/build-dictionaries.cjs --check [--lexique <...>] [--inputs <...>]
+ *     node <this file> [--lexique <Lexique4.1.tsv>] [--inputs <folder>]
+ *     node <this file> --check [--lexique <...>] [--inputs <...>]
  * ==============================================================================
  */
 
@@ -51,10 +51,10 @@ const CHARSET = path.join(DATA, 'charset.txt');
 const CONSTANTS = path.join(DATA, 'constants.toml');
 const LANGUAGES = repoPaths.abs('dictionary.package', 'catalog/languages');
 const LANGUAGE_FOLDER = { fr: 'french', en: 'english' };
-// The strings Ergoptia.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
+// The strings Ergoptia.exe must not carry ({tools.test}/test-windows-exe-av-surface.cjs):
 // a word matching one of them (French « keylogger ») is left out of the lists, so
 // that no file made from them can be flagged by an antivirus.
-const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
+const AV_SURFACE = repoPaths.abs('tools.ci', 'security/windows-exe-av-surface.json');
 
 const FORMAT_VERSION = 1;
 
@@ -418,7 +418,7 @@ function main(argv) {
 			continue;
 		if (check)
 			problems.push(
-				`${path.relative(ROOT, target)} is stale: run node tools/build/generators/build-dictionaries.cjs`
+				`${path.relative(ROOT, target)} is stale: run node ${repoPaths.expand('{tools.build}')}/generators/build-dictionaries.cjs`
 			);
 		else fs.writeFileSync(target, text, 'utf8');
 	}

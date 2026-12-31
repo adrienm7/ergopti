@@ -7,8 +7,13 @@ import sqlite3
 import subprocess
 import tempfile
 from contextlib import closing
+import sys
+from pathlib import Path
 
-root = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+root = repo_root()
 tables = [
     "ngram_chars",
     "ngram_bigrams",
@@ -43,7 +48,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-aggregation-regression-") as te
     database = pathlib.Path(temporary) / "fixture.sqlite"
     with closing(sqlite3.connect(database)) as connection:
         connection.executescript(
-            (root / "apps/ergoptia/src/common/metrics/data/db/schema.sql").read_text()
+            (root / rel("ergoptia.shared", "metrics/data/db/schema.sql")).read_text()
         )
         for table in tables:
             for day in ["2020-01-01", datetime.date.today().isoformat()]:
@@ -110,7 +115,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-aggregation-regression-") as te
             connection.commit()
     command = [
         "luajit",
-        str(root / "tools/test/linux-metrics-aggregation-native.lua"),
+        str(root / rel("tools.test", "linux-metrics-aggregation-native.lua")),
         str(root),
         str(database),
     ]

@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local PathTable = require("tests.support.diagnostics.path_table")
 local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
@@ -233,8 +234,10 @@ local function open(world, path, mode)
 	return handle
 end
 
+local SOURCE_ROOT = "/frozen"
+
 local function defaults()
-	return { source_root = "/frozen", config = "/own/config", invalid_config = "/own/invalid",
+	return { source_root = SOURCE_ROOT, config = "/own/config", invalid_config = "/own/invalid",
 		other_config = "/own/other", expected_sh = "/bin/sh", expected_python = "/own/bin/python3",
 		expected_path = "/usr/bin:/bin", shell_name = "literal été.sh", bin = "/own/bin",
 		retarget_link = "/own/retarget", restore_link = "/own/restore", replacement_script = "/own/replacement",
@@ -265,6 +268,7 @@ function M.run(script, faults)
 	world.fault("input", world.input)
 	local env = setmetatable({ __INPUT_JSON__ = "input", _VERSION = "Lua 5.4" }, { __index = _G })
 	world.env, env._G = env, env
+	env.dofile = PathTable.dofile(SOURCE_ROOT)
 	env.hs = hammerspoon(world)
 	env.io = { open = native(function(path, mode) return open(world, path, mode) end) }
 	env.os = setmetatable({

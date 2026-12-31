@@ -24,15 +24,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
-const SCRIPT = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
-);
+const SCRIPT = repoAbs('lab.ui', 'hotstring_editor/script.js');
 
 /**
  * Extracts the page's focus wiring.

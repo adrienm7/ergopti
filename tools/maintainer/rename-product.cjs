@@ -16,11 +16,11 @@
  * with no other edit (maintainer decisions, 2026-12-16).
  *
  * USAGE:
- *   node tools/maintainer/rename-product.cjs --product app --name Newname [--apply]
+ *   node <this file> --product app --name Newname [--apply]
  *   (the same) --product app --to-target [--apply]
  *   (the same) --product lab --set display="New Lab" [--apply]
- *   node tools/maintainer/rename-product.cjs --reverse-dns-to-target [--apply]
- * docs/tooling/rename-product.md documents it.
+ *   node <this file> --reverse-dns-to-target [--apply]
+ * {docs.tooling}/rename-product.md documents it.
  * ==============================================================================
  */
 
@@ -194,9 +194,10 @@ function movedBaselines(moves) {
 	const texts = new Map();
 	for (const rel of BASELINES) {
 		const text = readText(rel);
-		const moved = text.replace(/"([^"\n]+)"(?=:)/g, (key, file) =>
-			moves.has(file) ? `"${moves.get(file)}"` : key
-		);
+		const moved = text.replace(/"([^"\n]+\/[^"\n]+|[^"\n]+\.\w+)"(?=:)/g, (key, name) => {
+			const file = repoPaths.expand(name);
+			return moves.has(file) ? `"${repoPaths.toTemplate(moves.get(file))}"` : key;
+		});
 		if (moved !== text) texts.set(rel, moved);
 	}
 	return texts;

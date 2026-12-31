@@ -30,9 +30,11 @@
 
 'use strict';
 
+const pathsManifest = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	generatedNativeRecipe,
 	classifyGeneratedNativeArtifacts,
@@ -47,8 +49,8 @@ const {
 } = require('./generated-linux-native-artifacts.cjs');
 const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_DIR = path.join(ROOT, 'tools', 'build');
+const ROOT = pathsManifest.REPO_ROOT;
+const BUILD_DIR = pathsManifest.abs('tools.build');
 
 // Floors: five build scripts today, naming dozens of source paths between them.
 const MIN_SCRIPTS = 4;
@@ -141,7 +143,6 @@ assert.deepEqual(
 // linux/xkb_installation/, the system installer and the version folders below
 // linux/xkb_system/. A path under one of them must exist at its source folder,
 // named by the paths manifest.
-const pathsManifest = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const FROM_LAYOUT_FOLDERS = [
 	['linux/xkb_generation/', pathsManifest.abs('ergopti.linux.xkb_generation')],
@@ -171,8 +172,12 @@ const errors = [];
 // No copied reference to the same absent pathname can borrow this admission.
 const MANAGED_BUILDER = 'macos/build_macos_app.sh';
 const MANAGED_OUTPUT = 'common/ai/data/managed_ollama_release.json';
-const MANAGED_OWNER = 'tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py';
-const CATALOGUE_OWNER = 'tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py';
+const MANAGED_OWNER = pathsManifest.expand(
+	'{tools.build}/macos/managed-ollama/stage-macos-managed-ollama-inputs.py'
+);
+const CATALOGUE_OWNER = pathsManifest.expand(
+	'{tools.build}/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py'
+);
 function managedCatalogueOutputLine(source) {
 	const lines = source.split(/\r?\n/);
 	const command = 'python3 "$REPO_ROOT/' + MANAGED_OWNER + '" \\';
@@ -197,7 +202,7 @@ function managedCatalogueOutputLine(source) {
 	);
 	return start + expected.length - 1;
 }
-const managedBuilderSource = fs.readFileSync(path.join(BUILD_DIR, MANAGED_BUILDER), 'utf8');
+const managedBuilderSource = readSpelled(path.join(BUILD_DIR, MANAGED_BUILDER));
 const managedOutputLine = managedCatalogueOutputLine(managedBuilderSource);
 for (const owner of [MANAGED_OWNER, CATALOGUE_OWNER]) {
 	assert.ok(
@@ -206,7 +211,7 @@ for (const owner of [MANAGED_OWNER, CATALOGUE_OWNER]) {
 	);
 }
 for (const [before, after] of [
-	[MANAGED_OWNER, 'tools/build/foreign-catalogue-owner.py'],
+	[MANAGED_OWNER, pathsManifest.expand('{tools.build}/foreign-catalogue-owner.py')],
 	['--inputs "$ERGOPTI_MANAGED_OLLAMA_INPUTS"', '--inputs "$FOREIGN_INPUTS"'],
 	['--source "${ERGOPTI_OLLAMA_SOURCE:', '--source "${FOREIGN_SOURCE:'],
 	[
@@ -223,7 +228,7 @@ for (const [before, after] of [
 assert.throws(() => managedCatalogueOutputLine(managedBuilderSource + '\n' + managedBuilderSource));
 const copiedCatalogue =
 	managedBuilderSource +
-	'\ncp "$REPO_ROOT/apps/ergoptia/src/' +
+	pathsManifest.expand('\ncp "$REPO_ROOT/{ergoptia}/src/') +
 	MANAGED_OUTPUT +
 	'" "$destination"\n';
 assert.equal(
@@ -302,8 +307,8 @@ for (const [file, before, after] of [
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);
 }
 for (const input of [
-	'apps/ergoptia/src/linux/updater/native/archive_publication.c',
-	'apps/ergoptia/src/linux/updater/native/archive_publication.h'
+	pathsManifest.expand('{ergoptia.linux}/updater/native/archive_publication.c'),
+	pathsManifest.expand('{ergoptia.linux}/updater/native/archive_publication.h')
 ]) {
 	const sources = { ...generated.sources, [input]: null };
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);
@@ -334,7 +339,7 @@ const requiredNative = /REQUIRED_FILES=\(([\s\S]*?)\n\)/.exec(generated.sources[
 assert.ok(requiredNative, 'mandatory native output must be inside the bundle requirement array');
 
 if (!fs.existsSync(BUILD_DIR)) {
-	console.error('\x1b[31m[ERROR] tools/build does not exist.\x1b[0m');
+	console.error(pathsManifest.expand('\x1b[31m[ERROR] {tools.build} does not exist.\x1b[0m'));
 	process.exit(1);
 }
 
@@ -354,7 +359,7 @@ const seen = new Set();
 
 for (const name of scripts) {
 	const abs = path.join(BUILD_DIR, name);
-	const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
+	const lines = readSpelled(abs).split(/\r?\n/);
 
 	lines.forEach((line, i) => {
 		const t = line.trimStart();
@@ -427,7 +432,7 @@ for (const name of scripts) {
 				: (fromLayout ?? appPath(rel));
 			if (!fs.existsSync(full)) {
 				errors.push(
-					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist at ` +
+					`${pathsManifest.expand('{tools.build}')}/${name}:${i + 1}: copies "${rel}", which does not exist at ` +
 						`${path.relative(ROOT, full).split(path.sep).join('/')}. Most of these copies are written "|| true", so the package ` +
 						'ships without it and no suite notices — every test here runs against the source ' +
 						'tree, not a build.'
@@ -438,13 +443,11 @@ for (const name of scripts) {
 }
 
 // ---------------------------------------------------------------------------
-// Literal holders read before any manifest is available
+// Files that run before, or without, the paths manifest
 // ---------------------------------------------------------------------------
-// GitHub reads a workflow's hashFiles() and uses: before any step runs, and
-// the Swift launcher tests run without the repository manifest, so these files
-// spell repository paths and are declared literal holders that the mover
-// rewrites (maintainer policy, 2026-12-19). A path they name in the shared
-// folder must exist: a move that missed one would otherwise leave it stale.
+// A workflow, an action and a Swift launcher test name shared files by a folder
+// id and what follows it. The id moves with its folder; what follows must exist:
+// a file that moved inside its folder would otherwise leave the name stale.
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 
@@ -461,7 +464,7 @@ function anchorByRole(suffix) {
 }
 const SHARED_ID = anchorByRole('.shared');
 
-const RUNTIME_HOLDERS = Object.freeze([
+const SHARED_NAMERS = Object.freeze([
 	'{github.workflows}/*.yml',
 	'{github}/actions/*/action.yml',
 	`{${anchorByRole('.macos')}}/launcher/Tests/**/*.swift`
@@ -469,7 +472,7 @@ const RUNTIME_HOLDERS = Object.freeze([
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * Turns a literal-holder glob into a matcher of repository-relative paths.
+ * Turns a glob into a matcher of repository-relative paths.
  * @param {string} glob A POSIX glob with * and ** segments.
  * @returns {RegExp}
  */
@@ -524,14 +527,10 @@ assert.deepEqual(
 );
 
 let holderPaths = 0;
-for (const glob of RUNTIME_HOLDERS) {
-	if (!repoPaths.manifest.literal_holders.includes(glob))
-		errors.push(
-			`${glob} must be a literal holder of manifest/paths.json, so the mover rewrites it`
-		);
+for (const glob of SHARED_NAMERS) {
 	const matcher = holderMatcher(repoPaths.expand(glob));
 	for (const holder of trackedList.filter((f) => matcher.test(f))) {
-		const text = fs.readFileSync(path.join(ROOT, holder), 'utf8');
+		const text = readSpelled(path.join(ROOT, holder));
 		holderPaths += (text.match(new RegExp(escapeRegExp(sharedRel), 'g')) || []).length;
 		for (const missing of missingSharedPaths(text, tracked))
 			errors.push(
@@ -540,7 +539,9 @@ for (const glob of RUNTIME_HOLDERS) {
 	}
 }
 if (holderPaths === 0)
-	errors.push('the literal holders named no shared path: the holder extraction stopped matching');
+	errors.push(
+		'the workflows and launcher tests named no shared path: the extraction stopped matching'
+	);
 
 if (checked < MIN_PATHS) {
 	errors.push(
@@ -556,5 +557,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-	`\x1b[32m[OK] ${checked} source path(s) exist and ${generatedChecked} native output reference(s) have admitted generation recipes in ${scripts.length} packaging script(s); ${holderPaths} shared path(s) named by the workflow and Swift literal holders exist.\x1b[0m`
+	`\x1b[32m[OK] ${checked} source path(s) exist and ${generatedChecked} native output reference(s) have admitted generation recipes in ${scripts.length} packaging script(s); ${holderPaths} shared path(s) named by the workflows and the Swift tests exist.\x1b[0m`
 );

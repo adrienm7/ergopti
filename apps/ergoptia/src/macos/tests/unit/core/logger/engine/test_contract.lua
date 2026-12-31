@@ -4,7 +4,7 @@
 --- MODULE: Logger Contract Tests
 --- DESCRIPTION:
 --- Validates the Hammerspoon Logger against the cross-driver test vectors defined
---- in apps/ergoptia/src/common/core/logger/data/test_vectors.json. Every vector describes an
+--- in {ergoptia.shared}/core/logger/data/test_vectors.json. Every vector describes an
 --- expected formatted log line; these tests assert that the HS Logger produces
 --- exactly that output for each variant/module/message combination.
 ---
@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 
 -- Path to the shared test vectors file, resolved relative to the driver root.
--- apps/ergoptia/src/macos/ and apps/ergoptia/src/common/ are siblings, so
+-- {ergoptia.macos}/ and {ergoptia.shared}/ are siblings, so
 -- common/ is one level up from the driver root.
 local SHARED_VECTORS_PATH = helpers.shared("core/logger/data/test_vectors.json")
 

@@ -127,7 +127,7 @@ assert.match(
 	/commitScopes\.refuseSubjects\(\s*commitScopes\.rangeSubjects\(range, execFileSync\)/,
 	'verify-change checks the scopes of a pushed range'
 );
-assert.match(read('.husky/commit-msg'), /check-commit-identity\.cjs --pending/);
+assert.match(read('.husky/commit-msg'), /check-commit-identity\.cjs" --pending/);
 assert.match(
 	read(repoPaths.rel('github.workflows', 'ci.yml')),
 	/check-commit-identity\.cjs --range/

@@ -11,8 +11,8 @@
 ---      use cases (the actual callers in the Ergopti+ shared modules).
 ---
 --- Usage:
----   lua tools/test/test-utf8-compat.lua        (Lua 5.3+ — tests native guard)
----   luajit tools/test/test-utf8-compat.lua     (LuaJIT — tests shim install)
+---   lua <this file>        (Lua 5.3+ — tests native guard)
+---   luajit <this file>     (LuaJIT — tests shim install)
 
 local passed = 0
 local failed = 0
@@ -41,10 +41,11 @@ end
 -- Test 1: Compat shim can be required
 -- =========================================================================
 
--- Always set the path first — this script lives in tools/test/, two levels
+-- Always set the path first — this script lives in {tools.test}/, two levels
 -- below the repo root, and the shared lua modules are under
--- apps/ergoptia/src/common/.
-package.path = "apps/ergoptia/src/common/?.lua" .. ";" .. package.path
+-- {ergoptia.shared}/.
+local path_ids = dofile("manifest/_generated/paths.lua").ids
+package.path = path_ids["ergoptia.shared"] .. "/?.lua" .. ";" .. package.path
 
 local ok, compat = pcall(require, "core.lifecycle.engine.compat.utf8")
 assert_true(ok, "require core.lifecycle.engine.compat.utf8")

@@ -15,10 +15,13 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const Runner = require('../audit/structure/run-phase2.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const RUNNER = path.join(__dirname, '..', 'audit', 'structure', 'run-phase2.cjs');
 
@@ -64,7 +67,7 @@ function run() {
 		"'--allow-rise'",
 		"'--fail-on-violations'"
 	];
-	const source = require('node:fs').readFileSync(RUNNER, 'utf8');
+	const source = readSpelled(RUNNER);
 	let at = 0;
 	for (const marker of order) {
 		const next = source.indexOf(marker, at);
@@ -137,7 +140,10 @@ function run() {
 	// holds (spawnSync ENAMETOOLONG), and npm, a .cmd shim there, never started
 	// without a shell. Paths go to Git in batches; npm gets a shell on Windows.
 	const { pathBatches } = require('../audit/structure/apply-step.cjs');
-	const many = Array.from({ length: 2700 }, (_, i) => `apps/ergoptia/src/linux/tests/x/${i}.lua`);
+	const many = Array.from(
+		{ length: 2700 },
+		(_, i) => `${repoPath('{ergoptia.linux}')}/tests/x/${i}.lua`
+	);
 	const batches = pathBatches(many);
 	assert.ok(batches.length > 1, 'a step of thousands of paths is split');
 	assert.deepEqual(batches.flat(), many, 'every path is kept, in order');
@@ -151,9 +157,8 @@ function run() {
 		/git\('add', '--', \.\.\.(?!batch\))/,
 		'the runner stages in batches'
 	);
-	const applySource = require('node:fs').readFileSync(
-		path.join(__dirname, '..', 'audit', 'structure', 'apply-step.cjs'),
-		'utf8'
+	const applySource = readSpelled(
+		path.join(__dirname, '..', 'audit', 'structure', 'apply-step.cjs')
 	);
 	assert.doesNotMatch(
 		applySource,
@@ -174,7 +179,7 @@ function run() {
 	// moves that ratchet with the step, named in the commit like the bounds.
 	assert.match(
 		source,
-		/'tools\/test\/test-driver-tree-parity\.cjs', '--update-baseline', '--allow-rise'/
+		matching`'{tools.test}/test-driver-tree-parity\.cjs', '--update-baseline', '--allow-rise'`
 	);
 	const parityRefusal = spawnSync(
 		process.execPath,
@@ -187,12 +192,9 @@ function run() {
 	// baseline with the step too, and the gate allows it only under the runner.
 	assert.match(
 		source,
-		/'tools\/test\/test-shared-literal-inventory\.cjs', '--update-baseline', '--allow-rise'/
+		matching`'{tools.test}/test-shared-literal-inventory\.cjs',\s*'--update-baseline',\s*'--allow-rise'`
 	);
-	const inventoryGate = fsx.readFileSync(
-		path.join(__dirname, 'test-shared-literal-inventory.cjs'),
-		'utf8'
-	);
+	const inventoryGate = readSpelled(path.join(__dirname, 'test-shared-literal-inventory.cjs'));
 	assert.match(inventoryGate, /process\.env\.ERGOPTI_STRUCTURE_PHASE === '2'/);
 	// On a tree S01 already rearranged, the next step is still S02: its commit
 	// named it S01, its rank among the steps left.

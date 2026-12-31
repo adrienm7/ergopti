@@ -4,6 +4,7 @@
 --- window, the context owner and probe, the capture transport and receiver, the
 --- aggregator, the native timers and the files it writes.
 local helpers = require("tests.helpers")
+local PathTable = require("tests.support.diagnostics.path_table")
 
 local M = {}
 M.ROOT = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274/target/")
@@ -199,7 +200,7 @@ end
 
 local function environment(world)
 	return setmetatable({
-		dofile = function(path) return sibling(world, path) end,
+		dofile = PathTable.dofile(M.REPO, function(path) return sibling(world, path) end),
 		io = { open = function(path, mode)
 			assert(mode == "w")
 			world.files[path] = file_double(world, path)

@@ -88,6 +88,14 @@ BUNDLE = build_bundle()
 subject = load("serve_under_test", BUNDLE.serve)
 
 
+def fingerprinted(name):
+    """The runtime contract's own spelling of a source, which its catalogue repeats."""
+    contract = json.loads(
+        (ROOT / PATHS.rel("ai", "data/managed_ollama_runtime.json")).read_text("utf-8")
+    )
+    return next(path for path in contract["source_fingerprint_paths"] if path.endswith("/" + name))
+
+
 class Clock:
     """The owner's monotonic clock, moved by hand."""
 
@@ -232,9 +240,7 @@ class ServeCase(unittest.TestCase):
         policy = BUNDLE.shared / "ai/data/managed_ollama_bootstrap.json"
         self.catalogue = {
             "repository_source_sha256": {
-                PATHS.rel("ai", "data", policy.name): hashlib.sha256(
-                    policy.read_bytes()
-                ).hexdigest()
+                fingerprinted(policy.name): hashlib.sha256(policy.read_bytes()).hexdigest()
             }
         }
         self.contract = {"contract": "fixture"}

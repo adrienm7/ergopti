@@ -38,8 +38,8 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const { makeDocument } = require('./support/dialog-page-dom.cjs');
 const XDG_FOLDER = folderName('linux');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const ROOT = repoPaths.REPO_ROOT;
+const SHARED = repoPaths.abs('ergoptia.shared');
 const PAGE = path.join(SHARED, 'ui', 'update_check');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const LOCALE_COUNT = 21;
@@ -599,7 +599,7 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 
 	const lua = read(repoPaths.rel('updater'), 'engine', 'check_result.lua');
 	const session = read(repoPaths.rel('updater'), 'engine', 'check_session.lua');
-	const ahk = read('apps', 'ergoptia', 'src', 'windows', 'updater', 'ui', 'update_check.ahk');
+	const ahk = read(repoPaths.expand('{ergoptia.windows}'), 'updater', 'ui', 'update_check.ahk');
 	const page = read(repoPaths.rel('lab.ui'), 'update_check', 'script.js');
 
 	const luaReasons = new Map(

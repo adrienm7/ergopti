@@ -28,10 +28,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const UI_ROOT = repoAbs('lab.ui');
 
 // Platform and driver names as the hosts and the manifest spell them.
 const PLATFORM_NAMES = ['windows', 'macos', 'linux', 'ahk', 'hs', 'win', 'mac', 'darwin', 'win32'];

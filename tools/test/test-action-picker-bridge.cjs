@@ -38,15 +38,17 @@ const FRONT = repoPaths.rel('lab.ui', 'action_picker');
 const SCRIPT = `${FRONT}/script.js`;
 const INDEX = `${FRONT}/index.html`;
 const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
-const WIN_HOST = 'apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk';
-const WIN_NATIVE = 'apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk';
-const MAC_HOST = 'apps/ergoptia/src/macos/shortcuts/ui/action_picker/init.lua';
-const MAC_MENU = 'apps/ergoptia/src/macos/gestures/ui/menu/gestures.lua';
-const MAC_UTILS = 'apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua';
-const LINUX_HOST = 'apps/ergoptia/src/linux/shortcuts/ui/action_picker/bridge.lua';
-const LINUX_ACTIONS = 'apps/ergoptia/src/linux/gestures/engine/manager.lua';
+const WIN_HOST = repoPaths.expand('{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk');
+const WIN_NATIVE = repoPaths.expand('{ergoptia.windows}/shortcuts/ui/action_picker/init.ahk');
+const MAC_HOST = repoPaths.expand('{ergoptia.macos}/shortcuts/ui/action_picker/init.lua');
+const MAC_MENU = repoPaths.expand('{ergoptia.macos}/gestures/ui/menu/gestures.lua');
+const MAC_UTILS = repoPaths.expand('{ergoptia.macos}/shortcuts/ui/menu/utils.lua');
+const LINUX_HOST = repoPaths.expand('{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua');
+const LINUX_ACTIONS = repoPaths.expand('{ergoptia.linux}/gestures/engine/manager.lua');
 const EN_LOCALE = repoPaths.rel('i18n', 'data/locales/en.json');
-const PROVIDER_PICKER = 'apps/ergoptia/src/common/apps/engine/program_provider_picker.lua';
+const PROVIDER_PICKER = repoPaths.expand(
+	'{ergoptia.shared}/apps/engine/program_provider_picker.lua'
+);
 
 let total_pass = 0;
 let total_fail = 0;
@@ -274,7 +276,7 @@ check(
 );
 
 // 4d. Catalogue is now multi-level (at least one "##" sub-header in sg_order).
-const catalogue = read('apps/ergoptia/src/common/shortcuts/data/actions/actions.toml');
+const catalogue = read(repoPaths.expand('{ergoptia.shared}/shortcuts/data/actions/actions.toml'));
 check(
 	'actions.toml sg_order has h1 group parents (grp_*) + h2 sub-headers (##)',
 	/"#grp_/.test(catalogue) && /"##/.test(catalogue)

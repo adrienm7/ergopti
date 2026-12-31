@@ -11,7 +11,7 @@
  *    tracked files clients fetch (the folder itself or its generated mirror),
  *    byte-identical to the moved source;
  * 2. the registry folder installed apps read (layouts defaults
- *    `registry.folder`) and the corpus text folder are frozen paths;
+ *    `registry.folder_id`) and the corpus text folder are frozen paths;
  * 3. the Linux layout command the site tells users to paste fetches an
  *    install.sh that exists, and the two folders that script clones (named by
  *    the generated paths manifest it fetches first) are frozen paths holding
@@ -63,7 +63,7 @@ const contractPaths = [...frozenPaths, ...Object.keys(contracts).map((id) => rep
 const layoutDefaults = JSON.parse(
 	fs.readFileSync(shared('layouts', 'data', 'defaults.json'), 'utf8')
 );
-const registryFolder = layoutDefaults.registry.folder;
+const registryFolder = repoPaths.rel(layoutDefaults.registry.folder_id);
 assert.ok(
 	contractPaths.includes(registryFolder),
 	`the registry folder ${registryFolder} is not a remote contract`
@@ -108,10 +108,15 @@ assert.ok(
 // The script fetches the generated paths manifest first, then the two folders
 // it names: both are frozen, and the installers it runs are served.
 const script = fs.readFileSync(path.join(ROOT, installer), 'utf8');
-const pathsEnv = /^PATHS_ENV_REL="([^"]+)"/m.exec(script);
+// It asks for the file by its name, so every served copy must say the same.
+const pathsEnv = /^PATHS_ENV_NAME="([^"/]+)"/m.exec(script);
 assert.ok(pathsEnv, 'install.sh names the paths manifest it fetches');
-assert.ok(trackedSet.has(pathsEnv[1]), `install.sh fetches ${pathsEnv[1]}, which is not tracked`);
-const pathsEnvText = fs.readFileSync(path.join(ROOT, pathsEnv[1]), 'utf8');
+const served = [...trackedSet].filter((file) => file.endsWith(`/_generated/${pathsEnv[1]}`));
+assert.ok(served.length > 0, `install.sh fetches ${pathsEnv[1]}, which is not tracked`);
+const settingsOf = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/^#.*\n/gm, '');
+const pathsEnvText = settingsOf(served[0]);
+for (const copy of served)
+	assert.equal(settingsOf(copy), pathsEnvText, `${copy} and ${served[0]} name different folders`);
 const pathOf = (name) => {
 	assert.ok(script.includes(`\${${name}:?}`), `install.sh does not read ${name}`);
 	const match = new RegExp(`^${name}="([^"]+)"$`, 'm').exec(pathsEnvText);

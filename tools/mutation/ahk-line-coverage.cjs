@@ -34,7 +34,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, rel, expand: repoPath } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { listPlaces, recordPlaces, recorderScript } = require('./ahk-statements.cjs');
 const { openSandboxes, treeFiles } = require('./sandbox.cjs');
@@ -74,7 +74,8 @@ function shippedSources(files) {
 		(file) =>
 			file.endsWith('.ahk') &&
 			!/\/(?:tests|vendor)\//.test(file) &&
-			(folders.some((folder) => file.startsWith(folder)) || file.startsWith('packages/'))
+			(folders.some((folder) => file.startsWith(folder)) ||
+				file.startsWith(repoPath('{packages}/')))
 	);
 	const same = new Map();
 	for (const file of kept) {

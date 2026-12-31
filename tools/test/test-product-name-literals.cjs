@@ -9,11 +9,11 @@
  * literal spellings of the application's current and former names
  * (« Ergopti+ », ErgoptiPlus, ergoptiplus, ergopti-plus, ergopti_plus,
  * ERGOPTI_PLUS), the reverse-DNS root and the Lab's display name, and holds
- * them to tools/lint/baselines/product-name-literal-baseline.json, which may only
+ * them to {tools.lint}/baselines/product-name-literal-baseline.json, which may only
  * shrink. The bare « Ergopti » is also the project brand and the layout's name,
  * so it is not counted; « Ergopti+ » still names both the app and the layout
  * variant, which rename phase 0b tells apart by hand.
- * Exempt: the manifests, generated outputs (tools/build/generators/generators.cjs and the
+ * Exempt: the manifests, generated outputs ({tools.build}/generators/generators.cjs and the
  * native DLL's provenance manifest its builder writes), the
  * manifest's history globs, lockfiles and the Claude skill mirror, and the
  * literal holders of manifest/products.json: the files that must spell the
@@ -27,7 +27,7 @@
  * path: both follow the module or folder they name, which a rename moves
  * with its manual actions, and every new file would otherwise add them.
  *
- * USAGE: node tools/test/test-product-name-literals.cjs [--shrink|--report|--self-test]
+ * USAGE: node <this file> [--shrink|--report|--self-test]
  * ==============================================================================
  */
 
@@ -38,7 +38,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
 const { allOutputs } = require('../build/generators/generators.cjs');
-const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
+const { BASELINES, compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json');
 // The Windows driver's anchor, found by its role so its product name stays out.
@@ -123,9 +123,12 @@ function selfTest() {
 		`cask = "${app.cask}"`,
 		`label = "${products.manifest.products.lab.current.display}"`
 	].join('\n');
-	const counts = count('tools/zz/planted.cjs', planted);
+	const counts = count(repoPaths.expand('{tools}/zz/planted.cjs'), planted);
 	assert.deepEqual(counts, { app: 3, reverse_dns: 1, lab: 1 }, JSON.stringify(counts));
-	assert.equal(compare({ 'tools/zz/planted.cjs': counts }, {}).rises.length, 3);
+	assert.equal(
+		compare({ [repoPaths.expand('{tools}/zz/planted.cjs')]: counts }, {}).rises.length,
+		3
+	);
 	// A former spelling replaced by the current one keeps the family count.
 	const former = products.manifest.products.app.former[0];
 	if (former)
@@ -158,7 +161,7 @@ if (require.main === module)
 		name: 'product-name literals',
 		baselineRel: BASELINE_REL,
 		comment:
-			'Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.',
+			'Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node {tools.test}/test-product-name-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains the kinds.',
 		exemptGlobs: [
 			`${path.posix.dirname(products.MANIFEST_REL)}/**`,
 			...repoPaths.manifest.history,
@@ -174,7 +177,8 @@ if (require.main === module)
 		// (build_windows_nav_owner.ps1 -UpdateTracked), which lists
 		// every source by repository path: a generated output like those above.
 		exemptFiles: [
-			BASELINE_REL,
+			// A ledger names the files it counts, and a file may be named after the product.
+			...BASELINES,
 			...allOutputs(),
 			repoPaths.rel(WINDOWS_DRIVER_ID, 'vendor', 'ergopti_nav_owner.manifest.json'),
 			// Written by record-check-scans.cjs: the folders the checks were seen reading.

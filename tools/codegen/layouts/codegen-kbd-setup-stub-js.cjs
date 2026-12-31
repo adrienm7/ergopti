@@ -5,7 +5,7 @@
  * MODULE: Generic Windows Layout Installer Codegen
  * DESCRIPTION:
  * Builds the generic, unsigned Windows layout installer
- * (packages/layout/generator/src/windows/kbd-dll/installer.cjs emitStubNsis) with makensis and writes it
+ * ({generator}/src/windows/kbd-dll/installer.cjs emitStubNsis) with makensis and writes it
  * as its own binary file, at the common path the layout defaults name
  * (layouts/data/defaults.json studio.setup_stub_file), with
  * `@ergopti/editor _generated/layout_editor/kbd_setup_stub.js` beside it: a classic
@@ -17,14 +17,14 @@
  * 1. No executable in text: the installer once traveled as base64 inside the
  *    JavaScript, the dropper shape antivirus heuristics flag (a user's scanner
  *    quarantined the extracted bundle as GT:JS.ScareCrow). The script carries
- *    the name, path, size and SHA-256 only; tools/ci/
+ *    the name, path, size and SHA-256 only; {tools.ci}/
  *    shipped-av-surface.cjs refuses an encoded executable in any
  *    tracked text file.
  * 2. One owner: the stub is only ever built here; the page never edits it.
  * 3. Deterministic: makensis gives the same bytes for the same script and
  *    release, with no timestamp; the release is pinned
  *    (installer.cjs STUB_MAKENSIS_VERSION, the one CI installs through
- *    tools/ci/runner/ubuntu_apt.py), and any other one is refused.
+ *    {tools.ci}/runner/ubuntu_apt.py), and any other one is refused.
  * 4. Fail fast: no makensis, a script it refuses, or a defaults path whose
  *    file name is not the one makensis writes stops the generation.
  * ==============================================================================
@@ -76,7 +76,7 @@ function metadataSource(bytes) {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Source: packages/layout/generator/src/windows/kbd-dll/installer.cjs (emitStubNsis), built by makensis ${Installer.STUB_MAKENSIS_VERSION}`,
+		`// Source: ${repoPaths.expand('{generator}')}/src/windows/kbd-dll/installer.cjs (emitStubNsis), built by makensis ${Installer.STUB_MAKENSIS_VERSION}`,
 		'// Run: npm run codegen:kbd-setup-stub:js',
 		'// ==========================================',
 		'',
@@ -99,7 +99,9 @@ function metadataSource(bytes) {
  */
 function buildFiles() {
 	if (!Installer.makensisAvailable())
-		throw new Error('makensis is required (tools/ci/runner/ubuntu_apt.py nsis)');
+		throw new Error(
+			repoPaths.expand('makensis is required ({tools.ci}/runner/ubuntu_apt.py nsis)')
+		);
 	const stub = Installer.buildStub();
 	return { bytes: stub.bytes, metadata: metadataSource(stub.bytes) };
 }

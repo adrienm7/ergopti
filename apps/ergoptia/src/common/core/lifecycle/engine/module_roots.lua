@@ -22,12 +22,14 @@
 local M = {}
 
 local Data = require("_generated.module_roots_data")
+-- The native function: a caller that replaces io.open does not change where a module is.
+local open_file = io.open
 
 --- Whether a file can be opened for reading.
 --- @param path string Absolute path.
 --- @return boolean
 local function readable(path)
-	local handle = io.open(path, "rb")
+	local handle = open_file(path, "rb")
 	if handle == nil then return false end
 	handle:close()
 	return true

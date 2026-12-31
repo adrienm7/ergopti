@@ -34,6 +34,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -262,11 +263,11 @@ refused(
 // 3. One source per product.
 refused(
 	[OWNER, { dir: 'apps/beta', text: file([entry({ product: PRODUCT })]) }],
-	/also held by apps\/beta|also held by packages\/features\/alpha/u
+	matching.u`also held by apps/beta|also held by {packages}/features/alpha`
 );
 refused(
 	[OWNER, { dir: 'apps/beta', text: file([entry({ product_ref: '{packages}/features/gamma' })]) }],
-	/is wrong; packages\/features\/alpha owns it/u
+	matching.u`is wrong; {packages}/features/alpha owns it`
 );
 refused(
 	[{ dir: 'apps/beta', text: file([entry({ product_ref: '{packages}/features/gamma' })]) }],

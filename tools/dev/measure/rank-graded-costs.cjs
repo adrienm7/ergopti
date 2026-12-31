@@ -11,7 +11,7 @@
  * by a graded scale (score_weights.json's shipped one, or a candidate file),
  * and prints the comparison as Markdown: each corpus's top 30 by the graded
  * scale beside its flat rank, Ergopti's layouts, the largest moves and the
- * rank correlation. packages/analysis/analyzer/docs/layout-analysers/graded-costs-ranking.md is
+ * rank correlation. {analyzer}/docs/layout-analysers/graded-costs-ranking.md is
  * written from its output.
  *
  * FEATURES & RATIONALE:
@@ -25,7 +25,7 @@
  *    one, the shipped defaults are the graded model.
  *
  * Usage:
- *   node tools/dev/measure/rank-graded-costs.cjs [--candidate=<file>] [--corpora=<id,...>]
+ *   node <this file> [--candidate=<file>] [--corpora=<id,...>]
  *        [--top=<n>] [--all]
  *   --all adds every layout's flat and graded score on each corpus.
  * ==============================================================================

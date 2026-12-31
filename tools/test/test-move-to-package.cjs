@@ -268,7 +268,7 @@ assert.doesNotThrow(() => refuseIgnored(['old.md'], files));
 // The ratchets a move lowers keep their counts where it looks for them.
 assert.ok(
 	ratchetBaselines().includes(
-		repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json')
+		repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json')
 	)
 );
 

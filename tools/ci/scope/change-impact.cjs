@@ -44,10 +44,11 @@
 'use strict';
 
 const fs = require('node:fs');
+const { matching } = require('../../lib/path_pattern.cjs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { rel, expand } = require('#paths');
+const { REPO_ROOT: REPO_ROOT, manifest, rel, expand, ids: PATHS } = require('#paths');
 const Features = require('../../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
@@ -64,6 +65,8 @@ const {
 	DIRNAME_JOIN,
 	requiredFrom
 } = require('./script-requires.cjs');
+const { spelledIds } = require('../../lib/path-literals/spelled.cjs');
+const { quotedReadPattern, quotedReadsOf, readsOf } = require('./quoted-reads.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { carriedNames, summaryTable } = require('./plan-summary.cjs');
 const { idsByPath, manifestProjections } = require('./manifest-names.cjs');
@@ -76,7 +79,6 @@ const PHONES = Object.freeze({
 	ios: { scope: Ios, title: 'iOS keyboard' }
 });
 
-const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
 const SHARED_TREE = APP + '/common/';
@@ -388,7 +390,7 @@ function trackedUnder(prefix) {
 		.filter((line) => line !== '');
 }
 
-const TOOLS_MENTION = /\{tools(?:\.[a-z]+)?\}\/[A-Za-z0-9_./-]+|tools\/[A-Za-z0-9_./-]+/g;
+const TOOLS_MENTION = matching.g`\{tools(?:\.[a-z]+)?\}/[A-Za-z0-9_./-]+|{tools}/[A-Za-z0-9_./-]+`;
 
 /**
  * The tools files a text names: tools/ paths, manifest placeholders, and
@@ -532,6 +534,12 @@ function toolCloser() {
 
 /** Reads a repository file, or an empty text when it does not exist. */
 function readRepoFile(file) {
+	// A source names a folder by its id: read as written, it would name no tool.
+	return file.endsWith('.json') ? readRaw(file) : spelledIds(readRaw(file));
+}
+
+/** A repository file as it is written, or nothing when it is absent. */
+function readRaw(file) {
 	const absolute = path.join(REPO_ROOT, file);
 	return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';
 }
@@ -686,63 +694,24 @@ function toolsIndex(files) {
 	return { files: new Set(files), folders };
 }
 
-/** The distinct tools/ mentions inside tracked folders, read through git grep. */
+/** The distinct tools/ mentions inside tracked folders: a source names a folder by its path or its id. */
 function mentionsIn(roots) {
+	const ids = [...idsByPath()]
+		.filter(([folder]) => (folder + '/').startsWith(rel('tools') + '/'))
+		.flatMap(([, names]) => names);
+	const pattern =
+		rel('tools') + '/|\\{tools|P_TOOLS|["\'](' + ids.map(escaped).join('|') + ')["\']';
+	let files;
 	try {
-		return [
-			...new Set(
-				git(['grep', '-h', '-o', '-E', 'tools/[A-Za-z0-9_./-]+', '--', ...roots])
-					.split('\n')
-					.filter((line) => line !== '')
-			)
-		];
+		files = git(['grep', '-I', '-l', '-E', pattern, '--', ...roots]).split('\n');
 	} catch (error) {
 		if (error.status === 1) return [];
 		throw error;
 	}
-}
-
-/**
- * The extended pattern of a quoted read of a path: the path alone, or the start
- * of a longer one, inside a quoted string. Prose and Markdown code spans read nothing.
- * @param {string} name Repository-relative path or folder.
- * @returns {string}
- */
-function quotedReadPattern(name) {
-	const quotes = '["\']';
-	return quotes + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(/[^"\']*)?' + quotes;
-}
-
-/** A path and every folder above it, the longest first. */
-function prefixesOf(name) {
-	const prefixes = [name];
-	for (let cut = name.lastIndexOf('/'); cut > 0; cut = name.lastIndexOf('/', cut - 1))
-		prefixes.push(name.slice(0, cut));
-	return prefixes;
-}
-
-/**
- * The quoted strings of a source text that read one of the spellings: the
- * spelling itself or a path below it, between two identical quotes on one
- * line, as quotedReadPattern matches them.
- * @param {string} text Source text.
- * @param {Set<string>} spellings The names and manifest ids looked for.
- * @returns {string[]} Each such string, without its quotes.
- */
-function quotedReadsOf(text, spellings) {
-	const reads = [];
-	const quote = /["'\n]/g;
-	let start = -1;
-	let opening = '';
-	for (let match = quote.exec(text); match; match = quote.exec(text)) {
-		if (match[0] === opening && opening !== '\n') {
-			const read = text.slice(start + 1, match.index);
-			if (prefixesOf(read).some((name) => spellings.has(name))) reads.push(read);
-		}
-		start = match.index;
-		opening = match[0];
-	}
-	return reads;
+	const own = new RegExp(escaped(rel('tools')) + '/[A-Za-z0-9_./-]+', 'g');
+	return [
+		...new Set(files.filter(Boolean).flatMap((file) => spelledIds(readRaw(file)).match(own) ?? []))
+	];
 }
 
 /**
@@ -772,7 +741,7 @@ function quotedReadPort(files) {
 	const names = [...new Set(files.flatMap(namesOf))];
 	if (names.length === 0) return () => false;
 	const ids = idsByPath();
-	const spelled = new Set(names.flatMap((name) => [name, ...(ids.get(name) || [])]));
+	const spellings = new Set(names.flatMap((name) => [name, ...(ids.get(name) || [])]));
 	const roots = [
 		...LANES.map((lane) => APP + '/' + lane),
 		APP + '/common',
@@ -782,7 +751,7 @@ function quotedReadPort(files) {
 	// The grep looks for how the spellings start, in one pattern, and each hit
 	// line's quoted strings are then looked up exactly. One pattern per spelling took
 	// git grep six minutes on a change of 1,336 files (2026-12-24).
-	const starts = new Set([...spelled].map((name) => escaped(/^\.?[^/.]*/.exec(name)[0])));
+	const starts = new Set([...spellings].map((name) => escaped(/^\.?[^/.]*/.exec(name)[0])));
 	let output = '';
 	try {
 		output = git([
@@ -790,7 +759,7 @@ function quotedReadPort(files) {
 			'-I',
 			'-z',
 			'-E',
-			'["\'](' + [...starts].join('|') + ')',
+			'["\'](' + [...starts, '\\{[a-z][a-z0-9_.]*\\}', '\\$\\{(\\{ env\\.)?P_'].join('|') + ')',
 			'--',
 			...roots,
 			':(exclude,glob)**/*.md',
@@ -800,19 +769,12 @@ function quotedReadPort(files) {
 		if (error.status !== 1) throw error;
 	}
 	const laneReads = new Map();
-	for (const line of output.split('\n')) {
-		const nul = line.indexOf('\0');
-		if (nul < 0) continue;
-		const { lanes, shared } = readerLanes(line.slice(0, nul));
-		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {
-			// A read counts for the path it names and for every folder above it.
-			for (const name of prefixesOf(read)) {
-				if (Classes.isPlainWord(name, line)) continue;
-				if (!laneReads.has(name)) laneReads.set(name, new Set());
-				for (const lane of lanes) laneReads.get(name).add(lane + (shared ? ':shared' : ''));
-			}
-		}
-	}
+	const count = (name, { lanes, shared }) => {
+		if (!laneReads.has(name)) laneReads.set(name, new Set());
+		for (const lane of lanes) laneReads.get(name).add(lane + (shared ? ':shared' : ''));
+	};
+	for (const [file, name] of readsOf(output.split('\n'), spellings, readRaw))
+		count(name, readerLanes(file));
 	return (name, lane, shared = true) =>
 		[name, ...(ids.get(name) || [])].some((spelling) => {
 			const reads = laneReads.get(spelling);
@@ -861,7 +823,8 @@ function siteStringReads(read, file) {
  * Builds the site read port: one git grep over the web sources, the shared
  * tree, the packages, the site build configuration and the code the site jobs
  * run, for every quoted string that starts with the top folder of a guarded
- * changed file, and for the quoted manifest ids of its folders.
+ * changed file or with a path id between braces, and for the quoted manifest
+ * ids of its folders.
  * @param {string[]} files Changed files the guard applies to.
  * @param {Set<string>} siteClosure Tools files the site jobs run.
  * @returns {(file: string) => boolean}
@@ -886,7 +849,10 @@ function siteReadPort(files, siteClosure) {
 	const quote = '["\'`]';
 	const patterns = [
 		...tops.map((top) => quote + '(\\.?/)?' + escape(top) + '(/[^"\'`]*)?' + quote),
-		...[...new Set(files.flatMap(idsOf))].map((id) => quote + escape(id) + quote)
+		...[...new Set(files.flatMap(idsOf))].map((id) => quote + escape(id) + quote),
+		quote + '\\{[a-z0-9_.]+\\}/[^"\'`]*' + quote,
+		// A call of the reader: the folder's id, then what is under it.
+		'(rel|abs|repo(Rel|Abs)[A-Za-z]*)\\([^)]*\\)'
 	];
 	// Code a browser or the site build runs; the shared tree's Lua and
 	// AutoHotkey, corpus texts and package manifests (whose paths are their
@@ -933,8 +899,10 @@ function siteReadPort(files, siteClosure) {
 		...new Set(
 			output
 				.split('\n')
+				.map(spelledIds)
 				.filter((line) => line.length > 2)
 				.map((line) => line.slice(1, -1))
+				.map((read) => read.replace(/^\{([^{}]+)\}/, (whole, id) => PATHS[id] ?? whole))
 		)
 	];
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));

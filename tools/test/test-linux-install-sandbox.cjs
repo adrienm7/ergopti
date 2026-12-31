@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Installer Sandbox Run
  * DESCRIPTION:
- * Runs the REAL apps/ergoptia/src/linux/install.sh — dependencies included,
+ * Runs the REAL {ergoptia.linux}/install.sh — dependencies included,
  * not --no-deps — inside a throwaway HOME, with every system-facing command
  * (sudo, the package manager, systemctl, curl, luajit's library probes)
  * replaced by a stub on PATH. It answers the questions a first install
@@ -76,10 +76,10 @@ if (isLocalWindowsHost()) {
 	process.exit(0);
 }
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 // Each case installs a whole tree, so the suite's workers share them.
 const { run: sandboxCase, conclude } = openShare(__filename, process.argv[2]);
-const INSTALLER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux', 'install.sh');
+const INSTALLER = repoPaths.abs('ergoptia.linux', 'install.sh');
 
 /**
  * Runs install.sh in a fresh sandbox.
@@ -805,9 +805,9 @@ sandboxCase(() => {
 		// test-linux-install-layout-registry.cjs; every ownership digest is verified above.
 		const extension = path.join(
 			run.home,
-			...'.local/lib/ergopti/linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml'.split(
-				'/'
-			)
+			...repoPaths
+				.expand('.local/lib/ergopti/linux/{layouts.registry}/ergopti/hotstrings/rolls.toml')
+				.split('/')
 		);
 		if (!fs.existsSync(extension)) {
 			errors.push('a checkout install does not ship the Ergopti extension of the layout registry');

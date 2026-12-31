@@ -31,6 +31,9 @@ import unicodedata
 import uuid
 from urllib.parse import urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "processes"))
 from macos_owned_process import NativeProcessGroups, OwnedProcessInterrupted, acquire_owned
 
@@ -2057,7 +2060,10 @@ def _build_appleevent_pair(children, repository, root, compiler, nonce):
             "AppKit",
             "-framework",
             "Security",
-            str(repository / "tools/diagnostics/macos/apple-events/native_appleevent_probe_pair.m"),
+            str(
+                repository
+                / rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_pair.m")
+            ),
             "-o",
             str(executable),
         ],
@@ -2094,7 +2100,9 @@ def _admit_appleevent_boundary(children, repository):
             "Security",
             str(
                 repository
-                / "tools/diagnostics/macos/apple-events/native_appleevent_registration_test.m"
+                / rel(
+                    "tools", "diagnostics/macos/apple-events/native_appleevent_registration_test.m"
+                )
             ),
             "-o",
             str(registration_test),
@@ -2418,7 +2426,7 @@ def archives(children, repository, app):
     children.run(
         [
             shutil.which("node"),
-            str(repository / "tools/build/macos/release/macos-release-archives.cjs"),
+            str(repository / rel("tools.build", "macos/release/macos-release-archives.cjs")),
             str(app),
             str(output),
         ],
@@ -2448,7 +2456,7 @@ def render_cask(children, repository, tap, version, archive, checksum=None):
         [
             shutil.which("node"),
             str(renderer),
-            str(repository / "tools/build/macos/release/homebrew-cask.cjs"),
+            str(repository / rel("tools.build", "macos/release/homebrew-cask.cjs")),
             "v" + version,
             checksum,
             archive.name,
@@ -2585,15 +2593,17 @@ def _observe(
         "sources": {
             name: digest(repository / name)
             for name in (
-                "tools/build/macos/release/homebrew-cask.cjs",
-                "tools/build/macos/release/macos-release-archives.cjs",
-                "tools/diagnostics/macos/update/macos_brew_archive_acceptance.py",
-                "tools/diagnostics/macos/processes/macos_owned_process.py",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_sender.c",
-                "tools/diagnostics/macos/apple-events/native_appleevent_registration_test.m",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_protocol.h",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_pair.m",
+                rel("tools.build", "macos/release/homebrew-cask.cjs"),
+                rel("tools.build", "macos/release/macos-release-archives.cjs"),
+                rel("tools", "diagnostics/macos/update/macos_brew_archive_acceptance.py"),
+                rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_receiver.c"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_sender.c"),
+                rel(
+                    "tools", "diagnostics/macos/apple-events/native_appleevent_registration_test.m"
+                ),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_protocol.h"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_pair.m"),
             )
         },
         "cases": {},

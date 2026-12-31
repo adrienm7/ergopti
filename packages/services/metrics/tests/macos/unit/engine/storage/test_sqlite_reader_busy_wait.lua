@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: sqlite_reader waits for the writer's lock (metrics dashboard)
 --- DESCRIPTION:
---- db.sqlite uses a rollback journal (docs/memory/maintainer-decisions.md,
+--- db.sqlite uses a rollback journal ({docs.memory}/maintainer-decisions.md,
 --- « Metrics dashboard »), so the writer's COMMIT locks readers out for a few
 --- milliseconds. The reader opened with no busy wait: that read failed at once
 --- with SQLITE_BUSY and the dashboard projected nothing, or part of the store.

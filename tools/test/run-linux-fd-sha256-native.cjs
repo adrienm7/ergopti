@@ -12,12 +12,12 @@
  * ==============================================================================
  */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const ROOT = path.resolve(__dirname, '../..');
 const PRIVATE_DIRECTORY_MODE = 0o700;
 const PRIVATE_FILE_MODE = 0o600;
 const FILE_MODE_MASK = 0o7777;
@@ -215,39 +215,39 @@ function qualifyStandalonePaths() {
 				inventory = [];
 			fs.mkdirSync(root, { mode: PRIVATE_DIRECTORY_MODE });
 			for (const relative of [
-				'apps/ergoptia/src/linux/updater/engine',
-				'apps/ergoptia/src/linux/tap_hold/engine',
-				'apps/ergoptia/src/linux/shortcuts/engine',
-				'apps/ergoptia/src/linux/metrics/engine',
-				'apps/ergoptia/src/linux/layouts/engine',
-				'apps/ergoptia/src/linux/keyboard/engine/keys',
-				'apps/ergoptia/src/linux/hotstrings/engine',
-				'apps/ergoptia/src/linux/gestures/engine',
-				'apps/ergoptia/src/linux/diagnostics/engine/field_run',
-				'apps/ergoptia/src/linux/diagnostics/engine/reports',
-				'apps/ergoptia/src/linux/ai/engine',
-				'apps/ergoptia/src/linux/menu/engine',
-				'apps/ergoptia/src/linux/settings/engine',
-				'apps/ergoptia/src/linux/platform/input',
-				'apps/ergoptia/src/linux/core/ui/engine',
-				'apps/ergoptia/src/linux/core/timing/engine',
-				'apps/ergoptia/src/linux/core/text/engine',
-				'apps/ergoptia/src/linux/core/network/engine',
-				'apps/ergoptia/src/linux/core/logger/engine',
-				'apps/ergoptia/src/linux/core/lifecycle/engine',
-				'apps/ergoptia/src/linux/core/i18n/engine',
-				'apps/ergoptia/src/linux/core/fs/engine',
-				'apps/ergoptia/src/linux/_generated',
-				'apps/ergoptia/src/common'
+				repoPath('{ergoptia.linux}/updater/engine'),
+				repoPath('{ergoptia.linux}/tap_hold/engine'),
+				repoPath('{ergoptia.linux}/shortcuts/engine'),
+				repoPath('{ergoptia.linux}/metrics/engine'),
+				repoPath('{ergoptia.linux}/layouts/engine'),
+				repoPath('{ergoptia.linux}/keyboard/engine/keys'),
+				repoPath('{ergoptia.linux}/hotstrings/engine'),
+				repoPath('{ergoptia.linux}/gestures/engine'),
+				repoPath('{ergoptia.linux}/diagnostics/engine/field_run'),
+				repoPath('{ergoptia.linux}/diagnostics/engine/reports'),
+				repoPath('{ergoptia.linux}/ai/engine'),
+				repoPath('{ergoptia.linux}/menu/engine'),
+				repoPath('{ergoptia.linux}/settings/engine'),
+				repoPath('{ergoptia.linux}/platform/input'),
+				repoPath('{ergoptia.linux}/core/ui/engine'),
+				repoPath('{ergoptia.linux}/core/timing/engine'),
+				repoPath('{ergoptia.linux}/core/text/engine'),
+				repoPath('{ergoptia.linux}/core/network/engine'),
+				repoPath('{ergoptia.linux}/core/logger/engine'),
+				repoPath('{ergoptia.linux}/core/lifecycle/engine'),
+				repoPath('{ergoptia.linux}/core/i18n/engine'),
+				repoPath('{ergoptia.linux}/core/fs/engine'),
+				repoPath('{ergoptia.linux}/_generated'),
+				repoPath('{ergoptia.shared}')
 			])
 				copyLuaTree(path.join(ROOT, relative), path.join(root, relative), inventory, relative);
 			for (const relative of [
-				'apps/ergoptia/src/linux/tests/runner_root.lua',
-				'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper.py',
-				'apps/ergoptia/src/linux/tests/hardware/run_fd_sha256_native.lua'
+				repoPath('{ergoptia.linux}/tests/runner_root.lua'),
+				repoPath('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
+				repoPath('{ergoptia.linux}/tests/hardware/run_fd_sha256_native.lua')
 			])
 				copySourceFile(path.join(ROOT, relative), path.join(root, relative), inventory, relative);
-			const hardware = path.join(root, 'apps/ergoptia/src/linux/tests/hardware');
+			const hardware = path.join(root, repoPath('{ergoptia.linux}/tests/hardware'));
 			const result = execute(
 				process.env.PYTHON || PYTHON_PROGRAM,
 				[
@@ -308,7 +308,7 @@ function run({
 		log('[DEFERRED] Native retained FD SHA-256 requires the Linux lane; no native credit.');
 		return 0;
 	}
-	const driver = path.join(root, 'apps/ergoptia/src/linux');
+	const driver = path.join(root, repoPath('{ergoptia.linux}'));
 	const hardware = path.join(driver, 'tests/hardware');
 	const env = {
 		...nativeEnvironment(environment),

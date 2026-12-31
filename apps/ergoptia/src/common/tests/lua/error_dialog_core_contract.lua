@@ -42,7 +42,7 @@ end
 
 --- Registers the core vectors in a driver suite.
 --- @param helpers table Driver test API.
---- @param shared_root string Path of apps/ergoptia/src/common.
+--- @param shared_root string Path of {ergoptia.shared}.
 function M.register(helpers, shared_root)
 	local policy_path = shared_root .. "/diagnostics/data/error_policy.json"
 	helpers.describe("shared error window core (error-dialog-core)", function()

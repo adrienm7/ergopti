@@ -4,8 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Windows Paths Of A Tool
  * DESCRIPTION:
- * A tool that sets DRIVER = path.join(ROOT, 'apps', 'ergoptia',
- * 'windows') reads AutoHotkey sources by driver-relative path:
+ * A tool that joins the folder of the Windows driver by its names reads AutoHotkey sources by driver-relative path:
  * read('infra/lifecycle.ahk'). The plan resolved such bare paths only for a
  * tool naming one Lua driver, so S06 moved infra/lifecycle.ahk and the
  * timer inventory, the rewrite prompt wiring, the child handle audit and the
@@ -19,13 +18,14 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'tools/test/test-zz-probe-tool.cjs';
+const FILE = repoPath('{tools.test}/test-zz-probe-tool.cjs');
 const MAP = new Map([
 	['windows/infra/lifecycle.ahk', 'windows/core/lifecycle/engine/lifecycle.ahk'],
 	['windows/infra/uninstall.ahk', 'windows/core/lifecycle/engine/shutdown/uninstall.ahk'],
@@ -51,12 +51,12 @@ function rewrite(text) {
 function run() {
 	// The plan resolves paths against the tree: once S06 has moved
 	// infra/lifecycle.ahk, the case is gone.
-	const repo = path.resolve(__dirname, '..', '..');
-	if (!fs.existsSync(path.join(repo, 'apps/ergoptia/src/windows/infra/lifecycle.ahk'))) {
+	const repo = require('#paths').REPO_ROOT;
+	if (!fs.existsSync(path.join(repo, repoPath('{ergoptia.windows}/infra/lifecycle.ahk')))) {
 		console.log('[OK] Windows paths of a tool: the lifecycle step has landed.');
 		return;
 	}
-	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');\n";
+	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');\n"; // move-folder: history
 	{
 		const out = rewrite(`${head}read('infra/lifecycle.ahk');\n`);
 		assert.ok(out.includes("read('core/lifecycle/engine/lifecycle.ahk')"), out);

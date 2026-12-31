@@ -89,7 +89,7 @@
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp",
-      "sha256": "4f5f26584e1d83c901c51bce6de53888304a7f94e7bcfe37f9c922a9eeb54441"
+      "sha256": "305b62dcd6e807250ea55c2e834239a113694d40fcc8aa7705b17c668d363717"
     },
     {
       "git_blob": "66f7612169e2110508a7e21aa758565783424d72",
@@ -759,7 +759,7 @@
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift",
-      "sha256": "f2f4ccd7cf780428e4f849dda26f8e871cb552fafc9462f117ca372d349599e4"
+      "sha256": "d548eb1f37016bd5af55d81b5789d15af1bf5862c764b6b6d7573ca7e1fbcc3e"
     },
     {
       "git_blob": "c807aa9b897de9173744d5724c624f9a6842c5db",
@@ -915,11 +915,11 @@
       "git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "historical_git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "historical_roster_member": true,
-      "historical_sha256": "ae46fbb9671dca059109a57447ff603be7db7269e10b9d64f3d31c0f67ddd1d4",
+      "historical_sha256": "b3f800374ce1921c83d13b25ff237d8ed14b956653f4528a62d76350b1abbf95",
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift",
-      "sha256": "ae46fbb9671dca059109a57447ff603be7db7269e10b9d64f3d31c0f67ddd1d4"
+      "sha256": "b3f800374ce1921c83d13b25ff237d8ed14b956653f4528a62d76350b1abbf95"
     },
     {
       "git_blob": "be052cb57c6bd23c7f1be7a7716724ff48c7c938",
@@ -935,11 +935,11 @@
       "git_blob": "af305b05eab172998ff247cb29a261b8549c72b6",
       "historical_git_blob": "af305b05eab172998ff247cb29a261b8549c72b6",
       "historical_roster_member": true,
-      "historical_sha256": "d9d1b5a5bac8dd6fdd14fd5b6ec39dac271e5e30bae48f85bf11de4aec6b6213",
+      "historical_sha256": "7484960442427617f046c2313ef45c2ef169530b3a5d0cbca56871525c31e042",
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift",
-      "sha256": "d9d1b5a5bac8dd6fdd14fd5b6ec39dac271e5e30bae48f85bf11de4aec6b6213"
+      "sha256": "7484960442427617f046c2313ef45c2ef169530b3a5d0cbca56871525c31e042"
     },
     {
       "git_blob": "a27f56938d4a9a9d035e74a87cdbcdef48551b36",

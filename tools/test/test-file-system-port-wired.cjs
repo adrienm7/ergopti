@@ -21,13 +21,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'linux'].map((driver) =>
-	path.join(ROOT, 'apps', 'ergoptia', 'src', driver, 'core', 'fs', 'adapters', 'file_system.lua')
+	repoAbs('ergoptia', 'src', driver, 'core', 'fs', 'adapters', 'file_system.lua')
 );
 const CALL = 'require("core.fs.engine.ports").check_owner(M)';
 
@@ -56,17 +56,7 @@ for (const file of DRIVERS) {
 	);
 }
 
-const WINDOWS_OWNER = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'core',
-	'fs',
-	'adapters',
-	'file_system.ahk'
-);
+const WINDOWS_OWNER = repoAbs('ergoptia.windows', 'core', 'fs', 'adapters', 'file_system.ahk');
 const AHK_CALL = 'FSPortsCheckOwner(FILE_SYSTEM_OWNER)';
 
 /**
@@ -96,24 +86,11 @@ assert(
 
 const { parseSpec, render, TARGET } = require('../codegen/app/codegen-file-system-ports.cjs');
 const spec = parseSpec(
-	fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', 'src', 'common', 'core', 'fs', 'engine', 'ports.lua'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core', 'fs', 'engine', 'ports.lua'), 'utf8')
 );
 const corpus = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'tests',
-			'corpus',
-			'file_system',
-			'port_vectors.json'
-		),
+		repoAbs('ergoptia.shared', 'tests', 'corpus', 'file_system', 'port_vectors.json'),
 		'utf8'
 	)
 );

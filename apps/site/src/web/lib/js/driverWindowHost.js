@@ -6,7 +6,7 @@
 // the injection contracts exist once.
 //
 // The windows are the same HTML/JS/CSS bundles the drivers open natively,
-// served as-is from apps/ergoptia/src/common/ui/<id>/. Injection goes
+// served as-is from {lab.ui}/<id>/. Injection goes
 // through the entry points the drivers call (i18n_apply, initData,
 // injectModels), so an embedded window can never diverge from the real UI.
 
@@ -68,7 +68,7 @@ function demoPerson(locale) {
 /**
  * URL of a driver window. The two dashboards support a bridge-less bootstrap:
  * a "#prefetch=<url>" hash makes them load the synthetic demo blob shipped
- * in the site_demo folder of manifest/paths.json (see tools/dev/site/gen-demo-metrics.cjs).
+ * in the site_demo folder of manifest/paths.json (see {tools}/dev/site/gen-demo-metrics.cjs).
  * @param {string} id - Window id, a folder name under common/ui/.
  * @param {(file: string) => string} asset - The $app/paths static-file resolver.
  * @returns {string}

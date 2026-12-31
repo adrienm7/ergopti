@@ -16,6 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -23,6 +24,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules/modules.cjs');
 const Plan = require('../ci/publishing/package-publication-plan.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const WORKFLOW_REL = repoPaths.rel('github.workflows', 'publish-packages.yml');
 
@@ -373,7 +375,7 @@ async function documentsAsked(realFetch) {
 	});
 
 	// The workflow publishes the plan through OIDC: no secret, id-token only where an upload runs.
-	const workflow = fs.readFileSync(path.join(root, WORKFLOW_REL), 'utf8');
+	const workflow = readSpelled(path.join(root, WORKFLOW_REL));
 	assert.doesNotMatch(workflow, /secrets\./, 'trusted publishing stores no token');
 	assert.doesNotMatch(workflow, /NODE_AUTH_TOKEN|NPM_TOKEN|PYPI_TOKEN|password:/);
 	assert.match(
@@ -385,7 +387,7 @@ async function documentsAsked(realFetch) {
 	const jobs = workflow.split(/^ {2}(?=[a-z]+:\n)/m).slice(1);
 	const idToken = jobs.filter((job) => /id-token: write/.test(job)).map((job) => job.split(':')[0]);
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');
-	assert.match(workflow, /node tools\/ci\/publishing\/pack-package\.cjs "\$PACKAGE_DIR" /);
+	assert.match(workflow, matching`node {tools.ci}/publishing/pack-package\.cjs "\$PACKAGE_DIR" `);
 	assert.match(workflow, /npm publish "\$TARBALL" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
 	// Both packers add the LICENSE, which test-package-tarballs.cjs and test-package-python.cjs check.

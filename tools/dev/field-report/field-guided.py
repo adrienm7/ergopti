@@ -8,7 +8,7 @@
 # field run: state probes read once with no person (a device node's access,
 # a unit's autostart, a count of log lines), and guided steps that print one
 # gesture, wait for it under a bound and record what they saw. The Linux
-# collector runs apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json; the
+# collector runs {ergoptia.linux}/diagnostics/data/field_guided_steps.json; the
 # macOS field run does the same inside the app (infra/field_run_guided.lua).
 #
 # FEATURES & RATIONALE:
@@ -28,7 +28,7 @@
 #    and kinds plain names, run without a shell.
 #
 # USAGE:
-#   python3 tools/dev/field-report/field-guided.py --steps <declaration> --out <report folder>
+#   python3 <this file> --steps <declaration> --out <report folder>
 #       [--log <today's day log>] [--metrics <metrics database>]
 # FIELD_GUIDED_SECONDS_OVERRIDE bounds every gesture (the contract tests).
 # ==============================================================================
@@ -45,15 +45,27 @@ import sys
 import time
 import urllib.parse
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "_generated")
+)
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 MODES = ("probe", "observe", "attest")
 ANSWERS = {"y": "pass", "n": "fail"}
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 COMMAND_SECONDS = 10
+# A gesture names a folder of the repository by its id of the paths manifest.
+PATH_ID = re.compile(r"\{([a-z][\w.]*)\}(?=/)")
 
 
 def log(text):
     """Prints one collector line."""
     print(f"[field-report] {text}", flush=True)
+
+
+def spelled(gesture):
+    """Returns a gesture with each {path.id}/ as the folder to type."""
+    return PATH_ID.sub(lambda found: rel(found[1]), gesture)
 
 
 # =================================
@@ -233,7 +245,7 @@ def run_probe_step(step, sources):
 def announce(step, seconds):
     """Prints a guided step's gesture once and rings."""
     sys.stdout.write("\a")
-    log(f"  👉 GUIDED {step['id']} (up to {seconds} s): {step['gesture']}")
+    log(f"  👉 GUIDED {step['id']} (up to {seconds} s): {spelled(step['gesture'])}")
     if step["mode"] == "attest":
         log("     Then type y (it worked), n (it did not) or s (skip), and Enter.")
     else:

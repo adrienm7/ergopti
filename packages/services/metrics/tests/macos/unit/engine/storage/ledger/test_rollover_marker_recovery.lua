@@ -9,9 +9,8 @@
 --- ==============================================================================
 
 if arg and arg[0] and arg[0]:match("test_rollover_marker_recovery%.lua$") then
-	local driver = assert(arg[3]) .. "/apps/ergoptia/src/macos"
-	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
-	require("tests.support.keystats.rollover_marker_process")(); return
+	local macos = dofile(arg[3] .. "/manifest/_generated/paths.lua").ids["ergoptia.macos"]
+	dofile(arg[3] .. "/" .. macos .. "/tests/support/keystats/rollover_marker_process.lua")(); return
 end
 
 local helpers = require("tests.helpers")
@@ -23,7 +22,7 @@ local function verify(case, strategy, cache)
 import subprocess,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-controller=root/"apps/ergoptia/src/macos/tests/support/keystats/rollover_marker_campaign.py"
+controller=root/"]] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rollover_marker_campaign.py"
 with tempfile.TemporaryDirectory(prefix="ergopti-rollover-marker-") as temporary:
     subprocess.run([sys.executable,str(controller),"--root",str(root),"--lua",sys.argv[2],
         "--fixture",sys.argv[3],"--case",sys.argv[4],"--strategy",sys.argv[5],"--cache",sys.argv[6],

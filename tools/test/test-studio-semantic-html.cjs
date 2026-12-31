@@ -37,6 +37,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const reader = require('./lib/studio-markup.cjs');
 const semantic = require('./lib/semantic-markup.cjs');
+const { readData } = require('#paths');
 
 const ALLOWLIST_PATH = path.join(__dirname, 'studio-semantic-html-allowlist.json');
 
@@ -154,7 +155,7 @@ function main(args = process.argv.slice(2)) {
 			for (const [element, count] of counts) console.log(`${file}\t${element}\t${count}`);
 		return;
 	}
-	const allowlist = JSON.parse(fs.readFileSync(ALLOWLIST_PATH, 'utf8'));
+	const allowlist = readData(ALLOWLIST_PATH);
 	assert.deepEqual(semantic.allowlistProblems(allowlist), [], 'the justified list is well formed');
 	assert.deepEqual(allowlist.svelteIgnores, [], 'the Studio has no Svelte file');
 	assert.ok(files.length > 20, 'the Studio files are found');

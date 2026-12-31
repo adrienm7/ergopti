@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Step Applier (Rule B, phase 2)
  * DESCRIPTION:
- * Applies one step of docs/design/structure-plan.md mechanically: `git mv`
+ * Applies one step of {docs}/design/structure-plan.md mechanically: `git mv`
  * of every file the step moves on the three drivers, common and the tests,
  * then the rewrite of every reference to those files (Lua require names,
  * AutoHotkey #Include lines, and repository paths in tools, workflows,
@@ -23,9 +23,9 @@
  * exact paths it touched and commits nothing: the gates of the step run first.
  *
  * USAGE:
- *   node tools/audit/structure/apply-step.cjs --list
- *   node tools/audit/structure/apply-step.cjs <module>            dry run
- *   ERGOPTI_STRUCTURE_PHASE=2 node tools/audit/structure/apply-step.cjs <module> --apply
+ *   node <this file> --list
+ *   node <this file> <module>            dry run
+ *   ERGOPTI_STRUCTURE_PHASE=2 node <this file> <module> --apply
  *     [--moves-out=<file>]   also writes the step's [old, new] moves as JSON
  *   <module> is a step key such as infra/config (ids such as S01 also work,
  *   but they renumber when the trees change).
@@ -34,6 +34,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPathOf } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -43,7 +44,6 @@ const { TREES_REL } = require('../../lib/paths.cjs');
 const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
-const ROOT = REPO_ROOT;
 const PREFIX = `${TREES_REL}/`;
 
 function git(...args) {
@@ -492,9 +492,9 @@ function repairCoupled(before, after) {
 
 /**
  * The needles a payload guard quotes from its reader follow the reader's
- * rewrite. tools/test/test-macos-bundle-payload.cjs pairs each reader with
+ * rewrite. {tools.test}/test-macos-bundle-payload.cjs pairs each reader with
  * the exact source text it must still contain; S08 recounted the reader's
- * `Path(__file__).resolve().parents[3]` climb and the guard reported the
+ * `Path(__file__).resolve()` climb and the guard reported the
  * reader no longer contained the quoted one. The reader's old line is split
  * as prefix + needle + suffix; the needle becomes what its rewritten line
  * holds between the same prefix and suffix. A needle that cannot be found so
@@ -772,7 +772,9 @@ function main() {
 		rewritten.set(movedRepo.get(file) || file, { file, before: original, after: text });
 	}
 	// The guards that quote their readers' text follow the rewrites.
-	const guards = git('ls-files', '-z', '--', 'tools/test/*.cjs').split('\0').filter(Boolean);
+	const guards = git('ls-files', '-z', '--', repoPathOf('{tools.test}/*.cjs'))
+		.split('\0')
+		.filter(Boolean);
 	const quoting = guards.filter((guard) => {
 		const abs = path.join(ROOT, guard);
 		const text = fs.readFileSync(abs, 'utf8');
@@ -816,7 +818,9 @@ function main() {
 		]
 	);
 	console.log(
-		'applied and staged; run the step gates of docs/design/structure-plan.md before committing.'
+		repoPathOf(
+			'applied and staged; run the step gates of {docs}/design/structure-plan.md before committing.'
+		)
 	);
 }
 

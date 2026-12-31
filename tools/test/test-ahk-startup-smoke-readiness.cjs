@@ -4,6 +4,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { PATH_READERS } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -16,7 +18,7 @@ const Fixture = require('./lib/ahk-startup-fixture.cjs');
 const LOGS_SEGMENTS = AppDirs.segments('logs.windows', 'windows');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OWNER = 'tools/test/test-ahk-full-startup-smoke.cjs';
+const OWNER = repoPaths.expand('{tools.test}/test-ahk-full-startup-smoke.cjs');
 const SLOTS = [
 	'script_altgr_enter',
 	'script_altgr_backspace',
@@ -70,7 +72,7 @@ async function observe(source, root, scenario) {
 			.join('');
 	try {
 		const context = vm.createContext({
-			__dirname: path.join(root, 'tools/test'),
+			__dirname: path.join(root, repoPaths.expand('{tools.test}')),
 			process: { platform: 'win32', pid: 20000, env: { ERGOPTI_AHK_EXE: process.execPath } },
 			Buffer,
 			setImmediate,
@@ -83,7 +85,7 @@ async function observe(source, root, scenario) {
 				if (name === 'fs' && scenario === 'forwarder-failure') {
 					const forwarder = path.join(
 						root,
-						'apps/ergoptia/src/windows/_generated/personal_shortcuts.ahk'
+						repoPaths.expand('{ergoptia.windows}/_generated/personal_shortcuts.ahk')
 					);
 					return {
 						...fs,
@@ -103,7 +105,7 @@ async function observe(source, root, scenario) {
 					return {
 						createStartupCodeFixture(container) {
 							if (scenario === 'setup-failure') throw new Error('inert setup failure');
-							const windows = path.join(container, 'apps/ergoptia/src/windows');
+							const windows = path.join(container, repoPaths.expand('{ergoptia.windows}'));
 							fs.mkdirSync(path.join(windows, '_generated'), { recursive: true });
 							return {
 								windows,
@@ -394,6 +396,7 @@ async function observe(source, root, scenario) {
 				// The one folder declaration the startup smoke names its logs folder from.
 				if (name === './lib/app-dirs.cjs') return AppDirs;
 				if (name === './lib/hang-bound.cjs') return HangBound;
+				if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 				assert.ok(['fs', 'path', 'node:crypto'].includes(name), 'unexpected dependency: ' + name);
 				return require(name);
 			}
@@ -597,7 +600,7 @@ function checkStartupDiagnosticRetention() {
 
 /** Exercises the actual fresh-clone reporter and verdict flow without a child. */
 function checkObserverStageRetention(root = ROOT) {
-	const freshOwner = 'tools/test/test-ahk-fresh-clone-startup.cjs';
+	const freshOwner = repoPaths.expand('{tools.test}/test-ahk-fresh-clone-startup.cjs');
 	const source = fs.readFileSync(path.join(root, freshOwner), 'utf8');
 	const tree = require('acorn').parse(source, { ecmaVersion: 'latest' });
 	const functions = ['run', 'reportSourceObserverStages'].map((name) => {
@@ -608,7 +611,7 @@ function checkObserverStageRetention(root = ROOT) {
 		return source.slice(matches[0].start, matches[0].end);
 	});
 	const observer = fs.readFileSync(
-		path.join(root, 'tools/test/fixtures/observe_ahk_source_boot.ps1'),
+		path.join(root, repoPaths.expand('{tools.test}/fixtures/observe_ahk_source_boot.ps1')),
 		'utf8'
 	);
 	assert.match(
@@ -647,6 +650,7 @@ function checkObserverStageRetention(root = ROOT) {
 				errors = [];
 			let launches = 0;
 			const context = vm.createContext({
+				...PATH_READERS,
 				root,
 				probe: retained,
 				path,
@@ -679,7 +683,7 @@ function checkObserverStageRetention(root = ROOT) {
 					root,
 					scenario === 'unrelated'
 						? 'unrelated.ps1'
-						: 'tools/test/fixtures/observe_ahk_source_boot.ps1'
+						: repoPaths.expand('{tools.test}/fixtures/observe_ahk_source_boot.ps1')
 				),
 				'-Nonce',
 				nonce
@@ -972,7 +976,11 @@ function checkScratchRemovalBound(root = ROOT) {
 	for (let attempt = 1; attempt <= bound.maxRetries; attempt++)
 		budget += attempt * bound.retryDelay;
 	assert.ok(budget >= 5000, `the shared scratch removal must wait at least 5 s, not ${budget} ms`);
-	const owners = ['tools/test', 'tools/dev', 'tools/maintainer']
+	const owners = [
+		repoPaths.expand('{tools.test}'),
+		repoPaths.expand('{tools}/dev'),
+		repoPaths.expand('{tools.maintainer}')
+	]
 		.flatMap((dir, index) =>
 			// The scripts of the last two are in folders; the checks are at one level.
 			fs
@@ -980,7 +988,9 @@ function checkScratchRemovalBound(root = ROOT) {
 				.map((name) => `${dir}/${name.split(path.sep).join('/')}`)
 		)
 		.filter(
-			(file) => file.endsWith('.cjs') && file !== 'tools/test/test-ahk-startup-smoke-readiness.cjs'
+			(file) =>
+				file.endsWith('.cjs') &&
+				file !== repoPaths.expand('{tools.test}/test-ahk-startup-smoke-readiness.cjs')
 		)
 		// A helper of lib/ builds the tree for the script that owns and removes it.
 		.filter((file) => !file.includes('/lib/'))

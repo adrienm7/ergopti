@@ -26,6 +26,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -34,9 +35,8 @@ const { spawn, spawnSync } = require('node:child_process');
 
 const AppDirs = require('./app-dirs.cjs');
 const ScriptAssembly = require('./script-assembly.cjs');
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const WINDOWS = repoAbs('ergoptia.windows');
+const SHARED = repoAbs('ergoptia.shared');
 const VENDOR = path.join(WINDOWS, 'vendor');
 const LLM = path.join(WINDOWS, 'ai', 'engine');
 const HOST_SCRIPT = path.join(__dirname, 'windows-job-host.ps1');

@@ -2,7 +2,7 @@
 #
 # Single source of the dictionary layer's constants
 # ({ergoptia.docs}/design/dictionary-autocorrect.md): what the build of the word
-# lists keeps ([build], tools/build/generators/build-dictionaries.cjs), and what the layers
+# lists keeps ([build], {tools.build}/generators/build-dictionaries.cjs), and what the layers
 # of the three computers read.
 #
 # Frequencies are Zipf values times ten, as integers (zipf10): log10 of the

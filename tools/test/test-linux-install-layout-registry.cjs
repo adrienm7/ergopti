@@ -23,6 +23,8 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel } = require('#paths');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const childProcess = require('child_process');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
@@ -32,28 +34,18 @@ const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const DRIVER = appPath('linux');
 const SHARED = appPath('common');
 const INSTALLER = path.join(DRIVER, 'install.sh');
 const HELPER = path.join(DRIVER, 'install', 'layout_registry.sh');
 const OWNERSHIP = path.join(DRIVER, 'install', 'ownership.sh');
 const DEFAULTS = path.join(SHARED, 'layouts', 'data', 'defaults.json');
-const DRIVER_BUILDER = path.join(ROOT, 'tools', 'build', 'linux/build-linux-driver.sh');
+const DRIVER_BUILDER = repoAbs('tools.build', 'linux/build-linux-driver.sh');
 
 // The files the Ergopti extension supplies in place of the shared folder.
 const MOVED = ['sfbsreduction.toml', 'rolls.toml', 'repeatcorrections.toml', 'suffixes_a.toml'];
-const EXTENSION_HOTSTRINGS = path.join(
-	ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
-	'ergopti',
-	'hotstrings'
-);
+const EXTENSION_HOTSTRINGS = repoAbs('layouts.registry', 'ergopti', 'hotstrings');
 const LUA_CANDIDATES = ['luajit', 'lua5.4', 'lua'];
 const MARK = '@@';
 
@@ -221,6 +213,7 @@ function assertInstalledReaderInputs(admitted, lib) {
 
 // The helper names the folder the daemon probes: the registry settings own it.
 const settings = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8')).registry;
+const settingsFolder = repoRel(settings.folder_id);
 const constants = bash([
 	'set -euo pipefail',
 	`source ${shellQuote(bashPath(HELPER))}`,
@@ -230,10 +223,10 @@ if (constants.status !== 0) {
 	errors.push(`layout_registry.sh cannot be sourced: ${constants.stderr}`);
 } else {
 	const [folder, index] = constants.stdout.trim().split('\n');
-	if (folder !== settings.folder || index !== settings.index_file) {
+	if (folder !== settingsFolder || index !== settings.index_file) {
 		errors.push(
 			`layout_registry.sh installs to ${folder}/${index}, but the daemon reads ` +
-				`${settings.folder}/${settings.index_file} (_shared/layouts/data/defaults.json).`
+				`${settingsFolder}/${settings.index_file} (_shared/layouts/data/defaults.json).`
 		);
 	}
 }
@@ -464,13 +457,13 @@ if (!installer.includes('"${SRC_REGISTRY}" "linux/${LAYOUT_REGISTRY_FOLDER}"')) 
 }
 
 // Every package build requires the extension files, so none ships without them.
-const builder = fs.readFileSync(DRIVER_BUILDER, 'utf8');
+const builder = readSpelled(DRIVER_BUILDER);
 for (const file of [
 	'ergopti/manifest.toml',
 	...MOVED.map((name) => `ergopti/hotstrings/${name}`)
 ]) {
-	if (!builder.includes(`"linux/${settings.folder}/${file}"`)) {
-		errors.push(`build-linux-driver.sh must require linux/${settings.folder}/${file}.`);
+	if (!builder.includes(`"linux/${settingsFolder}/${file}"`)) {
+		errors.push(`build-linux-driver.sh must require linux/${settingsFolder}/${file}.`);
 	}
 }
 
@@ -504,7 +497,7 @@ try {
 	if (replay.status !== 0) {
 		errors.push(`the checkout install replay failed: ${replay.stderr || replay.stdout}`);
 	} else {
-		const installed = path.join(lib, 'linux', ...settings.folder.split('/'), 'ergopti');
+		const installed = path.join(lib, 'linux', ...settingsFolder.split('/'), 'ergopti');
 		for (const name of MOVED) {
 			if (!fs.existsSync(path.join(installed, 'hotstrings', name))) {
 				errors.push(`a checkout install does not ship the Ergopti extension's ${name}.`);
@@ -521,7 +514,7 @@ try {
 			owned.set(relative, digest);
 		}
 		for (const name of MOVED) {
-			const relative = `linux/${settings.folder}/ergopti/hotstrings/${name}`;
+			const relative = `linux/${settingsFolder}/ergopti/hotstrings/${name}`;
 			const file = path.join(installed, 'hotstrings', name);
 			const digest = fs.existsSync(file)
 				? crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
@@ -574,7 +567,7 @@ try {
 					...(process.platform === 'win32'
 						? [
 								'local Shell = require("core.process.adapters.shell_runner")',
-								`assert(Shell.run(${JSON.stringify('test -e ' + shellQuote(path.join(lib, 'linux', settings.folder, settings.index_file).replaceAll('\\', '/')) + ' 2>/dev/null')}), "the actual installed registry exists through the real Bash status port")`,
+								`assert(Shell.run(${JSON.stringify('test -e ' + shellQuote(path.join(lib, 'linux', settingsFolder, settings.index_file).replaceAll('\\', '/')) + ' 2>/dev/null')}), "the actual installed registry exists through the real Bash status port")`,
 								`assert(not Shell.run(${JSON.stringify('test -e ' + shellQuote(path.join(lib, '__absent_shell_control__').replaceAll('\\', '/')) + ' 2>/dev/null')}), "the real Bash status port preserves a missing-path failure")`
 							]
 						: []),
@@ -661,9 +654,9 @@ try {
 
 	// A release tarball carries the registry below linux/: nothing to copy.
 	const tarball = path.join(sandbox, 'tarball');
-	fs.mkdirSync(path.join(tarball, 'linux', ...settings.folder.split('/')), { recursive: true });
+	fs.mkdirSync(path.join(tarball, 'linux', ...settingsFolder.split('/')), { recursive: true });
 	fs.writeFileSync(
-		path.join(tarball, 'linux', ...settings.folder.split('/'), settings.index_file),
+		path.join(tarball, 'linux', ...settingsFolder.split('/'), settings.index_file),
 		'{}'
 	);
 	const packaged = bash([

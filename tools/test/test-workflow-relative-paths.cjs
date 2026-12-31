@@ -27,6 +27,7 @@ const path = require('node:path');
 const yaml = require('yaml');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 // An upward path at the start of a shell word: nothing glued before it, and no
@@ -116,7 +117,7 @@ const sources = gitPaths(ROOT, ['ls-files', '-z', '--', '.github']).filter((file
 const broken = [];
 let checked = 0;
 for (const file of sources) {
-	const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+	const text = readSpelled(path.join(ROOT, file));
 	checked += upwardPaths(text).length;
 	broken.push(
 		...brokenPaths(text, (relative) => fs.existsSync(path.join(ROOT, relative))).map(

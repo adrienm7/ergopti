@@ -11,7 +11,7 @@
  * common/core/i18n/data/locales/<code>.json.
  *
  * ROOT CAUSE ENCODED:
- * The original fallback pointed at "../../../locales/" — a static/locales/
+ * The original fallback pointed three folders up, at locales/ — a static/locales/
  * directory that never existed in any layout (repo, site, or packaged app).
  * Nobody noticed because the drivers always inject window.__i18n_base, so the
  * fallback only runs bridge-less (Edge --app mode, website embeds), where every
@@ -26,8 +26,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const fs = require('fs');
 const p = require('path');
+const { up } = require('./lib/path_spellings.cjs');
 
-const ROOT = p.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const I18N_REL = repoPaths.rel('lab.ui', 'i18n.js');
 const I18N_ABS = p.join(ROOT, I18N_REL);
 // The pages are served from the folder holding the app folder, as the hosts serve them.
@@ -42,9 +43,9 @@ if (!fs.existsSync(I18N_ABS)) {
 	const src = fs.readFileSync(I18N_ABS, 'utf8');
 
 	// ── 1. The dead path must never come back ───────────────────────────────
-	if (src.includes("'../../../locales/'")) {
+	if (src.includes(`'${up(3)}locales/'`)) {
 		errors.push(
-			`${I18N_REL}: still references '../../../locales/' — that static/locales/ directory has never existed`
+			`${I18N_REL}: still references '${up(3)}locales/' — that static/locales/ directory has never existed`
 		);
 	}
 

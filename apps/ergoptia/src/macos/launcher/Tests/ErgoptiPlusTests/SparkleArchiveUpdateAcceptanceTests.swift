@@ -297,7 +297,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			if let guardianReceipt {
 				var owner = URL(fileURLWithPath: #filePath)
 				for _ in 0..<8 { owner.deleteLastPathComponent() }
-				owner.appendPathComponent("tools/diagnostics/macos/processes/macos_owned_process.py")
+				owner.appendPathComponent("\(RepoPaths.tools)/diagnostics/macos/processes/macos_owned_process.py")
 				process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 				process.arguments = ["python3", owner.path, "run", guardianReceipt.path,
 					String(workerTimeout), "--", executable] + arguments
@@ -804,7 +804,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 
 	/// Read the canonical checkout data, while keeping fixture tag/artifact expectations independent.
 	private func releaseRepository() throws -> ReleaseRepository {
-		let source = repository.appendingPathComponent("apps/ergoptia/src/common/updater/data/defaults.json")
+		let source = repository.appendingPathComponent("\(RepoPaths.updater)/data/defaults.json")
 		let descriptor = open(source.path, O_RDONLY | O_NOFOLLOW)
 		guard descriptor >= 0 else { throw Failure.prerequisite("canonical-release-repository") }
 		let stream = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
@@ -870,7 +870,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		_ = try run("/usr/bin/env", ["ERGOPTI_VERSION=2.0.0", "ERGOPTI_BUILD=2", "ERGOPTI_CHANNEL=dev",
 			"GH_OWNER=" + identity.owner, "GH_REPO=" + identity.name, "ARCHIVE_DIR=" + archives.path,
 			"OUTPUT_PATH=" + generated.path, "node", repository.appendingPathComponent(
-				"tools/build/macos/release/macos-release-publication.cjs").path, "appcast"], root: root, phase: .generatedAppcast)
+				"\(RepoPaths.toolsBuild)/macos/release/macos-release-publication.cjs").path, "appcast"], root: root, phase: .generatedAppcast)
 		let bytes = try Data(contentsOf: generated)
 		let xml = try XCTUnwrap(String(data: bytes, encoding: .utf8))
 		XCTAssertTrue(xml.contains("url=\"" + identity.archiveOrigin + "\""))
@@ -941,7 +941,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 	}
 
 	private func census(_ roots: [URL], root: URL) throws -> [[String: Any]] {
-		let helper = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
+		let helper = repository.appendingPathComponent("\(RepoPaths.tools)/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
 		let paths = try roots.map { try ownedCensusPath($0) }
 		let response = try run("/usr/bin/env", ["python3", helper.path, "census"] + paths, root: root, phase: .nativeProcessCensus)
 		guard let records = try JSONSerialization.jsonObject(with: Data(response.stdout.utf8)) as? [[String: Any]] else {
@@ -1210,7 +1210,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		try manager.createSymbolicLink(at: alias, withDestinationURL: physicalParent)
 		let child = alias.appendingPathComponent("child")
 		try privateDirectory(child)
-		let helper = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
+		let helper = repository.appendingPathComponent("\(RepoPaths.tools)/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
 		let admission = "import importlib.util,sys; s=importlib.util.spec_from_file_location('owned_directory',sys.argv[1]); "
 			+ "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.private_directory(sys.argv[2]); print('admitted')"
 		// This independent parent alias reproduces the old real protocol refusal.
@@ -1373,7 +1373,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			let signer = ProcessInfo.processInfo.environment["SIGN_UPDATE"], manager.isExecutableFile(atPath: signer) else {
 			throw Failure.prerequisite("pinned-native-sparkle-tools")
 		}
-		let helper = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
+		let helper = repository.appendingPathComponent("\(RepoPaths.tools)/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
 		let www = root.appendingPathComponent("www")
 		try privateDirectory(www)
 		server = try OwnedProcess("/usr/bin/env", ["python3", helper.path, "serve", try ownedCensusPath(www), nonce], root: root, startupDiagnostics: true, serverDiagnostics: true)
@@ -1389,7 +1389,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			(1...65535).contains(port) else { throw Failure.evidence("private-loopback-server") }
 
 		let compiled = root.appendingPathComponent("compiled-child")
-		let childSource = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_child.swift")
+		let childSource = repository.appendingPathComponent("\(RepoPaths.tools)/diagnostics/macos/update/macos_sparkle_archive_child.swift")
 		_ = try run("/usr/bin/xcrun", ["swiftc", childSource.path, "-F", framework.bundleURL.deletingLastPathComponent().path,
 			"-framework", "Sparkle", "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks",
 			"-o", compiled.path], root: root)
@@ -1409,9 +1409,9 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		let newSnapshot = try snapshot(source)
 		let newRequirement = try requirement(source, root: root)
 		let archives = root.appendingPathComponent("archives")
-		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos/release/macos-release-archives.cjs").path,
+		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-archives.cjs").path,
 			source.path, archives.path], root: root, phase: .archiveBuild)
-		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos/release/macos-release-publication.cjs").path,
+		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-publication.cjs").path,
 			"sign", archives.path, signer, keyFile.path], root: root, phase: .archiveSign)
 		let payload = try Data(contentsOf: archives.appendingPathComponent("\(Identifiers.App.bundle).tar.xz"))
 		let fragment = try String(contentsOf: archives.appendingPathComponent("_Ergoptia.app.tar.xz.sig"), encoding: .utf8)
@@ -1441,7 +1441,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		let foreignKeyFile = root.appendingPathComponent("foreign-file-key")
 		try Data(foreignKey.rawRepresentation.base64EncodedString().utf8).write(to: foreignKeyFile, options: .withoutOverwriting)
 		try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: foreignKeyFile.path)
-		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("tools/build/macos/release/macos-release-publication.cjs").path,
+		_ = try run("/usr/bin/env", ["node", repository.appendingPathComponent("\(RepoPaths.toolsBuild)/macos/release/macos-release-publication.cjs").path,
 			"sign", foreignArchives.path, signer, foreignKeyFile.path], root: root, phase: .archiveSignForeign)
 		let foreignFragment = try String(contentsOf: foreignArchives.appendingPathComponent("_Ergoptia.app.tar.xz.sig"), encoding: .utf8)
 		let foreignMatch = try XCTUnwrap(expression.firstMatch(in: foreignFragment, range: NSRange(foreignFragment.startIndex..., in: foreignFragment)))

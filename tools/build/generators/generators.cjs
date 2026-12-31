@@ -28,6 +28,7 @@
 
 const { expand } = require('../../lib/repo-paths.cjs');
 const workflowPathFilters = require('../../codegen/repository/codegen-workflow-path-filters.cjs');
+const embeddedPaths = require('../../codegen/repository/codegen-embedded-paths.cjs');
 const remoteMirrors = require('../mounts/build-remote-mirrors.cjs');
 const moduleMounts = require('../mounts/build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../../lib/modules/commit-scopes.cjs');
@@ -69,10 +70,14 @@ const GENERATORS = [
 			'{tools.lib}/_generated/repo_paths.py',
 			'{tools.lib}/_generated/paths.env',
 			'{ergoptia.shared}/core/text/engine/repo_paths.lua',
+			'manifest/_generated/paths.lua',
+			'manifest/_generated/paths.env',
+			'{ergoptia.linux}/_generated/repo_folders.sh',
 			'{ergoptia.windows}/_generated/repo_paths.ahk',
 			'{docs.tooling}/repo-paths.md'
 		]
 	},
+	{ script: 'codegen/repository/codegen-embedded-paths.cjs', outputs: embeddedPaths.outputs() },
 	{
 		script: 'codegen/codegen-module-tests.cjs',
 		precommitInputs: ['{packages}/', '{tools.lib}/drivers/driver-tests.cjs'],

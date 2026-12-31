@@ -1,6 +1,6 @@
 # tools/test/test-linux-native-dialog-titles.py
 """Real public captions, cancellation and results of the app's own dialog host
-(apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua) on an owned X11 display.
+({ergoptia.linux}/core/ui/ui/dialog_host.lua) on an owned X11 display.
 
 Requires Node 22, LuaJIT, GTK 3, Xvfb and libXtst. Run inside dbus-run-session;
 optional signed runtime prefixes are supplied through the ordinary environment.
@@ -114,17 +114,13 @@ import sys
 import signal
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-root = (
-    pathlib.Path(sys.argv[1]).resolve()
-    if len(sys.argv) > 1
-    else pathlib.Path(__file__).resolve().parents[2]
-)
+root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else repo_root()
 xvfb = shutil.which("Xvfb")
 lua = shutil.which("luajit")
 assert xvfb and lua, "native title profile requires actual Xvfb and LuaJIT"
-host = root / "apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua"
+host = root / rel("ergoptia.linux", "core/ui/ui/dialog_host.lua")
 assert host.is_file(), "the owned dialog host must exist"
 r, w = os.pipe()
 server = subprocess.Popen(
@@ -294,17 +290,17 @@ try:
                     "node",
                     "-e",
                     "require(process.argv[1]).main(process.argv[2])",
-                    str(root / "tools/codegen/menu/codegen-window-titles.cjs"),
+                    str(root / rel("tools.codegen", "menu/codegen-window-titles.cjs")),
                     str(policy_root),
                 ],
                 check=True,
                 timeout=10,
             )
-            shared = root / "apps/ergoptia/src/common"
-            driver = root / "apps/ergoptia/src/linux"
+            shared = root / rel("ergoptia.shared")
+            driver = root / rel("ergoptia.linux")
             package_path = ";".join(
                 [
-                    str(policy_root / "apps/ergoptia/src/common/?.lua"),
+                    str(policy_root / rel("ergoptia.shared", "?.lua")),
                     str(driver / "?.lua"),
                     str(driver / "?/init.lua"),
                     str(shared / "?.lua"),

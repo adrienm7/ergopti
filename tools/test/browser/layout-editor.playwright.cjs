@@ -20,7 +20,8 @@
 'use strict';
 
 const { fillCatalogue } = require('../../lib/product/products.cjs');
-const { rel: repoRel } = require('#paths');
+const { matching } = require('../../lib/path_pattern.cjs');
+const { REPO_ROOT: ROOT, rel: repoRel } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -28,7 +29,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
 const products = require('../../lib/product/products.cjs');
-// The UX study's cases (packages/analysis/analyzer/docs/layout-analysers/ux-study.md).
+// The UX study's cases ({analyzer}/docs/layout-analysers/ux-study.md).
 const studioUx = require('./layout-editor-studio-ux.cjs');
 // The Comparer's Pareto and Trace tabs and their links.
 const studioViews = require('./studio-views.cjs');
@@ -61,7 +62,6 @@ const appStart = require('./layout-editor-app-start.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEYLAYOUT = path.join(ROOT, repoRel('layouts.registry'), 'ergopti', 'ergopti.keylayout');
 const NAV = shared('layouts', 'data', 'layers.recommended.toml');
 const SOURCE_FIXTURE = shared('tests', 'corpus', 'layouts', 'source', 'source.toml');
@@ -78,7 +78,7 @@ const TYPES = {
 };
 
 // The XKB converter data the site serves beside the shared tree, at the URL the
-// standalone host computes from the page (../../../../ergopti/linux/...).
+// standalone host computes from the page, four folders above it.
 const XKB_DATA_URL = '/ergopti/linux/xkb_generation/data/';
 const XKB_DATA = path.join(ROOT, repoRel('ergopti.linux.xkb_generation'), 'data');
 
@@ -4292,7 +4292,7 @@ async function exerciseEditor(browser, origin) {
 	assert.equal(klc.suggestedFilename(), 'kbdergo.klc');
 	// The site says where the Windows DLL and installer come from, and offers no
 	// in-app install or emulation.
-	assert.match(await page.textContent('#le-dll-note'), /node tools\/kbd-dll\.cjs build/);
+	assert.match(await page.textContent('#le-dll-note'), matching`node {tools}/kbd-dll\.cjs build`);
 	// The four Windows DLLs, written in the page with no compiler.
 	const [dll] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'dll')]);
 	assert.equal(dll.suggestedFilename(), 'kbdergo-windows.zip');

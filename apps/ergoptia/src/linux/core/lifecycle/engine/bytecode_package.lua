@@ -9,7 +9,7 @@
 --- <root>/.bytecode/: one bundle of string.dump chunks (debug info kept, so
 --- tracebacks and source-identity checks see the same names) and a manifest.
 ---
---- THE CONTRACT (maintainer decision 2026-11-11, docs/memory/maintainer-decisions.md):
+--- THE CONTRACT (maintainer decision 2026-11-11, {docs.memory}/maintainer-decisions.md):
 --- 1. Bytecode is read only in an installed tree (its ownership receipt beside
 ---    linux/ and _shared/), launched through its physical path, never from a
 ---    checkout: a saved source file always takes effect in a dev run.
@@ -234,7 +234,7 @@ function M.install(script_dir, options)
 	options = options or {}
 	_state.decided = true
 	-- Only an absolute <root>/linux spelling is an installed tree's: a checkout
-	-- runs as ./ergopti_hotstrings.lua or from apps/ergoptia/src/linux, and
+	-- runs as ./ergopti_hotstrings.lua or from {ergoptia.linux}, and
 	-- neither carries the installer's receipt beside it.
 	local root = script_dir:match("^(/.+)/linux$")
 	if not root then return false end

@@ -7,7 +7,7 @@
 ; MODULE: HttpClient Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the HttpClient port contract defined in
-; apps/ergoptia/src/common/core/ports/HttpClient.spec.js. Wraps WinHttp COM object
+; {ergoptia.shared}/core/ports/HttpClient.spec.js. Wraps WinHttp COM object
 ; (synchronous) behind the three canonical functions (HTTPPost, HTTPCancel,
 ; HTTPIsActive) so domain modules can make HTTP requests without coupling to
 ; the WinHttp COM API.

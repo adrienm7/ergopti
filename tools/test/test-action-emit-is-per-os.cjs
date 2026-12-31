@@ -37,12 +37,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const toml = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CATALOGUE = path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/actions.toml');
+const CATALOGUE = repoAbs('ergoptia.shared', 'shortcuts/data/actions/actions.toml');
 
 const errors = [];
 const sg = toml.parse(fs.readFileSync(CATALOGUE, 'utf8')).sg_actions || {};

@@ -8,9 +8,13 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+SOURCE = ROOT / rel("ergoptia.macos", "tests/support/core/native_http_wire_client_receiving.py")
 spec = importlib.util.spec_from_file_location("portable_clock_native_receiver", SOURCE)
 CLIENT = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(CLIENT)

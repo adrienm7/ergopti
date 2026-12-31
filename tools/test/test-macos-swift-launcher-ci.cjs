@@ -42,13 +42,13 @@
  *    annotator, and the launch verdict step must run the gate script.
  * 3. Requires the test step to capture line-buffered XCTest output and reject a
  *    missing successful suite summary, even when `swift test` itself exits 0.
- * 4. Reads the workflows through tools/test/ci-pipeline.cjs, which throws on a
+ * 4. Reads the workflows through {tools.test}/ci-pipeline.cjs, which throws on a
  *    missing job, and checks Package.swift's test target, which prevents a
  *    syntactically present but vacuous `swift test` step.
  * 5. Pins the launch profile and runners exactly per run kind, and keeps the
  *    private Sparkle key in the signing step alone. That no gating step of
  *    the box can be skipped is pinned pipeline-wide by
- *    tools/test/test-ci-pipeline-wiring.cjs.
+ *    {tools.test}/test-ci-pipeline-wiring.cjs.
  * ==============================================================================
  */
 
@@ -58,6 +58,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('fs');
+const { matching } = require('../lib/path_pattern.cjs');
 const path = require('path');
 const pipeline = require('./ci-full-default.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
@@ -72,10 +73,10 @@ const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
 const RELEASE_LAUNCH = repoPaths.abs('tools', 'diagnostics/macos/launch/macos-release-launch.py');
 const PIPELINE = pipeline.text();
 const PACKAGE = fs.readFileSync(
-	path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher', 'Package.swift'),
+	repoPaths.abs('ergoptia', 'src', 'macos', 'launcher', 'Package.swift'),
 	'utf8'
 );
-const SWIFT_ROOT = path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher');
+const SWIFT_ROOT = repoPaths.abs('ergoptia', 'src', 'macos', 'launcher');
 // The default logs folder that holds launcher.log (app_dirs.toml).
 const MACOS_LOGS_FOLDER = appDirs.segments('logs.macos', 'macos').join('/');
 const MAIN_SWIFT = fs.readFileSync(
@@ -418,10 +419,10 @@ check(
 check(
 	testStep.includes('swift_pipeline_status=("${PIPESTATUS[@]}")') &&
 		/set \+e\s*\n\s*script -q/.test(testStep) &&
-		/swift_pipeline_status=\([^\n]+\)\s*\n\s*node tools\/diagnostics\/macos\/xctest\/swift_xctest_evidence\.cjs/.test(
+		matching`swift_pipeline_status=\([^\n]+\)\s*\n\s*node {tools}/diagnostics/macos/xctest/swift_xctest_evidence\.cjs`.test(
 			testStep
 		) &&
-		/xctest_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/macos\/xctest\/owned_program_xctest_notice\.cjs "\$RUNNER_TEMP\/swift-launcher-evidence\/verdict\.json" "\$xctest_log" "\$\(git rev-parse HEAD\)"\s*\n\s*owned_program_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/macos\/xctest\/tis_evidence_transport\.cjs[^\n]+\n\s*tis_evidence_status=\$\?\s*\n\s*set -e/.test(
+		matching`xctest_evidence_status=\$\?\s*\n\s*node {tools}/diagnostics/macos/xctest/owned_program_xctest_notice\.cjs "\$RUNNER_TEMP/swift-launcher-evidence/verdict\.json" "\$xctest_log" "\$\(git rev-parse HEAD\)"\s*\n\s*owned_program_evidence_status=\$\?\s*\n\s*node {tools}/diagnostics/macos/xctest/tis_evidence_transport\.cjs[^\n]+\n\s*tis_evidence_status=\$\?\s*\n\s*set -e`.test(
 			testStep
 		) &&
 		testStep.includes(
@@ -1026,8 +1027,7 @@ check(
 	),
 	'the installed-app judge scenario must come from the complete adjacent Build metadata'
 );
-const JUDGE_RUN =
-	/^ {12}python3 tools\/diagnostics\/macos\/launch\/macos_launch_gate\.py \/Applications\/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG"\n/m;
+const JUDGE_RUN = matching.m`^ {12}python3 {tools}/diagnostics/macos/launch/macos_launch_gate\.py /Applications/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG"\n`;
 const LOT_SCENARIOS = /^ {10}read -r -a scenarios <<< "\$\{MACOS_STAGE_SCENARIO\/\/__\/ \}"$/m;
 check(
 	JUDGE_RUN.test(judge) && LOT_SCENARIOS.test(judge),

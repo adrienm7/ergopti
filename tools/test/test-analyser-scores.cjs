@@ -9,7 +9,7 @@
  * reference vectors of
  * common/tests/corpus/layout_analysis/analyser_vectors.json: values printed
  * by the analyser's own code on the same input, published by its author, or
- * computed by hand from the formula of packages/analysis/analyzer/docs/analyser-scores.md.
+ * computed by hand from the formula of {analyzer}/docs/analyser-scores.md.
  *
  * WHAT IS CHECKED:
  * 1. Vectors: each scorer gives its reference value and parts within the
@@ -20,7 +20,7 @@
  * 3. Whole library: every library layout gets a finite value (or, for an
  *    analyser without a score, finite parts) from every analyser on a
  *    built-in corpus, at a cost of at most SCORES_WALKS_BOUND reference walks
- *    of the corpus table per layout (tools/test/lib/table-walk-speed.cjs),
+ *    of the corpus table per layout ({tools.test}/lib/table-walk-speed.cjs),
  *    timed in the same process. keycraft's reference statistics shipped
  *    with the corpus are those its reference layouts give, and are read.
  * 4. Own levels: a layout with levels beyond the four (Neo 2) is scored on

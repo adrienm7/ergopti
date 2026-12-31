@@ -41,6 +41,7 @@ local PythonInterpreter = require("ai.adapters.python_interpreter")
 local ExitSignal = require("ai.engine.bootstrap.exit_signal")
 local DevSource = require("core.lifecycle.engine.dev_source")
 local InstallErrorMessages = require("ai.engine.ollama.install_error_messages")
+local RepoPaths = require("core.text.engine.repo_paths")
 
 local LOG = "ollama_deps"
 
@@ -160,7 +161,8 @@ local _pause_controller = BootstrapPauseOwner.new({
 local function resolve_project_root()
 	local source = debug.getinfo(1, "S").source
 	source = source:sub(1, 1) == "@" and source:sub(2) or source
-	local root = source:match("^(.*)/apps/ergoptia/src/macos/ai/engine/ollama/deps_checker%.lua$")
+	local root = source:match("^(.*)/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
+		.. "/ai/engine/ollama/deps_checker%.lua$")
 	if root and root ~= "" and hs.fs.attributes(root, "mode") then
 		return root
 	end
@@ -216,7 +218,7 @@ end
 --- Names the real cause of a missing catalogue in a developer app.
 --- A built app seals its catalogue, so there a missing one stays a refused
 --- pinned runtime. A developer app (core/lifecycle/engine/dev_source.lua) builds it from the
---- clone's pinned sources (tools/dev/run-app/stage-macos-dev-ollama-catalogue.py): a
+--- clone's pinned sources ({tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py): a
 --- missing one means that build has not succeeded, not a failed integrity check.
 --- @param exit_code integer Installer exit status.
 --- @param lines table Last output lines, oldest first.
@@ -594,7 +596,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		return settle_preflight_failure("Project root introuvable.")
 	end
 
-	local script_path = project_root .. "/apps/ergoptia/src/macos/ai/engine/"
+	local script_path = project_root .. "/" .. RepoPaths.ids["ergoptia.macos"] .. "/ai/engine/"
 		.. (native_choice and "ensure-ollama-native-deps.sh" or "ensure-ollama-deps.sh")
 	if not hs.fs.attributes(script_path, "mode") then
 		Logger.error(LOG, "The ensure-ollama-deps.sh script is absent at %s — bootstrap aborted.", script_path)
@@ -671,7 +673,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	elseif not python_bin then
 		local NativePty = require("ai.adapters.native_bootstrap_pty")
 		local environment = {
-			{ "PROJECT_ROOT", project_root .. "/apps/ergoptia/src/macos" },
+			{ "PROJECT_ROOT", project_root .. "/" .. RepoPaths.ids["ergoptia.macos"] },
 			{ "ERGOPTI_NATIVE_ARCH", PythonInterpreter.native_arch() or "" },
 			{ "ERGOPTI_NATIVE_PYTHONS", table.concat(PythonInterpreter.native_candidates(), ":") },
 			{ "ERGOPTI_BOOTSTRAP_OLLAMA_RESOLVED_BIN", resolved_bin },

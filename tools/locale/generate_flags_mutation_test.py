@@ -84,9 +84,7 @@ class Drawings(Sandbox):
             sorted(path.name for path in self.out.iterdir()),
             sorted(f"{locale}.{ext}" for locale in LOCALES for ext in ("png", "bmp")),
         )
-        expected = [
-            f"  wrote {Path('site/img/flags') / (code + '.bmp')} (32x24)" for code in LOCALES
-        ]
+        expected = [f"  wrote {Path('flags') / (code + '.bmp')} (32x24)" for code in LOCALES]
         self.assertEqual(
             output.splitlines(),
             expected + ["", f"21 flag(s) regenerated under {self.out}."],

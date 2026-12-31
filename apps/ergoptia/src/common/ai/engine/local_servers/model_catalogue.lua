@@ -7,7 +7,7 @@
 --- shared model selector page. macOS and Linux use this module so parameter,
 --- hardware, URL, runtime-name, and installed-state rules cannot drift; the
 --- Windows twin (ai/ui/model_browser/init.ahk) is pinned to the same row fields by
---- tools/test/test-model-selector-page.cjs.
+--- {tools.test}/test-model-selector-page.cjs.
 --- ==============================================================================
 
 local M = {}

@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,19 +21,16 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = path.join(ROOT, 'tools/build/macos/build_macos_app.sh');
-const ARCHIVES = path.join(ROOT, 'tools/build/macos/release/macos-release-archives.cjs');
+const BUILD = repoAbs('tools.build', 'macos/build_macos_app.sh');
+const ARCHIVES = repoAbs('tools.build', 'macos/release/macos-release-archives.cjs');
 const {
 	developerSourceKey,
 	refuseDeveloperSource
 } = require('../build/macos/macos-dev-source-guard.cjs');
 const KEY = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 ).dev_source.plist_key;
 
 let checks = 0;
@@ -104,12 +102,14 @@ try {
 	});
 
 	check('the build orders the plist key before signing and skips the archive producer', () => {
-		const source = fs.readFileSync(BUILD, 'utf8');
+		const source = readSpelled(BUILD);
 		const main = source.slice(source.indexOf('\nmain() {\n'));
 		const recorded = main.indexOf('record_dev_source_root');
 		const signed = main.indexOf('\tcodesign_app\n');
 		const skipped = main.indexOf('if [ "$ERGOPTI_DEV_SOURCE" = 1 ]; then');
-		const archived = main.indexOf('tools/build/macos/release/macos-release-archives.cjs');
+		const archived = main.indexOf(
+			repoPath('{tools.build}/macos/release/macos-release-archives.cjs')
+		);
 		assert(main.indexOf('\tcheck_dev_source_configuration\n') > 0, 'main must admit the switch');
 		assert(recorded > 0 && recorded < signed, 'the key must be written before codesign');
 		assert(skipped > signed && skipped < archived, 'a developer app must return before archiving');
@@ -145,7 +145,7 @@ try {
 			assert.match(unknown.stderr, /must be universal or native, not 'arm64'/);
 		});
 		check('a native launcher build keeps only the host slice and says so', () => {
-			const source = fs.readFileSync(BUILD, 'utf8');
+			const source = readSpelled(BUILD);
 			const start = source.indexOf('\nselect_launcher_archs() {\n');
 			const body = source.slice(start + 1, source.indexOf('\n}\n', start + 1) + 2);
 			const main = source.slice(source.indexOf('\nmain() {\n'));

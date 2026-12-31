@@ -9,15 +9,16 @@
  *
  * FEATURES & RATIONALE:
  * 1. Text splice: the document's prose stays hand-written; only the regions
- *    between its GENERATED markers are replaced (tools/lib/product/owned-runtimes.cjs).
+ *    between its GENERATED markers are replaced ({tools.lib}/product/owned-runtimes.cjs).
  * 2. `--check` compares instead of writing, for a gate that must not edit.
  *
- * USAGE:  node tools/codegen/network/codegen-owned-runtimes.cjs [--check]
+ * USAGE:  node <this file> [--check]
  * ==============================================================================
  */
 
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const Registry = require('../../lib/product/owned-runtimes.cjs');
@@ -28,7 +29,7 @@ const { current, next } = Registry.generate();
 if (process.argv.includes('--check')) {
 	if (current !== next) {
 		console.error(
-			`${relative} is stale: run node tools/codegen/network/codegen-owned-runtimes.cjs`
+			`${relative} is stale: run node ${repoPath('{tools.codegen}')}/network/codegen-owned-runtimes.cjs`
 		);
 		process.exit(1);
 	}

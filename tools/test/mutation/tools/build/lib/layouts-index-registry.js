@@ -85,7 +85,7 @@ function registry(t, layouts) {
 	}
 	const defaults = {
 		registry: {
-			folder: path.relative(repoPaths.REPO_ROOT, root).split(path.sep).join('/'),
+			folder_id: 'fixture.registry',
 			index_file: INDEX_FILE,
 			max_file_bytes: MAX_BYTES
 		},
@@ -108,10 +108,18 @@ function registry(t, layouts) {
 		},
 		root
 	);
+	// The manifest of a repository whose registry is this folder.
+	const manifestPaths = {
+		...repoPaths,
+		abs: (id, ...parts) =>
+			id === 'fixture.registry' ? path.join(root, ...parts) : repoPaths.abs(id, ...parts)
+	};
+	const modules = { '../../lib/repo-paths.cjs': manifestPaths };
 	return {
 		root,
 		table,
-		load: (argv) => loadBuildTool('generators/build-layouts-index.cjs', { fs: table, argv })
+		load: (argv) =>
+			loadBuildTool('generators/build-layouts-index.cjs', { fs: table, modules, argv })
 	};
 }
 

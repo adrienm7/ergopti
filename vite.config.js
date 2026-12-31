@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import repoPaths from '#paths';
+
+const { pathAliases } = createRequire(import.meta.url)(
+	repoPaths.abs('tools.lib', 'path-aliases.cjs')
+);
 
 // Allow overriding the base path at build time via the BASE_PATH environment variable.
 // Useful when deploying the site under a subpath like /dev/ on GitHub Pages.
@@ -12,6 +17,7 @@ const legal = JSON.parse(readFileSync(repoPaths.abs('site', 'content/legal/facts
 const UNPUBLISHED = legal.reviewed ? [] : ['/(site)/[[lang=language]]/legal/[page]'];
 
 const config = {
+	resolve: { alias: pathAliases() },
 	plugins: [
 		sveltekit({
 			// No precompressed copy: GitHub Pages compresses what it serves itself and
@@ -21,7 +27,7 @@ const config = {
 				base
 			},
 			// The site's source and public folders come from manifest/paths.json, so a
-			// folder move (tools/maintainer/move-folder.cjs) needs no edit here.
+			// folder move ({tools.maintainer}/move-folder.cjs) needs no edit here.
 			files: {
 				src: repoPaths.rel('site'),
 				// The public tree predev and prebuild assemble from the manifest's

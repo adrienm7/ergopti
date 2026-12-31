@@ -21,17 +21,19 @@
 ---    only once its size and checksum match the index it was downloaded with.
 --- ==============================================================================
 
+local RepoPaths = require("core.text.engine.repo_paths")
+
 local M = {}
 
 --- A registry id is also a file name: a lowercase letter, then lowercase
---- letters, digits and underscores, the rule tools/build/generators/build-layouts-index.cjs
---- enforces (tools/test/test-layouts-defaults-single-source.cjs pins this copy).
+--- letters, digits and underscores, the rule {tools.build}/generators/build-layouts-index.cjs
+--- enforces ({tools.test}/test-layouts-defaults-single-source.cjs pins this copy).
 M.ID_PATTERN = "^[a-z][a-z0-9_]*$"
 
 local NAME_PATTERN = "^[A-Za-z0-9._-]+$"
 local FOLDER_PATTERN = "^[A-Za-z0-9._/-]+$"
 --- User agent of every registry request (the Windows client declares the same,
---- tools/test/test-layouts-defaults-single-source.cjs pins the copy).
+--- {tools.test}/test-layouts-defaults-single-source.cjs pins the copy).
 M.USER_AGENT = "ErgoptiPlus-Layouts/1.0"
 local TEMPLATE_PLACEHOLDERS = { "{owner}", "{repo}", "{branch}", "{folder}", "{path}" }
 
@@ -79,10 +81,11 @@ function M.resolve(layout_defaults, updater_defaults, installed_channel)
 			return nil, "registry.raw_url_template lacks " .. placeholder
 		end
 	end
+	if type(registry.folder_id) ~= "string" then return nil, "registry.folder_id is not a string" end
 	local settings = {
 		owner = owner,
 		repo = repo,
-		folder = registry.folder,
+		folder = RepoPaths.ids[registry.folder_id],
 		index_file = registry.index_file,
 		branch = installed_channel == nil and registry.branch or installed_channel,
 		url_template = template,
@@ -93,7 +96,7 @@ function M.resolve(layout_defaults, updater_defaults, installed_channel)
 		ergopti_family = registry.ergopti_family,
 	}
 	if type(settings.folder) ~= "string" or not settings.folder:match(FOLDER_PATTERN) then
-		return nil, "registry.folder is not a repository path"
+		return nil, "registry.folder_id names no folder of the paths manifest"
 	end
 	for _, key in ipairs({ "index_file", "branch", "local_folder", "installed_file", "etag_file", "session_selection_file" }) do
 		if type(settings[key]) ~= "string" or not settings[key]:match(NAME_PATTERN) then

@@ -15,13 +15,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 
 // The redactor is a page script (it defines window.ErgoptiRedact), so it runs in
 // a sandbox exactly as the page loads it
@@ -89,7 +89,16 @@ if (nbsp !== 'token=<secret>')
 for (const name of rules.config_known_names) {
 	const search = spawnSync(
 		'git',
-		['grep', '-q', '-F', name, '--', 'apps/ergoptia/*.lua', 'apps/ergoptia/*.ahk', ':!*/tests/*'],
+		[
+			'grep',
+			'-q',
+			'-F',
+			name,
+			'--',
+			repoPath('{ergoptia}/*.lua'),
+			repoPath('{ergoptia}/*.ahk'),
+			':!*/tests/*'
+		],
 		{ cwd: ROOT }
 	);
 	if (search.status !== 0)

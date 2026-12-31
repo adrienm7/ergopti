@@ -17,6 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -150,9 +151,9 @@ refusedFiles(
 	{ [`${PACKAGES}/a`]: text([own('one'), own('two'), own('one'), own('two'), own('one')]) },
 	`${at}competitor « one » is listed twice`,
 	`${at}competitor « two » is listed twice`,
-	/one product facts are also held by packages\/a; .*product_ref: "packages\/a"/,
-	/two product facts are also held by packages\/a/,
-	/one product facts are also held by packages\/a/
+	matching`one product facts are also held by {packages}/a; .*product_ref: "{packages}/a"`,
+	matching`two product facts are also held by {packages}/a`,
+	matching`one product facts are also held by {packages}/a`
 );
 refusedFiles(
 	{

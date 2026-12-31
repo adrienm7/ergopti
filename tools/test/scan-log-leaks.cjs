@@ -12,7 +12,7 @@
  * the rule to the three ports.
  *
  * USAGE:
- *   node tools/test/scan-log-leaks.cjs [logs-directory] [config-directory]
+ *   node <this file> [logs-directory] [config-directory]
  * Without an argument it scans the log folder of the current platform. The
  * configuration directory (its folder and file names are chosen by the user)
  * is a class of its own only when it is given, because it can live anywhere. This is
@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -30,8 +31,7 @@ const vm = require('vm');
 
 const AppDirs = require('./lib/app-dirs.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 
 /**
  * Loads the page-side redactor exactly as the diagnostics page does.

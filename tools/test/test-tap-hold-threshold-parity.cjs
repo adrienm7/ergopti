@@ -30,6 +30,8 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
+
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
@@ -37,8 +39,7 @@ const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const APP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const APP = repoAbs('ergoptia', 'src');
 const DEFAULTS = path.join(APP, 'common', 'tap_hold', 'data', 'defaults.toml');
 const REGISTRY = path.join(APP, 'common', 'core', 'timing', 'data', 'constants.toml');
 const read = (...parts) => readSourceFile(path.join(APP, ...parts));
@@ -239,17 +240,7 @@ const registryOneShot = /^one_shot_shift_timeout_ms\s*=\s*(\d+)/m.exec(registryS
 if (!registryOneShot || parseInt(registryOneShot[1], 10) !== 2000) {
 	errors.push('the timing registry must declare one_shot_shift_timeout_ms = 2000.');
 }
-const MACOS_DEFAULTS = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
-	'keyboard',
-	'engine',
-	'runtime',
-	'defaults.lua'
-);
+const MACOS_DEFAULTS = repoAbs('ergoptia.macos', 'keyboard', 'engine', 'runtime', 'defaults.lua');
 if (
 	!/D\.sticky_timeout_ms\s*=\s*require\("core\.timing\.engine\.timings"\)\.ms\("tap_hold", "one_shot_shift_timeout_ms"\)/.test(
 		fs.readFileSync(MACOS_DEFAULTS, 'utf8')

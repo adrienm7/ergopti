@@ -25,18 +25,18 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 DEPENDENCIES = {
     "ownership": "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b",
-    "inventory": "d59e6b2b0a4615db60a8efdb9cf0d824ad5d48c5ba6143c2a6e90a38c8092daf",
+    "inventory": "5b639d07d684de36a040832815fe53756564895e1b6e4a5f70c42fcf37ab6413",
 }
 PINS = (
-    "apps/ergoptia/src/macos/platform/focus/application_notifier.lua",
-    "apps/ergoptia/src/common/platform/focus/application_notifier_core.lua",
-    "apps/ergoptia/src/common/core/ui/engine/window_titles.lua",
+    rel("ergoptia.macos", "platform/focus/application_notifier.lua"),
+    rel("ergoptia.shared", "platform/focus/application_notifier_core.lua"),
+    rel("ergoptia.shared", "core/ui/engine/window_titles.lua"),
     rel("lab.ui", "apps.manifest.json"),
-    "tools/diagnostics/macos/processes/macos_owned_process.py",
-    "tools/diagnostics/native_hs_program_providers/run_native.py",
-    "tools/diagnostics/native_notification_constructors/fixture.lua",
-    "tools/diagnostics/native_notification_constructors/run_native.py",
-    "tools/diagnostics/native_notification_constructors/receipt.py",
+    rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+    rel("tools", "diagnostics/native_hs_program_providers/run_native.py"),
+    rel("tools", "diagnostics/native_notification_constructors/fixture.lua"),
+    rel("tools", "diagnostics/native_notification_constructors/run_native.py"),
+    rel("tools", "diagnostics/native_notification_constructors/receipt.py"),
 )
 # The fixture reads the expected application caption from the generated product
 # names, in the shared tree that holds the notifier core (PINS[1]).

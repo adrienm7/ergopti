@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: CI Pipeline Loader
  * DESCRIPTION:
- * Loads `.github/workflows/ci.yml` and every reusable workflow it calls, in call
+ * Loads `{github.workflows}/ci.yml` and every reusable workflow it calls, in call
  * order, and slices jobs and steps out of them for the workflow contract tests.
  *
  * ROOT CAUSE ENCODED:
@@ -20,7 +20,7 @@
  * GitHub still honoured it. Every layout the slicers cannot read now throws.
  *
  * FEATURES & RATIONALE:
- * 1. files() follows every `uses: ./.github/workflows/<file>.yml`, recursively,
+ * 1. files() follows every `uses: ./{github.workflows}/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
  *    file that is missing or empty throws. Those called beside the lanes are left out.
  *    A local `uses:` written another way than the loader reads throws: left out, its
@@ -35,40 +35,37 @@
  *    are split on LF only, so every returned body is an exact substring of its
  *    file.
  * 5. open(root) binds the same lookups to another checkout, which is how
- *    tools/test/test-ci-pipeline.cjs proves each refusal on fixtures.
+ *    {tools.test}/test-ci-pipeline.cjs proves each refusal on fixtures.
  * 6. runOf() returns a step's script line by line, and scriptBlock() with
  *    blockExits() tell whether a brace-delimited block of it ends in a given
  *    exit, so a test can require that a failure branch still fails.
  * 7. A step that runs a local composite action (a `uses:` of the repository's own
- *    actions folder)
- *    is followed, in the loaded text, by that action's steps, indented as job
- *    steps: the build and publication steps moved into shared actions still
- *    belong to the job that runs them, so every lookup above sees them there.
+ *    actions folder) is followed, in the loaded text, by that action's steps,
+ *    indented as job steps: the build and publication steps moved into shared
+ *    actions still belong to the job that runs them, so every lookup sees them.
  *    The call step itself is kept, and actions() lists every inlined file. An
  *    action another action runs is followed the same way. A missing action, one
- *    that is not composite, or one that runs itself throws.
+ *    with neither steps nor a program, or one that runs itself throws. An action
+ *    that is one program stays one step.
+ * 8. A path a step reads from its environment is shown as the folder it names,
+ *    and the step that gives the paths is left out: a job shows what it does.
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('fs');
 const path = require('path');
+const { asRun } = require('../ci/runner/paths-env.cjs');
 const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
-const { fail, indentOf, isComment, trimTrailing } = require('./lib/workflow_lines.cjs');
+const { LOCAL_CALL, inlineActions } = require('./lib/ci-local-actions.cjs');
+const { fail, indentOf, isComment, trimTrailing } = require('./lib/ci-yaml-lines.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const ENTRY_REL = '.github/workflows/ci.yml';
+const ENTRY_REL = repoPath('{github.workflows}/ci.yml');
 
-// A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
-// part of this repository's pipeline.
-const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$/gm;
-// A step running a local composite action, at the step-head or step-key column.
-const LOCAL_ACTION =
-	/^ {6}(?:- | {2})uses:\s*['"]?\.\/(\.github\/actions\/[A-Za-z0-9._-]+)\/?['"]?\s*$/;
-// Any local `uses:` key, whatever follows its path.
-const ANY_LOCAL_USE = /^\s+(?:- )?uses:\s*['"]?\.\//;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.
@@ -407,94 +404,7 @@ function blockExits(block, code) {
 
 // ======================================
 // ======================================
-// ======= 4/ Inline Composite Actions ==
-// ======================================
-// ======================================
-
-/**
- * Returns the steps of a composite action file, re-indented from the action's
- * four-space step column to a job's six.
- * @param {string} text Action YAML.
- * @param {string} rel The path to report.
- * @returns {string[]}
- */
-function compositeSteps(text, rel) {
-	const lines = text.split('\n');
-	if (!/^ {2}using:\s*['"]?composite['"]?\s*$/m.test(text))
-		fail(`${rel} is not a composite action`);
-	const at = lines.findIndex((line) => /^ {2}steps:\s*$/.test(line));
-	if (at < 0) fail(`${rel} has no runs.steps block at two spaces`);
-	const body = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const line = lines[index];
-		const ind = indentOf(line);
-		if (ind !== -1 && ind <= 2 && !isComment(line)) break;
-		body.push(line);
-	}
-	const kept = trimTrailing(body, 2);
-	if (!kept.some((line) => /^ {4}- /.test(line))) fail(`${rel} declares no step`);
-	return kept.map((line) => (line.trim() === '' ? '' : `  ${line}`));
-}
-
-/** Refuses a local `uses:` that neither the workflow reader nor the action reader follows. */
-function refuseUnreadCalls(lines, rel) {
-	let script = -1;
-	lines.forEach((line, index) => {
-		const ind = indentOf(line);
-		if (ind === -1) return;
-		// The lines of a block scalar are data: a script may print such a key.
-		if (script >= 0 && ind > script) return;
-		script = /:\s*[>|][-+]?\s*$/.test(line) ? ind : -1;
-		const followed = LOCAL_ACTION.test(line) || line.match(LOCAL_CALL) !== null;
-		if (ANY_LOCAL_USE.test(line) && !followed)
-			fail(`${rel}:${index + 1}: cannot follow the local call '${line.trim()}'`);
-	});
-}
-
-/**
- * Inserts the steps of every local composite action after the step that calls it.
- * @param {string} text Workflow YAML.
- * @param {string} rel The workflow path, for errors.
- * @param {(actionRel: string, caller: string) => string} readAction Reads an action file.
- * @param {string[]} [running] The actions whose steps this text is, outermost first.
- * @returns {string}
- */
-function inlineActions(text, rel, readAction, running = []) {
-	const lines = text.split('\n');
-	refuseUnreadCalls(lines, rel);
-	const out = [];
-	for (let index = 0; index < lines.length; index++) {
-		out.push(lines[index]);
-		const call = LOCAL_ACTION.exec(lines[index]);
-		if (!call) continue;
-		// The call step ends at the next step head or any line at or above it.
-		let end = index + 1;
-		while (end < lines.length) {
-			const ind = indentOf(lines[end]);
-			if (ind !== -1 && !isComment(lines[end]) && ind <= 6) break;
-			end++;
-		}
-		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
-		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
-		const actionRel = `${call[1]}/action.yml`;
-		if (running.includes(actionRel)) fail(`${actionRel} runs itself`);
-		const action = readAction(actionRel, rel);
-		// Read at the column its steps take in the job.
-		refuseUnreadCalls(
-			action.split('\n').map((line) => `  ${line}`),
-			actionRel
-		);
-		const steps = compositeSteps(action, actionRel).join('\n');
-		out.push('', `      # ci-pipeline: steps of ${actionRel}`);
-		out.push(inlineActions(steps, actionRel, readAction, [...running, actionRel]));
-		index = end - 1;
-	}
-	return out.join('\n');
-}
-
-// ======================================
-// ======================================
-// ======= 5/ Load A Pipeline ===========
+// ======= 4/ Load A Pipeline ===========
 // ======================================
 // ======================================
 
@@ -515,7 +425,7 @@ function open(root) {
 			if (!fs.existsSync(abs)) fail(`${rel} (run from ${caller}) does not exist`);
 			const text = fs.readFileSync(abs, 'utf8');
 			if (text.trim() === '') fail(`${rel} (run from ${caller}) is empty`);
-			actionFiles.set(rel, text);
+			actionFiles.set(rel, asRun(text));
 		}
 		return actionFiles.get(rel);
 	};
@@ -527,7 +437,7 @@ function open(root) {
 		const text = fs.readFileSync(abs, 'utf8');
 		if (text.trim() === '') fail(`${rel} (called from ${caller}) is empty`);
 		if (!/^jobs:\s*$/m.test(text)) fail(`${rel} has no top-level jobs: block`);
-		return text;
+		return asRun(text);
 	};
 
 	/** Loads ci.yml and every workflow it calls, depth first, in call order. */
@@ -556,7 +466,7 @@ function open(root) {
 
 	/**
 	 * Returns the text of one pipeline file.
-	 * @param {string} rel Repository-relative path, such as `.github/workflows/ci-linux.yml`.
+	 * @param {string} rel Repository-relative path, such as `{github.workflows}/ci-linux.yml`.
 	 * @returns {string}
 	 */
 	const file = (rel) => {

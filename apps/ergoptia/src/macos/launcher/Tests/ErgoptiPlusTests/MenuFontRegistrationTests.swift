@@ -17,14 +17,14 @@
 //    real font.
 //
 // NOTE: This target requires the macOS Swift toolchain. Verify with
-// `swift test --package-path apps/ergoptia/src/macos/launcher --filter MenuFontRegistrationTests`.
+// `swift test --package-path {ergoptia.macos}/launcher --filter MenuFontRegistrationTests`.
 // ==============================================================================
 
 import XCTest
 @testable import ErgoptiPlus
 
 final class MenuFontRegistrationTests: XCTestCase {
-	/// apps/ergoptia/src/macos of this checkout, as LuaSourceSelection names it.
+	/// {ergoptia.macos} of this checkout, as LuaSourceSelection names it.
 	private var driverDirectory: String {
 		var url = URL(fileURLWithPath: #filePath)
 		for _ in 0..<4 { url.deleteLastPathComponent() }
@@ -34,11 +34,11 @@ final class MenuFontRegistrationTests: XCTestCase {
 	/// The bundle name plays no part: only the path below Resources matters.
 	func testFontsDirectorySitsBesideTheDriverTree() {
 		let directory = MenuFontRegistration.fontsDirectory(
-			configDir: "/Applications/Any.app/Contents/Resources/apps/ergoptia/src/macos"
+			configDir: "/Applications/Any.app/Contents/Resources/\(RepoPaths.ergoptiaMacos)"
 		)
 		XCTAssertEqual(
 			directory.path,
-			"/Applications/Any.app/Contents/Resources/apps/ergoptia/src/common/ui/fonts"
+			"/Applications/Any.app/Contents/Resources/\(RepoPaths.labUi)/fonts"
 		)
 	}
 

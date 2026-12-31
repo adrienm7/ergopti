@@ -3,7 +3,7 @@
 # A hand-written illustration of a configured file, NOT the first-boot render: the
 # neutral first-run file is windows/_generated/config_template.toml, built from
 # common/settings/data/features/manifest.toml. The [layout] values below are the shipped
-# neutral defaults and tools/test/test-neutral-installation.cjs fails on drift.
+# neutral defaults and {tools.test}/test-neutral-installation.cjs fails on drift.
 # The user edits this file freely; any unknown key triggers a warn at boot
 # (strict in dev mode via the ERGOPTI_DEV=1 environment variable).
 #

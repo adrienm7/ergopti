@@ -15,22 +15,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const INPUT_SOURCES = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
-	'layouts',
-	'engine',
-	'input_sources.lua'
-);
+const INPUT_SOURCES = repoAbs('ergoptia.macos', 'layouts', 'engine', 'input_sources.lua');
 
 let failures = 0;
 let passes = 0;

@@ -18,7 +18,7 @@
 param([string[]]$Only = @())
 
 $ErrorActionPreference = 'Stop'
-# This script sits in <video>/src/windows/, and the video app in <repo>/apps/video/.
+# This script sits in <video>/src/windows/, and the video app in <repo>/{video}/.
 $VideoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $VideoRoot)
 $RealDir = Join-Path $VideoRoot 'catalog/common/real'

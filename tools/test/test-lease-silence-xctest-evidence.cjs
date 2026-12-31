@@ -1,6 +1,8 @@
 // tools/test/test-lease-silence-xctest-evidence.cjs
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
+
 /** Independent single-case transcript controls; these are not native execution receipts. */
 const assert = require('node:assert/strict');
 const {
@@ -197,7 +199,7 @@ check('the frozen native method and role hashes match the checked-in Swift', () 
 	const fs = require('node:fs');
 	const path = require('node:path');
 	const judge = require('../diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs');
-	const launcher = path.join(__dirname, '../../apps/ergoptia/src/macos/launcher');
+	const launcher = repoAbs('ergoptia.macos', 'launcher');
 	const test = fs.readFileSync(
 		path.join(launcher, 'Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift'),
 		'utf8'

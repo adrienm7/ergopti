@@ -50,6 +50,22 @@ def literal(text, offset):
     raise ValueError("A release swap literal is unterminated")
 
 
+def published_folder(source):
+    """Return the folder the installer reads from the generated paths, by its one declaration."""
+    declaration = 'local PUBLISHED_MACOS = require("core.text.engine.repo_paths").published_macos'
+    if len(re.findall(r"(?m)^" + re.escape(declaration) + r"$", source)) != 1 or (
+        len(re.findall(r"(?m)^(?:local[ \t]+)?PUBLISHED_MACOS\s*=", source)) != 1
+    ):
+        raise ValueError("The published folder needs one named authority")
+    paths = Path(__file__).resolve().parents[4] / "common/core/text/engine/repo_paths.lua"
+    values = list(
+        re.finditer(r"(?m)^\tpublished_macos = (?=\")", paths.read_text(encoding="utf-8"))
+    )
+    if len(values) != 1:
+        raise ValueError("The generated paths need one published folder")
+    return literal(values[0].string, values[0].end())[0]
+
+
 def standalone_boundary(source, offset):
     """Reject Lua continuations before the next supported local declaration."""
     tail = source[offset:].split("\n", 1)[0].strip()
@@ -103,6 +119,7 @@ def extract_program(source, binding="M.SWAP_SCRIPT"):
         raise ValueError("The release executable suffix needs one named authority")
     executable_suffix, suffix_end = literal(source, suffix_constants[0].end())
     standalone_boundary(source, suffix_end)
+    published = published_folder(source)
     offset = bindings[0].end()
 
     def whitespace():
@@ -122,6 +139,9 @@ def extract_program(source, binding="M.SWAP_SCRIPT"):
         if source.startswith("EXECUTABLE_SUFFIX", offset):
             offset += len("EXECUTABLE_SUFFIX")
             return executable_suffix
+        if source.startswith("PUBLISHED_MACOS", offset):
+            offset += len("PUBLISHED_MACOS")
+            return published
         value, offset = literal(source, offset)
         return value
 

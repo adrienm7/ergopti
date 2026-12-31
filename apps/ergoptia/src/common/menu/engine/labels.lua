@@ -19,7 +19,7 @@
 ---    restyles every header of the three drivers.
 ---
 --- Windows cannot require Lua modules; a JS drift gate keeps its formatters
---- in step (tools/test/test-section-decoration-parity.cjs).
+--- in step ({tools.test}/test-section-decoration-parity.cjs).
 --- ==============================================================================
 
 local SectionHeader = require("menu.engine._generated.section_header_data")

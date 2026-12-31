@@ -9,7 +9,7 @@
  * authority. Every test remains full.
  *
  * Retiring the exception is one step: delete
- * .github/ci/stable_windows_signing_exception.json. Its absence is the retired
+ * {github}/ci/stable_windows_signing_exception.json. Its absence is the retired
  * state, not a missing input: --receipt then refuses every unsigned stable
  * artifact, and --publication-admit refuses an unsigned receipt and admits a
  * stable release only when signing is configured. Any other read failure of
@@ -18,6 +18,7 @@
  */
 
 'use strict';
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -25,8 +26,7 @@ const { execFileSync } = require('node:child_process');
 const { parseClosedJson } = require('../../lib/closed-json.cjs');
 const { app, hosts } = require('../../lib/product/identifiers.cjs');
 const { shared } = require('../../lib/paths.cjs');
-const ROOT = path.resolve(__dirname, '../../..');
-const POLICY_PATH = path.join(ROOT, '.github/ci/stable_windows_signing_exception.json');
+const POLICY_PATH = repoAbs('github', 'ci/stable_windows_signing_exception.json');
 const RECEIPT = 'windows-signing-qualification.json';
 // The only channel whose releases are stable, signed or under the exception.
 const STABLE_CHANNEL = 'main';

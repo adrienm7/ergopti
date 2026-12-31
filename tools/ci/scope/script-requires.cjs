@@ -16,19 +16,22 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
+const { matching } = require('../../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spelledIds } = require('../../lib/path-literals/spelled.cjs');
 
 const CODE_FILE = /\.(?:cjs|mjs|js|sh|ps1|py)$/;
 const RELATIVE_REQUIRE = /(?:require\(|import\(|from\s)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 const DIRNAME_JOIN = /path\.(?:join|resolve)\(\s*__dirname\s*,([^)]*)\)/g;
 // A script by its whole path, alone in a string: what a runner starts.
-const LAUNCHED = /['"](tools\/[^'"\s]+\.(?:cjs|mjs|js|sh|ps1|py))['"]/g;
+const LAUNCHED = matching.g`['"]({tools}/[^'"\s]+\.(?:cjs|mjs|js|sh|ps1|py))['"]`;
 
 /** The files a script requires, and the scripts it starts by their path. */
 function requiredBy(file, root) {
 	const absolute = path.join(root, file);
-	const text = fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';
+	const text = fs.existsSync(absolute) ? spelledIds(fs.readFileSync(absolute, 'utf8')) : '';
 	const folder = path.posix.dirname(file);
 	const joined = [...text.matchAll(DIRNAME_JOIN)].map(([, parts]) =>
 		path.posix.join(folder, ...[...parts.matchAll(/['"]([^'"]+)['"]/g)].map(([, part]) => part))

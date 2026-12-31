@@ -173,9 +173,12 @@ func fixtureMain() -> Int32 {
 		let settings = try? JSONSerialization.jsonObject(with: settingsBytes) as? [String: Any] else { return 78 }
 	stages.mark("settings")
 	stages.bindDefaultRoute(settings: settings)
-	let policy = privateSettings.deletingLastPathComponent()
-		.appendingPathComponent("apps/ergoptia/src/common/core/network/data/proxy_policy.json")
-	guard let policyBytes = try? Data(contentsOf: policy),
+	// The builder stages the application's resources: the policy is found by its name.
+	let resources = FileManager.default.enumerator(
+		at: privateSettings.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+	guard let policy = resources?.lazy.compactMap({ $0 as? URL })
+			.first(where: { $0.lastPathComponent == "proxy_policy.json" }),
+		let policyBytes = try? Data(contentsOf: policy),
 		let policyFields = try? JSONSerialization.jsonObject(with: policyBytes) as? [String: Any],
 		let maximum = policyFields["max_selections"] as? NSNumber,
 		CFGetTypeID(maximum) != CFBooleanGetTypeID(), maximum.doubleValue == Double(maximum.intValue), maximum.intValue > 0

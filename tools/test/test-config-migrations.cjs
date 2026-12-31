@@ -40,8 +40,10 @@
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 const { parseOpFields } = require('../codegen/settings/codegen-config-migration-ops.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const REGISTRY_PATH = shared('settings/data/config_schema/migrations.toml');
 const CORPUS_DIR = shared('tests/corpus/config_migrations');
@@ -1331,7 +1333,7 @@ const REGISTRY_RELATIVE = path.relative(shared(), REGISTRY_PATH).split(path.sep)
  */
 function readSource(file) {
 	if (!fs.existsSync(file)) {
-		fail('wiring', `${path.relative(shared('..', '..', '..'), file)} is missing`);
+		fail('wiring', `${path.relative(repoPaths.REPO_ROOT, file)} is missing`);
 		return '';
 	}
 	return fs.readFileSync(file, 'utf8');
@@ -1384,7 +1386,7 @@ if (!ahkEngine.includes(`static Relative := "${REGISTRY_RELATIVE}"`)) {
 // The field table has one Windows owner: the generated file the no-drift gate
 // compares with its generator. A hand-written Map here would be a second copy.
 if (
-	!ahkEngine.includes('#Include ../../../_generated/config_migration_ops.ahk') ||
+	!ahkEngine.includes(`#Include ${up(3)}_generated/config_migration_ops.ahk`) ||
 	!ahkEngine.includes('Fields := ConfigMigrateOpFieldsData()') ||
 	/"rename_prefix",\s*\[\[/.test(ahkEngine)
 ) {

@@ -8,7 +8,7 @@
 ; driver in order, and publishes the migrated file once, after a verified
 ; byte-exact backup. The Windows counterpart of common/settings/engine/migration/migrate.lua;
 ; the registry is common/settings/data/config_schema/migrations.toml and the decision
-; record docs/adr/009-config-versioning.md.
+; record {docs}/adr/009-config-versioning.md.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Data-only steps, read at runtime with the driver's own TOML reader. A
@@ -50,7 +50,7 @@
 ; ===========================
 
 ; The shipped registry. Its path relative to common/ is pinned to the Lua
-; engine's REGISTRY_PATH by tools/test/test-config-migrations.cjs. Constants
+; engine's REGISTRY_PATH by {tools.test}/test-config-migrations.cjs. Constants
 ; live in function statics so no include order can leave them unset.
 ConfigMigrateRegistryPath() {
 	global _SharedDir

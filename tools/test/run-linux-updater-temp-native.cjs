@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
 const { payloadInventory, refusalSite } = require('./run-linux-updater-archive-native.cjs');
 const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
@@ -12,6 +13,8 @@ const { failedCases } = require('./lib/linux-updater-fixture-cases.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE_TEMP_PARENT = '/var/tmp/ergopti-cloud-validation';
 const ABIS = ['luajit', 'lua5.4'];
+const SNAPSHOT_HELPER = repoPaths.rel('tools.test', 'prepare-linux-updater-archive-snapshot.py');
+const PROVIDER_HELPER = repoPaths.rel('tools.test', 'prepare-linux-lua54-native-provider.cjs');
 const NAMESPACE = 'tests/hardware/core/run_native_artifact_cleanup_retry.py';
 const CAPTURE = 'tests/hardware/core/run_native_artifact_capture_completion.c';
 const CRYPTO = 'tests/hardware/run_openssl_byte_input_native.lua';
@@ -311,26 +314,27 @@ async function run({
 		delete env.LUA_CPATH;
 
 		const inputs = [
-			'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
-			'tools/lib/host/git_bash.py',
-			'tools/test/run-linux-managed-http-phase.py',
-			'tools/__init__.py',
-			'tools/test/prepare-linux-updater-archive-snapshot.py',
-			'tools/lib/host/git-bash.cjs',
-			'tools/build/linux/build-linux-native-output.sh',
-			'tools/test/run-linux-managed-http-native.cjs',
-			'tools/test/run-linux-updater-archive-native.cjs',
-			'tools/test/run-linux-updater-temp-native.cjs',
-			'apps/ergoptia/src/linux/updater/native/archive_publication.c',
-			'apps/ergoptia/src/linux/updater/native/archive_publication.h',
-			'apps/ergoptia/src/linux/' + NAMESPACE,
-			'apps/ergoptia/src/linux/' + CAPTURE,
-			'apps/ergoptia/src/linux/' + CRYPTO,
-			'apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua',
-			'tools/test/prepare-linux-lua54-native-provider.cjs',
-			'tools/test/fixtures/lua54-provider-entry.c',
-			...Object.values(FIXTURES).map((file) => 'apps/ergoptia/src/linux/tests/hardware/' + file)
-		];
+			'{tools.build}/linux/network-runtime/stage-linux-network-runtime.py',
+			'{tools.lib}/host/git_bash.py',
+			'{tools.test}/run-linux-managed-http-phase.py',
+			'{tools}/__init__.py',
+			SNAPSHOT_HELPER,
+			'{tools.lib}/host/git-bash.cjs',
+			'{tools.build}/linux/build-linux-native-output.sh',
+			'{tools.test}/run-linux-managed-http-native.cjs',
+			'{tools.test}/run-linux-updater-archive-native.cjs',
+			'{tools.test}/run-linux-updater-temp-native.cjs',
+			'{ergoptia.linux}/updater/native/archive_publication.c',
+			'{ergoptia.linux}/updater/native/archive_publication.h',
+			'{ergoptia.linux}/' + NAMESPACE,
+			'{ergoptia.linux}/' + CAPTURE,
+			'{ergoptia.linux}/' + CRYPTO,
+			'{ergoptia.linux}/core/network/engine/openssl_digest.lua',
+			PROVIDER_HELPER,
+			'{tools.test}/fixtures/lua54-provider-entry.c',
+			...Object.values(FIXTURES).map((file) => '{ergoptia.linux}/tests/hardware/' + file),
+			...repoPaths.PYTHON_FILES
+		].map((each) => repoPaths.expand(each));
 		const ownerRoot = path.join(work, 'owner'),
 			identities = {};
 		for (const relative of inputs) {
@@ -391,7 +395,7 @@ async function run({
 			'python3',
 			[
 				'-B',
-				path.join(ownerRoot, 'tools/test/prepare-linux-updater-archive-snapshot.py'),
+				path.join(ownerRoot, SNAPSHOT_HELPER),
 				'--repository',
 				root,
 				'--clone',
@@ -416,7 +420,7 @@ async function run({
 			ordinary(path.join(clone, relative));
 			if (hash(fs.readFileSync(path.join(clone, relative))) !== identities[relative]) refused();
 		}
-		const resolver = path.join(root, 'tools/lib/host/git-bash.cjs');
+		const resolver = path.join(root, repoPaths.expand('{tools.lib}/host/git-bash.cjs'));
 		if (require.resolve('../lib/host/git-bash.cjs') !== resolver) refused();
 		sourceCurrent();
 		const { bashExecutable } = require('../lib/host/git-bash.cjs');
@@ -448,8 +452,8 @@ async function run({
 			}
 			sourceCurrent();
 		}
-		const driver = path.join(clone, 'apps/ergoptia/src/linux');
-		const shared = path.join(clone, 'apps/ergoptia/src/common');
+		const driver = path.join(clone, repoPaths.expand('{ergoptia.linux}'));
+		const shared = path.join(clone, repoPaths.expand('{ergoptia.shared}'));
 		const sourceDirectory = path.join(driver, 'updater/native');
 		const outputDirectory = path.join(driver, 'bin');
 		const generated = path.join(outputDirectory, 'libergopti_archive_publication.so');
@@ -459,7 +463,7 @@ async function run({
 		await child(
 			bash,
 			[
-				path.join(clone, 'tools/build/linux/build-linux-native-output.sh'),
+				path.join(clone, repoPaths.expand('{tools.build}/linux/build-linux-native-output.sh')),
 				'--source-directory',
 				sourceDirectory,
 				'--output-directory',
@@ -496,9 +500,7 @@ async function run({
 		}
 		phase = 'genuine-lua54-provider-preparation';
 		cohortCurrent();
-		const providerHelper = path.join(root, 'tools/test/prepare-linux-lua54-native-provider.cjs');
-		if (require.resolve('./prepare-linux-lua54-native-provider.cjs') !== providerHelper) refused();
-		const { prepareLua54Provider } = require('./prepare-linux-lua54-native-provider.cjs');
+		const { prepareLua54Provider } = require(path.join(root, PROVIDER_HELPER));
 		cohortCurrent();
 		lua54Provider = await prepareLua54Provider({
 			child,
@@ -583,7 +585,7 @@ async function run({
 			status: 'passed',
 			exit: capture.status,
 			signal: capture.signal,
-			source_sha256: identities['apps/ergoptia/src/linux/' + CAPTURE],
+			source_sha256: identities[repoPaths.expand('{ergoptia.linux}/') + CAPTURE],
 			library_sha256: nativeSha,
 			executable_sha256: captureExecutable.sha256,
 			admitted_checks: 4,
@@ -620,8 +622,9 @@ async function run({
 				status: 'passed',
 				exit: crypto.status,
 				signal: crypto.signal,
-				source_sha256: identities['apps/ergoptia/src/linux/' + CRYPTO],
-				module_sha256: identities['apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua'],
+				source_sha256: identities[repoPaths.expand('{ergoptia.linux}/') + CRYPTO],
+				module_sha256:
+					identities[repoPaths.expand('{ergoptia.linux}/core/network/engine/openssl_digest.lua')],
 				interpreter_sha256: runtime.sha256,
 				admitted_checks: 3,
 				skipped: 0,

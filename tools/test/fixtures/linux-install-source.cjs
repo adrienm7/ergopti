@@ -3,7 +3,9 @@
 /** Bind Linux source guards to the actual authored plan and adjacent workflow transport. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
+const { asRun } = require('../../ci/runner/paths-env.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('yaml');
@@ -11,11 +13,12 @@ const pipeline = require('../ci-pipeline.cjs');
 const { loadPlan } = require('../../ci/scope/linux-install-matrix.cjs');
 
 /** Require one genuine producer/consumer before exposing any canonical metadata row. */
-function admit(source, plan) {
+function admit(text, plan) {
+	const source = asRun(text);
 	const document = yaml.parseDocument(source, { uniqueKeys: true });
 	assert.deepEqual(document.errors, [], 'Linux install source must have unique valid YAML keys');
 	const workflow = document.toJS();
-	const jobs = pipeline.jobsOfText(source, '.github/workflows/ci-linux.yml');
+	const jobs = pipeline.jobsOfText(source, repoPath('{github.workflows}/ci-linux.yml'));
 	const bodies = (id) => {
 		const found = jobs.filter((job) => job.id === id);
 		assert.equal(found.length, 1, 'Linux install source has exactly one ' + id);
@@ -37,7 +40,7 @@ function admit(source, plan) {
 		name: 'Plan the authored installation lots of this run',
 		id: 'install-plan',
 		env: { COMPLETE: '${{ inputs.complete }}' },
-		run: 'node tools/ci/scope/linux-install-matrix.cjs'
+		run: repoPath('node {tools.ci}/scope/linux-install-matrix.cjs')
 	});
 	const writer = pipeline.step(buildBody, producers[0].name);
 	assert.equal(build.steps.filter((value) => value.uses === 'actions/checkout@v4').length, 1);
@@ -93,7 +96,7 @@ function admit(source, plan) {
 		[
 			'set -euo pipefail',
 			'export ERGOPTI_E2E_DOCKER_ARGS="-e ERGOPTI_E2E_PREP -e ERGOPTI_E2E_KNOWN_LIMITATIONS=${{ env.INSTALL_KNOWN || \'\' }}"',
-			"bash apps/ergoptia/src/linux/tests/distro/run_in_docker.sh '${{ env.INSTALL_IMAGE }}' \\",
+			repoPath("bash {ergoptia.linux}/tests/distro/run_in_docker.sh '${{ env.INSTALL_IMAGE }}' \\"),
 			'  | tee "$RUNNER_TEMP/first-install.log"',
 			''
 		].join('\n')
@@ -106,7 +109,7 @@ function admit(source, plan) {
 /** Read through the production canonical loader; a detached metadata file is not sufficient. */
 function read(
 	root,
-	source = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8')
+	source = fs.readFileSync(path.join(root, repoPath('{github.workflows}/ci-linux.yml')), 'utf8')
 ) {
 	return admit(source, loadPlan(root));
 }

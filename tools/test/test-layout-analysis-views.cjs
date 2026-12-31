@@ -5,7 +5,7 @@
  * MODULE: Layout Analysis Views Gate
  * DESCRIPTION:
  * The Comparer's Pareto and Trace tabs (ideas seen in the Layouts Wiki
- * playground, packages/analysis/analyzer/docs/layout-analysers/layouts-wiki-playground.md) read
+ * playground, {analyzer}/docs/layout-analysers/layouts-wiki-playground.md) read
  * two engine functions of common/ui/layout_analysis/analysis_engine.js:
  * pareto() and traceText(). This gate holds them to their definitions.
  *

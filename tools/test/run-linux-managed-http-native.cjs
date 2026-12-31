@@ -15,6 +15,7 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const MAX_RECEIPT_BYTES = 1024 * 1024;
 const PUBLIC_CASES = [
@@ -479,10 +480,12 @@ async function run({
 			baseEnv.LUA_CPATH = environment.ERGOPTI_NATIVE_LUA_CPATH;
 		const ownerRoot = path.join(work, 'build-owner');
 		const ownerInputs = [
-			'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
-			'tools/lib/host/git_bash.py',
-			'tools/test/run-linux-managed-http-phase.py',
-			'tools/__init__.py'
+			repoPaths.expand('{tools.build}/linux/network-runtime/stage-linux-network-runtime.py'),
+			repoPaths.expand('{tools.lib}/host/git_bash.py'),
+			repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py'),
+			repoPaths.expand('{tools}/__init__.py'),
+			// The Python programs name their folders through the generated reader.
+			...repoPaths.PYTHON_FILES
 		];
 		for (const relative of ownerInputs) {
 			const actual = path.join(root, relative);
@@ -564,7 +567,7 @@ async function run({
 			'python3',
 			[
 				'-B',
-				path.join(root, 'tools/test/prepare-linux-managed-http-snapshot.py'),
+				path.join(root, repoPaths.expand('{tools.test}/prepare-linux-managed-http-snapshot.py')),
 				'--repository',
 				root,
 				'--output',
@@ -592,7 +595,7 @@ async function run({
 		)
 			refuse();
 		const dependency = path.join(snapshot, 'dependencies');
-		const driver = path.join(dependency, 'apps/ergoptia/src/linux');
+		const driver = path.join(dependency, repoPaths.expand('{ergoptia.linux}'));
 		const hardware = path.join(driver, 'tests/hardware');
 		const env = {
 			...baseEnv,

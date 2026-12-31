@@ -3,6 +3,8 @@
 
 /** Portable source/binding/evidence controls; native URLSession/SSPI remain separate. */
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,32 +12,19 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const reader = require('../diagnostics/macos/xctest/native_pac_source_evidence.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const root = path.resolve(__dirname, '../..');
-const sourceDirectory = path.join(
-	root,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
-	'launcher',
-	'Sources',
-	'ErgoptiPlus'
-);
+const sourceDirectory = repoPaths.abs('ergoptia.macos', 'launcher', 'Sources', 'ErgoptiPlus');
 const source = fs.readFileSync(path.join(sourceDirectory, 'ManagedPACSource.swift'), 'utf8');
 const worker = fs.readFileSync(path.join(sourceDirectory, 'ManagedHTTPWorker.swift'), 'utf8');
-const tests = fs.readFileSync(
-	path.join(
-		root,
-		'apps',
-		'ergoptia',
-		'src',
-		'macos',
+const tests = readSpelled(
+	repoPaths.abs(
+		'ergoptia.macos',
 		'launcher',
 		'Tests',
 		'ErgoptiPlusTests',
 		'ManagedPACSourceTests.swift'
-	),
-	'utf8'
+	)
 );
 let passed = 0;
 const check = (label, action) => {
@@ -225,8 +214,9 @@ import ast
 from pathlib import Path
 import sys
 
-support = Path(sys.argv[1]) / "apps/ergoptia/src/macos/tests/support/core"
-builder = ast.parse((support / "native_http_fixture_builder.py").read_bytes())
+support = Path(sys.argv[1]) / "${repoPaths.expand('{ergoptia.macos}')}/tests/support/core"
+builder_source = (support / "native_http_fixture_builder.py").read_text(encoding="utf-8")
+builder = ast.parse(builder_source)
 caller = ast.parse((support / "native_http_wire_client_receiving.py").read_bytes())
 
 def unique(nodes):
@@ -246,7 +236,9 @@ def assignment(nodes, target):
                   and [expression(t) for t in n.targets] == [target])
 
 mac = assignment(builder.body, "MAC")
-assert ast.literal_eval(mac.value) == "apps/ergoptia/src/macos/"
+sys.path.insert(0, sys.argv[2])
+from repo_paths import rel
+assert eval(expression(mac.value), {"rel": rel}) == "${repoPaths.expand('{ergoptia.macos}')}/"
 swift_inputs = assignment(builder.body, "SWIFT_INPUTS").value
 assert isinstance(swift_inputs, ast.BinOp) and isinstance(swift_inputs.op, ast.Add)
 assert isinstance(swift_inputs.left, ast.Call) and expression(swift_inputs.left.func) == "tuple"
@@ -324,7 +316,8 @@ consume = unique(n for n in body if isinstance(n, ast.Expr)
 assert spec.lineno < module.lineno < load.lineno < owned.lineno < consume.lineno
 print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 `,
-			root
+			root,
+			repoPaths.abs('tools.lib', '_generated')
 		],
 		{ cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
@@ -332,14 +325,13 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 	assert.equal(recipe.signal, null);
 	assert.equal(recipe.error, undefined);
 	assert.equal(recipe.stdout.trim(), 'PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS');
-	const model = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos/ollama/macos_managed_ollama_receiving.py'),
-		'utf8'
+	const model = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos/ollama/macos_managed_ollama_receiving.py')
 	);
 	assert.match(model, /\("ManagedPACSource\.swift", pac_source\)/);
 	assert.match(
 		model,
-		/"apps\/ergoptia\/src\/macos\/launcher\/Sources\/ErgoptiPlus\/ManagedPACSource\.swift",\s+pac_source,/
+		matching`"{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource\.swift",\s+pac_source,`
 	);
 	assert.match(model, /"swiftc",[\s\S]*?str\(pac_source\),/);
 });
@@ -360,11 +352,8 @@ for data in [previous,current]:
  for url,environment,expected in vectors:assert policy.route(url,environment)==expected
 print('LINUX_POLICY original=3 extended=3 unchanged=true')
 `,
-			path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_policy.json'),
-			path.join(
-				root,
-				'apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py'
-			)
+			repoPaths.abs('ergoptia.shared', 'core/network/data/proxy_policy.json'),
+			repoPaths.abs('ergoptia.shared', 'core/network/adapters/python_network_proxy_policy.py')
 		],
 		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
@@ -507,9 +496,8 @@ for (const [swift, capture] of [
 		assert.equal(reader.evaluate(valid, swift, capture).complete, false)
 	);
 
-const windowsSourceFixture = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/src/windows/tests/fixtures/pac_source_contract.ps1'),
-	'utf8'
+const windowsSourceFixture = readSpelled(
+	repoPaths.abs('ergoptia.windows', 'tests/fixtures/pac_source_contract.ps1')
 );
 /** Mask PowerShell comments and string data while preserving source offsets. */
 function powerShellExecutablePositions(definition) {
@@ -744,7 +732,7 @@ check('portable peer timeout diagnostics survive the refusing verdict', () => {
 if (process.platform !== 'win32') {
 	const result = spawnSync(
 		pythonExecutable(),
-		['tools/test/native_pac_source_fixture_test.py', '-v'],
+		[repoPaths.expand('{tools.test}/native_pac_source_fixture_test.py'), '-v'],
 		{
 			cwd: root,
 			encoding: 'utf8',
@@ -756,23 +744,10 @@ if (process.platform !== 'win32') {
 // The policy admits an http PAC, but App Transport Security refuses plain http
 // from the launcher bundle unless its generated Info.plist opts out (issue #101).
 check('the launcher Info.plist lets URLSession fetch an http PAC', () => {
-	const build = fs.readFileSync(
-		path.join(root, 'tools', 'build', 'macos/build_macos_app.sh'),
-		'utf8'
-	);
+	const build = readSpelled(repoPaths.abs('tools.build', 'macos/build_macos_app.sh'));
 	const policy = JSON.parse(
 		fs.readFileSync(
-			path.join(
-				root,
-				'apps',
-				'ergoptia',
-				'src',
-				'common',
-				'core',
-				'network',
-				'data',
-				'proxy_policy.json'
-			),
+			repoPaths.abs('ergoptia.shared', 'core', 'network', 'data', 'proxy_policy.json'),
 			'utf8'
 		)
 	);

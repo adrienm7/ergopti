@@ -27,7 +27,8 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
-const { rel: repoRel, expand: repoExpand, ids: REPO_IDS } = require('#paths');
+const { REPO_ROOT: REPO_ROOT, rel: repoRel, expand: repoExpand, ids: REPO_IDS } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -70,8 +71,6 @@ const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/modules/commit-scopes.cjs');
 const MountEdits = require('../lint/check-mount-edits.cjs');
-
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 // Candidate install locations for the AHK v2 interpreter, in preference order.
 // Absent on CI and on non-Windows checkouts, where the AHK gates are skipped
@@ -172,7 +171,7 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	const problems = [];
 	for (const f of files) {
 		const m = runnerPath(f).match(
-			/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i
+			matching.i`^{ergoptia.windows}/tests/((?:meta|unit|startup)/.+\.ahk)$`
 		);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).split(path.sep).join('/');
@@ -225,7 +224,7 @@ function hasAhkFunctionDefinition(source, name) {
 function checkScannedSymbolsExist(files) {
 	const testFiles = files.filter(
 		(f) =>
-			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(runnerPath(f)) &&
+			matching`{ergoptia.windows}/tests/.*\.ahk$`.test(runnerPath(f)) &&
 			fs.existsSync(path.join(REPO_ROOT, f))
 	);
 	if (testFiles.length === 0) return [];
@@ -484,7 +483,7 @@ const RULES = [
 	},
 	{
 		gate: 'linux-e2e',
-		// Found by tools/test/test-e2e-gate-symmetry.cjs, not by a bug report: the
+		// Found by {tools.test}/test-e2e-gate-symmetry.cjs, not by a bug report: the
 		// Linux driver ships tests/e2e/run_e2e.lua and a CI job for it, and had the
 		// same missing rule macOS did. Widening the guard to the whole class is
 		// what surfaced it.

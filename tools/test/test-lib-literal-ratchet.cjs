@@ -64,17 +64,7 @@ try {
 		for (const file of others) assert.doesNotMatch(file, pattern, glob);
 	}
 
-	tracked = [
-		'z.js',
-		'b/skip/x.js',
-		'a.PNG',
-		'b.KLC',
-		'c.heic',
-		'a.js',
-		'no-extension',
-		'b/one.js',
-		...ratchet.BASELINES
-	];
+	tracked = ['z.js', 'b/skip/x.js', 'a.PNG', 'b.KLC', 'c.heic', 'a.js', 'no-extension', 'b/one.js'];
 	const options = { exemptGlobs: ['b/skip/**'], exemptFiles: ['b/one.js'] };
 	assert.deepEqual(ratchet.scannedFiles(options), ['a.js', 'no-extension', 'z.js']);
 	assert.deepEqual(ratchet.scannedFiles(options, new Set(['z.js', 'b/one.js', 'new'])), ['z.js']);

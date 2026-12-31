@@ -12,13 +12,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const test = require('node:test');
 const { abs, rel } = require('../../lib/repo-paths.cjs');
 const YAML = require('yaml');
 const Beside = require('../lib/ci-beside-jobs.cjs');
+const { readSpelled } = require('../lib/spelled-paths.cjs');
 
-const workflow = (name) => YAML.parse(fs.readFileSync(abs('github.workflows', name), 'utf8')).jobs;
+const workflow = (name) => YAML.parse(readSpelled(abs('github.workflows', name))).jobs;
 const entry = workflow('ci.yml');
 const PROBLEM = ['a release must wait for the live checks of the real Windows driver'];
 const LIVE = `node ${rel('tools.maintainer')}/windows-live-checks.cjs --all --strict`;

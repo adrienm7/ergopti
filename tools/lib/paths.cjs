@@ -8,7 +8,7 @@
  * by every dev tool (codegen, tests, linters, build scripts). Tools used to
  * each hardcode the shared tree's repository path; this module derives it from
  * the "ergoptia.shared" anchor of manifest/paths.json, so a move of the tree is
- * a manifest edit (tools/maintainer/move-folder.cjs).
+ * a manifest edit ({tools.maintainer}/move-folder.cjs).
  *
  * FEATURES & RATIONALE:
  * 1. No literal: SHARED_REL comes from the paths manifest. Everything else

@@ -27,18 +27,17 @@
  * 6. Java has a Prettier of its own, prettier-java: its plugin needs a newer one than
  *    the release the repository is formatted with, whose output would change. A folder
  *    opts in with a .java-format.json, the options of its files and of those below.
- * USAGE:  node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version
+ * USAGE:  node <this file> --check | --check-changed | --write | --staged | --ruff-version
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 // Ruff release whose output the repository is formatted with
 const RUFF_VERSION = '0.15.8';
@@ -410,7 +409,9 @@ function main(args, input = {}) {
 			return 0;
 		default:
 			console.error(
-				'usage: node tools/lint/format.cjs --check | --check-changed | --write | --staged | --ruff-version'
+				repoPath(
+					'usage: node {tools.lint}/format.cjs --check | --check-changed | --write | --staged | --ruff-version'
+				)
 			);
 			return 1;
 	}

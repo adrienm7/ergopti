@@ -1,6 +1,7 @@
 // tools/test/fixtures/macos-stage-source.cjs
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const START = require('./lane-start-conditions.cjs');
 
 // The one admission of the E2E cells: Integration green, the native builds over.
@@ -115,7 +116,7 @@ function selected(job, role) {
 function body(source, role) {
 	assert.ok(Object.hasOwn(stage, role), 'Unknown Mac role');
 	const jobs = raw
-		.jobsOfText(source, '.github/workflows/ci-macos.yml')
+		.jobsOfText(source, repoPath('{github.workflows}/ci-macos.yml'))
 		.filter((job) => job.id === stage[role]);
 	assert.equal(jobs.length, 1, 'Missing or duplicate Mac stage');
 	return (

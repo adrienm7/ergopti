@@ -106,18 +106,7 @@ assert.deepEqual(JSON.parse(JSON.stringify(compiled.omitted)), [], 'nothing is l
 // No collision with Ergopti's own Option: its macOS layout already types this level
 // with Option, key for key (and ê sits on the ISO key, $ left of 1, as there).
 const registry = Composer.parseModel(
-	read(
-		path.join(
-			REPO_ROOT,
-			'packages',
-			'layout',
-			'layouts',
-			'catalog',
-			'common',
-			'ergopti',
-			'ergopti.keylayout'
-		)
-	)
+	read(path.join(REPO_ROOT, repoPaths.expand('{layouts.registry}'), 'ergopti', 'ergopti.keylayout'))
 );
 for (const level of [0, 2, 5, 6])
 	for (let code = 0; code < 51; code++)
@@ -185,7 +174,9 @@ function canonical(model) {
 function provenDlls(model, label) {
 	assert.ok(
 		toolchainAvailable(),
-		'clang, llvm-rc and lld-link are required (tools/ci/runner/ubuntu_apt.py clang lld llvm)'
+		repoPaths.expand(
+			'clang, llvm-rc and lld-link are required ({tools.ci}/runner/ubuntu_apt.py clang lld llvm)'
+		)
 	);
 	const { dlls } = buildDlls(model);
 	assert.deepEqual(
@@ -212,7 +203,9 @@ function provenDlls(model, label) {
 
 // Bépo: the source gives back the official KLC's tables, and its DLLs carry them.
 const klcModel = fromKlc(
-	fs.readFileSync(path.join(REPO_ROOT, 'tools', 'test', 'fixtures', 'kbd-dll', 'bepo.klc'))
+	fs.readFileSync(
+		path.join(REPO_ROOT, repoPaths.expand('{tools.test}'), 'fixtures', 'kbd-dll', 'bepo.klc')
+	)
 );
 const bepo = Source.read(read(sourceFile('bepo', 'bepo.toml')));
 const fromBepo = KbdSource.fromSource(bepo);
@@ -247,16 +240,7 @@ assert.equal(
 // Bépo 1.1rc2 (the official macOS layout): its chained dead keys, up to three deep,
 // compile back on macOS and reach the Windows tables wherever kbd.h can hold them.
 const bepoMacXml = read(
-	path.join(
-		REPO_ROOT,
-		'packages',
-		'layout',
-		'layouts',
-		'catalog',
-		'common',
-		'bepo',
-		'bepo.keylayout'
-	)
+	path.join(REPO_ROOT, repoPaths.expand('{layouts.registry}'), 'bepo', 'bepo.keylayout')
 );
 const bepo11 = Source.read(read(sourceFile('bepo', 'bepo_1_1rc2.toml')));
 const chained = bepo11.dead_keys.flatMap((dead) =>
@@ -325,10 +309,7 @@ const physical = JSON.parse(
 	read(
 		path.join(
 			REPO_ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
+			repoPaths.expand('{ergoptia.shared}'),
 			'layouts',
 			'data',
 			'keycodes',

@@ -1,5 +1,5 @@
 {
-	"_comment": "Timer and sleep calls per file that carry a non-zero numeric delay (tools/test/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.",
+	"_comment": "Timer and sleep calls per file that carry a non-zero numeric delay ({tools.test}/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.",
 	"windows/Ergoptia.ahk": 3,
 	"windows/core/process/adapters/uia_worker.ahk": 1
 }

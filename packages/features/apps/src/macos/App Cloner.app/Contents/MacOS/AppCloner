@@ -153,8 +153,8 @@ def resolve_locales_dir(app_root: str) -> str:
     """Return the absolute path to the shared locales/ directory.
 
     Priority: ERGOPTI_LOCALES_DIR env var → path derived from the
-    app bundle location (app lives inside apps/ergoptia/src/macos/apps/,
-    locales are at apps/ergoptia/src/common/core/i18n/data/locales/).
+    app bundle location (app lives inside the macos/apps/ folder of the driver,
+    locales are at common/core/i18n/data/locales/).
     """
     d = os.environ.get("ERGOPTI_LOCALES_DIR", "").strip()
     if d:

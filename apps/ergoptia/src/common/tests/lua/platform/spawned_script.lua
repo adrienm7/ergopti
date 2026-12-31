@@ -42,22 +42,6 @@ function M.tool(checkout, relative)
 	return checkout .. "/" .. RepoPaths.ids.tools .. "/" .. relative
 end
 
---- Writes files below a new folder, whose name holds a quote and a space.
---- @param files table<string, string> Relative path to content.
---- @return table tree `root` and `remove()`.
-function M.tree(files)
-	local root = scratch_path() .. " it's"
-	assert(os.execute("mkdir -p " .. quote(root)))
-	for relative, content in pairs(files) do
-		local path = root .. "/" .. relative
-		assert(os.execute("mkdir -p " .. quote(path:match("^(.*)/"))))
-		local handle = assert(io.open(path, "wb"))
-		assert(handle:write(content))
-		handle:close()
-	end
-	return { root = root, remove = function() os.execute("rm -rf -- " .. quote(root)) end }
-end
-
 -- The path of this file without « /../ » nor a doubled slash: a test that ran before
 -- can have left a search path that reaches the shared tree through its driver.
 local function own_path()
@@ -67,12 +51,44 @@ local function own_path()
 	return path
 end
 
--- The line hook of the mutation tool, for a run that records coverage.
-local function coverage_hook()
+local PATH_TABLE = "manifest/_generated/paths.lua"
+
+-- The checkout this harness runs from.
+local function own_checkout()
 	local own = own_path()
 	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"
-	local at = assert(own:find(shared, 1, true), "the harness lives in the shared tree")
-	local hook = own:sub(1, at) .. RepoPaths.ids.tools .. "/mutation/coverage.lua"
+	return own:sub(1, assert(own:find(shared, 1, true), "the harness lives in the shared tree"))
+end
+
+local function path_table()
+	local handle = assert(io.open(own_checkout() .. PATH_TABLE, "rb"))
+	local text = handle:read("*a")
+	handle:close()
+	return text
+end
+
+--- Writes files below a new folder, whose name holds a quote and a space.
+--- The table of path ids is one of them: a script reads it before anything else.
+--- @param files table<string, string> Relative path to content.
+--- @return table tree `root` and `remove()`.
+function M.tree(files)
+	local root = scratch_path() .. " it's"
+	assert(os.execute("mkdir -p " .. quote(root)))
+	local planted = { [PATH_TABLE] = path_table() }
+	for relative, content in pairs(files) do planted[relative] = content end
+	for relative, content in pairs(planted) do
+		local path = root .. "/" .. relative
+		assert(os.execute("mkdir -p " .. quote(path:match("^(.*)/"))))
+		local handle = assert(io.open(path, "wb"))
+		assert(handle:write(content))
+		handle:close()
+	end
+	return { root = root, remove = function() os.execute("rm -rf -- " .. quote(root)) end }
+end
+
+-- The line hook of the mutation tool, for a run that records coverage.
+local function coverage_hook()
+	local hook = own_checkout() .. RepoPaths.ids.tools .. "/mutation/coverage.lua"
 	return "if os.getenv('ERGOPTI_MUTATION_COVERAGE') and not debug.gethook() then dofile("
 		.. string.format("%q", hook) .. ") end"
 end

@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { matching } from '../../../../lib/path_pattern.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { NOTES, at, plantDrivers } from '../lib/structure-drivers.cjs';
 import { STRUCTURE } from '../lib/structure-tree.cjs';
@@ -46,7 +47,7 @@ test('a local change in a file of the step is named and refused, any other is no
 	assert.equal(dry.status, 0);
 	assert.match(
 		dry.stdout,
-		/\n {2}1 touched path\(s\) have local changes:\n {4} M docs\/notes\.md\n/
+		matching`\n {2}1 touched path\(s\) have local changes:\n {4} M {docs}/notes\.md\n`
 	);
 	refused(repo, ['core/logger', '--apply'], /commit or set aside the local changes above first/);
 	repo.git('checkout', '-q', '--', NOTES);
@@ -122,7 +123,7 @@ test('the check lists what would stop a step, twenty of a kind at most', (t) => 
 	assert.equal(run.status, 1);
 	const said = run.stderr.split('\n  - ');
 	const step = said.filter((line) =>
-		/ dir-split tools\/w\d+\.cjs: .*linux\/infra \(split\)/.test(line)
+		matching` dir-split {tools}/w\d+\.cjs: .*linux/infra \(split\)`.test(line)
 	);
 	assert.equal(step.length, 20);
 	assert.equal(said.filter((line) => /^S\d\d \S+: 2 more refusal\(s\)$/.test(line)).length, 1);

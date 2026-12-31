@@ -27,9 +27,10 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
-ROOT = Path(__file__).resolve().parents[4]
+from repo_paths import expand, rel, repo_root  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
 sys.path.insert(1, str(ROOT))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
 from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
 RUNTIME_CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
@@ -240,9 +241,9 @@ def apply_hooks(source: Path, repository: Path) -> dict[str, str]:
         prepared[relative] = text
     package = source / "internal/ergoptinativehttp"
     package.mkdir(parents=True, exist_ok=False)
-    bridge = repository / "apps/ergoptia/src/common/core/network/native/go/native_http"
+    bridge = repository / rel("ergoptia.shared", "core/network/native/go/native_http")
     for relative in contract["source_fingerprint_paths"]:
-        origin = repository / relative
+        origin = repository / expand(relative)
         if origin.suffix == ".go":
             if origin.parent != bridge:
                 raise ValueError("The canonical native Go source inventory escaped its owner")
@@ -464,12 +465,12 @@ def _run_native_go_tests(
     options, candidate, env, contract, fingerprint, architecture, cancellation
 ) -> None:
     """Hold the actual Darwin test PGID until native retirement precedes build."""
-    owner_path = (
-        options.repository.resolve() / "tools/diagnostics/macos/processes/macos_owned_process.py"
+    owner_path = options.repository.resolve() / rel(
+        "tools", "diagnostics/macos/processes/macos_owned_process.py"
     )
     if (
         sha256(owner_path)
-        != fingerprint["tools/diagnostics/macos/processes/macos_owned_process.py"]
+        != fingerprint[rel("tools", "diagnostics/macos/processes/macos_owned_process.py")]
     ):
         raise ValueError("The native Go process owner source changed")
     spec = importlib.util.spec_from_file_location("ergopti_go_test_owner", owner_path)
@@ -668,7 +669,7 @@ def build(options) -> Path:
     contract = runtime_contract(repository)
     contract_sha256 = sha256(repository / RUNTIME_CONTRACT)
     repository_sources = {
-        path: sha256(repository / path) for path in contract["source_fingerprint_paths"]
+        path: sha256(repository / expand(path)) for path in contract["source_fingerprint_paths"]
     }
     official = options.official_archive.resolve(strict=True)
     release = json.loads(
@@ -785,7 +786,8 @@ def build(options) -> Path:
                         else:
                             bundle.addfile(info)
         if sha256(repository / RUNTIME_CONTRACT) != contract_sha256 or any(
-            sha256(repository / path) != digest for path, digest in repository_sources.items()
+            sha256(repository / expand(path)) != digest
+            for path, digest in repository_sources.items()
         ):
             raise ValueError("The admitted repository source changed during the native build")
         provenance = dict(

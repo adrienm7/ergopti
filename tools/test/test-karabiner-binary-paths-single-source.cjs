@@ -27,11 +27,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const MACOS = repoAbs('ergoptia.macos');
 const OWNER = path.join(MACOS, 'keyboard', 'adapters', 'karabiner', 'ke_paths.lua');
 
 // The PKG install root. Command-line helpers live under bin/, while current

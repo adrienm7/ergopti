@@ -23,8 +23,8 @@ local Snapshot = require("diagnostics.engine.snapshot")
 local SHA = "c3005e0b9aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "c3005e0b9"
 local REPO = "/home/dev/ergopti"
-local SOURCE_DIR = REPO .. "/apps/ergoptia/src/linux"
-local SHARED = REPO .. "/apps/ergoptia/src/common"
+local SOURCE_DIR = REPO .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"]
+local SHARED = REPO .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"]
 local PACKAGE_SHARED = "/usr/lib/ergopti/_shared"
 
 

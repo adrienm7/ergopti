@@ -1,5 +1,5 @@
 /**
- * tools/test/test-typing-metrics-range-supersession.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Typing Metrics Filter Request Ownership
  * DESCRIPTION:
@@ -9,12 +9,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/metrics_typing');
+const root = repoAbs('lab.ui', 'metrics_typing');
 let passed = 0;
 let failed = 0;
 

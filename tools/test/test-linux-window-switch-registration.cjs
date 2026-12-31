@@ -11,11 +11,14 @@
  */
 
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+const { matching } = require('../lib/path_pattern.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled, spelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -42,31 +45,30 @@ const { spawnSync } = require('node:child_process');
 const crypto = require('node:crypto');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const NATIVE = 'tools/test/run-linux-window-switch-receipts.cjs';
-const CONTRACT = 'tools/test/test-linux-window-switch-registration.cjs';
+const NATIVE = repoPath('{tools.test}/run-linux-window-switch-receipts.cjs');
+const CONTRACT = repoPath('{tools.test}/test-linux-window-switch-registration.cjs');
 const SOURCES = [
-	'apps/ergoptia/src/linux/shortcuts/adapters/window_switch.lua',
-	'apps/ergoptia/src/linux/shortcuts/adapters/window_switch_worker.lua',
-	'apps/ergoptia/src/linux/core/process/adapters/program_runner.lua',
-	'apps/ergoptia/src/linux/core/lifecycle/engine/libuv_process_group.lua',
-	'apps/ergoptia/src/linux/core/lifecycle/engine/shutdown/libuv_exit.lua',
-	'apps/ergoptia/src/linux/gestures/engine/manager.lua',
-	'apps/ergoptia/src/linux/ergopti_hotstrings.lua',
-	'apps/ergoptia/src/common/core/lifecycle/engine/native_worker_owner.lua',
-	'apps/ergoptia/src/common/core/ui/engine/cursor_window_policy.lua',
-	'apps/ergoptia/src/common/shortcuts/data/actions/actions.toml',
-	'apps/ergoptia/src/linux/_generated/action_catalogue.lua',
-	'apps/ergoptia/src/common/shortcuts/engine/actions/catalogue.lua',
-	'apps/ergoptia/src/common/shortcuts/engine/actions/catalogue_data.lua',
-	'apps/ergoptia/src/linux/_generated/gesture_emit_actions.lua',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_operation.lua',
+	repoPath('{ergoptia.linux}/shortcuts/adapters/window_switch.lua'),
+	repoPath('{ergoptia.linux}/shortcuts/adapters/window_switch_worker.lua'),
+	repoPath('{ergoptia.linux}/core/process/adapters/program_runner.lua'),
+	repoPath('{ergoptia.linux}/core/lifecycle/engine/libuv_process_group.lua'),
+	repoPath('{ergoptia.linux}/core/lifecycle/engine/shutdown/libuv_exit.lua'),
+	repoPath('{ergoptia.linux}/gestures/engine/manager.lua'),
+	repoPath('{ergoptia.linux}/ergopti_hotstrings.lua'),
+	repoPath('{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua'),
+	repoPath('{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua'),
+	repoPath('{ergoptia.shared}/shortcuts/data/actions/actions.toml'),
+	repoPath('{ergoptia.linux}/_generated/action_catalogue.lua'),
+	repoPath('{ergoptia.shared}/shortcuts/engine/actions/catalogue.lua'),
+	repoPath('{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua'),
+	repoPath('{ergoptia.linux}/_generated/gesture_emit_actions.lua'),
+	repoPath('{ergoptia.linux}/tests/hardware/core/run_window_switch_receipts.py'),
+	repoPath('{ergoptia.linux}/tests/hardware/core/run_window_switch_operation.lua'),
 	NATIVE,
-	'.github/workflows/ci-linux.yml',
-	'.github/linux-ci-coverage.json',
-	'apps/ergoptia/src/linux/tests/hardware/core/native_fixture_family.py',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_native_fixture_family_receipts.py'
+	repoPath('{github.workflows}/ci-linux.yml'),
+	repoPath('{github}/linux-ci-coverage.json'),
+	repoPath('{ergoptia.linux}/tests/hardware/core/native_fixture_family.py'),
+	repoPath('{ergoptia.linux}/tests/hardware/core/run_native_fixture_family_receipts.py')
 ];
 const COUNT_LINE =
 	'window_switch_assertions=$(sed -n \'s/^Native window receipts: \\([0-9][0-9]*\\) passed, 0 failed, 0 skipped$/\\1/p\' "$RUNNER_TEMP/linux-window-switch.log" | tail -1)';
@@ -76,7 +78,7 @@ const FAMILY_COUNT_LINE =
 
 /** Inspects the real declarations without running any native or JS suite. */
 function validate(root) {
-	const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+	const read = (relative) => readSpelled(path.join(root, relative));
 	const scripts = JSON.parse(read('package.json')).scripts;
 	assert.equal(scripts['test:linux:window-switch'], `node ./${NATIVE}`, 'native npm declaration');
 	assert.equal(
@@ -84,7 +86,7 @@ function validate(root) {
 		`node ./${CONTRACT}`,
 		'static npm declaration'
 	);
-	const plannerPath = path.join(root, 'tools/test/verify-change.cjs');
+	const plannerPath = path.join(root, repoPath('{tools.test}/verify-change.cjs'));
 	delete require.cache[require.resolve(plannerPath)];
 	const planner = require(plannerPath);
 	assert.equal(
@@ -132,7 +134,7 @@ function validate(root) {
 	const command = Pipeline.stepField(step, 'run');
 	assert.match(command, /set -euo pipefail/);
 	const apt = (line) =>
-		/^sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" /.test(line);
+		matching`^sudo python3 "\$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt\.py" `.test(line);
 	assert.equal(
 		Pipeline.runOf(step).filter(apt).length,
 		0,
@@ -185,7 +187,7 @@ function validate(root) {
 		),
 		'measured native family subject'
 	);
-	const manifest = JSON.parse(read('.github/linux-ci-coverage.json'));
+	const manifest = JSON.parse(read(repoPath('{github}/linux-ci-coverage.json')));
 	assert.equal(
 		manifest.jobs['e2e-linux'].subjects['native-fixture-family'],
 		5,
@@ -199,16 +201,14 @@ function validate(root) {
 	);
 	assert(ownsCheck(loadInventory(root), CONTRACT), 'static registration belongs to JS suite');
 	assert(
-		read('tools/test/test-npm-aliases-match-the-suite.cjs').includes(`'${NATIVE}',`),
+		read(repoPath('{tools.test}/test-npm-aliases-match-the-suite.cjs')).includes(`'${NATIVE}',`),
 		'native execution has a separate owner'
 	);
 }
 
 /** Supplies complete independent evidence to the existing Linux verdict. */
 function evidenceContract() {
-	const manifest = JSON.parse(
-		fs.readFileSync(path.join(ROOT, '.github/linux-ci-coverage.json'), 'utf8')
-	);
+	const manifest = JSON.parse(fs.readFileSync(repoAbs('github', 'linux-ci-coverage.json'), 'utf8'));
 	const expectedSha = '111-native-evidence-fixture';
 	function inputs() {
 		const needs = {},
@@ -558,7 +558,7 @@ async function main() {
 	assert(calls[1][1].includes('tests/hardware/core/run_window_switch_receipts.py'));
 	assert(calls[1][1].includes('--require-routing'));
 	assert(calls.every((call) => call[1][0] === 'tests/hardware/core/native_fixture_family.py'));
-	assert.equal(calls[1][2].cwd, path.join(ROOT, 'apps/ergoptia/src/linux'));
+	assert.equal(calls[1][2].cwd, repoAbs('ergoptia.linux'));
 	assert.deepEqual(calls[1][2].stdio, ['ignore', 'inherit', 'inherit', 'pipe']);
 	assert(
 		!('timeout' in calls[1][2]),
@@ -569,14 +569,14 @@ async function main() {
 		assert.equal(calls[1][2].env.LUA_CPATH, process.env.ERGOPTI_NATIVE_LUA_CPATH);
 	// Exercise the real planner CLI with native subprocesses replaced at its
 	// process boundary. A deferred Linux gate must never be classified as pass.
-	const source = path.join(ROOT, 'tools/test/verify-change.cjs');
+	const source = repoAbs('tools.test', 'verify-change.cjs');
 	const originalRequire = createRequire(source);
 	const entry = { exports: {} };
 	const lines = [],
 		commands = [];
 	let exit;
 	// The one file the synthetic range changes.
-	const changed = 'apps/ergoptia/src/linux/shortcuts/adapters/window_switch.lua';
+	const changed = repoPath('{ergoptia.linux}/shortcuts/adapters/window_switch.lua');
 	function load(name) {
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
 		// The planner's host guard probes the real host; this case pins planning only.
@@ -626,13 +626,7 @@ async function main() {
 	// race Openbox's first connection; Openbox loses and exits (run 41282668228).
 	assert(
 		/"Xvfb",\s+"-noreset",/.test(
-			fs.readFileSync(
-				path.join(
-					ROOT,
-					'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py'
-				),
-				'utf8'
-			)
+			readSpelled(repoAbs('ergoptia.linux', 'tests/hardware/core/run_window_switch_receipts.py'))
 		),
 		'the owned X server survives its polling clients'
 	);
@@ -641,21 +635,21 @@ async function main() {
 	try {
 		for (const relative of [
 			'package.json',
-			'.github/linux-ci-coverage.json',
-			'tools/test/verify-change.cjs',
+			repoPath('{github}/linux-ci-coverage.json'),
+			repoPath('{tools.test}/verify-change.cjs'),
 			...MANIFEST_DEPENDENCIES,
 			...PLANNER_DEPENDENCIES,
-			'tools/test/lib/host-toolchain.cjs',
-			'tools/test/validate-ahk-suite-manifest.cjs',
-			'tools/test/validate-ahk-e2e-manifest.cjs',
-			'tools/test/test-ahk-test-coverage.cjs',
+			repoPath('{tools.test}/lib/host-toolchain.cjs'),
+			repoPath('{tools.test}/validate-ahk-suite-manifest.cjs'),
+			repoPath('{tools.test}/validate-ahk-e2e-manifest.cjs'),
+			repoPath('{tools.test}/test-ahk-test-coverage.cjs'),
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'android-app.cjs'),
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'ios-app.cjs'),
-			'tools/lib/drivers/script-source.cjs',
-			'tools/lint/format.cjs',
-			'apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json',
-			'tools/test/run-js-suite.cjs',
-			'tools/test/test-npm-aliases-match-the-suite.cjs',
+			repoPath('{tools.lib}/drivers/script-source.cjs'),
+			repoPath('{tools.lint}/format.cjs'),
+			repoPath('{ergoptia.shared}/tests/corpus/hotstrings/matcher.cases.json'),
+			repoPath('{tools.test}/run-js-suite.cjs'),
+			repoPath('{tools.test}/test-npm-aliases-match-the-suite.cjs'),
 			NATIVE
 		]) {
 			const target = path.join(fixture, relative);
@@ -664,10 +658,14 @@ async function main() {
 		}
 
 		seedFeatureFolders(fixture);
-		fs.cpSync(path.join(ROOT, 'tools/test/features'), path.join(fixture, 'tools/test/features'), {
-			recursive: true
-		});
-		fs.cpSync(path.join(ROOT, '.github/workflows'), path.join(fixture, '.github/workflows'), {
+		fs.cpSync(
+			repoAbs('tools.test', 'features'),
+			path.join(fixture, repoPath('{tools.test}/features')),
+			{
+				recursive: true
+			}
+		);
+		fs.cpSync(repoAbs('github.workflows'), path.join(fixture, repoPath('{github.workflows}')), {
 			recursive: true
 		});
 		// The pipeline loader inlines the composite actions the workflows run.
@@ -689,7 +687,7 @@ async function main() {
 				/static npm declaration/
 			],
 			[
-				'tools/test/verify-change.cjs',
+				repoPath('{tools.test}/verify-change.cjs'),
 				(source) =>
 					source.replace(
 						/\s*'linux-window-switch': \{ npm: 'test:linux:window-switch', platform: 'linux' \},/,
@@ -698,7 +696,7 @@ async function main() {
 				/native planner command/
 			],
 			[
-				'tools/test/verify-change.cjs',
+				repoPath('{tools.test}/verify-change.cjs'),
 				(source) => source.replace("gate: 'linux-window-switch'", "gate: 'removed-window-proof'"),
 				/native planner selection/
 			],
@@ -708,7 +706,7 @@ async function main() {
 				/actual dispatcher routing/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace(
 						'Qualify actual cursor-display window switching',
@@ -717,7 +715,7 @@ async function main() {
 				/Qualify actual cursor-display/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace(
 						'npm run test:linux:window-switch | tee',
@@ -726,7 +724,7 @@ async function main() {
 				/test:linux:window-switch/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace(
 						'Qualify actual cursor-display window switching\n        if: ' +
@@ -739,7 +737,7 @@ async function main() {
 				/native step must run/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace(
 						'Qualify actual cursor-display window switching\n',
@@ -748,18 +746,18 @@ async function main() {
 				/native errors cannot be forgiven/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) => source.replace('coreutils xfonts-base', 'coreutils'),
 				/xfonts-base: native prerequisite/
 			],
 
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) => source.replace(COUNT_LINE, 'window_switch_assertions=34'),
 				/native count must come/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace(
 						'--subject "window-switch-receipts=$window_switch_assertions"',
@@ -768,24 +766,24 @@ async function main() {
 				/measured native subject/
 			],
 			[
-				'.github/linux-ci-coverage.json',
+				repoPath('{github}/linux-ci-coverage.json'),
 				(source) => source.replace('"native-fixture-family": 5', '"native-fixture-family": 4'),
 				/native family assertion floor/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPath('{github.workflows}/ci-linux.yml'),
 				(source) => source.replace(FAMILY_COUNT_LINE, 'native_family_assertions=5'),
 				/native family count comes/
 			],
 			[
-				'.github/linux-ci-coverage.json',
+				repoPath('{github}/linux-ci-coverage.json'),
 				(source) => source.replace('"window-switch-receipts": 34', '"window-switch-receipts": 33'),
 				/assertion floor/
 			],
 			[
-				'tools/test/features/release-ci/suite.json',
+				repoPath('{tools.test}/features/release-ci/suite.json'),
 				(source) => {
-					const data = JSON.parse(source);
+					const data = require('../lib/repo-paths.cjs').expandData(JSON.parse(source));
 					const checks = data.checks.filter((check) => check.args[0] === CONTRACT);
 					assert.equal(checks.length, 1, 'mutation reaches the actual feature owner');
 					checks[0].args = ['removed-registration-contract'];
@@ -794,8 +792,8 @@ async function main() {
 				/static registration/
 			],
 			[
-				'tools/test/test-npm-aliases-match-the-suite.cjs',
-				(source) => source.replace(`'${NATIVE}',`, ''),
+				repoPath('{tools.test}/test-npm-aliases-match-the-suite.cjs'),
+				(source) => spelled(source).replace(`'${NATIVE}',`, ''),
 				/separate owner/
 			]
 		]) {
@@ -821,10 +819,7 @@ async function main() {
 function portableDiagnosticControls() {
 	const python = pythonExecutable();
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-window-diagnostic-controls-'));
-	const source = path.join(
-		ROOT,
-		'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py'
-	);
+	const source = repoAbs('ergoptia.linux', 'tests/hardware/core/run_window_switch_receipts.py');
 	const sourceHash = () =>
 		crypto.createHash('sha256').update(fs.readFileSync(source)).digest('hex');
 	try {

@@ -8,6 +8,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -17,13 +20,23 @@ def main():
     parser.add_argument("--approval-sha256", required=True)
     args = parser.parse_args()
     repo = Path.cwd().resolve()
-    if args.receiver.as_posix() != "tools/diagnostics/macos/number-row/number_row_native_causal.py":
+    if args.receiver.as_posix() != rel(
+        "tools", "diagnostics/macos/number-row/number_row_native_causal.py"
+    ):
         raise ValueError("exact dedicated receiver path required")
     pins = {
-        "tools/diagnostics/macos/number-row/number_row_native_causal.py": "8163e2f3794b502a84ab7745592c995efe5d8e7edc9cf38693c84f9b159f302e",
-        "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/macos/number-row/tests/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
-        "tools/diagnostics/macos/xctest/tis_evidence_transport.cjs": "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
+        rel(
+            "tools", "diagnostics/macos/number-row/number_row_native_causal.py"
+        ): "62cf8a65a783ca15086237ba49b42ac2b8d2eb212e14966c68d7b95eb08ad08b",
+        rel(
+            "tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
+        ): "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
+        rel(
+            "tools", "diagnostics/macos/number-row/tests/test_number_row_native_causal.py"
+        ): "80cd001e787dd1f8d9a57155f3f3e4cf6f11578d8825439946d8e02ba046b780",
+        rel(
+            "tools", "diagnostics/macos/xctest/tis_evidence_transport.cjs"
+        ): "3a42ce490161c63efcabd75154bceec8c2c1f26ec7900a66692b41ab0c8d2fc8",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != args.head:
         raise ValueError("actual source commit refused")
@@ -48,7 +61,7 @@ def main():
         raise ValueError("new outside composition output required")
     if not destination.parent.is_dir():
         raise ValueError("existing owned output parent required")
-    positive_path = "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
+    positive_path = rel("tools", "diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py")
     positive_name = "keyboard_geometry_xctest_receipt"
     missing = object()
     previous = sys.modules.get(positive_name, missing)

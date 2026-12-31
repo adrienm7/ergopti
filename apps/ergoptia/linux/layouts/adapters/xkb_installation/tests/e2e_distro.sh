@@ -4,7 +4,7 @@
 # End-to-end installation of the Ergopti XKB layout on a real distribution.
 #
 # Meant to run as root inside a fresh container of the distribution under test
-# (see .github/workflows/linux-layout.yml). It does what a user does, with the
+# (see {github.workflows}/linux-layout.yml). It does what a user does, with the
 # distribution's own libxkbcommon, xkeyboard-config, compilers and Python:
 #
 #   1. runs the installer test suites with the distribution's python3;

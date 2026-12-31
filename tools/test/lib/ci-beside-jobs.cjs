@@ -13,6 +13,7 @@
 'use strict';
 
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { matching } = require('../../lib/path_pattern.cjs');
 
 const COMPLETE = "needs.validate.outputs.complete == 'true' && (inputs.os_lanes || 'all') == 'all'";
 
@@ -76,7 +77,9 @@ const WORKFLOWS = Object.freeze(
 function liveCheckProblems(jobs) {
 	const live = jobs['windows-live'] || {};
 	const drives = (live.steps || []).filter((step) =>
-		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+		matching`^node {tools.maintainer}/windows-live-checks\.cjs(?= ).* --strict$`.test(
+			step.run || ''
+		)
 	);
 	const unconditional = [live, ...drives].every(
 		(part) => part.if === undefined && part['continue-on-error'] === undefined

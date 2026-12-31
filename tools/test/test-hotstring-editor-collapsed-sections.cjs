@@ -9,18 +9,15 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
-const SCRIPT = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
-);
+const SCRIPT = repoAbs('lab.ui', 'hotstring_editor/script.js');
 // The page loads the shared DOM helpers (escapeHtml) before its own script.
-const DOM_UTILS = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/dom_utils.js');
+const DOM_UTILS = repoAbs('lab.ui', 'dom_utils.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 
 const source = fs.readFileSync(SCRIPT, 'utf8');

@@ -40,9 +40,11 @@
 	}
 
 	// The registry folder the site serves at its public map URL (layouts/registry):
-	// from the site root, four folders up like the XKB data below, so the page
-	// stays inside its base path (/dev) instead of climbing past it.
-	const REGISTRY = new URL('../../../../layouts/registry/', location.href);
+	// from the site root, so the page stays inside its base path (/dev) instead of
+	// climbing past it.
+	const FOLDERS_BELOW_SITE_ROOT = 4;
+	const SITE_ROOT = new URL('../'.repeat(FOLDERS_BELOW_SITE_ROOT), location.href);
+	const REGISTRY = new URL('layouts/registry/', SITE_ROOT);
 
 	/** The registry layouts a layer can be filled from, as the drivers' composer host lists them. */
 	async function registrySources() {
@@ -68,7 +70,7 @@
 
 	// The shared Lua root and the XKB converter data the site serves (static/).
 	const LUA_ROOT = new URL('../../', location.href);
-	const XKB_DATA = new URL('../../../../ergopti/linux/xkb_generation/data/', location.href);
+	const XKB_DATA = new URL('ergopti/linux/xkb_generation/data/', SITE_ROOT);
 	// Loaded on the first XKB or KLC download only: the Lua VM and the KLC generator.
 	const ON_DEMAND_SCRIPTS = ['../vendor/fengari-web.js', '_generated/klc_generator.js'];
 	let exportAssets = null;

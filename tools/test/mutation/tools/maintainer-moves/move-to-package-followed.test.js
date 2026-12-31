@@ -122,7 +122,7 @@ test('a move prepared outside the repository leaves the mounts and data alone', 
 			[`${LINT}/sizes.json`]: counts
 		},
 		fake: {
-			paths: `require('fs').writeFileSync('${LINT}/baselines/name-baseline.json','{"files":{}}');`
+			names: `require('fs').writeFileSync('${LINT}/baselines/name-baseline.json','{"files":{}}');`
 		}
 	});
 	const folder = path.join(repo.base, 'prepared');

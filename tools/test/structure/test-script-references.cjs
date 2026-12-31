@@ -51,10 +51,6 @@ const ELSEWHERE = new Map([
 	[repoPaths.rel('generator', 'src', 'node', 'index.js'), PUBLISHED],
 	[repoPaths.rel('generator', 'src', 'linux', 'xkb_package', 'xkb_init.py'), PUBLISHED],
 	[
-		repoPaths.rel('tools.ci', 'release', 'windows-stable-signing.cjs'),
-		'the release job fills the folder it names'
-	],
-	[
 		repoPaths.rel('tools', 'dev', 'tests', 'script_loading_mutation_test.py'),
 		'it asks for a script that does not exist, to read the refusal'
 	],

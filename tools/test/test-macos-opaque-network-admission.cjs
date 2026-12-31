@@ -9,15 +9,17 @@
  * ============================================================================
  */
 'use strict';
+const { REPO_ROOT: root, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
-const root = path.resolve(__dirname, '../..');
-const policy = path.join(root, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
+const policy = repoAbs('ergoptia.macos', 'ai/engine/network-retry.sh');
 const shellPath = (value) => {
 	const result = path.resolve(value).replace(/\\/g, '/');
 	if (process.platform !== 'win32') return result;
@@ -399,24 +401,21 @@ function receivingNetworkSource(fixturePolicy) {
 		fs.lstatSync(managedReceiver).isFile(),
 		'only the copied real native receiver is admitted'
 	);
-	const networkSource = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/engine/api/network_env.lua'),
-		'utf8'
-	);
+	const networkSource = readSpelled(repoAbs('ergoptia.macos', 'ai/engine/api/network_env.lua'));
 	return [
 		// The shared origin inventory is read by its suffix: the copied driver root has no common sibling.
 		// This exact existence port also keeps Git Bash paths independent of
 		// the host Lua file-name convention. No NetworkEnv method is replaced.
 		`package.loaded["core.fs.adapters.file_system"] = { exists = function(p) return p == ${luaString(shellPath(managedReceiver))} end,
-			read_with_status = function(p) if p:match("/core/network/data/route_origins%.json$") then return ${luaString(fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/core/network/data/route_origins.json'), 'utf8'))}, "ok" end return nil, "missing" end }`,
+			read_with_status = function(p) if p:match("/core/network/data/route_origins%.json$") then return ${luaString(fs.readFileSync(repoAbs('ergoptia.shared', 'core/network/data/route_origins.json'), 'utf8'))}, "ok" end return nil, "missing" end }`,
 		`local Network = assert(load(${luaString(networkSource)}, ${luaString('@' + shellPath(managedRoot) + '/ai/engine/api/network_env.lua')}))()`,
 		`Network.policy_path = function() return ${luaString(shellPath(fixturePolicy))} end`,
 		`local receiver = { path = ${luaString(shellPath(managedReceiver))}, source = ${luaString(fs.readFileSync(managedReceiver, 'utf8'))} }`
 	];
 }
 function emittedOwners(fixturePolicy, python, binary) {
-	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
+	const macos = repoAbs('ergoptia.macos').replace(/\\/g, '/');
+	const shared = repoAbs('ergoptia.shared').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -435,8 +434,8 @@ function emittedOwners(fixturePolicy, python, binary) {
 	return JSON.parse(generated.stdout);
 }
 function receiveOwners(fixturePolicy, bytes, code, mode, owner) {
-	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
+	const macos = repoAbs('ergoptia.macos').replace(/\\/g, '/');
+	const shared = repoAbs('ergoptia.shared').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -456,8 +455,8 @@ function receiveOwners(fixturePolicy, bytes, code, mode, owner) {
 	return JSON.parse(received.stdout);
 }
 function receivePhase(chunks, code) {
-	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
+	const macos = repoAbs('ergoptia.macos').replace(/\\/g, '/');
+	const shared = repoAbs('ergoptia.shared').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -504,8 +503,8 @@ assert.equal(luaAdmission.stdout, 'Lua 5.4', 'standard Lua 5.4 must acknowledge 
 assertLuaLiteralEncoding(lua);
 const bash = bashExecutable();
 function emittedBootstrapPrelude(fixturePolicy, ownerRoot, interpreter) {
-	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
+	const macos = repoAbs('ergoptia.macos').replace(/\\/g, '/');
+	const shared = repoAbs('ergoptia.shared').replace(/\\/g, '/');
 	const owner = shellPath(ownerRoot);
 	const networkSource = fs.readFileSync(path.join(macos, 'ai/engine/api/network_env.lua'), 'utf8');
 	const receiver = path.join(ownerRoot, 'core/network/adapters/native_http.py');
@@ -531,8 +530,8 @@ function emittedBootstrapPrelude(fixturePolicy, ownerRoot, interpreter) {
 	return generated.stdout;
 }
 function emittedPrelude(fixturePolicy) {
-	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
+	const macos = repoAbs('ergoptia.macos').replace(/\\/g, '/');
+	const shared = repoAbs('ergoptia.shared').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -552,8 +551,8 @@ function emittedPrelude(fixturePolicy) {
 	return generated.stdout;
 }
 function emittedManagedPrelude(fixturePolicy) {
-	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
+	const macos = repoAbs('ergoptia.macos').replace(/\\/g, '/');
+	const shared = repoAbs('ergoptia.shared').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -576,17 +575,17 @@ const actualPolicy = fs.readFileSync(policy, 'utf8');
 const fixturePolicy = path.join(temporary, 'policy.sh');
 const receiverPython = path.join(temporary, 'receiver-python');
 const receiverOllama = path.join(temporary, 'receiver-ollama');
-const managedRoot = path.join(temporary, 'Managed.app/Contents/Resources/apps/ergoptia/src/macos');
+const managedRoot = path.join(
+	temporary,
+	repoPath('Managed.app/Contents/Resources/{ergoptia.macos}')
+);
 const managedReceiver = path.join(managedRoot, 'core/network/adapters/native_http.py');
 fs.mkdirSync(path.dirname(managedReceiver), { recursive: true });
-fs.copyFileSync(
-	path.join(root, 'apps/ergoptia/src/macos/core/network/adapters/native_http.py'),
-	managedReceiver
-);
+fs.copyFileSync(repoAbs('ergoptia.macos', 'core/network/adapters/native_http.py'), managedReceiver);
 // A shipped bundle carries the proxy override declaration every prelude reads.
 fs.mkdirSync(path.join(managedRoot, '../common/core/network/data'), { recursive: true });
 fs.copyFileSync(
-	path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_override.json'),
+	repoAbs('ergoptia.shared', 'core/network/data/proxy_override.json'),
 	path.join(managedRoot, '../common/core/network/data/proxy_override.json')
 );
 const managedCalls = path.join(temporary, 'managed-receiver-calls');
@@ -1139,10 +1138,7 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	);
 	assert.equal(masquerade.stdout, '', 'no child after system-export masquerade refusal');
 	console.log('ok - original environment override provenance');
-	const bootstrap = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/engine/ensure-mlx-deps.sh'),
-		'utf8'
-	);
+	const bootstrap = readSpelled(repoAbs('ergoptia.macos', 'ai/engine/ensure-mlx-deps.sh'));
 	assert.equal(
 		(bootstrap.match(/apply_system_network opaque \|\| exit \$\?/g) || []).length,
 		3,
@@ -1157,27 +1153,20 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 		bootstrap.includes('\napply_system_network\n'),
 		'native curl uv wheel and cached probes retain default activation'
 	);
-	const localServer = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/engine/ollama/server_command.lua'),
-		'utf8'
-	);
+	const localServer = readSpelled(repoAbs('ergoptia.macos', 'ai/engine/ollama/server_command.lua'));
 	assert.ok(
 		localServer.includes('NetworkEnv.prelude("OLLAMA-SERVER", M.NETWORK_OPTIONS)') &&
 			!localServer.includes('opaque_prelude'),
 		'local serving retains default static policy'
 	);
-	const hfPull = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_download.lua'),
-		'utf8'
+	const hfPull = readSpelled(
+		repoAbs('ergoptia.macos', 'ai/ui/menu/models/manager_mlx_download.lua')
 	);
 	assert.ok(
 		hfPull.includes('NetworkEnv.managed_http_prelude("MLX")'),
 		'actual HF pull owns managed receiver admission'
 	);
-	const ollamaPull = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua'),
-		'utf8'
-	);
+	const ollamaPull = readSpelled(repoAbs('ergoptia.macos', 'ai/ui/menu/models/manager_ollama.lua'));
 	assert.ok(
 		/NetworkEnv\.opaque_prelude\("OLLAMA-PULL",\s*\{ pac_probe_client = "ollama" \}\)/.test(
 			ollamaPull
@@ -1198,7 +1187,7 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	// owner; its native identity tests independently cover that admission.
 	const bootstrapRoot = path.join(
 		temporary,
-		'Bootstrap.app/Contents/Resources/apps/ergoptia/src/macos'
+		repoPath('Bootstrap.app/Contents/Resources/{ergoptia.macos}')
 	);
 	fs.mkdirSync(path.join(bootstrapRoot, 'core/network/adapters'), { recursive: true });
 	fs.mkdirSync(path.join(bootstrapRoot, 'ai/engine'), { recursive: true });
@@ -1206,15 +1195,15 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	const bundledPolicy = path.join(bootstrapRoot, '../common/core/network/data');
 	fs.mkdirSync(bundledPolicy, { recursive: true });
 	fs.copyFileSync(
-		path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_policy.json'),
+		repoAbs('ergoptia.shared', 'core/network/data/proxy_policy.json'),
 		path.join(bundledPolicy, 'proxy_policy.json')
 	);
 	fs.copyFileSync(
-		path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_override.json'),
+		repoAbs('ergoptia.shared', 'core/network/data/proxy_override.json'),
 		path.join(bundledPolicy, 'proxy_override.json')
 	);
 	fs.copyFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/core/network/adapters/native_http.py'),
+		repoAbs('ergoptia.macos', 'core/network/adapters/native_http.py'),
 		path.join(bootstrapRoot, 'core/network/adapters/native_http.py')
 	);
 	fs.writeFileSync(
@@ -1378,12 +1367,13 @@ async function receiveSelectedReleaseCorpus() {
 			assert.equal(hash(fs.readFileSync(source.filename)), source.sha256);
 		}
 	}
-	const diagnosticRelative =
-		'tools/diagnostics/macos/launch/tests/macos_release_stage_route_test.py';
-	const stageRelative = 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh';
+	const diagnosticRelative = repoPath(
+		'{tools}/diagnostics/macos/launch/tests/macos_release_stage_route_test.py'
+	);
+	const stageRelative = repoPath('{ergoptia.macos}/updater/adapters/release_stage.sh');
 	captureSource(diagnosticRelative);
 	captureSource(stageRelative);
-	captureSource('tools/lib/host/python.cjs');
+	captureSource(repoPath('{tools.lib}/host/python.cjs'));
 	const interpreter = pythonExecutable();
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-release-owned-ci-'));
 	fs.chmodSync(directory, 0o700);
@@ -1419,12 +1409,15 @@ async function receiveSelectedReleaseCorpus() {
 	process.on('SIGINT', cancel);
 	try {
 		if (process.platform === 'linux') {
-			phase = require(snapshotSource('tools/test/run-linux-managed-http-native.cjs'));
-			const ownerRelative = 'tools/build/linux/network-runtime/stage-linux-network-runtime.py';
+			plantPaths(snapshot);
+			phase = require(snapshotSource(repoPath('{tools.test}/run-linux-managed-http-native.cjs')));
+			const ownerRelative = repoPath(
+				'{tools.build}/linux/network-runtime/stage-linux-network-runtime.py'
+			);
 			const owner = snapshotSource(ownerRelative);
-			const worker = snapshotSource('tools/test/run-linux-managed-http-phase.py');
-			snapshotSource('tools/lib/host/git_bash.py');
-			snapshotSource('tools/__init__.py');
+			const worker = snapshotSource(repoPath('{tools.test}/run-linux-managed-http-phase.py'));
+			snapshotSource(repoPath('{tools.lib}/host/git_bash.py'));
+			snapshotSource(repoPath('{tools}/__init__.py'));
 			const deadline = process.hrtime.bigint() + 120000000000n;
 			const received = await phase.ownPhase({
 				command: interpreter,
@@ -1446,7 +1439,9 @@ async function receiveSelectedReleaseCorpus() {
 			assert.equal(received.signal, null);
 			assert.equal(phase.hasRetainedPhases(), false);
 		} else {
-			const owner = snapshotSource('tools/diagnostics/macos/processes/macos_owned_process.py');
+			const owner = snapshotSource(
+				repoPath('{tools}/diagnostics/macos/processes/macos_owned_process.py')
+			);
 			const closedPath = path.join(directory, 'native-closed.json');
 			for (const name of ['guardian.stdout', 'guardian.stderr']) {
 				descriptors.push({

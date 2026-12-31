@@ -20,13 +20,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
-const APP_ROOT = path.join(
-	ROOT,
-	repoPaths.rel('ergoptia', 'src'),
-	'macos',
-	'apps',
-	'App Cloner.app'
-);
+const APP_ROOT = repoPaths.abs('ergoptia', 'src', 'macos', 'apps', 'App Cloner.app');
 const LAUNCHER_PATH = path.join(APP_ROOT, 'Contents', 'MacOS', 'AppCloner');
 const CLONE_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'clone_app.sh');
 const BUILDER_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'ShortcutBuilder.applescript');
@@ -294,6 +288,8 @@ import types
 
 launcher_path = Path(sys.argv[1])
 locales = Path(sys.argv[2])
+macos = Path(sys.argv[3])
+shared = Path(sys.argv[4])
 loader = importlib.machinery.SourceFileLoader("appcloner_locale_fixture", str(launcher_path))
 spec = importlib.util.spec_from_loader(loader.name, loader)
 subject = importlib.util.module_from_spec(spec)
@@ -342,14 +338,14 @@ try:
     french = launch(launcher_path, locale="fr")
     with tempfile.TemporaryDirectory(prefix="ergopti-cloner-locales-") as fixture:
         root = Path(fixture)
-        installed = root / "Ergoptia.app/Contents/Resources/apps/ergoptia/src"
+        installed = root / "Ergoptia.app/Contents/Resources/${repoPaths.expand('{ergoptia}')}/src"
         staged_launcher = installed / "macos/apps/App Cloner.app/Contents/MacOS/AppCloner"
         staged_launcher.parent.mkdir(parents=True)
         shutil.copyfile(launcher_path, staged_launcher)
         # The installed payload ships the managed PyObjC manifest the launcher checks.
         staged_manifest = installed / "macos/ai/engine/managed-pyobjc.json"
         staged_manifest.parent.mkdir(parents=True)
-        shutil.copyfile(Path(launcher_path).parents[4] / "ai/engine/managed-pyobjc.json", staged_manifest)
+        shutil.copyfile(macos / "ai/engine/managed-pyobjc.json", staged_manifest)
         staged_locales = installed / "common/core/i18n/data/locales"
         staged_locales.mkdir(parents=True)
         for name in ("en.json", "fr.json"):
@@ -357,7 +353,7 @@ try:
         # The locale texts name the products through the generated identifiers.
         staged_identifiers = installed / "common/core/text/data/identifiers.py"
         staged_identifiers.parent.mkdir(parents=True)
-        shutil.copyfile(locales.parents[2] / "text/data/identifiers.py", staged_identifiers)
+        shutil.copyfile(shared / "core/text/data/identifiers.py", staged_identifiers)
         staged = launch(staged_launcher)
         override = launch(staged_launcher, str(locales))
         shutil.rmtree(staged_locales)
@@ -380,12 +376,19 @@ finally:
     os.environ.clear()
     os.environ.update(original_env)
 `;
-const localesDirectory = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
-const localeRun = spawnSync(python, ['-c', localeHarness, LAUNCHER_PATH, localesDirectory], {
-	cwd: ROOT,
-	encoding: 'utf8',
-	maxBuffer: 4 * 1024 * 1024
-});
+const localesDirectory = repoPaths.abs('i18n', 'data', 'locales');
+const localeRun = spawnSync(
+	python,
+	[
+		'-c',
+		localeHarness,
+		LAUNCHER_PATH,
+		localesDirectory,
+		repoPaths.abs('ergoptia.macos'),
+		repoPaths.abs('ergoptia.shared')
+	],
+	{ cwd: ROOT, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 }
+);
 let localeEvents = {};
 try {
 	localeEvents = JSON.parse((localeRun.stdout || '').trim());

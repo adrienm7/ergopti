@@ -35,7 +35,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 // The shared build and publication actions the Linux lane and the release call.
 const ACTION = (name) => `${repoPaths.rel('github')}/actions/${name}/action.yml`;
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 // Canonical runtime layout every Linux packager must agree on.
@@ -62,14 +62,14 @@ const LEGACY_PREFIXES = ['static/drivers'];
 const PACKAGERS = [
 	{
 		label: '.deb',
-		rel: 'tools/build/linux/build-linux-deb.sh',
+		rel: repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'),
 		root: '/usr/lib/ergopti',
 		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: true
 	},
 	{
 		label: '.rpm',
-		rel: 'tools/build/linux/build-linux-rpm.sh',
+		rel: repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh'),
 		root: '/usr/lib/ergopti',
 		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: true
@@ -78,7 +78,7 @@ const PACKAGERS = [
 		// Relocatable: AppRun resolves $HERE at run time, so the root is an
 		// expression rather than an absolute path.
 		label: 'AppImage',
-		rel: 'tools/build/linux/appimage/build-linux-appimage.sh',
+		rel: repoPaths.expand('{tools.build}/linux/appimage/build-linux-appimage.sh'),
 		root: '$HERE/usr/lib/ergopti',
 		wrapperBin: 'usr/bin/ergoptia',
 		systemdUnit: false
@@ -87,7 +87,7 @@ const PACKAGERS = [
 		// Flatpak owns /app inside its sandbox; a user unit cannot be installed
 		// from inside one, so autostart is the portal's business, not ours.
 		label: 'Flatpak',
-		rel: 'tools/build/linux/build-linux-flatpak.sh',
+		rel: repoPaths.expand('{tools.build}/linux/build-linux-flatpak.sh'),
 		root: '/app/lib/ergopti',
 		wrapperBin: '/app/bin/ergoptia',
 		systemdUnit: false
@@ -116,7 +116,7 @@ for (const pkg of PACKAGERS) {
 	const entryViaVar = '$DRIVER_ROOT/ergopti_hotstrings.lua';
 	const graphicalLauncher =
 		src.includes('exec bash "$DRIVER_ROOT/install/launch.sh" "$@"') &&
-		read('apps/ergoptia/src/linux/install/launch.sh').includes(
+		read(repoPaths.expand('{ergoptia.linux}/install/launch.sh')).includes(
 			'exec luajit "$DRIVER_ROOT/ergopti_hotstrings.lua" "$@"'
 		);
 	if (!src.includes(entryLiteral) && !src.includes(entryViaVar) && !graphicalLauncher) {
@@ -131,7 +131,7 @@ for (const pkg of PACKAGERS) {
 	// that one owner, which must then spell it the same way.
 	const viaRuntimeEnvironment =
 		src.includes('source "$DRIVER_ROOT/network-runtime-env.sh"') &&
-		read('tools/build/linux/templates/linux-portable-runtime-env.sh').includes(
+		read(repoPaths.expand('{tools.build}/linux/templates/linux-portable-runtime-env.sh')).includes(
 			`SHARED_LUA="${SHARED_LUA_EXPR}"`
 		);
 	if (!src.includes(`SHARED_LUA="${SHARED_LUA_EXPR}"`) && !viaRuntimeEnvironment) {
@@ -180,7 +180,7 @@ for (const pkg of PACKAGERS) {
 //
 // The list is derived from the source tree, so a directory added tomorrow is
 // covered the day it appears rather than the day someone remembers it.
-const DRIVER_SRC = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
+const DRIVER_SRC = repoPaths.abs('ergoptia.linux');
 // Not runtime: tests are dead weight in a system package, __pycache__ is a
 // build artefact, bin/ is superseded by the generated /usr/bin wrapper, and
 // vendor/ is excluded from the bundle before a packager ever sees it.
@@ -226,7 +226,7 @@ for (const pkg of PACKAGERS) {
 // reach the release bundle, and every packager must consume either its ui/
 // subtree or the complete _shared/ tree. A four-file helper allow-list once made
 // fifteen windows disappear while all package builders still exited zero.
-const BUNDLE_BUILDER = 'tools/build/linux/build-linux-driver.sh';
+const BUNDLE_BUILDER = repoPaths.expand('{tools.build}/linux/build-linux-driver.sh');
 const bundleBuilderSrc = read(BUNDLE_BUILDER);
 
 if (/--exclude\s+['"]ui\/\*['"]/.test(bundleBuilderSrc)) {
@@ -255,11 +255,14 @@ if (/cp\s+-r\s+"\$src"/.test(bundleBuilderSrc) || /rsync\s+.*"\$src"/.test(bundl
 }
 
 const packageUiCopies = new Map([
-	['tools/build/linux/build-linux-deb.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/linux/build-linux-rpm.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/linux/appimage/build-linux-appimage.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/linux/build-linux-flatpak.sh', '$BUILD_DIR/_shared/.'],
-	['tools/build/linux/PKGBUILD', '$bundle/_shared/.']
+	[repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'), '$BUILD_DIR/_shared/.'],
+	[repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh'), '$BUILD_DIR/_shared/.'],
+	[
+		repoPaths.expand('{tools.build}/linux/appimage/build-linux-appimage.sh'),
+		'$BUILD_DIR/_shared/.'
+	],
+	[repoPaths.expand('{tools.build}/linux/build-linux-flatpak.sh'), '$BUILD_DIR/_shared/.'],
+	[repoPaths.expand('{tools.build}/linux/PKGBUILD'), '$bundle/_shared/.']
 ]);
 for (const [rel, copySource] of packageUiCopies) {
 	if (!read(rel).includes(copySource)) {
@@ -275,8 +278,8 @@ for (const [rel, copySource] of packageUiCopies) {
 // tap-hold defaults went missing while other formats retained them — and the
 // in-daemon tap-hold engine reads tap_hold/defaults.toml at startup. Require the complete assembled closure in both system formats.
 for (const rel of [
-	'tools/build/linux/build-linux-deb.sh',
-	'tools/build/linux/build-linux-rpm.sh'
+	repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh')
 ]) {
 	const src = read(rel);
 	if (!src.includes('cp -r "$BUILD_DIR/_shared/."')) {
@@ -286,8 +289,10 @@ for (const rel of [
 	}
 }
 
-const NIX_FLAKE = 'tools/build/nix/flake.nix';
-if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/src/common/. $out/lib/ergopti/_shared/')) {
+const NIX_FLAKE = repoPaths.expand('{tools.build}/nix/flake.nix');
+if (
+	!read(NIX_FLAKE).includes(repoPaths.expand('cp -r {ergoptia.shared}/. $out/lib/ergopti/_shared/'))
+) {
 	errors.push(
 		`${NIX_FLAKE}: the direct-source Nix path must copy the complete shared tree, including ui/.`
 	);
@@ -297,7 +302,9 @@ if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/src/common/. $out/lib/ergopti
 // repeat corrections: a Nix build without it drops those hotstrings.
 if (
 	!read(NIX_FLAKE).includes(
-		'cp -r packages/layout/layouts/catalog/common/. $out/lib/ergopti/packages/layout/layouts/catalog/common/'
+		repoPaths.expand(
+			`cp -r {layouts.registry}/. $out/lib/ergopti/${repoPaths.expand('{layouts.registry}')}/`
+		)
 	)
 ) {
 	errors.push(
@@ -316,11 +323,11 @@ if (
 
 // Files that may declare a systemd unit for this project.
 const UNIT_SOURCES = [
-	`apps/ergoptia/src/linux/${COMMAND}.service`,
-	'apps/ergoptia/src/linux/install.sh',
-	'tools/build/linux/build-linux-deb.sh',
-	'tools/build/linux/build-linux-rpm.sh',
-	'tools/build/linux/PKGBUILD'
+	`${repoPaths.expand('{ergoptia.linux}')}/${COMMAND}.service`,
+	repoPaths.expand('{ergoptia.linux}/install.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh'),
+	repoPaths.expand('{tools.build}/linux/PKGBUILD')
 ];
 
 // An ExecStart launches the ergopti daemon when it points at the daemon launcher
@@ -363,15 +370,15 @@ if (daemonExecStartsFound === 0) {
 // Desktop launchers are a second user-facing entrypoint. Unlike the AppImage,
 // whose AppRun injects --tray for an argument-free launch, these wrappers pass
 // their arguments through verbatim and therefore need the flag in the entry.
-// Every package writes its entry through tools/lib/product/app-metadata.cjs: the shell
+// Every package writes its entry through {tools.lib}/product/app-metadata.cjs: the shell
 // packagers pass the command as --exec, the Arch renderer as exec.
 const EXPLICIT_TRAY_DESKTOP_SOURCES = [
 	// The standalone installer emits through desktop_entry.sh; its real output
 	// is asserted by test-linux-install-sandbox.cjs, including quoted prefixes.
-	'tools/build/linux/build-linux-deb.sh',
-	'tools/build/linux/build-linux-rpm.sh',
-	'tools/build/linux/build-linux-flatpak.sh',
-	'tools/build/linux/render-arch-pkgbuild.cjs'
+	repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-flatpak.sh'),
+	repoPaths.expand('{tools.build}/linux/render-arch-pkgbuild.cjs')
 ];
 let desktopEntriesFound = 0;
 for (const rel of EXPLICIT_TRAY_DESKTOP_SOURCES) {
@@ -406,7 +413,7 @@ if (desktopEntriesFound !== EXPLICIT_TRAY_DESKTOP_SOURCES.length) {
 // install tree would make the daemon overwrite its own shipped source. The
 // installer seeds copies and never links.
 
-const INSTALL_SH = 'apps/ergoptia/src/linux/install.sh';
+const INSTALL_SH = repoPaths.expand('{ergoptia.linux}/install.sh');
 const installSrc = read(INSTALL_SH);
 
 for (const line of installSrc.split('\n')) {
@@ -561,13 +568,13 @@ for (const rel of UNIT_SOURCES) {
 // the shared Lua tree, a wrapper with no LUA_PATH, a .desktop file and a systemd
 // unit, and no driver at all. Nothing caught it: the PACKAGERS list above covers
 // only the two .sh packagers, and test-packaging-paths-exist.cjs filters
-// tools/build to `.sh`, which a file named PKGBUILD is not.
+// {tools.build} to `.sh`, which a file named PKGBUILD is not.
 //
 // The two halves are independent and both fatal: a package with no driver, and
 // a wrapper that cannot resolve `require("core.logger.engine.shim")` because LUA_PATH was
 // never set.
 
-const PKGBUILD = 'tools/build/linux/PKGBUILD';
+const PKGBUILD = repoPaths.expand('{tools.build}/linux/PKGBUILD');
 const pkgbuildSrc = read(PKGBUILD);
 
 // Silent-failure suffixes on a copy that stages the package payload.
@@ -616,7 +623,9 @@ const pkgbuildViaRuntime =
 	pkgbuildSrc.includes(
 		'source "$DRIVER_ROOT/network-runtime-env.sh" "$DRIVER_ROOT/runtime" "$DRIVER_ROOT"'
 	) &&
-	read('tools/build/linux/templates/linux-portable-runtime-env.sh').includes('export LUA_PATH=');
+	read(repoPaths.expand('{tools.build}/linux/templates/linux-portable-runtime-env.sh')).includes(
+		'export LUA_PATH='
+	);
 if (!/export LUA_PATH=/.test(pkgbuildSrc) && !pkgbuildViaRuntime) {
 	errors.push(
 		`${PKGBUILD}: the wrapper must export LUA_PATH — without it the daemon cannot ` +
@@ -643,7 +652,7 @@ const packageLinux = pipeline.locate('package-linux');
 const WORKFLOW = `${packageLinux.file} (job package-linux)`;
 // The archive step runs the tracked bundle builder: judge what it runs, with
 // its own names for the asset ($ASSET) and the packed tree ($STAGE).
-const ARCHIVE_BUILDER = 'tools/build/linux/build-linux-bundle-archive.sh';
+const ARCHIVE_BUILDER = repoPaths.expand('{tools.build}/linux/build-linux-bundle-archive.sh');
 const viaBuilder = packageLinux.body.includes(`bash ${ARCHIVE_BUILDER} "$LINUX_BUNDLE_ASSET"`);
 const workflowSrc = viaBuilder ? read(ARCHIVE_BUILDER) : packageLinux.body;
 const ASSET = viaBuilder ? '\\$ASSET' : '\\$LINUX_BUNDLE_ASSET';
@@ -763,7 +772,7 @@ if (!systemPageSrc.includes('uninstall: UNINSTALL_COMMAND')) {
 // asset name is derived here from the packager's ARCH, which the spec's
 // BuildArch also uses, so the name and the package cannot disagree again.
 
-const RPM_BUILDER = 'tools/build/linux/build-linux-rpm.sh';
+const RPM_BUILDER = repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh');
 const rpmBuilderSrc = read(RPM_BUILDER);
 const rpmArchMatch = rpmBuilderSrc.match(/^ARCH="([^"]+)"$/m);
 if (!rpmArchMatch) {
@@ -810,22 +819,22 @@ if (!rpmArchMatch) {
 // and the user install nests the driver under linux/ beside it.
 const INSTALLED_FILE = /lib\/ergopti\/([A-Za-z0-9_./-]+\.(?:lua|json))/g;
 const PATH_NAMERS = [
-	'.github/workflows/ci-linux.yml',
-	'.github/workflows/ci-release.yml',
+	repoPaths.expand('{github.workflows}/ci-linux.yml'),
+	repoPaths.expand('{github.workflows}/ci-release.yml'),
 	ACTION('build-linux'),
 	ACTION('publish-release'),
-	'tools/build/linux/build-linux-flatpak.sh',
-	'tools/build/linux/build-linux-deb.sh',
-	'tools/build/linux/build-linux-rpm.sh',
-	'tools/build/linux/PKGBUILD',
-	'tools/build/nix/flake.nix'
+	repoPaths.expand('{tools.build}/linux/build-linux-flatpak.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'),
+	repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh'),
+	repoPaths.expand('{tools.build}/linux/PKGBUILD'),
+	repoPaths.expand('{tools.build}/nix/flake.nix')
 ];
 let installedFilesChecked = 0;
 for (const rel of PATH_NAMERS) {
 	for (const [, installed] of read(rel).matchAll(INSTALLED_FILE)) {
 		const source = installed.startsWith('_shared/')
 			? repoPaths.rel('ergoptia.shared', installed.slice('_shared/'.length))
-			: `apps/ergoptia/src/linux/${installed.replace(/^linux\//, '')}`;
+			: `${repoPaths.expand('{ergoptia.linux}')}/${installed.replace(/^linux\//, '')}`;
 		installedFilesChecked += 1;
 		if (!fs.existsSync(path.join(ROOT, source))) {
 			errors.push(
@@ -842,10 +851,13 @@ if (installedFilesChecked === 0) {
 // window_info.getAll() lists X11 windows through wmctrl: every system package that
 // can install it names it, and the Flatpak states that it is a host program.
 for (const [rel, pattern] of [
-	['tools/build/linux/build-linux-deb.sh', /^Recommends:.*\bwmctrl\b/m],
-	['tools/build/linux/build-linux-rpm.sh', /^Recommends:\s+wmctrl\s*$/m],
-	['tools/build/linux/PKGBUILD', /'wmctrl: /],
-	['tools/build/linux/build-linux-flatpak.sh', /^#\s+wmctrl, yad\) are host programs/m]
+	[repoPaths.expand('{tools.build}/linux/build-linux-deb.sh'), /^Recommends:.*\bwmctrl\b/m],
+	[repoPaths.expand('{tools.build}/linux/build-linux-rpm.sh'), /^Recommends:\s+wmctrl\s*$/m],
+	[repoPaths.expand('{tools.build}/linux/PKGBUILD'), /'wmctrl: /],
+	[
+		repoPaths.expand('{tools.build}/linux/build-linux-flatpak.sh'),
+		/^#\s+wmctrl, yad\) are host programs/m
+	]
 ]) {
 	if (!pattern.test(read(rel))) {
 		errors.push(`${rel}: does not declare wmctrl, which the X11 window list needs.`);

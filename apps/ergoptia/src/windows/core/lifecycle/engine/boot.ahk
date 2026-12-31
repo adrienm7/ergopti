@@ -172,7 +172,7 @@ global _LogoDir := _ImgDir . "\logo"
 ; Tray icon paths are deliberately NOT part of ScriptInformation so that
 ; ReadScriptConfig() cannot override them from a user's [Script] section in
 ; ErgoptiPlus_Configuration.ini — historical configs still hold stale paths
-; pointing at the old apps/ergoptia/src/windows/icons/ location and would
+; pointing at the old {ergoptia.windows}/icons/ location and would
 ; otherwise silently break the tray icon after each project-level move
 global IconPath := _LogoDir . "\logo_simple.ico"
 global IconPathDisabled := _LogoDir . "\logo_simple_disabled.ico"

@@ -2,7 +2,7 @@
 """The macOS managed Ollama install's free-space rule and failure evidence.
 
 OLL-04, OLL-05 and OLL-14 of
-docs/audits/platform-parity/2026-11-20-managed-ollama/report.md: the installer
+{docs.audits}/platform-parity/2026-11-20-managed-ollama/report.md: the installer
 refuses a volume without room for the archive, its unpacked runtime and the
 margin before its download, and names
 every failure with the closed words the driver classifies through
@@ -20,9 +20,12 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
-SHARED = ROOT / "apps/ergoptia/src/common"
-RUNTIME = ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+SHARED = ROOT / rel("ergoptia.shared")
+RUNTIME = ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_runtime.py")
 
 
 def load_runtime():

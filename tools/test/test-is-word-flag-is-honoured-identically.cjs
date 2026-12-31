@@ -52,20 +52,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const HOTSTRINGS_DIR = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'hotstrings',
-	'data',
-	'catalogue'
-);
+const HOTSTRINGS_DIR = repoAbs('ergoptia.hotstrings_catalogue');
 
 // A TOML entry line: "TRIGGER" = { output = "…", is_word = …, … }
 const ENTRY_RE = /^\s*"((?:[^"\\]|\\.)*)"\s*=\s*\{(.*)$/;

@@ -1,15 +1,15 @@
 # .github/ISSUE_TEMPLATE/bug_report.yml
 #
 # The form Ergoptia opens from Debug > Report a bug. The app prefills the
-# fields listed in apps/ergoptia/src/common/diagnostics/data/issue_templates.json
-# by their `id`; tools/test/test-issue-templates.cjs keeps both in step.
+# fields listed in {ergoptia.shared}/diagnostics/data/issue_templates.json
+# by their `id`; {tools.test}/test-issue-templates.cjs keeps both in step.
 # The link carries a compact report cut to fit its budget, so the complete
 # report the app copied goes in the required full_report field, pasted by hand.
 # The driver dropdown's options are the names the app sends (share.lua,
 # model.js and report.ahk), pinned by the same test.
 # Labels live here because the URL's `labels=` parameter only applies to users
 # with triage permission. GitHub drops a label the repository does not have, so
-# each one must exist there (tools/test/test-issue-templates.cjs).
+# each one must exist there ({tools.test}/test-issue-templates.cjs).
 
 name: Bug report
 description: Something in Ergoptia does not work as expected.

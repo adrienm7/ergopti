@@ -18,6 +18,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
 
+const { isPathReader, readerFor } = require('../../../../lib/planted-paths.cjs');
+
 const BUILD_DIR = path.resolve(__dirname, '..', '..', '..', '..', '..', 'build');
 
 /** The exit a fake process.exit throws, so the script stops there. */
@@ -78,7 +80,10 @@ function load(name, options = {}) {
 	const proc = options.process || fakeProcess();
 	const log = options.console || fakeConsole();
 	const module = { exports: {} };
-	const require = (id) => (Object.hasOwn(modules, id) ? modules[id] : real(id));
+	const require = (id) => {
+		if (!Object.hasOwn(modules, id)) return real(id);
+		return isPathReader(id) ? readerFor(modules[id]) : modules[id];
+	};
 	require.main = options.main ? module : undefined;
 	// A dynamic import has no hook in a compiled function: route it to the test.
 	const source = fs

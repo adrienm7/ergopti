@@ -5,7 +5,7 @@
  * MODULE: No User Data Under The Driver Folder (hardening-b-installed-layout)
  * DESCRIPTION:
  * Installed, the macOS driver runs from inside the signed application bundle
- * (hs.configdir is Contents/Resources/apps/ergoptia/src/macos) and the Linux
+ * (hs.configdir is Contents/Resources/{ergoptia.macos}) and the Linux
  * driver from its install prefix. Both are the package: read-only, replaced by
  * every update. A path a production module builds from the driver folder must
  * therefore name something the package ships; the user's files belong in the
@@ -93,7 +93,7 @@ function trackedTree() {
 
 /**
  * Production Lua of one driver, tests, vendor code and launcher sources
- * excluded: [{ rel, content }] with rel relative to apps/ergoptia.
+ * excluded: [{ rel, content }] with rel relative to {ergoptia}.
  */
 function driverSources(driver) {
 	const keep = (rel) => rel.endsWith('.lua') && !/\/(tests|vendor|launcher)\//.test(`/${rel}`);

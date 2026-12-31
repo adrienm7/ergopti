@@ -35,6 +35,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -210,13 +211,12 @@ const PATH_ONLY = {
 const READER_SCOPE = new RegExp(
 	`^(?:${esc(APP_ROOT)}/|src/|${repoPaths.rel('tools')}/|${repoPaths.rel('packages')}/)`
 );
-const NOT_READER =
-	/(?:^|\/)(?:[Tt]ests?|_generated|old)\/|^tools\/(?:test|audit)\/|\.(?:md|json|tsv|msg|txt)$|^tools\/lint\/.*baseline/;
+const NOT_READER = matching`(?:^|/)(?:[Tt]ests?|_generated|old)/|^{tools}/(?:test|audit)/|\.(?:md|json|tsv|msg|txt)$|^{tools.lint}/.*baseline`;
 // The folder is spelled literally, segment by segment ('i18n', 'data',
 // 'locales'), or derived from its manifest id i18n as
 // rel('i18n', 'data/locales/en.json') or join(rel('i18n'), 'data', 'locales').
 const NAMES_FOLDER =
-	/i18n[/\\]+data[/\\]+locales|["']i18n["']\s*\)?\s*,\s*["']data(?:[/\\]+|["']\s*,\s*["'])locales|LOCALES_DIR|locales_dir|LocalesDir/;
+	/i18n\}?[/\\]+data[/\\]+locales|["']i18n["']\s*\)?\s*,\s*["']data(?:[/\\]+|["']\s*,\s*["'])locales|LOCALES_DIR|locales_dir|LocalesDir/;
 // A package source the app reads through a module mount (restructure plan
 // section 9.12) is the same file as its mount, so it takes its mount's entry.
 const MOUNT_OF = new Map(

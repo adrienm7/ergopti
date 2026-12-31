@@ -13,8 +13,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. One reader: the .keylayout is read by the shared Lua parser
- *    (tools/codegen/layouts/keylayout_canonical.lua) and converted by
- *    packages/layout/generator/src/common/windows-keyboard-layout.cjs.
+ *    ({tools.codegen}/layouts/keylayout_canonical.lua) and converted by
+ *    {generator}/src/common/windows-keyboard-layout.cjs.
  * 2. Deterministic: the same layout gives the same bytes; the generator
  *    registry's drift gate regenerates and compares.
  * 3. Fail fast: a missing Lua runtime, a refused layout or a layout a keyboard
@@ -36,7 +36,7 @@ const { generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
 const SPEC_PATH = shared('layouts', 'data', 'windows_system_layout.json');
 const KEYCODES_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL_KEYS_PATH = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
-const REGISTRY_DIR = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const REGISTRY_DIR = path.join(REPO_ROOT, repoPaths.expand('{layouts.registry}'));
 const OUT_DIR = repoPaths.abs('layouts', '_generated', 'windows', 'native');
 const CANONICAL_SCRIPT = path.join(__dirname, 'keylayout_canonical.lua');
 

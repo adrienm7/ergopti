@@ -20,6 +20,9 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import macos_brew_archive_acceptance as probe
 
@@ -467,15 +470,17 @@ class ArchiveAcceptanceControls(unittest.TestCase):
             outer = Path(directory)
             repository = outer / "repository"
             for name in (
-                "tools/build/macos/release/homebrew-cask.cjs",
-                "tools/build/macos/release/macos-release-archives.cjs",
-                "tools/diagnostics/macos/update/macos_brew_archive_acceptance.py",
-                "tools/diagnostics/macos/processes/macos_owned_process.py",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_sender.c",
-                "tools/diagnostics/macos/apple-events/native_appleevent_registration_test.m",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_protocol.h",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_pair.m",
+                rel("tools.build", "macos/release/homebrew-cask.cjs"),
+                rel("tools.build", "macos/release/macos-release-archives.cjs"),
+                rel("tools", "diagnostics/macos/update/macos_brew_archive_acceptance.py"),
+                rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_receiver.c"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_sender.c"),
+                rel(
+                    "tools", "diagnostics/macos/apple-events/native_appleevent_registration_test.m"
+                ),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_protocol.h"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_pair.m"),
             ):
                 file = repository / name
                 file.parent.mkdir(parents=True, exist_ok=True)
@@ -517,15 +522,17 @@ class ArchiveAcceptanceControls(unittest.TestCase):
             outer = Path(directory)
             repository = outer / "repository"
             for name in (
-                "tools/build/macos/release/homebrew-cask.cjs",
-                "tools/build/macos/release/macos-release-archives.cjs",
-                "tools/diagnostics/macos/update/macos_brew_archive_acceptance.py",
-                "tools/diagnostics/macos/processes/macos_owned_process.py",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_sender.c",
-                "tools/diagnostics/macos/apple-events/native_appleevent_registration_test.m",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_protocol.h",
-                "tools/diagnostics/macos/apple-events/native_appleevent_probe_pair.m",
+                rel("tools.build", "macos/release/homebrew-cask.cjs"),
+                rel("tools.build", "macos/release/macos-release-archives.cjs"),
+                rel("tools", "diagnostics/macos/update/macos_brew_archive_acceptance.py"),
+                rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_receiver.c"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_sender.c"),
+                rel(
+                    "tools", "diagnostics/macos/apple-events/native_appleevent_registration_test.m"
+                ),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_protocol.h"),
+                rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_pair.m"),
             ):
                 file = repository / name
                 file.parent.mkdir(parents=True, exist_ok=True)
@@ -3505,7 +3512,10 @@ class SharedImageAppleEventRecipeControls(unittest.TestCase):
             self.assertEqual(len(calls), 3)
             self.assertEqual(calls[0][0][0], "owned-clang")
             self.assertIn(
-                str(root / "tools/diagnostics/macos/apple-events/native_appleevent_probe_pair.m"),
+                str(
+                    root
+                    / rel("tools", "diagnostics/macos/apple-events/native_appleevent_probe_pair.m")
+                ),
                 calls[0][0],
             )
             self.assertEqual(calls[0][0][-1], roles["receiver"][0])

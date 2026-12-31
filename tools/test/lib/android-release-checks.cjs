@@ -26,6 +26,7 @@ const { gather, mappingAsset } = require('../../build/mobile/android.cjs');
 const { ANDROID_JOB } = require('../../ci/scope/part-plan.cjs');
 const products = require('../../lib/product/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { readSpelled } = require('./spelled-paths.cjs');
 
 const { APK: ANDROID_APK, MAPPING } = require(
 	repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs')
@@ -33,7 +34,7 @@ const { APK: ANDROID_APK, MAPPING } = require(
 
 /** The key goes where it is needed, and every file of a release is uploaded. */
 function checkAction() {
-	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
+	const text = readSpelled(repoPaths.abs('github', 'actions/build-android/action.yml'));
 	assert.ok(text.includes(`node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`));
 	const { steps } = YAML.parse(text).runs;
 	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
@@ -54,9 +55,7 @@ function checkAction() {
 	]);
 	const publisher = repoPaths.abs('github', 'actions/publish-release/action.yml');
 	assert.ok(
-		fs
-			.readFileSync(publisher, 'utf8')
-			.includes(`! -s release-assets/${mappingAsset(ANDROID_APK, MAPPING)} ]`),
+		readSpelled(publisher).includes(`! -s release-assets/${mappingAsset(ANDROID_APK, MAPPING)} ]`),
 		'an APK whose crash reports nobody could read is not published'
 	);
 }
@@ -89,9 +88,7 @@ function checkRelease() {
 
 /** The step of a job that runs the action. */
 function call(file, job) {
-	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
-		job
-	];
+	const body = YAML.parse(readSpelled(repoPaths.abs('github.workflows', file))).jobs[job];
 	const step = body.steps.find(
 		({ uses }) => uses === `./${repoPaths.rel('github', 'actions/build-android')}`
 	);
@@ -117,7 +114,7 @@ function checkCallers() {
 			`\${{ needs.${plan}.outputs.tag }}`,
 			'The app downloads from there'
 		);
-		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
+		const { jobs } = YAML.parse(readSpelled(repoPaths.abs('github.workflows', file)));
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
 	}
 }

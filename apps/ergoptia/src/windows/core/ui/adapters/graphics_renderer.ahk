@@ -4,7 +4,7 @@
 ; MODULE: GraphicsRenderer Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the GraphicsRenderer port contract defined in
-; apps/ergoptia/src/common/core/ports/GraphicsRenderer.spec.js. Wraps the Win32
+; {ergoptia.shared}/core/ports/GraphicsRenderer.spec.js. Wraps the Win32
 ; CreateWindowEx / GDI+ / UpdateLayeredWindow pipeline behind five canonical
 ; functions so callers manage layered windows without touching raw DllCalls.
 ;
@@ -350,7 +350,7 @@ GR_Hide(Handle) {
 
 ; Port dispatch map (ADAPTER_GRAPHICS_RENDERER) — the single-source-of-truth contract
 ; surface, verified against common/core/ports/contracts.json by
-; tools/test/test-port-compliance.cjs.
+; {tools.test}/test-port-compliance.cjs.
 global ADAPTER_GRAPHICS_RENDERER := Map(
     "createWindow", GR_CreateWindow,
     "destroyWindow", GR_DestroyWindow,

@@ -3,7 +3,7 @@
 Each ``Ergopti_vX.Y.Z.bundle`` of the layouts package's macOS bundles holds the Ergopti
 .keylayout files of one version; this script converts every one of them with
 the generic converter (keylayout_to_xkb.py) into
-``packages/layout/layouts/catalog/platforms/linux/vX_Y_Z/`` (symbols, XCompose and the key types file).
+``{ergopti.linux}/vX_Y_Z/`` (symbols, XCompose and the key types file).
 
 Ergopti++ (the "_plus_plus" files) is skipped: the installer stopped offering
 it because its roll sequences saturate XCompose, and its committed files are

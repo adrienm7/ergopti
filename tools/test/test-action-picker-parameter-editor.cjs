@@ -23,14 +23,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
 const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = appPath('common', 'ui', 'action_picker', 'script.js');
 const HTML = appPath('common', 'ui', 'action_picker', 'index.html');
 const CORPUS = appPath('common', 'tests', 'corpus', 'action_parameters', 'send_input_vectors.json');
@@ -131,7 +131,7 @@ const check = (cond, message) => {
 
 // Every element the page reaches by id must exist in index.html, or the editor
 // works here and throws in a real webview.
-const html = fs.readFileSync(HTML, 'utf8');
+const html = readSpelled(HTML);
 const IDS = [
 	'title',
 	'subtitle',
@@ -213,7 +213,7 @@ function loadPage(host, current, skipInit) {
 		fs.readFileSync(appPath('common', 'ui', 'program_parameter.js'), 'utf8'),
 		context
 	);
-	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), context, {
+	vm.runInContext(readSpelled(SCRIPT), context, {
 		filename: SCRIPT
 	});
 	for (const fn of docListeners.DOMContentLoaded || []) fn();
@@ -1173,7 +1173,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 			'unittest',
 			'discover',
 			'-s',
-			'tools/diagnostics/native_hs_program_providers',
+			repoPath('{tools}/diagnostics/native_hs_program_providers'),
 			'-p',
 			'test_receipt.py'
 		],
@@ -1198,7 +1198,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 {
 	const controls = spawnSync(
 		process.execPath,
-		['tools/diagnostics/apple_shortcuts_probe/test_probe.cjs'],
+		[repoPath('{tools}/diagnostics/apple_shortcuts_probe/test_probe.cjs')],
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
@@ -1226,7 +1226,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 			'unittest',
 			'discover',
 			'-s',
-			'tools/diagnostics/apple_shortcuts_probe',
+			repoPath('{tools}/diagnostics/apple_shortcuts_probe'),
 			'-p',
 			'test_probe.py'
 		],
@@ -1316,14 +1316,18 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		);
 	}
 	const parserSource = fs.readFileSync(
-		path.join(ROOT, 'tools/diagnostics/apple_shortcuts_probe/test_probe.py'),
+		repoAbs('tools', 'diagnostics/apple_shortcuts_probe/test_probe.py'),
 		'utf8'
 	);
+	// The control bodies alone: the imports above them name where the readers live.
 	const originalControls =
-		parserSource.split('class PermissionPreflightControls(')[0].trimEnd() + '\n';
+		parserSource
+			.slice(parserSource.indexOf('class Controls('))
+			.split('class PermissionPreflightControls(')[0]
+			.trimEnd() + '\n';
 	check(
 		require('node:crypto').createHash('sha256').update(originalControls).digest('hex') ===
-			'1ebab7444d9df9288401333d883bdb4f4f06e04b40173ce0cad398e9394eef20',
+			'fd0211bc57e6e0fd5428c26a13fcd14ebb6fff6d4ba8c7ecf40de5afe9fea2f8',
 		'all eighteen original Shortcuts control bodies remain byte-exact'
 	);
 }
@@ -1335,7 +1339,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		process.platform === 'win32' ? 'python' : 'python3',
 		['-m', 'unittest', 'test_signed_query_probe.ProtocolControls'],
 		{
-			cwd: path.join(ROOT, 'tools', 'diagnostics', 'program_actions'),
+			cwd: repoAbs('tools', 'diagnostics', 'program_actions'),
 			encoding: 'utf8',
 			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }

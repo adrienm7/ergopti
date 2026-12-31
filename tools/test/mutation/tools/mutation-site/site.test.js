@@ -14,7 +14,9 @@ import path from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { ROOT, SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
+import repoPaths from '#paths';
+
+import { SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
 import {
 	componentStub,
 	openSite,
@@ -214,10 +216,9 @@ test('a module of the site has a state of its own in each site', async () => {
 	assert.equal(direct.TRY_DEFAULT_LAYOUT, 'ergopti');
 	const read = await first.import(`${LINK}?raw`);
 	assert.match(read.default, /^\/\/ .*tryLink\.js\n/);
-	const root = path.relative(ROOT, SITE).split(path.sep).join('/');
 	assert.equal(
 		(await first.import(path.posix.join('static', 'favicon.ico?url'))).default,
-		`/@site/${root}/static/favicon.ico`
+		`/@site/${repoPaths.rel('site.assets', 'favicon.ico')}`
 	);
 });
 

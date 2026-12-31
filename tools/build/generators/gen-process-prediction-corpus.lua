@@ -15,7 +15,7 @@
 --- differently per driver, so it is deliberately NOT part of the parity contract.
 ---
 --- USAGE:
----     lua tools/build/generators/gen-process-prediction-corpus.lua
+---     lua <this file>
 --- ==============================================================================
 
 --- Repo root, derived from THIS script's own path.
@@ -30,16 +30,17 @@ local function repo_root()
 	local src = debug.getinfo(1, "S").source
 	if src:sub(1, 1) == "@" then src = src:sub(2) end
 	src = src:gsub("\\", "/")
-	-- src is <root>/tools/build/generators/gen-process-prediction-corpus.lua, or the bare
+	-- src is <root>/{tools.build}/generators/gen-process-prediction-corpus.lua, or the bare
 	-- file name when it is run from its own folder
 	local folder = src:match("^(.*)/[^/]*$") or "."
 	return folder .. "/../../.."
 end
 
 local ROOT = repo_root()
+local path_ids = dofile(ROOT .. "/manifest/_generated/paths.lua").ids
 
 -- Resolve the repo's common so the shared modules resolve regardless of cwd.
-local SHARED_LUA = ROOT .. "/apps/ergoptia/src/common"
+local SHARED_LUA = ROOT .. "/" .. path_ids["ergoptia.shared"]
 package.path = SHARED_LUA .. "/?.lua;" .. SHARED_LUA .. "/?/init.lua;" .. package.path
 
 local parser = require("ai.engine.api.parser_core")
@@ -436,7 +437,7 @@ end
 local lines = {}
 table.insert(lines, "{")
 table.insert(lines, '\t"$schema": "./process_prediction_vectors.schema.json",')
-table.insert(lines, '\t"description": "Cross-driver golden corpus for the LLM semantic-diff parser (process_prediction). Generated from the shared Lua oracle by tools/build/generators/gen-process-prediction-corpus.lua. Parity contract = physical fields only (deletes/to_type/nw/has_corrections/disable_bold); chunks are display-only and excluded.",')
+table.insert(lines, '\t"description": "Cross-driver golden corpus for the LLM semantic-diff parser (process_prediction). Generated from the shared Lua oracle by gen-process-prediction-corpus.lua. Parity contract = physical fields only (deletes/to_type/nw/has_corrections/disable_bold); chunks are display-only and excluded.",')
 table.insert(lines, '\t"version": 1,')
 table.insert(lines, '\t"vectors": [')
 
@@ -470,7 +471,7 @@ table.insert(lines, "}")
 
 -- The package owns the corpus: the copy in the shared corpus folder is a mount
 -- that `npm run gen` rewrites from here.
-local OUT = ROOT .. "/packages/services/ai/tests/common/unit/process_prediction_vectors.json"
+local OUT = ROOT .. "/" .. path_ids["ai.package"] .. "/tests/common/unit/process_prediction_vectors.json"
 local fh = assert(io.open(OUT, "wb"))
 -- A full disk must fail the run, not leave a cut corpus behind a success report.
 assert(fh:write(table.concat(lines, "\n") .. "\n"))

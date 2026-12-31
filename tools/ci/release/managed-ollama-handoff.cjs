@@ -34,7 +34,7 @@ const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const CONTRACT = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const CATALOGUE = 'managed_ollama_release.json';
 const OFFICIAL_RECEIPT = 'official-input-receipt.json';
@@ -141,7 +141,7 @@ function fingerprint(root, contract) {
 	return Object.fromEntries(
 		contract.source_fingerprint_paths.map((relative) => [
 			relative,
-			sha256(regular(path.join(root, relative)))
+			sha256(regular(path.join(root, repoPaths.expandData(relative))))
 		])
 	);
 }

@@ -3,12 +3,9 @@
 // Expectations are hand-authored; no DOM/native/WebKit success claim.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const { abs: repoAbs } = require('#paths');
 const vm = require('node:vm');
-const source = fs.readFileSync(
-	process.argv[2] || path.join(__dirname, '../../apps/ergoptia/src/common/ui/host_bridge.js'),
-	'utf8'
-);
+const source = fs.readFileSync(process.argv[2] || repoAbs('lab.ui', 'host_bridge.js'), 'utf8');
 let passed = 0,
 	failed = 0;
 function test(name, fn) {

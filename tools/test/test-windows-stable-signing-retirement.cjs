@@ -7,7 +7,7 @@
  * While the exception stands it admits only an unsigned stable exe of this
  * source and digest, and each push to a release channel reads it again.
  * Once SignPath signs the stable exe, retiring the unsigned exception is one
- * step: delete .github/ci/stable_windows_signing_exception.json. This test
+ * step: delete {github}/ci/stable_windows_signing_exception.json. This test
  * proves that step leaves a working, strict gate: an absent file is the
  * retired state, every unsigned stable receipt is then refused, a signed
  * stable release is still admitted, the dev channel is unchanged, and no test
@@ -18,15 +18,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { rel } = require('#paths');
+const { REPO_ROOT: root, rel, abs: repoAbs, expand: repoPath } = require('#paths');
 const Signing = require('../ci/release/windows-stable-signing.cjs');
 const { app } = require('../lib/product/identifiers.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 let passed = 0;
 const check = (label, action) => {
@@ -67,7 +68,7 @@ function run(args, env, policy) {
 }
 
 check('the shipped exception is still admitted, or already retired', () => {
-	const file = path.join(root, '.github', 'ci', 'stable_windows_signing_exception.json');
+	const file = repoAbs('github', 'ci', 'stable_windows_signing_exception.json');
 	if (fs.existsSync(file)) {
 		assert.deepEqual(Signing.POLICY, JSON.parse(fs.readFileSync(file, 'utf8')));
 		assert.deepEqual({ ...Signing.POLICY, authorized: true }, Signing.EXCEPTION_RECORD);
@@ -275,9 +276,8 @@ check('its receipt is bound to the exe, the source and the digest, and its notic
 
 check('the signing evidence is read again just before each push to a release channel', () => {
 	// The pushes live in the shared publication action ci-release.yml runs.
-	const workflow = fs.readFileSync(
-		path.join(root, rel('github', 'actions', 'publish-release', 'action.yml')),
-		'utf8'
+	const workflow = readSpelled(
+		path.join(root, rel('github', 'actions', 'publish-release', 'action.yml'))
 	);
 	const guard = `node ${rel('tools.ci', 'release/windows-stable-signing.cjs')} --publication-admit >/dev/null`;
 	const requireGuard = (source, push) => {
@@ -305,7 +305,7 @@ check('the signing evidence is read again just before each push to a release cha
 
 check('no test needs the exception file to exist', () => {
 	// Deleting the file must not break a test that copies or reads it.
-	const tests = path.join(root, 'tools', 'test');
+	const tests = repoAbs('tools.test');
 	for (const name of fs.readdirSync(tests).filter((entry) => entry.endsWith('.cjs'))) {
 		const text = fs.readFileSync(path.join(tests, name), 'utf8');
 		// POLICY is null once retired: a property read must follow a null check.
@@ -315,7 +315,9 @@ check('no test needs the exception file to exist', () => {
 				/POLICY === null \|\| !$/,
 				name + ' reads a property of POLICY without a null check'
 			);
-		for (const match of text.matchAll(/'\.github\/ci\/stable_windows_signing_exception\.json'/g)) {
+		for (const match of text.matchAll(
+			matching.g`'{github}/ci/stable_windows_signing_exception\.json'`
+		)) {
 			const before = text.slice(Math.max(0, match.index - 200), match.index);
 			const after = text.slice(match.index, match.index + 200);
 			assert.ok(

@@ -11,6 +11,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const cp = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -43,6 +44,7 @@ async function refusedArchiveRun() {
 		fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
 		fs.copyFileSync(path.join(REPO_ROOT, relative), path.join(root, relative));
 	}
+	plantPaths(root);
 	const git = (...args) => cp.execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' });
 	git('init', '-q');
 	git('config', 'user.name', 'Scratch copies');

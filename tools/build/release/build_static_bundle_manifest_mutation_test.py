@@ -1,7 +1,6 @@
 """The bundle manifest refuses every malformed entry, and its globs cover exactly."""
 
 import dataclasses
-import inspect
 import os
 import shutil
 import subprocess
@@ -210,12 +209,11 @@ class Imports(TempCase):
         copy.parent.mkdir(parents=True)
         shutil.copy(TOOL, copy)
         shutil.copy(TOOL.with_name("bundle_key_template.py"), copy.parent)
+        reader = rel("tools.lib", "_generated", "repo_paths.py")
+        (self.tmp / reader).parent.mkdir(parents=True)
+        shutil.copy(ROOT / reader, self.tmp / reader)
         shared = self.tmp / identifiers.relative_to(ROOT)
         shutil.copytree(identifiers, shared, ignore=shutil.ignore_patterns("__pycache__"))
-        projection = Path(inspect.getfile(rel))
-        beside = self.tmp / projection.relative_to(ROOT)
-        beside.parent.mkdir(parents=True)
-        shutil.copy(projection, beside)
         script = (
             "import importlib.util, sys\n"
             # A script finds the modules beside it.

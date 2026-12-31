@@ -28,7 +28,8 @@
 			"mutate": [
 				"{tools.test}/ci-pipeline.cjs",
 				"{tools.test}/lib/ci-beside-jobs.cjs",
-				"{tools.test}/lib/workflow_lines.cjs"
+				"{tools.test}/lib/ci-local-actions.cjs",
+				"{tools.test}/lib/ci-yaml-lines.cjs"
 			],
 			"tests": [
 				"{tools.test}/test-ci-pipeline.cjs",

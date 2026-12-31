@@ -11,6 +11,9 @@ import subprocess
 import time
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "processes"))
 import macos_owned_process as owner
 
@@ -197,9 +200,9 @@ def qualify_product(repo, executable, scratch, output, version, unchanged, obser
             "nonce": nonce,
             "expected_version": version,
             "source_revision": source_revision,
-            "production_root": str(repo / "apps/ergoptia/src"),
+            "production_root": str(repo / rel("ergoptia", "src")),
             "webview_result_path": str(
-                repo / "apps/ergoptia/src/macos/core/ui/adapters/webview_result.lua"
+                repo / rel("ergoptia.macos", "core/ui/adapters/webview_result.lua")
             ),
             "output_dir": str(destination.resolve()),
         },

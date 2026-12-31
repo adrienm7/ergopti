@@ -6,7 +6,7 @@
 ; The receiving scenarios of the recovery and flow audits (tests named
 ; "phys-w-receiving") run real Windows effects: folder renames refused by an
 ; ACL, transition journals, executable swaps, DPAPI, the Registry, the
-; clipboard. tools/test/run-windows-receiving-scenarios.ps1 starts the runner
+; clipboard. {tools.test}/run-windows-receiving-scenarios.ps1 starts the runner
 ; with LOCALAPPDATA, APPDATA, USERPROFILE, TEMP and TMP inside one fresh temp
 ; profile; these helpers refuse to run a case anywhere else, so no scenario can
 ; reach the signed-in user's own folders.
@@ -26,7 +26,7 @@ ReceivingProfileRoot() {
 	global RECEIVING_PROFILE_LEAF_PATTERN
 	Root := RTrim(EnvGet("ERGOPTI_RECEIVING_PROFILE"), "\")
 	if (Root == "")
-		throw Error("Receiving scenarios run only through tools/test/run-windows-receiving-scenarios.ps1.")
+		throw Error("Receiving scenarios run only through " . RepoPaths.Ids["tools.test"] . "/run-windows-receiving-scenarios.ps1.")
 	SplitPath(Root, &Leaf)
 	if !RegExMatch(Leaf, RECEIVING_PROFILE_LEAF_PATTERN) || !InStr(FileExist(Root), "D")
 		throw Error("The receiving profile '" . Root . "' is not a folder the runner created.")

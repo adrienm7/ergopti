@@ -23,11 +23,11 @@
  *    commit without a date stops the build instead of shipping a blank field.
  *
  * USAGE (shell builds):
- *   node tools/lib/product/app-metadata.cjs build-year
- *   node tools/lib/product/app-metadata.cjs field <name> [--year <yyyy>]
- *   node tools/lib/product/app-metadata.cjs desktop-entry --exec <cmd> --icon <name> [--autostart]
- *   node tools/lib/product/app-metadata.cjs metainfo --id <id> --desktop-id <file> [--note <text>]
- *   node tools/lib/product/app-metadata.cjs debian-copyright [--year <yyyy>]
+ *   node <this file> build-year
+ *   node <this file> field <name> [--year <yyyy>]
+ *   node <this file> desktop-entry --exec <cmd> --icon <name> [--autostart]
+ *   node <this file> metainfo --id <id> --desktop-id <file> [--note <text>]
+ *   node <this file> debian-copyright [--year <yyyy>]
  * ==============================================================================
  */
 
@@ -39,7 +39,7 @@ const { execFileSync } = require('node:child_process');
 const { shared } = require('../paths.cjs');
 const { stageOf } = require('../platform-stages.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../repo-paths.cjs').REPO_ROOT;
 const SOURCE = shared('core', 'text', 'data', 'app_metadata.json');
 const DEFAULTS = shared('updater', 'data', 'defaults.json');
 const identifiers = require('./identifiers.cjs');

@@ -4,7 +4,7 @@
 --- MODULE: Keystats Log Manager
 --- DESCRIPTION:
 --- Thin orchestrator for all on-disk persistence for the keystats. Implements
---- the storage model from apps/ergoptia/KEYSTATS_SPEC.md:
+--- the storage model from {ergoptia}/KEYSTATS_SPEC.md:
 ---
 ---     <config_dir>/metrics/by_device/<device_id>/device.json
 ---     <config_dir>/metrics/by_device/<device_id>/data.sql       (append-only SQL)

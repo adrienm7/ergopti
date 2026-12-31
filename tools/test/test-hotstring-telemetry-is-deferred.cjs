@@ -32,14 +32,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const HOT_PATH = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'tap_hold', 'engine');
+const HOT_PATH = repoAbs('ergoptia.macos', 'tap_hold', 'engine');
 // The keymap's prediction bridge, which owns both calls, lives with the ai
 // feature since the structure plan moved it out of modules/keymap.
-const BRIDGE = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'ai', 'engine', 'bridge.lua');
+const BRIDGE = repoAbs('ergoptia.macos', 'ai', 'engine', 'bridge.lua');
 const DEFER_HELPER = 'schedule_prediction_deferred';
 
 const CENTRAL_DEFERRAL = new RegExp(

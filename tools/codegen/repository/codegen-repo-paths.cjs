@@ -7,7 +7,7 @@
  * Projects manifest/paths.json (every root and anchor, resolved) and
  * manifest/products.json (every current product name) into the languages that
  * cannot read JSON where they need the value: Python, Lua, AutoHotkey and
- * POSIX shell, plus the reference table of docs/tooling/repo-paths.md. Node
+ * POSIX shell, plus the reference table of {docs.tooling}/repo-paths.md. Node
  * reads the manifests directly through `#paths` and `#products`.
  *
  * WHY THIS EXISTS:
@@ -15,7 +15,7 @@
  * rename edits one manifest and regenerates, instead of editing thousands of
  * literals. Every output is committed and held fresh by the no-drift gate.
  *
- * USAGE:  node tools/codegen/repository/codegen-repo-paths.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -27,7 +27,7 @@ const paths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/product/products.cjs');
 
 const BANNER_SOURCE = `${paths.MANIFEST_REL} and ${products.MANIFEST_REL}`;
-const REFRESH = 'run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.';
+const REFRESH = `run \`node ${path.relative(paths.REPO_ROOT, __filename).replaceAll('\\', '/')}\` to refresh.`;
 
 // The Lua output sits in the shared tree; its header names it from the
 // driver-tree root above that folder (convention 3).
@@ -39,7 +39,13 @@ const OUTPUTS = {
 	python: paths.rel('tools.lib', '_generated', 'repo_paths.py'),
 	shell: paths.rel('tools.lib', '_generated', 'paths.env'),
 	lua: path.posix.join(LUA_SHARED, ...LUA_IN_SHARED),
+	// Beside the manifest, for a script that knows only the root of a checkout:
+	// it cannot require the shared module, or name the tools, before it has these paths.
+	lua_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.lua'),
+	shell_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.env'),
 	ahk: paths.rel('ergoptia.windows', '_generated', 'repo_paths.ahk'),
+	// What the installed Linux driver's own shell scripts name: it ships no paths.env.
+	shell_linux: paths.rel('ergoptia.linux', '_generated', 'repo_folders.sh'),
 	docs: paths.rel('docs.tooling', 'repo-paths.md')
 };
 
@@ -64,6 +70,40 @@ function quote(value) {
 	return `"${value}"`;
 }
 
+/** What the Python reader offers to a data file whose paths are written by id. */
+const PYTHON_EXPANSIONS = `def expand(text: str) -> str:
+    """Returns a path written from an id, as data files hold it, as a real one.
+
+    Args:
+            text: e.g. "{ergoptia.windows}/tests"; a text with no id stays.
+
+    Returns:
+            Repository-relative path.
+    """
+    return re.sub(r"^\\{([a-z][\\w.]*)\\}(?=/|$)", lambda found: IDS[found[1]], text)
+
+
+def expand_data(value: object) -> object:
+    """Expands the ids of a data document, in every text and every key.
+
+    An unknown id is refused; a pattern such as a{2} or a {word} alone in a
+    sentence is no path.
+
+    Args:
+            value: A parsed JSON document.
+
+    Returns:
+            The same document with its paths.
+    """
+    if isinstance(value, str):
+        return DATA_PATH.sub(lambda found: IDS[found[0][1:-1]], value)
+    if isinstance(value, list):
+        return [expand_data(each) for each in value]
+    if isinstance(value, dict):
+        return {expand_data(key): expand_data(each) for key, each in value.items()}
+    return value
+`;
+
 function renderPython(ids, names) {
 	const rows = (table) =>
 		Object.entries(table)
@@ -81,6 +121,7 @@ up from a start folder to the one holding the paths manifest.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 MANIFEST_REL = ${quote(paths.MANIFEST_REL)}
@@ -110,6 +151,10 @@ def repo_root(start: Path | None = None) -> Path:
     raise FileNotFoundError(f"No {MANIFEST_REL} above {folder}")
 
 
+# An id a text starts with, or one that a folder follows further on.
+DATA_PATH = re.compile(r"^\\{[a-z][\\w.]*\\}(?=/|$)|\\{[a-z][\\w.]*\\}(?=/)")
+
+
 def rel(path_id: str, *parts: str) -> str:
     """Returns the repository-relative POSIX path of a root or anchor.
 
@@ -121,16 +166,18 @@ def rel(path_id: str, *parts: str) -> str:
             Repository-relative path.
     """
     return "/".join((IDS[path_id], *parts))
-`;
+
+
+${PYTHON_EXPANSIONS}`;
 }
 
-function renderShell(ids, names) {
+function renderShell(ids, names, rel = OUTPUTS.shell) {
 	const lines = [
-		`# ${OUTPUTS.shell}`,
+		`# ${rel}`,
 		`# AUTO-GENERATED from ${BANNER_SOURCE}.`,
 		`# DO NOT EDIT BY HAND — ${REFRESH}`,
 		'',
-		'# Source after a marker walk (tools/lib/repo_root.sh): every root and anchor',
+		'# Source after a marker walk (repo_root.sh): every root and anchor',
 		'# as P_<ID>, repository-relative, and every current product name as',
 		'# PRODUCT_<PRODUCT>_<FIELD>.',
 		''
@@ -142,12 +189,35 @@ function renderShell(ids, names) {
 	return `${lines.join('\n')}\n`;
 }
 
-function renderLua(ids, names) {
+function renderLinuxFolders(ids) {
+	return `# linux/_generated/repo_folders.sh
+# AUTO-GENERATED from ${paths.MANIFEST_REL}.
+# DO NOT EDIT BY HAND — ${REFRESH}
+# shellcheck shell=bash
+
+# The layout registry's folder, below a checkout's root and below the root of
+# an installed driver alike (install/layout_registry.sh).
+LAYOUT_REGISTRY_FOLDER=${quote(ids['layouts.registry'])}
+`;
+}
+
+/**
+ * The macOS driver's folder in the builds whose updater still replaces themselves:
+ * the first folder its root ever had. An installed version looks there for the
+ * boot reporter of the build it installs.
+ */
+function publishedMacosFolder() {
+	const { anchors, former } = paths.manifest;
+	const [, root, below] = /^\{(\w+)\}.*(\/[^/]+)$/.exec(anchors['ergoptia.macos']);
+	return former[root][0] + below;
+}
+
+function renderLua(header, ids, names) {
 	const rows = (table) =>
 		Object.entries(table)
 			.map(([k, v]) => `\t\t[${quote(k)}] = ${quote(v)},`)
 			.join('\n');
-	return `--- ${path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED)}
+	return `--- ${header}
 --- AUTO-GENERATED from ${BANNER_SOURCE}.
 --- DO NOT EDIT BY HAND — ${REFRESH}
 
@@ -167,6 +237,7 @@ ${rows(ids)}
 	products = {
 ${rows(names)}
 	},
+	published_macos = ${quote(publishedMacosFolder())},
 }
 `;
 }
@@ -251,7 +322,11 @@ function main() {
 	const names = productFields();
 	writeIfChanged(OUTPUTS.python, renderPython(ids, names));
 	writeIfChanged(OUTPUTS.shell, renderShell(ids, names));
-	writeIfChanged(OUTPUTS.lua, renderLua(ids, names));
+	writeIfChanged(OUTPUTS.shell_linux, renderLinuxFolders(ids));
+	writeIfChanged(OUTPUTS.shell_root, renderShell(ids, names, OUTPUTS.shell_root));
+	const inShared = path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED);
+	writeIfChanged(OUTPUTS.lua, renderLua(inShared, ids, names));
+	writeIfChanged(OUTPUTS.lua_root, renderLua(OUTPUTS.lua_root, ids, names));
 	writeIfChanged(OUTPUTS.ahk, renderAhk(ids, names));
 
 	const docsFile = path.join(paths.REPO_ROOT, OUTPUTS.docs);

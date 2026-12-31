@@ -20,21 +20,21 @@
  * regenerated" and "what gets checked for drift" cannot disagree.
  *
  * USAGE:
- *   node tools/build/generators/gen-all.cjs          run them all
- *   node tools/build/generators/gen-all.cjs --list   print the registry and exit
+ *   node <this file>          run them all
+ *   node <this file> --list   print the registry and exit
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const { GENERATORS, allOutputs } = require('./generators.cjs');
 const { runGenerator } = require('./run-generator.cjs');
 const { settleGenerators } = require('./settle-generators.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const scriptOf = ({ script }) => path.join(ROOT, 'tools', script);
+const scriptOf = ({ script }) => repoAbs('tools', script);
 
 if (process.argv.includes('--list')) {
 	for (const g of GENERATORS) {

@@ -10,7 +10,7 @@
  * and shortcut_typing.js, with its expander, next to it and answers {id, job} with
  * {id, result} or {id, error: {code, message}}; the job is
  * LAYOUT_SHORTCUT_TYPING.run's.
- * packages/analysis/analyzer/docs/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
+ * {analyzer}/docs/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
  * ==============================================================================
  */
 

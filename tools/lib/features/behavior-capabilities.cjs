@@ -136,11 +136,7 @@ function projectBehaviors(catalogue, root, locales) {
 
 /** Read the one authored catalogue without creating or updating source receipts. */
 function loadBehaviors(root, locales) {
-	return projectBehaviors(
-		JSON.parse(fs.readFileSync(path.join(root, CATALOGUE), 'utf8')),
-		root,
-		locales
-	);
+	return projectBehaviors(repoPaths.readData(path.join(root, CATALOGUE)), root, locales);
 }
 
 module.exports = { CATALOGUE, projectBehaviors, loadBehaviors };

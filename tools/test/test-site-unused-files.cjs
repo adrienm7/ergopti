@@ -23,6 +23,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { matching } = require('../lib/path_pattern.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -51,8 +52,7 @@ const SERVED_BY_NAME = Object.freeze(['CNAME', 'favicon.ico', 'version.json']);
 const TEXT =
 	/\.(?:svelte|js|mjs|cjs|ts|tsx|css|html|json|toml|lua|ahk|sh|ps1|py|java|swift|xml|yml|md)$/;
 /** What names a file without using it. */
-const NO_USE =
-	/(?:^|\/)(?:tests?|fixtures|baselines|mutation)\/|^docs\/|^(?:apps\/(?!site\/)|packages\/).*\/docs\/|^tools\/data\/|CHANGELOG|README|TODO|module-template-ledger|_baseline|check-scans/;
+const NO_USE = matching`(?:^|/)(?:tests?|fixtures|baselines|mutation)/|^{docs}/|^(?:apps/(?!site/)|{packages}/).*/docs/|^{tools}/data/|CHANGELOG|README|TODO|module-template-ledger|_baseline|check-scans`;
 
 /**
  * The files no source names.

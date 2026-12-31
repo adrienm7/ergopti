@@ -96,7 +96,7 @@ function aFolderMoveRunsEveryGate(work) {
 	const gate = (file, ...args) =>
 		[node, path.join(done.scratch, repoPaths.rel('tools.test', file)), ...args].join(' ');
 	assert.deepEqual(lines.slice(6, 14), [
-		gate('test-repo-path-literals.cjs', '--totals'),
+		gate('test-repo-path-literals.cjs'),
 		gate('test-product-name-literals.cjs', '--totals'),
 		gate('test-move-folder.cjs'),
 		gate('test-rename-product.cjs'),
@@ -252,7 +252,7 @@ function aProductRenameRunsItsGates(work) {
 		['test-source-identities.cjs'],
 		['test-legacy-folder-names.cjs'],
 		['test-log-file-names-single-source.cjs'],
-		['test-repo-path-literals.cjs', '--totals'],
+		['test-repo-path-literals.cjs'],
 		['test-packaging-paths-exist.cjs'],
 		['test-markdown-links.cjs'],
 		['test-dev-tool-paths.cjs'],

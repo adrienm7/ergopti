@@ -30,18 +30,22 @@ import tempfile
 import unittest
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
+
+ROOT = repo_root()
 # The macOS support root of the application, from its one declaration.
-sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+sys.path.insert(0, str(ROOT / rel("tools", "diagnostics")))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "diagnostics/macos/launch"))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)
-STAGER = ROOT / "tools/dev/run-app/stage-macos-dev-ollama-catalogue.py"
-SHARED = "apps/ergoptia/src/common"
+
+STAGER = ROOT / rel("tools", "dev/run-app/stage-macos-dev-ollama-catalogue.py")
+SHARED = rel("ergoptia.shared")
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
-RUNTIME = "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
+RUNTIME = rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_runtime.py")
 INPUTS = (
     CONTRACT,
     OFFICIAL_RELEASE,
@@ -53,7 +57,7 @@ INPUTS = (
     SHARED + "/core/network/adapters/python_network_proxy_policy.py",
     SHARED + "/ai/adapters/python/managed_source_alias.py",
     RUNTIME,
-    "apps/ergoptia/src/macos/ai/engine/managed_bootstrap_http.py",
+    rel("ergoptia.macos", "ai/engine/managed_bootstrap_http.py"),
 )
 CATALOGUE = "managed_ollama_release.json"
 LIBRARY = "lib/ollama/libggml-base.dylib"
@@ -160,7 +164,7 @@ class FixturePorts:
             "runtime_contract_sha256": sha256((root / CONTRACT).read_bytes()),
             "repository_commit": "a" * 40,
             "repository_source_sha256": {
-                name: sha256((root / name).read_bytes())
+                name: sha256((root / expand(name)).read_bytes())
                 for name in contract["source_fingerprint_paths"]
             },
             "publication": {
@@ -183,7 +187,7 @@ class DevManagedOllamaTests(unittest.TestCase):
         self.addCleanup(owned.cleanup)
         self.root = Path(owned.name).resolve()
         self.contract = json.loads((ROOT / CONTRACT).read_text(encoding="utf-8"))
-        for relative in (*INPUTS, *self.contract["source_fingerprint_paths"]):
+        for relative in (*INPUTS, *map(expand, self.contract["source_fingerprint_paths"])):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, target)
@@ -311,7 +315,7 @@ class DevManagedOllamaTests(unittest.TestCase):
 
     def test_a_changed_fingerprinted_source_rebuilds_and_a_failed_build_leaves_no_catalogue(self):
         self.assertEqual(self.stage()[0], 0)
-        changed = self.root / self.contract["source_fingerprint_paths"][1]
+        changed = self.root / expand(self.contract["source_fingerprint_paths"][1])
         changed.write_bytes(changed.read_bytes() + b"\n// edited\n")
         self.ports.produce_failure = True
         with self.assertRaises(subprocess.CalledProcessError):
@@ -335,7 +339,7 @@ class DevManagedOllamaTests(unittest.TestCase):
 
     def rebuild(self):
         """Edit a pinned source and restage: the ad hoc rebuild has a new archive."""
-        changed = self.root / self.contract["source_fingerprint_paths"][1]
+        changed = self.root / expand(self.contract["source_fingerprint_paths"][1])
         changed.write_bytes(changed.read_bytes() + b"\n// edited\n")
         self.ports.binary = BINARY + b"rebuilt\n"
         self.assertEqual(self.stage()[0], 0)
@@ -457,7 +461,7 @@ class PinnedGoTests(unittest.TestCase):
                 self.stager.HostPorts(self.go("go1.25.0", settings)).pinned_go("go1.26.12")
 
     def test_the_go_pins_follow_the_contract_version(self):
-        pins = json.loads((ROOT / "tools/dev/run-app/macos-dev-go.json").read_text())
+        pins = json.loads((ROOT / rel("tools", "dev/run-app/macos-dev-go.json")).read_text())
         contract = json.loads((ROOT / CONTRACT).read_text())
         self.assertEqual(pins["version"], contract["go_version"])
         self.assertEqual(set(pins["archives"]), set(self.stager.HOSTS))
@@ -475,7 +479,7 @@ class PinnedGoTests(unittest.TestCase):
             entry.mode = 0o755
             bundle.addfile(entry, io.BytesIO(script))
         data = buffer.getvalue()
-        (self.root / "tools/dev/run-app").mkdir(parents=True, exist_ok=True)
+        (self.root / rel("tools", "dev/run-app")).mkdir(parents=True, exist_ok=True)
         filename = "%s.darwin-arm64.tar.gz" % version
         pins = {
             "version": version,
@@ -488,7 +492,7 @@ class PinnedGoTests(unittest.TestCase):
                 }
             },
         }
-        (self.root / "tools/dev/run-app/macos-dev-go.json").write_text(json.dumps(pins))
+        (self.root / rel("tools", "dev/run-app/macos-dev-go.json")).write_text(json.dumps(pins))
         return data
 
     def host_without_go(self, served):

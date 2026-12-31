@@ -4,7 +4,7 @@
 --- MODULE: Shared Keylayout Number-Row Options
 --- DESCRIPTION:
 --- The macOS driver installs a .keylayout that already types the number-row
---- options (layouts/engine/composer/keylayout_rows.lua). tools/test/test-keylayout-row-options.cjs
+--- options (layouts/engine/composer/keylayout_rows.lua). {tools.test}/test-keylayout-row-options.cjs
 --- proves the cells against the Linux converter; these cases pin what that
 --- differential cannot see: a refusal changes nothing and says why, a versioned
 --- build carries its name and id, and the read-back the driver compares with the

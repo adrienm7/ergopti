@@ -7,7 +7,7 @@
 --- .git, so every diagnostic surface answered "unknown" for the commit: the
 --- healthcheck never sent one at all, the boot snapshot only read .git, and the
 --- crash dump had no commit line. Package builds now stamp the commit into the
---- shared tree (tools/build/release/write_build_stamp.sh); these tests drive the shared
+--- shared tree ({tools.build}/release/write_build_stamp.sh); these tests drive the shared
 --- resolver and every Linux consumer of it, and pin the configuration directory
 --- the healthcheck reports to the one the daemon reads its config from.
 --- ==============================================================================
@@ -130,7 +130,7 @@ describe("Build commit: the shared stamp parser and resolver", function()
 	it("answers a source run from its git checkout", function()
 		local commit, source = Snapshot.resolve_commit(fixture_fs({
 			["/repo/.git/HEAD"] = OTHER_SHA .. "\n",
-		}), "/repo/apps/ergoptia/src/common", "/repo/apps/ergoptia/src/linux")
+		}), "/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"], "/repo/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"])
 		assert_eq("3b924cd46", commit)
 		assert_eq(Snapshot.COMMIT_SOURCE_GIT, source)
 	end)

@@ -120,7 +120,7 @@ local function absolute(path)
 	return cwd .. "/" .. relative
 end
 
---- The driver root (…/apps/ergoptia/src/linux), derived from this file.
+--- The driver root (…/{ergoptia.linux}), derived from this file.
 --- @return string Absolute native path with no trailing slash.
 local function driver_root()
 	local src = debug.getinfo(absolute, "S").source
@@ -161,7 +161,7 @@ end
 --- TWO LAYOUTS SHIP, AND BOTH ARE REAL:
 ---
 ---   * SIBLING — `<driver root>/../common`. The checkout
----     (apps/ergoptia/src/{linux,_shared}) and the release tarball, which
+---     ({ergoptia}/src/{linux,_shared}) and the release tarball, which
 ---     unpacks `linux/` and `_shared/` next to each other.
 ---
 ---   * CHILD — `<driver root>/_shared`. The system packages. build-linux-deb.sh,

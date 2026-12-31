@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Field Report Collector Tests
  * DESCRIPTION:
- * Runs the real tools/dev/field-report/collect-linux-field-report.sh in fixture clones with
+ * Runs the real {tools}/dev/field-report/collect-linux-field-report.sh in fixture clones with
  * a file:// origin, a stand-in luajit that names a fixture logs folder, and
  * shims for the session commands. Pins the contract it shares with the macOS
  * collector:
@@ -19,7 +19,7 @@
  * 4. a base that is not on origin is not updated and still reports;
  * 5. Ctrl-C still commits the evidence, marked interrupted;
  * 6. tracked changes are refused before anything is switched;
- * 7. the collector runs its own checks (tools/dev/field-report/machine/linux-field-shell-checks.sh)
+ * 7. the collector runs its own checks ({tools}/dev/field-report/machine/linux-field-shell-checks.sh)
  *    and the shared analyser, which marks every verdict and writes
  *    analysis.md and analysis.json from the scrubbed copies only.
  * ==============================================================================
@@ -28,6 +28,8 @@
 'use strict';
 
 const { today } = require('./lib/away-from-midnight.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -39,6 +41,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { matching } = require('../lib/path_pattern.cjs');
+const { expand: repoPath } = repoPaths;
 const { spawn, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
@@ -53,50 +57,50 @@ if (process.platform === 'win32') {
 }
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/field-report/collect-linux-field-report.sh';
-const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
-const MAC_SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
-const IDENTIFIERS_JSON = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
-const APP_DIRS = 'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua';
-const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
-const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
-const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+const SCRIPT = repoPath('{tools}/dev/field-report/collect-linux-field-report.sh');
+const FIELD_GIT = repoPath('{tools}/dev/field-report/field-report-git.sh');
+const MAC_SCRIPT = repoPath('{tools}/dev/field-report/collect-macos-field-report.sh');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
+const IDENTIFIERS_JSON = repoPath('{ergoptia.shared}/core/text/data/identifiers.json');
+const APP_DIRS = repoPath('{ergoptia.shared}/core/fs/engine/app_dirs.lua');
+const LOG_SCRUB = repoPath('{tools}/dev/field-report/field-log-scrub.py');
+const REPORT_REDACT = repoPath('{tools}/dev/field-report/field-report-redact.py');
+const COLLISIONS = repoPath('{tools}/dev/field-report/hotstring-collisions.py');
 // The TOML reader the scrubber and the collisions share.
-const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
+const TOML_READER = repoPath('{tools}/dev/field-report/field_toml.py');
 // The collector's guided and probe steps, and the per-TODO-point summary.
-const GUIDED = 'tools/dev/field-report/field-guided.py';
-const GUIDED_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json';
-const TODO_SUMMARY = 'tools/dev/field-report/field-todo-summary.py';
-const TODO_COVERAGE = 'apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json';
+const GUIDED = repoPath('{tools}/dev/field-report/field-guided.py');
+const GUIDED_STEPS = repoPath('{ergoptia.linux}/diagnostics/data/field_guided_steps.json');
+const TODO_SUMMARY = repoPath('{tools}/dev/field-report/field-todo-summary.py');
+const TODO_COVERAGE = repoPath('{ergoptia.linux}/diagnostics/data/field_todo_coverage.json');
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
 const TODO_SUMMARY_SOURCES = [
 	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
 	IDENTIFIERS.replace(/\.sh$/, '.py')
 ];
-const RUN_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json';
-const SHELL_CHECKS = 'tools/dev/field-report/machine/linux-field-shell-checks.sh';
-const FIELD_RUN = 'tools/dev/field-report/machine/linux-field-run.sh';
-const SERVICE = `apps/ergoptia/src/linux/${COMMAND}.service`;
+const RUN_STEPS = repoPath('{ergoptia.linux}/diagnostics/data/field_run_steps.json');
+const SHELL_CHECKS = repoPath('{tools}/dev/field-report/machine/linux-field-shell-checks.sh');
+const FIELD_RUN = repoPath('{tools}/dev/field-report/machine/linux-field-run.sh');
+const SERVICE = `${repoPath('{ergoptia.linux}')}/${COMMAND}.service`;
 // The analyser and the declarations it reads its budgets from.
-const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
+const ANALYSER = repoPath('{tools}/dev/field-report/field-log-analyse.py');
 // The step runner, the machine diagnostics and the facts builder.
-const STEPS_LIB = 'tools/dev/field-report/field-report-steps.sh';
-const DIAGNOSTICS = 'tools/dev/field-report/machine/linux-field-diagnostics.sh';
-const FACTS = 'tools/dev/field-report/field-report-facts.py';
+const STEPS_LIB = repoPath('{tools}/dev/field-report/field-report-steps.sh');
+const DIAGNOSTICS = repoPath('{tools}/dev/field-report/machine/linux-field-diagnostics.sh');
+const FACTS = repoPath('{tools}/dev/field-report/field-report-facts.py');
 const ANALYSER_SOURCES = JSON.parse(
 	spawnSync('python3', [path.join(ROOT, ANALYSER), '--repo', ROOT, '--describe'], {
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE =
-	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
+const BUNDLED_SAMPLE = repoPath('{ergoptia.hotstrings_catalogue}/french/autocorrection.toml');
 
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_JSON), 'utf8')).field_report;
-const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
-const helper = fs.readFileSync(path.join(ROOT, FIELD_GIT), 'utf8');
-const appDirs = fs.readFileSync(path.join(ROOT, APP_DIRS), 'utf8');
+names.folder = repoPath(names.folder);
+const collector = readSpelled(path.join(ROOT, SCRIPT));
+const helper = readSpelled(path.join(ROOT, FIELD_GIT));
+const appDirs = readSpelled(path.join(ROOT, APP_DIRS));
 const appDir = (key) => appDirs.match(new RegExp(`\\b${key} = "([^"]+)"`))[1];
 const LOG_FILES = {
 	main: appDir('unified_prefix'),
@@ -163,7 +167,7 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		BUNDLED_SAMPLE,
 		SHELL_CHECKS,
 		// The collector reads the bundled catalogue's path from the generated paths file.
-		repoPaths.rel('tools.lib', '_generated/paths.env'),
+		...PATH_FILES,
 		FIELD_RUN,
 		SERVICE,
 		ANALYSER,
@@ -175,8 +179,8 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
-	fs.mkdirSync(path.join(clone, 'apps/ergoptia/src/linux/bin'), { recursive: true });
-	fs.writeFileSync(path.join(clone, 'apps/ergoptia/src/linux/bin/.keep'), '');
+	fs.mkdirSync(path.join(clone, repoPath('{ergoptia.linux}/bin')), { recursive: true });
+	fs.writeFileSync(path.join(clone, repoPath('{ergoptia.linux}/bin/.keep')), '');
 	// The logs are ignored in the real clone too: the collector adds them with -f
 	fs.writeFileSync(path.join(clone, '.gitignore'), '*.log\n');
 	fs.mkdirSync(bin, { recursive: true });
@@ -309,12 +313,12 @@ runChecks(
 				'environment',
 				'folder'
 			]);
-			const identifiers = fs.readFileSync(path.join(ROOT, IDENTIFIERS), 'utf8');
+			const identifiers = readSpelled(path.join(ROOT, IDENTIFIERS));
 			assert.match(identifiers, /^ERGOPTI_FIELD_REPORT_BRANCH_PREFIX="field\/"$/m);
 			for (const [file, text] of [
 				[SCRIPT, collector],
 				[FIELD_GIT, helper],
-				[MAC_SCRIPT, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]
+				[MAC_SCRIPT, readSpelled(path.join(ROOT, MAC_SCRIPT))]
 			]) {
 				const code = text
 					.split('\n')
@@ -323,10 +327,10 @@ runChecks(
 				for (const value of Object.values(names))
 					assert(!code.includes(value), `${file} spells ${value} instead of the shared name`);
 			}
-			for (const text of [collector, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]) {
+			for (const text of [collector, readSpelled(path.join(ROOT, MAC_SCRIPT))]) {
 				assert.match(
 					text,
-					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m
+					matching.m`^\. "\$REPO_ROOT/{ergoptia.shared}/core/text/data/identifiers\.sh"$`
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-git\.sh"$/m);
 			}
@@ -366,7 +370,7 @@ runChecks(
 					ensure < collector.search(/^field_linux_run /m),
 					'Python is installed before the field run asks the daemon'
 				);
-				const runner = fs.readFileSync(path.join(ROOT, FIELD_RUN), 'utf8');
+				const runner = readSpelled(path.join(ROOT, FIELD_RUN));
 				assert.match(runner, /require\("layouts\.engine\.registry\.registry"\)\.install_python\(/);
 				assert.match(runner, /running this collector is the consent/);
 				assert.match(runner, /require\("diagnostics\.engine\.field_run\.field_run"\)/);

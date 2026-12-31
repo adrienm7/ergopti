@@ -59,7 +59,7 @@ function M.run(receipt_path, destination, nonce)
 		-- production module; the keyboard feature data directory, two levels above
 		-- keyboard/engine/runtime/, owns these catalogues.
 		local config_source = assert(package.searchpath("keyboard.engine.runtime.config", package.path))
-		local data = assert(config_source:match("^(.*[/\\])")) .. "../../data/"
+		local data = assert(config_source:match("^(.*[/\\])engine[/\\]runtime[/\\][^/\\]*$")) .. "data/"
 		local actions = assert(Config.load_available_actions(data .. "actions.json"))
 		local keys = assert(Config.load_tap_hold_keys(data .. "tap_hold_keys.json"))
 		local combos = assert(Config.load_mod_combos(data .. "mod_combos.json"))

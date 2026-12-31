@@ -50,6 +50,7 @@ return {
 	"tests.meta.architecture.test_parse_coverage",
 	"tests.meta.architecture.test_port_adapter_presence",
 	"tests.meta.harness.test_runner_integrity",
+	"tests.meta.harness.test_runner_module_roots",
 	"tests.meta.architecture.test_shell_quoting_call_sites",
 	"tests.meta.architecture.test_hardware_scope_calls_take_one_source",
 	"tests.meta.architecture.test_updater_constants_single_source",

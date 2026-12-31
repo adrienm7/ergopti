@@ -18,6 +18,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { plantPaths } = require('../../lib/planted-paths.cjs');
 
 const REPO = require('#paths').REPO_ROOT;
 
@@ -39,6 +40,7 @@ function makeTree(t, { copy = [], files = {} } = {}) {
 		const raw = typeof body === 'string' || Buffer.isBuffer(body);
 		fs.writeFileSync(file, raw ? body : JSON.stringify(body));
 	};
+	plantPaths(root);
 	for (const rel of copy) write(rel, fs.readFileSync(path.join(REPO, rel)));
 	for (const [rel, body] of Object.entries(files)) write(rel, body);
 	// Third-party parsers resolve from the copy as they do from the repository.

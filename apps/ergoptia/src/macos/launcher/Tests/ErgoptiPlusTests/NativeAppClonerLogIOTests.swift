@@ -26,8 +26,8 @@ final class NativeAppClonerLogIOTests: XCTestCase {
 		defer { try? output.close(); try? errors.close() }
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-		process.arguments = ["python3", Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-log-io-probe.py").path,
-			"physical", Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos/apps/App Cloner.app/Contents/MacOS/AppCloner").path]
+		process.arguments = ["python3", Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsTest)/lib/app-cloner-log-io-probe.py").path,
+			"physical", Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaMacos)/apps/App Cloner.app/Contents/MacOS/AppCloner").path]
 		var environment = NativeFixtureChildEnvironment.make()
 		environment["TMPDIR"] = root.path
 		process.environment = environment
@@ -69,7 +69,7 @@ final class NativeAppClonerLogIOTests: XCTestCase {
 		for entry in cases {
 			let name = try XCTUnwrap(entry["name"] as? String)
 			let events = try XCTUnwrap(entry["events"] as? [[String: Any]])
-			let normal = events.filter { ($0["argv"] as? [String])?.prefix(2) == ["osascript", Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/ShortcutBuilder.applescript").path] }
+			let normal = events.filter { ($0["argv"] as? [String])?.prefix(2) == ["osascript", Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaMacos)/apps/App Cloner.app/Contents/Resources/ShortcutBuilder.applescript").path] }
 			let dialogs = events.filter { ($0["argv"] as? [String])?.prefix(2) == ["osascript", "-e"] }
 			let warning = try XCTUnwrap(entry["warnings"] as? String)
 			XCTAssertTrue(entry["error"] is NSNull, "The actual main must continue for \(name): \(entry)")

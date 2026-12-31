@@ -9,10 +9,8 @@
 
 local function main()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver = root .. "/apps/ergoptia/src/macos"
-	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-		.. root .. "/apps/ergoptia/src/common/?.lua;"
-		.. root .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
+	local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+	dofile(root .. "/" .. path_ids["ergoptia.macos"] .. "/tests/support/driver_package_path.lua")(root)
 	local Json = require("core.text.engine.json")
 	local Helpers = require("tests.helpers")
 	local Lfs = require("lfs")

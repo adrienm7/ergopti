@@ -431,7 +431,7 @@ def main():
         # per menu row. Preserve original dimensions for native DPI/aspect scaling.
         bmp_path = OUT_DIR / f"{locale}.bmp"
         write_native_bitmap(img, bmp_path)
-        print(f"  wrote {bmp_path.relative_to(OUT_DIR.parents[2])} ({img.size[0]}x{img.size[1]})")
+        print(f"  wrote {bmp_path.relative_to(OUT_DIR.parent)} ({img.size[0]}x{img.size[1]})")
     print(f"\n{len(REGISTRY)} flag(s) regenerated under {OUT_DIR}.")
 
 

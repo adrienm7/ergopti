@@ -3,8 +3,9 @@
 --- Recovery decrypts typing JSON and refuses unreadable encrypted rows.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
- package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
+ local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+ local shared = root .. '/' .. path_ids["ergoptia.shared"]
+ dofile(root .. "/" .. path_ids["ergoptia.macos"] .. "/tests/support/driver_package_path.lua")(root)
  local json = require('core.text.engine.json')
  local function request(message)
   message.kind = 'request'
@@ -63,13 +64,7 @@ local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')
 helpers.describe('raw event JSON failure', function()
  for _,case in ipairs({'throw','empty','nil'}) do
  helpers.it('preserves the cursor and event id after encoder '..case, function()
-  local script = [=[
-import importlib.util,os,sys,tempfile,json
-from pathlib import Path
-root=Path(sys.argv[1]).resolve()
-path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
-spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
-bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
+  local script = require('tests.support.keystats.rebuild_bridge_preamble') .. [=[
 os.environ['ERGOPTI_RAW_JSON_CASE']=sys.argv[4]
 with tempfile.TemporaryDirectory(prefix='ergopti-raw-json-') as tmp:
  result=bridge.run_fixture(sys.argv[2],Path(sys.argv[3]).resolve(),root,tmp)

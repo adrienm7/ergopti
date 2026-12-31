@@ -16,7 +16,7 @@
  * FEATURES & RATIONALE:
  * 1. One answer for availability: whether an action, a modifier, a parameter
  *    or an input kind exists on an OS is asked of the reference loader
- *    (tools/lib/layouts/keymap-layers.cjs) with a one-binding probe file, so the page
+ *    ({tools.lib}/layouts/keymap-layers.cjs) with a one-binding probe file, so the page
  *    offers exactly what the drivers' loaders accept and states the vocabulary's
  *    reason for what they refuse.
  * 2. Classic script: `common/ui/*` pages load plain `<script src>` tags, and
