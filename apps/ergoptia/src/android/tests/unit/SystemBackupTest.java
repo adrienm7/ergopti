@@ -10,6 +10,7 @@ import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.annotation.*;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -351,5 +352,52 @@ public class SystemBackupTest {
 			"android:dataExtractionRules=\"@xml/transfer\"",
 		})
 			Assert.assertTrue(s, m.contains(s));
+	}
+
+	/** Android hands whole files here: its older way, piece by piece, is never the one of this application. */
+	@Test
+	public void onlyWholeFilesGo() throws Exception {
+		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onBackup(null, null, null));
+		Assert.assertThrows(UnsupportedOperationException.class, () -> agent.onRestore(null, 0, null));
+		ShadowLog.clear();
+		agent.onQuotaExceeded(9, 8);
+		Assert.assertEquals("backup of 9 bytes refused, limit 8", ShadowLog.getLogsForTag("Clavier").get(0).msg);
+	}
+
+	/** Copies that nobody can read any more go as they are, without the pictures that they would name. */
+	@Test
+	public void damagedCopiesTakeNoPicture() throws Exception {
+		used();
+		p.edit().putInt("round", 12).commit();
+		put("presse-papiers.json", "[{");
+		put("layouts/notes.txt", "not a layout");
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue("" + l, l.contains("memes/meme-1.png"));
+		for (String f : l) Assert.assertFalse(f, f.startsWith("captures/") || f.equals("layouts/notes.txt"));
+	}
+
+	/** One picture with words is too heavy, the words still go. */
+	@Test
+	public void aPictureThatDoesNotFitStays() throws Exception {
+		used();
+		put("memes/meme-1.png", new byte[3 << 20]);
+		List<String> l = backup(SEALED, 2 << 20);
+		Assert.assertTrue("" + l, l.contains("memes/words.json"));
+		Assert.assertFalse("" + l, l.contains("memes/meme-1.png"));
+	}
+
+	/** Settings that came but cannot be opened leave the usual ones, and do not stop the rest. */
+	@Test
+	public void settingsThatDoNotOpen() throws Exception {
+		erase(c.getFilesDir());
+		p.edit().clear().putInt(Memes.COUNT, 4).commit();
+		put("sauvegarde.json", "{}");
+		File came = new File(c.getFilesDir(), "sauvegarde.json");
+		Assert.assertTrue(came.setReadable(false));
+		// The administrator of a machine reads everything.
+		Assume.assumeFalse(came.canRead());
+		agent.onRestoreFinished();
+		Assert.assertFalse(came.exists());
+		Assert.assertEquals("what follows was done", 0, p.getInt(Memes.COUNT, 4));
 	}
 }

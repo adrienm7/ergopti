@@ -341,4 +341,25 @@ public class StrikesTest extends Fingers {
 		up("left_ctrl");
 		Assert.assertEquals("all", text());
 	}
+
+	/** What each key is in a shortcut; one that no step names is none, whatever is held. */
+	@Test
+	public void whatAKeyIsInAStep() {
+		Object[][] all = {
+			{ KeyEvent.KEYCODE_A, "a" },
+			{ KeyEvent.KEYCODE_Z, "z" },
+			{ KeyEvent.KEYCODE_0, "0" },
+			{ KeyEvent.KEYCODE_9, "9" },
+			{ KeyEvent.KEYCODE_SPACE, "space" },
+			{ KeyEvent.KEYCODE_ENTER, "enter" },
+			{ KeyEvent.KEYCODE_PERIOD, "period" },
+			{ KeyEvent.KEYCODE_COMMA, "comma" },
+		};
+		for (Object[] a : all) {
+			Assert.assertEquals(a[1], Strikes.step((Integer) a[0], 0));
+			Assert.assertEquals("primary_" + a[1], Strikes.step((Integer) a[0], KeyEvent.META_CTRL_ON));
+		}
+		for (int none : new int[] { KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_STAR })
+			Assert.assertNull(Strikes.step(none, KeyEvent.META_CTRL_ON));
+	}
 }

@@ -5,7 +5,10 @@ import android.text.Selection;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.ExtractedText;
+import android.view.inputmethod.ExtractedTextRequest;
 import java.util.concurrent.TimeUnit;
 import org.junit.Assert;
 import org.junit.Test;
@@ -189,5 +192,63 @@ public class LeavingTest extends Bench {
 		touch();
 		k.onFinishInputView(true);
 		eq("il faut fiare");
+	}
+
+	/** A field that tells what an application chose to tell of it. */
+	private static final class Telling extends BaseInputConnection {
+
+		ExtractedText told;
+		int writes;
+
+		Telling(View v) {
+			super(v, true);
+		}
+
+		Telling tells(String text, int from, int start, int end) {
+			told = new ExtractedText();
+			told.text = text;
+			told.startOffset = from;
+			told.selectionStart = start;
+			told.selectionEnd = end;
+			return this;
+		}
+
+		@Override
+		public ExtractedText getExtractedText(ExtractedTextRequest r, int flags) {
+			return told;
+		}
+
+		@Override
+		public boolean commitText(CharSequence t, int at) {
+			writes++;
+			return true;
+		}
+	}
+
+	/** Nothing is lent, or taken back, unless the field says that the text is there, whole, before its cursor. */
+	@Test
+	public void aFieldThatTellsLittleIsLeftAlone() throws Exception {
+		message("");
+		Telling c = new Telling(new View(k));
+		Assert.assertNull(Leaving.lend(null, "ab", "ba"));
+		Assert.assertNull(Leaving.lend(c, "ab", "ba"));
+		Assert.assertFalse(Leaving.isSent(c));
+		Assert.assertNull("no text", Leaving.lend(c.tells(null, 0, 0, 0), "ab", "ba"));
+		Assert.assertNull("a selection", Leaving.lend(c.tells("ab", 0, 0, 2), "ab", "ba"));
+		Assert.assertNull("more after", Leaving.lend(c.tells("abc", 0, 2, 2), "ab", "ba"));
+		Assert.assertNull("too short", Leaving.lend(c.tells("b", 0, 1, 1), "ab", "ba"));
+		Assert.assertNull("another text", Leaving.lend(c.tells("xy", 0, 2, 2), "ab", "ba"));
+		Assert.assertEquals(0, c.writes);
+		Leaving lent = Leaving.lend(c.tells("ab", 4, 2, 2), "ab", "ba");
+		Assert.assertEquals(1, c.writes);
+		Assert.assertTrue(Leaving.isSent(c.tells("", 0, 0, 0)));
+		c.told = null;
+		lent.takeBack(c);
+		lent.takeBack(c.tells("a", 9, 1, 1));
+		lent.takeBack(c.tells("b", 4, 1, 1));
+		lent.takeBack(c.tells("xy", 4, 2, 2));
+		Assert.assertEquals("the text went elsewhere", 1, c.writes);
+		lent.takeBack(c.tells("ba", 4, 2, 2));
+		Assert.assertEquals(2, c.writes);
 	}
 }
