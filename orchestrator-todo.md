@@ -60,6 +60,8 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## Requests and work under way
 
+- [ ] **CI to start once the new run of `dev` has its machines**, in this order: complete on `feature-packages`, changed on `common_search` 2f3d7c8769, changed on
+      `feature_guides` (WebKit, axe).
 - [ ] **Prerelease v2.0.0-dev.1:** published by the first fully green run of dev, meant to be the one of `batch-4` (dev run 52559641468 had two real reds, both tests, repaired in it). Then send the APK (SendUserFile, `ergoptia.apk`, display attach).
 - [ ] **Free Apple account through the Ergodis association (bépo)** (maintainer, 29 Dec 22:15: note it): ask its board; needs its official status, a D-U-N-S number, a site and an e-mail address on its domain, a person entitled to bind it; nothing paid in the application; the App Store would name the association. Argument: Ergopti offers bépo, and few iOS keyboards do.
 - [ ] **A first iOS tester, soon** (maintainer, 29 Dec 22:15): branch `ios-sideload`, an .ipa signed by a free Apple account (SideStore, AltStore, Sideloadly) and a guide in French; I start its workflow, then send the file.
