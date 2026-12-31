@@ -43,9 +43,10 @@ const WRITER =
 function run(t, args, env = {}) {
 	const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-writer-')));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const build = path.join(root, 'copy', rel('tools.build', 'generators'));
-	fs.mkdirSync(build, { recursive: true });
-	for (const name of ['gen-all.cjs', 'other.cjs']) fs.writeFileSync(path.join(build, name), WRITER);
+	const build = path.join(root, 'copy', rel('tools.build'));
+	fs.mkdirSync(path.join(build, 'generators'), { recursive: true });
+	for (const name of ['generators/gen-all.cjs', 'other.cjs'])
+		fs.writeFileSync(path.join(build, name), WRITER);
 	fs.writeFileSync(path.join(root, 'plant.cjs'), PLANT);
 	const result = spawnSync(
 		process.execPath,
@@ -87,7 +88,7 @@ test('the command is as red as the generator, and says why it has no status', (t
 	}
 	const absent = run(t, [], { PLANTED_NODE: path.join(os.tmpdir(), 'no-such-node') });
 	assert.equal(absent.status, 1);
-	assert.match(absent.stderr, /^\[ERROR\] gen-all\.cjs did not run: .*ENOENT\n$/);
+	assert.match(absent.stderr, /^\[ERROR\] generators\/gen-all\.cjs did not run: .*ENOENT\n$/);
 });
 
 test('without the current commit nothing is run', (t) => {

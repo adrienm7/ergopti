@@ -14,7 +14,7 @@
  *
  * USAGE:
  *   npm run test:run-writer-in-private-copy                    every generator
- *   npm run test:run-writer-in-private-copy build-domain.cjs   another build script
+ *   npm run test:run-writer-in-private-copy generators/build-domain.cjs   another build script
  * ==============================================================================
  */
 

@@ -900,7 +900,22 @@
 	},
 	{
 		"file": "tools/test/ci_readers/writer_private_copy.test.cjs",
-		"old": "rel('tools.build')",
-		"new": "rel('tools.build', 'generators')"
+		"old": "for (const name of ['gen-all.cjs', 'other.cjs'])",
+		"new": "for (const name of ['generators/gen-all.cjs', 'other.cjs'])"
+	},
+	{
+		"file": "tools/test/ci_readers/writer_private_copy.test.cjs",
+		"old": "\tfs.mkdirSync(build, { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(build, 'generators'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/ci_readers/writer_private_copy.test.cjs",
+		"old": "\\[ERROR\\] gen-all\\.cjs did",
+		"new": "\\[ERROR\\] generators\\/gen-all\\.cjs did"
+	},
+	{
+		"file": "tools/test/run-writer-in-private-copy.cjs",
+		"old": " build-domain.cjs   another",
+		"new": " generators/build-domain.cjs   another"
 	}
 ]
