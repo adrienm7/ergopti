@@ -65,6 +65,9 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **A customised layout is a layout of its own** (maintainer, 31 December, 23:20; both phones; session of `phone_keyboards`): the first changed key creates
+      « Ergopti (personnalisée) » in the list, selected and named everywhere, the original intact; rename, duplicate, edit, share, delete with Undo, reset;
+      changes made before become one; computers: check that the layout editor does not lie in the same way.
 - [ ] **Seen by the maintainer on a tablet, 31 December, 23:15 to 23:17** (test APK of `phone_widgets_android`), for the landing of the phones, Android and iOS:
       1. the drawing of the keyboard and the real keyboard show together, one above the other, and fill the screen: never both, never cut (session of `android-actions-rest`);
       2. « Changer une touche » speaks of a drawing that is not on the page: the row opens it itself (same session);
