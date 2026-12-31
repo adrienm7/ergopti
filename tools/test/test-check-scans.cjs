@@ -345,6 +345,16 @@ assert.deepEqual(
 	[program, ...loaded],
 	'one record leaves nothing to a second'
 );
+// A name said once covers the files the check did not open, whose new neighbors join too.
+const packs = ['a', 'b', 'c', 'd'].map((name) => `planted/${name}/one.json`);
+const fourth = new Map([['planted/d/new.json', [packs[3]]]]);
+assert.deepEqual(
+	Recorder.completed(packs.slice(0, 3), Recorder.byName(packs), (scans) =>
+		Modules.unrecordedNeighbours({ scans }, fourth)
+	),
+	['**/one.json', 'planted/d/new.json'],
+	'the names come before the neighbors'
+);
 // Two branches that took each other in have two merge bases: what either holds is not new, and
 // what neither holds still is.
 withScratchRepository(({ root, git, write, commit }) => {

@@ -132,6 +132,23 @@ function withNames(scans, named) {
 	return [...scans.filter((scan) => !isSaid(scan)), ...names.map(Scans.everywhere)].sort();
 }
 
+/**
+ * An entry with what its run did not show: the names said once, then what this branch
+ * added. A name covers files the check never opened, and those bring neighbors of
+ * their own: looked for before the names, one was left to the guard for good.
+ * @param {string[]} scans Entries of a check.
+ * @param {Map<string, string[]>} named Tracked files by name.
+ * @param {(scans: string[]) => string[]} missingOf The files such an entry leaves out.
+ * @returns {string[]}
+ */
+function completed(scans, named, missingOf) {
+	for (let held = withNames(scans, named); ; ) {
+		const missing = missingOf(held);
+		if (missing.length === 0) return held;
+		held = withNames([...held, ...missing.map(fromPlace)], named);
+	}
+}
+
 /** The files of each name. */
 function byName(files) {
 	const named = new Map();
@@ -464,8 +481,8 @@ async function main() {
 		loadInventory(ROOT).checks.map((check) => [check.id, checkSources(check)])
 	);
 	const complete = (id, { source, scans }) => {
-		const missing = Modules.unrecorded({ scans }, sourcesOf[id], branch).map(fromPlace);
-		return { source, scans: withNames([...scans, ...missing], named) };
+		const missingOf = (held) => Modules.unrecorded({ scans: held }, sourcesOf[id], branch);
+		return { source, scans: completed(scans, named, missingOf) };
 	};
 	const write = () => writeRecord(places, entries, complete);
 	const observeNext = async ({ check, source }) =>
@@ -480,6 +497,7 @@ module.exports = {
 	addedPlaces,
 	byName,
 	census,
+	completed,
 	filesRead,
 	fromPlace,
 	knownPlaces,
