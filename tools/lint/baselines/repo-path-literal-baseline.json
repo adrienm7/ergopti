@@ -381,10 +381,10 @@
 		"apps/ergoptia/src/common/ui/layout_manager/strings.json": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/common/ui/metrics_apps/helpers.js": {
+		"packages/services/metrics/src/web/pages/metrics_apps/helpers.js": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
+		"packages/services/metrics/src/web/pages/metrics_typing/state.js": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/common/ui/model_browser/style.css": {
@@ -827,7 +827,7 @@
 		"apps/ergoptia/src/macos/menu/ui/transactions/global_scope.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/privacy_panes.json": {

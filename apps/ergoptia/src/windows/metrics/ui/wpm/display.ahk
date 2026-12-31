@@ -69,7 +69,7 @@ class WPMWidgetConst {
     static COLOR_TXT_ACTIVE   := ""
     static COLOR_TXT_IDLE     := ""
     static COLOR_FALLBACK     := ""
-    ; [neutral_sources] — categories that never colour the widget.
+    ; [neutral_sources] — categories that never color the widget.
     static NEUTRAL            := Map()
     ; [transparency]
     static ALPHA_ACTIVE       := 0
@@ -268,7 +268,7 @@ _WPMWidget_Collecting() {
 	return WPMWidget.visible || (IsSet(WPMTrayReadout) && WPMTrayReadout.running)
 }
 
-; Which sources still colour the readouts: each held for COLOR_HOLD_MS after
+; Which sources still color the readouts: each held for COLOR_HOLD_MS after
 ; its last keystroke, as Model.active_source holds the last one on macOS and
 ; Linux. The watermarks are sampled together under Critical, RAM-only.
 ; @returns {Map} has_hs, has_ai, has_ac (Booleans).
@@ -483,7 +483,7 @@ WPMWidget_ResolveBgColor(idle, has_hs, has_ai, has_ac, use_colors) {
             return WPMWidgetConst.COLOR_BG_AI
         if has_hs {
             LoggerDebug("WPMWidget", "ResolveBgColor: has_hs cat='{1}'", WPMWidget._last_hs_category)
-            ; A group with no usable colour takes the canon's fallback accent,
+            ; A group with no usable color takes the canon's fallback accent,
             ; as it does on macOS and Linux.
             return WPMWidget_CategoryBgColor(WPMWidget._last_hs_category, WPMWidgetConst.COLOR_FALLBACK, WPMWidget._last_hs_section)
         }
@@ -498,7 +498,7 @@ WPMWidget_ResolveBgColor(idle, has_hs, has_ai, has_ac, use_colors) {
 ; Resolve the graph accent color hex string.
 ; HS and AC colors are sourced from the same TOML pipeline as tooltips.
 WPMWidget_ResolveGraphColor(has_hs, has_ai, has_ac, use_colors) {
-    ; The curve takes the pill's own colour, as on macOS and Linux.
+    ; The curve takes the pill's own color, as on macOS and Linux.
     return WPMWidget_ResolveBgColor(false, has_hs, has_ai, has_ac, use_colors)
 }
 

@@ -1686,7 +1686,7 @@
 						!window.can_receive_range_data(blob.range_request_id ?? null)
 					)
 						return;
-					// A partial rebuild snapshot is labelled until a complete one lands.
+					// A partial rebuild snapshot is labeled until a complete one lands.
 					if (window.metrics_rebuild) window.metrics_rebuild.mark_snapshot(blob);
 					window.metrics_manifest = blob.metrics_manifest || {};
 					// The host shows what it read but never caches an incomplete read.
@@ -1918,7 +1918,7 @@
 				}
 
 				// Edge --app= fallback (B niveau 1): static fetch on load.
-				// state.js initialises metrics_manifest to {} so a plain
+				// state.js initializes metrics_manifest to {} so a plain
 				// truthy check would always bail; require non-empty.
 				if (window.metrics_manifest && Object.keys(window.metrics_manifest).length) return;
 				// The prefetch file lives in %TEMP% (not the repo dir) to avoid

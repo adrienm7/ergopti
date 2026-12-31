@@ -302,7 +302,7 @@ const CONTROL_KEY_SYMBOLS = {
 
 // Standard ANSI keyboard physical key positions in key-unit coordinates.
 // Origin: number-row left edge. x increases rightward, y increases upward.
-// 1 unit ≈ KEY_UNIT_MM millimetres (standard keycap centre-to-centre spacing).
+// 1 unit ≈ KEY_UNIT_MM millimeters (standard keycap centre-to-centre spacing).
 // Row stagger: QWERTY row +0.50, Home row +0.75, Bottom row +1.25 vs. number row.
 // Vertical pitch: 0.90 units per row (keys are slightly taller than wide).
 const KEY_UNIT_MM = 19.05;
@@ -482,7 +482,7 @@ const FINGER_HOME = (() => {
 	return map;
 })();
 
-// Localised display labels for each finger identifier, resolved at render time
+// Localized display labels for each finger identifier, resolved at render time
 // from the active locale via window._i18n_strings.
 // In "variante-en-A" the right hand types the physical left columns and vice-versa,
 // so the display label swaps G/D vs. the logical finger name to match physical key position.
@@ -536,7 +536,7 @@ function pause_thresh_to_bucket_key(pause_thresh) {
 	return String(chosen);
 }
 
-// Centralised tooltip text for the finger-travel distance metric. Reused by
+// Centralized tooltip text for the finger-travel distance metric. Reused by
 // every UI surface that exposes "km parcourus" so the explanation stays
 // consistent and updates in a single place.
 function finger_distance_tooltip_html() {

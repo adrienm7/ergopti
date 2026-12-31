@@ -1405,6 +1405,44 @@
 			"to": "{ergoptia.windows}/layouts/native/kbdergop.rc",
 			"from": ["{layouts}/_generated/windows/native/kbdergop.rc"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/metrics/ui",
+			"from": ["{metrics}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/metrics/ui",
+			"from": ["{metrics}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/ui",
+			"from": ["{metrics}/src/windows/ui"]
+		},
+		{
+			"to": "{lab.ui}/metrics_typing",
+			"from": ["{metrics}/src/web/pages/metrics_typing"]
+		},
+		{
+			"to": "{lab.ui}/metrics_apps",
+			"from": ["{metrics}/src/web/pages/metrics_apps"]
+		},
+		{
+			"to": "{lab.ui}/metrics_answer_parts.js",
+			"from": ["{metrics}/src/web/metrics_answer_parts.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_numbers.js",
+			"from": ["{metrics}/src/web/metrics_numbers.js"]
+		},
+		{
+			"to": "{lab.ui}/metrics_typing/_generated/keycode_data.js",
+			"from": ["{metrics}/_generated/web/metrics_typing/keycode_data.js"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/metrics_typing/_generated/keystats_tokens.js",
+			"from": ["{metrics}/_generated/web/metrics_typing/keystats_tokens.js"],
+			"generated": true
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],

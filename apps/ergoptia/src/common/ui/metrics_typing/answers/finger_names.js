@@ -9,7 +9,7 @@
  * ==============================================================================
  */
 
-// The analyser's id of each finger, whose names say the hand in full.
+// The analyzer's id of each finger, whose names say the hand in full.
 const FINGER_IDS = {
 	r_pinky: 'lp',
 	r_ring: 'lr',

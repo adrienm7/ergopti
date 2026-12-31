@@ -32,7 +32,7 @@
 ; 4. Draggable: click-drag moves the widget anywhere on screen; position
 ;    is saved to config and restored on next launch.
 ; 5. Default position: bottom-right corner, above the Windows taskbar.
-; 6. Zero-impact when hidden: the SetTimer tick is cancelled when the widget
+; 6. Zero-impact when hidden: the SetTimer tick is canceled when the widget
 ;    is off — no overhead on the keystroke hot path.
 ; ==============================================================================
 

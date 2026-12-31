@@ -14,7 +14,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Single physical-key map: SC_TO_KC covers every key the heatmap can
- *    colour. Modifier identities differ (Ctrl/Alt/Win vs ⌃/⌥/⌘) but the
+ *    color. Modifier identities differ (Ctrl/Alt/Win vs ⌃/⌥/⌘) but the
  *    PHYSICAL position is identical, so the same KEY_POSITIONS entry is
  *    reused with a relabel via PC_KEYCODE_KEY_IDS.
  * 2. No cross-driver leakage: the translator only kicks in for Windows and
@@ -33,7 +33,7 @@
 
 // PC scancode set 1 / Linux evdev code → Hammerspoon keycode. Matches each physical key
 // against the position the dashboard already knows about. Modifier and
-// arrow keys included so heatmap colouring lights up the same cell as on
+// arrow keys included so heatmap coloring lights up the same cell as on
 // macOS.
 const SC_TO_KC = {
 	// Function row

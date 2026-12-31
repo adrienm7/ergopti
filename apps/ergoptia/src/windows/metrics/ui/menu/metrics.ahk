@@ -19,7 +19,7 @@
 ; Canonical state-key getters for the ``disabled_when`` resolver (MG-1) —
 ; maps the manifest's driver-neutral keys to the concrete AHK state reads
 ; they proxy. Shared by every dynamic handler below so the dependency graph
-; (which item greys out on which toggle) lives once in menu_manifest.json
+; (which item grays out on which toggle) lives once in menu_manifest.json
 ; instead of being re-derived per handler.
 global _MET_STATE_GETTERS := Map(
 	"keystats_enabled",       () => MetricsShortcuts.enabled,
