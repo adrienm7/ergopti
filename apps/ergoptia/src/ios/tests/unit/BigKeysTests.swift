@@ -20,6 +20,16 @@ final class BigKeysTests: XCTestCase {
 			.map { $0.replacingOccurrences(of: ".json", with: "") }.filter { try Fixtures.layout($0).big != nil }.sorted()
 	}
 
+	/// A key that does what the keyboard has no key for is refused with its name.
+	func testABoardWithAnUnknownKeyIsRefused() throws {
+		func board(_ does: String) throws -> BigBoard {
+			let key = #"{"x":0,"y":0,"w":1,"h":1,"does":"\#(does)"}"#
+			return try JSONDecoder().decode(BigBoard.self, from: Data(#"{"columns":1,"rows":1,"row":50,"most":80,"keys":[\#(key)]}"#.utf8))
+		}
+		XCTAssertNoThrow(try board(KeyKind.space.rawValue))
+		XCTAssertThrowsError(try board("fly")) { XCTAssertEqual("\($0)", "no key does « fly »") }
+	}
+
 	private func model(_ id: String, _ field: Field, _ words: WordService? = nil, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
 		clock = HandClock()
 		let model = try Fixtures.model(field, words, pause: clock) {

@@ -15,6 +15,16 @@ final class ClipLimitsTests: XCTestCase {
 		return try Clips([], limits: .init(settings), rules: rules(), now: 0)
 	}
 
+	/// The rules name every kind of copy, or are refused: a name missing would show nothing in the page of the copies.
+	func testRulesWithoutAKindAreRefused() throws {
+		var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Fixtures.text("clipboard.json").utf8)) as? [String: Any])
+		var kinds = try XCTUnwrap(json["kinds"] as? [String: Any])
+		XCTAssertNotNil(kinds.removeValue(forKey: ClipRules.Kind.mail.rawValue))
+		json["kinds"] = kinds
+		let broken = try JSONSerialization.data(withJSONObject: json)
+		XCTAssertThrowsError(try ClipRules(json: broken)) { XCTAssertEqual("\($0)", "clipboard: no kind mail") }
+	}
+
 	private let picture = Clips.Picture(file: "a.png", type: "public.png", bytes: 1000)
 
 	func testAPrivateCopyIsShownOnlyWhenTheUserAsksForIt() throws {
