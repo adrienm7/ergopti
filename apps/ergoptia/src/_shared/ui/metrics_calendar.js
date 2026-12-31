@@ -59,8 +59,8 @@ function parseDateKey(dateStr) {
 	if (frMatch)
 		return metricsDayOrdinal(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]));
 
-	const t = Date.parse(s);
-	return isNaN(t) ? NaN : metricsLocalDayOrdinal(new Date(t));
+	// NaN for a text that is no date.
+	return metricsLocalDayOrdinal(new Date(s));
 }
 
 /** Captures the existing current-and-previous-hour chart selection from one clock. */

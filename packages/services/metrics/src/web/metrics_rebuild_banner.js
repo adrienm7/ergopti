@@ -188,7 +188,7 @@
 		root.classList.toggle('idle', !visible);
 		root.classList.toggle('failed', !!progress_state.failed);
 		// The texts are emptied rather than hidden, so the region keeps them.
-		label.textContent = progress_state.visible ? progress_state.text : '';
+		label.textContent = progress_state.text;
 		bar.style.display =
 			progress_state.percent === null || !progress_state.visible ? 'none' : 'block';
 		bar.value = progress_state.percent || 0;
