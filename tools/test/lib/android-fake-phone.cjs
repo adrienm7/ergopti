@@ -11,9 +11,11 @@
  * 1. Android forgets a turn asked from the Home screen, where each keyboard leaves
  *    the phone upright: the second one was then tried upright, under the name « on
  *    its side ». This phone starts there and forgets the same way.
- * 2. It runs in a process of its own: it takes the place of adb and of every wait.
+ * 2. It can believe a keyboard shown that nobody sees, as Android 14 did when a page
+ *    turned as it came: no touch brings it then, until the page is left.
+ * 3. It runs in a process of its own: it takes the place of adb and of every wait.
  *
- * USAGE:  node {tools.test}/lib/android-fake-phone.cjs <compare-keyboards.cjs> turns|stays
+ * USAGE:  node {tools.test}/lib/android-fake-phone.cjs <compare-keyboards.cjs> turns|stays|loses
  * ==============================================================================
  */
 
@@ -29,7 +31,7 @@ const HEADER = 12;
 const POINT = 4;
 const [SHORT, LONG] = [20, 40];
 
-const phone = { page: false, side: false };
+const phone = { page: false, side: false, lost: false, hasLost: false };
 /** Whether the screen was on its side, at each leaving. */
 const left = [];
 
@@ -50,15 +52,21 @@ const answers = {
 	},
 	getprop: () => String(API),
 	wm(words) {
-		if (phone.page && how === 'turns') phone.side = words.at(-1) === '1';
+		if (!phone.page || how === 'stays') return;
+		const wasSide = phone.side;
+		phone.side = words.at(-1) === '1';
+		if (how === 'loses' && wasSide && !phone.side && !phone.hasLost)
+			phone.lost = phone.hasLost = true;
 	},
 	input(words) {
 		if (!words.includes('KEYCODE_HOME')) return;
 		if (phone.page) left.push(phone.side);
-		phone.page = false;
+		phone.page = phone.lost = false;
 	},
 	dumpsys: () =>
-		phone.page ? '  Window #1 Window{a u0 InputMethod}:\n    isOnScreen=true isVisible=true\n' : ''
+		phone.page && !phone.lost
+			? '  Window #1 Window{a u0 InputMethod}:\n    isOnScreen=true isVisible=true\n'
+			: ''
 };
 
 mock.method(Atomics, 'wait', () => 'timed-out');

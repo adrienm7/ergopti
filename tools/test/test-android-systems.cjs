@@ -237,7 +237,7 @@ function checkCounted() {
 	const { counts, whole } = Compared.count(visits, 34, late);
 	assert.deepEqual([counts.opens, whole], [{ good: 2, tried: 2 }, false]);
 	const deeds = Compared.VISITS.flatMap((one) => one.deeds);
-	assert.equal(deeds.length, 4, 'what the two keyboards are compared on');
+	assert.equal(deeds.length, 6, 'what the two keyboards are compared on');
 	assert.equal(new Set(deeds).size, deeds.length);
 	const { steps } = yaml('github.workflows', 'android-emulator.yml').jobs.type;
 	const step = steps.find(({ run }) => run?.includes('compare-keyboards.cjs'));
@@ -262,6 +262,17 @@ function checkTurnsOfTheComparison() {
 	);
 	for (const [deed, { good, tried }] of Object.entries(counts))
 		assert.deepEqual([good, tried], [Compared.TIMES, Compared.TIMES], deed);
+	const loses = onAFakePhone('loses');
+	assert.equal(loses.status, 0, loses.stderr);
+	const told = Object.entries(JSON.parse(loses.stdout).counts);
+	for (const [deed, { tried }] of told)
+		assert.equal(tried, Compared.TIMES, `one loss takes no other try: ${deed}`);
+	const missed = told.map(([, { good, tried }]) => tried - good);
+	assert.equal(
+		missed.reduce((sum, one) => sum + one),
+		1,
+		'a keyboard that did not come is one failure, and is said'
+	);
 	const stuck = onAFakePhone('stays');
 	assert.notEqual(stuck.status, 0, 'a phone that does not turn proves nothing');
 	assert.match(stuck.stderr, /The screen side never came/);
