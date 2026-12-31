@@ -68,6 +68,12 @@ In the measuring tool:
   `--rejudge-survivors` judges again the survivors kept before.
 - **Lua and Go lanes, lost output:** a run ended before its last lines were read (166 of 200 in a
   test of several at once, none now).
+- **Node and Python lanes, signals:** they start behind the same filter; every check of the lot still
+  passes there.
+- **AutoHotkey lane, values computed once:** the owner of such a value can be outside the module. It is
+  now measured with it, so each of the fifteen configurations concerned measures its coverage once more.
+- **Lua and Go lanes, survivors:** a test red without any mutant is named as one that did not judge. Its
+  repair ends the verdict.
 - **The copies:** one that failed left its folder behind.
 - **Node lane:** a check registered with a pattern was never selected; its files now run one by one.
 - **New:** a run first names the sources only tests left out name, see
@@ -81,24 +87,14 @@ In the maintainer tools:
 
 ## Known limits
 
-- An AutoHotkey `static` whose owner is outside the configured sources is not credited to every test.
 - A one-line block `if A { G() }` is read as one expression: it only costs a process.
 - V8 tells nothing of what a browser runs. The tests of the site harness that open a page say it
   themselves (`page-coverage.js`); another test that opens one has to do the same.
-- The Node and Python lanes are not behind the filter of `isolate.cjs`: a mutant there can still
-  signal every process of the user.
-- A Lua or Go test red by itself is still named among the tests that let a survivor live.
 - About 9,000 kept kills of this lot come from an earlier tool, which did not confirm them. A run
   counts them; those of a time limit were judged again.
 - A state renamed twice in the cache is followed once: a kill kept under the oldest name is judged
   again.
 - A run ended by SIGKILL leaves its `ergopti-mutation-*` folder in the temporary folder.
-- Six Lua test files write to a literal `/tmp` name, which a folder per run does not move:
-  `test_deferred_purge`, `test_crash_reporter_no_modal`, `test_kc_bridge` and `test_rotation` on
-  macOS, `test_toggles_persist` and `test_sqlite_writer_media_schema_admission` on Linux. Eighteen
-  runs of each beside itself gave no failure.
-- `web-lots.measure.cjs` (branch `mutation/measure-web`) calls `readNodeCoverage` without `log` and
-  `root`.
 
 ## To try on a real machine
 
@@ -107,3 +103,20 @@ In the maintainer tools:
 - The Lua lane on macOS: `readlink -f`, which gives the real paths of a child process, exists since
   macOS 12.3 and was only run on Linux. The 5,134 unit files of the macOS driver and the 3,204 of the
   Linux one pass through the lane, all in a Linux container.
+
+## Left
+
+- `tools/mutation/modules/tools-codegen.mutation.json`: 17 sources that pattern checks now reach, 789 of
+  3,980 mutants run on 31 December, no list of survivors yet: `layouts/codegen-layout-analysis-data-js`,
+  `layouts/codegen-windows-keyboard-layout`, `touch-keyboard/*` (13 files) in `{tools.codegen}`, then
+  `kbd-dll.cjs` and `layout-source.cjs` in `{tools}`.
+- `tools/mutation/modules/tools-lib.mutation.json`: 17 sources, not measured: `host/derived-cache`,
+  `host/git-paths`, `layouts/analysis/corpus-table-pack`, `layouts/generator`, `layouts/keyboard-forms`,
+  `layouts/layout-composer`, `layouts/layout-source*` (4 files), `paths`, `product/identifiers`,
+  `product/products`, `quality/literal-ratchet`, `repo-paths`, `seeded-random`, `text/html-strip` in
+  `{tools}/lib`.
+- After the join: add `powershell_lane.cjs`, `powershell_mutants.cjs`, `powershell_mutants.ps1`,
+  `c_lane.cjs`, `c_mutants.cjs`, `uncovered-tests.cjs`, `wine-host.cjs`, `private-runners.cjs` and
+  `run-python-tests.cjs` to the configuration and measure them, with `go-lane.cjs`, `lanes.cjs`,
+  `config.cjs` and `shell-lane.cjs` again.
+- The score above is the one of `2e578cb220`. The files changed since were measured apart, all at 100 %.
