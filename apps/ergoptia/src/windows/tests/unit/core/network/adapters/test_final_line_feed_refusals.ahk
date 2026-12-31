@@ -30,8 +30,6 @@ _TFLF_Addresses() {
 	AssertEqual(-1, _SystemProxy_Ipv4Number("127.0.0.1`n"))
 	AssertEqual("0:0:0:0:0:0:0:1:", _SystemProxy_Ipv6Key("::1"))
 	AssertEqual("", _SystemProxy_Ipv6Key("::1`n"))
-	AssertTrue(_SystemProxy_NativeBypassIsUsable("*.corp.invalid"))
-	AssertFalse(_SystemProxy_NativeBypassIsUsable("*.corp.invalid`n"))
 }
 Test("network values: an IP address or a bypass name with a final line feed is refused (final-line-feed)", _TFLF_Addresses)
 

@@ -477,6 +477,10 @@ _ReqEx_ReceiptNotes(Worker) {
 	AssertEqual(1, CoreCapturedLogCount(Lines, "[WARNING] [Network]", "unusable at native_pac_download"), "the fallback is said")
 	Lines := CoreCapturedLog(() => _ReqEx_Finish(Worker, 0, _ReqEx_Receipt(200)))
 	AssertEqual(0, CoreCapturedLogCount(Lines, "[Network]"), "and only then")
+	AssertEqual(0, CoreCapturedLogCount(Lines, "exception(s) of the Windows proxy settings"))
+	Lines := CoreCapturedLog(() => _ReqEx_Finish(Worker, 0, _ReqEx_Receipt(200, "true", "true", ',"exceptions_left_out":97')))
+	AssertEqual(1, CoreCapturedLogCount(Lines, "[WARNING] [HttpClient]", "97 exception(s) of the Windows proxy settings"),
+		"the exceptions the worker could not read are said")
 
 	; A child that refused before it was given the body never dispatched the request.
 	for Row in [["false", 0, true], ["false", 500, false], ["true", 0, false]] {

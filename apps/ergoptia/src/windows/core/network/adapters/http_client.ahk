@@ -1,6 +1,7 @@
 ﻿; core/network/adapters/http_client.ahk
 
 #Include %A_LineFile%\..\proxy_override.ahk
+#Include %A_LineFile%\..\system_proxy_exceptions.ahk
 
 ; ==============================================================================
 ; MODULE: HttpClient Adapter (AutoHotkey)
@@ -669,6 +670,7 @@ class CurlAsyncRequest {
 				if Receipt.Has("pac_fallback_stage")
 					LoggerWarn("Network", "Automatic proxy configuration unusable at {1}; this request goes direct.",
 						Receipt["pac_fallback_stage"])
+				_SystemProxy_SayLeftOut(Receipt.Get("exceptions_left_out", 0))
 				if !this.ManagedPayloadPublished && Receipt.Get("ok", 0) is Integer && Receipt.Get("ok", 0) == false
 						&& Receipt.Get("status", -1) is Integer && Receipt.Get("status", -1) == 0
 					this._MarkNativeDispatchRefused()
@@ -994,11 +996,13 @@ SystemProxy_ReadIEConfig() {
 	return Config
 }
 
-; Returns the scheme and lower-case host of an absolute http(s) URL.
+; Returns the scheme, lower-case host and port of an absolute http(s) URL.
 _SystemProxy_UrlParts(Url) {
-	if !(Url is String) || !RegExMatch(Url, "i)^(https?)://(\[[0-9A-Fa-f:]+\]|[A-Za-z0-9.-]+)(?::\d+)?(?:[/?#]|$)", &M)
+	if !(Url is String) || !RegExMatch(Url, "i)^(https?)://(\[[0-9A-Fa-f:]+\]|[A-Za-z0-9.-]+)(?::(\d+))?(?:[/?#]|$)", &M)
 		throw ValueError("System proxy selection requires an absolute http(s) URL.")
-	return Map("scheme", StrLower(M[1]), "host", StrLower(Trim(M[2], "[]")))
+	Scheme := StrLower(M[1])
+	Port := M[3] != "" ? Integer(M[3]) : Scheme == "https" ? 443 : 80
+	return Map("scheme", Scheme, "host", StrLower(Trim(M[2], "[]")), "port", Port)
 }
 
 ; Returns the proxy variables curl reads for a destination scheme, in its
@@ -1064,27 +1068,6 @@ SystemProxy_ParseProxyList(List, Scheme) {
 	return ""
 }
 
-; Applies the WinINet bypass list: "<local>" matches dot-less hosts and "*"
-; is a wildcard, both case-insensitive.
-SystemProxy_IsBypassed(Bypass, Host) {
-	Host := StrLower(Host)
-	for Pattern in StrSplit(Bypass, [";", " ", ","]) {
-		Pattern := StrLower(Trim(Pattern))
-		if (Pattern == "")
-			continue
-		if (Pattern == "<local>") {
-			if !InStr(Host, ".")
-				return true
-			continue
-		}
-		Pattern := RegExReplace(Pattern, "^[a-z]+://")
-		Rx := "^" . StrReplace(RegExReplace(Pattern, "[.+?^$(){}\[\]|\\]", "\$0"), "*", ".*") . "$"
-		if RegExMatch(Host, Rx)
-			return true
-	}
-	return false
-}
-
 ; WinHTTP leaves an undeclared protocol direct. Only validated, unique maps
 ; for the other HTTP protocol may explain an empty strict selection.
 _SystemProxy_StaticSchemeAbsent(List, Scheme) {
@@ -1112,7 +1095,7 @@ _SystemProxy_StaticSchemeAbsent(List, Scheme) {
 SystemProxy_SelectStatic(Config, Url, IncludeAutoDetect := false) {
 	Parts := _SystemProxy_UrlParts(Url)
 	Proxy := ""
-	if (Config["proxy"] != "" && !SystemProxy_IsBypassed(Config["bypass"], Parts["host"])) {
+	if (Config["proxy"] != "" && !SystemProxy_IsBypassed(Config["bypass"], Parts["host"], Parts["port"])) {
 		Proxy := SystemProxy_ParseProxyList(Config["proxy"], Parts["scheme"])
 		if IncludeAutoDetect && Proxy == "" && !_SystemProxy_StaticSchemeAbsent(Config["proxy"], Parts["scheme"])
 			throw ValueError("The system proxy configuration cannot be used by curl.")
@@ -1427,10 +1410,9 @@ _SystemProxy_ParseNativeAnswers(PacRun, Stdout, &Metadata) {
 			Answers[Url] := ""
 			Metadata[Url]["source"] := "native_direct"
 		} else if Kind == "named_proxy" && Item.Get("access_type", 0) == 3 && Item["proxy"] != "" {
-			Proxy := _SystemProxy_UsableNativeProxy(Item["proxy"], _SystemProxy_UrlParts(Url)["scheme"])
-			if !_SystemProxy_NativeBypassIsUsable(Item["bypass"])
-				throw ValueError("Native proxy bypass requires an unsupported representation.")
-			Answers[Url] := SystemProxy_IsBypassed(Item["bypass"], _SystemProxy_UrlParts(Url)["host"]) ? "" : Proxy
+			Parts := _SystemProxy_UrlParts(Url)
+			Proxy := _SystemProxy_UsableNativeProxy(Item["proxy"], Parts["scheme"])
+			Answers[Url] := SystemProxy_IsBypassed(Item["bypass"], Parts["host"], Parts["port"]) ? "" : Proxy
 			Metadata[Url]["source"] := Answers[Url] == "" ? "native_bypass" : "native_proxy"
 		} else {
 			throw ValueError("Native automatic proxy access type is unsupported.")
@@ -1466,15 +1448,6 @@ _SystemProxy_UsableNativeProxy(List, Scheme) {
 	if Candidates.Length != 1
 		throw ValueError("Native proxy failover selection is unsupported.")
 	return Candidates[1]
-}
-
-_SystemProxy_NativeBypassIsUsable(Bypass) {
-	for Pattern in StrSplit(Bypass, [";", " ", ","]) {
-		Pattern := RegExReplace(StrLower(Trim(Pattern)), "^https?://")
-		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+\z")
-			return false
-	}
-	return true
 }
 
 ; Retains the owned input until transient locks release it. It can carry keys.

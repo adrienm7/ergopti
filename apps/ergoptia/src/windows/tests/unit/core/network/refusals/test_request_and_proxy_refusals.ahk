@@ -102,8 +102,8 @@ _ReqRef_NativeWords() {
 	AssertEqual("Native automatic proxy absence was not acknowledged.", One("no_auto_proxy"))
 	AssertEqual("Native automatic proxy lookup failed.", One("no_proxy", "native_error", "5"))
 	AssertEqual("Native automatic proxy access type is unsupported.", One("other"))
-	AssertEqual("Native proxy bypass requires an unsupported representation.",
-		One("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"<-loopback>"'))
+	AssertEqual("", One("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"<-loopback>"'),
+		"an exception nothing can read refuses no answer")
 	Absent := ["no_auto_proxy", "ok", "false", "native_error", "12180", "access_type", "0", "stage", '"lookup"']
 	Settings["proxy"] := "ftp://p"
 	AssertEqual("The system proxy configuration cannot be used by curl.", One(Absent*), "no script, and a proxy no request can use")

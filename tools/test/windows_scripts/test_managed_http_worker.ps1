@@ -125,6 +125,9 @@ Test-Case 'the relays are tried in order, while one cannot be reached' {
 	$Two = { @{ Ok = $true; Routes = @($Relay, $Direct); MaxRoutes = 3; MaxRedirects = 2; PacFallbackStage = 'native_pac_download' } }
 	$Run = Send-Request @((New-Reply 0 '' @{ completed = $false; failover = $true }), (New-Reply)) @{} @{ Select = $Two }
 	Assert-Equal @((& $Known $Run), $Run.receipt.pac_fallback_stage, @($World.Told)[-2, -1]) @('0 True 200 True', 'native_pac_download', @('POST https://a.example/one proxy http://p:1/ body:secret headers:Authorization=key', 'POST https://a.example/one direct  body:secret headers:Authorization=key'))
+	Assert-Equal ($Run.receipt.PSObject.Properties.Name -contains 'exceptions_left_out') $false 'nothing is said of exceptions that were all read'
+	$Unread = Send-Request @(New-Reply) @{} @{ Select = { @{ Ok = $true; Routes = @($Direct + @{ ExceptionsLeftOut = 3 }); MaxRoutes = 1; MaxRedirects = 2 } } }
+	Assert-Equal @((& $Known $Unread), $Unread.receipt.exceptions_left_out) @('0 True 200 True', 3) 'the driver is told how many were not'
 	Assert-Equal @((& $Known (Send-Request @(New-Reply 0 '' @{ completed = $false; stage = 'tls' }) @{} @{ Select = $Two })), $World.Replies.Count) @("$Failed said of tls", 0)
 	Assert-Equal (& $Known (Send-Request @((New-Reply 0 '' @{ completed = $false; failover = $true }), (New-Reply 0 '' @{ completed = $false; failover = $true; stage = 'last' })) @{} @{ Select = $Two })) "$Failed said of last"
 	Assert-Equal (& $Known (Send-Request @((New-Reply 407 '' @{ proxy_answered = $true; failover = $true }), (New-Reply 407 '' @{ proxy_answered = $true; failover = $true; stage = 'proxy' })) @{} @{ Select = $Two })) "$Failed said of proxy" 'a page of the proxy is no answer'

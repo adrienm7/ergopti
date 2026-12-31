@@ -2712,6 +2712,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/network/adapters/test_network_information_results.ahk
 #Include unit/core/network/adapters/test_proxy_resolution_run.ahk
 #Include unit/core/network/adapters/test_system_proxy_selection.ahk
+#Include unit/core/network/adapters/test_system_proxy_exceptions.ahk
 #Include unit/core/network/test_url_and_relay_grammar.ahk
 #Include unit/core/text/test_character_boundaries.ahk
 #Include unit/core/text/test_json_member_selection.ahk

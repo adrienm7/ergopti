@@ -63,6 +63,8 @@ _ProxSel_UrlParts() {
 	AssertEqual("https", Parts["scheme"], "the scheme in lower case")
 	AssertEqual("host.example", Parts["host"], "the host in lower case, without its port")
 	AssertEqual("::ffff", _SystemProxy_UrlParts("http://[::FFFF]:80")["host"], "an IPv6 host without its brackets")
+	for Row in [["http://h/", 80], ["https://h/", 443], ["HTTPS://h", 443], ["http://h:8080/", 8080], ["https://[::1]:80?q", 80]]
+		AssertEqual(Row[2], _SystemProxy_UrlParts(Row[1])["port"], "the port of " . Row[1])
 	for Url in ["http://h", "http://h?q", "http://h#f", "http://h/"]
 		AssertEqual("h", _SystemProxy_UrlParts(Url)["host"], Url)
 	for Url in ["ftp://h/", "h/", "http://", "http://h:80x/", "http://u@h/", "http://h_/", "", 5]
@@ -127,14 +129,6 @@ _ProxSel_Bypass() {
 		AssertFalse(SystemProxy_IsBypassed(Row[1], Row[2]), Row[1] . " leaves " . Row[2])
 }
 Test("proxy selection: the bypass list matches whole hosts, wildcards and local names", _ProxSel_Bypass)
-
-_ProxSel_NativeBypass() {
-	for Bypass in ["", "<local>", "*.example;10.0.0.*", "HTTP://a_b-c", "https://h,h2 h3"]
-		AssertTrue(_SystemProxy_NativeBypassIsUsable(Bypass), "usable: " . Bypass)
-	for Bypass in ["<-loopback>", "ftp://h", "h:80", "h;[::1]", "h/24"]
-		AssertFalse(_SystemProxy_NativeBypassIsUsable(Bypass), "not usable: " . Bypass)
-}
-Test("proxy selection: a native bypass with another meaning is refused", _ProxSel_NativeBypass)
 
 
 

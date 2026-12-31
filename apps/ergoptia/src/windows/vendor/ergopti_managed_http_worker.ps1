@@ -85,6 +85,8 @@ try {
         }
         if ($Selection.Routes.Count -lt 1 -or $Selection.Routes.Count -gt $Selection.MaxRoutes) { throw 'Native route count was refused.' }
         if ($Selection -is [hashtable] -and $Selection.ContainsKey('PacFallbackStage')) { $Answer.pac_fallback_stage = $Selection.PacFallbackStage }
+        # The driver says it once: this process does not live long enough to know.
+        if ($Selection.Routes[0] -is [hashtable] -and $Selection.Routes[0].ContainsKey('ExceptionsLeftOut')) { $Answer.exceptions_left_out = $Selection.Routes[0].ExceptionsLeftOut }
         # The current shared policy preserves environment bypass for selected
         # system relays too. An explicit proxy must not erase no_proxy.
         if ($Policy.selected_proxy_bypass -cne 'environment') { throw 'Canonical selected-proxy bypass policy was refused.' }

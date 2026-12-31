@@ -126,7 +126,6 @@ Test-Case 'the proxy written in Windows is followed for the right addresses' {
 		@('http://a.example/', 'p:1', '*.example', $Kept), @('http://a.example/', 'p:1', 'a.*', $Kept), @('http://a.example/', 'p:1', 'example', $Relay), @('http://aXexample/', 'p:1', 'a.example', $Relay), @('http://a.example/', 'p:1', 'A.EXAMPLE', $Kept), @('http://host/', 'p:1', '<local>', $Kept), @('http://a.example/', 'p:1', '<local>', $Relay), @('http://a.example/', 'p:1', 'x; y,a.example z', $Kept), @('http://a.example/', '', 'a.example', $Kept)) {
 		Assert-Equal (& $Way $Case[0] $Case[1] $Case[2]) $Case[3] "$($Case[0]) by « $($Case[1]) » less « $($Case[2]) »"
 	}
-	foreach ($List in 'a:80', '<x>', 'a/b') { Assert-Refused { & $Way 'http://a/' 'p:1' $List } 'WinINet bypass capability was refused.' }
 	foreach ($List in 'socks=p:1', 'http=p:1;http=q:2') { Assert-Refused { & $Way 'http://a/' $List } 'WinINet scheme map was refused.' }
 	foreach ($List in 'p:1 q:2', ';') { Assert-Refused { & $Way 'http://a/' $List } 'WinINet static route capability was refused.' }
 	Assert-Refused { & $Way 'http://a/' 'http=p:1;https=ftp://q' } 'Private relay capability was refused.'

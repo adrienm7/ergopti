@@ -124,7 +124,6 @@ _ReqEdge_Lists() {
 	AssertEqual("http://b:2", _SystemProxy_UsableNativeProxy("https=a:1;b:2", "http"), "an entry without a scheme does not take the one before it")
 	AssertEqual("Native proxy failover selection is unsupported.", _ReqRef_Words(_SystemProxy_UsableNativeProxy, "socks=s:1", "http"),
 		"a SOCKS relay is known, but not for this scheme")
-	AssertTrue(_SystemProxy_NativeBypassIsUsable("a;;b"), "an empty entry")
 	AssertTrue(_ProxSel_WithPolicy(_ProxSel_LoopbackJson('"0.0.0.0/32"', ""), () => _SystemProxy_IsLoopbackHost("0.0.0.0")), "the first address is one")
 	Read(Item, Settings := _ProxRun_Settings("p:80", "", "", true)) => _ReqRef_Words(
 		() => _SystemProxy_ParseNativeAnswers({ Urls: ["http://go.example/"], Config: Settings }, _ProxRun_Receipt(Item), &Metadata))

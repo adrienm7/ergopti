@@ -1,0 +1,209 @@
+{
+	"schema_version": 1,
+	"description": "How the exceptions Windows keeps for its proxy (Internet Options) are read, by the driver and by its PowerShell workers. « direct »: the address must not take the relay. « left_out »: the exceptions of the list nothing can read; they are counted for the log and never stop a request.",
+	"cases": [
+		{ "exceptions": "[::1]", "url": "https://api.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "a:80", "url": "https://api.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "10.0.0.0/8", "url": "https://api.example/", "direct": false, "left_out": 0 },
+		{
+			"exceptions": "[2001:db8::1]",
+			"url": "http://[2001:db8::1]/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "[2001:DB8:0::1]",
+			"url": "http://[2001:db8::1]/",
+			"direct": true,
+			"left_out": 0
+		},
+		{ "exceptions": "2001:db8::1", "url": "http://[2001:db8::1]/", "direct": true, "left_out": 0 },
+		{
+			"exceptions": "[2001:db8::1]",
+			"url": "http://[2001:db8::2]/",
+			"direct": false,
+			"left_out": 0
+		},
+		{ "exceptions": "[2001:db8::1]", "url": "http://a.example/", "direct": false, "left_out": 0 },
+		{
+			"exceptions": "[2001:db8::1]:8080",
+			"url": "http://[2001:db8::1]:8080/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "[2001:db8::1]:8080",
+			"url": "http://[2001:db8::1]/",
+			"direct": false,
+			"left_out": 0
+		},
+		{
+			"exceptions": "[2001:db8::1]:*",
+			"url": "http://[2001:db8::1]/",
+			"direct": true,
+			"left_out": 0
+		},
+		{ "exceptions": "a.example:80", "url": "http://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "a.example:80", "url": "https://a.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "a.example:443", "url": "https://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "a.example:0443", "url": "https://a.example/", "direct": true, "left_out": 0 },
+		{
+			"exceptions": "a.example:8443",
+			"url": "https://a.example:8443/x",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "a.example:844",
+			"url": "https://a.example:8443/x",
+			"direct": false,
+			"left_out": 0
+		},
+		{
+			"exceptions": "a.example:*",
+			"url": "https://a.example:8443/",
+			"direct": true,
+			"left_out": 0
+		},
+		{ "exceptions": "*.example:80", "url": "http://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "*:80", "url": "http://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "10.0.0.0/8", "url": "http://10.1.2.3/", "direct": true, "left_out": 0 },
+		{ "exceptions": "10.9.9.9/8", "url": "http://10.1.2.3/", "direct": true, "left_out": 0 },
+		{ "exceptions": "10.0.0.0/8", "url": "http://11.1.2.3/", "direct": false, "left_out": 0 },
+		{ "exceptions": "10.0.0.128/25", "url": "http://10.0.0.200/", "direct": true, "left_out": 0 },
+		{ "exceptions": "10.0.0.128/25", "url": "http://10.0.0.127/", "direct": false, "left_out": 0 },
+		{ "exceptions": "10.0.0.1/32", "url": "http://10.0.0.1/", "direct": true, "left_out": 0 },
+		{ "exceptions": "10.0.0.1/32", "url": "http://10.0.0.0/", "direct": false, "left_out": 0 },
+		{ "exceptions": "0.0.0.0/0", "url": "http://10.0.0.1/", "direct": true, "left_out": 0 },
+		{ "exceptions": "0.0.0.0/0", "url": "http://a.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "0.0.0.0/0", "url": "http://[2001:db8::1]/", "direct": false, "left_out": 0 },
+		{ "exceptions": "::/0", "url": "http://10.0.0.1/", "direct": false, "left_out": 0 },
+		{ "exceptions": "::/0", "url": "http://[2001:db8::1]/", "direct": true, "left_out": 0 },
+		{
+			"exceptions": "2001:db8::/32",
+			"url": "http://[2001:db8:ffff::1]/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "2001:db8::/32",
+			"url": "http://[2001:db9::1]/",
+			"direct": false,
+			"left_out": 0
+		},
+		{
+			"exceptions": "2001:db8::/29",
+			"url": "http://[2001:dbf::1]/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "2001:db8::/29",
+			"url": "http://[2001:dc0::1]/",
+			"direct": false,
+			"left_out": 0
+		},
+		{
+			"exceptions": "2001:db8::1/128",
+			"url": "http://[2001:db8::1]/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "2001:db8::1/128",
+			"url": "http://[2001:db8::]/",
+			"direct": false,
+			"left_out": 0
+		},
+		{ "exceptions": "a.example", "url": "https://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "A.EXAMPLE", "url": "https://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "*.example", "url": "https://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "a.*", "url": "https://a.example/", "direct": true, "left_out": 0 },
+		{ "exceptions": "example", "url": "https://a.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "a.ex", "url": "https://a.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "a.example", "url": "https://axexample/", "direct": false, "left_out": 0 },
+		{ "exceptions": "<local>", "url": "http://intranet/", "direct": true, "left_out": 0 },
+		{ "exceptions": "<LOCAL>", "url": "http://intranet/", "direct": true, "left_out": 0 },
+		{ "exceptions": "<local>", "url": "http://a.example/", "direct": false, "left_out": 0 },
+		{
+			"exceptions": "https://a.example",
+			"url": "https://a.example/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "http://a.example/",
+			"url": "https://a.example/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "http://a.example:80",
+			"url": "https://a.example/",
+			"direct": false,
+			"left_out": 0
+		},
+		{ "exceptions": "", "url": "https://a.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": " ; ,", "url": "https://a.example/", "direct": false, "left_out": 0 },
+		{
+			"exceptions": "[::1];a:80;10.0.0.0/8;a.example",
+			"url": "https://a.example/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "x; y,a.example z",
+			"url": "https://a.example/",
+			"direct": true,
+			"left_out": 0
+		},
+		{
+			"exceptions": "<-loopback>;a.example",
+			"url": "https://a.example/",
+			"direct": true,
+			"left_out": 1
+		},
+		{
+			"exceptions": "a.example;<-loopback>;a?b",
+			"url": "https://a.example/",
+			"direct": true,
+			"left_out": 2
+		},
+		{ "exceptions": "<-loopback>", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "<x>", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "a?b", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "a@a.example", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "a.example:x", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "a.example:", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{
+			"exceptions": "a.example:123456",
+			"url": "https://a.example/",
+			"direct": false,
+			"left_out": 1
+		},
+		{ "exceptions": "[a.example]", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "[::1", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "[fe80:*]", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "[::1]x", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "[1:2]", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "1:2:3", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "::1::", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "a.example/24", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "a.example/x", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "10.0.0.0/33", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "10.0.0.0/", "url": "https://a.example/", "direct": false, "left_out": 0 },
+		{ "exceptions": "/8", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "10.0.0.0/8/8", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "10.0/8", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "010.0.0.0/8", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "2001:db8::/129", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{
+			"exceptions": "[2001:db8::]/32",
+			"url": "https://a.example/",
+			"direct": false,
+			"left_out": 1
+		},
+		{ "exceptions": "2001:db8/32", "url": "https://a.example/", "direct": false, "left_out": 1 },
+		{ "exceptions": "http://", "url": "https://a.example/", "direct": false, "left_out": 1 }
+	]
+}

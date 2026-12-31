@@ -813,8 +813,8 @@ _CNR_NativeEndpointPolicy() {
 	AssertThrows(() => _SystemProxy_UsableNativeProxy("first.invalid:99999", "https"), "out-of-range ports must be refused")
 	AssertThrows(() => _SystemProxy_UsableNativeProxy("first.invalid:0", "https"), "zero ports must be refused")
 	AssertThrows(() => _SystemProxy_UsableNativeProxy("ftp://first.invalid:80", "https"), "unsupported native proxy schemes must be refused")
-	AssertTrue(_SystemProxy_NativeBypassIsUsable("<local>;*.internal.invalid"))
-	AssertFalse(_SystemProxy_NativeBypassIsUsable("internal.invalid:8443"), "unsupported bypass ports must be refused")
+	AssertTrue(SystemProxy_IsBypassed("internal.invalid:8443", "internal.invalid", 8443), "a bypass is applied for its port")
+	AssertFalse(SystemProxy_IsBypassed("internal.invalid:8443", "internal.invalid", 443), "and for no other")
 }
 Test("system proxy native: one usable relay or supported scheme map is selected without truncating failover", _CNR_NativeEndpointPolicy)
 

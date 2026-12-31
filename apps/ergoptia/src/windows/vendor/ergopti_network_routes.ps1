@@ -224,22 +224,48 @@ function Test-ErgoptiEnvironmentBypass {
     return $false
 }
 
+# Whether one exception of the Windows proxy settings covers an address; $null when it
+# cannot be read. The driver reads the same list (core/network/adapters/
+# system_proxy_exceptions.ahk) and both replay the shared cases of
+# tests/corpus/network/system_proxy_exception_vectors.json. The scheme is not looked
+# at: an address excluded for one is direct for both. A port and a range are applied.
+function Test-ErgoptiSystemException {
+    param([Uri]$Destination, [string]$Exception)
+    $HostName = $Destination.DnsSafeHost.ToLowerInvariant()
+    if ($Exception -ceq '<local>') { return -not $HostName.Contains('.') }
+    $Exception = $Exception -creplace '^[a-z]+://|/\z', ''
+    if ($Exception.Contains('/')) {
+        if ($Exception -cnotmatch '^(?:[0-9.]+|[0-9a-f:]+)/\d{1,3}\z') { return $null }
+        try { return Test-ErgoptiAddressRange $HostName $Exception } catch { return $null }
+    }
+    if ($Exception -cmatch '^([a-z0-9.*_-]+)(?::(\d{1,5}|\*))?\z') {
+        $Port = $Matches[2]
+        $Covers = $HostName -cmatch ('^' + $Matches[1].Replace('.', '\.').Replace('*', '.*') + '\z')
+    } elseif ($Exception -cmatch '^\[([0-9a-f:]+)\](?::(\d{1,5}|\*))?\z' -or $Exception -cmatch '^([0-9a-f:]+)\z') {
+        $Port = $Matches[2]
+        [Net.IPAddress]$Address = $null
+        if (-not [Net.IPAddress]::TryParse($Matches[1], [ref]$Address)) { return $null }
+        [Net.IPAddress]$Target = $null
+        $Covers = [Net.IPAddress]::TryParse($HostName, [ref]$Target) -and $Target.Equals($Address)
+    } else { return $null }
+    return $Covers -and ($null -eq $Port -or $Port -ceq '*' -or [int]$Port -eq $Destination.Port)
+}
+
+# The one route the settings of Windows give. An exception that cannot be read is left
+# out and counted in ExceptionsLeftOut: refusing it stopped every download over a list
+# that says nothing of their addresses.
 function Get-ErgoptiStaticRoutes {
     param([Uri]$Destination, $Config, $Policy, [string]$Source)
-    $HostName = $Destination.DnsSafeHost.Trim('[', ']').ToLowerInvariant()
     $Bypassed = $false
+    $LeftOut = @{}
     foreach ($Part in ($Config.Bypass -split '[;, ]+')) {
-        $Pattern = $Part.Trim().ToLowerInvariant()
-        if ($Pattern -eq '') { continue }
-        if ($Pattern -eq '<local>') {
-            if (-not $HostName.Contains('.')) { $Bypassed = $true }
-        } elseif ($Pattern -match '^[a-z0-9.*_-]+$') {
-            $Expression = '^' + [Regex]::Escape($Pattern).Replace('\*', '.*') + '$'
-            if ($HostName -match $Expression) { $Bypassed = $true }
-        } else { throw 'WinINet bypass capability was refused.' }
+        $Exception = $Part.Trim().ToLowerInvariant()
+        if ($Exception -eq '') { continue }
+        $Covers = Test-ErgoptiSystemException $Destination $Exception
+        if ($null -eq $Covers) { $LeftOut.ExceptionsLeftOut += 1 } elseif ($Covers) { $Bypassed = $true }
     }
     if ($Config.Proxy -eq '' -or $Bypassed) {
-        return ,@(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none'; Source = $Source + $(if ($Bypassed) { '_bypass' } else { '_direct' }) })
+        return ,@(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none'; Source = $Source + $(if ($Bypassed) { '_bypass' } else { '_direct' }) } + $LeftOut)
     }
     $Specific = @()
     $Generic = @()
@@ -262,10 +288,10 @@ function Get-ErgoptiStaticRoutes {
     # WinHTTP leaves an unmapped protocol direct; every declared endpoint has
     # already been admitted above, so malformed maps cannot take this branch.
     if ($Chosen.Count -eq 0 -and $SeenSchemes.Count -gt 0) {
-        return ,@(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none'; Source = $Source + '_direct' })
+        return ,@(@{ Kind = 'direct'; Endpoint = ''; Authentication = 'none'; Source = $Source + '_direct' } + $LeftOut)
     }
     if ($Chosen.Count -ne 1) { throw 'WinINet static route capability was refused.' }
-    return ,@(@{ Kind = 'proxy'; Endpoint = [string]$Chosen[0]; Source = $Source + '_proxy'; Authentication = 'current_user_proxy_only' })
+    return ,@(@{ Kind = 'proxy'; Endpoint = [string]$Chosen[0]; Source = $Source + '_proxy'; Authentication = 'current_user_proxy_only' } + $LeftOut)
 }
 
 function Get-ErgoptiProxyConfigIdentity {

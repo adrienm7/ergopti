@@ -88,6 +88,9 @@ Test-Case 'the settings of Windows are followed while they stay the same' {
 	Assert-Equal (Find-Route -Settings (New-Settings @{ Absent = $true })) 'system_config_absent_direct direct  none'
 	Assert-Equal (Find-Route -Settings (New-Settings @{ Proxy = 'p:1' })) 'system_proxy proxy http://p:1/ current_user_proxy_only'
 	Assert-Equal (Find-Route -Settings (New-Settings @{ Proxy = 'p:1'; Bypass = 'a.example' })) 'system_bypass direct  none'
+	# The list that made every download fail: what it says of other addresses stops nothing.
+	Assert-Equal (Find-Route -Settings (New-Settings @{ Proxy = 'p:1'; Bypass = '[::1];b.example:80;10.0.0.0/8;<x>' })) 'system_proxy proxy http://p:1/ current_user_proxy_only'
+	Assert-Equal $World.Answer.Routes[0].ExceptionsLeftOut 1
 	Assert-Equal (Find-Route -Settings (New-Settings @{ Proxy = 'socks=p:1' })) 'refused wininet invalid_configuration unknown'
 	foreach ($Name in 'Absent', 'AutoDetect') { Assert-Equal (Find-Route -Settings (New-Settings @{ $Name = 1 })) 'refused wininet invalid_configuration unknown' $Name }
 	foreach ($Name in 'PacUrl', 'Proxy', 'Bypass') { Assert-Equal (Find-Route -Settings (New-Settings @{ $Name = $null })) 'refused wininet invalid_configuration unknown' $Name }
