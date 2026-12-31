@@ -92,7 +92,7 @@ FHW_Tell("before", ManagedNetworkFailureWindows_Contract)
 FHW_Tell("clock before", ManagedNetworkFailureWindows_Now)
 FHW_Tell("actions before", FHW_Offered)
 FHW_Tell("policy without a limit", () => ManagedNetworkFailureWindows_Init(Map()))
-FHW_Tell("port missing", () => ManagedNetworkFailureWindows_Init(, Map("pause_admitted", FHW_Live, "proxy_available", 5)))
+FHW_Tell("port missing", () => ManagedNetworkFailureWindows_Init(, Map("proxy_available", 5)))
 FHW_Meanwhile() {
 	global _ManagedNetworkWindowsInitializing := true
 	try return ManagedNetworkFailureWindows_Init()

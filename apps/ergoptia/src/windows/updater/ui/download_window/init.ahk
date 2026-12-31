@@ -6,6 +6,9 @@
 ; The live updater failure surface uses the shared download window and the
 ; existing native WebViewHost. Exact document, controller, window session and
 ; failure epoch checks precede action dispatch. Native receipts remain private.
+; A pause closes nothing here: an update the user asked for fails, and starts
+; again, during one. A request that waits for its end refuses in its own
+; admission (IsCurrentFn), which every step asks.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -61,7 +64,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		Host := ManagedDownloadFailureWindow()
 		Host.AppId := "download_window"
 		Host.Failure := ManagedDownloadFailureSession()
-		Host.Opts := Map("Title", t(TitleKey), "NoActivate", true)
+		Host.Opts := Map("Title", t(TitleKey), "NoActivate", true, "RunsWhilePaused", true)
 		Host.TerminalClosedFn := ClosedFn
 		PublishFn := SafeReport ? Host.Failure.PublishReport.Bind(Host.Failure) : Host.Failure.Publish.Bind(Host.Failure)
 		if !PublishFn.Call(Receipt, Owner, IsCurrentFn, RetryFn, OwnedFolderFn)
@@ -137,7 +140,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 
 	_HostIsCurrent(ExpectedWindowEpoch) {
 		; A closed or replaced window is never the current one.
-		return !A_IsSuspended && !this.Building && ExpectedWindowEpoch == this.Epoch
+		return !this.Building && ExpectedWindowEpoch == this.Epoch
 			&& ManagedDownloadFailureWindow.Current == this
 	}
 
@@ -353,7 +356,8 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 				return this._SurfaceNotice(Work.failure_epoch)
 			return false
 		}
-		; Pause suppresses the notice, never retirement of expired action consent.
+		; A request that waits for the end of a pause gets no notice, and its expired
+		; action consent retires all the same.
 		return this._SurfaceNotice(Work.failure_epoch)
 	}
 
@@ -373,7 +377,8 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 	}
 
 	_FlushQueue() {
-		if !this._NativeIsCurrent(this.Epoch)
+		; A request that waits for the end of a pause keeps its failure queued.
+		if this.DocumentUrl == "" || !this._FailureIsCurrent(this.Failure.Owner, this.Failure.Epoch)
 			return
 		this.Ready := true
 		Queue := this.Queue
@@ -447,7 +452,7 @@ class ManagedNetworkTerminalFailure {
 		try Admitted := _ManagedNetworkWindows_True(Owner.CurrentFn.Call())
 		catch
 			Admitted := false
-		return Admitted && this.Owners.Get(Scope, 0) == Owner && !A_IsSuspended
+		return Admitted && this.Owners.Get(Scope, 0) == Owner
 	}
 
 	static Invalidate(Scope, Expected) {

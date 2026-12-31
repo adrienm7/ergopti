@@ -50,8 +50,7 @@ ManagedNetworkFailureWindows_Init(Policy := unset, Ports := 0) {
 		if !IsSet(Policy)
 			Policy := JsonParse(FileRead(_SharedDir . "\core\network\data\managed_network.json", "UTF-8"))
 		if !(Ports is Map) {
-			Ports := Map("pause_admitted", () => !A_IsSuspended,
-				"proxy_available", _ManagedNetworkWindows_ProxyAvailable,
+			Ports := Map("proxy_available", _ManagedNetworkWindows_ProxyAvailable,
 				"log_path", LoggerTodayLogPath,
 				"file_regular", _ManagedNetworkWindows_RegularFile,
 				"folder_regular", _ManagedNetworkWindows_RegularFolder,
@@ -62,7 +61,7 @@ ManagedNetworkFailureWindows_Init(Policy := unset, Ports := 0) {
 				"open_folder", _ManagedNetworkWindows_OpenFolder,
 				"show_notice", _ManagedNetworkWindows_NativeNotice, "clock", () => A_TickCount)
 		}
-		for Name in ["pause_admitted", "proxy_available", "log_path", "file_regular",
+		for Name in ["proxy_available", "log_path", "file_regular",
 			"folder_regular", "log_opener_available", "folder_opener_available",
 			"open_proxy", "open_log", "open_folder", "show_notice", "clock"] {
 			if !Ports.Has(Name) || !HasMethod(Ports[Name], "Call")
@@ -165,14 +164,12 @@ ManagedNetworkFailureWindows_ReportJson(Report) {
 	return "{" . Fields . ',"actions":[' . Rows . "]}"
 }
 
-; Every action requires the same current private request and current pause owner.
+; Every action requires the same current private request. A pause refuses nothing
+; by itself: an update runs through one, and a request that stops at a pause says
+; so in its own admission.
 ; Capability probes may pump messages, so their caller rechecks this gate.
 _ManagedNetworkWindows_Current(IsCurrentFn) {
-	global _ManagedNetworkWindowsPorts
-	if !HasMethod(IsCurrentFn, "Call")
-		return false
-	return _ManagedNetworkWindows_True(_ManagedNetworkWindowsPorts["pause_admitted"].Call())
-		&& _ManagedNetworkWindows_True(IsCurrentFn.Call())
+	return HasMethod(IsCurrentFn, "Call") && _ManagedNetworkWindows_True(IsCurrentFn.Call())
 }
 
 ; This private snapshot must never be serialized to a page.
