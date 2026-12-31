@@ -114,6 +114,7 @@ function plant(box, { rows, skipped, shared }) {
 		'module.exports = { statistics: () => ({ days: 30 }) };'
 	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
+	box.plant(`${TOUCH}/catalog/common/scenes/sea.txt`, 'a drawn sea');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
 	for (const language of ['french', 'english'])
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
@@ -191,11 +192,12 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
 		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
-		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
-		...['typing.json', 'words', 'wraps.json']
+		...['magic_key_space.json', 'mail.json', 'scenes', 'scores.tsv', 'settings.json'],
+		...['statistics.json', 'typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
+	assert.equal(box.read(`${CARRIED}/scenes/sea.txt`), 'a drawn sea');
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
 	});

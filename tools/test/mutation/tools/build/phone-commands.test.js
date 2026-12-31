@@ -92,17 +92,19 @@ test('the exit code of a tool is given back', () => {
 	}
 });
 
-test('an Android release holds the signed file, its checksum, its languages and its bundle', (t) => {
+test('an Android release holds the signed file, its checksum, its downloads and its bundle', (t) => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'android-release-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const out = path.join(root, 'out');
 	const to = path.join(root, 'new', 'release');
-	fs.mkdirSync(path.join(out, 'languages'), { recursive: true });
+	for (const beside of ['languages', 'pictures'])
+		fs.mkdirSync(path.join(out, beside), { recursive: true });
 	const planted = {
 		'app.apk': 'signed',
 		'app.aab': 'bundle',
 		'map.txt': 'lines',
-		'languages/fr.gz': 'words'
+		'languages/fr.gz': 'words',
+		'pictures/drawn.zip': 'drawings'
 	};
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	const fakes = {
@@ -127,6 +129,7 @@ test('an Android release holds the signed file, its checksum, its languages and 
 		'app.aab': 'bundle',
 		'app.apk': 'signed',
 		'app.apk.sha256': `${digest}  app.apk\n`,
+		'drawn.zip': 'drawings',
 		'fr.gz': 'words'
 	});
 	assert.deepEqual(said, ['app.apk 1.2.3']);
