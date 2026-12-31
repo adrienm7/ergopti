@@ -52,8 +52,8 @@ const NEVER_REWRITTEN = [
 	/^docs\/design\/structure-plan(\.md$|\/(?!\d{4}-\d{2}\/rules\.json$))/,
 	/^CHANGELOG/,
 	/^tools\/audit\/structure\//,
-	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
-	/^tools\/test\/mutation\/tools\/(?:structure\/|lib\/structure-)/,
+	/^tools\/test\/test[-_]structure[-_][\w-]+\.cjs$/,
+	/^tools\/test\/mutation\/tools\/(?:structure\/|lib\/structure[-_])/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
 	/^apps\/ergoptia\/src\/common\/ui\/vendor\/[^/]+\.js$/,
 	/^apps\/ergoptia\/src\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,

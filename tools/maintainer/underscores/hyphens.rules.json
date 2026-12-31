@@ -401,6 +401,86 @@
 				"file": "{tools.test}/tools-codegen/h-l/committed-check-mode.test.cjs",
 				"from": "'site/codegen-site-data-keys'",
 				"to": "'site/codegen_site_data_keys'"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/maintainer-moves/lib/package-world.js",
+				"from": "name-baseline.json",
+				"to": "name_baseline.json"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/maintainer-moves/lib/package-world.js",
+				"from": "note-baseline.json",
+				"to": "note_baseline.json"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/maintainer-moves/move-to-package.test.js",
+				"from": "name-baseline.json",
+				"to": "name_baseline.json"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/maintainer-moves/move-to-package-followed.test.js",
+				"from": "name-baseline.json",
+				"to": "name_baseline.json"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/maintainer-moves/move-to-package-followed.test.js",
+				"from": "note-baseline.json",
+				"to": "note_baseline.json"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation/node-truncated-coverage.test.js",
+				"from": "test-sound.cjs",
+				"to": "test_sound.cjs"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation/node-truncated-coverage.test.js",
+				"from": "test-cut.cjs",
+				"to": "test_cut.cjs"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/generator-harness.test.js",
+				"from": "klc-x.test",
+				"to": "klc_x.test"
+			},
+			{
+				"file": "{tools}/mutation/modules/video.stryker.mjs",
+				"from": "components scenes-story scenes-keys scripts prepare audio driver-facts",
+				"to": "components scenes_story scenes_keys scripts prepare audio driver_facts"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/stryker-configs.test.js",
+				"from": "'scenes-story'",
+				"to": "'scenes_story'"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/stryker-configs.test.js",
+				"from": "'scenes-keys'",
+				"to": "'scenes_keys'"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/stryker-configs.test.js",
+				"from": "'driver-facts'",
+				"to": "'driver_facts'"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/mutation-lanes/stryker-lots.test.js",
+				"from": "redact-\\S+( && node \\S+redact-\\S+)",
+				"to": "redact_\\S+( && node \\S+redact_\\S+)"
+			},
+			{
+				"file": "{tools}/dev/site/gen-demo-metrics.cjs",
+				"from": "'gen_demo_metrics.cjs']",
+				"to": "'gen-demo-metrics.cjs']"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/maintainer-moves/lib/package-world.js",
+				"from": "/f-field-report-coverage.md",
+				"to": "/f_field_report_coverage.md"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/structure/derived-pins.test.js",
+				"from": "/personal-section-owner-counterexamples.*",
+				"to": "/personal_section_owner_counterexamples.*"
 			}
 		],
 		"checks": [

@@ -19,17 +19,18 @@ import textEscape from '../../../../lib/text/text-escape.cjs';
 import { REPO, load, tool, fakeProcess, fakeConsole } from './load-source.js';
 
 const TOOL = tool('dev', 'measure/verify-analyser-scores.cjs');
+const TOOL_NAME = path.basename(TOOL);
 
 /** A small stable number in [1, 100) from any JSON value. */
 const seeded = (value) =>
 	1 +
 	(crypto.createHash('sha256').update(JSON.stringify(value)).digest().readUInt32BE(0) % 9900) / 100;
 
-/** The SHA-256 of a value, short enough to sit in a test, wherever the checkout is. */
+/** The SHA-256 of a value, short enough to sit in a test, whatever the checkout and the program are called. */
 const digest = (value) =>
 	crypto
 		.createHash('sha256')
-		.update(JSON.stringify(value).replaceAll(REPO, '<repo>'))
+		.update(JSON.stringify(value).replaceAll(REPO, '<repo>').replaceAll(TOOL_NAME, '<tool>'))
 		.digest('hex')
 		.slice(0, 24);
 

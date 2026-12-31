@@ -58,6 +58,14 @@ const LINK = /\]\([^()\s]+\)/g;
 const { matcher } = Rules;
 const chosen = (texts, wanted) => new Map([...texts].filter(([file]) => wanted(file)));
 
+/** A moved file that opens with its own name, as the journal of a live check does, has its new one. */
+function renameTitle(text, file) {
+	const [name] = path.posix.basename(file).split('.');
+	const [title] = text.split('\n', 1);
+	const words = title.split(' ').map((word) => (word === name ? Rules.underscored(word) : word));
+	return words.join(' ') + text.slice(title.length);
+}
+
 /** What renames a text of the `paths` step, and the moves. */
 function pathStep(tracked, texts, rules) {
 	const moves = Rules.newPaths(tracked, Rules.createKeeper(rules.keep, tracked));
@@ -69,7 +77,8 @@ function pathStep(tracked, texts, rules) {
 	const isNamer = matcher(rules.namers);
 	const isPrefixed = matcher(rules.prefixed);
 	const rename = (text, file, tell) => {
-		const out = renameIn(text, file, index, { isNamer: isNamer(file), tell });
+		const read = renameIn(text, file, index, { isNamer: isNamer(file), tell });
+		const out = moves.has(file) ? renameTitle(read, file) : read;
 		return isPrefixed(file) ? renamePrefixes(out) : out;
 	};
 	return { moves, rename };
