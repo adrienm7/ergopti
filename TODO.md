@@ -70,8 +70,8 @@ from the shared catalog.
 - [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
       « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
 - [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
-      names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
-      number of touches counted for real questions.
+      names, the common settings first, a search that knows the competitors' words, the keyboard shown by the button at the
+      bottom right and never two at once, and the number of touches counted for real questions.
 - [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
       changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
       setting, a page or everything, as on the computers.
@@ -83,6 +83,19 @@ from the shared catalog.
       is off by default and what it needs; its text and the code land together.
 - [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
       first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
+- [ ] **Screen time on phones, as RescueTime does** (`phone_screen_time`): the application is also a tracker, with the time
+      by application, the switches from one to another, categories and goals, as on the computers and on the same shared
+      module; the most complete parity between Android and iOS, each impossible figure with its proof. The makers' layers
+      that kill applications in the background must not make a hole: the system's own records are read again, and a page
+      « Fonctionnement en arrière-plan » opens the battery settings.
+- [ ] **Import a layout on phones** (`phone_layout_lab`): one button « Importer une disposition » for every format the Lab
+      reads, and more; a `.kbe` is encrypted, so the page says how to export it from KbdEdit. Nothing is coded twice.
+- [ ] **The Lab's layout editor inside the phone applications** (`phone_layout_lab`): create or change a layout, try it and
+      use it at once in the keyboard, without the Internet.
+- [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
+      local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
+      fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
+      caution only, for the maintainer to decide.
 - [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
       the maintainer never saw it; its delay becomes a setting.
 - [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
@@ -550,7 +563,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Say when 2.0.0 goes to `main`.
-- [ ] Add the Android signing secrets; read the code scanning alerts.
+- [ ] Read the code scanning alerts.
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing. The npm organization
       `ergopti` exists.
 - [ ] With 2.0.0, publish the first wave together: `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`,
