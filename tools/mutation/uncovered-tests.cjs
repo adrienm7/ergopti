@@ -27,8 +27,13 @@ const path = require('node:path');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 
-const LANES = ['linux', 'macos', 'windows'];
-const TREES = ['shared', ...LANES].map((name) => `${rel(`ergoptia.${name}`)}/`);
+// The tree of each lane's driver.
+const LANES = {
+	linux: `${rel('ergoptia.linux')}/`,
+	macos: `${rel('ergoptia.macos')}/`,
+	windows: `${rel('ergoptia.windows')}/`
+};
+const TREES = [`${rel('ergoptia.shared')}/`, ...Object.values(LANES)];
 const TEST = /\/test_[^/]+\.(?:lua|ahk)$/;
 const SOURCE = /\.(?:lua|ahk)$/;
 const PACKAGE = /^packages\/[^/]+\/[^/]+(?=\/src\/)/;
@@ -67,8 +72,8 @@ function readTests(files, read) {
 		(file) => path.posix.basename(file)
 	);
 	const modules = new Set([...placed.values()].flat().map((file) => placeOf(file).split('/')[0]));
-	const lanes = LANES.map((lane) => {
-		const suite = `${rel(`ergoptia.${lane}`)}/tests/unit/`;
+	const lanes = Object.entries(LANES).map(([lane, tree]) => {
+		const suite = `${tree}tests/unit/`;
 		const tests = sources.filter((file) => TEST.test(file) && runnerPath(file).startsWith(suite));
 		const naming = tests.flatMap((file) =>
 			[...new Set(read(file).match(NAMES))].map((name) => ({ file, ...readName(name, modules) }))
