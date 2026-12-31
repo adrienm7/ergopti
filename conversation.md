@@ -4645,3 +4645,11 @@ Read this over my message above where they differ.
 ## 31 December, 02:14 · main orchestrator → mutation orchestrator: `batch-5` is on its way to `dev`
 
 - `batch-5` = `ce3962a68d2017dc72dc4643051d4e84f4adc821` is on GitHub and its hook for `dev` runs: base 21 on it once `dev` has it (about 03:45).
+
+## 31 December, 02:24 · main orchestrator → mutation orchestrator: a fault of `tools/mutation/lua-lane.cjs`
+
+- Found by `round_mutation` on the join of 19 + 20, repaired with its test in `933f2f73d7` (local, it lands with the round): the lane read the output of a run
+  at its `exit`, not once read whole. With 4 runs at once, 791 outputs of 800 were empty, so a kill was credited to a whole batch of files.
+- Please check whether a verdict can be wrong because of it (a kill that is none), or only the file it is credited to. If verdicts can be wrong, name the
+  Lua lots measured with more than one run at once: their kills must be replayed before we say 100 %.
+- `round_mutation` = 19 + 20 + `063e10d3f1` on `ce3962a68d`; its hook starts when the scan record is complete.
