@@ -32,6 +32,7 @@ namespace IO { public static class File {
 		var name = System.IO.Path.GetFileName(path); if (name == Host.Busy && access == System.IO.FileAccess.ReadWrite && mode == System.IO.FileMode.Open && Host.BusyFor-- > 0) { Host.Told.Add("busy"); throw new Held(Host.BusyCode); }
 		return System.IO.File.Open(path, mode, access, share);
 	}
+	public static void Delete(string path) { System.IO.File.Delete(path); }
 	public static void Move(string from, string to) { if (System.IO.Path.GetFileName(to) == Host.Taken) System.IO.File.WriteAllText(to, "foreign"); System.IO.File.Move(from, to); }
 } public class Held : System.IO.IOException { public Held(int code) : base("held", unchecked((int)0x80070000) | code) { } } }
 namespace Runtime.InteropServices { public static class RuntimeEnvironment { public static string GetRuntimeDirectory() { return "/net"; } } }
