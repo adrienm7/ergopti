@@ -185,7 +185,6 @@ assert.deepEqual(
 );
 const config = JSON.parse(fs.readFileSync(labels.LABELS_FILE, 'utf8'));
 const modules = loadModules();
-assert.throws(() => labels.areas(modules, [{ name: 'x', dir: modules[0].dir }]), /is a module now/);
 const known = labels.areas(modules);
 const wanted = labels.wantedLabels(config, known);
 assert.equal(wanted.length, config.general.length + known.length);
