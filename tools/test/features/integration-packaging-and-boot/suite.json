@@ -550,6 +550,63 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-corpus-tree-pack.cjs"],
 			"repro": "npm run test:corpus-tree-pack"
+		},
+		{
+			"id": "shipped-shell-uninstall",
+			"ordinal": 1499,
+			"name": "Linux uninstaller removes only what it installed and puts it back when it fails",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=uninstall"],
+			"repro": "npm run test:shipped_shell -- --script=uninstall"
+		},
+		{
+			"id": "shipped-shell-release",
+			"ordinal": 1500,
+			"name": "macOS release stage accepts only the signed application it was asked for",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=release"],
+			"repro": "npm run test:shipped_shell -- --script=release"
+		},
+		{
+			"id": "shipped-shell-install",
+			"ordinal": 1501,
+			"name": "Linux installer writes its own files, keeps those of the user and stops whole",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=install"],
+			"repro": "npm run test:shipped_shell -- --script=install"
+		},
+		{
+			"id": "shipped-shell-xkb",
+			"ordinal": 1502,
+			"name": "Linux keyboard layout installer chooses, installs and removes only its files",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=xkb"],
+			"repro": "npm run test:shipped_shell -- --script=xkb"
+		},
+		{
+			"id": "shipped-shell-ai",
+			"ordinal": 1503,
+			"name": "macOS AI installers bring verified programs and publish only a working environment",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=ai"],
+			"repro": "npm run test:shipped_shell -- --script=ai"
+		},
+		{
+			"id": "shipped-shell-apps",
+			"ordinal": 1504,
+			"name": "macOS app scripts publish whole files and never replace those of the user",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=apps"],
+			"repro": "npm run test:shipped_shell -- --script=apps"
+		},
+		{
+			"id": "shipped-shell-cloner",
+			"ordinal": 1505,
+			"name": "macOS App Cloner makes a whole clone or leaves nothing",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-shipped_shell.cjs", "--script=cloner"],
+			"repro": "npm run test:shipped_shell -- --script=cloner",
+			"requires": ["zsh"]
 		}
 	]
 }

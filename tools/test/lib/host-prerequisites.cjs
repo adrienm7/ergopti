@@ -83,7 +83,8 @@ const COMMANDS = {
 	go: ['version'],
 	cargo: ['--version'],
 	sqlite3: ['--version'],
-	'dpkg-deb': ['--version']
+	'dpkg-deb': ['--version'],
+	zsh: ['--version']
 };
 
 /**

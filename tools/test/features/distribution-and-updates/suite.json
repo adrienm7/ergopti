@@ -848,7 +848,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test_app_cloner_clone_script.cjs"],
 			"repro": "npm run test:app-cloner-clone-script",
-			"requires": ["python3"],
+			"requires": ["zsh"],
 			"platforms": ["linux", "darwin"]
 		},
 		{
@@ -878,7 +878,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test_app_cloner_bundle_ownership.cjs"],
 			"repro": "npm run test:app-cloner-bundle-ownership",
-			"requires": ["python3"],
+			"requires": ["zsh"],
 			"platforms": ["linux", "darwin"]
 		},
 		{
@@ -888,7 +888,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test_app_cloner_clone_icon.cjs"],
 			"repro": "npm run test:app-cloner-clone-icon",
-			"requires": ["python3"],
+			"requires": ["zsh"],
 			"platforms": ["linux", "darwin"]
 		},
 		{

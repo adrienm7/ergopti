@@ -1725,7 +1725,8 @@
 		"test:mutation-kbd-s-cleanup": "node ./tools/test/test-mutation-kbd-s-cleanup.cjs",
 		"test:mutation-shared-data-s-pac-clock": "node ./tools/test/test-mutation-shared-data-s-pac-clock.cjs",
 		"test:mutation-shared-data-s-profile-vectors": "node ./tools/test/test-mutation-shared-data-s-profile-vectors.cjs",
-		"test:mutation-tap-hold-s-chords": "node ./tools/test/test-mutation-tap-hold-s-chords.cjs"
+		"test:mutation-tap-hold-s-chords": "node ./tools/test/test-mutation-tap-hold-s-chords.cjs",
+		"test:shipped_shell": "node ./tools/test/test-shipped_shell.cjs"
 	},
 	"type": "module",
 	"imports": {
