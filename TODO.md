@@ -437,8 +437,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         comes twice, and the notice of an application's prompt or an excluded application that is not saved.
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
         `core/fs` alone): one run with every test.
-  - [ ] **The layout editor, for the maintainer to decide** ([page](docs/plans/mutation-lots/web-layout-editor.md)): under
-        « Every OS », must the preview type a key set for this computer's system alone, as the board shows it?
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:

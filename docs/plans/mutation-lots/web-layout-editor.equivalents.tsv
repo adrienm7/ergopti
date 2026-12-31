@@ -64,27 +64,27 @@ file	line	operator	occurrence	original	replacement	reason
 {lab.ui}/layout_editor/editor_page.js	5006	string	1	'held'	''	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
 {lab.ui}/layout_editor/editor_page.js	5177	statement	1	render()	void 0	apply() has just rendered without the removed key: the panel already shows none chosen, as a null choice does
 {lab.ui}/layout_editor/editor_page.js	5199	string	1	'_'	''	the ids held here are the sides alone (shift_left …), each starting with its family with or without the underscore, and no family starts another
-{lab.ui}/layout_editor/editor_page.js	5235	condition	1	!LayoutSourceIO.isPreserved(doc())	true	compileEmulation refuses a kept import, and the catch leaves the engine null as the test does
-{lab.ui}/layout_editor/editor_page.js	5291	condition	1	threshold !== null	true	a timer with nothing pending ticks an engine that answers nothing
-{lab.ui}/layout_editor/editor_page.js	5531	condition	1	preserved	false	macosDownload refuses for a kept import every variant but its own convention, and the catch leaves it out
-{lab.ui}/layout_editor/editor_page.js	5807	boolean	1	false	true	render() sets it to false before each pass reads it
-{lab.ui}/layout_editor/editor_page.js	5838	string	1	'data-tool'	''	every element that carries data-tool has an id, which is looked at first
-{lab.ui}/layout_editor/editor_page.js	5853	logic	1	||	&&	without a focused element the next test is true as well (root.contains(null) is false), and the root itself takes no focus
-{lab.ui}/layout_editor/editor_page.js	5853	logic	2	||	&&	the focus outside the editor then keeps an anchor, and restoreFocus leaves it alone: the focus was not taken, or is the body, whose focus() does nothing
-{lab.ui}/layout_editor/editor_page.js	5860	logic	1	&&	||	without a keyviz key the box is that same false value, and any keyviz key inside the editor has an ancestor with an id (#le-board, #le-side-slot or the root)
-{lab.ui}/layout_editor/editor_page.js	5869	condition	1	hook	true	without a hook the selector is button[undefined="null"], which matches nothing: no control to focus either way
-{lab.ui}/layout_editor/editor_page.js	5895	condition	1	ids.includes('base')	true	only a kept import can lack a base layer, and there each use of the layer shown is behind isPreserved or compares it with layers that hold no base: nothing is chosen or edited either way
-{lab.ui}/layout_editor/editor_page.js	5940	statement	1	keepActive()	void 0	each tab is read through tabAt, which takes the shown one from the live state
-{lab.ui}/layout_editor/editor_page.js	6017	number	1	1	2	no width is negative
-{lab.ui}/layout_editor/editor_page.js	6017	sign	1	-		differs only for a first width of exactly 1 px, where no editor can be used, and every render places the chip as well
-{lab.ui}/layout_editor/editor_page.js	6037	string	1	'le-score-change'	''	drawScoreChip rewrites the class while the page mounts, before the chip is shown
-{lab.ui}/layout_editor/editor_page.js	6100	comparison	1	>	>=	a change of exactly 0 has not moved, so the verdict is same before this test
-{lab.ui}/layout_editor/editor_page.js	6101	comparison	1	>	>=	the sign is read only for a change that moved, never 0
-{lab.ui}/layout_editor/editor_page.js	6215	return	1	Promise.resolve()	undefined	the only reader returns it from a promise callback, where undefined settles the same
-{lab.ui}/layout_editor/editor_page.js	6220	boolean	1	false	true	asks for one more render of the same page
-{lab.ui}/layout_editor/editor_page.js	6226	condition	1	LayoutSourceIO.isPreserved(current)	false	a kept import is then compared with the start source, whose text differs: the next line returns
-{lab.ui}/layout_editor/editor_page.js	6236	condition	1	renamed	true	one more render of the same page
-{lab.ui}/layout_editor/editor_page.js	6358	condition	1	!exportActions	false	the export panel sets its actions unless its report fails, which a layout just made by the engine does not
+{lab.ui}/layout_editor/editor_page.js	5240	condition	1	!LayoutSourceIO.isPreserved(doc())	true	compileEmulation refuses a kept import, and the catch leaves the engine null as the test does
+{lab.ui}/layout_editor/editor_page.js	5297	condition	1	threshold !== null	true	a timer with nothing pending ticks an engine that answers nothing
+{lab.ui}/layout_editor/editor_page.js	5537	condition	1	preserved	false	macosDownload refuses for a kept import every variant but its own convention, and the catch leaves it out
+{lab.ui}/layout_editor/editor_page.js	5813	boolean	1	false	true	render() sets it to false before each pass reads it
+{lab.ui}/layout_editor/editor_page.js	5844	string	1	'data-tool'	''	every element that carries data-tool has an id, which is looked at first
+{lab.ui}/layout_editor/editor_page.js	5859	logic	1	||	&&	without a focused element the next test is true as well (root.contains(null) is false), and the root itself takes no focus
+{lab.ui}/layout_editor/editor_page.js	5859	logic	2	||	&&	the focus outside the editor then keeps an anchor, and restoreFocus leaves it alone: the focus was not taken, or is the body, whose focus() does nothing
+{lab.ui}/layout_editor/editor_page.js	5866	logic	1	&&	||	without a keyviz key the box is that same false value, and any keyviz key inside the editor has an ancestor with an id (#le-board, #le-side-slot or the root)
+{lab.ui}/layout_editor/editor_page.js	5875	condition	1	hook	true	without a hook the selector is button[undefined="null"], which matches nothing: no control to focus either way
+{lab.ui}/layout_editor/editor_page.js	5901	condition	1	ids.includes('base')	true	only a kept import can lack a base layer, and there each use of the layer shown is behind isPreserved or compares it with layers that hold no base: nothing is chosen or edited either way
+{lab.ui}/layout_editor/editor_page.js	5946	statement	1	keepActive()	void 0	each tab is read through tabAt, which takes the shown one from the live state
+{lab.ui}/layout_editor/editor_page.js	6023	number	1	1	2	no width is negative
+{lab.ui}/layout_editor/editor_page.js	6023	sign	1	-		differs only for a first width of exactly 1 px, where no editor can be used, and every render places the chip as well
+{lab.ui}/layout_editor/editor_page.js	6043	string	1	'le-score-change'	''	drawScoreChip rewrites the class while the page mounts, before the chip is shown
+{lab.ui}/layout_editor/editor_page.js	6106	comparison	1	>	>=	a change of exactly 0 has not moved, so the verdict is same before this test
+{lab.ui}/layout_editor/editor_page.js	6107	comparison	1	>	>=	the sign is read only for a change that moved, never 0
+{lab.ui}/layout_editor/editor_page.js	6221	return	1	Promise.resolve()	undefined	the only reader returns it from a promise callback, where undefined settles the same
+{lab.ui}/layout_editor/editor_page.js	6226	boolean	1	false	true	asks for one more render of the same page
+{lab.ui}/layout_editor/editor_page.js	6232	condition	1	LayoutSourceIO.isPreserved(current)	false	a kept import is then compared with the start source, whose text differs: the next line returns
+{lab.ui}/layout_editor/editor_page.js	6242	condition	1	renamed	true	one more render of the same page
+{lab.ui}/layout_editor/editor_page.js	6364	condition	1	!exportActions	false	the export panel sets its actions unless its report fails, which a layout just made by the engine does not
 {lab.ui}/keyboard_map/script.js	106	condition	1	sets.length	true	with no modifier set the state holds undefined instead of null: every reader only tests it or compares it with a set
 {lab.ui}/keyboard_map/script.js	157	condition	1	state.layer	true	without a layer the state holds undefined, which no hold opens (its opens is a layer id or null): no holder is found and the text is empty as well
 {lab.ui}/keyboard_map/script.js	204	condition	1	kind	true	without a kind the selector is [data-kind="undefined"], which matches nothing

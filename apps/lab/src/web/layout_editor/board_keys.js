@@ -17,7 +17,8 @@
  *    have no fixed one), or draw it too small to press (Apple's half-height
  *    arrows): those keys are listed, for the page to offer them.
  * 3. On « All systems » a key mapped for one system alone looks empty; the
- *    mapping of this computer's system is shown there, and named so.
+ *    mapping of this computer's system is shown there, and named so. The preview
+ *    types by the same rule: what is drawn is what is typed (maintainer, 2026-12-31).
  * ==============================================================================
  */
 
@@ -50,6 +51,51 @@ const LayoutEditorBoardKeys = (function () {
 	];
 
 	/**
+	 * What the board draws on a key, and so what the preview types: its mapping for
+	 * the system edited. Where every system is, the shared mapping, else this
+	 * computer's own, never another system's.
+	 * @param {object} doc - An editable source.
+	 * @param {string} layer - The layer drawn.
+	 * @param {string} code - The key.
+	 * @param {string|null} platform - The system edited, null for all.
+	 * @param {string|undefined} ownPlatform - This computer's system, when the page knows it.
+	 * @returns {{mapping: object, scope: string}|null}
+	 */
+	function drawnMapping(doc, layer, code, platform, ownPlatform) {
+		const found = LayoutEditorModel.mappingAt(doc, layer, code, platform);
+		return found || platform ? found : LayoutEditorModel.mappingAt(doc, layer, code, ownPlatform);
+	}
+
+	/** A copy of a source where each key holds what is drawn on it, and none is set for one system. */
+	function drawnSource(doc, ownPlatform) {
+		const drawn = JSON.parse(JSON.stringify(doc));
+		// A kept import may have no layer.
+		if (!drawn.layers) return drawn;
+		for (const layer of drawn.layers) {
+			const own = (layer.platform_keys || {})[ownPlatform] || {};
+			for (const code of Object.keys(own))
+				layer.keys[code] = drawnMapping(doc, layer.id, code, null, ownPlatform).mapping;
+			delete layer.platform_keys;
+		}
+		return drawn;
+	}
+
+	/**
+	 * The source the preview types: the one edited where a system is chosen, else
+	 * as the board draws it for all; the same object until the source changes.
+	 * @param {string|undefined} ownPlatform - This computer's system, when the page knows it.
+	 * @returns {function(object, string|null): object} Takes the source and the system edited.
+	 */
+	function typedSources(ownPlatform) {
+		let kept = {};
+		return (doc, platform) => {
+			if (platform) return doc;
+			if (kept.doc !== doc) kept = { doc, source: drawnSource(doc, ownPlatform) };
+			return kept.source;
+		};
+	}
+
+	/**
 	 * The reader of one drawing of the board.
 	 * @param {object} view
 	 * @param {object} view.doc - An editable source.
@@ -66,13 +112,7 @@ const LayoutEditorBoardKeys = (function () {
 
 		/** A key's mapping, or this computer's own where all systems are edited. */
 		function mapping(code) {
-			if (!layer) return null;
-			return (
-				LayoutEditorModel.mappingAt(doc, layer, code, platform) ||
-				(!platform && ownPlatform
-					? LayoutEditorModel.mappingAt(doc, layer, code, ownPlatform)
-					: null)
-			);
+			return layer ? drawnMapping(doc, layer, code, platform, ownPlatform) : null;
 		}
 
 		/** The keys that hold the drawn layer, none for the base layer. */
@@ -256,5 +296,5 @@ const LayoutEditorBoardKeys = (function () {
 	/** A text without the places where it may break on a key. */
 	const whole = (text) => text.replace(SOFT_HYPHEN, '');
 
-	return { buttons, characters, forms, reader, shape, whole };
+	return { buttons, characters, forms, reader, shape, typedSources, whole };
 })();
