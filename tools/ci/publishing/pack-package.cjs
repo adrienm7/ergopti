@@ -225,7 +225,13 @@ async function compile(stage, entries) {
 		// A source names a neighbor « .ts », so Node runs it unbuilt.
 		const strict = `--strict --rewriteRelativeImportExtensions --rootDir ${root} --outDir ${DIST_DIR}`;
 		// The declarations carry the documentation; the scripts need not repeat it.
-		await Promise.all([run(`${strict} ${declarations}`), run(`${strict} --removeComments`)]);
+		// The caller removes the stage on a failure: no build may still write in it then.
+		const builds = await Promise.allSettled([
+			run(`${strict} ${declarations}`),
+			run(`${strict} --removeComments`)
+		]);
+		const failed = builds.find(({ status }) => status === 'rejected');
+		if (failed) throw failed.reason;
 	} else {
 		await run(
 			`--allowJs ${declarations} --rootDir ${root} --outDir ${joined ? DIST_DIR : TYPES_DIR}`
