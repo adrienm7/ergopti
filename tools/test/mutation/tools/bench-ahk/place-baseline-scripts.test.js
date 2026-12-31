@@ -62,3 +62,21 @@ test('a checkout that has the folder is left alone', (t) => {
 		'as it is'
 	);
 });
+
+test("a checkout whose scripts have the other spelling gets this commit's names", (t) => {
+	const other = (name) =>
+		name.includes('-') ? name.replaceAll('-', '_') : name.replaceAll('_', '-');
+	const [reload, report] = ['bench-ahk-reload.cjs', 'ahk-reload-report.cjs'];
+	const root = checkout(t, {
+		[`dev/ahk/${other(report)}`]: "module.exports = 'report';",
+		[`dev/ahk/${other(reload)}`]: `module.exports = require('./${other(report)}');`,
+		'dev/ahk/bench-ahk-of-its-own.cjs': 'unknown here'
+	});
+	const placed = [report, reload].map((name) => `${TOOLS}/dev/ahk/${name}`);
+	assert.deepEqual(baseline.placeScripts(root).sort(), placed);
+	const moved = path.join(root, placed[1]);
+	assert.equal(createRequire(moved)(moved), 'report');
+	const unknown = path.join(root, TOOLS, 'dev/ahk/bench-ahk-of-its-own.cjs');
+	assert.equal(fs.readFileSync(unknown, 'utf8'), 'unknown here');
+	assert.deepEqual(baseline.placeScripts(root), [], 'a second call has nothing to place');
+});
