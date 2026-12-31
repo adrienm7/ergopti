@@ -24,6 +24,7 @@ return {
 	"tests.unit.apps.test_desktop_lookup_boundaries_mutation",
 	"tests.unit.apps.test_desktop_opener_worker_mutation",
 	"tests.unit.apps.test_dialogs_strings_mutation",
+	"tests.unit.apps.test_encryptor_stopped",
 	"tests.unit.apps.test_encryptor_write_close",
 	"tests.unit.apps.test_encryptor_program",
 	"tests.unit.apps.test_encryptor_dialogs_flow",

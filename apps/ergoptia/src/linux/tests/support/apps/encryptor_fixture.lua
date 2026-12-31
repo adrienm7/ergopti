@@ -66,16 +66,31 @@ function M.cheap_format()
 	return format
 end
 
+--- The program of the interpreter that runs these tests.
+function M.interpreter()
+	local first = -1
+	while arg[first - 1] do first = first - 1 end
+	return helpers.program(arg[first]:match("[^/]*$"))
+end
+
+--- The Lua source by which a child finds the programs of a conversion.
+--- @param mktemp string|nil Another mktemp program.
+function M.programs_source(mktemp)
+	local paths = { string.format("mktemp = %q", mktemp or helpers.program("mktemp")) }
+	for _, name in ipairs({ "cat", "head", "tail", "chmod", "mv", "rm" }) do
+		paths[#paths + 1] = string.format("%s = %q", name, helpers.program(name))
+	end
+	return "local paths = { " .. table.concat(paths, ", ") .. " }\n"
+		.. "require('core.process.engine.system_commands').path = function(n) return paths[n] end\n"
+end
+
 --- Runs a Lua source in a child of this interpreter, over the same module paths,
 --- and returns what it printed on both outputs. « shell » runs first, such as a
 --- umask only a new process can be given.
 function M.child_output(source, shell)
 	local script = os.tmpname()
 	M.write(script, "package.path = " .. string.format("%q", package.path) .. "\n" .. source)
-	local first = -1
-	while arg[first - 1] do first = first - 1 end
-	local interpreter = helpers.program(arg[first]:match("[^/]*$"))
-	local printed = M.output_of((shell or "") .. interpreter .. " " .. quote(script) .. " 2>&1; echo status $?")
+	local printed = M.output_of((shell or "") .. M.interpreter() .. " " .. quote(script) .. " 2>&1; echo status $?")
 	os.remove(script)
 	return printed
 end

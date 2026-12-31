@@ -217,12 +217,7 @@ end
 --- @param mktemp string The mktemp program.
 --- @param shell string|nil Shell run before the process.
 local function child_round_trip(dir, openssl, mktemp, shell)
-	local paths = { string.format("mktemp = %q", mktemp) }
-	for _, name in ipairs({ "cat", "head", "tail", "chmod", "mv" }) do
-		paths[#paths + 1] = string.format("%s = %q", name, helpers.program(name))
-	end
-	return World.child_output("local paths = { " .. table.concat(paths, ", ") .. " }\n"
-		.. "require('core.process.engine.system_commands').path = function(n) return paths[n] end\n"
+	return World.child_output(World.programs_source(mktemp)
 		.. "local Core = require('apps.encryptor_core')\n"
 		.. "local f = Core.load_format() f.iterations = 1000\n"
 		.. string.format("local d, o = %q, %q\n", dir, openssl)

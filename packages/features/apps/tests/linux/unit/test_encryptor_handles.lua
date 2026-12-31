@@ -73,12 +73,7 @@ helpers.describe("Linux Encryptor handles and answers (encryptor-handles)", func
 		scratch(function(dir)
 			assert(os.execute(helpers.program("mkdir") .. " " .. quote(dir .. "/mutated")))
 			World.write(dir .. "/mutated/plain", "secret")
-			local paths = {}
-			for _, name in ipairs({ "mktemp", "cat", "head", "tail", "chmod", "mv" }) do
-				paths[#paths + 1] = string.format("%s = %q", name, helpers.program(name))
-			end
-			local source = "local paths = { " .. table.concat(paths, ", ") .. " }\n"
-				.. "require('core.process.engine.system_commands').path = function(n) return paths[n] end\n"
+			local source = World.programs_source()
 				.. "local Core = require('apps.encryptor_core')\n"
 				.. "local f = Core.load_format() f.iterations = 1000\n"
 				.. "print(Core.convert(f, 'encrypt', 'mutated/plain', 'mutated/out', 'pw', 'openssl'))\n"
