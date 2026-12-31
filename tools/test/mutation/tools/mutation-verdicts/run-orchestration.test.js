@@ -290,6 +290,26 @@ test('the kept kills in doubt are judged again when asked, and no other', { skip
 	assert.match(absent.said, /absent\.log/);
 });
 
+test('the survivors an earlier tool kept are judged again when asked, once', { skip }, () => {
+	const answers = {
+		tests: ['t.py'],
+		confirms: true,
+		verdicts: { [NUMBER]: { state: 'survived' } }
+	};
+	const unsure = /linux: (\d+) kept survivor\(s\).*--rejudge-survivors judges them again/;
+	// A tool that marked no survivor, then this one over the same cache.
+	shop.scenario(answers);
+	run();
+	const before = keys('judge').length;
+	shop.write('scenario.json', JSON.stringify({ ...answers, shares: true }));
+	assert.equal(run().said.match(unsure)?.[1], '1');
+	assert.equal(keys('judge').length, before, 'it stays while nothing is asked');
+	assert.doesNotMatch(run('--rejudge-survivors').said, unsure);
+	assert.deepEqual(keys('judge').slice(before), [NUMBER], 'the kills stay');
+	assert.doesNotMatch(run('--rejudge-survivors').said, unsure);
+	assert.equal(keys('judge').length, before + 1, 'a later run goes on from there');
+});
+
 test(
 	'the kept kills nobody proved are proved when asked, and judged again when false',
 	{ skip },
