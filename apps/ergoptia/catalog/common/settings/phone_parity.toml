@@ -1,4 +1,4 @@
-# common/settings/data/features/phone_parity.toml
+# catalog/common/settings/phone_parity.toml
 #
 # Whether each computer feature exists on the phones. One rule names a
 # feature path of the platform parity table (manifest.toml, actions.toml,

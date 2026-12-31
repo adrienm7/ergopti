@@ -3606,7 +3606,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		],
 		[
 			'foreign source policy',
-			"shared('menu/data/startup_tray.toml')",
+			"catalog('menu/startup_tray.toml')",
 			"shared('menu/data/foreign.toml')"
 		],
 		[

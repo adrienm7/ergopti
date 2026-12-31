@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Builds the Windows tray icon's menu. The rows, their order and their texts are declared once for the three systems in `common/menu/data/menu.toml`; the code here supplies what only Windows knows (native handles, live state, actions) to the renderer in `../engine/manifest_menu.ahk`.
+Builds the Windows tray icon's menu. The rows, their order and their texts are declared once for the three systems in `catalog/common/menu/menu.toml`; the code here supplies what only Windows knows (native handles, live state, actions) to the renderer in `../engine/manifest_menu.ahk`.
 
 The menu is not rebuilt when the icon is clicked. A whole root is built off screen at startup and after a change that alters it, then published in one step, so a click always meets a complete menu. The heaviest submenus publish a placeholder and build their rows the first time they open (`MenuDeferOrBuild`).
 

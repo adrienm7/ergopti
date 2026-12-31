@@ -1259,7 +1259,7 @@ try {
 
 	// One injection per forbidden group: the audit must refuse it
 	const injections = [
-		`${SHARED_ROOT}/settings/data/features/phone_parity.toml`,
+		`${SHARED_ROOT}/settings/phone_parity.toml`,
 		`${DRIVER_ROOT}/tests/run.lua`,
 		`${SHARED_ROOT}/tests/corpus/x.json`,
 		`${SHARED_ROOT}/tests/lua/format.lua`,

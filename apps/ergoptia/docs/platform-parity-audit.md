@@ -88,7 +88,7 @@ status on Windows, macOS and Linux:
   that driver whose code, comments and module names left out, spells the entry
   the most often. An entry read generically (a hotstring section toggled by
   name, a shortcut slot named by prefix, a data-driven layer keystroke) gets
-  an owner declared in `common/settings/data/features/platform_parity.toml`,
+  an owner declared in `catalog/common/settings/platform_parity.toml`,
   with a token that must stand in a code line of that file;
 - **degraded**, supported only on some sessions or hardware, declared by the
   new `degraded = { <os> = "<reason key>" }` field of a manifest feature (today:
@@ -656,13 +656,13 @@ behaviors cannot be discovered reliably from a manifest alone.
 
 ## Sources and checks
 
-- Configuration and settings: `common/settings/data/features/manifest.toml`, resolved
+- Configuration and settings: `catalog/common/settings/manifest.toml`, resolved
   with the same platform inheritance as the driver generator. The existing
   Linux evidence gate checks registration, calls, application and proof tiers.
 - Bindable actions and gesture axes: `common/shortcuts/data/actions/actions.toml`.
   Its generator requires a reason for each missing platform and validates named
   equivalents; driver suites compare generated catalogues to executable actions.
-- User-visible unavailable controls: `common/menu/data/menu.toml` and its
+- User-visible unavailable controls: `catalog/common/menu/menu.toml` and its
   generated `menu_manifest.json`. Restricted interactive rows and rows with `unavailable = "grey"` supply the
   platform-specific reason where declared. The menu's own drift and dispatch gates remain the
   authority for its projection and handlers.

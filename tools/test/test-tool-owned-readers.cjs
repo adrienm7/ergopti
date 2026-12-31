@@ -26,7 +26,7 @@ const { expandIdentifiers } = require('../lib/product/shell-identifiers.cjs');
 const commands = require('../lib/menu/menu-command-constant.cjs');
 const { publicationReaders } = require('../lib/menu/menu-publication-readers.cjs');
 const ConfigKeys = require('../codegen/settings/codegen-config-keys.cjs');
-const { shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');
+const { catalog, MENU_SOURCE_REL } = require('../lib/paths.cjs');
 
 // =================================
 // ======= 1/ One cleanup =======
@@ -157,7 +157,7 @@ for (const PYTHON of ['', 'a\0b', undefined, 3])
 // ======= 3/ The menu source =======
 // =================================
 
-assert.equal(menuSource.MENU_SOURCE_PATH, shared(MENU_SOURCE_REL));
+assert.equal(menuSource.MENU_SOURCE_PATH, catalog(MENU_SOURCE_REL));
 assert.equal(
 	menuSource.readMenuSource(),
 	fs.readFileSync(menuSource.MENU_SOURCE_PATH, 'utf8'),

@@ -1,5 +1,8 @@
 # menu (shared data)
 
+The files the drivers read at run time stay in the application's shared `menu` folder: the
+generated ones in its `_generated/`, `row_order.json` and `section_header.json` in its `data/`.
+
 ## Purpose
 
 **The tray menu is defined in `menu.toml`.** Edit it, run `npm run build:menu`,
@@ -57,7 +60,7 @@ its `manifest.toml` entry, not a menu attribute; the generated
 ## Editing rules
 
 1. Edit `menu.toml` (features and their defaults stay in
-   `common/settings/data/features/manifest.toml`; a `choice` row names one by `path`).
+   `catalog/common/settings/manifest.toml`; a `choice` row names one by `path`).
 2. Run `npm run build:menu` (or `npm run build:domain`, which includes it).
 3. Commit `menu.toml` and `menu_manifest.json` together; the menu gates
    (`test-menu-manifest`, `test-menu-parity`, `test-menu-action-handler-bijection`)

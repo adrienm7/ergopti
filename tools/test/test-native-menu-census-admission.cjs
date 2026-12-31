@@ -113,7 +113,7 @@ function reset() {
 	write(BASELINE, JSON.stringify(legacy.baseline, null, '\t') + '\n');
 	// Current retirement needs real declaration and lexer inputs on every reset.
 	// The menu declarations live in the tray-menu source, read through its owner.
-	write(repoPaths.expand('{ergoptia.shared}/menu/data/menu.toml'), '[menu]\nowner = "retained"\n');
+	write(repoPaths.expand('{ergoptia.catalog}/menu/menu.toml'), '[menu]\nowner = "retained"\n');
 	for (const owner of [
 		repoPaths.expand('{tools.lib}/menu/menu-source.cjs'),
 		repoPaths.expand('{tools.lib}/paths.cjs'),
@@ -329,7 +329,7 @@ try {
 	// may be absent, with independently authored current declaration controls.
 	const retired = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 	// The menu declarations live in the tray-menu source.
-	const menuSource = repoPaths.expand('{ergoptia.shared}/menu/data/menu.toml');
+	const menuSource = repoPaths.expand('{ergoptia.catalog}/menu/menu.toml');
 	const generated = repoPaths.expand('{ergoptia.shared}/menu/_generated/menu_manifest.json');
 	const lexer = repoPaths.expand('{tools.lib}/drivers/script-source.cjs');
 	const retiredFixture = () => {

@@ -1,4 +1,4 @@
-# common/settings/data/features/manifest.toml
+# catalog/common/settings/manifest.toml
 # Single source of truth for every Ergoptia feature toggle and its default value.
 #
 # Consumers:
@@ -11,7 +11,7 @@
 #      this manifest at build time.
 #
 # The tray-menu rows are NOT declared here: every [menu] table lives in
-# common/menu/data/menu.toml (moved 2026-10-31), and test-menu-manifest
+# catalog/common/menu/menu.toml (moved 2026-10-31), and test-menu-manifest
 # refuses a [menu] table in this file.
 #
 # Format:

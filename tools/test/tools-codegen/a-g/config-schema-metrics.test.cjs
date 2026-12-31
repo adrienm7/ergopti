@@ -16,9 +16,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { shared } = require('../../../lib/paths.cjs');
+const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const SCRIPT = 'metrics/codegen-config-schema-metrics.cjs';
-const MANIFEST = shared('settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const SCHEMA = shared('settings', 'data', 'config_schema', 'config.schema.json');
 
 const { buildBlock, splice } = load(SCRIPT).exports;

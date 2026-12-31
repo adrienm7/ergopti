@@ -38,7 +38,7 @@ Three selections are added to the file rules:
   and their source; on Linux the runner refuses a check that opens any other file.
 - **Feature tests on every OS**: a source under a feature folder (a folder such
   as `tap_hold/` present in at least two of `common/`, `windows/`, `macos/`,
-  `linux/`), its shared corpus, or a `menu/data/` line naming the feature,
+  `linux/`), its shared corpus, or a `menu.toml` line naming the feature,
   selects the three driver suites (`ahk-suite`, `hs`, `linux`) and the
   feature's JS checks (`feature-js`, the checks whose test file name names the
   feature). `test-verify-change-features.cjs` fails when a test belongs to no

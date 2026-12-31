@@ -32,6 +32,7 @@ const { fillCatalogue } = require('../lib/product/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
@@ -77,7 +78,7 @@ const sources = Object.fromEntries(['windows', 'macos', 'linux'].map((d) => [d, 
 // The manifest names keys on the drivers' behalf: a row declared there is
 // rendered from the declaration, so the driver never spells the key out.
 const manifest = fs.readFileSync(
-	appPath('common', 'settings', 'data', 'features', 'manifest.toml'),
+	repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
 	'utf8'
 );
 const menuManifest = fs.readFileSync(

@@ -20,11 +20,12 @@ import { plainName } from './actions.server.js';
 import { readLocale, repoPaths } from './driver-files.server.js';
 import { actionBoard } from './layouts.server.js';
 
-const read = (file) => parse(readFileSync(resolve(repoPaths.abs('ergoptia.shared'), file), 'utf8'));
+const readToml = (file) => parse(readFileSync(file, 'utf8'));
+const read = (file) => readToml(resolve(repoPaths.abs('ergoptia.shared'), file));
 const { tap_hold: pc, hs_tap_hold: mac } = read('tap_hold/data/defaults.toml');
 const { nav } = read('layouts/data/layers.recommended.toml').layers;
 const { actions: LAYER_ACTIONS } = read('layouts/data/layer_actions.toml');
-const { gestures } = read('settings/data/features/manifest.toml').features;
+const { gestures } = readToml(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).features;
 
 /** What the files write for a key or a gesture that keeps its own effect. */
 const NONE = 'none';

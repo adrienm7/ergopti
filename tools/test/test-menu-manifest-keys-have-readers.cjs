@@ -265,6 +265,7 @@ const startupSections = new Set(startupReaderSections(startup));
 // A recipe's dynamic result_frame is a reader only through its authenticated
 // native construction and real template receiver, never through declaration text.
 const { shortcutConstructionReaderEvidence } = require('../lib/menu/menu-row-availability.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const shortcutConstructionReaderSections = (...args) =>
 	shortcutConstructionReaderEvidence(...args)?.sections || [];
 const shortcutWindowsSource = sources.find(
@@ -377,7 +378,7 @@ assert.deepEqual(
 	'absent actual compiler cannot read a section'
 );
 const nullPolicy = require('smol-toml').parse(
-	fs.readFileSync(appPath('common', 'menu', 'data', 'startup_tray.toml'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/startup_tray.toml'), 'utf8')
 );
 assert.deepEqual(
 	startupReaderSections({ ...startup, policy: nullPolicy }),
@@ -744,7 +745,7 @@ for (const withdrawn of [
 	const { platformReadViolations } = require('../lib/features/feature-platform-reads.cjs');
 	const featureManifest = parseToml(
 		fs
-			.readFileSync(appPath('common', 'settings', 'data', 'features', 'manifest.toml'), 'utf8')
+			.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 			.replace(
 				/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 				(_match, section) => `[[entries]]\nsection = "${section}"`

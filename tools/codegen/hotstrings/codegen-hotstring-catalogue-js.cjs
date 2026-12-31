@@ -38,7 +38,7 @@ const { LEAF } = require('../../lib/_generated/config_keys.cjs');
 const REPO_ROOT = repoPaths.REPO_ROOT;
 const CATALOGUE_DIR = catalogue.COMMON_DIR;
 const EXTENSION_DIR = repoPaths.abs('layouts.registry', 'ergopti');
-const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const MAGIC_KEY_PATH = repoPaths.abs('hotstrings.catalog', 'common', 'magic_key.json');
 const PRIORITY_PATH = path.join(CATALOGUE_DIR, 'priority.json');
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
@@ -317,7 +317,7 @@ function buildSource(catalogue) {
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
 		`// Source: ${repoPaths.rel('hotstrings.catalog')}, ${repoPaths.expand('{layouts.registry}')}/ergopti/hotstrings,`,
-		`// ${sharedRel('settings/data/features/manifest.toml')}`,
+		`// ${repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml')}`,
 		'// Run: npm run codegen:hotstring-catalogue:js',
 		'// ==========================================',
 		'',

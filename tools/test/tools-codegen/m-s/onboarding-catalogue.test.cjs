@@ -15,13 +15,8 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {
-	SHARED,
-	fixture,
-	writeFixture,
-	entry,
-	setting
-} = require('../helpers/onboarding-fixture.cjs');
+const { expand: repoPath } = require('#paths');
+const { fixture, writeFixture, entry, setting } = require('../helpers/onboarding-fixture.cjs');
 const {
 	tree,
 	generator,
@@ -274,7 +269,7 @@ test('per-platform values replace the single default and recommendation', () => 
 test('headers written as [[features.x.y]] are read as features of that section', () => {
 	const data = fixture();
 	writeFixture(tree, data);
-	const rel = `${SHARED}/settings/data/features/manifest.toml`;
+	const rel = `${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`;
 	const text = tree
 		.read(rel)
 		.replace(/\[\[entries\]\]\npath_prefix = "([^"]+)"/g, '[[features.$1]]');

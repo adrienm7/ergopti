@@ -29,7 +29,7 @@ const { escapeTableCell } = require('../../lib/text/text-escape.cjs');
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.expand('{ergoptia.shared}');
 const OUT_MD = repoPaths.rel('ergoptia.docs', '_generated/platform-parity-table.md');
-const PARITY_FILE = `${SHARED}/settings/data/features/platform_parity.toml`;
+const PARITY_FILE = repoPaths.rel('ergoptia.catalog', 'settings/platform_parity.toml');
 const LOCALES_DIR = `${SHARED}/core/i18n/data/locales`;
 const OS_LABEL = { windows: 'Windows', macos: 'macOS', linux: 'Linux' };
 const KIND_LABEL = {
@@ -67,7 +67,9 @@ function loadCatalogues() {
 		actions: toml.parse(readText(`${SHARED}/shortcuts/data/actions/actions.toml`)),
 		layers: toml.parse(readText(`${SHARED}/layouts/data/layer_actions.toml`)),
 		menu: JSON.parse(readText(`${SHARED}/menu/_generated/menu_manifest.json`)),
-		hiddenReasons: JSON.parse(readText(`${SHARED}/menu/data/hidden_row_reasons.json`))
+		hiddenReasons: JSON.parse(
+			readText(repoPaths.rel('ergoptia.catalog', 'menu/hidden_row_reasons.json'))
+		)
 	};
 }
 

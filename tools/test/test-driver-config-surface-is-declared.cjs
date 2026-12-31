@@ -5,7 +5,7 @@
  * MODULE: Driver Config Surface — Declared in the Manifest
  * DESCRIPTION:
  * Every config.toml section/key a driver reads or writes must be declared in
- * common/settings/data/features/manifest.toml FOR THAT PLATFORM. The manifest is the
+ * catalog/common/settings/manifest.toml FOR THAT PLATFORM. The manifest is the
  * single source of truth for what a config file contains; a key the driver
  * persists but the manifest has never heard of is a setting with no default, no
  * type, no schema entry and no menu row — invisible to every gate that exists.
@@ -54,9 +54,10 @@ const { parse: parseToml } = require('smol-toml');
 const { normalizeScopes } = require('../lib/features/configuration-scopes.cjs');
 const { stripComments, scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const DRIVERS_DIR = repoAbs('ergoptia', 'src');
-const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 
 // Known debt — config surfaces a driver touches that the manifest does not
 // declare for it, each with the reason it is still there. The ledger may only

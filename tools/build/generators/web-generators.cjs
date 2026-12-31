@@ -76,7 +76,7 @@ const WEB_GENERATORS = [
 		precommitInputs: [
 			'{ergoptia.shared}/layouts/data/mac_keycodes.json',
 			'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
-			'{ergoptia.shared}/settings/data/features/manifest.toml',
+			'{ergoptia.catalog}/settings/manifest.toml',
 			'{layouts}/catalog/common/index.json',
 			'{tools}/build/site/gen-layouts-web-emulation-data.cjs'
 		],

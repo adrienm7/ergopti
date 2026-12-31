@@ -3,7 +3,7 @@
 'use strict';
 
 const { abs: repoAbs } = require('../repo-paths.cjs');
-const schema = require(repoAbs('ergoptia.shared', 'settings/data/features/manifest.schema.json'));
+const schema = require(repoAbs('ergoptia.schema', 'manifest.schema.json'));
 const parameterShape = schema.$defs.configuration_scope.properties.action_parameters;
 
 /**

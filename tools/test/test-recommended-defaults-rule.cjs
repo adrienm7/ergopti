@@ -44,7 +44,7 @@ const { appPath } = require('../lib/paths.cjs');
 const read = (rel) => readSourceFile(appPath(rel));
 
 const manifest = parseToml(
-	read('common/settings/data/features/manifest.toml').replace(
+	read('catalog/common/settings/manifest.toml').replace(
 		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 		(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
 	)

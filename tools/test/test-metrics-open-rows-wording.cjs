@@ -28,6 +28,7 @@
 const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -113,7 +114,7 @@ console.log(
 const TOML = require('smol-toml');
 const shared = repoAbs('ergoptia.shared');
 const manifest = TOML.parse(
-	fs.readFileSync(path.join(shared, 'settings/data/features/manifest.toml'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 );
 const retiredMetrics = [
 	'metrics_shortcut_typing',

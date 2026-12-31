@@ -183,7 +183,7 @@ const TERMINATORS = `module.exports = { TERMINATOR_DEFS: [
 ] };`;
 
 const FIXTURES = {
-	[`${SHARED}/settings/data/features/manifest.toml`]: BOM + MANIFEST,
+	[`${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`]: BOM + MANIFEST,
 	[`${SHARED}/core/i18n/data/locales/en.json`]: JSON.stringify({
 		'k.errors': 'Errors',
 		'k.not_a_string': 3
@@ -242,7 +242,7 @@ function planted(file, edits, body) {
 	}
 }
 
-const MANIFEST_FILE = `${SHARED}/settings/data/features/manifest.toml`;
+const MANIFEST_FILE = `${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`;
 const AUTO_FILE = `${CATALOG}/common/catalogue/autocorrection.toml`;
 
 const sectionsById = (data) => Object.fromEntries(data.sections.map((s) => [s.id, s]));
@@ -464,7 +464,7 @@ test('the generated script defines the catalogue global as the built data', () =
 	);
 	assert.ok(source.startsWith(`// ${ANALYZER}/_generated/hotstring_catalogue.js\n\n`));
 	assert.ok(source.includes(`// Source: ${CATALOG}, ${EXT}/hotstrings,\n`));
-	assert.ok(source.includes(`// ${SHARED}/settings/data/features/manifest.toml\n`));
+	assert.ok(source.includes(`// ${repoPath('{ergoptia.catalog}')}/settings/manifest.toml\n`));
 	assert.ok(source.includes('// AUTO-GENERATED — do not edit manually\n'));
 	assert.ok(source.endsWith('};\n'));
 });

@@ -64,7 +64,7 @@ const { fillCatalogue } = require('../lib/product/products.cjs');
 const fs = require('fs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const MANIFEST = repoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 
 // Frozen on 2026-08-02 at 142: 87 features + 45 menu rows + 10 sections
 // restricted to one platform with no reason_key. 127 restrictions that a parent

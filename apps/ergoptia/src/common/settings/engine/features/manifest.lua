@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Builds the features manifest one Lua driver loads from the table the macOS
 --- and Linux drivers share (features.manifest_data, generated from
---- common/settings/data/features/manifest.toml). The two drivers' manifests shared
+--- catalog/common/settings/manifest.toml). The two drivers' manifests shared
 --- two thirds of their lines, so the generator writes the shared table once and
 --- marks only what differs per driver; this module keeps the rows that name the
 --- driver, resolves the per-driver default and recommendation, and lists the

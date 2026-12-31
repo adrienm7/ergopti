@@ -158,7 +158,7 @@ ne jamais l'éditer à la main.
 
 | Fichier                                                                              | Contenu                                                                      | Généré ?                   | Lu par                                              | Barrière                                          |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------- | ------------------------------------------------- |
-| `common/settings/data/features/manifest.toml` (3 313 l)                              | tout toggle de fonctionnalité, son défaut, sa clé i18n, ses plateformes      | non — **c'est la source**  | via les manifestes générés                          | `test:manifest-parity`, `test:feature-read-sites` |
+| `catalog/common/settings/manifest.toml` (3 313 l)                                    | tout toggle de fonctionnalité, son défaut, sa clé i18n, ses plateformes      | non — **c'est la source**  | via les manifestes générés                          | `test:manifest-parity`, `test:feature-read-sites` |
 | `windows/_generated/features_manifest.ahk`, `macos/_generated/features_manifest.lua` | projection pré-résolue du précédent                                          | **oui** (`build:manifest`) | `lib/manifest_reader.*`                             | `test-features-manifest-no-drift`                 |
 | `common/menu/_generated/menu_manifest.json` (862 l)                                  | l'arbre de menu : ordre, types, filtres de plateforme                        | **oui** (`build:menu`)     | Windows + macOS. **Pas Linux**                      | `test-menu-manifest`, `test:manifest-equivalence` |
 | `common/shortcuts/data/actions/actions.toml` (765 l)                                 | le catalogue d'actions : id, plateforme, ordre, paramètres                   | non                        | les trois drivers                                   | `test-gesture-slots-single-source`                |
@@ -481,7 +481,7 @@ s'appliquent seuls, les destructifs échouent silencieusement.
 ### 6.8 Menu tray
 
 Le manifeste `menu_manifest.json` est généré par une projection **verbatim** des tables
-`[menu.*]` de `common/menu/data/menu.toml` (séparées du manifeste de fonctionnalités le
+`[menu.*]` de `catalog/common/menu/menu.toml` (séparées du manifeste de fonctionnalités le
 2026-10-31) : aucune validation, aucune normalisation,
 aucune expansion de plateforme au build. Toute la sémantique vit dans deux « marcheurs »
 runtime, l'un AHK, l'autre Lua — c'est pourquoi ils peuvent diverger, et divergent.
@@ -815,7 +815,7 @@ C'est exactement le défaut de la couche B actuelle. Pour une touche nommée (`e
 ### 10.3 Ajouter une entrée de menu
 
 **Aujourd'hui** (2026-10-31), le menu tray est défini dans **un seul fichier**,
-`common/menu/data/menu.toml` :
+`catalog/common/menu/menu.toml` :
 
 - **Toute entrée** : ajouter la ligne dans la table `[[menu.<sous-menu>]]` voulue (`check`,
   `command`, `choice`, `group`, `list`, `toggle`, `---`…), avec son `i18n`, son ordre, ses
@@ -828,14 +828,14 @@ C'est exactement le défaut de la couche B actuelle. Pour une touche nommée (`e
   `RegisterMenuItemInsert`, jamais par `Menu.Add` brut. AHK 2.0 perd silencieusement 30 à
   50 % des clics de menu tray sans ce contournement. **Non négociable.**
 
-**Cible (plan, lot 5)** : une ligne dans `common/menu/data/menu.toml`, avec au besoin un
+**Cible (plan, lot 5)** : une ligne dans `catalog/common/menu/menu.toml`, avec au besoin un
 `action` / `state` / `provider` déclaré dans `registry.json` et implémenté une fois par
 driver. Le manifeste devient **tout** le menu ; le renderer par driver fait moins de 300
 lignes ; macOS et Linux partagent le même.
 
 ### 10.4 Ajouter ou modifier un toggle de fonctionnalité
 
-1. Éditer `common/settings/data/features/manifest.toml` : une entrée `[[features.<chemin>]]`
+1. Éditer `catalog/common/settings/manifest.toml` : une entrée `[[features.<chemin>]]`
    avec `id`, `default`, `description_key`, et `platforms` si la fonctionnalité n'est pas
    universelle.
 2. `npm run build:domain` — régénère les manifestes des drivers, le gabarit de config, et

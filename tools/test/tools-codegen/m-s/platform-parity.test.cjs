@@ -243,9 +243,9 @@ function plant(t) {
 	tree.write(`${SHARED}/shortcuts/data/actions/actions.toml`, 'kind = "actions"\n');
 	tree.write(`${SHARED}/layouts/data/layer_actions.toml`, 'kind = "layers"\n');
 	tree.write(`${SHARED}/menu/_generated/menu_manifest.json`, '{"kind":"menu"}');
-	tree.write(`${SHARED}/menu/data/hidden_row_reasons.json`, '{"kind":"hidden"}');
+	tree.write(`${repoPath('{ergoptia.catalog}')}/menu/hidden_row_reasons.json`, '{"kind":"hidden"}');
 	tree.write(
-		`${SHARED}/settings/data/features/platform_parity.toml`,
+		`${repoPath('{ergoptia.catalog}')}/settings/platform_parity.toml`,
 		'file = "{ergoptia.linux}/x.lua"\n[reasons]\n'
 	);
 	tree.write(`${SHARED}/core/i18n/data/locales/fr.json`, '{"k":"{@app}"}');

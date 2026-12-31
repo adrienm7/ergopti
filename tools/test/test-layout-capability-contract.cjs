@@ -32,6 +32,7 @@
 const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -576,13 +577,10 @@ function rowFailures(rows, id, reasons, locales) {
 
 function main() {
 	const menu = toml.parse(
-		fs.readFileSync(path.join(SHARED, 'menu', 'data', 'menu.toml'), 'utf8')
+		fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/menu.toml'), 'utf8')
 	).menu;
 	const parity = toml.parse(
-		fs.readFileSync(
-			path.join(SHARED, 'settings', 'data', 'features', 'platform_parity.toml'),
-			'utf8'
-		)
+		fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/platform_parity.toml'), 'utf8')
 	);
 	const localesDir = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 	const locales = {};

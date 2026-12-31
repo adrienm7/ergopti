@@ -4,7 +4,7 @@
 --- MODULE: Typography Menu Rows (shared)
 --- DESCRIPTION:
 --- The row data macOS and Linux draw for the `hotstrings_typography_group` of
---- common/menu/data/menu.toml: the switches, then the `hotstring_typography_language`
+--- catalog/common/menu/menu.toml: the switches, then the `hotstring_typography_language`
 --- list row, « Règles typographiques » with one row per language. Windows builds
 --- the same rows in windows/hotstrings/engine/dynamic/typography/layer.ahk.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.

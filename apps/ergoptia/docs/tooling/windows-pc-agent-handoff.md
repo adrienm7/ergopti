@@ -488,7 +488,7 @@ ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
     sit where they did, with the same labels.
 - Same branch, follow-ups also written without AutoHotkey: `menu/engine/manifest_menu.ahk`
   lost its `dynamic` branch (a stale `dynamic` row is now an unknown type), and
-  the tray menu moved to `common/menu/data/menu.toml`. Run:
+  the tray menu moved to `catalog/common/menu/menu.toml`. Run:
   - `tests/unit/menu/test_manifest_menu_declarations_are_read.ahk` (edited:
     a retired `dynamic` row is drawn as nothing and not dispatched);
   - `tests/unit/menu/test_manifest_menu_no_double_separator.ahk` (edited:

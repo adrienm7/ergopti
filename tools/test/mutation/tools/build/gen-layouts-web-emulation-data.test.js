@@ -20,7 +20,7 @@ const TOOL = 'site/gen-layouts-web-emulation-data.cjs';
 const shared = (...segments) => repoPaths.abs('ergoptia.shared', ...segments);
 const KEYCODES = shared('layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
-const MANIFEST = shared('settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const INDEX = path.join(repoPaths.abs('layouts.registry'), 'index.json');
 const OUT = repoPaths.abs('layouts', '_generated', 'web', 'emulation_data.js');
 const rel = (file) => path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/');

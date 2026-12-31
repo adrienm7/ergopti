@@ -28,9 +28,10 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const SP = repoAbs('ergoptia', 'src');
-const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const SPEC = appPath('common', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
 const CORPUS = appPath('common', 'tests', 'corpus', 'caps_word', 'auto_off_vectors.json');
 const EN = appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json');

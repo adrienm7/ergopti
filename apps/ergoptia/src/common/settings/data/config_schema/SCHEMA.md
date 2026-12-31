@@ -54,7 +54,7 @@ All TOML keys are `snake_case`. That is the standard TOML convention.
 ### Universal vs. platform-specific sections
 
 Which driver reads a section is declared once, in `[sections.*]` and the
-per-entry `platforms` of `common/settings/data/features/manifest.toml`. The generated
+per-entry `platforms` of `catalog/common/settings/manifest.toml`. The generated
 `common/_generated/config_template.toml` writes the default config of the three
 drivers once (a driver-only key as `platform.<driver>.<key>`), and each driver's
 generated `config_template.toml`, its projection, carries exactly its own
@@ -121,7 +121,7 @@ automated, apart from the neutral `[layout]` values of the Windows example
 
 ## Codegen pipeline
 
-`common/settings/data/features/manifest.toml` is **not** parsed by the drivers directly. A Node script runs at build time:
+`catalog/common/settings/manifest.toml` is **not** parsed by the drivers directly. A Node script runs at build time:
 
 ```
 npm run build:manifest
@@ -148,7 +148,7 @@ It calls [`tools/build/generators/build-features-manifest.js`](../../../../../..
 
 If the driver's `config.toml` does not exist at first boot:
 
-1. The driver reads `apps/ergoptia/src/common/settings/data/features/manifest.toml` (the single source of truth).
+1. The driver reads `apps/ergoptia/catalog/common/settings/manifest.toml` (the single source of truth).
 2. It filters entries whose `platforms` includes the current driver.
 3. It renders a clean `config.toml` with:
    - Section banners (`# =====` format of the convention lint).

@@ -30,6 +30,7 @@ const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const { shared } = require('../lib/paths.cjs');
 const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const AHK_MANIFEST = repoAbs('ergoptia.windows', '_generated/features_manifest.ahk');
 const HS_MANIFEST = repoAbs('ergoptia.macos', '_generated/features_manifest.lua');
@@ -590,7 +591,10 @@ if (!ahkExists || !luaExists || !fixtureExists) {
 const ahkSrc = fs.readFileSync(AHK_MANIFEST, 'utf8');
 const luaSrc = luaManifestSource('macos');
 const fixtureSrc = fs.readFileSync(FIXTURE_CONFIG, 'utf8');
-const manifestSrc = fs.readFileSync(shared('settings/data/features/manifest.toml'), 'utf8');
+const manifestSrc = fs.readFileSync(
+	repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
+	'utf8'
+);
 
 // Build the set of feature paths that use default_per_platform — their defaults
 // are intentionally different between drivers and must not be compared.

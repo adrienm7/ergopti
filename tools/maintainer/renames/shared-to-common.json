@@ -4,7 +4,7 @@
 	"to": "common",
 	"applied": "eec1a8a885329c863a8b2fb8e17929b9ac1ee441",
 	"_receipts_comment": "Review receipts that pin whole files by sha256: a rewritten file whose receipt is stale stops the move.",
-	"receipts": ["{ergoptia.shared}/settings/data/features/behaviors.json"],
+	"receipts": ["{ergoptia.catalog}/settings/behaviors.json"],
 	"_builds_comment": "Builders of committed products that record the size or sha256 of a rewritten file.",
 	"builds": ["{tools.build}/generators/build-dictionaries.cjs"],
 	"_describes_comment": "Files about this move or about the generic renamer, whose examples name both folders on purpose: never rewritten.",

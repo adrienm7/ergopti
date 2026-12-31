@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The runtime API over the generated `_generated/features_manifest.lua`
 --- (`npm run build:manifest`, from the single source of truth at
---- `common/settings/data/features/manifest.toml`) that the macOS and Linux drivers
+--- `catalog/common/settings/manifest.toml`) that the macOS and Linux drivers
 --- bind in menu/engine/manifest_reader.lua. The AutoHotkey twin is
 --- `windows/menu/engine/manifest_reader.ahk`.
 ---

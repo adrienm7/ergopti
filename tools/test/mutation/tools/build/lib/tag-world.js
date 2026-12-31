@@ -17,7 +17,7 @@ import { load, memoryFs } from './load-module.js';
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
 const LOCALES = path.join(SHARED, 'core/i18n/data/locale_names.json');
-const MANIFEST = path.join(SHARED, 'settings/data/features/manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const REGISTRY = repoPaths.abs('layouts.registry');
 const CAT = path.join(ROOT, 'cat');
 const PACKS = path.join(ROOT, 'packs');

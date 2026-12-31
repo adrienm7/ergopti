@@ -154,7 +154,7 @@ for (const rel of [
  * @returns {object[]} Entries with a `path_prefix` field.
  */
 function manifestList() {
-	const raw = read('common/settings/data/features/manifest.toml').replace(
+	const raw = read('catalog/common/settings/manifest.toml').replace(
 		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 		(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
 	);
@@ -349,7 +349,7 @@ for (const [slot, action] of manifestDefaults('linux')) {
 		);
 }
 const linuxDefaults = (() => {
-	const entries = parseToml(read('common/settings/data/features/manifest.toml')).features.gestures;
+	const entries = parseToml(read('catalog/common/settings/manifest.toml')).features.gestures;
 	return entries.filter((entry) => (entry.platforms || []).includes('linux'));
 })();
 for (const entry of linuxDefaults) {

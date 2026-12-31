@@ -198,7 +198,7 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 		const lanes = readers(namesOf(file).filter((name) => name !== APP_REL));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
 	}
-	if (file.startsWith(APP + '/')) {
+	if (file.startsWith(APP + '/') || file.startsWith(Features.CATALOG_ROOT + '/')) {
 		const features = Features.domainsOfFile(file, domains);
 		const own = driverTreeOf(file);
 		if (own) {
@@ -293,6 +293,8 @@ function classifySiteFile(
 				: verdict(false, 'shared driver source no site page reads');
 		return verdict(true, 'shared UI, data or locales');
 	}
+	if (file.startsWith(Features.CATALOG_ROOT + '/'))
+		return verdict(true, 'shared UI, data or locales');
 	if (file.startsWith(rel('tools') + '/'))
 		return siteClosure.has(file)
 			? verdict(true, 'run by the site jobs')

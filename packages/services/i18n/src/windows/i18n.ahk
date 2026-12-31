@@ -293,7 +293,7 @@ _I18nSortedLocales() {
 ; List provider for the manifest's ``language_menu`` row: one row per supported
 ; locale, with the flag this driver draws beside it. The rows are DATA — the
 ; renderer builds the items — so the menu the user sees is described in
-; common/settings/data/features/manifest.toml like every other, which it was not until
+; catalog/common/settings/manifest.toml like every other, which it was not until
 ; 2026-08-07: three drivers listed the same twenty-one locales from the same
 ; shared catalogue into a menu nothing declared.
 I18n_LocaleRows() {

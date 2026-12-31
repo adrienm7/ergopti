@@ -37,6 +37,8 @@ final class RepoPaths {
 	static final String ERGOPTIA_ANDROID = "apps/ergoptia/src/android";
 	static final String ERGOPTIA_IOS = "apps/ergoptia/src/ios";
 	static final String ERGOPTIA_DOCS = "apps/ergoptia/docs";
+	static final String ERGOPTIA_CATALOG = "apps/ergoptia/catalog/common";
+	static final String ERGOPTIA_SCHEMA = "apps/ergoptia/schema";
 	static final String ERGOPTIA_EXTENSIONS = "apps/ergoptia/src/common/extensions";
 	static final String LAYOUTS_KALAMINE = "packages/layout/layouts/docs/history/kalamine";
 	static final String AI = "apps/ergoptia/src/common/ai";

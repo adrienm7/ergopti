@@ -25,7 +25,7 @@ const { escapeTableCell } = require('../../lib/text/text-escape.cjs');
 const platformParity = require('./codegen-platform-parity.cjs');
 
 const ROOT = repoPaths.findRepoRoot(__dirname);
-const RULES_FILE = repoPaths.rel('ergoptia.shared', 'settings/data/features/phone_parity.toml');
+const RULES_FILE = repoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml');
 const SELF = repoPaths.rel('tools.codegen', 'settings/codegen-phone-parity.cjs');
 const OUT_MD = repoPaths.rel('ergoptia.docs', '_generated/phone-parity-table.md');
 const PHONES = { android: 'Android', ios: 'iOS' };

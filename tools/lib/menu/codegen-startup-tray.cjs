@@ -8,7 +8,7 @@ const { expand: repoPath } = require('../repo-paths.cjs');
 const { LOCALE_COUNT } = require('../text/locale-set.cjs');
 const { fillText } = require('../product/products.cjs');
 const { validateChildTemplates, validateMenuAvailability } = require('./menu-row-availability.cjs');
-const SOURCE = repoPath('{ergoptia.shared}/menu/data/startup_tray.toml');
+const SOURCE = repoPath('{ergoptia.catalog}/menu/startup_tray.toml');
 const OUTPUT = repoPath('{ergoptia.shared}/menu/_generated/startup_tray_projection.ahk');
 function refuse() {
 	throw new Error('Canonical startup projection refused.');

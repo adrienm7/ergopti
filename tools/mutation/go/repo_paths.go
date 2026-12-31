@@ -38,6 +38,8 @@ const (
 	pathErgoptiaAndroid             = "apps/ergoptia/src/android"
 	pathErgoptiaIos                 = "apps/ergoptia/src/ios"
 	pathErgoptiaDocs                = "apps/ergoptia/docs"
+	pathErgoptiaCatalog             = "apps/ergoptia/catalog/common"
+	pathErgoptiaSchema              = "apps/ergoptia/schema"
 	pathErgoptiaExtensions          = "apps/ergoptia/src/common/extensions"
 	pathLayoutsKalamine             = "packages/layout/layouts/docs/history/kalamine"
 	pathAi                          = "apps/ergoptia/src/common/ai"

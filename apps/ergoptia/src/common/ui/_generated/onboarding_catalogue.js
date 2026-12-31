@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/src/common/settings/data/features/manifest.toml [onboarding]
+// Source: apps/ergoptia/catalog/common/settings/manifest.toml [onboarding]
 // Run: npm run codegen:onboarding-catalogue
 // ==========================================
 

@@ -66,7 +66,7 @@ helpers.describe("compose input method row", function()
 			local key = Row.label_key(state, nil)
 			helpers.assert_true(key ~= nil, state)
 		end
-		local manifest = read(driver .. "/../common/menu/data/menu.toml")
+		local manifest = read(driver .. "/../../catalog/common/menu/menu.toml")
 		helpers.assert_true(manifest:find('id = "compose_input_method"\nplatforms = ["linux"]', 1, true) ~= nil)
 		local json = require("core.text.engine.json")
 		for _, locale in ipairs({ "en", "fr" }) do

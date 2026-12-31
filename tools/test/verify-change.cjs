@@ -1029,7 +1029,7 @@ function changedFeatures(files, changedText) {
 
 // The trees whose files the scoped selection reasons about: the application
 // (driver tests and feature sources) and the tooling whose names JS checks spell.
-const SCOPE_TREES = [Features.APP_ROOT, 'tools', '.github'];
+const SCOPE_TREES = [Features.APP_ROOT, Features.CATALOG_ROOT, 'tools', '.github'];
 // Folders no selection reads.
 const SCOPE_SKIPPED = new Set(['node_modules', '.git', '__pycache__']);
 let trackedCache = null;

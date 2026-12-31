@@ -63,7 +63,7 @@ try {
 	// Native two-finger OS gestures remain unassigned until the user explicitly binds one.
 	{
 		const parse = require('smol-toml').parse;
-		const source = read('common/settings/data/features/manifest.toml');
+		const source = read('catalog/common/settings/manifest.toml');
 		const manifest = parse(
 			source.replace(
 				/^\[\[features\.([^\]]+)\]\]\r?$/gm,

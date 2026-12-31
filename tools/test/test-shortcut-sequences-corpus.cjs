@@ -190,7 +190,10 @@ check('the page twin fails fast on invalid timings and settings', () => {
 check('the timing defaults are one value in the manifest and the timing registry', () => {
 	const toml = fs.readFileSync(shared('core', 'timing', 'data', 'constants.toml'), 'utf8');
 	const section = toml.split(/^\[shortcut_sequences\]$/m)[1].split(/^\[/m)[0];
-	const manifest = fs.readFileSync(shared('settings', 'data', 'features', 'manifest.toml'), 'utf8');
+	const manifest = fs.readFileSync(
+		repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
+		'utf8'
+	);
 	for (const leaf of ['double_tap_window_ms', 'next_key_timeout_ms', 'hint_delay_ms']) {
 		const timing = section.match(new RegExp(`^${leaf} = (\\d+)$`, 'm'));
 		assert(timing, `the timing registry declares shortcut_sequences.${leaf}`);

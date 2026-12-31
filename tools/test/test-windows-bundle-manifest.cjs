@@ -1086,7 +1086,7 @@ if (selection && refs) {
 	// add one forbidden file, and require the audit to name it.
 	const sharedTest = universeArcs.find((arc) => arc.startsWith(`${SHARED_REL}/tests/`));
 	const mutations = [
-		['add', `${SHARED_REL}/settings/data/features/phone_parity.toml`, 'a build-only feature table'],
+		['add', `${SHARED_REL}/settings/phone_parity.toml`, 'a build-only feature table'],
 		['drop', `${SHARED_REL}/ai/data/models.json`, 'a file name passed to a helper'],
 		['drop', 'vendor/sqlite3.dll', 'a root-anchored file'],
 		...[

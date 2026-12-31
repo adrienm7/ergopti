@@ -10,7 +10,7 @@
  * each driver platform.
  *
  * Inputs:
- *   common/settings/data/features/manifest.toml   features, scopes, [onboarding]
+ *   catalog/common/settings/manifest.toml   features, scopes, [onboarding]
  *   common/hotstrings/data/catalogue/_index.toml   languages and category order
  *   common/hotstrings/data/catalogue/**.toml       file and section descriptions
  *   common/tap_hold/data/defaults.toml           tap-hold keys and each engine's preset
@@ -68,8 +68,9 @@ const {
 	tapHoldAssignment
 } = require('../../lib/features/onboarding-tap-holds.cjs');
 const { listTickGroups, answerKind } = require('../../lib/features/onboarding-list-ticks.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
-const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
 // manifest binds the Ergopti-only hotstring files (SFB reduction, rolls, the
 // magic key's repeat corrections) to their historical categories and sections.
@@ -1562,7 +1563,7 @@ function emitPage(catalogue) {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Source: ${sharedRel('settings', 'data', 'features', 'manifest.toml')} [onboarding]`,
+		`// Source: ${repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml')} [onboarding]`,
 		`// Run: ${RUN_HINT}`,
 		'// ==========================================',
 		'',

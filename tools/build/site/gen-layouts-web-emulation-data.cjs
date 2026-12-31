@@ -33,7 +33,7 @@ const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
 const KEYCODES = path.join(SHARED, 'layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json');
-const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const INDEX = path.join(repoPaths.abs('layouts.registry'), 'index.json');
 const OUT = repoPaths.abs('layouts', '_generated', 'web', 'emulation_data.js');
 

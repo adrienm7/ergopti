@@ -61,9 +61,9 @@ for files, the clock and processes in `src/common/core/` only.
 
 ## Data
 
-- `src/common/menu/data/menu.toml`: the menu, one declaration for the three
+- `catalog/common/menu/menu.toml`: the menu, one declaration for the three
   computers.
-- `src/common/settings/data/`: every setting, its type and its default.
+- `catalog/common/settings/manifest.toml`: every setting, its type and its default.
 - `user-features.json`: what each feature gives the user, read by this page and by
   the website.
 - `docs/store/`: the texts of the phone stores.
@@ -107,9 +107,9 @@ The Windows suite starts from `src/windows/tests/run_all.ahk`, and the
 
 ## How to add…
 
-- A row of the menu: declare it in `src/common/menu/data/menu.toml`, then run
+- A row of the menu: declare it in `catalog/common/menu/menu.toml`, then run
   `npm run gen`.
-- A setting: declare it and its default in `src/common/settings/data/`. The three
+- A setting: declare it and its default in `catalog/common/settings/`. The three
   drivers and the menu read it from there.
 - A text of a window: add it to `en.json` of the package `i18n` first.
 - A feature: give it a package of its own below `packages/features/`, and only

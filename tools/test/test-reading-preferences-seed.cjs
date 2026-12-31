@@ -243,7 +243,7 @@ function windowsSources() {
 }
 
 const values = scriptValues(read('common/ui/a11y_prefs.js'));
-const manifest = parseToml(read('common/settings/data/features/manifest.toml'));
+const manifest = parseToml(read('catalog/common/settings/manifest.toml'));
 const featureList = (manifest.features.script || []).map((entry) => ({
 	...entry,
 	path: `script.${entry.id}`

@@ -30,7 +30,6 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { parse } = require('smol-toml');
 
-const MENU_DATA = repoPaths.abs('ergoptia.shared', 'menu/data');
 const REVIEW_PATH = repoPaths.abs('docs.audits', 'accessibility/tray-settings-help-review.json');
 const LOCALES_DIR = path.join(repoPaths.REPO_ROOT, repoPaths.rel('i18n'), 'data', 'locales');
 const LOCALE_COUNT = 21;
@@ -158,7 +157,9 @@ assert.deepEqual(helpProblems(new Map([['a.b', 'k']]), helped({ en: 'WPM' }), ca
 	'a.b does not record its old label in every locale'
 ]);
 
-const menu = parse(fs.readFileSync(path.join(MENU_DATA, 'menu.toml'), 'utf8')).menu;
+const menu = parse(
+	fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/menu.toml'), 'utf8')
+).menu;
 const review = JSON.parse(fs.readFileSync(REVIEW_PATH, 'utf8')).rows;
 const rows = settingRows(menu);
 assert.ok(rows.size > 50, `menu.toml must declare its setting rows (found ${rows.size})`);

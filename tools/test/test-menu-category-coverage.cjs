@@ -103,6 +103,7 @@ const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs
 const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
 const { namesCommandConstant } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const SP = repoAbs('ergoptia', 'src');
 const manifest = JSON.parse(
@@ -1404,7 +1405,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 		],
 		[
 			'foreign source policy',
-			"shared('menu/data/startup_tray.toml')",
+			"catalog('menu/startup_tray.toml')",
 			"shared('menu/data/foreign.toml')"
 		],
 		[

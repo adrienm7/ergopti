@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node {tools.test}/test-product-name-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 1586,
-		"total": 6903,
-		"app": 6340,
+		"total": 6902,
+		"app": 6339,
 		"reverse_dns": 221,
 		"lab": 342
 	},
@@ -47,6 +47,19 @@
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
+		},
+		"{ergoptia.catalog}/menu/menu.toml": {
+			"app": 3,
+			"lab": 3
+		},
+		"{ergoptia.catalog}/settings/manifest.toml": {
+			"app": 10
+		},
+		"{ergoptia.catalog}/settings/shortcuts.toml": {
+			"app": 1
+		},
+		"{ergoptia.schema}/manifest.schema.json": {
+			"app": 1
 		},
 		"{ergoptia.shared}/core/features.json": {
 			"app": 1
@@ -120,10 +133,6 @@
 		"{ergoptia.shared}/diagnostics/data/recent_issues.json": {
 			"app": 1
 		},
-		"{ergoptia.shared}/menu/data/menu.toml": {
-			"app": 3,
-			"lab": 3
-		},
 		"{ergoptia.shared}/platform/input/keycodes/core.lua": {
 			"app": 1
 		},
@@ -148,16 +157,7 @@
 		"{ergoptia.shared}/settings/data/config_schema/tap_hold.schema.json": {
 			"app": 1
 		},
-		"{ergoptia.shared}/settings/data/features/manifest.schema.json": {
-			"app": 1
-		},
-		"{ergoptia.shared}/settings/data/features/manifest.toml": {
-			"app": 10
-		},
 		"{ergoptia.shared}/settings/data/features/pause_switch_policy.ahk": {
-			"app": 1
-		},
-		"{ergoptia.shared}/settings/data/features/shortcuts.toml": {
 			"app": 1
 		},
 		"{ergoptia.shared}/tests/corpus/config_migrations/joint_variant_absent/migrations.toml": {
@@ -3527,7 +3527,7 @@
 			"app": 1
 		},
 		"{tools.build}/macos/macos-bundle-manifest.json": {
-			"app": 18
+			"app": 17
 		},
 		"{tools.build}/macos/macos-bundle-payload.cjs": {
 			"app": 1

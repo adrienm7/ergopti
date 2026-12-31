@@ -1,6 +1,6 @@
 # common/settings/data/config_schema/examples/hs_config.example.toml
 # Example Hammerspoon v2 configuration — target schema after the Scope C refactor.
-# Generated at first boot by the HS driver from common/settings/data/features/manifest.toml.
+# Generated at first boot by the HS driver from catalog/common/settings/manifest.toml.
 # The user edits this file freely; any unknown key triggers a warn at boot
 # (strict in dev mode via ERGOPTI_DEV=1).
 #

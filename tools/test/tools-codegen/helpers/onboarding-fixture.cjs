@@ -399,7 +399,7 @@ function fixture() {
  */
 function writeFixture(tree, data) {
 	const toml = (rel, value) => tree.write(rel, TOML.stringify(value));
-	toml(`${SHARED}/settings/data/features/manifest.toml`, data.manifest);
+	toml(`${repoPath('{ergoptia.catalog}')}/settings/manifest.toml`, data.manifest);
 	// A locale a mutation removed must not survive from the previous test.
 	fs.rmSync(tree.abs(`${SHARED}/core/i18n/data/locales`), { recursive: true, force: true });
 	for (const [code, strings] of Object.entries(data.locales))

@@ -107,9 +107,7 @@ function layoutFamilies(named) {
 
 /** Why a system lacks a setting: the kind the parity table gives each reason. */
 function reasonKinds() {
-	const { reasons } = readToml(
-		repoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'platform_parity.toml')
-	);
+	const { reasons } = readToml(repoPaths.abs('ergoptia.catalog', 'settings/platform_parity.toml'));
 	return Object.fromEntries(Object.entries(reasons).map(([key, { kind }]) => [key, kind]));
 }
 

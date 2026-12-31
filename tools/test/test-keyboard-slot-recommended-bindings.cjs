@@ -205,7 +205,7 @@ function validate(input) {
 }
 
 const manifest = toml.parse(
-	read('common/settings/data/features/manifest.toml').replace(
+	read('catalog/common/settings/manifest.toml').replace(
 		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 		(_match, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
 	)

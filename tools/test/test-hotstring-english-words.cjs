@@ -68,7 +68,7 @@ const COLLISIONS = ["cant's", "pap's", "reap's", "strip's", "tap's", "trap's", "
 
 /** The languages the recommended set says are typed too. */
 function recommendedLanguages() {
-	const file = repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.toml');
+	const file = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 	const rows = parse(fs.readFileSync(file, 'utf8')).features.hotstrings;
 	return rows.find((row) => row.id === 'typed_languages').recommended;
 }

@@ -76,7 +76,7 @@ const hiddenProfileRow = beforeInventory.menu.find(
 );
 assert.ok(hiddenProfileRow, 'the restricted profile shortcut row must be inventoried');
 const hiddenProfileReasons = JSON.parse(
-	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/hidden_row_reasons.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/hidden_row_reasons.json'), 'utf8')
 );
 const hiddenProfileReason =
 	hiddenProfileReasons[hiddenProfileRow.path] || hiddenProfileReasons.llm_custom_profile_controls;
@@ -124,10 +124,7 @@ assert.throws(
 			noBehaviors,
 			{
 				...JSON.parse(
-					fs.readFileSync(
-						repoPaths.abs('ergoptia.shared', 'menu/data/hidden_row_reasons.json'),
-						'utf8'
-					)
+					fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'menu/hidden_row_reasons.json'), 'utf8')
 				),
 				retired_section: 'platform_reason.remap_engine_is_per_driver'
 			}
@@ -342,13 +339,7 @@ assert.throws(
 	/Missing behavior translation/
 );
 
-const EVIDENCE_PATH = repoPaths.abs(
-	'ergoptia.shared',
-	'settings',
-	'data',
-	'features',
-	'linux_evidence.json'
-);
+const EVIDENCE_PATH = repoPaths.abs('ergoptia.catalog', 'settings/linux_evidence.json');
 const manifest = luaManifestSource('linux');
 const evidenceConfig = JSON.parse(fs.readFileSync(EVIDENCE_PATH, 'utf8'));
 
@@ -476,7 +467,7 @@ assert.strictEqual(
 const rows = build();
 const summary = summarize(rows);
 const canonical = fs.readFileSync(
-	repoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'manifest.toml'),
+	repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
 	'utf8'
 );
 const declaredCount = [...canonical.matchAll(/^\[\[features\.[^\]]+\]\]$/gm)].length;

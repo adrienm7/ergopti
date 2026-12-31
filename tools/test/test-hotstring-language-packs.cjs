@@ -36,10 +36,11 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 const { parse } = require('smol-toml');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const SHARED = repoAbs('ergoptia.shared');
 const HS = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
-const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
 
 // Rows under hotstrings.* that are not hotstring sections: the J→★ key remap.

@@ -6,7 +6,7 @@
 // - apps/ergoptia/src/common/tap_hold/data/defaults.toml
 // - apps/ergoptia/src/common/core/timing/data/constants.toml
 // - apps/ergoptia/src/common/settings/data/value_schema/value_schema.json
-// - apps/ergoptia/src/common/settings/data/features/manifest.toml
+// - apps/ergoptia/catalog/common/settings/manifest.toml
 // - apps/ergoptia/src/common/tap_hold/data/one_shot_shift.json
 // - apps/ergoptia/src/common/layouts/data/keycodes/physical_keys.json
 // - apps/ergoptia/src/linux/tap_hold/engine/engine.lua

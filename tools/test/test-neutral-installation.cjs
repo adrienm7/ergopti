@@ -39,6 +39,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const paths = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 /** Layout switches each platform supports, with the value a fresh install keeps. */
 const NEUTRAL_LAYOUT = {
@@ -116,7 +117,10 @@ async function parseToml(source) {
  * @returns {Promise<object>} The parsed manifest.
  */
 async function loadManifest() {
-	const source = fs.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8');
+	const source = fs.readFileSync(
+		repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
+		'utf8'
+	);
 	return parseToml(
 		source.replace(
 			/^\[\[features\.([^\]]+)\]\]$/gm,

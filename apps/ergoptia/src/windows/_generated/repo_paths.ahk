@@ -39,6 +39,8 @@ class RepoPaths {
 		"ergoptia.android", "apps/ergoptia/src/android",
 		"ergoptia.ios", "apps/ergoptia/src/ios",
 		"ergoptia.docs", "apps/ergoptia/docs",
+		"ergoptia.catalog", "apps/ergoptia/catalog/common",
+		"ergoptia.schema", "apps/ergoptia/schema",
 		"ergoptia.extensions", "apps/ergoptia/src/common/extensions",
 		"layouts.kalamine", "packages/layout/layouts/docs/history/kalamine",
 		"ai", "apps/ergoptia/src/common/ai",

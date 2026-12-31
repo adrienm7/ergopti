@@ -1055,7 +1055,7 @@ end
 ---
 --- `id` is the manifest id under `hotstrings.dynamic`; `section` is what the
 --- shared engine registers the rule under, and the two differ because the locale
---- catalogue folds underscores away. `common/settings/data/features/manifest.toml`
+--- catalogue folds underscores away. `catalog/common/settings/manifest.toml`
 --- and `common/core/i18n/data/locales/*.json` are those two spellings' sources.
 ---
 --- Windows and macOS offer one toggle per family; Linux offered only the

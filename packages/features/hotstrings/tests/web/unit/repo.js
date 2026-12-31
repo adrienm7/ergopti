@@ -75,13 +75,7 @@ export function readCorpus(name) {
 }
 
 /** The feature manifest's path, for an independent read of the defaults. */
-export const MANIFEST_PATH = repoPaths.abs(
-	'ergoptia.shared',
-	'settings',
-	'data',
-	'features',
-	'manifest.toml'
-);
+export const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 
 /**
  * Imports one source module of @ergopti/hotstrings-web.

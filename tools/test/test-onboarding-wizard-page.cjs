@@ -121,7 +121,7 @@ function occurrences(haystack, needle) {
 
 const manifestToml = TOML.parse(
 	fs
-		.readFileSync(path.join(SHARED, 'settings/data/features/manifest.toml'), 'utf8')
+		.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 		.replace(
 			/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 			(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
@@ -1593,7 +1593,7 @@ function assertSeparated(row, where) {
 	const generatorPath = repoPaths.abs('tools.codegen', 'settings/codegen-onboarding-catalogue.cjs');
 	const generatorSource = fs.readFileSync(generatorPath, 'utf8');
 	const originalRequire = require('node:module').createRequire(generatorPath);
-	const manifestPath = path.join(SHARED, 'settings/data/features/manifest.toml');
+	const manifestPath = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 	const original = fs.readFileSync(manifestPath, 'utf8');
 	function buildWith(choice) {
 		const declaration = TOML.stringify({

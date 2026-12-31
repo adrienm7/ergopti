@@ -21,7 +21,7 @@ const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 const NAME = 'site/gen-keyboard-web-rules.cjs';
 const P = {
 	terminators: '/repo/shared/core/text/data/domain/Terminators.spec.js',
-	manifest: '/repo/shared/settings/data/features/manifest.toml',
+	manifest: `${fakeRepoPaths.abs('ergoptia.catalog')}/settings/manifest.toml`,
 	schema: '/repo/shared/settings/data/value_schema/value_schema.json',
 	policy: '/repo/shared/keyboard/engine/caps_word_auto_off.lua',
 	magic: '/repo/hotstrings.catalog/common/magic_key.json',

@@ -1,4 +1,4 @@
-# common/menu/data/menu.toml
+# catalog/common/menu/menu.toml
 # Single source of truth for the cross-driver tray menu.
 #
 # Every row of every tray submenu is declared here: its type, label key, order,
@@ -9,7 +9,7 @@
 # handlers of the declared commands; adding, removing or renaming a row happens
 # here, never in a driver. See README.md beside this file for the row types.
 #
-# These tables lived in common/settings/data/features/manifest.toml until
+# These tables lived in catalog/common/settings/manifest.toml until
 # 2026-10-31, interleaved with the feature tables; that file now holds features
 # only, and test-menu-manifest refuses a [menu] table there.
 

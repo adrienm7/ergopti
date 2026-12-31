@@ -41,6 +41,7 @@ const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const TOML = require('smol-toml');
 const KeyNames = require('../lib/layouts/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
 const DEFAULTS = appPath('common', 'tap_hold', 'data', 'defaults.toml');
@@ -357,7 +358,7 @@ if (
 // composed through the same tap-hold catalogue. The separately checked
 // simultaneous branch must retain the original source/input/publication owners.
 const manifest = TOML.parse(
-	read(appPath('common/settings/data/features/manifest.toml')).replace(
+	read(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).replace(
 		/^\[\[features\.([^\]]+)\]\]$/gm,
 		(_header, section) => `[[feature_records]]\nsection_path = \"${section}\"`
 	)

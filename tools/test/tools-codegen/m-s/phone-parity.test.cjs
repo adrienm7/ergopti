@@ -24,7 +24,7 @@ const { ROOT, load } = require('../helpers/memory-sandbox.cjs');
 
 const SCRIPT = 'settings/codegen-phone-parity.cjs';
 const KEYBOARD = `${repoPaths.rel('ergoptia.android')}/planted/Keyboard.java`;
-const RULES = repoPaths.abs('ergoptia.shared', 'settings/data/features/phone_parity.toml');
+const RULES = repoPaths.abs('ergoptia.catalog', 'settings/phone_parity.toml');
 const TABLE = repoPaths.abs('ergoptia.docs', '_generated/phone-parity-table.md');
 const FILES = { [path.join(ROOT, KEYBOARD)]: 'class Keyboard {}' };
 const SOURCES = { android: `${repoPaths.rel('ergoptia.android')}/planted` };
@@ -90,7 +90,7 @@ test('a rule holds the two phones and a note, and owns a cell', () => {
 	assert.deepEqual(built({ a: both(cannot()), b: { ios: cannot() } }).errors, [
 		'rule b: owns no iOS cell'
 	]);
-	const file = repoPaths.rel('ergoptia.shared', 'settings/data/features/phone_parity.toml');
+	const file = repoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml');
 	assert.deepEqual(built({ a: { ios: cannot() } }).errors, [
 		`a: no rule of ${file} says what Android does`
 	]);

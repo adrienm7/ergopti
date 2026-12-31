@@ -1,5 +1,5 @@
 --- common/settings/_generated/manifest_data.lua
---- AUTO-GENERATED from common/settings/data/features/manifest.toml.
+--- AUTO-GENERATED from catalog/common/settings/manifest.toml.
 --- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.
 ---
 --- The features manifest both Lua drivers load, written once. A driver does

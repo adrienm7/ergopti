@@ -35,6 +35,8 @@ enum RepoPaths {
 	static let ergoptiaAndroid = "apps/ergoptia/src/android"
 	static let ergoptiaIos = "apps/ergoptia/src/ios"
 	static let ergoptiaDocs = "apps/ergoptia/docs"
+	static let ergoptiaCatalog = "apps/ergoptia/catalog/common"
+	static let ergoptiaSchema = "apps/ergoptia/schema"
 	static let ergoptiaExtensions = "apps/ergoptia/src/common/extensions"
 	static let layoutsKalamine = "packages/layout/layouts/docs/history/kalamine"
 	static let ai = "apps/ergoptia/src/common/ai"

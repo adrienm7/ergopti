@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Dictionary Menu Rows
 ; DESCRIPTION:
-; The choices of the dictionary group (common/menu/data/menu.toml), and the
+; The choices of the dictionary group (catalog/common/menu/menu.toml), and the
 ; data of the `hotstring_dictionary_languages` list row of
-; common/menu/data/menu.toml, the rows macOS and Linux draw from
+; catalog/common/menu/menu.toml, the rows macOS and Linux draw from
 ; common/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with
 ; « Langues de l’ordinateur » and a checkbox per language with words, the languages that wait for their words, then « Désactiver dans <application> » for
 ; the application a hotstring or a correction last fired in.

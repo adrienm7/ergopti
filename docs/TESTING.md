@@ -123,7 +123,7 @@ Python lines, functions and branches the checks execute
 `Common / Unit tests (Hotstring TOML formatting)`.
 Run it after touching any hotstring `.toml`.
 
-**Adding a feature flag?** Edit only `apps/ergoptia/src/common/settings/data/features/manifest.toml`,
+**Adding a feature flag?** Edit only `apps/ergoptia/catalog/common/settings/manifest.toml`,
 then `npm run codegen`, then commit the regenerated `_generated/` files. If you
 read it in AHK as `Features["<section>"]["<id>"]`,
 `test:feature-read-sites` proves the path is backed by the manifest — a mismatch

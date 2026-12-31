@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Static check that every literal feature-flag read site in the AHK driver
  * resolves against the Features map that the driver builds at runtime from the
- * single source of truth (common/settings/data/features/manifest.toml). It exists to kill the
+ * single source of truth (catalog/common/settings/manifest.toml). It exists to kill the
  * class of bug behind the layout.ahk UnsetItemError crash: a feature read at a
  * path the manifest does not back (e.g. a section-prefix mismatch, or a feature
  * removed from the manifest but still read), which AHK surfaces only at runtime
@@ -29,12 +29,10 @@ import { parse as parseToml } from 'smol-toml';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, resolve, join, relative } from 'path';
 import { fileURLToPath } from 'url';
-import sharedPaths from '../lib/paths.cjs';
 
-const { shared } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = repoPaths.REPO_ROOT;
-const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const AHK_ROOT = repoPaths.abs('ergoptia.windows');
 
 // Directories whose .ahk files are NOT hand-written driver code reading the
@@ -325,7 +323,7 @@ for (const f of failures) {
 	);
 }
 console.log(
-	`\n  Fix: add the feature to common/settings/data/features/manifest.toml and run "npm run codegen",`
+	`\n  Fix: add the feature to catalog/common/settings/manifest.toml and run "npm run codegen",`
 );
 console.log(
 	`       or correct the read path. (This is the layout.ahk UnsetItemError crash class.)`

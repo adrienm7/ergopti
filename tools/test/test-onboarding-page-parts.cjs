@@ -17,7 +17,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const TOML = require('smol-toml');
-const { shared, FEATURES_MANIFEST_REL } = require('../lib/paths.cjs');
+const { catalog, shared, FEATURES_MANIFEST_REL } = require('../lib/paths.cjs');
 const { listTickGroups, answerKind } = require('../lib/features/onboarding-list-ticks.cjs');
 const pageOptions = require('../lib/features/onboarding-page-options.cjs');
 const { attachPractice } = require('../lib/features/onboarding-practice.cjs');
@@ -127,7 +127,7 @@ for (const values of [order.slice(1), [...order].reverse(), undefined])
 	});
 
 {
-	const manifest = TOML.parse(fs.readFileSync(shared(FEATURES_MANIFEST_REL), 'utf8'));
+	const manifest = TOML.parse(fs.readFileSync(catalog(FEATURES_MANIFEST_REL), 'utf8'));
 	const declarations = [];
 	(function find(value) {
 		if (value === null || typeof value !== 'object') return;

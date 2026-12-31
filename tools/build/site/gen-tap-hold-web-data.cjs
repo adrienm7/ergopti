@@ -50,7 +50,7 @@ const SOURCES = Object.freeze({
 	defaults: shared('tap_hold', 'data', 'defaults.toml'),
 	timings: shared('core', 'timing', 'data', 'constants.toml'),
 	valueSchema: shared('settings', 'data', 'value_schema', 'value_schema.json'),
-	manifest: shared('settings', 'data', 'features', 'manifest.toml'),
+	manifest: repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
 	oneShot: shared('tap_hold', 'data', 'one_shot_shift.json'),
 	physicalKeys: shared('layouts', 'data', 'keycodes', 'physical_keys.json'),
 	linuxEngine: repoPaths.abs('ergoptia.linux', 'tap_hold', 'engine', 'engine.lua')

@@ -6,6 +6,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { expand: repoPath } = require('../repo-paths.cjs');
 const { scriptTokens, stripComments } = require('../drivers/script-source.cjs');
 const projection = require('./codegen-startup-tray.cjs');
+const repoPaths = require('../repo-paths.cjs');
 const keys = Object.freeze({
 	entry: 'windows/Ergoptia.ahk',
 	bootstrap: 'windows/tray/bootstrap.ahk',
@@ -235,9 +236,9 @@ function generatorHook(source) {
 		!one("import { readFileSync, writeFileSync } from 'fs';") ||
 		!one(`import sharedPaths from '../../${'lib/paths.cjs'}';`) ||
 		!one(`import startupProjection from '../../${'lib/menu/codegen-startup-tray.cjs'}';`) ||
-		!one('const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;') ||
-		!one('const MANIFEST_PATH = shared(FEATURES_MANIFEST_REL);') ||
-		!one('const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);') ||
+		!one('const { shared, catalog, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;') ||
+		!one('const MANIFEST_PATH = catalog(FEATURES_MANIFEST_REL);') ||
+		!one('const MENU_SOURCE_PATH = catalog(MENU_SOURCE_REL);') ||
 		!one("const OUT_PATH = shared('menu/_generated/menu_manifest.json');")
 	)
 		return false;
@@ -256,7 +257,7 @@ function generatorHook(source) {
     validateGreyedRows(parsed.menu);
     validateChildTemplates(parsed.menu);
     validateProviderStatus(parsed.menu);
-    const startupPolicy = parseToml(readFileSync(shared('menu/data/startup_tray.toml'), 'utf8'));
+    const startupPolicy = parseToml(readFileSync(catalog('menu/startup_tray.toml'), 'utf8'));
     const startupCodes = JSON.parse(readFileSync(shared('core/i18n/data/locale_order.json'), 'utf8')).order;
     const startupLocales = Object.fromEntries(startupCodes.map((code) => [
       code, JSON.parse(readFileSync(shared(\`core/i18n/data/locales/\${code}.json\`), 'utf8'))
@@ -507,7 +508,12 @@ function startupInputs(repositoryRoot, manifest) {
 			Object.values(keys).map((key) => [key, fs.readFileSync(path.join(sp, key), 'utf8')])
 		),
 		manifest,
-		policy: parse(readShared('menu/data/startup_tray.toml')),
+		policy: parse(
+			fs.readFileSync(
+				path.join(repositoryRoot, repoPaths.rel('ergoptia.catalog', 'menu/startup_tray.toml')),
+				'utf8'
+			)
+		),
 		locales: Object.fromEntries(
 			codes.map((code) => [code, JSON.parse(readShared(`core/i18n/data/locales/${code}.json`))])
 		),

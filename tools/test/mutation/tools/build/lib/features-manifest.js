@@ -20,8 +20,8 @@ import { FAKE_BUILD, fakeConsole, fakeTextFs, loadScript } from './load-script.j
 
 const NAME = 'generators/build-features-manifest.js';
 
-/** Where the build reads the manifest, under the fake shared tree. */
-const MANIFEST = '/shared/settings/data/features/manifest.toml';
+/** Where the build reads the manifest, in the fake catalog. */
+const MANIFEST = '/catalog/settings/manifest.toml';
 
 /** Every private function the suites call. */
 const NAMES = [
@@ -75,7 +75,11 @@ export function loadBuilder({
 			fs,
 			path: path.posix,
 			url,
-			'../../lib/paths.cjs': { shared: (...parts) => ['/shared', ...parts].join('/') },
+			'../../lib/paths.cjs': {
+				shared: (...parts) => ['/shared', ...parts].join('/'),
+				catalog: (...parts) => ['/catalog', ...parts].join('/'),
+				FEATURES_MANIFEST_REL: 'settings/manifest.toml'
+			},
 			'../../lib/features/configuration-scopes.cjs': {
 				normalizeScopes: (scopes) => ({ normalized: scopes })
 			},

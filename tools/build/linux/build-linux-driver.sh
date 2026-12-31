@@ -370,7 +370,6 @@ REQUIRED_FILES=(
 	"_shared/core/timing/data/constants.toml"
 	"_shared/ai/data/defaults.json"
 	"_shared/ai/data/profiles.json"
-	"_shared/settings/data/features/manifest.schema.json"
 	"_shared/menu/_generated/menu_manifest.json"
 	"_shared/hotstrings/data/catalogue/defaults.toml"
 	"_shared/ui/host_bridge.js"

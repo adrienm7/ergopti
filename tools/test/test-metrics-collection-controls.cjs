@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const { COMMAND } = require('../lib/_generated/config_keys.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { REPO_ROOT: ROOT, shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');
+const { REPO_ROOT: ROOT, shared, catalog, MENU_SOURCE_REL } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const failures = [];
 
@@ -76,10 +76,7 @@ function* rows(node) {
 // 1. No menu declares the rows, their header, their tick or their labels.
 check('menu manifest', () => {
 	const manifest = JSON.parse(
-		fs.readFileSync(
-			shared(path.dirname(MENU_SOURCE_REL), '..', '_generated', 'menu_manifest.json'),
-			'utf8'
-		)
+		fs.readFileSync(shared('menu/_generated/menu_manifest.json'), 'utf8')
 	);
 	for (const row of rows(manifest)) {
 		assert(!REMOVED_IDS.includes(row.id), `a menu still declares the row ${row.id}`);
@@ -87,7 +84,7 @@ check('menu manifest', () => {
 		const ticks = Array.isArray(row.checked_when) ? row.checked_when : [];
 		assert(!ticks.includes(REMOVED_STATE), `a menu row still ticks from ${REMOVED_STATE}`);
 	}
-	const toml = fs.readFileSync(shared(MENU_SOURCE_REL), 'utf8');
+	const toml = fs.readFileSync(catalog(MENU_SOURCE_REL), 'utf8');
 	for (const key of [...REMOVED_IDS, ...REMOVED_KEYS])
 		assert(!toml.includes(`"${key}"`), `menu.toml still names "${key}"`);
 });
