@@ -47,6 +47,7 @@ const path = require('node:path');
 const phrases = require('./phrases.cjs');
 const { focusedControl } = require('./dry-reader.cjs');
 const { readerHealth } = require('./reader-health.cjs');
+const { provenReader, readerProof, silentState } = require('./reader-proof.cjs');
 const { openReader } = require('./readers.cjs');
 const {
 	APP_FOLDER,
@@ -559,6 +560,11 @@ async function main(args = process.argv.slice(2)) {
 		}
 	};
 	await startBoth();
+	const restartBoth = async () => {
+		await browser.close();
+		await reader.end();
+		await startBoth();
+	};
 	const results = {};
 	const report = {};
 	const health = readerHealth(readerName, targets.length);
@@ -568,6 +574,19 @@ async function main(args = process.argv.slice(2)) {
 		if (reportFile) fs.writeFileSync(reportFile, JSON.stringify(report, null, '\t') + '\n');
 	};
 	try {
+		await provenReader({
+			name: readerName,
+			restart: restartBoth,
+			prove: (start) =>
+				readerProof(reader, browser, origin, {
+					viewport: VIEWPORT,
+					describe: () => {
+						const picture = reportFile?.replace(/\.json$/, `-start-${start}.png`);
+						report['calibration/start ' + start] = silentState(reader, picture);
+						writeReport();
+					}
+				})
+		});
 		// Calibrated before the first window, once the reader has read pages:
 		// the first page of a fresh browser is the one a reader most often
 		// misses.
@@ -617,20 +636,15 @@ async function main(args = process.argv.slice(2)) {
 					}
 				throw failure;
 			};
-			let walked = null;
-			while (!walked)
-				try {
-					walked = await attempt();
-				} catch (error) {
-					report[target.id] = { unreached: error.message };
-					writeReport();
-					if (health.missed(target.id, error.message) === 'next') break;
-					console.log(`  ${readerName} reached nothing since its start: starting it again`);
-					await browser.close();
-					await reader.stop();
-					await startBoth();
-				}
-			if (!walked) continue;
+			let walked;
+			try {
+				walked = await attempt();
+			} catch (error) {
+				report[target.id] = { unreached: error.message };
+				writeReport();
+				health.missed(target.id, error.message);
+				continue;
+			}
 			health.reached();
 			const firstRows = rowsOf({ [target.id]: walked.problems });
 			const baseline = new Set(readBaseline()[readerName] || []);
