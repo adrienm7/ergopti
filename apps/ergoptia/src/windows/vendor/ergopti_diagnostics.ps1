@@ -418,7 +418,8 @@ try {
 			$taskChild = [Diagnostics.Process]::Start($taskInfo)
 			# Cold assembly/window preparation must not spend the child query's own budget.
 			$taskQueryWatch = [Diagnostics.Stopwatch]::StartNew()
-			$taskChildHandle = $taskChild.Handle
+			# Asked for now: Windows gives the exit code of a process only to who holds its handle.
+			$null = $taskChild.Handle
 			$taskOutput = $taskChild.StandardOutput.ReadToEndAsync()
 			$taskErrors = $taskChild.StandardError.ReadToEndAsync()
 			while (!$taskChild.HasExited -and $taskQueryWatch.ElapsedMilliseconds -lt 8000 -and !(Test-CollectionCancelled)) {

@@ -150,7 +150,6 @@ function ConvertTo-FrameAnswer {
 
 function Find-Templates {
 	param($Gray, $Request, [double]$DisplayScale = 0)
-	$Options = Get-MatchOptions $Request.options
 	$Hits = @()
 	$Refused = @{}
 	foreach ($Template in @($Request.templates)) {

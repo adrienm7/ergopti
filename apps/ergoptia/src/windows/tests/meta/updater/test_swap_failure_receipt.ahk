@@ -35,9 +35,9 @@ _USFR_DurableTerminalPrecedesRollbackRelaunch() {
 	WritePos := InStr(Script, "WriteTerminal $TerminalPath")
 	EnvPos := InStr(Script, 'ERGOPTI_UPDATER_SWAP_TERMINAL', , Max(WritePos, 1))
 	CanonicalRelaunchPos := InStr(Script,
-		'$RestoredChild=StartReady $CurrentExe', , Max(EnvPos, 1))
+		'$null=StartReady $CurrentExe', , Max(EnvPos, 1))
 	RecoveryRelaunchPos := InStr(Script,
-		'$RecoveryChild=StartReady $Recovery', , Max(CanonicalRelaunchPos, 1))
+		'$null=StartReady $Recovery', , Max(CanonicalRelaunchPos, 1))
 	Assert(WritePos > 0 and EnvPos > WritePos
 		and CanonicalRelaunchPos > EnvPos
 		and RecoveryRelaunchPos > CanonicalRelaunchPos,

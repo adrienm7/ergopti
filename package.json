@@ -1025,6 +1025,7 @@
 		"test:linux-ownership-receipt": "node ./tools/test/test-linux-ownership-receipt.cjs",
 		"test:linux-uninstall-sandbox": "node ./tools/test/test-linux-uninstall-sandbox.cjs",
 		"test:windows-scripts": "node ./tools/test/test_windows_scripts.cjs",
+		"test:powershell-unread-variables": "node ./tools/test/test-powershell-unread-variables.cjs",
 		"test:windows-uninstall": "node ./tools/test/test-windows-uninstall.cjs",
 		"test:linux-tracked-copy": "node ./tools/test/test-linux-tracked-copy.cjs",
 		"test:linux-tray-icon-assets": "node ./tools/test/test-linux-tray-icon-assets.cjs",
