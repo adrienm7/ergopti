@@ -1914,6 +1914,23 @@
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],
 			"repro": "npm run test:windows-key-combination-command"
+		},
+		{
+			"id": "search-ports",
+			"ordinal": 1486,
+			"name": "the JavaScript, Java and Swift search engines give the same answers, to the last digit of each score",
+			"cmd": "node",
+			"args": ["tools/test/test-search-ports.cjs"],
+			"repro": "npm run test:search-ports",
+			"requires": ["javac"]
+		},
+		{
+			"id": "settings-search",
+			"ordinal": 1487,
+			"name": "the search of the phone settings finds what people ask in their own words, and only improves",
+			"cmd": "node",
+			"args": ["tools/test/test-settings-search.cjs"],
+			"repro": "npm run test:settings-search"
 		}
 	]
 }

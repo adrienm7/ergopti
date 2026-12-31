@@ -1,0 +1,462 @@
+[
+	{
+		"query": "enlevé les vibration",
+		"expect": ["vibrate"],
+		"from": "written"
+	},
+	{
+		"query": "bip",
+		"expect": ["sound"],
+		"from": "written"
+	},
+	{
+		"query": "le clavier vibre à chaque lettre",
+		"expect": ["vibrate"],
+		"from": "forum"
+	},
+	{
+		"query": "retour tactile en tapant",
+		"expect": ["vibrate"],
+		"from": "help"
+	},
+	{
+		"query": "agrandir",
+		"expect": ["height", "width", "text"],
+		"from": "written"
+	},
+	{
+		"query": "boutons plus grands pour mes gros pouces",
+		"expect": ["height", "width"],
+		"from": "written"
+	},
+	{
+		"query": "taper sans lever le doigt",
+		"expect": ["glideWords"],
+		"from": "help"
+	},
+	{
+		"query": "dictionnaire",
+		"expect": ["learn", "correct"],
+		"from": "help"
+	},
+	{
+		"query": "il transforme les prénoms en autre chose",
+		"expect": ["correct"],
+		"from": "review"
+	},
+	{
+		"query": "suprimer les emojis dans les sugestions",
+		"expect": ["emojiTips"],
+		"from": "forum"
+	},
+	{
+		"query": "récupérer un extrait pris hier",
+		"expect": ["clipDays"],
+		"from": "help"
+	},
+	{
+		"query": "la dictée s'arrête toute seule",
+		"expect": ["dictationGoesOn"],
+		"from": "forum"
+	},
+	{
+		"query": "la dictée ne met pas les virgules",
+		"expect": ["dictationSigns"],
+		"from": "written"
+	},
+	{
+		"query": "le petit bruit quand je lance le micro m'énerve",
+		"expect": ["dictationSound"],
+		"from": "written"
+	},
+	{
+		"query": "dark mode clavier",
+		"expect": ["themeNight"],
+		"from": "forum"
+	},
+	{
+		"query": "orthographe britannique ou américaine",
+		"expect": ["wordsEnglish"],
+		"from": "written"
+	},
+	{
+		"query": "enlever lespace auto",
+		"expect": ["tipSpace", "starSpace"],
+		"from": "help"
+	},
+	{
+		"query": "prédiction",
+		"expect": ["learnNext", "tips", "learn"],
+		"from": "help"
+	},
+	{
+		"query": "enlever les suggestions au dessus du clavier",
+		"expect": ["bar", "tips"],
+		"from": "help"
+	},
+	{
+		"query": "il refuse d'écrire les insultes",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "il retient mes fautes et me les repropose",
+		"expect": ["learn", "learnTimes"],
+		"from": "written"
+	},
+	{
+		"query": "supprimer plus vite",
+		"expect": ["backSpeed", "backWords"],
+		"from": "help"
+	},
+	{
+		"query": "je touche la touche supprimer sans faire exprès",
+		"expect": ["backGap"],
+		"from": "written"
+	},
+	{
+		"query": "accents",
+		"expect": ["hold", "correct", "heldByUse"],
+		"from": "help"
+	},
+	{
+		"query": "acent plus rapide",
+		"expect": ["hold", "heldByUse"],
+		"from": "written"
+	},
+	{
+		"query": "caractères plus épais",
+		"expect": ["heavy"],
+		"from": "written"
+	},
+	{
+		"query": "le clavier affiche toujours des grandes lettres",
+		"expect": ["capitals"],
+		"from": "written"
+	},
+	{
+		"query": "changer le dessin des caractères",
+		"expect": ["font"],
+		"from": "written"
+	},
+	{
+		"query": "effet loupe sous mon doigt",
+		"expect": ["bubble"],
+		"from": "written"
+	},
+	{
+		"query": "cadre",
+		"expect": ["edge", "edgeWidth"],
+		"from": "written"
+	},
+	{
+		"query": "écart touches",
+		"expect": ["space", "lines"],
+		"from": "written"
+	},
+	{
+		"query": "épuré",
+		"expect": ["cornerShift", "cornerAlt", "cornerBoth"],
+		"from": "written"
+	},
+	{
+		"query": "je ne retrouve pas le F et le J sans regarder",
+		"expect": ["bumps"],
+		"from": "written"
+	},
+	{
+		"query": "retour à la ligne",
+		"expect": ["enterSign"],
+		"from": "written"
+	},
+	{
+		"query": "toolbar",
+		"expect": ["bar", "barHeight", "barStay"],
+		"from": "forum"
+	},
+	{
+		"query": "engrenage",
+		"expect": ["barGear"],
+		"from": "written"
+	},
+	{
+		"query": "ne plus toucher à ce que j'écris, juste pour cette fois",
+		"expect": ["quiet"],
+		"from": "written"
+	},
+	{
+		"query": "les chiffres sont dans l'ordre d'une calculatrice",
+		"expect": ["padOrder"],
+		"from": "written"
+	},
+	{
+		"query": "numpad",
+		"expect": ["pad", "padOrder", "padHeight"],
+		"from": "written"
+	},
+	{
+		"query": "T9 avec ABC sur le 2",
+		"expect": ["padLetters"],
+		"from": "written"
+	},
+	{
+		"query": "faire une multiplication directement en tapant",
+		"expect": ["sums"],
+		"from": "written"
+	},
+	{
+		"query": "confusion entre a et à, é et er",
+		"expect": ["grammar", "correct"],
+		"from": "written"
+	},
+	{
+		"query": "vérifier la fin de la phrase quand je valide",
+		"expect": ["correctSend"],
+		"from": "written"
+	},
+	{
+		"query": "soulignement rouge",
+		"expect": ["speller"],
+		"from": "written"
+	},
+	{
+		"query": "trop de corrections farfelues, être plus prudent",
+		"expect": ["wordsBold"],
+		"from": "written"
+	},
+	{
+		"query": "adress mail auto",
+		"expect": ["mailLearn", "mail"],
+		"from": "written"
+	},
+	{
+		"query": "arobase",
+		"expect": ["fieldKeys"],
+		"from": "written"
+	},
+	{
+		"query": "reconnaître instagram et whatsapp",
+		"expect": ["nameApps"],
+		"from": "written"
+	},
+	{
+		"query": "texte brut",
+		"expect": ["plainPaste"],
+		"from": "written"
+	},
+	{
+		"query": "copié une foto",
+		"expect": ["clipPictures"],
+		"from": "written"
+	},
+	{
+		"query": "cacher les infos confidentielles par des points",
+		"expect": ["clipSensitiveMask"],
+		"from": "written"
+	},
+	{
+		"query": "navigation privée ça garde pas ce que je copie",
+		"expect": ["clipPrivate"],
+		"from": "written"
+	},
+	{
+		"query": "connexion sans retaper mon secret",
+		"expect": ["typedSecrets"],
+		"from": "written"
+	},
+	{
+		"query": "tracking",
+		"expect": ["clipClean"],
+		"from": "written"
+	},
+	{
+		"query": "gif",
+		"expect": ["gifs", "gifSafe"],
+		"from": "written"
+	},
+	{
+		"query": "paysage",
+		"expect": ["sizesApart", "height_flat", "width_flat"],
+		"from": "written"
+	},
+	{
+		"query": "clavier couché",
+		"expect": ["sizesApart", "height_flat", "width_flat"],
+		"from": "written"
+	},
+	{
+		"query": "galaxy z fold grand ecran",
+		"expect": ["openApart", "height_open", "width_open"],
+		"from": "written"
+	},
+	{
+		"query": "gaucher",
+		"expect": ["hand"],
+		"from": "help"
+	},
+	{
+		"query": "surélever",
+		"expect": ["below", "barBelow", "digitsBelow"],
+		"from": "written"
+	},
+	{
+		"query": "voir à travers la petite fenêtre déplaçable",
+		"expect": ["floatSolid"],
+		"from": "written"
+	},
+	{
+		"query": "couleurs",
+		"expect": ["appColor", "cTop", "enterColor"],
+		"from": "help"
+	},
+	{
+		"query": "l'étoile brille tout le temps",
+		"expect": ["glowWhen", "starStyle", "glowForce"],
+		"from": "written"
+	},
+	{
+		"query": "malvoyant",
+		"expect": ["spokenLift", "spokenState", "text"],
+		"from": "help"
+	},
+	{
+		"query": "talkback annonce les majuscule",
+		"expect": ["spokenState"],
+		"from": "written"
+	},
+	{
+		"query": "points braille",
+		"expect": ["braillePause", "brailleCode"],
+		"from": "help"
+	},
+	{
+		"query": "saisir avec un seul doigt au lieu de six",
+		"expect": ["braillePause"],
+		"from": "written"
+	},
+	{
+		"query": "il reconnaît ma lettre avant que j'aie fini de la dessiner",
+		"expect": ["penPause"],
+		"from": "written"
+	},
+	{
+		"query": "clavier phisique azerty",
+		"expect": ["physical"],
+		"from": "forum"
+	},
+	{
+		"query": "ctrl c ne marche pas sur mon clavier bluetooth",
+		"expect": ["physicalShortcuts"],
+		"from": "written"
+	},
+	{
+		"query": "caps lock qui sert aussi de control",
+		"expect": ["roles"],
+		"from": "written"
+	},
+	{
+		"query": "statistiques",
+		"expect": ["stats"],
+		"from": "written"
+	},
+	{
+		"query": "consommation",
+		"expect": ["lowBattery"],
+		"from": "written"
+	},
+	{
+		"query": "la voix qui lit est moche",
+		"expect": ["voiceNetwork"],
+		"from": "written"
+	},
+	{
+		"query": "je veux choisir un autre son pour le clavier",
+		"expect": ["soundSet"],
+		"from": "written"
+	},
+	{
+		"query": "clic",
+		"expect": ["sound", "soundSet"],
+		"from": "forum"
+	},
+	{
+		"query": "luminosité",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "numéro inconnu bloquer",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "comment faire une capture d'écran",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "asdkjfh",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "mise a jour android",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "appareil photo flou",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "gps ne marche pas",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "changer d'opérateur",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "horaires train paris lyon",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "reformuler mon message plus poliment",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "vider le cache",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "pmlkoj",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "scanner un document",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "carte sim non détectée",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "envoyer ma position depuis le clavier",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "filtre photo beauté",
+		"expect": [],
+		"from": "written"
+	}
+]

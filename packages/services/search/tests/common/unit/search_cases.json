@@ -1,0 +1,128 @@
+{
+	"_comment": "What a search must answer, whatever the port. Each case: what is typed, the best answer (null for none), then what is asked of it: sure, how the words are answered (kinds), the parts of the title to highlight (title), an answer that must not come (never), or the order of the first ones (order).",
+	"near": { "p": "oa", "e": "zr" },
+	"entries": [
+		{
+			"id": "bread",
+			"language": "fr",
+			"title": "Pain de campagne",
+			"description": "Une miche à la croûte épaisse, sans levure",
+			"synonyms": ["miche", "c’est trop dur à couper"],
+			"section": "Boulangerie"
+		},
+		{
+			"id": "roll",
+			"language": "fr",
+			"title": "Petits pains au lait",
+			"keywords": ["sucre", "beurre"],
+			"section": "Boulangerie"
+		},
+		{
+			"id": "egg",
+			"language": "fr",
+			"title": "Œufs à la coque",
+			"description": "Cuisson de trois minutes"
+		},
+		{
+			"id": "slice",
+			"language": "fr",
+			"title": "Couper les légumes",
+			"synonyms": ["découpe", "ça glisse sous le couteau"]
+		},
+		{ "id": "wallet", "language": "fr", "title": "Porte-monnaie" },
+		{
+			"id": "star",
+			"language": "fr",
+			"title": "Touche ★",
+			"description": "Répète la dernière lettre"
+		},
+		{
+			"id": "kettle",
+			"language": "en",
+			"title": "Boiling water",
+			"synonyms": ["kettle", "make it hot"]
+		},
+		{ "id": "bread", "language": "en", "title": "Country bread", "synonyms": ["loaf"] },
+		{ "id": "street", "language": "de", "title": "Straßen und Häuser" },
+		{ "id": "noodle", "language": "ja", "title": "ラーメンの作り方", "synonyms": ["東京の食べ物"] },
+		{ "id": "rice", "language": "ko", "title": "볶음밥 만들기" },
+		{ "id": "soup", "language": "ru", "title": "Борщ и щи", "synonyms": ["свекольный суп"] },
+		{ "id": "tea", "language": "ar", "title": "شاي بالنعناع" },
+		{ "id": "milk", "language": "hi", "title": "गरम दूध" },
+		{ "id": "olive", "language": "he", "title": "שמן זית" }
+	],
+	"cases": [
+		{ "query": "pain", "best": "bread", "sure": true, "kinds": ["word"], "title": [[0, 4]] },
+		{ "query": "PÀÎN", "best": "bread", "sure": true, "why": "case and accents do not count" },
+		{
+			"query": "oeuf",
+			"best": "egg",
+			"sure": true,
+			"title": [[0, 4]],
+			"why": "a ligature is two letters, highlighted whole"
+		},
+		{
+			"query": "coupe des legume",
+			"best": "slice",
+			"sure": true,
+			"why": "roots, and words that say nothing"
+		},
+		{
+			"query": "campgane",
+			"best": "bread",
+			"kinds": ["slip"],
+			"sure": true,
+			"why": "two letters that changed places"
+		},
+		{
+			"query": "cpque",
+			"best": "egg",
+			"kinds": ["slip"],
+			"sure": true,
+			"why": "a key beside the right one"
+		},
+		{ "query": "camp", "best": "bread", "kinds": ["start"], "why": "the word being typed" },
+		{ "query": "miche", "best": "bread", "kinds": ["synonym"], "sure": true, "title": [] },
+		{
+			"query": "ça glisse",
+			"best": "slice",
+			"kinds": ["synonym"],
+			"sure": true,
+			"why": "a complaint"
+		},
+		{ "query": "porte monnaie", "best": "wallet", "sure": true },
+		{ "query": "portemonnaie", "best": "wallet", "why": "one word for two" },
+		{ "query": "beurre", "best": "roll", "sure": true, "why": "what an entry holds" },
+		{ "query": "★", "best": "star", "sure": true, "title": [[7, 8]] },
+		{
+			"query": "loaf",
+			"best": "bread",
+			"sure": true,
+			"why": "another language finds the same entry, once"
+		},
+		{ "query": "boil", "best": "kettle", "why": "an English root" },
+		{ "query": "strasse", "best": "street", "sure": true },
+		{ "query": "ラーメン", "best": "noodle", "why": "no space between the words" },
+		{ "query": "東京", "best": "noodle" },
+		{ "query": "볶음밥", "best": "rice", "sure": true },
+		{ "query": "борщ", "best": "soup", "sure": true },
+		{ "query": "شَاي", "best": "tea", "sure": true, "why": "a vowel mark of Arabic" },
+		{ "query": "दूध", "best": "milk", "sure": true, "never": ["rice"] },
+		{ "query": "זית", "best": "olive", "sure": true },
+		{
+			"query": "boulangerie",
+			"best": "bread",
+			"order": ["bread", "roll"],
+			"why": "a tie keeps the order of the entries"
+		},
+		{
+			"query": "légumes la connexion internet du voisin",
+			"best": "slice",
+			"sure": false,
+			"why": "one word of four: a maybe"
+		},
+		{ "query": "xqzzv", "best": null },
+		{ "query": "", "best": null },
+		{ "query": " ’ … ", "best": null }
+	]
+}

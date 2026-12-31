@@ -1,0 +1,23 @@
+{
+	"_comment": "What the search of the settings reaches at least, in questions: right first, right in the first three, and at most, sure of an answer where there is none. test-settings-search.cjs --record writes it; it only improves.",
+	"fr_tune": {
+		"first": 143,
+		"three": 150,
+		"nonsense": 6
+	},
+	"fr_held": {
+		"first": 61,
+		"three": 70,
+		"nonsense": 4
+	},
+	"en_tune": {
+		"first": 72,
+		"three": 80,
+		"nonsense": 1
+	},
+	"en_held": {
+		"first": 31,
+		"three": 33,
+		"nonsense": 1
+	}
+}

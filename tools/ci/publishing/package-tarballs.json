@@ -872,6 +872,63 @@
 				"package.json": true
 			}
 		},
+		"@ergopti/search": {
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"catalog": {
+					"common": {
+						"languages": {
+							"ar.json": true,
+							"cs.json": true,
+							"da.json": true,
+							"de.json": true,
+							"en.json": true,
+							"es.json": true,
+							"fr.json": true,
+							"he.json": true,
+							"hi.json": true,
+							"it.json": true,
+							"ja.json": true,
+							"ko.json": true,
+							"nl.json": true,
+							"no.json": true,
+							"pl.json": true,
+							"pt.json": true,
+							"ru.json": true,
+							"sv.json": true,
+							"tr.json": true,
+							"uk.json": true,
+							"zh.json": true
+						},
+						"tuning.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"common": {
+						"engine": {
+							"index.js": true,
+							"search.js": true,
+							"text.js": true,
+							"words.js": true
+						}
+					},
+					"node": {
+						"index.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"node": {
+							"index.d.ts": true
+						}
+					}
+				}
+			},
+			"max_bytes": 40000
+		},
 		"@ergopti/tap-hold": {
 			"max_bytes": 30000,
 			"files": {

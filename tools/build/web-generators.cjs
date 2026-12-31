@@ -48,6 +48,14 @@ const WEB_GENERATORS = [
 		outputs: ['{packages}/features/tap-hold/_generated/android/engine/TapHoldData.java']
 	},
 	{
+		// The words and the numbers of the search, for its Java and Swift engines.
+		script: 'build/gen-search-data.cjs',
+		outputs: [
+			'{packages}/services/search/_generated/android/engine/SearchData.java',
+			'{packages}/services/search/_generated/ios/engine/SearchData.swift'
+		]
+	},
+	{
 		// The shipped hotstring catalogue as lazy per-family JSON for the browser.
 		script: 'build/gen-hotstrings-web-catalogue.cjs',
 		outputs: [

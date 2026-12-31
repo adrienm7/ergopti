@@ -1,0 +1,502 @@
+[
+	{
+		"query": "haptics",
+		"expect": ["vibrate"],
+		"from": "help"
+	},
+	{
+		"query": "clicks",
+		"expect": ["sound", "soundVolume"],
+		"from": "forum"
+	},
+	{
+		"query": "autocorrect",
+		"expect": ["correct", "wordsFix_en"],
+		"from": "forum"
+	},
+	{
+		"query": "auto caps",
+		"expect": ["caps", "physicalCaps"],
+		"from": "forum"
+	},
+	{
+		"query": "swear words",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "dark mode",
+		"expect": ["themeNight"],
+		"from": "written"
+	},
+	{
+		"query": "glide typing",
+		"expect": ["glideWords"],
+		"from": "help"
+	},
+	{
+		"query": "gif",
+		"expect": ["gifs", "gifSafe"],
+		"from": "written"
+	},
+	{
+		"query": "clipboard history",
+		"expect": ["clipDays", "clipMost"],
+		"from": "forum"
+	},
+	{
+		"query": "wpm",
+		"expect": ["statsBar", "stats"],
+		"from": "written"
+	},
+	{
+		"query": "long press delay",
+		"expect": ["hold"],
+		"from": "help"
+	},
+	{
+		"query": "popup",
+		"expect": ["bubble"],
+		"from": "help"
+	},
+	{
+		"query": "landscape",
+		"expect": ["sizesApart", "height_flat", "width_flat"],
+		"from": "forum"
+	},
+	{
+		"query": "speech to text",
+		"expect": ["dictationLanguage", "dictationGoesOn", "dictationSigns"],
+		"from": "forum"
+	},
+	{
+		"query": "numpad",
+		"expect": ["pad"],
+		"from": "written"
+	},
+	{
+		"query": "calculator",
+		"expect": ["sums"],
+		"from": "written"
+	},
+	{
+		"query": "cursor",
+		"expect": ["glide", "glideFar"],
+		"from": "written"
+	},
+	{
+		"query": "trackpad",
+		"expect": ["glide", "glideFar"],
+		"from": "written"
+	},
+	{
+		"query": "british spelling",
+		"expect": ["wordsEnglish"],
+		"from": "written"
+	},
+	{
+		"query": "handwriting",
+		"expect": ["penPause"],
+		"from": "written"
+	},
+	{
+		"query": "stop changing my words",
+		"expect": ["correct", "wordsFix_en", "quiet"],
+		"from": "forum"
+	},
+	{
+		"query": "keys are too small",
+		"expect": ["height", "width"],
+		"from": "forum"
+	},
+	{
+		"query": "get rid of the clicking noise",
+		"expect": ["sound"],
+		"from": "forum"
+	},
+	{
+		"query": "how to stop the buzzing when i type",
+		"expect": ["vibrate"],
+		"from": "forum"
+	},
+	{
+		"query": "voice typing stops every time i pause",
+		"expect": ["dictationGoesOn"],
+		"from": "forum"
+	},
+	{
+		"query": "whole word disappears when i press delete",
+		"expect": ["glideBack", "backWords"],
+		"from": "forum"
+	},
+	{
+		"query": "stop putting a period when i hit space twice",
+		"expect": ["point"],
+		"from": "forum"
+	},
+	{
+		"query": "adds a space after i pick a word",
+		"expect": ["tipSpace"],
+		"from": "help"
+	},
+	{
+		"query": "keyboard is too close to the bottom of my phone",
+		"expect": ["below"],
+		"from": "written"
+	},
+	{
+		"query": "cant see the letters need them bigger",
+		"expect": ["text", "heavy"],
+		"from": "forum"
+	},
+	{
+		"query": "on screen keyboard still shows with bluetooth keyboard connected",
+		"expect": ["physicalBar"],
+		"from": "forum"
+	},
+	{
+		"query": "my bluetooth keyboard uses a different layout",
+		"expect": ["physical"],
+		"from": "forum"
+	},
+	{
+		"query": "accidentally hit delete instead of the letter next to it",
+		"expect": ["backGap"],
+		"from": "written"
+	},
+	{
+		"query": "too many buttons above the keyboard",
+		"expect": ["barStay", "bar", "barMore", "barGear"],
+		"from": "written"
+	},
+	{
+		"query": "pasted text comes out with weird font and size",
+		"expect": ["plainPaste"],
+		"from": "written"
+	},
+	{
+		"query": "letter pops up every time i tap annoying",
+		"expect": ["bubble"],
+		"from": "written"
+	},
+	{
+		"query": "keyboard takes up half the screen",
+		"expect": ["height", "barHeight", "signsBelow"],
+		"from": "written"
+	},
+	{
+		"query": "only suggest dont replace",
+		"expect": ["wordsFix_en", "wordsFix_fr", "correct"],
+		"from": "written"
+	},
+	{
+		"query": "my copied password shows up above the keyboard",
+		"expect": ["clipSensitiveTips", "clipSensitiveMask", "clipSensitive"],
+		"from": "written"
+	},
+	{
+		"query": "share a link without all the junk at the end",
+		"expect": ["clipClean"],
+		"from": "written"
+	},
+	{
+		"query": "goes back to abc every time i type a number",
+		"expect": ["lettersBack"],
+		"from": "written"
+	},
+	{
+		"query": "cant tell which language its on",
+		"expect": ["languageCue"],
+		"from": "written"
+	},
+	{
+		"query": "i want 789 on top like a calculator",
+		"expect": ["padOrder"],
+		"from": "written"
+	},
+	{
+		"query": "typing sound is too loud",
+		"expect": ["soundVolume", "sound"],
+		"from": "written"
+	},
+	{
+		"query": "space bar keeps picking the suggested word",
+		"expect": ["learnTake"],
+		"from": "forum"
+	},
+	{
+		"query": "say comma and it writes a comma",
+		"expect": ["dictationSigns"],
+		"from": "help"
+	},
+	{
+		"query": "it sends my message when i want a new line",
+		"expect": ["enterSign"],
+		"from": "written"
+	},
+	{
+		"query": "remember the email i always type",
+		"expect": ["mailLearn", "mail"],
+		"from": "written"
+	},
+	{
+		"query": "revert autocorrect",
+		"expect": ["undo", "correct"],
+		"from": "help"
+	},
+	{
+		"query": "bigger gaps so i dont fat finger",
+		"expect": ["space", "lines"],
+		"from": "forum"
+	},
+	{
+		"query": "thicker outline",
+		"expect": ["edgeWidth", "edge"],
+		"from": "written"
+	},
+	{
+		"query": "uppercase alphabet even when typing lowercase",
+		"expect": ["capitals"],
+		"from": "help"
+	},
+	{
+		"query": "put the number row at the bottom",
+		"expect": ["digitsBelow"],
+		"from": "written"
+	},
+	{
+		"query": "move predictions to the bottom",
+		"expect": ["barBelow"],
+		"from": "written"
+	},
+	{
+		"query": "guess what i will say after this",
+		"expect": ["learnNext"],
+		"from": "written"
+	},
+	{
+		"query": "stop storing everything from my clipboard",
+		"expect": ["clipDays", "clipPictures"],
+		"from": "written"
+	},
+	{
+		"query": "wipe otp automatically",
+		"expect": ["clipCodes"],
+		"from": "written"
+	},
+	{
+		"query": "speak commands to erase",
+		"expect": ["dictationOrders"],
+		"from": "written"
+	},
+	{
+		"query": "offline robot voice",
+		"expect": ["voiceNetwork"],
+		"from": "written"
+	},
+	{
+		"query": "switch to black after sunset",
+		"expect": ["themeNight"],
+		"from": "written"
+	},
+	{
+		"query": "gradient",
+		"expect": ["cTop"],
+		"from": "written"
+	},
+	{
+		"query": "dim the wallpaper",
+		"expect": ["veil"],
+		"from": "written"
+	},
+	{
+		"query": "split layout for two thumbs on ipad",
+		"expect": ["apartOpen", "apart_openOpen"],
+		"from": "forum"
+	},
+	{
+		"query": "taller when i turn the phone sideways",
+		"expect": ["height_flat", "sizesApart"],
+		"from": "forum"
+	},
+	{
+		"query": "different action on tap vs hold",
+		"expect": ["roles", "rolesTime"],
+		"from": "written"
+	},
+	{
+		"query": "home row mods",
+		"expect": ["home", "homeHold", "homeOrder"],
+		"from": "written"
+	},
+	{
+		"query": "how fast do i type",
+		"expect": ["statsBar", "stats"],
+		"from": "written"
+	},
+	{
+		"query": "no nsfw stuff in image search",
+		"expect": ["gifSafe"],
+		"from": "written"
+	},
+	{
+		"query": "autocorect off pls",
+		"expect": ["correct", "wordsFix_en"],
+		"from": "written"
+	},
+	{
+		"query": "vibrasion",
+		"expect": ["vibrate", "vibrateForce"],
+		"from": "written"
+	},
+	{
+		"query": "emojy",
+		"expect": ["emojiStays", "emojiTips"],
+		"from": "written"
+	},
+	{
+		"query": "swip typing",
+		"expect": ["glideWords"],
+		"from": "written"
+	},
+	{
+		"query": "grammer",
+		"expect": ["grammar"],
+		"from": "written"
+	},
+	{
+		"query": "how 2 make keys biger",
+		"expect": ["height", "width"],
+		"from": "written"
+	},
+	{
+		"query": "bakspace speed",
+		"expect": ["backSpeed"],
+		"from": "written"
+	},
+	{
+		"query": "colour of entr key",
+		"expect": ["enterColor", "vivid"],
+		"from": "written"
+	},
+	{
+		"query": "morce code timing",
+		"expect": ["morseDash", "morsePause"],
+		"from": "written"
+	},
+	{
+		"query": "nite mode",
+		"expect": ["themeNight"],
+		"from": "written"
+	},
+	{
+		"query": "shift twice 4 one word all caps",
+		"expect": ["capsWord"],
+		"from": "written"
+	},
+	{
+		"query": "spelchek red line",
+		"expect": ["speller"],
+		"from": "written"
+	},
+	{
+		"query": "ringtone",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "wifi password",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "do not disturb",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "lock screen wallpaper",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "face id",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "airplane mode",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "mobile data usage",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "hotspot",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "translate while typing",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "stickers",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "ai rewrite my message",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "sync clipboard with my laptop",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "korean hangul",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "move my dictionary to a new phone",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "pizza near me",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "weather tomorrow",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "cancel my subscription",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "who won the game last night",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "xqzvbn",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "jjjjjj kkk",
+		"expect": [],
+		"from": "written"
+	}
+]

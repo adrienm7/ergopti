@@ -1,0 +1,6 @@
+{
+	"Indexes long documents, and adds or removes one without building the index again.": "Parcourt de longs documents, et en ajoute ou en retire un sans tout reconstruire.",
+	"free": "gratuit",
+	"Can search a single text without any index.": "Peut chercher dans un seul texte sans rien préparer.",
+	"Is made for very large sets of documents, with workers and storage in a database.": "Fait pour de très grands ensembles de documents, avec du calcul en parallèle et un stockage en base de données."
+}

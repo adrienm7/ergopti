@@ -1,0 +1,6188 @@
+{
+	"_comment": "What people call each setting of pages.json, and what they complain about, by its id and by language: the search of the settings reads it, no page shows it. Short texts, the words of someone who does not know the name of the setting; other keyboards’ names too. « npm run proof:settings-search » says what a change is worth.",
+	"rows": {
+		"momentary": {
+			"fr": [
+				"maintenir majuscule",
+				"rester en majuscule tant que le doigt appuie",
+				"verrouiller la couche",
+				"majuscule seulement pendant l’appui",
+				"relâcher pour revenir en minuscules",
+				"la majuscule reste bloquée",
+				"touche maj comme sur ordinateur"
+			],
+			"en": [
+				"hold shift",
+				"keep shift pressed",
+				"layer lock",
+				"release shift to go back",
+				"shift stays stuck",
+				"shift like on a computer",
+				"temporary symbols page"
+			]
+		},
+		"caps": {
+			"fr": [
+				"majuscule automatique",
+				"auto majuscule",
+				"mettre une majuscule après un point",
+				"capitale en début de phrase",
+				"il met des majuscules tout seul",
+				"première lettre en grand",
+				"majuscule au début",
+				"grande lettre au début",
+				"enlever les majuscules automatiques",
+				"tout écrire en minuscules",
+				"maj auto",
+				"majuscules intempestives",
+				"majuscule après un retour à la ligne",
+				"pas de majuscule au premier mot"
+			],
+			"en": [
+				"auto caps",
+				"auto capitalization",
+				"automatic capital letters",
+				"capitalize first letter",
+				"uppercase after a period",
+				"stop capitalizing",
+				"sentence case",
+				"no caps at the start",
+				"everything in lowercase",
+				"unwanted capitals",
+				"auto shift",
+				"first word capital",
+				"random capital letters"
+			]
+		},
+		"lettersBack": {
+			"fr": [
+				"revenir à l’alphabet après un chiffre",
+				"reste sur les symboles",
+				"revenir à abc",
+				"quitter la page des chiffres",
+				"le clavier change de page tout seul",
+				"clavier bloqué sur les chiffres",
+				"taper plusieurs symboles à la suite",
+				"retour automatique au clavier normal",
+				"quitte les symboles après un espace",
+				"rester sur la page ?123"
+			],
+			"en": [
+				"return to abc after a number",
+				"goes back to letters",
+				"stay on the numbers page",
+				"symbols page closes by itself",
+				"keyboard switches page by itself",
+				"stuck on numbers",
+				"type several symbols in a row",
+				"auto return to alphabet",
+				"leaves symbols after space"
+			]
+		},
+		"listCase": {
+			"fr": [
+				"puces",
+				"liste à puces",
+				"minuscule dans une liste",
+				"énumération",
+				"liste de courses",
+				"tirets en début de ligne",
+				"liste numérotée",
+				"majuscule après un tiret",
+				"to do list",
+				"majuscule à chaque ligne"
+			],
+			"en": [
+				"bullet list",
+				"bullet points",
+				"lowercase in lists",
+				"shopping list",
+				"numbered list",
+				"capital after a dash",
+				"to do list",
+				"capital on every line"
+			]
+		},
+		"shiftCase": {
+			"fr": [
+				"passer un mot en majuscules",
+				"mettre en minuscules",
+				"changer la casse",
+				"tout le mot en grandes lettres",
+				"transformer le texte sélectionné",
+				"tout en majuscules après coup",
+				"oublié la majuscule",
+				"corriger la casse",
+				"remettre en minuscules un texte crié",
+				"mettre un titre en majuscules",
+				"agrandir la première lettre d’un mot",
+				"inverser majuscules et minuscules"
+			],
+			"en": [
+				"change case",
+				"uppercase a word",
+				"lowercase the selection",
+				"convert to capitals",
+				"title case",
+				"toggle case",
+				"forgot the capital",
+				"fix text typed in caps",
+				"make a word all caps",
+				"capitalize the selected word"
+			]
+		},
+		"capsWord": {
+			"fr": [
+				"verrouillage majuscule",
+				"caps lock",
+				"verr maj",
+				"un mot entier en capitales",
+				"bloquer la majuscule",
+				"acronyme",
+				"écrire tout en majuscules",
+				"crier en majuscules",
+				"rester en majuscules",
+				"cadenas majuscule",
+				"double appui sur majuscule",
+				"sigle",
+				"capslock",
+				"majuscules en continu"
+			],
+			"en": [
+				"caps lock",
+				"lock shift for one word",
+				"type a word in all caps",
+				"double tap shift",
+				"all caps",
+				"capslock",
+				"stay in uppercase",
+				"shouting",
+				"acronym",
+				"keep capitals on",
+				"shift lock"
+			]
+		},
+		"hold": {
+			"fr": [
+				"délai d’appui long",
+				"temps avant les accents",
+				"accents trop lents à apparaître",
+				"appui prolongé",
+				"rester appuyé moins longtemps",
+				"maintenir le doigt sur une lettre",
+				"é è à ç",
+				"caractères spéciaux",
+				"ouvre les accents trop vite",
+				"appui trop court",
+				"tremblements",
+				"appui long trop sensible",
+				"un e accent aigu",
+				"c cédille",
+				"faire un accent",
+				"vitesse de réaction des touches",
+				"menu des accents",
+				"lettres accentuées",
+				"sensibilité de l’appui",
+				"petites lettres au-dessus de la touche"
+			],
+			"en": [
+				"long press delay",
+				"long press too slow",
+				"hold time",
+				"accents take too long",
+				"press and hold",
+				"special characters",
+				"key hold duration",
+				"shaky hands",
+				"tremor",
+				"long press sensitivity",
+				"accent menu opens too soon",
+				"accented letters",
+				"how to type é",
+				"touch and hold delay",
+				"hold a letter",
+				"letter variants"
+			]
+		},
+		"heldByUse": {
+			"fr": [
+				"ordre des accents",
+				"accent préféré en premier",
+				"mon accent n’est pas le premier",
+				"trier les caractères",
+				"é avant è",
+				"ordre des caractères spéciaux",
+				"les accents changent de place",
+				"accents fréquents",
+				"accents toujours au même endroit",
+				"classer les variantes d’une lettre"
+			],
+			"en": [
+				"order of accents",
+				"most used accent first",
+				"sort the special characters",
+				"accents keep moving",
+				"frequent accents",
+				"reorder the popup characters",
+				"fixed accent order",
+				"favorite accent"
+			]
+		},
+		"swipe": {
+			"fr": [
+				"balayer une touche vers le haut",
+				"geste sur une touche",
+				"flick",
+				"swipe vers le bas",
+				"majuscule en glissant",
+				"tirer une touche vers le bas",
+				"symboles en glissant",
+				"lettre en majuscule par erreur en glissant",
+				"raccourci par glissement",
+				"geste vers le haut",
+				"désactiver les gestes sur les touches"
+			],
+			"en": [
+				"flick a key",
+				"swipe up on a key",
+				"swipe down for symbols",
+				"key gestures",
+				"slide up for capitals",
+				"pull down a key",
+				"flick typing",
+				"accidental symbols when sliding",
+				"turn off key swipes",
+				"swipe up for uppercase"
+			]
+		},
+		"glideWords": {
+			"fr": [
+				"swipe",
+				"glide typing",
+				"saisie gestuelle",
+				"écrire sans lever le doigt",
+				"écrire en glissant",
+				"tracer des mots",
+				"frappe glissée",
+				"swiper",
+				"saisie par glissement",
+				"swype",
+				"écriture glissée",
+				"frapper sans lever",
+				"relier les lettres",
+				"passer le doigt sur les lettres",
+				"écrire d’un trait",
+				"ligne qui suit le doigt",
+				"désactiver le swipe",
+				"écriture par balayage",
+				"quickpath",
+				"saisie continue",
+				"flow"
+			],
+			"en": [
+				"swipe typing",
+				"glide typing",
+				"gesture typing",
+				"slide to type",
+				"type without lifting the finger",
+				"swiping words",
+				"trace words",
+				"swype",
+				"quickpath",
+				"flow",
+				"drag across letters",
+				"continuous typing",
+				"connect the letters",
+				"turn off swipe",
+				"line following my finger",
+				"one finger sliding"
+			]
+		},
+		"bigSlide": {
+			"fr": [
+				"distance du geste",
+				"glisser moins loin",
+				"sensibilité du glissement",
+				"geste trop court",
+				"glissement déclenché par erreur",
+				"doigt qui glisse sans le vouloir",
+				"geste pas reconnu",
+				"balayer plus loin",
+				"tremblement qui déclenche un geste"
+			],
+			"en": [
+				"swipe distance",
+				"gesture sensitivity",
+				"slide length",
+				"swipe triggers by accident",
+				"swipe not recognized",
+				"shorter swipe",
+				"finger slips",
+				"how far to swipe"
+			]
+		},
+		"glide": {
+			"fr": [
+				"déplacer le curseur",
+				"bouger le curseur",
+				"curseur avec la barre d’espace",
+				"pavé tactile",
+				"trackpad",
+				"placer le curseur entre deux lettres",
+				"corriger au milieu d’un mot",
+				"flèches gauche et droite",
+				"déplacer la petite barre",
+				"se déplacer dans le texte",
+				"souris",
+				"barre qui clignote",
+				"revenir en arrière dans le texte",
+				"loupe pour le curseur",
+				"se placer dans un mot",
+				"touches fléchées",
+				"curseur difficile à placer",
+				"le curseur bouge tout seul"
+			],
+			"en": [
+				"move the cursor",
+				"cursor control",
+				"trackpad",
+				"space bar cursor",
+				"put the caret between letters",
+				"scroll through text",
+				"arrow keys",
+				"mouse",
+				"blinking bar",
+				"move left and right",
+				"go back in the text",
+				"place the cursor precisely",
+				"cursor moves by itself",
+				"slide the space bar",
+				"caret"
+			]
+		},
+		"glideFar": {
+			"fr": [
+				"déplacer le curseur d’une ligne",
+				"monter ou descendre dans le texte",
+				"trackpad",
+				"sélectionner du texte avec espace",
+				"curseur plus rapide",
+				"flèches haut et bas",
+				"ligne du dessus",
+				"surligner du texte",
+				"aller au début du message",
+				"sélectionner plusieurs mots",
+				"naviguer dans un long texte",
+				"vitesse du curseur"
+			],
+			"en": [
+				"move the cursor up and down",
+				"trackpad",
+				"select text with the space bar",
+				"cursor to another line",
+				"up and down arrows",
+				"previous line",
+				"highlight text",
+				"go to the start of the message",
+				"navigate a long text",
+				"cursor speed"
+			]
+		},
+		"signSlide": {
+			"fr": [
+				"taper un symbole d’un seul geste",
+				"un chiffre sans changer de page",
+				"signe rapide",
+				"virgule plus vite",
+				"symbole sans quitter les lettres",
+				"tirer depuis la touche chiffres",
+				"ponctuation en un geste",
+				"un seul signe puis retour"
+			],
+			"en": [
+				"type a symbol in one gesture",
+				"quick punctuation",
+				"number without switching page",
+				"one symbol then back",
+				"drag from the numbers key",
+				"faster comma",
+				"swipe from ?123"
+			]
+		},
+		"morsePause": {
+			"fr": [
+				"morse trop rapide",
+				"temps entre deux lettres en morse",
+				"vitesse du morse",
+				"délai du morse",
+				"la lettre se valide trop tôt",
+				"pas le temps de finir la lettre",
+				"morse pour débutant",
+				"morse trop lent",
+				"alphabet morse",
+				"points et traits"
+			],
+			"en": [
+				"morse speed",
+				"morse timing",
+				"time between morse letters",
+				"morse too fast",
+				"slow morse",
+				"morse for beginners",
+				"letter ends too early",
+				"morse alphabet",
+				"dots and dashes"
+			]
+		},
+		"morseDash": {
+			"fr": [
+				"trait trop court",
+				"point ou trait",
+				"un seul bouton morse",
+				"durée du trait",
+				"écrit un point au lieu d’un trait",
+				"durée du point",
+				"ti ta",
+				"appui long en morse"
+			],
+			"en": [
+				"dash length",
+				"dot or dash",
+				"single switch morse",
+				"morse timing",
+				"dit dah",
+				"dot instead of dash",
+				"long press in morse",
+				"dot length"
+			]
+		},
+		"morseSound": {
+			"fr": [
+				"bip du morse",
+				"entendre le code morse",
+				"télégraphe",
+				"apprendre le morse à l’oreille",
+				"morse silencieux",
+				"tonalité",
+				"radio amateur"
+			],
+			"en": [
+				"morse beep",
+				"hear the morse code",
+				"telegraph sound",
+				"learn morse by ear",
+				"silent morse",
+				"morse tone",
+				"ham radio"
+			]
+		},
+		"brailleCode": {
+			"fr": [
+				"braille abrégé",
+				"braille intégral",
+				"grade 2",
+				"type de braille",
+				"aveugle",
+				"braille six points",
+				"braille contracté",
+				"abréviations en braille",
+				"déficient visuel",
+				"braille français",
+				"perkins"
+			],
+			"en": [
+				"contracted braille",
+				"grade 2 braille",
+				"braille type",
+				"blind",
+				"six dot braille",
+				"uncontracted braille",
+				"grade 1",
+				"perkins",
+				"visually impaired",
+				"braille shorthand"
+			]
+		},
+		"braillePause": {
+			"fr": [
+				"braille à un doigt",
+				"appuyer les points un par un",
+				"braille trop rapide",
+				"pas assez de doigts pour le braille",
+				"points pas pris ensemble",
+				"braille à une main",
+				"lettre braille incomplète"
+			],
+			"en": [
+				"one finger braille",
+				"press dots one by one",
+				"braille timing",
+				"one handed braille",
+				"dots missed",
+				"incomplete braille letter",
+				"slow braille"
+			]
+		},
+		"penPause": {
+			"fr": [
+				"écriture manuscrite",
+				"écrire à la main",
+				"dessiner les lettres",
+				"reconnaissance d’écriture",
+				"gribouiller",
+				"stylet",
+				"s pen",
+				"écrire comme sur du papier",
+				"crayon",
+				"lettre validée avant la fin",
+				"tracer les lettres au doigt",
+				"ardoise",
+				"dessiner une lettre en deux traits",
+				"écriture cursive"
+			],
+			"en": [
+				"handwriting",
+				"write by hand",
+				"draw letters",
+				"handwriting recognition",
+				"scribble",
+				"stylus",
+				"s pen",
+				"write like on paper",
+				"pencil",
+				"letter ends before i finish",
+				"finger writing",
+				"cursive",
+				"two stroke letters"
+			]
+		},
+		"loopSpace": {
+			"fr": [
+				"espace automatique avec les boucles",
+				"écriture circulaire",
+				"espace quand le doigt se lève",
+				"séparer les mots avec les boucles",
+				"clavier circulaire",
+				"8vim"
+			],
+			"en": [
+				"automatic space with loops",
+				"circle typing",
+				"circular keyboard",
+				"space when lifting",
+				"separate words with loops",
+				"8vim"
+			]
+		},
+		"loopRest": {
+			"fr": [
+				"cercle trop petit",
+				"écriture circulaire",
+				"zone centrale",
+				"rond plus grand",
+				"agrandir le cercle",
+				"clavier rond",
+				"boucles trop longues"
+			],
+			"en": [
+				"circle too small",
+				"circle typing",
+				"center area",
+				"bigger circle",
+				"round keyboard",
+				"loops too long"
+			]
+		},
+		"scanStep": {
+			"fr": [
+				"contacteur",
+				"handicap moteur",
+				"défilement automatique",
+				"mobilité réduite",
+				"un seul bouton",
+				"accessibilité",
+				"sélection par balayage",
+				"vitesse du défilement",
+				"paralysie",
+				"balayage trop rapide",
+				"pas le temps d’appuyer",
+				"commande au souffle",
+				"clavier pour handicapé",
+				"joystick",
+				"une touche s’allume après l’autre",
+				"sclérose",
+				"switch access"
+			],
+			"en": [
+				"switch access",
+				"motor disability",
+				"one button",
+				"auto scan speed",
+				"reduced mobility",
+				"accessibility scanning",
+				"adaptive switch",
+				"scanning too fast",
+				"no time to press",
+				"paralysis",
+				"sip and puff",
+				"keys light up one by one",
+				"disabled person keyboard",
+				"joystick",
+				"single button typing"
+			]
+		},
+		"wrap": {
+			"fr": [
+				"mettre entre parenthèses",
+				"encadrer un mot",
+				"entourer le texte sélectionné",
+				"ajouter un signe des deux côtés",
+				"parenthèses autour d’un mot",
+				"guillemets autour d’une phrase",
+				"le texte sélectionné disparaît",
+				"ne pas remplacer le texte surligné",
+				"envelopper",
+				"signe avant et après"
+			],
+			"en": [
+				"put in brackets",
+				"surround the selection",
+				"wrap a word",
+				"enclose selected text",
+				"parentheses around a word",
+				"quotes around a phrase",
+				"selected text disappears",
+				"do not replace highlighted text",
+				"sign before and after"
+			]
+		},
+		"wrap_delimiters": {
+			"fr": [
+				"mettre entre parenthèses",
+				"accolades",
+				"chevrons",
+				"entre crochets",
+				"entre accolades",
+				"mettre un mot entre crochets",
+				"aparté"
+			],
+			"en": [
+				"parentheses",
+				"brackets",
+				"braces",
+				"square brackets",
+				"curly braces",
+				"angle brackets"
+			]
+		},
+		"wrap_quotes": {
+			"fr": [
+				"mettre entre guillemets",
+				"citer un mot",
+				"citation",
+				"apostrophes",
+				"guillemets français",
+				"guillemets anglais",
+				"guillemets autour du texte",
+				"citer une phrase",
+				"double quote"
+			],
+			"en": [
+				"quote a word",
+				"put in quotation marks",
+				"inverted commas",
+				"double quotes",
+				"single quotes",
+				"speech marks",
+				"cite a sentence"
+			]
+		},
+		"wrap_formatting": {
+			"fr": [
+				"gras et italique dans WhatsApp",
+				"markdown",
+				"astérisques",
+				"barré",
+				"mettre en gras",
+				"écrire en italique",
+				"souligner un mot",
+				"texte barré discord",
+				"étoiles autour d’un mot",
+				"tilde"
+			],
+			"en": [
+				"bold in whatsapp",
+				"markdown",
+				"asterisks",
+				"italic",
+				"strikethrough",
+				"make text bold",
+				"italics",
+				"underscore around a word",
+				"discord formatting",
+				"stars around a word",
+				"backtick"
+			]
+		},
+		"wrap_dashes": {
+			"fr": [
+				"tiret long",
+				"tiret cadratin",
+				"mettre entre tirets",
+				"incise",
+				"trait d’union autour",
+				"demi-cadratin"
+			],
+			"en": ["em dash", "hyphens around a word", "en dash", "long dash", "dash both sides"]
+		},
+		"wrap_decorative": {
+			"fr": [
+				"crochets japonais",
+				"caractères fantaisie",
+				"symboles stylés",
+				"pseudo stylé",
+				"parenthèses fantaisie",
+				"équerres"
+			],
+			"en": [
+				"fancy brackets",
+				"decorative symbols",
+				"cool symbols",
+				"aesthetic brackets",
+				"username decoration"
+			]
+		},
+		"wrap_punctuation": {
+			"fr": [
+				"point d’exclamation inversé",
+				"ponctuation autour d’un mot",
+				"points de suspension autour",
+				"point d’interrogation autour du texte",
+				"deux-points avant et après"
+			],
+			"en": [
+				"punctuation around a word",
+				"exclamation marks around",
+				"inverted question mark",
+				"colons around a word"
+			]
+		},
+		"wrap_operators": {
+			"fr": [
+				"slash",
+				"barre oblique",
+				"antislash",
+				"barre verticale",
+				"signe égal",
+				"signe plus",
+				"pourcentage autour d’un mot",
+				"circonflexe",
+				"barres autour du texte"
+			],
+			"en": [
+				"slash",
+				"backslash",
+				"pipe",
+				"math signs",
+				"vertical bar",
+				"plus sign",
+				"percent sign around"
+			]
+		},
+		"wrap_signs": {
+			"fr": [
+				"arobase",
+				"dièse",
+				"hashtag",
+				"dollar",
+				"esperluette",
+				"et commercial",
+				"tag",
+				"symbole degré",
+				"croisillon"
+			],
+			"en": [
+				"at sign",
+				"hashtag",
+				"ampersand",
+				"dollar",
+				"hash",
+				"pound sign",
+				"degree symbol",
+				"tag"
+			]
+		},
+		"reach": {
+			"fr": [
+				"je touche la lettre d’à côté",
+				"gros doigts",
+				"taper à côté",
+				"mauvaise lettre",
+				"rater les touches",
+				"erreurs de frappe",
+				"appuyer sur la mauvaise touche",
+				"précision du toucher",
+				"touches trop sensibles",
+				"je tape n’importe quoi",
+				"frappe imprécise",
+				"trop de fautes",
+				"mains qui tremblent",
+				"parkinson",
+				"arthrose",
+				"gros pouces",
+				"m au lieu de n",
+				"viser mieux",
+				"je n’arrive pas à viser",
+				"zone de touche plus grande",
+				"tremblement"
+			],
+			"en": [
+				"wrong letter",
+				"fat fingers",
+				"big thumbs",
+				"hit the wrong key",
+				"miss the keys",
+				"typos from the neighbor key",
+				"touch accuracy",
+				"hand tremor",
+				"parkinson",
+				"arthritis",
+				"clumsy typing",
+				"too many typos",
+				"bigger touch area",
+				"hard to hit the right key",
+				"imprecise taps",
+				"n instead of m",
+				"tap assistance"
+			]
+		},
+		"palm": {
+			"fr": [
+				"la main touche l’écran",
+				"touches fantômes",
+				"appuis involontaires",
+				"paume",
+				"appuis accidentels sur le bord",
+				"main posée sur l’écran",
+				"lettres tapées toutes seules",
+				"le bord de la main appuie",
+				"téléphone tenu à deux mains",
+				"écrit tout seul",
+				"pouce qui touche le bord",
+				"base du pouce"
+			],
+			"en": [
+				"accidental touches",
+				"palm rejection",
+				"ghost touches",
+				"hand on the edge of the screen",
+				"types by itself",
+				"hand resting on the screen",
+				"letters appear on their own",
+				"thumb base touches keys",
+				"side of the hand",
+				"unwanted touches"
+			]
+		},
+		"walk": {
+			"fr": [
+				"taper en marchant",
+				"dans les transports",
+				"dans la rue",
+				"en bougeant",
+				"métro",
+				"bus",
+				"voiture",
+				"écran qui bouge",
+				"secousses",
+				"je tape mal dehors"
+			],
+			"en": [
+				"typing while walking",
+				"on the move",
+				"on the bus",
+				"train",
+				"subway",
+				"bumpy ride",
+				"shaking phone",
+				"typing outside",
+				"car passenger"
+			]
+		},
+		"aims": {
+			"fr": [
+				"s’adapter à mes doigts",
+				"apprendre mes erreurs de frappe",
+				"zones tactiles",
+				"calibrer les touches",
+				"je vise à côté",
+				"le clavier s’habitue à ma façon de taper",
+				"toujours à côté de la même touche",
+				"apprentissage du toucher",
+				"touches qui se déplacent",
+				"correction de la position des doigts",
+				"oublier ma façon de taper",
+				"étalonnage",
+				"adaptation à la main",
+				"doigt trop bas sur les touches"
+			],
+			"en": [
+				"adapt to my fingers",
+				"calibrate the keys",
+				"touch areas",
+				"learn my typing",
+				"personalized touch",
+				"always off by a bit",
+				"calibration",
+				"keyboard shifted",
+				"finger position",
+				"adaptive keys",
+				"learns where i tap",
+				"reset touch learning",
+				"tap offset"
+			]
+		},
+		"backSpeed": {
+			"fr": [
+				"effacer plus vite",
+				"supprimer plus rapidement",
+				"backspace",
+				"retour arrière",
+				"effacement trop lent",
+				"efface trop vite",
+				"touche supprimer",
+				"vitesse de suppression",
+				"touche retour trop rapide",
+				"gommer",
+				"gomme",
+				"effacer en continu",
+				"répétition de la touche",
+				"croix pour effacer",
+				"vider vite le message",
+				"ça supprime trop",
+				"ralentir l’effacement",
+				"maintenir effacer"
+			],
+			"en": [
+				"delete faster",
+				"backspace speed",
+				"deletes too fast",
+				"deletes too slowly",
+				"erase speed",
+				"delete key",
+				"held backspace",
+				"eraser",
+				"key repeat",
+				"clear text quickly",
+				"slow down delete",
+				"holding delete",
+				"backspace too sensitive",
+				"remove text faster",
+				"x key",
+				"repeat rate"
+			]
+		},
+		"backWords": {
+			"fr": [
+				"effacer mot par mot",
+				"supprimer des mots entiers",
+				"backspace",
+				"efface tout le mot",
+				"effacer un long texte",
+				"effacer un paragraphe",
+				"supprimer toute la phrase",
+				"efface trop d’un coup",
+				"lettre par lettre",
+				"tout effacer",
+				"efface des mots au lieu de lettres",
+				"vider le champ"
+			],
+			"en": [
+				"delete word by word",
+				"delete whole words",
+				"backspace erases too much",
+				"erase a paragraph",
+				"hold delete",
+				"delete one letter at a time",
+				"clear everything",
+				"delete the whole sentence",
+				"removes too much at once",
+				"starts deleting words"
+			]
+		},
+		"backSlide": {
+			"fr": [
+				"glisser pour effacer",
+				"effacer plusieurs mots d’un geste",
+				"supprimer en glissant",
+				"backspace",
+				"swipe pour supprimer",
+				"balayer pour supprimer",
+				"texte effacé en glissant par accident",
+				"rendre un mot effacé",
+				"annuler un effacement",
+				"effacer vers la gauche",
+				"geste d’effacement",
+				"tirer la touche effacer"
+			],
+			"en": [
+				"swipe to delete",
+				"slide to erase",
+				"delete several words with a gesture",
+				"swipe backspace",
+				"swipe left to erase",
+				"text deleted by accidental swipe",
+				"restore deleted word",
+				"gesture delete",
+				"drag the backspace key",
+				"erase to the left"
+			]
+		},
+		"fieldKeys": {
+			"fr": [
+				"arobase",
+				"@",
+				"touche .com",
+				".fr",
+				"adresse web",
+				"taper une url",
+				"slash",
+				"saisir un site",
+				"se connecter",
+				"où est le @",
+				"point com",
+				"barre du navigateur",
+				"google",
+				"adresse internet",
+				"www",
+				"taper son adresse mail",
+				".org",
+				"barre oblique",
+				"at",
+				"a commercial",
+				"remplir un formulaire",
+				"signe pour les mails"
+			],
+			"en": [
+				"at sign",
+				"@",
+				".com key",
+				"web address",
+				"type a url",
+				"where is the @ key",
+				"slash key",
+				"website",
+				"login field",
+				"dot com",
+				"www",
+				"browser bar",
+				"internet address",
+				".org",
+				"email symbol",
+				"fill in a form",
+				"domain ending",
+				"shortcut for .com",
+				"forward slash"
+			]
+		},
+		"point": {
+			"fr": [
+				"double espace",
+				"double tap sur espace",
+				"deux fois espace",
+				"point automatique",
+				"il ajoute un point tout seul",
+				"finir la phrase",
+				"deux espaces",
+				"point après deux espaces",
+				"point non voulu",
+				"raccourci pour le point",
+				"ponctuation automatique",
+				"désactiver le point automatique",
+				"mettre un point rapidement",
+				"point au milieu de la phrase"
+			],
+			"en": [
+				"double space period",
+				"double tap space",
+				"tap space twice",
+				"full stop shortcut",
+				"adds a period by itself",
+				"two spaces",
+				"unwanted period",
+				"auto punctuation",
+				"stop automatic full stop",
+				"period in the middle",
+				"quick period",
+				"dot after spaces"
+			]
+		},
+		"glideBack": {
+			"fr": [
+				"effacer un mot tracé",
+				"retour arrière supprime tout le mot",
+				"enlève le mot en entier au lieu d’une lettre",
+				"backspace après un swipe",
+				"mauvais mot après un tracé",
+				"supprimer le dernier mot glissé",
+				"swipe raté",
+				"effacer lettre par lettre après un glissement",
+				"recommencer un mot tracé",
+				"tout le mot part d’un coup"
+			],
+			"en": [
+				"backspace after a swipe",
+				"delete removes the entire word",
+				"whole word deleted instead of one letter",
+				"swiped the wrong word",
+				"delete last swiped word",
+				"undo swipe",
+				"letter by letter after swipe",
+				"redo a swiped word"
+			]
+		},
+		"undo": {
+			"fr": [
+				"annuler une correction",
+				"retrouver ce que j’ai tapé",
+				"revenir en arrière",
+				"annuler un raccourci",
+				"défaire",
+				"ctrl z",
+				"retour en arrière",
+				"garder mon mot",
+				"il a changé mon mot",
+				"remettre comme avant",
+				"refuser la correction",
+				"récupérer le mot d’origine",
+				"revenir au texte tapé",
+				"annuler l’autocorrection"
+			],
+			"en": [
+				"undo a correction",
+				"revert autocorrect",
+				"get back what i typed",
+				"undo expansion",
+				"restore original",
+				"ctrl z",
+				"reject the correction",
+				"keep my word",
+				"put it back",
+				"go back to what i wrote",
+				"it changed my word",
+				"cancel replacement",
+				"unwanted replacement"
+			]
+		},
+		"vibrate": {
+			"fr": [
+				"retour haptique",
+				"haptique",
+				"ça vibre",
+				"enlever les vibrations",
+				"le téléphone tremble",
+				"retour tactile",
+				"vibreur",
+				"bourdonnement",
+				"vibre à chaque touche",
+				"désactiver le vibreur",
+				"secousse",
+				"tremblement sous le doigt",
+				"vibrer",
+				"sensation des touches",
+				"ça ne vibre plus",
+				"mode vibreur",
+				"activer les vibrations",
+				"haptic",
+				"bzz",
+				"vibration du clavier"
+			],
+			"en": [
+				"haptic feedback",
+				"haptics",
+				"buzz",
+				"buzzing",
+				"phone shakes when typing",
+				"stop vibrating",
+				"tactile feedback",
+				"vibrates on every key",
+				"keyboard vibration",
+				"turn on vibration",
+				"no vibration",
+				"rumble",
+				"feel the key press",
+				"vibrate on keypress",
+				"vibration off",
+				"shaking"
+			]
+		},
+		"vibrateKind": {
+			"fr": [
+				"type de vibration",
+				"vibration douce",
+				"haptique",
+				"style de vibration",
+				"vibration sèche",
+				"clic sous le doigt",
+				"vibration agréable",
+				"vibration comme iPhone",
+				"changer la sensation",
+				"tic"
+			],
+			"en": [
+				"vibration type",
+				"soft vibration",
+				"haptic style",
+				"crisp vibration",
+				"light vibration",
+				"sharp click feel",
+				"iphone like haptics",
+				"change the feel",
+				"tick",
+				"pleasant vibration"
+			]
+		},
+		"vibrateForce": {
+			"fr": [
+				"vibration trop forte",
+				"vibre moins fort",
+				"vibration plus faible",
+				"puissance du vibreur",
+				"haptique",
+				"vibration trop faible",
+				"je ne sens pas la vibration",
+				"vibrer plus fort",
+				"vibration légère",
+				"adoucir la vibration",
+				"baisser la vibration",
+				"réglage du vibreur"
+			],
+			"en": [
+				"vibration too strong",
+				"weaker vibration",
+				"haptic strength",
+				"vibration intensity",
+				"stronger buzz",
+				"vibration too weak",
+				"cannot feel the vibration",
+				"vibrate harder",
+				"lower vibration",
+				"gentle vibration",
+				"turn vibration down",
+				"vibration level"
+			]
+		},
+		"vibrateLength": {
+			"fr": [
+				"vibration trop longue",
+				"vibration plus courte",
+				"vibration qui traîne",
+				"millisecondes",
+				"bourdonne trop longtemps",
+				"vibration brève"
+			],
+			"en": [
+				"vibration too long",
+				"shorter vibration",
+				"buzz lasts too long",
+				"milliseconds",
+				"quick buzz",
+				"longer vibration"
+			]
+		},
+		"vibrateApart": {
+			"fr": [
+				"sentir les touches sans regarder",
+				"vibration de la barre d’espace",
+				"reconnaître les touches au toucher",
+				"vibration différente pour effacer",
+				"vibration pour aveugle",
+				"taper à l’aveugle avec vibrations"
+			],
+			"en": [
+				"feel the keys without looking",
+				"different buzz for space",
+				"recognize keys by touch",
+				"different vibration per key",
+				"backspace feels different",
+				"eyes free typing"
+			]
+		},
+		"sound": {
+			"fr": [
+				"bruit des touches",
+				"enlever le bruit",
+				"clic",
+				"clavier bruyant",
+				"couper le son",
+				"clavier silencieux",
+				"bip à chaque touche",
+				"tac tac",
+				"mettre en silencieux",
+				"cliquetis",
+				"mode silencieux",
+				"ça fait du bruit quand j’écris",
+				"bruitage",
+				"discret en réunion",
+				"désactiver le bip",
+				"son du clavier",
+				"muet",
+				"ça claque",
+				"entendre les touches",
+				"bruit agaçant"
+			],
+			"en": [
+				"key click",
+				"clicking noise",
+				"typing sound",
+				"mute the keyboard",
+				"silent keyboard",
+				"tapping noise",
+				"beep on each key",
+				"turn off sounds",
+				"keyboard clicks",
+				"keyboard sound",
+				"annoying noise",
+				"mute",
+				"quiet in a meeting",
+				"click clack",
+				"key press sound",
+				"noisy when typing",
+				"sound effects",
+				"keypress tones",
+				"disable clicks"
+			]
+		},
+		"soundSet": {
+			"fr": [
+				"son de machine à écrire",
+				"clavier mécanique",
+				"changer le bruit",
+				"thème sonore",
+				"type de clic",
+				"bruit de clavier d’ordinateur",
+				"bulle",
+				"goutte d’eau",
+				"son plus doux",
+				"son iPhone",
+				"choisir un son",
+				"pop",
+				"sonorité",
+				"switch mécanique",
+				"asmr"
+			],
+			"en": [
+				"mechanical keyboard sound",
+				"typewriter sound",
+				"change the click",
+				"sound pack",
+				"iphone sound",
+				"choose a sound",
+				"bubble pop",
+				"softer click",
+				"water drop",
+				"asmr",
+				"key switches",
+				"different typing sound"
+			]
+		},
+		"soundVolume": {
+			"fr": [
+				"bruit trop fort",
+				"son trop fort",
+				"baisser le bruit des touches",
+				"clavier trop bruyant",
+				"moins fort",
+				"volume du clic",
+				"je n’entends pas les touches",
+				"clic plus fort",
+				"bruit plus discret",
+				"baisser le son",
+				"monter le son",
+				"niveau sonore",
+				"clic trop faible"
+			],
+			"en": [
+				"click too loud",
+				"typing too loud",
+				"lower the typing noise",
+				"quieter keys",
+				"loudness",
+				"cannot hear the clicks",
+				"louder clicks",
+				"turn the volume down",
+				"sound level",
+				"softer sound",
+				"click too quiet",
+				"volume up"
+			]
+		},
+		"lowBattery": {
+			"fr": [
+				"économiser la batterie",
+				"consommation",
+				"autonomie",
+				"le clavier vide la batterie",
+				"mode économie d’énergie",
+				"décharge",
+				"batterie qui fond",
+				"le téléphone chauffe",
+				"vide la batterie trop vite",
+				"moins d’énergie",
+				"clavier lent quand la batterie baisse",
+				"suggestions disparues batterie faible",
+				"pile",
+				"recharger moins souvent",
+				"animation qui consomme"
+			],
+			"en": [
+				"battery drain",
+				"save battery",
+				"power saving",
+				"battery life",
+				"uses too much power",
+				"phone gets hot",
+				"battery saver",
+				"energy",
+				"suggestions gone at low battery",
+				"charge less often",
+				"drains my phone",
+				"low power mode",
+				"background uses power"
+			]
+		},
+		"spokenLift": {
+			"fr": [
+				"talkback",
+				"valider en relâchant",
+				"non voyant",
+				"voiceover",
+				"malvoyant",
+				"double tap avec le lecteur d’écran",
+				"aveugle",
+				"taper avec talkback",
+				"explorer au toucher",
+				"un seul appui au lieu de deux",
+				"écrit dès que je lève le doigt",
+				"clavier pour aveugle",
+				"lecteur d’écran trop lent"
+			],
+			"en": [
+				"talkback",
+				"voiceover",
+				"blind typing",
+				"type on release",
+				"lift to type",
+				"double tap with a screen reader",
+				"blind",
+				"explore by touch",
+				"single tap instead of double",
+				"types when i let go",
+				"keyboard for blind people",
+				"screen reader typing",
+				"touch typing talkback"
+			]
+		},
+		"spokenState": {
+			"fr": [
+				"talkback",
+				"annoncer la majuscule",
+				"dire la disposition",
+				"retour vocal",
+				"non voyant",
+				"lecteur d’écran trop bavard",
+				"annonce vocale",
+				"savoir si la majuscule est active",
+				"malvoyant",
+				"voix qui parle trop",
+				"dire la langue du clavier"
+			],
+			"en": [
+				"talkback",
+				"announce caps",
+				"announce layout",
+				"spoken feedback",
+				"blind",
+				"screen reader too chatty",
+				"voice announcement",
+				"is shift on",
+				"low vision",
+				"talks too much",
+				"says the keyboard language"
+			]
+		},
+		"spokenSecret": {
+			"fr": [
+				"lire mon mot de passe à voix haute",
+				"talkback dit le mot de passe",
+				"tout le monde entend mon mot de passe",
+				"entendre ce que je tape dans un mot de passe",
+				"dit seulement point",
+				"écouteurs",
+				"entendre mon code",
+				"lecture des mots de passe",
+				"mot de passe lu en public",
+				"aveugle mot de passe"
+			],
+			"en": [
+				"reads my password aloud",
+				"speak passwords",
+				"talkback password",
+				"hear password characters",
+				"says bullet instead of letters",
+				"earphones",
+				"hear my pin",
+				"password spoken in public",
+				"blind password entry"
+			]
+		},
+		"look": {
+			"fr": [
+				"apparence",
+				"design",
+				"aspect des touches",
+				"relief",
+				"changer le look",
+				"clavier plus joli",
+				"3D",
+				"touches plates",
+				"touches sans fond",
+				"clavier moche",
+				"personnaliser",
+				"modèle de clavier",
+				"comme iPhone",
+				"clavier moderne",
+				"skin",
+				"allure",
+				"clavier minimaliste",
+				"ancien look",
+				"touches avec ombre",
+				"esthétique",
+				"touches invisibles"
+			],
+			"en": [
+				"appearance",
+				"design",
+				"key style",
+				"flat keys",
+				"3d keys",
+				"borderless keys",
+				"make the keyboard prettier",
+				"change the look",
+				"ugly keyboard",
+				"customize",
+				"skin",
+				"iphone look",
+				"modern keyboard",
+				"minimalist",
+				"shadow under keys",
+				"aesthetic",
+				"old look",
+				"material you"
+			]
+		},
+		"keyShape": {
+			"fr": [
+				"forme des touches",
+				"touches rondes",
+				"touches carrées",
+				"coins des touches",
+				"touches en cercle",
+				"hexagone",
+				"bulles",
+				"touches rectangulaires",
+				"touches ovales",
+				"changer la forme",
+				"pastille",
+				"bouton rond"
+			],
+			"en": [
+				"key shape",
+				"round keys",
+				"square keys",
+				"key corners",
+				"circle keys",
+				"hexagon",
+				"bubbles",
+				"rectangular keys",
+				"pill shape",
+				"oval keys",
+				"change the shape"
+			]
+		},
+		"round": {
+			"fr": [
+				"touches arrondies",
+				"touches carrées",
+				"coins",
+				"angles",
+				"rayon des coins",
+				"coins carrés",
+				"moins arrondi",
+				"adoucir les coins",
+				"coins pointus",
+				"bords ronds",
+				"touches comme gboard"
+			],
+			"en": [
+				"rounded keys",
+				"square keys",
+				"corner radius",
+				"sharp corners",
+				"rounded edges",
+				"less rounded",
+				"soft corners",
+				"pointy corners",
+				"squared off",
+				"curve of the keys"
+			]
+		},
+		"edge": {
+			"fr": [
+				"contour des touches",
+				"cadre",
+				"liseré",
+				"bord",
+				"séparation entre les touches",
+				"délimiter les touches",
+				"on distingue mal les touches",
+				"voir les limites des touches",
+				"quadrillage",
+				"contraste",
+				"ligne autour des touches",
+				"enlever le contour",
+				"touches qui se confondent",
+				"grille",
+				"encadrer les touches",
+				"où commence la touche"
+			],
+			"en": [
+				"key outline",
+				"key borders",
+				"frame",
+				"separation between keys",
+				"lines around keys",
+				"hard to tell the keys apart",
+				"grid",
+				"remove the outline",
+				"keys blend together",
+				"contrast",
+				"box around letters",
+				"see the key limits",
+				"stroke",
+				"key edges"
+			]
+		},
+		"edgeWidth": {
+			"fr": [
+				"contour plus épais",
+				"trait plus fin",
+				"liseré",
+				"bord plus visible",
+				"cadre trop fin",
+				"contour plus fin",
+				"bordure plus grosse",
+				"ligne plus épaisse autour des touches",
+				"gros traits"
+			],
+			"en": [
+				"thicker outline",
+				"thinner border",
+				"line thickness",
+				"key outline",
+				"bolder outline",
+				"frame too thin",
+				"heavier border",
+				"line around keys too thick"
+			]
+		},
+		"enterSign": {
+			"fr": [
+				"entrée envoie le message",
+				"aller à la ligne",
+				"retour à la ligne",
+				"sauter une ligne",
+				"touche retour",
+				"envoyer",
+				"icône de la touche entrée",
+				"valider",
+				"loupe à la place d’entrée",
+				"flèche bleue",
+				"ok",
+				"retour chariot",
+				"faire un paragraphe",
+				"message parti trop tôt",
+				"envoyé par erreur",
+				"passer à la ligne sans envoyer",
+				"touche entrée disparue",
+				"la touche change",
+				"avion en papier"
+			],
+			"en": [
+				"enter sends the message",
+				"new line",
+				"line break",
+				"return key",
+				"send button",
+				"enter key icon",
+				"paper plane",
+				"magnifying glass instead of enter",
+				"go button",
+				"new paragraph",
+				"message sent by accident",
+				"next line without sending",
+				"carriage return",
+				"enter key missing",
+				"done button",
+				"validate"
+			]
+		},
+		"space": {
+			"fr": [
+				"espacer les touches",
+				"touches trop serrées",
+				"touches trop proches",
+				"écart entre les touches",
+				"touches collées",
+				"écarter les touches",
+				"touches plus écartées",
+				"plus d’air entre les touches",
+				"touches plus rapprochées",
+				"marge entre les touches",
+				"intervalle",
+				"touches qui se touchent",
+				"aérer le clavier"
+			],
+			"en": [
+				"gap between keys",
+				"keys too close together",
+				"key spacing",
+				"keys too tight",
+				"bigger gaps",
+				"spread the keys",
+				"keys touching each other",
+				"closer keys",
+				"padding between keys",
+				"compact keys",
+				"breathing room",
+				"margin between letters",
+				"space out the letters"
+			]
+		},
+		"lines": {
+			"fr": [
+				"espacer les rangées",
+				"lignes trop serrées",
+				"écart entre les rangées",
+				"touches trop proches en hauteur",
+				"rangées trop écartées",
+				"interligne",
+				"espace vertical",
+				"lignes plus espacées",
+				"je tape la ligne du dessus",
+				"rapprocher les lignes"
+			],
+			"en": [
+				"gap between rows",
+				"row spacing",
+				"rows too close",
+				"vertical spacing",
+				"line spacing",
+				"hit the row above",
+				"spread the rows",
+				"closer rows",
+				"rows too far apart"
+			]
+		},
+		"keyMotion": {
+			"fr": [
+				"animation des touches",
+				"enlever les animations",
+				"effet quand on appuie",
+				"transition",
+				"effets visuels",
+				"touche qui s’enfonce",
+				"touches qui bougent",
+				"onde",
+				"mouvement qui donne la nausée",
+				"réduire les animations",
+				"clavier plus fluide",
+				"effet de lumière au toucher",
+				"rebond",
+				"clavier qui rame"
+			],
+			"en": [
+				"key animation",
+				"turn off animations",
+				"press effect",
+				"visual effects",
+				"ripple",
+				"keys move",
+				"key sinks when pressed",
+				"reduce motion",
+				"motion sickness",
+				"bounce",
+				"smoother keyboard",
+				"wave effect",
+				"disable animation",
+				"light when tapping"
+			]
+		},
+		"languageCue": {
+			"fr": [
+				"savoir en quelle langue j’écris",
+				"langue affichée",
+				"indicateur de langue",
+				"clavier multilingue",
+				"mauvaise langue",
+				"quelle langue",
+				"nom de la langue",
+				"français écrit sur espace",
+				"couleur de la barre d’espace",
+				"enlever le mot sur la barre d’espace",
+				"détection de la langue",
+				"il se croit en anglais",
+				"bilingue",
+				"deux langues en même temps"
+			],
+			"en": [
+				"which language am i typing in",
+				"language indicator",
+				"current language",
+				"show language on the space bar",
+				"what language",
+				"space bar text",
+				"space bar color",
+				"remove the word on space",
+				"language detection",
+				"bilingual typing",
+				"thinks i am writing English",
+				"two languages at once"
+			]
+		},
+		"font": {
+			"fr": [
+				"police de caractères",
+				"typographie",
+				"typo",
+				"changer l’écriture",
+				"écriture des lettres",
+				"caractères",
+				"style d’écriture",
+				"police dyslexie",
+				"belle écriture",
+				"changer de police",
+				"arial",
+				"comic sans",
+				"calligraphie",
+				"opendyslexic",
+				"forme des lettres",
+				"lettres stylées",
+				"écriture bizarre sur les touches"
+			],
+			"en": [
+				"typeface",
+				"change the lettering",
+				"font style",
+				"typography",
+				"writing style of the letters",
+				"dyslexia font",
+				"change font",
+				"comic sans",
+				"fancy letters",
+				"opendyslexic",
+				"lettering on keys",
+				"letter shapes",
+				"handwriting font"
+			]
+		},
+		"heavy": {
+			"fr": [
+				"gras",
+				"bold",
+				"lettres plus épaisses",
+				"lettres trop fines",
+				"lire sans lunettes",
+				"plus lisible",
+				"mal voyant",
+				"lettres peu visibles",
+				"écriture plus foncée",
+				"épaissir",
+				"lettres pâles",
+				"plus de contraste",
+				"caractères épais",
+				"trait des lettres"
+			],
+			"en": [
+				"bold",
+				"thicker letters",
+				"letters too thin",
+				"easier to read",
+				"readability",
+				"letters hard to read",
+				"darker letters",
+				"faint letters",
+				"more contrast",
+				"thick font",
+				"font weight",
+				"bolder text",
+				"thin font"
+			]
+		},
+		"capitals": {
+			"fr": [
+				"afficher les lettres en majuscules",
+				"clavier en majuscules",
+				"ABC au lieu de abc",
+				"lettres du clavier en grand",
+				"clavier comme iPhone",
+				"lettres minuscules sur les touches",
+				"touches en minuscules",
+				"grandes lettres sur les touches",
+				"affichage des majuscules",
+				"comme un vrai clavier",
+				"lettres du clavier qui changent",
+				"savoir si majuscule est activée"
+			],
+			"en": [
+				"show uppercase letters",
+				"keyboard letters in caps",
+				"always show capital letters",
+				"ABC instead of abc",
+				"lowercase letters on keys",
+				"keyboard shows small letters",
+				"keys always uppercase",
+				"like a real keyboard",
+				"letters keep changing case",
+				"capital letters on the keys"
+			]
+		},
+		"text": {
+			"fr": [
+				"lettres plus grandes",
+				"agrandir l’écriture",
+				"écriture trop petite",
+				"je ne vois pas les lettres",
+				"lire sans lunettes",
+				"texte plus gros",
+				"presbyte",
+				"zoom",
+				"grossir les caractères",
+				"malvoyant",
+				"police plus grande",
+				"mauvaise vue",
+				"senior",
+				"personne âgée",
+				"touches illisibles",
+				"lettres minuscules et illisibles",
+				"caractères trop petits",
+				"grossir le texte du clavier",
+				"lunettes",
+				"dmla",
+				"lettres énormes",
+				"je vois mal"
+			],
+			"en": [
+				"bigger letters",
+				"font size",
+				"letters too small",
+				"cannot see the letters",
+				"reading glasses",
+				"enlarge text",
+				"low vision",
+				"larger print",
+				"big letters",
+				"poor eyesight",
+				"elderly",
+				"seniors",
+				"unreadable keys",
+				"bigger font",
+				"text size",
+				"smaller letters",
+				"letters too big",
+				"hard to see"
+			]
+		},
+		"bubble": {
+			"fr": [
+				"bulle au dessus de la touche",
+				"popup",
+				"aperçu de la lettre",
+				"agrandissement de la lettre",
+				"la lettre s’affiche en grand",
+				"loupe",
+				"la touche grossit quand j’appuie",
+				"lettre au-dessus du doigt",
+				"mon doigt cache la lettre",
+				"quelqu’un voit ce que je tape",
+				"fenêtre qui apparaît",
+				"enlever la bulle",
+				"pop-up des touches",
+				"confirmation visuelle",
+				"zoom sur la touche",
+				"vérifier la lettre tapée",
+				"lettre qui saute"
+			],
+			"en": [
+				"popup",
+				"key preview",
+				"letter pops up",
+				"magnify the key",
+				"bubble above the key",
+				"enlarged letter on tap",
+				"letter above my finger",
+				"finger hides the letter",
+				"popup on keypress",
+				"remove the bubble",
+				"people see what i type",
+				"zoom on key",
+				"visual feedback",
+				"key pop",
+				"see which letter i pressed"
+			]
+		},
+		"bumps": {
+			"fr": [
+				"repères F et J",
+				"taper sans regarder",
+				"petits reliefs",
+				"taper à l’aveugle",
+				"barre sous une lettre",
+				"petits traits sur f et j",
+				"trouver le milieu du clavier",
+				"dactylographie",
+				"barre bizarre sous le j",
+				"marques sur les touches",
+				"position de repos",
+				"ergots"
+			],
+			"en": [
+				"f and j marks",
+				"touch typing",
+				"type without looking",
+				"home bumps",
+				"ridges",
+				"little line under f",
+				"find the middle",
+				"strange dash on a key",
+				"key markers",
+				"home position",
+				"nubs",
+				"line on j"
+			]
+		},
+		"cornerShift": {
+			"fr": [
+				"petits symboles sur les touches",
+				"petits caractères dans les coins",
+				"trop de signes sur les touches",
+				"clavier trop chargé",
+				"cacher les symboles",
+				"petits signes en haut des touches",
+				"clavier épuré",
+				"caractères en double sur les touches",
+				"symbole en haut à gauche",
+				"à quoi servent les petits signes",
+				"enlever les petits caractères",
+				"clavier simple"
+			],
+			"en": [
+				"small symbols on keys",
+				"hints in the corner",
+				"keyboard too cluttered",
+				"hide the secondary symbols",
+				"clean keys",
+				"tiny characters on keys",
+				"minimal keyboard",
+				"symbol in the top left",
+				"remove small characters",
+				"simple keyboard",
+				"what are the little signs",
+				"long press hints"
+			]
+		},
+		"cornerAlt": {
+			"fr": [
+				"petits symboles sur les touches",
+				"trop de signes",
+				"alt gr",
+				"caractères secondaires",
+				"clavier chargé",
+				"cacher les symboles",
+				"caractère en bas à droite",
+				"symboles gris",
+				"alternatives sur les touches",
+				"petit signe en bas des touches",
+				"afficher les symboles cachés"
+			],
+			"en": [
+				"small symbols on keys",
+				"alt gr hints",
+				"keyboard too cluttered",
+				"secondary characters",
+				"symbol in the bottom right",
+				"gray symbols",
+				"show hidden symbols",
+				"alternate characters",
+				"small sign at the bottom"
+			]
+		},
+		"cornerBoth": {
+			"fr": [
+				"petits symboles sur les touches",
+				"trop de signes",
+				"troisième caractère",
+				"clavier chargé",
+				"symbole en haut à droite",
+				"signe en haut à droite",
+				"petits caractères de trop",
+				"quatrième caractère"
+			],
+			"en": [
+				"small symbols on keys",
+				"third character",
+				"cluttered keys",
+				"symbol in the top right",
+				"extra tiny character",
+				"fourth character",
+				"shift alt gr hints"
+			]
+		},
+		"bar": {
+			"fr": [
+				"cacher la barre",
+				"barre d’outils",
+				"supprimer le bandeau",
+				"enlever les suggestions",
+				"ne plus voir les mots proposés",
+				"désactiver les propositions",
+				"bandeau au dessus des touches",
+				"ligne du haut",
+				"la barre a disparu",
+				"retirer la rangée du haut",
+				"bande grise",
+				"mots au-dessus du clavier",
+				"gagner de la place",
+				"clavier sans suggestions",
+				"menu du haut",
+				"bandeau de mots",
+				"prédictions gênantes",
+				"faire revenir la barre",
+				"ruban"
+			],
+			"en": [
+				"hide the toolbar",
+				"remove the suggestion strip",
+				"turn off predictions",
+				"top bar",
+				"strip above the keys",
+				"disable suggestions",
+				"bar disappeared",
+				"top row",
+				"words above the keyboard",
+				"save space",
+				"keyboard without suggestions",
+				"annoying predictions",
+				"bring the bar back",
+				"suggestion bar",
+				"candidate bar",
+				"remove top line"
+			]
+		},
+		"barName": {
+			"fr": [
+				"bouton pour changer de langue",
+				"nom du clavier",
+				"changer de disposition",
+				"passer en qwerty",
+				"passer du français à l’anglais",
+				"azerty",
+				"qwertz",
+				"bépo",
+				"changer le clavier",
+				"autre langue",
+				"alterner deux claviers",
+				"clavier russe",
+				"clavier arabe",
+				"passer d’une langue à l’autre",
+				"mon clavier est en qwerty"
+			],
+			"en": [
+				"switch layout button",
+				"layout name",
+				"change keyboard language button",
+				"switch language",
+				"azerty",
+				"dvorak",
+				"qwerty",
+				"other language",
+				"toggle two layouts",
+				"keyboard changed language",
+				"go back to my layout",
+				"colemak"
+			]
+		},
+		"barGear": {
+			"fr": [
+				"engrenage",
+				"roue dentée",
+				"ouvrir les options",
+				"raccourci vers les réglages",
+				"accès aux paramètres",
+				"bouton paramètres",
+				"où sont les paramètres",
+				"configuration",
+				"menu",
+				"préférences",
+				"roue crantée",
+				"rouage",
+				"trouver les réglages",
+				"ouvrir l’application depuis le clavier",
+				"icône des paramètres"
+			],
+			"en": [
+				"gear icon",
+				"cog",
+				"open the options",
+				"shortcut to settings",
+				"settings icon",
+				"where are the settings",
+				"preferences",
+				"configuration",
+				"menu button",
+				"find the options",
+				"open the app from the keyboard",
+				"wheel icon",
+				"remove the gear"
+			]
+		},
+		"barStay": {
+			"fr": [
+				"les boutons disparaissent quand j’écris",
+				"garder les icônes",
+				"barre d’outils toujours visible",
+				"icônes cachées",
+				"icônes toujours là",
+				"boutons cachés par les mots",
+				"micro qui disparaît",
+				"barre fixe",
+				"menu qui s’en va",
+				"ne pas cacher les boutons",
+				"raccourcis toujours visibles"
+			],
+			"en": [
+				"buttons disappear while typing",
+				"keep the icons",
+				"toolbar always visible",
+				"too many buttons",
+				"icons always there",
+				"words hide the buttons",
+				"mic icon disappears",
+				"pinned toolbar",
+				"keep the shortcuts visible",
+				"menu goes away",
+				"lock the toolbar"
+			]
+		},
+		"barMore": {
+			"fr": [
+				"flèche à gauche",
+				"retrouver les boutons",
+				"les icônes disparaissent",
+				"ouvrir les outils",
+				"petite flèche dans la barre",
+				"chevron",
+				"plus d’options pendant que j’écris",
+				"bouton menu",
+				"trois points",
+				"faire revenir le micro",
+				"enlever la flèche"
+			],
+			"en": [
+				"left arrow",
+				"get the buttons back",
+				"show the tools",
+				"toolbar arrow",
+				"hidden icons",
+				"chevron",
+				"three dots",
+				"small arrow in the bar",
+				"more options while writing",
+				"remove the arrow",
+				"expand the toolbar",
+				"menu while typing"
+			]
+		},
+		"emojiStays": {
+			"fr": [
+				"smileys",
+				"bouton emoji",
+				"émoticônes",
+				"touche emoji",
+				"où sont les emojis",
+				"je ne trouve plus les emojis",
+				"accès rapide aux emojis",
+				"bonhommes",
+				"petits visages",
+				"cœur",
+				"émojis",
+				"têtes jaunes",
+				"enlever le bouton emoji",
+				"raccourci emoji",
+				"mettre un smiley",
+				"bouton sourire",
+				"bonhomme qui sourit",
+				"emoji disparu",
+				"binettes"
+			],
+			"en": [
+				"smileys",
+				"emoji button",
+				"emoji key",
+				"emoticons",
+				"where are the emojis",
+				"quick access to emoji",
+				"faces",
+				"emoji shortcut",
+				"heart",
+				"yellow faces",
+				"smiley face",
+				"add an emoji",
+				"remove the emoji button",
+				"emoji icon missing",
+				"put a smiley",
+				"emojis",
+				"emoji keyboard"
+			]
+		},
+		"quiet": {
+			"fr": [
+				"tout désactiver un moment",
+				"mettre en pause les corrections",
+				"écrire sans aide",
+				"texte brut",
+				"laisser mon texte",
+				"suspendre",
+				"taper dans une autre langue sans correction",
+				"désactiver temporairement le correcteur",
+				"mode sans correction",
+				"ne touche pas à mon texte",
+				"pause",
+				"couper toutes les aides",
+				"écrire en patois",
+				"arrêter de tout changer",
+				"mode manuel",
+				"verlan",
+				"bouton stop"
+			],
+			"en": [
+				"pause corrections",
+				"turn everything off for a while",
+				"leave my text alone",
+				"type without help",
+				"temporarily disable autocorrect",
+				"stop changing my text",
+				"manual mode",
+				"raw typing",
+				"snooze",
+				"no help mode",
+				"write in dialect",
+				"stop button",
+				"autocorrect off button",
+				"do not touch my text",
+				"pause suggestions"
+			]
+		},
+		"signsBelow": {
+			"fr": [
+				"globe",
+				"icône du bas",
+				"changer de clavier",
+				"cacher le clavier",
+				"barre du bas",
+				"flèche pour fermer",
+				"espace perdu en bas",
+				"planète",
+				"bande vide sous le clavier",
+				"fermer le clavier",
+				"bouton retour en bas",
+				"icône ronde du monde",
+				"enlever le globe",
+				"baisser le clavier",
+				"ranger le clavier",
+				"faire disparaître le clavier",
+				"bande noire en bas",
+				"flèche vers le bas",
+				"navigation"
+			],
+			"en": [
+				"globe icon",
+				"switch keyboard button",
+				"hide keyboard arrow",
+				"bottom bar",
+				"wasted space at the bottom",
+				"planet",
+				"close the keyboard",
+				"empty strip under the keyboard",
+				"remove the globe",
+				"down arrow",
+				"dismiss keyboard",
+				"black band at the bottom",
+				"go back to gboard",
+				"world icon",
+				"navigation bar"
+			]
+		},
+		"barHeight": {
+			"fr": [
+				"barre trop haute",
+				"bandeau trop gros",
+				"barre des suggestions plus petite",
+				"mots proposés trop petits",
+				"barre plus fine",
+				"suggestions plus grosses",
+				"agrandir les mots proposés",
+				"bandeau trop petit",
+				"icônes de la barre trop petites",
+				"hauteur du bandeau",
+				"mots difficiles à toucher"
+			],
+			"en": [
+				"bar too tall",
+				"suggestion strip height",
+				"smaller toolbar",
+				"bigger suggestions",
+				"thinner bar",
+				"bar too small",
+				"toolbar icons too small",
+				"suggestions hard to tap",
+				"larger toolbar",
+				"toolbar height",
+				"bigger words in the bar"
+			]
+		},
+		"pad": {
+			"fr": [
+				"numpad",
+				"clavier numérique",
+				"clavier à chiffres",
+				"taper un numéro",
+				"composer un code",
+				"grosses touches de chiffres",
+				"digicode",
+				"code de carte bleue",
+				"numéro de téléphone",
+				"pavé de téléphone",
+				"clavier de calculette",
+				"taper des chiffres rapidement",
+				"chiffres en ligne au lieu du pavé",
+				"carte bancaire",
+				"pavé numérique qui s’ouvre tout seul",
+				"clavier du banquier",
+				"chiffres seulement"
+			],
+			"en": [
+				"numpad",
+				"numeric keypad",
+				"number pad",
+				"enter a pin",
+				"dial pad",
+				"big number keys",
+				"phone number",
+				"credit card number",
+				"keypad",
+				"numbers only",
+				"type numbers quickly",
+				"number keyboard opens by itself",
+				"digits in a row instead",
+				"10 key",
+				"phone keypad",
+				"pin entry"
+			]
+		},
+		"padOrder": {
+			"fr": [
+				"123 en haut",
+				"789 en haut",
+				"comme une calculatrice",
+				"comme un téléphone",
+				"chiffres à l’envers",
+				"ordre du pavé",
+				"1 en haut",
+				"7 8 9 en haut",
+				"chiffres inversés",
+				"télécommande",
+				"disposition des chiffres",
+				"je me trompe de chiffre"
+			],
+			"en": [
+				"123 on top",
+				"789 on top",
+				"like a calculator",
+				"like a phone",
+				"numbers upside down",
+				"numpad order",
+				"1 at the top",
+				"keypad reversed",
+				"numbers inverted",
+				"remote control",
+				"atm layout",
+				"digit layout",
+				"computer numpad"
+			]
+		},
+		"padShape": {
+			"fr": [
+				"chiffres ronds",
+				"aspect du pavé",
+				"gros boutons ronds",
+				"touches du pavé carrées",
+				"chiffres dans un rond",
+				"style du pavé"
+			],
+			"en": [
+				"round number keys",
+				"numpad look",
+				"circle number buttons",
+				"square keypad keys",
+				"keypad style",
+				"iphone dialer"
+			]
+		},
+		"padSides": {
+			"fr": [
+				"outils du pavé",
+				"effacer à gauche",
+				"touches à côté des chiffres",
+				"coller dans le pavé",
+				"enlever les boutons à côté",
+				"seulement les chiffres",
+				"copier depuis le pavé",
+				"pavé simple",
+				"virgule et point du pavé"
+			],
+			"en": [
+				"tools of the number pad",
+				"delete on the left",
+				"side keys",
+				"paste in the keypad",
+				"only the digits",
+				"remove side buttons",
+				"simple keypad",
+				"copy from the number pad"
+			]
+		},
+		"padLetters": {
+			"fr": [
+				"abc sous les chiffres",
+				"lettres du téléphone",
+				"numéro avec des lettres",
+				"T9",
+				"petites lettres sous les numéros",
+				"abc def ghi",
+				"vieux téléphone",
+				"numéro vert",
+				"enlever les lettres du pavé"
+			],
+			"en": [
+				"abc under the numbers",
+				"phone letters",
+				"t9",
+				"vanity number",
+				"abc def ghi",
+				"old phone",
+				"remove letters from keypad",
+				"1 800 numbers",
+				"small letters under digits"
+			]
+		},
+		"padMixed": {
+			"fr": [
+				"pin",
+				"code secret",
+				"chiffres aléatoires",
+				"mélanger le pavé",
+				"quelqu’un regarde mon code",
+				"éviter qu’on devine mon code",
+				"sécurité du code",
+				"espionner",
+				"chiffres dans le désordre",
+				"comme la banque",
+				"voleur",
+				"quelqu’un derrière moi",
+				"traces de doigts",
+				"chiffres mal rangés",
+				"les chiffres changent de place",
+				"retrait",
+				"code qui bouge"
+			],
+			"en": [
+				"scramble the pin pad",
+				"random numbers",
+				"shoulder surfing",
+				"hide my pin",
+				"someone watching my code",
+				"numbers in the wrong order",
+				"like my bank",
+				"thief",
+				"person behind me",
+				"finger marks",
+				"digits move around",
+				"shuffle digits",
+				"keypad order keeps changing",
+				"pin privacy"
+			]
+		},
+		"padHeight": {
+			"fr": [
+				"pavé trop petit",
+				"chiffres plus hauts",
+				"agrandir le pavé numérique",
+				"grosses touches pour le code",
+				"touches de chiffres trop petites",
+				"pavé trop haut",
+				"pavé qui prend tout l’écran",
+				"réduire le pavé"
+			],
+			"en": [
+				"number pad too small",
+				"taller number keys",
+				"bigger keypad",
+				"number keys too tall",
+				"shrink the keypad",
+				"keypad takes the whole screen",
+				"larger number buttons"
+			]
+		},
+		"padText": {
+			"fr": [
+				"chiffres plus gros",
+				"chiffres trop petits",
+				"agrandir les chiffres",
+				"gros chiffres",
+				"je vois mal les chiffres",
+				"police du pavé",
+				"chiffres illisibles",
+				"taille des numéros"
+			],
+			"en": [
+				"bigger digits",
+				"numbers too small",
+				"number size",
+				"large digits",
+				"cannot read the numbers",
+				"keypad font size",
+				"smaller digits",
+				"big numbers"
+			]
+		},
+		"padWidth": {
+			"fr": [
+				"pavé trop large",
+				"pavé plus étroit",
+				"pavé sur tablette",
+				"pavé étalé",
+				"pavé compact",
+				"élargir le pavé",
+				"chiffres trop éloignés"
+			],
+			"en": [
+				"number pad too wide",
+				"narrower keypad",
+				"keypad on a tablet",
+				"spread out keypad",
+				"compact keypad",
+				"wider keypad",
+				"digits too far apart"
+			]
+		},
+		"padPlace": {
+			"fr": [
+				"pavé à droite",
+				"pavé à gauche",
+				"pavé pour gaucher",
+				"déplacer le pavé",
+				"pavé au centre",
+				"chiffres du côté du pouce",
+				"pavé d’un seul côté",
+				"côté du pavé numérique"
+			],
+			"en": [
+				"number pad on the right",
+				"keypad on the left",
+				"left handed keypad",
+				"center the keypad",
+				"keypad near the thumb",
+				"keypad to one side",
+				"right handed numpad"
+			]
+		},
+		"wordsEnglish": {
+			"fr": [
+				"anglais britannique",
+				"anglais américain",
+				"orthographe anglaise",
+				"uk ou us",
+				"anglais uk",
+				"anglais us",
+				"orthographe britannique",
+				"australien",
+				"center ou centre",
+				"correction en américain"
+			],
+			"en": [
+				"british english",
+				"american english",
+				"uk or us spelling",
+				"favourite or favorite",
+				"us english",
+				"uk english",
+				"australian",
+				"canadian english",
+				"spelling with u",
+				"center or centre",
+				"american spelling corrected"
+			]
+		},
+		"wordsFrench": {
+			"fr": [
+				"québécois",
+				"canadien",
+				"français du canada",
+				"belge",
+				"suisse",
+				"français de france",
+				"français canadien",
+				"français suisse",
+				"français belge",
+				"courriel ou e-mail",
+				"septante",
+				"espace avant deux-points au québec",
+				"région"
+			],
+			"en": [
+				"canadian french",
+				"quebec",
+				"swiss french",
+				"belgian french",
+				"french canada",
+				"french from france",
+				"belgium",
+				"switzerland",
+				"french region",
+				"quebec punctuation"
+			]
+		},
+		"wordsGerman": {
+			"fr": [
+				"allemand suisse",
+				"eszett",
+				"autrichien",
+				"autriche",
+				"suisse alémanique",
+				"double s",
+				"ss ou ß"
+			],
+			"en": [
+				"swiss german",
+				"eszett",
+				"austrian",
+				"austria",
+				"switzerland german",
+				"sharp s",
+				"double s"
+			]
+		},
+		"tips": {
+			"fr": [
+				"combien de mots proposés",
+				"plus de propositions",
+				"moins de suggestions",
+				"trop de mots proposés",
+				"enlever les suggestions",
+				"texte prédictif",
+				"trois mots",
+				"mots proposés au-dessus",
+				"choix de mots",
+				"idées de mots",
+				"mots suggérés",
+				"aide à l’écriture",
+				"propositions inutiles",
+				"un seul mot proposé",
+				"prédictions",
+				"plus de choix",
+				"liste de mots",
+				"autocomplétion"
+			],
+			"en": [
+				"how many suggestions",
+				"more predictions",
+				"fewer suggestions",
+				"too many words",
+				"predictive text",
+				"turn off suggestions",
+				"word choices",
+				"three words",
+				"one suggestion only",
+				"useless suggestions",
+				"predicted words",
+				"writing help",
+				"autocomplete",
+				"word prediction",
+				"more choices",
+				"suggested words"
+			]
+		},
+		"tipsFill": {
+			"fr": [
+				"plus de mots",
+				"utiliser toute la largeur",
+				"place vide dans la barre",
+				"barre à moitié vide",
+				"afficher un maximum de mots",
+				"mots serrés dans la barre",
+				"barre pleine",
+				"trop de mots d’affilée"
+			],
+			"en": [
+				"more words",
+				"use the full width",
+				"empty space in the bar",
+				"half empty bar",
+				"show as many words as possible",
+				"crowded bar",
+				"full bar",
+				"fit more words"
+			]
+		},
+		"sums": {
+			"fr": [
+				"calculatrice",
+				"calculer",
+				"faire une addition",
+				"multiplication",
+				"maths",
+				"le résultat s’affiche",
+				"signe égal",
+				"pourcentage",
+				"calculette",
+				"soustraction",
+				"division",
+				"résultat automatique",
+				"opération",
+				"total",
+				"combien font",
+				"partager l’addition",
+				"calcul mental",
+				"réduction",
+				"faire un calcul dans un message"
+			],
+			"en": [
+				"calculator",
+				"do math",
+				"add numbers",
+				"solve a sum",
+				"equals sign",
+				"percentage",
+				"multiplication",
+				"calc",
+				"subtraction",
+				"division",
+				"total",
+				"split the bill",
+				"discount",
+				"arithmetic",
+				"quick math",
+				"automatic result",
+				"multiply"
+			]
+		},
+		"emojiTips": {
+			"fr": [
+				"smileys",
+				"emoji automatique",
+				"proposer un smiley",
+				"suggestions d’emojis",
+				"émoticônes à la place d’un mot",
+				"emoji qui apparaît en écrivant",
+				"trop d’emojis",
+				"enlever les smileys proposés",
+				"image à la place du mot",
+				"petits dessins",
+				"emoji selon le mot",
+				"ne plus proposer d’emoji",
+				"émojis suggérés"
+			],
+			"en": [
+				"smileys",
+				"emoji suggestions",
+				"emoji prediction",
+				"replace a word with an emoji",
+				"emoticons",
+				"emoji while typing",
+				"too many emojis",
+				"stop suggesting emoji",
+				"little pictures",
+				"emoji for a word",
+				"word to emoji",
+				"emojify",
+				"emoji pops up"
+			]
+		},
+		"wordsWhole": {
+			"fr": [
+				"coller deux mots",
+				"mots composés",
+				"mot coupé en deux",
+				"trait d’union",
+				"espace en trop",
+				"tiret oublié",
+				"mots séparés par erreur",
+				"recoller un mot",
+				"mot allemand long",
+				"espace au milieu d’un mot",
+				"rassembler deux mots",
+				"aujourd hui",
+				"barre d’espace touchée par erreur"
+			],
+			"en": [
+				"compound words",
+				"join two words",
+				"word split in two",
+				"hyphenated words",
+				"extra space in the middle",
+				"missing hyphen",
+				"merge two words",
+				"words split by mistake",
+				"long german words",
+				"space bar hit by mistake",
+				"glue words",
+				"one word or two"
+			]
+		},
+		"wordsMild": {
+			"fr": [
+				"gros mots",
+				"insultes",
+				"vulgarité",
+				"jurons",
+				"censure",
+				"grossièretés",
+				"langage grossier",
+				"mots vulgaires",
+				"obscène",
+				"injures",
+				"mot censuré",
+				"filtre",
+				"enfants",
+				"il refuse d’écrire merde",
+				"politesse",
+				"vocabulaire adulte",
+				"mots interdits",
+				"autoriser les gros mots",
+				"clavier pour enfant",
+				"vulgaire",
+				"mot jamais proposé",
+				"injurier"
+			],
+			"en": [
+				"swear words",
+				"profanity",
+				"offensive words",
+				"censor",
+				"cursing",
+				"bad language",
+				"rude words",
+				"curse words",
+				"explicit",
+				"filter",
+				"dirty words",
+				"kids",
+				"swearing",
+				"allow swear words",
+				"family friendly words",
+				"forbidden words",
+				"clean language",
+				"won’t suggest curse words",
+				"bad words"
+			]
+		},
+		"tipSpace": {
+			"fr": [
+				"espace automatique",
+				"ajoute un espace tout seul",
+				"espace en trop après un mot",
+				"espace après le mot choisi",
+				"espace ajouté",
+				"pas d’espace après le mot",
+				"deux espaces à la suite",
+				"mots collés",
+				"espace avant la virgule",
+				"ne pas ajouter d’espace",
+				"double espace après suggestion",
+				"enlever l’espace automatique"
+			],
+			"en": [
+				"automatic space",
+				"adds a space by itself",
+				"extra space after a word",
+				"space after picking a word",
+				"auto space",
+				"words stuck together",
+				"no space after the word",
+				"double space after suggestion",
+				"do not add a space",
+				"space before the comma",
+				"missing space"
+			]
+		},
+		"starSpace": {
+			"fr": [
+				"espace après une abréviation",
+				"espace automatique étoile",
+				"espace après un raccourci",
+				"espace en trop après étoile",
+				"pas d’espace après bjr",
+				"abréviation collée au mot suivant",
+				"espace après une expansion"
+			],
+			"en": [
+				"space after an abbreviation",
+				"space after a shortcut",
+				"extra space after star",
+				"no space after expansion",
+				"shortcut sticks to next word",
+				"space after text expansion"
+			]
+		},
+		"frenchSpace": {
+			"fr": [
+				"espace avant la ponctuation",
+				"espace avant un point d’exclamation",
+				"typographie française",
+				"point d’interrogation à la ligne",
+				"espace devant les deux-points",
+				"point d’exclamation seul à la ligne",
+				"insécable",
+				"sms coupé en deux",
+				"sms facturé double",
+				"ponctuation double",
+				"espace avant point-virgule",
+				"espace fine"
+			],
+			"en": [
+				"space before punctuation",
+				"french typography",
+				"space before a question mark",
+				"non breaking space",
+				"nbsp",
+				"exclamation mark alone on a line",
+				"text message counts double",
+				"space before a colon",
+				"french spacing"
+			]
+		},
+		"unitSpace": {
+			"fr": [
+				"unité à la ligne",
+				"nombre séparé de son unité",
+				"euros",
+				"kilomètres",
+				"pourcentage",
+				"km à la ligne",
+				"symbole euro séparé du prix",
+				"kg",
+				"prix coupé en deux",
+				"insécable avant euro",
+				"degrés"
+			],
+			"en": [
+				"unit on the next line",
+				"number split from its unit",
+				"percent",
+				"euros",
+				"non breaking space units",
+				"km on the next line",
+				"price split in two",
+				"kg",
+				"euro sign separated",
+				"degrees"
+			]
+		},
+		"hotCode": {
+			"fr": [
+				"raccourcis dans le code",
+				"abréviations dans un champ d’identifiant",
+				"terminal",
+				"programmation",
+				"abréviation remplacée dans un mot de passe",
+				"raccourci dans termux",
+				"ligne de commande",
+				"pseudo transformé",
+				"snippets",
+				"code modifié tout seul",
+				"développeur"
+			],
+			"en": [
+				"shortcuts in code",
+				"abbreviations in login fields",
+				"terminal",
+				"programming",
+				"command line",
+				"termux",
+				"username gets changed",
+				"snippets",
+				"code editor",
+				"developer",
+				"text expansion in code"
+			]
+		},
+		"selected": {
+			"fr": [
+				"transformer le texte sélectionné",
+				"modifier un texte surligné",
+				"mettre en majuscules la sélection",
+				"surligner puis agir",
+				"ajouter des guillemets à la sélection",
+				"créer un raccourci depuis un texte",
+				"enlever les accents",
+				"outils de sélection",
+				"boutons quand je sélectionne",
+				"menu après sélection",
+				"créer une abréviation"
+			],
+			"en": [
+				"transform selected text",
+				"change highlighted text",
+				"edit the selection",
+				"text tools",
+				"highlight then act",
+				"create a shortcut from text",
+				"remove accents",
+				"buttons when i select",
+				"selection menu",
+				"make an abbreviation"
+			]
+		},
+		"tipInput": {
+			"fr": [
+				"voir l’abréviation",
+				"afficher le raccourci",
+				"retenir mes abréviations",
+				"j’oublie mes abréviations",
+				"rappel des raccourcis",
+				"flèche dans la suggestion",
+				"bjr devant bonjour",
+				"texte trop long dans la suggestion"
+			],
+			"en": [
+				"see the abbreviation",
+				"show the shortcut",
+				"remember my shortcuts",
+				"forget my abbreviations",
+				"shortcut reminder",
+				"arrow in the suggestion",
+				"suggestion text too long",
+				"hide the abbreviation"
+			]
+		},
+		"tipKey": {
+			"fr": [
+				"étoile devant le mot",
+				"petite touche dans la barre",
+				"à quoi sert l’étoile",
+				"symbole étoile dans la barre",
+				"petite étoile",
+				"signe avant la suggestion",
+				"espace écrit devant le mot",
+				"enlever l’étoile des mots"
+			],
+			"en": [
+				"star before the word",
+				"small key in the bar",
+				"what is the star",
+				"star symbol in the bar",
+				"little star",
+				"sign before the suggestion",
+				"remove the star from words"
+			]
+		},
+		"tipPlace": {
+			"fr": [
+				"centrer le mot proposé",
+				"mot au milieu",
+				"mot tout seul dans la barre",
+				"suggestion à gauche",
+				"suggestion au centre",
+				"aligner les suggestions"
+			],
+			"en": [
+				"center the suggestion",
+				"word in the middle",
+				"single suggestion position",
+				"suggestion on the left",
+				"align the suggestions"
+			]
+		},
+		"tipAsKeys": {
+			"fr": [
+				"suggestions arrondies comme les touches",
+				"même forme que les touches",
+				"suggestions assorties aux touches"
+			],
+			"en": [
+				"suggestions rounded like keys",
+				"same shape as keys",
+				"match suggestion corners to keys"
+			]
+		},
+		"tipRound": {
+			"fr": [
+				"coins des suggestions",
+				"mots proposés arrondis",
+				"suggestions carrées",
+				"mots dans des bulles",
+				"pastilles de mots"
+			],
+			"en": [
+				"corners of the suggestions",
+				"rounded suggestions",
+				"square suggestions",
+				"pill suggestions",
+				"word bubbles"
+			]
+		},
+		"tipGapAsKeys": {
+			"fr": [
+				"écart des suggestions comme les touches",
+				"même espacement que les touches",
+				"suggestions alignées sur les touches"
+			],
+			"en": [
+				"suggestion spacing like keys",
+				"same spacing as keys",
+				"suggestions aligned with keys"
+			]
+		},
+		"tipGap": {
+			"fr": [
+				"écart entre les mots proposés",
+				"suggestions trop serrées",
+				"mots collés dans la barre",
+				"mauvaise suggestion touchée",
+				"écarter les mots proposés"
+			],
+			"en": [
+				"gap between suggestions",
+				"suggestions too close",
+				"words glued in the bar",
+				"tap the wrong suggestion",
+				"spread the suggestions"
+			]
+		},
+		"correct": {
+			"fr": [
+				"autocorrect",
+				"correcteur",
+				"correcteur automatique",
+				"orthographe",
+				"ça corrige trop",
+				"change mes mots",
+				"remplace ce que j’écris",
+				"faute d’orthographe",
+				"désactiver la correction",
+				"enlever le correcteur",
+				"il change les mots tout seul",
+				"accents automatiques",
+				"proposer sans remplacer",
+				"correction auto",
+				"t9",
+				"dictionnaire",
+				"il écrit autre chose",
+				"dyslexie",
+				"mot remplacé",
+				"il corrige mal",
+				"corriger mes fautes",
+				"remplacement automatique",
+				"le clavier fait n’importe quoi",
+				"accents oubliés",
+				"anti fautes"
+			],
+			"en": [
+				"autocorrect",
+				"spelling",
+				"auto correction",
+				"changes my words",
+				"replaces what i type",
+				"turn off autocorrect",
+				"stop correcting",
+				"fix typos",
+				"wrong corrections",
+				"ducking",
+				"correct spelling mistakes",
+				"suggest without replacing",
+				"auto correct",
+				"dyslexia",
+				"writes something else",
+				"missing accents",
+				"spelling mistakes",
+				"disable autocorrection",
+				"keyboard changes words",
+				"dictionary",
+				"annoying corrections",
+				"leave my words alone"
+			]
+		},
+		"grammar": {
+			"fr": [
+				"grammaire",
+				"conjugaison",
+				"accord",
+				"participe passé",
+				"faute de grammaire",
+				"verbe",
+				"accorder",
+				"a ou à",
+				"accorder les verbes",
+				"ses ou ces",
+				"er ou é",
+				"pluriel",
+				"terminaison",
+				"s à la fin",
+				"bescherelle",
+				"et ou est",
+				"nul en français",
+				"temps des verbes",
+				"masculin féminin",
+				"verbe mal conjugué"
+			],
+			"en": [
+				"grammar mistakes",
+				"conjugation",
+				"verb agreement",
+				"your or you’re",
+				"grammar check",
+				"their or there",
+				"plural",
+				"tense",
+				"its or it’s",
+				"wrong verb form",
+				"grammarly",
+				"bad grammar",
+				"subject verb agreement",
+				"correct my sentence",
+				"proofread"
+			]
+		},
+		"trustSlow": {
+			"fr": [
+				"il change un mot que je tape exprès",
+				"argot",
+				"prénom corrigé",
+				"mot inventé",
+				"taper lentement",
+				"je l’ai écrit volontairement",
+				"nom de famille corrigé",
+				"il corrige les noms",
+				"marque",
+				"pseudo",
+				"mot étranger",
+				"abréviation changée en mot",
+				"taper lettre par lettre",
+				"ne pas corriger ce que j’épelle",
+				"patois"
+			],
+			"en": [
+				"slang",
+				"changes a word i typed on purpose",
+				"made up word",
+				"typing slowly",
+				"intentional spelling",
+				"corrects names",
+				"last name changed",
+				"brand name",
+				"nickname",
+				"foreign word",
+				"typing letter by letter",
+				"do not correct what i spell",
+				"dialect"
+			]
+		},
+		"correctSend": {
+			"fr": [
+				"faute au dernier mot",
+				"corriger avant d’envoyer",
+				"message envoyé avec une faute",
+				"message envoyé trop vite",
+				"dernier mot faux",
+				"faute avant entrée",
+				"envoyer sans correction",
+				"corrigé au moment d’envoyer",
+				"mot changé en envoyant"
+			],
+			"en": [
+				"last word not corrected",
+				"fix before sending",
+				"message sent with a typo",
+				"sent too fast",
+				"last word wrong",
+				"typo at the end",
+				"word changed when sending",
+				"correct on enter",
+				"final word"
+			]
+		},
+		"wordsBold": {
+			"fr": [
+				"correction trop agressive",
+				"moins de corrections",
+				"corriger plus",
+				"ça corrige trop",
+				"niveau de correction",
+				"force de la correction",
+				"sensibilité du correcteur",
+				"corrige pas assez",
+				"correction timide",
+				"correction prudente",
+				"correction plus douce",
+				"trop de changements",
+				"intensité de la correction",
+				"correcteur trop zélé",
+				"laisse passer des fautes",
+				"degré de correction",
+				"correction exagérée"
+			],
+			"en": [
+				"autocorrect too aggressive",
+				"correct less",
+				"correct more",
+				"correction strength",
+				"correction level",
+				"overcorrects",
+				"not correcting enough",
+				"gentle autocorrect",
+				"cautious corrections",
+				"misses my typos",
+				"too many changes",
+				"autocorrect level",
+				"confident corrections",
+				"autocorrect intensity"
+			]
+		},
+		"wordsFix_fr": {
+			"fr": [
+				"corriger seulement le français",
+				"correction en français",
+				"proposer sans remplacer en français",
+				"il change mes mots français",
+				"fautes en français",
+				"correcteur français",
+				"désactiver la correction française",
+				"mots français changés",
+				"accents en français",
+				"orthographe française"
+			],
+			"en": [
+				"correct french only",
+				"french autocorrect",
+				"french words get replaced",
+				"french spelling",
+				"turn off french correction",
+				"stop correcting french",
+				"french accents fixed",
+				"french mistakes"
+			]
+		},
+		"wordsFix_en": {
+			"fr": [
+				"corriger seulement l’anglais",
+				"mots anglais corrigés",
+				"il corrige mes mots anglais",
+				"anglais dans un texte français",
+				"correcteur anglais",
+				"anglicisme corrigé",
+				"mot anglais remplacé par un mot français",
+				"désactiver la correction anglaise",
+				"franglais",
+				"orthographe en anglais"
+			],
+			"en": [
+				"english autocorrect",
+				"correct english",
+				"english words get replaced",
+				"suggest only in english",
+				"english spelling",
+				"turn off english correction",
+				"stop correcting english",
+				"english typos",
+				"english mistakes"
+			]
+		},
+		"speller": {
+			"fr": [
+				"vérificateur d’orthographe",
+				"souligner en rouge",
+				"trait rouge",
+				"mots soulignés",
+				"correcteur orthographique",
+				"vérifier l’orthographe",
+				"montrer les fautes",
+				"vagues rouges",
+				"surligner les fautes",
+				"enlever le soulignement",
+				"ligne rouge sous mon texte",
+				"correction comme dans word",
+				"voir mes fautes sans corriger",
+				"relecture",
+				"petits traits rouges",
+				"correcteur dans toutes les applications",
+				"rouge sous les mots"
+			],
+			"en": [
+				"spell check",
+				"spell checker",
+				"red underline",
+				"red line under words",
+				"squiggly line",
+				"underline mistakes",
+				"show misspelled words",
+				"remove the underline",
+				"wavy red line",
+				"proofreading",
+				"highlight mistakes",
+				"spelling check like word",
+				"see mistakes without correcting",
+				"red marks",
+				"spellchecker in other apps",
+				"dictionary check"
+			]
+		},
+		"learn": {
+			"fr": [
+				"vocabulaire",
+				"dictionnaire personnel",
+				"retenir mes mots",
+				"mémoriser les mots",
+				"ajouter un mot",
+				"il ne connaît pas mon prénom",
+				"s’adapter à ma façon d’écrire",
+				"apprentissage",
+				"oublier les mots",
+				"enregistrer un mot",
+				"nouveau mot",
+				"mots inconnus",
+				"nom propre",
+				"historique de frappe",
+				"vie privée",
+				"il se souvient de ce que j’écris",
+				"mots de mon métier",
+				"espionne ce que je tape",
+				"ajouter au dictionnaire",
+				"mot refusé",
+				"supprimer un mot appris"
+			],
+			"en": [
+				"personal dictionary",
+				"remember my words",
+				"add a word",
+				"learns my vocabulary",
+				"learn from typing",
+				"custom words",
+				"stop learning",
+				"doesn’t know my name",
+				"save a word",
+				"typing history",
+				"privacy",
+				"remembers what i write",
+				"add to dictionary",
+				"work vocabulary",
+				"spying on my typing",
+				"user dictionary",
+				"forget learned words",
+				"teach the keyboard"
+			]
+		},
+		"learnTimes": {
+			"fr": [
+				"apprendre plus vite",
+				"retenir après combien de fois",
+				"il retient mes fautes",
+				"apprend trop vite",
+				"apprend trop lentement",
+				"mot retenu dès la première fois",
+				"répéter un mot",
+				"propose mes fautes de frappe",
+				"combien de répétitions",
+				"mot faux appris"
+			],
+			"en": [
+				"learn faster",
+				"how many times before it learns",
+				"learns my typos",
+				"learns too quickly",
+				"learns too slowly",
+				"repeat a word",
+				"suggests my mistakes",
+				"remember after one time",
+				"wrong word learned"
+			]
+		},
+		"learnNext": {
+			"fr": [
+				"mot suivant",
+				"prédire la suite",
+				"deviner la suite de la phrase",
+				"finir ma phrase",
+				"prédiction",
+				"texte prédictif",
+				"écriture intuitive",
+				"prédictif",
+				"compléter ma phrase",
+				"il devine ce que je veux écrire",
+				"mot d’après",
+				"anticipation",
+				"ne plus deviner",
+				"suggestions avant de taper",
+				"phrases toutes faites",
+				"prochain mot",
+				"formules habituelles"
+			],
+			"en": [
+				"next word prediction",
+				"predictive text",
+				"guess the next word",
+				"finish my sentence",
+				"what comes next",
+				"sentence completion",
+				"anticipate",
+				"word after",
+				"reads my mind",
+				"suggestions before typing",
+				"smart compose",
+				"stop guessing",
+				"usual phrases",
+				"predict text",
+				"following word"
+			]
+		},
+		"learnTake": {
+			"fr": [
+				"espace choisit la suggestion",
+				"valider le mot proposé",
+				"accepter la prédiction",
+				"insérer le premier mot",
+				"compléter avec tab",
+				"mot inséré tout seul avec espace",
+				"valider avec entrée",
+				"touche tabulation",
+				"complétion automatique",
+				"choisir le mot sans lever le doigt",
+				"espace écrit un mot non voulu",
+				"accepter une suggestion rapidement",
+				"terminer le mot"
+			],
+			"en": [
+				"space picks the suggestion",
+				"accept the prediction",
+				"autocomplete with space",
+				"insert the first word",
+				"tab to complete",
+				"space writes a word i didn’t want",
+				"tab key",
+				"accept with enter",
+				"finish the word",
+				"auto complete",
+				"quick accept",
+				"confirm suggestion",
+				"insert prediction with space"
+			]
+		},
+		"nameApps": {
+			"fr": [
+				"noms d’applications",
+				"proposer whatsapp",
+				"nom d’appli",
+				"instagram",
+				"tiktok",
+				"il corrige le nom des applis",
+				"noms de jeux",
+				"youtube",
+				"applications installées"
+			],
+			"en": [
+				"app names",
+				"suggest app names",
+				"name of an app",
+				"instagram",
+				"tiktok",
+				"app name gets corrected",
+				"game names",
+				"youtube",
+				"installed apps"
+			]
+		},
+		"mail": {
+			"fr": [
+				"courriel",
+				"email",
+				"mél",
+				"gmail",
+				"arobase",
+				"majuscule dans une adresse",
+				"espace dans une adresse",
+				"adresse électronique",
+				"écrire un mail",
+				"messagerie",
+				"hotmail",
+				"outlook",
+				"espace après le point dans une adresse",
+				"majuscule dans mon mail",
+				"adresse refusée",
+				"mon adresse est corrigée",
+				"arrobase"
+			],
+			"en": [
+				"email",
+				"e-mail address",
+				"gmail",
+				"at sign",
+				"capital letter in an email address",
+				"space in an email",
+				"mail address",
+				"hotmail",
+				"outlook",
+				"space after the dot in email",
+				"email address rejected",
+				"address gets corrected",
+				"invalid email",
+				"typing an email"
+			]
+		},
+		"mailLearn": {
+			"fr": [
+				"courriel",
+				"retenir mon adresse",
+				"compléter mon email",
+				"adresse mail automatique",
+				"retaper mon adresse",
+				"mon identifiant",
+				"remplissage automatique",
+				"gmail",
+				"remplir mon mail",
+				"écrire mon adresse plus vite",
+				"adresse enregistrée",
+				"se souvenir de mon mail",
+				"autofill",
+				"oublier une adresse mail",
+				"adresse en un appui",
+				"identifiant de connexion",
+				"mes adresses",
+				"login"
+			],
+			"en": [
+				"remember my email",
+				"autofill email",
+				"complete my email address",
+				"retype my address",
+				"my gmail",
+				"saved addresses",
+				"fill in my email",
+				"type my email faster",
+				"suggest my email",
+				"forget an email address",
+				"one tap email",
+				"login name",
+				"username",
+				"stored email",
+				"my email address"
+			]
+		},
+		"copyDrops": {
+			"fr": [
+				"le texte s’efface après une copie",
+				"désélectionner",
+				"la sélection reste",
+				"copier efface mon texte",
+				"texte surligné après une copie",
+				"texte disparu en tapant",
+				"garder la sélection",
+				"texte resté bleu",
+				"remplacer ce que je viens de copier"
+			],
+			"en": [
+				"text erased after copying",
+				"deselect after copy",
+				"selection stays",
+				"copy then text vanishes",
+				"still highlighted after copying",
+				"keep the selection",
+				"blue highlight stays",
+				"typing replaces what i copied"
+			]
+		},
+		"plainPaste": {
+			"fr": [
+				"coller sans le style",
+				"coller en texte brut",
+				"garde la couleur du site",
+				"enlever la mise en forme",
+				"coller seulement le texte",
+				"sans la police",
+				"coller juste les mots",
+				"police bizarre en collant",
+				"fond blanc en collant",
+				"texte collé trop gros",
+				"garder le gras",
+				"format",
+				"collage propre",
+				"texte en couleur collé",
+				"coller sans la couleur"
+			],
+			"en": [
+				"paste as plain text",
+				"paste without formatting",
+				"weird font after pasting",
+				"remove the style",
+				"paste and match style",
+				"plain text",
+				"pasted text too big",
+				"keep bold when pasting",
+				"formatting",
+				"clean paste",
+				"white background when pasting",
+				"pasted text has colors",
+				"text only"
+			]
+		},
+		"clipDays": {
+			"fr": [
+				"historique",
+				"historique du presse papier",
+				"combien de temps mes copies restent",
+				"retrouver une ancienne copie",
+				"copier coller disparaît",
+				"copies effacées",
+				"conserver les copies",
+				"vider le presse papier",
+				"presse-papiers",
+				"copier coller",
+				"textes copiés récemment",
+				"supprimer l’historique des copies",
+				"mémoire des copies",
+				"j’ai perdu ce que j’ai copié",
+				"durée du presse-papiers",
+				"anciens textes copiés",
+				"une heure seulement",
+				"ne rien garder",
+				"copié hier",
+				"effacer mes copies"
+			],
+			"en": [
+				"clipboard history",
+				"how long copies stay",
+				"find an old copy",
+				"copied text disappears",
+				"keep copies longer",
+				"clear the clipboard",
+				"stop saving what i copy",
+				"clipboard",
+				"copy paste",
+				"recently copied",
+				"delete copy history",
+				"lost what i copied",
+				"clipboard expires after an hour",
+				"copied yesterday",
+				"clipboard manager",
+				"how long to keep copies",
+				"old copied text"
+			]
+		},
+		"clipMost": {
+			"fr": [
+				"historique",
+				"combien de copies",
+				"garder plus de copies",
+				"plusieurs copier coller",
+				"nombre d’éléments copiés",
+				"presse-papiers trop plein",
+				"liste de copies trop longue",
+				"dix dernières copies",
+				"plusieurs textes copiés",
+				"seulement la dernière copie",
+				"limite du presse-papiers",
+				"mes vieilles copies partent"
+			],
+			"en": [
+				"clipboard history",
+				"how many copies",
+				"more clipboard items",
+				"multiple copies",
+				"clipboard size",
+				"clipboard full",
+				"last ten copies",
+				"only the last copy",
+				"clipboard limit",
+				"old copies vanish",
+				"long list of copies",
+				"number of clips"
+			]
+		},
+		"clipCodes": {
+			"fr": [
+				"code reçu par sms",
+				"code de vérification",
+				"otp",
+				"double authentification",
+				"code de confirmation",
+				"2FA",
+				"effacer les codes",
+				"code à six chiffres",
+				"code de la banque",
+				"code reçu",
+				"vieux code proposé",
+				"code qui expire",
+				"code de connexion",
+				"code jetable",
+				"code whatsapp",
+				"validation par sms"
+			],
+			"en": [
+				"otp",
+				"verification code",
+				"two factor code",
+				"2fa",
+				"sms code",
+				"one time password",
+				"delete codes",
+				"six digit code",
+				"bank code",
+				"old code suggested",
+				"code expires",
+				"login code",
+				"whatsapp code",
+				"authentication code",
+				"text message code",
+				"received code"
+			]
+		},
+		"clipLongest": {
+			"fr": [
+				"copie trop longue",
+				"long texte pas gardé",
+				"taille maximale d’une copie",
+				"gros texte pas copié",
+				"article entier",
+				"copie coupée",
+				"limite de caractères",
+				"ma copie n’apparaît pas"
+			],
+			"en": [
+				"copy too long",
+				"long text not saved",
+				"maximum clip length",
+				"whole article",
+				"copy cut off",
+				"character limit",
+				"big text missing from clipboard",
+				"my copy does not appear"
+			]
+		},
+		"clipWeight": {
+			"fr": [
+				"mémoire du presse papier",
+				"place prise par les copies",
+				"stockage",
+				"le clavier rame",
+				"presse-papiers lourd",
+				"alléger le presse-papiers",
+				"ram"
+			],
+			"en": [
+				"clipboard memory",
+				"clipboard storage",
+				"space used by copies",
+				"keyboard slow",
+				"heavy clipboard",
+				"ram",
+				"lighten the clipboard"
+			]
+		},
+		"clipStyle": {
+			"fr": [
+				"affichage du presse papier",
+				"liste ou grille",
+				"aspect des copies",
+				"presse-papiers en colonnes",
+				"cartes",
+				"vignettes",
+				"copies plus lisibles",
+				"copies en liste",
+				"tuiles",
+				"deux colonnes"
+			],
+			"en": [
+				"clipboard view",
+				"list or grid",
+				"clipboard layout",
+				"clipboard columns",
+				"cards",
+				"tiles",
+				"clipboard as a list",
+				"compact clips",
+				"clipboard look"
+			]
+		},
+		"clipParts": {
+			"fr": [
+				"coller seulement le numéro",
+				"extraire le téléphone d’un message",
+				"coller juste le lien",
+				"récupérer une adresse",
+				"une partie du texte",
+				"copier le numéro d’un message",
+				"rib",
+				"date dans un message",
+				"coller le code sans le reste",
+				"numéro de téléphone dans un texte",
+				"garder seulement le lien",
+				"montant",
+				"trier le texte copié",
+				"détecter une adresse"
+			],
+			"en": [
+				"paste only the number",
+				"extract the phone number",
+				"paste just the link",
+				"part of a copied text",
+				"grab the address",
+				"get the number from a message",
+				"paste only the code",
+				"phone number in a text",
+				"detect an address",
+				"date in a message",
+				"keep only the link",
+				"smart paste",
+				"paste amount"
+			]
+		},
+		"clipClean": {
+			"fr": [
+				"nettoyer un lien",
+				"tracking",
+				"pistage",
+				"mouchard",
+				"lien trop long",
+				"utm",
+				"suivi publicitaire",
+				"url propre",
+				"vie privée",
+				"partager un lien",
+				"lien amazon trop long",
+				"enlever ce qui suit le point d’interrogation",
+				"fbclid",
+				"lien raccourci",
+				"liens espions",
+				"publicité ciblée",
+				"lien moche",
+				"confidentialité",
+				"lien youtube avec si",
+				"nettoyage d’url"
+			],
+			"en": [
+				"clean a link",
+				"tracking",
+				"remove trackers",
+				"link too long",
+				"utm",
+				"strip the url",
+				"privacy",
+				"shorten a link",
+				"ad tracking",
+				"long amazon link",
+				"fbclid",
+				"spying links",
+				"remove junk from links",
+				"ugly link",
+				"url cleaner",
+				"targeted ads",
+				"youtube link si",
+				"private link sharing"
+			]
+		},
+		"clipJoin": {
+			"fr": [
+				"coller plusieurs textes à la fois",
+				"assembler des copies",
+				"tout coller d’un coup",
+				"fusionner",
+				"coller deux textes",
+				"réunir des copies",
+				"séparer les copies par une ligne",
+				"copies à la suite",
+				"plusieurs éléments en une fois",
+				"séparateur"
+			],
+			"en": [
+				"paste several items at once",
+				"merge copies",
+				"combine clips",
+				"paste everything",
+				"paste two texts",
+				"combine copied texts",
+				"separator between copies",
+				"one after another",
+				"select multiple clips",
+				"join with new line"
+			]
+		},
+		"clipPictures": {
+			"fr": [
+				"captures d’écran",
+				"copier une photo",
+				"coller une image",
+				"garder les photos",
+				"image dans le presse papier",
+				"photo copiée",
+				"coller une photo dans un message",
+				"copier une image",
+				"screenshot",
+				"dernière capture",
+				"envoyer une image depuis le clavier",
+				"image copiée disparue",
+				"photos dans le presse-papiers",
+				"mèmes copiés"
+			],
+			"en": [
+				"screenshots",
+				"copy a photo",
+				"paste an image",
+				"keep pictures",
+				"image clipboard",
+				"copied photo",
+				"screenshot",
+				"latest screenshot",
+				"send a picture from the keyboard",
+				"paste a photo in chat",
+				"copied image missing",
+				"photos in the clipboard",
+				"stop saving images"
+			]
+		},
+		"clipPicturesMost": {
+			"fr": [
+				"combien d’images",
+				"trop d’images gardées",
+				"plus de photos",
+				"plusieurs photos copiées",
+				"dernières captures seulement",
+				"limite de photos",
+				"moins d’images"
+			],
+			"en": [
+				"how many images",
+				"too many pictures",
+				"more photos",
+				"several copied photos",
+				"only the last screenshots",
+				"photo limit",
+				"fewer images"
+			]
+		},
+		"clipPicturesDays": {
+			"fr": [
+				"garder les photos plus longtemps",
+				"durée des captures d’écran",
+				"images effacées",
+				"photo copiée disparue",
+				"supprimer les images automatiquement",
+				"anciennes captures",
+				"combien de temps garder une photo"
+			],
+			"en": [
+				"keep photos longer",
+				"how long screenshots stay",
+				"pictures deleted",
+				"copied photo gone",
+				"auto delete images",
+				"old screenshots",
+				"how long to keep a photo"
+			]
+		},
+		"clipPicturesEach": {
+			"fr": [
+				"image trop lourde",
+				"grande photo",
+				"taille maximale d’une photo",
+				"photo pas gardée",
+				"image en haute définition",
+				"photo trop grosse",
+				"limite de mo"
+			],
+			"en": [
+				"image too large",
+				"big photo",
+				"maximum picture size",
+				"photo not saved",
+				"high resolution image",
+				"megabyte limit",
+				"heavy photo"
+			]
+		},
+		"clipPicturesTotal": {
+			"fr": [
+				"stockage des images",
+				"espace de stockage",
+				"mémoire prise par les photos",
+				"le clavier prend trop de place dans le téléphone",
+				"téléphone plein",
+				"libérer de la place",
+				"mémoire pleine",
+				"mo utilisés",
+				"application trop lourde",
+				"plus de stockage",
+				"nettoyer les images"
+			],
+			"en": [
+				"picture storage",
+				"storage space",
+				"memory used by photos",
+				"keyboard uses too much storage",
+				"phone full",
+				"free up space",
+				"memory full",
+				"app too big",
+				"storage full",
+				"clean up images",
+				"megabytes used"
+			]
+		},
+		"clipSensitive": {
+			"fr": [
+				"mot de passe copié",
+				"confidentiel",
+				"données privées",
+				"copie secrète",
+				"combien de temps garder un mot de passe copié",
+				"sécurité",
+				"mot de passe dans le presse-papiers",
+				"mdp copié",
+				"ne pas garder mes mots de passe",
+				"carte bancaire copiée",
+				"effacer un mot de passe copié",
+				"données sensibles",
+				"bitwarden",
+				"copie disparaît trop vite",
+				"piratage"
+			],
+			"en": [
+				"copied password",
+				"confidential",
+				"private data",
+				"secret copy",
+				"how long a copied password stays",
+				"security",
+				"password in the clipboard",
+				"do not keep my passwords",
+				"copied card number",
+				"erase a copied password",
+				"sensitive data",
+				"bitwarden",
+				"secret disappears too fast",
+				"hacked",
+				"1password"
+			]
+		},
+		"clipSensitiveTips": {
+			"fr": [
+				"mot de passe affiché au dessus du clavier",
+				"mot de passe copié proposé",
+				"mon mot de passe apparaît dans la barre",
+				"ne pas montrer mon mot de passe",
+				"quelqu’un voit mon mot de passe",
+				"suggestion de mot de passe",
+				"mdp visible",
+				"afficher le code copié",
+				"coller mon mot de passe d’un appui"
+			],
+			"en": [
+				"copied password shown above the keyboard",
+				"password appears in suggestions",
+				"password in the bar",
+				"do not show my password",
+				"paste password in one tap",
+				"someone sees my password",
+				"password suggestion",
+				"visible password",
+				"suggest copied password"
+			]
+		},
+		"clipSensitiveMask": {
+			"fr": [
+				"cacher un mot de passe copié",
+				"étoiles à la place du mot de passe",
+				"masquer le texte",
+				"confidentiel",
+				"flouter",
+				"points noirs",
+				"mot de passe en clair",
+				"cacher ce que j’ai copié",
+				"œil barré",
+				"voir le mot de passe copié",
+				"regards indiscrets",
+				"caractères masqués"
+			],
+			"en": [
+				"hide a copied password",
+				"dots instead of the password",
+				"mask",
+				"confidential",
+				"blur",
+				"black dots",
+				"password in plain text",
+				"reveal copied password",
+				"eye icon",
+				"stars",
+				"prying eyes",
+				"hidden characters"
+			]
+		},
+		"clipPrivate": {
+			"fr": [
+				"navigation privée",
+				"incognito",
+				"onglet privé",
+				"mode privé",
+				"copie en navigation privée",
+				"ne rien garder en privé",
+				"chrome incognito",
+				"copié depuis un onglet secret",
+				"traces",
+				"firefox privé"
+			],
+			"en": [
+				"private browsing",
+				"incognito",
+				"private tab",
+				"private mode",
+				"copy from incognito",
+				"keep nothing from private browsing",
+				"chrome incognito",
+				"secret tab",
+				"leave no trace",
+				"firefox private"
+			]
+		},
+		"typedSecrets": {
+			"fr": [
+				"mdp",
+				"enregistrer mes mots de passe",
+				"mémoriser le mot de passe",
+				"mot de passe oublié",
+				"retenir mon mot de passe",
+				"remplir le mot de passe",
+				"gestionnaire",
+				"se connecter automatiquement",
+				"ne plus retaper mon mot de passe",
+				"coffre-fort",
+				"mot de passe enregistré",
+				"je n’arrive pas à retenir",
+				"ne pas enregistrer mes mots de passe",
+				"trousseau",
+				"retrouver un mot de passe",
+				"connexion automatique",
+				"codes secrets"
+			],
+			"en": [
+				"save passwords",
+				"remember my password",
+				"password manager",
+				"fill in my password",
+				"stored passwords",
+				"forgot password",
+				"autofill password",
+				"passwords",
+				"log in automatically",
+				"stop retyping my password",
+				"vault",
+				"keychain",
+				"never save passwords",
+				"find my password",
+				"saved logins",
+				"sign in"
+			]
+		},
+		"dictationLanguage": {
+			"fr": [
+				"micro",
+				"dicter",
+				"parler au lieu d’écrire",
+				"reconnaissance vocale",
+				"saisie vocale",
+				"dicter en anglais",
+				"langue du micro",
+				"écrire avec la voix",
+				"parler",
+				"microphone",
+				"dictée vocale",
+				"message vocal en texte",
+				"assistant vocal",
+				"il comprend mal ce que je dis",
+				"voix en texte",
+				"dictée dans la mauvaise langue",
+				"transcrire",
+				"écrire en parlant",
+				"siri",
+				"google voice"
+			],
+			"en": [
+				"microphone",
+				"voice typing",
+				"speech to text",
+				"talk instead of typing",
+				"voice input",
+				"dictate in another language",
+				"speech recognition",
+				"mic",
+				"dictation",
+				"speak",
+				"voice to text",
+				"wrong dictation language",
+				"misunderstands what i say",
+				"transcribe",
+				"siri",
+				"voice message to text",
+				"talk to text"
+			]
+		},
+		"dictationGoesOn": {
+			"fr": [
+				"le micro se coupe",
+				"la dictée s’arrête trop tôt",
+				"il arrête d’écouter",
+				"silence",
+				"parler lentement",
+				"micro coupé dès que je me tais",
+				"dictée continue",
+				"micro qui s’éteint",
+				"il me coupe la parole",
+				"écoute trop longtemps",
+				"temps d’arrêt du micro",
+				"bégaiement",
+				"hésiter en parlant",
+				"micro toujours ouvert",
+				"garder le micro allumé",
+				"la dictée se ferme"
+			],
+			"en": [
+				"microphone stops",
+				"dictation stops too soon",
+				"stops listening",
+				"continuous dictation",
+				"cuts me off",
+				"keeps turning off when i pause",
+				"mic turns off",
+				"keep listening",
+				"mic stays on",
+				"interrupts me",
+				"stutter",
+				"thinking while dictating",
+				"listens too long",
+				"dictation timeout",
+				"long dictation"
+			]
+		},
+		"dictationSigns": {
+			"fr": [
+				"dicter la ponctuation",
+				"dire virgule",
+				"dire point",
+				"ponctuation vocale",
+				"aller à la ligne à la voix",
+				"ponctuation dans la dictée",
+				"il écrit le mot virgule",
+				"point à l’oral",
+				"pas de ponctuation quand je parle",
+				"dicter un point d’exclamation",
+				"retour à la ligne vocal",
+				"dire un emoji"
+			],
+			"en": [
+				"dictate punctuation",
+				"say comma",
+				"say period",
+				"voice punctuation",
+				"say new line",
+				"punctuation in dictation",
+				"writes the word comma",
+				"no punctuation when speaking",
+				"spoken punctuation",
+				"dictate question mark",
+				"say exclamation point",
+				"new paragraph by voice"
+			]
+		},
+		"dictationOrders": {
+			"fr": [
+				"commandes vocales",
+				"effacer à la voix",
+				"effacer en parlant",
+				"ordre vocal",
+				"contrôle vocal",
+				"dire efface",
+				"dire annule",
+				"arrêter le micro en parlant",
+				"mains libres",
+				"corriger à la voix",
+				"il écrit efface au lieu d’effacer",
+				"dire stop"
+			],
+			"en": [
+				"voice commands",
+				"erase by voice",
+				"delete by speaking",
+				"spoken commands",
+				"voice control",
+				"hands free",
+				"say delete",
+				"say stop",
+				"fix by voice",
+				"undo by voice",
+				"writes my command instead"
+			]
+		},
+		"dictationSound": {
+			"fr": [
+				"bip du micro",
+				"son de la dictée",
+				"bruit quand le micro s’allume",
+				"savoir quand parler",
+				"ding",
+				"micro silencieux",
+				"enlever le bip de la dictée",
+				"signal sonore",
+				"le micro écoute"
+			],
+			"en": [
+				"microphone beep",
+				"dictation sound",
+				"noise when the mic starts",
+				"when to start speaking",
+				"ding",
+				"silent mic",
+				"remove the dictation beep",
+				"is the mic listening",
+				"audio cue"
+			]
+		},
+		"voiceNetwork": {
+			"fr": [
+				"voix de meilleure qualité",
+				"voix robotique",
+				"hors ligne",
+				"sans internet",
+				"données mobiles",
+				"voix naturelle",
+				"synthèse vocale",
+				"voix plus humaine",
+				"lire le texte",
+				"voix en ligne",
+				"voix moche",
+				"voix de femme",
+				"consomme internet",
+				"changer de voix",
+				"lire à voix haute",
+				"écouter un texte",
+				"voix google",
+				"voix d’ordinateur"
+			],
+			"en": [
+				"better voice",
+				"robotic voice",
+				"offline voice",
+				"without internet",
+				"natural voice",
+				"text to speech",
+				"human voice",
+				"read text aloud",
+				"ugly voice",
+				"female voice",
+				"uses data",
+				"change the voice",
+				"listen to text",
+				"google voice",
+				"read it to me",
+				"computer voice"
+			]
+		},
+		"voiceRate": {
+			"fr": [
+				"lire plus lentement",
+				"lit trop vite",
+				"parle trop vite",
+				"vitesse de lecture",
+				"débit de la voix",
+				"voix trop lente",
+				"accélérer la voix",
+				"ralentir la voix",
+				"écouter plus vite",
+				"débit de parole",
+				"voix trop rapide",
+				"parler moins vite"
+			],
+			"en": [
+				"read slower",
+				"reads too fast",
+				"speaks too fast",
+				"reading speed",
+				"speech rate",
+				"voice too slow",
+				"speed up the voice",
+				"slow down the voice",
+				"listen faster",
+				"talks too slowly",
+				"playback speed",
+				"talking speed"
+			]
+		},
+		"barBelow": {
+			"fr": [
+				"suggestions en bas",
+				"propositions sous le clavier",
+				"barre en bas",
+				"pouces",
+				"mettre les mots en bas",
+				"mots proposés trop loin",
+				"barre près du pouce",
+				"touches plus hautes pour les pouces",
+				"déplacer la barre",
+				"barre sous la barre d’espace",
+				"douleur au pouce"
+			],
+			"en": [
+				"suggestions at the bottom",
+				"predictions below",
+				"bar at the bottom",
+				"thumb reach",
+				"move the bar down",
+				"suggestions too far",
+				"words near my thumb",
+				"swap bar position",
+				"bar under the space bar",
+				"thumb pain"
+			]
+		},
+		"digitsBelow": {
+			"fr": [
+				"chiffres en bas",
+				"rangée de chiffres en bas",
+				"numéros sous les lettres",
+				"déplacer la rangée de chiffres",
+				"chiffres trop loin",
+				"chiffres près du pouce",
+				"ligne 1 2 3 en bas",
+				"numéros en bas"
+			],
+			"en": [
+				"numbers at the bottom",
+				"number row at the bottom",
+				"digits under letters",
+				"move the number row",
+				"numbers too far up",
+				"numbers near the thumb",
+				"123 row below",
+				"digits at the bottom"
+			]
+		},
+		"height": {
+			"fr": [
+				"clavier trop petit",
+				"clavier plus grand",
+				"agrandir le clavier",
+				"touches trop petites",
+				"clavier trop gros",
+				"clavier prend trop de place",
+				"moitié de l’écran",
+				"réduire le clavier",
+				"taille du clavier",
+				"touches plus hautes",
+				"redimensionner",
+				"clavier énorme",
+				"clavier minuscule",
+				"gros doigts petites touches",
+				"monter la hauteur",
+				"clavier compact",
+				"clavier cache le message",
+				"grandes touches",
+				"je ne vois plus la conversation",
+				"taille des touches",
+				"baisser la hauteur",
+				"grossir le clavier",
+				"clavier géant"
+			],
+			"en": [
+				"keyboard too small",
+				"bigger keyboard",
+				"enlarge the keyboard",
+				"keys too small",
+				"keyboard too big",
+				"takes up too much screen",
+				"half the screen",
+				"shrink the keyboard",
+				"keyboard size",
+				"taller keys",
+				"resize",
+				"bigger keys",
+				"keyboard height",
+				"huge keyboard",
+				"tiny keyboard",
+				"hides the conversation",
+				"compact keyboard",
+				"large keys",
+				"key size",
+				"keyboard covers the chat",
+				"make keys larger",
+				"giant keyboard"
+			]
+		},
+		"width": {
+			"fr": [
+				"clavier plus étroit",
+				"clavier trop large",
+				"clavier à une main",
+				"élargir",
+				"écrire à une main",
+				"taille du clavier",
+				"clavier trop petit",
+				"réduire la largeur",
+				"grand téléphone",
+				"petites mains",
+				"pouce trop court",
+				"clavier qui ne prend pas tout l’écran",
+				"clavier pleine largeur",
+				"rétrécir",
+				"clavier sur toute la largeur",
+				"touches trop larges",
+				"atteindre les touches à gauche",
+				"mini clavier"
+			],
+			"en": [
+				"narrower keyboard",
+				"keyboard too wide",
+				"one handed keyboard",
+				"wider",
+				"one hand mode",
+				"keyboard size",
+				"reach the other side",
+				"big phone",
+				"small hands",
+				"thumb can’t reach",
+				"full width",
+				"shrink the width",
+				"mini keyboard",
+				"does not fill the screen",
+				"keys too wide",
+				"stretch the keyboard"
+			]
+		},
+		"hand": {
+			"fr": [
+				"une main",
+				"mode une main",
+				"gaucher",
+				"droitier",
+				"clavier à droite",
+				"clavier à gauche",
+				"écrire avec un pouce",
+				"coller le clavier d’un côté",
+				"centrer",
+				"clavier décalé",
+				"droite ou gauche",
+				"bras cassé",
+				"bébé dans les bras",
+				"déplacer le clavier",
+				"pouce gauche",
+				"clavier au milieu",
+				"une seule main",
+				"clavier collé à droite",
+				"debout dans le bus",
+				"mettre le clavier à gauche",
+				"hémiplégie"
+			],
+			"en": [
+				"one hand",
+				"one handed mode",
+				"left handed",
+				"right handed",
+				"keyboard to the right",
+				"keyboard to the left",
+				"type with one thumb",
+				"move the keyboard to one side",
+				"single hand",
+				"broken arm",
+				"keyboard off center",
+				"left thumb",
+				"holding a baby",
+				"center the keyboard",
+				"shift keyboard left",
+				"lefty",
+				"only one arm",
+				"keyboard stuck on the right"
+			]
+		},
+		"side": {
+			"fr": [
+				"écran incurvé",
+				"bords arrondis",
+				"touches trop près du bord",
+				"coque",
+				"marge gauche et droite",
+				"bord de l’écran difficile à toucher",
+				"a et p trop au bord",
+				"écran edge",
+				"touches coupées sur les côtés",
+				"vide à gauche et à droite",
+				"lettres du bord ratées",
+				"clavier colle au bord"
+			],
+			"en": [
+				"curved screen",
+				"rounded edges",
+				"keys too close to the edge",
+				"phone case",
+				"left and right padding",
+				"edge screen",
+				"keys cut off at the sides",
+				"letters at the edge missed",
+				"a and p too far out",
+				"empty space on the sides",
+				"hard to reach the edge",
+				"side gap"
+			]
+		},
+		"backGap": {
+			"fr": [
+				"j’efface sans faire exprès",
+				"appuyer sur effacer par erreur",
+				"touche effacer trop près",
+				"efface au lieu de la lettre",
+				"effacé par accident",
+				"m et effacer trop proches",
+				"supprime une lettre sans vouloir",
+				"éloigner la touche effacer",
+				"séparer effacer des lettres",
+				"espace vide à côté d’effacer",
+				"doigt sur effacer au lieu de m"
+			],
+			"en": [
+				"delete by accident",
+				"hit backspace by mistake",
+				"delete key too close",
+				"erases instead of typing a letter",
+				"accidental delete",
+				"separate backspace from letters",
+				"m too close to backspace",
+				"move delete away",
+				"empty gap near backspace",
+				"oops deleted",
+				"unwanted erasing"
+			]
+		},
+		"below": {
+			"fr": [
+				"clavier trop bas",
+				"monter le clavier",
+				"remonter le clavier",
+				"barre de gestes",
+				"touches trop près du bas",
+				"barre d’espace trop basse",
+				"espace sous le clavier",
+				"clavier plus haut sur l’écran",
+				"pouces pliés",
+				"barre de navigation touchée par erreur",
+				"je ferme l’application en tapant",
+				"clavier collé en bas",
+				"décaler vers le haut",
+				"bas de l’écran difficile à atteindre",
+				"retour à l’accueil par erreur",
+				"surélever",
+				"balayage du bas gêne",
+				"vide en bas"
+			],
+			"en": [
+				"keyboard too low",
+				"raise the keyboard",
+				"move the keyboard up",
+				"gesture bar",
+				"keys too close to the bottom",
+				"space under the keyboard",
+				"bottom padding",
+				"lift the keyboard",
+				"app closes while typing",
+				"hit the home bar by mistake",
+				"thumb cramps",
+				"bottom of the screen hard to reach",
+				"keyboard stuck to the bottom",
+				"shift up",
+				"go home by accident",
+				"bottom gap"
+			]
+		},
+		"floatSolid": {
+			"fr": [
+				"clavier transparent",
+				"transparence",
+				"clavier flottant",
+				"voir derrière le clavier",
+				"translucide",
+				"clavier fantôme",
+				"voir le texte sous le clavier",
+				"clavier qui cache le jeu",
+				"clavier volant",
+				"fenêtre flottante",
+				"clavier à moitié transparent",
+				"clavier par-dessus l’écran"
+			],
+			"en": [
+				"transparent keyboard",
+				"transparency",
+				"floating keyboard",
+				"see behind the keyboard",
+				"see through",
+				"ghost keyboard",
+				"keyboard hides the game",
+				"floating window",
+				"half transparent",
+				"text under the keyboard",
+				"fade the keyboard",
+				"semi transparent"
+			]
+		},
+		"apartOpen": {
+			"fr": [
+				"clavier coupé en deux",
+				"clavier séparé",
+				"clavier scindé",
+				"deux moitiés",
+				"pouces sur tablette",
+				"trou au milieu",
+				"séparer le clavier",
+				"écarter les deux parties",
+				"clavier ergonomique",
+				"taper à deux pouces",
+				"grand vide au centre",
+				"recoller le clavier",
+				"split"
+			],
+			"en": [
+				"split keyboard",
+				"keyboard cut in two",
+				"two halves",
+				"thumbs on a tablet",
+				"gap in the middle",
+				"separate the keyboard",
+				"ergonomic keyboard",
+				"two thumbs",
+				"big hole in the center",
+				"join the halves",
+				"split layout"
+			]
+		},
+		"sizesApart": {
+			"fr": [
+				"mode paysage",
+				"horizontal",
+				"téléphone tourné",
+				"à l’horizontale",
+				"écran sur le côté",
+				"rotation",
+				"tenir le téléphone en largeur",
+				"écran couché",
+				"taille différente quand je tourne",
+				"jeux en paysage",
+				"regarder une vidéo",
+				"téléphone à plat"
+			],
+			"en": [
+				"landscape",
+				"horizontal",
+				"rotated phone",
+				"sideways",
+				"turn the phone",
+				"rotation",
+				"phone on its side",
+				"different size when rotated",
+				"wide screen mode",
+				"gaming in landscape",
+				"landscape settings",
+				"watching a video"
+			]
+		},
+		"height_flat": {
+			"fr": [
+				"mode paysage",
+				"horizontal",
+				"clavier trop haut en paysage",
+				"cache tout quand je tourne le téléphone",
+				"hauteur à l’horizontale",
+				"clavier énorme à l’horizontale",
+				"réduire le clavier couché",
+				"texte caché en paysage"
+			],
+			"en": [
+				"landscape",
+				"horizontal",
+				"keyboard too tall in landscape",
+				"covers everything when sideways",
+				"height when rotated",
+				"cannot see the text in landscape",
+				"huge keyboard sideways",
+				"shorter landscape keyboard"
+			]
+		},
+		"width_flat": {
+			"fr": [
+				"mode paysage",
+				"largeur à l’horizontale",
+				"clavier trop large en paysage",
+				"clavier trop étalé téléphone couché",
+				"pouces trop loin en paysage",
+				"clavier étroit à l’horizontale"
+			],
+			"en": [
+				"landscape width",
+				"too wide in landscape",
+				"width when rotated",
+				"stretched keyboard sideways",
+				"thumbs too far in landscape",
+				"narrow landscape keyboard"
+			]
+		},
+		"side_flat": {
+			"fr": ["marges en paysage", "encoche en paysage", "bords à l’horizontale"],
+			"en": ["landscape side padding", "notch in landscape", "side margins when rotated"]
+		},
+		"below_flat": {
+			"fr": [
+				"clavier trop bas en paysage",
+				"monter le clavier en paysage",
+				"vide en bas téléphone couché"
+			],
+			"en": [
+				"landscape bottom padding",
+				"raise the keyboard in landscape",
+				"gap below when rotated"
+			]
+		},
+		"text_flat": {
+			"fr": [
+				"lettres en paysage",
+				"taille du texte à l’horizontale",
+				"lettres trop petites en paysage",
+				"agrandir les lettres téléphone couché"
+			],
+			"en": [
+				"landscape letter size",
+				"letters too small in landscape",
+				"bigger letters when rotated"
+			]
+		},
+		"space_flat": {
+			"fr": [
+				"écart des touches en paysage",
+				"touches serrées en paysage",
+				"écarter les touches téléphone couché"
+			],
+			"en": ["landscape key spacing", "keys too tight in landscape", "key gap when rotated"]
+		},
+		"lines_flat": {
+			"fr": [
+				"écart des rangées en paysage",
+				"rangées serrées en paysage",
+				"interligne téléphone couché"
+			],
+			"en": ["landscape row spacing", "rows too close in landscape", "row gap when rotated"]
+		},
+		"barHeight_flat": {
+			"fr": ["barre en paysage", "barre trop haute en paysage", "suggestions à l’horizontale"],
+			"en": [
+				"landscape bar height",
+				"toolbar too tall in landscape",
+				"suggestions bar when rotated"
+			]
+		},
+		"openApart": {
+			"fr": [
+				"tablette",
+				"pliable",
+				"fold",
+				"grand écran",
+				"ipad",
+				"téléphone déplié",
+				"clavier trop petit sur tablette",
+				"galaxy z fold",
+				"écran intérieur",
+				"clavier géant sur tablette",
+				"galaxy tab",
+				"pixel fold",
+				"deux écrans",
+				"réglage différent sur la tablette"
+			],
+			"en": [
+				"tablet",
+				"foldable",
+				"fold",
+				"large screen",
+				"ipad",
+				"unfolded phone",
+				"tablet keyboard size",
+				"galaxy z fold",
+				"inner screen",
+				"giant keyboard on tablet",
+				"galaxy tab",
+				"pixel fold",
+				"two screens",
+				"tablet settings"
+			]
+		},
+		"height_open": {
+			"fr": [
+				"clavier trop petit sur tablette",
+				"hauteur sur tablette",
+				"pliable",
+				"fold",
+				"ipad",
+				"clavier trop haut sur tablette",
+				"touches énormes sur tablette",
+				"agrandir sur écran déplié"
+			],
+			"en": [
+				"keyboard too small on a tablet",
+				"tablet height",
+				"foldable",
+				"fold",
+				"ipad",
+				"keyboard too tall on a tablet",
+				"huge keys on tablet",
+				"bigger keys unfolded"
+			]
+		},
+		"width_open": {
+			"fr": [
+				"largeur sur tablette",
+				"clavier trop large sur tablette",
+				"pliable",
+				"ipad",
+				"clavier étroit sur tablette",
+				"clavier étalé écran déplié"
+			],
+			"en": [
+				"tablet width",
+				"too wide on a tablet",
+				"foldable",
+				"ipad",
+				"narrow keyboard on tablet",
+				"stretched keyboard unfolded"
+			]
+		},
+		"side_open": {
+			"fr": ["marges sur tablette", "vide sur les côtés de la tablette", "bords écran déplié"],
+			"en": ["tablet side padding", "side gaps on tablet", "edges when unfolded"]
+		},
+		"below_open": {
+			"fr": [
+				"clavier trop bas sur tablette",
+				"monter le clavier sur tablette",
+				"vide en bas de la tablette"
+			],
+			"en": ["tablet bottom padding", "raise the keyboard on a tablet", "bottom gap unfolded"]
+		},
+		"text_open": {
+			"fr": [
+				"lettres sur tablette",
+				"taille du texte sur tablette",
+				"lettres trop petites sur tablette",
+				"grosses lettres écran déplié"
+			],
+			"en": ["tablet letter size", "letters too small on tablet", "big letters unfolded"]
+		},
+		"space_open": {
+			"fr": [
+				"écart des touches sur tablette",
+				"touches trop écartées sur tablette",
+				"espacer les touches écran déplié"
+			],
+			"en": ["tablet key spacing", "keys too far apart on tablet", "key gap unfolded"]
+		},
+		"lines_open": {
+			"fr": [
+				"écart des rangées sur tablette",
+				"lignes trop écartées sur tablette",
+				"interligne écran déplié"
+			],
+			"en": ["tablet row spacing", "rows too far apart on tablet", "row gap unfolded"]
+		},
+		"barHeight_open": {
+			"fr": ["barre sur tablette", "barre trop petite sur tablette", "suggestions écran déplié"],
+			"en": ["tablet bar height", "toolbar too small on tablet", "suggestions bar unfolded"]
+		},
+		"apart_openOpen": {
+			"fr": [
+				"clavier coupé en deux sur tablette",
+				"clavier séparé sur ipad",
+				"deux moitiés sur tablette",
+				"clavier séparé écran déplié",
+				"pouces sur les bords de la tablette",
+				"clavier coupé sur fold"
+			],
+			"en": [
+				"split keyboard on a tablet",
+				"ipad split keyboard",
+				"two halves on a tablet",
+				"split keyboard unfolded",
+				"thumbs at the tablet edges",
+				"fold split layout"
+			]
+		},
+		"themeNight": {
+			"fr": [
+				"mode sombre",
+				"dark mode",
+				"mode nuit",
+				"clavier noir",
+				"clavier trop lumineux",
+				"éblouissant",
+				"fond noir",
+				"clavier blanc",
+				"thème foncé",
+				"le soir",
+				"fait mal aux yeux",
+				"couleur du clavier",
+				"clavier qui éblouit",
+				"clavier sombre",
+				"lire au lit",
+				"yeux fatigués",
+				"migraine",
+				"mode clair",
+				"toujours noir",
+				"oled",
+				"photophobie",
+				"thème clair",
+				"changement automatique le soir",
+				"trop blanc"
+			],
+			"en": [
+				"dark mode",
+				"night mode",
+				"black keyboard",
+				"too bright at night",
+				"dark theme",
+				"white keyboard",
+				"hurts my eyes",
+				"black background",
+				"sunset",
+				"dark keyboard",
+				"blinding keyboard",
+				"light mode",
+				"tired eyes",
+				"migraine",
+				"oled black",
+				"light theme",
+				"automatic dark at night",
+				"inverted colors",
+				"eye strain"
+			]
+		},
+		"appColor": {
+			"fr": [
+				"couleur selon l’application",
+				"couleur de whatsapp",
+				"assortir à l’application",
+				"teinte de l’appli",
+				"clavier vert dans whatsapp",
+				"clavier qui change de couleur",
+				"couleur différente dans chaque appli",
+				"bleu messenger",
+				"couleur fixe",
+				"caméléon"
+			],
+			"en": [
+				"color of the app",
+				"match whatsapp",
+				"follow the app color",
+				"adapt to the app",
+				"green in whatsapp",
+				"keyboard changes color",
+				"different color in each app",
+				"messenger blue",
+				"fixed color",
+				"chameleon",
+				"dynamic color"
+			]
+		},
+		"starStyle": {
+			"fr": [
+				"étoile",
+				"aspect de l’étoile",
+				"touche brillante",
+				"dégradé",
+				"étoile trop voyante",
+				"apparence du bouton étoile",
+				"étoile discrète",
+				"couleur de l’étoile",
+				"bouton magique",
+				"touche spéciale colorée"
+			],
+			"en": [
+				"star key look",
+				"star button",
+				"shiny key",
+				"gradient",
+				"star too flashy",
+				"plain star key",
+				"star color",
+				"magic key look",
+				"discreet star",
+				"colorful special key"
+			]
+		},
+		"glowWhen": {
+			"fr": [
+				"la touche brille",
+				"lumière sur l’étoile",
+				"enlever la lueur",
+				"ça clignote",
+				"briller",
+				"halo",
+				"pulsation",
+				"étoile lumineuse",
+				"touche qui s’illumine",
+				"pourquoi l’étoile s’allume",
+				"distrayant",
+				"épilepsie",
+				"lumière gênante",
+				"scintille",
+				"étoile qui flashe",
+				"néon"
+			],
+			"en": [
+				"glowing key",
+				"light on the star",
+				"stop the glow",
+				"blinking",
+				"shine",
+				"halo",
+				"pulsing",
+				"why does the star light up",
+				"distracting light",
+				"flashing",
+				"epilepsy",
+				"key lights up",
+				"sparkle",
+				"neon",
+				"turn off the light"
+			]
+		},
+		"glowTurn": {
+			"fr": [
+				"clignotement plus lent",
+				"vitesse de la lumière",
+				"lueur trop rapide",
+				"animation de l’étoile",
+				"rythme de la lumière",
+				"respiration de l’étoile",
+				"clignote trop vite",
+				"ralentir l’animation"
+			],
+			"en": [
+				"slower blinking",
+				"glow speed",
+				"glow too fast",
+				"pulse speed",
+				"breathing light",
+				"flashes too fast",
+				"slow down the animation",
+				"glow rhythm"
+			]
+		},
+		"glowForce": {
+			"fr": [
+				"lumière trop forte",
+				"lueur moins forte",
+				"étoile trop brillante",
+				"éclat de l’étoile",
+				"halo plus discret",
+				"luminosité de l’étoile",
+				"halo plus visible"
+			],
+			"en": [
+				"glow too strong",
+				"less glow",
+				"star too bright",
+				"softer halo",
+				"star brightness",
+				"stronger glow",
+				"halo intensity"
+			]
+		},
+		"enterColor": {
+			"fr": [
+				"couleur de la touche entrée",
+				"bouton entrée trop voyant",
+				"bouton envoyer coloré",
+				"touche retour bleue",
+				"bouton bleu",
+				"entrée en gris",
+				"couleur du bouton envoyer",
+				"touche en bas à droite",
+				"enlever la couleur d’entrée",
+				"touche ok colorée"
+			],
+			"en": [
+				"color of the enter key",
+				"enter button too bright",
+				"blue return key",
+				"colored send button",
+				"blue button",
+				"gray enter key",
+				"send button color",
+				"bottom right key",
+				"remove enter color",
+				"make enter stand out"
+			]
+		},
+		"vivid": {
+			"fr": [
+				"touche entrée trop vive",
+				"couleur trop voyante",
+				"entrée plus discrète",
+				"saturation",
+				"touche entrée trop flashy",
+				"couleur plus pâle",
+				"entrée pastel",
+				"touche entrée trop terne"
+			],
+			"en": [
+				"enter key too bright",
+				"color too loud",
+				"softer enter key",
+				"saturation",
+				"flashy enter key",
+				"paler enter",
+				"pastel",
+				"enter key too dull"
+			]
+		},
+		"commands": {
+			"fr": [
+				"couleur de la touche majuscule et effacer",
+				"touches grises",
+				"contraste des touches spéciales",
+				"touches plus foncées sur les côtés",
+				"toutes les touches de la même couleur",
+				"distinguer effacer des lettres",
+				"couleur de ?123",
+				"touches de fonction"
+			],
+			"en": [
+				"color of shift and delete",
+				"gray keys",
+				"special keys color",
+				"darker keys on the sides",
+				"all keys the same color",
+				"tell delete from letters",
+				"function keys color",
+				"?123 color"
+			]
+		},
+		"cTop": {
+			"fr": [
+				"couleur du fond",
+				"dégradé",
+				"arrière plan",
+				"couleur derrière les touches",
+				"changer la couleur du clavier",
+				"clavier rose",
+				"clavier bleu",
+				"personnaliser les couleurs",
+				"fond d’écran du clavier",
+				"fond uni",
+				"clavier coloré",
+				"mettre une couleur",
+				"fond rouge",
+				"ma couleur préférée",
+				"deux couleurs",
+				"clavier violet"
+			],
+			"en": [
+				"background color",
+				"gradient",
+				"backdrop",
+				"color behind the keys",
+				"change keyboard color",
+				"pink keyboard",
+				"blue keyboard",
+				"custom colors",
+				"plain background",
+				"colorful keyboard",
+				"pick a color",
+				"two colors",
+				"favorite color",
+				"purple keyboard",
+				"red background"
+			]
+		},
+		"veil": {
+			"fr": [
+				"photo trop claire",
+				"image de fond trop lumineuse",
+				"fond plus sombre",
+				"voile sur la photo",
+				"lisibilité avec une photo",
+				"lettres illisibles sur ma photo",
+				"photo de fond",
+				"fond trop chargé",
+				"filtre sombre",
+				"atténuer l’image",
+				"luminosité du fond"
+			],
+			"en": [
+				"photo too bright",
+				"dim the wallpaper",
+				"darker background",
+				"background picture too light",
+				"wallpaper brightness",
+				"letters unreadable on my photo",
+				"busy background",
+				"dark filter",
+				"fade the image",
+				"background brightness",
+				"photo makes keys hard to read",
+				"tint the photo"
+			]
+		},
+		"solid": {
+			"fr": [
+				"touches transparentes",
+				"transparence",
+				"voir la photo derrière les touches",
+				"touches qui cachent l’image",
+				"touches en verre",
+				"touches trop transparentes",
+				"ma photo est cachée",
+				"touches opaques",
+				"effet verre",
+				"on voit à travers les touches",
+				"touches à moitié visibles"
+			],
+			"en": [
+				"transparent keys",
+				"transparency",
+				"see the photo behind the keys",
+				"keys hide the picture",
+				"see through keys",
+				"glass keys",
+				"keys too transparent",
+				"opaque keys",
+				"my photo is hidden",
+				"glass effect",
+				"translucent keys",
+				"faded keys"
+			]
+		},
+		"gifs": {
+			"fr": [
+				"gif animé",
+				"images animées",
+				"mèmes",
+				"envoyer un gif",
+				"giphy",
+				"tenor",
+				"images qui bougent",
+				"petites vidéos",
+				"réactions",
+				"images drôles",
+				"stickers",
+				"autocollants",
+				"chat qui danse",
+				"désactiver les gifs",
+				"gif anniversaire",
+				"rigolo",
+				"klipy",
+				"où sont les gifs"
+			],
+			"en": [
+				"animated gif",
+				"memes",
+				"send a gif",
+				"giphy",
+				"tenor",
+				"funny animations",
+				"moving pictures",
+				"reactions",
+				"funny pictures",
+				"stickers",
+				"memes keyboard",
+				"turn off gifs",
+				"birthday gif",
+				"where are the gifs",
+				"klipy",
+				"reaction gif"
+			]
+		},
+		"gifSafe": {
+			"fr": [
+				"contenu pour adultes",
+				"enfants",
+				"filtre parental",
+				"images choquantes",
+				"nsfw",
+				"sexy",
+				"gif sexy",
+				"gif violent",
+				"protéger mon enfant",
+				"contrôle parental",
+				"gif vulgaire",
+				"images osées",
+				"recherche sécurisée",
+				"porno",
+				"filtre des gifs",
+				"gif pas adapté"
+			],
+			"en": [
+				"adult content",
+				"kids",
+				"safe search",
+				"nsfw",
+				"shocking images",
+				"family friendly",
+				"parental control",
+				"protect my child",
+				"violent gifs",
+				"dirty gifs",
+				"gif filter",
+				"porn",
+				"inappropriate gifs",
+				"age rating",
+				"explicit images"
+			]
+		},
+		"physical": {
+			"fr": [
+				"clavier bluetooth",
+				"clavier externe",
+				"clavier usb",
+				"vrai clavier",
+				"clavier branché",
+				"azerty sur clavier externe",
+				"qwerty",
+				"clavier logitech",
+				"clavier de tablette",
+				"brancher un clavier",
+				"clavier sans fil",
+				"bépo sur clavier bluetooth",
+				"mauvaises lettres sur clavier externe",
+				"étui clavier",
+				"clavier samsung dex",
+				"q à la place de a",
+				"clavier pc sur téléphone"
+			],
+			"en": [
+				"bluetooth keyboard",
+				"external keyboard",
+				"usb keyboard",
+				"hardware keyboard",
+				"real keyboard",
+				"wrong layout on external keyboard",
+				"logitech",
+				"wireless keyboard",
+				"plug in a keyboard",
+				"keyboard case",
+				"tablet keyboard cover",
+				"wrong letters on bluetooth keyboard",
+				"samsung dex",
+				"dvorak on external keyboard",
+				"pc keyboard on phone",
+				"q instead of a"
+			]
+		},
+		"physicalBar": {
+			"fr": [
+				"clavier bluetooth",
+				"cacher le clavier de l’écran",
+				"le clavier virtuel reste affiché",
+				"clavier externe branché",
+				"clavier tactile inutile",
+				"clavier de l’écran en trop",
+				"deux claviers en même temps",
+				"suggestions avec un vrai clavier",
+				"le clavier de l’écran ne revient pas",
+				"libérer l’écran"
+			],
+			"en": [
+				"bluetooth keyboard",
+				"hide the on screen keyboard",
+				"virtual keyboard still visible",
+				"external keyboard connected",
+				"soft keyboard",
+				"touch keyboard in the way",
+				"two keyboards at once",
+				"suggestions with a real keyboard",
+				"on screen keyboard gone",
+				"free up the screen",
+				"hide touch keys"
+			]
+		},
+		"physicalPick": {
+			"fr": [
+				"choisir un mot avec le clavier externe",
+				"suggestion au clavier bluetooth",
+				"sélectionner un mot proposé sans toucher l’écran",
+				"numéro devant les mots proposés",
+				"alt et chiffre",
+				"choisir une suggestion au clavier",
+				"touche tab bluetooth",
+				"suggestion numérotée"
+			],
+			"en": [
+				"pick a word from the external keyboard",
+				"choose a prediction with a bluetooth keyboard",
+				"select a suggestion without touching the screen",
+				"numbers next to suggestions",
+				"alt plus number",
+				"keyboard selection of words",
+				"numbered suggestions"
+			]
+		},
+		"physicalCaps": {
+			"fr": [
+				"majuscule automatique sur clavier bluetooth",
+				"majuscule clavier externe",
+				"pas de majuscule avec un vrai clavier",
+				"début de phrase au clavier usb",
+				"majuscule toute seule sur clavier bluetooth"
+			],
+			"en": [
+				"auto caps on a bluetooth keyboard",
+				"auto capitalization external keyboard",
+				"no capitals with a real keyboard",
+				"usb keyboard sentence start",
+				"unwanted caps on external keyboard"
+			]
+		},
+		"physicalShortcuts": {
+			"fr": [
+				"ctrl c",
+				"ctrl v",
+				"copier avec ctrl",
+				"raccourcis sur clavier externe",
+				"ctrl a",
+				"ctrl ne marche pas",
+				"copier coller avec un clavier bluetooth",
+				"raccourcis azerty inversés",
+				"touche commande"
+			],
+			"en": [
+				"ctrl c",
+				"ctrl v",
+				"copy with ctrl",
+				"shortcuts on external keyboard",
+				"ctrl a",
+				"ctrl not working",
+				"copy paste with a bluetooth keyboard",
+				"wrong letter for ctrl shortcuts",
+				"cmd key"
+			]
+		},
+		"shortcuts": {
+			"fr": [
+				"macro",
+				"raccourci clavier",
+				"combinaison de touches",
+				"lancer une action",
+				"hotkey",
+				"touches personnalisées",
+				"automatiser",
+				"combinaison ctrl",
+				"raccourci pour l’emoji",
+				"touche magique",
+				"changer de langue avec ctrl",
+				"attribuer une action",
+				"raccourci qui ne marche plus",
+				"commandes au clavier",
+				"ctrl k"
+			],
+			"en": [
+				"macro",
+				"keyboard shortcut",
+				"key combination",
+				"trigger an action",
+				"hotkeys",
+				"custom keys",
+				"automate",
+				"ctrl combination",
+				"assign an action",
+				"switch language with ctrl",
+				"emoji hotkey",
+				"shortcut stopped working",
+				"key binding",
+				"keymap",
+				"ctrl k"
+			]
+		},
+		"sequencesTap": {
+			"fr": [
+				"double appui",
+				"taper deux fois une touche",
+				"vitesse du double appui",
+				"double clic",
+				"double appui trop rapide",
+				"triple appui",
+				"pas assez rapide pour le double appui"
+			],
+			"en": [
+				"double tap",
+				"press a key twice",
+				"double press speed",
+				"double click",
+				"double tap too fast",
+				"triple tap",
+				"too slow for double press"
+			]
+		},
+		"sequencesNext": {
+			"fr": [
+				"délai entre deux touches",
+				"suite de touches",
+				"touche après touche",
+				"raccourci en plusieurs touches",
+				"temps pour la deuxième touche",
+				"accord de touches",
+				"ctrl k puis s"
+			],
+			"en": [
+				"delay between keys",
+				"key sequence",
+				"leader key",
+				"multi key shortcut",
+				"time for the second key",
+				"key chord",
+				"ctrl k then s",
+				"sequence timeout"
+			]
+		},
+		"roles": {
+			"fr": [
+				"tap hold",
+				"double fonction",
+				"remapper une touche",
+				"caps lock en ctrl",
+				"changer verr maj",
+				"une touche deux actions",
+				"mod tap",
+				"verrouillage majuscule inutile",
+				"caps lock en échap",
+				"maintenir pour ctrl",
+				"réaffecter les touches",
+				"double rôle",
+				"qmk",
+				"kanata",
+				"karabiner"
+			],
+			"en": [
+				"tap hold",
+				"dual function key",
+				"remap a key",
+				"caps lock as ctrl",
+				"different action when held",
+				"one key two actions",
+				"mod tap",
+				"useless caps lock",
+				"caps lock as escape",
+				"hold for ctrl",
+				"reassign keys",
+				"qmk",
+				"kanata",
+				"karabiner"
+			]
+		},
+		"rolesTime": {
+			"fr": [
+				"délai du tap hold",
+				"durée d’une tape",
+				"appui court ou long",
+				"maintien trop rapide",
+				"ctrl au lieu d’entrée",
+				"seuil du maintien",
+				"temps avant le deuxième rôle",
+				"touche maintenue trop tôt"
+			],
+			"en": [
+				"tap hold delay",
+				"tapping term",
+				"short or long press",
+				"hold triggers too fast",
+				"ctrl instead of enter",
+				"hold threshold",
+				"time before second role",
+				"tap too long"
+			]
+		},
+		"rolesOnce": {
+			"fr": [
+				"majuscule collante",
+				"sticky shift",
+				"one shot",
+				"maj sans maintenir",
+				"une seule majuscule",
+				"temps pour la lettre suivante",
+				"touche rémanente majuscule"
+			],
+			"en": [
+				"sticky shift",
+				"one shot shift",
+				"shift without holding",
+				"single capital",
+				"shift timeout",
+				"one letter shift"
+			]
+		},
+		"home": {
+			"fr": [
+				"home row mods",
+				"modificateurs sur la rangée centrale",
+				"ctrl sur les lettres",
+				"qsdf",
+				"mod tap",
+				"ctrl sous les doigts",
+				"éviter les petits doigts",
+				"mods sur les lettres",
+				"lettre maintenue fait ctrl"
+			],
+			"en": [
+				"home row mods",
+				"modifiers on the home row",
+				"ctrl on letters",
+				"asdf",
+				"mod tap",
+				"ctrl under the fingers",
+				"pinky pain",
+				"letters act as ctrl when held",
+				"homerow mods"
+			]
+		},
+		"homeOnce": {
+			"fr": [
+				"one shot",
+				"modificateur collant",
+				"touche rémanente",
+				"ctrl sans maintenir",
+				"modificateur pour une touche",
+				"main gauche navigation"
+			],
+			"en": [
+				"one shot modifier",
+				"sticky modifiers",
+				"modifier without holding",
+				"modifier for next key",
+				"one hand navigation"
+			]
+		},
+		"homeOrder": {
+			"fr": [
+				"home row mods",
+				"ordre des modificateurs",
+				"ctrl alt maj gui",
+				"quel doigt fait ctrl",
+				"échanger ctrl et alt",
+				"petit doigt",
+				"ordre comme sur mac",
+				"gacs ou cags"
+			],
+			"en": [
+				"home row mods",
+				"order of modifiers",
+				"gacs",
+				"which finger is ctrl",
+				"swap ctrl and alt",
+				"pinky modifier",
+				"mac modifier order",
+				"cags"
+			]
+		},
+		"homeHold": {
+			"fr": [
+				"home row mods",
+				"délai des modificateurs",
+				"ctrl se déclenche trop vite",
+				"durée du maintien",
+				"lettre qui devient ctrl trop tôt",
+				"seuil des modificateurs",
+				"tapping term"
+			],
+			"en": [
+				"home row mods",
+				"hold time",
+				"ctrl triggers too fast",
+				"tapping term",
+				"letter becomes ctrl too soon",
+				"home row delay",
+				"modifier threshold"
+			]
+		},
+		"homeIdle": {
+			"fr": [
+				"home row mods",
+				"ctrl au lieu d’une lettre",
+				"raccourci déclenché en tapant vite",
+				"erreurs quand je tape vite",
+				"faux déclenchements",
+				"lettres perdues en tapant vite",
+				"frappe rapide",
+				"require prior idle"
+			],
+			"en": [
+				"home row mods",
+				"ctrl instead of a letter",
+				"shortcut fired while typing fast",
+				"misfires",
+				"false triggers",
+				"lost letters when typing fast",
+				"fast typing",
+				"prior idle time",
+				"typing streak"
+			]
+		},
+		"homeOpposite": {
+			"fr": [
+				"home row mods",
+				"même main",
+				"erreurs de modificateurs",
+				"faux déclenchements",
+				"ctrl et lettre du même côté",
+				"main opposée",
+				"chordal hold",
+				"roulement de doigts"
+			],
+			"en": [
+				"home row mods",
+				"same hand",
+				"bilateral combinations",
+				"misfires",
+				"same side ctrl",
+				"opposite hand",
+				"chordal hold",
+				"finger rolls"
+			]
+		},
+		"stats": {
+			"fr": [
+				"statistiques",
+				"combien de mots j’écris",
+				"ma vitesse de frappe",
+				"nombre de touches",
+				"mots par minute",
+				"progrès",
+				"wpm",
+				"mes progrès",
+				"compter les mots",
+				"combien de lettres",
+				"suis-je rapide",
+				"record",
+				"historique de vitesse",
+				"temps passé à écrire",
+				"suivi",
+				"bilan de la semaine",
+				"test de vitesse",
+				"graphique",
+				"dactylo"
+			],
+			"en": [
+				"statistics",
+				"how much i type",
+				"my typing speed",
+				"key count",
+				"words per minute",
+				"progress",
+				"wpm",
+				"word count",
+				"how many letters",
+				"am i fast",
+				"record",
+				"speed history",
+				"tracking",
+				"weekly report",
+				"typing test",
+				"chart",
+				"time spent typing"
+			]
+		},
+		"statsBar": {
+			"fr": [
+				"vitesse de frappe",
+				"mots par minute",
+				"wpm",
+				"mpm",
+				"combien je tape à la minute",
+				"compteur de vitesse",
+				"afficher ma vitesse",
+				"compteur en direct",
+				"chiffre qui bouge dans la barre",
+				"vitesse en temps réel",
+				"mots à la minute",
+				"enlever le compteur",
+				"suis-je rapide en ce moment"
+			],
+			"en": [
+				"typing speed",
+				"words per minute",
+				"wpm",
+				"how fast i type",
+				"speedometer",
+				"show my speed",
+				"live counter",
+				"number changing in the bar",
+				"real time speed",
+				"remove the counter",
+				"speed while typing",
+				"current speed"
+			]
+		},
+		"allSettings": {
+			"fr": [
+				"options avancées",
+				"mode expert",
+				"réglages cachés",
+				"il manque des réglages",
+				"voir toutes les options",
+				"paramètres avancés",
+				"je ne trouve pas un réglage",
+				"plus d’options",
+				"tout afficher",
+				"réglage disparu",
+				"page de réglages trop courte",
+				"trop de réglages",
+				"simplifier les réglages",
+				"paramètres cachés",
+				"mode simple",
+				"menu complet"
+			],
+			"en": [
+				"advanced options",
+				"expert mode",
+				"hidden settings",
+				"missing settings",
+				"show all options",
+				"advanced settings",
+				"cannot find a setting",
+				"more options",
+				"show everything",
+				"setting disappeared",
+				"too many settings",
+				"simple mode",
+				"full menu",
+				"power user",
+				"simplify settings"
+			]
+		}
+	}
+}

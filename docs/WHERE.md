@@ -303,6 +303,15 @@ Searches for better keyboard layouts by swapping keys under the analyzer's score
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
 - Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
 
+### search
+
+Finds what someone means in a list of entries, with their own words, their slips and their complaints, and says why each one answers. (package, `@ergopti/search`)
+
+- The module: [`packages/services/search`](../packages/services/search)
+- Change how a search ranks what it finds: [`packages/services/search/catalog/common/tuning.json`](../packages/services/search/catalog/common/tuning.json)
+- Teach the search the words of a language: [`packages/services/search/catalog/common/languages/fr.json`](../packages/services/search/catalog/common/languages/fr.json)
+- Say what a search must find: [`packages/services/search/tests/common/unit/search_cases.json`](../packages/services/search/tests/common/unit/search_cases.json)
+
 ### shortcuts
 
 Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause. (package, `@ergopti/shortcuts`)

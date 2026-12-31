@@ -1,0 +1,252 @@
+[
+	{
+		"query": "spell check",
+		"expect": ["speller", "correct"],
+		"from": "help"
+	},
+	{
+		"query": "predictive text",
+		"expect": ["bar", "tips", "learnNext"],
+		"from": "help"
+	},
+	{
+		"query": "one handed",
+		"expect": ["hand", "width"],
+		"from": "help"
+	},
+	{
+		"query": "emoticons",
+		"expect": ["emojiStays", "emojiTips"],
+		"from": "written"
+	},
+	{
+		"query": "typeface",
+		"expect": ["font"],
+		"from": "written"
+	},
+	{
+		"query": "key borders",
+		"expect": ["edge", "edgeWidth"],
+		"from": "help"
+	},
+	{
+		"query": "transparency",
+		"expect": ["solid", "floatSolid"],
+		"from": "written"
+	},
+	{
+		"query": "copied screenshots",
+		"expect": ["clipPictures"],
+		"from": "written"
+	},
+	{
+		"query": "full stop",
+		"expect": ["point"],
+		"from": "forum"
+	},
+	{
+		"query": "passwords",
+		"expect": ["typedSecrets", "clipSensitive", "spokenSecret", "clipSensitiveMask"],
+		"from": "written"
+	},
+	{
+		"query": "keep hitting the wrong letters",
+		"expect": ["reach", "aims", "height", "space"],
+		"from": "forum"
+	},
+	{
+		"query": "clipboard deletes my stuff after an hour",
+		"expect": ["clipDays"],
+		"from": "help"
+	},
+	{
+		"query": "deletes too fast when i hold it down",
+		"expect": ["backSpeed", "backWords"],
+		"from": "forum"
+	},
+	{
+		"query": "capitalizes every sentence and i dont want that",
+		"expect": ["caps"],
+		"from": "forum"
+	},
+	{
+		"query": "keeps suggesting words i misspelled once",
+		"expect": ["learn", "learnTimes"],
+		"from": "forum"
+	},
+	{
+		"query": "accents pop up when im just typing",
+		"expect": ["hold"],
+		"from": "forum"
+	},
+	{
+		"query": "emoji button keeps disappearing",
+		"expect": ["emojiStays"],
+		"from": "written"
+	},
+	{
+		"query": "my hand types random stuff when i hold the phone",
+		"expect": ["palm"],
+		"from": "written"
+	},
+	{
+		"query": "keyboard drains my battery",
+		"expect": ["lowBattery"],
+		"from": "written"
+	},
+	{
+		"query": "people can see my pin when i type it",
+		"expect": ["padMixed"],
+		"from": "written"
+	},
+	{
+		"query": "keys at the edge are hard to reach with my case",
+		"expect": ["side", "width"],
+		"from": "written"
+	},
+	{
+		"query": "vibration is too weak",
+		"expect": ["vibrateForce", "vibrateKind"],
+		"from": "written"
+	},
+	{
+		"query": "the reading voice talks too fast",
+		"expect": ["voiceRate"],
+		"from": "written"
+	},
+	{
+		"query": "some settings are missing where are the rest",
+		"expect": ["allSettings"],
+		"from": "written"
+	},
+	{
+		"query": "circular buttons",
+		"expect": ["keyShape", "round"],
+		"from": "written"
+	},
+	{
+		"query": "little ridges on f and j",
+		"expect": ["bumps"],
+		"from": "written"
+	},
+	{
+		"query": "smileys that match what i wrote",
+		"expect": ["emojiTips"],
+		"from": "written"
+	},
+	{
+		"query": "how many old snippets it remembers",
+		"expect": ["clipMost"],
+		"from": "written"
+	},
+	{
+		"query": "beep when it begins recording me",
+		"expect": ["dictationSound"],
+		"from": "written"
+	},
+	{
+		"query": "tint that matches whatsapp or whatever im in",
+		"expect": ["appColor"],
+		"from": "written"
+	},
+	{
+		"query": "make it see through",
+		"expect": ["solid", "floatSolid"],
+		"from": "written"
+	},
+	{
+		"query": "shift everything to the right for my thumb",
+		"expect": ["hand"],
+		"from": "written"
+	},
+	{
+		"query": "copy paste hotkeys on my external keyboard",
+		"expect": ["physicalShortcuts"],
+		"from": "written"
+	},
+	{
+		"query": "enclose highlighted phrase",
+		"expect": ["wrap"],
+		"from": "written"
+	},
+	{
+		"query": "turn of capitol letters",
+		"expect": ["caps"],
+		"from": "written"
+	},
+	{
+		"query": "keybord hieght",
+		"expect": ["height"],
+		"from": "written"
+	},
+	{
+		"query": "clipbord pics",
+		"expect": ["clipPictures", "clipPicturesMost"],
+		"from": "written"
+	},
+	{
+		"query": "predictve txt wont learn my words",
+		"expect": ["learn", "learnTimes"],
+		"from": "written"
+	},
+	{
+		"query": "show abreviation next to the word",
+		"expect": ["tipInput"],
+		"from": "written"
+	},
+	{
+		"query": "dictaton langauge",
+		"expect": ["dictationLanguage"],
+		"from": "written"
+	},
+	{
+		"query": "screen brightness",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "set an alarm",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "factory reset",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "phone storage full",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "bitmoji",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "scan text with camera",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "search youtube from the keyboard",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "how tall is the eiffel tower",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "asdfghjkl",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "qwpoeiruty",
+		"expect": [],
+		"from": "written"
+	}
+]

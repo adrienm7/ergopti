@@ -1,0 +1,55 @@
+{
+	"name": "@ergopti/search",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Finds what someone means in a list of entries, with their own words, their slips and their complaints, and says why each one answers.",
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/services/search#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/services/search"
+	},
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "src/node/index.js",
+	"scripts": {
+		"test": "node --test \"tests/common/*/*.test.js\""
+	},
+	"keywords": [
+		"search",
+		"fuzzy-search",
+		"typo-tolerance",
+		"synonyms",
+		"autocomplete",
+		"settings",
+		"multilingual"
+	],
+	"files": [
+		"src/common",
+		"src/node",
+		"catalog/common",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"exports": {
+		".": "./src/node/index.js",
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/node/index.d.ts",
+				"default": "./src/node/index.js"
+			},
+			"./package.json": "./package.json"
+		}
+	}
+}

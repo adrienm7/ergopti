@@ -1,0 +1,30 @@
+{
+	"schema": 1,
+	"name": "search",
+	"kind": "package",
+	"description": "Finds what someone means in a list of entries, with their own words, their slips and their complaints, and says why each one answers.",
+	"entry": "src/node/index.js",
+	"test": "npm test --workspace @ergopti/search",
+	"platforms": {
+		"windows": "The pages of the app run the JavaScript engine; no AutoHotkey menu searches a list yet.",
+		"macos": "The pages of the app run the JavaScript engine; no Lua menu searches a list yet.",
+		"linux": "The pages of the app run the JavaScript engine; no Lua menu searches a list yet.",
+		"android": true,
+		"ios": true,
+		"web": true
+	},
+	"where": [
+		{
+			"task": "Change how a search ranks what it finds",
+			"path": "catalog/common/tuning.json"
+		},
+		{
+			"task": "Teach the search the words of a language",
+			"path": "catalog/common/languages/fr.json"
+		},
+		{
+			"task": "Say what a search must find",
+			"path": "tests/common/unit/search_cases.json"
+		}
+	]
+}

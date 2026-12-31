@@ -1,0 +1,152 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "typing-mistakes",
+			"support": "yes",
+			"fact": "Accepts one or two mistakes a word, and counts the keys next to each other on the caller's layout for less.",
+			"source": "packages/services/search"
+		},
+		{
+			"key": "word-forms",
+			"support": "yes",
+			"fact": "Has the endings and the empty words of 21 languages as data.",
+			"source": "packages/services/search"
+		},
+		{
+			"key": "synonyms",
+			"support": "yes",
+			"fact": "Each entry carries its own synonyms and whole phrases, by language.",
+			"source": "packages/services/search"
+		},
+		{
+			"key": "highlighting",
+			"support": "yes",
+			"fact": "Gives the reason of each match and the places to highlight in each field.",
+			"source": "packages/services/search"
+		},
+		{
+			"key": "unsure-results",
+			"support": "yes",
+			"fact": "Says whether it is sure of its results, so the caller can present the others as guesses.",
+			"source": "packages/services/search"
+		},
+		{
+			"key": "other-languages",
+			"support": "yes",
+			"fact": "Gives the same results in JavaScript, Java and Swift, on shared cases.",
+			"source": "packages/services/search"
+		}
+	],
+	"competitors": [
+		{
+			"id": "minisearch",
+			"product": {
+				"name": "MiniSearch",
+				"url": "https://lucaong.github.io/minisearch/",
+				"version": "MiniSearch 7.3.0",
+				"version_source": "https://www.npmjs.com/package/minisearch",
+				"vendor": "Luca Ongaro",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/lucaong/minisearch",
+				"checked": "2026-12-31"
+			},
+			"features": [
+				{
+					"key": "typing-mistakes",
+					"support": "yes",
+					"fact": "Has a fuzzy search whose distance is a number or a share of the word.",
+					"source": "https://github.com/lucaong/minisearch"
+				},
+				{
+					"key": "word-forms",
+					"support": "no",
+					"fact": "Does no stemming and has no list of empty words; the caller can add them.",
+					"source": "https://github.com/lucaong/minisearch"
+				}
+			],
+			"better": [
+				"Indexes long documents, and adds or removes one without building the index again."
+			],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "fuse-js",
+			"product": {
+				"name": "Fuse.js",
+				"url": "https://www.fusejs.io/",
+				"version": "Fuse.js 7.5.0",
+				"version_source": "https://www.npmjs.com/package/fuse.js",
+				"vendor": "Kiro Risk",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "Apache-2.0",
+				"price": "free",
+				"source": "https://github.com/krisk/Fuse",
+				"checked": "2026-12-31"
+			},
+			"features": [
+				{
+					"key": "typing-mistakes",
+					"support": "yes",
+					"fact": "Matches each word of the query on its own with typing mistakes, once the token search is on.",
+					"source": "https://github.com/krisk/Fuse"
+				},
+				{
+					"key": "highlighting",
+					"support": "yes",
+					"fact": "Gives the places of the matched letters in each field.",
+					"source": "https://github.com/krisk/Fuse"
+				}
+			],
+			"better": ["Can search a single text without any index."],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "flexsearch",
+			"product": {
+				"name": "FlexSearch",
+				"url": "https://github.com/nextapps-de/flexsearch",
+				"version": "FlexSearch 0.8.212",
+				"version_source": "https://www.npmjs.com/package/flexsearch",
+				"vendor": "Nextapps",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "Apache-2.0",
+				"price": "free",
+				"source": "https://github.com/nextapps-de/flexsearch",
+				"checked": "2026-12-31"
+			},
+			"features": [
+				{
+					"key": "typing-mistakes",
+					"support": "partial",
+					"fact": "Finds words that sound alike with its phonetic encoders.",
+					"source": "https://github.com/nextapps-de/flexsearch"
+				},
+				{
+					"key": "word-forms",
+					"support": "partial",
+					"fact": "Accepts stemmers and filters that the caller adds for a language.",
+					"source": "https://github.com/nextapps-de/flexsearch"
+				},
+				{
+					"key": "highlighting",
+					"support": "yes",
+					"fact": "Has an option that highlights the results.",
+					"source": "https://github.com/nextapps-de/flexsearch"
+				}
+			],
+			"better": [
+				"Is made for very large sets of documents, with workers and storage in a database."
+			],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

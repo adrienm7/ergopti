@@ -1,0 +1,942 @@
+[
+	{
+		"query": "le clavier est trop petit",
+		"expect": ["height", "width", "text"],
+		"from": "forum"
+	},
+	{
+		"query": "autocorrect",
+		"expect": ["correct", "wordsFix_fr", "wordsBold"],
+		"from": "forum"
+	},
+	{
+		"query": "bouger le curseur dans le texte",
+		"expect": ["glide", "glideFar"],
+		"from": "help"
+	},
+	{
+		"query": "ça corrige trop",
+		"expect": ["correct", "wordsBold", "wordsFix_fr"],
+		"from": "help"
+	},
+	{
+		"query": "enlever le bruit quand je tape",
+		"expect": ["sound"],
+		"from": "forum"
+	},
+	{
+		"query": "que le téléphone tremble moins fort",
+		"expect": ["vibrateForce", "vibrateKind"],
+		"from": "written"
+	},
+	{
+		"query": "majuscule automatik",
+		"expect": ["caps"],
+		"from": "written"
+	},
+	{
+		"query": "haptique",
+		"expect": ["vibrate", "vibrateForce", "vibrateKind"],
+		"from": "written"
+	},
+	{
+		"query": "il me met une majuscule après chaque point",
+		"expect": ["caps"],
+		"from": "written"
+	},
+	{
+		"query": "le clavier prend trop de place sur l'écran",
+		"expect": ["height", "barHeight", "signsBelow"],
+		"from": "forum"
+	},
+	{
+		"query": "clavié tro peti",
+		"expect": ["height", "width", "text"],
+		"from": "written"
+	},
+	{
+		"query": "je tape à côté avec mes gros doigts",
+		"expect": ["reach", "height", "aims"],
+		"from": "written"
+	},
+	{
+		"query": "j'appuie toujours sur la mauvaise lettre",
+		"expect": ["reach", "aims", "height"],
+		"from": "written"
+	},
+	{
+		"query": "swipe",
+		"expect": ["glideWords", "swipe"],
+		"from": "help"
+	},
+	{
+		"query": "glide typing",
+		"expect": ["glideWords"],
+		"from": "written"
+	},
+	{
+		"query": "il trace un mot quand je veux juste une lettre",
+		"expect": ["glideWords"],
+		"from": "written"
+	},
+	{
+		"query": "il change les mots que j'écris",
+		"expect": ["correct", "wordsFix_fr"],
+		"from": "help"
+	},
+	{
+		"query": "revenir en arrière quand il a modifié ce que j'ai tapé",
+		"expect": ["correct", "undo"],
+		"from": "help"
+	},
+	{
+		"query": "smileys",
+		"expect": ["emojiStays", "emojiTips"],
+		"from": "forum"
+	},
+	{
+		"query": "je trouve plus les smileys",
+		"expect": ["emojiStays"],
+		"from": "forum"
+	},
+	{
+		"query": "mon copier coller disparaît au bout d'une heure",
+		"expect": ["clipDays"],
+		"from": "help"
+	},
+	{
+		"query": "historique",
+		"expect": ["clipDays", "clipMost"],
+		"from": "help"
+	},
+	{
+		"query": "clipboard history",
+		"expect": ["clipDays", "clipMost"],
+		"from": "help"
+	},
+	{
+		"query": "je veux garder plus de choses copiées",
+		"expect": ["clipMost", "clipDays", "clipWeight"],
+		"from": "written"
+	},
+	{
+		"query": "micro",
+		"expect": ["dictationLanguage", "dictationGoesOn", "dictationSound"],
+		"from": "help"
+	},
+	{
+		"query": "parler sans que ça se coupe dès que je me tais",
+		"expect": ["dictationGoesOn"],
+		"from": "help"
+	},
+	{
+		"query": "dicter en english",
+		"expect": ["dictationLanguage"],
+		"from": "written"
+	},
+	{
+		"query": "effacer en parlant",
+		"expect": ["dictationOrders"],
+		"from": "written"
+	},
+	{
+		"query": "noir",
+		"expect": ["themeNight"],
+		"from": "written"
+	},
+	{
+		"query": "le clavier reste blanc alors que je suis en mode sombre",
+		"expect": ["themeNight"],
+		"from": "forum"
+	},
+	{
+		"query": "moins éblouissant le soir",
+		"expect": ["themeNight"],
+		"from": "written"
+	},
+	{
+		"query": "il me propose des mots anglais quand j'écris en français",
+		"expect": ["wordsFix_en", "wordsFix_fr"],
+		"from": "forum"
+	},
+	{
+		"query": "québécois",
+		"expect": ["wordsFrench"],
+		"from": "written"
+	},
+	{
+		"query": "il ajoute un espace tout seul après le mot",
+		"expect": ["tipSpace"],
+		"from": "help"
+	},
+	{
+		"query": "double tap barre du bas pour finir la phrase",
+		"expect": ["point"],
+		"from": "help"
+	},
+	{
+		"query": "ça met un point quand je tape deux fois espace",
+		"expect": ["point"],
+		"from": "help"
+	},
+	{
+		"query": "plus de mots",
+		"expect": ["tips", "tipsFill"],
+		"from": "written"
+	},
+	{
+		"query": "deviner la suite de ma phrase",
+		"expect": ["learnNext"],
+		"from": "help"
+	},
+	{
+		"query": "jveux plus voir les mots proposé",
+		"expect": ["bar", "tips"],
+		"from": "written"
+	},
+	{
+		"query": "insultes",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "gromots",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "vocabulaire vulgaire",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "qu'il s'adapte à mon vocabulaire",
+		"expect": ["learn"],
+		"from": "help"
+	},
+	{
+		"query": "trop long à effacer un paragraphe",
+		"expect": ["backSpeed", "backWords", "backSlide"],
+		"from": "written"
+	},
+	{
+		"query": "sa efface tro vite",
+		"expect": ["backSpeed", "backWords"],
+		"from": "written"
+	},
+	{
+		"query": "backspace",
+		"expect": ["backSpeed", "backWords", "backSlide"],
+		"from": "written"
+	},
+	{
+		"query": "retirer plusieurs termes d'un seul geste",
+		"expect": ["backSlide", "backWords"],
+		"from": "help"
+	},
+	{
+		"query": "effacer une lettre m'enlève tout le mot",
+		"expect": ["glideBack"],
+		"from": "written"
+	},
+	{
+		"query": "les accents mettent trop de temps à sortir",
+		"expect": ["hold"],
+		"from": "written"
+	},
+	{
+		"query": "maintenir le doigt moins longtemps pour avoir le é",
+		"expect": ["hold"],
+		"from": "written"
+	},
+	{
+		"query": "le é n'est jamais en premier",
+		"expect": ["heldByUse"],
+		"from": "written"
+	},
+	{
+		"query": "gras",
+		"expect": ["heavy"],
+		"from": "written"
+	},
+	{
+		"query": "je n'arrive pas à lire les touches sans lunettes",
+		"expect": ["text", "heavy", "bubble"],
+		"from": "written"
+	},
+	{
+		"query": "ecriture plus grosse sur les touche",
+		"expect": ["text"],
+		"from": "written"
+	},
+	{
+		"query": "voir ABC au lieu de abc",
+		"expect": ["capitals"],
+		"from": "written"
+	},
+	{
+		"query": "typographie",
+		"expect": ["font"],
+		"from": "written"
+	},
+	{
+		"query": "la lettre qui s'agrandit quand j'appuie",
+		"expect": ["bubble"],
+		"from": "written"
+	},
+	{
+		"query": "popup touche",
+		"expect": ["bubble"],
+		"from": "written"
+	},
+	{
+		"query": "contour",
+		"expect": ["edge", "edgeWidth"],
+		"from": "written"
+	},
+	{
+		"query": "on ne voit pas la séparation entre les touches",
+		"expect": ["edge", "space", "edgeWidth"],
+		"from": "written"
+	},
+	{
+		"query": "touche arondi",
+		"expect": ["round", "keyShape"],
+		"from": "written"
+	},
+	{
+		"query": "rond",
+		"expect": ["round", "keyShape"],
+		"from": "written"
+	},
+	{
+		"query": "écarter davantage les boutons",
+		"expect": ["space", "lines", "side"],
+		"from": "written"
+	},
+	{
+		"query": "trop de petits symboles sur les touches",
+		"expect": ["cornerShift", "cornerAlt", "cornerBoth"],
+		"from": "written"
+	},
+	{
+		"query": "animation",
+		"expect": ["keyMotion"],
+		"from": "written"
+	},
+	{
+		"query": "desactivé les animation",
+		"expect": ["keyMotion"],
+		"from": "written"
+	},
+	{
+		"query": "petits reliefs pour taper à l'aveugle",
+		"expect": ["bumps"],
+		"from": "written"
+	},
+	{
+		"query": "le bouton entrée envoie le message au lieu d'aller à la ligne",
+		"expect": ["enterSign"],
+		"from": "written"
+	},
+	{
+		"query": "apparence",
+		"expect": ["look"],
+		"from": "written"
+	},
+	{
+		"query": "cacher la barre d'outils",
+		"expect": ["bar"],
+		"from": "forum"
+	},
+	{
+		"query": "bandeau du dessus trop gros",
+		"expect": ["barHeight"],
+		"from": "written"
+	},
+	{
+		"query": "les icônes disparaissent quand j'écris",
+		"expect": ["barStay", "barMore"],
+		"from": "written"
+	},
+	{
+		"query": "raccourci pour ouvrir les options du clavier",
+		"expect": ["barGear"],
+		"from": "written"
+	},
+	{
+		"query": "arrêter toutes les corrections un moment",
+		"expect": ["quiet"],
+		"from": "written"
+	},
+	{
+		"query": "enlever le globe en bas du clavier",
+		"expect": ["signsBelow"],
+		"from": "forum"
+	},
+	{
+		"query": "changé la place du globe",
+		"expect": ["signsBelow"],
+		"from": "written"
+	},
+	{
+		"query": "pavé comme sur un téléphone, 1 2 3 en haut",
+		"expect": ["padOrder"],
+		"from": "written"
+	},
+	{
+		"query": "j'ai pas le pavé numérique pour taper un code",
+		"expect": ["pad"],
+		"from": "written"
+	},
+	{
+		"query": "éviter qu'on devine mon PIN en regardant",
+		"expect": ["padMixed"],
+		"from": "written"
+	},
+	{
+		"query": "les chiffres du pavé sont trop petits",
+		"expect": ["padText", "padHeight"],
+		"from": "written"
+	},
+	{
+		"query": "pavé numérique trop large sur tablette",
+		"expect": ["padWidth"],
+		"from": "written"
+	},
+	{
+		"query": "calculatrice",
+		"expect": ["sums", "padOrder"],
+		"from": "written"
+	},
+	{
+		"query": "le calcul s'affiche tout seul quand je tape égal",
+		"expect": ["sums"],
+		"from": "written"
+	},
+	{
+		"query": "conjugaison",
+		"expect": ["grammar"],
+		"from": "written"
+	},
+	{
+		"query": "fote de gramaire",
+		"expect": ["grammar"],
+		"from": "written"
+	},
+	{
+		"query": "j'ai envoyé le message avec une faute au dernier mot",
+		"expect": ["correctSend"],
+		"from": "written"
+	},
+	{
+		"query": "orthographe",
+		"expect": ["correct", "speller", "grammar"],
+		"from": "forum"
+	},
+	{
+		"query": "les mots en rouge en dessous partout",
+		"expect": ["speller"],
+		"from": "written"
+	},
+	{
+		"query": "signaler les erreurs sans les changer",
+		"expect": ["speller"],
+		"from": "written"
+	},
+	{
+		"query": "il corrige l'argot que je tape exprès",
+		"expect": ["trustSlow", "correct", "learn"],
+		"from": "written"
+	},
+	{
+		"query": "courriel",
+		"expect": ["mail", "mailLearn"],
+		"from": "written"
+	},
+	{
+		"query": "retaper mon adresse gmail à chaque fois",
+		"expect": ["mailLearn"],
+		"from": "written"
+	},
+	{
+		"query": "compléter mon identifiant de messagerie",
+		"expect": ["mailLearn"],
+		"from": "written"
+	},
+	{
+		"query": "il met une majuscule au début de mon mail",
+		"expect": ["mail"],
+		"from": "written"
+	},
+	{
+		"query": "avoir .fr directement",
+		"expect": ["fieldKeys"],
+		"from": "written"
+	},
+	{
+		"query": "le @ est introuvable quand je me connecte",
+		"expect": ["fieldKeys"],
+		"from": "written"
+	},
+	{
+		"query": "coller garde la couleur et la police du site",
+		"expect": ["plainPaste"],
+		"from": "written"
+	},
+	{
+		"query": "copier colé sans le style",
+		"expect": ["plainPaste"],
+		"from": "written"
+	},
+	{
+		"query": "le code reçu par SMS reste dans les copies",
+		"expect": ["clipCodes"],
+		"from": "help"
+	},
+	{
+		"query": "les photos copiées prennent trop de mémoire",
+		"expect": ["clipPicturesTotal", "clipPicturesEach", "clipPicturesMost"],
+		"from": "written"
+	},
+	{
+		"query": "conserver mes captures d'écran plus longtemps",
+		"expect": ["clipPicturesDays", "clipPictures"],
+		"from": "written"
+	},
+	{
+		"query": "mon mot de passe copié apparaît au dessus du clavier",
+		"expect": ["clipSensitiveTips", "clipSensitiveMask", "clipSensitive"],
+		"from": "written"
+	},
+	{
+		"query": "confidentiel",
+		"expect": ["clipSensitive", "clipSensitiveMask", "clipPrivate"],
+		"from": "written"
+	},
+	{
+		"query": "incognito",
+		"expect": ["clipPrivate"],
+		"from": "help"
+	},
+	{
+		"query": "enregistrer mes mots de passe",
+		"expect": ["typedSecrets"],
+		"from": "written"
+	},
+	{
+		"query": "mdp",
+		"expect": ["typedSecrets", "clipSensitive", "clipSensitiveTips"],
+		"from": "written"
+	},
+	{
+		"query": "pistage",
+		"expect": ["clipClean"],
+		"from": "written"
+	},
+	{
+		"query": "nettoyer une adresse web avant de la partager",
+		"expect": ["clipClean"],
+		"from": "written"
+	},
+	{
+		"query": "je veux coller juste le numéro du message",
+		"expect": ["clipParts"],
+		"from": "written"
+	},
+	{
+		"query": "assembler plusieurs extraits à la suite",
+		"expect": ["clipJoin"],
+		"from": "written"
+	},
+	{
+		"query": "pas d'images pour adultes pour mes enfants",
+		"expect": ["gifSafe"],
+		"from": "written"
+	},
+	{
+		"query": "gifs animé",
+		"expect": ["gifs"],
+		"from": "written"
+	},
+	{
+		"query": "quand je tourne le téléphone on ne voit plus rien",
+		"expect": ["height_flat", "sizesApart"],
+		"from": "written"
+	},
+	{
+		"query": "horizontal",
+		"expect": ["sizesApart", "height_flat"],
+		"from": "written"
+	},
+	{
+		"query": "fold",
+		"expect": ["openApart", "height_open"],
+		"from": "written"
+	},
+	{
+		"query": "clavier trop petit sur tablette",
+		"expect": ["openApart", "height_open", "width_open"],
+		"from": "forum"
+	},
+	{
+		"query": "les touches sont coupées en deux sur ma tablette",
+		"expect": ["apartOpen", "apart_openOpen"],
+		"from": "forum"
+	},
+	{
+		"query": "écrire d'une seule main",
+		"expect": ["hand", "width"],
+		"from": "help"
+	},
+	{
+		"query": "one hand mode",
+		"expect": ["hand", "width"],
+		"from": "help"
+	},
+	{
+		"query": "le clavier est trop en bas de l'écran",
+		"expect": ["below"],
+		"from": "written"
+	},
+	{
+		"query": "la barre de gestes me gêne sous le clavier",
+		"expect": ["below"],
+		"from": "written"
+	},
+	{
+		"query": "transparence",
+		"expect": ["floatSolid", "solid"],
+		"from": "written"
+	},
+	{
+		"query": "je ne vois pas ma photo derrière les touches",
+		"expect": ["solid"],
+		"from": "written"
+	},
+	{
+		"query": "photo derrière trop lumineuse",
+		"expect": ["veil"],
+		"from": "written"
+	},
+	{
+		"query": "le bouton entrée est trop voyant",
+		"expect": ["enterColor", "vivid"],
+		"from": "written"
+	},
+	{
+		"query": "teinte assortie à whatsapp ou insta",
+		"expect": ["appColor"],
+		"from": "written"
+	},
+	{
+		"query": "enlevé la lumiere sur letoile",
+		"expect": ["glowWhen", "glowForce", "starStyle"],
+		"from": "written"
+	},
+	{
+		"query": "clignotement plus lent",
+		"expect": ["glowTurn"],
+		"from": "written"
+	},
+	{
+		"query": "il lit mon mot de passe à haute voix",
+		"expect": ["spokenSecret"],
+		"from": "help"
+	},
+	{
+		"query": "valider la lettre dès que je relâche avec TalkBack",
+		"expect": ["spokenLift"],
+		"from": "help"
+	},
+	{
+		"query": "handicap moteur",
+		"expect": ["scanStep"],
+		"from": "written"
+	},
+	{
+		"query": "défilement trop rapide avec mon contacteur",
+		"expect": ["scanStep"],
+		"from": "written"
+	},
+	{
+		"query": "passer en braille abrégé",
+		"expect": ["brailleCode"],
+		"from": "help"
+	},
+	{
+		"query": "brail intégral",
+		"expect": ["brailleCode"],
+		"from": "written"
+	},
+	{
+		"query": "le morse valide la lettre trop vite",
+		"expect": ["morsePause"],
+		"from": "written"
+	},
+	{
+		"query": "bip bip télégraphe",
+		"expect": ["morseSound"],
+		"from": "written"
+	},
+	{
+		"query": "bluetooth",
+		"expect": ["physical", "physicalBar"],
+		"from": "forum"
+	},
+	{
+		"query": "clavier bluetooth reste en qwerty",
+		"expect": ["physical"],
+		"from": "forum"
+	},
+	{
+		"query": "le clavier de l'écran reste affiché avec mon clavier externe",
+		"expect": ["physicalBar"],
+		"from": "written"
+	},
+	{
+		"query": "sélectionner un mot proposé depuis mon clavier USB",
+		"expect": ["physicalPick"],
+		"from": "written"
+	},
+	{
+		"query": "macro",
+		"expect": ["shortcuts"],
+		"from": "written"
+	},
+	{
+		"query": "combinaison de touches pour lancer une fonction",
+		"expect": ["shortcuts"],
+		"from": "written"
+	},
+	{
+		"query": "home row mods",
+		"expect": ["home", "homeOrder", "homeHold"],
+		"from": "written"
+	},
+	{
+		"query": "ça fait ctrl au lieu d'une lettre quand je tape vite",
+		"expect": ["homeIdle", "homeHold", "homeOpposite"],
+		"from": "written"
+	},
+	{
+		"query": "combien je tape à la minute",
+		"expect": ["statsBar", "stats"],
+		"from": "written"
+	},
+	{
+		"query": "wpm",
+		"expect": ["statsBar", "stats"],
+		"from": "written"
+	},
+	{
+		"query": "autonomie",
+		"expect": ["lowBattery"],
+		"from": "written"
+	},
+	{
+		"query": "le clavier lit trop vite",
+		"expect": ["voiceRate"],
+		"from": "written"
+	},
+	{
+		"query": "il manque des réglages dans la liste",
+		"expect": ["allSettings"],
+		"from": "written"
+	},
+	{
+		"query": "mode expert",
+		"expect": ["allSettings"],
+		"from": "written"
+	},
+	{
+		"query": "son clavier tro for",
+		"expect": ["soundVolume"],
+		"from": "written"
+	},
+	{
+		"query": "bruitage moins fort",
+		"expect": ["soundVolume"],
+		"from": "written"
+	},
+	{
+		"query": "mettre des guillemets autour d'un mot",
+		"expect": ["wrap_quotes", "wrap", "selected"],
+		"from": "written"
+	},
+	{
+		"query": "passer tout un mot en grandes lettres",
+		"expect": ["shiftCase", "capsWord", "selected"],
+		"from": "written"
+	},
+	{
+		"query": "sonnerie",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "wifi",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "le téléphone ne charge plus",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "stylet",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "synchroniser mes mots entre deux téléphones",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "mode avion",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "code pin oublié",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "météo demain",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "partage de connexion",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "réveil 7h",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "traduire un message en espagnol",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "recette pâte à crêpes",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "empreinte digitale",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "xqzzv",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "sauvegarder mes contacts",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "écran cassé",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "installer une application",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "reconnaissance faciale",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "notifications instagram",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "je capte pas la 5g",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "qui a gagné le match",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "lampe de poche",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "répondeur",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "contrôle parental temps d'écran",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "mes sms ne partent pas",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "ne pas déranger",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "jouer à un jeu dans le clavier",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "résumer mon texte avec chatgpt",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "créer un avatar qui me ressemble",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "téléphone volé",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "programmer l'envoi d'un message",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "zzzzzz",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "montre connectée",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "recherche google dans le clavier",
+		"expect": [],
+		"from": "written"
+	}
+]
