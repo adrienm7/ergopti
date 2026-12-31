@@ -6214,7 +6214,10 @@
 				"fonts[].license": ["string"],
 				"fonts[].postscript": ["string"],
 				"fonts[].source": ["string"],
-				"fonts[].text": ["string"]
+				"fonts[].text": ["string"],
+				"fonts[].web": ["table"],
+				"fonts[].web.family": ["string"],
+				"fonts[].web.folder": ["string"]
 			}
 		},
 		"touch-keyboard-gestures": {

@@ -1,0 +1,21 @@
+/* {lab.ui}/fonts/luciole/font.css */
+
+/* Luciole, by Laurent Bourcellier and Jonathan Perez, under */
+/* CC BY 4.0 (LICENSE.txt). Packed as woff2, otherwise unchanged. */
+/* Linked only when somebody picks the font. */
+
+@font-face {
+	font-display: swap;
+	font-family: 'Luciole';
+	font-style: normal;
+	font-weight: 400;
+	src: url('luciole-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+	font-display: swap;
+	font-family: 'Luciole';
+	font-style: normal;
+	font-weight: 700;
+	src: url('luciole-700-normal.woff2') format('woff2');
+}

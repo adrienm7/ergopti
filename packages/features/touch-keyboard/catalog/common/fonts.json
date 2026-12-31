@@ -1,5 +1,5 @@
 {
-	"_comment": "The free fonts of the keys that each application carries, unchanged, beside those of the pages of the computers (lab.ui, fonts). id is the value of the setting « font », whose names are in settings/choices.json; postscript is the name iOS and macOS select a font by.",
+	"_comment": "The free fonts of the keys that each application carries, unchanged, beside those of the pages of the computers (lab.ui, fonts). id is the value of the setting « font », whose names are in settings/choices.json; postscript is the name iOS and macOS select a font by. web names, under the same folder, the one whose font.css the windows of the computers load, and the name it gives the font.",
 	"fonts": [
 		{
 			"id": "atkinson-next",
@@ -9,7 +9,11 @@
 			"file": "atkinson-hyperlegible-next/atkinson-hyperlegible-next-400-normal.ttf",
 			"license": "SIL Open Font License 1.1",
 			"text": "atkinson-hyperlegible-next/OFL.txt",
-			"source": "https://www.npmjs.com/package/@expo-google-fonts/atkinson-hyperlegible-next"
+			"source": "https://www.npmjs.com/package/@expo-google-fonts/atkinson-hyperlegible-next",
+			"web": {
+				"folder": "atkinson-hyperlegible-next",
+				"family": "Atkinson Hyperlegible Next"
+			}
 		},
 		{
 			"id": "atkinson-mono",
@@ -19,7 +23,11 @@
 			"file": "atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-400-normal.ttf",
 			"license": "SIL Open Font License 1.1",
 			"text": "atkinson-hyperlegible-mono/OFL.txt",
-			"source": "https://www.npmjs.com/package/@expo-google-fonts/atkinson-hyperlegible-mono"
+			"source": "https://www.npmjs.com/package/@expo-google-fonts/atkinson-hyperlegible-mono",
+			"web": {
+				"folder": "atkinson-hyperlegible-mono",
+				"family": "Atkinson Hyperlegible Mono"
+			}
 		},
 		{
 			"id": "lexend",
@@ -29,7 +37,11 @@
 			"file": "lexend/lexend-400-normal.ttf",
 			"license": "SIL Open Font License 1.1",
 			"text": "lexend/OFL.txt",
-			"source": "https://www.npmjs.com/package/@expo-google-fonts/lexend"
+			"source": "https://www.npmjs.com/package/@expo-google-fonts/lexend",
+			"web": {
+				"folder": "lexend",
+				"family": "Lexend"
+			}
 		},
 		{
 			"id": "luciole",
@@ -39,7 +51,11 @@
 			"file": "luciole/luciole-400-normal.ttf",
 			"license": "Creative Commons Attribution 4.0",
 			"text": "luciole/LICENSE.txt",
-			"source": "https://www.luciole-vision.com/"
+			"source": "https://www.luciole-vision.com/",
+			"web": {
+				"folder": "luciole",
+				"family": "Luciole"
+			}
 		},
 		{
 			"id": "opendyslexic",
@@ -49,7 +65,11 @@
 			"file": "opendyslexic/opendyslexic-latin-400-normal.otf",
 			"license": "SIL Open Font License 1.1",
 			"text": "opendyslexic/OFL.txt",
-			"source": "https://www.npmjs.com/package/@fontsource/opendyslexic"
+			"source": "https://www.npmjs.com/package/@fontsource/opendyslexic",
+			"web": {
+				"folder": "opendyslexic",
+				"family": "OpenDyslexic"
+			}
 		}
 	]
 }

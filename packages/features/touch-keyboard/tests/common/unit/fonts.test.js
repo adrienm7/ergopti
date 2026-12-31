@@ -87,3 +87,20 @@ test('every font is offered, has its file, its name and its license', () => {
 	}
 	assert.equal(new Set(offered).size, offered.length);
 });
+
+test('every font has the web files that the windows of the computers load', () => {
+	for (const { id, text, web } of fonts) {
+		const folder = path.join(FOLDER, web.folder);
+		const css = fs.readFileSync(path.join(folder, 'font.css'), 'utf8');
+		const files = [...css.matchAll(/url\('([^']+)'\)/gu)].map(([, file]) => file);
+		assert.ok(files.length > 0, id);
+		for (const file of files)
+			assert.equal(fs.readFileSync(path.join(folder, file)).toString('latin1', 0, 4), 'wOF2', file);
+		assert.ok(css.includes(`font-family: '${web.family}';`), id);
+		assert.ok(
+			['400', '700'].every((weight) => css.includes(`font-weight: ${weight};`)),
+			id
+		);
+		assert.ok(text.startsWith(`${web.folder}/`), id);
+	}
+});
