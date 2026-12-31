@@ -18,11 +18,15 @@ _ABP_FirstWindow(Pid) {
 	Begin := A_TickCount
 	while ProcessExist(Pid) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		for Hwnd in WinGetList("ahk_pid " . Pid) {
-			Title := WinGetTitle("ahk_id " . Hwnd)
-			if Title == "" || !DllCall("IsWindowVisible", "Ptr", Hwnd)
-				continue
-			Seen.title := Title, Seen.text := WinGetText("ahk_id " . Hwnd)
-			WinClose("ahk_id " . Hwnd)
+			try {
+				Title := WinGetTitle("ahk_id " . Hwnd)
+				if Title == "" || !DllCall("IsWindowVisible", "Ptr", Hwnd)
+					continue
+				Text := WinGetText("ahk_id " . Hwnd)
+			} catch TargetError
+				continue ; the app closed that window since it was listed
+			Seen.title := Title, Seen.text := Text
+			try WinClose("ahk_id " . Hwnd)
 			return Seen
 		}
 		Sleep(20) ; host-bound: another process opens its window
