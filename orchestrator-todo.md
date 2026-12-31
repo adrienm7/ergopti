@@ -6,6 +6,23 @@ what is done stays in the commits of this file.
 Rule of the maintainer (31 December, 18:33): everything they ask for is written here at once and in `TODO.md` of `dev` at the
 next push, committed and pushed; an item is removed as soon as it is done.
 
+## Start here (written on 1 January, 00:30; the weekly quota is nearly spent, reset on Tuesday 5 January, 15:00)
+
+Every session was told to push all its work with a file RESUME of ten lines on its branch, then to stop. Nothing else is needed to go on.
+
+- **`dev`** is b4c43c9baea; its run 53051287821 can publish v2.0.0-dev.1. One red so far that blocks: « Generators and parity » (job 164276396659, a slow
+  machine). The maintainer ALLOWED one new try of that job, once the run has ended, if it is the last red that blocks. The reds « iOS », « Lua coverage »,
+  « Windows lines », « Stress » do not block. After a green Release: take the signed APK, check its certificate and the seven `*-android-words-*.gz`, send it
+  to the maintainer as `ergoptia.apk` with the list to try.
+- **Order to land** (one push of `dev` at a time): Android in beta + TODO.md (local `dev_landing`, with the next push) → `round_mutation` → A, the computers, then
+  B, the phones (both on `batch-5`; Mac and emulators once on the sum) → C: `coverage-phones` (joins B first), `common_search`, `feature_guides`,
+  `android-typing-rest` (joins B first), `phone-language-files` (languages), `unstable-tests-causes` then `windows_coverage_join` → `computer_widgets`,
+  `words-languages-rest` (needs the Lua host executable), `feature-packages` (after a complete CI), `untracked_mounts`, the names → the other phone branches
+  (settings, screen time, accessibility, widgets, logs, layout lab, personal layouts, edit block, handwriting, notifications) → `mutation/swift-fin` once a
+  Mac says yes → `mutation/integration-25` → 2.0 (not before the mutation is at 100 %).
+- **Not started, asked by the maintainer**: quick answers on phones; personal layouts on the computers under the same name; one offer for one screenshot; short
+  titled paragraphs, justified on a wide screen, no technical trace; one column for every list of names (the last three: `phone_settings`).
+
 ## Goal set by the maintainer
 
 Finish V2: CI fully green, the restructuring done, every feature branch on `dev`, mutation 100 % and coverage 100 % (with the
@@ -18,11 +35,6 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 `phone_keyboards` 9d497990a5, `phone_feedback` 1f1da4bfcb, `phone_modes` b0e7d3f5f6, `phone-language-files` 125810372a, `coverage-phones` d271843784; emulators and Mac once
 on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as below. `integration-25` (about twenty branches, `RESUME-MUTATION.md`): this side starts it if the mutation quota is over.
 
-- [ ] Small push of repairs on f5e46c3bfa (macOS privacy 53b6bd58ce, Orca: `gif_search`, `learned_words`), in its hook since
-      about 18:45: a green run publishes v2.0.0-dev.1; then look for the seven `*-android-words-*.gz`, check the signature
-      of the APK and send it to the maintainer as `ergoptia.apk` with the list to try.
-- [ ] The joiner's landing, tonight: local_ci, leftovers-rest, unstable-tests-causes, computers-joined 17b5f85d0e, the
-      phones' joint tip 44f11ae031, round_mutation and words-languages-rest if they are on GitHub in time.
 - [ ] `feature-packages` with `no-repo-paths` 46004d112a (and shared-cases part 5), after one complete CI.
 - [ ] `untracked_mounts` and the eight shape groups; then the application's names (`product-names` cbd212c380, session to
       reopen); then `american-english` (to reopen).
@@ -31,10 +43,6 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Asked this evening, 31 December
 
-- [ ] **The result of a sum on the computers**: DONE and tested on 31 December, 19:57, being pushed, then to land (computers session, on `computers-joined`): three choices, « Afficher, Tab
-      l'écrit » (at first), « Écrire tout seul », « Coupé »; exp, ln, log, racine, sin, cos, tan, powers, factorial, π, e, min,
-      max, round, products without a sign; the x of « Prix » no longer taken for a times sign. « Espace après ★ » stays off
-      at first on computers.
 - [ ] **« Réponses rapides »** (same session, after the sums): units, currencies (rates of the European Central Bank shipped
       with each version, their day shown, daily refresh off at first and on computers only), the time in another city, dates,
       small ones (percentages, bill shared, VAT, bases, Roman numerals), and what Raycast, Spotlight, Gboard and Google offer.
@@ -44,16 +52,12 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       (phone_feedback repairs it; every phone branch takes the commit).
 - [ ] **Widgets are not metrics**: their own place in the menus and settings (computer_widgets, phone widgets).
 
-- [ ] **Handwriting has its own session** since 18:55 (`phone_handwriting`, session_01Xt8dDvUygDHgwu9L2Rkwxd): free projects and
-      small vision models tried first (maintainer, 19:00), Apple's own reader on iOS, a first area for 4 January.
 - [ ] **`feature_guides`** is on GitHub (137 features, 137 guides, comparison of ten phone keyboards). It lands AFTER the phone branches of the coming
       landings, else its gate refuses each of them; its session then writes the features and guides of all they bring. Its CI (WebKit, axe) to start
       once `dev`'s run has its machines.
-- [ ] Page /download: the size that comes moves the button (68 then 86 px), seen on one Linux machine: `feature_guides` repairs it.
 
 - **Small vision models for handwriting: answered** (31 December, 19:26): PP-OCRv6 small 40 % of cursive words, TrOCR 48 %, SmolVLM 60 %
   in 2.3 s with 513 MB, inventing words. None fits a keyboard; our own reader (0.35 MB) goes on. Apple's own reader: to try on a real iPhone.
-- [ ] **Clipboard cases that asked the native lock once** (`clipboard_retry_tests` 73b9caace1): the joiner's next landing.
 - [ ] **Incognito windows of Chrome** (`computer_widgets`, before the 2.0): the title carries no mark (seen in a real Chromium, 24 languages), the name for
       screen readers does. Texts corrected at once. Windows statistics, and the clipboard history of Linux: read that name, proven on GitHub's Windows
       machines (Chrome, Edge). Mac: to try.
@@ -76,10 +80,6 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       the screen; read by itself where Android allows it without the access to all files, else chosen once with the photo picker; iOS: photo picker.
 - [ ] **RULE of the maintainer, 31 December, 23:19: a list of names is ONE column**, never several, on phones and tablets: name in full, language under it, drawing at a
       fixed place (window « Dispositions »: session of `phone_keyboards`; all other lists of the settings: `phone_settings`). Grids only for themes, emojis, sounds.
-- [ ] **`dev` is b4c43c9baea** (accepted 23:53; site repaired, tablet remarks in TODO.md). Its run: 53051287821, the first that can publish v2.0.0-dev.1. Run
-      53014959808 cancelled, its nine reds repaired or given. Next on `dev`: `round_mutation`. Landing B goes without `coverage-phones`, whose author joins B
-      afterwards (landing C). A + B are pushed together on `batch-5` first: start one Mac compile and the emulators on that SHA. `feature-packages` pushes
-      its join as it is: start a complete CI on it.
 - [ ] **Dev run 53051287821, one red that holds the release** (00:12): « Generators and parity », the Linux bundle cut after 60 s on a stalled GitHub machine (2.5 s
       here): no fault of the product. Repair asked of `unstable-tests-causes` (one commit, for the next push of `dev`). One new try of that job alone, once
       the run ends, is ALLOWED by the maintainer (00:22): only if it is the last red that blocks.
@@ -105,8 +105,6 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 - [ ] **Next word, a real fault found at 23:05**: the trained model was refused on every real language (hash of the lowercase words instead of the written ones), so
       macOS and Linux ranked by counts alone. Repair ready on `words-languages-rest`, after 80a84793ef. For Windows: when its C line is pushed, start the workflow
       « Windows Lua hosts » (dispatch, else a push of that SHA to `build/windows-lua-hosts`) and give the run to the session.
-- [ ] **CI to start once the new run of `dev` has its machines**, in this order: complete on `feature-packages`, changed on `common_search` 2f3d7c8769, changed on
-      `feature_guides` (WebKit, axe).
 - [ ] **Prerelease v2.0.0-dev.1:** published by the first fully green run of dev, meant to be the one of `batch-4` (dev run 52559641468 had two real reds, both tests, repaired in it). Then send the APK (SendUserFile, `ergoptia.apk`, display attach).
 - [ ] **Free Apple account through the Ergodis association (bépo)** (maintainer, 29 Dec 22:15: note it): ask its board; needs its official status, a D-U-N-S number, a site and an e-mail address on its domain, a person entitled to bind it; nothing paid in the application; the App Store would name the association. Argument: Ergopti offers bépo, and few iOS keyboards do.
 - [ ] **A first iOS tester, soon** (maintainer, 29 Dec 22:15): branch `ios-sideload`, an .ipa signed by a free Apple account (SideStore, AltStore, Sideloadly) and a guide in French; I start its workflow, then send the file.
