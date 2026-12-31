@@ -5,7 +5,8 @@
  * MODULE: World Of The Managed HTTP Run
  * DESCRIPTION:
  * What each program of the native run of the HTTP client answers when it passed,
- * and the owner that plays them: a case changes one answer and sees the run stop.
+ * and the owner that plays them: a case changes one answer and sees the run stop. A
+ * case that leaves a program held says so.
  * ==============================================================================
  */
 
@@ -209,7 +210,14 @@ async function qualify(given = {}, act = () => {}) {
 	const { tmpdir } = os;
 	const inside = { temporary, started: [], said: [], failed: [] };
 	const kept = require.cache[RUNNER];
+	const { setInterval } = global;
+	const listeners = ['SIGTERM', 'SIGINT'].map((name) => [name, process.listeners(name)]);
+	const watchers = [];
 	delete require.cache[RUNNER];
+	global.setInterval = (...words) => {
+		watchers.push(setInterval(...words));
+		return watchers.at(-1);
+	};
 	childProcess.spawn = owned(inside, programs(changes));
 	os.tmpdir = () => temporary;
 	try {
@@ -248,11 +256,21 @@ async function qualify(given = {}, act = () => {}) {
 				...names
 			);
 		await act(inside);
-		assert.equal(inside.runner.hasRetainedPhases(), false);
-		for (const name of ['SIGTERM', 'SIGINT'])
-			assert.ok(!process.listeners(name).some((one) => one.name === 'cancel'));
+		const held = given.held === true;
+		assert.equal(inside.runner.hasRetainedPhases(), held);
+		for (const [name] of listeners)
+			assert.equal(
+				process.listeners(name).some((one) => one.name === 'cancel'),
+				held
+			);
 		return { status, said: inside.said, failed: inside.failed };
 	} finally {
+		// What a case leaves held would keep this process alive.
+		global.setInterval = setInterval;
+		watchers.forEach(clearInterval);
+		for (const [name, before] of listeners)
+			for (const listener of process.listeners(name))
+				if (!before.includes(listener)) process.removeListener(name, listener);
 		childProcess.spawn = spawn;
 		os.tmpdir = tmpdir;
 		require.cache[RUNNER] = kept;

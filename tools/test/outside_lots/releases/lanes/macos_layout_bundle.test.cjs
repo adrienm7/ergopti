@@ -145,6 +145,37 @@ test('a layout already installed is never replaced nor removed', () => {
 	assert.deepEqual([elsewhere.started, elsewhere.left], [[], []]);
 });
 
+test('a file that appears as the layout is written is kept, and nothing is typed', () => {
+	const [first] = build().compiled.files;
+	const { mkdirSync } = fs;
+	const seen = {};
+	fs.mkdirSync = (place, ...rest) => {
+		const made = mkdirSync(place, ...rest);
+		if (seen.file || !seen.folder || !String(place).startsWith(seen.folder)) return made;
+		seen.file = path.join(seen.folder, first.path);
+		fs.writeFileSync(seen.file, 'theirs');
+		return made;
+	};
+	try {
+		const world = native(
+			(command) => passes(command),
+			({ folder }) => (seen.folder = folder)
+		);
+		assert.deepEqual([world.reason.code, world.started], ['EEXIST', []]);
+	} finally {
+		fs.mkdirSync = mkdirSync;
+	}
+});
+
+test('a layout the probe took away itself is no failure', () => {
+	const name = build().compiled.files[0].path.split('/')[0];
+	const world = native((command, { folder }) => {
+		if (command !== 'swiftc') fs.rmSync(path.join(folder, name), { recursive: true });
+		return passes(command);
+	});
+	assert.deepEqual([world.reason, world.left], [undefined, []]);
+});
+
 test('the icon is a plain square image macOS can read', () => {
 	for (const [size, bytes] of [
 		[32, Buffer.from(iconPng())],

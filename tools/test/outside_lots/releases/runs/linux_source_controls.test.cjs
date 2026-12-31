@@ -25,9 +25,11 @@ const {
 	linux,
 	movedPlaces,
 	pipe,
+	planting,
 	program,
 	repo,
-	sha256
+	sha256,
+	whenTouched
 } = require('../../support/native_run_world.cjs');
 const host = require('../../../../lib/host/git-bash.cjs');
 const { elsewhere } = require('../../support/updater_run_cases.cjs');
@@ -375,4 +377,25 @@ linux('a pipe is no source, and a run that is over before it starts makes nothin
 		(world) => assert.equal(fs.statSync(world.work()).mode & 0o7777, 0o700)
 	);
 	assert.equal(status, 0);
+});
+
+linux('a file planted where a copy goes is not taken for it', async () => {
+	for (const name of [`source/${INPUTS[0]}`, 'bin/bash'])
+		await planting(
+			(place) => place.includes('ergopti-archive-source') && place.endsWith(`/${name}`),
+			() => refuses({}, 0)
+		);
+});
+
+linux('a time that ends before the first group, or during the last, gives no credit', async () => {
+	const limit = 90000000000n;
+	await atTheEnd((late) =>
+		whenTouched(
+			'writeFileSync',
+			(place) => place.endsWith('/bin/bash'),
+			() => late(limit),
+			() => refuses({}, 0)
+		)
+	);
+	await atTheEnd((late) => refuses({ changes: { connect: () => void late(limit) } }, 4));
 });

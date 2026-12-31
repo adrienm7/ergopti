@@ -114,16 +114,21 @@ test('a catalog of hotstrings lists its sections and reads their rules', () =>
 
 test('the installed package reads the catalog beside it', () =>
 	hotstrings(async ({ root, write, licenses }) => {
+		// The place each file has in the repository: a copy anywhere else is not seen as this module.
+		const place = repoPaths.expand('{packages}/features/hotstrings');
 		const from = at('features/hotstrings/src');
-		for (const name of ['node/catalog.js', 'node/installed_catalog.js'])
-			write(`${SOURCES}/${name}`, fs.readFileSync(path.join(from, name), 'utf8'));
+		const copy = (name) =>
+			write(`${place}/${SOURCES}/${name}`, fs.readFileSync(path.join(from, name), 'utf8'));
+		for (const name of ['node/catalog.js', 'node/installed_catalog.js']) copy(name);
 		for (const name of fs.readdirSync(path.join(from, 'web')))
-			if (name.endsWith('.js'))
-				write(`${SOURCES}/web/${name}`, fs.readFileSync(path.join(from, 'web', name), 'utf8'));
-		write('package.json', { type: 'module' });
-		write(`${SOURCES}/node/smol-toml.cjs`, 'exports.parse = JSON.parse;');
-		write(`${SOURCES}/node/section_licenses.json`, { sections: licenses });
-		holds(await import(pathToFileURL(path.join(root, SOURCES, 'node/installed_catalog.js')).href));
+			if (name.endsWith('.js')) copy(`web/${name}`);
+		for (const name of ['common', 'languages'])
+			fs.renameSync(path.join(root, name), path.join(root, place, name));
+		write(`${place}/package.json`, { type: 'module' });
+		write(`${place}/${SOURCES}/node/smol-toml.cjs`, 'exports.parse = JSON.parse;');
+		write(`${place}/${SOURCES}/node/section_licenses.json`, { sections: licenses });
+		const installed = path.join(root, place, SOURCES, 'node/installed_catalog.js');
+		holds(await import(pathToFileURL(installed).href));
 	}));
 
 test('the names of the keys are read both ways, and nothing is guessed', async () => {

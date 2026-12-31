@@ -436,6 +436,36 @@ linux('the command answers one question at a time', () =>
 	})
 );
 
+linux('the client of the count is read whole up to its bound', () =>
+	withTools((world) => {
+		const client = path.join(
+			ROOT,
+			repo('{ergoptia.linux}/core/network/adapters/curl_http_client.lua')
+		);
+		const [big, preload, log] = ['client.lua', 'preload.cjs', 'native.log'].map((name) =>
+			world.at(name)
+		);
+		const support = require.resolve('../../support/native_run_world.cjs');
+		fs.writeFileSync(
+			preload,
+			`require(${JSON.stringify(support)}).movedPlaces((name) =>
+				name === ${JSON.stringify(client)} ? ${JSON.stringify(big)} : name);\n`
+		);
+		const bound = 8 * 1024 * 1024;
+		for (const size of [bound, bound + 1]) {
+			fs.writeFileSync(big, '');
+			fs.truncateSync(big, size);
+			fs.writeFileSync(log, counts(digestOf(big)));
+			const { status, stdout } = spawnSync(
+				process.execPath,
+				['--require', preload, TOOL, '--count', 'output', log, HEAD],
+				{ encoding: 'utf8' }
+			);
+			assert.deepEqual([status, stdout], size === bound ? [0, '18\n'] : [1, '']);
+		}
+	})
+);
+
 linux('a tool and a library are read whole up to their bound', () => {
 	const bound = 32 * 1024 * 1024;
 	for (const [name, agree] of [

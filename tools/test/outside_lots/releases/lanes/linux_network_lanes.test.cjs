@@ -251,6 +251,39 @@ linux('a network runtime that refuses keeps its output, privately', () => {
 	});
 });
 
+linux('what is kept of a refusal is new, and open to nobody else for an instant', () => {
+	const name = 'run-linux-network-runtime.cjs';
+	const refused = () => ({ status: 1, signal: null, stdout: Buffer.from('private'), stderr: null });
+	inFolder((evidenceRoot) => {
+		const { chmodSync, mkdtempSync } = fs;
+		const seen = [];
+		const mask = process.umask(0);
+		fs.chmodSync = (place, mode) => {
+			seen.push([path.basename(place), fs.statSync(place).mode & 0o777]);
+			return chmodSync(place, mode);
+		};
+		try {
+			lane(name, refused, { evidenceRoot });
+		} finally {
+			process.umask(mask);
+			fs.chmodSync = chmodSync;
+		}
+		const files = seen.filter(([file]) => /^(result\.json|stdout\.bin)$/.test(file));
+		assert.equal(files.length, 4);
+		assert.ok(files.every(([, mode]) => mode === 0o600));
+		fs.mkdtempSync = (...given) => {
+			const folder = mkdtempSync(...given);
+			fs.writeFileSync(path.join(folder, 'result.json'), 'planted');
+			return folder;
+		};
+		try {
+			assert.throws(() => lane(name, refused, { evidenceRoot }), { code: 'EEXIST' });
+		} finally {
+			fs.mkdtempSync = mkdtempSync;
+		}
+	});
+});
+
 linux('one part that refuses does not hide the other', () => {
 	const name = 'run-linux-network-runtime.cjs';
 	const failure = Object.assign(new Error('no such program'), { code: 'ENOENT' });

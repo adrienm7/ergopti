@@ -440,3 +440,24 @@ fs.mkdirSync = (name, ...rest) => {
 	};
 	assert.deepEqual(command([], 'pass', { preload, act }), [1, '', STOPPED]);
 });
+
+linux('a record already there is not the one of the lane', () => {
+	const script =
+		"(time, pass, fs) => { pass(); if (time === 3) fs.writeFileSync('../controls.private.json', ''); }";
+	assert.deepEqual(command([], script), [
+		1,
+		'',
+		'[FAIL] Native retained FD SHA-256 path control namespace refused.\n'
+	]);
+});
+
+test('a lane that is only loaded starts nothing and says nothing', () => {
+	for (const lane of [RUNNER, require.resolve('../../../run-linux-runtime-native.cjs')]) {
+		const { status, stdout, stderr } = spawnSync(
+			process.execPath,
+			['--eval', `require(${JSON.stringify(lane)})`],
+			{ encoding: 'utf8', env: { PATH: '/nowhere' } }
+		);
+		assert.deepEqual([status, stdout, stderr], [0, '', ''], lane);
+	}
+});

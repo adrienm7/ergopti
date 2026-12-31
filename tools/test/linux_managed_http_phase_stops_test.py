@@ -78,7 +78,8 @@ class Commands(facts.Folder):
             waited.append(pid)
             return pid, 0
 
-        clock = SimpleNamespace(monotonic=lambda: 1.0, sleep=lambda _duration: None)
+        slept = []
+        clock = SimpleNamespace(monotonic=lambda: 1.0, sleep=slept.append)
         with (
             mock.patch.object(tool.subprocess, "Popen", side_effect=OSError("absent")),
             mock.patch.object(tool.os, "waitpid", waitpid),
@@ -86,6 +87,7 @@ class Commands(facts.Folder):
         ):
             self.assertEqual(tool.command(kernel, ["absent"], 30, lambda: False), 1)
         self.assertEqual((waited, listed), ([8, 9], []), "until none is left")
+        self.assertEqual(slept, [0.02])
 
 
 class Watched(facts.Folder):
@@ -104,7 +106,8 @@ class Watched(facts.Folder):
 
         def popen(_arguments, start_new_session):
             kernel.started = start_new_session
-            return SimpleNamespace(pid=kernel.LEADER, returncode=None)
+            self.leader = SimpleNamespace(pid=kernel.LEADER, returncode=None)
+            return self.leader
 
         def waitpid(pid, _options):
             self.assertLess(kernel.ends, 0, "a leader that runs is not read as over")
@@ -129,6 +132,7 @@ class Watched(facts.Folder):
         # The leader runs, alone.
         self.assertEqual(self.watch(facts.Kernel(ends=4), self.once_started()), 1)
         self.assertEqual(self.waits, [0.02])
+        self.assertEqual(self.leader.returncode, 0, "its end is known to its own handle")
         # Another member of its group is left.
         kernel = facts.Kernel(ends=0)
         members = [[], [], [7], []]

@@ -566,6 +566,27 @@ class Snapshot(unittest.TestCase):
         self.refuses("Literal source kind refused")
         self.assertEqual(list(outside.iterdir()), [])
 
+    def test_a_link_planted_where_a_new_file_goes_is_not_written_through(self):
+        self.write("new.txt", b"added\n")
+        git(self.repository, "add", "new.txt")
+        victim = self.work / "victim.txt"
+        victim.write_bytes(b"mine\n")
+        target = self.clone / "new.txt"
+        real, looks = os.path.lexists, []
+
+        def lexists(path):
+            found = real(path)
+            if Path(path) == target:
+                looks.append(found)
+                if len(looks) == 2:
+                    target.symlink_to(victim)
+            return found
+
+        with mock.patch.object(tool.os.path, "lexists", lexists):
+            with self.assertRaises(FileExistsError):
+                self.capture()
+        self.assertEqual((looks, victim.read_bytes()), ([False, False], b"mine\n"))
+
     def test_a_target_turned_into_a_link_stops_the_overlay(self):
         self.write("a.txt", b"two\n", 0o777)
         self.write("deep/kept.txt", b"changed\n")

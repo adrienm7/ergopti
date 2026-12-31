@@ -215,6 +215,39 @@ test('the command reads one plain log', { skip: process.platform === 'win32' }, 
 	}
 });
 
+test(
+	'the log is given back before the command ends',
+	{ skip: process.platform !== 'linux' },
+	() => {
+		const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-notices-'));
+		const at = (name) => path.join(folder, name);
+		try {
+			fs.writeFileSync(at('log'), log([record('one', 'no')]));
+			// Tells, as the process ends, whether one of its descriptors is still the log.
+			fs.writeFileSync(
+				at('watch.cjs'),
+				`const fs = require('node:fs');
+process.on('exit', () => {
+	const own = '/proc/self/fd';
+	const open = fs.readdirSync(own).map((name) => {
+		try { return fs.readlinkSync(own + '/' + name); } catch { return ''; }
+	});
+	process.stderr.write(String(open.includes(fs.realpathSync(${JSON.stringify(at('log'))}))));
+});
+`
+			);
+			const { status, stderr } = spawnSync(
+				process.execPath,
+				['--require', at('watch.cjs'), TOOL, at('log')],
+				{ encoding: 'utf8' }
+			);
+			assert.deepEqual([status, stderr], [0, 'false']);
+		} finally {
+			fs.rmSync(folder, { recursive: true, force: true });
+		}
+	}
+);
+
 test('the record right after the counts is read, and a cut one starts at its start', () => {
 	const text = log([record('one', 'no')])
 		.toString()

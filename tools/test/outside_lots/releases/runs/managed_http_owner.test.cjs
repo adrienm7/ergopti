@@ -60,9 +60,13 @@ async function own(given = {}) {
 	delete require.cache[RUNNER];
 	const { ownPhase, requestActiveCancellation, hasRetainedPhases } = require(RUNNER);
 	const { setInterval } = global;
+	// Kept before the program starts: a case may replace it as it does.
+	const { closeSync } = fs;
 	const watchers = [];
+	world.looks = [];
 	global.setInterval = (...words) => {
 		watchers.push(setInterval(...words));
+		world.looks.push(words[1]);
 		return watchers.at(-1);
 	};
 	Object.assign(world, { requestActiveCancellation, hasRetainedPhases });
@@ -89,7 +93,6 @@ async function own(given = {}) {
 		},
 		...given.phase
 	});
-	const { closeSync } = fs;
 	global.setInterval = setInterval;
 	try {
 		await given.act?.(world, answer);
@@ -357,6 +360,63 @@ linux('a sink that cannot be closed is a failure, and stays held', async () => {
 		}
 	});
 	assert.deepEqual(told(never), ended({ status: null, error: 'acquisition_refused' }));
+});
+
+linux('an output is looked at forty times a second, and never by a number given back', async () => {
+	const { fstatSync } = fs;
+	const looked = [];
+	const world = {};
+	const never = await own({
+		held: true,
+		phase: {
+			spawnChild(_command, _vector, { stdio }) {
+				[, world.first, world.last] = stdio;
+				const { closeSync } = fs;
+				fs.closeSync = (descriptor) => {
+					closeSync(descriptor);
+					if (descriptor === world.last) throw new Error('EIO');
+				};
+				throw new Error('no');
+			}
+		},
+		async act({ looks }) {
+			assert.deepEqual(looks, [25]);
+			fs.fstatSync = (descriptor, ...rest) => {
+				looked.push(descriptor);
+				return fstatSync(descriptor, ...rest);
+			};
+			try {
+				await watched();
+			} finally {
+				fs.fstatSync = fstatSync;
+			}
+		}
+	});
+	assert.equal(never.error, 'acquisition_refused');
+	// Both numbers were given back: another file may have them now.
+	for (const descriptor of [world.first, world.last]) assert.ok(!looked.includes(descriptor));
+});
+
+linux('a program has fifteen seconds to stop, unless told otherwise', async () => {
+	const { setTimeout: real } = global;
+	const waits = [];
+	const { error } = await own({
+		phase: { graceMs: undefined },
+		act(world) {
+			world.child.emit('spawn');
+			global.setTimeout = (act, time, ...rest) => {
+				waits.push(time);
+				return real(act, time, ...rest);
+			};
+			try {
+				world.requestActiveCancellation();
+			} finally {
+				global.setTimeout = real;
+			}
+			world.end(1);
+		}
+	});
+	assert.deepEqual([error, waits], ['caller_cancelled', [15000]]);
 });
 
 linux('a program whose time is no whole number is never started, and can be stopped', async () => {
