@@ -19,7 +19,10 @@
  *    out the same.
  * 4. The letter struck as a Shift goes up is typed many times over: it met the Shift
  *    once in some tens of tries, and a single try hid it.
- * 5. Each driver has a Windows desktop of its own: one that reloaded itself keeps
+ * 5. The driver reads the time each stream is written with (sharedClock): on the
+ *    machine's, a loaded host stretched the 60 ms before a repeat past the quick tap,
+ *    and « ff » was then the right answer to what was really typed.
+ * 6. Each driver has a Windows desktop of its own: one that reloaded itself keeps
  *    the single-owner lock, and the next would refuse to start.
  * ==============================================================================
  */
@@ -124,6 +127,34 @@ const STREAMS = [
 	}
 ];
 
+// How much slower than written a run types; 4 plays the loaded host the clock answers.
+const SLOWNESS = Number(process.env.ERGOPTI_HOME_ROW_SLOWNESS ?? 1);
+
+/**
+ * The clock both scripts share: the time of the last edge as the stream is written,
+ * then what went by since, never more than the pause written after it. One number, so
+ * that a reader never meets half of a change: 24 bits of time, 12 of pause, 28 of tick.
+ */
+const sharedClock = () => `
+_HomeRowLiveClock() {
+	static PAGE_READWRITE := 4, FILE_MAP_ALL_ACCESS := 0xF001F, SIZE := 8
+	static Mapping := DllCall("CreateFileMappingW", "Ptr", -1, "Ptr", 0, "UInt", PAGE_READWRITE, "UInt", 0,
+		"UInt", SIZE, "Str", "Local\\ErgoptiHomeRowLiveClock", "Ptr")
+	static View := DllCall("MapViewOfFile", "Ptr", Mapping, "UInt", FILE_MAP_ALL_ACCESS, "UInt", 0, "UInt", 0, "UPtr", SIZE, "Ptr")
+	return View
+}
+_HomeRowLivePause(Ms) {
+	static Written := 0, Pause := 0
+	Written += Pause, Pause := Ms
+	NumPut("Int64", Written << 40 | Ms << 28 | A_TickCount & 0xFFFFFFF, _HomeRowLiveClock())
+	Sleep(Ms * ${SLOWNESS})
+}
+_HomeRowLiveNow() {
+	Shared := NumGet(_HomeRowLiveClock(), "Int64")
+	return (Shared >> 40) + Min(Shared >> 28 & 0xFFF, (A_TickCount - Shared) & 0xFFFFFFF)
+}
+`;
+
 const HOME_ROW = '[home_row]\nenabled = true\nhold_ms = 250\n';
 /** One edge of a key, by its scan code. */
 const LINE_OF = {
@@ -141,6 +172,7 @@ SetTimer(_HomeRowLiveReady, 100)
 SetTimer(_HomeRowLiveEnd, 200)
 SetTimer(() => ProcessClose(ProcessExist()), -${LIFETIME_MS})
 #Include ${app.ahk}
+${sharedClock()}
 _HomeRowLiveReady() {
 	static ReadySince := 0
 	if !(IsSet(_DriverReady) && _DriverReady)
@@ -150,6 +182,7 @@ _HomeRowLiveReady() {
 	if A_TickCount - ReadySince < ${SETTLE_MS}
 		return
 	SetTimer(_HomeRowLiveReady, 0)
+	global _HomeRowTickNow := _HomeRowLiveNow
 	FileAppend("ready", EnvGet("ERGOPTI_HOME_ROW_LEDGER") . ".ready")
 }
 _HomeRowLiveEnd() {
@@ -169,6 +202,7 @@ Strike(Sc, IsUp) {
 	DllCall("keybd_event", "UChar", DllCall("MapVirtualKey", "UInt", Sc, "UInt", MAPVK_VSC_TO_VK, "UInt"),
 		"UChar", Sc, "UInt", IsUp ? KEYEVENTF_KEYUP : 0, "UPtr", 0)
 }
+${sharedClock()}
 ProcessSetPriority("High")
 SetTimer(() => ProcessClose(ProcessExist()), -${LIFETIME_MS})
 Ledger := EnvGet("ERGOPTI_HOME_ROW_LEDGER")
@@ -187,9 +221,9 @@ ${STREAMS.map(
 	WinActivate(Panel), Sleep(200)
 Received := []
 ${keys
-	.map(([kind, value]) => (kind === 'wait' ? `Sleep(${value})` : LINE_OF[kind](value)))
+	.map(([kind, value]) => (kind === 'wait' ? `_HomeRowLivePause(${value})` : LINE_OF[kind](value)))
 	.join('\n')}
-Sleep(${BETWEEN_STREAMS_MS})
+_HomeRowLivePause(${BETWEEN_STREAMS_MS})
 Text := "${id}"
 for Char in Received
 	Text .= " " . Char

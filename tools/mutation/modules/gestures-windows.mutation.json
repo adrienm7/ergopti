@@ -1700,13 +1700,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"cleanup_done\"] := true",
-			"original": "Job[\"cleanup_done\"] := true",
-			"replacement": "",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -1736,20 +1729,6 @@
 			"replacement": "1",
 			"occurrence": 1,
 			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"cancel_reason\"] := Reason",
-			"original": "Job[\"cancel_reason\"] := Reason",
-			"replacement": "",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"termination_failed\"] := true",
-			"original": "\"termination_failed\"",
-			"replacement": "\"\"",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -1879,13 +1858,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"cleanup_done\"] := true",
-			"original": "\"cleanup_done\"",
-			"replacement": "\"\"",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "SetTimer(_GestureScreenshotNativeRun.Bind(Task), -1)",
 			"original": "1",
 			"replacement": "2",
@@ -1906,20 +1878,6 @@
 			"replacement": "\"\"",
 			"occurrence": 12,
 			"reason": "Critical(\"\") turns Critical on like \"On\": A_IsCritical reads 16 after either (tried under AutoHotkey). Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"cancel_reason\"] := Reason",
-			"original": "\"cancel_reason\"",
-			"replacement": "\"\"",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"termination_failed\"] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2007,13 +1965,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Readers only test this value with IsObject or \"is Map\", which the mutated value fails as the original does. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"cleanup_done\"] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
@@ -2457,13 +2408,6 @@
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "Job[\"termination_failed\"] := true",
-			"original": "Job[\"termination_failed\"] := true",
-			"replacement": "",
-			"reason": "No code and no user output reads this Job key. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -2483,14 +2427,6 @@
 			"original": "RegionEpoch",
 			"replacement": "(true)",
 			"reason": "Finishing epoch 0 finds no capture and returns false. Tried: the screenshot test files ran against this change under Wine and stayed green."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/screenshots.ahk",
-			"source": "\"epoch\", Epoch,",
-			"original": "\"epoch\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "The direct capture state is never read by its epoch key. Tried: the screenshot test files ran against this change under Wine and stayed green."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/screenshots.ahk",

@@ -43,5 +43,4 @@ The listed equivalents were tried again on 29 or 30 December and none was killed
 
 ## Seen and left as it is
 
-- Dead writes of `screenshots.ahk` that nothing reads, listed as equivalents: `cleanup_done`, `cancel_reason`, `termination_failed` and the `epoch` of a direct capture. Removing them would remove their entries too.
 - A direct path outside the screenshots folder is not refused, though the first plan of this page asked for it: the code has no such rule.

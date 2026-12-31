@@ -68,8 +68,32 @@ test('the baseline is written with the counts of the scan', () => {
 	const { status, written } = run({
 		args: ['--update-baseline'],
 		macos: TAUTOLOGY,
-		baseline: null
+		baseline: JSON.stringify({ ...COUNTS, tautology: 2 })
 	});
 	assert.equal(status, 0);
 	assert.equal(written, `${JSON.stringify({ ...COUNTS, tautology: 1 }, null, '\t')}\n`);
+});
+
+test('the same count is written again', () => {
+	const baseline = JSON.stringify({ ...COUNTS, tautology: 1 });
+	assert.equal(run({ args: ['--update-baseline'], macos: TAUTOLOGY, baseline }).status, 0);
+});
+
+test('a count that rises is said and not written', () => {
+	const macos = `${TAUTOLOGY}it("a", function() end)\n`;
+	assert.deepEqual(run({ args: ['--update-baseline'], macos }), {
+		status: 1,
+		output:
+			'find-false-greens: a count only goes down, nothing written: tautology 0 -> 1, dead-test 0 -> 1',
+		written: null
+	});
+	const alone = run({ args: ['--update-baseline'], macos: TAUTOLOGY });
+	assert.equal(alone.status, 1, 'one count that rises is enough');
+	assert.equal(alone.written, null);
+});
+
+test('no baseline is written over one that is missing', () => {
+	assert.throws(() => run({ args: ['--update-baseline'], baseline: null }), {
+		message: 'no such file'
+	});
 });

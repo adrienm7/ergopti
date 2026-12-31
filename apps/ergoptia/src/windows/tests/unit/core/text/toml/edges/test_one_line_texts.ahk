@@ -73,3 +73,23 @@ _TOLT_Remembered() {
 			AssertEqual('a = "' . A_Index . '"', TOML_OneLineTexts("a = '" . A_Index . "'"), "round " . Round)
 }
 Test("hotstring texts: many files in turn each keep their own text (one-line-texts)", _TOLT_Remembered)
+
+; Most text functions stop at a NUL: what follows it in the file would be lost.
+_TOLT_Nul() {
+	None := Chr(0), Entry(Name) => '"' . Name . '" = { output = "x" }'
+	Blanked(Text) {
+		Numbers := []
+		Clean := TOML_LinesWithoutNul(Text, &Numbers)
+		return [Clean, Numbers*]
+	}
+	_TLSB_Rows(Blanked, [["[s:" . Entry("a") . "]", Entry("a")],
+		["[s:[[s]]`n`n" . Entry("b") . "|i:2]", "[[s]]`n" . Entry("a" . None) . "`n" . Entry("b")],
+		["[s:`r`n`r" . Entry("b") . "`n|i:1|i:2|i:4]", None . None . "`r`na" . None . "`r" . Entry("b") . "`n" . None],
+		["[s:" . Entry("a") . "`n" . Entry("b") . "]", Entry("a") . " # c" . None . "d" . None . "`n" . Entry("b")],
+		["[s:`n" . Entry("b") . "|i:1]", '"a#' . None . '" = { output = "x" }`n' . Entry("b")],
+		; Another control character, refused by TOML too, in a line whose comment holds the NUL.
+		["[s:`n" . Entry("b") . "|i:1]", Entry("a" . Chr(1)) . " # " . None . "`n" . Entry("b")],
+		["[s:a" . Chr(1) . "]", "a" . Chr(1)]])
+	AssertEqual("`n" . Entry("b"), TOML_OneLineTexts(Entry("a" . None) . "`n" . Entry("b")), "a reader of lines meets every line after it")
+}
+Test("hotstring texts: a line cut by a NUL is left blank and hides none after it (one-line-texts)", _TOLT_Nul)

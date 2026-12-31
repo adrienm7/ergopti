@@ -839,13 +839,13 @@ Account and tester actions (maintainer, from the PC):
 
 ### Seen by the mutation campaign (2026-12-30)
 
-- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart.
+- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart. In the error window, press Copy then Report: the status line shows a success, and a failure when the action fails. In the analyzer, compare two layouts and tick the shortcuts: the page still answers. In the layout editor, compare with a version that had one more dead key: it is named.
 - [ ] <!-- field-point: mutation_push_gates --> **The gates of a push on this system:** with Git 2.39 or later, run `node tools/test/verify-change.cjs` twice on one change: the second run takes up the green units; Ctrl+C during a run leaves no process.
 - [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
       the session or put the computer to sleep, let go, then type the password: no modifier stays held.
 - [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal
       file, then of an additional file: the notice names the line left out, at the start and at a reload, and the
-      other lines still expand. An additional file with a section `[[Équipe d'été]]` loads.
+      other lines still expand. An additional file with a section `[[Équipe d'été]]` loads. With a NUL inside one line of the personal file, the hotstrings after it still expand, one notice names the line, and the editor refuses to save over it.
 - [ ] <!-- field-point: mutation_refused_api_key --> **An API key the provider refuses:** enter a false key: it shows
       neither in the message nor in the log.
 - [ ] <!-- field-point: mutation_start_pause --> **Pause in the second after a start:** pause at once after a start:

@@ -98,14 +98,12 @@
 		{
 			"lane": "node",
 			"mutate": [
-				"{tools.test}/scan-log-leaks.cjs",
 				"{tools.test}/run-writer-in-private-copy.cjs",
 				"{tools.test}/lib/known-debt.cjs",
 				"{tools.test}/lib/scratch-copies.cjs"
 			],
 			"tests": [
 				"{tools.test}/test-scratch-copies.cjs",
-				"{tools.test}/ci_readers/scan_log*.test.cjs",
 				"{tools.test}/ci_readers/writer_*.test.cjs",
 				"{tools.test}/ci_readers/known_debt*.test.cjs",
 				"{tools.test}/ci_readers/scratch_*.test.cjs"

@@ -14,6 +14,10 @@
 global ENTRY_BOOT_LIMIT_S := 45
 ; A lock its owner has not renewed for so long belongs to a killed process.
 global ENTRY_BOOT_LOCK_STALE_S := 8
+; What a boot sets aside in _generated, and the text that stands for the user's shortcuts:
+; private-runners.cjs puts the same back when it stops the process that boots.
+global ENTRY_BOOT_ASIDE := ["ai_off", "paths.toml", "personal_shortcuts.ahk"]
+global ENTRY_BOOT_STUB := "; Private test forwarding include.`n"
 
 ; The application's file stem: its entry file and its log folder.
 _EB_App() => RepoPaths.Products["app.file_stem"]
@@ -82,12 +86,14 @@ _EB_Lock(Folder, StaleSeconds) {
 	Renew := () => FileSetTime(, Path, "M", "D")
 	Loop 2400 {
 		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0) {
+			; Whose boot it is, for the tool that would have to stop it.
+			FileAppend(EnvGet("ERGOPTI_TEST_RUN_OWNER"), Path . "\owner", "UTF-8-RAW")
 			SetTimer(Renew, 1000)
-			return () => (SetTimer(Renew, 0), DirDelete(Path))
+			return () => (SetTimer(Renew, 0), DirDelete(Path, true))
 		}
 		; Its owner can delete it between two lines.
 		try if DateDiff(A_Now, FileGetTime(Path, "M"), "Seconds") > StaleSeconds
-			DirDelete(Path)
+			DirDelete(Path, true)
 		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
 	}
 	throw Error("another boot of this checkout never ended: " . Path)
@@ -123,18 +129,19 @@ _EB_ReleasedEntry() {
 ; ROOT CAUSE ENCODED: a first run under test left that file in a copy without git.
 _EB_SetAside(Driver) {
 	Back := []
-	for Name in ["ai_off", "paths.toml"] {
+	for Name in ENTRY_BOOT_ASIDE {
 		Path := Driver . "\_generated\" . Name
 		Back.Push(_EB_PutBack.Bind(Path, FileExist(Path) != ""))
 		if FileExist(Path)
 			DirExist(Path) ? DirMove(Path, Path . ".kept", "R") : FileMove(Path, Path . ".kept")
 	}
-	return () => (Back[1].Call(), Back[2].Call())
+	return () => (Back[1].Call(), Back[2].Call(), Back[3].Call())
 }
 _EB_PutBack(Path, Kept) {
 	if DirExist(Path . ".kept")
 		return DirMove(Path . ".kept", Path, "R")
-	if InStr(Path, "paths.toml") && FileExist(Path)
+	; The choice alone is the driver's to make: a boot that leaves one is a fault to see.
+	if !InStr(Path, "ai_off") && FileExist(Path)
 		FileDelete(Path)
 	if Kept
 		FileMove(Path . ".kept", Path)
@@ -144,7 +151,7 @@ _EB_PutBack(Path, Kept) {
 ; and every later boot of that checkout failed on what it found there. What was set
 ; aside is the checkout's own; what stands in its place is the killed boot's.
 _EB_Recover(Driver) {
-	for Name in ["ai_off", "paths.toml"] {
+	for Name in ENTRY_BOOT_ASIDE {
 		Path := Driver . "\_generated\" . Name
 		if !FileExist(Path . ".kept")
 			continue
@@ -152,6 +159,9 @@ _EB_Recover(Driver) {
 			DirExist(Path) ? DirDelete(Path, true) : FileDelete(Path)
 		DirExist(Path . ".kept") ? DirMove(Path . ".kept", Path, "R") : FileMove(Path . ".kept", Path)
 	}
+	Stub := Driver . "\_generated\personal_shortcuts.ahk"
+	if FileExist(Stub) && FileRead(Stub, "UTF-8") == ENTRY_BOOT_STUB
+		FileDelete(Stub)
 	for Name in [".ergopti_entry_probe.tmp", ".ergopti_entry_released.tmp"]
 		if FileExist(Driver . "\" . Name)
 			FileDelete(Driver . "\" . Name)
@@ -182,12 +192,11 @@ _EB_Run(Root, Scenario, Options, Extra) {
 	Wrapper := Driver . "\.ergopti_entry_probe.tmp"
 	; The other choices are those of a released driver once it is ready.
 	Released := Scenario == "released" || Scenario == "other"
-	Stub := Driver . "\_generated\personal_shortcuts.ahk"
 	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
 	_EB_Recover(Driver)
 	Beside := _EB_BesideDriver(Driver)
-	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
-	_EB_Write(Stub, "; Private test forwarding include.`n")
+	PutBack := _EB_SetAside(Driver)
+	_EB_Write(Driver . "\_generated\personal_shortcuts.ahk", ENTRY_BOOT_STUB)
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
 		. "entry_probe.ahk`n#Include tests\fixtures\core\lifecycle\entry_probe_rejections.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_files.ahk`n"
@@ -199,7 +208,6 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		. "#Include " . _EB_CompiledEnsure(Root) . "`n"
 		. "EntryProbe_Arm()`n#Include " . (Released ? _EB_ReleasedEntry() : _EB_App() . ".ahk") . "`n")
 	Restore := _EB_Environment(Root, Scenario, Extra)
-	PutBack := _EB_SetAside(Driver)
 	Pid := 0, TimedOut := false
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
 	SetTimer(Stop, -ENTRY_BOOT_LIMIT_S * 1000)
@@ -211,10 +219,6 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		FileDelete(Wrapper)
 		if Released
 			FileDelete(Driver . "\.ergopti_entry_released.tmp")
-		if IsObject(Kept)
-			FileOpen(Stub, "w").RawWrite(Kept)
-		else
-			try FileDelete(Stub)
 		Left := _EB_BesideDriver(Driver)
 		Unlock.Call()
 	}
@@ -413,20 +417,26 @@ Test("entry boot: a killed test process does not keep the next boot waiting (ent
 _EB_KilledBoot() {
 	Driver := A_Temp . "\ergopti_entry_left_" . ProcessExist() . "_" . A_TickCount
 	Generated := Driver . "\_generated\"
-	for Name in ["ai_off", "paths.toml.kept", "ai_off.kept"]
-		_EB_Write(Generated . Name . (Name == "paths.toml.kept" ? "" : "\who"), Name)
+	for Name in ["ai_off", "paths.toml.kept", "ai_off.kept", "personal_shortcuts.ahk.kept"]
+		_EB_Write(Generated . Name . (InStr(Name, "ai_off") ? "\who" : ""), Name)
+	_EB_Write(Generated . "personal_shortcuts.ahk", ENTRY_BOOT_STUB)
 	_EB_Write(Generated . "paths.toml", "the killed boot's")
 	for Name in [".ergopti_entry_probe.tmp", ".ergopti_entry_released.tmp"]
 		_EB_Write(Driver . "\" . Name, "the killed boot's")
 	_EB_Recover(Driver)
 	AssertEqual("ai_off.kept", FileRead(Generated . "ai_off\who", "UTF-8"), "the checkout has its own choice back")
 	AssertEqual("paths.toml.kept", FileRead(Generated . "paths.toml", "UTF-8"), "and its own folders")
+	AssertEqual("personal_shortcuts.ahk.kept", FileRead(Generated . "personal_shortcuts.ahk", "UTF-8"),
+		"and the user's shortcuts")
 	Names := ""
 	for Name in _EB_BesideDriver(Driver)
 		Names .= Name . " "
-	AssertEqual("_generated _generated\ai_off _generated\paths.toml ", Names, "nothing of the killed boot is left")
+	AssertEqual("_generated _generated\ai_off _generated\paths.toml _generated\personal_shortcuts.ahk ", Names, "nothing of the killed boot is left")
 	_EB_Recover(Driver)
 	AssertEqual("ai_off.kept", FileRead(Generated . "ai_off\who", "UTF-8"), "a checkout in order is left alone")
+	_EB_Write(Generated . "personal_shortcuts.ahk", ENTRY_BOOT_STUB)
+	_EB_Recover(Driver)
+	AssertEqual("", FileExist(Generated . "personal_shortcuts.ahk"), "a user without shortcuts gets none")
 	DirDelete(Driver, true)
 }
 Test("entry boot: a killed test process does not spoil the next boot (entry-boot)", _EB_KilledBoot)

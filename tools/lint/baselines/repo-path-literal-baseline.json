@@ -4497,11 +4497,6 @@
 		"tools/test/run-windows-terminal-output-plan.cjs": {
 			"slash": 1
 		},
-		"tools/test/scan-log-leaks.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
 		"tools/test/screen-reader/phrases.cjs": {
 			"slash": 1
 		},

@@ -15,10 +15,3 @@ node tools/mutation/run.cjs tools/mutation/modules/outside_lots_ci_readers.mutat
 
 `test-ci-full-default.cjs` is not in the configuration: it is over the time
 limit of a mutant, and `ci_readers/full_default_refusals.test.cjs` holds the same refusals directly.
-
-## Seen, not fixed
-
-- `ci-full-default.cjs` compares the conditions of the steps it lists. `if: false` on one of the 386 others is accepted
-  by it; `test-ci-pipeline-wiring.cjs` guards some of them, the AutoHotkey suite among them.
-- Nothing calls `scan-log-leaks.cjs`: no npm script, check, workflow or skill names it. To wire or to remove.
-- `find-false-greens.cjs --update-baseline` can raise a count, though its skill says that a count only goes down.

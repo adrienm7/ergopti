@@ -78,6 +78,8 @@ const EXEMPT = new Map([
 	['convention-lint', SPAWNS],
 	['corpus-replayed', WHOLE],
 	['legacy-folder-names', WHOLE],
+	// macos_tooltip_canvas_test.py assembles the application of its driver.
+	['python-rest', COPIES],
 	['shipped-av-surface', WHOLE],
 	['tools-ci-ci-av-surface-limits', SPAWNS],
 	['visual-geometry', COPIES],

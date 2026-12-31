@@ -447,7 +447,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Seen by the mutation campaign (2026-12-30)
 
-- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart.
+- [ ] <!-- field-point: mutation_pages --> **Import and typing charts:** import a hotstring file whose category is in Cyrillic beside an existing Cyrillic category: two categories stand. Open a day with an hour under 50 % accuracy: its point is inside the chart. In the error window, press Copy then Report: the status line shows a success, and a failure when the action fails. In the analyzer, compare two layouts and tick the shortcuts: the page still answers. In the layout editor, compare with a version that had one more dead key: it is named.
 - [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
       the session or put the computer to sleep, let go, then type the password: no modifier stays held.
 - [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal

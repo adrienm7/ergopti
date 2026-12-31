@@ -79,3 +79,13 @@ _TODD_RenderedText() {
 		Owner, ["t", "m"], Map("found", true, "value", Map()), "m", false))
 }
 Test("toml writer: a row is added once and only from its own table (odd-texts)", _TODD_RenderedText)
+
+; A backslash that ends a line joins it to the next one; at the end of the text it
+; joins nothing, and escapes nothing either.
+_TODD_LastBackslash() {
+	Text(Body) => _TOML_DocumentValue(StrReplace("xxx", "x", Chr(34)) . Body . StrReplace("xxx", "x", Chr(34)))
+	Refused := "ValueError: A TOML multiline string ends with a backslash that escapes nothing"
+	_TLSB_Rows(Text, [[Refused, "a\ "], [Refused, "a\`t "], [Refused, "\ "], [Refused, "a\`n b\  "],
+		["s:ab", "a\  `n b"], ["s:a", "a\ `n "], ["s:a\ ", "a\\ "], ["s:a ", "a "]])
+}
+Test("toml document: a multiline text cannot end with a backslash and blanks (odd-texts)", _TODD_LastBackslash)

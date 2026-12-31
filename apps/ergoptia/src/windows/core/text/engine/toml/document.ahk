@@ -230,8 +230,10 @@ _TOML_DocumentMultilineBody(Raw) {
 			continue
 		}
 		Next := Position + 1
-		while InStr(" " . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)
+		while Next <= StrLen(Body) && InStr(" " . Chr(9), SubStr(Body, Next, 1))
 			Next += 1
+		if Next > StrLen(Body)
+			throw ValueError("A TOML multiline string ends with a backslash that escapes nothing")
 		if SubStr(Body, Next, 1) == Chr(10) {
 			Position := Next + 1
 			while Position <= StrLen(Body) && InStr(" " . Chr(9) . Chr(10), SubStr(Body, Position, 1))

@@ -79,8 +79,6 @@ Theme 1. Nothing here waits for the rename; land it first, since every other the
         « bonjour »).
 - [ ] **Android test runner:** remove `out/coverage-*.exec` at the start of a run: a record cut by a full disk breaks
       the later reports.
-- [ ] **The AutoHotkey gate leaves files behind:** `test_terminal_route_metadata.ahk` writes
-      `.ergopti_native_retirement_child_*.ahk` in the test folder and does not remove them.
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
@@ -438,34 +436,29 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         and macOS leave the graying to the shared rule, which says why); check there the reply of a provider that
         comes twice, and the notice of an application's prompt or an excluded application that is not saved.
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
-        `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
-        file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
-        that ends with a backslash and spaces.
+        `core/fs` alone): one run with every test.
   - [ ] **The layout editor, for the maintainer to decide** ([page](docs/plans/mutation-lots/web-layout-editor.md)): under
         « Every OS », must the preview type a key set for this computer's system alone, as the board shows it?
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
-  - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
-        at every click.
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
-  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
-        `epoch` of a direct capture. Remove them.
-  - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
-        them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
-  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
-  - [ ] **`test_dispatcher_delivery_behaviour.ahk` failed once** in a full Wine suite (« the retry runs only the exact click
-        it was armed for ») and passes alone: find why.
-  - [ ] **`tools/test/lib/wine-host.cjs`:** `removeDeadSessions` stops on a folder a cut run left closed for writing
-        (EACCES), and every later run fails until it is removed by hand.
-  - [ ] **`network.ahk` and `network_transitions.lua`** say that Windows looks a name up; nothing reads
-        `KLNetConst.NCSI_HOST`: correct the comments and remove the constant if so.
+  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why. Not
+        seen again on 31 December beside 8 busy processes; the workers share neither display nor clipboard. Keep the whole
+        message of the next red.
   - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says
         nothing of today ([tools-structure-plan](docs/plans/mutation-lots/tools-structure-plan.md), « Seen, not fixed »).
-  - [ ] **Seen by the lot of the tools:** `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
-        `test_windows_key_combination_source_roster.py` matches no file.
+  - [ ] **Question for the maintainer:** do we delete the extra probe of the key combinations
+        (`run-windows-key-combination-cohorts.cjs`, what prepares its inputs, and `test_windows_key_combination_source_roster.py`,
+        whose `CONTROL` matches no file any more), since no workflow prepares its inputs and the Windows suite already runs
+        27 of its 28 cases?
+  - [ ] **The convention lint stops when a file disappears during its scan** (a test's private runner): skip a file that is gone.
+  - [ ] **`tray/adapters/README.md` of Windows says « not implemented »** though files are there.
+  - [ ] **Give `wine-host.cjs`, `private-runners.cjs` and `run-python-tests.cjs` a mutation configuration.**
+  - [ ] **Coverage, one line left:** renew the review of `tools/diagnostics/number_row_current_network_causal.py` without its dead
+        `else` (line 325; the maintainer sealed its digest), then lower the coverage floor.
   - [ ] **A damaged settings line `x = a[`, where it is still misread, on Windows** (the shared readers end it with its line
         since c5504740d8): `migrate_records.ahk` (`_ConfigMigrateRecordScan`) counts its bracket, and also knows an array by
         its plain name only; `personal_toml_preservation.ahk` refuses it when its row is deleted.
@@ -474,7 +467,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **`packages/features/touch-keyboard/src/node/index.js`:** measure it once `site-v2-rest` is on `dev`, which rewrites it.
   - [ ] **Two tests that go red under load:** `test_encryptor_gaps.ahk`, « each failure says what happened », and
         `test_notepad_callers_receiving.ahk`, whose window is refused the focus while other tests run; find the cause.
-  - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
   - [ ] **Metrics, Windows:** `journal/purge_receipts.ahk:24` calls `json_extract` without `json_valid` (read, not reproduced).
   - [ ] **Five Windows statistics tests red inside the mutation tool only:** `test_hotpath_latency_statistics`,
         `test_system_committed_retirement`, `test_system_delivery_owner`, `test_buffer_snapshot_publication_owner` and

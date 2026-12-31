@@ -46,14 +46,17 @@ function M.register(helpers)
 	local Paths = require("core.fs.engine.paths")
 
 	helpers.describe("connectivity transitions (network-transitions)", function()
-		helpers.it("network-windows-kinds: the kinds and the NCSI host are the Windows ones", function()
+		helpers.it("network-windows-kinds: the kinds are the Windows ones", function()
 			local ahk = read(Paths.shared("") .. "/../windows/metrics/engine/system/network.ahk")
 			for kind in pairs(Transitions.KINDS) do
 				helpers.assert_true(ahk:find('"' .. kind .. '"', 1, true) ~= nil, kind .. " is a Windows kind")
 			end
-			helpers.assert_true(ahk:find('NCSI_HOST := "' .. Transitions.NCSI_HOST .. '"', 1, true) ~= nil)
 			helpers.assert_eq(Transitions.KINDS.vpn_connected, { "adapter" })
 			helpers.assert_eq(Transitions.KINDS.internet_up, {})
+		end)
+
+		helpers.it("network-probe-name: the name looked up is the one the documentation announces", function()
+			helpers.assert_eq(Transitions.NCSI_HOST, "dns.msftncsi.com")
 		end)
 
 		helpers.it("network-reducer: an unknown sample keeps the state, as on Windows", function()
