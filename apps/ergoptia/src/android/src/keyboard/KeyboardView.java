@@ -3453,7 +3453,7 @@ final class KeyboardView extends View {
 
 	/** Whether the layer under the thumb takes a finger that lands. */
 	private boolean taken(int id, float x, float y) {
-		if (alone) return false;
+		if (alone || !layer.listens()) return false;
 		boolean bar = onBar(y) && !meantKey(x, y);
 		if (bar) {
 			// The bar works over an open layer; before, the key that was held only writes.

@@ -321,6 +321,39 @@ public class LayerPlayTest extends Bench {
 		}
 	}
 
+	/** The edge of the bar next to the button that hides the keys is the row beside it, over an open layer too. */
+	@Test
+	public void theEdgeOfTheBar() throws Exception {
+		open("abcdefgh");
+		draws();
+		android.graphics.RectF hides = (android.graphics.RectF) g("hideBox");
+		float top = ((Number) g("barTop")).floatValue(),
+			high = ((Number) g("bar")).floatValue();
+		Assert.assertTrue("a button hides the keys", hides.width() > 0);
+		hold();
+		strikes(new float[] { hides.centerX(), top > 0 ? top + 1 : top + high - 1 });
+		Assert.assertTrue("it stays open", layer().isHeld());
+		lifts(0);
+		Assert.assertEquals(LayerTouch.NONE, layer().open());
+	}
+
+	/** A finger in the gap that keeps Backspace away from the letters does nothing to the layer: the thumb used no key, so it wrote its space. */
+	@Test
+	public void beforeBackspace() throws Exception {
+		open("abcdefgh");
+		Store.prefs(k).edit().putInt(KeyboardView.BACK_GAP, 40).commit();
+		lay();
+		Board.Key back = keyAt(Board.BACK);
+		float unit = ((Number) g("unit")).floatValue(),
+			before = ((Number) g("side")).floatValue() + (back.x - back.freed / 2) * unit;
+		Assert.assertTrue("no gap", back.freed > 0);
+		hold();
+		strikes(new float[] { before, at(Board.BACK, null)[1] });
+		Assert.assertTrue(layer().isHeld());
+		lifts(0);
+		eq("abcdefgh ");
+	}
+
 	/** The bar alone opens no layer. */
 	@Test
 	public void theBarAloneOpensNone() throws Exception {

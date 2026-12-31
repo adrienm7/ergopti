@@ -186,6 +186,11 @@ final class LayerTouch implements LayerHold.Host {
 		return hold != null;
 	}
 
+	/** Whether a finger that lands may be the layer's: asked first, so that usual typing makes nothing for it. */
+	boolean listens() {
+		return hold != null || !open.equals(NONE);
+	}
+
 	boolean holds(int finger) {
 		return hold != null && finger == holder;
 	}
@@ -193,7 +198,6 @@ final class LayerTouch implements LayerHold.Host {
 	/** Another finger lands: whether the layer takes it. */
 	boolean takes(int finger, Board.Key k) {
 		if (hold == null) {
-			if (open.equals(NONE)) return false;
 			if (isOpener(k)) close();
 			else {
 				taken.put(finger, k);
