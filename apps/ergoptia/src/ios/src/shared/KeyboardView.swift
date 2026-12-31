@@ -19,7 +19,6 @@ protocol KeyboardViewDelegate: AnyObject {
 	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float)
 	/// Shift was held. Answers whether that did something, for which Shift then does nothing more.
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool
-	/// A key went down or opened something: the finger may hear and feel it.
 	/// Something happened that may be felt and heard, on this key if any.
 	func keyboardViewFeels(_ view: KeyboardView, _ happening: Happening, on key: Key?)
 	/// A gesture asks for an action.
