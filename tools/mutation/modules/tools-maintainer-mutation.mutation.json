@@ -44,6 +44,7 @@
 				"{tools}/mutation/modules/ui-pages.stryker.mjs",
 				"{tools}/social-preview/page.cjs",
 				"{tools}/mutation/config.cjs",
+				"{tools}/mutation/uncovered-tests.cjs",
 				"{tools}/mutation/modules/analyzer-scores.harness.cjs",
 				"{tools}/mutation/modules/analyzer-scores.stryker.mjs",
 				"{tools}/mutation/modules/svelte-site/values.mjs",

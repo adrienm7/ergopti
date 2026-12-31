@@ -13,7 +13,14 @@
 				"!**/encryptor*.lua"
 			],
 			"tests": [
-				"{ergoptia.linux}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua"
+				"{ergoptia.linux}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua",
+				"{apps.package}/tests/linux/unit/**/*.lua",
+				"{dictionary.package}/tests/linux/unit/**/*.lua",
+				"{gestures}/tests/linux/unit/engine/config/test_manager_binding_judgment.lua",
+				"{hotstrings}/tests/linux/unit/engine/engine/test_priority_override_collision.lua",
+				"{layouts}/tests/linux/unit/ui/test_layout_menu_edges.lua",
+				"{metrics}/tests/linux/unit/engine/keystats/test_keystats_recording_edges.lua",
+				"{shortcuts}/tests/linux/unit/actions/test_take_note_refusals.lua"
 			]
 		},
 		{
@@ -29,7 +36,11 @@
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/{settings,onboarding,dictionary,apps,i18n,core,menu}/**/*.lua",
-				"{ergoptia.macos}/tests/unit/platform/system/test_accessibility_copies*.lua"
+				"{ergoptia.macos}/tests/unit/platform/system/test_accessibility_copies*.lua",
+				"{apps.package}/tests/macos/unit/**/*.lua",
+				"{dictionary.package}/tests/macos/unit/**/*.lua",
+				"{gestures}/tests/macos/unit/engine/actions/test_actions.lua",
+				"{gestures}/tests/macos/unit/engine/navigation/test_open_app_action.lua"
 			]
 		}
 	],

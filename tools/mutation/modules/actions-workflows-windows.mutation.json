@@ -211,7 +211,12 @@
 				"{updater.package}/tests/windows/unit/engine/test_install_deadlines.ahk",
 				"{updater.package}/tests/windows/unit/engine/test_install_phase_owner.ahk",
 				"{updater.package}/tests/windows/unit/engine/test_managed_failure.ahk",
-				"{updater.package}/tests/windows/unit/engine/test_release_install.ahk"
+				"{updater.package}/tests/windows/unit/engine/test_release_install.ahk",
+				"{gestures}/tests/windows/unit/engine/actions/test_window_placement.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_actions.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_shortcuts.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_suspend_prefetch_receipt.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk"
 			]
 		}
 	],

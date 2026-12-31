@@ -12,6 +12,7 @@
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/*.lua",
 				"{ergoptia.macos}/tests/unit/core/fs/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/*.lua",
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/startup/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/driver_control/*.lua",
 				"{ergoptia.macos}/tests/unit/core/logger/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/network/adapters/*.lua",
@@ -69,6 +70,7 @@
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts_and_gestures/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/state/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/scope/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/tray/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/watchers/*.lua",
@@ -95,7 +97,8 @@
 				"{shortcuts}/tests/macos/unit/engine/system_actions/*.lua",
 				"{shortcuts}/tests/macos/unit/ui/*.lua",
 				"{updater.package}/tests/macos/unit/engine/*.lua",
-				"{updater.package}/tests/macos/unit/ui/download_window/*.lua"
+				"{updater.package}/tests/macos/unit/ui/download_window/*.lua",
+				"{metrics}/tests/macos/unit/engine/privacy/purge_ledger/test_purge_offline_steps.lua"
 			]
 		},
 		{

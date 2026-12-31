@@ -6,10 +6,12 @@
 			"mutate": ["{ergoptia.linux}/hotstrings/ui/**/*.lua"],
 			"tests": [
 				"{hotstrings}/tests/linux/unit/ui/*.lua",
+				"{hotstrings}/tests/linux/unit/ui/hotstring_editor/*.lua",
 				"{hotstrings}/tests/linux/unit/ui/hotstring_windows/*.lua",
 				"{hotstrings}/tests/linux/unit/ui/personal_info_editor/*.lua",
 				"{hotstrings}/tests/linux/unit/engine/menu/*.lua",
-				"{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua"
+				"{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/ui/editors/test_bridge_handlers_locale_routing_i18n.lua"
 			]
 		}
 	],

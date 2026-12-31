@@ -18,7 +18,8 @@
  *    apart and which line holds which mutant are pinned.
  * 4. Every configuration of the repository is read, so a typo in one fails now
  *    rather than in the next mutation run. A pattern or an equivalent of a file
- *    that moved away would silently measure less: each must still name a file.
+ *    that moved away would silently measure less: each must still name a file, and
+ *    the tests of what it mutates must not all be left out (uncovered-tests.cjs).
  * ==============================================================================
  */
 
@@ -32,6 +33,7 @@ const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { LuaLane } = require('../mutation/lua-lane.cjs');
+const { readTests, uncoveredTests } = require('../mutation/uncovered-tests.cjs');
 const { cappedByFile, holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
@@ -305,10 +307,16 @@ assert.deepEqual(
 );
 
 const configs = tracked.filter((file) => file.endsWith(CONFIG_SUFFIX));
+const known = readTests(tracked, (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
 for (const file of configs) {
-	readConfig(path.join(REPO_ROOT, file));
+	const config = readConfig(path.join(REPO_ROOT, file));
 	const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
 	assert.deepEqual(namesNothing(raw, tracked), [], `${file} names files that are not there`);
+	assert.deepEqual(
+		uncoveredTests(config, known),
+		[],
+		`${file} leaves out the tests of what it mutates: widen its « tests »`
+	);
 }
 
 Promise.all([checkVerdictLife(), checkKillOrder(), checkLuaCoverage()]).then(

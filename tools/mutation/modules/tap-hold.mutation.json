@@ -17,7 +17,10 @@
 				"{shortcuts}/tests/linux/unit/key_combinations/*.lua",
 				"{ergoptia.linux}/tests/unit/platform/input/**/*.lua",
 				"{ergoptia.linux}/tests/unit/onboarding/**/*.lua",
-				"{hotstrings}/tests/linux/unit/engine/expander/test_combination_labels.lua"
+				"{hotstrings}/tests/linux/unit/engine/expander/test_combination_labels.lua",
+				"{keyboard.package}/tests/linux/unit/tap_hold/engine/*.lua",
+				"{keyboard.package}/tests/linux/unit/tap_hold/loader/*.lua",
+				"{keyboard.package}/tests/linux/unit/tap_hold/manager/*.lua"
 			]
 		},
 		{
@@ -72,7 +75,10 @@
 				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/*.lua",
 				"{shortcuts}/tests/macos/unit/ui/*.lua",
 				"{ergoptia.macos}/tests/unit/platform/input/**/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/**/*.lua"
+				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/watchers/*.lua",
+				"{gestures}/tests/macos/unit/engine/actions/*.lua",
+				"{hotstrings}/tests/macos/unit/engine/expander/lifecycle/*.lua"
 			]
 		}
 	],

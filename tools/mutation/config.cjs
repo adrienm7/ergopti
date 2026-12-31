@@ -43,8 +43,14 @@ function anyOf(globs) {
 	const { normalize } = path.posix;
 	// `a//b` and `a/./b` spell no path git lists: they stay patterns, which match `a/b`.
 	const plain = new Set(globs.filter((glob) => !WILDCARD.test(glob) && normalize(glob) === glob));
-	const wild = globs.filter((glob) => !plain.has(glob));
-	return (file) => plain.has(file) || wild.some((glob) => path.posix.matchesGlob(file, glob));
+	// What a file starts with to match, read before the pattern: over the whole repository
+	// the pattern is dear and nearly every file is of another folder.
+	const wild = globs
+		.filter((glob) => !plain.has(glob))
+		.map((glob) => ({ glob, start: normalize(glob) === glob ? glob.split(WILDCARD, 1)[0] : '' }));
+	return (file) =>
+		plain.has(file) ||
+		wild.some(({ glob, start }) => file.startsWith(start) && path.posix.matchesGlob(file, glob));
 }
 
 /** Compiles repository globs (`!` excludes) into one predicate. */
