@@ -252,17 +252,21 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 	/// The file shrinks while it is read: it is refused, and its number is given back.
 	func testAFileThatShrinksWhileItIsReadIsRefusedAndClosed() throws {
 		let files = steadyOpenFileCount()
-		for _ in 0..<8 {
-			try fill(large: Self.largeSize)
+		for _ in 0..<60 {
+			try fill(large: Self.slowSize)
 			let large = large, wanted = Self.identity(of: large)
-			let other = Other(when: { Self.numbers(of: wanted).count == 2 }, { truncate(large, 10) })
+			var inTime = false
+			let other = Other(when: { Self.numbers(of: wanted).count == 2 }, { inTime = truncate(large, 10) == 0 && access(large, F_OK) == 0 })
 			let result = Result { try Stage.fixtureRetire(stage: stage) }
 			other.join()
+			XCTAssertEqual(openFileCount(), files)
+			// A fast computer may have read and removed the file before it could shrink.
+			guard inTime else { continue }
 			XCTAssertNotEqual(try? result.get(), true)
 			XCTAssertTrue(exists(large))
-			XCTAssertEqual(openFileCount(), files)
 			if case let .failure(error) = result, error as? OwnedRuntimeInstallFailure == .source { return }
 		}
+		XCTFail("the file never shrank between its first look and its reading")
 	}
 
 	/// The copy's folder may get any number, the smallest too.
