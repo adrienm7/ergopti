@@ -6,8 +6,8 @@
 ; What the menu engine keeps and says when Windows or AutoHotkey fails it: a
 ; timer that can be neither armed nor withdrawn, and an owner ledger that cannot
 ; be walked (menu/engine/population.ahk, dispatcher.ahk). It also reads the
-; command that opens a file from its row (helpers.ahk) and what the probe of a
-; deferred build copies.
+; command that opens a file from its row (helpers.ahk), what the probe of a
+; deferred build copies, and how often a deferred list compares its captions.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -142,3 +142,27 @@ _MEF_SegmentCopy() {
 	} finally Owner.Stats := Saved
 }
 Test("menu failures: the probe copies the segments run before a build (menu-engine-failures)", _MEF_SegmentCopy)
+
+
+
+
+
+; =====================================
+; =====================================
+; ======= 5/ Caption Comparison =======
+; =====================================
+; =====================================
+
+; Comparing captions costs a call per pair of near twins, so a list drawn in
+; slices while the user works is compared once, not again at every slice.
+_MEF_ComparedOnce(State) {
+	Compared := [], Owner := MenuPopulation(), Leaf := 0
+	_MWT_Override(_MR_NativeDistinctRows, (Self, Rows) => (Compared.Push(Rows.Length), Rows), () => (
+		Leaf := Owner.Create(_PEB_Rows(4), "mef", 1),
+		Owner.Complete(Leaf.Handle, "background", 0, 1),
+		Owner.Complete(Leaf.Handle)))
+	AssertEqual("4", _TSCS_Join(Compared), "the whole list is compared once, before its first row")
+	AssertEqual(4, _MenuItemCount(Leaf), "and every slice is drawn")
+}
+Test("menu failures: a list drawn in slices compares its captions once (menu-engine-failures)",
+	(*) => _PBB_Run(_MEF_ComparedOnce))
