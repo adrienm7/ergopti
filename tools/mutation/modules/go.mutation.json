@@ -186,6 +186,29 @@
 			"reason": "The loop empties the queue at once; its size only matters for signals sent while it runs one step."
 		},
 		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/run_windows.go",
+			"source": "func childAttributes() *syscall.SysProcAttr { return &syscall.SysProcAttr{} }",
+			"original": "&syscall.SysProcAttr{}",
+			"replacement": "nil",
+			"reason": "Go puts empty attributes in the place of missing ones when it starts a process on Windows. It tells them apart only to name a missing working directory, and Run sets none."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/sspi_windows.go",
+			"source": "if err != nil {",
+			"original": "err != nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The only error is a zero character in the header's name, and Header() gives NTLM or Negotiate for any scheme."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/sspi_windows.go",
+			"source": "return nil, refuse(RefusalInvalidArguments, err)",
+			"original": "refuse(RefusalInvalidArguments, err)",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Never reached: Header() gives NTLM or Negotiate for any scheme, and neither holds a zero character."
+		},
+		{
 			"file": "{ergoptia.shared}/core/network/native/go/native_http/proxyrelay/tunnel.go",
 			"source": "if !(r == '-' || r == '.' || r == '_' || (r >= '0' && r <= '9') || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z')) {",
 			"original": "'Z'",

@@ -16,15 +16,15 @@ and `--rejudge-doubtful`: it judged again every kept kill of the 22 tests listed
 every time limit, and none of those mutants survives. The other kept kills come from one
 failure that no second run confirmed.
 
-| Configuration    | Mutants | State on 30 December 2026                                        |
-| ---------------- | ------: | ---------------------------------------------------------------- |
-| `go`             |   3,321 | 100 % of those judged, exit 0; 246 are in Windows or macOS files |
-| `linux-install`  |   1,984 | 100 %, exit 0                                                    |
-| `keyviz`         |   7,202 | 100 %, exit 0                                                    |
-| `keyboard-linux` |   7,956 | 100 %, exit 0                                                    |
-| `keyboard-lua`   |   1,510 | 100 %, exit 0, for the files only this configuration covers      |
-| `menu`           |  22,360 | 100 %, exit 0                                                    |
-| `diagnostics`    |  30,927 | 100 %, exit 0                                                    |
+| Configuration    | Mutants | State on 30 December 2026                                   |
+| ---------------- | ------: | ----------------------------------------------------------- |
+| `go`             |   3,321 | 100 % of those judged, exit 0; 148 are in macOS files       |
+| `linux-install`  |   1,984 | 100 %, exit 0                                               |
+| `keyviz`         |   7,202 | 100 %, exit 0                                               |
+| `keyboard-linux` |   7,956 | 100 %, exit 0                                               |
+| `keyboard-lua`   |   1,510 | 100 %, exit 0, for the files only this configuration covers |
+| `menu`           |  22,360 | 100 %, exit 0                                               |
+| `diagnostics`    |  30,927 | 100 %, exit 0                                               |
 
 `keyboard-lua` is limited to the shared files since these runs: `keyboard-linux` judges all
 11 Linux files, and `keyboard-macos-engine`, `keyboard-macos-adapters` and
@@ -58,8 +58,16 @@ files were judged again: `error_dialog.lua` and `global_actions_transaction.lua`
 
 ## To try on a real machine
 
-- Go, 246 mutants: the Windows files (`run_windows`, `sspi_windows`,
-  `network_bootstrap_unsupported`) on a Windows PC, `worker_darwin` on a Mac.
+- Go, 148 mutants on a Mac: `worker_darwin`, `listener_event_darwin`, `gssapi_stub` and
+  `run_other`.
+- The Go tests of Windows (`node tools/test/run-go-proxy-relay.cjs`), which passed under Wine
+  only. The Windows CI runs them; they stand in for `secur32.dll`, so the real sign-in stays
+  the matter of `test-windows-proxy-relay-e2e.cjs`.
+
+## Windows files of Go
+
+The Go lane judges them where Wine is: 98 mutants, 95 killed and three equivalents, none of
+which Wine answers falsely. Without Wine they are "not judged on this system", as before.
 
 ## Tests that fail beside themselves
 
