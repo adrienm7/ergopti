@@ -10,13 +10,21 @@
 
 #Requires AutoHotkey v2.0
 
+; The class Windows gives a child that asks for none: Normal, unless its parent runs
+; at Idle or Below Normal, as a build server's suite does.
+_EB_DefaultPriority() {
+	static NORMAL := 0x20, IDLE := 0x40, BELOW_NORMAL := 0x4000
+	Own := DllCall("GetPriorityClass", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "UInt")
+	return Own == IDLE || Own == BELOW_NORMAL ? Own : NORMAL
+}
+
 _EB_Workers() {
 	for Flag in ["--keystats-prefetch-worker", "--uia-selection-worker", "--bundled-app", "--kbd-register"] {
 		Boot := _EB_Boot("worker", Map(), Flag)
 		AssertEqual(0, Boot["code"], Flag)
 		_EB_Fact(Boot, "worker_suspended", "1")
 		_EB_Fact(Boot, "worker_title", _EB_App() . " detached worker " . Boot["facts"]["worker_pid"])
-		_EB_Fact(Boot, "worker_priority", "32")
+		_EB_Fact(Boot, "worker_priority", String(_EB_DefaultPriority()))
 		Assert(!Boot["facts"].Has("boot_commands"), Flag . " builds no driver tray")
 	}
 }

@@ -63,6 +63,56 @@ function selfTest() {
 		'a shared folder is not a system folder'
 	);
 	assert.equal(systemOf(`${FIXTURE}/tests/android/A.java`), null, 'tests are not production code');
+	assert.equal(
+		systemOf(`${FIXTURE}/src/macos/launcher/Tests/ATests.swift`),
+		null,
+		'the tests of a Swift package are not production code'
+	);
+	const swift = `${FIXTURE}/src/ios/engine/A.swift`;
+	assert.deepEqual(
+		count(swift, 'fatalError("no storyboard here")\nlet title = "Supprimer le mot suivant"'),
+		{ text: 1 },
+		'a stop of a Swift program is a developer message, the title beside it is a text'
+	);
+	assert.deepEqual(
+		count(swift, 'let time = "\\(minutes / 60) h \\(minutes % 60) min"'),
+		{},
+		'the code a Swift text interpolates is no word of it'
+	);
+	assert.deepEqual(
+		count(swift, 'let file = "words/never_\\(code).txt"'),
+		{},
+		'a name around an interpolation is no sentence'
+	);
+	assert.deepEqual(
+		count(swift, 'let note = "\\(isOne ? "Supprimer le mot suivant" : "") \\(count)"'),
+		{ text: 1 },
+		'a text inside an interpolation still counts, once'
+	);
+	assert.deepEqual(
+		count(
+			`${FIXTURE}/src/windows/engine/a.ahk`,
+			'LoggerInfo("Picker", "Opening the emoji picker.")\nTitle := "Supprimer le mot suivant"'
+		),
+		{ text: 1 },
+		'a logger that carries its level in its name writes a developer message'
+	);
+	assert.deepEqual(
+		count(
+			`${FIXTURE}/src/windows/engine/a.ahk`,
+			'Title := LoggerVolumeText("Supprimer le mot suivant")'
+		),
+		{ text: 1 },
+		'a function of the logger that writes no message hides no text'
+	);
+	assert.deepEqual(
+		count(
+			`${FIXTURE}/src/windows/engine/a.ahk`,
+			'Path := Folder . "\\data\\" . CurrentLocaleOfTheMenu() . ".txt"'
+		),
+		{},
+		'a backslash ends no text of AutoHotkey early: what follows is code'
+	);
 	assert.deepEqual(
 		count(
 			java,
@@ -78,6 +128,12 @@ function selfTest() {
 		),
 		{ word_list: 1, number_constant: 1, text: 1, regex: 1 }
 	);
+	const { rises } = compare({ [java]: { text: 1 } }, {});
+	assert.equal(rises.length, 1, 'a new text in a system folder fails');
+}
+
+/** The functions of Windows that write a message, beside a dialog a person reads. */
+function selfTestWindowsLogs() {
 	const ahk = `${FIXTURE}/src/windows/engine/a.ahk`;
 	assert.deepEqual(
 		count(
@@ -91,8 +147,6 @@ function selfTest() {
 		{ text: 1 },
 		'the log functions of Windows hold a developer message, a dialog does not'
 	);
-	const { rises } = compare({ [java]: { text: 1 } }, {});
-	assert.equal(rises.length, 1, 'a new text in a system folder fails');
 }
 
 runCli({
@@ -103,7 +157,10 @@ runCli({
 	exemptGlobs: [],
 	exemptFiles: [BASELINE_REL],
 	count,
-	selfTest,
+	selfTest: () => {
+		selfTest();
+		selfTestWindowsLogs();
+	},
 	riseHint:
 		"move it to the module's catalog/common (data) or the shared core (engine), generated into each system (skill shared-first), or mark a value of this system's own API with « system-api: <reason> » on its line"
 });

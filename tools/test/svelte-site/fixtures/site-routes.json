@@ -2,6 +2,8 @@
 	"home": "/",
 	"layout": "/ergopti",
 	"layoutPlus": "/ergopti/plus",
+	"layoutHistory": "/ergopti/history",
+	"layoutChanges": "/learn/blog/what-changed-in-each-ergopti-version",
 	"app": "/{app}",
 	"expansion": "/{app}/text-expansion",
 	"features": "/{app}/features",

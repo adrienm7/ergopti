@@ -98,9 +98,8 @@ class Coverage {
 	ownersOf(file) {
 		const extension = path.posix.extname(file);
 		const keys = [file, everywhere(path.posix.basename(file))];
-		if (extension && !file.includes('/')) keys.push(`*${extension}`);
-		else if (extension)
-			for (const folder of foldersAbove(file)) keys.push(`${folder}/*${extension}`);
+		if (!file.includes('/')) keys.push(`*${extension}`);
+		for (const folder of foldersAbove(file)) keys.push(`${folder}/*${extension}`);
 		const found = keys.filter((key) => this.#owners.has(key));
 		if (found.length === 0) return null;
 		return new Set(found.flatMap((key) => [...this.#owners.get(key)]));

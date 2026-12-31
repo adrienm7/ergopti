@@ -494,6 +494,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         no text any more.
   - [ ] **Windows lots measured before 669597c3c7:** a kill of the AutoHotkey batch could be false (0 to 4 of 4,000 where
         it was checked). Prove the kept kills once with `--prove-kept`.
+  - [ ] **Settings, macOS and Linux:** `migrate.lua` drops the comment beside `schema_version` when it stamps the version.
+  - [ ] **`packages/features/touch-keyboard/src/node/index.js`:** measure it once `site-v2-rest` is on `dev`, which rewrites it.
+  - [ ] **A test that goes red under load:** `test_encryptor_gaps.ahk`, « each failure says what happened »; find the cause.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
   - [ ] **Metrics, macOS and the shared `purge_schema.sql`:** a purge row whose `utc` is a text but no time is compared as it is,
         and a letter could erase everything (read in the code). Ignore such a row, as Windows does since c0792f900c.

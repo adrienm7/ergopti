@@ -1,0 +1,108 @@
+{
+	"optim7_ergodox_v1": {
+		"en": "TSRN becomes SNTR, and W trades places with X.",
+		"fr": "TSRN devient SNTR, et le W échange sa place avec le X."
+	},
+	"optim7_ergodox_v2": { "en": "CMWH becomes CHWQ.", "fr": "CMWH devient CHWQ." },
+	"optim7_ergodox_v3": {
+		"en": "G and F trade places, to have F at the bottom. So do K and Q, then D and M.",
+		"fr": "Le G et le F échangent leurs places pour avoir le F en bas. Le K et le Q aussi, puis le D et le M."
+	},
+	"optim7_ergodox_v4": {
+		"en": "P and M trade places.",
+		"fr": "Le P et le M échangent leurs places."
+	},
+	"optim7_ergodox_v5": {
+		"en": "Ê is added and Q moves.",
+		"fr": "Le Ê est ajouté et le Q est déplacé."
+	},
+	"optim7_ergodox_v6": {
+		"en": "Ê trades places with V, and K moves.",
+		"fr": "Le Ê échange sa place avec le V, et le K est déplacé."
+	},
+	"optim7_ergodox_v7": { "en": "Q comes back.", "fr": "Le Q revient." },
+	"optim7_ergodox_v8": { "en": "P and Q change places.", "fr": "Le P et le Q changent de place." },
+	"optim7_ergodox_v9": {
+		"en": "F and Q trade places.",
+		"fr": "Le F et le Q échangent leurs places."
+	},
+	"optim7_ergodox_v10": { "en": "Ç moves.", "fr": "Le Ç est déplacé." },
+	"optim7_ergodox_v11": { "en": "B moves.", "fr": "Le B est déplacé." },
+	"optim7_ergodox_v12": {
+		"en": "The AltGr and Shift + AltGr layers are rearranged.",
+		"fr": "Les couches AltGr et Maj + AltGr sont réaménagées."
+	},
+	"optim7_ergodox_v13": { "en": "The period changes places.", "fr": "Le point change de place." },
+	"optim7_ergodox_v14": {
+		"en": "The AltGr and Shift + AltGr layers are rearranged again.",
+		"fr": "Les couches AltGr et Maj + AltGr sont encore réaménagées."
+	},
+	"optim7_ergodox_v15": {
+		"en": "The thumb keys are new.",
+		"fr": "Les touches de pouce sont nouvelles."
+	},
+	"optim7_ergodox_v16": {
+		"en": "The Shift + AltGr layer goes.",
+		"fr": "La couche Maj + AltGr disparaît."
+	},
+	"optim7_ergodox_v17": {
+		"en": "Q and F trade places.",
+		"fr": "Le Q et le F échangent leurs places."
+	},
+	"optim7_ergodox_v18": { "en": "The bottom row changes.", "fr": "La rangée du bas est modifiée." },
+	"optim7_ergodox_v19": {
+		"en": "New dead keys arrive, for the diaeresis and the ligatures.",
+		"fr": "De nouvelles touches mortes arrivent, pour le tréma et les ligatures."
+	},
+	"optim7_ergodox_v20": {
+		"en": "The AltGr layer is optimized.",
+		"fr": "La couche AltGr est optimisée."
+	},
+	"optim7_ergodox_v21": {
+		"en": "AltGr becomes more comfortable.",
+		"fr": "AltGr devient plus confortable."
+	},
+	"optim7_ergodox_v22": { "en": "CHW at last.", "fr": "Enfin le CHW." },
+	"optim7_ergodox_v23": {
+		"en": "ÀYOP on the left, MLD on the right.",
+		"fr": "ÀYOP à gauche, MLD à droite."
+	},
+	"optim7_ergodox_v24": {
+		"en": "Small changes with AltGr.",
+		"fr": "Petites modifications en AltGr."
+	},
+	"optim7_ergodox_v25": {
+		"en": "AltGr changes: with the parentheses on the right, 1) and 2) kept one hand too busy.",
+		"fr": "AltGr est modifié : avec les parenthèses à droite, 1) et 2) occupaient trop la même main."
+	},
+	"optim7_ergodox_v26": { "en": "P and L move.", "fr": "Le P et le L sont déplacés." },
+	"optim7_ergodox_v27": {
+		"en": "E and O go under the index finger, and P returns to the right hand.",
+		"fr": "Le E et le O passent sous l’index, et le P revient à la main droite."
+	},
+	"optim7_ergodox_v28": { "en": "Small improvements.", "fr": "Petites améliorations." },
+	"optim7_ergodox_v29": {
+		"en": "L, P and D trade places.",
+		"fr": "Le L, le P et le D échangent leurs places."
+	},
+	"optim7_ergodox_v30": { "en": "Back to AIEU.", "fr": "Retour à AIEU." },
+	"optim7_ergodox_v31": { "en": "Q moves.", "fr": "Le Q est déplacé." },
+	"optim7_ergodox_v32": { "en": "W and X move.", "fr": "Le W et le X sont déplacés." },
+	"optim7_ergodox_v33": {
+		"en": "Q and W trade places.",
+		"fr": "Le Q et le W échangent leurs places."
+	},
+	"optim7_ergodox_v34": {
+		"en": "The thumb keys move.",
+		"fr": "Les touches de pouce sont déplacées."
+	},
+	"optim7_ergodox_v35": { "en": "A few keys move.", "fr": "Quelques touches sont déplacées." },
+	"optim7_ergodox_v36": {
+		"en": "Z and Ê trade places.",
+		"fr": "Le Z et le Ê échangent leurs places."
+	},
+	"optim7_iso_v26_better_suited": {
+		"en": "A second version 26, which its file calls better suited.",
+		"fr": "Une seconde version 26, « mieux adaptée » selon son fichier."
+	}
+}

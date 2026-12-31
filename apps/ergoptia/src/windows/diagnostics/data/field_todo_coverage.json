@@ -559,6 +559,12 @@
 			"not_testable": "Needs a person at the PC: the widget dragged by hand and a restart."
 		},
 		{
+			"id": "settings_edges",
+			"title": "Settings at their edges",
+			"checks": [],
+			"not_testable": "A new session, a permission window and windows closed while they open need a person."
+		},
+		{
 			"id": "metrics_vault_files",
 			"title": "Files of the statistics vault",
 			"checks": [],
@@ -1017,6 +1023,18 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the grayed row and the download are unit-tested."
+		},
+		{
+			"id": "mutation_pages",
+			"title": "Import and typing charts",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_push_gates",
+			"title": "The gates of a push on this system",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
 		},
 		{
 			"id": "mutation_home_row_lock",

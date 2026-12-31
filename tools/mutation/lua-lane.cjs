@@ -37,6 +37,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { stopTree } = require('./process-tree.cjs');
@@ -133,12 +134,13 @@ function run(command, args, options) {
 /** Whether a file is a test the runner discovers. */
 const isTest = (file) => /\/tests\/(?:unit|meta)\/(?:.*\/)?test_[^/]+\.lua$/.test(runnerPath(file));
 
+const DATA = /\.(?:json|toml|tsv)$/;
+
 /** The digest of the data files: the coverage hook sees the code a test runs, not what it reads. */
 function dataDigest(files, repo) {
 	const contents = createHash('sha256');
 	for (const file of files)
-		if (/\.(?:json|toml|tsv)$/.test(file))
-			contents.update(file).update(fs.readFileSync(path.join(repo, file)));
+		if (DATA.test(file)) contents.update(file).update(fs.readFileSync(path.join(repo, file)));
 	return contents.digest('hex');
 }
 
@@ -232,6 +234,11 @@ class LuaLane {
 		this.base = path.dirname(roots[0]);
 		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
+		// The data ones count for every test already.
+		this.fixturesOf = fixturesNamedBy(
+			repo,
+			files.filter((file) => !DATA.test(file))
+		);
 		this.coverage = new Map();
 		this.tokens = new Map();
 		this.order = new KillOrder();
@@ -248,7 +255,8 @@ class LuaLane {
 			}
 			return this.hashes.get(file);
 		};
-		return digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+		const own = digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+		return withFixtures(own, this.fixturesOf(files));
 	}
 
 	/**

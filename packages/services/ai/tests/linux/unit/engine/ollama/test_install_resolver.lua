@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local function expect(value, message) assert(value, message) end
 local function test(name, body) helpers.it(name .. " (ollama-install)", body) end
 local Policy = helpers.load_module("ai.engine.ollama.install_policy")
@@ -58,15 +59,12 @@ test("Ollama release catalogue refuses a FIFO without blocking", function()
 		if relative == "ai/data/ollama_release.json" then return path end
 		return original_shared(relative)
 	end
-	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source_path } }, function()
-		exited = true; process:close()
-	end))
+	local writer = FifoWriter.start(path, source_path)
 	local f = fixture(); f.options.catalogue = nil
 	local called, resolver, reason = pcall(f.new)
 	Paths.shared = original_shared
 	os.remove(path); os.remove(dir)
-	while not exited do uv.run("once") end
+	writer.stop()
 	assert(called, resolver)
 	expect(resolver == nil and reason == "ollama_release_unreadable", "special release files must be refused")
 end)
