@@ -20,6 +20,9 @@ local physical_scroll = fixture.physical_scroll
 local owned_scroll = fixture.owned_scroll
 local capture_on_keycode_10 = fixture.capture_on_keycode_10
 
+-- Two wrap keys of one burst: the module keeps a read selection for 0.2 s.
+local WITHIN_SELECTION_CACHE_SEC = 0.1
+
 --- The navigation layer's wheel binding these cases run: volume up on a turn
 --- up, nothing elsewhere (the shape of NavLayer.wheel_slots).
 --- @param axis string "vertical" or "horizontal".
@@ -171,6 +174,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 
 			local first_consume, first_returned = tap.fn(
 				physical_key_down(fixture, 25, "(", {}))
+			fixture.clock.now = fixture.clock.now + WITHIN_SELECTION_CACHE_SEC
 			local second_consume, second_returned = tap.fn(
 				physical_key_down(fixture, 25, "(", {}))
 
@@ -208,6 +212,7 @@ helpers.describe("shortcuts.actions.system: exact provenance and ordered fences 
 			local tap = fixture.hs.eventtap.__taps[#fixture.hs.eventtap.__taps]
 
 			local first_consume = tap.fn(physical_key_down(fixture, 25, "(", {}))
+			fixture.clock.now = fixture.clock.now + WITHIN_SELECTION_CACHE_SEC
 			local second_consume = tap.fn(physical_key_down(fixture, 25, "(", {}))
 
 			helpers.assert_true(first_consume,

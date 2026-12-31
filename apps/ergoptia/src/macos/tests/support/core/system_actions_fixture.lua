@@ -326,7 +326,7 @@ local SyntheticInputStack = require("tests.support.core.synthetic_input_stack")
 
 --- Loads system.lua and the real provenance producer/consumer against one hs stub.
 --- @param options table|nil Optional dependency doubles.
---- @return table fixture
+--- @return table fixture Its clock.now, in seconds, moves only when a test moves it.
 local function load_h01_system(options)
 	options = options or {}
 	refresh_native_consumers()
@@ -347,7 +347,11 @@ local function load_h01_system(options)
 	local system, synthetic = SyntheticInputStack.load(
 		"shortcuts.engine.actions.system", options.hs_overrides)
 	if options.logger then package.loaded["core.logger.engine.logger"] = previous_logger end
-	return { system = system, synthetic = synthetic, hs = _G.hs }
+	-- The stub's own clock is the computer's, in whole seconds: a second that turns
+	-- between two events of a test would outlast every cache of the module.
+	local clock = { now = 1000 }
+	_G.hs.timer.secondsSinceEpoch = function() return clock.now end
+	return { system = system, synthetic = synthetic, hs = _G.hs, clock = clock }
 end
 
 
