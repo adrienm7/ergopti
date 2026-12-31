@@ -1071,6 +1071,34 @@
 			"original": "12",
 			"replacement": "13",
 			"reason": "The receipt is a few levels deep."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "[void]$Stage.streams.Remove($stream)",
+			"original": "[void]$Stage.streams.Remove($stream)",
+			"replacement": "[void]0",
+			"reason": "The stream is already closed, and closing it once more, which is all that reads this list again, does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "if ($null -ne $Stage.cleanup_stream) { $Stage.cleanup_stream.Dispose(); $Stage.cleanup_stream = $null }",
+			"original": "$Stage.cleanup_stream = $null",
+			"replacement": "[void]0",
+			"reason": "The stream is already closed, and closing it once more, which is all that reads it again, does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
+			"source": "$stage.streams.Clear()",
+			"original": "$stage.streams.Clear()",
+			"replacement": "[void]0",
+			"reason": "The line above closed them all, and closing them once more, which is all that reads this list again, does nothing."
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/ollama_download_archive.ps1",
+			"source": "if ($Action -cne 'download') { throw 'Only explicit pinned archive acquisition is admitted.' }",
+			"original": "'Only explicit pinned archive acquisition is admitted.'",
+			"replacement": "\"\"",
+			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
 		}
 	]
 }

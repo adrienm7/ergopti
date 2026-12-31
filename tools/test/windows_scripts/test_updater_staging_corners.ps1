@@ -50,8 +50,8 @@ Test-Case 'a length the server gave is compared, one it did not is not' {
 
 Test-Case 'a size of one byte is an announced size' {
 	New-Staging $One; $World.Bytes = 'x'
-	$Run = Invoke-Staging
-	Assert-Equal @($Run.said, $Run.new, [Staging]::Leases.Count, ($World.Lines[0] -match '^download ')) @('READY', 'x', 2, $true)
+	[Shared]::Clear(); $Run = Invoke-Staging
+	Assert-Equal @($Run.said, $Run.new, [Staging]::Leases.Count, ($World.Lines[0] -match '^download '), [Shared]::Told) @('READY', 'x', 2, $true, @('on disk swap.ps1 9'))
 	New-Staging $One; $World.Bytes = 'y'
 	$Run = Invoke-Staging
 	Assert-Equal @((Get-Step $Run), $Run.new, $Run.swap) @('verify file_read unknown', 'y', '') 'both files stay the application''s'
@@ -97,6 +97,12 @@ Test-Case 'a file of its own that it cannot erase is owed, by its name' {
 		$Debts = ($Run.said | ConvertFrom-Json).cleanup_debt
 		Assert-Equal @($Debts | ForEach-Object { "$($_.resource) $($_.receipt.backend) $($_.receipt.stage) $($_.receipt.failure_provenance) $(if ($_.receipt.PSObject.Properties['native_errno']) { $_.receipt.native_errno })" }) @("staged_executable dotnet file_remove $($Row[1])", "swap_worker dotnet file_remove $($Row[1])")
 	}
+}
+
+Test-Case 'a former swap worker that cannot be erased stops the update, at that step' {
+	New-Staging $Former; [Shared]::Unerasable = 'swap\.ps1$'
+	try { $Run = Invoke-Staging } finally { [Shared]::Clear() }
+	Assert-Equal (Get-Step $Run) 'download file_remove verified'
 }
 
 Test-Case 'without a trusted digest, the file is not even read' {

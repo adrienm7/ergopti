@@ -101,7 +101,8 @@ Requires two values to be the same, type, case and order included.
 function Assert-Equal($Actual, $Expected, [string]$What = 'value') {
 	$Is = Format-Value $Actual
 	$Wanted = Format-Value $Expected
-	if ($Is -cne $Wanted) { throw "$What is $Is instead of $Wanted" }
+	# « -cne » passes over the letters a culture ignores, such as a mark before a text.
+	if (-not [string]::Equals($Is, $Wanted, [System.StringComparison]::Ordinal)) { throw "$What is $Is instead of $Wanted" }
 }
 
 <#

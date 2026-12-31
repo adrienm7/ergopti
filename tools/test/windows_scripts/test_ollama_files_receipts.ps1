@@ -95,6 +95,27 @@ Test-Case 'a folder that is gone hides none of the others' {
 	Assert-Equal (Get-WindowsTree $ManagedFolder) @('root-owner.json', 'versions')
 }
 
+Test-Case 'a stage whose removal was cut is removed whole at the next one' {
+	New-Disk
+	New-Release ([ordered]@{ 'ollama.exe' = 'program'; 'a/one' = '1'; 'bb/two' = '2' })
+	$World.Receipt = New-Stage
+	$Erase = { Use-Root { param($Root) (Remove-OllamaPreparedStage $Root $Ticket $World.Receipt.stage_identity $World.Receipt.manifest_sha256).phase } }
+	[Drive]::Refuse('erase', "$Stage\bb", -1, 5)
+	$Said = 'retired'; try { $Said = & $Erase } catch { $Said = 'refused' }
+	[Drive]::Allow()
+	Assert-Equal $Said 'refused'
+	if ([System.IO.Directory]::Exists([Drive]::At("$Stage\a"))) { [System.IO.Directory]::Delete([Drive]::At("$Stage\a"), $true) }
+	Assert-Equal @((& $Erase), (Get-WindowsTree $ManagedFolder)) @('retired', @(".creation-$Ticket.jsonl", 'root-owner.json', 'versions'))
+}
+
+Test-Case 'a receipt that misses a field is refused by the name of that field' {
+	& {
+		Set-StrictMode -Off
+		. $Files
+		Assert-Equal ((Open-Changed { $args[0].PSObject.Properties.Remove('kind') }) -match "'kind'") $true
+	}
+}
+
 Test-Case 'a journal holds its lines and nothing around them' {
 	Assert-Equal (Remove-ByJournal { param($Bytes) , ([byte[]](0xef, 0xbb, 0xbf) + $Bytes) }) 'refused' 'a mark before them'
 	Assert-Equal (Remove-ByJournal { param($Bytes) , ($Bytes + [System.Text.Encoding]::ASCII.GetBytes("  `n")) }) 'refused' 'a blank one after them'
