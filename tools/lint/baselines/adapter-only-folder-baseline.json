@@ -4168,9 +4168,6 @@
 		"apps/ergoptia/src/windows/diagnostics/engine/field_run/startup_smoke.ahk": {
 			"regex": 3
 		},
-		"apps/ergoptia/src/windows/diagnostics/engine/field_run/startup_smoke_boot.ahk": {
-			"text": 3
-		},
 		"apps/ergoptia/src/windows/diagnostics/engine/log_export.ahk": {
 			"regex": 4
 		},

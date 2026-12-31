@@ -51,7 +51,7 @@ _SSB_Admission() {
 	for Row in [["", "", false, true, "pause"], ["", "true", false, false, ""], ["1", "", false, false, ""],
 			["true", "", false, true, "pause"], ["", "1", false, true, "pause"],
 			["", "true", true, true, "pause"], ["", "", true, true, "pause"],
-			["1", "true", true, false, "exit 1 startup-smoke: live input refused, a resident driver owns this session."]] {
+			["1", "true", true, false, "exit 1 startup-smoke-live-input-refused"]] {
 		World := _SSB_World(Live, Row[1], "CI", Row[2]), World.Resident := Row[3]
 		AssertEqual(Row[4], StartupSmokeBoot.AdmitInput(World.Ports), "kept away from the keys, case " . A_Index)
 		AssertEqual(Row[5], World.Said(), "case " . A_Index)
@@ -106,8 +106,8 @@ _SSB_BrokenBoots() {
 				"append_repairs", "main_lines", "error_lines", "last_append_failure"]
 			World.Refusal[Field] := Index
 		_SSB_Refused(World, "The startup smoke could not make its diagnostic logs durable.",
-			"flush|print startup-smoke-logger-refusal: phase=1 flush_active=2 force_flush_pending=3 append_owners=4"
-			. " append_debts=5 append_repairs=6 main_lines=7 error_lines=8 last_append_failure=9`n")
+			"flush|print startup-smoke-logger-refusal: phase=1 append_debts=5 append_owners=4 append_repairs=6"
+			. " error_lines=8 flush_active=2 force_flush_pending=3 last_append_failure=9 main_lines=7`n")
 	}
 }
 Test("startup smoke: a boot without its menu, its icon or its logs is refused with its reason (startup-smoke-boot)", _SSB_BrokenBoots)

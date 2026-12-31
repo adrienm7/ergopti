@@ -20,10 +20,6 @@
 #Requires AutoHotkey v2.0
 
 class StartupSmokeBoot {
-	; What the logger tells of a flush it refused, in the order it is printed.
-	static LOG_REFUSAL := StrSplit("phase flush_active force_flush_pending append_owners append_debts"
-		. " append_repairs main_lines error_lines last_append_failure", " ")
-
 	; The driver's own ports.
 	; @return {Map} Port name to function.
 	static Ports() => Map(
@@ -52,7 +48,7 @@ class StartupSmokeBoot {
 		Decision := DriverSmokeInput_Decide(Ports["env"].Call("ERGOPTI_STARTUP_SMOKE_LIVE_INPUT") == "1",
 			Ports["env"].Call("CI") == "true", Ports["resident"].Call())
 		if Decision == DRIVER_SMOKE_INPUT_REFUSE
-			Ports["exit"].Call(1, "startup-smoke: live input refused, a resident driver owns this session.")
+			Ports["exit"].Call(1, "startup-smoke-live-input-refused")
 		if Decision != DRIVER_SMOKE_INPUT_QUARANTINE
 			return false
 		; Paused, the boot's hotkeys never reach the hook, and every other input path
@@ -137,9 +133,11 @@ class StartupSmokeBoot {
 		if Ports["env"].Call("ERGOPTI_STARTUP_SMOKE_FULL_SAVE") == "1"
 			Ports["full_save"].Call(Directory, Nonce)
 		if !Ports["flush_logs"].Call(&Refusal) {
-			Line := "startup-smoke-logger-refusal:"
-			for Field in this.LOG_REFUSAL
-				Line .= " " . Field . "=" . Refusal[Field]
+			; The phase comes first: the parent looks for it there.
+			Line := "startup-smoke-logger-refusal: phase=" . Refusal["phase"]
+			for Field, Value in Refusal
+				if Field != "phase"
+					Line .= " " . Field . "=" . Value
 			; The parent keeps this output on failure; never queue another log line.
 			try Ports["print"].Call(Line . "`n")
 			throw Error("The startup smoke could not make its diagnostic logs durable.")
