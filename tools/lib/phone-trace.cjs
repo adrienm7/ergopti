@@ -132,6 +132,8 @@ class Replay {
 	retyped = [];
 	mended = [];
 	boards = new Map();
+	/** What the field takes and what Enter does there; undefined in a file that does not say. */
+	field = undefined;
 	/** The touches by number: a line that a touch wrote comes before its own. */
 	byNumber = new Map();
 
@@ -179,8 +181,8 @@ class Replay {
 		if (LETTER.test(word)) this.words.push({ text: word, by });
 	}
 
-	write({ by, gone, text = '', length = 0, touch }) {
-		if (by === 'key') return this.type(gone, text, touch);
+	write({ by, gone, text = '', length = 0, touch, word }) {
+		if (by === 'key') return this.type(gone, text, touch, word);
 		if (by === 'correction') return this.correct(gone, text);
 		if (length > 0) {
 			this.counts.counted += length;
@@ -196,13 +198,15 @@ class Replay {
 		if (ENDS_WORD.test(text.at(-1) ?? '')) this.endWord(by);
 	}
 
-	type(gone, text, number) {
+	type(gone, text, number, word) {
 		this.cut(gone);
 		for (const letter of text.normalize('NFC')) {
-			const after = { letter, touch: number && this.touchOf(number) };
+			const after = { letter, touch: number && this.touchOf(number), word };
 			const before = this.undone.pop();
 			this.text.push(after);
-			if (before?.touch && LETTER.test(letter) && before.letter !== letter)
+			// Another word took the place of this one: its letters say nothing of those erased.
+			const isSame = before?.word === undefined || before.word === word;
+			if (before?.touch && isSame && LETTER.test(letter) && before.letter !== letter)
 				this.retyped.push({ before, after });
 			this.counts.letters++;
 			if (ENDS_WORD.test(letter)) {
@@ -266,7 +270,8 @@ class Replay {
 	lift(line, at) {
 		const touch = Object.assign(this.touchOf(line.n), line, {
 			at,
-			on: this.boards.get(line.board)
+			on: this.boards.get(line.board),
+			field: this.field
 		});
 		this.touches.push(touch);
 	}
@@ -286,6 +291,7 @@ function replay(lines) {
 		session(line) {
 			clock = clockOf(line);
 			all.leave();
+			all.field = line.field && `${line.field}, ${line.enter}`;
 			if (line.run === run) return;
 			// Another process, or the logs turned on again: the touches and the boards count from one.
 			run = line.run;

@@ -12,9 +12,11 @@
  *
  * FEATURES & RATIONALE:
  * 1. Such a file holds what somebody typed: the report goes to the terminal
- *    alone, and « --no-words » leaves every word out of it.
+ *    alone, and « --no-words » leaves every word out of it. « --html » writes a
+ *    page to read in a browser, never inside this public repository.
  *
- * USAGE: node tools/diagnostics/phone-trace-report.cjs FILE [--languages=fr,en] [--top=15] [--json] [--no-words]
+ * USAGE: node tools/diagnostics/phone-trace-report.cjs FILE [--languages=fr,en] [--top=15] [--no-words]
+ *        [--json | --html=PAGE.html]
  * ==============================================================================
  */
 
@@ -24,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parseArgs } = require('node:util');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { pageOf } = require('../lib/phone-trace-page.cjs');
 const { centerOf, readLines, replay, signOf, signsOf } = require('../lib/phone-trace.cjs');
 
 const DEFAULT_LANGUAGES = 'fr,en';
@@ -111,6 +114,17 @@ const halfOf = (key, board) =>
 		(board.keys.reduce((most, [, , x, , w]) => Math.max(most, x + w), 0) * board.frame[4]) / 2
 		? 'left'
 		: 'right';
+
+/** The letters and the slips in each kind of field, the most used first. */
+function fieldsOf(touches) {
+	const hits = touches.filter((touch) => touch.did === 'key' && signOf(touch));
+	return [...groupBy(hits, ({ field }) => field)]
+		.map(([name, all]) => {
+			const slips = all.filter(({ meant }) => meant).length;
+			return { name, count: all.length, slips, rate: slips / all.length };
+		})
+		.toSorted((a, b) => b.count - a.count);
+}
 
 function placeOf(rows) {
 	const mean = (read) => rows.reduce((sum, row) => sum + read(row), 0) / rows.length;
@@ -227,6 +241,7 @@ function reportOf(lines, { dictionaries = [], top = DEFAULT_TOP } = {}) {
 		touches: tally(touches.map(({ did }) => did)),
 		counts: { ...counts, words: words.length, slips },
 		per100: { erased: per(counts.erased), slips: per(slips), mended: per(counts.mended) },
+		fields: fieldsOf(touches),
 		confusion: confusionOf(touches),
 		offsets: offsetsOf(touches),
 		corrections: correctionsOf(lines),
@@ -237,22 +252,27 @@ function reportOf(lines, { dictionaries = [], top = DEFAULT_TOP } = {}) {
 const number = (value) =>
 	Number.isInteger(value) ? String(value) : value.toFixed(value < 10 ? 2 : 1);
 
-/** Lines of cells under their names, each column as wide as its widest cell. */
-function table(title, columns, rows) {
+/** A part of the report: rows of cells under the names of their columns. */
+const table = (title, columns, rows) => ({
+	title,
+	columns,
+	rows: rows.map((row) => row.map((one) => (typeof one === 'number' ? number(one) : one)))
+});
+
+/** A table as text, each column as wide as its widest cell. */
+function textOf({ title, columns, rows, lines }) {
+	if (lines) return [title, ...lines].join('\n');
 	if (rows.length === 0) return `${title}: none`;
-	const cells = [
-		columns,
-		...rows.map((row) => row.map((one) => (typeof one === 'number' ? number(one) : one)))
-	];
+	const cells = [columns, ...rows];
 	const widths = columns.map((_, i) => Math.max(...cells.map((row) => row[i].length)));
-	const lines = cells.map(
+	const shown = cells.map(
 		(row) =>
 			`  ${row
 				.map((one, i) => one.padEnd(widths[i]))
 				.join('  ')
 				.trimEnd()}`
 	);
-	return [title, ...lines].join('\n');
+	return [title, ...shown].join('\n');
 }
 
 const counted = (rows) => rows.map(({ name, count }) => [name, count]);
@@ -260,11 +280,12 @@ const spreads = ({ count, p50, p95, p99, worst }) => [count, p50, p95, p99, wors
 const SPREAD = ['count', 'median', '95 %', '99 %', 'worst'];
 
 /**
- * The report as a text.
+ * The parts of the report, for a reader.
  * @param {object} report What reportOf gave.
  * @param {{top?: number, hasWords?: boolean}} [options] How many lines a list has, and whether words are shown.
+ * @returns {object[]} Each with its title, and its lines or its table.
  */
-function format(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
+function partsOf(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 	const { header, counts, per100, frames, memory, confusion, offsets, corrections } = report;
 	const kept = corrections.kept.reduce((sum, { count }) => sum + count, 0);
 	const place = (row) => [row.count, row.x, row.y, row.spreadX, row.spreadY];
@@ -279,10 +300,12 @@ function format(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 				),
 				table('Words no dictionary knows', ['word', 'count'], counted(report.unknown.slice(0, top)))
 			]
-		: [`Words no dictionary knows: ${report.unknown.length}`];
+		: [{ title: `Words no dictionary knows: ${report.unknown.length}`, lines: [] }];
 	return [
-		`${header.system} ${header.release}, ${header.device}, version ${header.version}, ${header.made}\n` +
-			`Settings changed: ${JSON.stringify(header.settings)}`,
+		{
+			title: `${header.system} ${header.release}, ${header.device}, version ${header.version}, ${header.made}`,
+			lines: [`Settings changed: ${JSON.stringify(header.settings)}`]
+		},
 		table('Warnings and errors', ['line', 'count'], counted(report.log.slice(0, top))),
 		table(
 			'Opening, in ms',
@@ -299,13 +322,28 @@ function format(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 			['when', 'key', 'late', 'text', 'words'],
 			report.slowest.map((row) => [row.at, row.key, row.late, row.text, row.words])
 		),
-		`Frames: ${frames.count} drawn, ${frames.slow} late, worst ${number(frames.worst)} ms; ` +
-			`memory at most: ${memory.java} kB Java, ${memory.native} kB native`,
+		{
+			title: 'Drawing',
+			lines: [
+				`Frames: ${frames.count} drawn, ${frames.slow} late, worst ${number(frames.worst)} ms`,
+				`Memory at most: ${memory.java} kB Java, ${memory.native} kB native`
+			]
+		},
 		table('Touches', ['what they did', 'count'], counted(report.touches)),
-		`Typing: ${counts.letters} characters, ${counts.words} words, ${counts.bar} from the bar, ${counts.slides} slides\n` +
-			`For 100 characters: ${number(per100.erased)} erased, ${number(per100.slips)} fingers beside their key, ` +
-			`${number(per100.mended)} corrections\n` +
-			`Corrections: ${kept} kept, ${counts.refused} refused`,
+		{
+			title: 'Typing',
+			lines: [
+				`${counts.letters} characters, ${counts.words} words, ${counts.bar} from the bar, ${counts.slides} slides`,
+				`For 100 characters: ${number(per100.erased)} erased, ${number(per100.slips)} fingers beside their key, ` +
+					`${number(per100.mended)} corrections`,
+				`Corrections: ${kept} kept, ${counts.refused} refused`
+			]
+		},
+		table(
+			'Fingers beside their key, by kind of field and what Enter does there',
+			['field', 'letters', 'beside', '%'],
+			report.fields.map(({ name, count, slips, rate }) => [name, count, slips, 100 * rate])
+		),
 		table(
 			'Keys hit for another (meant → hit)',
 			['keys', 'count'],
@@ -330,7 +368,18 @@ function format(report, { top = DEFAULT_TOP, hasWords = true } = {}) {
 			offsets.keys.map((row) => [row.board, row.letter, ...place(row)])
 		),
 		...words
-	].join('\n\n');
+	];
+}
+
+/** The report as a text, with the options of partsOf. */
+const format = (report, options) => partsOf(report, options).map(textOf).join('\n\n');
+
+/** Writes the page, which holds what somebody typed: never where a commit could take it. */
+function writePage(file, parts) {
+	const inside = path.relative(repoPaths.REPO_ROOT, path.resolve(file));
+	if (!inside.startsWith('..') && !path.isAbsolute(inside))
+		throw new Error('the page holds private texts: write it outside this repository');
+	fs.writeFileSync(file, pageOf(parts), { mode: 0o600 });
 }
 
 function main() {
@@ -340,6 +389,7 @@ function main() {
 			languages: { type: 'string', default: DEFAULT_LANGUAGES },
 			top: { type: 'string', default: String(DEFAULT_TOP) },
 			json: { type: 'boolean', default: false },
+			html: { type: 'string' },
 			'no-words': { type: 'boolean', default: false }
 		}
 	});
@@ -353,6 +403,8 @@ function main() {
 	const report = reportOf(readLines(fs.readFileSync(positionals[0])), { dictionaries, top });
 	const hasWords = !values['no-words'];
 	if (values.json && !hasWords) throw new Error('--json holds the words: leave --no-words out');
+	if (values.json && values.html !== undefined) throw new Error('choose --json or --html');
+	if (values.html !== undefined) return writePage(values.html, partsOf(report, { top, hasWords }));
 	console.log(values.json ? JSON.stringify(report, null, '\t') : format(report, { top, hasWords }));
 }
 

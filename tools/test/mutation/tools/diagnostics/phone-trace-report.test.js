@@ -19,6 +19,7 @@ import zlib from 'node:zlib';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import trace from '../../../../lib/phone-trace.cjs';
+import page from '../../../../lib/phone-trace-page.cjs';
 import report from '../../../../diagnostics/phone-trace-report.cjs';
 
 const HEADER = {
@@ -203,6 +204,49 @@ test('the touches of another process are not those of the first', () => {
 	);
 });
 
+test('the word of a letter tells whether the one typed in its place is the same', () => {
+	const typed = (first, second) => {
+		const t = typist();
+		const write = (sign, word) => {
+			t.hit(sign);
+			t.lines.at(-2).word = word;
+		};
+		write('r', first);
+		t.erase();
+		write('t', second);
+		return t.slips();
+	};
+	assert.deepEqual(typed(1, 1), ['r>t']);
+	assert.deepEqual(typed(1, 2), []);
+});
+
+test('the slips are told by kind of field', () => {
+	const t = typist().type('ab ');
+	Object.assign(t.lines[1], { field: 'message', enter: 'send' });
+	t.type('mr').erase().type('t');
+	assert.deepEqual(report.reportOf(t.lines).fields, [
+		{ name: 'message, send', count: 5, slips: 1, rate: 1 / 5 }
+	]);
+	assert.deepEqual(
+		report.reportOf(typist().type('a').lines).fields,
+		[],
+		'a file that does not say'
+	);
+});
+
+test('the page shows a text as it is, and asks nothing of the network', () => {
+	const html = page.pageOf([
+		{ title: 'A <phone>', lines: ['"one" & two'] },
+		{ title: 'Times', columns: ['key', 'ms'], rows: [['<b>', '1.50']] },
+		{ title: 'Words', columns: ['word'], rows: [] }
+	]);
+	assert.match(html, /<h1>A &lt;phone&gt;<\/h1>\n<p>&quot;one&quot; &amp; two<\/p>/);
+	assert.match(html, /<td>&lt;b&gt;<\/td><td class="number">1\.50<\/td>/);
+	assert.match(html, /<h2>Words<\/h2>\n<p>None<\/p>/);
+	assert.match(html, /default-src 'none'/);
+	assert.doesNotMatch(html, /https?:|<script/);
+});
+
 test('an edit has a kind', () => {
 	const kinds = {
 		'ab ac': 'wrong',
@@ -319,7 +363,7 @@ test('a percentile is a value that was measured', () => {
 	assert.deepEqual(report.spread([7]), { count: 1, p50: 7, p95: 7, p99: 7, worst: 7 });
 });
 
-test('the command reads a file and writes nothing', (t) => {
+test('the command reads a file, and writes nothing but the page asked for', (t) => {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-trace-'));
 	t.after(() => fs.rmSync(folder, { recursive: true }));
 	const file = path.join(folder, 'logs.jsonl.gz');
@@ -340,5 +384,12 @@ test('the command reads a file and writes nothing', (t) => {
 	assert.deepEqual(JSON.parse(run('--json')).unknown, [{ name: 'zzxqj', count: 1 }]);
 	assert.throws(() => run('--json', '--no-words'), /--json holds the words/);
 	assert.throws(() => run('--top=0'), /whole number/);
+	assert.throws(() => run('--json', '--html=a.html'), /choose --json or --html/);
+	const inside = path.join(repoPaths.abs('tools'), 'logs.html');
+	assert.throws(() => run(`--html=${inside}`), /outside this repository/);
+	assert.ok(!fs.existsSync(inside));
 	assert.deepEqual(fs.readdirSync(folder), ['logs.jsonl.gz']);
+	const out = path.join(folder, 'logs.html');
+	assert.equal(run(`--html=${out}`), '');
+	assert.match(fs.readFileSync(out, 'utf8'), /<td>zzxqj<\/td>/);
 });
