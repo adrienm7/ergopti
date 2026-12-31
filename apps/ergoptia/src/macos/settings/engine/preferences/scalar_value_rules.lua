@@ -10,6 +10,16 @@
 
 local TypedSum = require("hotstrings.engine.matcher.typed_sum")
 
+--- The rule of a setting that says what « = » does (hotstrings/engine/matcher/answers.lua).
+--- @param what string What it answers, for the refusal.
+--- @return function rule
+local function answer_rule(what)
+	return function(value)
+		if TypedSum.is_mode(value) then return true end
+		return false, what .. " is not offer, write or off"
+	end
+end
+
 --- The rules written out one by one.
 --- @param deps table As the factory below.
 --- @return table rules
@@ -45,10 +55,8 @@ local function listed_rules(deps)
 			if type(value) == "boolean" then return true end
 			return false, "the magic key space is not a boolean"
 		end,
-		typed_sums = function(value)
-			if TypedSum.is_mode(value) then return true end
-			return false, "the result of a typed sum is not offer, write or off"
-		end,
+		typed_sums = answer_rule("the result of a typed sum"),
+		quick_units = answer_rule("the answer about units"),
 		backspace_restore_enabled = function(value)
 			if type(value) == "boolean" then return true end
 			return false, "the Backspace restore is not a boolean"

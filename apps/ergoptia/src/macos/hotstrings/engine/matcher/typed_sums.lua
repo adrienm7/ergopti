@@ -28,7 +28,7 @@
 
 local M = {}
 
-local Rule = require("hotstrings.engine.matcher.typed_sum")
+local Rule = require("hotstrings.engine.matcher.answers")
 local LlmContext = require("ai.engine.api.context")
 local Logger = require("core.logger.engine.logger")
 local km_utils = require("hotstrings.engine.expander.utils")
@@ -60,11 +60,12 @@ end
 --- What to type right after the « = » the buffer ends with.
 --- @param state table The keymap's core state.
 --- @param chars string The character typed, the end of the buffer.
---- @return string|nil written Nil when the setting is off, the text is left alone or no sum ends there.
+--- @return string|nil written, string|nil mode, string|nil variant Nil when the setting is off, the text is
+---   left alone or nothing answers there; the rest as answers.lua.
 function M.written(state, chars)
-	if chars ~= EQUALS or state.typed_sums == Rule.MODE.OFF or QuietTyping.is_on() then return nil end
+	if chars ~= EQUALS or QuietTyping.is_on() then return nil end
 	local language = require("hotstrings.engine.dynamic.typography.typography_settings").current().language
-	return Rule.written(state.buffer, Rule.decimal_comma(language, shared_json), Rule.names(shared_json))
+	return Rule.after(state.buffer, function(leaf) return state[leaf] end, language, shared_json)
 end
 
 
@@ -111,10 +112,10 @@ end
 --- @return boolean consumed Whether the key is consumed, the result sent.
 function M.typed(state, ports, chars)
 	state.typed_sum_asked = nil
-	local written = M.written(state, chars)
+	local written, mode, variant = M.written(state, chars)
 	if written == nil then return false end
-	if state.typed_sums == Rule.MODE.OFFER then
-		state.typed_sum_asked = { written = written, output = Rule.result_of(written), buffer = state.buffer }
+	if mode == Rule.MODE.OFFER then
+		state.typed_sum_asked = { written = written, output = Rule.shown(written, variant), buffer = state.buffer }
 		return false
 	end
 	if send(state, ports, written, true) then return true end
@@ -175,26 +176,29 @@ function M.expose(expander, state_for, remember_undo)
 	end
 end
 
---- Gives the keymap its setting.
+--- Gives the keymap the settings of the answers: get_<leaf>() and set_<leaf>(mode) for
+--- each leaf of answers.lua, get_typed_sums() and set_typed_sums(mode) the first.
 --- @param keymap table The keymap module.
 --- @param state table Its core state.
---- @param default string The manifest default, applied at once.
-function M.install(keymap, state, default)
-	--- What hotstrings.typed_sums says: "offer", "write" or "off".
-	function keymap.get_typed_sums() return state.typed_sums end
+--- @param defaults table The manifest default of each leaf, applied at once.
+function M.install(keymap, state, defaults)
+	for _, leaf in ipairs(Rule.LEAVES) do
+		--- "offer", "write" or "off".
+		keymap["get_" .. leaf] = function() return state[leaf] end
 
-	--- Sets hotstrings.typed_sums; false for a value it does not accept.
-	function keymap.set_typed_sums(mode)
-		if not Rule.is_mode(mode) then
-			Logger.error(LOG, "Typed sums refused: '%s' is not offer, write or off.", tostring(mode))
-			return false
+		--- False for a value the setting does not accept.
+		keymap["set_" .. leaf] = function(mode)
+			if not Rule.is_mode(mode) then
+				Logger.error(LOG, "hotstrings.%s refused: '%s' is not offer, write or off.", leaf, tostring(mode))
+				return false
+			end
+			state[leaf] = mode
+			state.typed_sum_asked = nil
+			Logger.debug(LOG, "hotstrings.%s: %s.", leaf, mode)
+			return true
 		end
-		state.typed_sums = mode
-		state.typed_sum_asked = nil
-		Logger.debug(LOG, "Result of a typed sum: %s.", mode)
-		return true
+		keymap["set_" .. leaf](defaults[leaf])
 	end
-	keymap.set_typed_sums(default)
 end
 
 return M

@@ -40,6 +40,14 @@ TestQuickAnswer_Written() {
 	AssertEqual("", _QuickAnswer_Asked(QuickAnswers_Written, "fr", "10 km ="))
 }
 
+TestQuickAnswer_Variant() {
+	Prepared := QuickAnswers_Prepared("en")
+	QuickAnswers_Of("1 gallon in liters =", false, Prepared, &Variant)
+	AssertEqual("US", Variant, "a gallon has another size elsewhere")
+	QuickAnswers_Of("1 imperial gallon in liters =", false, Prepared, &Variant)
+	AssertEqual("", Variant)
+}
+
 TestQuickAnswer_UnknownLanguage() {
 	AssertEqual("6.21371 mi", _QuickAnswer_Asked(QuickAnswers_Of, "xx", "10 km to miles ="))
 }
@@ -47,4 +55,5 @@ TestQuickAnswer_UnknownLanguage() {
 Test("(quick-answers) the shared cases", TestQuickAnswer_Cases)
 Test("(quick-answers) one answer in every order of the parts", TestQuickAnswer_Orders)
 Test("(quick-answers) what is typed keeps the space before « = »", TestQuickAnswer_Written)
+Test("(quick-answers) an American unit is told", TestQuickAnswer_Variant)
 Test("(quick-answers) a language without words is read in English", TestQuickAnswer_UnknownLanguage)

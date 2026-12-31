@@ -420,6 +420,46 @@
 			"language": "fr",
 			"typed": "5 min (3+4) =",
 			"expected": null
+		},
+		{
+			"language": "zh",
+			"typed": "10公里换算英里=",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "zh",
+			"typed": "10公里等于多少英里=",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "ja",
+			"typed": "10kmは何マイルですか=",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "ko",
+			"typed": "10km를 마일로 =",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "he",
+			"typed": "10 ק״מ למייל =",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "he",
+			"typed": "10 ק\"מ למייל =",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "ar",
+			"typed": "10 كيلومتر بالميل =",
+			"expected": "6.21371 mi"
+		},
+		{
+			"language": "zh",
+			"typed": "这是10公里=",
+			"expected": null
 		}
 	]
 }

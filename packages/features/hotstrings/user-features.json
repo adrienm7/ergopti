@@ -603,6 +603,41 @@
 			}
 		},
 		{
+			"id": "unit-answers",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"covers": {
+				"settings": ["hotstrings.quick_units"]
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_later"
+				},
+				"ios": {
+					"reason": "phone_later"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Unit conversion",
+					"summary": "Ask for a conversion in your text, end it with an equals sign, and the answer is ready to write.",
+					"details": "Lengths, weights, temperatures, volumes, areas, speeds, durations, data sizes and more, in the order you like: “10 km in miles =”, “how many cups in a liter =”. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent: the units come with the program, in your language and in English.",
+					"example": "10 km in miles = gives 6.21371 mi.",
+					"keywords": ["convert", "unit", "kilometer", "mile", "temperature"]
+				},
+				"fr": {
+					"name": "Conversion d’unités",
+					"summary": "Demander une conversion dans son texte, finir par un signe égal, et la réponse est prête à écrire.",
+					"details": "Longueurs, poids, températures, volumes, surfaces, vitesses, durées, tailles de fichiers et d’autres, dans l’ordre voulu : « 10 km en miles = », « combien de cl dans une tasse = ». Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé : les unités sont fournies avec le programme, dans la langue d’écriture et en anglais.",
+					"example": "10 km en miles = donne 6,21371 mi.",
+					"keywords": ["convertir", "unité", "kilomètre", "mile", "température"]
+				}
+			}
+		},
+		{
 			"id": "word-start",
 			"category": "writing",
 			"importance": 3,

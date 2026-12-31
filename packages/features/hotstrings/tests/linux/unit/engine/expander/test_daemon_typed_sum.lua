@@ -14,7 +14,7 @@ local World = require("tests.support.core.daemon_world")
 local Optional = require("tests.support.core.daemon_optional")
 
 --- Runs a case on a booted daemon in a text editor.
---- @param facts table World facts; `mode_of_sums` is the setting, `language` names the
+--- @param facts table World facts; `mode_of_sums` and `mode_of_units` are the settings, `language` names the
 ---   typography language.
 --- @param body function(world)
 local function with_sums(facts, body)
@@ -35,7 +35,7 @@ local function with_sums(facts, body)
 	end
 	World.ready(facts, function(world)
 		assert(require("hotstrings.engine.word_reset").adopt_configuration({
-			hotstrings = { typed_sums = facts.mode_of_sums or "off" } }))
+			hotstrings = { typed_sums = facts.mode_of_sums or "off", quick_units = facts.mode_of_units or "off" } }))
 		body(world)
 	end)
 end
@@ -67,6 +67,14 @@ helpers.describe("typed sums in the daemon", function()
 	helpers.it("parts the decimals as the typography language writes them", function()
 		helpers.assert_eq(typed("10/4=", { mode_of_sums = "write", language = "fr" }), "10/4=2,5")
 		helpers.assert_eq(typed("10/4=", { mode_of_sums = "write", language = "en" }), "10/4=2.5")
+	end)
+
+	helpers.it("answers a question about units by its own setting", function()
+		local UNITS = { mode_of_units = "write", language = "fr" }
+		helpers.assert_eq(typed("10 km en miles =", UNITS), "10 km en miles = 6,21371 mi")
+		helpers.assert_eq(typed("12 + 30 =", UNITS), "12 + 30 =", "the sums stay off")
+		helpers.assert_eq(typed("10 km en miles =", { mode_of_sums = "write", language = "fr" }), "10 km en miles =")
+		helpers.assert_eq(typed("10 km en miles =", { mode_of_units = "offer", language = "fr" }), "10 km en miles =")
 	end)
 
 	helpers.it("types nothing after what is no sum", function()

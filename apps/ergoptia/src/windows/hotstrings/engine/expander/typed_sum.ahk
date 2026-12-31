@@ -32,6 +32,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\local_offer.ahk
+#Include %A_LineFile%\..\..\matcher\answer_modes.ahk
 #Include %A_LineFile%\..\quick_answers.ahk
 
 ; More digits than anyone reads at a glance.
@@ -852,25 +853,6 @@ _TypedSum_SpaceBefore(Before) {
 ; ===============================
 
 /**
- * What « = » after a sum does: the published value, or the manifest default before
- * the loader ran.
- * @returns {String} "offer", "write" or "off".
- */
-HSE_TypedSumsCurrent() {
-	global HSE_TypedSums
-	return HSE_TypedSums == "" ? ManifestDefaultFor(ConfigKey.HOTSTRINGS_TYPED_SUMS) : HSE_TypedSums
-}
-
-/**
- * Whether a value is one hotstrings.typed_sums accepts (the shared typed_sum.is_mode).
- * @param {Any} Value
- * @returns {Boolean}
- */
-HSE_ValidTypedSums(Value) {
-	return Value is String && (Value == "offer" || Value == "write" || Value == "off")
-}
-
-/**
  * The checked content of typed_sum.json.
  * @param {Object} Data Parsed common/hotstrings/data/typed_sum.json.
  * @returns {Object} { Languages: language code -> true, Names: name -> function }.
@@ -938,18 +920,42 @@ TypedSum_Spec(Char) {
 	_TypedSumOffer.Asked := 0
 	if (Char != "=")
 		return ""
-	Mode := HSE_TypedSumsCurrent()
-	if (Mode == "off")
-		return ""
-	Spec := _TypedSum_SpecOf(Char)
+	Mode := "off"
+	Spec := _TypedSum_SpecOf(Char, &Mode)
 	if (Spec == "" || Mode == "write")
 		return Spec
 	_TypedSumOffer.Asked := { Spec: Spec, Buffer: HSE_Buffer }
 	return ""
 }
 
+/**
+ * What to write after the « = » a text ends with, as answers.lua: the answerers are
+ * asked in their order, and the first that answers wins.
+ * @param {String} Before The text up to the caret, « = » included.
+ * @param {VarRef} Mode Set to the choice of the answerer that answers.
+ * @param {VarRef} Variant Set to whose unit it read (quick_answers.ahk).
+ * @returns {String} "" when nothing answers.
+ */
+Answers_After(Before, &Mode, &Variant) {
+	static Answerers := Map(
+		ConfigLeaf.TYPED_SUMS, (Text, *) => TypedSum_Written(Text, TypedSum_DecimalComma(), TypedSum_Data().Names),
+		ConfigLeaf.QUICK_UNITS, (Text, &Whose) => QuickAnswers_Written(Text, TypedSum_DecimalComma(),
+			QuickAnswers_Prepared(_TypographyLayer_Setting(ConfigKey.HOTSTRINGS_TYPOGRAPHY_LANGUAGE)), &Whose))
+	Variant := ""
+	for Key in HSE_AnswerModeKeys() {
+		Mode := HSE_AnswerModeCurrent(Key)
+		if (Mode == "off")
+			continue
+		Written := Answerers[Key].Call(Before, &Variant)
+		if (Written != "")
+			return Written
+	}
+	return ""
+}
+
 ; The edit that types the result after this « = », or "" where none belongs.
-_TypedSum_SpecOf(Char) {
+; @param Mode {VarRef} Set to the choice of the answerer that answers.
+_TypedSum_SpecOf(Char, &Mode) {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PersonalOnly
 	if (A_IsSuspended || QuietTyping_IsOn())
 		return ""
@@ -959,7 +965,7 @@ _TypedSum_SpecOf(Char) {
 	; A buffer that starts inside unknown text may start inside a number: a letter
 	; before it refuses a sum that would reach its first character.
 	Before := (HSE_StartIsWordBoundary ? "" : "a") . HSE_Buffer
-	Written := TypedSum_Written(Before, TypedSum_DecimalComma(), TypedSum_Data().Names)
+	Written := Answers_After(Before, &Mode, &Variant)
 	if (Written == "")
 		return ""
 	LoggerDebug("HSE", "A typed sum gets its result ({1} characters).", StrLen(Written))
@@ -976,7 +982,8 @@ _TypedSum_SpecOf(Char) {
 		KeepsUndo: true,
 		IsPrivate: false,
 		Category: MenuCommand.TYPED_SUMS,
-		Section: ""
+		Section: "",
+		Variant: Variant
 	}
 }
 
@@ -1014,6 +1021,8 @@ TypedSumOffer_Items(ContentGeneration, InputGeneration) {
 	Result := SubStr(Asked.Spec.Replacement, StrLen(Asked.Spec.Trigger) + 1)
 	if _TypedSum_IsSpace(SubStr(Result, 1, 1))
 		Result := SubStr(Result, 2)
+	if (Asked.Spec.Variant != "")
+		Result .= " (" . Asked.Spec.Variant . ")"
 	return LocalOffer_Row(_TypedSumOffer, { Spec: Asked.Spec }, { Text: Result, Trigger: Asked.Spec.Trigger,
 		Category: Asked.Spec.Category }, ContentGeneration, InputGeneration)
 }

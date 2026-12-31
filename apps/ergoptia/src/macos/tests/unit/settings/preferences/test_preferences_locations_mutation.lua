@@ -135,6 +135,7 @@ local SCALARS = {
 	typed_languages = "hotstrings.typed_languages",
 	typed_languages_apps = "hotstrings.typed_languages_apps",
 	typed_sums = "hotstrings.typed_sums",
+	quick_units = "hotstrings.quick_units",
 	typography_active = "hotstrings.typography.active",
 	typography_apostrophe = "hotstrings.typography.apostrophe",
 	typography_dashes = "hotstrings.typography.dashes",

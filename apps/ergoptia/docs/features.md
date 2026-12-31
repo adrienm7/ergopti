@@ -277,6 +277,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Not yet |
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
+| [Unit conversion](#unit-answers) | Yes | Yes | Yes | Not yet | Not yet |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
@@ -388,6 +389,18 @@ On at the start.
 
 Settings: Backspace undoes the last expansion · Backspace undo window
 
+<a id="unit-answers"></a>
+
+### Unit conversion
+
+Ask for a conversion in your text, end it with an equals sign, and the answer is ready to write. Lengths, weights, temperatures, volumes, areas, speeds, durations, data sizes and more, in the order you like: “10 km in miles =”, “how many cups in a liter =”. Tab writes the answer, any other key lets it go. It can also write itself, or stay off. Nothing is sent: the units come with the program, in your language and in English.
+
+For example: 10 km in miles = gives 6.21371 mi.
+
+- Android, iOS: Not on phones yet.
+
+Settings: Unit conversion (10 km in miles =)
+
 <a id="wrap-selection"></a>
 
 ### Signs around a selection
@@ -408,7 +421,7 @@ After an equals sign, the result is ready to write. The bar of the phone offers 
 
 For example: 12.5 × 4 = gives 50.
 
-Settings: Result of a sum · Result of a sum
+Settings: Result of a sum (12.5 × 4 =) · Result of a sum
 
 <a id="phone-wrap"></a>
 
@@ -1583,7 +1596,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Another layout with one key](#layout-switch), [Everything in one encrypted file](#full-backup)
+- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [Unit conversion](#unit-answers), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer), [Another layout with one key](#layout-switch), [Everything in one encrypted file](#full-backup)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

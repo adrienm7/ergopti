@@ -111,6 +111,7 @@ M.DEFAULT_STATE = {
 	repeat_key_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_REPEAT_KEY_ENABLED),
 	magic_key_space_enabled     = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED),
 	typed_sums                  = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TYPED_SUMS),
+	quick_units                 = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_QUICK_UNITS),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
 	cascade_max_arrows          = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),
@@ -853,7 +854,7 @@ M.set_cascade_max_arrows(M.DEFAULT_STATE.cascade_max_arrows)
 M.set_click_resets_word(M.DEFAULT_STATE.click_resets_word)
 MagicKeySpace.install(M, CoreState)
 M.set_magic_key_space_enabled(M.DEFAULT_STATE.magic_key_space_enabled)
-require("hotstrings.engine.matcher.typed_sums").install(M, CoreState, M.DEFAULT_STATE.typed_sums)
+require("hotstrings.engine.matcher.typed_sums").install(M, CoreState, M.DEFAULT_STATE)
 M.set_backspace_restore_enabled(M.DEFAULT_STATE.backspace_restore_enabled)
 M.set_backspace_restore_window_ms(M.DEFAULT_STATE.backspace_restore_window_ms)
 M.set_arrow_resets_word(M.DEFAULT_STATE.arrow_resets_word)

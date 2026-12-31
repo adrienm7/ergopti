@@ -4,8 +4,7 @@
 --- MODULE: Quick Answers (shared)
 --- DESCRIPTION:
 --- The answer to the question a text ends with, « = » included: « 10 km en
---- miles = » gives « 6,21371 mi ». The one door of every answerer but the sums
---- (typed_sum.lua), which are asked first.
+--- miles = » gives « 6,21371 mi ». answers.lua asks it after the sums.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Nothing is read, not even the data, before « = » is typed.
@@ -43,7 +42,7 @@ function M.prepare(read_json, language)
 	local languages = {}
 	for index, code in ipairs(codes) do
 		lexicon:add_words(words[code])
-		languages[index] = { code = code, names = read_json(FOLDER .. "languages/" .. code .. ".json") }
+		languages[index] = { code = code, glued = words[code].glued, names = read_json(FOLDER .. "languages/" .. code .. ".json") }
 	end
 	return { language = codes[1], lexicon = lexicon, units = Units.install(lexicon, read_json(FOLDER .. "units.json"), languages) }
 end
@@ -69,7 +68,8 @@ end
 --- @param before string The text up to the cursor.
 --- @param decimal_comma boolean Whether the user's language parts decimals with a comma.
 --- @param prepared table Of M.prepare.
---- @return string|nil answer
+--- @return string|nil answer, string|nil variant Whose unit was read, « US », where another
+---   country gives its name to another size.
 function M.of(before, decimal_comma, prepared)
 	local decimal = decimal_comma and "," or "."
 	local lexicon, best = prepared.lexicon, {}
@@ -102,18 +102,19 @@ function M.of(before, decimal_comma, prepared)
 	if size ~= 0 and (size >= LARGEST or size < SMALLEST) then return nil end
 	local unit = best.meaning.to
 	local sign = unit.sign_in and unit.sign_in[prepared.language] or unit.sign
-	return written_value(value, places, decimal) .. " " .. sign
+	return written_value(value, places, decimal) .. " " .. sign, best.meaning.from.variant or unit.variant
 end
 
 --- The answer after the same space as stands before « = », as typed_sum.lua's M.written.
+--- @return string|nil written, string|nil variant As M.of.
 function M.written(before, decimal_comma, prepared)
-	local answer = M.of(before, decimal_comma, prepared)
+	local answer, variant = M.of(before, decimal_comma, prepared)
 	if answer == nil then return nil end
 	local chars = SumText.chars_of(before)
 	local equals = #chars
 	while chars[equals] ~= "=" do equals = equals - 1 end
 	local space = chars[equals - 1]
-	return (SumText.SPACES[space] and space or "") .. answer
+	return (SumText.SPACES[space] and space or "") .. answer, variant
 end
 
 return M

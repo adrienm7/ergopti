@@ -14977,8 +14977,46 @@
 						"off"
 					],
 					"active_by_default": false,
-					"label": "Result of a sum",
+					"label": "Result of a sum (12.5 × 4 =)",
 					"label_key": "menu.hotstrings.typed_sums",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.quick_units",
+					"id": "quick_units",
+					"family": "setting",
+					"type": "enum",
+					"default": "offer",
+					"recommended": "offer",
+					"enum_values": [
+						"offer",
+						"write",
+						"off"
+					],
+					"active_by_default": false,
+					"label": "Unit conversion (10 km in miles =)",
+					"label_key": "menu.hotstrings.quick_units",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -54641,11 +54679,11 @@
 			"macos": 309,
 			"linux": 289
 		},
-		"settings": 432,
+		"settings": 433,
 		"settings_per_os": {
-			"windows": 318,
-			"macos": 394,
-			"linux": 374
+			"windows": 319,
+			"macos": 395,
+			"linux": 375
 		},
 		"settings_modules": 43,
 		"layouts": 7,

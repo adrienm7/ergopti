@@ -4186,28 +4186,6 @@
 			]
 		},
 		{
-			"type": "choice",
-			"id": "typed_sums",
-			"path": "hotstrings.typed_sums",
-			"i18n": "menu.hotstrings.typed_sums",
-			"show_current_choice": true,
-			"current_choice_label_value": true,
-			"choices": [
-				{
-					"value": "offer",
-					"i18n": "menu.hotstrings.typed_sums.offer"
-				},
-				{
-					"value": "write",
-					"i18n": "menu.hotstrings.typed_sums.write"
-				},
-				{
-					"value": "off",
-					"i18n": "menu.hotstrings.typed_sums.off"
-				}
-			]
-		},
-		{
 			"type": "check",
 			"id": "backspace_restore",
 			"i18n": "menu.hotstrings.backspace_restore_enabled",
@@ -4245,6 +4223,57 @@
 					"value": 2000,
 					"i18n": "hs_config.unit_ms",
 					"label_prefix": "2000 "
+				}
+			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.hotstrings.header_quick_answers"
+		},
+		{
+			"type": "choice",
+			"id": "typed_sums",
+			"path": "hotstrings.typed_sums",
+			"i18n": "menu.hotstrings.typed_sums",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "offer",
+					"i18n": "menu.hotstrings.typed_sums.offer"
+				},
+				{
+					"value": "write",
+					"i18n": "menu.hotstrings.typed_sums.write"
+				},
+				{
+					"value": "off",
+					"i18n": "menu.hotstrings.typed_sums.off"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "quick_units",
+			"path": "hotstrings.quick_units",
+			"i18n": "menu.hotstrings.quick_units",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "offer",
+					"i18n": "menu.hotstrings.typed_sums.offer"
+				},
+				{
+					"value": "write",
+					"i18n": "menu.hotstrings.typed_sums.write"
+				},
+				{
+					"value": "off",
+					"i18n": "menu.hotstrings.typed_sums.off"
 				}
 			]
 		},

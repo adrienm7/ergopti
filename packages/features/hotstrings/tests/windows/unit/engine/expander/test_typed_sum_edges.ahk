@@ -177,14 +177,15 @@ Test("(typed-sum-edges) what is typed after « = » and logged", _TSE_Typing)
 
 _TSE_NotAsked() {
 	Check(Screen) {
-		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PersonalOnly, HSE_TypedSums
+		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PersonalOnly
 		HSE_Buffer := "1+1=", HSE_StartIsWordBoundary := true
 		AssertTrue(IsObject(TypedSum_Spec("=")), "control: « = » after a sum")
 		AssertExact("", TypedSum_Spec("x"), "another key")
 		HSE_PersonalOnly := true
 		AssertExact("", TypedSum_Spec("="), "where only the user's own hotstrings run")
-		HSE_PersonalOnly := false, HSE_TypedSums := ""
-		Of(Answer) => _HUI_With([[ManifestDefaultFor, (Path) => Answer]], () => HSE_TypedSumsCurrent())
+		HSE_PersonalOnly := false
+		HSE_AnswerModePublish(ConfigLeaf.TYPED_SUMS, "")
+		Of(Answer) => _HUI_With([[ManifestDefaultFor, (Path) => Answer]], () => HSE_AnswerModeCurrent(ConfigLeaf.TYPED_SUMS))
 		AssertExact("write off", Of("write") . " " . Of("off"), "before the settings are read, the manifest's choice")
 	}
 	_TypedSumWith(Check)

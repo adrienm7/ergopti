@@ -59,11 +59,11 @@ class _TypedSumScreen {
 ; @param Options {Map} off, secure, personal_only, paused: true; language.
 _TypedSumWith(Body, Options := Map()) {
 	global _TypographyLayer, _DictionaryLayer, CategoryEnabled, Features, _PrefixBuffer, _PrefixFocusedControlToken
-	global _LC_Settings, HSE_Undoable, _PrefixLastKeyTick, HSE_TypedSums, HSE_MagicKeySpaceEnabled
+	global _LC_Settings, HSE_Undoable, _PrefixLastKeyTick, HSE_AnswerModes, HSE_MagicKeySpaceEnabled
 	global _HSE_SecureFieldProbe, _HSE_FireLogQueue, HSE_PersonalOnly, HSE_BackspaceRestoreWindowMs, _TypedSumOffer
 	Saved := { Layer: _TypographyLayer, Dictionary: _DictionaryLayer, Categories: CategoryEnabled, Features: Features,
 		Prefix: _PrefixBuffer, Focus: _PrefixFocusedControlToken, Languages: _LC_Settings, Tick: _PrefixLastKeyTick,
-		Sums: HSE_TypedSums, Space: HSE_MagicKeySpaceEnabled, Secure: _HSE_SecureFieldProbe,
+		Answers: HSE_AnswerModes, Space: HSE_MagicKeySpaceEnabled, Secure: _HSE_SecureFieldProbe,
 		Queue: _HSE_FireLogQueue, PersonalOnly: IsSet(HSE_PersonalOnly) ? HSE_PersonalOnly : false,
 		Window: HSE_BackspaceRestoreWindowMs }
 	ResetHotstringRecorders()
@@ -72,7 +72,8 @@ _TypedSumWith(Body, Options := Map()) {
 	_TypographyLayer := 0
 	_DictionaryLayer := 0
 	try {
-		HSE_TypedSums := Options.Get("mode", "write")
+		Mode := Options.Get("mode", "write")
+		HSE_AnswerModes := Map(ConfigLeaf.TYPED_SUMS, Mode, ConfigLeaf.QUICK_UNITS, Mode)
 		_TypedSumOffer.Offer := 0, _TypedSumOffer.Asked := 0
 		HSE_MagicKeySpaceEnabled := false
 		HSE_BackspaceRestoreWindowMs := ""
@@ -106,7 +107,7 @@ _TypedSumWith(Body, Options := Map()) {
 		_PrefixFocusedControlToken := Saved.Focus
 		_LC_Settings := Saved.Languages
 		_PrefixLastKeyTick := Saved.Tick
-		HSE_TypedSums := Saved.Sums
+		HSE_AnswerModes := Saved.Answers
 		_TypedSumOffer.Offer := 0, _TypedSumOffer.Asked := 0, _TypedSumOffer.SurfaceFn := TooltipSurfaceTokenIsCurrent
 		_TypedSumOffer.TabClaimed := false, _TypedSumOffer.TabKeyDownSeen := false
 		HSE_MagicKeySpaceEnabled := Saved.Space
@@ -221,6 +222,7 @@ Test("(typed-sum) on, « = » after a sum types its result", TestTypedSum_On)
 TestTypedSum_Nothing() {
 	AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 =", Map("mode", "off")), "off, nothing is typed")
 	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_TYPED_SUMS), "a computer starts by offering the result")
+	AssertEqual("offer", ManifestDefaultFor(ConfigKey.HOTSTRINGS_QUICK_UNITS), "and the answer about units")
 	AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 =", Map("mode", "offer")), "offered, nothing is typed by itself")
 	AssertEqual("f(2)+3 =", _TypedSumTyped("f(2)+3 ="), "what only looks like a sum")
 	AssertEqual("a = 3", _TypedSumTyped("a = 3"), "a lone letter")

@@ -28,7 +28,8 @@ _EDSC_Seed() {
 	for Name in _EDSC_Globals()
 		_EDSC_Global(Name, true)
 	_EDSC_Global("HSE_IdleResetSeconds", 11), _EDSC_Global("HSE_CascadeMaxArrows", 9)
-	_EDSC_Global("HSE_BackspaceRestoreWindowMs", 111), _EDSC_Global("HSE_ReminderMode", "strict"), _EDSC_Global("HSE_TypedSums", "off")
+	_EDSC_Global("HSE_BackspaceRestoreWindowMs", 111), _EDSC_Global("HSE_ReminderMode", "strict"), _EDSC_Global("typed_sums", "off")
+	_EDSC_Global("quick_units", "off")
 }
 
 ; Runs one command and checks what it wrote and that no other value moved.
@@ -55,7 +56,8 @@ _EDSC_EachSetting() {
 		[() => SetHotstringsIdleResetSeconds(7, _EDSC_Writer, Notify, Rebuild), "idle_reset_seconds", "HSE_IdleResetSeconds", 7],
 		[() => SetHotstringsCascadeMaxArrows(4, _EDSC_Writer, Notify, Rebuild), "cascade_max_arrows", "HSE_CascadeMaxArrows", 4],
 		[() => SetHotstringsReminderMode("reminder", _EDSC_Writer, Notify, Rebuild), "reminder_mode", "HSE_ReminderMode", "reminder"],
-		[() => SetHotstringsTypedSums("write", _EDSC_Writer, Notify, Rebuild), "typed_sums", "HSE_TypedSums", "write"],
+		[() => SetHotstringsAnswerMode("typed_sums", "write", _EDSC_Writer, Notify, Rebuild), "typed_sums", "typed_sums", "write"],
+		[() => SetHotstringsAnswerMode("quick_units", "write", _EDSC_Writer, Notify, Rebuild), "quick_units", "quick_units", "write"],
 		[() => SetHotstringsBackspaceRestoreWindowMs(900, _EDSC_Writer, Notify, Rebuild), "backspace_restore_window_ms",
 			"HSE_BackspaceRestoreWindowMs", 900],
 		[() => ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild), "backspace_restore_enabled",
@@ -98,7 +100,7 @@ _EDSC_RefusedValues() {
 	for Value in ["", "Strict", "never", 1]
 		AssertTrue(Set(SetHotstringsReminderMode, Value) == false, "reminder " . Value)
 	for Value in ["", "Write", "on", true]
-		AssertTrue(Set(SetHotstringsTypedSums, Value) == false, "typed sums " . Value)
+		AssertTrue(Set(SetHotstringsAnswerMode.Bind("quick_units"), Value) == false, "answers " . Value)
 	for Value in [0, 49, 10001, 500.5]
 		AssertTrue(Set(SetHotstringsBackspaceRestoreWindowMs, Value) == false, "window " . Value)
 	AssertTrue(ToggleHotstringsPreviewSwitch("no_such_switch", _EDSC_Writer, (*) => 0, () => 1) == false)

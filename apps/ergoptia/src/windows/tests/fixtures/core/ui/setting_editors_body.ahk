@@ -72,7 +72,11 @@ NotifyFeature(Text, On) => Story.Say("notify(" . Text . "," . On . ")")
 HSE_ValidIdleResetSeconds(Value) => Story.Ask("valid", 1, Value)
 HSE_ValidCascadeMaxArrows(Value) => Story.Ask("valid", 1, Value)
 HSE_ValidReminderMode(Value) => Story.Ask("valid", 1, Value)
-HSE_ValidTypedSums(Value) => Story.Ask("valid", 1, Value)
+HSE_ValidAnswerMode(Value) => Story.Ask("valid", 1, Value)
+HSE_AnswerModeIsKnown(Key) => Key == "typed_sums"
+HSE_AnswerModePublish(Key, Value) {
+	global HSE_TypedSums := Value
+}
 HSE_ValidBackspaceRestoreWindowMs(Value) => Story.Ask("valid", 1, Value)
 HSE_IdleResetSecondsCurrent() => 2.5
 HSE_BackspaceRestoreEnabledCurrent() => Story.Ask("current", 1)
@@ -170,7 +174,7 @@ Blank() {
 }
 for Name, Save in Saves
 	Ways(Name, Save)
-Ways("space", ToggleHotstringsMagicKeySpace), Ways("sums", (Rest*) => SetHotstringsTypedSums("write", Rest*))
+Ways("space", ToggleHotstringsMagicKeySpace), Ways("sums", (Rest*) => SetHotstringsAnswerMode("typed_sums", "write", Rest*))
 Alone(Published) {
 	global HSE_AdvanceRuntimeDecisionGeneration
 	Kept := HSE_AdvanceRuntimeDecisionGeneration, HSE_AdvanceRuntimeDecisionGeneration := unset

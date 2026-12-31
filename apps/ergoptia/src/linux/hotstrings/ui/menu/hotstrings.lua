@@ -1891,11 +1891,14 @@ local function _manifest_hotstring_rows(ctx, config)
 				return word_reset_changed(WordReset.set_reminder_mode(mode))
 			end
 			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_REMINDER_MODE] = WordReset.reminder_mode
-			-- What « = » after a sum does.
-			params_ctx.commands[COMMAND.TYPED_SUMS] = function(mode)
-				return word_reset_changed(WordReset.set_typed_sums(mode))
+			-- What « = » after a sum or a question does.
+			for leaf, path in pairs({ [COMMAND.TYPED_SUMS] = require("settings.engine.keys").KEY.HOTSTRINGS_TYPED_SUMS,
+				[COMMAND.QUICK_UNITS] = require("settings.engine.keys").KEY.HOTSTRINGS_QUICK_UNITS }) do
+				params_ctx.commands[leaf] = function(mode)
+					return word_reset_changed(WordReset.set_answer_mode(leaf, mode))
+				end
+				params_ctx.state_getters[path] = function() return WordReset.answer_mode(leaf) end
 			end
-			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_TYPED_SUMS] = WordReset.typed_sums
 			params_ctx.commands[require("settings.engine.keys").COMMAND.CLICK_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_click_resets_word())
 			end

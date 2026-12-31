@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"description": "The words of a quick answer beside its values (typed « combien font 10 km en miles ? = »), by language: links, before what is asked for; fillers, which change nothing; ones, an article that stands for 1. Those of the user's language and of English are read. An accent, a capital, a hyphen or an apostrophe never counts.",
+	"description": "The words of a quick answer beside its values (typed « combien font 10 km en miles ? = »), by language: links, before what is asked for; fillers, which change nothing; ones, an article that stands for 1; glued, what is written in one word with the unit after it. Those of the user's language and of English are read. An accent, a capital, a hyphen or an apostrophe never counts.",
 	"languages": {
 		"en": {
 			"links": ["to", "in", "into", "as", "=>", "->", "→", ">"],
@@ -292,12 +292,14 @@
 		"ar": {
 			"links": ["إلى", "الى", "ب", "في"],
 			"fillers": ["كم", "يساوي", "تساوي", "هو", "هي", "حول", "تحويل", "؟", "?"],
-			"ones": ["واحد", "واحدة"]
+			"ones": ["واحد", "واحدة"],
+			"glued": ["ال", "بال", "لل", "ب"]
 		},
 		"he": {
 			"links": ["ל", "אל", "ב"],
 			"fillers": ["כמה", "זה", "הם", "יש", "המר", "להמיר", "?"],
-			"ones": ["אחד", "אחת"]
+			"ones": ["אחד", "אחת"],
+			"glued": ["ל", "ב"]
 		},
 		"hi": {
 			"links": ["में", "को"],
@@ -320,17 +322,47 @@
 		},
 		"ja": {
 			"links": ["を", "は", "で", "に"],
-			"fillers": ["何", "いくつ", "いくら", "ですか", "か", "変換", "?", "？"],
+			"fillers": [
+				"換算",
+				"して",
+				"する",
+				"すると",
+				"です",
+				"教えて",
+				"何",
+				"いくつ",
+				"いくら",
+				"ですか",
+				"か",
+				"変換",
+				"?",
+				"？"
+			],
 			"ones": ["一"]
 		},
 		"ko": {
 			"links": ["를", "을", "은", "는", "로", "으로"],
-			"fillers": ["몇", "얼마", "인가요", "변환", "?"],
+			"fillers": ["얼마야", "이야", "변환해줘", "바꿔줘", "몇", "얼마", "인가요", "변환", "?"],
 			"ones": ["한", "일"]
 		},
 		"zh": {
 			"links": ["到", "换", "換", "转", "等于", "是", "为"],
-			"fillers": ["多少", "几", "等于", "是", "换算", "转换", "?", "？"],
+			"fillers": [
+				"合",
+				"折合",
+				"相当于",
+				"大约",
+				"约",
+				"请",
+				"多少",
+				"几",
+				"等于",
+				"是",
+				"换算",
+				"转换",
+				"?",
+				"？"
+			],
 			"ones": ["一"]
 		}
 	}

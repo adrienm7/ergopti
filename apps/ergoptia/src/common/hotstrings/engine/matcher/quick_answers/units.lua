@@ -60,11 +60,13 @@ function M.install(lexicon, data, languages)
 		units[unit.id] = unit
 		for _, sign in ipairs(unit.signs or {}) do lexicon:add(sign, entry, true) end
 		for _, language in ipairs(languages) do
-			for _, name in ipairs(unit.names and unit.names[language.code] or {}) do lexicon:add(name, entry, #name <= SIGN_BYTES) end
+			for _, name in ipairs(unit.names and unit.names[language.code] or {}) do
+				lexicon:add_name(name, entry, #name <= SIGN_BYTES, language.glued)
+			end
 			for _, name in ipairs(language.names.units[unit.id] or {}) do
 				-- CLDR calls the American cup « tasse », and a French one holds 25 cL.
 				local of = owner[language.code][lexicon:key(name)]
-				if of == nil or of == unit.id then lexicon:add(name, entry, #name <= SIGN_BYTES) end
+				if of == nil or of == unit.id then lexicon:add_name(name, entry, #name <= SIGN_BYTES, language.glued) end
 			end
 		end
 	end

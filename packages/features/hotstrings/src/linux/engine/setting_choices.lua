@@ -14,7 +14,7 @@ local Logger = require("core.logger.engine.shim")
 local Manifest = require("menu.engine.manifest_reader")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Reminder = require("hotstrings.engine.matcher.reminder")
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local Answers = require("hotstrings.engine.matcher.answers")
 local ConfigKeys = require("settings.engine.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
@@ -24,7 +24,9 @@ local LOG = "hotstrings.word_reset"
 local CHOICES = {
 	{ key = LEAF.REMINDER_MODE, path = KEY.HOTSTRINGS_REMINDER_MODE, accepts = Reminder.is_mode,
 		answers = "off, reminder or strict" },
-	{ key = LEAF.TYPED_SUMS, path = KEY.HOTSTRINGS_TYPED_SUMS, accepts = TypedSum.is_mode,
+	{ key = LEAF.TYPED_SUMS, path = KEY.HOTSTRINGS_TYPED_SUMS, accepts = Answers.is_mode,
+		answers = "offer, write or off" },
+	{ key = LEAF.QUICK_UNITS, path = KEY.HOTSTRINGS_QUICK_UNITS, accepts = Answers.is_mode,
 		answers = "offer, write or off" },
 }
 

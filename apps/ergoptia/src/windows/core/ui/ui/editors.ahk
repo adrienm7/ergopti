@@ -315,13 +315,13 @@ _EditorWordResetGlobal(Key, Value) {
 	global HSE_IdleResetSeconds, HSE_ClickResetsWord, HSE_CascadeMaxArrows
 	global HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
 	global HSE_BackspaceRestoreEnabled, HSE_BackspaceRestoreWindowMs, HSE_ReminderMode
-	global HSE_MagicKeySpaceEnabled, HSE_TypedSums
+	global HSE_MagicKeySpaceEnabled
 	if (Key == ConfigLeaf.IDLE_RESET_SECONDS)
 		HSE_IdleResetSeconds := Value
 	else if (Key == ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
 		HSE_MagicKeySpaceEnabled := Value
-	else if (Key == ConfigLeaf.TYPED_SUMS)
-		HSE_TypedSums := Value
+	else if HSE_AnswerModeIsKnown(Key)
+		HSE_AnswerModePublish(Key, Value)
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_ENABLED)
 		HSE_BackspaceRestoreEnabled := Value
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_WINDOW_MS)
@@ -481,16 +481,17 @@ ToggleHotstringsMagicKeySpace(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
 }
 
 /**
- * Sets what the « = » of a sum does.
+ * Sets what « = » does after a sum or a kind of question.
+ * @param {String} Key One of HSE_AnswerModeKeys().
  * @param {String} Mode "offer", "write" or "off".
  * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
  */
-SetHotstringsTypedSums(Mode, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
-	if !HSE_ValidTypedSums(Mode) {
-		try LoggerError("Editors", "Refused typed sums: not offer, write or off.")
+SetHotstringsAnswerMode(Key, Mode, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
+	if !HSE_ValidAnswerMode(Mode) {
+		try LoggerError("Editors", "Refused {1}: not offer, write or off.", Key)
 		return false
 	}
-	return _EditorCommitWordReset(ConfigLeaf.TYPED_SUMS, Mode, "the result of a sum",
+	return _EditorCommitWordReset(Key, Mode, "the answer after an equals sign",
 		WriterFn, NotifyFn, RebuildFn)
 }
 

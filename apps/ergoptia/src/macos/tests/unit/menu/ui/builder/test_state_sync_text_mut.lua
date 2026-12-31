@@ -276,6 +276,7 @@ local TEXT_OPTIONS = {
 	{ "set_click_resets_word", "click_resets_word" },
 	{ "set_magic_key_space_enabled", "magic_key_space_enabled" },
 	{ "set_typed_sums", "typed_sums" },
+	{ "set_quick_units", "quick_units" },
 	{ "set_backspace_restore_enabled", "backspace_restore_enabled" },
 	{ "set_backspace_restore_window_ms", "backspace_restore_window_ms" },
 	{ "set_arrow_resets_word", "arrow_resets_word" },

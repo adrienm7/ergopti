@@ -113,6 +113,9 @@ M.features = {
 		path = "hotstrings.typed_sums", id = "typed_sums", section = "hotstrings", default = "offer", type = "enum", description_key = "menu.hotstrings.typed_sums", platforms = { "ahk", "hs", "linux" }, recommended = "offer", family = "setting", enum_values = { "offer", "write", "off" },
 	},
 	{
+		path = "hotstrings.quick_units", id = "quick_units", section = "hotstrings", default = "offer", type = "enum", description_key = "menu.hotstrings.quick_units", platforms = { "ahk", "hs", "linux" }, recommended = "offer", family = "setting", enum_values = { "offer", "write", "off" },
+	},
+	{
 		path = "hotstrings.backspace_restore_enabled", id = "backspace_restore_enabled", section = "hotstrings", default = true, type = "boolean", description_key = "menu.hotstrings.backspace_restore_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{

@@ -87,7 +87,7 @@ TypingTrainer_Open(Args*) => Called("TypingTrainer_Open", Args*)
 KeyboardMap_Open(Args*) => Called("KeyboardMap_Open", Args*)
 ToggleRepeatKeyEnabled(Args*) => Called("ToggleRepeatKeyEnabled", Args*)
 ToggleHotstringsMagicKeySpace(Args*) => Called("ToggleHotstringsMagicKeySpace", Args*)
-SetHotstringsTypedSums(Args*) => Called("SetHotstringsTypedSums", Args*)
+SetHotstringsAnswerMode(Args*) => Called("SetHotstringsAnswerMode", Args*)
 ToggleHotstringsBackspaceRestore(Args*) => Called("ToggleHotstringsBackspaceRestore", Args*)
 SetHotstringsBackspaceRestoreWindowMs(Args*) => Called("SetHotstringsBackspaceRestoreWindowMs", Args*)
 PromptHotstringsBackspaceRestoreWindowMs(Args*) => Called("PromptHotstringsBackspaceRestoreWindowMs", Args*)
@@ -98,7 +98,7 @@ SetHotstringsReminderMode(Args*) => Called("SetHotstringsReminderMode", Args*)
 ToggleHotstringsClickResetsWord(Args*) => Called("ToggleHotstringsClickResetsWord", Args*)
 ToggleHotstringsWordResetFlag(Args*) => Called("ToggleHotstringsWordResetFlag", Args*)
 HSE_MagicKeySpaceEnabledCurrent(Args*) => Called("HSE_MagicKeySpaceEnabledCurrent", Args*)
-HSE_TypedSumsCurrent(Args*) => Called("HSE_TypedSumsCurrent", Args*)
+HSE_AnswerModeCurrent(Args*) => Called("HSE_AnswerModeCurrent", Args*)
 HSE_BackspaceRestoreEnabledCurrent(Args*) => Called("HSE_BackspaceRestoreEnabledCurrent", Args*)
 HSE_BackspaceRestoreWindowMsCurrent(Args*) => Called("HSE_BackspaceRestoreWindowMsCurrent", Args*)
 HSE_IdleResetSecondsCurrent(Args*) => Called("HSE_IdleResetSecondsCurrent", Args*)
@@ -447,7 +447,8 @@ Case_HotstringGroups() {
 		. Built["hotstrings_dictionary_group"].getters["dictionary"], "the choices of the dictionary come from its rows")
 	Expect("hotstrings.backspace_restore_window_ms: HSE_BackspaceRestoreWindowMsCurrent"
 		. "`nhotstrings.cascade_max_arrows: HSE_CascadeMaxArrowsCurrent`nhotstrings.idle_reset_seconds: HSE_IdleResetSecondsCurrent"
-		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings.typed_sums: HSE_TypedSumsCurrent`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"
+		. "`nhotstrings.quick_units: HSE_AnswerModeCurrent quick_units"
+		. "`nhotstrings.reminder_mode: HSE_ReminderModeCurrent`nhotstrings.typed_sums: HSE_AnswerModeCurrent typed_sums`nhotstrings_arrow_resets_word: HSE_WordResetFlagCurrent arrow_resets_word"
 		. "`nhotstrings_backspace_restore_enabled: HSE_BackspaceRestoreEnabledCurrent"
 		. "`nhotstrings_click_resets_word: HSE_ClickResetsWordCurrent`nhotstrings_magic_key_space_enabled: HSE_MagicKeySpaceEnabledCurrent"
 		. "`nhotstrings_repeat_enabled: state hotstrings.repeat_key_enabled"

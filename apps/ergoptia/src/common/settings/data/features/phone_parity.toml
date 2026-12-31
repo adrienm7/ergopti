@@ -86,6 +86,10 @@ ios = { status = "partial", evidence = "ios/core/Settings.swift#families", reaso
 android = { status = "have", evidence = "android/Sum.java#ON = \"sums\"" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#settings.flag(\"sums\")" }
 
+[rules."hotstrings.quick_units"]
+android = { status = "could", reason = "The rule, its data and its cases are shared; the Java port of the keyboard is still to write." }
+ios = { status = "could", reason = "The rule, its data and its cases are shared; the Swift port of the keyboard is still to write." }
+
 [rules."hotstrings.trigger_char"]
 android = { status = "have", evidence = "android/Hotstrings.java#ENDS" }
 ios = { status = "have", evidence = "ios/core/Hotstrings.swift#ends" }
@@ -1483,9 +1487,9 @@ title = "The result of a sum"
 computer_path = "hotstrings.typed_sums"
 android = { status = "have", evidence = 'android/Sum.java#ON = "sums"' }
 ios = { status = "have", evidence = 'ios/core/KeyboardModel.swift#settings.flag("sums")' }
-windows = { status = "have", evidence = "windows/core/ui/ui/editors.ahk#SetHotstringsTypedSums" }
-macos = { status = "have", evidence = "macos/hotstrings/ui/menu/management.lua#set_typed_sums" }
-linux = { status = "have", evidence = "linux/hotstrings/engine/word_reset.lua#set_typed_sums" }
+windows = { status = "have", evidence = "windows/core/ui/ui/editors.ahk#SetHotstringsAnswerMode" }
+macos = { status = "have", evidence = "macos/hotstrings/ui/menu/scope.lua#set_typed_sums" }
+linux = { status = "have", evidence = "linux/hotstrings/engine/word_reset.lua#set_answer_mode" }
 
 # Pages
 

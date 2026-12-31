@@ -25,6 +25,7 @@ local SETTINGS = {
 	{ "restore_window", "get_backspace_restore_window_ms", "set_backspace_restore_window_ms", 2000 },
 	{ "magic_key_space", "is_magic_key_space_enabled", "set_magic_key_space_enabled", false },
 	{ "typed_sums", "get_typed_sums", "set_typed_sums", "write" },
+	{ "quick_units", "get_quick_units", "set_quick_units", "write" },
 	{ "restore", "is_backspace_restore_enabled", "set_backspace_restore_enabled", false },
 	{ "click", "is_click_resets_word_enabled", "set_click_resets_word", false },
 	{ "arrow", "is_arrow_resets_word_enabled", "set_arrow_resets_word", false },

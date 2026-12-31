@@ -34,6 +34,8 @@ local SETTINGS = {
 		{ ["0"] = "the click reset is not a boolean" } },
 	{ "hotstrings", "magic_key_space_enabled", "magic_key_space_enabled", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the magic key space is not a boolean" } },
+	{ "hotstrings", "quick_units", "quick_units", { ['"offer"'] = "offer", ['"off"'] = "off" },
+		{ ["true"] = "the answer about units is not offer, write or off" } },
 	{ "hotstrings", "typed_sums", "typed_sums", { ['"offer"'] = "offer", ['"write"'] = "write", ['"off"'] = "off" },
 		{ ["true"] = "the result of a typed sum is not offer, write or off",
 			['"on"'] = "the result of a typed sum is not offer, write or off" } },

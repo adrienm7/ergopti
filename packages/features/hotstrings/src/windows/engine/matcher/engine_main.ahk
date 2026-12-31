@@ -301,11 +301,6 @@ global HSE_BackspaceRestoreWindowMs := ""
 ; manifest default.
 global HSE_MagicKeySpaceEnabled := ""
 
-; hotstrings.typed_sums, published the same way: whether « = » after a sum offers
-; its result, types it or does nothing ("offer", "write" or "off", typed_sum.ahk).
-; "" reads the manifest default.
-global HSE_TypedSums := ""
-
 ; hotstrings.reminder_mode, published the same way: what a text typed by hand
 ; although a hotstring produces it does ("off", "reminder" or "strict"). ""
 ; reads the manifest default.

@@ -334,9 +334,10 @@ function M.magic_key_space_enabled()
 	return M.current()[LEAF.MAGIC_KEY_SPACE_ENABLED]
 end
 
---- @return string mode What « = » typed after a sum does: "offer", "write" or "off".
-function M.typed_sums()
-	return M.current()[LEAF.TYPED_SUMS]
+--- @param leaf string One of answers.lua's LEAVES, a sum or a kind of question.
+--- @return string mode What « = » typed after it does: "offer", "write" or "off".
+function M.answer_mode(leaf)
+	return M.current()[leaf]
 end
 
 --- @return boolean Whether a Backspace right after an expansion undoes it.
@@ -512,11 +513,12 @@ local function set_choice(key, value)
 	return path ~= nil and persist(path, key, value)
 end
 
---- Sets what « = » typed after a sum does.
+--- Sets what « = » typed after a sum or a kind of question does.
+--- @param leaf string One of answers.lua's LEAVES.
 --- @param mode string "offer", "write" or "off".
 --- @return boolean committed
-function M.set_typed_sums(mode)
-	return set_choice(LEAF.TYPED_SUMS, mode)
+function M.set_answer_mode(leaf, mode)
+	return set_choice(leaf, mode)
 end
 
 --- Sets what a text typed by hand although a hotstring produces it does.

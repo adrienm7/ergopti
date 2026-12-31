@@ -19,6 +19,7 @@
 ; The preview-switch readers the loader publishes to. The engine includes the same
 ; file; an already included file is skipped.
 #Include ../../../hotstrings/engine/matcher/preview_switches.ahk
+#Include ../../../hotstrings/engine/matcher/answer_modes.ahk
 ; The generated key vocabulary (a dedupe-safe include: menu_manifest.ahk names it too).
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\..\..\..\core\lifecycle\engine\value_check.ahk
@@ -286,10 +287,10 @@ ReadScriptConfig(Cache) {
 		; Whether a space follows a hotstring the magic key expanded.
 		global HSE_MagicKeySpaceEnabled
 		HSE_MagicKeySpaceEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
-		; What « = » after a sum does.
-		global HSE_TypedSums
-		HSE_TypedSums := _FeatureStateAnswer(_FeatureStateIniGet(Cache, ConfigKey.HOTSTRINGS, ConfigLeaf.TYPED_SUMS),
-			ConfigKey.HOTSTRINGS_TYPED_SUMS, ["offer", "write", "off"])
+		; What « = » does after a sum or a question.
+		for AnswerKey in HSE_AnswerModeKeys()
+			HSE_AnswerModePublish(AnswerKey, _FeatureStateAnswer(_FeatureStateIniGet(Cache, ConfigKey.HOTSTRINGS, AnswerKey),
+				ConfigKey.HOTSTRINGS . "." . AnswerKey, ["offer", "write", "off"]))
 		; The preview-bubble switches: the stored value, or the manifest default.
 		global HSE_PreviewSwitches
 		HSE_PreviewSwitches := Map()

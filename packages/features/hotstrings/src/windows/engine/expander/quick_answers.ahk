@@ -145,7 +145,7 @@ _Quick_Number(Chars, &At, Decimal) {
 class _QuickReader {
 	static Fractions := Map("½", 1 / 2, "¼", 1 / 4, "¾", 3 / 4, "⅓", 1 / 3, "⅔", 2 / 3)
 	static Raised := Map("²", "2", "³", "3")
-	static Breaks := Map("-", 1, "‑", 1, "’", 1, "'", 1)
+	static Breaks := Map("-", 1, "‑", 1, "’", 1, "'", 1, '"', 1, "״", 1, "׳", 1)
 	; The sign of a millionth, which _TypedSum_IsLetter calls no letter.
 	static Micro := "µ"
 	static Arrow := "->"
@@ -172,6 +172,16 @@ class _QuickReader {
 	Add(FoldText, Typed, Number := "", Minus := false) {
 		this.Tokens.Push({ Fold: FoldText, Typed: Typed, Number: Number, Minus: Minus })
 		this.Tight := true
+	}
+
+	; Whether a sign belongs to a writing without spaces, from the kana to the end of the
+	; Hangul: Chinese, Japanese and Korean put none between words.
+	static StandsAlone(Char) => Char != "" && Ord(Char) >= 0x3040 && Ord(Char) <= 0xD7FF
+
+	; Whether a character continues a word.
+	static IsInWord(Char) {
+		return Char == _QuickReader.Micro
+			|| (_TypedSum_IsLetter(Char) && !_QuickReader.Breaks.Has(Char) && !_QuickReader.StandsAlone(Char))
 	}
 
 	; Whether a word stands right before, touched.
@@ -211,7 +221,11 @@ class _QuickReader {
 
 	Word(At) {
 		First := At, Folded := ""
-		while _TypedSum_IsLetter(this.Char(At)) || this.Char(At) == _QuickReader.Micro {
+		if _QuickReader.StandsAlone(this.Char(At)) {
+			this.Add(this.Char(At), this.Char(At))
+			return At + 1
+		}
+		while _QuickReader.IsInWord(this.Char(At)) {
 			Char := this.Char(At++)
 			Folded .= Ord(Char) < 0x80 ? StrLower(Char) : this.FoldMap.Get(Char, Char)
 		}
@@ -324,6 +338,13 @@ class _QuickLexicon {
 		if !this.ByFirst.Has(Tokens[1].Fold)
 			this.ByFirst[Tokens[1].Fold] := []
 		this.ByFirst[Tokens[1].Fold].Push(Phrase)
+	}
+
+	; Adds one name of a language, alone and after each word the language glues to it.
+	AddName(Name, Entry, IsSign, Glued) {
+		this.Add(Name, Entry, IsSign)
+		for Word in Glued
+			this.Add(Word . Name, Entry, IsSign)
 	}
 
 	; Adds the words of one language that change nothing or show what is asked for.
@@ -445,7 +466,7 @@ class _QuickUnits {
 	static Under := Map("hour", "minute")
 
 	; Puts the units of units.json and their names into the lexicon.
-	; @param Languages {Array} { Code, Names = the units of languages/<code>.json }.
+	; @param Languages {Array} { Code, Glued, Names = the units of languages/<code>.json }.
 	__New(Lexicon, Data, Languages) {
 		global QUICK_SIGN_BYTES
 		this.ById := Map()
@@ -454,16 +475,16 @@ class _QuickUnits {
 		for Unit in Data["units"] {
 			Id := Unit["id"], Entry := { Kind: "unit", Id: Id, Rank: A_Index }
 			this.ById[Id] := { Id: Id, Dimension: Unit["dimension"], Factor: Unit["factor"], Offset: Unit.Get("offset", 0),
-				Sign: Unit["sign"], SignIn: Unit.Get("sign_in", Map()) }
+				Variant: Unit.Get("variant", ""), Sign: Unit["sign"], SignIn: Unit.Get("sign_in", Map()) }
 			for Sign in Unit.Get("signs", [])
 				Lexicon.Add(Sign, Entry, true)
 			for Language in Languages {
 				for Name in Unit.Get("names", Map()).Get(Language.Code, [])
-					Lexicon.Add(Name, Entry, _QuickUnits.IsSign(Name))
+					Lexicon.AddName(Name, Entry, _QuickUnits.IsSign(Name), Language.Glued)
 				for Name in Language.Names.Get(Id, []) {
 					; CLDR calls the American cup « tasse », and a French one holds 25 cL.
 					if (Language.Owners.Get(Lexicon.Key(Name), Id) == Id)
-						Lexicon.Add(Name, Entry, _QuickUnits.IsSign(Name))
+						Lexicon.AddName(Name, Entry, _QuickUnits.IsSign(Name), Language.Glued)
 				}
 			}
 		}
@@ -641,7 +662,7 @@ QuickAnswers_Prepared(Language) {
 	Languages := []
 	for Code in Codes {
 		Lexicon.AddWords(Words[Code])
-		Languages.Push({ Code: Code, Names: Read(Folder . "languages\" . Code . ".json")["units"] })
+		Languages.Push({ Code: Code, Glued: Words[Code].Get("glued", []), Names: Read(Folder . "languages\" . Code . ".json")["units"] })
 	}
 	return _QuickPrepared[Language] := { Language: Codes[1], Lexicon: Lexicon,
 		Units: _QuickUnits(Lexicon, Read(Folder . "units.json"), Languages) }
@@ -652,9 +673,12 @@ QuickAnswers_Prepared(Language) {
  * @param {String} Before The text up to the caret.
  * @param {Boolean} DecimalComma Whether the user's language parts decimals with a comma.
  * @param {Object} Prepared Of QuickAnswers_Prepared.
+ * @param {VarRef} Variant Set to whose unit was read, « US », where another country gives
+ *   its name to another size.
  * @returns {String} "" when the text ends with no question.
  */
-QuickAnswers_Of(Before, DecimalComma, Prepared) {
+QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant := "") {
+	Variant := ""
 	Decimal := DecimalComma ? "," : "."
 	Tokens := _Quick_Question(Prepared.Lexicon.FoldMap, Before, Decimal)
 	if !Tokens
@@ -666,14 +690,16 @@ QuickAnswers_Of(Before, DecimalComma, Prepared) {
 		return ""
 	Value := _Quick_Value(Best.Meaning, Decimal)
 	Unit := Best.Meaning.To
+	Variant := Best.Meaning.From.Variant || Unit.Variant
 	return Value == "" ? "" : Value . " " . Unit.SignIn.Get(Prepared.Language, Unit.Sign)
 }
 
 /**
  * The answer after the same space as stands before « = », as TypedSum_Written.
+ * @param {VarRef} Variant As QuickAnswers_Of.
  * @returns {String} "" when the text ends with no question.
  */
-QuickAnswers_Written(Before, DecimalComma, Prepared) {
-	Answer := QuickAnswers_Of(Before, DecimalComma, Prepared)
+QuickAnswers_Written(Before, DecimalComma, Prepared, &Variant := "") {
+	Answer := QuickAnswers_Of(Before, DecimalComma, Prepared, &Variant)
 	return Answer == "" ? "" : _TypedSum_SpaceBefore(Before) . Answer
 }

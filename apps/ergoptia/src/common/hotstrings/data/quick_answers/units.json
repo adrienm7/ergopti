@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"description": "The units « 10 km en miles = » converts, the likeliest first: where a spelling names two, the first one of a kind that fits is offered. factor: how many of the base of its dimension one unit is; offset: added after it, for the temperatures. sign: what the answer writes, sign_in: in one language. signs: how it is written in every language, its case kept: an exact sign goes before one that differs by its case. names: words by language that CLDR leaves out, or gives to another unit, which then loses them. cldr: where units_words.json takes its names, by tools/codegen/hotstrings/codegen-quick-units.cjs.",
+	"description": "The units « 10 km en miles = » converts, the likeliest first: where a spelling names two, the first one of a kind that fits is offered. factor: how many of the base of its dimension one unit is; offset: added after it, for the temperatures. sign: what the answer writes, sign_in: in one language. signs: how it is written in every language, its case kept: an exact sign goes before one that differs by its case. names: words by language that CLDR leaves out, or gives to another unit, which then loses them. cldr: where units_words.json takes its names, by tools/codegen/hotstrings/codegen-quick-units.cjs. variant: whose unit it is, where another country gives the same name to another size; an offer shows it.",
 	"units": [
 		{
 			"id": "meter",
@@ -242,6 +242,7 @@
 		},
 		{
 			"id": "short_ton",
+			"variant": "US",
 			"dimension": "mass",
 			"factor": 907184.74,
 			"sign": "sh tn",
@@ -477,6 +478,7 @@
 		},
 		{
 			"id": "gallon",
+			"variant": "US",
 			"dimension": "volume",
 			"factor": 3.785411784,
 			"sign": "gal",
@@ -500,6 +502,7 @@
 		},
 		{
 			"id": "quart",
+			"variant": "US",
 			"dimension": "volume",
 			"factor": 0.946352946,
 			"sign": "qt",
@@ -512,6 +515,7 @@
 		},
 		{
 			"id": "pint",
+			"variant": "US",
 			"dimension": "volume",
 			"factor": 0.473176473,
 			"sign": "pt",
@@ -534,6 +538,7 @@
 		},
 		{
 			"id": "cup",
+			"variant": "US",
 			"dimension": "volume",
 			"factor": 0.2365882365,
 			"sign": "cup",
@@ -557,6 +562,7 @@
 		},
 		{
 			"id": "fluid_ounce",
+			"variant": "US",
 			"dimension": "volume",
 			"factor": 0.0295735295625,
 			"sign": "fl oz",

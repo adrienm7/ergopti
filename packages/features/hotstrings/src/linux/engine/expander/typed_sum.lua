@@ -25,7 +25,7 @@
 
 local M = {}
 
-local Rule = require("hotstrings.engine.matcher.typed_sum")
+local Rule = require("hotstrings.engine.matcher.answers")
 local WordReset = require("hotstrings.engine.word_reset")
 local MagicKey = require("hotstrings.engine.magic_key")
 local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
@@ -72,16 +72,18 @@ end
 --- @param ch string The character typed, already in the engine's buffer and on screen.
 --- @param engine table The hotstring engine.
 --- @param readable boolean Whether the field is known not to be a password.
---- @param mode string The value of hotstrings.typed_sums that asks.
---- @return string|nil written Nil when the setting says otherwise or no sum ends here.
+--- @param mode string The choice that asks (answers.lua).
+--- @return string|nil written, string|nil variant Nil when the setting says otherwise or nothing answers here.
 local function written_after(ch, engine, readable, mode)
-	if ch ~= EQUALS or not readable or WordReset.typed_sums() ~= mode then return nil end
+	if ch ~= EQUALS or not readable then return nil end
 	-- A magic key « = » ends a trigger, and its undo would give back no « = ».
 	if MagicKey.get() == EQUALS then return nil end
 	-- Not where only the user's own hotstrings run (hotstrings.personal_only_apps).
 	if QuietTyping.is_on() or require("hotstrings.engine.catalogue.language_settings").personal_only() then return nil end
-	return Rule.written(engine:current_buffer(), Rule.decimal_comma(TypographySettings.current().language, shared_json),
-		Rule.names(shared_json))
+	local written, chosen, variant = Rule.after(engine:current_buffer(), WordReset.answer_mode, TypographySettings.current().language,
+		shared_json)
+	if chosen ~= mode then return nil end
+	return written, variant
 end
 
 --- The edit that types « = » again with the result after it.
@@ -155,13 +157,13 @@ end
 --- @return boolean shown, string|nil reason
 function M.offer(ch, readable)
 	if _ports == nil then return false, "not_started" end
-	local written = written_after(ch, _ports.engine, readable, Rule.MODE.OFFER)
+	local written, variant = written_after(ch, _ports.engine, readable, Rule.MODE.OFFER)
 	if written == nil then return false, "no_sum" end
 	local refusal = offer_refusal()
 	if refusal then return false, refusal end
 	local edit = edit_of(written, _ports.engine)
 	-- The space the sum is written with is typed, not shown.
-	local result = Rule.result_of(written)
+	local result = Rule.shown(written, variant)
 	return _offers.show({ output = result, chunks = { { type = "insert", text = result } }, label = _ports.translate(ACCEPT_LABEL_KEY),
 		erase = 0, text = written,
 		before = function()

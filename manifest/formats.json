@@ -458,6 +458,27 @@
 			"field": "schema_version"
 		},
 		{
+			"id": "hotstrings-quick-answers-units",
+			"files": ["{hotstrings.catalog}/common/quick_answers/units.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["units[].names", "units[].sign_in"]
+		},
+		{
+			"id": "hotstrings-quick-answers-words",
+			"files": ["{hotstrings.catalog}/common/quick_answers/words.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "hotstrings-quick-answers-names",
+			"files": ["{hotstrings.catalog}/common/quick_answers/languages/*.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["units"]
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,

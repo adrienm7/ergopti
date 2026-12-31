@@ -411,8 +411,8 @@ _SettingEditorStep_All() {
 	Expected.Push(_SettingEditorStep_Toggle("space", "MagicKeySpaceEnabled", "magic_key_space_enabled", "the magic key space toggle")*)
 	Expected.Push(_SettingEditorStep_Answer("reminder", "ReminderMode", "reminder_mode", "strict", "the hotstring reminder",
 		"Refused reminder mode: not off, reminder or strict.")*)
-	Expected.Push(_SettingEditorStep_Answer("sums", "TypedSums", "typed_sums", "write", "the result of a sum",
-		"Refused typed sums: not offer, write or off.")*)
+	Expected.Push(_SettingEditorStep_Answer("sums", "TypedSums", "typed_sums", "write", "the answer after an equals sign",
+		"Refused typed_sums: not offer, write or off.")*)
 	Expected.Push(_SettingEditorStep_Asks()*)
 	Expected.Push(_SettingEditorStep_Others()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\ui\setting_editors_body.ahk"))

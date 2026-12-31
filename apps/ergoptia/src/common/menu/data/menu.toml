@@ -3757,16 +3757,6 @@ id = "magic_key_space"
 i18n = "menu.hotstrings.magic_key_space_enabled"
 checked_when = ["hotstrings_magic_key_space_enabled"]
 
-# The result of a sum after « = » (hotstrings.typed_sums): offered until Tab types
-# it, written by itself, or nothing.
-[[menu.hotstrings_params_group]]
-type = "choice"
-id = "typed_sums"
-path = "hotstrings.typed_sums"
-i18n = "menu.hotstrings.typed_sums"
-show_current_choice = true
-current_choice_label_value = true
-
 # The Backspace undo (hotstrings.backspace_restore_enabled) and its window
 # (hotstrings.backspace_restore_window_ms): the feature's preset_values plus a
 # free entry each driver answers with its native prompt, as the idle reset.
@@ -3787,6 +3777,33 @@ current_choice_label_value = true
 custom_command = "backspace_restore_window_custom"
 custom_i18n = "menu.hotstrings.backspace_restore_window_custom"
 custom_unit_i18n = "hs_config.unit_ms"
+
+# The quick answers, what « = » does after a sum or a question
+# (common/hotstrings/engine/matcher/answers.lua): each is offered until Tab types it,
+# writes itself, or never comes. The name of each holds an example to try.
+[[menu.hotstrings_params_group]]
+type = "---"
+
+[[menu.hotstrings_params_group]]
+type = "section_header"
+i18n = "menu.hotstrings.header_quick_answers"
+
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "typed_sums"
+path = "hotstrings.typed_sums"
+i18n = "menu.hotstrings.typed_sums"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_params_group]]
+type = "choice"
+id = "quick_units"
+path = "hotstrings.quick_units"
+i18n = "menu.hotstrings.quick_units"
+choice_label_prefix = "menu.hotstrings.typed_sums."
+show_current_choice = true
+current_choice_label_value = true
 
 # When the hotstring engine forgets the current word: after a pause without
 # typing (the feature's preset_values, plus a free entry each

@@ -277,6 +277,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Pas encore |
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Retour arrière annule](#expansion-undo) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
+| [Conversion d’unités](#unit-answers) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -388,6 +389,18 @@ Active au départ.
 
 Réglages : Retour arrière annule la dernière expansion · Délai d’annulation par Retour arrière
 
+<a id="unit-answers"></a>
+
+### Conversion d’unités
+
+Demander une conversion dans son texte, finir par un signe égal, et la réponse est prête à écrire. Longueurs, poids, températures, volumes, surfaces, vitesses, durées, tailles de fichiers et d’autres, dans l’ordre voulu : « 10 km en miles = », « combien de cl dans une tasse = ». Tab écrit la réponse, toute autre touche la laisse. Elle peut aussi s’écrire toute seule, ou être coupée. Rien n’est envoyé : les unités sont fournies avec le programme, dans la langue d’écriture et en anglais.
+
+Par exemple : 10 km en miles = donne 6,21371 mi.
+
+- Android, iOS : Pas encore sur les téléphones.
+
+Réglages : Conversion d’unités (10 km en miles =)
+
 <a id="wrap-selection"></a>
 
 ### Des signes autour d’une sélection
@@ -408,7 +421,7 @@ Après le signe égal, le résultat est prêt à écrire. La barre du téléphon
 
 Par exemple : 12,5 × 4 = donne 50.
 
-Réglages : Résultat d’un calcul · Résultat d’un calcul
+Réglages : Résultat d’un calcul (12,5 × 4 =) · Résultat d’un calcul
 
 <a id="phone-wrap"></a>
 
@@ -1583,7 +1596,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Conversion d’unités](#unit-answers), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Une autre disposition d’une seule touche](#layout-switch), [Tout dans un seul fichier chiffré](#full-backup)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

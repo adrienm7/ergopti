@@ -612,6 +612,23 @@ enum_values = ["offer", "write", "off"]
 platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.typed_sums"
 
+# What « = » typed after a question about units does, « 10 km en miles = », with the
+# choices of typed_sums. The question is read from its parts, in any order; one unknown
+# word and nothing is answered. The units are quick_answers/units.json, their names
+# those of Unicode CLDR in 21 languages; the rule is one shared function,
+# common/hotstrings/engine/matcher/quick_answers.lua, which the AutoHotkey port replays
+# from quick_answers.cases.json and quick_answers_random.cases.json.
+[[features.hotstrings]]
+id = "quick_units"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "offer"
+recommended = "offer"
+family = "setting"
+type = "enum"
+enum_values = ["offer", "write", "off"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.quick_units"
+
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
 # included: « adn » then Space types « ADN » and a Space, and Backspace leaves

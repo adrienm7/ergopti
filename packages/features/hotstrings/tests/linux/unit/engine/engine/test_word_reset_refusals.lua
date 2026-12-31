@@ -47,7 +47,7 @@ helpers.describe("word reset refusals: the configuration file", function()
 				assert_said(world, "error " .. TAG, "refresh refused", "word-reset configuration is unreadable: disk gone")
 				helpers.assert_eq(subject.idle_seconds(), Manifest.default_for("hotstrings.idle_reset_seconds"))
 				for _, key in ipairs({ "click_resets_word", "arrow_resets_word", "shortcut_resets_word",
-					"tap_hold_resets_word", "backspace_restore_enabled", "magic_key_space_enabled", "typed_sums" }) do
+					"tap_hold_resets_word", "backspace_restore_enabled", "magic_key_space_enabled" }) do
 					helpers.assert_eq(subject[key](), Manifest.default_for("hotstrings." .. key), key)
 				end
 				assert_said(world, "error " .. TAG, "the defaults apply until a refresh succeeds")
@@ -87,7 +87,7 @@ local OUTDATED = {
 
 local LEAVES = { "idle_reset_seconds", "cascade_max_arrows", "backspace_restore_window_ms", "reminder_mode",
 	"click_resets_word", "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word",
-	"backspace_restore_enabled", "magic_key_space_enabled", "typed_sums" }
+	"backspace_restore_enabled", "magic_key_space_enabled", "typed_sums", "quick_units" }
 
 helpers.describe("word reset refusals: outdated values and ownership", function()
 	for _, case in ipairs(OUTDATED) do
@@ -121,7 +121,7 @@ helpers.describe("word reset refusals: outdated values and ownership", function(
 			local good = { idle_reset_seconds = 2, cascade_max_arrows = 2, backspace_restore_window_ms = 2000,
 				reminder_mode = "strict", click_resets_word = false, arrow_resets_word = false,
 				shortcut_resets_word = false, tap_hold_resets_word = false, backspace_restore_enabled = false,
-				magic_key_space_enabled = true, typed_sums = "write" }
+				magic_key_space_enabled = true, typed_sums = "write", quick_units = "off" }
 			local expected = {}
 			for _, leaf in ipairs(LEAVES) do expected["hotstrings." .. leaf] = true end
 			helpers.assert_eq(marks(good), expected)
@@ -181,7 +181,8 @@ local REFUSED = {
 	{ setter = "set_idle_seconds", value = -1, say = "Invalid idle delay '-1' refused." },
 	{ setter = "set_cascade_max_arrows", value = 0, say = "Invalid cascade arrow count '0' refused." },
 	{ setter = "set_reminder_mode", value = "loud", say = "hotstrings.reminder_mode refused: 'loud' is not off, reminder or strict." },
-	{ setter = "set_typed_sums", value = true, say = "hotstrings.typed_sums refused: 'true' is not offer, write or off." },
+	{ setter = "set_answer_mode", leaf = "typed_sums", value = true,
+		say = "hotstrings.typed_sums refused: 'true' is not offer, write or off." },
 	{ setter = "set_backspace_restore_window_ms", value = -5, say = "Invalid Backspace undo window '-5' refused." },
 }
 
@@ -189,7 +190,7 @@ helpers.describe("word reset refusals: a requested change", function()
 	for _, case in ipairs(REFUSED) do
 		helpers.it("word reset refusals, warns and writes nothing for " .. case.setter, function()
 			World.run(nil, nil, function(subject, world)
-				helpers.assert_eq(subject[case.setter](case.value), false)
+				helpers.assert_eq(subject[case.setter](case.leaf or case.value, case.leaf and case.value), false)
 				assert_said(world, "warn " .. TAG, case.say)
 				helpers.assert_nil(Files.read(world.path))
 			end)
@@ -230,8 +231,10 @@ helpers.describe("word reset refusals: a requested change", function()
 			helpers.assert_true(subject.set_idle_seconds(7))
 			helpers.assert_eq(subject.idle_seconds(), 7)
 			assert_said(world, "info " .. TAG, "hotstrings.idle_reset_seconds set to 7.")
-			helpers.assert_true(subject.set_typed_sums("write"))
-			helpers.assert_eq(subject.typed_sums(), "write")
+			for _, leaf in ipairs({ "typed_sums", "quick_units" }) do
+				helpers.assert_true(subject.set_answer_mode(leaf, "write"))
+				helpers.assert_eq(subject.answer_mode(leaf), "write")
+			end
 			helpers.assert_true(subject.set_reminder_mode("strict"))
 			helpers.assert_eq(subject.reminder_mode(), "strict")
 			local stored = require("core.text.engine.toml_codec").decode(Files.read(world.path)).hotstrings

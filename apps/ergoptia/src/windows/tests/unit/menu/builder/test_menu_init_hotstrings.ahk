@@ -176,7 +176,8 @@ _TMIH_ChoiceRows(Records, Child, Fixture) {
 	_TMIH_EachChoice(Child, "menu.hotstrings.idle_reset", HSE_IdleResetSecondsCurrent)
 	_TMIH_EachChoice(Child, "menu.hotstrings.cascade_max_arrows", HSE_CascadeMaxArrowsCurrent)
 	_TMIH_EachChoice(Child, "menu.hotstrings.reminder_mode", HSE_ReminderModeCurrent)
-	_TMIH_EachChoice(Child, "menu.hotstrings.typed_sums", HSE_TypedSumsCurrent)
+	for Key in HSE_AnswerModeKeys()
+		_TMIH_EachChoice(Child, "menu.hotstrings." . Key, HSE_AnswerModeCurrent.Bind(Key))
 }
 Test("hotstrings stage: each parameter choice stores the value of its row", _TMIH_WithStage.Bind(_TMIH_ChoiceRows))
 

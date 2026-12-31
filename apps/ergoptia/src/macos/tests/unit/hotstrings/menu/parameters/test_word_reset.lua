@@ -100,6 +100,8 @@ helpers.describe("the word reset choices", function()
 			state = "reminder_mode", expected = "off" },
 		{ parent = "typed_sums", pick = KEYS .. "typed_sums.offer", value = "typed_sums",
 			state = "typed_sums", expected = "offer" },
+		{ parent = "quick_units", pick = KEYS .. "typed_sums.offer", value = "quick_units",
+			state = "quick_units", expected = "offer" },
 		{ parent = "backspace_restore_window", pick = "500 ", value = "restore_window",
 			state = "backspace_restore_window_ms", expected = 500 },
 	}

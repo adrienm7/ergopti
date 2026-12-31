@@ -12,7 +12,9 @@
 --- 2. An accent, a capital, a hyphen, an apostrophe or a second space never counts:
 ---    each word is folded, and the typed spelling is kept, for « MB » and « Mb »
 ---    differ.
---- 3. A number no one is sure of gives nothing: « 1.000 km » in French is one or a
+--- 3. Chinese, Japanese and Korean put no space between words: each of their signs is
+---    a token of its own, « 10公里换算英里 ».
+--- 4. A number no one is sure of gives nothing: « 1.000 km » in French is one or a
 ---    thousand.
 --- ==============================================================================
 
@@ -28,8 +30,8 @@ local LONGEST = 120
 -- What ends the sentence before the question, when a space follows it.
 local ENDINGS = { ["."] = true, ["!"] = true, ["?"] = true, [":"] = true, [";"] = true, ["…"] = true }
 
--- What parts two words without being one.
-local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["'"] = true }
+-- What parts two words, or shortens one as « ק״מ », without being one.
+local BREAKS = { ["-"] = true, ["‑"] = true, ["’"] = true, ["'"] = true, ['"'] = true, ["״"] = true, ["׳"] = true }
 
 local MINUSES = { ["-"] = true, ["−"] = true }
 local FRACTIONS = { ["½"] = 0.5, ["¼"] = 0.25, ["¾"] = 0.75, ["⅓"] = 1 / 3, ["⅔"] = 2 / 3 }
@@ -208,9 +210,25 @@ function Reader:number(at)
 	return after
 end
 
+--- Whether a sign belongs to a writing without spaces, from U+3040 (the kana) to
+--- U+D7FF (the end of the Hangul).
+local function stands_alone(char)
+	local first, second = char:byte(1, 2)
+	return first == 0xE3 and second >= 0x81 or first >= 0xE4 and first <= 0xEC or first == 0xED and second <= 0x9F
+end
+
+--- Whether a character continues a word.
+local function is_in_word(char)
+	return char == MICRO or is_letter(char) and not BREAKS[char] and not stands_alone(char)
+end
+
 function Reader:word(at)
 	local t, first, folded = self.t, at, {}
-	while is_letter(t[at]) or t[at] == MICRO do
+	if t[at] and stands_alone(t[at]) then
+		self:add({ fold = t[at], typed = t[at] })
+		return at + 1
+	end
+	while is_in_word(t[at]) do
 		folded[#folded + 1] = fold_char(self.fold, t[at])
 		at = at + 1
 	end
@@ -239,7 +257,7 @@ function Reader:sign(at)
 		self:add({ fold = "-", typed = "-", minus = true })
 		return at + 1
 	end
-	local sign = char == "’" and "'" or t[at]
+	local sign = char == "’" and "'" or char
 	self:add({ fold = sign, typed = sign })
 	return at + 1
 end

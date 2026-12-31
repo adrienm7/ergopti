@@ -77,6 +77,14 @@ function Lexicon:add(name, entry, is_sign)
 	table.insert(self.by_first[first], phrase)
 end
 
+--- Adds one name of a language, alone and after each word the language glues to it,
+--- « למייל ».
+--- @param glued table|nil Those words; the other parameters as Lexicon:add.
+function Lexicon:add_name(name, entry, is_sign, glued)
+	self:add(name, entry, is_sign)
+	for _, word in ipairs(glued or {}) do self:add(word .. name, entry, is_sign) end
+end
+
 --- Adds the words of one language that change nothing or show what is asked for.
 --- @param words table { links, fillers, ones } of words.json.
 function Lexicon:add_words(words)

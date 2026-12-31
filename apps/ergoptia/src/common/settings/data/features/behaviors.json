@@ -8,7 +8,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "aa7333daab01c730c0882b404c93cf24a8913f44dcbe8fdd70da7946ff842f4e"
+			"sha256": "824e7da62ac5dc2f81e58bed9e42ef56d412bfd19b653a5e7c7ceb514fe606a2"
 		},
 		{
 			"id": "windows-control",
@@ -36,7 +36,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "6f6d86a3c5cbde1c7b8acf2325393972ba538e8903e06931d3a8c4349211aff8"
+			"sha256": "f00ba9e26183c20ae68b71874cd88a665d883b3766685bc91600a55c30bae9cb"
 		},
 		{
 			"id": "macos-undo",
@@ -78,7 +78,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "6f6d86a3c5cbde1c7b8acf2325393972ba538e8903e06931d3a8c4349211aff8"
+			"sha256": "f00ba9e26183c20ae68b71874cd88a665d883b3766685bc91600a55c30bae9cb"
 		},
 		{
 			"id": "linux-dead-capture",
