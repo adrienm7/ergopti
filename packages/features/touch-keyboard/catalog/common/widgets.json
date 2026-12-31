@@ -1,5 +1,6 @@
 {
-	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens. The names and the texts are phone_widgets.* of the i18n package.",
+	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens. texts begins the keys of the names and the texts in the i18n package. platforms of a tip: the phones that have what it tells.",
+	"texts": "phone_widgets.",
 	"groups": ["typing", "habits", "learn", "touch"],
 	"widgets": [
 		{
@@ -527,51 +528,63 @@
 	"tips": [
 		{
 			"id": "space_cursor",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "space_lines",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android"]
 		},
 		{
 			"id": "two_spaces",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "signs_slide",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android"]
 		},
 		{
 			"id": "case_shift",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "undo_hotstring",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "draw_words",
-			"page": "typing"
+			"page": "typing",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "lessons",
-			"page": "suggestions"
+			"page": "suggestions",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "learn_words",
-			"page": "suggestions"
+			"page": "suggestions",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "clip_search",
-			"page": "clipboard"
+			"page": "clipboard",
+			"platforms": ["android", "ios"]
 		},
 		{
 			"id": "theme_night",
-			"page": "theme"
+			"page": "theme",
+			"platforms": ["android"]
 		},
 		{
 			"id": "one_hand",
-			"page": "size"
+			"page": "size",
+			"platforms": ["android", "ios"]
 		}
 	],
 	"hotstrings": [

@@ -327,6 +327,17 @@ for (const [option, values] of Object.entries(widgets.options))
 	assert.ok(values.includes(widgets.defaults[option]), `widgets.json: the default of ${option}`);
 for (const id of widgets.themes) assert.ok(themes.includes(id), `widgets.json: no theme ${id}`);
 for (const { id, page } of widgets.tips) assert.ok(pages[page], `the tip ${id}: no page ${page}`);
+const said = Object.keys(
+	JSON.parse(fs.readFileSync(repoPaths.abs('i18n.package', 'locales/en.json'), 'utf8'))
+);
+const texts = [
+	...widgetIds.flatMap((id) => [`name.${id}`, `about.${id}`]),
+	...widgets.groups.map((id) => `group.${id}`),
+	...widgets.tips.map(({ id }) => `tip.${id}`),
+	...Object.keys(widgets.options).map((id) => `option.${id}`)
+];
+for (const text of texts)
+	assert.ok(said.includes(widgets.texts + text), `i18n: no text ${widgets.texts}${text}`);
 const abbreviations = new Map(
 	['french', 'english'].map((language) => [
 		`${language}_magickey`,
