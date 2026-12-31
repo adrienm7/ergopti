@@ -28,7 +28,7 @@ langue, sous une licence qui impose le partage à l’identique.
 
 ## API publique
 
-<!-- translates: 12c9e686c3e5 -->
+<!-- translates: 6b7574e1a816 -->
 
 - `createIndex(entries, { near, tuning })` lit la liste une fois. Une entrée est `{ id, title, language, description,
 synonyms, keywords, section }`, les quatre derniers facultatifs. `near` donne les lettres autour de chaque lettre de la
@@ -41,12 +41,17 @@ synonyms, keywords, section }`, les quatre derniers facultatifs. `near` donne le
   comparés.
 
 Deux entrées peuvent avoir le même `id`, une par langue : la recherche répond alors dans les deux langues, une fois
-chacune. Un résultat qui n’est pas `sure` se montre comme un « peut-être ». Le nombre de résultats s’annonce, et les
+chacune. Un résultat qui n’est pas `sure` se montre comme un « peut-être » : il répond trop peu, ou laisse sans réponse un
+tiers des mots qui comptent. Le nombre de résultats s’annonce, et les
 parties trouvées ne se marquent pas par la couleur seule : `mark`, avec du gras ou un souligné.
 
 Sur Android, `new SearchIndex(entries, near).search(query)` dans `ergopti.search` ; sur iOS, `SearchIndex(entries, near:)`
-dans le paquet Swift `ErgoptiSearch`. Une page charge les quatre scripts de `src/common/engine/` dans l’ordre `text.js`,
-`words.js`, `index.js`, `search.js`, puis appelle `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
+dans le paquet Swift `ErgoptiSearch`. Une page charge les quatre scripts de `src/common/` dans l’ordre `text.js`,
+`words.js`, `entries.js`, `index.js`, puis appelle `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
+
+Les longues listes de titres courts passent aussi. Mesure faite sur un cœur d’un serveur, avec des titres de trois mots pris
+parmi 3 300 mots. Une liste de 10 000 entrées est lue en 90 ms environ, et une recherche y prend 4 ms. Pour 30 000 entrées,
+compter 180 ms et 10 ms. L’index est lu une fois : pour ajouter ou retirer une entrée, il se refait.
 
 ## Données
 

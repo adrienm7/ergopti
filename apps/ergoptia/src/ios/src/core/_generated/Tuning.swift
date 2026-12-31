@@ -80,6 +80,8 @@ public enum Tuning {
 	public enum Finder {
 		public static let most: Int = 40
 		public static let maybes: Int = 5
+		public static let askedIn: [String] = ["fr", "en"]
+		public static let keys: [String] = ["KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP", "KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon", "KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash"]
 	}
 
 	public enum Guess {

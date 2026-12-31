@@ -1,4 +1,4 @@
-// packages/services/search/src/common/engine/words.js
+// packages/services/search/src/common/words.js
 
 /**
  * ==============================================================================

@@ -4,6 +4,10 @@
 enum SearchData {
 	/// What a title, a synonym, a keyword, a description and a section are worth.
 	static let fields: [Double] = [1, 0.99, 0.7, 0.65, 0.5]
+	/// The letters no accent explains, what each becomes, and the signs of punctuation that people search for.
+	static let ligatures = "œæßøłđıς"
+	static let letters = "oe ae ss o l d i σ"
+	static let signs = "@#%&*/"
 	static let stem: Double = 0.92
 	static let start: Double = 0.6
 	static let startLast: Double = 0.85
@@ -27,8 +31,9 @@ enum SearchData {
 	static let phraseShare: Double = 0.6
 	static let shownFrom: Double = 0.12
 	static let sureFrom: Double = 0.5
-	static let sureShare: Double = 0.6
+	static let sureShare: Double = 0.67
 	static let limit: Int = 20
+	static let steps: Int = 10000
 
 	static func language(_ code: String) -> Language? {
 		switch code {

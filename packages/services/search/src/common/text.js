@@ -1,4 +1,4 @@
-// packages/services/search/src/common/engine/text.js
+// packages/services/search/src/common/text.js
 
 /**
  * ==============================================================================
@@ -27,9 +27,12 @@ var SEARCH_ENGINE_PARTS = {};
 
 	/** Accents of Latin, Greek and Cyrillic, points of Hebrew, vowels of Arabic, and the emoji selector. */
 	var MARKS = /[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\ufe0f]/g;
+	/** Letters that no accent explains. The generator gives them, and the signs, to the other ports. */
 	var LETTERS = { œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd', ı: 'i', ς: 'σ' };
-	/** A run of letters, digits and marks, or one sign that people search for. */
-	var WORD = /[\p{L}\p{N}\p{M}]+|[\p{S}@#%&*/]/gu;
+	/** The signs of punctuation that people search for. */
+	var SIGNS = '@#%&*/';
+	/** A run of letters, digits and marks, or one sign. */
+	var WORD = new RegExp('[\\p{L}\\p{N}\\p{M}]+|[\\p{S}' + SIGNS + ']', 'gu');
 	/** Kana and Han: no space stands between two words. */
 	var UNSPACED = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+/g;
 
@@ -118,5 +121,12 @@ var SEARCH_ENGINE_PARTS = {};
 		return out;
 	}
 
-	Object.assign(parts, { fold: fold, split: split, stem: stem, sound: sound });
+	Object.assign(parts, {
+		letters: LETTERS,
+		signs: SIGNS,
+		fold: fold,
+		split: split,
+		stem: stem,
+		sound: sound
+	});
 })(SEARCH_ENGINE_PARTS);

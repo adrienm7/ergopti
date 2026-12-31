@@ -46,6 +46,15 @@ const PROGRAMS = Object.freeze([
 	'javac'
 ]);
 
+/** The packages whose Java engine the app compiles. */
+const ENGINE_MODULES = Object.freeze([
+	'dictionary.package',
+	'tap_hold.package',
+	'shortcuts',
+	'workflows',
+	'search.package'
+]);
+
 /** What the build reads outside its folder: a folder ends with a slash. */
 const INPUTS = Object.freeze(
 	[
@@ -156,7 +165,15 @@ function unavailable(search = process.env.PATH || '') {
 		: `${missing.join(', ')} not installed; on Ubuntu: apt-get install ${PACKAGES.join(' ')} openjdk-21-jdk-headless`;
 }
 
-module.exports = Object.freeze({ APP, INPUTS, NETWORK_EXIT, PACKAGES, reaches, unavailable });
+module.exports = Object.freeze({
+	APP,
+	ENGINE_MODULES,
+	INPUTS,
+	NETWORK_EXIT,
+	PACKAGES,
+	reaches,
+	unavailable
+});
 
 if (require.main === module) {
 	if (process.argv.length !== 3 || process.argv[2] !== 'packages')

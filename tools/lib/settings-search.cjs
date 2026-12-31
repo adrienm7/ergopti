@@ -113,7 +113,8 @@ function namesFile() {
 }
 
 /**
- * The questions of a language: those read while tuning, then those kept aside.
+ * The questions of a language: those read while tuning, then those kept aside. A phone replays
+ * these; the « later » ones came after, for what the search is sure of.
  * @param {string} language
  * @param {string[]} [sets]
  * @returns {{query: string, expect: string[], from: string}[]}

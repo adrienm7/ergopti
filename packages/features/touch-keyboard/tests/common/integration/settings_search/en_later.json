@@ -1,0 +1,372 @@
+[
+	{
+		"query": "keyboard buzzes every time i type",
+		"expect": ["vibrate", "vibrateForce", "vibrateKind", "vibrateLength"],
+		"from": "written"
+	},
+	{
+		"query": "make it quieter",
+		"expect": ["soundVolume", "sound"],
+		"from": "written"
+	},
+	{
+		"query": "stop correcting me",
+		"expect": ["correct", "quiet", "wordsFix_en", "wordsFix_fr", "wordsBold", "trustSlow"],
+		"from": "written"
+	},
+	{
+		"query": "swipe typ",
+		"expect": ["glideWords"],
+		"from": "written"
+	},
+	{
+		"query": "move the cursor without tapping",
+		"expect": ["glide", "glideFar"],
+		"from": "written"
+	},
+	{
+		"query": "letters are too small to read",
+		"expect": ["text", "heavy"],
+		"from": "written"
+	},
+	{
+		"query": "bigger buttons",
+		"expect": ["height", "width", "space"],
+		"from": "written"
+	},
+	{
+		"query": "fat fingers",
+		"expect": ["reach", "aims", "height", "backGap", "space"],
+		"from": "written"
+	},
+	{
+		"query": "i keep hitting delete by accident",
+		"expect": ["backGap", "reach", "aims"],
+		"from": "written"
+	},
+	{
+		"query": "erase whole words",
+		"expect": ["backWords", "backSlide"],
+		"from": "written"
+	},
+	{
+		"query": "uk spelling",
+		"expect": ["wordsEnglish"],
+		"from": "written"
+	},
+	{
+		"query": "no swear words",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "next word predic",
+		"expect": ["learnNext"],
+		"from": "written"
+	},
+	{
+		"query": "clipboard history how long",
+		"expect": ["clipDays", "clipMost"],
+		"from": "written"
+	},
+	{
+		"query": "paste plain text",
+		"expect": ["plainPaste"],
+		"from": "written"
+	},
+	{
+		"query": "hide copied passwords",
+		"expect": ["clipSensitiveMask", "clipSensitiveTips", "clipSensitive"],
+		"from": "written"
+	},
+	{
+		"query": "remove tracking from urls",
+		"expect": ["clipClean"],
+		"from": "written"
+	},
+	{
+		"query": "save copied screenshots",
+		"expect": ["clipPictures"],
+		"from": "written"
+	},
+	{
+		"query": "dictaton keeps stopping",
+		"expect": ["dictationGoesOn"],
+		"from": "written"
+	},
+	{
+		"query": "say comma and it writes one",
+		"expect": ["dictationSigns"],
+		"from": "written"
+	},
+	{
+		"query": "read slower",
+		"expect": ["voiceRate"],
+		"from": "written"
+	},
+	{
+		"query": "landscape size",
+		"expect": [
+			"sizesApart",
+			"height_flat",
+			"width_flat",
+			"side_flat",
+			"below_flat",
+			"text_flat",
+			"space_flat",
+			"lines_flat",
+			"barHeight_flat"
+		],
+		"from": "written"
+	},
+	{
+		"query": "tablet layout too big",
+		"expect": [
+			"openApart",
+			"height_open",
+			"width_open",
+			"side_open",
+			"below_open",
+			"text_open",
+			"space_open",
+			"lines_open",
+			"barHeight_open"
+		],
+		"from": "written"
+	},
+	{
+		"query": "see through keys over my photo",
+		"expect": ["solid"],
+		"from": "written"
+	},
+	{
+		"query": "typewriter font",
+		"expect": ["font"],
+		"from": "written"
+	},
+	{
+		"query": "all caps on the keys",
+		"expect": ["capitals"],
+		"from": "written"
+	},
+	{
+		"query": "hold key for accents takes forever",
+		"expect": ["hold"],
+		"from": "written"
+	},
+	{
+		"query": "press space twice for full stop",
+		"expect": ["point"],
+		"from": "written"
+	},
+	{
+		"query": "calculator order numpad",
+		"expect": ["padOrder"],
+		"from": "written"
+	},
+	{
+		"query": "shuffle pin digits",
+		"expect": ["padMixed"],
+		"from": "written"
+	},
+	{
+		"query": "words per minute",
+		"expect": ["statsBar", "stats"],
+		"from": "written"
+	},
+	{
+		"query": "bluetooth keyboard wrong letters",
+		"expect": ["physical", "physicalShortcuts"],
+		"from": "written"
+	},
+	{
+		"query": "home row mods",
+		"expect": ["home", "homeOrder", "homeHold", "homeIdle", "homeOpposite", "homeOnce"],
+		"from": "written"
+	},
+	{
+		"query": "sticky shift for one letter",
+		"expect": ["rolesOnce"],
+		"from": "written"
+	},
+	{
+		"query": "safe for kids gifs",
+		"expect": ["gifSafe"],
+		"from": "written"
+	},
+	{
+		"query": "glowing star too bright",
+		"expect": ["glowForce", "starStyle", "glowWhen"],
+		"from": "written"
+	},
+	{
+		"query": "enter key colour",
+		"expect": ["enterColor", "vivid"],
+		"from": "written"
+	},
+	{
+		"query": "too many suggestions",
+		"expect": ["tips", "tipsFill"],
+		"from": "written"
+	},
+	{
+		"query": "underline typos",
+		"expect": ["speller"],
+		"from": "written"
+	},
+	{
+		"query": "where are the rest of the options",
+		"expect": ["allSettings"],
+		"from": "written"
+	},
+	{
+		"query": "translate my message",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "emoji skin tone",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "turn off notifications",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "fingerprint unlock",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "schedule a text",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "fake typing indicator",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "rewrite this more politely",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "undo a sent message",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "change ringtone",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "block a number",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "screen brightness",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "pair my headphones",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "record my screen",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "auto reply when driving",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "lock the app with a pin",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "key ring",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "star wars movies",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "space station live",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "border control wait times",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "free up storage space",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "caps for bottles",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "bar near me",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "email signature",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "pizza delivery",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "weather this weekend",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "cheap flights to rome",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "how to tie a tie",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "football scores",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "currency converter",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "qr code scanner",
+		"expect": [],
+		"from": "written"
+	}
+]

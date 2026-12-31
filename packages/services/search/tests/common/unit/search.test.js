@@ -2,7 +2,7 @@
 
 /**
  * What a search answers (search_cases.json), and what the data of a language must be: the ports are held to the same
- * answers by tools/test/test-search-ports.cjs.
+ * answers by test-search-ports.cjs.
  */
 
 'use strict';

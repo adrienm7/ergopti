@@ -54,7 +54,7 @@ public struct SettingsFinder: Sendable {
 	public static let most = Tuning.Finder.most
 	private static let maybes = Tuning.Finder.maybes
 	/// The languages people may ask in: that of the pages first.
-	private static let askedIn = ["fr", "en"]
+	private static let askedIn = Tuning.Finder.askedIn
 
 	private let lines: [Line]
 	/// The rows that change the settings of the hidden pages, by the ids of these.
@@ -112,11 +112,7 @@ public struct SettingsFinder: Sendable {
 
 extension Layout {
 	/// The keys that write letters, as a keyboard of the United States prints them: the layouts name them so.
-	private static let keys = [
-		["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
-		["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon"],
-		["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"]
-	]
+	private static let keys = Tuning.Finder.keys.map { $0.split(separator: " ").map(String.init) }
 	/// The keys around one, as rows below it then keys to its right: each row stands a little to the right of the one above.
 	private static let around = [(0, -1), (0, 1), (-1, 0), (-1, 1), (1, -1), (1, 0)]
 

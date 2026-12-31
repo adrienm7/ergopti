@@ -1,0 +1,622 @@
+[
+	{
+		"query": "pas de majuscule quand je commence une phrase",
+		"expect": ["caps", "physicalCaps"],
+		"from": "written"
+	},
+	{
+		"query": "passer un mot tout en majuscules d'un coup",
+		"expect": ["shiftCase", "capsWord", "selected"],
+		"from": "written"
+	},
+	{
+		"query": "les accents mettent trop de temps à sortir",
+		"expect": ["hold"],
+		"from": "written"
+	},
+	{
+		"query": "écrire sans lever le doigt",
+		"expect": ["glideWords"],
+		"from": "written"
+	},
+	{
+		"query": "bouger le curseur avec la barre espace",
+		"expect": ["glide", "glideFar"],
+		"from": "written"
+	},
+	{
+		"query": "coincé sur les chiffres après une virgule",
+		"expect": ["lettersBack"],
+		"from": "written"
+	},
+	{
+		"query": "point trait trop rapide",
+		"expect": ["morsePause", "morseDash"],
+		"from": "written"
+	},
+	{
+		"query": "points braille un par un avec un seul doigt",
+		"expect": ["braillePause"],
+		"from": "written"
+	},
+	{
+		"query": "coupe ma lettre avant que je finisse le dessin",
+		"expect": ["penPause"],
+		"from": "written"
+	},
+	{
+		"query": "le balayage va trop vite",
+		"expect": ["scanStep"],
+		"from": "written"
+	},
+	{
+		"query": "mettre un mot entre guillemets",
+		"expect": ["wrap_quotes", "wrap", "selected"],
+		"from": "written"
+	},
+	{
+		"query": "entourer de crochets",
+		"expect": ["wrap_delimiters", "wrap", "wrap_decorative"],
+		"from": "written"
+	},
+	{
+		"query": "j'appuie toujours à côté",
+		"expect": ["reach", "aims", "walk", "palm", "backGap"],
+		"from": "written"
+	},
+	{
+		"query": "ma main touche l'écran et ça écrit n'importe quoi",
+		"expect": ["palm"],
+		"from": "written"
+	},
+	{
+		"query": "taper dans la rue",
+		"expect": ["walk"],
+		"from": "written"
+	},
+	{
+		"query": "ça efface trop vite",
+		"expect": ["backSpeed", "backWords"],
+		"from": "written"
+	},
+	{
+		"query": "supprimer plusieurs mots d'un geste",
+		"expect": ["backSlide", "backWords"],
+		"from": "written"
+	},
+	{
+		"query": "raccourci .com pour les sites",
+		"expect": ["fieldKeys"],
+		"from": "written"
+	},
+	{
+		"query": "double espace",
+		"expect": ["point"],
+		"from": "written"
+	},
+	{
+		"query": "annuler la correction en effaçant",
+		"expect": ["undo", "correct"],
+		"from": "written"
+	},
+	{
+		"query": "le clavier tremble quand je tape",
+		"expect": ["vibrate", "vibrateKind", "vibrateForce", "vibrateLength"],
+		"from": "written"
+	},
+	{
+		"query": "vibre trop fort",
+		"expect": ["vibrateForce", "vibrateKind", "vibrate", "vibrateLength"],
+		"from": "written"
+	},
+	{
+		"query": "clic clic énervant à chaque lettre",
+		"expect": ["sound", "soundSet", "soundVolume"],
+		"from": "written"
+	},
+	{
+		"query": "bruit de machine a ecrire",
+		"expect": ["soundSet", "sound"],
+		"from": "written"
+	},
+	{
+		"query": "économiser la batterie",
+		"expect": ["lowBattery"],
+		"from": "written"
+	},
+	{
+		"query": "aveugle, écrire quand je relève le doigt",
+		"expect": ["spokenLift"],
+		"from": "written"
+	},
+	{
+		"query": "il prononce mon mot de passe tout haut",
+		"expect": ["spokenSecret"],
+		"from": "written"
+	},
+	{
+		"query": "touches arond",
+		"expect": ["keyShape", "round", "padShape"],
+		"from": "written"
+	},
+	{
+		"query": "enlever le contour",
+		"expect": ["edge", "look", "edgeWidth"],
+		"from": "written"
+	},
+	{
+		"query": "retour à la ligne au lieu d'envoyer",
+		"expect": ["enterSign"],
+		"from": "written"
+	},
+	{
+		"query": "touches trop serrées",
+		"expect": ["space", "lines"],
+		"from": "written"
+	},
+	{
+		"query": "je vois mal les lettres, trop petites",
+		"expect": ["text", "heavy"],
+		"from": "written"
+	},
+	{
+		"query": "lettres en gros au-dessus du doigt",
+		"expect": ["bubble"],
+		"from": "written"
+	},
+	{
+		"query": "changer la typo",
+		"expect": ["font"],
+		"from": "written"
+	},
+	{
+		"query": "les petits symboles en haut des touches me gênent",
+		"expect": ["cornerShift", "cornerBoth", "cornerAlt"],
+		"from": "written"
+	},
+	{
+		"query": "enlever les mots au dessus du clavier",
+		"expect": ["bar", "tips"],
+		"from": "written"
+	},
+	{
+		"query": "bouton smiley",
+		"expect": ["emojiStays"],
+		"from": "written"
+	},
+	{
+		"query": "arrêter tout d'un coup les corrections pour un message",
+		"expect": ["quiet"],
+		"from": "written"
+	},
+	{
+		"query": "chiffres comme sur une calculette",
+		"expect": ["padOrder"],
+		"from": "written"
+	},
+	{
+		"query": "voir ABC sous le 2",
+		"expect": ["padLetters"],
+		"from": "written"
+	},
+	{
+		"query": "peur qu'on regarde mon code par dessus l'épaule",
+		"expect": ["padMixed"],
+		"from": "written"
+	},
+	{
+		"query": "orthographe canadienne",
+		"expect": ["wordsEnglish", "wordsFrench"],
+		"from": "written"
+	},
+	{
+		"query": "faire une multiplication dans un sms",
+		"expect": ["sums"],
+		"from": "written"
+	},
+	{
+		"query": "pas d'insultes dans les propositions",
+		"expect": ["wordsMild"],
+		"from": "written"
+	},
+	{
+		"query": "ça ajoute un espace tout seul",
+		"expect": ["tipSpace", "starSpace"],
+		"from": "written"
+	},
+	{
+		"query": "espace avant le point d'interrogation",
+		"expect": ["frenchSpace", "wordsFrench"],
+		"from": "written"
+	},
+	{
+		"query": "arrête de changer mes mots",
+		"expect": ["correct", "wordsFix_fr", "wordsFix_en", "quiet", "wordsBold", "trustSlow"],
+		"from": "written"
+	},
+	{
+		"query": "fautes de conjugaison",
+		"expect": ["grammar"],
+		"from": "written"
+	},
+	{
+		"query": "trait rouge sous les erreurs",
+		"expect": ["speller"],
+		"from": "written"
+	},
+	{
+		"query": "retenir mon vocabulaire",
+		"expect": ["learn", "learnTimes"],
+		"from": "written"
+	},
+	{
+		"query": "deviner la suite de ma phrase",
+		"expect": ["learnNext"],
+		"from": "written"
+	},
+	{
+		"query": "mon adresse mail se remplit toute seule",
+		"expect": ["mailLearn", "mail"],
+		"from": "written"
+	},
+	{
+		"query": "coler sans le gras",
+		"expect": ["plainPaste"],
+		"from": "written"
+	},
+	{
+		"query": "combien de temps restent les trucs copiés",
+		"expect": ["clipDays", "clipCodes", "clipSensitive", "clipPicturesDays"],
+		"from": "written"
+	},
+	{
+		"query": "enlever le pistage des url",
+		"expect": ["clipClean"],
+		"from": "written"
+	},
+	{
+		"query": "retrouver une photo copiée",
+		"expect": ["clipPictures", "clipPicturesDays", "clipPicturesMost"],
+		"from": "written"
+	},
+	{
+		"query": "cacher les mots de passe copiés",
+		"expect": ["clipSensitiveMask", "clipSensitiveTips", "clipSensitive"],
+		"from": "written"
+	},
+	{
+		"query": "le micro s'arrête dès que je me tais",
+		"expect": ["dictationGoesOn"],
+		"from": "written"
+	},
+	{
+		"query": "dicter la ponctuation",
+		"expect": ["dictationSigns"],
+		"from": "written"
+	},
+	{
+		"query": "la voix parle trop lentement",
+		"expect": ["voiceRate"],
+		"from": "written"
+	},
+	{
+		"query": "clavier trop haut, il mange tout l'écran",
+		"expect": ["height", "below", "lines", "barHeight", "signsBelow"],
+		"from": "written"
+	},
+	{
+		"query": "clavier transpar",
+		"expect": ["floatSolid", "solid"],
+		"from": "written"
+	},
+	{
+		"query": "quand je tourne le téléphone en paysage",
+		"expect": [
+			"sizesApart",
+			"height_flat",
+			"width_flat",
+			"side_flat",
+			"below_flat",
+			"text_flat",
+			"space_flat",
+			"lines_flat",
+			"barHeight_flat"
+		],
+		"from": "written"
+	},
+	{
+		"query": "mode somb",
+		"expect": ["themeNight"],
+		"from": "written"
+	},
+	{
+		"query": "autoriser les gifs",
+		"expect": ["gifs"],
+		"from": "written"
+	},
+	{
+		"query": "combien de mots je tape par min",
+		"expect": ["statsBar", "stats"],
+		"from": "written"
+	},
+	{
+		"query": "taille à part quand mon pliable est ouvert",
+		"expect": [
+			"openApart",
+			"height_open",
+			"width_open",
+			"side_open",
+			"below_open",
+			"text_open",
+			"space_open",
+			"lines_open",
+			"barHeight_open"
+		],
+		"from": "written"
+	},
+	{
+		"query": "clavier collé à droite",
+		"expect": ["hand"],
+		"from": "written"
+	},
+	{
+		"query": "la touche bleue brille tout le temps",
+		"expect": ["glowWhen", "starStyle", "glowForce", "glowTurn"],
+		"from": "written"
+	},
+	{
+		"query": "clavier physique branché mais la barre reste",
+		"expect": ["physicalBar"],
+		"from": "written"
+	},
+	{
+		"query": "notifications du clavier",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "sonnerie du téléphone",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "couleur de peau des emojis",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "traduire ce que j'écris",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "créer un avatar qui me ressemble",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "installer une autre application",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "verrouiller l'appli avec mon empreinte",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "clignotement du curseur",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "clavier pour montre connectée",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "filtrer les appels indésirables",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "envoyer un message programmé",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "luminosité de l'écran",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "lampe torche",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "lire mes messages sur l'ordinateur",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "créer mes propres stickers",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "réponses automatiques aux sms",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "accusé de lecture",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "éteindre l'écran plus tard",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "manette de jeu",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "connecter une souris",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "scanner un document",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "reconnaître le texte d'une photo",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "déverrouillage par le visage",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "résumer un long message",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "changer le ton de mon message",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "contrôle parental temps d'écran",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "partager ma position",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "mettre un minuteur",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "convertir des euros en dollars",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "espace de stockage plein",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "nettoyer l'espace disque",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "appui sur le bouton volume pour photo",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "point d'accès wifi",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "mots fléchés",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "police d'assurance",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "bordure de trottoir",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "barre de navigation chrome",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "clé de voiture",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "langue des signes",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "étoile filante ce soir",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "batterie de cuisine",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "vitesse de la connexion internet",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "signature en bas des mails",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "couche pour bébé",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "météo demain",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "recette de crêpes",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "horaires du bus",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "acheter un billet de train",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "prendre rendez-vous chez le dentiste",
+		"expect": [],
+		"from": "written"
+	},
+	{
+		"query": "résultat du match",
+		"expect": [],
+		"from": "written"
+	}
+]

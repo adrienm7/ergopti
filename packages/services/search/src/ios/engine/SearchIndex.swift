@@ -44,11 +44,9 @@ public struct SearchResult: Sendable {
 	public let inTitle, inDescription: [Range<Int>]
 }
 
-/// Finds what someone means in a list of entries, as index.js and search.js do: the same cases hold the three ports.
+/// Finds what someone means in a list of entries, as entries.js and index.js do: the same cases hold the three ports.
 /// Read once, then asked for each letter typed. To be made when a search opens, not before.
 public struct SearchIndex: Sendable {
-	/// The scores are given with this many steps, so that the ports agree.
-	private static let steps = 10000.0
 
 	/// A written word, once for each language.
 	struct Word: Sendable {
@@ -277,7 +275,7 @@ public struct SearchIndex: Sendable {
 			let phrase = entry.phrases.reduce(0) { max($0, worth($1, typed, whole, groups[at], &best)) }
 			let together = zip(best, typed).reduce(0) { sum, pair in sum + (pair.0.map { $0.value * pair.1.weight } ?? 0) }
 			let value = SearchData.phraseShare * phrase + (1 - SearchData.phraseShare) * (together / whole)
-			let score = (value * SearchIndex.steps + 0.5).rounded(.down) / SearchIndex.steps
+			let score = (value * Double(SearchData.steps) + 0.5).rounded(.down) / Double(SearchData.steps)
 			return score < SearchData.shownFrom ? nil : Hit(group: at, entry: entry, score: score, best: best)
 		}
 	}

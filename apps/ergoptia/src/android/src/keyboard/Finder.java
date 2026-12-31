@@ -114,7 +114,7 @@ final class Finder {
 	}
 
 	/** The languages people may ask in: that of the pages first. */
-	private static final String[] ASKED_IN = { "fr", "en" };
+	private static final String[] ASKED_IN = Shared.Tuning.FINDER_ASKED_IN;
 	/** The file of what people call the settings, whose columns are the label in each language, then the names in each. */
 	static final String CALLED = "settings-search.tsv";
 	private static final String NAMES = "\\|";
@@ -184,11 +184,7 @@ final class Finder {
 	}
 
 	/** The keys that write letters, as a keyboard of the United States prints them: the layouts name them so. */
-	private static final String[][] KEYS = {
-		{ "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP" },
-		{ "KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon" },
-		{ "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash" },
-	};
+	private static final String[][] KEYS = keys();
 	/** The keys around one, as rows below it then keys to its right: each row stands a little to the right of the one above. */
 	private static final int[][] AROUND = {
 		{ 0, -1 },
@@ -198,6 +194,13 @@ final class Finder {
 		{ 1, -1 },
 		{ 1, 0 },
 	};
+
+	private static String[][] keys() {
+		String[] rows = Shared.Tuning.FINDER_KEYS;
+		String[][] r = new String[rows.length][];
+		for (int row = 0; row < rows.length; row++) r[row] = rows[row].split(" ");
+		return r;
+	}
 
 	/** The letters around each letter of a layout; none for a board of big keys, where a finger misses otherwise. */
 	static Map<Character, String> near(Layout l) {

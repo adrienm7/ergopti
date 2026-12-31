@@ -908,12 +908,10 @@
 				"package.json": true,
 				"src": {
 					"common": {
-						"engine": {
-							"index.js": true,
-							"search.js": true,
-							"text.js": true,
-							"words.js": true
-						}
+						"entries.js": true,
+						"index.js": true,
+						"text.js": true,
+						"words.js": true
 					},
 					"node": {
 						"index.js": true

@@ -5,7 +5,7 @@
  * MODULE: Search Ports Replay
  * DESCRIPTION:
  * Asks the same searches to the JavaScript, the Java and the Swift engine of
- * {packages}/services/search and compares every answer: the entry, the score, whether
+ * {search.package} and compares every answer: the entry, the score, whether
  * it is sure, how each word was answered and the parts to highlight. The
  * searches are the shared cases, and every question written for the settings of
  * the phones, over all their settings.
@@ -17,7 +17,7 @@
  *    is; Java is always here.
  *
  * USAGE:
- *     node {tools}/test/test-search-ports.cjs
+ *     npm run test:search-ports
  * ==============================================================================
  */
 
@@ -105,7 +105,11 @@ function compare(port, set, found) {
 function replayJava() {
 	const classes = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-search-'));
 	try {
-		const sources = ['src/android/engine', '_generated/android/engine', 'tests/android/unit'];
+		const sources = [
+			['src', 'android', 'engine'],
+			['_generated', 'android', 'engine'],
+			['tests', 'android', 'unit']
+		].map((parts) => path.join(...parts));
 		const files = sources.flatMap((folder) =>
 			fs.readdirSync(path.join(PACKAGE, folder)).map((name) => path.join(PACKAGE, folder, name))
 		);

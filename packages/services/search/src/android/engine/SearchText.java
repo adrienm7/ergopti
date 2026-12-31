@@ -8,10 +8,7 @@ import java.util.Locale;
 /** Cuts a text into the words a search compares, as text.js does: the same cases hold both. */
 public final class SearchText {
 
-	private static final String LIGATURES = "œæßøłđıς";
-	private static final String[] LETTERS = { "oe", "ae", "ss", "o", "l", "d", "i", "σ" };
-	/** The signs of punctuation that people search for. */
-	private static final String SIGNS = "@#%&*/";
+	private static final String[] LETTERS = SearchData.LETTERS.split(" ");
 
 	/** A word without case nor accents, and its place in the text. */
 	static final class Token {
@@ -57,7 +54,7 @@ public final class SearchText {
 		String joined = Normalizer.normalize(bare, Normalizer.Form.NFC);
 		StringBuilder out = new StringBuilder(joined.length());
 		for (int i = 0; i < joined.length(); i++) {
-			int at = LIGATURES.indexOf(joined.charAt(i));
+			int at = SearchData.LIGATURES.indexOf(joined.charAt(i));
 			if (at >= 0) out.append(LETTERS[at]);
 			else out.append(joined.charAt(i));
 		}
@@ -92,7 +89,7 @@ public final class SearchText {
 			case Character.OTHER_SYMBOL:
 				return true;
 			default:
-				return SIGNS.indexOf(c) >= 0;
+				return SearchData.SIGNS.indexOf(c) >= 0;
 		}
 	}
 

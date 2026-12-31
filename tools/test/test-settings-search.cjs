@@ -13,7 +13,8 @@
  * FEATURES & RATIONALE:
  * 1. The questions were written before the engine was tuned. Those of the
  *    « tune » files may be read to improve the search. Those of the « held »
- *    files must not: only their totals are printed, whatever the option.
+ *    files must not: only their totals are printed, whatever the option. The
+ *    « later » ones are someone else's, written to tune what the search is sure of.
  * 2. The words alone are measured beside the words with what people call each
  *    setting, so that each layer shows what it brings.
  *
@@ -114,7 +115,7 @@ function checkData() {
 			);
 		}
 	for (const language of ['fr', 'en'])
-		for (const { expect } of questions(language))
+		for (const { expect } of questions(language, SETS))
 			for (const id of expect)
 				assert.ok(known.includes(id), `a question expects ${id}, which is gone`);
 }
@@ -132,6 +133,9 @@ function checkFiles() {
 			assert.ok(labels.has(label), `a question waits for « ${label} », which has no names`);
 }
 
+/** The questions, by when they were written and what they are for. */
+const SETS = ['tune', 'held', 'later'];
+
 const line = (name, { questions: all, first, three, sure, sure_wrong, nothing, nonsense }) => {
 	const share = (count) => `${((100 * count) / all).toFixed(0)} %`.padStart(5);
 	return `${name.padEnd(22)} first ${share(first)}, in three ${share(three)}; sure ${sure}/${all}, wrongly ${sure_wrong}; nonsense ${nonsense}/${nothing}`;
@@ -145,13 +149,13 @@ for (const language of ['fr', 'en']) {
 		words: createIndex(entriesOf(language, { synonyms: false })),
 		'words+synonyms': createIndex(entriesOf(language))
 	};
-	for (const set of ['tune', 'held'])
+	for (const set of SETS)
 		for (const [layer, index] of Object.entries(layers)) {
 			const { counts, missed } = measure(index, questions(language, [set]));
 			console.log(line(`${language} ${set} ${layer}`, counts));
 			if (layer !== 'words+synonyms') continue;
 			measured[`${language}_${set}`] = counts;
-			if (set === 'tune' && process.argv.includes('--missed'))
+			if (set !== 'held' && process.argv.includes('--missed'))
 				console.log(`  ${missed.join('\n  ')}`);
 		}
 }

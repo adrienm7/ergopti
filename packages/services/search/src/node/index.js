@@ -20,16 +20,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const ROOT = path.join(__dirname, '..', '..');
-const COMMON = path.join(ROOT, 'catalog', 'common');
+const PACKAGE = path.join(__dirname, '..', '..');
+const COMMON = path.join(PACKAGE, 'catalog', 'common');
 const LANGUAGES = path.join(COMMON, 'languages');
 /** The scripts of the engine, in the order a page loads them. */
-const SCRIPTS = ['text.js', 'words.js', 'index.js', 'search.js'];
+const SCRIPTS = ['text.js', 'words.js', 'entries.js', 'index.js'];
 
 const readJson = (/** @type {string} */ file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 const source = SCRIPTS.map((name) =>
-	fs.readFileSync(path.join(ROOT, 'src', 'common', 'engine', name), 'utf8')
+	fs.readFileSync(path.join(PACKAGE, 'src', 'common', name), 'utf8')
 ).join('\n');
 const ENGINE = vm.runInThisContext(`(function () {\n${source}\nreturn SEARCH_ENGINE;\n})`)();
 

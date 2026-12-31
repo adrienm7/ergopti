@@ -21,7 +21,7 @@ const index = createIndex([
 	{ id: 'sound', language: 'en', title: 'Key sounds', synonyms: ['clicking noise', 'too loud'] },
 	{ id: 'size', language: 'en', title: 'Height of the keys', synonyms: ['keys too small'] }
 ]);
-for (const { id, sure, reasons } of index.search('stop the cliking noise'))
+for (const { id, sure, reasons } of index.search('the cliking noise'))
 	console.log(id, sure, reasons.map(({ word, kind }) => `${word}: ${kind}`).join(', '));
 ```
 
@@ -57,11 +57,15 @@ synonyms, keywords, section }`, the last four optional. `near` gives the letters
 - `languages` lists those it has words for, and `split(text)` gives the words of a text as they are compared.
 
 Two entries may share an `id`, one a language: the search then answers both languages, once each. Show a result that is not
-`sure` as a « maybe ». Announce the count, and do not highlight by color alone: `mark` with a bold or underlined text.
+`sure` as a « maybe »: it answers too little, or leaves a third of the words that count without an answer. Announce the count, and do not highlight by color alone: `mark` with a bold or underlined text.
 
 On Android, `new SearchIndex(entries, near).search(query)` in `ergopti.search`; on iOS, `SearchIndex(entries, near:)` in
-the Swift package `ErgoptiSearch`. A web view loads the four scripts of `src/common/engine/` in the order `text.js`,
-`words.js`, `index.js`, `search.js` and calls `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
+the Swift package `ErgoptiSearch`. A web view loads the four scripts of `src/common/` in the order `text.js`,
+`words.js`, `entries.js`, `index.js` and calls `SEARCH_ENGINE.create(entries, { languages, tuning, near })`.
+
+Long lists of short titles hold too. On one core of a server, with titles of three words among 3,300 different ones,
+10,000 entries are read in about 90 ms and searched in about 4 ms, 30,000 in about 180 ms and 10 ms. An index is read
+once: to add or remove an entry, make it again.
 
 ## Data
 
