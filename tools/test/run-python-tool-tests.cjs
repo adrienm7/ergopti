@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Python Tool Test Runner
  * DESCRIPTION:
- * Runs the *_test.py files of tools/, each in a process of its own. No gate ran
+ * Runs the *_test.py files of the tools folder, each in a process of its own. No gate ran
  * them: one pinned a digest of the tree before `_shared` became `common`, and
  * stayed red without anyone seeing it.
  *
@@ -16,7 +16,7 @@
  * 3. In a verify-change run (VERIFY_CHANGE_SCOPE) only the tests of the change run:
  *    a changed test, and those that name a changed file. The complete suite runs all.
  *
- * USAGE: node tools/test/run-python-tool-tests.cjs [--part=<k>/<n>]
+ * USAGE: node run-python-tool-tests.cjs [--part=<k>/<n>]
  * ==============================================================================
  */
 
@@ -36,7 +36,7 @@ const TAIL_LINES = 40;
 const ARGUMENTS = 'another program gives it its arguments';
 const ASSETS = 'its build assets are supplied by the build of the driver';
 const MAC = 'it needs the console user of a Mac';
-/** The tests no one can run by name, below tools/, and why. */
+/** The tests no one can run by name, below the tools folder, and why. */
 const CALLED_BY_OTHERS = {
 	'build/remap_runtime_idle_test.py': ARGUMENTS,
 	'build/remap_runtime_queue_test.py': ARGUMENTS,
@@ -60,7 +60,7 @@ const paths = (text) => text.split('\0').filter(Boolean);
 /**
  * The tests to run by name.
  * @param {string[]} tracked Every tracked test, repo-relative.
- * @param {Record<string, string>} [others] Those left out, below tools/.
+ * @param {Record<string, string>} [others] Those left out, below the tools folder.
  * @returns {string[]} Sorted.
  */
 function runnable(tracked, others = CALLED_BY_OTHERS) {

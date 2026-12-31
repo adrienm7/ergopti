@@ -245,7 +245,7 @@
 				"managed remote: actual full-URL PAC keeps ordered closed-proxy, SSPI relay and DIRECT fallback": "powershell"
 			},
 			"test_managed_remote_transport.ahk": {
-				"managed remote native: actual system CA and static/PAC transport preserve strict TLS and exact cleanup": "powershell"
+				"managed remote native: actual system CA and static\/PAC transport preserve strict TLS and exact cleanup": "powershell"
 			},
 			"test_managed_routes_native.ahk": {
 				"managed network: real canonical native PAC preserves full URL, order, fresh bytes and current-user SSPI": "powershell"

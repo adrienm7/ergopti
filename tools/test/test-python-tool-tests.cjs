@@ -1,7 +1,7 @@
 // tools/test/test-python-tool-tests.cjs
 
 /**
- * The runner of the Python tests of tools/ (run-python-tool-tests.cjs).
+ * The runner of the Python tests of the tools folder (run-python-tool-tests.cjs).
  *
  * ROOT CAUSE: no gate ran those files, so a digest one of them pins stayed wrong
  * after a folder was renamed. These checks fail if the runner forgets a test, calls
@@ -34,9 +34,9 @@ for (const wrong of ['0/3', '4/3', '1', '1/0', ''])
 
 const texts = { x: 'import probe_owner', y: 'import other', z: '' };
 const changed = (...files) => touched(Object.keys(texts), files, (file) => texts[file]);
-assert.deepEqual(changed('tools/a/probe_owner.py'), ['x'], 'the test that imports the change');
+assert.deepEqual(changed(at('a/probe_owner.py')), ['x'], 'the test that imports the change');
 assert.deepEqual(changed('z'), ['z'], 'a changed test');
-assert.deepEqual(changed('docs/page.md'), []);
+assert.deepEqual(changed('page.md'), []);
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-python-tools-'));
 try {
