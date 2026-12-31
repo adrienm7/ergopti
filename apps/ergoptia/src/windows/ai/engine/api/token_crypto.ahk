@@ -235,14 +235,15 @@ _LLM_DPAPI_Call(Name, Input, Size) {
 
 	out_size := NumGet(out_blob, 0, "UInt")
 	out_ptr  := NumGet(out_blob, A_PtrSize, "Ptr")
-	if (out_size == 0 or out_ptr == 0)
+	if (out_ptr == 0)
 		return ""
 
-	; Copy out to a buffer we own, then LocalFree the DPAPI allocation.
+	; Copy out to a buffer we own, then LocalFree the DPAPI allocation, which an
+	; empty answer may hold too.
 	owned := Buffer(out_size)
 	DllCall("RtlMoveMemory", "Ptr", owned.Ptr, "Ptr", out_ptr, "UPtr", out_size)
 	DllCall("Kernel32\LocalFree", "Ptr", out_ptr)
-	return owned
+	return out_size == 0 ? "" : owned
 }
 
 

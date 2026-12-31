@@ -27,16 +27,20 @@
 ; Runs Body while the two sealing calls are answered by Answer(In, Out), which
 ; returns their result; every other native call reaches the system. Returns
 ; what was asked: the function, then the bytes given, the purpose and the rest.
-_LTCC_With(Answer, Body) {
+; Freed receives each address given back to Windows.
+_LTCC_With(Answer, Body, Freed := []) {
 	Asked := [], Names := Map()
 	Library := DllCall("LoadLibraryW", "Str", "Crypt32", "Ptr")
 	for Name in ["CryptProtectData", "CryptUnprotectData"]
 		Names[DllCall("GetProcAddress", "Ptr", Library, "AStr", Name, "Ptr")] := Name, Names["Crypt32\" . Name] := Name
+	GivenBack := DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandleW", "Str", "Kernel32", "Ptr"), "AStr", "LocalFree", "Ptr")
 	DllCall.DefineProp("Call", { Call: Native })
 	try Body.Call()
 	finally DllCall.DeleteProp("Call")
 	return Asked
 	Native(Self, Target, Args*) {
+		if Target == GivenBack || Target == "Kernel32\LocalFree"
+			Freed.Push(Args[2])
 		if !Names.Has(Target)
 			return (Func.Prototype.Call)(Self, Target, Args*)
 		Text := Names[Target]
@@ -77,7 +81,7 @@ Test("api token crypto: Windows is given the token and its purpose, and may show
 
 _LTCC_EmptyAnswers() {
 	Held := _LTCE_Bytes("abc")
-	for Row in [[3, Held.Ptr, 0, "a refusal that left an answer"], [3, 0, 1, "a size without bytes"], [0, Held.Ptr, 1, "bytes without a size"]]
+	for Row in [[3, Held.Ptr, 0, "a refusal that left an answer"], [3, 0, 1, "a size without bytes"], [0, 0, 1, "neither"]]
 		Both(_LTCC_Answer.Bind(Row[1], Row[2], Row[3]), Row[4])
 	Both(Answer, Message) {
 		_LTCC_With(Answer, () => AssertEqual("", _LLM_DPAPI_Protect("x"), "sealing: " . Message))
@@ -85,6 +89,21 @@ _LTCC_EmptyAnswers() {
 	}
 }
 Test("api token crypto: an answer that holds nothing gives no key", _LTCC_EmptyAnswers)
+
+; Windows may hold memory for an answer of no byte: it is given back all the same.
+_LTCC_EmptyAnswerFreed() {
+	Blocks := [], Freed := []
+	Empty(Out) {
+		Blocks.Push(DllCall("Kernel32\LocalAlloc", "UInt", 0, "UPtr", 8, "Ptr"))
+		return _LTCC_Answer(0, Blocks[Blocks.Length], 1, Out)
+	}
+	_LTCC_With(Empty, () => AssertEqual("", _LLM_DPAPI_Protect("x"), "nothing sealed"), Freed)
+	_LTCC_With(Empty, () => AssertEqual("", _LLM_DPAPI_Unprotect("YWJj"), "nothing opened"), Freed)
+	AssertEqual(2, Freed.Length, "each answer is given back once")
+	for Index, Block in Blocks
+		AssertEqual(Block, Freed[Index])
+}
+Test("api token crypto: the memory of an empty answer is given back", _LTCC_EmptyAnswerFreed)
 
 ; A key that cannot be opened is told, and its envelope is never quoted.
 _LTCC_FailureTold() {
