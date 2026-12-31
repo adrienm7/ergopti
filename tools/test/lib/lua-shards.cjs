@@ -247,6 +247,40 @@ function openedByFile(journal, files, root) {
 	return opened;
 }
 
+const LIST_FILE = 'files.txt';
+const RED_FILE = 'red.txt';
+
+/**
+ * The command that runs the files listed in a shard's folder.
+ * @param {{command: string, wsl: boolean}} runtime luaRuntime().
+ * @param {string} driverRoot Driver folder of the checkout under test.
+ * @param {string} folder The shard's own folder.
+ * @param {object} options receipt, shuffle and host of runShard.
+ * @returns {string[]} The program, then its arguments.
+ */
+function commandOf(runtime, driverRoot, folder, { receipt, shuffle, host }) {
+	const seen = runtime.wsl ? wslPath(folder) : folder;
+	const inside = (name) => (runtime.wsl ? `${seen}/${name}` : path.join(seen, name));
+	const args = [RUNNER, `--files=${inside(LIST_FILE)}`];
+	if (receipt) args.push(`--red-file=${inside(RED_FILE)}`);
+	if (shuffle !== null) args.push(`--shuffle=${shuffle}`);
+	return runtime.wsl
+		? [
+				'wsl.exe',
+				...['--cd', driverRoot, '--exec', 'env', `PATH=${WSL_LINUX_PATH}`, runtime.command],
+				...args
+			]
+		: [
+				...(host?.wrap || []),
+				// Inside the prefix, so that it may end what sudo started.
+				...(host?.limitSeconds
+					? ['timeout', `--kill-after=${LIMIT_KILL_AFTER_SECONDS}`, String(host.limitSeconds)]
+					: []),
+				runtime.command,
+				...args
+			];
+}
+
 /**
  * Runs one shard.
  * @param {object} options
@@ -273,33 +307,13 @@ function runShard({
 	observer = null
 }) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-shard-'));
-	const list = path.join(folder, 'files.txt');
-	const redFile = path.join(folder, 'red.txt');
-	fs.writeFileSync(list, `${files.join('\n')}\n`, 'utf8');
+	const redFile = path.join(folder, RED_FILE);
+	fs.writeFileSync(path.join(folder, LIST_FILE), `${files.join('\n')}\n`, 'utf8');
 	// The distribution containers of CI and every Mac name a temporary folder of
 	// their own, most local hosts none: a test that looked in /tmp was red in CI alone.
 	const temporary = path.join(folder, 'tmp');
 	fs.mkdirSync(temporary);
-	const seen = runtime.wsl ? wslPath(folder) : folder;
-	const inside = (name) => (runtime.wsl ? `${seen}/${name}` : path.join(seen, name));
-	const args = [RUNNER, `--files=${inside('files.txt')}`];
-	if (receipt) args.push(`--red-file=${inside('red.txt')}`);
-	if (shuffle !== null) args.push(`--shuffle=${shuffle}`);
-	const [command, ...argv] = runtime.wsl
-		? [
-				'wsl.exe',
-				...['--cd', driverRoot, '--exec', 'env', `PATH=${WSL_LINUX_PATH}`, runtime.command],
-				...args
-			]
-		: [
-				...(host?.wrap || []),
-				// Inside the prefix, so that it may end what sudo started.
-				...(host?.limitSeconds
-					? ['timeout', `--kill-after=${LIMIT_KILL_AFTER_SECONDS}`, String(host.limitSeconds)]
-					: []),
-				runtime.command,
-				...args
-			];
+	const [command, ...argv] = commandOf(runtime, driverRoot, folder, { receipt, shuffle, host });
 	const journal = path.join(folder, 'opened');
 	const environment = host?.env || { ...process.env, TMPDIR: temporary };
 	const started = Date.now();

@@ -60,7 +60,7 @@ function M.select(module_names, list_path)
 	return selected
 end
 
--- What an observed run looks for among the files it opens (tools/optitest/src/opened_files.cjs).
+-- What an observed run looks for among the files it opens (optitest's opened_files).
 local MARK = "/optitest/mark/"
 
 --- Says that the files opened from now on are those of one test module.

@@ -51,7 +51,7 @@ const shards = (red, names) => ({
 			files: ['tests/unit/x/test_a.lua', 'tests/unit/x/test_b.lua'],
 			red,
 			names,
-			opened: { 'tests/unit/x/test_a.lua': ['src/a.lua'] }
+			opened: { 'tests/unit/x/test_a.lua': ['read.lua'] }
 		}
 	]
 });
@@ -85,7 +85,7 @@ test('a Lua suite runs beside the others over the shards of its files', async (t
 		run.said.some((line) => String(line).includes('lua_timing')),
 		false
 	);
-	const opened = new Map([[Object.keys(FILES)[0], ['src/a.lua']]]);
+	const opened = new Map([[Object.keys(FILES)[0], ['read.lua']]]);
 	assert.deepEqual(evidence.records, [['linux', Object.keys(FILES), opened]]);
 });
 
