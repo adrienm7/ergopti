@@ -35,6 +35,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { NodeSandbox } = require('./node-sandbox.cjs');
 
@@ -137,20 +138,21 @@ class ShellLane {
 		this.checks = new Map(
 			files.filter(tests).map((file) => [file, fs.readFileSync(path.join(tree, file), 'utf8')])
 		);
+		this.fixturesOf = fixturesNamedBy(tree, files);
 		// Set by measure(): the green checks and what each may take.
 		this.limits = new Map();
 		this.order = [];
 		this.running = new Map();
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 	}
 
 	hashOf(file) {
-		return createHash('sha256')
+		const own = createHash('sha256')
 			.update(fs.readFileSync(path.join(this.tree, file)))
 			.digest('hex')
 			.slice(0, 16);
+		return withFixtures(own, this.fixturesOf([file]));
 	}
 
 	/** The checks proven to run the script, quickest first. */

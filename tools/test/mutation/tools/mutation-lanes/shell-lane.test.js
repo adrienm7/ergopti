@@ -86,6 +86,15 @@ test('a check that fails once and then passes kills nothing', { skip }, () =>
 	})
 );
 
+test('a failure is confirmed in a clean copy', { skip }, () => {
+	const spoiled = `[ -e left ] && exit 0\n${RUNS.trim()} || { : >left; exit 1; }\n`;
+	return withLane({ 'checks/test-left.sh': spoiled }, async ({ lane, root }) => {
+		const checks = ['checks/test-left.sh'];
+		const { state } = await judge(lane, root, 'exit 1\n', checks);
+		assert.equal(state, 'killed', 'what the first run left did not hide the mutant');
+	});
+});
+
 test('the time a check may take grows with its own, never below the floor', { skip }, () =>
 	withLane(
 		{ 'checks/test-run.sh': `sleep 1\n${RUNS}` },
@@ -149,3 +158,14 @@ test('a check that cannot be started is refused, its time limit dropped', { skip
 		await new Promise((resolve) => setTimeout(resolve, 600));
 	})
 );
+
+test('the state of a check changes with the fixture it names', { skip }, async () => {
+	const states = [];
+	for (const text of ['1', '1', '2'])
+		await withLane(
+			{ 'checks/test-one.sh': `cat fixtures/cases.csv\n${RUNS}`, 'fixtures/cases.csv': text },
+			async ({ lane }) => states.push(lane.hashOf('checks/test-one.sh'))
+		);
+	assert.equal(states[0], states[1]);
+	assert.notEqual(states[0], states[2]);
+});

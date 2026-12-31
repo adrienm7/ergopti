@@ -11,8 +11,9 @@
  * 1. The tests of a mutant are those measured entering the function around it
  *    (ahk-coverage.cjs), quickest first, then all of them when the code runs as
  *    the script loads. Nothing else is compiled (ahk-runner.cjs).
- * 2. Most mutants are killed many to a process (ahk-batch.cjs). One that is not
- *    gets a process of its own, where nothing an earlier one left can hide it.
+ * 2. Most mutants are killed many to a process (ahk-batch.cjs), and each such kill
+ *    is proved by its test alone, in a fresh process. A mutant no batch kills gets
+ *    a process of its own, where nothing an earlier one left can hide it.
  * 3. A test counts only when it passes without any mutant, in the same company
  *    and on this host, so neither a test Wine cannot pass nor one that needs
  *    an earlier test ever kills a mutant. The report names the files of those
@@ -32,12 +33,16 @@ const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');
+const { childInclude, forgetChildren, tellChildren } = require('./ahk-child.cjs');
 const { confirmKill, passed, readOutcome } = require('./ahk-confirm.cjs');
 const { Coverage } = require('./ahk-coverage.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { openRunner } = require('./ahk-runner.cjs');
 const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
+const { weave } = require('./ahk-weave.cjs');
 const { digest } = require('./digest.cjs');
+const { withFixtures } = require('./fixtures.cjs');
+const { stateNotes } = require('./kept-kills.cjs');
 const { memo } = require('./memo.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { twins } = require('./sandbox.cjs');
@@ -89,13 +94,15 @@ function numberFunctions(mutated, files) {
  */
 const withoutTestList = (text) => text.replace(/^#Include (?:unit|meta)\/\S+\r?\n/gm, '');
 
-/** The state of each test file with everything it runs beside. */
+/** The state of each test file with everything it runs beside, and the fixtures it names. */
 function hashFiles(suite, chosen, runner) {
+	const fixturesOf = runner.fixtures();
 	const textHash = memo((file) => digest(withoutTestList(read(path.posix.join(suite, file)))));
 	return new Map(
 		chosen.map((file) => {
-			const beside = runner.dependencies(path.posix.relative(suite, file));
-			return [file, digest(beside.map(textHash).join())];
+			const below = path.posix.relative(suite, file);
+			const beside = digest(runner.dependencies(below).map(textHash).join());
+			return [file, withFixtures(beside, fixturesOf(below))];
 		})
 	);
 }
@@ -130,7 +137,11 @@ class AhkLane {
 		Object.assign(this, parts);
 		this.baselines = new Map();
 		this.told = new Set();
-		this.batches = new BatchJudge({ ...parts, reaching: (mutant) => this.reaching(mutant) });
+		this.batches = new BatchJudge({
+			...parts,
+			reaching: (mutant) => this.reaching(mutant),
+			prove: (worker, mutant, test) => this.prove(worker, mutant, test)
+		});
 	}
 
 	hashOf(file) {
@@ -144,6 +155,18 @@ class AhkLane {
 	killStateOf(file) {
 		const at = this.hashes.has(file) ? file : keptPath(file);
 		return this.hashes.has(at) ? this.killStates(at) : undefined;
+	}
+
+	/** Notes the statements behind the state of a test file that killed, for a later run to compare. */
+	noteKiller(file) {
+		if (this.hashes.has(file)) this.notes(path.posix.relative(this.suite, file));
+	}
+
+	/** The statements a kill by a test file depends on now, wherever it was before. */
+	statementsOf(file) {
+		const at = this.hashes.has(file) ? file : keptPath(file);
+		if (!this.hashes.has(at)) return undefined;
+		return [...this.states.shared(), ...this.states.own(path.posix.relative(this.suite, at))];
 	}
 
 	loads(list) {
@@ -297,17 +320,54 @@ class AhkLane {
 		return { state, tests, ...kill };
 	}
 
+	/** Runs one stage with a text in place of the source of a mutant, then puts the source back. */
+	async runWith(worker, mutant, text, stage, expected) {
+		this.tree.write(worker, mutant.paths, text);
+		try {
+			return await this.judgeStage(worker, stage, expected);
+		} finally {
+			this.tree.write(worker, mutant.paths, mutant.source);
+			this.tree.mend(worker);
+		}
+	}
+
+	/**
+	 * Whether a test that killed a mutant among others also fails with it alone, in a fresh
+	 * process, where it passes without it. Nothing an earlier run remembered is there.
+	 */
+	async prove(worker, mutant, test) {
+		const expected = await this.baseline(worker, [test]);
+		if (!expected.names.has(test.test)) return false;
+		const run = (text) => this.runWith(worker, mutant, text, [test], expected);
+		let { state } = await run(applyMutant(mutant.source, mutant));
+		// A statement a batch only switches off can leave no valid script once it is removed.
+		if (state === 'invalid') state = await this.proveWoven(worker, mutant, run);
+		// « lost »: it failed as the process ended, before anybody saw it. A time limit proves nothing.
+		return state === 'killed' || state === 'lost';
+	}
+
+	/** The state of a mutant woven alone into its source, and on from the first line of the script. */
+	async proveWoven(worker, mutant, run) {
+		const root = this.roots[worker];
+		const { text, woven } = weave(mutant.source, [mutant], childInclude(root));
+		if (woven.length === 0) return 'invalid';
+		tellChildren(root, '', 1);
+		try {
+			return (await run(text)).state;
+		} finally {
+			forgetChildren(root);
+		}
+	}
+
+	/** Whether the test a kept kill names proves it; one no longer measured proves nothing. */
+	async proveKill(worker, mutant, { file, test }) {
+		const found = this.coverage.all.find((one) => one.file === file && one.test === test);
+		return found !== undefined && this.prove(worker, mutant, found);
+	}
+
 	/** Judges one stage with the mutant; a kill is confirmed with it and without it. */
 	async judgeConfirmed(worker, mutant, stage, expected) {
-		const run = async (text, names) => {
-			this.tree.write(worker, mutant.paths, text);
-			try {
-				return await this.judgeStage(worker, stage, { ...expected, names });
-			} finally {
-				this.tree.write(worker, mutant.paths, mutant.source);
-				this.tree.mend(worker);
-			}
-		};
+		const run = (text, names) => this.runWith(worker, mutant, text, stage, { ...expected, names });
 		const changed = applyMutant(mutant.source, mutant);
 		return confirmKill({
 			names: expected.names,
@@ -367,8 +427,9 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 	const hashes = hashFiles(suite, chosen, runner);
 	const sources = numberFunctions(covered, files);
 	const session = wine.openSession(roots.length);
-	const killOf = runner.killStates();
-	const killStates = (file) => killOf(below(file));
+	const states = runner.killStates();
+	const killStates = (file) => states.state(below(file));
+	cache.carry(new Map(chosen.map((file) => [states.former(below(file)), killStates(file)])));
 	const parts = { session, roots, suite, runner, hashes, killStates, cache, each };
 	const coverage = new Coverage(parts);
 	try {
@@ -382,7 +443,8 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
 	);
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
-	const own = { sources, coverage, tree, quick, budget };
+	const notes = memo(stateNotes(cache, states));
+	const own = { sources, coverage, tree, quick, budget, states, notes };
 	return new AhkLane({ ...parts, ...own });
 }
 
