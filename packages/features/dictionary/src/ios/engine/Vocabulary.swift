@@ -99,6 +99,9 @@ public final class Vocabulary: Sendable {
 	private nonisolated(unsafe) let classes: UnsafeBufferPointer<UInt8>
 	private nonisolated(unsafe) let grammar: UnsafeBufferPointer<UInt8>
 	private let classCount: Int
+	/// The classes of the nouns (word-nouns.cjs), a letter each, and a bit for each of them by place.
+	private let nounClasses: Units
+	private nonisolated(unsafe) let nouns: UnsafeBufferPointer<UInt8>
 
 	/// - Parameter file: What VocabularyImage built.
 	public init(_ file: WordFile) throws {
@@ -140,6 +143,8 @@ public final class Vocabulary: Sendable {
 		triples = Lines(bytes: try text(.triples), starts: try numbers(.tripleStarts))
 		classes = try text(.classes)
 		grammar = try text(.grammar)
+		nounClasses = Units(String(decoding: try part(.nounClasses), as: UTF8.self).utf16)
+		nouns = try text(.nouns)
 		classCount = Int((Double(grammar.count) / Double(Vocabulary.positions)).squareRoot().rounded())
 		guard classCount * classCount * Vocabulary.positions == grammar.count else {
 			throw WordDataError("a grammar of \(grammar.count) scores")
@@ -238,6 +243,17 @@ public final class Vocabulary: Sendable {
 			slot = (slot + 1) & (slots.count - 1)
 		}
 		return nil
+	}
+
+	/// Whether the nouns have a class, named by its letter.
+	func hasNounClass(_ nounClass: Units) -> Bool { nounClass.count == 1 && nounClasses.contains(nounClass[0]) }
+
+	/// Whether a word is a noun of some class.
+	func isNoun(_ place: Int) -> Bool { nouns[place] != 0 }
+
+	/// Whether a word is a noun of a class the nouns have (hasNounClass).
+	func isNoun(_ place: Int, _ nounClass: Units) -> Bool {
+		nouns[place] >> nounClasses.firstIndex(of: nounClass[0])! & 1 != 0
 	}
 
 	/// The class of a word around another one, or of a mark of Context; empty when there is none.

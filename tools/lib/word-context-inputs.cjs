@@ -30,6 +30,21 @@ const START = '^';
 /** A number, a quote or a bracket: the word after it is ranked without context. */
 const BREAK = '#';
 
+/**
+ * A stable 32-bit hash (FNV-1a with a final mix).
+ * @param {string} text The text.
+ * @returns {number} The hash.
+ */
+function hash(text) {
+	let value = 0x811c9dc5;
+	for (let i = 0; i < text.length; i++) {
+		value = Math.imul(value ^ text.charCodeAt(i), 0x01000193);
+	}
+	value ^= value >>> 13;
+	value = Math.imul(value, 0x5bd1e995);
+	return (value ^ (value >>> 15)) >>> 0;
+}
+
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
 /** Adds to the number a map holds for a key. */
@@ -176,6 +191,7 @@ module.exports = {
 	BREAK,
 	START,
 	bump,
+	hash,
 	readDictionary,
 	readInput,
 	readMessageShares,

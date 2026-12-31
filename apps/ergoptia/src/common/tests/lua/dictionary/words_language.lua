@@ -41,9 +41,9 @@ function M.files(words, told)
 	for index, entry in ipairs(words) do lines[index] = entry[1] .. ":" .. entry[2] .. "\n" end
 	local dictionary = "# words\n@format " .. (told.format or 1) .. "\n@language " .. language
 		.. "\n@frequent\n@lexicon\n@accents\n@completions\n@end\n"
-	local context = "# context\n@format 2\n@language " .. (told.context_language or language) .. "\n@words\n"
+	local context = "# context\n@format 3\n@language " .. (told.context_language or language) .. "\n@words\n"
 		.. table.concat(lines) .. "@pairs\n@triples\n@classes\n" .. NO_CLASS:rep(told.classes or #words)
-		.. "\n@grammar\n" .. GRAMMAR .. "\n@end\n"
+		.. "\n@grammar\n" .. GRAMMAR .. "\n@nouns\n@end\n"
 	return dictionary, context
 end
 

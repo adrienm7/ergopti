@@ -6,7 +6,8 @@
 # « persons » and « person_endings »: the forms of a verb for each person, one put
 # in the place of another after the words of « person_after »;
 # « agreement_endings »: those of the gender and the number, after the words of
-# « agreement_after ».
+# « agreement_after »; « articles »: sets of articles, one put in the place of
+# another wherever it stands (« het huis », « de huis »).
 # The rules of the engine are elsewhere (context.toml), on purpose: a set added
 # there must not change what is measured here.
 fr words a à|et est|on ont|son sont|ces ses|ce se|ça sa|ou où|la là|peu peux peut|leur leurs|quel quelle quels quelles|tout tous|sur sûr|du dû|mais mes|quand quant|voie voix vois voit|il ils|elle elles|dans d’en|ni n’y|si s’y
@@ -57,3 +58,4 @@ de agreement_after der die das ein
 nl persons ben bent is zijn|heb hebt heeft hebben|word wordt worden|kan kunt kunnen|zal zult zullen|wil wilt willen|ga gaat gaan|doe doet doen
 nl person_endings 3 t en
 nl person_after ik jij hij zij wij jullie
+nl articles het de

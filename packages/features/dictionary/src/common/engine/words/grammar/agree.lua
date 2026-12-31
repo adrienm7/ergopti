@@ -101,7 +101,10 @@ function M:agreeing(context, next_word, beyond, strength)
 	for _, vocabulary in ipairs(self.languages) do
 		local own = vocabulary:place_of(typed)
 		local agreement = nil
-		if own >= 0 then agreement = self.conjugations:agreeing(vocabulary, context, typed, next_word) end
+		if own >= 0 then
+			agreement = self.conjugations:agreeing(vocabulary, context, typed, next_word)
+				or self.genders:agreeing(vocabulary, context, typed, next_word)
+		end
 		if agreement ~= nil then
 			local place = Place.judged(self, vocabulary, context, self.user:after(context.second), next_word)
 			if beyond ~= nil then place:reaching(beyond) end

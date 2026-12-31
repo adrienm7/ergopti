@@ -427,6 +427,31 @@ const hex = (value) => ((value + BYTE) % BYTE).toString(16).padStart(2, '0');
 const PER_LINE = 100;
 
 /**
+ * The words as the engines number them: those of context.txt, then those of the dictionary it lacks.
+ * @param {{word: string, score: number}[]} predicted The words of context.txt, in order.
+ * @param {Map<string, number>} frequent The words of the dictionary an engine corrects to, with their score, in order.
+ * @returns {{vocabulary: {word: string, score: number}[], places: Map<string, number>}} The words and their places.
+ */
+function numberedWords(predicted, frequent) {
+	const vocabulary = predicted.map(({ word, score }) => ({ word, score }));
+	const places = new Map(vocabulary.map(({ word }, place) => [word, place]));
+	for (const [word, score] of frequent) {
+		if (places.has(word)) continue;
+		places.set(word, vocabulary.length);
+		vocabulary.push({ word, score });
+	}
+	return { vocabulary, places };
+}
+
+/**
+ * The place of each word, as the engines number them.
+ * @param {{word: string, score: number}[]} predicted The words of context.txt, in order.
+ * @param {Map<string, number>} frequent The words of the dictionary, in order.
+ * @returns {Map<string, number>} The places.
+ */
+const placesOf = (predicted, frequent) => numberedWords(predicted, frequent).places;
+
+/**
  * Learns the grammar of a language and writes it as the sections of context.txt.
  * @param {{tokens: string[], weight: number}[]} sentences The learned sentences.
  * @param {{word: string, score: number}[]} predicted The words of context.txt, in order.
@@ -435,13 +460,7 @@ const PER_LINE = 100;
  * @returns {string[]} The lines.
  */
 function grammarSections(sentences, predicted, frequent, rules) {
-	const vocabulary = predicted.map(({ word, score }) => ({ word, score }));
-	const places = new Map(vocabulary.map(({ word }, place) => [word, place]));
-	for (const [word, score] of frequent) {
-		if (places.has(word)) continue;
-		places.set(word, vocabulary.length);
-		vocabulary.push({ word, score });
-	}
+	const { vocabulary, places } = numberedWords(predicted, frequent);
 	const texts = numbered(sentences, places);
 	const words = vocabulary.map(({ word }) => word);
 	const classOf = classify(words, texts.ids, texts.weights, rules);
@@ -462,4 +481,4 @@ function grammarSections(sentences, predicted, frequent, rules) {
 	return lines;
 }
 
-module.exports = { grammarSections };
+module.exports = { grammarSections, placesOf };

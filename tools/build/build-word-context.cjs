@@ -46,6 +46,7 @@ const {
 	BREAK,
 	START,
 	bump,
+	hash,
 	readDictionary,
 	readInput,
 	readMessageShares,
@@ -53,14 +54,15 @@ const {
 	sha256,
 	tokenise
 } = require('../lib/word-context-inputs.cjs');
-const { grammarSections } = require('../lib/word-grammar.cjs');
+const { grammarSections, placesOf } = require('../lib/word-grammar.cjs');
+const { nounSections } = require('../lib/word-nouns.cjs');
 
 const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
 const SOURCES = path.join(LANGUAGES_DIR, 'context_sources.json');
 const CONSTANTS = path.join(LANGUAGES_DIR, 'context.toml');
 
-/** 2: the kinds of words follow the triples, where a reader of 1 would take them for more triples. */
-const FORMAT_VERSION = 2;
+/** 3: the nouns follow the grammar, where a reader of 2 would take them for more of it. */
+const FORMAT_VERSION = 3;
 const INDEX_BASE = 36;
 
 // =========================================
@@ -68,21 +70,6 @@ const INDEX_BASE = 36;
 // ======= 1/ Sentences =====================
 // =========================================
 // =========================================
-
-/**
- * A stable 32-bit hash (FNV-1a with a final mix).
- * @param {string} text The text.
- * @returns {number} The hash.
- */
-function hash(text) {
-	let value = 0x811c9dc5;
-	for (let i = 0; i < text.length; i++) {
-		value = Math.imul(value ^ text.charCodeAt(i), 0x01000193);
-	}
-	value ^= value >>> 13;
-	value = Math.imul(value, 0x5bd1e995);
-	return (value ^ (value >>> 15)) >>> 0;
-}
 
 /**
  * Whether a sentence reads like a message: short, and between two people.
@@ -297,7 +284,7 @@ function group(entries) {
  * @param {object[]} vocabulary The words.
  * @param {Map} pairs Words after one word.
  * @param {Map} triples Words after two.
- * @param {string[]} grammar What word-grammar.cjs learned.
+ * @param {string[]} grammar What word-grammar.cjs learned, then the nouns of word-nouns.cjs.
  * @returns {string} The text.
  */
 function render(language, source, vocabulary, pairs, triples, grammar) {
@@ -314,6 +301,7 @@ function render(language, source, vocabulary, pairs, triples, grammar) {
 		'# ^ is the start of a sentence, # a number or a quote.',
 		'# @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.',
 		'# @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.',
+		'# @nouns: a class of nouns (word-nouns.cjs), TAB, its words by their place in base 36.',
 		`@format ${FORMAT_VERSION}`,
 		`@language ${language}`,
 		`@count ${vocabulary.length}`,
@@ -381,9 +369,10 @@ function writeLearned(folder, language, texts, constants) {
  * @param {object} source Its record.
  * @param {{lines: string[], weight: number}[]} texts Its inputs; the measured sentences come from the first.
  * @param {object} constants Parsed context.toml.
- * @returns {{context: string, heldOut: string}} The two files.
+ * @param {string} folder Where the downloads are kept.
+ * @returns {Promise<{context: string, heldOut: string}>} The two files.
  */
-function buildLanguage(language, source, texts, constants) {
+async function buildLanguage(language, source, texts, constants, folder) {
 	const chosen = constants.languages[language];
 	const { stock_names: stock, ligature } = chosen;
 	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
@@ -414,6 +403,10 @@ function buildLanguage(language, source, texts, constants) {
 		return Math.max(pair ?? 0, alone.get(word) - step) - step;
 	});
 	const grammar = grammarSections(learned, vocabulary, dictionary.frequent, constants.grammar);
+	const places = placesOf(vocabulary, dictionary.frequent);
+	grammar.push(
+		...(await nounSections(source.nouns, folder, places, learned, Boolean(chosen.capital_nouns)))
+	);
 	aside.sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : 1));
 	return {
 		context: render(language, source, vocabulary, pairs, triples, grammar),
@@ -458,7 +451,7 @@ async function main(argv) {
 				writeLearned(learnedTo, source.language, read, constants);
 				continue;
 			}
-			const built = buildLanguage(source.language, source, read, constants);
+			const built = await buildLanguage(source.language, source, read, constants, folder);
 			texts.push(built.context, built.heldOut);
 			if (source.spoken) {
 				texts.push(`${(await readInput(source.spoken.input, folder)).join('\n')}\n`);

@@ -13,13 +13,14 @@ public enum VocabularyImage {
 		case shown, shownStarts, shownPlaces
 		case lexicon, lexiconStarts, accents, accentStarts
 		case pairs, pairStarts, triples, tripleStarts
-		case classes, grammar
+		case classes, grammar, nounClasses, nouns
 	}
 
-	/// « EWV2 »: changes with the sections, so that an image of another version is refused.
-	static let format: Int32 = 0x3256_5745
+	/// « EWV3 »: changes with the sections, so that an image of another version is refused.
+	static let format: Int32 = 0x3356_5745
 	private static let dictionaryFormat = "1"
-	private static let contextFormat = "2"
+	private static let contextFormat = "3"
+	private static let indexBase = 36
 	static let align = MemoryLayout<Int32>.size
 	/// Slots of the word table for each word: a power of two follows.
 	private static let slotsPerWord = 2
@@ -94,7 +95,7 @@ public enum VocabularyImage {
 
 		var parts: [Section: [UInt8]] = [
 			.classes: classes,
-			.grammar: try hexadecimal(section(context, "grammar", "end")),
+			.grammar: try hexadecimal(section(context, "grammar", "nouns")),
 			.language: Array(language.utf8),
 			.predicted: raw([Int32(predicted)]),
 			.alone: numbered.alone,
@@ -102,6 +103,9 @@ public enum VocabularyImage {
 			.shownStarts: raw(numbered.shown.starts),
 			.shownPlaces: raw(numbered.shownPlaces)
 		]
+		let (nounClasses, nouns) = try nouns(section(context, "nouns", "end"), count: numbered.words.count)
+		parts[.nounClasses] = nounClasses
+		parts[.nouns] = nouns
 		addWords(numbered, letters, to: &parts)
 		for (from, name, next, content, starts) in [
 			(dictionary, "lexicon", "accents", Section.lexicon, Section.lexiconStarts),
@@ -115,6 +119,27 @@ public enum VocabularyImage {
 			parts[starts] = raw(lines.indices.filter { $0 == 0 || lines[$0 - 1] == lineFeed }.map(Int32.init))
 		}
 		return assemble(parts)
+	}
+
+	/// The lines « class TAB places in base 36 » of the nouns (word-nouns.cjs): their letters, and a bit for each of them
+	/// by place.
+	private static func nouns(_ lines: ArraySlice<UInt8>, count: Int) throws -> ([UInt8], [UInt8]) {
+		var names: [UInt8] = []
+		var found = [UInt8](repeating: 0, count: count)
+		for line in lines.split(separator: lineFeed) {
+			guard line.count > 1, line[line.startIndex + 1] == tab, names.count < UInt8.bitWidth else {
+				throw WordDataError("a class of nouns is one letter, \(UInt8.bitWidth) at most")
+			}
+			let bit = UInt8(1) << names.count
+			names.append(line[line.startIndex])
+			for word in line[(line.startIndex + 2)...].split(separator: space) {
+				guard let place = Int(text(word), radix: indexBase), place < count else {
+					throw WordDataError("a noun at « \(text(word)) » of \(count) words")
+				}
+				found[place] |= bit
+			}
+		}
+		return (names, found)
 	}
 
 	private static func addWords(_ numbered: Numbered, _ letters: Letters, to parts: inout [Section: [UInt8]]) {

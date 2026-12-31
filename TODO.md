@@ -154,8 +154,8 @@ Theme 3. Nothing is open here; what is being finished is on the branches `site-v
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Grammar, other languages:** German « die ein » (the noun or an adverb after them decides) and « sie » (« sie
-      kommt », « sie kommen »); Dutch « de het » and the adjective after them (needs a list of nouns with their gender).
+- [ ] **Grammar, other languages:** German « sie » (« sie kommt », « sie kommen »); Dutch « de » before an adjective
+      and its noun of « het » (« de grote huis »), which needs the word after the next one.
 - [ ] **Train the next-word model of French** (`tools/build/train-next-word.py`, about 80 minutes on 4 free cores),
       as the six other languages are, and commit `next_word.bin` and `next_word.json` beside its `context.txt`, with
       its line in `NOTICE.txt`. Its reader waits for the shared core.

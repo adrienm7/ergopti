@@ -34,7 +34,8 @@ const PINNED = [
 	'# ^ is the start of a sentence, # a number or a quote.',
 	'# @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.',
 	'# @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.',
-	'@format 2',
+	'# @nouns: a class of nouns (word-nouns.cjs), TAB, its words by their place in base 36.',
+	'@format 3',
 	'@language xx',
 	'@count 3',
 	'@words',
@@ -50,6 +51,7 @@ const PINNED = [
 	'@grammar',
 	// Nothing to tell apart: five kinds, at each of the four places around.
 	...Array(20).fill('0000000000'),
+	'@nouns',
 	'@end',
 	''
 ].join('\n');

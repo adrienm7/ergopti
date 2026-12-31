@@ -106,6 +106,8 @@ public final class MeasureMistakes {
 	private final Endings endings = new Endings();
 	/** The forms of a verb for each person, whole verbs then endings, and the words before that tell it is a verb. */
 	private final List<List<String>> persons = new ArrayList<>();
+	/** The articles one is written for another, whatever stands before: « het huis », « de huis ». */
+	private final List<List<String>> articles = new ArrayList<>();
 	private final Endings personEndings = new Endings();
 	private final Set<String> personAfter = new HashSet<>();
 	/** The endings that agree in gender and number, and the words they stand after. */
@@ -160,7 +162,7 @@ public final class MeasureMistakes {
 				agreementAfter.addAll(Arrays.asList(text.split(" ")));
 				break;
 			default:
-				List<List<String>> into = name.equals("words") ? confused : name.equals("sounds") ? sounds : name.equals("persons") ? persons : null;
+				List<List<String>> into = name.equals("words") ? confused : name.equals("sounds") ? sounds : name.equals("persons") ? persons : name.equals("articles") ? articles : null;
 				if (into == null) throw new IllegalArgumentException("confused_words.txt: " + name);
 				for (String set : text.split("\\|")) into.add(Arrays.asList(set.split(" ")));
 		}
@@ -362,10 +364,11 @@ public final class MeasureMistakes {
 			case HOMOPHONE:
 			case PERSON:
 			case AGREEMENT:
-				if (kind != Kind.HOMOPHONE && !(kind == Kind.PERSON ? personAfter : agreementAfter).contains(before(word))) return null;
+				boolean isArticle = kind == Kind.AGREEMENT && articles.stream().anyMatch(set -> set.contains(word.lower));
+				if (kind != Kind.HOMOPHONE && !isArticle && !(kind == Kind.PERSON ? personAfter : agreementAfter).contains(before(word))) return null;
 				List<String> others = kind == Kind.HOMOPHONE ? confusedWith(word.lower)
 					: kind == Kind.PERSON ? known(word.lower, persons, personEndings)
-					: known(word.lower, Collections.<List<String>>emptyList(), agreements);
+					: known(word.lower, isArticle ? articles : Collections.<List<String>>emptyList(), agreements);
 				if (others.isEmpty()) return null;
 				asTyped = others.get(random.nextInt(others.size()));
 				break;

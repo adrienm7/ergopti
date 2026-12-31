@@ -15,6 +15,9 @@
   neuen »). In English the verb stays bare after « doesn’t » or « can ».
 - In German, an adjective takes the ending « der » or « das » leaves it where they can only be articles: « mit der
   kleiner Katze » is « mit der kleinen Katze ».
+- In German, an adjective after « die » or « ein » takes the ending its noun asks for, and in Dutch « de » becomes
+  « het » before a noun of « het »: « die schönen Frau » is « die schöne Frau », « ein schönes Abend » is « ein schöner
+  Abend », « in de ziekenhuis » is « in het ziekenhuis ». A noun of two genders, or one the lists lack, stays as it is.
 - In German, « ihr » is a subject: « ihr habe recht » is « ihr habt recht », while « mit ihr reden » stays.
 - In Spanish, « tú » after « más que » or « menos que » is no subject: « nadie más que tú puede » stays.
 - On Linux, the word engine runs interpreted: 99 words in 100 with two mistakes are answered in 1.91 ms instead of

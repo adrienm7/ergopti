@@ -70,8 +70,8 @@ end
 --- A language of two words, « je » and « suis », the second one following the first.
 local function small_language()
 	local dictionary = "#\n@format 1\n@language fr\n@frequent\n80\tje suis\n@lexicon\n@accents\n@completions\n"
-	local context = "#\n@format 2\n@language fr\n@words\n90:je\n80:suis\n@pairs\n@triples\n@classes\n0303\n@grammar\n"
-		.. ("00"):rep(64) .. "\n@end\n"
+	local context = "#\n@format 3\n@language fr\n@words\n90:je\n80:suis\n@pairs\n@triples\n@classes\n0303\n@grammar\n"
+		.. ("00"):rep(64) .. "\n@nouns\n@end\n"
 	return #dictionary .. "\n" .. dictionary .. context
 end
 

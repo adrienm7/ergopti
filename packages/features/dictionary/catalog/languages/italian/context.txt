@@ -5,7 +5,8 @@
 # ^ is the start of a sentence, # a number or a quote.
 # @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.
 # @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.
-@format 2
+# @nouns: a class of nouns (word-nouns.cjs), TAB, its words by their place in base 36.
+@format 3
 @language it
 @count 20000
 @words
@@ -86183,4 +86184,5 @@ zuppa è	84:4r;82:1d
 00000000f8fcfefbfc09ee05fb08fa00f700f6fbed02f3f5feeffdf0f8fc070202fbf8060000fd0508050205f707f1f9fcebf9fdfe05fc00eefc02f000fbfcf5f0f8fefbf80000fb0003fd00f4f900000006f900faf5fefafc00030605f6f3fef8f3fdf804fbfc00fe0000fefcf800030000fa0000fefcfc0200fcfdf5020405
 00000000fcf6fbf9f304fefb0002f2faf300f800f5fd00f100f0f6f0fbf9000304fb0b02fd000200000203fe0a00f9ef05f3fc020500fe00fbfe00f7f7fd04fcf400fd06f900fdfefd0002f7f6f4fefe0000fbfefe00fbfcfc000003fdfafc00f900fbfcfefe00fe00fefcfdfbfe0000fefcfdfe0000fc00fcfefdfdf500fefa
 00000000fdfc00000302eef702f10400f300f4040af5f807fdf002f1fefd00faf1fef5fdfafcfd00fcfa04faf9f1fcf7f5fdf7fbf8fc05fdf704f8f5fe00faf6f6fcfbfefb00fe000003fefbfd03000000fbfcfd00020000fe0000f600000000fcf700000000fd0000000000000000fefcfe00fefefe0000fd00fe00fe000004
+@nouns
 @end

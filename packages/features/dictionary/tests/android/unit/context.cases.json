@@ -4126,6 +4126,102 @@
 			"answer": ["grammar", "sto"]
 		},
 		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich sehe die schönen",
+			"next": "frau",
+			"answer": ["grammar", "schöne"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich sehe die schöne",
+			"next": "frauen",
+			"answer": ["grammar", "schönen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das ist ein schönes",
+			"next": "abend",
+			"answer": ["grammar", "schöner"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das ist ein schöner",
+			"next": "haus",
+			"answer": ["grammar", "schönes"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich sehe die schöne",
+			"next": "frau",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "studenten, die schriftliche",
+			"next": "aufgaben",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "sind die deine",
+			"next": "freunde",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich glaube die haben",
+			"next": "zeit",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "zij was in de",
+			"next": "ziekenhuis",
+			"answer": ["grammar", "het"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik zie de",
+			"next": "man",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik zie de",
+			"next": "huizen",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik zie het",
+			"next": "boek",
+			"answer": []
+		},
+		{
 			"languages": ["es"],
 			"keyboard": "qwerty",
 			"strength": "normal",

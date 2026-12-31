@@ -5,44 +5,44 @@
 		{
 			"code": "fr",
 			"asset": "Ergoptia-android-words-fr.gz",
-			"bytes": 1664729,
-			"sha256": "0cf70aaaa39173ebe55b85cfc03f7b6264ee45bd51e5ab2116265c369bbdfc0d"
+			"bytes": 1664764,
+			"sha256": "aa25a37e7984b16d1ce45173495c2fc07c640070570c8cc78a4213b5eb2f4e7b"
 		},
 		{
 			"code": "en",
 			"asset": "Ergoptia-android-words-en.gz",
-			"bytes": 1152969,
-			"sha256": "0d4e91d39a824abf018ca03d59467dc694c0a35bc442f24b914843da0e30bbbf"
+			"bytes": 1153015,
+			"sha256": "939802e2dde27c06129a4137935dbadec76c0cb24177bfe35a8849d10329f059"
 		},
 		{
 			"code": "de",
 			"asset": "Ergoptia-android-words-de.gz",
-			"bytes": 1855960,
-			"sha256": "8d1a26b8438c263aafe718683aad2505f4d997bc39ec6b281870e66f69147676"
+			"bytes": 1883475,
+			"sha256": "2a64e6b42c5ad7b8fd434996c138b4a6e14ea6bb6a2f6e118fae9d66e10793fd"
 		},
 		{
 			"code": "es",
 			"asset": "Ergoptia-android-words-es.gz",
-			"bytes": 1854833,
-			"sha256": "1984c1d1d35188b9929bea8d47572852685859f9a9844c4ad73c0edf8ec6ab8c"
+			"bytes": 1854880,
+			"sha256": "5de38b6f190ea4b02cc542ea7071d71f83608bd05ff681d98fcff231657c4559"
 		},
 		{
 			"code": "it",
 			"asset": "Ergoptia-android-words-it.gz",
-			"bytes": 1740658,
-			"sha256": "23dde4dfc4f9ba743258b8d4449acc269e7d710a3c91a0c0c2aad670c5ebe227"
+			"bytes": 1740709,
+			"sha256": "ad62430abe99bf2e1f5194df74b60fa625d024317be36d7d1672065aa7cc006d"
 		},
 		{
 			"code": "pt",
 			"asset": "Ergoptia-android-words-pt.gz",
-			"bytes": 1587654,
-			"sha256": "3b7dcd8fc0fe029bc9db2d3630b7e9ed2702109a5bfd56aaa148d574ccb9bbca"
+			"bytes": 1587688,
+			"sha256": "432f9965dd22fe82d2ff0a50d31c152bfe725c2cdfc787ae100e607ce6c2a9ce"
 		},
 		{
 			"code": "nl",
 			"asset": "Ergoptia-android-words-nl.gz",
-			"bytes": 1866662,
-			"sha256": "22f7aa517e2af49722e0eb1735fd01d244e8780e36f0cdcc30cbfb3ff543afc5"
+			"bytes": 1871961,
+			"sha256": "98bd67e437f4098b577696e2e5ae4d5da9e1c3669202821df54084a93cfd5f4d"
 		}
 	]
 }

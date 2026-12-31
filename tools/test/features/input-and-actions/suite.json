@@ -1906,6 +1906,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-word-two-mistakes-bench.cjs"],
 			"repro": "npm run test:word-two-mistakes-bench"
+		},
+		{
+			"id": "word-nouns",
+			"ordinal": 1483,
+			"name": "the gender of the nouns written for the engines: a class only where every reading of a form agrees, none for a word written in lower case, of another part of speech or the vocabulary lacks",
+			"cmd": "node",
+			"args": ["tools/test/test-word-nouns.cjs"],
+			"repro": "npm run test:word-nouns"
 		}
 	]
 }

@@ -46,7 +46,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/french/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/french/context.txt",
-				"sha256": "30c51159b3a65972c3a2b3ac535fee2eedc19b313b2c4651e02436f3eb317af4"
+				"sha256": "c7804678accb108d9a7987acf9e7e91cf200f299bcb2ce2cb9414d805a744e1b"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_fr.txt",
@@ -83,7 +83,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/english/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/english/context.txt",
-				"sha256": "d77f94417904b5f6e2757b5de8d3d62852f51e3629867fe69de5baf004799422"
+				"sha256": "b71c91439b5b163a0f112367b413e249274411d3f2e3bc738cf9eb08aa1f3122"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_en.txt",
@@ -93,7 +93,7 @@
 		{
 			"language": "de",
 			"spdx": "CC-BY-SA-4.0",
-			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of UniMorph German, taken from the English Wiktionary (CC BY-SA 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of UniMorph German, taken from the English Wiktionary (CC BY-SA 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0); genders of the nouns of german-nouns by gambolputty, compiled from the German Wiktionary (CC BY-SA 4.0), kept where every reading of a word agrees",
 			"inputs": [
 				{
 					"file": "tatoeba-v2023-04-12-de.txt.gz",
@@ -116,11 +116,20 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/german/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/german/context.txt",
-				"sha256": "18b47fc51c1dbdedb68d868f7ccdde7bd98360fd1af3885b00ac01bd5afa27bf"
+				"sha256": "26458c83b08136a0bd2ef50f4757496f2ae788b820848faf14b8e4d542b0cf6a"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_de.txt",
 				"sha256": "88f7adbf910b51d709439ee763aa1f8201a1d1bfe8f1830b9b1eb1b00ed00212"
+			},
+			"nouns": {
+				"file": "german-nouns-7b34ca76.csv",
+				"url": "https://raw.githubusercontent.com/gambolputty/german-nouns/main/german_nouns/nouns.csv",
+				"sha256": "7b34ca76bb753fa5d3d2b683ecc987824ae874b375ac999a797074fafba2768e",
+				"licence": "CC BY-SA 4.0, read in the repository's LICENSE on 2026-12-31",
+				"licence_url": "https://github.com/gambolputty/german-nouns/blob/main/LICENSE",
+				"retrieved": "2026-12-30, from a branch that moves: a rebuild needs this file",
+				"reader": "german-nouns"
 			}
 		},
 		{
@@ -149,7 +158,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/spanish/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/spanish/context.txt",
-				"sha256": "b0f93b25dee520ff9a683288ac0def221815eae07c1eaada122eba35d23869e1"
+				"sha256": "b734b3a6098a1e132e45b4c12ba402a53ac9f4fb265336cc44faa3e2709aec54"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_es.txt",
@@ -182,7 +191,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/italian/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/italian/context.txt",
-				"sha256": "5923f77164a28d239b8143478437524ba01a3213e9c2d63d75335bda9b4d7f92"
+				"sha256": "ba3620ed266b4ad16bd59b751636caad79fd52e092af6fbbfebdf82e6f45257c"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_it.txt",
@@ -215,7 +224,7 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/portuguese/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/portuguese/context.txt",
-				"sha256": "46f9da59968e226b59b87b582e601123891c6c54cbe1abd5d88af40d128b6fb7"
+				"sha256": "3eb24de4b854bccbef8a3e13f2900cad0a9e5d59a8356cdf93bf6278104dfdb3"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_pt.txt",
@@ -225,7 +234,7 @@
 		{
 			"language": "nl",
 			"spdx": "CC-BY-SA-4.0",
-			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of OpenTaal, https://opentaal.org (CC BY 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of OpenTaal, https://opentaal.org (CC BY 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0); genders of the nouns of the English Wiktionary (CC BY-SA 4.0), through kaikki.org (T. Ylonen, wiktextract), kept where every reading of a word agrees",
 			"inputs": [
 				{
 					"file": "tatoeba-v2023-04-12-nl.txt.gz",
@@ -248,11 +257,20 @@
 			"never_suggested": "{dictionary.package}/catalog/languages/dutch/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/dutch/context.txt",
-				"sha256": "7253c3fe7c619f6edff5ce8a1cda4c24a943c17d16194028d83b2982e0694c8c"
+				"sha256": "ffd53cb2d15d9ef046806009206371b465c7ab6e62cc434cd1b2d41ec2eb66cb"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_nl.txt",
 				"sha256": "528fbf81234fb93463daeb5d9940efe3397c69c205f395b03cd60f85b7cc6d3f"
+			},
+			"nouns": {
+				"file": "kaikki-dutch-6e3335a4.jsonl",
+				"url": "https://kaikki.org/dictionary/Dutch/kaikki.org-dictionary-Dutch.jsonl",
+				"sha256": "6e3335a4bcf9739cae0a7490beb1f31d8e8dcec61475fc701a6cfe63cdd65438",
+				"licence": "CC BY-SA 4.0, as the English Wiktionary it is extracted from (dump of 2026-10-01); kaikki.org states none of its own",
+				"licence_url": "https://en.wiktionary.org/wiki/Wiktionary:Copyrights",
+				"retrieved": "2026-12-31, from a file that kaikki.org replaces each week: a rebuild needs this file",
+				"reader": "kaikki"
 			}
 		}
 	]

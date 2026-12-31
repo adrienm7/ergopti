@@ -5,7 +5,8 @@
 # ^ is the start of a sentence, # a number or a quote.
 # @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.
 # @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.
-@format 2
+# @nouns: a class of nouns (word-nouns.cjs), TAB, its words by their place in base 36.
+@format 3
 @language es
 @count 20000
 @words
@@ -73879,4 +73880,5 @@ zumo de	87:2m7;81:23w;80:4h4;76:831
 00000000faedf302f7f100fbf80603f008f5ef00f90000f80000030503040008fdf4f7f4faf6fef400f208fef90000fc0000f9040500000007fdfafbfaf900f7fef9fefafaf700fefe000600f5f8fdf70000f800fefafd0300fc0003f6fdfb00fd00f100fd0200fefcfcf9fef702fefd03fefa0900fef90000000300fafd00f9
 0000000000fafe00fafef905fdfdfbf2f800fb00fcfafaf8f4fefdf9fcf9fef5fdfaf5fbfa00fbf4fefc00fbf9fe02f502fefefc00fd1300f8f9f800fef2fbfcfc000000020000fefcfe00fb00fd08fefe0002f9fc0400fe0000fbfd00020002fd0000fafdfdfd0000fdfdfd00000206000400fafe00fefe0000fd0002000700
 00000000060cf9f600fa02f9f8f7fef003f206f5fe0808f5fbf6fb0efc0af9eb04ebf1eef5f5fcf00209fdfcfd0200fafbf6050002050a00f4fef1f4fe0200f90002f400f9f3fef302fb0000f20002f2fbfaf5fefb02fbf8f9ef0000f60000f9fefa04fefc00f7f8000004fdf3f8fbfef9fbfdfefcfefc04f40a0200fef906f9
+@nouns
 @end

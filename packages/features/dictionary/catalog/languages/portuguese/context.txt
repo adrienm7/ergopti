@@ -5,7 +5,8 @@
 # ^ is the start of a sentence, # a number or a quote.
 # @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.
 # @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.
-@format 2
+# @nouns: a class of nouns (word-nouns.cjs), TAB, its words by their place in base 36.
+@format 3
 @language pt
 @count 20000
 @words
@@ -68568,4 +68569,5 @@ zoológico com	84:3
 0000000005f403f5f6efeefef302f20a03edf0f903faec06f7edf1f70003ed0bfbf4fdfbfd0200eaf8f1f2faf3f10df400eff6f0fdeffbe9fefdfcfaf6050006fe00fe03fefefdf600fdf2fcfdf5f10cfc00f5f8f2f80000f4f8f800f400fe00fef9020402fdfb0200f5fdf8fcf700fb00f705f6f904fcf3f6f9020a0307f6fd
 00000000fbf20000fcf40500fe00f7f800f7fc05fdfd03fb00fc00f3000602f4f905fefc06f700f0f3fd08f80002f802fbfa0000fbf709fc000200fe00000000fe02faf1fcfcfb000000faf60000f600fe0000fefb0003fcfcfdfaf6fdfdfdfd00f9fd0000fd03fcfcfaf60200000002fef8fe0205f7fa0300fcfef8fdf700fe
 00000000f70006fe0709f1030000f900f5fdf7fafcf8f8f90600fdf902fef8fb000003ef00f700f9f6f3fdf8fcfef6fefdfa0604fc05fb09fe00fbfefbfd0200f700fdfbfbf9fa00fefe0000fd0200fbfdf8fc00fdfefcfefafefe0200fafe00fafbfdf9f80000fb00fbfdf5fdfdfefe0000fc00fafdfafd0200fef8fe00fdfd
+@nouns
 @end

@@ -20,7 +20,7 @@ local Vocabulary = {}
 Vocabulary.__index = Vocabulary
 
 local DICTIONARY_FORMAT = "1"
-local CONTEXT_FORMAT = "2"
+local CONTEXT_FORMAT = "3"
 --- Where the words that speak for another one stand: three, two and one before it, then one after it.
 M.POSITIONS = 4
 local POSITIONS = M.POSITIONS
@@ -188,7 +188,9 @@ function M.new(dictionary, context, letters, step)
 	if #self.classes ~= self.count then
 		error(#self.classes .. " classes for " .. self.count .. " words of " .. self.language, 2)
 	end
-	local grammar_from, grammar_to = WordFile.section(context, "grammar", "end")
+	local grammar_from, grammar_to = WordFile.section(context, "grammar", "nouns")
+	local nouns_from, nouns_to = WordFile.section(context, "nouns", "end")
+	self.nouns, self.noun_classes = WordFile.nouns(context, nouns_from, nouns_to, self.count)
 	self.grammar = WordFile.hexadecimal(context, grammar_from, grammar_to, step)
 	self.class_count = side(#self.grammar)
 	for _, part in ipairs({ { "pairs", context, "pairs", "triples" }, { "triples", context, "triples", "classes" },
@@ -263,6 +265,17 @@ function Vocabulary:class_of(around)
 	if around == "#" then return BREAK_CLASS end
 	local place = self.index[around]
 	return place and byte(self.classes, place + 1) or UNKNOWN_CLASS
+end
+
+--- Whether the nouns have a class, named by its letter.
+function Vocabulary:has_noun_class(class)
+	return #class == 1 and find(self.noun_classes, class, 1, true) ~= nil
+end
+
+--- Whether a word is a noun of a class, named by its letter, or of any class without one.
+function Vocabulary:is_noun(place, class)
+	local classes = self.nouns[place]
+	return classes ~= nil and (class == nil or find(classes, class, 1, true) ~= nil)
 end
 
 --- How much a class at one position speaks for a word there, in the unit of the scores.

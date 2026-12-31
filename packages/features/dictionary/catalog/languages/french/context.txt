@@ -5,7 +5,8 @@
 # ^ is the start of a sentence, # a number or a quote.
 # @classes: the class of each word, those of the dictionary after these, two hexadecimal digits each.
 # @grammar: how much a class says for each other one (word-grammar.cjs), one line for each class around.
-@format 2
+# @nouns: a class of nouns (word-nouns.cjs), TAB, its words by their place in base 36.
+@format 3
 @language fr
 @count 25000
 @words
@@ -77595,4 +77596,5 @@ zoo avec	83:22;82:1r;81:1c p
 00000000050afbf6f0fbfcf7f4fcedf3f6fa05f8f2f6eef70df2f702f1f7f6f6f7fcf8f7f1fcfe0300f4edf1f9ef070bfcf2fb00fcfefa00f6f40000fc0010fefdf7fd0005fb00f6fd08fcfb00f4faf8f80a00fdfcf9fa00f609fdf8f5fcfefefd000002fdf800f5030300fdf900f5fd0600fafe00fef800fbfcf803fe00f6fc
 0000000000f3fb09f2fef8ebf6f9f0f804f600f6fee8f6f1f200ec08e807ede8f503e5f3f502f7030208f4ebfef20500f4fefdfdf3fbfafb0cfcfd0af30800fc00fbfcfbfcf907f700fcfafcfa06fefaf807f7fdfe05fd02fc00faf8fafbfcfa02fa00fef8f8f6f90200fd0200faf9fcfdfef8fdfefbfafe00f900fd00fd0000
 0000000003f8f1fefc0400fa0006fcf6ea00fd03e802f5fcf2eae907faf2ebe8f1f9fa0500fb07fcfcf9ed0004060004f005f300fc04f2fc05f000fd03f60002fd0300f7f200fe03edfefef8f6fafd0000040000e600f9f400f6fafaea00f8f500fbfafd00fa03fb00fe03f6f7fef504fbfefa00fefafd0500f7fdfcf500fefb
+@nouns
 @end

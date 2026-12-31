@@ -104,6 +104,14 @@ local function rule_cases(helpers)
 				function(word) return #word end)
 		end, "languages.fr.agreed: as many endings as words")
 	end)
+
+	helpers.it("refuses a rule of a class of nouns the words lack", function()
+		local nouns = { { language = "fr", has_noun_class = function(_, class) return class == "m" end } }
+		helpers.assert_type(engine("grammar.genders").new(rules({ 'noun_articles = ["la m le"]' }), nouns), "table")
+		refusal(helpers, function()
+			engine("grammar.genders").new(rules({ 'noun_articles = ["le f la"]' }), nouns)
+		end, "fr: no noun of class « f »")
+	end)
 end
 
 

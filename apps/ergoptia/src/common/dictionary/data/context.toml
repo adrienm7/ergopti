@@ -84,6 +84,8 @@ margin_conjugated = { quiet = 8, normal = 4, eager = 0 }
 margin_opened = { quiet = 8, normal = 4, eager = 0 }
 # And where the subject is a noun: « la voiture vont ».
 margin_noun = { quiet = 12, normal = 5, eager = 0 }
+# And where the gender of the noun after tells the form: « die schönen Frau ».
+margin_gender = { quiet = 0, normal = -10, eager = -20 }
 # And where words call for the other mood: « il faut que tu fais ».
 margin_called = { quiet = -50, normal = -60, eager = -70 }
 # What a subject and the verb that helps tell of an ending: « elle est parti ».
@@ -483,6 +485,15 @@ between = ["nicht", "auch", "noch", "schon", "immer", "nie", "mich", "dich", "si
 # often pronouns (« ist das korrektes »). « die » and « ein » are left out: the noun tells « die politischen
 # Zwerge » from « die politische Partei », and « ein » goes before an adverb (« ein rein zufälliges »).
 agreed_forms = ["e en er es em"]
+# The noun tells them (word-nouns.cjs): « die schönen Frau » is « schöne », « ein
+# schönes Tag » is « schöner ». Only a word of all four endings is an adjective
+# (« die haben Zeit » is a pronoun and its verb), only a noun of one sure class
+# asks, and « die » after a comma or a noun starts a relative clause
+# (« Studenten, die schriftliche Aufgaben »). The determiners keep their own
+# ending: « Sind die deine Freunde ».
+noun_endings = ["die f e", "die p en", "ein m er", "ein n es"]
+noun_forms = ["e", "en", "er", "es"]
+noun_left = ["alle", "allen", "deine", "deinen", "meine", "meinen", "seine", "seinen", "ihre", "ihren", "unsere", "unseren", "eure", "euren", "keine", "keinen", "diese", "diesen", "jene", "jenen", "welche", "welchen", "solche", "solchen", "jede", "jeden"]
 # Conjugation, as for French. « ihr » is a subject but after a preposition (« mit ihr reden ») or its own past
 # forms (« möchtet ihr »), in the present only: « ihr könnte » may be « könnt » as well as « könntet ». « sie » is
 # left out: « sie kommt », « sie kommen », and so are « es » and « man »: « es sind viele », « man habe Geduld ».
@@ -647,6 +658,9 @@ silent_endings = ["- t", "d dt", "- n", "- e"]
 # « drie boek » is « drie boeken ». « de » is left out: « de automatisch gemaakte
 # lijst » is right, and « de » or « het » takes a list of nouns.
 agreed_forms = ["- en", "d t"]
+# « de huis » is « het huis » (word-nouns.cjs): only before a singular whose
+# every reading takes « het ». « het » stays, a pronoun as often as an article.
+noun_articles = ["de h het"]
 agreed_endings = ["en s jaar uur keer euro maal man procent kilo meter liter miljoen miljard duizend honderd cent kwart maand"]
 agreed_by = ["twee drie vier vijf zes zeven acht negen tien enkele verschillende meerdere sommige"]
 # « het is gebeurt » is « gebeurd », « hij heeft gewerkd » is « gewerkt »: a « t »

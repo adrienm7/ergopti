@@ -115,6 +115,8 @@ public final class WordEngine {
 	private final int minPartLength;
 	private final Homophones homophones;
 	private final Conjugations conjugations;
+	/** What the gender of a noun asks of the word before it: « die schönen Frau ». */
+	private final Genders genders;
 	/** For each language, the words that written alone are always another one: « u » is « you ». */
 	private final Map<String, Map<String, String>> shorthands = new HashMap<String, Map<String, String>>();
 	/** Whether the words are made to agree with each other: on unless the user turns it off. */
@@ -168,6 +170,7 @@ public final class WordEngine {
 		Subjects subjects = new Subjects(rules, languages, letters);
 		homophones = new Homophones(rules, languages, subjects);
 		conjugations = new Conjugations(rules, languages, letters, subjects, homophones);
+		genders = new Genders(rules, languages);
 		for (Vocabulary vocabulary : languages) {
 			Map<String, String> whole = new HashMap<String, String>();
 			for (String pair : rules.texts("languages." + vocabulary.language + ".shorthands")) {
@@ -1451,6 +1454,7 @@ public final class WordEngine {
 		for (Vocabulary vocabulary : languages) {
 			int own = vocabulary.placeOf(typed);
 			Conjugations.Agreement agreement = own < 0 ? null : conjugations.agreeing(vocabulary, context, typed, next);
+			if (agreement == null && own >= 0) agreement = genders.agreeing(vocabulary, context, typed, next);
 			if (agreement == null) continue;
 			Place place = new Place(vocabulary, context, user.after(context.second), next);
 			if (beyond != null) place.reaching(beyond);

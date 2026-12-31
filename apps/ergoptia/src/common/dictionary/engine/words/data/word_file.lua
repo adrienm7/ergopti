@@ -83,4 +83,24 @@ function M.hexadecimal(file, from, to, step)
 	return table.concat(parts)
 end
 
+--- The lines « class TAB places in base 36 » of the nouns (word-nouns.cjs): the letters of the classes of each word,
+--- by place, and those of every class.
+function M.nouns(file, from, to, count)
+	local found, classes = {}, ""
+	local at = from
+	while at < to do
+		local stop = M.line_end(file, at)
+		local class = sub(file, at, at)
+		if sub(file, at + 1, at + 1) ~= "\t" then error("a class of nouns is one letter", 3) end
+		classes = classes .. class
+		for token in sub(file, at + 2, stop):gmatch("[^ ]+") do
+			local place = tonumber(token, 36)
+			if place >= count then error("a noun at place " .. place .. " of " .. count .. " words", 3) end
+			found[place] = (found[place] or "") .. class
+		end
+		at = stop + 2
+	end
+	return found, classes
+end
+
 return M

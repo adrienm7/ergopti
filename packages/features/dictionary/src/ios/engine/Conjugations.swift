@@ -32,8 +32,9 @@ struct Conjugations {
 
 	/// How sure a form is, from what tells it: each has its margin in context.toml.
 	enum Reason {
-		/// A pronoun; a pronoun that opens its clause, right before; a noun; words that call for a mood.
-		case conjugated, opened, noun, called
+		/// A pronoun; a pronoun that opens its clause, right before; a noun; words that call for a mood; the gender of the
+		/// noun after (Genders).
+		case conjugated, opened, noun, called, gender
 	}
 
 	/// The form a verb should have had.

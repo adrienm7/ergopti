@@ -127,6 +127,8 @@ public final class WordEngine {
 
 	private let homophones: Homophones
 	private let conjugations: Conjugations
+	/// What the gender of a noun asks of the word before it: « die schönen Frau ».
+	private let genders: Genders
 	/// For each language, the words that written alone are always another one: « u » is « you ».
 	private let shorthands: [String: [Units: Units]]
 	/// Whether the words are made to agree with each other: the verb with its subject, and the endings that the word
@@ -166,7 +168,7 @@ public final class WordEngine {
 	private let accentMargin, accentAloneMargin, accentBriefMargin, accentBriefAloneMargin: Margin
 	private let margin, marginFar, marginBrief, marginBriefAlone, marginShortAlone, marginJoined: Margin
 	private let marginReal, marginMixed, marginElided, marginBound, marginAgreed, marginHomophone, marginChosen: Margin
-	private let marginTold, marginGrouped, marginKept, marginOpened, marginNoun, marginCalled: Margin
+	private let marginTold, marginGrouped, marginKept, marginOpened, marginNoun, marginCalled, marginGender: Margin
 	private let marginForm, marginBeyond, marginSign, marginConjugated: Margin
 	/// How many words a bar shows.
 	public let offered: Int
@@ -190,6 +192,7 @@ public final class WordEngine {
 		let subjects = try Subjects(rules, languages, letters)
 		homophones = try Homophones(rules, languages, subjects)
 		conjugations = try Conjugations(rules, languages, letters, subjects, homophones)
+		genders = try Genders(rules, languages)
 		shorthands = try languages.reduce(into: [:]) { found, vocabulary in
 			let pairs = try rules.sets("languages.\(vocabulary.language).shorthands")
 			found[vocabulary.language] = Dictionary(uniqueKeysWithValues: pairs.map { ($0[0], $0[1]) })
@@ -250,6 +253,7 @@ public final class WordEngine {
 		marginOpened = try Margin(rules, "margin_opened", languages)
 		marginNoun = try Margin(rules, "margin_noun", languages)
 		marginCalled = try Margin(rules, "margin_called", languages)
+		marginGender = try Margin(rules, "margin_gender", languages)
 		marginForm = try Margin(rules, "margin_form", languages)
 		marginBeyond = try Margin(rules, "margin_beyond", languages)
 		marginSign = try Margin(rules, "margin_sign")
@@ -881,6 +885,7 @@ public final class WordEngine {
 		case .opened: return marginOpened
 		case .noun: return marginNoun
 		case .called: return marginCalled
+		case .gender: return marginGender
 		}
 	}
 
@@ -893,7 +898,8 @@ public final class WordEngine {
 		var best: (shown: Units, gained: Int, isSure: Bool)?
 		for vocabulary in languages {
 			guard let own = vocabulary.place(of: typed),
-				let agreement = conjugations.agreeing(vocabulary, context, typed, next: next),
+				let agreement = conjugations.agreeing(vocabulary, context, typed, next: next)
+					?? genders.agreeing(vocabulary, context, typed, next: next),
 				let word = vocabulary.place(of: agreement.form)
 			else { continue }
 			let place = judged(

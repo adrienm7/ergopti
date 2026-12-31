@@ -118,5 +118,21 @@ english/next_word.bin (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/
   sentences cut into words, a recurrent network learned from them, its weights
   written in 8 bits.
 
+german/context.txt, its @nouns section (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  The gender and number of the nouns of german-nouns by gambolputty
+  (https://github.com/gambolputty/german-nouns), compiled from the German
+  Wiktionary (https://de.wiktionary.org) and distributed under CC BY-SA 4.0.
+  Changes: only the forms whose every reading asks the same of « die » or of
+  « ein » are kept, of those only the words of the vocabulary that the texts
+  write with a capital, each named by its place among them.
+
+dutch/context.txt, its @nouns section (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  The gender of the Dutch nouns of the English Wiktionary
+  (https://en.wiktionary.org, CC BY-SA 4.0), as wiktextract extracted it on
+  kaikki.org (T. Ylonen, https://kaikki.org/dictionary/Dutch/). Changes: only
+  the singular forms that take « het » in every reading and that the source
+  lists as no other part of speech are kept, of those only the words of the
+  vocabulary, each named by its place among them.
+
 You may share and adapt these files under the terms of CC BY-SA 4.0: give
 the attribution above and distribute adaptations under the same licence.

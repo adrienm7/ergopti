@@ -256,15 +256,30 @@ raised 53.7 % to 61.6 % here and 50.9 % to 58.4 % of 2,582 aside, with fewer oth
 1.4 → 0.8 %), right words unchanged once its forms of the verbs a participle comes before were listed (« falls ihr
 mich brauchen solltet »). In the past, « ihr könnte » may be « könnt » with an « e » too many as well as « könntet ».
 
+German « die » and « ein » and Dutch « de » ask the noun after them since 2026-12-31: « die schönen Frau » is « die
+schöne Frau », « ein schönes Abend » is « ein schöner Abend », « in de ziekenhuis » is « in het ziekenhuis ». The gender
+comes from lists of nouns (`word-nouns.cjs`): german-nouns, compiled from the German Wiktionary, and the English
+Wiktionary as kaikki.org extracts it, both CC BY-SA 4.0, credited in `NOTICE.txt`. A wrong agreement is worse than
+none, so a form has a class only where every reading of it agrees: a noun of two genders (« Teil »), a form that is a
+plural too (« Lehrer » after « die »), a word the source lists as another part of speech (« werk ») or that the texts
+write in lower case (« essen ») has none, and neither has a noun the vocabulary lacks. An adjective is a word of all
+four endings (« die haben Zeit » stays), and « die » after a comma or a noun starts a relative clause. On the 12,824
+German and 3,360 Dutch sentences kept aside, with the next word known, the ending of an adjective after an article is
+repaired 16.0 → 23.3 % of 845 (other wrong words 3.4 → 3.4 %; 20.4 → 28.9 % of the 142 kept in this repository), « het » or « de » typed for the other 0 → 9.8 % of
+1,291 (0.0 → 0.0 %), and the right words that change stay 0.82 in 1000 of 77,607 and 0.61 of 18,161. « het » stays: it
+is a pronoun as often as an article. The nouns weigh 48.7 kB in German `context.txt` (26.5 kB compressed, 12,258
+classes for 10,775 words) and 7.1 kB in Dutch (3.9 kB, 1,783 words).
+
 Rules tried and left out, since they changed right sentences:
 
 - Spanish and Portuguese: the gender after an article that is a pronoun too (« la », « los », « o », « a »), and
   Portuguese « dois » and « três ». « você são » may be « vocês são ».
 - Italian « lo », « la », « le » and « gli » anywhere: « se le racconto ».
 - German « sie », « es » and « man »: several forms are right after them. « ich kauft » may be « kaufe » or
-  « kaufte ». « der » and « das » anywhere: they are pronouns too. « die » and « ein »: the noun or an adverb decides.
+  « kaufte ». « der » and « das » anywhere: they are pronouns too.
 - Dutch « zij », « ze », « u » and « het », and an adjective after « de » or « het » (« de automatisch gemaakte lijst »).
-  Which of the two a noun takes needs a list of nouns.
+  « het » for « de » before a noun of « de » changed 2 % of the right ones of the texts (« het » is a pronoun too), and
+  the ending of an adjective after « een » 5 % (« een groot artiest », adjectives in « -en » that never change).
 - English numbers, « this », « one », « both » and « few »: « a three-day event ».
 
 German « der » and « das » tell the ending of the adjective after them where they can only be articles: at the start

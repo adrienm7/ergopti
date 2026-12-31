@@ -37,13 +37,21 @@ public class WordDataTest {
 	}
 
 	private static String context(String classes, String grammar) {
+		return context(classes, grammar, NOUNS);
+	}
+
+	private static String context(String classes, String grammar, String nouns) {
 		return (
-			"# context\n@format 2\n@language fr\n@count 3\n@words\n60:le un\n50:mur\n@pairs\nle\t70:2\n@triples\n" +
+			"# context\n@format 3\n@language fr\n@count 3\n@words\n60:le un\n50:mur\n@pairs\nle\t70:2\n@triples\n" +
 			classes +
 			grammar +
+			nouns +
 			"@end\n"
 		);
 	}
+
+	/** « mur » is a noun of class m, and « murs » of class p. */
+	private static final String NOUNS = "@nouns\nm\t2\np\t3\n";
 
 	private static final String GRAMMAR = "@grammar\n" + repeated("00", POSITIONS * CLASSES * CLASSES) + "\n";
 
@@ -76,14 +84,19 @@ public class WordDataTest {
 	@Test
 	public void damaged() {
 		for (String[] g : new String[][] {
-			{ "", "" },
-			{ "@classes\n04040404\n", "" },
-			{ "@classes\n040404\n", GRAMMAR },
-			{ "@classes\n04040404\n", "@grammar\n0000\n" },
+			{ "", "", NOUNS },
+			{ "@classes\n04040404\n", "", NOUNS },
+			{ "@classes\n040404\n", GRAMMAR, NOUNS },
+			{ "@classes\n04040404\n", "@grammar\n0000\n", NOUNS },
+			{ "@classes\n04040404\n", GRAMMAR, "" },
+			{ "@classes\n04040404\n", GRAMMAR, "@nouns\nmf\t2\n" },
+			{ "@classes\n04040404\n", GRAMMAR, "@nouns\nm\t4\n" },
+			{ "@classes\n04040404\n", GRAMMAR, "@nouns\nm\n" },
+			{ "@classes\n04040404\n", GRAMMAR, "@nouns\n" + "abcdefghi".replaceAll(".", "$0\t1\n") },
 		})
-			Assert.assertThrows(g[0] + g[1], IllegalArgumentException.class, () -> words(context(g[0], g[1])));
-		String former = context("@classes\n04040404\n", GRAMMAR).replace("@format 2", "@format 1");
-		Assert.assertThrows("format 1", IllegalArgumentException.class, () -> words(former));
+			Assert.assertThrows(g[0] + g[1] + g[2], IllegalArgumentException.class, () -> words(context(g[0], g[1], g[2])));
+		String former = context("@classes\n04040404\n", GRAMMAR).replace("@format 3", "@format 2");
+		Assert.assertThrows("format 2", IllegalArgumentException.class, () -> words(former));
 	}
 
 	private static WordEngine engine(String language, String folder, UserWords user, Rules rules) throws IOException {
@@ -538,6 +551,54 @@ public class WordDataTest {
 		WordEngine two = bilingual();
 		Assert.assertEquals("as", corrected(two, "fr", "tu a", "fait"));
 		Assert.assertEquals("are", corrected(two, "en", "they is", "happy"));
+	}
+
+	/** The words of a language of its own folder, under these rules. */
+	private static WordEngine ownWords(String folder, Rules rules) throws IOException {
+		Letters letters = letters();
+		Path language = CATALOG.resolve("languages/" + folder);
+		List<Vocabulary> all = Collections.singletonList(
+			new Vocabulary(
+				Files.readAllBytes(language.resolve("words.txt")),
+				Files.readAllBytes(language.resolve("context.txt")),
+				letters
+			)
+		);
+		KeyNeighbours none = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
+		return new WordEngine(letters, rules, all, all, none, new UserWords(letters, rules));
+	}
+
+	/** German « die » and « ein » and Dutch « de » ask the noun after them, and a noun of two genders asks nothing. */
+	@Test
+	public void genders() throws IOException {
+		WordEngine german = ownWords("german", rules());
+		for (String[] g : new String[][] {
+			{ "ich sehe die schönen", "frau", "schöne" },
+			{ "ich sehe die schöne", "frauen", "schönen" },
+			{ "das ist ein schönes", "abend", "schöner" },
+			{ "das ist ein schöner", "haus", "schönes" },
+			{ "ich sehe die schöne", "frau", null },
+			{ "studenten, die schriftliche", "aufgaben", null },
+			{ "sind die deine", "freunde", null },
+			{ "ich glaube die haben", "zeit", null },
+			{ "ich sehe die schönen", "teil", null },
+			{ "ich sehe die schönen", null, null },
+		})
+			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(german, "de", g[0], g[1]));
+		german.grammar(false);
+		Assert.assertNull("off", corrected(german, "de", "ich sehe die schönen", "frau"));
+		WordEngine dutch = ownWords("dutch", rules());
+		for (String[] g : new String[][] {
+			{ "zij was in de", "ziekenhuis", "het" },
+			{ "ik zie de", "man", null },
+			{ "ik zie de", "huizen", null },
+			{ "ik zie het", "boek", null },
+		})
+			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(dutch, "nl", g[0], g[1]));
+		String toml = text(CATALOG.resolve("languages/context.toml"));
+		Assert.assertTrue("the rule of Dutch", toml.contains("noun_articles = [\"de h het\"]"));
+		Rules other = new Rules(toml.replace("noun_articles = [\"de h het\"]", "noun_articles = [\"de x het\"]"));
+		Assert.assertThrows("a class the nouns lack", IllegalArgumentException.class, () -> ownWords("dutch", other));
 	}
 
 	/** What the rules of French alone tell, and what they leave alone: the right words are as many as the wrong ones. */

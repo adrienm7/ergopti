@@ -19,7 +19,7 @@ import java.util.Map;
 public final class Vocabulary {
 	private static final int INDEX_BASE = 36;
 	private static final String DICTIONARY_FORMAT = "1";
-	private static final String CONTEXT_FORMAT = "2";
+	private static final String CONTEXT_FORMAT = "3";
 	/** Slots of the word table for each word: a power of two follows. */
 	private static final int SLOTS_PER_WORD = 2;
 
@@ -195,6 +195,9 @@ public final class Vocabulary {
 	private final byte[] classes;
 	private final ByteBuffer grammar;
 	private final int classCount;
+	/** The classes of the nouns (word-nouns.cjs), a letter each, and a bit for each of them by place. */
+	private final String nounClasses;
+	private final byte[] nouns;
 
 	/**
 	 * @param dictionary The bytes of <language>.txt.
@@ -225,7 +228,10 @@ public final class Vocabulary {
 		if (classes.length != words.count) {
 			throw new IllegalArgumentException(classes.length + " classes for " + words.count + " words of " + language);
 		}
-		byte[] table = hexadecimal(context, section(context, marks, "grammar", "end"));
+		byte[] table = hexadecimal(context, section(context, marks, "grammar", "nouns"));
+		StringBuilder nounLetters = new StringBuilder();
+		nouns = nouns(context, section(context, marks, "nouns", "end"), nounLetters, words.count);
+		nounClasses = nounLetters.toString();
 		grammar = ByteBuffer.wrap(table);
 		classCount = side(table.length);
 		// The words of the first section are placed: only what follows them is kept.
@@ -246,7 +252,7 @@ public final class Vocabulary {
 	// ======= Prepared file =======
 
 	/** The first number of a prepared file: another one when what write() writes changes. */
-	private static final int PREPARED = 0x45525632;
+	private static final int PREPARED = 0x45525633;
 
 	/**
 	 * Opens what write() wrote, in a moment: what every letter reads is copied, the long texts stay in the file, whose
@@ -276,6 +282,8 @@ public final class Vocabulary {
 		accents = new Lines(listed, in.numbers());
 		classes = in.bytes();
 		grammar = in.kept();
+		nounClasses = in.text();
+		nouns = in.bytes();
 		classCount = side(grammar.limit());
 		bareHeads = bareHeads();
 		byStart = byStart();
@@ -307,6 +315,8 @@ public final class Vocabulary {
 		}
 		out.bytes(classes);
 		out.kept(grammar);
+		out.text(nounClasses);
+		out.bytes(nouns);
 	}
 
 	// ======= Bytes =======
@@ -411,6 +421,28 @@ public final class Vocabulary {
 			out[count++] = (byte) (Character.digit(file[i], 16) << 4 | Character.digit(file[++i], 16));
 		}
 		return Arrays.copyOf(out, count);
+	}
+
+	/** The lines « class TAB places in base 36 »: a bit by class for each word. */
+	private static byte[] nouns(byte[] file, int[] section, StringBuilder named, int count) {
+		byte[] found = new byte[count];
+		for (int at = section[0]; at < section[1]; at = lineEnd(file, at) + 1) {
+			int to = lineEnd(file, at);
+			if (at + 1 >= to || file[at + 1] != '\t' || named.length() == Byte.SIZE) {
+				throw new IllegalArgumentException("a class of nouns is one letter, " + Byte.SIZE + " at most");
+			}
+			int bit = 1 << named.length();
+			named.append((char) file[at]);
+			for (int word = at + 2; word < to;) {
+				int end = word;
+				while (end < to && file[end] != ' ') end++;
+				int place = number(file, word, end, INDEX_BASE);
+				if (place >= count) throw new IllegalArgumentException("a noun at place " + place + " of " + count + " words");
+				found[place] |= bit;
+				word = end + 1;
+			}
+		}
+		return found;
 	}
 
 	/** How many classes a grammar of this many scores has. */
@@ -579,6 +611,21 @@ public final class Vocabulary {
 		if (around.equals(Context.BREAK)) return BREAK_CLASS;
 		int place = placeOf(around);
 		return place < 0 ? UNKNOWN_CLASS : classes[place];
+	}
+
+	/** Whether the nouns have a class, named by its letter. */
+	boolean hasNounClass(String nounClass) {
+		return nounClass.length() == 1 && nounClasses.contains(nounClass);
+	}
+
+	/** Whether a word is a noun of some class. */
+	boolean isNoun(int place) {
+		return nouns[place] != 0;
+	}
+
+	/** Whether a word is a noun of a class the nouns have (hasNounClass). */
+	boolean isNoun(int place, String nounClass) {
+		return (nouns[place] >> nounClasses.indexOf(nounClass) & 1) != 0;
 	}
 
 	/** How much a class at one position speaks for a word there, in the unit of the scores. */
