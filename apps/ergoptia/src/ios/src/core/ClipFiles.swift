@@ -39,9 +39,11 @@ public struct ClipFiles: Sendable {
 		let kept = files.kept(plainFile) { try list($0) } ?? []
 		// Closed with a key that is gone, they can be read no more; what opens and holds no list is damaged.
 		let hidden = files.kept(privateFile, hidden)
-		return try Clips(
+		var clips = try Clips(
 			(kept + (hidden ?? [])).sorted { $0.at > $1.at }, limits: .init(settings), rules: ClipRules(json: files.carried.data("clipboard.json")),
 			now: now.timeIntervalSinceReferenceDate)
+		clips.isPartial = hidden == nil && FileManager.default.fileExists(atPath: privateFile.path)
+		return clips
 	}
 
 	private func list(_ data: Data) throws -> [Clips.Clip] { try JSONDecoder().decode([Clips.Clip].self, from: data) }
@@ -54,8 +56,14 @@ public struct ClipFiles: Sendable {
 	}
 
 	public func save(_ clips: Clips) throws {
-		let hidden = clips.all.filter { $0.isSensitive == true }
+		var hidden = clips.all.filter { $0.isSensitive == true }
 		try JSONEncoder().encode(clips.all.filter { $0.isSensitive != true }).write(to: plainFile, options: .atomic)
+		if clips.isPartial {
+			// The phone was locked when they were read. While it still is they stay, with their pictures.
+			guard let closed = try? Data(contentsOf: privateFile) else { return }
+			let here = Set(hidden.map(\.id))
+			hidden += try self.hidden(closed).filter { !here.contains($0.id) }
+		}
 		if !hidden.isEmpty {
 			try vault.closed(JSONEncoder().encode(hidden)).write(to: privateFile, options: vault.protection.union(.atomic))
 		} else if FileManager.default.fileExists(atPath: privateFile.path) {
@@ -63,7 +71,8 @@ public struct ClipFiles: Sendable {
 		}
 		// The pictures of a damaged list are not known: they stay with it.
 		if [plainFile, privateFile].contains(where: { !UserFile.aside($0).isEmpty }) { return }
-		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !clips.files.contains(file) {
+		let pictures = clips.files.union(hidden.compactMap { $0.picture?.file })
+		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !pictures.contains(file) {
 			try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
 		}
 	}

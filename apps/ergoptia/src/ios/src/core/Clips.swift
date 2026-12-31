@@ -99,6 +99,9 @@ public struct Clips: Sendable {
 	/// The copy the bar offered and the user took: it is offered no more.
 	private var used: String?
 
+	/// Whether the private ones could not be read: they are then not to be thought gone.
+	var isPartial = false
+
 	/// - Parameter now: The time as `Clip.at` counts it: what is past its time is forgotten at once.
 	public init(_ all: [Clip], limits: Limits, rules: ClipRules, now: Double) {
 		(self.all, self.limits, self.rules) = (all, limits, rules)

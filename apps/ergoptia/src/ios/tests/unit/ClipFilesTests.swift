@@ -96,6 +96,24 @@ final class ClipFilesTests: XCTestCase {
 		XCTAssertFalse(exists("private.bin.damaged"))
 	}
 
+	/// While the phone is locked iOS opens no private file: what cannot be read is neither gone nor to be removed.
+	func testALockedPhoneLosesNoPrivateCopy() throws {
+		try XCTSkipIf(getuid() == 0, "root reads anything")
+		try write()
+		try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: place("private.bin").path)
+		var all = try clips.read(settings(), now: now)
+		XCTAssertEqual(all.all.map(\.id), ["recette"])
+		all.add("liste", now: at)
+		try clips.save(all)
+		try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: place("private.bin").path)
+		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id), ["liste", "secret.png", "motdepasse", "recette"])
+		// Unlocked since, the list read before is written with those it could not hold.
+		all.add("code", isSensitive: true, now: at)
+		for _ in 1...2 { try clips.save(all) }
+		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id).sorted(), ["code", "liste", "motdepasse", "recette", "secret.png"])
+		XCTAssertTrue(exists("pictures/secret.png"))
+	}
+
 	func testADamagedListIsSetAsideWithItsPictures() throws {
 		try write()
 		try Data("{".utf8).write(to: place("clips.json"))
