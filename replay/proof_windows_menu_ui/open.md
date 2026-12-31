@@ -47,3 +47,13 @@
 - apps/ergoptia/src/windows/menu/ui/tray_menu.ahk:94 occurrence undefined: "MagicKey" -> "": not judged, 12415 tests not run; source: "MagicKey", ConfigKey.HOTSTRINGS_MAGIC_KEY,
 - apps/ergoptia/src/windows/menu/ui/tray_menu.ahk:95 occurrence undefined: "DynamicHotstrings" -> "": not judged, 12415 tests not run; source: "DynamicHotstrings", ConfigKey.HOTSTRINGS_DYNAMIC,
 - apps/ergoptia/src/windows/menu/ui/tray_menu.ahk:96 occurrence undefined: "Personal" -> "": not judged, 12415 tests not run; source: "Personal", ConfigKey.HOTSTRINGS_PERSONAL,
+- total apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk: {"not judged":9,"killed":257,"equivalent":2}
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:47 occurrence undefined: 0x4550 -> 17745: not judged, 3546 tests not run; source: static ICON_ID := 0x4550
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:51 occurrence undefined: false -> true: not judged, 3546 tests not run; source: static running := false
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:52 occurrence undefined: false -> true: not judged, 3546 tests not run; source: static use_colors := false
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:56 occurrence undefined: 0 -> 1: not judged, 3546 tests not run; source: static _timer := 0
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:57 occurrence undefined: false -> true: not judged, 3546 tests not run; source: static _worker := false
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:58 occurrence undefined: false -> true: not judged, 3546 tests not run; source: static _shown := false
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:59 occurrence undefined: "" -> "mutated": not judged, 3546 tests not run; source: static _last_key := ""
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:60 occurrence undefined: 0 -> 1: not judged, 3546 tests not run; source: static _failures := 0
+- apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk:61 occurrence undefined: 0 -> 1: not judged, 3546 tests not run; source: static _taskbar_message := 0
