@@ -39,6 +39,7 @@ test('every variable a statement gives something to is one it defines', () => {
 		['!a,b'],
 		'what a call is given is only read'
 	);
+	assert.deepEqual(defined('global A := F(C'), ['!a'], 'one cut before its end');
 	assert.deepEqual(defined('X := 1, Y := 2'), ['!x,y']);
 	assert.deepEqual(defined('A.B := C'), ['!a']);
 	assert.deepEqual(defined('A["k"] := C + D'), ['!a']);
@@ -67,6 +68,7 @@ test('a value, a step or a method called on it gives something to a name', () =>
 		'Box.Push(1)',
 		'Box.Owner.Clear()',
 		'Box["a"](1)',
+		'Box[Bind](1)',
 		'SetUp(Box.Bind(1).Call())',
 		'SetUp(Box++)',
 		'SetUp(--Box.Size)'
@@ -75,6 +77,19 @@ test('a value, a step or a method called on it gives something to a name', () =>
 	assert.deepEqual(defined('X := A', '++B'), ['!x,b'], 'a step is for the name of its line');
 	assert.deepEqual(defined('Box'), ['!']);
 	assert.deepEqual(defined('Box['), ['!'], 'one cut before its end');
+});
+
+test('every way to assign gives something to a name', () => {
+	const signs = ':= += -= *= /= //= .= |= &= ^= >>= <<= >>>= ??='.split(' ');
+	for (const sign of signs) assert.deepEqual(defined(`Box ${sign} 1`), ['!box'], sign);
+});
+
+test('a word of the language is given nothing by the step that follows it', () => {
+	const words =
+		'as and contains false in is isset not or super true unset break case catch continue else ' +
+		'finally for global goto if local loop return static switch throw try until while';
+	for (const word of words.split(' '))
+		assert.deepEqual(defined(`SetUp(1 ${word} ++Count)`), ['!count'], word);
 });
 
 test('a statement starts with a name at column 0 outside every bracket', () => {
@@ -142,6 +157,8 @@ test('the state an earlier tool gave is told as it was', () => {
 		'27c18295260a53191e29f79db7ef9f2a3e96189cdd482371bad238ad721711ad'
 	);
 	assert.equal(former({}), statesOf().state(TEST), 'the same where it read nothing wrong');
+	const [, { formerly }] = splitStatements('SetUp(A . "x", B[1], C, D == 1, E := 2)');
+	assert.deepEqual(formerly, ['a', 'b', 'e'], 'a text joined and a row read counted');
 });
 
 test('the statements behind a kill are named by file and first line', () => {
@@ -159,6 +176,14 @@ test('the statements behind a kill are named by file and first line', () => {
 		'unit/test_a.ahk « Test("a", () => Helper()) »',
 		'unit/test_b.ahk « Helper() { »'
 	]);
+	const helped = { 'unit/test_kept.ahk': 'Helper()\n' };
+	const both = statesOf(helped, {}, ['unit/test_kept.ahk']);
+	assert.ok(labels(both.shared()).includes('unit/test_b.ahk « Helper() { »'));
+	assert.deepEqual(
+		labels(both.own(TEST)),
+		['unit/test_a.ahk « its first lines »', 'unit/test_a.ahk « Test("a", () => Helper()) »'],
+		'what every kill needs is not named again'
+	);
 	const long = statesOf({ [TEST]: `Test("${'a'.repeat(200)}", 1)\n` }).own(TEST)[1][0];
 	assert.equal(long, `unit/test_a.ahk « Test("${'a'.repeat(84)} »`);
 });
