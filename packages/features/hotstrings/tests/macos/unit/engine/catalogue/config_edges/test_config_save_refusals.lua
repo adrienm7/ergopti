@@ -80,6 +80,18 @@ helpers.describe("hotstrings config: a save reads the file for itself", function
 	end)
 end)
 
+helpers.describe("hotstrings config: a tooltip choice that is not true or false", function()
+	helpers.it("is refused, and the log says what it may be", function()
+		World.with(FILE, function(w)
+			eq(w.init(), true)
+			eq(w.config.set_override("rolls", nil, "show_tooltip", "yes"), false)
+			eq(w.logged("error set_override(): show_tooltip must be true or false."), 1)
+			eq(w.writes, 0)
+			eq(w.bytes(), FILE)
+		end)
+	end)
+end)
+
 helpers.describe("hotstrings config: a save after a read that failed", function()
 	helpers.it("is refused, and the log says the read is the reason", function()
 		World.with(FILE, function(w)
