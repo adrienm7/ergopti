@@ -7,7 +7,8 @@
  * Holds word prediction, completion and correction in context to recorded cases,
  * and its data to their sources:
  * 1. the committed files are the ones the builder pinned, attributed, and hold
- *    no word that must never be offered;
+ *    no word that must never be offered; each input is fetched from an
+ *    address that names its version, pinned by its size and its digest;
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
  *    gives the answer of every case, and so do the Swift engine of iOS where a
  *    Swift toolchain is installed and the Lua engine of the computers on Lua 5.4
@@ -44,6 +45,7 @@ const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs
 const { replayLines } = require('./lib/word-cases.cjs');
 const { CATALOG, languageNames, wordLines } = require('./lib/word-lines.cjs');
 const { replayLua } = require('./lib/word-replay-lua.cjs');
+const { isFixedAddress } = require('../lib/word-context-inputs.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const LANGUAGES = path.join(CATALOG, 'languages');
@@ -181,6 +183,27 @@ async function checkData() {
 				),
 			`${source.language}: attribution`
 		);
+		// A build from nothing fetches the same bytes: each input names its version, its size and its digest.
+		const fetched = [
+			...source.inputs,
+			...(source.spoken ? [source.spoken.input] : []),
+			...(source.nouns ? [source.nouns] : [])
+		];
+		for (const input of fetched) {
+			assert.ok(
+				isFixedAddress(input.url),
+				`${source.language}: ${input.file} from an address that moves`
+			);
+			assert.ok(
+				Number.isInteger(input.bytes) && input.bytes > 0,
+				`${source.language}: ${input.file} without its size`
+			);
+			assert.match(
+				input.sha256,
+				/^[0-9a-f]{64}$/,
+				`${source.language}: ${input.file} without its digest`
+			);
+		}
 		const words = text.slice(text.indexOf('@words'), text.indexOf('@pairs')).split(/[\s:]+/);
 		const offered = new Set(words.map((word) => word.toLowerCase()));
 		const refused = read(expand(source.never_suggested)).split('\n');

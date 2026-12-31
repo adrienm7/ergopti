@@ -17,7 +17,8 @@
  * German a word the texts write in lower case inside a sentence (« essen »)
  * have none. A word the vocabulary lacks has none either.
  *
- * SOURCES: the nouns input of context_sources.json, pinned by SHA-256:
+ * SOURCES: the nouns input of context_sources.json, pinned by its size and its
+ * SHA-256 once decompressed, downloaded from our copy in a release:
  *   - german-nouns: the CSV of the German Wiktionary's nouns;
  *   - kaikki: the JSON lines that wiktextract took from the English
  *     Wiktionary for one language.
@@ -32,6 +33,7 @@ const path = require('node:path');
 const readline = require('node:readline');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
+const zlib = require('node:zlib');
 
 const { START, BREAK } = require('./word-context-inputs.cjs');
 
@@ -46,8 +48,9 @@ const CAPITALIZED_SHARE = 0.9;
 // =========================================
 
 /**
- * Downloads an input once, and refuses it unless its digest is the pinned one.
- * @param {{file: string, url: string, sha256: string}} input The nouns input.
+ * Downloads an input once, decompressed as it comes when its address ends in .gz, and refuses it unless its size
+ * and its digest are the pinned ones.
+ * @param {{file: string, url: string, bytes: number, sha256: string}} input The nouns input.
  * @param {string} folder Where the downloads are kept.
  * @returns {Promise<string>} The file.
  */
@@ -58,9 +61,16 @@ async function fetched(input, folder) {
 		if (!response.ok) throw new Error(`${input.url}: HTTP ${response.status}`);
 		fs.mkdirSync(folder, { recursive: true });
 		// Hundreds of megabytes: written as they come, never held whole.
-		await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(`${file}.part`));
+		const unpacked = input.url.endsWith('.gz') ? [zlib.createGunzip()] : [];
+		await pipeline(
+			Readable.fromWeb(response.body),
+			...unpacked,
+			fs.createWriteStream(`${file}.part`)
+		);
 		fs.renameSync(`${file}.part`, file);
 	}
+	const { size } = fs.statSync(file);
+	if (size !== input.bytes) throw new Error(`${file}: ${size} bytes, pinned ${input.bytes}`);
 	const digest = crypto.createHash('sha256');
 	await pipeline(fs.createReadStream(file), digest);
 	const found = digest.digest('hex');

@@ -21,6 +21,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 
 const { csvFields, nounSections } = require('../lib/word-nouns.cjs');
 const { START } = require('../lib/word-context-inputs.cjs');
@@ -111,6 +112,7 @@ function input(file, text, reader) {
 		file,
 		url: 'https://nouns.invalid/',
 		reader,
+		bytes: Buffer.byteLength(text),
 		sha256: crypto.createHash('sha256').update(text).digest('hex')
 	};
 }
@@ -131,6 +133,40 @@ function classes(lines, places) {
 			];
 		})
 	);
+}
+
+/**
+ * Our copy in a release is compressed: it is decompressed as it comes, and the pins are those of the text.
+ * @param {object} record The record of the Dutch input.
+ * @param {string} jsonl Its text.
+ * @param {Map<string, number>} dutch The places of its words.
+ * @param {object} het The classes its text gives.
+ */
+async function readsTheCopyOfARelease(record, jsonl, dutch, het) {
+	const fetching = globalThis.fetch;
+	const asked = [];
+	globalThis.fetch = async (url) => {
+		asked.push(url);
+		return new Response(zlib.gzipSync(jsonl));
+	};
+	try {
+		const copied = {
+			...record,
+			file: 'copied.jsonl',
+			url: 'https://nouns.invalid/copied.jsonl.gz'
+		};
+		const read = classes(await nounSections(copied, folder, dutch, [], false), dutch);
+		assert.deepEqual(read, het, 'the copy reads as the text it holds');
+		assert.equal(
+			fs.readFileSync(path.join(folder, 'copied.jsonl'), 'utf8'),
+			jsonl,
+			'kept decompressed'
+		);
+		await nounSections(copied, folder, dutch, [], false);
+		assert.deepEqual(asked, [copied.url], 'downloaded once');
+	} finally {
+		globalThis.fetch = fetching;
+	}
 }
 
 (async () => {
@@ -190,9 +226,16 @@ function classes(lines, places) {
 		'an input of another digest is refused'
 	);
 	await assert.rejects(
+		nounSections({ ...record, bytes: record.bytes + 1 }, folder, dutch, [], false),
+		new RegExp(`${record.bytes} bytes, pinned ${record.bytes + 1}`),
+		'an input of another size is refused'
+	);
+	await assert.rejects(
 		nounSections({ ...record, reader: 'other' }, folder, dutch, [], false),
 		/no reader/
 	);
+
+	await readsTheCopyOfARelease(record, jsonl, dutch, het);
 	fs.rmSync(folder, { recursive: true, force: true });
 	console.log('word nouns: classes are given where every reading agrees, and nowhere else.');
 })().catch((error) => {

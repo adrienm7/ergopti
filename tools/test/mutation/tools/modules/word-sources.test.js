@@ -88,6 +88,7 @@ test('an input is downloaded once, and an error page is never kept', async (t) =
 	const input = {
 		file: 'x.txt',
 		url: 'https://inputs.invalid/x',
+		bytes: 6,
 		sha256: inputs.sha256('b\na\nb\n')
 	};
 	const asked = [];
@@ -107,5 +108,27 @@ test('an input is downloaded once, and an error page is never kept', async (t) =
 	assert.deepEqual(await inputs.readInput(input, folder), ['b', 'a']);
 	assert.deepEqual(asked, [input.url, input.url], 'the third reading takes the file');
 	await assert.rejects(inputs.readInput({ ...input, sha256: 'other' }, folder), /pinned other$/);
+	await assert.rejects(inputs.readInput({ ...input, bytes: 7 }, folder), /: 6 bytes, pinned 7$/);
 	assert.ok(folder.startsWith(fs.realpathSync(os.tmpdir())));
+});
+
+test('an input is fetched only from an address that names its version', () => {
+	for (const url of [
+		'https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/fr.txt.gz',
+		'https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/de.txt.gz',
+		'https://huggingface.co/datasets/OpenLLM-France/Claire/resolve/a3bc5bb4799533dd748512e181475007a3bb4331/FR/a.txt',
+		'https://github.com/adrienm7/ergopti/releases/download/word-inputs-2026-12/german-nouns-7b34ca76.csv.gz'
+	]) {
+		assert.equal(inputs.isFixedAddress(url), true, url);
+	}
+	for (const url of [
+		'https://raw.githubusercontent.com/gambolputty/german-nouns/main/german_nouns/nouns.csv',
+		'https://kaikki.org/dictionary/Dutch/kaikki.org-dictionary-Dutch.jsonl',
+		'https://object.pouta.csc.fi/OPUS-Tatoeba/latest/mono/fr.txt.gz',
+		'https://huggingface.co/datasets/OpenLLM-France/Claire/resolve/main/FR/a.txt',
+		'https://github.com/adrienm7/ergopti/releases/latest/download/a.gz',
+		'http://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/fr.txt.gz'
+	]) {
+		assert.equal(inputs.isFixedAddress(url), false, url);
+	}
 });

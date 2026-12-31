@@ -47,6 +47,24 @@ function hash(text) {
 
 const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
 
+/**
+ * The addresses whose content is fixed by their version: a dated OPUS release, a Hugging Face commit, an asset
+ * of a release of this repository. An address that moves (a branch, a file replaced each week) is copied into
+ * such a release first; its origin stays recorded beside it.
+ */
+const FIXED_ADDRESSES = Object.freeze([
+	/^https:\/\/object\.pouta\.csc\.fi\/OPUS-[\w-]+\/v\d{4}(?:-\d{2}-\d{2}|q\d)\//,
+	/^https:\/\/huggingface\.co\/datasets\/[\w.-]+\/[\w.-]+\/resolve\/[0-9a-f]{40}\//,
+	/^https:\/\/github\.com\/adrienm7\/ergopti\/releases\/download\/[\w.-]+\/[\w.-]+$/
+]);
+
+/**
+ * Whether an address can only ever serve one content.
+ * @param {string} url The address of an input.
+ * @returns {boolean} True when it names a version.
+ */
+const isFixedAddress = (url) => FIXED_ADDRESSES.some((address) => address.test(url));
+
 /** Adds to the number a map holds for a key. */
 const bump = (map, key, by) => map.set(key, (map.get(key) || 0) + by);
 
@@ -165,7 +183,7 @@ function readDictionary(language) {
 }
 
 /**
- * The sentences of an input, downloaded once and refused unless its digest is the pinned one.
+ * The sentences of an input, downloaded once and refused unless its size and its digest are the pinned ones.
  * @param {object} input One input of a language.
  * @param {string} folder Where the downloads are kept.
  * @returns {Promise<string[]>} Distinct sentences, in order.
@@ -179,6 +197,8 @@ async function readInput(input, folder) {
 		fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
 	}
 	const bytes = fs.readFileSync(file);
+	if (bytes.length !== input.bytes)
+		throw new Error(`${file}: ${bytes.length} bytes, pinned ${input.bytes}`);
 	if (sha256(bytes) !== input.sha256) {
 		throw new Error(`${file}: SHA-256 ${sha256(bytes)}, pinned ${input.sha256}`);
 	}
@@ -192,6 +212,7 @@ module.exports = {
 	START,
 	bump,
 	hash,
+	isFixedAddress,
 	readDictionary,
 	readInput,
 	readMessageShares,
