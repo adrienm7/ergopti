@@ -46,7 +46,14 @@ function lua(t, answers, change = {}, args = []) {
 	return { ...run, suite, signals, stopped, address: process.env.PUSH_GATES_SLOTS };
 }
 const shards = (red, names) => ({
-	shards: [{ files: ['tests/unit/x/test_a.lua', 'tests/unit/x/test_b.lua'], red, names }]
+	shards: [
+		{
+			files: ['tests/unit/x/test_a.lua', 'tests/unit/x/test_b.lua'],
+			red,
+			names,
+			opened: { 'tests/unit/x/test_a.lua': ['src/a.lua'] }
+		}
+	]
 });
 
 test('a Lua suite runs beside the others over the shards of its files', async (t) => {
@@ -78,7 +85,8 @@ test('a Lua suite runs beside the others over the shards of its files', async (t
 		run.said.some((line) => String(line).includes('lua_timing')),
 		false
 	);
-	assert.deepEqual(evidence.records, [['linux', Object.keys(FILES)]]);
+	const opened = new Map([[Object.keys(FILES)[0], ['src/a.lua']]]);
+	assert.deepEqual(evidence.records, [['linux', Object.keys(FILES), opened]]);
 });
 
 test('a red Lua test is asked on the base, and its log shown whole', async (t) => {

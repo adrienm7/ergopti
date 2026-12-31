@@ -292,8 +292,8 @@ test('only what ran and passed is kept as proven, a re-run on moved files never'
 		{ status: 0, a: 'PASS' }
 	];
 	const proven = [
-		['js', ['b']],
-		['js', ['a']]
+		['js', ['b'], new Map()],
+		['js', ['a'], new Map()]
 	];
 	// The checks of every change run first by themselves, then with the rest.
 	const still = noting();
@@ -301,7 +301,7 @@ test('only what ran and passed is kept as proven, a re-run on moved files never'
 	assert.deepEqual(still.records, [...proven, ...proven]);
 	const moved = noting();
 	js(t, once, { ...moved, baseline: { changedFiles: () => ['x'] } }, ['--range=a..b']);
-	assert.deepEqual(moved.records, [['js', ['b']]]);
+	assert.deepEqual(moved.records, [['js', ['b'], new Map()]]);
 });
 
 /** The gates of a verdict file, or null without one. */
