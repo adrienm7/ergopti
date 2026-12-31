@@ -97,11 +97,12 @@ Il utilise Internet dans deux cas :
 - **Les mots de vos langues et les emojis.** Quand vous choisissez une langue, l’application télécharge sa liste de mots depuis GitHub. Celles des langues de votre téléphone et de l’anglais sont téléchargées à la première ouverture. La demande nomme la langue, et rien de ce que vous avez tapé. GitHub voit votre adresse IP, comme pour tout téléchargement. Un style d’emojis que vous choisissez se télécharge de la même façon.
 - **La recherche de GIF et de mèmes.** Elle est coupée tant que vous ne l’activez pas. Quand vous cherchez, le site choisi, Klipy ou GIPHY, reçoit les mots cherchés, votre propre clé pour ce site, votre langue et, pour Klipy, votre pays. Il voit aussi votre adresse IP. Les derniers mots tapés, quatre au plus, sont inscrits d’avance, mais ils ne partent qu’après un appui pour chercher ou une frappe dans ce champ. Sans mot à inscrire, l’application demande les images populaires. Imgflip donne sa liste de mèmes et ne reçoit aucun mot. Chaque site applique sa propre politique de confidentialité : [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
 
-Il demande trois autorisations, seulement quand vous activez ce qui en a besoin. Vous pouvez refuser chacune :
+Il demande quatre autorisations, seulement quand vous activez ce qui en a besoin. Vous pouvez refuser chacune :
 
 - **Le micro**, pour la dictée.
 - **Vos photos**, pour proposer la dernière capture.
 - **Vos contacts**, pour connaître leurs noms. Ces noms restent dans la mémoire du clavier tant que l’option est activée : ils ne sont écrits nulle part ni envoyés à personne.
+- **Les notifications**, pour la vitesse de frappe en haut de l’écran et pour les bilans et rappels que vous activez. Le téléphone les prépare lui-même : rien n’est envoyé. Un écran verrouillé ne montre aucun chiffre.
 
 Si vous la choisissez comme correcteur d’Android, l’application reçoit le texte de vos autres applications pour souligner les fautes. Elle le juge sur le téléphone, n’en garde rien et n’en envoie rien.
 
@@ -123,6 +124,8 @@ Il garde ceci sur l’appareil :
 L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
 
 Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
+
+L’application demande l’accord pour les notifications quand vous activez la première. Elle les prépare sur l’appareil : rien n’est envoyé.
 
 L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Désinstaller l’application efface tout ce qu’elle a gardé sur l’appareil.
 

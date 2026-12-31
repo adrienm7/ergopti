@@ -97,11 +97,12 @@ It uses the Internet in two cases:
 - **The words of your languages and the emojis.** When you choose a language, the app downloads its list of words from GitHub. Those of the languages of your phone and of English are downloaded when you first open it. The request names the language and nothing you typed. GitHub sees your IP address, as for any download. A style of emojis you choose is downloaded from GitHub in the same way.
 - **The search of GIFs and memes.** Off until you turn it on. When you search, the site you chose, Klipy or GIPHY, receives the words searched, your own key for that site, your language and, for Klipy, your country. It sees your IP address too. The last words you typed, four at most, are filled in for you, but they are sent only once you touch to search or type there. With no word to fill in, the app asks for popular pictures. Imgflip gives its list of memes and receives no word. Each site applies its own privacy policy: [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
 
-It asks for three permissions, only when you turn on what needs them. You can refuse each:
+It asks for four permissions, only when you turn on what needs them. You can refuse each:
 
 - **The microphone**, for dictation.
 - **Your photos**, to offer your last screenshot.
 - **Your contacts**, to know their names. The names stay in the memory of the keyboard while the option is on: they are written nowhere and sent to nobody.
+- **Notifications**, for the typing speed at the top of the screen and for the summaries and reminders you turn on. The phone prepares them itself: nothing is sent. A locked screen shows no figure.
 
 If you choose it as the spell checker of Android, the app receives the text of your other apps to underline mistakes. It judges it on the phone, keeps none and sends none.
 
@@ -123,6 +124,8 @@ It keeps these on the device:
 Full access is a choice made in the settings of iOS. It is used to read and keep the copies, and to show the learned words and the statistics in the app. Without it, the keyboard writes in the same way.
 
 In a password field, iOS shows its own keyboard. The option for the names of the contacts, off at first, keeps these names in memory only: they are written nowhere.
+
+The app asks for the permission to send notifications when you turn on the first one. It prepares them on the device: nothing is sent.
 
 The learning of words, addresses and touches can be turned off, and so can the statistics. Each also has its button to forget everything, on the page of its settings: the keyboard then erases that data the next time it opens. Uninstalling the app erases everything it kept on the device.
 

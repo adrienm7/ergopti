@@ -8,7 +8,8 @@
  * in both languages.
  *
  * WHAT IS CHECKED:
- * 1. The privacy text: the manifest asks for no permission that is not named here;
+ * 1. The privacy text: the manifest asks for no permission that the help and the
+ *    privacy page do not tell in both languages, with the right count of them;
  *    one class alone reaches the network, for the search of GIFs, which is off at
  *    first, sends four words at most and asks the sites the page names. No text
  *    says that the app has no access to the Internet.
@@ -32,26 +33,56 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const android = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.android', ...parts), 'utf8');
 const source = (name) => android('src', 'keyboard', `${name}.java`);
 
-/** What the app may ask Android for, each told on the page. */
-const PERMISSIONS = Object.freeze([
-	'android.permission.ACCESS_NETWORK_STATE',
-	'android.permission.INTERNET',
-	'android.permission.POST_NOTIFICATIONS',
-	'android.permission.POST_PROMOTED_NOTIFICATIONS',
-	'android.permission.READ_CONTACTS',
-	'android.permission.READ_EXTERNAL_STORAGE',
-	'android.permission.READ_MEDIA_IMAGES',
-	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
-	'android.permission.RECORD_AUDIO',
-	'android.permission.VIBRATE'
-]);
+/** What the texts call each permission. `asked`: the user is asked, so the privacy page lists it too. */
+const PHOTOS = { asked: true, en: 'photos', fr: 'photos' };
+const PERMISSIONS = Object.freeze({
+	'android.permission.ACCESS_NETWORK_STATE': { en: 'state of the network', fr: 'état du réseau' },
+	'android.permission.INTERNET': { en: 'access to the Internet', fr: 'accès à Internet' },
+	'android.permission.POST_NOTIFICATIONS': {
+		asked: true,
+		en: 'notifications',
+		fr: 'notifications'
+	},
+	'android.permission.POST_PROMOTED_NOTIFICATIONS': { en: 'as a chip', fr: 'en pastille' },
+	'android.permission.READ_CONTACTS': { asked: true, en: 'contacts', fr: 'contacts' },
+	'android.permission.READ_EXTERNAL_STORAGE': PHOTOS,
+	'android.permission.READ_MEDIA_IMAGES': PHOTOS,
+	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED': PHOTOS,
+	'android.permission.RECORD_AUDIO': { asked: true, en: 'microphone', fr: 'micro' },
+	'android.permission.VIBRATE': { en: 'vibration of the keys', fr: 'vibration des touches' }
+});
+/** How the privacy page counts what the user is asked for, by the number of permissions it lists. */
+const COUNTED = {
+	en: (count) => `asks for ${['no', 'one', 'two', 'three', 'four', 'five'][count]} permissions`,
+	fr: (count) =>
+		`demande ${['aucune', 'une', 'deux', 'trois', 'quatre', 'cinq'][count]} autorisations`
+};
 const LOOKS = ['light', 'dark'];
 
-/** The permissions of a manifest that the page does not tell. */
-function untold(manifest) {
+/** The permissions a manifest asks Android for. */
+function permissionsOf(manifest) {
 	const asked = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"/g)];
 	assert.ok(asked.length > 0, 'the manifest names its permissions where this check reads them');
-	return asked.map(([, name]) => name).filter((name) => !PERMISSIONS.includes(name));
+	return asked.map(([, name]) => name);
+}
+
+/**
+ * The permissions of a manifest that a language does not tell.
+ * @param {string} manifest The manifest of the app.
+ * @param {string} code The language.
+ * @param {{answer: string, privacy: string}} said The answer of the help, and the privacy page.
+ * @returns {string[]} Each permission missing from one of them.
+ */
+function untold(manifest, code, { answer, privacy }) {
+	const listed = privacy
+		.split('\n')
+		.filter((line) => line.startsWith('- **'))
+		.map((line) => line.split('**')[1].toLowerCase());
+	return permissionsOf(manifest).filter((name) => {
+		const words = PERMISSIONS[name];
+		if (!words || !answer.includes(words[code])) return true;
+		return words.asked === true && !listed.some((line) => line.includes(words[code]));
+	});
 }
 
 /** The texts of a Java array of strings. */
@@ -77,9 +108,36 @@ const texts = Object.fromEntries(
 );
 
 const manifest = android('AndroidManifest.xml');
-assert.deepEqual(untold(manifest), [], 'a permission the page does not tell');
 const planted = '<uses-permission android:name="android.permission.CAMERA"/>';
-assert.deepEqual(untold(manifest + planted), ['android.permission.CAMERA']);
+for (const code of ['en', 'fr']) {
+	const { answer } = texts[code].phone.help.items.permissions;
+	const privacy = fs.readFileSync(
+		repoPaths.abs('site', 'content', 'legal', code, 'privacy.md'),
+		'utf8'
+	);
+	assert.deepEqual(
+		untold(manifest, code, { answer, privacy }),
+		[],
+		`a permission the ${code} texts do not tell`
+	);
+	assert.deepEqual(untold(manifest + planted, code, { answer, privacy }), [
+		'android.permission.CAMERA'
+	]);
+	const asked = new Set(
+		permissionsOf(manifest)
+			.map((name) => PERMISSIONS[name])
+			.filter((words) => words.asked)
+			.map((words) => words[code])
+	);
+	assert.ok(privacy.includes(COUNTED[code](asked.size)), `the ${code} page counts ${asked.size}`);
+	// A text that forgets one permission is refused, in the answer as on the privacy page.
+	for (const word of asked) {
+		const without = (text) =>
+			text.replaceAll(word, '').replaceAll(`${word[0].toUpperCase()}${word.slice(1)}`, '');
+		assert.ok(untold(manifest, code, { answer: without(answer), privacy }).length > 0, word);
+		assert.ok(untold(manifest, code, { answer, privacy: without(privacy) }).length > 0, word);
+	}
+}
 
 /** Whether a Java source opens a connection. */
 const connects = (java) => /\bopenConnection\b|\bopenStream\b|\bWebView\b|Socket\b/.test(java);
