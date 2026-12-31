@@ -66,7 +66,7 @@ _TSWH_GivenParent() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
 		Parent := SwapStand_Event()
-		Owner := _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", 9, Parent)
+		Owner := _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", 9, Parent)
 		AssertEqual(Parent, Owner["ParentHandle"])
 		AssertContains(Stand.Command, '"' . Parent . '"')
 		AssertTrue(_Updater_CloseSwapOwner(Owner, true))

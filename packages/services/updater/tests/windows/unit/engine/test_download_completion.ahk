@@ -63,6 +63,7 @@ _TDCO_Verified() {
 		AssertTrue(_UpdaterSwapOwner is Map, "the swap has started")
 		AssertEqual(1, Stand.Created)
 		AssertContains(Stand.Command, "_new.exe")
+		AssertTrue(RegExMatch(Stand.Command, ' "a{64}"$') > 0, "with what the file must be: " . Stand.Command)
 		AssertTrue(_Updater_CancelSelfUpdateTransaction("test", false), "and can still be canceled")
 		AssertEqual(1, Stand.Ended.Length)
 		_TDCO_Free("a canceled swap")

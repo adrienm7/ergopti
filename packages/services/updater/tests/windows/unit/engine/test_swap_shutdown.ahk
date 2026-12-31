@@ -34,7 +34,7 @@ _USTX_OrdinaryQuitAfterAckTerminatesWithoutMutation(BeforeCleanup := 0) {
 		_USTX_WriteBatchFixture(NewExe, NewMarker, "NEW")
 		FileAppend(FileRead(_Updater_SwapWorkerPath(), "UTF-8"), SwapScriptPath, "UTF-8-RAW")
 		TransactionId := 2000000 + _USTX_TransactionCounter
-		Owner := _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe,
+		Owner := _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CryptoSha256Bytes(FSReadBytesStrict(NewExe)),
 			CurrentExe, TransactionId)
 		Assert(_Updater_ResumeSwapOwner(Owner),
 			"the ordinary-exit fixture must resume its exact swap child")

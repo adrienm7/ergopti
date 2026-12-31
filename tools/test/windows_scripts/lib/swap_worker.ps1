@@ -80,12 +80,22 @@ function Get-Folder {
 
 <#
 .SYNOPSIS
+The SHA-256 of a text, as a release gives it.
+#>
+function Get-Digest([string]$Text) {
+	$Hasher = [System.Security.Cryptography.SHA256]::Create()
+	try { return [System.BitConverter]::ToString($Hasher.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Text))).Replace('-', '').ToLowerInvariant() } finally { $Hasher.Dispose() }
+}
+
+<#
+.SYNOPSIS
 A folder with the running application and the new one, and a driver that goes on to its end.
 #>
 function New-Desk([hashtable]$Files = @{ 'App.exe' = 'old'; 'new.exe' = 'fresh' }) {
 	[Disk]::Clear(); [Desk]::Clear(); [Program]::All.Clear()
 	foreach ($File in [System.IO.Directory]::GetFiles($World.Folder)) { [System.IO.File]::Delete($File) }
 	foreach ($Name in $Files.Keys) { Write-Fixture (Join-Path $World.Folder $Name) $Files[$Name] }
+	$World.Digest = Get-Digest ([string]$Files['new.exe'])
 	foreach ($Name in 'ready', 'commit', 'ack', 'final') { [Desk]::Create($Name) }
 	[Desk]::Ended[41] = [System.Threading.EventWaitHandle]::new($false, 'ManualReset')
 	[Desk]::Look = [Func[string]] $World.Look
@@ -108,9 +118,10 @@ $World.Look = [Delegate]::CreateDelegate([Func[string]], ('Glance' -as [type]).G
 
 <#
 .SYNOPSIS
-Runs the worker and gathers what it leaves: status, words, folder, log and programs.
+Runs the worker and gathers what it leaves: status, words, folder, log and programs. It is
+told the digest of the new version as a case first wrote it, unless one is given.
 #>
-function Invoke-Swap([int]$BootReady = 2000) {
+function Invoke-Swap([int]$BootReady = 2000, [string]$Digest = $World.Digest) {
 	$Announced = $env:ERGOPTI_UPDATER_SWAP_TERMINAL
 	[Glance]::Folder = $World.Folder
 	$Log = Join-Path $World.Folder 'swap.log'
@@ -123,9 +134,10 @@ function Invoke-Swap([int]$BootReady = 2000) {
 	try {
 		$Printed = & (Get-RepoPath 'ergoptia.windows' 'vendor', 'ergopti_updater_swap.ps1') -ReadyName ready -CommitName commit -AckName ack `
 			-FinalExitName final -ParentHandle 41 -NewExe (Join-Path $World.Folder 'new.exe') -CurrentExe (Join-Path $World.Folder 'App.exe') `
-			-ProbationMs 700 -BootReadyTimeoutMs $BootReady -RestoreAttempts 3 -RestoreRetryMs 50 -DiagnosticPath $Log -ReplaceAttempts 4 -ReplaceRetryMs 20
+			-ProbationMs 700 -BootReadyTimeoutMs $BootReady -RestoreAttempts 3 -RestoreRetryMs 50 -DiagnosticPath $Log -ReplaceAttempts 4 -ReplaceRetryMs 20 -Digest $Digest
 	} finally { [Console]::SetError($Before) }
 	[Desk]::Finish()
+	Assert-Equal @([Disk]::Read | Where-Object { $_.CanRead }) @() 'the files left open'
 	Assert-Equal $Printed $null 'what the worker prints'
 	Assert-Equal $env:ERGOPTI_UPDATER_BOOT_READY 'kept' 'the name of the event after the run'
 	Assert-Equal @([Desk]::Replaced | Where-Object { -not $_.IsClosed }) @() 'the replaced handles left open'

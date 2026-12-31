@@ -87,7 +87,7 @@ SwapStand_Started(Install) {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterSelfUpdateEpoch, _UpdaterSwapOwner
 	_UpdaterDownloadInProgress := true
 	_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-	AssertTrue(_Updater_StartSwapTransaction(Install.Folder . "\swap.ps1", Install.Folder . "\new.exe", Install.Folder . "\App.exe",
+	AssertTrue(_Updater_StartSwapTransaction(Install.Folder . "\swap.ps1", Install.Folder . "\new.exe", "d1", Install.Folder . "\App.exe",
 		"v9.9.9", _UpdaterSelfUpdateEpoch))
 	for Name in ["ProcessHandle", "ReadyHandle", "CommitHandle", "AckHandle", "FinalExitHandle"]
 		SwapStand_Watch(_UpdaterSwapOwner[Name])

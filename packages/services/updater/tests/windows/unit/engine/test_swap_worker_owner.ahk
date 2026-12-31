@@ -74,7 +74,7 @@ _TSWO_Started() {
 		Wanted := [Install.Folder . "\swap.ps1", Owner["ReadyName"], Owner["CommitName"], Owner["AckName"], Owner["FinalExitName"], 0,
 			Install.Folder . "\new.exe", Install.Folder . "\App.exe", UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
 			UPDATER_SWAP_RESTORE_ATTEMPTS, UPDATER_SWAP_RESTORE_RETRY_MS, Install.Folder . "\swap.ps1.log",
-			10, 500]
+			10, 500, "d1"]
 		AssertEqual(Wanted.Length, Given.Length)
 		for Index, Value in Wanted
 			if Index != 6
@@ -144,7 +144,7 @@ _TSWO_FailedStarts() {
 		Begin() {
 			_UpdaterDownloadInProgress := true
 			_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-			return _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch)
+			return _Updater_StartSwapTransaction("s.ps1", "n.exe", "d1", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch)
 		}
 		Refused(Doubles, Words) {
 			Log := UpdaterLog_Of(() => AssertFalse(UpdaterDoubles_With(Doubles, Begin)))
@@ -171,7 +171,7 @@ _TSWO_FailedStarts() {
 		Refused([[PLC_ResumeThreadHandle, (*) => Raised]], "ResumeThread threw for swap worker transaction ")
 		AssertEqual(2, Stand.Ended.Length)
 		_UpdaterDownloadInProgress := false
-		Log := UpdaterLog_Of(() => AssertFalse(_Updater_StartSwapTransaction("s", "n", "c", "v9.9.9", _UpdaterSelfUpdateEpoch)))
+		Log := UpdaterLog_Of(() => AssertFalse(_Updater_StartSwapTransaction("s", "n", "d1", "c", "v9.9.9", _UpdaterSelfUpdateEpoch)))
 		AssertContains(Log, "[ERROR] [Updater] Could not reserve current-epoch ownership for swap transaction ")
 	}
 }
@@ -182,7 +182,7 @@ _TSWO_CancelledCreation() {
 	SwapStand_With(Check)
 	Check(Install, Stand) {
 		global _UpdaterSwapOwner, _UpdaterExitIntent
-		Create(Id, Before := (*) => 0) => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", Id, 0, _UpdaterSwapOwner, Before)
+		Create(Id, Before := (*) => 0) => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", Id, 0, _UpdaterSwapOwner, Before)
 		Said(Fn) {
 			try Fn()
 			catch as Failure

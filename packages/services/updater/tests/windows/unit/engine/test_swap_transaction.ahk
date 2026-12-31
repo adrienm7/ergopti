@@ -307,7 +307,7 @@ _USTX_RunSwapCase(NewExists, CurrentStartsAsBak := false, ExitAfterReady := fals
 		InheritedParentHandle := ParentHandle
 		ParentHandle := 0
 		Owner := _Updater_CreateSuspendedSwapOwner(
-			SwapScriptPath, NewExe, CurrentExe, TransactionId,
+			SwapScriptPath, NewExe, NewExists ? CryptoSha256Bytes(FSReadBytesStrict(NewExe)) : "none", CurrentExe, TransactionId,
 			InheritedParentHandle)
 		TrackerJob := DllCall("Kernel32\CreateJobObjectW", "Ptr", 0, "Ptr", 0, "Ptr")
 		AssertTrue(TrackerJob != 0, "the fixture must own a process-tree job")

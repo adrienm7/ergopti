@@ -2589,7 +2589,9 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return
 	_Updater_NotifyInstallPhase("installing", , Observation)
-	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag,
+	; The worker copies the file once more: it checks that copy against the same digest.
+	Digest := FailureOwner is Map ? FailureOwner["digest"] : ""
+	if !_Updater_StartSwapTransaction(SwapScriptPath, NewExe, Digest, CurrentExe, Tag,
 		StagingEpoch) {
 		if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 			return
@@ -2907,7 +2909,7 @@ _Updater_CloseUnpublishedSwapHandles(Handles, TerminateChild) {
 ; receives an inheritable SYNCHRONIZE handle to this exact AHK process. A
 ; nonzero test handle is adopted at call entry and closed even when creation
 ; throws, so the caller must take-and-zero its own slot before invoking us.
-_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {
+_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, Digest, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {
 	global UPDATER_SWAP_CREATE_SUSPENDED, UPDATER_SWAP_CREATE_NO_WINDOW
 	global UPDATER_SWAP_SYNCHRONIZE, UPDATER_SWAP_PROBATION_MS
 	global UPDATER_SWAP_BOOT_READY_TIMEOUT_MS
@@ -2944,7 +2946,7 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			CurrentExe, UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
 			UPDATER_SWAP_RESTORE_ATTEMPTS,
 			UPDATER_SWAP_RESTORE_RETRY_MS, SwapScriptPath . ".log",
-			UpdateExecutableSwapData()["replace_attempts"], UpdateExecutableSwapData()["replace_retry_ms"])
+			UpdateExecutableSwapData()["replace_attempts"], UpdateExecutableSwapData()["replace_retry_ms"], Digest)
 		CommandLine := ""
 		for Arg in Args
 			CommandLine .= (CommandLine == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)
@@ -3090,7 +3092,7 @@ _Updater_ArmSwapHandshakePoll(TransactionId) {
 		UPDATER_SWAP_HANDSHAKE_POLL_MS)
 }
 
-_Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch) {
+_Updater_StartSwapTransaction(SwapScriptPath, NewExe, Digest, CurrentExe, Tag, StagingEpoch) {
 	global _UpdaterSwapTransactionCounter
 	TransactionId := ++_UpdaterSwapTransactionCounter
 	Owner := _Updater_ReserveSwapOwner(TransactionId, StagingEpoch)
@@ -3100,7 +3102,7 @@ _Updater_StartSwapTransaction(SwapScriptPath, NewExe, CurrentExe, Tag, StagingEp
 	}
 	try {
 		_Updater_CreateSuspendedSwapOwner(
-			SwapScriptPath, NewExe, CurrentExe, TransactionId, 0, Owner)
+			SwapScriptPath, NewExe, Digest, CurrentExe, TransactionId, 0, Owner)
 		Owner["Tag"] := Tag
 	} catch as Err {
 		Claimed := _Updater_ClaimSwapOwner(TransactionId)

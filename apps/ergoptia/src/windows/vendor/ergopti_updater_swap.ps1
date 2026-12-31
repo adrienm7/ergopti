@@ -16,9 +16,11 @@
 # Another program, an antivirus for one, may hold either executable at that moment:
 # the replacement is tried again a bounded number of times while both files are
 # still there. Each refusal is a line of <log>.attempts, which the next start logs.
+# The staged file was verified when it was downloaded; its copy is what gets
+# installed, so the copy itself must still have the digest of the release.
 # ==============================================================================
 
-param([string]$ReadyName,[string]$CommitName,[string]$AckName,[string]$FinalExitName,[int64]$ParentHandle,[string]$NewExe,[string]$CurrentExe,[int]$ProbationMs,[int]$BootReadyTimeoutMs,[int]$RestoreAttempts,[int]$RestoreRetryMs,[string]$DiagnosticPath,[int]$ReplaceAttempts,[int]$ReplaceRetryMs)
+param([string]$ReadyName,[string]$CommitName,[string]$AckName,[string]$FinalExitName,[int64]$ParentHandle,[string]$NewExe,[string]$CurrentExe,[int]$ProbationMs,[int]$BootReadyTimeoutMs,[int]$RestoreAttempts,[int]$RestoreRetryMs,[string]$DiagnosticPath,[int]$ReplaceAttempts,[int]$ReplaceRetryMs,[string]$Digest)
 $ErrorActionPreference="Stop";$R=$null;$C=$null;$A=$null;$F=$null;$P=$null
 function Diag($M){try{[IO.File]::AppendAllText($DiagnosticPath,$M+[Environment]::NewLine)}catch{}}
 function RemoveBest($Path,$Label){try{if($Path -and [IO.File]::Exists($Path)){[IO.File]::Delete($Path)}}catch{Diag($Label+":"+$_.Exception.Message)}}
@@ -26,6 +28,7 @@ function KeepLatestFailed($Keep){try{$Dir=[IO.Path]::GetDirectoryName($CurrentEx
 function InstallCandidate(){for($N=1;;$N++){try{if($Had){RemoveBest $B "stale-bak";[IO.File]::Replace($Candidate,$CurrentExe,$B,$true)}else{[IO.File]::Move($Candidate,$CurrentExe)};return}catch{$Held=$_;$Line="attempt "+$N+" of "+$ReplaceAttempts+": "+($Held.Exception.Message -replace "[\r\n]+"," ");Diag("replace-"+$Line);try{[IO.File]::AppendAllText($AttemptsPath,$Line+"`n")}catch{Diag("attempts-write:"+$_.Exception.Message)};if($N -ge $ReplaceAttempts -or ![IO.File]::Exists($Candidate) -or [IO.File]::Exists($CurrentExe) -ne $Had){throw $Held};Start-Sleep -Milliseconds $ReplaceRetryMs}}}
 function WriteTerminal($Path,$Message){$Temp=$Path+".tmp";$Utf8=[Text.UTF8Encoding]::new($false);try{RemoveBest $Temp "terminal-temp";RemoveBest $Path "terminal-stale";$Clean=($Message -replace "[\r\n]+"," ");if($Clean.Length -gt 2000){$Clean=$Clean.Substring(0,2000)};[IO.File]::WriteAllText($Temp,$Clean,$Utf8);[IO.File]::Move($Temp,$Path)}finally{RemoveBest $Temp "terminal-temp-cleanup"}}
 function PublishCopy($Source,$Destination){$Temp=$Destination+".tmp";try{RemoveBest $Temp "precopy-temp";if([IO.File]::Exists($Destination)){throw "Unique publish destination already exists"};[IO.File]::Copy($Source,$Temp,$false);$Expected=[IO.FileInfo]::new($Source).Length;if($Expected -le 0 -or [IO.FileInfo]::new($Temp).Length -ne $Expected){throw "Pre-copy size mismatch"};[IO.File]::Move($Temp,$Destination);if([IO.FileInfo]::new($Destination).Length -ne $Expected){throw "Published copy size mismatch"};return $Destination}finally{RemoveBest $Temp "precopy-temp-cleanup"}}
+function DigestOf($Path){$Stream=$null;$Hasher=[Security.Cryptography.SHA256]::Create();try{$Stream=[IO.File]::OpenRead($Path);return [BitConverter]::ToString($Hasher.ComputeHash($Stream)).Replace("-","").ToLowerInvariant()}finally{if($null -ne $Stream){$Stream.Dispose()};$Hasher.Dispose()}}
 function WriteClaim($Claim,$Target,$Stage){$Temp=$Claim+".tmp";$Utf8=[Text.UTF8Encoding]::new($false);try{RemoveBest $Temp "claim-temp";RemoveBest $Claim "claim-stale";[IO.File]::WriteAllText($Temp,$Target+[Environment]::NewLine+$Stage,$Utf8);[IO.File]::Move($Temp,$Claim)}finally{RemoveBest $Temp "claim-temp-cleanup"}}
 function StopExact($Process){if($null -eq $Process){return $true};try{$Exact=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag("exact-stop-timeout");return $false};return $true}catch{Diag("exact-stop:"+$_.Exception.Message);return $false}}
 function StartReady($Path,$TimeoutMs,$Probation,$AllowLauncherExit){$Event=$null;$Process=$null;$ProcessWait=$null;$OldReady=[Environment]::GetEnvironmentVariable("ERGOPTI_UPDATER_BOOT_READY");try{$EventName="Local\Ergoptia.Updater.BootReady."+[Guid]::NewGuid().ToString("N");
@@ -37,7 +40,7 @@ try {
   if(!$A.Set()){throw "Ack signal failed"};$G=[Threading.WaitHandle]::WaitAny([Threading.WaitHandle[]]@($F,$P));if($G -eq 1){exit 21};if($G -ne 0){throw "FinalExit wait failed"};$P.WaitOne()|Out-Null
   $B=$CurrentExe+".bak";$Had=[IO.File]::Exists($CurrentExe);$Retired=(!$Had -and [IO.File]::Exists($B));$Installed=$false;$Token=[Guid]::NewGuid().ToString("N");$Candidate=$CurrentExe+"."+$Token+".candidate.exe";$RecoveryPath=$CurrentExe+"."+$Token+".recovery.exe";$RecoveryStage=$CurrentExe+"."+$Token+".republish.exe";$RecoveryClaim=$RecoveryPath+".claim";$Recovery=$null;$TerminalPath=$DiagnosticPath+".terminal";RemoveBest $TerminalPath "terminal-stale";$AttemptsPath=$DiagnosticPath+".attempts";RemoveBest $AttemptsPath "attempts-stale"
   try {
-    PublishCopy $NewExe $Candidate|Out-Null;$OldSource=if($Had){$CurrentExe}elseif($Retired){$B}else{$null}
+    PublishCopy $NewExe $Candidate|Out-Null;if((DigestOf $Candidate) -cne $Digest){throw "Published copy digest mismatch"};$OldSource=if($Had){$CurrentExe}elseif($Retired){$B}else{$null}
     if($null -ne $OldSource){PublishCopy $OldSource $RecoveryPath|Out-Null;PublishCopy $OldSource $RecoveryStage|Out-Null;WriteClaim $RecoveryClaim $CurrentExe $RecoveryStage;$Recovery=$RecoveryPath}
     InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe "new-cleanup"
     $Child=StartReady $CurrentExe $BootReadyTimeoutMs $ProbationMs $false

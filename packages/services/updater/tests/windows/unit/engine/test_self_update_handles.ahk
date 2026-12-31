@@ -137,7 +137,7 @@ _TSUH_Rights() {
 	Open(Rights) => (Asked.Push(Rights), SwapStand_Event())
 	SwapStand_With(Check, [[PLC_OpenCurrentProcessHandle, Open]])
 	Check(Install, Stand) {
-		Owner := _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", 5)
+		Owner := _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", 5)
 		AssertEqual("1 1048576", Asked.Length . " " . Asked[1], "the worker may wait for the driver, and do nothing else to it")
 		AssertTrue(_Updater_CloseSwapOwner(Owner, true))
 	}
@@ -151,7 +151,7 @@ _TSUH_Published() {
 		global _UpdaterSwapOwner
 		Info := 0, Ended := "none"
 		Owner := _Updater_ReserveSwapOwner(5)
-		_Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", 5, 0, Owner, (Which, *) => Info := Which["ProcessInfo"])
+		_Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", 5, 0, Owner, (Which, *) => Info := Which["ProcessInfo"])
 		AssertEqual("0 0", NumGet(Info, 0, "Ptr") . " " . NumGet(Info, A_PtrSize, "Ptr"), "its handles are held in one place")
 		AssertTrue(_Updater_CloseSwapOwner(_Updater_ClaimSwapOwner(5), true))
 		AssertEqual(0, Owner["ProcessInfo"])
@@ -161,7 +161,7 @@ _TSUH_Published() {
 			_Updater_CloseSwapOwner(_Updater_ClaimSwapOwner(6), true)
 			Ended := Stand.Ended.Length - Before
 		}
-		AssertThrows(() => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", 6, 0, Owner, Leave))
+		AssertThrows(() => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", 6, 0, Owner, Leave))
 		AssertEqual(1, Ended, "an exit ends the worker itself, whatever its creator does next")
 		AssertEqual(0, Owner["ProcessInfo"], "and leaves nothing of it to its former owner")
 		AssertEqual("Starting", Owner["Phase"], "a worker taken away is never waited for")
@@ -178,16 +178,16 @@ _TSUH_FailedCreation() {
 			throw Error("no process")
 		}
 		Owner := _Updater_NewSwapOwner(5), Process := Owner["ProcessHandle"] := SwapStand_Event()
-		UpdaterDoubles_With([[PLC_OpenCurrentProcessHandle, Raises]], () => AssertThrows(() => _Updater_CreateSuspendedSwapOwner("s", "n", "c", 5, 0, Owner)))
+		UpdaterDoubles_With([[PLC_OpenCurrentProcessHandle, Raises]], () => AssertThrows(() => _Updater_CreateSuspendedSwapOwner("s", "n", "d1", "c", 5, 0, Owner)))
 		AssertEqual("1 0", Stand.Ended.Length . " " . SwapStand_Open(Process), "a process its owner already had is ended")
 		_UpdaterDownloadInProgress := true
 		_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-		Half(Script, NewExe, CurrentExe, Id, Parent, Given) {
+		Half(Script, NewExe, Digest, CurrentExe, Id, Parent, Given) {
 			Process := Given["ProcessHandle"] := SwapStand_Event()
 			throw Error("half made")
 		}
 		UpdaterLog_Of(() => UpdaterDoubles_With([[_Updater_CreateSuspendedSwapOwner, Half]],
-			() => AssertEqual(false, _Updater_StartSwapTransaction("s", "n", "c", "v9.9.9", _UpdaterSelfUpdateEpoch))))
+			() => AssertEqual(false, _Updater_StartSwapTransaction("s", "n", "d1", "c", "v9.9.9", _UpdaterSelfUpdateEpoch))))
 		AssertEqual("2 0", Stand.Ended.Length . " " . SwapStand_Open(Process), "so is one half made")
 	}
 }
