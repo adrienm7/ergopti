@@ -1051,7 +1051,7 @@
 		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {

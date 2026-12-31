@@ -195,6 +195,7 @@ return {
 		{ path = "ai/engine", kind = "folder", sources = { "packages/services/ai/src/macos/engine" } },
 		{ path = "clipboard", kind = "folder", sources = { "packages/services/clipboard/src/macos" } },
 		{ path = "ai/data", kind = "folder", sources = { "packages/services/ai/src/macos/data" } },
+		{ path = "apps/ui", kind = "folder", sources = { "packages/features/apps/src/macos/ui" } },
 		{ path = "ai/ui", kind = "folder", sources = { "packages/services/ai/src/macos/ui" } },
 	},
 	linux = {
@@ -257,6 +258,7 @@ return {
 		{ path = "updater/ui", kind = "folder", sources = { "packages/services/updater/src/linux/ui" } },
 		{ path = "ai/engine", kind = "folder", sources = { "packages/services/ai/src/linux/engine" } },
 		{ path = "clipboard", kind = "folder", sources = { "packages/services/clipboard/src/linux" } },
+		{ path = "apps/ui", kind = "folder", sources = { "packages/features/apps/src/linux/ui" } },
 		{ path = "ai/ui", kind = "folder", sources = { "packages/services/ai/src/linux/ui" } },
 	},
 }

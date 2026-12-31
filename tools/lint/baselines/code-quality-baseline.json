@@ -1124,7 +1124,7 @@
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
+		"packages/features/apps/src/linux/ui/chooser.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
@@ -3511,7 +3511,7 @@
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 1
