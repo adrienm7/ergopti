@@ -136,9 +136,10 @@ _DWC_Ratios() {
 Test("console: a ratio outside the screen is refused by its name (console-ratios)", _DWC_Ratios)
 
 _DWC_ShortcutRun() {
-	Armed := []
+	; A test before this one may have started a report at a tick still to come.
+	Armed := [], NeverRepeated := -(2 ** 40)
 	_LXO_With(TimerArmOneShotMs, (Self, Fn, Delay) => Armed.Push([Fn, Delay]), () => _LXO_With(TimingsGet,
-		(Self, Names*) => (Armed.Push(Names), -1), ReportShortcut_Press))
+		(Self, Names*) => (Armed.Push(Names), NeverRepeated), ReportShortcut_Press))
 	AssertEqual("ui", Armed[1][1])
 	AssertEqual("bug_report_shortcut_repeat_ms", Armed[1][2])
 	AssertEqual(1, Armed[2][2], "the report starts on its own thread")
