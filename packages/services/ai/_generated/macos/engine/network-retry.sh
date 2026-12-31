@@ -522,7 +522,7 @@ managed_bootstrap_download() {
 	# The native worker checks what it receives; curl writes whatever answered.
 	# A file that is not the pinned one never reaches the caller.
 	if [ "$(sha256_file_digest "$output")" != "$digest" ]; then
-		rm -f "$output"
+		/bin/rm -f "$output"
 		log_error "The file $url served does not match its pinned SHA-256. It was removed."
 		return 1
 	fi

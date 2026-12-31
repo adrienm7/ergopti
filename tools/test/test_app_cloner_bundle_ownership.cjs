@@ -125,6 +125,7 @@ runScenarios('bundle ownership', [
 		'a name that means something else now is left alone, and said',
 		(mac, run, host) => {
 			const theirs = host.folder('theirs');
+			let kept = 0;
 			for (const [change, words] of [
 				[`ln -s ${quote(theirs)} "$DEST"`, CHANGED],
 				['ln -s /nowhere "$DEST"', CHANGED],
@@ -144,12 +145,9 @@ runScenarios('bundle ownership', [
 					assert.equal(ended.status, status, `${change}: ${ended.stderr}`);
 					assert.equal(ended.stderr, `Error: ${words}: ${mac.wanted}\n`);
 					assert.ok(fs.lstatSync(mac.wanted), 'it is still there');
-					fs.renameSync(mac.wanted, path.join(host.folder(`kept-${Math.random()}`), 'it'));
+					fs.renameSync(mac.wanted, path.join(host.folder(`kept-${kept++}`), 'it'));
 					if (fs.existsSync(`${mac.wanted}.mine`))
-						fs.renameSync(
-							`${mac.wanted}.mine`,
-							path.join(host.folder(`kept-${Math.random()}`), 'it')
-						);
+						fs.renameSync(`${mac.wanted}.mine`, path.join(host.folder(`kept-${kept++}`), 'it'));
 				}
 		}
 	),

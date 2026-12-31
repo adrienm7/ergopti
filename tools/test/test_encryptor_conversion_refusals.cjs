@@ -27,9 +27,8 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { findProgram, quote, runScenarios } = require('./lib/macos_script_host.cjs');
+const { findProgram, quote, runScenarios, signalled } = require('./lib/macos_script_host.cjs');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The Encryptor helper is a macOS shell script; not run on Windows.');
@@ -125,24 +124,13 @@ function refuses(mac, attempt, status, sentence) {
 
 const said = (sentence) => `encryptor_convert.sh: ${sentence}`;
 
-/** Starts a conversion, signals it once a step of it waits, and tells how it ended. */
-async function stopped(host, mac, signal, words, extra = {}) {
-	fs.rmSync(mac.flag('is-waiting'), { force: true });
-	const child = spawn('/bin/sh', [HELPER, ...words, mac.password], {
-		detached: true,
-		env: { PATH: `${host.bin}:/usr/bin:/bin`, HOME: host.home, ...extra },
-		stdio: 'ignore'
+/** Stops a conversion once a step of it waits, and tells how it ended. */
+const stopped = (host, mac, signal, words, environment) =>
+	signalled(host, ['/bin/sh', HELPER, ...words, mac.password], {
+		waited: mac.flag('is-waiting'),
+		signal,
+		environment
 	});
-	const ended = new Promise((resolve) => {
-		child.on('exit', (code, by) => resolve(by || code));
-	});
-	const watch = setInterval(() => {
-		if (!fs.existsSync(mac.flag('is-waiting'))) return;
-		clearInterval(watch);
-		process.kill(-child.pid, signal);
-	}, 20);
-	return ended.finally(() => clearInterval(watch));
-}
 
 runScenarios('Encryptor refusal', [
 	[

@@ -44,15 +44,16 @@ Their scenarios are not written a second time. The ten mutants only they kill ar
 
 ## Checks of the lot
 
-| Check                                                                 | What it runs                                                             |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `test_app_cloner_clone_script.cjs`                                    | `clone_app.sh` from its first line to its last, under zsh                |
-| `test_app_cloner_bundle_ownership.cjs`                                | `reserve_bundle.sh`: what its cleanup may remove, under zsh and bash     |
-| `test_macos_app_icon_scripts.cjs`                                     | both `make_icon.sh`                                                      |
-| `test_encryptor_conversion_refusals.cjs`                              | `encryptor_convert.sh` where a step fails or is stopped                  |
-| `test_macos_mlx_installer.cjs`, `test_macos_mtplx_installer.cjs`      | both environments: uv and Python brought, replaced, put back             |
-| `test_macos_native_python_bootstrap.cjs`                              | the Ollama and PyObjC installers over the real bootstrap and real policy |
-| `test_macos_network_policy_script.cjs`, `test_macos_runtime_pins.cjs` | downloads, retries, what a child receives; the shipped pins              |
+| Check                                                                                            | What it runs                                                         |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `test_app_cloner_clone_script.cjs`, `test_app_cloner_clone_icon.cjs`                             | `clone_app.sh` from its first line to its last, under zsh            |
+| `test_app_cloner_bundle_ownership.cjs`                                                           | `reserve_bundle.sh`: what its cleanup may remove, under zsh and bash |
+| `test_macos_app_icon_scripts.cjs`                                                                | both `make_icon.sh`                                                  |
+| `test_encryptor_conversion_refusals.cjs`                                                         | `encryptor_convert.sh` where a step fails or is stopped              |
+| `test_macos_mlx_installer.cjs`, `test_macos_mlx_downloads.cjs`, `test_macos_mtplx_installer.cjs` | both environments: uv and Python brought, replaced, put back         |
+| `test_macos_native_python_bootstrap.cjs`, `test_macos_managed_pyobjc_installer.cjs`              | the Ollama and PyObjC installers over the real bootstrap and policy  |
+| `test_macos_network_policy_script.cjs`, `test_macos_network_admission_script.cjs`                | downloads and retries; what a child receives                         |
+| `test_macos_runtime_pins.cjs`                                                                    | the shipped pins                                                     |
 
 `lib/macos_script_host.cjs` gives a script a home, a temporary folder and doubles of the native commands. A
 double replaces an absolute path only where the script names it, and a path no script names any more is an error.
@@ -100,7 +101,7 @@ bash 3.2 of macOS.
    named `ergopti-native-runtime-python.*` may stay in the temporary folder.
 3. macOS, App Cloner: clone an application whose icon is a palette PNG, then one named `L'app` in web mode.
 4. macOS, Encryptor: decrypt a large file and log out meanwhile. No hidden file may stay beside the output.
-5. macOS: run the nine checks above there. Three commands behave otherwise than here: `head -c` with a negative
+5. macOS: run the checks above there. Three commands behave otherwise than here: `head -c` with a negative
    count, `wc`, and `mv` onto a link to a folder.
 
 ## Resume

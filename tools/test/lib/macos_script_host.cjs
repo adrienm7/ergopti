@@ -23,7 +23,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { HANG_BOUND_MS } = require('./hang-bound.cjs');
 
 const SYSTEM_PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
@@ -169,6 +169,39 @@ class MacosScriptHost {
 }
 
 /**
+ * Starts a command in a group of its own and signals the group once a file says
+ * that the command waits.
+ * @param {MacosScriptHost} host
+ * @param {string[]} command Its interpreter and arguments.
+ * @param {{waited: string, signal: string, environment?: object}} when
+ * @returns {Promise<number|string>} Its status, or the signal that ended it.
+ */
+async function signalled(host, [program, ...args], { waited, signal, environment = {} }) {
+	fs.rmSync(waited, { force: true });
+	const child = spawn(program, args, {
+		cwd: host.root,
+		detached: true,
+		env: {
+			HOME: host.home,
+			TMPDIR: host.temporary,
+			PATH: `${host.bin}:/usr/bin:/bin`,
+			...environment
+		},
+		stdio: 'ignore'
+	});
+	const ended = new Promise((resolve, reject) => {
+		child.on('error', reject);
+		child.on('exit', (status, by) => resolve(by || status));
+	});
+	const watch = setInterval(() => {
+		if (!fs.existsSync(waited)) return;
+		clearInterval(watch);
+		process.kill(-child.pid, signal);
+	}, 20);
+	return ended.finally(() => clearInterval(watch));
+}
+
+/**
  * Runs named scenarios one after the other, each on its own host, and stops at
  * the first that fails.
  * @param {string} label The name of the group, in the output and the folders.
@@ -191,4 +224,4 @@ async function runScenarios(label, scenarios) {
 	console.log(`All ${scenarios.length} ${label} scenarios passed.`);
 }
 
-module.exports = { MacosScriptHost, findProgram, quote, runScenarios };
+module.exports = { findProgram, MacosScriptHost, quote, runScenarios, signalled };

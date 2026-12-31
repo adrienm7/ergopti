@@ -23,11 +23,10 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
 const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { folderName } = require('./app-dirs.cjs');
-const { quote } = require('./macos_script_host.cjs');
+const { quote, signalled } = require('./macos_script_host.cjs');
 
 const ENGINE = repoPaths.abs('ergoptia.macos', 'ai/engine');
 const ORIGINS = 'core/network/data/route_origins.json';
@@ -86,15 +85,10 @@ case "$1" in
 	*) echo "unexpected uv command: $*" >&2; exit 97 ;;
 esac`;
 
-/**
- * Lays an installer out on a host.
- * @param {import('./macos_script_host.cjs').MacosScriptHost} host
- * @param {string} script The installer's file name.
- * @param {string[]} [others] The sources it needs beside network-retry.sh.
- */
-function installerOn(host, script, others = []) {
-	const at = (name) => path.join(host.root, name);
-	const folder = 'macos/ai/engine';
+const FOLDER = 'macos/ai/engine';
+
+/** The doubles of the native commands, by the path the scripts name. */
+function nativeCommands(host, at) {
 	const natives = {
 		'/usr/bin/uname': host.double('uname', '[ "$1" = -m ] || exit 90\necho arm64'),
 		'/usr/bin/file': host.double(
@@ -128,25 +122,33 @@ print(f"{seen.st_dev}:{seen.st_ino}")
 	// Some installers put the system folders before the caller's: here, the doubles.
 	natives['/usr/bin:/bin:/usr/sbin:/sbin:$PATH'] = { text: `${host.bin}:$PATH` };
 	natives['/opt/homebrew/bin:/usr/local/bin:'] = { text: `${host.folder('brew')}:${host.bin}:` };
+	return { natives, network };
+}
+
+/** Copies the scripts and the shared data they read, laid out as in the bundle. */
+function portSources(host, at, scripts) {
+	const { natives, network } = nativeCommands(host, at);
 	host.write('proxy', '<dictionary> {\n}\n');
 	const named = Object.fromEntries(
 		Object.entries({ ...natives, ...network }).filter(([native]) =>
-			[script, ...others].some((name) =>
-				fs.readFileSync(path.join(ENGINE, name), 'utf8').includes(native)
-			)
+			scripts.some((name) => fs.readFileSync(path.join(ENGINE, name), 'utf8').includes(native))
 		)
 	);
 	host.port(
-		[script, ...others].map((name) => path.join(ENGINE, name)),
-		folder,
+		scripts.map((name) => path.join(ENGINE, name)),
+		FOLDER,
 		named
 	);
-	host.port([path.join(ENGINE, 'network-retry.sh')], folder, network);
+	host.port([path.join(ENGINE, 'network-retry.sh')], FOLDER, network);
 	for (const shared of [ORIGINS, IDENTIFIERS])
 		host.write(
 			path.join('common', shared),
 			fs.readFileSync(repoPaths.abs('ergoptia.shared', shared))
 		);
+}
+
+/** The commands both the installers and the policy call by their name. */
+function commonCommands(host, at) {
 	host.double('sleep');
 	// Nothing an installer says waits for the disks.
 	host.double('sync', 'exit 1');
@@ -156,12 +158,27 @@ print(f"{seen.st_dev}:{seen.st_ino}")
 if [ -e ${quote(at('shasum-fails'))} ]; then case "$3" in $(cat ${quote(at('shasum-fails'))})*) exit 1 ;; esac; fi
 sum=$(${quote(host.python)} -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$3") && echo "$sum  $3"`
 	);
+}
+
+/**
+ * Lays an installer out on a host.
+ * @param {import('./macos_script_host.cjs').MacosScriptHost} host
+ * @param {string} script The installer's file name.
+ * @param {string[]} [others] The sources it needs beside network-retry.sh.
+ */
+function installerOn(host, script, others = []) {
+	const at = (name) => path.join(host.root, name);
+	portSources(host, at, [script, ...others]);
+	commonCommands(host, at);
 	fs.writeFileSync(at('environment-python'), environmentPython(host), { mode: 0o755 });
+	return { at, ...actionsOf(host, at, path.join(host.root, FOLDER, script)) };
+}
+
+/** What a test does with an installer, and what it reads of its run. */
+function actionsOf(host, at, file) {
 	const lines = (name) =>
 		fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8').split('\n').slice(0, -1) : [];
-	const file = path.join(host.root, folder, script);
 	return {
-		at,
 		file,
 		driver: path.join(host.root, 'macos'),
 		support: path.join(host.home, 'Library/Application Support', folderName('macos')),
@@ -181,30 +198,10 @@ sum=$(${quote(host.python)} -c 'import hashlib, sys; print(hashlib.sha256(open(s
 			host.write(target, program(host, `exit ${answer}`, built), 0o755),
 		/** Runs the installer. */
 		install: (extra) => host.run(bashExecutable(), [file], extra),
-		/** Starts it in a group of its own, for a signal; answers when uv waits. */
-		interrupt(signal, extra = {}) {
+		/** Signals it once uv waits; answers how it ended. */
+		interrupt(signal) {
 			host.write('uv-waits', '');
-			const child = spawn(bashExecutable(), [file], {
-				cwd: host.root,
-				detached: true,
-				env: {
-					HOME: host.home,
-					TMPDIR: host.temporary,
-					PATH: `${host.bin}:/usr/bin:/bin`,
-					...extra
-				},
-				stdio: 'ignore'
-			});
-			const ended = new Promise((resolve, reject) => {
-				child.on('error', reject);
-				child.on('exit', (status, by) => resolve(by || status));
-			});
-			const watch = setInterval(() => {
-				if (!fs.existsSync(at('uv-is-waiting'))) return;
-				clearInterval(watch);
-				process.kill(-child.pid, signal);
-			}, 20);
-			return ended.finally(() => clearInterval(watch));
+			return signalled(host, [bashExecutable(), file], { waited: at('uv-is-waiting'), signal });
 		},
 		/** Makes the first removal of a former environment fail, as a busy file does. */
 		busyOnce: () =>
@@ -239,4 +236,37 @@ sum=$(${quote(host.python)} -c 'import hashlib, sys; print(hashlib.sha256(open(s
 	};
 }
 
-module.exports = { ENGINE, installerOn };
+/**
+ * Installs the launcher of the application, which downloads natively.
+ * @param {string} body What it does after it noted its call, in sh.
+ * @returns {{launcher: string, native: object}} Its path, and what names it to a script.
+ */
+function launcherOn(host, body) {
+	const name = folderName('macos');
+	const launcher = host.write(
+		`${name}.app/Contents/MacOS/${name}`,
+		`#!/bin/sh\nprintf 'launcher|%s|%s\\n' "$1" "$2" >> ${quote(host.log)}\n${body}\n`,
+		0o755
+	);
+	const { dev, ino } = fs.statSync(launcher);
+	return {
+		launcher,
+		native: {
+			ERGOPTI_LAUNCHER_EXECUTABLE: launcher,
+			ERGOPTI_LAUNCHER_DEVICE: String(dev),
+			ERGOPTI_LAUNCHER_INODE: String(ino)
+		}
+	};
+}
+
+/** Packs one program into a wheel and returns the bytes. */
+function packWheel(host, program, inside) {
+	const wheel = path.join(host.root, 'packed.whl');
+	const code =
+		'import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], "w") as wheel: wheel.write(sys.argv[2], sys.argv[3])';
+	const made = host.run(host.python, ['-c', code, wheel, program, inside]);
+	if (made.status !== 0) throw new Error(made.stderr);
+	return fs.readFileSync(wheel);
+}
+
+module.exports = { ENGINE, installerOn, launcherOn, packWheel };

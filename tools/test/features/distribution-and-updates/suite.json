@@ -880,6 +880,26 @@
 			"repro": "npm run test:app-cloner-bundle-ownership",
 			"requires": ["python3"],
 			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "app-cloner-clone-icon",
+			"ordinal": 1481,
+			"name": "a clone gets the best icon there is, tinted when it can be",
+			"cmd": "node",
+			"args": ["tools/test/test_app_cloner_clone_icon.cjs"],
+			"repro": "npm run test:app-cloner-clone-icon",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-managed-pyobjc-installer",
+			"ordinal": 1482,
+			"name": "the PyObjC installer takes only the pinned wheels, whatever route brought them",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_managed_pyobjc_installer.cjs"],
+			"repro": "npm run test:macos-managed-pyobjc-installer",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
 		}
 	]
 }

@@ -692,6 +692,26 @@
 			"repro": "npm run test:macos-runtime-pins",
 			"requires": ["python3"],
 			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-mlx-downloads",
+			"ordinal": 1483,
+			"name": "what the MLX installer brings is the pinned file, or nothing is installed",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_mlx_downloads.cjs"],
+			"repro": "npm run test:macos-mlx-downloads",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-network-admission-script",
+			"ordinal": 1484,
+			"name": "a child of the macOS installers receives the relays and exceptions of the system",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_network_admission_script.cjs"],
+			"repro": "npm run test:macos-network-admission-script",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
 		}
 	]
 }
