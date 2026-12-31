@@ -30,9 +30,6 @@ file	line	operator	original	replacement	reason
 {ergoptia.shared}/core/network/data/pac_helpers.js	227	number	0	1	only the UTC date is read
 {ergoptia.shared}/core/network/data/pac_helpers.js	229	logic	||	&&	every rollover or Invalid Date changes getUTCDate, which alone still refuses: tried 31 APR, 29 FEB 2025, year 300000
 {ergoptia.shared}/core/network/data/pac_helpers.js	230	logic	||	&&	month and day mismatch together on a rollover (all three on Invalid Date): tried 31 APR, 29 FEB 2025, year 300000
-{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	73	condition	p.id	true	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
-{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	73	condition	p.id	false	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
-{ergoptia.shared}/core/text/data/domain/ProfileSelector.js	73	statement	byId.set(p.id, p)	void 0	loadBuiltInProfiles() always returns [], so the built-in loop body never runs
 {ergoptia.shared}/core/text/data/domain/ProfileSelector.js	168	string	/\{n\}/g	/(?!)/	the later single pass replaces {n} with the same String(n): tried "{{n}}", "{{n}language}"; no key holds a digit
 {ergoptia.shared}/core/text/data/domain/PromptBuilder.js	105	comparison	<=	<	0 is already caught by !maxWords
 {ergoptia.shared}/core/text/data/domain/PromptBuilder.js	139	comparison	<=	<	0 is already caught by !maxWords
