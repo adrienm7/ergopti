@@ -10,70 +10,80 @@
 
 'use strict';
 
-/** The palettes of others, each under a license that lets anybody use it, with its notice. */
+const fs = require('node:fs');
+const repoPaths = require('../../../lib/repo-paths.cjs');
+
+const { hosts } = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('ergoptia.shared', 'core', 'text', 'data', 'identifiers.json'),
+		'utf8'
+	)
+);
+
+/** The palettes of others, each under a license that lets anybody use it, with its notice and its repository. */
 const PALETTES = [
 	{
 		id: 'solarized',
 		name: 'Solarized',
 		by: '2011 Ethan Schoonover',
 		license: 'MIT',
-		home: 'https://github.com/altercation/solarized'
+		home: 'altercation/solarized'
 	},
 	{
 		id: 'nord',
 		name: 'Nord',
 		by: '2016-present Sven Greb',
 		license: 'MIT',
-		home: 'https://github.com/nordtheme/nord'
+		home: 'nordtheme/nord'
 	},
 	{
 		id: 'dracula',
 		name: 'Dracula',
 		by: '2023 Dracula Theme',
 		license: 'MIT',
-		home: 'https://github.com/dracula/dracula-theme'
+		home: 'dracula/dracula-theme'
 	},
 	{
 		id: 'gruvbox',
 		name: 'Gruvbox',
 		by: 'Pavel Pertsev (morhetz)',
 		license: 'MIT',
-		home: 'https://github.com/morhetz/gruvbox'
+		home: 'morhetz/gruvbox'
 	},
 	{
 		id: 'catppuccin',
 		name: 'Catppuccin',
 		by: '2021 Catppuccin',
 		license: 'MIT',
-		home: 'https://github.com/catppuccin/catppuccin'
+		home: 'catppuccin/catppuccin'
 	},
 	{
 		id: 'rose_pine',
 		name: 'Rosé Pine',
 		by: '2023 Rosé Pine',
 		license: 'MIT',
-		home: 'https://github.com/rose-pine/rose-pine-theme'
+		home: 'rose-pine/rose-pine-theme'
 	},
 	{
 		id: 'everforest',
 		name: 'Everforest',
 		by: '2019 sainnhe',
 		license: 'MIT',
-		home: 'https://github.com/sainnhe/everforest'
+		home: 'sainnhe/everforest'
 	},
 	{
 		id: 'kanagawa',
 		name: 'Kanagawa',
 		by: '2021 Tommaso Laurenzi',
 		license: 'MIT',
-		home: 'https://github.com/rebelot/kanagawa.nvim'
+		home: 'rebelot/kanagawa.nvim'
 	},
 	{
 		id: 'one_dark',
 		name: 'One Dark',
 		by: '2016 GitHub Inc.',
 		license: 'MIT',
-		home: 'https://github.com/atom/one-dark-syntax'
+		home: 'atom/one-dark-syntax'
 	}
 ];
 
@@ -237,4 +247,7 @@ const BORROWED = [
 	]
 ];
 
-module.exports = { BORROWED, PALETTES };
+module.exports = {
+	BORROWED,
+	PALETTES: PALETTES.map((one) => ({ ...one, home: `https://${hosts.github}/${one.home}` }))
+};
