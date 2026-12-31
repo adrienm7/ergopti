@@ -44,24 +44,6 @@ local function register_code(helpers, fixture)
 		helpers.assert_contains(reason, "denied")
 	end)
 
-	helpers.it("asks only about code this computer would run (config-code-here)", function()
-		for system, runs in pairs({ windows = { ahk = true }, macos = { lua = true }, linux = { lua = true } }) do
-			for _, extension in ipairs({ "ahk", "lua" }) do
-				local path = "autohotkey/mine." .. extension
-				local owner, fs = brought(fixture, { [path] = "a" }, nil, system)
-				helpers.assert_eq(owner.holds_code("/work/settings"), runs[extension] and FOUND or false, system .. " " .. path)
-				local ok, reason = owner.bring_in("/work/settings")
-				if runs[extension] then
-					helpers.assert_eq({ ok, reason }, { false, "asks-code" }, system .. " " .. path)
-				else
-					helpers.assert_eq({ ok, fs.files["/cfg/" .. path] }, { true, "a" }, "kept for the other computer")
-				end
-			end
-			local owner = brought(fixture, { ["workflows.json"] = "{}" }, nil, system)
-			helpers.assert_eq(owner.holds_code("/work/settings"), FOUND, "a workflow runs on " .. system)
-		end
-	end)
-
 	helpers.it("brings in no code before someone answered (config-code)", function()
 		local owner, fs = brought(fixture, { ["config.toml"] = "[new]\n", ["mine.lua"] = "a" })
 		local before = fs.files["/cfg/config.toml"]
@@ -110,6 +92,26 @@ local function register_code(helpers, fixture)
 			local ok, reason = owner.bring_in("/work/settings", false)
 			helpers.assert_eq({ ok, reason }, { false, "code-switch" }, name)
 			helpers.assert_eq(fs.files["/cfg/config.toml"], before, name)
+		end
+	end)
+end
+
+local function register_systems(helpers, fixture)
+	helpers.it("asks only about code this computer would run (config-code-here)", function()
+		for system, runs in pairs({ windows = { ahk = true }, macos = { lua = true }, linux = { lua = true } }) do
+			for _, extension in ipairs({ "ahk", "lua" }) do
+				local path = "autohotkey/mine." .. extension
+				local owner, fs = brought(fixture, { [path] = "a" }, nil, system)
+				helpers.assert_eq(owner.holds_code("/work/settings"), runs[extension] and FOUND or false, system .. " " .. path)
+				local ok, reason = owner.bring_in("/work/settings")
+				if runs[extension] then
+					helpers.assert_eq({ ok, reason }, { false, "asks-code" }, system .. " " .. path)
+				else
+					helpers.assert_eq({ ok, fs.files["/cfg/" .. path] }, { true, "a" }, "kept for the other computer")
+				end
+			end
+			local owner = brought(fixture, { ["workflows.json"] = "{}" }, nil, system)
+			helpers.assert_eq(owner.holds_code("/work/settings"), FOUND, "a workflow runs on " .. system)
 		end
 	end)
 end
@@ -172,6 +174,7 @@ end
 function M.register(helpers, fixture)
 	helpers.describe("shared configuration backup: personal code (config-code)", function()
 		register_code(helpers, fixture)
+		register_systems(helpers, fixture)
 		register_launchers(helpers, fixture)
 	end)
 end

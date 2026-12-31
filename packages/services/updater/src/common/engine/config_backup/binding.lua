@@ -25,7 +25,7 @@ local Shared = require("updater.engine.config_backup.core")
 
 local M = {}
 
-M.UNDONE_NOTICE_KEY = "dialog.backup.restore_undone"
+local UNDONE_NOTICE_KEY = "dialog.backup.restore_undone"
 
 
 
@@ -123,7 +123,7 @@ function M.new(ports)
 	function binding.tell_undone(notify)
 		if not untold then return end
 		untold = false
-		local sent, detail = notify(M.UNDONE_NOTICE_KEY)
+		local sent, detail = notify(UNDONE_NOTICE_KEY)
 		if not sent then
 			ports.logger.error(ports.log, "The notice of an undone restore was not shown: %s.", tostring(detail or "refused"))
 		end

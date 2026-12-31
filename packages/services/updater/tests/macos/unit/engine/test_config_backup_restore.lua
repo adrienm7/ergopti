@@ -39,6 +39,15 @@ local function manifests(world)
 	return found
 end
 
+local function tells_once(Backup)
+	local told = {}
+	package.loaded["core.ui.engine.notifications"] = { notify = function(title, body, kind) told[#told + 1] = { title, body or "-", kind }; return true end }
+	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "<" .. key .. ">" end }
+	Backup.tell_undone()
+	Backup.tell_undone()
+	helpers.assert_eq(told, { { "<dialog.backup.restore_undone>", "-", "warning" } })
+end
+
 helpers.describe("macOS configuration backup and restore (mac-backup-restore)", function()
 	helpers.it("saves every file and the API entries, and puts them all back", function()
 		backed_up_then_changed(function(owner, record, world)
@@ -129,22 +138,12 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 			helpers.assert_eq(pcall(owner.restore, record.id), false)
 			world.fail.remove = nil
 			helpers.assert_eq(world.files[CONFIG], "first")
-			world.mkdir("/work")
-			world.files["/work/a.ahk"] = "Windows alone runs it"
-			helpers.assert_eq(owner.holds_code("/work"), false)
-			world.files["/work/a.lua"] = "a Mac runs it (config-code-here)"
-			helpers.assert_eq(owner.holds_code("/work"), { code = true, launchers = 0 })
 			Backup.recover()
 			helpers.assert_eq({ world.files[CONFIG], world.store.llm_api_state_v1 }, { "second" })
 			world.files[CONFIG] = "third"
 			Backup.recover()
 			helpers.assert_eq(world.files[CONFIG], "third")
-			local told = {}
-			package.loaded["core.ui.engine.notifications"] = { notify = function(title, body, kind) told[#told + 1] = { title, body or "-", kind }; return true end }
-			package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "<" .. key .. ">" end }
-			Backup.tell_undone()
-			Backup.tell_undone()
-			helpers.assert_eq(told, { { "<dialog.backup.restore_undone>", "-", "warning" } })
+			tells_once(Backup)
 		end)
 	end)
 
@@ -168,6 +167,19 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 			local restored, reason = owner.restore(record.id)
 			helpers.assert_eq({ restored, reason }, { false, "write" })
 			helpers.assert_eq(world.files[CONFIG], "second")
+		end)
+	end)
+end)
+
+helpers.describe("macOS configuration code (config-code-here)", function()
+	helpers.it("knows what a Mac runs (config-code-here)", function()
+		World.with({ files = {}, store = {} }, function(Backup, world)
+			local owner = assert(Backup.owner())
+			world.mkdir("/work")
+			world.files["/work/a.ahk"] = "Windows alone runs it"
+			helpers.assert_eq(owner.holds_code("/work"), false)
+			world.files["/work/a.lua"] = "a Mac runs it (config-code-here)"
+			helpers.assert_eq(owner.holds_code("/work"), { code = true, launchers = 0 })
 		end)
 	end)
 end)
