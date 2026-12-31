@@ -25,7 +25,7 @@
 	"main": "catalog/common/emoji/list.txt",
 	"files": [
 		"src/common",
-		"!src/common/phone_layout.js",
+		"!src/common/engine/phone_layout.js",
 		"src/node",
 		"catalog/common",
 		"!catalog/common/boards",

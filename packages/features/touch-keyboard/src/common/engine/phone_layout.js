@@ -1,4 +1,4 @@
-// packages/features/touch-keyboard/src/common/phone_layout.js
+// packages/features/touch-keyboard/src/common/engine/phone_layout.js
 
 /**
  * ==============================================================================

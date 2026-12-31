@@ -17,7 +17,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const vm = require('node:vm');
 
-const FILE = path.join(__dirname, '..', '..', '..', 'src', 'common', 'phone_layout.js');
+const FILE = path.join(__dirname, '..', '..', '..', 'src', 'common', 'engine', 'phone_layout.js');
 const phoneLayout = vm.runInThisContext(
 	`(function () {${fs.readFileSync(FILE, 'utf8')}\nreturn PHONE_LAYOUT; })`
 )();

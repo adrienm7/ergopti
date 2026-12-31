@@ -19,7 +19,7 @@
 		},
 		{
 			"task": "Change how a layout of the library becomes one of the phones",
-			"path": "src/common/phone_layout.js"
+			"path": "src/common/engine/phone_layout.js"
 		},
 		{
 			"task": "Update the emojis and their search words",

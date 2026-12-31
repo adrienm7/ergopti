@@ -53,7 +53,7 @@ const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholde
 
 /** What turns a layout of the library into one of the phones: the script the Lab's page loads too. */
 const phoneLayout = vm.runInThisContext(
-	`(function () {${read(feature('touch-keyboard/src/common/phone_layout.js'))}\nreturn PHONE_LAYOUT; })`
+	`(function () {${read(feature('touch-keyboard/src/common/engine/phone_layout.js'))}\nreturn PHONE_LAYOUT; })`
 )();
 
 /**
