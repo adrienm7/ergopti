@@ -739,20 +739,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "|| !(Identity.Get(\"id\", 0) is Integer) || Identity[\"id\"] != Expected[\"id\"]",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a cell that lost its id passes the Integer test with either number, and then reading the missing id throws in both cases"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "|| !(Identity.Get(\"id\", 0) is Integer) || Identity[\"id\"] <= 1",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a model cell without an id passes the Integer test with zero or one, and the plain read right after throws the same missing item error"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "|| !(Recipe.Get(\"layout_id\", 0) is String)",
 			"original": "0",
 			"replacement": "1",
@@ -897,26 +883,10 @@
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "BreakDrain := true",
-			"original": "BreakDrain := true",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "a receipt that names no owner changes nothing at each new turn, and its report is said once a minute only: the drain ends the same"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "BreakDrain := true",
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 1,
 			"reason": "a pause that wins over the poll leaves the receipt kept: the remaining turns only read the same fence again, without a call or a log line"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "BreakDrain := true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "the remaining turns look for the same missing owner and repeat a report the one-minute limit drops: the receipt stays kept either way"
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
@@ -1283,7 +1253,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 28,
+			"occurrence": 29,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): a navigation receipt is applied and completed in one uninterrupted step"
 		},
 		{
@@ -1291,7 +1261,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 29,
+			"occurrence": 30,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the list of tooltips to repaint is copied in one uninterrupted step"
 		},
 		{
@@ -1299,7 +1269,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 30,
+			"occurrence": 31,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): a repaint is checked against its current owner in one uninterrupted step"
 		},
 		{
@@ -1307,7 +1277,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 31,
+			"occurrence": 32,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the outcome of a repaint is counted in one uninterrupted step"
 		},
 		{
@@ -1315,7 +1285,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 32,
+			"occurrence": 33,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the faulty hook is put in quarantine with its plan kept in one uninterrupted step"
 		},
 		{
@@ -1323,7 +1293,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 33,
+			"occurrence": 34,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the state of the hook is read before its health query in one uninterrupted step"
 		},
 		{
@@ -1331,7 +1301,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 34,
+			"occurrence": 35,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the routes are captured, registered and retired in one uninterrupted step"
 		},
 		{
@@ -1411,7 +1381,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"occurrence": 30,
+			"occurrence": 31,
 			"reason": "the state read when the list was copied is still held and put back right: this check only looks up records and deletes entries of two maps, before the renderer runs"
 		},
 		{
@@ -1419,7 +1389,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"occurrence": 31,
+			"occurrence": 32,
 			"reason": "the state read by the check before this repaint is still held and put back right: only the counters and the pending entry change, after the renderer has returned"
 		},
 		{
@@ -1467,7 +1437,7 @@
 			"source": "Token := Receipt.Get(\"owner_token\", 0)",
 			"original": "0",
 			"replacement": "1",
-			"occurrence": 3,
+			"occurrence": 4,
 			"reason": "a receipt without a token finds no owner, as tokens start at 1, and this value is used only after an owner was found"
 		},
 		{
@@ -1750,13 +1720,6 @@
 			"original": "\"Call\"",
 			"replacement": "\"\"",
 			"reason": "the validator is one of the owners the first line of this step has just checked for a replaced call, and only plain Maps are read in between"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "if !(Snapshot.Get(\"admission_stamp\", 0) is Integer) || Snapshot[\"admission_stamp\"] != Record.Stamp",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a receipt nobody stamped passes the integer check with any number, then raises when the same line reads the stamp itself"
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
@@ -2811,13 +2774,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
-			"source": "if !(Result is Map) || !(Result.Get(\"ok\", 0) is Integer) || Result[\"ok\"] != true",
-			"original": "0",
-			"replacement": "1",
-			"reason": "both numbers pass the Integer test here, but the next operand reads the missing ok key and throws the same error for both"
-		},
-		{
-			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
 			"source": "if !(Result.Get(\"body\", 0) is String) || Result.Get(\"body_truncated\", false) == true",
 			"original": "0",
 			"replacement": "1",
@@ -2836,13 +2792,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "an entry without a Token is skipped here by the text test, and the default itself is never copied into a view"
-		},
-		{
-			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
-			"source": "|| !(Result.Get(\"status\", 0) is Integer) || Result[\"status\"] != 200",
-			"original": "0",
-			"replacement": "1",
-			"reason": "both numbers are Integers, and the next operand reads the missing status key itself and throws alike, so the default is never compared with 200"
 		},
 		{
 			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
@@ -4617,30 +4566,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/common.ahk",
-			"source": "arr_body := SubStr(sec_body, arr_start, i - arr_start - 1)",
-			"original": "-",
-			"replacement": "+",
-			"occurrence": 2,
-			"reason": "the list is closed here, so the two more characters are its bracket and the comma or line end after it, which hold no text of the list"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/common.ahk",
-			"source": "sec_body := SubStr(raw, sec_start, i - sec_start - 1)",
-			"original": "-",
-			"replacement": "+",
-			"occurrence": 2,
-			"reason": "the section is closed here, so the two more characters are its brace and the one after it, where no list can start"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/common.ahk",
-			"source": "section_body := SubStr(raw, section_start, i - section_start - 1)",
-			"original": "-",
-			"replacement": "+",
-			"occurrence": 2,
-			"reason": "the section is closed here, so the two more characters are its brace and the comma or line end after it, which add nothing to a number or a text"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/common.ahk",
 			"source": "base := base_temp + 0.0",
 			"original": "+",
 			"replacement": "-",
@@ -5019,13 +4944,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/parser.ahk",
-			"source": "if !_LLM_Parser_DiffWithinLimits(full_text, tc) || !_LLM_Parser_DiffWithinLimits(\"\", nw) {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the continuation passed its byte limit before the typography, which adds two bytes a mark at most: seven letters keep the grid far below its limit, and the byte limit decides alone"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/parser.ahk",
 			"source": "if (max_len > 0 and dist >= max_len)",
 			"original": ">",
 			"replacement": ">=",
@@ -5170,22 +5088,6 @@
 			"replacement": "(true)",
 			"occurrence": 2,
 			"reason": "what is neither equal, inserted nor replaced is an erasure: no fifth type is ever written"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/parser.ahk",
-			"source": "if !_LLM_Parser_DiffWithinLimits(\"\", nw) || !_LLM_Parser_DiffWithinLimits(\"\", full_text) {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "seven letters against the longest answer allowed make 32,776 cells of 262,144: the byte limit still decides alone"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/parser.ahk",
-			"source": "if !_LLM_Parser_DiffWithinLimits(\"\", nw) || !_LLM_Parser_DiffWithinLimits(\"\", full_text) {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "seven letters against the longest context allowed make 32,776 cells of 262,144: the byte limit still decides alone"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/parser.ahk",
@@ -8824,13 +8726,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "if !(Result is Map) || !((Result.Get(\"saved\", 0) is Integer) && Result[\"saved\"] == true)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Without a saved field both 0 and 1 pass the Integer test, then reading the absent field throws the same error"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
 			"source": "if !HasMethod(Options.Get(Name, 0), \"Call\")",
 			"original": "0",
 			"replacement": "1",
@@ -8849,13 +8744,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A port scan configured without discovery throws at construction, since only a Map is accepted"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "return Entry.Get(\"Id\", \"\") == Server.Get(\"entry_id\", 0)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Both callers check that the entry Id is a String before asking for a match, so this default is never used"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
@@ -9473,14 +9361,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "|| !(Options.Get(\"poll_ms\", 0) is Integer) || Options[\"poll_ms\"] <= 0 || Options[\"poll_ms\"] > 0x7FFFFFFF",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "without a cadence both numbers pass the type test, and the direct reading right after raises the same missing key error"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
 			"source": "|| !(Projection.Get(\"order\", 0) is Array) || !(Projection.Get(\"servers\", 0) is Map)",
 			"original": "0",
 			"replacement": "1",
@@ -9512,20 +9392,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "&& Entry.Get(\"Provider\", \"\") == Server.Get(\"provider\", 0)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "a configured view is built in one place, which always writes one of the two OpenAI providers there, so an entry without a provider never meets an equal one"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "&& Entry.Get(\"Provider\", \"\") == Server.Get(\"provider\", 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "every configured view names its provider, so the default for a view without one is never read"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
 			"source": "if !(Entries is Map) || Entries.Get(\"source\", 0) != Source",
 			"original": "0",
 			"replacement": "1",
@@ -9537,13 +9403,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a projection that names no source is refused either way: the source it is compared with is an object, checked by the only caller"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "return Entry.Get(\"Id\", \"\") == Server.Get(\"entry_id\", 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a configured view always takes its entry number from an entry that has one, so the default is never read"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
@@ -9671,22 +9530,6 @@
 			"replacement": "\"\"",
 			"occurrence": 6,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the ended request is removed from the records in one step"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
-			"source": "|| !(Options.Get(\"poll_ms\", 0) is Integer) || Options[\"poll_ms\"] <= 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "without a polling cadence both numbers pass the type test, and the direct reading after it raises the same missing key error"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
-			"source": "|| !(Options.Get(\"timeout_ms\", 0) is Integer) || Options[\"timeout_ms\"] <= 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "without a time limit both numbers pass the type test, and the reading of the missing key fails in the same way"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/port_scan.ahk",
@@ -9910,13 +9753,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "options without a download helper give a text that is no absolute path, so the download is refused with the same error"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
-			"source": "|| !(Options.Get(\"capture_bytes\", 0) is Integer)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "without capture_bytes both defaults are Integers, and the next line reads the absent key itself, which throws the same error either way"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
@@ -10630,7 +10466,7 @@
 			"source": "return \"withdrawn\"",
 			"original": "\"withdrawn\"",
 			"replacement": "\"\"",
-			"occurrence": 2,
+			"occurrence": 1,
 			"reason": "the same answer for a flow canceled, failed, paused or superseded, changed as a returned value: no caller compares it with \"withdrawn\""
 		},
 		{
@@ -10646,7 +10482,7 @@
 			"source": "return \"withdrawn\"",
 			"original": "\"withdrawn\"",
 			"replacement": "\"\"",
-			"occurrence": 4,
+			"occurrence": 3,
 			"reason": "the same answer of the test port, changed as a returned value: no caller compares it with \"withdrawn\""
 		},
 		{
@@ -10662,7 +10498,7 @@
 			"source": "return \"withdrawn\"",
 			"original": "\"withdrawn\"",
 			"replacement": "\"\"",
-			"occurrence": 6,
+			"occurrence": 5,
 			"reason": "the same answer for a changed menu or file, changed as a returned value: no caller compares it with \"withdrawn\""
 		},
 		{
@@ -10678,7 +10514,7 @@
 			"source": "return \"withdrawn\"",
 			"original": "\"withdrawn\"",
 			"replacement": "\"\"",
-			"occurrence": 8,
+			"occurrence": 7,
 			"reason": "the same answer for a changed helper, changed as a returned value: no caller compares it with \"withdrawn\""
 		},
 		{
@@ -10694,7 +10530,7 @@
 			"source": "return \"withdrawn\"",
 			"original": "\"withdrawn\"",
 			"replacement": "\"\"",
-			"occurrence": 10,
+			"occurrence": 9,
 			"reason": "the same answer for a check that failed, changed as a returned value: no caller compares it with \"withdrawn\""
 		},
 		{
@@ -10834,13 +10670,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "if !(Target is Map) || !(Target.Get(\"port\", 0) is Integer)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "without a port both numbers pass the Integer test, and the direct read of the missing key right after raises the same error"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
 			"source": "if !HasMethod(Options.Get(\"on_retired\", 0), \"Call\")",
 			"original": "0",
 			"replacement": "1",
@@ -10974,29 +10803,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "|| Receipt[\"launcher_pid\"] != Pid || !(Receipt.Get(\"child_pid\", 0) is Integer)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the exact field check of the retirement receipt guarantees child_pid is present, so its default is never read"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "&& Target.Get(\"deadline_ms\", 0) is Integer && Target[\"deadline_ms\"] > 0 && Target[\"deadline_ms\"] <= 2147483647",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "without a deadline both numbers pass the type test, and the direct reading right after raises the same missing key error"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "&& Target.Get(\"started_tick\", 0) is Integer && Target[\"started_tick\"] > 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "without a starting time both numbers pass the type test, and reading the missing key fails in the same way"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -11093,22 +10899,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get(\"launcher_pid\", 0) is Integer)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "the field check above guarantees that the receipt names its launcher, so this default is never used when a stop reads it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "if !(Pid is Integer) || Pid <= 0 || !(Receipt.Get(\"launcher_pid\", 0) is Integer) || Receipt[\"launcher_pid\"] != Pid",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "the field check above guarantees that the ready receipt names its launcher, so this default is never used"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
 			"source": "if !(Proxy.Get(Name, 0) is Integer) || Proxy.Get(Name, 0) <= 0",
 			"original": "0",
 			"replacement": "1",
@@ -11162,14 +10952,6 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "the creation time was just found to be a number of the receipt, so its second reading never needs a default"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "|| !(Receipt.Get(\"child_pid\", 0) is Integer) || Receipt[\"child_pid\"] <= 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "the ready receipt always names the process of the server, checked with its other fields, so the default is never used"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
@@ -11716,20 +11498,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the end of a failed batch opens the failure only when it is a Map, so a bare failure logs no reason whatever the text"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
-			"source": "if (raw == \"\")",
-			"original": "(raw == \"\")",
-			"replacement": "(false)",
-			"reason": "an empty answer then goes through the loop, which finds one empty piece and drops it, and the fallback below refuses an empty answer: the list stays empty"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
-			"source": "if (blocks.Length == 0 and raw != \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the empty answer has left the function above, so the text is never empty here, and an answer made of this very word has already given a block"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
@@ -12939,20 +12707,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "if (depth == 0 && obj_start > 0) {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "the depth comes back to 0 only after an opening brace, which gives the start its position, 1 or more"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "obj_str := SubStr(raw, obj_start, A_Index - obj_start + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the one more character is a separator, never the start of a field"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
 			"source": "prompt := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -12964,38 +12718,6 @@
 			"original": "prompt := \"\"",
 			"replacement": "",
 			"reason": "the variable needs no starting value, since each of the six branches below assigns it before the first replacement reads it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "obj_start := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "the start is read only when a brace closes back to depth 0, and the brace that opened there has set it: the first value is never read"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "obj_start := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "after a profile is stored, the next opening brace sets the start again before any closing one reads it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "obj_start := 0",
-			"original": "obj_start := 0",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "without a first value the variable is still set by the first opening brace, and the depth check stops any earlier reading"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "obj_start := 0",
-			"original": "obj_start := 0",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "the start of the stored profile may stay: the next profile replaces it at its own opening brace before it is read"
 		},
 		{
 			"file": "{ai.package}/src/windows/graph_off.ahk",
