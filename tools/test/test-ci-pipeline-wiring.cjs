@@ -3583,6 +3583,7 @@ function commonProblems(files) {
 		['Test the Studio keyboard walk', 'npm run test:browser:studio-keyboard'],
 		['Test the Studio undo and redo history', 'npm run test:browser:studio-history'],
 		['Test the Studio typing try', 'npm run test:browser:studio-try'],
+		['Test the pages of the phone applications', 'npm run test:browser:phone-pages'],
 		['Test the typing trainer', 'npm run test:browser:ergotype'],
 		['Test the app windows accessibility', 'npm run test:browser:app-accessibility'],
 		[

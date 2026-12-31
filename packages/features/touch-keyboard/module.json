@@ -30,6 +30,10 @@
 			"path": "docs/keyboards.md"
 		},
 		{
+			"task": "Open a page of the computers in the phone applications",
+			"path": "docs/app_pages.md"
+		},
+		{
 			"task": "Change the shapes and the rows of the phone keyboard",
 			"path": "catalog/common/shapes.json"
 		},

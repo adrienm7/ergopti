@@ -367,6 +367,9 @@ jobs:
       - name: Test the Studio typing try
         run: npm run test:browser:studio-try
 
+      - name: Test the pages of the phone applications
+        run: npm run test:browser:phone-pages
+
       - name: Test the typing trainer
         run: npm run test:browser:ergotype
 

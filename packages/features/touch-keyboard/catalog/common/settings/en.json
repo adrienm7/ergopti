@@ -990,6 +990,10 @@
 		"Mon clavier suivant": "My next keyboard",
 		"Mon clavier précédent": "My previous keyboard",
 		"Choisir parmi mes claviers": "Choose among my keyboards",
-		"Changer de clavier": "Change keyboard"
+		"Changer de clavier": "Change keyboard",
+		"Cette page a besoin du composant « Android System WebView », activé et à jour. Le mettre à jour dans le Play Store, puis rouvrir la page.": "This page needs the “Android System WebView” component, turned on and up to date. Update it in the Play Store, then open the page again.",
+		"Aucune application de ce téléphone ne permet de choisir un fichier.": "No application on this phone can choose a file.",
+		"la page a été fermée entre-temps": "the page was closed in the meantime",
+		"Rien n’a changé : {why}": "Nothing changed: {why}"
 	}
 }

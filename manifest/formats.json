@@ -662,6 +662,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-app-pages",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/app_pages.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-arrangements",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/arrangements.json"],
 			"version": 1

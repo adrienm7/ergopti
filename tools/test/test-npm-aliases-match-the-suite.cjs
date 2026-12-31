@@ -172,6 +172,8 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium types in the Studio's « Essayer » tab (keys, dead keys, AltGr,
 	// layout=) in its own step of Core / js; test-ci-pipeline-wiring.cjs pins it.
 	'tools/test/browser/studio-try.playwright.cjs',
+	// The pages of the phone applications, opened with their policy; its own mandatory common CI step.
+	'tools/test/browser/phone-pages.playwright.cjs',
 	// Real Chromium types in the typing trainer (emulated keys, strict errors,
 	// results) in its own step of Core / js; test-ci-pipeline-wiring.cjs pins it.
 	path.posix.join(repoPaths.rel('ergotype'), 'tests', 'web', 'e2e', 'ergotype.playwright.cjs'),

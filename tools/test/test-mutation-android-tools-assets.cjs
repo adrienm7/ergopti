@@ -214,6 +214,8 @@ const languages = box.at(APP, 'out', 'languages');
 checkWords(languages, '.gz', 'none');
 assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
+// The pages of the computers have a folder of their own.
+assert.equal(asset('pages/one/index.html'), 'a page');
 assert.equal(
 	asset('words/context.toml'),
 	'weight = 1\nsign = "#"\n',

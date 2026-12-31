@@ -1,0 +1,51 @@
+{
+	"_comment": "The rules between the phone applications and the pages they show (app_pages.md), replayed by AppPageTest.java and AppPageTests.swift. An address is written after the origin of each application.",
+	"files": [
+		{ "page": "lab", "asks": "lab/index.html", "file": "index.html", "mime": "text/html" },
+		{ "page": "lab", "asks": "lab/index.html?lang=fr", "file": "index.html", "mime": "text/html" },
+		{ "page": "lab", "asks": "lab/page.js#top", "file": "page.js", "mime": "text/javascript" },
+		{
+			"page": "lab",
+			"asks": "lab/texts/zh.json",
+			"file": "texts/zh.json",
+			"mime": "application/json"
+		},
+		{
+			"page": "lab",
+			"asks": "lab/key_names.min.css",
+			"file": "key_names.min.css",
+			"mime": "text/css"
+		},
+		{ "page": "lab", "asks": "lab/", "file": null },
+		{ "page": "lab", "asks": "lab", "file": null },
+		{ "page": "lab", "asks": "other/index.html", "file": null },
+		{ "page": "lab", "asks": "labs/index.html", "file": null },
+		{ "page": "lab", "asks": "lab/../other/index.html", "file": null },
+		{ "page": "lab", "asks": "lab/%2e%2e/index.html", "file": null },
+		{ "page": "lab", "asks": "lab//index.html", "file": null },
+		{ "page": "lab", "asks": "lab/.hidden.js", "file": null },
+		{ "page": "lab", "asks": "lab/notes.txt", "file": null },
+		{ "page": "lab", "asks": "lab/js", "file": null }
+	],
+	"languages": [
+		{ "phone": "fr", "page": "fr" },
+		{ "phone": "zh", "page": "zh" },
+		{ "phone": "eo", "page": "en" },
+		{ "phone": "", "page": "en" }
+	],
+	"messages": [
+		{ "text": "{\"v\":1,\"do\":\"ready\"}", "do": "ready" },
+		{ "text": "{\"do\":\"layout_use\",\"name\":\"é\",\"v\":1}", "do": "layout_use" },
+		{ "text": "{\"v\":2,\"do\":\"ready\"}", "do": null },
+		{ "text": "{\"v\":\"1\",\"do\":\"ready\"}", "do": null },
+		{ "text": "{\"v\":true,\"do\":\"ready\"}", "do": null },
+		{ "text": "{\"do\":\"ready\"}", "do": null },
+		{ "text": "{\"v\":1}", "do": null },
+		{ "text": "{\"v\":1,\"do\":\"Ready\"}", "do": null },
+		{ "text": "{\"v\":1,\"do\":\"\"}", "do": null },
+		{ "text": "{\"v\":1,\"do\":4}", "do": null },
+		{ "text": "[1]", "do": null },
+		{ "text": "ready", "do": null },
+		{ "text": "", "do": null }
+	]
+}

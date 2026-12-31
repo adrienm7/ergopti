@@ -142,6 +142,14 @@ public enum Texts {
 		public static let unknown: String = "{count} réglages n’existent pas"
 	}
 
+	public enum AppPages {
+		public static let refused: String = "Cette page a besoin du composant « Android System WebView », activé et à jour. Le mettre à jour dans le Play Store, puis rouvrir la page."
+		public static let close: String = "Fermer"
+		public static let noFiles: String = "Aucune application de ce téléphone ne permet de choisir un fichier."
+		public static let forgotten: String = "la page a été fermée entre-temps"
+		public static let failed: String = "Rien n’a changé : {why}"
+	}
+
 	public enum Finder {
 		public static let search: String = "Chercher un réglage"
 		public static let none: String = "Aucun réglage trouvé"

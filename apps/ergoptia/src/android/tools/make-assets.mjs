@@ -24,10 +24,11 @@ import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
 
+const require = createRequire(import.meta.url);
 /** The packed words of each language, which the computers download too. */
-const publishedWords = createRequire(import.meta.url)(
-	repoPaths.abs('tools.lib', 'published-words.cjs')
-);
+const publishedWords = require(repoPaths.abs('tools.lib', 'published-words.cjs'));
+/** The pages of the computers the applications open. */
+const phonePages = require(repoPaths.abs('tools.build', 'phone-pages.cjs'));
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -424,6 +425,7 @@ for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
 fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
 styles();
+await phonePages.buildAll(path.join(ASSETS, 'pages'));
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

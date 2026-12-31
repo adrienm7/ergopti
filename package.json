@@ -1466,6 +1466,7 @@
 		"test:ui-translated-elements-hold-text-only": "node ./tools/test/test-ui-translated-elements-hold-text-only.cjs",
 		"test:metrics-wpm-canon": "node ./tools/test/test-metrics-wpm-canon.cjs",
 		"test:browser:layout-editor": "node ./tools/test/browser/layout-editor.playwright.cjs",
+		"test:browser:phone-pages": "node ./tools/test/browser/phone-pages.playwright.cjs",
 		"test:browser:layout-optimizer": "node ./tools/test/browser/layout-optimizer.playwright.cjs",
 		"test:browser:studio-keyboard": "node ./tools/test/browser/studio-keyboard.playwright.cjs",
 		"test:browser:studio-history": "node ./tools/test/browser/studio-history.playwright.cjs",

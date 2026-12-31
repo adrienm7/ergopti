@@ -25,7 +25,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -134,7 +133,6 @@ public final class Reglages
 		EMOJIS = 7;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
-	private static final int FILE_MAX = 8 << 20;
 
 	private Ui ui;
 	private Dialogues ask;
@@ -274,7 +272,7 @@ public final class Reglages
 				}
 
 				public byte[] read(Uri u) throws IOException {
-					return Reglages.this.read(u);
+					return Given.read(getContentResolver(), u);
 				}
 			}
 		);
@@ -308,7 +306,7 @@ public final class Reglages
 			}
 
 			public byte[] read(Uri u) throws IOException {
-				return Reglages.this.read(u);
+				return Given.read(getContentResolver(), u);
 			}
 
 			public KeyboardView.Host picture() {
@@ -2364,39 +2362,11 @@ public final class Reglages
 		return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type);
 	}
 
-	/** Opens a file of another application, which may answer nothing or refuse. */
-	private InputStream open(Uri u) throws IOException {
-		InputStream in;
-		try {
-			in = getContentResolver().openInputStream(u);
-		} catch (SecurityException e) {
-			throw new IOException("accès refusé", e);
-		}
-		if (in == null) throw new IOException("fichier inaccessible");
-		return in;
-	}
-
-	private byte[] read(Uri u) throws IOException {
-		InputStream in = open(u);
-		ByteArrayOutputStream o = new ByteArrayOutputStream();
-		byte[] b = new byte[65536];
-		int n;
-		try {
-			while ((n = in.read(b)) > 0) {
-				o.write(b, 0, n);
-				if (o.size() > FILE_MAX) throw new IOException("fichier trop gros");
-			}
-		} finally {
-			in.close();
-		}
-		return o.toByteArray();
-	}
-
 	private void ground(Uri u) throws IOException {
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
-		InputStream in = open(u);
+		InputStream in = Given.open(getContentResolver(), u);
 		OutputStream out = new FileOutputStream(part);
 		byte[] b = new byte[65536];
 		int n;
@@ -2429,10 +2399,10 @@ public final class Reglages
 		}
 		if (r != RESULT_OK || d == null || d.getData() == null) return;
 		try {
-			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
+			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", Given.read(getContentResolver(), d.getData())));
 			else if (q == GROUND) ground(d.getData());
 			else if (q == EMOJIS) {
-				InputStream in = open(d.getData());
+				InputStream in = Given.open(getContentResolver(), d.getData());
 				try {
 					EmojiStyle.keep(this, in);
 				} finally {

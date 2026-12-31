@@ -5889,6 +5889,23 @@
 				"thumb_positions.right_option": ["string"]
 			}
 		},
+		"touch-keyboard-app-pages": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"files": ["list"],
+				"files[]": ["table"],
+				"files[].ending": ["string"],
+				"files[].mime": ["string"],
+				"languages": ["list"],
+				"languages[]": ["string"],
+				"largest": ["number"],
+				"origin": ["string"],
+				"policy": ["string"],
+				"version": ["number"],
+				"wait_ms": ["number"]
+			}
+		},
 		"touch-keyboard-arrangements": {
 			"version": 1,
 			"shape": {
@@ -6772,6 +6789,12 @@
 				"actions.workflow": ["string"],
 				"actions.wrap": ["string"],
 				"actions.wrapLine": ["string"],
+				"appPages": ["table"],
+				"appPages.close": ["string"],
+				"appPages.failed": ["string"],
+				"appPages.forgotten": ["string"],
+				"appPages.noFiles": ["string"],
+				"appPages.refused": ["string"],
 				"backup": ["table"],
 				"backup.androidUnencrypted": ["string"],
 				"backup.back": ["string"],

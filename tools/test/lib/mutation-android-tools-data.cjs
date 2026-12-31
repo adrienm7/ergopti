@@ -42,6 +42,7 @@ const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
 	keyboards: { most: 3, languages: [{ id: 'fr', accents: 'é' }] },
+	app_pages: { version: 1, files: [{ ending: 'html', mime: 'text/html' }] },
 	look: { accent: '#0a0b0c', themes: [{ id: 'dark', name: 'Dark' }] },
 	typing: { titles: ['M'] },
 	practice: { words: ['est'] },

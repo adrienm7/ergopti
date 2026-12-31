@@ -19,6 +19,9 @@
  * 2. The sentence counts and names the uses found in the code, never those of the
  *    registry: one that is gone, or not there yet, is not told.
  * 3. A use may be named before its version is here (« since »): it then waits.
+ * 4. A view of a page is a door too, unless it is « sealed »: it gives every file
+ *    itself. That is read in its source (SEALS) and in the policy of the pages,
+ *    so a lock that goes makes it a door again.
  * ==============================================================================
  */
 
@@ -32,6 +35,20 @@ const repoPaths = require('../repo-paths.cjs');
 const OPENS = /\bopenConnection\b|\bopenStream\b|\bWebView\b|\bSocket\b|\bDownloadManager\b/;
 /** How Swift does. */
 const SWIFT_OPENS = /\bURLSession\b|\bURLRequest\b|\bNWConnection\b|\bWKWebView\b/;
+/** What shows a page: it may reach the network, unless every lock below stands in the same class. */
+const VIEW = /\bWebView\b/g;
+/** The locks of a sealed view, by what is lost without them. */
+const SEALS = Object.freeze({
+	'answers every request itself':
+		/WebResourceResponse shouldInterceptRequest\((?:(?!return null|super\.)[\s\S])*?^\t\t\}/m,
+	'keeps the page from going elsewhere':
+		/boolean shouldOverrideUrlLoading\([^)]*\) \{\s*return true;\s*\}/,
+	'gives no file of the phone': /setAllowFileAccess\(false\)/,
+	'gives no content of another application': /setAllowContentAccess\(false\)/,
+	'sends the policy of the pages': /"Content-Security-Policy", Shared\.AppPages\.POLICY/
+});
+/** What the policy of the pages may let in: their own files, and pictures written in them. */
+const SEALED_SOURCES = ["'none'", "'self'", 'data:'];
 /** A method of a class, up to its closing brace at the same depth. */
 const METHOD = /^\t(?:[\w<>[\], .]+ )?(\w+)\([^\n]*\{\n([\s\S]*?)^\t\}/gm;
 /** The object of a door that reads an address. */
@@ -52,15 +69,17 @@ const files = (folder, ending) =>
 /**
  * The source of both keyboards, as far as the network goes.
  * @returns {{android: Map<string, string>, downloads: string, ios: Map<string, string>,
- *   version: string}} The classes by name, the text that names where files are downloaded
- *   from, and the version of the Android keyboard.
+ *   policy: string, version: string}} The classes by name, the text that names where files are
+ *   downloaded from, the policy of the pages, and the version of the Android keyboard.
  */
 function readPhoneSources() {
 	const android = (...parts) => repoPaths.abs('ergoptia.android', ...parts);
 	const assets = fs.readFileSync(android('tools', 'make-assets.mjs'), 'utf8');
 	// The address of the downloads is written into the assets, from the paths of the repository.
 	const releases = assets.includes(RELEASES) ? `"${repoPaths.manifest[RELEASES]}"` : '';
+	const pages = repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/app_pages.json');
 	return {
+		policy: JSON.parse(fs.readFileSync(pages, 'utf8')).policy,
 		android: new Map(files(android('src'), '.java')),
 		downloads: `${assets}\n${releases}`,
 		ios: new Map(files(repoPaths.abs('ergoptia.ios', 'src'), '.swift')),
@@ -99,6 +118,32 @@ const sitesIn = (source) =>
 /** The classes of a use: the main one, then those that serve the same purpose (« also »). */
 const classesOf = (use) => [use.class, ...(use.also ?? [])];
 
+/**
+ * What is wrong with the classes said to be sealed.
+ * @param {string[]} sealed Their names.
+ * @param {Map<string, string>} classes The classes by name.
+ * @param {string} policy The policy of the pages.
+ * @returns {string[]} One sentence for each lock that is gone.
+ */
+function unsealed(sealed, classes, policy) {
+	const open = policy
+		.split(';')
+		.flatMap((rule) => rule.trim().split(/\s+/).slice(1))
+		.filter((source) => !SEALED_SOURCES.includes(source));
+	return [
+		...(sealed.length > 0 && !/^default-src 'none'(;|$)/.test(policy)
+			? ["the policy of the pages lets in what it does not name: start it with default-src 'none'"]
+			: []),
+		...open.map((source) => `the policy of the pages lets ${source} in`),
+		...sealed.flatMap((name) => {
+			if (!classes.has(name)) return [`« internet.sealed » names ${name}, which is gone`];
+			return Object.entries(SEALS)
+				.filter(([, lock]) => !lock.test(classes.get(name)))
+				.map(([what]) => `${name}.java is sealed no more: nothing ${what}`);
+		})
+	];
+}
+
 /** Whether a version is reached: « 0.47.1 » has what came with « 0.47.0 ». */
 const reached = (version, since) => version.localeCompare(since, 'en', { numeric: true }) >= 0;
 
@@ -109,15 +154,19 @@ const reached = (version, since) => version.localeCompare(since, 'en', { numeric
  * @returns {{uses: object[], problems: string[]}} The uses the code has, in the order of the
  *   registry, and what the registry does not know or still promises.
  */
-function phoneNetwork(internet, { android, downloads, ios, version }) {
-	const { doors, sites, uses } = internet;
+function phoneNetwork(internet, { android, downloads, ios, policy = '', version }) {
+	const { doors, sealed = [], sites, uses } = internet;
+	// A sealed view opens nothing; anything else that would, in the same class, still counts.
+	const opens = ([name, source]) =>
+		OPENS.test(sealed.includes(name) ? source.replace(VIEW, '') : source);
 	const found = usersOf(android, doors);
 	const here = uses.filter((use) => found.includes(use.class));
 	const named = new Set(here.flatMap((use) => use.sites));
 	const told = new Set([...android.values(), downloads].flatMap(sitesIn));
 	const problems = [
+		...unsealed(sealed, android, policy),
 		...[...android]
-			.filter(([name, source]) => OPENS.test(source) && !doors.includes(name))
+			.filter((entry) => opens(entry) && !doors.includes(entry[0]))
 			.map(
 				([name]) =>
 					`${name}.java opens a connection of its own: go through ${doors[0]}, or make it a door`

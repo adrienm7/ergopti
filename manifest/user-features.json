@@ -194,6 +194,7 @@
 	"internet": {
 		"system": "android",
 		"doors": ["Web", "Downloads"],
+		"sealed": ["WebPage"],
 		"sites": {
 			"github.com": "GitHub",
 			"klipy.com": "Klipy",

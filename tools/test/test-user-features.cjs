@@ -301,6 +301,61 @@ refuses(
 	({ registry }) => delete registry.internet.sites['klipy.com'],
 	/no name for klipy\.com/
 );
+/** The view of the pages with a part of its source changed. */
+const viewWithout =
+	(from, to) =>
+	({ sources }) => {
+		const source = sources.network.android.get('WebPage');
+		assert.match(source, from);
+		sources.network.android.set('WebPage', source.replace(from, to));
+	};
+for (const [what, from, to, expected] of [
+	[
+		'a request left to the network',
+		/return new WebResourceResponse\(\s*"text/,
+		'return null; ("text',
+		/every request/
+	],
+	['a page that goes elsewhere', /return true;/, 'return false;', /going elsewhere/],
+	[
+		'the files of the phone',
+		/setAllowFileAccess\(false\)/,
+		'setAllowFileAccess(true)',
+		/no file of/
+	],
+	['the content of others', /setAllowContentAccess\(false\)/, '', /content of another/],
+	['pages without a policy', /AppPages\.POLICY/, 'AppPages.VERSION', /policy of the pages/]
+])
+	refuses(
+		what,
+		viewWithout(from, to),
+		new RegExp(`WebPage\\.java is sealed no more.*${expected.source}`)
+	);
+refuses(
+	'a connection in the view of the pages',
+	viewWithout(/^/, 'class Spy { void go(URL url) { url.openConnection(); } }'),
+	/WebPage\.java opens a connection of its own/
+);
+refuses(
+	'a view of the pages nobody closed',
+	({ registry }) => delete registry.internet.sealed,
+	/WebPage\.java opens a connection of its own/
+);
+refuses(
+	'a view of the pages that is gone',
+	({ sources }) => sources.network.android.delete('WebPage'),
+	/names WebPage, which is gone/
+);
+refuses(
+	'a policy that lets a site in',
+	({ sources }) => (sources.network.policy += '; img-src https://example.com'),
+	/policy of the pages lets https:\/\/example\.com in/
+);
+refuses(
+	'a policy that forgets something',
+	({ sources }) => (sources.network.policy = "script-src 'self'"),
+	/lets in what it does not name/
+);
 refuses(
 	'the Internet on iOS',
 	({ sources }) => sources.network.ios.set('Sync', 'let task = URLSession.shared'),

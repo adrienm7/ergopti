@@ -140,6 +140,13 @@
 		"oneUnknown": "1 réglage n’existe pas",
 		"unknown": "{count} réglages n’existent pas"
 	},
+	"appPages": {
+		"refused": "Cette page a besoin du composant « Android System WebView », activé et à jour. Le mettre à jour dans le Play Store, puis rouvrir la page.",
+		"close": "Fermer",
+		"noFiles": "Aucune application de ce téléphone ne permet de choisir un fichier.",
+		"forgotten": "la page a été fermée entre-temps",
+		"failed": "Rien n’a changé : {why}"
+	},
 	"finder": {
 		"search": "Chercher un réglage",
 		"none": "Aucun réglage trouvé"

@@ -187,6 +187,17 @@ function plantBraille(plant, json) {
 	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
 }
 
+/** The builder of the pages: one file says where they go. */
+const PHONE_PAGES = `const fs = require('node:fs');
+module.exports = {
+	async buildAll(out) {
+		await Promise.resolve();
+		fs.mkdirSync(out + '/one', { recursive: true });
+		fs.writeFileSync(out + '/one/index.html', 'a page');
+	}
+};
+`;
+
 /**
  * A sandbox with the data make-assets.mjs reads.
  * @param {object} input Families offered, catalogue presets and family files, layout data.
@@ -200,6 +211,13 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${HOTSTRINGS}/web/src/web/matcher.ts`, MATCHER);
 	plant(`${HOTSTRINGS}/web/src/web/placeholders.ts`, PLACEHOLDERS);
 	plant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);
+	plant(`${BUILD_ID}/phone-pages.cjs`, PHONE_PAGES);
+	// The real one: what it writes is checked on the layouts the tool packs.
+	const script = 'src/common/engine/phone_layout.js';
+	plant(
+		`${FEATURES}/touch-keyboard/${script}`,
+		fs.readFileSync(repoPaths.abs('packages', 'features/touch-keyboard', script), 'utf8')
+	);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
 	json(`${TOUCH}/pen.json`, PEN);
