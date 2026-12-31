@@ -1449,10 +1449,10 @@
 			"long_file": 40,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
+		"packages/features/gestures/src/linux/ui/conflicts.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/gestures/ui/menu/gestures.lua": {
+		"packages/features/gestures/src/linux/ui/menu/gestures.lua": {
 			"complex_function": 1,
 			"long_function": 2
 		},
@@ -3800,12 +3800,12 @@
 		"apps/ergoptia/src/macos/diagnostics/ui/log_export.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/gestures/ui/menu/gestures.lua": {
+		"packages/features/gestures/src/macos/ui/menu/gestures.lua": {
 			"complex_function": 3,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/gestures/ui/menu/scope.lua": {
+		"packages/features/gestures/src/macos/ui/menu/scope.lua": {
 			"import_cycle": 1,
 			"long_function": 1
 		},
