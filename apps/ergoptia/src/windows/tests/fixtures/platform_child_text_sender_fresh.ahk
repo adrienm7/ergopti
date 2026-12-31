@@ -22,6 +22,7 @@ Primitives() {
 	SendMode("Event")
 	_AHK_SendText.Call("a")
 	_AHK_SendBatch.Call("{b}")
+	_AHK_SendBatch.Call("{b}{d}")
 	Out("mode " . A_SendMode)
 	_AHK_SendEvent.Call("{c}")
 	Out("factory " . _AHK_InputHookFactory.Call("L1 I1"))

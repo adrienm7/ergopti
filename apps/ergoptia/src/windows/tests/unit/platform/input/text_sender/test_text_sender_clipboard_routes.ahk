@@ -415,8 +415,8 @@ Test("text sender: a diagnostic that fails never stops an output (text-sender-cl
 	_TSCR_FailedDiagnostic)
 
 _TSCR_Primitives() {
-	PlatformChildExpect("text_sender_fresh.ahk", "primitives", "SendText a", "Send {b} in Input mode", "mode Event",
-		"SendEvent {c}", "InputHook L1 I1", "factory a hook", "GetKeyState LShift", "down 1")
+	PlatformChildExpect("text_sender_fresh.ahk", "primitives", "SendText a", "Send {b} in Event mode",
+		"Send {b}{d} in Input mode", "mode Event", "SendEvent {c}", "InputHook L1 I1", "factory a hook", "GetKeyState LShift", "down 1")
 }
 Test("text sender: each output of a started driver reaches its own call (text-sender-clipboard-routes)",
 	_TSCR_Primitives)
