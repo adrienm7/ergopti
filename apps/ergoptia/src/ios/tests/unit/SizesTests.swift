@@ -18,6 +18,16 @@ final class SizesTests: XCTestCase {
 		XCTAssertEqual(Sizes(settings, .split, isLying: false).keyHeight, 40)
 	}
 
+	/// Larger texts asked of iOS make the letters larger, never past the key, and never smaller than they were.
+	func testTheLettersFollowTheSizeAskedOfIOS() {
+		func letter(_ grown: Double, scale: Double = 1) -> Double { Sizes.letter(height: 50, most: 25, scale: scale, grown: grown) }
+		XCTAssertEqual(letter(1), 23)
+		XCTAssertEqual(letter(1.2), 27.6, accuracy: 0.001)
+		XCTAssertEqual(letter(3), 36)
+		XCTAssertEqual(letter(0.8), 23, "smaller texts leave the keys readable")
+		XCTAssertEqual(letter(3, scale: 2), 46, "what the user chose here wins")
+	}
+
 	/// A size of a screen on its side follows the upright one until it is changed, and counts only once they are apart.
 	func testAScreenOnItsSideHasItsOwnSizesWhenAsked() throws {
 		var settings = try settings {

@@ -302,7 +302,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		if let text = model.drawn(key) {
 			let isLetter = text.count == 1 && text.first!.isLetter
 			if look.hasBumps, key.code == "KeyF" || key.code == "KeyJ" { drawBump(frame) }
-			let wanted = min(frame.height * Size.letter.share, Size.letter.most) * (isPad ? look.sizes.padText : look.scale)
+			let wanted = CGFloat(
+				Sizes.letter(
+					height: Double(frame.height), most: Double(Size.letter.most), scale: isPad ? look.sizes.padText : look.sizes.text,
+					grown: Look.grown))
 			// On a narrow key every letter is as small as the widest one must be, not « W » alone.
 			let size = isLetter ? min(wanted, room / Size.widest) : wanted
 			let isWaiting = !isPressed && model.isDead(key)

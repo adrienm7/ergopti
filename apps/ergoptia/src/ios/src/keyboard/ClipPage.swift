@@ -30,7 +30,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 
 		override init(frame: CGRect) {
 			super.init(frame: frame)
-			label.font = .systemFont(ofSize: ClipPage.textSize)
+			label.font = Look.text(ClipPage.textSize)
 			more.configuration = .plain()
 			more.configuration?.image = UIImage(systemName: "ellipsis")
 			more.addAction(UIAction { [weak self] _ in self?.open?() }, for: .touchUpInside)
@@ -441,7 +441,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let isCard = style == .cards
 		// What can be done with a copy takes the whole line: each button keeps the size a finger needs.
 		let isOpen = opened == sections[indexPath.section].clips[indexPath.item].id && chosen == nil && whole == nil
-		return CGSize(width: isOpen ? room : width, height: isCard ? CGFloat(ClipPage.cardLines) * ClipPage.lineHeight + 2 * PageView.gap : PageView.target)
+		return CGSize(width: isOpen ? room : width, height: isCard ? CGFloat(ClipPage.cardLines) * Look.tall(ClipPage.lineHeight) + 2 * PageView.gap : PageView.target)
 	}
 
 	func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

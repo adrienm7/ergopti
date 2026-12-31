@@ -139,7 +139,7 @@ class PageView: UIView {
 		configuration.baseForegroundColor = UIColor(dress.ink)
 		// The bar of a cursor tells where the keys write now.
 		var text = AttributedString(search.map { "\($0.before)|\($0.after)" } ?? hint)
-		text.font = .systemFont(ofSize: PageView.textSize)
+		text.font = Look.text(PageView.textSize)
 		configuration.attributedTitle = text
 		if search != nil {
 			configuration.background.strokeColor = UIColor(palette.mark)
@@ -201,12 +201,12 @@ class PageView: UIView {
 /// The title above a part of a list.
 final class PageTitle: UICollectionReusableView {
 	static let id = "title"
-	static let height: CGFloat = 26
+	static var height: CGFloat { Look.tall(26) }
 	private let label = UILabel()
 
 	override init(frame: CGRect) {
 		super.init(frame: frame)
-		label.font = .systemFont(ofSize: 14, weight: .semibold)
+		label.font = Look.text(14, .semibold)
 		label.frame = bounds.insetBy(dx: PageView.gap * 2, dy: 0)
 		label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		addSubview(label)

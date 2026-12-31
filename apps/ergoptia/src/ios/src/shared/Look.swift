@@ -77,7 +77,7 @@ struct Look {
 		hasPadLetters = settings.text("padLetters") == "always"
 		(corner, edgeWidth) = (length("round"), length("edgeWidth"))
 		tipCorner = settings.flag("tipAsKeys") ? corner : length("tipRound")
-		(isHeavy, isCapital) = (settings.flag("heavy"), settings.flag("capitals"))
+		(isHeavy, isCapital) = (settings.flag("heavy") || UIAccessibility.isBoldTextEnabled, settings.flag("capitals"))
 		(hasBumps, hasBubble) = (settings.flag("bumps"), settings.flag("bubble"))
 		(hasShiftCorners, hasAltgrCorners) = (settings.flag("cornerShift"), settings.flag("cornerAlt"))
 		hasBothCorners = settings.flag("cornerBoth")
@@ -88,6 +88,15 @@ struct Look {
 
 	/// The color of a key that lets the picture through.
 	func seen(_ tone: Tone) -> UIColor { UIColor(tone).withAlphaComponent(solid) }
+
+	/// How much larger than usual iOS writes, as its user asked.
+	@MainActor static var grown: Double { Double(UIFontMetrics.default.scaledValue(for: 100)) / 100 }
+
+	/// The font of a text beside the keys: it follows the size asked of iOS, as far as a line of the keyboard holds it.
+	@MainActor static func text(_ size: CGFloat, _ weight: UIFont.Weight = .regular) -> UIFont { .systemFont(ofSize: tall(size), weight: weight) }
+
+	/// A length that follows the size of the texts.
+	@MainActor static func tall(_ length: CGFloat) -> CGFloat { length * CGFloat(min(max(1, grown), Tuning.Access.mostGrown)) }
 
 	/// The font of what is written on the keys.
 	func font(_ size: CGFloat) -> UIFont {

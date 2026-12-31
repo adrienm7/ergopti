@@ -114,7 +114,7 @@ final class TipsBar: UIView {
 		speed.translatesAutoresizingMaskIntoConstraints = false
 		speed.textAlignment = .center
 		speed.adjustsFontSizeToFitWidth = true
-		speed.font = .monospacedDigitSystemFont(ofSize: TipsBar.textSize, weight: .regular)
+		speed.font = .monospacedDigitSystemFont(ofSize: Look.tall(TipsBar.textSize), weight: .regular)
 		speed.textColor = UIColor(look.palette.dress(.hide).ink)
 		speed.accessibilityIdentifier = "bar-speed"
 		addSubview(hide)
@@ -214,7 +214,7 @@ final class TipsBar: UIView {
 		let label = UILabel()
 		label.text = text
 		label.textColor = UIColor(look.palette.dress(.hide).ink)
-		label.font = .systemFont(ofSize: TipsBar.textSize)
+		label.font = Look.text(TipsBar.textSize)
 		label.adjustsFontSizeToFitWidth = true
 		fill([label])
 	}

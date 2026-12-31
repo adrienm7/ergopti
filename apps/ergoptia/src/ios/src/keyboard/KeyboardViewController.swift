@@ -387,7 +387,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func traitCollectionDidChange(_ previous: UITraitCollection?) {
 		super.traitCollectionDidChange(previous)
-		guard model != nil, previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
+		let isDressed = previous?.userInterfaceStyle == traitCollection.userInterfaceStyle
+			&& previous?.preferredContentSizeCategory == traitCollection.preferredContentSizeCategory
+			&& previous?.legibilityWeight == traitCollection.legibilityWeight
+		guard model != nil, !isDressed else { return }
 		dress()
 		changed()
 	}

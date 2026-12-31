@@ -87,6 +87,15 @@ public struct Sizes: Equatable, Sendable {
 		padHand = ["center": .center, "left": .left, "right": .right][settings.text("padPlace")] ?? .center
 	}
 
+	/// The size of the letter of a key: larger when iOS is asked for larger texts, as far as the key holds it.
+	/// - Parameters:
+	///   - most: What it never passes at the usual size, however tall the key.
+	///   - grown: How much larger than usual iOS writes.
+	public static func letter(height: Double, most: Double, scale: Double, grown: Double) -> Double {
+		let usual = min(height * Tuning.Access.letter, most) * scale
+		return max(usual, min(usual * grown, height * Tuning.Access.largest))
+	}
+
 	/// The height of a row of big keys, which follows that of the usual keys.
 	public func rowHeight(of board: BigBoard) -> Double { Double(board.row) * tall }
 

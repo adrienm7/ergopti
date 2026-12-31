@@ -46,7 +46,7 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 		super.init(look: look, hint: "Nom, langue", buttons: [filterButton, orderButton])
 		dress(filterButton, "line.3.horizontal.decrease", id: "layout-filter", .filters)
 		dress(orderButton, "arrow.up.arrow.down", id: "layout-order", .orders)
-		state.font = .systemFont(ofSize: 15)
+		state.font = Look.text(15)
 		state.textColor = UIColor(look.palette.inkOnBack)
 		state.adjustsFontSizeToFitWidth = true
 		stateRow.isLayoutMarginsRelativeArrangement = true
