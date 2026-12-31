@@ -13417,9 +13417,6 @@
 		"tools/site-seo/lib/site-pages.js": {
 			"long_function": 1
 		},
-		"tools/test/ahk-machine-lock.cjs": {
-			"dead_export": 2
-		},
 		"tools/test/ahk-parallel.cjs": {
 			"complex_function": 2,
 			"long_file": 1,
@@ -13726,9 +13723,6 @@
 		"tools/test/lib/page-images.cjs": {
 			"complex_function": 1
 		},
-		"tools/test/lib/script-assembly.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/semantic-markup.cjs": {
 			"complex_function": 2,
 			"dead_export": 3,
@@ -13757,7 +13751,6 @@
 			"long_function": 1
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
@@ -13841,7 +13834,6 @@
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-linux-xkb-source.cjs": {
