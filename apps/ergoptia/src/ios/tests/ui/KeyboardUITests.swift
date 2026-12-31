@@ -355,7 +355,7 @@ final class KeyboardUITests: XCTestCase {
 			XCTAssertLessThan(key("space").frame.width, usual)
 			press(sign)
 		}
-		XCTAssertEqual(text(field), "Bjrb", "no letter is lost, and the word goes on")
+		expect(field, "Bjrb", "no letter is lost, and the word goes on")
 		app.buttons["stand-full"].tap()
 		XCTAssertEqual(key("space").frame.width, usual, accuracy: 1)
 		// The key of the signs opens the list too when it is held, for who hides that button.
@@ -595,7 +595,7 @@ final class KeyboardUITests: XCTestCase {
 		let width = app.sliders["width"]
 		// The modes come first, and the list makes its rows as they come.
 		XCTAssertTrue(app.segmentedControls["mode"].waitForExistence(timeout: KeyboardUITests.patience))
-		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeUp() }
+		reach(width)
 		let whole = width.value as? String
 		slide(width, to: 0.3)
 		XCTAssertNotEqual(width.value as? String, whole)

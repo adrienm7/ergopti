@@ -28,7 +28,7 @@ const FIGURES = 'figures';
 /** What only builds the app with its tests, and types nothing. */
 const BUILD = 'build';
 /** How many Intel Macs share the tests of each. */
-const INTEL_SHARES = Object.freeze({ iphone: 3, ipad: 4 });
+const INTEL_SHARES = Object.freeze({ iphone: 3, ipad: 5 });
 /** Those a workflow runs on each kind of Mac. */
 const PARTS = Object.freeze({
 	apple: [...Object.keys(DEVICES), FIGURES],
