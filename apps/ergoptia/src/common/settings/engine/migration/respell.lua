@@ -280,13 +280,13 @@ end
 --- The source with the quotes of one quoted key taken off: TOML reads the same
 --- key, while the records only address the plain spelling. The comments around
 --- it and the place of the line stay.
---- @param source string Exact file content.
---- @param scan table Record scan of source.
+--- @param source any Exact file content; what no scan reads is given back for its reader to refuse.
 --- @param section string Its table.
 --- @param name string The key, a plain word.
---- @return string
-function M.plain_key(source, scan, section, name)
-	for _, record in ipairs(scan.records) do
+--- @return any
+function M.plain_key(source, section, name)
+	local scan = type(source) == "string" and RecordScanner.scan_records(source)
+	for _, record in ipairs(scan and scan.records or {}) do
 		if record.quoted and record.quoted.section == section and record.quoted.key == name then
 			local out = {}
 			for index, line in ipairs(scan.lines) do
