@@ -58,13 +58,20 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	/// The tests connect the keyboard of the Mac, and iOS would then fold away the one on the screen.
-	/// No public setting prevents it in a simulator; the name is checked, so that a later iOS says so.
+	/// No public setting prevents it in a simulator; the name is checked, so that a later iOS says so. It is asked at each
+	/// touch, and what it was goes in the log: at the end of run 52904877795 it was on again, and iOS had left our keyboard
+	/// folded without calling it.
 	private static func keepTheScreenKeyboard() {
 		let name = "automaticMinimizationEnabled"
 		guard let kind = NSClassFromString("UIKeyboardImpl") as? NSObject.Type,
 			let keyboard = kind.perform(NSSelectorFromString("sharedInstance"))?.takeUnretainedValue() as? NSObject,
 			keyboard.responds(to: NSSelectorFromString("setAutomaticMinimizationEnabled:"))
 		else { return XCTFail("iOS no longer has \(name)") }
+		let (key, domain) = ("AutomaticMinimizationEnabled" as CFString, "com.apple.keyboard.preferences" as CFString)
+		CFPreferencesAppSynchronize(domain)
+		let written = CFPreferencesCopyAppValue(key, domain).map { "\($0)" } ?? "unknown"
+		let held = keyboard.responds(to: NSSelectorFromString(name)) ? "\(keyboard.value(forKey: name) ?? "nil")" : "unknown"
+		XCTContext.runActivity(named: "Folding of the keyboard: written \(written), held \(held)") { _ in }
 		keyboard.setValue(false, forKey: name)
 	}
 
@@ -102,6 +109,7 @@ final class KeyboardUITests: XCTestCase {
 	/// 5 to 17 s, iOS stopped waiting for ours meanwhile and showed its own (run 52869358985, four openings out of 19).
 	/// Nothing is decided here: whoever calls looks for the keys afterwards.
 	private func bring(_ field: XCUIElement, within seconds: Double = KeyboardUITests.focusTime) {
+		KeyboardUITests.keepTheScreenKeyboard()
 		let shown = XCTDarwinNotificationExpectation(notificationName: KeyboardUITests.shown)
 		field.tap()
 		_ = XCTWaiter().wait(for: [shown], timeout: seconds)

@@ -240,6 +240,25 @@ async function open(name, device) {
 		throw new Error('the app ended while the keyboard was opening, see its crash report');
 }
 
+/** What a program of the simulator says, or why it said nothing. */
+function ask(device, ...args) {
+	try {
+		return simctl('spawn', device, ...args);
+	} catch (error) {
+		return `${args[0]}: ${error.message}`;
+	}
+}
+
+/** Keeps which keyboards the simulator knows and how it was told to treat them. */
+function keepState(name, device) {
+	const told = [
+		ask(device, 'pluginkit', '-m', '-v', '-p', 'com.apple.keyboard-service'),
+		ask(device, 'defaults', 'read', '-g', 'AppleKeyboards'),
+		ask(device, 'defaults', 'read', 'com.apple.keyboard.preferences')
+	];
+	fs.writeFileSync(path.join(RESULTS, `${name}-state.log`), told.join('\n\n'));
+}
+
 /**
  * Keeps what the simulator says of our keyboard: whether it knows it, its log and its crash reports. Says each opening
  * it was not shown for, and keeps what the whole system said during the first of them, which differ in their cause.
@@ -248,21 +267,7 @@ async function open(name, device) {
  * @param {number} since When the tests began, in milliseconds.
  */
 function diagnose(name, device, since) {
-	const ask = (...args) => {
-		try {
-			return simctl('spawn', device, ...args);
-		} catch (error) {
-			return `${args[0]}: ${error.message}`;
-		}
-	};
-	fs.writeFileSync(
-		path.join(RESULTS, `${name}-state.log`),
-		[
-			ask('pluginkit', '-m', '-v', '-p', 'com.apple.keyboard-service'),
-			ask('defaults', 'read', '-g', 'AppleKeyboards'),
-			ask('defaults', 'read', 'com.apple.keyboard.preferences')
-		].join('\n\n')
-	);
+	keepState(name, device);
 	crashes(name);
 	const openings = openingsOf(keyboardLog(`${name}-keyboard`, device, since));
 	const lost = lostOf(openings);
@@ -281,6 +286,7 @@ function diagnose(name, device, since) {
 		fs.writeFileSync(
 			path.join(RESULTS, `${name}-lost-${i + 1}.log`),
 			ask(
+				device,
 				...['log', 'show', '--style', 'compact', '--info', '--predicate', predicate],
 				...['--start', at(beganAt(opening) - AROUND.before)],
 				...['--end', at(beganAt(opening) + AROUND.after)]
@@ -378,6 +384,7 @@ async function measureRelease(device) {
 			await wait(MEASURED.seconds * 1000);
 		}
 	const opened = keyboardLog('figures-opened', device, opening);
+	keepState('figures-opened', device);
 	const typing = Date.now();
 	const result = path.join(RESULTS, 'figures-typing.xcresult');
 	const fault = await runTests(

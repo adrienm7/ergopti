@@ -144,6 +144,9 @@ test('the keyboard is tried on both devices, one after the other', async (t) => 
 	const { mac, grounds } = JSON.parse(read('figures.json'));
 	assert.ok(['Intel', 'Apple silicon'].includes(mac));
 	assert.deepEqual(grounds.picture.memory, { rest: 20, last: 20, most: 30 });
+	// iOS may fold a keyboard away once a setting changed: when it did is read between the two.
+	for (const moment of ['figures-opened', 'figures', 'iphone'])
+		assert.ok(fs.existsSync(box.at(OUT, 'results', `${moment}-state.log`)), moment);
 	assert.deepEqual(
 		calls.flatMap(
 			(line) => /simctl (create|delete) (?:.* )?(\S*iP\S*)/.exec(line)?.slice(1, 2) ?? []

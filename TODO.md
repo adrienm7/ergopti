@@ -141,6 +141,9 @@ it only shrinks.
       8.9 s: iOS seems to wait about 6 s in all, so what we take before the first drawing is what can be shortened.
       Third, hidden by its own key, it did not come back the third time: `testComesBackEachTimeItWasHidden` does it ten
       times. Try it on a real iPhone, twenty times. It came back ten times out of ten on a calm Mac (run 52869361115).
+      Run 52904877795 lost it so again: iOS called nothing of ours and said « isMinimized: YES », and the setting that
+      folds a keyboard beside that of a computer was on again. Each touch now turns it off and says what it was: read
+      « Folding of the keyboard » in the log of the figures. On the iPhone, try with no Bluetooth keyboard, then with one.
       Last, a keyboard made and never shown stays in memory, 0.2 to 0.4 MB each: read who holds it in `holders-*.log`
       of the next run that keeps one.
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,

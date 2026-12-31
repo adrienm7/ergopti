@@ -262,6 +262,8 @@ function checkParts() {
 	// A question asked while iOS brings the keyboard makes iOS show its own.
 	assert.equal(source.match(/\bfield\.tap\(\)/g).length, 1, 'a field is touched by bring alone');
 	assert.match(source, /field\.tap\(\)\n\t*_ = XCTWaiter\(\)\.wait\(for: \[shown\]/);
+	// iOS folds a keyboard away beside that of the Mac, and then never calls it (run 52904877795).
+	assert.match(source, /func bring\([^\n]*\n\t*KeyboardUITests\.keepTheScreenKeyboard\(\)/);
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {
