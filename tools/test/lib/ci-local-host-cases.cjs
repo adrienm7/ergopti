@@ -166,7 +166,7 @@ function runnerTools() {
 		path.join(
 			path.dirname(require.resolve('../../ci/local/job-box.cjs')),
 			'runner-image',
-			'Dockerfile'
+			'ubuntu.dockerfile'
 		),
 		'utf8'
 	);

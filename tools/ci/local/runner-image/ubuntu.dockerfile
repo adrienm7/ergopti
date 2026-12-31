@@ -1,4 +1,4 @@
-# tools/ci/local/runner-image/Dockerfile
+# tools/ci/local/runner-image/ubuntu.dockerfile
 #
 # What the hosted Ubuntu runner has that the jobs of the CI count on. The
 # languages come from the job's own setup steps, and every other package from the

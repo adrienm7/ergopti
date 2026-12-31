@@ -5,7 +5,7 @@
  * MODULE: Job Container
  * DESCRIPTION:
  * The container one CI job runs in on this host: the hosted Ubuntu runner as
- * runner-image/Dockerfile rebuilds it, or the image the job itself asks for.
+ * runner-image/ubuntu.dockerfile rebuilds it, or the image the job itself asks for.
  *
  * FEATURES & RATIONALE:
  * 1. The job's folder is mounted under the path it has on this host. A step that
@@ -34,6 +34,8 @@ const UBUNTU = Object.freeze({
 	'ubuntu-22.04': '22.04'
 });
 const IMAGE_FOLDER = path.join(__dirname, 'runner-image');
+/** With an extension: the record of what the checks read knows a file by its own. */
+const IMAGE_FILE = path.join(IMAGE_FOLDER, 'ubuntu.dockerfile');
 const LABEL = 'ergopti-ci-local';
 const BUS_FOLDER = '/run/dbus';
 const SYSTEM_BUS = 'dbus-daemon --system --fork';
@@ -97,6 +99,8 @@ function runnerImage(label) {
 	docker([
 		'build',
 		'--quiet',
+		'--file',
+		IMAGE_FILE,
 		'--build-arg',
 		`UBUNTU=${release}`,
 		'--build-arg',
