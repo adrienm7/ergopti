@@ -264,13 +264,14 @@ function writeMerge(file, merged) {
 
 /** Git's own call: it reads the result from the file of our side. */
 function drive([base, ours, theirs]) {
-	if (MARKED.test(fs.readFileSync(base, 'utf8')))
+	const texts = [base, ours, theirs].map((file) => fs.readFileSync(file, 'utf8'));
+	if (MARKED.test(texts[0]))
 		throw new Error(
 			`the common version of ${RECORD} holds conflict marks. Once Git has stopped: ${CLOSING}`
 		);
-	const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 	const blob = git(['hash-object', '--no-filters', path.resolve(base)]).trim();
-	writeMerge(ours, mergeRecords(read(base), read(ours), read(theirs), blob));
+	const [common, mine, other] = texts.map((text) => JSON.parse(text));
+	writeMerge(ours, mergeRecords(common, mine, other, blob));
 }
 
 /** The three versions of a record in conflict, by stage; empty without a conflict. */

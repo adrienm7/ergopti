@@ -415,10 +415,10 @@
 		},
 		{
 			"file": "{tools}/dev/coordinator/merge-check-scans.cjs",
-			"source": "const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"source": "const texts = [base, ours, theirs].map((file) => fs.readFileSync(file, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+			"reason": "Without an encoding Node gives the bytes, and the search for a conflict mark and JSON.parse() both read bytes as UTF-8: the same text."
 		},
 		{
 			"file": "{tools.maintainer}/rename-folder.cjs",
