@@ -79,4 +79,12 @@ final class ClipLimitsTests: XCTestCase {
 		XCTAssertEqual(rules.clean("www.exemple.fr/a?utm_source=x&id=3"), "www.exemple.fr/a?id=3")
 		XCTAssertEqual(rules.clean("https://exemple.fr?utm_source=x&id=3"), "https://exemple.fr?id=3")
 	}
+
+	/// Data that leaves out a kind stops at once, not on the day such a copy is shown.
+	func testDataWithoutOneKindOfCopyIsRefused() throws {
+		let whole = try Fixtures.text("clipboard.json")
+		let cut = whole.replacingOccurrences(of: "\"phone\":", with: "\"other\":")
+		XCTAssertNotEqual(cut, whole)
+		XCTAssertThrowsError(try ClipRules(json: Data(cut.utf8))) { XCTAssertEqual("\($0)", "clipboard: no kind phone") }
+	}
 }
